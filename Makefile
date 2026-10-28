@@ -25,10 +25,14 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate resolve verify-pins build test run lint audit clean
+.PHONY: generate hooks resolve verify-pins build test run lint audit clean
 
-generate:
+generate: hooks
 	xcodegen generate --quiet
+
+# Conventional Commits check on every commit (scripts/git-hooks/commit-msg).
+hooks:
+	git config core.hooksPath scripts/git-hooks
 
 # Explicit dependency update: rewrites the committed lockfile. Review its diff before committing.
 resolve:
