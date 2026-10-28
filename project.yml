@@ -1,0 +1,89 @@
+name: Kite
+options:
+  bundleIdPrefix: com.kite
+  deploymentTarget:
+    macOS: "14.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+
+packages:
+  CoreKit:
+    path: Packages/CoreKit
+  ProcessKit:
+    path: Packages/ProcessKit
+  GitKit:
+    path: Packages/GitKit
+  FileSystemKit:
+    path: Packages/FileSystemKit
+  TerminalKit:
+    path: Packages/TerminalKit
+
+targets:
+  Kite:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+    dependencies:
+      - package: CoreKit
+      - package: ProcessKit
+      - package: GitKit
+      - package: FileSystemKit
+      - package: TerminalKit
+    info:
+      path: build/generated/Info.plist
+      properties:
+        CFBundleDisplayName: Kite
+        CFBundleLocalizations: [en, vi]
+        LSApplicationCategoryType: public.app-category.developer-tools
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: ""
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kite.app
+        PRODUCT_NAME: Kite
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: NO
+
+  KiteTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AppTests
+    dependencies:
+      - target: Kite
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kite.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Kite.app/Contents/MacOS/Kite
+
+schemes:
+  Kite:
+    build:
+      targets:
+        Kite: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - KiteTests

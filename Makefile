@@ -1,0 +1,71 @@
+# Kite — developer commands (see CLAUDE.md §10).
+# Package versions are locked: the only lockfile is Packages/TerminalKit/Package.resolved
+# (the only kit with remote dependencies). Every build/test checks Xcode's checkout against it
+# (`verify-pins`). Updating dependencies is an explicit step (`make resolve`), never a side effect.
+
+PROJECT        := Kite.xcodeproj
+SCHEME         := Kite
+CONFIGURATION  := Debug
+BUILD_DIR      := build
+DERIVED_DATA   := $(BUILD_DIR)/DerivedData
+SOURCE_PKGS    := $(BUILD_DIR)/SourcePackages
+LOCKFILE       := Packages/TerminalKit/Package.resolved
+WORKSPACE_STATE := $(SOURCE_PKGS)/workspace-state.json
+PACKAGES       := CoreKit ProcessKit GitKit FileSystemKit TerminalKit
+APP_PRODUCT    := $(DERIVED_DATA)/Build/Products/$(CONFIGURATION)/Kite.app
+
+# SwiftTerm commit pinned in Packages/TerminalKit/Package.swift and the release it belongs to (`make audit`).
+SWIFTTERM_REPO    := https://github.com/migueldeicaza/SwiftTerm.git
+SWIFTTERM_REV     := 464df5207fc2432e16c9a23abe538187196daf5f
+SWIFTTERM_VERSION := 1.19.0
+OSV_QUERY_URL     := https://api.osv.dev/v1/query
+
+XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) \
+	-destination 'platform=macOS' -derivedDataPath $(DERIVED_DATA) \
+	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
+	-disableAutomaticPackageResolution -skipPackagePluginValidation
+
+.PHONY: generate resolve verify-pins build test run lint audit clean
+
+generate:
+	xcodegen generate --quiet
+
+# Explicit dependency update: rewrites the committed lockfile. Review its diff before committing.
+resolve:
+	swift package --package-path Packages/TerminalKit update
+
+verify-pins:
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -clonedSourcePackagesDirPath $(SOURCE_PKGS) \
+		-resolvePackageDependencies -skipPackagePluginValidation -quiet
+	python3 -I scripts/verify-pins.py $(WORKSPACE_STATE) $(LOCKFILE)
+
+build: verify-pins
+	$(XCODEBUILD) build
+
+test: verify-pins
+	@for pkg in $(PACKAGES); do \
+		echo "==> swift test $$pkg"; \
+		swift test --package-path Packages/$$pkg --only-use-versions-from-resolved-file || exit 1; \
+	done
+	$(XCODEBUILD) test
+
+run: build
+	open $(APP_PRODUCT)
+
+lint:
+	swiftformat --lint .
+
+# Dev-time only (the app itself makes no network calls). OSV does not index SwiftTerm by commit,
+# so check (1) the release tag still points at the pinned commit, (2) OSV advisories for that version.
+audit:
+	@test "$$(git ls-remote $(SWIFTTERM_REPO) refs/tags/v$(SWIFTTERM_VERSION) | cut -f1)" = "$(SWIFTTERM_REV)" \
+		|| { echo "Tag v$(SWIFTTERM_VERSION) no longer points at $(SWIFTTERM_REV)"; exit 1; }
+	@curl -fsS -X POST $(OSV_QUERY_URL) \
+		-d '{"version":"$(SWIFTTERM_VERSION)","package":{"name":"github.com/migueldeicaza/SwiftTerm","ecosystem":"SwiftURL"}}' \
+		| grep -q '"vulns"' \
+		&& { echo "OSV reports vulnerabilities for SwiftTerm $(SWIFTTERM_VERSION)"; exit 1; } \
+		|| echo "audit: tag v$(SWIFTTERM_VERSION) = $(SWIFTTERM_REV); OSV: no known vulnerabilities"
+
+clean:
+	rm -rf $(BUILD_DIR) $(PROJECT)
+	@for pkg in $(PACKAGES); do rm -rf Packages/$$pkg/.build; done
