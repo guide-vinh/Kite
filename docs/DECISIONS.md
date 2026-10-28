@@ -55,11 +55,29 @@ Format: date — decision — reason. Newest last.
 - **A new Peer subagent implements each step.** Handoff happens only through `docs/slp/`.
 - Reason: user's choice, to save tokens; no Peer needs the chat history. See `docs/slp/README.md`.
 
-## 2026-10-28 — Known non-diagnostic build output (open; awaiting user decision)
-- **`xcodebuild` prints one line from Xcode's `appintentsmetadataprocessor` tool:**
-  `warning: Metadata extraction skipped, no AppIntents.framework dependency found`. It is tool stderr, not a compiler
-  diagnostic: warnings-as-errors does not trip on it and the build reports SUCCEEDED. No build setting to turn the
-  step off was found.
-- **`swift test` for TerminalKit prints `warning: missing creator for mutated node` for SwiftTerm's resource bundle.**
-  This comes from the SwiftPM build system while it processes the remote package, not from our code.
-- Neither is suppressed or filtered. Whether they count against "zero warnings" is the user's call.
+## 2026-10-28 — Known non-diagnostic build output → resolved 2026-10-29
+- **Two "warning:" lines do not come from our code and cannot be turned off by a build setting.** Exact text:
+  - Xcode's `appintentsmetadataprocessor`: `warning: Metadata extraction skipped, no AppIntents.framework dependency found`
+  - SwiftPM, while packaging SwiftTerm's resource bundle: `warning: missing creator for mutated node: ('…/SwiftTerm_SwiftTerm.bundle/Contents/MacOS')`
+- **Decision (Supervisor, under the authority delegated on 2026-10-29): approved exceptions, matched exactly** in
+  `scripts/allowed-warnings.txt`.
+- **The rule is enforced more strictly than before:** `make build` and `make test` now fail on *any* other `warning:`
+  line (`scripts/check-warnings.sh`, with `pipefail`). Verified with an injected compiler warning, and with the same
+  "missing creator" warning for a different bundle; both were rejected (exit 1).
+
+## 2026-10-29 — Authority delegated to the Supervisor
+- **The user delegated full decision authority to the Supervisor (main session).** Issues are discussed with the Lead,
+  then decided, and work continues without waiting for the user.
+- **Roles clarified by the user (2026-10-29):**
+  - The Supervisor does not code. It hands each step to a Lead and reviews only the final result.
+  - The Lead writes the brief, assigns Peers and reviews them until the work is accepted.
+  - Peers implement.
+
+  See `docs/slp/README.md`.
+- **Note:** the commit-msg hook and the zero-warning gate (this commit) were written by the Supervisor before this
+  clarification. They are build infrastructure, verified with positive and negative tests. From step 2 on, all code
+  goes through Lead → Peer.
+
+## 2026-10-29 — Commit message hook
+- **`scripts/git-hooks/commit-msg` enforces Conventional Commits.** `make hooks` installs it; `make generate` runs that.
+  Reason: user request; CLAUDE.md §9.6.

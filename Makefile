@@ -1,4 +1,6 @@
 # Kite — developer commands (see CLAUDE.md §10).
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
 # Package versions are locked: the only lockfile is Packages/TerminalKit/Package.resolved
 # (the only kit with remote dependencies). Every build/test checks Xcode's checkout against it
 # (`verify-pins`). Updating dependencies is an explicit step (`make resolve`), never a side effect.
@@ -13,6 +15,9 @@ LOCKFILE       := Packages/TerminalKit/Package.resolved
 WORKSPACE_STATE := $(SOURCE_PKGS)/workspace-state.json
 PACKAGES       := CoreKit ProcessKit GitKit FileSystemKit TerminalKit
 APP_PRODUCT    := $(DERIVED_DATA)/Build/Products/$(CONFIGURATION)/Kite.app
+LOG_DIR        := $(BUILD_DIR)/logs
+CHECK_WARNINGS := scripts/check-warnings.sh
+ALLOWED_WARNINGS := scripts/allowed-warnings.txt
 
 # SwiftTerm commit pinned in Packages/TerminalKit/Package.swift and the release it belongs to (`make audit`).
 SWIFTTERM_REPO    := https://github.com/migueldeicaza/SwiftTerm.git
@@ -43,15 +48,22 @@ verify-pins:
 		-resolvePackageDependencies -skipPackagePluginValidation -quiet
 	python3 -I scripts/verify-pins.py $(WORKSPACE_STATE) $(LOCKFILE)
 
+# Zero-warning gate: any "warning:" line outside scripts/allowed-warnings.txt fails the target.
 build: verify-pins
-	$(XCODEBUILD) build
+	@mkdir -p $(LOG_DIR)
+	$(XCODEBUILD) build 2>&1 | tee $(LOG_DIR)/build.log
+	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 
 test: verify-pins
+	@mkdir -p $(LOG_DIR)
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
-		swift test --package-path Packages/$$pkg --only-use-versions-from-resolved-file || exit 1; \
+		swift test --package-path Packages/$$pkg --only-use-versions-from-resolved-file 2>&1 \
+			| tee $(LOG_DIR)/test-$$pkg.log || exit 1; \
+		$(CHECK_WARNINGS) $(LOG_DIR)/test-$$pkg.log $(ALLOWED_WARNINGS) || exit 1; \
 	done
-	$(XCODEBUILD) test
+	$(XCODEBUILD) test 2>&1 | tee $(LOG_DIR)/test-app.log
+	$(CHECK_WARNINGS) $(LOG_DIR)/test-app.log $(ALLOWED_WARNINGS)
 
 run: build
 	open $(APP_PRODUCT)
