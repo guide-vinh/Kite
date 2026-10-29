@@ -1,0 +1,91 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "fileSystem.error.notADirectory %@" : {
+      "comment" : "A path that should be a folder is a file. %@ = the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not a folder."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” không phải là thư mục."
+          }
+        }
+      }
+    },
+    "fileSystem.error.notFound %@" : {
+      "comment" : "A file or folder does not exist. %@ = the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be found."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy “%@”."
+          }
+        }
+      }
+    },
+    "fileSystem.error.permissionDenied %@" : {
+      "comment" : "No permission to read a file or folder. %@ = the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don’t have permission to read “%@”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn không có quyền đọc “%@”."
+          }
+        }
+      }
+    },
+    "fileSystem.error.readFailed %@ %lld" : {
+      "comment" : "Reading a folder failed for another reason. %1$@ = the path, %2$lld = the system error code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” could not be read (error %2$lld)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc “%1$@” (lỗi %2$lld)."
+          }
+        }
+      }
+    },
+    "fileSystem.error.watchFailed %@" : {
+      "comment" : "Watching a folder for changes could not be started. %@ = the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes in “%@” can’t be watched."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể theo dõi thay đổi trong “%@”."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
