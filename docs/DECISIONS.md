@@ -67,6 +67,8 @@ Format: date — decision — reason. Newest last.
 - **The rule is enforced more strictly than before:** `make build` and `make test` now fail on *any* other `warning:`
   line (`scripts/check-warnings.sh`, with `pipefail`). Verified with an injected compiler warning, and with the same
   "missing creator" warning for a different bundle; both were rejected (exit 1).
+  **Superseded in part:** the `.SHELLFLAGS` pipefail never worked under GNU Make 3.81. See "Build gates under GNU
+  Make 3.81" and ADR [0008](decisions/0008-build-failure-propagation-make-381.md).
 - ADR: [0005](decisions/0005-zero-warning-gate.md)
 
 ## 2026-10-29 — Authority delegated to the Supervisor
