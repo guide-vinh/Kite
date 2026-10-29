@@ -1,0 +1,33 @@
+import CoreKit
+import Foundation
+
+/// The one place where every settings key and its default value is defined.
+///
+/// Named `AppSettings` (not `Settings`) so it does not shadow SwiftUI's `Settings` scene.
+enum AppSettings {
+    /// Recently opened project folders, most recent first.
+    static let recentProjects = SettingsKey<[URL]>(name: "projects.recent", defaultValue: [])
+    /// The project folder opened last; reopened on launch when it still exists.
+    static let lastOpenedProject = SettingsKey<URL?>(name: "projects.lastOpened", defaultValue: nil)
+    /// Width of the workspace sidebar, in points.
+    static let sidebarWidth = SettingsKey<Double>(
+        name: "layout.sidebarWidth",
+        defaultValue: Layout.sidebarDefaultWidth
+    )
+    /// Height of the workspace bottom panel, in points.
+    static let bottomPanelHeight = SettingsKey<Double>(
+        name: "layout.bottomPanelHeight",
+        defaultValue: Layout.bottomPanelDefaultHeight
+    )
+    /// Whether the file tree shows hidden files.
+    static let showHiddenFiles = SettingsKey<Bool>(name: "fileTree.showHiddenFiles", defaultValue: false)
+    /// Whether the file tree hides files ignored by `.gitignore`.
+    static let respectGitignore = SettingsKey<Bool>(name: "fileTree.respectGitignore", defaultValue: true)
+    /// Terminal font family; `nil` means the system monospaced font.
+    static let terminalFontName = SettingsKey<String?>(name: "terminal.fontName", defaultValue: nil)
+    /// Terminal font size, in points.
+    static let terminalFontSize = SettingsKey<Double>(
+        name: "terminal.fontSize",
+        defaultValue: Layout.terminalDefaultFontSize
+    )
+}

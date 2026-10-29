@@ -2,9 +2,15 @@ import SwiftUI
 
 @main
 struct KiteApp: App {
+    @State private var environment = AppEnvironment()
+
     var body: some Scene {
-        WindowGroup {
-            Text("app.launch.placeholder")
+        Window(environment.appName, id: AppEnvironment.mainWindowID) {
+            RootView(viewModel: environment.projectPicker)
+        }
+        .defaultSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight)
+        .commands {
+            ProjectCommands(viewModel: environment.projectPicker)
         }
     }
 }

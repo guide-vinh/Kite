@@ -87,3 +87,5 @@ schemes:
       config: Debug
       targets:
         - KiteTests
+      environmentVariables:
+        KITE_UNDER_TEST: "1"
