@@ -62,6 +62,10 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Writes NSAccentColorName into Info.plist: the only way to make the Kite accent the app-wide accent
+        # (Color.accentColor, controlAccentColor, selection, focus, prominent buttons) while still letting a
+        # user-chosen system accent win. A SwiftUI .tint() would not reach AppKit selection and menus.
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
   KiteTests:
     type: bundle.unit-test

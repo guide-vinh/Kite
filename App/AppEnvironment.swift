@@ -86,7 +86,8 @@ final class AppEnvironment {
                 environment: processEnvironment,
                 accountShellPath: LoginShellResolver.accountShellPath
             ),
-            baseEnvironment: processEnvironment,
+            inheritedEnvironment: processEnvironment,
+            systemValues: .live(),
             logger: loggerFactory.logger(for: .processKit)
         ))
     }
@@ -102,6 +103,7 @@ final class AppEnvironment {
             lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
             watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
             fileInfo: FileManagerFileInfoProvider(),
+            fileIcons: WorkspaceFileIconProvider(),
             settings: store,
             makeGitServices: { environment in
                 GitServices(

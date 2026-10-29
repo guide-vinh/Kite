@@ -11,6 +11,15 @@ struct Project: Sendable, Equatable {
 
     /// The folder's full path with the home directory abbreviated to `~`.
     var displayPath: String {
-        (url.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath
+        displayPath(home: FileManager.default.homeDirectoryForCurrentUser)
+    }
+
+    /// The folder's full path with `home` abbreviated to `~`.
+    func displayPath(home: URL) -> String {
+        var path = url.path(percentEncoded: false)
+        if path.count > 1, path.hasSuffix("/") {
+            path.removeLast() // A folder URL ends with "/"; show the path as Finder does.
+        }
+        return HomeAbbreviatedPath.text(for: path, home: home.path(percentEncoded: false))
     }
 }

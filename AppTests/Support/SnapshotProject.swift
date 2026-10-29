@@ -1,0 +1,98 @@
+import CoreKit
+import Foundation
+@testable import Kite
+import os
+
+/// A project picker with one open sample project, wired to fakes only (for snapshot evidence): a small file tree,
+/// file infos, a scripted git result, a shell environment (optionally held back) and queued terminal sessions.
+@MainActor
+struct SnapshotProject {
+    static let root = URL(filePath: "/Developer/Kite", directoryHint: .isDirectory)
+    static let packages = root.appending(path: "Packages", directoryHint: .isDirectory)
+    static let selectedFile = root.appending(path: "project.yml", directoryHint: .notDirectory)
+    /// A long name for the tree's tail truncation and the Get Info title wrap.
+    static let longFile = root.appending(
+        path: "ProjectCommandsCloseCommandRouterIntegrationTests.swift",
+        directoryHint: .notDirectory
+    )
+
+    let fixture: WorkspaceFixture
+    let environmentProvider: FakeShellEnvironmentProvider
+    let picker: ProjectPickerViewModel
+
+    init(
+        gitResult: Result<GitRepositoryStatus, GitError>,
+        environment: ShellEnvironment = FakeShellEnvironmentProvider.sample,
+        holdsEnvironment: Bool = false,
+        sessions: [FakeTerminalSession] = []
+    ) {
+        let fileInfo = FakeFileInfoProvider(infos: [
+            Self.selectedFile: FileInfo(url: Self.selectedFile, isDirectory: false, size: 1024, modificationDate: nil),
+            Self.longFile: FileInfo(url: Self.longFile, isDirectory: false, size: 18432, modificationDate: nil),
+        ])
+        // Real system icons, so the evidence shows what the app shows.
+        let fixture = WorkspaceFixture(gitResult: gitResult, fileInfo: fileInfo, fileIcons: WorkspaceFileIconProvider())
+        fixture.sessionProvider.queued = sessions
+        let provider = FakeShellEnvironmentProvider(environment: environment, suspendsUntilReleased: holdsEnvironment)
+        let loader = ShellEnvironmentLoader(provider: provider)
+        self.fixture = fixture
+        environmentProvider = provider
+        picker = ProjectPickerViewModel(
+            store: fixture.store,
+            picker: FakeFolderPicker(),
+            validator: FakeFolderValidator(directories: [Self.root]),
+            appName: "Kite",
+            logger: WorkspaceFixture.logger,
+            restoresLastProject: false,
+            makeWorkspace: { fixture.makeWorkspace(project: $0.url, loader: loader) }
+        )
+    }
+
+    /// Fills the fake tree and opens the project; returns its workspace.
+    func open() async -> WorkspaceViewModel? {
+        let root = Self.root
+        await fixture.lister.setChildren([
+            FileNodeFactory.folder("App", in: root),
+            FileNodeFactory.folder("docs", in: root),
+            FileNodeFactory.folder("Packages", in: root),
+            FileNode(
+                url: root.appending(path: "Kite.xcodeproj", directoryHint: .isDirectory),
+                name: "Kite.xcodeproj", isDirectory: true, isHidden: false, isSymlink: false, isPackage: true
+            ),
+            FileNodeFactory.file("Makefile", in: root),
+            FileNodeFactory.file(Self.longFile.lastPathComponent, in: root),
+            FileNodeFactory.file("WorkspaceSplitCoordinatorLayoutPersistenceTests.swift", in: root),
+            FileNodeFactory.file("project.yml", in: root),
+            FileNodeFactory.file("README.md", in: root),
+        ], of: root)
+        await fixture.lister.setChildren(
+            ["CoreKit", "GitKit", "TerminalKit"].map { FileNodeFactory.folder($0, in: Self.packages) },
+            of: Self.packages
+        )
+        let coreKit = Self.packages.appending(path: "CoreKit", directoryHint: .isDirectory)
+        await fixture.lister.setChildren([
+            FileNodeFactory.folder("Sources", in: coreKit),
+            FileNodeFactory.file("Package.swift", in: coreKit),
+            FileNodeFactory.file("README.md", in: coreKit),
+        ], of: coreKit)
+        await picker.open(root)
+        return picker.workspace
+    }
+
+    /// Expands `Packages` in the tree once the root is listed (and `Packages/CoreKit` with `nested`).
+    func expandPackages(in workspace: WorkspaceViewModel, nested: Bool = false) async {
+        _ = await Poll.until { workspace.tree.isRootLoaded }
+        for name in nested ? ["Packages", "CoreKit"] : ["Packages"] {
+            guard let node = workspace.tree.rows.first(where: { $0.node.name == name })?.node else {
+                return
+            }
+            await workspace.tree.toggleExpansion(of: node)
+        }
+    }
+
+    /// Ends the sample: releases a held environment and closes the workspace.
+    func close() async {
+        await environmentProvider.release()
+        picker.workspace?.close()
+    }
+}

@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "branchAccessory.accessibility.branch" : {
+      "comment" : "Accessibility label and tooltip of the terminal strip's branch item. %@ is the branch name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branch %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhánh %@"
+          }
+        }
+      }
+    },
+    "branchAccessory.accessibility.withCounts" : {
+      "comment" : "Accessibility label and tooltip of the terminal strip's branch item with an upstream. %1$@: the HEAD description (e.g. \"Branch main\"), %2$@: commits ahead, %3$@: commits behind (locale-formatted).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ ahead, %3$@ behind"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, đi trước %2$@, đi sau %3$@"
+          }
+        }
+      }
+    },
     "detail.folder" : {
       "comment" : "File details value for a folder.",
       "localizations" : {
@@ -92,13 +126,149 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "↑%1$lld ↓%2$lld"
+            "value" : "↑%1$@ ↓%2$@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "↑%1$lld ↓%2$lld"
+            "value" : "↑%1$@ ↓%2$@"
+          }
+        }
+      }
+    },
+    "git.badge.added" : {
+      "comment" : "One-character status badge for a changed file (Added); git's status letter, kept as in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A"
+          }
+        }
+      }
+    },
+    "git.badge.conflicted" : {
+      "comment" : "One-character status badge for a changed file (Conflicted); git's status letter, kept as in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "!"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "!"
+          }
+        }
+      }
+    },
+    "git.badge.copied" : {
+      "comment" : "One-character status badge for a changed file (Copied); git's status letter, kept as in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C"
+          }
+        }
+      }
+    },
+    "git.badge.deleted" : {
+      "comment" : "One-character status badge for a changed file (Deleted); git's status letter, kept as in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D"
+          }
+        }
+      }
+    },
+    "git.badge.modified" : {
+      "comment" : "One-character status badge for a changed file (Modified); git's status letter, kept as in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M"
+          }
+        }
+      }
+    },
+    "git.badge.renamed" : {
+      "comment" : "One-character status badge for a changed file (Renamed); git's status letter, kept as in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "R"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "R"
+          }
+        }
+      }
+    },
+    "git.badge.typeChanged" : {
+      "comment" : "One-character status badge for a changed file (Type changed); git's status letter, kept as in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T"
+          }
+        }
+      }
+    },
+    "git.badge.untracked" : {
+      "comment" : "One-character status badge for a changed file (Untracked); git's status letter, kept as in English.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U"
           }
         }
       }
@@ -426,23 +596,6 @@
         }
       }
     },
-    "git.status.ignored" : {
-      "comment" : "Git file status label.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ignored"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bị bỏ qua"
-          }
-        }
-      }
-    },
     "git.status.modified" : {
       "comment" : "Git file status label.",
       "localizations" : {
@@ -490,23 +643,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đổi loại"
-          }
-        }
-      }
-    },
-    "git.status.unmodified" : {
-      "comment" : "Git file status label.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unmodified"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không đổi"
           }
         }
       }
@@ -585,13 +721,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changes (%lld)"
+            "value" : "Changes (%@)"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thay đổi (%lld)"
+            "value" : "Thay đổi (%@)"
           }
         }
       }

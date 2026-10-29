@@ -19,6 +19,7 @@ struct LiveWorkspace {
             lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
             watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
             fileInfo: FileManagerFileInfoProvider(),
+            fileIcons: FakeFileIconProvider(),
             settings: store,
             makeGitServices: { environment in
                 GitServices(

@@ -32,18 +32,66 @@ struct GitStatusPresentationTests {
         #expect(rename.displayPath.contains("old name.swift"))
         #expect(rename.displayPath.contains("new name.swift"))
         #expect(rename.displayPath != "new name.swift")
-        #expect(rename.statusLabel == GitChangeRow.label(for: .renamed))
-        #expect(presentation.sections[2].rows.last?.statusLabel == GitChangeRow.label(for: .deleted))
+        #expect(rename.status == .renamed)
+        #expect(presentation.sections[2].rows.last?.status == .deleted)
         #expect(presentation.changedFileCount == 5)
         #expect(!presentation.isClean)
         #expect(Set(presentation.sections.map(\.title)).count == 4)
     }
 
     @Test func statusLabelsAreLocalizedAndDistinct() {
-        let statuses: [GitFileStatus] = [.modified, .typeChanged, .added, .deleted, .renamed, .copied, .untracked]
-        let labels = statuses.map(GitChangeRow.label(for:))
-        #expect(Set(labels).count == statuses.count)
+        let labels = GitChangeStatus.allCases.map(\.label)
+        #expect(Set(labels).count == GitChangeStatus.allCases.count)
         #expect(labels.allSatisfy { !$0.hasPrefix("git.status.") })
+    }
+
+    @Test func rowSplitsFileNameAndFolder() {
+        let row = GitChangeRow(change: Factory.change("App/Views/Badge.swift", worktree: .modified), section: .unstaged)
+        #expect(row.fileName == "Badge.swift")
+        #expect(row.directory == "App/Views")
+        #expect(row.displayPath == "App/Views/Badge.swift")
+    }
+
+    @Test func rowAtTheRepositoryRootHasNoFolder() {
+        let row = GitChangeRow(change: Factory.change("README.md", kind: .untracked), section: .untracked)
+        #expect(row.fileName == "README.md")
+        #expect(row.directory == "")
+    }
+
+    @Test func renameWithinAFolderShowsBothNamesAndTheFolder() {
+        let row = GitChangeRow(
+            change: Factory.change(
+                "Sources/Logger.swift", index: .renamed, kind: .renamedOrCopied, originalPath: "Sources/Log.swift"
+            ),
+            section: .staged
+        )
+        #expect(row.fileName.hasPrefix("Log.swift"))
+        #expect(row.fileName.hasSuffix("Logger.swift"))
+        #expect(!row.fileName.contains("Sources"))
+        #expect(row.directory == "Sources")
+        #expect(row.displayPath.contains("Sources/Log.swift"))
+    }
+
+    @Test func moveBetweenFoldersShowsBothFullPaths() {
+        let row = GitChangeRow(
+            change: Factory.change(
+                "new/Log.swift",
+                index: .renamed,
+                kind: .renamedOrCopied,
+                originalPath: "old/Log.swift"
+            ),
+            section: .staged
+        )
+        #expect(row.fileName == row.displayPath)
+        #expect(row.fileName.contains("old/Log.swift"))
+        #expect(row.fileName.contains("new/Log.swift"))
+        #expect(row.directory == "")
+    }
+
+    @Test func operationIsKeptForTheBannerGlyph() {
+        #expect(GitStatusPresentation(status: Factory.status(operation: .merging)).operation == .merging)
+        #expect(GitStatusPresentation(status: Factory.status(operation: .rebasing)).operation == .rebasing)
+        #expect(GitStatusPresentation(status: Factory.status()).operation == .none)
     }
 
     @Test func branchWithUpstreamShowsAheadBehind() throws {

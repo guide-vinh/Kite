@@ -1,35 +1,32 @@
 import SwiftUI
 
-/// The read-only git changes panel: loading, not-a-repository, unavailable, or header + change sections.
+/// The read-only Changes tab: loading, not-a-repository, unavailable, or the repository header over the change
+/// sections (or the "No changes" state).
 struct GitPanelView: View {
     let viewModel: GitPanelViewModel
+    let icons: FileIconStore
 
     var body: some View {
         switch viewModel.state {
         case .waitingForEnvironment, .loading:
-            VStack(spacing: Layout.loadingSpacing) {
-                ProgressView()
-                    .controlSize(.small)
-                Text("git.loading", tableName: "Workspace")
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            LoadingStateView(label: Text("git.loading", tableName: "Workspace"))
         case .notARepository:
-            emptyState(
+            EmptyStateView(
+                style: .compact,
+                systemImage: SymbolName.notARepository,
                 title: Text("git.notARepository.title", tableName: "Workspace"),
-                message: Text("git.notARepository.message", tableName: "Workspace"),
-                systemImage: SymbolName.notARepository
+                message: Text("git.notARepository.message", tableName: "Workspace")
             )
         case .unavailable:
-            emptyState(
+            EmptyStateView(
+                style: .compact,
+                systemImage: SymbolName.gitUnavailable,
                 title: Text("git.unavailable.title", tableName: "Workspace"),
-                message: Text("git.unavailable.message", tableName: "Workspace"),
-                systemImage: SymbolName.gitUnavailable
+                message: Text("git.unavailable.message", tableName: "Workspace")
             )
         case let .ready(presentation):
             VStack(spacing: 0) {
                 GitPanelHeaderView(presentation: presentation)
-                Divider()
                 changes(presentation)
             }
         }
@@ -37,38 +34,29 @@ struct GitPanelView: View {
 
     @ViewBuilder private func changes(_ presentation: GitStatusPresentation) -> some View {
         if presentation.isClean {
-            emptyState(
+            EmptyStateView(
+                style: .compact,
+                systemImage: SymbolName.clean,
                 title: Text("git.clean.title", tableName: "Workspace"),
-                message: Text("git.clean.message", tableName: "Workspace"),
-                systemImage: SymbolName.clean
+                message: Text("git.clean.message", tableName: "Workspace")
             )
         } else {
             List {
                 ForEach(presentation.sections) { section in
                     Section {
                         ForEach(section.rows) { row in
-                            GitChangeRowView(row: row)
+                            GitChangeRowView(row: row, icons: icons)
+                                .listRowInsets(Layout.sidebarRowInsets)
                         }
                     } header: {
-                        Text(verbatim: section.title)
+                        SectionHeaderView(title: section.title, count: section.rows.count)
                     }
                 }
             }
             .listStyle(.sidebar)
+            .scrollContentBackground(.hidden)
+            .environment(\.defaultMinListRowHeight, Layout.changeRowHeight)
+            .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 26 pt.
         }
-    }
-
-    private func emptyState(title: Text, message: Text, systemImage: String) -> some View {
-        ContentUnavailableView {
-            Label {
-                title
-            } icon: {
-                Image(systemName: systemImage)
-            }
-        } description: {
-            message
-        }
-        .padding(Layout.panePadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

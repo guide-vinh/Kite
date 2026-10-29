@@ -171,6 +171,74 @@
         }
       }
     },
+    "shortcut.modifier.command" : {
+      "comment" : "Menu glyph of the Command key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘"
+          }
+        }
+      }
+    },
+    "shortcut.modifier.control" : {
+      "comment" : "Menu glyph of the Control key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌃"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌃"
+          }
+        }
+      }
+    },
+    "shortcut.modifier.option" : {
+      "comment" : "Menu glyph of the Option key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌥"
+          }
+        }
+      }
+    },
+    "shortcut.modifier.shift" : {
+      "comment" : "Menu glyph of the Shift key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇧"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇧"
+          }
+        }
+      }
+    },
     "welcome.openFolder" : {
       "comment" : "Welcome screen button that shows the folder picker.",
       "localizations" : {
@@ -252,40 +320,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chào mừng bạn đến với %@"
-          }
-        }
-      }
-    },
-    "workspace.sidebar.empty" : {
-      "comment" : "Sidebar empty state: the file tree feature is not implemented yet.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The file tree is not available yet."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cây thư mục chưa khả dụng."
-          }
-        }
-      }
-    },
-    "workspace.sidebar.title" : {
-      "comment" : "Title of the sidebar's empty state.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "File Tree"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cây thư mục"
           }
         }
       }

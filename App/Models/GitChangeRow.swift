@@ -1,13 +1,21 @@
 import CoreKit
 import Foundation
 
-/// One file in a git panel section: its path (renames as `original → path`) and a localized status label.
+/// One file in a git panel section: its path (renames as `original → path`), the file name and folder the row
+/// shows, and its badge status.
 struct GitChangeRow: Sendable, Equatable, Identifiable {
     /// Repository-relative path, exactly as git reported it.
     let path: String
-    /// The text shown for the path.
+    /// The full text of the path (the row's tooltip); renames read `original → path`.
     let displayPath: String
-    let statusLabel: String
+    /// The badge shown at the end of the row (its `label` is the spoken status).
+    let status: GitChangeStatus
+    /// The row's first column: the file name; a rename within one folder reads "old → new" (names only), a move
+    /// between folders shows the full `displayPath`.
+    let fileName: String
+    /// The row's dimmed second column: the containing folder (repository-relative); empty at the root and for
+    /// moves (whose `fileName` already holds both paths).
+    let directory: String
 
     var id: String {
         path
@@ -15,31 +23,41 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
 
     init(change: GitFileChange, section: GitSectionKind) {
         path = change.path
-        if let original = change.originalPath {
-            displayPath = String(format: String(localized: "git.rename", table: "Workspace"), original, change.path)
-        } else {
+        status = GitChangeStatus(change: change, section: section)
+        let name = Self.lastComponent(of: change.path)
+        let folder = Self.parentDirectory(of: change.path)
+        guard let original = change.originalPath else {
             displayPath = change.path
+            fileName = name
+            directory = folder
+            return
         }
-        statusLabel = switch section {
-        case .conflicted: String(localized: "git.status.conflicted", table: "Workspace")
-        case .staged: Self.label(for: change.indexStatus)
-        case .unstaged: Self.label(for: change.worktreeStatus)
-        case .untracked: String(localized: "git.status.untracked", table: "Workspace")
+        displayPath = Self.renameText(from: original, to: change.path)
+        if Self.parentDirectory(of: original) == folder {
+            fileName = Self.renameText(from: Self.lastComponent(of: original), to: name)
+            directory = folder
+        } else {
+            fileName = displayPath
+            directory = ""
         }
     }
 
-    static func label(for status: GitFileStatus) -> String {
-        switch status {
-        case .unmodified: String(localized: "git.status.unmodified", table: "Workspace")
-        case .modified: String(localized: "git.status.modified", table: "Workspace")
-        case .typeChanged: String(localized: "git.status.typeChanged", table: "Workspace")
-        case .added: String(localized: "git.status.added", table: "Workspace")
-        case .deleted: String(localized: "git.status.deleted", table: "Workspace")
-        case .renamed: String(localized: "git.status.renamed", table: "Workspace")
-        case .copied: String(localized: "git.status.copied", table: "Workspace")
-        case .updatedButUnmerged: String(localized: "git.status.conflicted", table: "Workspace")
-        case .untracked: String(localized: "git.status.untracked", table: "Workspace")
-        case .ignored: String(localized: "git.status.ignored", table: "Workspace")
+    private static func renameText(from original: String, to path: String) -> String {
+        String(localized: "git.rename", defaultValue: "\(original) → \(path)", table: "Workspace")
+    }
+
+    /// The part after the last "/" (git always separates with "/").
+    private static func lastComponent(of path: String) -> String {
+        path.split(separator: "/", omittingEmptySubsequences: true).last.map(String.init) ?? path
+    }
+
+    /// Everything before the last "/", or "" at the repository root.
+    private static func parentDirectory(of path: String) -> String {
+        var parts = path.split(separator: "/", omittingEmptySubsequences: true)
+        guard parts.count > 1 else {
+            return ""
         }
+        parts.removeLast()
+        return parts.joined(separator: "/")
     }
 }

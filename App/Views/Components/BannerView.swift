@@ -1,0 +1,83 @@
+import SwiftUI
+
+/// A tinted bar with a glyph, a callout message and an optional trailing dismiss button (its title is the
+/// accessibility label). Used by the error banner, the merge/rebase banner and the terminal fallback notice.
+struct BannerView: View {
+    let style: BannerStyle
+    let message: Text
+    var isSelectable = false
+    var dismiss: LabeledAction?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Layout.spacingMedium) {
+            Image(systemName: style.systemImage)
+                .foregroundStyle(style.iconColor)
+                .accessibilityHidden(true)
+            messageText
+                .foregroundStyle(style.textColor ?? Palette.label)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let dismiss {
+                dismissButton(dismiss)
+            }
+        }
+        .font(Typography.callout)
+        .padding(.horizontal, horizontalPadding)
+        .padding(.vertical, Layout.spacingMedium)
+        .frame(minHeight: minHeight)
+        .background { background }
+        .padding(outerPadding)
+    }
+
+    @ViewBuilder private var messageText: some View {
+        if isSelectable {
+            message.textSelection(.enabled)
+        } else {
+            message
+        }
+    }
+
+    @ViewBuilder private var background: some View {
+        switch style.shape {
+        case .bar:
+            style.background.overlay(alignment: .bottom) {
+                if let border = style.border {
+                    border.frame(height: Layout.hairlineWidth)
+                }
+            }
+        case .inset:
+            RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
+                .fill(style.background)
+                .overlay {
+                    if let border = style.border {
+                        RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
+                            .strokeBorder(border, lineWidth: Layout.hairlineWidth)
+                    }
+                }
+        }
+    }
+
+    private func dismissButton(_ dismiss: LabeledAction) -> some View {
+        Button {
+            dismiss.perform()
+        } label: {
+            Image(systemName: dismiss.systemImage ?? SymbolName.dismiss)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(dismiss.title)
+        .help(dismiss.title)
+    }
+
+    private var horizontalPadding: CGFloat {
+        style.shape == .bar ? Layout.spacingLarge : Layout.spacingMedium
+    }
+
+    /// Bars keep the 32 pt bar height; inset banners size to their text.
+    private var minHeight: CGFloat? {
+        style.shape == .bar ? Layout.barMinHeight : nil
+    }
+
+    private var outerPadding: CGFloat {
+        style.shape == .bar ? 0 : Layout.spacingMedium
+    }
+}

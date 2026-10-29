@@ -29,6 +29,18 @@ final class WorkspaceLayoutViewModel {
         scheduleSave()
     }
 
+    /// Called with the sidebar column's laid-out width. Only real divider moves are stored: widths within
+    /// `paneSizeChangeThreshold` of the current one are pixel rounding, and widths outside the allowed range come
+    /// from transient layout passes (column appearing or animating), never from a drag.
+    func sidebarDidResize(to width: Double) {
+        guard (Layout.sidebarMinWidth ... Layout.sidebarMaxWidth).contains(width),
+              abs(width - sidebarWidth) >= Layout.paneSizeChangeThreshold
+        else {
+            return
+        }
+        updateSidebarWidth(width)
+    }
+
     /// Called when the user drags the bottom panel divider.
     func updateBottomPanelHeight(_ height: Double) {
         bottomPanelHeight = Self.clampedBottomPanelHeight(height)

@@ -137,4 +137,26 @@ struct WorkspaceViewModelTests {
         #expect(workspace.changesTabTitle.contains("2"))
         #expect(workspace.changesTabTitle != plainTitle)
     }
+
+    @Test func branchAccessoryIsHiddenUntilTheStatusIsReadThenShowsTheBranch() async {
+        let status = GitStatusFactory.status(aheadBehind: GitAheadBehind(ahead: 2, behind: 1), root: root)
+        let fixture = WorkspaceFixture(gitResult: .success(status))
+        let workspace = fixture.makeWorkspace(project: root)
+        #expect(workspace.branchAccessory == nil)
+        let task = await started(workspace)
+        defer { task.cancel() }
+        #expect(await Poll.until { workspace.branchAccessory != nil })
+        #expect(workspace.branchAccessory == BranchAccessory(state: workspace.git.state))
+        #expect(workspace.branchAccessory?.head == "main")
+        #expect(workspace.branchAccessory?.counts != nil)
+    }
+
+    @Test func branchAccessoryIsHiddenOutsideARepository() async {
+        let fixture = WorkspaceFixture(gitResult: .failure(.notARepository))
+        let workspace = fixture.makeWorkspace(project: root)
+        let task = await started(workspace)
+        defer { task.cancel() }
+        #expect(await Poll.until { workspace.git.state == .notARepository })
+        #expect(workspace.branchAccessory == nil)
+    }
 }

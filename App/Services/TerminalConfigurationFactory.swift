@@ -10,7 +10,8 @@ struct TerminalConfigurationFactory {
     let settings: any SettingsStore
     let projectRoot: URL
 
-    func configuration(for environment: ShellEnvironment) -> TerminalConfiguration {
+    /// - Parameter theme: the terminal colors for the current appearance; `nil` keeps the terminal's defaults.
+    func configuration(for environment: ShellEnvironment, theme: TerminalTheme? = nil) -> TerminalConfiguration {
         let fontSize = settings.value(for: AppSettings.terminalFontSize)
         let storedName = settings.value(for: AppSettings.terminalFontName)
         let fontName = storedName ?? Self.systemMonospacedFontName(size: fontSize)
@@ -18,7 +19,8 @@ struct TerminalConfigurationFactory {
             workingDirectory: projectRoot,
             shellEnvironment: environment,
             fontName: fontName,
-            fontSize: fontSize
+            fontSize: fontSize,
+            theme: theme
         )
     }
 

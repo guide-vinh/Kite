@@ -1,26 +1,59 @@
-import AppKit
 import SwiftUI
 
-/// Three resizable panes: sidebar on the left, main area above the bottom panel on the right.
+/// Three resizable panes: a full-height sidebar on the left, the main area above the bottom panel on the right.
 ///
-/// Backed by nested `NSSplitView`s (see `WorkspaceSplitCoordinator`); sizes come from and go to `layout`.
-struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: NSViewRepresentable {
+/// The sidebar column is a `NavigationSplitView` sidebar, so it runs from the top window edge (under the traffic
+/// lights) to the bottom; the right column also starts at the top edge (no title band, see `WindowChromeModifier`).
+/// Its width starts at the stored width, is limited to the `Layout` min/max, and every divider move is reported to
+/// `layout`. The sidebar cannot be collapsed (as before). The right column is `MainBottomSplitView`.
+struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     let layout: WorkspaceLayoutViewModel
-    @ViewBuilder let sidebar: Sidebar
-    @ViewBuilder let main: Main
-    @ViewBuilder let bottom: Bottom
+    let sidebar: Sidebar
+    let main: Main
+    let bottom: Bottom
 
-    func makeCoordinator() -> WorkspaceSplitCoordinator {
-        WorkspaceSplitCoordinator(layout: layout)
+    /// Width the sidebar column opens with; read once so later reports do not feed back into the column.
+    @State private var initialSidebarWidth: Double
+    @State private var columnVisibility = NavigationSplitViewVisibility.all
+
+    init(
+        layout: WorkspaceLayoutViewModel,
+        @ViewBuilder sidebar: () -> Sidebar,
+        @ViewBuilder main: () -> Main,
+        @ViewBuilder bottom: () -> Bottom
+    ) {
+        self.layout = layout
+        self.sidebar = sidebar()
+        self.main = main()
+        self.bottom = bottom()
+        _initialSidebarWidth = State(initialValue: layout.sidebarWidth)
     }
 
-    func makeNSView(context: Context) -> NSSplitView {
-        let splitView = context.coordinator.makeSplitView()
-        updateNSView(splitView, context: context)
-        return splitView
-    }
-
-    func updateNSView(_: NSSplitView, context: Context) {
-        context.coordinator.update(sidebar: AnyView(sidebar), main: AnyView(main), bottom: AnyView(bottom))
+    var body: some View {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
+            sidebar
+                .onGeometryChange(for: Double.self, of: { Double($0.size.width) }, action: { width in
+                    layout.sidebarDidResize(to: width)
+                })
+                // Split-view behavior, not title-bar styling: SwiftUI honours this only inside the sidebar column
+                // (applied in `WindowChromeModifier` the toggle still shows). The sidebar cannot be collapsed.
+                .toolbar(removing: .sidebarToggle)
+                .navigationSplitViewColumnWidth(
+                    min: Layout.sidebarMinWidth,
+                    ideal: initialSidebarWidth,
+                    max: Layout.sidebarMaxWidth
+                )
+        } detail: {
+            MainBottomSplitView(layout: layout, main: main, bottom: bottom)
+                // No title band: the right column starts at the window's top edge; the main content places its own
+                // drag strip there (`WorkspaceView`).
+                .ignoresSafeArea(edges: .top)
+                .navigationSplitViewColumnWidth(min: Layout.mainAreaMinWidth, ideal: Layout.mainAreaMinWidth)
+        }
+        .onChange(of: columnVisibility) { _, visibility in
+            if visibility != .all {
+                columnVisibility = .all // The sidebar is always shown (no collapse), as with the old split view.
+            }
+        }
     }
 }

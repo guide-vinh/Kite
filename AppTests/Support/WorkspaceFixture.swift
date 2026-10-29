@@ -16,12 +16,15 @@ struct WorkspaceFixture {
     let store = FakeSettingsStore()
     let sessionProvider = FakeTerminalSessionProvider()
     let fileInfo: FakeFileInfoProvider
+    let fileIcons: any FileIconProviding
 
     init(
         gitResult: Result<GitRepositoryStatus, GitError> = .failure(.notARepository),
         watcher: FakeFileWatcher = FakeFileWatcher(),
-        fileInfo: FakeFileInfoProvider = FakeFileInfoProvider()
+        fileInfo: FakeFileInfoProvider = FakeFileInfoProvider(),
+        fileIcons: any FileIconProviding = FakeFileIconProvider()
     ) {
+        self.fileIcons = fileIcons
         git = FakeGitService(result: gitResult)
         self.watcher = watcher
         self.fileInfo = fileInfo
@@ -33,6 +36,7 @@ struct WorkspaceFixture {
             lister: lister,
             watcher: watcher,
             fileInfo: fileInfo,
+            fileIcons: fileIcons,
             settings: store,
             makeGitServices: { _ in gitServices },
             logger: Self.logger

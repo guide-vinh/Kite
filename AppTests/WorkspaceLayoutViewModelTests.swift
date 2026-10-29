@@ -64,4 +64,39 @@ struct WorkspaceLayoutViewModelTests {
         #expect(layout.sidebarWidth == Layout.sidebarMaxWidth)
         #expect(layout.bottomPanelHeight == Layout.bottomPanelMinHeight)
     }
+
+    @Test func sidebarResizeWithinRangeIsStored() async {
+        let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: .zero)
+        let width = Layout.sidebarDefaultWidth + 40
+        layout.sidebarDidResize(to: width)
+        #expect(layout.sidebarWidth == width)
+        await layout.flushPendingSave()
+        #expect(store.value(for: AppSettings.sidebarWidth) == width)
+    }
+
+    @Test func sidebarResizeBelowThresholdIsIgnored() async {
+        let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: .zero)
+        layout.sidebarDidResize(to: Layout.sidebarDefaultWidth + Layout.paneSizeChangeThreshold / 2)
+        #expect(layout.sidebarWidth == Layout.sidebarDefaultWidth)
+        await layout.flushPendingSave()
+        #expect(!store.hasValue(for: AppSettings.sidebarWidth))
+    }
+
+    @Test func sidebarResizeOutsideAllowedRangeIsIgnored() async {
+        let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: .zero)
+        for width in [0, Layout.sidebarMinWidth - 1, Layout.sidebarMaxWidth + 1] {
+            layout.sidebarDidResize(to: width)
+        }
+        #expect(layout.sidebarWidth == Layout.sidebarDefaultWidth)
+        await layout.flushPendingSave()
+        #expect(!store.hasValue(for: AppSettings.sidebarWidth))
+    }
+
+    @Test func sidebarResizeToTheBoundsIsStored() {
+        let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: .zero)
+        layout.sidebarDidResize(to: Layout.sidebarMinWidth)
+        #expect(layout.sidebarWidth == Layout.sidebarMinWidth)
+        layout.sidebarDidResize(to: Layout.sidebarMaxWidth)
+        #expect(layout.sidebarWidth == Layout.sidebarMaxWidth)
+    }
 }

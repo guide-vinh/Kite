@@ -1,14 +1,17 @@
 import SwiftUI
 
-/// Shown under a terminal whose shell has ended: how it ended, and a Restart button.
+/// Shown under a terminal whose shell has ended (32 pt bar): how it ended, and a small bordered Restart button.
 struct TerminalExitBarView: View {
     let message: String
     let onRestart: () -> Void
 
     var body: some View {
-        HStack(spacing: Layout.terminalBarSpacing) {
+        HStack(spacing: Layout.spacingMedium) {
+            Image(systemName: SymbolName.exited)
+                .foregroundStyle(Palette.secondaryLabel)
+                .accessibilityHidden(true)
             Text(verbatim: message)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryLabel)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onRestart) {
                 Label {
@@ -17,8 +20,12 @@ struct TerminalExitBarView: View {
                     Image(systemName: SymbolName.restart)
                 }
             }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
         }
-        .padding(Layout.terminalBarPadding)
-        .background(.bar)
+        .font(Typography.callout)
+        .padding(.horizontal, Layout.spacingLarge)
+        .frame(minHeight: Layout.barMinHeight)
+        .background(Palette.barMaterial)
     }
 }

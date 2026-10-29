@@ -1,19 +1,44 @@
 import SwiftUI
 
-/// One changed file in the git panel: path (or `original → path`) and its status label.
+/// One changed file (26 pt): the file type's real icon, the file name (primary; renames "old → new"), the folder
+/// (secondary, head-truncated), and the trailing coloured status badge. The name tail-truncates; the full path is the
+/// tooltip.
 struct GitChangeRowView: View {
     let row: GitChangeRow
+    let icons: FileIconStore
+
+    @Environment(\.backgroundProminence) private var backgroundProminence
 
     var body: some View {
-        HStack(spacing: Layout.gitRowSpacing) {
-            Text(verbatim: row.displayPath)
+        HStack(spacing: Layout.rowInnerSpacing) {
+            FileIconView(
+                source: .icon(FileIconSource.fileType(ofName: row.path)),
+                size: Layout.mediumIconSize,
+                store: icons,
+                isOnSelection: isSelected
+            )
+            Text(verbatim: row.fileName)
+                .font(Typography.body)
+                .foregroundStyle(isSelected ? Palette.onSelection : Palette.label)
                 .lineLimit(1)
-                .truncationMode(.head)
-                .help(Text(verbatim: row.displayPath))
-            Spacer()
-            Text(verbatim: row.statusLabel)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .truncationMode(.tail)
+                .layoutPriority(1)
+            if !row.directory.isEmpty {
+                Text(verbatim: row.directory)
+                    .font(Typography.callout)
+                    .foregroundStyle(isSelected ? Palette.onSelection : Palette.secondaryLabel)
+                    .lineLimit(1)
+                    .truncationMode(.head)
+            }
+            Spacer(minLength: Layout.spacingXSmall)
+            StatusBadgeView(status: row.status)
         }
+        .frame(minHeight: Layout.changeRowHeight)
+        .help(Text(verbatim: row.displayPath))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var isSelected: Bool {
+        backgroundProminence == .increased
     }
 }

@@ -6,21 +6,14 @@ struct TerminalEmptyStateView: View {
     let onNewTab: () -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            Label {
-                Text("terminal.empty.title", tableName: "Terminal")
-            } icon: {
-                Image(systemName: SymbolName.terminal)
+        EmptyStateView(
+            style: .pane,
+            systemImage: SymbolName.terminal,
+            title: Text("terminal.empty.title", tableName: "Terminal"),
+            message: Text("terminal.empty.message", tableName: "Terminal"),
+            action: LabeledAction(title: Text("terminal.newTab", tableName: "Terminal"), isEnabled: canCreateTab) {
+                onNewTab()
             }
-        } description: {
-            Text("terminal.empty.message", tableName: "Terminal")
-        } actions: {
-            Button(action: onNewTab) {
-                Text("terminal.newTab", tableName: "Terminal")
-            }
-            .disabled(!canCreateTab)
-        }
-        .padding(Layout.panePadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        )
     }
 }

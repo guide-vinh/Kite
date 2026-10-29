@@ -18,6 +18,10 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored private(set) var terminateCount = 0
     /// Set by `FakeTerminalSessionProvider` to the configuration the session was made with.
     @ObservationIgnored var configuration: TerminalConfiguration?
+    /// Every theme passed to `apply(theme:)`, in order.
+    @ObservationIgnored private(set) var appliedThemes: [TerminalTheme] = []
+    /// Also called by `apply(theme:)` (snapshots forward it to a real terminal view).
+    @ObservationIgnored var onApplyTheme: ((TerminalTheme) -> Void)?
 
     /// - Parameter view: a real `NSView` by default; pass any other object to simulate an unsupported view.
     init(title: String = "zsh", view: AnyObject = NSView(), startError: TerminalError? = nil) {
@@ -35,6 +39,11 @@ final class FakeTerminalSession: TerminalSession {
 
     func terminate() {
         terminateCount += 1
+    }
+
+    func apply(theme: TerminalTheme) {
+        appliedThemes.append(theme)
+        onApplyTheme?(theme)
     }
 
     /// Ends the "shell" as the real session would: sets `exitStatus`, then calls `onExit` once.

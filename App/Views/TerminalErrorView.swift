@@ -6,21 +6,15 @@ struct TerminalErrorView: View {
     let onRetry: () -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            Label {
-                Text("terminal.error.title", tableName: "Terminal")
-            } icon: {
-                Image(systemName: SymbolName.error)
+        EmptyStateView(
+            style: .pane,
+            systemImage: SymbolName.terminalUnavailable,
+            title: Text("terminal.error.title", tableName: "Terminal"),
+            message: Text(verbatim: message),
+            isMessageSelectable: true,
+            action: LabeledAction(title: Text("terminal.retry", tableName: "Terminal")) {
+                onRetry()
             }
-        } description: {
-            Text(verbatim: message)
-                .textSelection(.enabled)
-        } actions: {
-            Button(action: onRetry) {
-                Text("terminal.retry", tableName: "Terminal")
-            }
-        }
-        .padding(Layout.panePadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        )
     }
 }

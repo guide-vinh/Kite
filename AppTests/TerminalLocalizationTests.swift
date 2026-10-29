@@ -24,6 +24,11 @@ struct TerminalLocalizationTests {
         }
     }
 
+    @Test func runningDotLabelIsLocalized() throws {
+        #expect(try table(for: "en")["terminal.tab.running"] == "Running")
+        #expect(try table(for: "vi")["terminal.tab.running"] == "Đang chạy")
+    }
+
     @Test func exitFormatsKeepTheirArgument() throws {
         for language in ["en", "vi"] {
             let strings = try table(for: language)

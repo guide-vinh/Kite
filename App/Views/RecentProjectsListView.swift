@@ -1,54 +1,46 @@
 import SwiftUI
 
-/// The recent projects list on the welcome screen. Missing folders are disabled and marked "Folder not found".
+/// The Welcome screen's recent projects column: the "Recent Projects" header over a sidebar `List` of 44 pt rows,
+/// or "No recent projects". Each row has a "Remove from Recent Projects" context menu.
 struct RecentProjectsListView: View {
     let items: [RecentProjectItem]
     let onOpen: (RecentProjectItem) -> Void
     let onRemove: (RecentProjectItem) -> Void
 
     var body: some View {
-        if items.isEmpty {
-            Text("welcome.recents.empty")
-                .foregroundStyle(.secondary)
-        } else {
-            List(items) { item in
-                row(for: item)
-                    .contextMenu {
-                        Button("recents.remove") {
-                            onRemove(item)
-                        }
-                    }
+        VStack(alignment: .leading, spacing: Layout.spacingXSmall) {
+            Text("welcome.recents.title")
+                .font(Typography.sectionHeader)
+                .foregroundStyle(Palette.secondaryLabel)
+                .padding(.horizontal, Layout.spacingXLarge + Layout.spacingXSmall)
+                .padding(.top, Layout.spacingLarge)
+            if items.isEmpty {
+                Text("welcome.recents.empty")
+                    .font(Typography.callout)
+                    .foregroundStyle(Palette.secondaryLabel)
+                    .padding(.horizontal, Layout.spacingXLarge + Layout.spacingXSmall)
+                    .padding(.top, Layout.spacingMedium)
+                Spacer(minLength: 0)
+            } else {
+                list
             }
-            .listStyle(.bordered)
-            .frame(maxHeight: Layout.recentsMaxHeight)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func row(for item: RecentProjectItem) -> some View {
-        Button {
-            onOpen(item)
-        } label: {
-            Label {
-                VStack(alignment: .leading, spacing: Layout.recentRowLineSpacing) {
-                    Text(verbatim: item.name)
-                    Text(verbatim: item.displayPath)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    if !item.isAvailable {
-                        Text("recents.missing")
-                            .font(.caption)
-                            .foregroundStyle(Color(nsColor: .systemRed))
-                    }
-                }
-            } icon: {
-                Image(systemName: item.isAvailable ? SymbolName.folder : SymbolName.missingFolder)
+    private var list: some View {
+        List(items) { item in
+            RecentProjectRowView(item: item) {
+                onOpen(item)
             }
-            .padding(.vertical, Layout.recentRowVerticalPadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
+            .contextMenu {
+                Button("recents.remove") {
+                    onRemove(item)
+                }
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(!item.isAvailable)
-        .opacity(item.isAvailable ? Layout.fullOpacity : Layout.unavailableOpacity)
+        .listStyle(.sidebar)
+        .scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, Layout.recentRowHeight)
     }
 }

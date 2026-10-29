@@ -14,6 +14,8 @@ final class WorkspaceViewModel {
     let tree: FileTreeViewModel
     let git: GitPanelViewModel
     let detail: FileDetailViewModel
+    /// Real file icons of the tree, the change rows and the Get Info block.
+    let icons: FileIconStore
     /// The terminal tabs of this workspace's bottom panel.
     let terminal: TerminalTabsViewModel
     let errors: WorkspaceErrorReporter
@@ -47,6 +49,7 @@ final class WorkspaceViewModel {
         )
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
         detail = FileDetailViewModel(provider: services.fileInfo, errors: errors, logger: services.logger)
+        icons = FileIconStore(provider: services.fileIcons)
         git.onRepositoryRootChange = { [weak self] root in
             await self?.repositoryRootChanged(root)
         }
@@ -56,10 +59,6 @@ final class WorkspaceViewModel {
         project.name
     }
 
-    var projectPath: String {
-        project.displayPath
-    }
-
     /// The banner message: the latest error from the tree, git panel, file details or watcher.
     var errorMessage: String? {
         errors.message
@@ -67,11 +66,13 @@ final class WorkspaceViewModel {
 
     /// Title of the sidebar's "Changes" tab, with the number of changed files when there are any.
     var changesTabTitle: String {
-        let count = git.changedFileCount
-        guard count > 0 else {
-            return String(localized: "sidebar.tab.changes", table: "Workspace")
-        }
-        return String(format: String(localized: "sidebar.tab.changes.count", table: "Workspace"), count)
+        ChangesTabTitle.text(count: git.changedFileCount)
+    }
+
+    /// The terminal strip's branch accessory: branch and ahead/behind, detached or unborn HEAD; `nil` (hidden)
+    /// without a repository status.
+    var branchAccessory: BranchAccessory? {
+        BranchAccessory(state: git.state)
     }
 
     func dismissError() {

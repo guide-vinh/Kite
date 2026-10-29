@@ -289,6 +289,40 @@
           }
         }
       }
+    },
+    "terminal.tab.exited" : {
+      "comment" : "Accessibility label of the marker on a terminal tab whose shell has ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exited"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã thoát"
+          }
+        }
+      }
+    },
+    "terminal.tab.running" : {
+      "comment" : "Accessibility label of the green dot on a terminal tab whose shell is running.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chạy"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

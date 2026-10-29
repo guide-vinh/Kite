@@ -64,6 +64,9 @@ public final class SwiftTermSession: TerminalSession {
             size: configuration.fontSize,
             logger: logger
         )
+        if let theme = configuration.theme {
+            Self.install(theme, on: view)
+        }
         terminalView = view
         delegateProxy = TerminalDelegateProxy(
             target: view,
@@ -125,6 +128,25 @@ public final class SwiftTermSession: TerminalSession {
             let rawStatus = await reaper.reap(pid: pid)
             finish(with: WaitStatus.decode(rawStatus))
         }
+    }
+
+    public func apply(theme: TerminalTheme) {
+        Self.install(theme, on: terminalView)
+    }
+
+    /// Default colors first: SwiftTerm derives the extended palette from them when the 16 ANSI colors are installed.
+    /// Selected text and the text under the block cursor keep a readable color (SwiftTerm's defaults are fixed
+    /// black, and the foreground on the cursor fill).
+    private static func install(_ theme: TerminalTheme, on view: LocalProcessTerminalView) {
+        view.nativeForegroundColor = TerminalThemeMapping.nsColor(theme.foreground)
+        view.nativeBackgroundColor = TerminalThemeMapping.nsColor(theme.background)
+        view.installColors(TerminalThemeMapping.swiftTermPalette(theme.ansi))
+        view.caretColor = TerminalThemeMapping.nsColor(theme.cursor)
+        view.caretTextColor = TerminalThemeMapping.nsColor(theme.background)
+        view.selectedTextBackgroundColor = TerminalThemeMapping.nsColor(theme.selection)
+        view.selectedTextForegroundColor = TerminalThemeMapping.nsColor(theme.foreground)
+        view.getTerminal().updateFullScreen() // Redraw the rows already on screen with the new colors.
+        view.needsDisplay = true
     }
 
     /// The PID `deinit` would still have to end and reap (`nil` when there is nothing to clean up).

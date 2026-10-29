@@ -1,30 +1,32 @@
 import SwiftUI
 
-/// The sidebar: a segmented control switching between the file tree ("Files") and the git panel ("Changes").
+/// The sidebar on the sidebar material, from the window's top edge: the top row (traffic lights, project name,
+/// view options), then a segmented control switching between the file tree ("Files") and the git panel
+/// ("Changes (n)").
 struct SidebarView: View {
     @Bindable var viewModel: WorkspaceViewModel
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker(selection: $viewModel.sidebarTab) {
-                Text("sidebar.tab.files", tableName: "Workspace").tag(SidebarTab.files)
-                Text(verbatim: viewModel.changesTabTitle).tag(SidebarTab.changes)
-            } label: {
-                Text("sidebar.tab.label", tableName: "Workspace")
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .padding(Layout.sidebarControlPadding)
-            Divider()
+            SidebarHeaderView(projectName: viewModel.projectName, tree: viewModel.tree)
+            SidebarTabPicker(
+                selection: $viewModel.sidebarTab,
+                filesTitle: String(localized: "sidebar.tab.files", table: "Workspace"),
+                changesTitle: viewModel.changesTabTitle
+            )
             switch viewModel.sidebarTab {
             case .files:
-                FileTreeView(viewModel: viewModel.tree, selection: selection)
+                FileTreeView(viewModel: viewModel.tree, selection: selection, icons: viewModel.icons)
             case .changes:
-                GitPanelView(viewModel: viewModel.git)
+                GitPanelView(viewModel: viewModel.git, icons: viewModel.icons)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .ignoresSafeArea(edges: .top) // The top row sits in the title-bar area, level with the traffic lights.
+        .background {
+            MaterialBackground(material: Palette.sidebarMaterial)
+                .ignoresSafeArea()
+        }
     }
 
     private var selection: Binding<URL?> {

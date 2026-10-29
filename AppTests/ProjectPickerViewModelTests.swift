@@ -145,4 +145,40 @@ struct ProjectPickerViewModelTests {
     @Test func welcomeTitleContainsAppName() {
         #expect(makeViewModel().welcomeTitle.contains("KiteTest"))
     }
+
+    @Test func bannerShowsTheOpenFailureAndDismissesIt() async {
+        let viewModel = makeViewModel()
+        #expect(viewModel.bannerMessage == nil)
+        await viewModel.open(missing)
+        #expect(viewModel.bannerMessage != nil)
+        #expect(viewModel.bannerMessage == viewModel.errorMessage)
+        viewModel.dismissBanner()
+        #expect(viewModel.bannerMessage == nil)
+        #expect(viewModel.error == nil)
+    }
+
+    @Test func bannerShowsTheWorkspaceErrorAndDismissesIt() async throws {
+        let viewModel = makeViewModel()
+        await viewModel.open(projectA)
+        let workspace = try #require(viewModel.workspace)
+        workspace.errors.report(FileInfoError.unreadable(path: "/projects/a/x"))
+        let message = try #require(workspace.errorMessage)
+        #expect(viewModel.bannerMessage == message)
+        viewModel.dismissBanner()
+        #expect(viewModel.bannerMessage == nil)
+        #expect(workspace.errorMessage == nil)
+    }
+
+    @Test func openFailureWinsOverTheWorkspaceErrorAndIsDismissedFirst() async throws {
+        let viewModel = makeViewModel()
+        await viewModel.open(projectA)
+        let workspace = try #require(viewModel.workspace)
+        workspace.errors.report(FileInfoError.unreadable(path: "/projects/a/x"))
+        await viewModel.open(missing)
+        #expect(viewModel.bannerMessage == viewModel.errorMessage)
+        viewModel.dismissBanner()
+        #expect(viewModel.error == nil)
+        #expect(viewModel.bannerMessage == workspace.errorMessage)
+        #expect(viewModel.bannerMessage != nil)
+    }
 }

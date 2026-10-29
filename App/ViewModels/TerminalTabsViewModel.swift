@@ -25,6 +25,8 @@ final class TerminalTabsViewModel {
     @ObservationIgnored private let logger: Logger
     @ObservationIgnored private var didOpenFirstTab = false
     @ObservationIgnored private var isClosed = false
+    /// The colors for the current appearance, set by the panel; new sessions start with them.
+    @ObservationIgnored private(set) var theme: TerminalTheme?
 
     init(
         loader: ShellEnvironmentLoader,
@@ -136,6 +138,18 @@ final class TerminalTabsViewModel {
         launch(in: tab, environment: environment)
     }
 
+    /// Sets the terminal colors (on first appearance and whenever light/dark changes) for every open session and the
+    /// sessions opened later.
+    func apply(theme: TerminalTheme) {
+        guard theme != self.theme else {
+            return
+        }
+        self.theme = theme
+        for tab in tabs {
+            tab.session?.apply(theme: theme)
+        }
+    }
+
     func dismissFallbackNotice() {
         isFallbackNoticeDismissed = true
     }
@@ -168,7 +182,10 @@ final class TerminalTabsViewModel {
             tab.fail(with: .start(.noUsableShell))
             return
         }
-        let session = sessionProvider.makeSession(configuration: configurationFactory.configuration(for: environment))
+        let session = sessionProvider.makeSession(configuration: configurationFactory.configuration(
+            for: environment,
+            theme: theme
+        ))
         guard let view = session.view as? NSView else {
             logger.error("Terminal session view is not an NSView; not starting it")
             tab.fail(with: .unsupportedView)

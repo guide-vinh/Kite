@@ -1,3 +1,5 @@
+import Foundation
+
 /// Every duration and debounce interval used by the app.
 enum Timing {
     /// Idle time after the last divider move before pane sizes are written to settings.
@@ -5,4 +7,17 @@ enum Timing {
     /// Debounce of file system events before the tree and the git panel refresh. Short enough that a change is
     /// visible in both well within a second (FSEvents latency + this + one listing + one `git status`).
     static let fileEventDebounce: Duration = .milliseconds(200)
+
+    // MARK: Motion (design round 2 motion table; hover-in 120 ms from round 3)
+
+    /// Active terminal tab indicator moving to the newly selected tab (spring response).
+    static let tabIndicator: TimeInterval = 0.25
+    /// Damping of the tab indicator spring: no overshoot.
+    static let tabIndicatorDamping: Double = 0.9
+    /// With Reduce Motion: the indicator cross-fades in place instead of moving.
+    static let tabIndicatorReducedMotion: TimeInterval = 0.15
+    /// Hover in (a terminal tab's close button appearing).
+    static let hoverIn: TimeInterval = 0.12
+    /// Hover out (the close button fading away).
+    static let hoverOut: TimeInterval = 0.15
 }

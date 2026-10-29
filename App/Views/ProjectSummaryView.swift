@@ -1,22 +1,16 @@
 import SwiftUI
 
-/// Main area content: the open project's name and full path (selectable).
+/// Main area with nothing selected: the project folder's Get Info block (its real folder icon, name and path).
 struct ProjectSummaryView: View {
-    let name: String
-    let path: String
+    let project: Project
+    let icons: FileIconStore
 
     var body: some View {
-        VStack(spacing: Layout.projectSummarySpacing) {
-            Text(verbatim: name)
-                .font(.title)
-            Text(verbatim: path)
-                .font(.body)
-                .foregroundStyle(.secondary)
-        }
-        .textSelection(.enabled)
-        .multilineTextAlignment(.center)
-        .padding(Layout.panePadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(nsColor: .textBackgroundColor))
+        FileInfoBlockView(
+            icon: .detailItem(url: project.url, isDirectory: true, isPackage: false, isSymlink: false),
+            icons: icons,
+            name: project.name,
+            path: project.displayPath
+        )
     }
 }

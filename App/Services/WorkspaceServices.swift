@@ -6,6 +6,8 @@ struct WorkspaceServices: Sendable {
     let lister: any DirectoryListing
     let watcher: any FileWatcher
     let fileInfo: any FileInfoProviding
+    /// Real file icons for the tree, the change rows and the Get Info block.
+    let fileIcons: any FileIconProviding
     let settings: any SettingsStore
     /// Builds the git services from the resolved shell environment (git is located on its `PATH`).
     let makeGitServices: @Sendable (ShellEnvironment) -> GitServices

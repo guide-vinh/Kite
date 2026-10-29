@@ -2,6 +2,8 @@ import AppKit
 @testable import Kite
 import Testing
 
+/// The `main / bottom` split view (the sidebar column is a `NavigationSplitView` column, tested through
+/// `WorkspaceLayoutViewModel.sidebarDidResize` and `WorkspaceWindowLayoutTests`).
 @MainActor
 struct WorkspaceSplitCoordinatorTests {
     /// Allowed difference between a pane's size and the stored size (pixel rounding).
@@ -21,7 +23,7 @@ struct WorkspaceSplitCoordinatorTests {
     private let store = FakeSettingsStore()
 
     /// A layout view model loaded from non-default stored sizes. The store is emptied afterwards (the view model
-    /// reads it only in `init`), so `hasValue(for:)` later reveals any write made by the split views.
+    /// reads it only in `init`), so `hasValue(for:)` later reveals any write made by the split view.
     private func makeLayout() -> WorkspaceLayoutViewModel {
         store.set(storedSidebarWidth, for: AppSettings.sidebarWidth)
         store.set(storedBottomHeight, for: AppSettings.bottomPanelHeight)
@@ -47,7 +49,6 @@ struct WorkspaceSplitCoordinatorTests {
     private func expectStoredSizes(_ coordinator: WorkspaceSplitCoordinator, layout: WorkspaceLayoutViewModel) {
         #expect(layout.sidebarWidth == storedSidebarWidth)
         #expect(layout.bottomPanelHeight == storedBottomHeight)
-        #expect(abs(coordinator.sidebarPane.frame.width - CGFloat(layout.sidebarWidth)) <= tolerance)
         #expect(abs(coordinator.bottomPane.frame.height - CGFloat(layout.bottomPanelHeight)) <= tolerance)
     }
 
@@ -66,7 +67,7 @@ struct WorkspaceSplitCoordinatorTests {
         await expectNoStoreWrites(layout)
     }
 
-    @Test func windowResizeKeepsSidebarAndBottomSizes() async {
+    @Test func windowResizeKeepsBottomPanelSize() async {
         let layout = makeLayout()
         let coordinator = WorkspaceSplitCoordinator(layout: layout)
         let splitView = coordinator.makeSplitView()
@@ -89,11 +90,12 @@ struct WorkspaceSplitCoordinatorTests {
         let splitView = coordinator.makeSplitView()
         let window = makeWindow(with: splitView)
         defer { window.close() }
-        let movedWidth = storedSidebarWidth + storedOffset
-        splitView.setPosition(CGFloat(movedWidth), ofDividerAt: 0)
-        #expect(abs(layout.sidebarWidth - movedWidth) <= Double(tolerance))
+        let movedHeight = storedBottomHeight + storedOffset
+        let position = splitView.bounds.height - splitView.dividerThickness - CGFloat(movedHeight)
+        splitView.setPosition(position, ofDividerAt: 0)
+        #expect(abs(layout.bottomPanelHeight - movedHeight) <= Double(tolerance))
         await layout.flushPendingSave()
-        #expect(abs(store.value(for: AppSettings.sidebarWidth) - movedWidth) <= Double(tolerance))
-        #expect(layout.bottomPanelHeight == storedBottomHeight)
+        #expect(abs(store.value(for: AppSettings.bottomPanelHeight) - movedHeight) <= Double(tolerance))
+        #expect(layout.sidebarWidth == storedSidebarWidth)
     }
 }

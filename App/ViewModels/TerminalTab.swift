@@ -28,6 +28,16 @@ final class TerminalTab: Identifiable {
         error?.errorDescription
     }
 
+    /// `true` once the current session's shell has ended (the tab shows the exited marker).
+    var hasExited: Bool {
+        exitStatus != nil
+    }
+
+    /// `true` while a session is attached and its shell has not ended (the tab shows the running dot).
+    var isRunning: Bool {
+        session != nil && exitStatus == nil
+    }
+
     var exitMessage: String? {
         exitStatus.map(TerminalExitText.message(for:))
     }

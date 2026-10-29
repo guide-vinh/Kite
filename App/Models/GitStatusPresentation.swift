@@ -3,10 +3,12 @@ import Foundation
 
 /// What the git panel shows for one repository status. Pure; built from `GitRepositoryStatus`.
 struct GitStatusPresentation: Sendable, Equatable {
-    /// Branch name, "Detached at <short oid>", or "<branch> — No commits yet".
-    let headTitle: String
+    /// Where HEAD is (branch, detached, unborn, unknown).
+    let head: GitHeadDisplay
     /// Ahead/behind counts; `nil` when there is no upstream.
     let aheadBehind: GitAheadBehind?
+    /// The merge or rebase in progress (`.none` otherwise); picks the operation banner's glyph.
+    let operation: GitOperation
     /// "Merge in progress" / "Rebase in progress", or `nil`.
     let operationNotice: String?
     /// Conflicted, Staged, Changes, Untracked; empty sections are left out.
@@ -15,8 +17,9 @@ struct GitStatusPresentation: Sendable, Equatable {
     let changedFileCount: Int
 
     init(status: GitRepositoryStatus) {
-        headTitle = Self.headTitle(for: status.status.branch?.head)
+        head = GitHeadDisplay(head: status.status.branch?.head)
         aheadBehind = status.status.branch?.aheadBehind
+        operation = status.operation
         operationNotice = switch status.operation {
         case .none: nil
         case .merging: String(localized: "git.operation.merging", table: "Workspace")
@@ -42,26 +45,13 @@ struct GitStatusPresentation: Sendable, Equatable {
         sections.isEmpty
     }
 
-    /// "↑ahead ↓behind", or `nil` without an upstream.
-    var aheadBehindText: String? {
-        aheadBehind.map {
-            String(format: String(localized: "git.aheadBehind", table: "Workspace"), $0.ahead, $0.behind)
-        }
+    /// Branch name, "Detached at <short oid>", "<branch> — No commits yet" or "Unknown branch".
+    var headTitle: String {
+        head.title()
     }
 
-    private static func headTitle(for head: GitHead?) -> String {
-        switch head {
-        case let .branch(name, _):
-            name
-        case let .detached(oid):
-            String(
-                format: String(localized: "git.head.detached", table: "Workspace"),
-                String(oid.prefix(Limits.shortObjectIDLength))
-            )
-        case let .unborn(name):
-            String(format: String(localized: "git.head.unborn", table: "Workspace"), name)
-        case nil:
-            String(localized: "git.head.unknown", table: "Workspace")
-        }
+    /// "↑ahead ↓behind", or `nil` without an upstream.
+    var aheadBehindText: String? {
+        aheadBehind.map { AheadBehindText.text($0) }
     }
 }

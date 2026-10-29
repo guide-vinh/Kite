@@ -8,10 +8,15 @@ enum FileInfoError: Error, LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case let .unreadable(path):
-            String(
-                format: String(localized: "fileInfo.error.unreadable", table: "Workspace"),
-                (path as NSString).abbreviatingWithTildeInPath
-            )
+            unreadableMessage(path: (path as NSString).abbreviatingWithTildeInPath)
         }
+    }
+
+    private func unreadableMessage(path: String) -> String {
+        String(
+            localized: "fileInfo.error.unreadable",
+            defaultValue: "The details of “\(path)” could not be read.",
+            table: "Workspace"
+        )
     }
 }

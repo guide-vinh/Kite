@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// Every size, spacing, padding and opacity used by the app's views.
 enum Layout {
@@ -16,9 +17,9 @@ enum Layout {
     // MARK: Workspace split
 
     /// Sidebar width used when nothing is stored.
-    static let sidebarDefaultWidth: Double = 240
+    static let sidebarDefaultWidth: Double = 260
     /// Narrowest the sidebar can be dragged.
-    static let sidebarMinWidth: Double = 160
+    static let sidebarMinWidth: Double = 190
     /// Widest the sidebar can be dragged.
     static let sidebarMaxWidth: Double = 480
     /// Bottom panel height used when nothing is stored.
@@ -44,93 +45,43 @@ enum Layout {
     static let terminalDefaultFontSize: Double = 13
     /// Height of the terminal tab bar.
     static let terminalTabBarHeight: CGFloat = 30
-    /// Spacing between terminal tabs and between a tab's title and its close button.
-    static let terminalTabSpacing: CGFloat = 6
-    /// Horizontal padding inside one terminal tab.
-    static let terminalTabHorizontalPadding: CGFloat = 10
-    /// Vertical padding inside one terminal tab.
-    static let terminalTabVerticalPadding: CGFloat = 4
-    /// Widest a terminal tab can be before its title is truncated.
-    static let terminalTabMaxWidth: CGFloat = 200
-    /// Corner radius of a terminal tab's background.
-    static let terminalTabCornerRadius: CGFloat = 5
-    /// Opacity of the selected terminal tab's accent tint.
-    static let terminalSelectedTabTintOpacity: Double = 0.15
-    /// Horizontal padding of the terminal tab bar.
-    static let terminalTabBarPadding: CGFloat = 6
-    /// Spacing between the parts of the terminal exit bar and the fallback notice.
-    static let terminalBarSpacing: CGFloat = 8
-    /// Padding inside the terminal exit bar and the fallback notice.
-    static let terminalBarPadding: CGFloat = 8
+    /// Narrowest a terminal tab may become; with more tabs than fit, the tab strip scrolls.
+    static let terminalTabMinWidth: CGFloat = 120
+    /// Widest a terminal tab may become (tabs are natural-width and left-aligned up to this).
+    static let terminalTabMaxWidth: CGFloat = 220
+    /// Diameter of the green dot before a running tab's title.
+    static let terminalRunningDotSize: CGFloat = 6
+    /// Horizontal inset of a terminal tab's centered title on both sides (keeps it clear of the close button).
+    static let terminalTabTitleInset: CGFloat = 28
+    /// Point size of a terminal tab's close glyph.
+    static let terminalTabCloseGlyphSize: CGFloat = 9
     /// Opacity of a hidden (non-selected) terminal tab's content; it stays alive but invisible.
     static let hiddenOpacity: Double = 0
 
     // MARK: Welcome screen
 
-    /// Width of the welcome screen's content column.
-    static let welcomeContentWidth: CGFloat = 420
-    /// Vertical spacing between welcome screen sections.
-    static let welcomeSectionSpacing: CGFloat = 20
-    /// Outer padding of the welcome screen.
-    static let welcomePadding: CGFloat = 32
     /// Size of the app icon on the welcome screen.
-    static let welcomeIconSize: CGFloat = 96
-    /// Maximum height of the recent projects list before it scrolls.
-    static let recentsMaxHeight: CGFloat = 280
-    /// Spacing between the lines of one recent project row.
-    static let recentRowLineSpacing: CGFloat = 2
-    /// Vertical padding inside one recent project row.
-    static let recentRowVerticalPadding: CGFloat = 4
-    /// Opacity of a recent project whose folder is missing.
-    static let unavailableOpacity: Double = 0.5
+    static let welcomeIconSize: CGFloat = 128
     /// Opacity of normal, fully visible content.
     static let fullOpacity: Double = 1
 
-    // MARK: Panes
-
-    /// Spacing between the lines of the main area's project summary.
-    static let projectSummarySpacing: CGFloat = 6
-    /// Padding around pane content.
-    static let panePadding: CGFloat = 16
-
-    // MARK: Error banner
-
-    /// Spacing between the icon, message and dismiss button of the error banner.
-    static let bannerSpacing: CGFloat = 10
-    /// Padding inside the error banner.
-    static let bannerPadding: CGFloat = 12
-    /// Padding between the error banner and the window edges.
-    static let bannerOuterPadding: CGFloat = 12
-    /// Corner radius of the error banner.
-    static let bannerCornerRadius: CGFloat = 8
-    /// Opacity of the red tint behind the error banner.
-    static let bannerTintOpacity: Double = 0.15
-    /// Maximum width of the error banner.
-    static let bannerMaxWidth: CGFloat = 640
-
     // MARK: Sidebar
 
-    /// Padding around the sidebar's tab picker and the tree's options row.
-    static let sidebarControlPadding: CGFloat = 8
-    /// Horizontal indent of one tree level.
-    static let treeIndentPerLevel: CGFloat = 14
+    /// Horizontal indent of one tree level (the chevron plus the gap to the icon).
+    static let treeIndentPerLevel: CGFloat = 16
+    /// Insets of a sidebar list row (tree and changes): no vertical inset, so a row is exactly its 24 / 26 pt
+    /// height (the sidebar list's default vertical insets made rows ≈32 pt).
+    static let sidebarRowInsets = EdgeInsets()
     /// Width reserved for the disclosure chevron of a tree row (leaf rows keep the same space empty).
     static let treeDisclosureWidth: CGFloat = 12
-    /// Spacing between the chevron, icon and name of a tree row.
-    static let treeRowSpacing: CGFloat = 4
-    /// Spacing between the lines of the git panel header.
-    static let gitHeaderSpacing: CGFloat = 4
-    /// Spacing between items on one line of the git panel header.
-    static let gitHeaderItemSpacing: CGFloat = 8
-    /// Spacing between the path and the status label of a git change row.
-    static let gitRowSpacing: CGFloat = 6
-    /// Spacing between the spinner and the text of a loading state.
-    static let loadingSpacing: CGFloat = 8
+    /// Width of one tree indent guide line.
+    static let treeIndentGuideWidth: CGFloat = 1
 
     // MARK: File details
 
-    /// Spacing between the rows of the file details.
-    static let fileDetailSpacing: CGFloat = 8
-    /// Size of the icon at the top of the file details.
-    static let fileDetailIconSize: CGFloat = 40
+    /// Size of the real icon of the main area's Get Info block (design: 64–96).
+    static let fileDetailIconSize: CGFloat = 64
+    /// Point size of an SF Symbol shown in place of a real icon, relative to the icon's box (16 pt row → 13 pt,
+    /// the body size the round-1 row symbols had).
+    static let symbolToIconScale: CGFloat = 0.8
 }

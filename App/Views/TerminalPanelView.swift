@@ -1,11 +1,16 @@
 import SwiftUI
 
-/// The workspace's bottom panel: terminal tabs over the selected tab's terminal.
+/// The workspace's bottom panel: the fallback notice (if any) above the terminal tab strip, over the selected
+/// tab's terminal; or the loading / no-tabs state without a tab strip.
 ///
 /// Every tab's content stays in a `ZStack` while the tab exists; only the selected one is visible. Session views are
 /// therefore never recreated when switching tabs (they are owned by the sessions anyway).
 struct TerminalPanelView: View {
     let viewModel: TerminalTabsViewModel
+    /// The workspace's branch, shown at the end of the tab strip; `nil` hides it.
+    let branch: BranchAccessory?
+
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,7 +23,10 @@ struct TerminalPanelView: View {
             content
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(nsColor: .textBackgroundColor))
+        .background(Palette.terminalBackground)
+        .onChange(of: colorScheme, initial: true) { _, scheme in
+            viewModel.apply(theme: KiteTheme.terminalTheme(for: scheme))
+        }
         .task {
             await viewModel.activate()
         }
@@ -32,8 +40,8 @@ struct TerminalPanelView: View {
                 viewModel.newTab()
             }
         } else {
-            TerminalTabBarView(viewModel: viewModel)
-            Divider()
+            // No divider: the active tab merges into the terminal surface; inactive tabs draw their own hairline.
+            TerminalTabBarView(viewModel: viewModel, branch: branch)
             ZStack {
                 ForEach(viewModel.tabs) { tab in
                     let isSelected = tab.id == viewModel.selectedTabID

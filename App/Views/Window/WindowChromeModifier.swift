@@ -1,0 +1,33 @@
+import SwiftUI
+
+/// The single place that decides how the window's title bar and toolbar look (round 3, Option A: no title band):
+/// the hidden title (still set, for the Window menu, Mission Control and VoiceOver), the empty toolbar, toolbar
+/// visibility, the title-bar style (`WindowChromeConfigurator`) and the traffic-light geometry it publishes as
+/// `\.titlebarGeometry`. Apply it once to the window content (`RootView`); the scene-level toolbar style is
+/// `Scene.windowChromeToolbarStyle()`. Changing the chrome means changing only `App/Views/Window/`.
+struct WindowChromeModifier: ViewModifier {
+    let chrome: WindowChrome
+    let title: String
+    @State private var geometry = TitlebarGeometry.measuredDefault
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.titlebarGeometry, geometry)
+            .background {
+                WindowChromeConfigurator(chrome: chrome) { measured in
+                    if measured != geometry {
+                        geometry = measured
+                    }
+                }
+            }
+            .navigationTitle(title)
+            .toolbar(chrome == .welcome ? .hidden : .automatic, for: .windowToolbar)
+    }
+}
+
+extension View {
+    /// Applies `WindowChromeModifier`.
+    func windowChrome(_ chrome: WindowChrome, title: String) -> some View {
+        modifier(WindowChromeModifier(chrome: chrome, title: title))
+    }
+}

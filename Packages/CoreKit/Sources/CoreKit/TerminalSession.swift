@@ -17,4 +17,7 @@ public protocol TerminalSession: AnyObject {
     func start() throws(TerminalError)
     /// Ends the shell. Does nothing before `start()` or after the process has ended.
     func terminate()
+    /// Applies `theme` to the session's view now (e.g. after the system appearance changed). Text already on
+    /// screen is redrawn with the new colors.
+    func apply(theme: TerminalTheme)
 }

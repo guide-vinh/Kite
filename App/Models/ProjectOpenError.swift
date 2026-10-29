@@ -10,9 +10,15 @@ enum ProjectOpenError: Error, LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case let .notFound(path):
-            String(format: String(localized: "error.project.notFound"), Self.displayPath(path))
+            String(
+                localized: "error.project.notFound",
+                defaultValue: "The folder “\(Self.displayPath(path))” could not be found."
+            )
         case let .notADirectory(path):
-            String(format: String(localized: "error.project.notADirectory"), Self.displayPath(path))
+            String(
+                localized: "error.project.notADirectory",
+                defaultValue: "“\(Self.displayPath(path))” is not a folder."
+            )
         }
     }
 

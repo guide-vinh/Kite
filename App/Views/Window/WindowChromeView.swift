@@ -1,0 +1,73 @@
+import AppKit
+
+/// An invisible view that applies a `WindowChrome` to the window it is in and reports the window's traffic-light
+/// geometry.
+///
+/// The scene is a single `Window` whose content switches between Welcome and a workspace, and `.windowStyle` is
+/// fixed per scene, so the title bar is switched here. Both looks use full-size content with a hidden, transparent
+/// title (no title band): Welcome hides the toolbar (`WindowChromeModifier`), the workspace keeps an empty
+/// `.unifiedCompact` toolbar so the traffic lights sit at their standard position. `window.title` is left alone (the
+/// SwiftUI navigation title sets it), so the Window menu, Mission Control and VoiceOver still get the project name.
+final class WindowChromeView: NSView {
+    var chrome: WindowChrome = .workspace {
+        didSet {
+            if chrome != oldValue {
+                apply()
+            }
+        }
+    }
+
+    /// Called with the window's traffic-light geometry whenever it is first known or changes.
+    var onGeometryChange: ((TitlebarGeometry) -> Void)?
+    private var reportedGeometry: TitlebarGeometry?
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        apply()
+    }
+
+    override func layout() {
+        super.layout()
+        apply() // SwiftUI's toolbar bridging may reset the title bar after a change (e.g. hiding the toolbar).
+    }
+
+    /// Reports the window's geometry if it differs from the last report.
+    func reportGeometry() {
+        guard let window, let geometry = TitlebarGeometry(window: window), geometry != reportedGeometry else {
+            return // Not in a window yet, no title bar, or unchanged.
+        }
+        reportedGeometry = geometry
+        onGeometryChange?(geometry)
+    }
+
+    /// Applies `chrome` to the window. Idempotent: only properties that differ are set, so it is cheap to call on
+    /// every update and layout pass.
+    func apply() {
+        guard let window else {
+            return // Not in a window yet; `viewDidMoveToWindow` applies it.
+        }
+        if !window.styleMask.contains(.fullSizeContentView) {
+            window.styleMask.insert(.fullSizeContentView)
+        }
+        if window.titleVisibility != .hidden {
+            window.titleVisibility = .hidden
+        }
+        if !window.titlebarAppearsTransparent {
+            window.titlebarAppearsTransparent = true
+        }
+        if chrome == .workspace {
+            applyCompactToolbar(to: window)
+        }
+        reportGeometry()
+    }
+
+    private func applyCompactToolbar(to window: NSWindow) {
+        if window.toolbar == nil {
+            window.toolbar = NSToolbar() // Empty: it only places the traffic lights (SwiftUI may vend its own).
+        }
+        if window.toolbarStyle != .unifiedCompact {
+            window.toolbarStyle = .unifiedCompact
+            window.layoutIfNeeded() // So the reported geometry is the compact row's.
+        }
+    }
+}

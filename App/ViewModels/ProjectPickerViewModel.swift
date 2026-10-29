@@ -54,11 +54,25 @@ final class ProjectPickerViewModel {
     }
 
     var welcomeTitle: String {
-        String(format: String(localized: "welcome.title"), appName)
+        String(localized: "welcome.title", defaultValue: "Welcome to \(appName)")
     }
 
     var errorMessage: String? {
         error?.errorDescription
+    }
+
+    /// The one error banner of the window: the last open failure first, otherwise the open workspace's error.
+    var bannerMessage: String? {
+        errorMessage ?? workspace?.errorMessage
+    }
+
+    /// Dismisses the message `bannerMessage` currently shows.
+    func dismissBanner() {
+        if error != nil {
+            dismissError()
+        } else {
+            workspace?.dismissError()
+        }
     }
 
     var hasRecentProjects: Bool {

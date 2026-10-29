@@ -1,0 +1,79 @@
+import AppKit
+import CoreKit
+import Foundation
+@testable import Kite
+import SwiftTerm
+import TerminalKit
+
+/// Snapshot-only: tabs whose views are REAL SwiftTerm views (from `SwiftTermSessionProvider`, never started, so no
+/// shell runs) wrapped in `FakeTerminalSession`s. Themes reach the real view through `apply(theme:)` (from the
+/// tab's configuration and on appearance change); sample ANSI
+/// output is fed through SwiftTerm's public `feed(text:)` once the views are sized in the window.
+@MainActor
+final class SampleTerminalOutput {
+    private(set) var realSessions: [any TerminalSession] = []
+    private var fakes: [FakeTerminalSession] = []
+    private let provider = SwiftTermSessionProvider(loggerFactory: LoggerFactory(subsystem: "KiteSnapshots"))
+
+    /// One fake session per title, each showing a real (unstarted) SwiftTerm view.
+    func sessions(titles: [String]) -> [FakeTerminalSession] {
+        titles.map { title in
+            let real = provider.makeSession(configuration: Self.configuration)
+            realSessions.append(real)
+            let fake = FakeTerminalSession(title: title, view: real.view)
+            fake.onApplyTheme = { theme in real.apply(theme: theme) }
+            fakes.append(fake)
+            return fake
+        }
+    }
+
+    /// Installs the theme each tab was configured with (as `SwiftTermSession` does at creation from its
+    /// configuration), then writes the sample into every real view (call after the window has laid them out).
+    func feedSample() {
+        for (fake, real) in zip(fakes, realSessions) {
+            if let theme = fake.configuration?.theme {
+                real.apply(theme: theme)
+            }
+            (real.view as? TerminalView)?.feed(text: Self.sample)
+        }
+    }
+
+    private static let configuration = TerminalConfiguration(
+        workingDirectory: FileManager.default.temporaryDirectory,
+        shellEnvironment: ShellEnvironment(shell: nil, variables: [:], source: .loginShell),
+        fontName: NSFont.monospacedSystemFont(ofSize: Layout.terminalDefaultFontSize, weight: .regular).fontName,
+        fontSize: Layout.terminalDefaultFontSize
+    )
+
+    private static let esc = "\u{1B}["
+
+    private static func sgr(_ code: String, _ text: String) -> String {
+        "\(esc)\(code)m\(text)\(esc)0m"
+    }
+
+    /// Typical session output: prompt, `git status`, `ls --color`, a test run, all 16 colors, bold and dim.
+    static var sample: String {
+        let names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"]
+        let normal = names.enumerated().map { sgr("\(30 + $0.offset)", $0.element) }.joined(separator: " ")
+        let bright = names.enumerated().map { sgr("\(90 + $0.offset)", "br\($0.element)") }.joined(separator: " ")
+        let lines = [
+            sgr("1;32", "user@mac") + " " + sgr("1;34", "~/Developer/Kite") + " " + sgr("33", "(main ↑2)")
+                + " % git status -s",
+            sgr("32", " M") + " App/Views/FileTreeRowView.swift",
+            sgr("32", "A ") + " App/Constants/TerminalPalette.swift",
+            sgr("31", "??") + " docs/notes.md",
+            "% ls",
+            sgr("1;34", "App") + "  " + sgr("1;34", "Packages") + "  " + sgr("32", "Makefile") + "  project.yml  "
+                + sgr("35", "Kite.xcodeproj"),
+            "% make test",
+            sgr("32", "✔") + " Test run with 247 tests passed " + sgr("2", "(dim: after 6.9 seconds)"),
+            sgr("33", "warning:") + " 0 warning lines · " + sgr("31", "error:") + " none · " + sgr("36", "info:") +
+                " ok",
+            normal,
+            bright,
+            sgr("1", "bold default") + "  " + sgr("2", "dim default (SGR 2)") + "  " + sgr("7", " inverse "),
+            "% ",
+        ]
+        return lines.joined(separator: "\r\n")
+    }
+}

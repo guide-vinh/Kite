@@ -7,9 +7,9 @@ struct WorkspaceMainView: View {
     var body: some View {
         switch viewModel.detail.content {
         case .none:
-            ProjectSummaryView(name: viewModel.projectName, path: viewModel.projectPath)
+            ProjectSummaryView(project: viewModel.project, icons: viewModel.icons)
         case let .item(detail):
-            FileDetailView(detail: detail)
+            FileDetailView(detail: detail, icons: viewModel.icons)
         }
     }
 }
