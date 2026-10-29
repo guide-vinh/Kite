@@ -1,0 +1,260 @@
+# 05 — UI states (as built, Phase 1)
+
+Spec version 1.0 (Phase 1), 2026-10-29. Every state below is derived from the view models and views in `App/`
+(state enums and view conditionals); the file/type named for each state is where the behaviour lives. Quoted text is
+the English value from the string catalogs (`App/Resources/Localizable.xcstrings`, `Workspace.xcstrings`,
+`Terminal.xcstrings`); every key also has a Vietnamese value.
+
+> **Layout-agnostic.** This file describes *behaviour* — what is shown, when, which actions are available and what
+> each action leads to — not pixels, colours or positions. A visual redesign is in progress in pen.app
+> (`design/kite-ui.pen`; its review will be `docs/slp/reviews/design-ui.md` when it lands). A redesign may move or
+> restyle anything here, but must keep these states and transitions unless the spec is changed.
+
+## 1. Window and top-level states
+
+One window (`Window` scene, id `main`, `App/KiteApp.swift`). `RootView` shows **Welcome** when
+`ProjectPickerViewModel.workspace == nil`, otherwise **Workspace**. The window title is the open project's folder
+name, or the app name when no project is open (`ProjectPickerViewModel.windowTitle`). Minimum window size:
+`Layout.windowMinWidth` × `Layout.windowMinHeight`.
+
+```mermaid
+stateDiagram-v2
+    state "Launching - restore last project" as Launching
+    state "Welcome" as Welcome
+    state "Workspace" as Workspace
+    [*] --> Launching
+    Launching --> Workspace : last project still exists
+    Launching --> Welcome : no last project, or it is missing, or running under tests
+    Welcome --> Workspace : open succeeds
+    Welcome --> Welcome : open fails - error banner
+    Workspace --> Workspace : another project opened - old workspace closed
+    Workspace --> Workspace : open fails - error banner, workspace kept
+```
+
+| Trigger | Behaviour | Source |
+|---|---|---|
+| Launch | `restoreLastProject()` runs once: if `projects.lastOpened` is still a directory it opens silently; otherwise the welcome screen shows, **with no error**. Disabled under tests (`KITE_UNDER_TEST=1`). Then the recents' availability is re-checked. | `ProjectPickerViewModel.restoreLastProject` |
+| File > Open Folder… (⌘O) or welcome button | Non-modal folder panel (prompt "Open", message "Choose a project folder"). Cancel changes nothing. | `openFolderFromPicker`, `OpenPanelFolderPicker` |
+| A folder is chosen / a recent is clicked | Validated off the main thread. Success: the previous workspace is closed (pane sizes saved, all its terminal shells ended), a new workspace opens, the folder becomes the last-opened project and moves to the top of recents (max `Limits.maxRecentProjects` = 10). Failure: the error banner shows and nothing else changes. | `open(_:)`, `didOpen(_:)` |
+| App quits | The workspace saves pane sizes and ends every shell. | `WorkspaceView` (`willTerminateNotification`) → `WorkspaceViewModel.close()` |
+
+## 2. Error banner
+
+A single dismissible banner over the top of the window content (`RootView`, `ErrorBannerView`): an error icon, the
+localized message (selectable text) and a "Dismiss" button.
+
+| Rule | Detail |
+|---|---|
+| Sources | (1) Project open failures (`ProjectPickerViewModel.error`). (2) The open workspace's error slot (`WorkspaceErrorReporter`): tree listing, `.gitignore` check, git status, file details, file watcher. |
+| Priority | A project-open error is shown in preference to a workspace error; only one banner is visible. |
+| Replacement | Each slot holds one message; the latest report replaces the previous one. |
+| Clearing | "Dismiss" clears that slot. A successful project open clears the open error. |
+| Messages (open errors) | "The folder “%@” could not be found." · "“%@” is not a folder." (path abbreviated with `~`). |
+| Not an error | Restore-on-launch failure; a loaded subfolder that disappears; the folder not being a git repository. |
+
+## 3. Welcome screen
+
+`WelcomeView`, `RecentProjectsListView`. Shown when no project is open.
+
+| Element | Behaviour |
+|---|---|
+| Header | App icon, "Welcome to <app name>", "Open a folder to start working." |
+| "Open Folder…" button | Same as ⌘O. |
+| "Recent Projects" | Section heading, always shown. |
+
+| State | Shown | Actions |
+|---|---|---|
+| **No recents** | "No recent projects". | Open Folder…. In File > Open Recent, "Clear Recent Projects" is disabled. |
+| **With recents** | A scrolling list (max height `Layout.recentsMaxHeight`), most recent first. Each row: folder name, abbreviated path, folder icon. | Click opens the project. Context menu "Remove from Recent Projects" removes it (persisted). |
+| **Recent folder missing** | Row stays in the list, dimmed (`Layout.unavailableOpacity`), with a "missing folder" icon and the caption "Folder not found". | Row is disabled (cannot be opened); can still be removed. In File > Open Recent the same item is disabled. |
+
+Availability is re-checked when the welcome screen appears and whenever the recents list changes; until the first
+check completes, every recent is treated as available. File > Open Recent lists the same items by name, then
+"Clear Recent Projects" (empties the list, persisted).
+
+## 4. Workspace
+
+`WorkspaceView` → `WorkspaceSplitView` (nested `NSSplitView`s): **sidebar** on the left; on the right, the **main
+area** above the **bottom panel** (terminal). On appearance the workspace starts once
+(`WorkspaceViewModel.start()`): it starts the file watcher, lists the project root, and connects git when the shell
+environment is ready — concurrently.
+
+| Behaviour | Detail | Source |
+|---|---|---|
+| Pane sizes | Sidebar width and bottom panel height come from settings (`layout.sidebarWidth`, `layout.bottomPanelHeight`), clamped to `Layout` min/max; dragging updates them and writes them after `Timing.layoutSaveDebounce` idle, or immediately when the workspace disappears / the app quits / another project opens. The main area keeps `Layout.mainAreaMinWidth` / `mainAreaMinHeight` and absorbs window resizes. | `WorkspaceLayoutViewModel`, `WorkspaceSplitCoordinator` |
+| App becomes active | The git panel refreshes. | `WorkspaceViewModel.applicationDidBecomeActive` |
+| Watcher could not start | Banner with the watcher error; the tree works without live updates. | `WorkspaceViewModel.startWatching` |
+
+### 4.1 Sidebar
+
+`SidebarView`: a segmented control "Files" / "Changes" switches between the file tree and the git panel. The Changes
+label shows "Changes (N)" when the git panel shows N > 0 changed files (distinct paths), else "Changes". The
+selected segment starts at Files for each workspace and is not persisted.
+
+### 4.2 File tree ("Files")
+
+`FileTreeView`, `FileTreeOptionsBar`, `FileTreeRowView`, `FileTreeViewModel`.
+
+| State | Condition | Shown |
+|---|---|---|
+| **Not yet listed** | Root listing has not completed (`isRootLoaded == false`). | Options row and an empty list. There is no spinner or "loading" text. |
+| **Empty folder** | Root listed and no visible rows. | "This folder is empty." |
+| **Rows** | Root listed with entries. | Flat list of visible rows: indent per depth, a disclosure chevron for expandable folders, an icon (symlink, package, folder or file) and the name. Order comes from the lister: folders first, then Finder-like name order. |
+| **Listing error** | A listing fails. | Banner with the `FileSystemError` message. For the root, the tree keeps whatever it showed before (an empty list if the root was never listed — not the empty-folder text). For a subfolder, its loaded children and expansion are dropped (it shows collapsed). A loaded subfolder that no longer exists (`notFound`) is dropped silently, no banner. |
+| **Ignore check error** | `.gitignore` filtering fails for a folder. | Banner; that folder is shown unfiltered. |
+
+| Action | Effect |
+|---|---|
+| Click a chevron | Expands (lists the folder the first time only) or collapses. Collapsing keeps the children, so re-expanding does not list again. Symlinks and packages (e.g. `.app`) never expand. |
+| Select a row | Main area shows that item's details (§4.4). |
+| View Options menu → "Show Hidden Files" | Persisted (`fileTree.showHiddenFiles`, default off); every loaded folder is listed again, expansion kept. |
+| View Options menu → "Respect .gitignore" | Persisted (`fileTree.respectGitignore`, default on); every loaded folder is listed again. **Disabled** until a repository root is known (not a repository / git unavailable → disabled, no filtering). |
+| File system change | Only loaded folders named by the event are listed again (all loaded folders when a rescan is required). Removed subfolders drop their state. Newer listings of a folder always win over older ones. |
+
+### 4.3 Git panel ("Changes")
+
+`GitPanelView`, `GitPanelHeaderView`, `GitChangeRowView`, `GitPanelViewModel`, state enum `GitPanelState`
+(`App/Models/GitPanelState.swift`). The panel is **read-only**: no stage, discard, commit or refresh actions exist.
+Header text is selectable.
+
+```mermaid
+stateDiagram-v2
+    state "Waiting for environment" as Waiting
+    state "Loading" as Loading
+    state "Ready - last good status" as Ready
+    state "Not a repository" as NotRepo
+    state "Unavailable" as Unavailable
+    [*] --> Waiting
+    Waiting --> Loading : shell environment ready, git services attached
+    Loading --> Ready : status read
+    Loading --> NotRepo : notARepository
+    Loading --> Unavailable : any other GitError - banner
+    Ready --> Ready : refresh succeeds, or fails - banner, last status kept
+    Ready --> NotRepo : notARepository
+    NotRepo --> Ready : status read
+    NotRepo --> Unavailable : any other GitError - banner
+    Unavailable --> Ready : status read
+    Unavailable --> NotRepo : notARepository
+```
+
+| State | Shown |
+|---|---|
+| **Waiting for environment** / **Loading** | Small spinner and "Reading git status…" (both look the same). |
+| **Not a repository** | Empty state "Not a git repository" — "This folder is not inside a git repository, so there are no changes to show." No banner. |
+| **Unavailable** | Empty state "Git status unavailable" — "Git status could not be read. The error is shown above." The banner carries the `GitError` message (e.g. git not found, timeout, non-zero exit, parse failure). |
+| **Ready — header** | Branch line plus, when present, ahead/behind and an operation notice (see below). |
+| **Ready — clean** | Header, then empty state "No changes" — "The working tree matches the last commit." |
+| **Ready — changes** | Header, then sections in this order, empty ones omitted: "Conflicted", "Staged", "Changes" (unstaged), "Untracked". Each row: repository-relative path (renames/copies as "original → path", truncated at the head, full path in the tooltip) and a status label ("Modified", "Added", "Deleted", "Renamed", "Copied", "Type changed", "Conflicted", "Untracked", …). A file both staged and modified appears in both sections. |
+
+Header variants (`GitStatusPresentation`):
+
+| Repository state | Branch line | Extra |
+|---|---|---|
+| On a branch | Branch name | "↑ahead ↓behind" only when an upstream is configured. |
+| Detached HEAD | "Detached at <first 7 hex digits>" (`Limits.shortObjectIDLength`) | — |
+| Unborn branch (no commits yet) | "<branch> — No commits yet" | — |
+| No branch headers reported | "Unknown branch" | — |
+| Merge in progress | (as above) | Notice "Merge in progress". |
+| Rebase in progress | (as above) | Notice "Rebase in progress". |
+
+Refresh triggers: git attached (first read), every file system event in the project, the app becoming active.
+Refreshes are coalesced: one in flight, at most one follow-up. When a refresh reports a different repository root
+(or none), the tree's `.gitignore` context is updated.
+
+### 4.4 Main area
+
+`WorkspaceMainView`, `FileDetailViewModel`, state enum `FileDetailContent`.
+
+| State | Condition | Shown |
+|---|---|---|
+| **Project summary** | Nothing selected (`.none`). | Project folder name and full path (selectable). |
+| **File details** | A file is selected (`.item`). | File icon, name, full path, "Size" (locale-formatted byte count) and "Modified" (when the file system reports a date). |
+| **Folder details** | A folder is selected. | Folder icon, name, full path, "Kind: Folder", "Modified" when available. |
+| **Details error** | Reading the attributes fails. | Banner "The details of “%@” could not be read."; the main area returns to the project summary. |
+
+A newer selection always wins: a slow read for an older selection is discarded. No file content is shown (the editor
+is not part of Phase 1).
+
+## 5. Terminal (bottom panel)
+
+`TerminalPanelView`, `TerminalTabBarView`, `TerminalTabButton`, `TerminalTabContentView`, `TerminalHostView`,
+`TerminalTabsViewModel`, `TerminalTab`. One panel per workspace.
+
+### 5.1 Panel states
+
+```mermaid
+stateDiagram-v2
+    state "Environment loading" as EnvLoading
+    state "Tabs" as Tabs
+    state "No tabs" as NoTabs
+    [*] --> EnvLoading
+    EnvLoading --> Tabs : environment ready - first tab opens once
+    Tabs --> NoTabs : last tab closed
+    NoTabs --> Tabs : New Tab button or Cmd-T
+    Tabs --> Tabs : new tab, close tab, select tab
+```
+
+| State | Condition | Shown | Actions |
+|---|---|---|---|
+| **Environment loading** | `ShellEnvironmentLoader.state == .loading` | Spinner and "Loading your shell environment…". | ⌘T disabled. |
+| **Tabs** | Environment ready, ≥ 1 tab | Tab bar (each tab: title + close button; "New Tab" + button at the end; selected tab highlighted) over the selected tab's content. All tabs stay alive; switching never recreates a session. | Click a tab to select; close button closes it; + / ⌘T opens a tab at the end and selects it. |
+| **No tabs** | Environment ready, every tab closed | Empty state "No Terminal Tabs" — "Open a new tab to start your shell in this project." and a "New Tab" button. | "New Tab" / ⌘T. |
+| **Fallback notice** (overlay row, any state) | The environment's source is `.fallback` and the notice was not dismissed in this workspace | Info icon and "Your login shell environment could not be loaded, so the terminal uses the app's environment. Some tools may be missing from PATH." with a dismiss button. Non-blocking: tabs still work. | Dismiss (per workspace; it shows again in the next opened project). |
+
+Closing a tab ends its shell; if it was selected, the tab now at the same position (or the new last tab) is selected.
+
+### 5.2 Tab states
+
+```mermaid
+stateDiagram-v2
+    state "Running" as Running
+    state "Exited" as Exited
+    state "Start error" as StartError
+    [*] --> Running : session started
+    [*] --> StartError : no usable shell, unsupported view, or start throws
+    Running --> Exited : shell ends - code, signal or unknown
+    Exited --> Running : Restart
+    StartError --> Running : Try Again succeeds
+    StartError --> StartError : Try Again fails
+    Running --> [*] : tab closed - shell terminated
+    Exited --> [*] : tab closed
+    StartError --> [*] : tab closed
+```
+
+| State | Shown | Actions |
+|---|---|---|
+| **Running** | The live terminal (login shell in the project root, resolved environment, font from settings `terminal.fontName` / `terminal.fontSize`; system monospaced font when no name is set). The tab title follows the shell's window title (OSC 0/2), initially the shell's name. When the tab becomes visible, keyboard focus moves into the terminal. Resizing the panel resizes the terminal. | Typing; Edit > Copy / Paste / Select All through the responder chain; ⌘W closes the tab while the terminal has focus. |
+| **Exited** | The terminal output stays; a bar below it reads "Process exited with code N." / "Process was terminated by signal N." / "Process ended with an unknown status." with a "Restart" button. | Restart starts a new shell in the same tab (same position); close. |
+| **Start error** | Instead of a terminal: "Terminal Unavailable", the error message (selectable) and "Try Again". Title falls back to "Terminal". | Try Again (same as Restart); close. |
+
+Start error messages (`TerminalError` via `TerminalPanelError`):
+
+| Cause | Message |
+|---|---|
+| No usable login shell (`ShellEnvironment.shell == nil`) | "No usable shell was found. Check the login shell set for your user account." Try Again fails the same way until the account's shell is fixed. |
+| Project folder missing | "The folder “<name>” does not exist or is not a folder." |
+| Shell could not be spawned | "Could not start the shell “<name>”." |
+| Session view not an `NSView` | "The terminal view could not be displayed." |
+
+### 5.3 Terminal menu commands
+
+`App/Commands/TerminalCommands.swift`, `CloseCommandRouter`, shortcuts from `ShortcutRegistry`.
+
+| Item | Enabled when | Effect |
+|---|---|---|
+| File > New Terminal Tab (⌘T) | A workspace is focused and its environment is ready. | Opens and selects a new tab. |
+| File > Close Tab / Close (⌘W) — one item | Label "Close Tab" while a terminal view has keyboard focus and a tab exists; otherwise "Close". Disabled when there is no key or main window (its disabled state may not refresh live; the route is re-checked at click time). | Close Tab ends the selected tab's shell; Close closes the window. |
+
+Closing the window (not the app) keeps the workspace and its shells alive until another project opens or the app
+quits (DECISIONS.md 2026-10-29, "Step 7c terminal UI accepted").
+
+> **Open point (code reading, not verified live):** `WorkspaceViewModel.start()` is one-shot (`didStart`). If the
+> window is closed and reopened, the new `WorkspaceView`'s `.task` returns at once, and the file watcher that ended
+> with the old view's task is not restarted, so the tree would no longer update live (git still refreshes when the
+> app becomes active). Raised as hypothetical in `docs/slp/reviews/07b-tree-git.md` finding 3; the 7c window-close
+> behaviour makes it reachable.
+
+## 6. Strings defined but not shown
+
+`workspace.sidebar.title`, `workspace.sidebar.empty` (Localizable) and the view `EmptyPaneView` have no call site in
+`App/` (scheduled for removal in Step 8, DECISIONS.md 2026-10-29, "Step 7b file tree + git panel accepted").
