@@ -1,6 +1,5 @@
 # Kite — developer commands (see CLAUDE.md §10).
 SHELL := /bin/bash
-.SHELLFLAGS := -o pipefail -c
 # Package versions are locked: the only lockfile is Packages/TerminalKit/Package.resolved
 # (the only kit with remote dependencies). Every build/test checks Xcode's checkout against it
 # (`verify-pins`). Updating dependencies is an explicit step (`make resolve`), never a side effect.
@@ -18,6 +17,9 @@ APP_PRODUCT    := $(DERIVED_DATA)/Build/Products/$(CONFIGURATION)/Kite.app
 LOG_DIR        := $(BUILD_DIR)/logs
 CHECK_WARNINGS := scripts/check-warnings.sh
 ALLOWED_WARNINGS := scripts/allowed-warnings.txt
+# Runs a command, tees its output to a log and exits with the command's status (make 3.81 ignores
+# .SHELLFLAGS, so a plain `cmd | tee log` recipe would always succeed).
+RUN_LOGGED     := scripts/run-logged.sh
 
 # SwiftTerm commit pinned in Packages/TerminalKit/Package.swift and the release it belongs to (`make audit`).
 SWIFTTERM_REPO    := https://github.com/migueldeicaza/SwiftTerm.git
@@ -30,7 +32,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate hooks resolve verify-pins build test run lint audit clean
+.PHONY: generate hooks resolve verify-pins build test test-gates run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -50,20 +52,22 @@ verify-pins:
 
 # Zero-warning gate: any "warning:" line outside scripts/allowed-warnings.txt fails the target.
 build: verify-pins
-	@mkdir -p $(LOG_DIR)
-	$(XCODEBUILD) build 2>&1 | tee $(LOG_DIR)/build.log
+	$(RUN_LOGGED) $(LOG_DIR)/build.log -- $(XCODEBUILD) build
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 
 test: verify-pins
-	@mkdir -p $(LOG_DIR)
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
-		swift test --package-path Packages/$$pkg --only-use-versions-from-resolved-file 2>&1 \
-			| tee $(LOG_DIR)/test-$$pkg.log || exit 1; \
+		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
+			swift test --package-path Packages/$$pkg --only-use-versions-from-resolved-file || exit 1; \
 		$(CHECK_WARNINGS) $(LOG_DIR)/test-$$pkg.log $(ALLOWED_WARNINGS) || exit 1; \
 	done
-	$(XCODEBUILD) test 2>&1 | tee $(LOG_DIR)/test-app.log
+	$(RUN_LOGGED) $(LOG_DIR)/test-app.log -- $(XCODEBUILD) test
 	$(CHECK_WARNINGS) $(LOG_DIR)/test-app.log $(ALLOWED_WARNINGS)
+
+# Slow self-test of the gate mechanism (on demand; not part of `make test`).
+test-gates:
+	scripts/test-make-gates.sh
 
 run: build
 	open $(APP_PRODUCT)
