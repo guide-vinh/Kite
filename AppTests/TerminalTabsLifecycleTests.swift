@@ -145,7 +145,7 @@ struct TerminalTabsLifecycleTests {
 
     @Test func switchingProjectsClosesTheOldWorkspace() async throws {
         await fixture.loader.load()
-        let layout = WorkspaceLayoutViewModel(store: fixture.settings, saveDebounce: .zero)
+        let workspaceFixture = WorkspaceFixture()
         let projectA = URL(filePath: "/projects/a", directoryHint: .isDirectory)
         let projectB = URL(filePath: "/projects/b", directoryHint: .isDirectory)
         let picker = ProjectPickerViewModel(
@@ -154,7 +154,11 @@ struct TerminalTabsLifecycleTests {
             validator: FakeFolderValidator(directories: [projectA, projectB], files: []),
             appName: "KiteTest",
             logger: Logger(subsystem: "kite.tests", category: "TerminalTabsLifecycleTests"),
-            makeWorkspace: { WorkspaceViewModel(project: $0, layout: layout, terminal: fixture.makeViewModel()) }
+            makeWorkspace: {
+                workspaceFixture.makeWorkspace(
+                    project: $0.url, loader: fixture.loader, terminal: fixture.makeViewModel()
+                )
+            }
         )
         await picker.open(projectA)
         let terminalA = try #require(picker.workspace?.terminal)

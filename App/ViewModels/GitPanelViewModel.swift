@@ -1,0 +1,107 @@
+import CoreKit
+import Foundation
+import Observation
+import os
+
+/// The read-only git changes panel of one project.
+///
+/// Refreshes are coalesced: at most one `status` call is in flight; any number of requests that arrive meanwhile
+/// cause exactly one follow-up refresh.
+@MainActor
+@Observable
+final class GitPanelViewModel {
+    private(set) var state: GitPanelState = .waitingForEnvironment
+
+    /// Called after each refresh whose repository root differs from the previous one (`nil`: not a repository,
+    /// or git is unavailable). The workspace forwards it to the file tree for `.gitignore` filtering.
+    @ObservationIgnored var onRepositoryRootChange: (@MainActor (URL?) async -> Void)?
+
+    @ObservationIgnored private let projectRoot: URL
+    @ObservationIgnored private let errors: WorkspaceErrorReporter
+    @ObservationIgnored private let logger: Logger
+    @ObservationIgnored private var service: (any GitService)?
+    @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    @ObservationIgnored private var needsFollowUp = false
+    @ObservationIgnored private var repositoryRoot: URL?
+    @ObservationIgnored private var hasReportedRoot = false
+
+    init(projectRoot: URL, errors: WorkspaceErrorReporter, logger: Logger) {
+        self.projectRoot = projectRoot
+        self.errors = errors
+        self.logger = logger
+    }
+
+    /// The number of changed files for the sidebar tab title; 0 unless a status is shown.
+    var changedFileCount: Int {
+        if case let .ready(presentation) = state {
+            return presentation.changedFileCount
+        }
+        return 0
+    }
+
+    /// Git became available (the shell environment is ready): shows the loading state and reads the status.
+    func attach(_ service: any GitService) {
+        guard self.service == nil else { return }
+        self.service = service
+        state = .loading
+        requestRefresh()
+    }
+
+    /// Asks for a refresh; coalesced with any refresh in flight. Does nothing before `attach(_:)`.
+    func requestRefresh() {
+        guard service != nil else { return }
+        if refreshTask != nil {
+            needsFollowUp = true
+            return
+        }
+        refreshTask = Task { [weak self] in
+            await self?.runRefreshes()
+        }
+    }
+
+    /// Waits until no refresh is in flight or pending.
+    func waitUntilIdle() async {
+        while let refreshTask {
+            await refreshTask.value
+        }
+    }
+
+    private func runRefreshes() async {
+        repeat {
+            needsFollowUp = false
+            await refreshOnce()
+        } while needsFollowUp
+        refreshTask = nil
+    }
+
+    private func refreshOnce() async {
+        guard let service else { return }
+        let started = ContinuousClock.now
+        do throws(GitError) {
+            let status = try await service.status(at: projectRoot)
+            state = .ready(GitStatusPresentation(status: status))
+            let elapsed = (ContinuousClock.now - started).inMilliseconds
+            logger.debug("Git status refreshed in \(elapsed, format: .fixed(precision: 1), privacy: .public) ms")
+            await updateRepositoryRoot(status.root)
+        } catch .notARepository {
+            logger.info("Project folder is not a git repository")
+            state = .notARepository
+            await updateRepositoryRoot(nil)
+        } catch {
+            logger.error("Git status failed: \(String(describing: error), privacy: .private)")
+            errors.report(error)
+            if case .ready = state {
+                return // Keep showing the last good status.
+            }
+            state = .unavailable
+            await updateRepositoryRoot(nil)
+        }
+    }
+
+    private func updateRepositoryRoot(_ root: URL?) async {
+        guard !hasReportedRoot || root != repositoryRoot else { return }
+        hasReportedRoot = true
+        repositoryRoot = root
+        await onRepositoryRootChange?(root)
+    }
+}

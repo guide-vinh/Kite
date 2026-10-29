@@ -1,5 +1,7 @@
 import CoreKit
+import FileSystemKit
 import Foundation
+import GitKit
 import os
 import ProcessKit
 import TerminalKit
@@ -14,29 +16,25 @@ final class AppEnvironment {
     let projectPicker: ProjectPickerViewModel
     /// The settings store every service and view model receives. Read-only; exposed for tests.
     let settingsStore: any SettingsStore
-    /// The login-shell environment, resolved once per app run (started here) and shared by every workspace.
-    let shellEnvironment: ShellEnvironmentLoader
+    /// The login-shell environment, resolved once per app run (`start()`), shared by git and the terminal.
+    let shellEnvironmentLoader: ShellEnvironmentLoader
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
         let subsystem = bundle.bundleIdentifier ?? ProcessInfo.processInfo.processName
-        let logger = LoggerFactory(subsystem: subsystem).logger(for: .app)
-        let isUnderTest = processEnvironment[LaunchEnvironment.underTestKey] == LaunchEnvironment.enabledValue
-        if isUnderTest {
-            logger.info("Running under tests with in-memory settings; nothing is persisted")
-            settingsStore = InMemorySettingsStore(logger: logger)
-        } else {
-            // Composition root: the only place in the app that touches the process-wide defaults database.
-            // Everything else receives it through the injected `SettingsStore`.
-            settingsStore = UserDefaultsSettingsStore(defaults: UserDefaults.standard, logger: logger)
-        }
-        let store = settingsStore
         let loggerFactory = LoggerFactory(subsystem: subsystem)
-        let loader = Self.makeShellEnvironmentLoader(
-            processEnvironment: ProcessInfo.processInfo.environment,
-            loggerFactory: loggerFactory
+        let logger = loggerFactory.logger(for: .app)
+        let isUnderTest = processEnvironment[LaunchEnvironment.underTestKey] == LaunchEnvironment.enabledValue
+        let store = Self.settingsStore(isUnderTest: isUnderTest, logger: logger)
+        settingsStore = store
+        let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
+        let loader = Self.shellEnvironmentLoader(
+            runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory
         )
-        shellEnvironment = loader
+        shellEnvironmentLoader = loader
+        let services = Self.workspaceServices(
+            runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
+        )
         let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: Timing.layoutSaveDebounce)
         let sessionProvider = SwiftTermSessionProvider(loggerFactory: loggerFactory)
         self.appName = appName
@@ -48,39 +46,75 @@ final class AppEnvironment {
             logger: logger,
             restoresLastProject: !isUnderTest,
             makeWorkspace: { project in
-                let terminal = TerminalTabsViewModel(
-                    loader: loader,
-                    sessionProvider: sessionProvider,
-                    settings: store,
-                    projectRoot: project.url,
-                    logger: logger
+                WorkspaceViewModel(
+                    project: project, layout: layout, environmentLoader: loader, services: services,
+                    terminal: TerminalTabsViewModel(
+                        loader: loader, sessionProvider: sessionProvider, settings: store,
+                        projectRoot: project.url, logger: logger
+                    )
                 )
-                return WorkspaceViewModel(project: project, layout: layout, terminal: terminal)
             }
         )
-        Task {
-            await loader.load()
+    }
+
+    /// Resolves the login-shell environment once. Called from the window's `.task` at launch, so constructing
+    /// an `AppEnvironment` (e.g. in tests) never spawns the user's shell.
+    func start() async {
+        await shellEnvironmentLoader.load()
+    }
+
+    /// In-memory settings under tests (nothing is persisted), the user's defaults otherwise.
+    private static func settingsStore(isUnderTest: Bool, logger: Logger) -> any SettingsStore {
+        if isUnderTest {
+            logger.info("Running under tests with in-memory settings; nothing is persisted")
+            return InMemorySettingsStore(logger: logger)
         }
+        // Composition root: the only place in the app that touches the process-wide defaults database.
+        // Everything else receives it through the injected `SettingsStore`.
+        return UserDefaultsSettingsStore(defaults: UserDefaults.standard, logger: logger)
     }
 
     /// The real login-shell environment loader. Only the shell path and failure reasons are logged, never values.
-    ///
-    /// `processEnvironment` is the app's real environment (`$SHELL`, base variables), not the launch flags.
-    private static func makeShellEnvironmentLoader(
+    private static func shellEnvironmentLoader(
+        runner: FoundationProcessRunner,
         processEnvironment: [String: String],
         loggerFactory: LoggerFactory
     ) -> ShellEnvironmentLoader {
-        let processLogger = loggerFactory.logger(for: .processKit)
-        let provider = LoginShellEnvironmentProvider(
-            runner: FoundationProcessRunner(logger: processLogger),
+        ShellEnvironmentLoader(provider: LoginShellEnvironmentProvider(
+            runner: runner,
             shellResolver: LoginShellResolver(
                 environment: processEnvironment,
-                accountShellPath: { LoginShellResolver.accountShellPath() }
+                accountShellPath: LoginShellResolver.accountShellPath
             ),
             baseEnvironment: processEnvironment,
-            logger: processLogger
+            logger: loggerFactory.logger(for: .processKit)
+        ))
+    }
+
+    private static func workspaceServices(
+        runner: FoundationProcessRunner,
+        store: any SettingsStore,
+        loggerFactory: LoggerFactory,
+        logger: Logger
+    ) -> WorkspaceServices {
+        let locator = PathExecutableLocator()
+        return WorkspaceServices(
+            lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
+            watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
+            fileInfo: FileManagerFileInfoProvider(),
+            settings: store,
+            makeGitServices: { environment in
+                GitServices(
+                    status: CLIGitService(
+                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+                    ),
+                    ignore: CLIIgnoreChecker(
+                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+                    )
+                )
+            },
+            logger: logger
         )
-        return ShellEnvironmentLoader(provider: provider)
     }
 
     /// The user-visible app name from the bundle (display name, then bundle name, then process name).

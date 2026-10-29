@@ -12,6 +12,10 @@ struct RootView: View {
                     ErrorBannerView(message: message) {
                         viewModel.dismissError()
                     }
+                } else if let workspace = viewModel.workspace, let message = workspace.errorMessage {
+                    ErrorBannerView(message: message) {
+                        workspace.dismissError()
+                    }
                 }
             }
             .navigationTitle(viewModel.windowTitle)

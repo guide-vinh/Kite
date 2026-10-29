@@ -16,7 +16,7 @@ struct TerminalTabsViewModelTests {
         let viewModel = fixture.makeViewModel()
         let activation = Task { await viewModel.activate() }
         let loading = Task { await fixture.loader.load() }
-        #expect(await waitUntil { await fixture.environmentProvider.resolveCount == 1 })
+        #expect(await waitUntil { await fixture.environmentProvider.callCount == 1 })
         #expect(viewModel.isLoading)
         #expect(viewModel.tabs.isEmpty)
         #expect(!viewModel.canCreateTab)

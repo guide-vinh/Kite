@@ -7,19 +7,21 @@ struct WorkspaceView: View {
 
     var body: some View {
         WorkspaceSplitView(layout: viewModel.layout) {
-            EmptyPaneView(
-                title: "workspace.sidebar.title",
-                message: "workspace.sidebar.empty",
-                systemImage: SymbolName.sidebar
-            )
+            SidebarView(viewModel: viewModel)
         } main: {
-            ProjectSummaryView(name: viewModel.projectName, path: viewModel.projectPath)
+            WorkspaceMainView(viewModel: viewModel)
         } bottom: {
             TerminalPanelView(viewModel: viewModel.terminal)
         }
         .focusedSceneValue(\.terminalTabs, viewModel.terminal)
+        .task {
+            await viewModel.start()
+        }
         .onDisappear {
             viewModel.saveLayout()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            viewModel.applicationDidBecomeActive()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
             viewModel.close()

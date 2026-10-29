@@ -1,0 +1,66 @@
+import CoreKit
+import FileSystemKit
+import Foundation
+import GitKit
+@testable import Kite
+import os
+import ProcessKit
+
+/// A workspace wired to the REAL kits (FSEvents watcher, FileManager lister, git CLI) over a temporary repository.
+@MainActor
+struct LiveWorkspace {
+    let workspace: WorkspaceViewModel
+    let store = FakeSettingsStore()
+
+    init(repository: TemporaryGitRepository, loggerFactory: LoggerFactory) {
+        let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
+        let locator = PathExecutableLocator()
+        let services = WorkspaceServices(
+            lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
+            watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
+            fileInfo: FileManagerFileInfoProvider(),
+            settings: store,
+            makeGitServices: { environment in
+                GitServices(
+                    status: CLIGitService(
+                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+                    ),
+                    ignore: CLIIgnoreChecker(
+                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+                    )
+                )
+            },
+            logger: loggerFactory.logger(for: .app)
+        )
+        let loader = ShellEnvironmentLoader(provider: FakeShellEnvironmentProvider(environment: repository.environment))
+        workspace = WorkspaceViewModel(
+            project: Project(url: repository.root),
+            layout: WorkspaceLayoutViewModel(store: store, saveDebounce: .zero),
+            environmentLoader: loader,
+            services: services,
+            terminal: TerminalTabsViewModel(
+                loader: loader, sessionProvider: FakeTerminalSessionProvider(), settings: store,
+                projectRoot: repository.root, logger: loggerFactory.logger(for: .app)
+            )
+        )
+    }
+
+    /// Names of the root folder's visible rows.
+    var rootNames: Set<String> {
+        Set(workspace.tree.rows.filter { $0.depth == 0 }.map(\.node.name))
+    }
+
+    /// Paths in the git panel's Untracked section (empty unless a status is shown).
+    var untrackedPaths: Set<String> {
+        guard case let .ready(presentation) = workspace.git.state else { return [] }
+        let untracked = presentation.sections.first { $0.kind == .untracked }
+        return Set(untracked?.rows.map(\.path) ?? [])
+    }
+
+    var hasStatus: Bool {
+        if case .ready = workspace.git.state {
+            return true
+        }
+        return false
+    }
+}

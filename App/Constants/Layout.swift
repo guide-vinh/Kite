@@ -107,4 +107,30 @@ enum Layout {
     static let bannerTintOpacity: Double = 0.15
     /// Maximum width of the error banner.
     static let bannerMaxWidth: CGFloat = 640
+
+    // MARK: Sidebar
+
+    /// Padding around the sidebar's tab picker and the tree's options row.
+    static let sidebarControlPadding: CGFloat = 8
+    /// Horizontal indent of one tree level.
+    static let treeIndentPerLevel: CGFloat = 14
+    /// Width reserved for the disclosure chevron of a tree row (leaf rows keep the same space empty).
+    static let treeDisclosureWidth: CGFloat = 12
+    /// Spacing between the chevron, icon and name of a tree row.
+    static let treeRowSpacing: CGFloat = 4
+    /// Spacing between the lines of the git panel header.
+    static let gitHeaderSpacing: CGFloat = 4
+    /// Spacing between items on one line of the git panel header.
+    static let gitHeaderItemSpacing: CGFloat = 8
+    /// Spacing between the path and the status label of a git change row.
+    static let gitRowSpacing: CGFloat = 6
+    /// Spacing between the spinner and the text of a loading state.
+    static let loadingSpacing: CGFloat = 8
+
+    // MARK: File details
+
+    /// Spacing between the rows of the file details.
+    static let fileDetailSpacing: CGFloat = 8
+    /// Size of the icon at the top of the file details.
+    static let fileDetailIconSize: CGFloat = 40
 }
