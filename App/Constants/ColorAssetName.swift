@@ -1,8 +1,6 @@
 /// Names of the colors in `Assets.xcassets` (identifiers, not user-facing text). The one place that spells them;
 /// views use `Palette`, never these names.
 enum ColorAssetName: String, Sendable, CaseIterable {
-    case statusModifiedBadge = "StatusModifiedBadge"
-    case statusModifiedText = "StatusModifiedText"
     case statusAddedBadge = "StatusAddedBadge"
     case statusAddedText = "StatusAddedText"
     case statusDeletedBadge = "StatusDeletedBadge"
@@ -23,24 +21,53 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     case errorBannerBorder = "ErrorBannerBorder"
     /// The terminal's fallback-environment notice.
     case noticeBackground = "NoticeBackground"
-    case gitOperationBannerBackground = "GitOperationBannerBackground"
-    case gitOperationBannerBorder = "GitOperationBannerBorder"
-    /// Text and icon of the merge/rebase banner.
-    case gitOperationText = "GitOperationText"
     /// The dot before a running terminal tab's title (a green dark enough for 3:1 on the bars in light mode).
     case runningIndicator = "RunningIndicator"
     /// Secondary text: `secondaryLabelColor` is 3.95:1 on white in light mode on macOS 27, below WCAG 4.5:1.
     case secondaryLabel = "SecondaryLabel"
-    /// The Kite accent; also the app's global accent (`project.yml`). Light #1877D2; dark #399EEF (the design's
-    /// #4AA6F0 darkened minimally, same hue, so white on the native selection derived from it reaches 4.5:1).
+    /// The Kite accent; also the app's global accent (`project.yml`). Kite Sky blue (asset values). Not a text
+    /// fill colour: white on the dark accent is 2.6:1 (selections and buttons use `selectionFill`).
     case accentColor = "AccentColor"
-    /// Fill of the prominent (primary) button: the design's KiteSelection (#1877D2 / #1F6CC0). White on the dark
+    /// Fill of the prominent (primary) button: the design's SelectionFill solid. White on the dark
     /// accent is below 4.5:1, so the button cannot use the accent itself.
     case primaryButtonFill = "PrimaryButtonFill"
     /// The 1 pt vertical guide per ancestor level in the file tree (non-text decoration).
     case treeIndentGuide = "TreeIndentGuide"
 
-    // MARK: Terminal theme (Kite Light / Kite Dark; read by `KiteTheme.terminalTheme(for:)`)
+    // MARK: Kite Sky surfaces and text (round 4, direction B)
+
+    /// Primary text (ink navy / pale sky).
+    case label = "Label"
+    /// Hairlines and pane dividers.
+    case separator = "Separator"
+    /// The tint layer over the sidebar material (`Palette.sidebarTintOpacity`).
+    case sidebarTint = "SidebarTint"
+    /// Main area (warm white / night).
+    case contentBackground = "ContentBackground"
+    /// Cards (Get Info) and raised rows.
+    case cardBackground = "CardBackground"
+    /// The terminal tab strip.
+    case tabStripBackground = "TabStripBackground"
+    /// Focused row selection (white text 4.5:1 or more).
+    case selectionFill = "SelectionFill"
+    /// Row selection while the list is not focused (1.6:1 or more against the sidebar; label text on it).
+    case selectionUnfocused = "SelectionUnfocused"
+    /// The accent used as text (branch name).
+    case accentText = "AccentText"
+    /// Soft accent fill (branch chip, hover).
+    case accentSoft = "AccentSoft"
+    /// Sun amber fill: Modified badge, ↑↓ chip, merge/rebase banner.
+    case sunFill = "SunFill"
+    /// Sun amber text: Modified letter, ↑↓ chip, merge/rebase banner, "Folder not found".
+    case sunText = "SunText"
+    /// The merge/rebase banner's 1 pt stroke.
+    case sunStroke = "SunStroke"
+    /// Top of the Welcome brand column gradient.
+    case heroTop = "HeroTop"
+    /// Bottom of the Welcome brand column gradient.
+    case heroBottom = "HeroBottom"
+
+    // MARK: Terminal theme (Kite Sky / Kite Night; read by `KiteTheme.terminalTheme(for:)`)
 
     case terminalForeground = "TerminalForeground"
     /// Also the surface around the terminal view and the active tab.

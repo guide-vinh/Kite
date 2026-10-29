@@ -48,6 +48,6 @@ struct UIContrastGuardTests {
         }
         lines += TerminalContrastPairs.minimumLines()
         try (lines.joined(separator: "\n") + "\n")
-            .write(to: directory.appending(path: "f-contrast-table.md"), atomically: true, encoding: .utf8)
+            .write(to: directory.appending(path: "g-contrast-table.md"), atomically: true, encoding: .utf8)
     }
 }

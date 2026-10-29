@@ -3,13 +3,10 @@ import Foundation
 /// How a row or the Get Info block shows an item's icon: a real system icon (looked up by `FileIconKey`) or an SF
 /// Symbol.
 ///
-/// [design choice] Folders in the tree use the accent-tinted `folder` symbol, not the real folder icon: at 16 pt the
-/// real icon is a pale blue (below 3:1 on the light sidebar) that does not follow the accent or the selection, while
-/// the symbol carries the Kite accent, turns white on a selected row and keeps folders and files distinct at a
-/// glance. Symlinks keep their symbol so a link never looks like its target. (Comparison render: `r3-folder-icons`.)
+/// [requirement] Kite Sky spec "Real file icons: NSWorkspace … for every row": tree folders use the system's generic
+/// folder icon (one cached `FileIconKey.folder`, so a large tree still needs only a few dozen icons). This replaces
+/// the round-3 accent `folder` symbol. Symlinks keep their symbol so a link never looks like its target.
 enum FileIconSource: Equatable, Sendable {
-    /// The accent-tinted `folder` symbol.
-    case folderSymbol
     /// The `arrow.up.right.square` symbol of a symbolic link.
     case symlinkSymbol
     /// A real system icon.
@@ -24,7 +21,7 @@ enum FileIconSource: Equatable, Sendable {
             return .icon(.path(url.path(percentEncoded: false)))
         }
         if isDirectory {
-            return .folderSymbol
+            return .icon(.folder)
         }
         return .icon(fileType(ofName: url.lastPathComponent))
     }

@@ -32,9 +32,9 @@ struct WorkspaceSplitCoordinatorTests {
         return layout
     }
 
-    private func makeWindow(with content: NSView) -> NSWindow {
+    private func makeWindow(with content: NSView, height: CGFloat = Layout.windowDefaultHeight) -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight),
+            contentRect: NSRect(x: 0, y: 0, width: Layout.windowDefaultWidth, height: height),
             styleMask: [.titled, .resizable],
             backing: .buffered,
             defer: true
@@ -97,5 +97,45 @@ struct WorkspaceSplitCoordinatorTests {
         await layout.flushPendingSave()
         #expect(abs(store.value(for: AppSettings.bottomPanelHeight) - movedHeight) <= Double(tolerance))
         #expect(layout.sidebarWidth == storedSidebarWidth)
+    }
+
+    /// At the minimum window height the default panel does not fit beside the main area's minimum, so the divider
+    /// clamps: the main area keeps `mainAreaMinHeight` and the panel takes the rest.
+    @Test func defaultPanelClampsAtTheMinimumWindowHeight() {
+        let layout = WorkspaceLayoutViewModel(store: FakeSettingsStore(), saveDebounce: .zero)
+        #expect(layout.bottomPanelHeight == Layout.bottomPanelDefaultHeight)
+        let coordinator = WorkspaceSplitCoordinator(layout: layout)
+        let splitView = coordinator.makeSplitView()
+        let window = makeWindow(with: splitView, height: Layout.windowMinHeight)
+        defer { window.close() }
+        expectMainAreaKeepsItsMinimum(splitView, coordinator: coordinator)
+    }
+
+    /// Shrinking the window from the default size to the minimum also keeps the main area at its minimum; the clamp
+    /// is not saved, and the panel returns to its height when the window grows again.
+    @Test func shrinkingToTheMinimumWindowHeightKeepsTheMainAreaMinimum() async {
+        let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: .zero)
+        let coordinator = WorkspaceSplitCoordinator(layout: layout)
+        let splitView = coordinator.makeSplitView()
+        let window = makeWindow(with: splitView)
+        defer { window.close() }
+        window.setContentSize(NSSize(width: Layout.windowDefaultWidth, height: Layout.windowMinHeight))
+        splitView.layoutSubtreeIfNeeded()
+        expectMainAreaKeepsItsMinimum(splitView, coordinator: coordinator)
+        window.setContentSize(NSSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight))
+        splitView.layoutSubtreeIfNeeded()
+        #expect(abs(coordinator.bottomPane.frame.height - CGFloat(Layout.bottomPanelDefaultHeight)) <= tolerance)
+        #expect(layout.bottomPanelHeight == Layout.bottomPanelDefaultHeight)
+        await layout.flushPendingSave()
+        #expect(!store.hasValue(for: AppSettings.bottomPanelHeight))
+    }
+
+    private func expectMainAreaKeepsItsMinimum(_ splitView: NSSplitView, coordinator: WorkspaceSplitCoordinator) {
+        #expect(abs(splitView.bounds.height - Layout.windowMinHeight) <= tolerance)
+        let bottomHeight = coordinator.bottomPane.frame.height
+        let mainHeight = splitView.bounds.height - splitView.dividerThickness - bottomHeight
+        #expect(mainHeight >= CGFloat(Layout.mainAreaMinHeight) - tolerance)
+        #expect(bottomHeight >= CGFloat(Layout.bottomPanelMinHeight))
+        #expect(bottomHeight < CGFloat(Layout.bottomPanelDefaultHeight))
     }
 }

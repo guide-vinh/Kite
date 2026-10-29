@@ -2,7 +2,7 @@ import CoreKit
 @testable import Kite
 import SwiftUI
 
-/// The measured terminal pairs of Kite Light and Kite Dark (computed from the theme assets via `KiteTheme`).
+/// The measured terminal pairs of Kite Sky and Kite Night (computed from the theme assets via `KiteTheme`).
 enum TerminalContrastPairs {
     static let slotNames = [
         "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
@@ -10,12 +10,12 @@ enum TerminalContrastPairs {
         "brightWhite",
     ]
 
-    /// Kite Light: the terminal assets resolved in the light appearance.
+    /// Kite Sky: the terminal assets resolved in the light appearance.
     static var light: TerminalTheme {
         KiteTheme.terminalTheme(for: .light)
     }
 
-    /// Kite Dark: the terminal assets resolved in the dark appearance.
+    /// Kite Night: the terminal assets resolved in the dark appearance.
     static var dark: TerminalTheme {
         KiteTheme.terminalTheme(for: .dark)
     }
@@ -71,11 +71,11 @@ enum TerminalContrastPairs {
             row("Terminal fg on selection", "4.5", selectionRatio),
             row("Terminal cursor text on cursor", "4.5", cursorTextRatio),
             row("Terminal cursor on bg", "3") { ratio($0.cursor, on: $0) },
-            row("Terminal dim default fg on bg", "4.5 dark / 3 light (ceiling)") { dimRatio($0.foreground, on: $0) },
+            row("Terminal dim default fg on bg", "4.5 dark / 3 light (approved)") { dimRatio($0.foreground, on: $0) },
             row("Terminal dim ceiling (SwiftTerm 50 % blend)", "—", dimCeiling),
         ]
         for (index, name) in slotNames.enumerated() {
-            lines.append(row("ANSI \(name) on bg", "4.5") { ratio($0.ansi.colors[index], on: $0) })
+            lines.append(row("ANSI \(name) on bg", "7") { ratio($0.ansi.colors[index], on: $0) })
         }
         for (index, name) in slotNames.enumerated() {
             lines.append(row("ANSI \(name) dim on bg (measured only)", "—") { dimRatio($0.ansi.colors[index], on: $0) })
@@ -83,15 +83,20 @@ enum TerminalContrastPairs {
         return lines
     }
 
-    /// The asserted terminal minima per mode: default fg (≥ 7) and the lowest of the 16 ANSI slots (≥ 4.5).
+    /// The terminal minima per mode: default fg (≥ 7), the lowest of the 16 ANSI slots (≥ 7), dim default fg
+    /// (≥ 4.5 dark, ≥ 3 light) and the lowest dim ANSI slot (measured only).
     static func minimumLines() -> [String] {
         func row(_ name: String, _ threshold: String, _ value: (TerminalTheme) -> Double) -> String {
             "| \(name) | \(threshold) | \(WCAGContrast.format(value(light))) | \(WCAGContrast.format(value(dark))) |"
         }
         return [
             row("Terminal default fg on bg", "7") { ratio($0.foreground, on: $0) },
-            row("Lowest ANSI slot on bg", "4.5") { theme in
+            row("Lowest ANSI slot on bg", "7") { theme in
                 theme.ansi.colors.map { ratio($0, on: theme) }.min() ?? 0
+            },
+            row("Dim default fg on bg", "4.5 dark / 3 light") { dimRatio($0.foreground, on: $0) },
+            row("Lowest dim ANSI slot on bg (measured only)", "—") { theme in
+                theme.ansi.colors.map { dimRatio($0, on: theme) }.min() ?? 0
             },
         ]
     }

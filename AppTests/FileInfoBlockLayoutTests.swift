@@ -12,8 +12,9 @@ struct FileInfoBlockLayoutTests {
     private static let path = "~/Developer/Kite/" + name
     private static let wideMainWidth: CGFloat = 900
     private static let narrowMainWidth: CGFloat = 400
-    /// Minimum grid width expected at the wide main width (the brief's acceptance value).
-    private static let wideMinimumWidth: CGFloat = 600
+    /// Minimum grid width expected at the wide main width: the Kite Sky group maximum (spec round 4, "card max width
+    /// 560"; the earlier acceptance value was 600 for the 640 pt block).
+    private static let wideMinimumWidth: CGFloat = 560
     /// Allowed difference from the offered width (pixel rounding).
     private static let tolerance: CGFloat = 1
 

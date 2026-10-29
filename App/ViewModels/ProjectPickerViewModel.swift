@@ -12,6 +12,8 @@ final class ProjectPickerViewModel {
     private(set) var recentItems: [RecentProjectItem] = []
     /// The last open failure from a user action; shown in the error banner until dismissed.
     private(set) var error: ProjectOpenError?
+    /// Real folder icons of the Welcome screen's recent projects (cached, looked up off the main actor).
+    @ObservationIgnored let icons: FileIconStore
 
     @ObservationIgnored private var recents: RecentProjectsList
     @ObservationIgnored private var didRestore = false
@@ -30,9 +32,11 @@ final class ProjectPickerViewModel {
         validator: any FolderValidating,
         appName: String,
         logger: Logger,
+        icons: FileIconStore,
         restoresLastProject: Bool = true,
         makeWorkspace: @escaping @MainActor (Project) -> WorkspaceViewModel
     ) {
+        self.icons = icons
         self.store = store
         self.picker = picker
         self.validator = validator

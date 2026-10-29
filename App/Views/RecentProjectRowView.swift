@@ -1,59 +1,76 @@
 import SwiftUI
 
-/// One 44 pt recent project: accent `folder` glyph, the name (headline) and the path (SF Mono, secondary). A missing
-/// folder is disabled (its text keeps full contrast), with `questionmark.folder` and a trailing red "Folder not found"
-/// marker.
+/// One 52 pt recent project: the real 32 pt folder icon, the name (headline) and the path (SF Mono, secondary).
+/// A missing folder is not a button: its icon and name are dimmed, the icon carries a warning badge, and
+/// "Folder not found" (SunText, full strength) replaces the path line.
 struct RecentProjectRowView: View {
     let item: RecentProjectItem
+    let icons: FileIconStore
     let onOpen: () -> Void
 
     var body: some View {
-        HStack(spacing: Layout.spacingMedium) {
-            Button(action: onOpen) {
-                project
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(!item.isAvailable)
-            if !item.isAvailable {
-                missingMarker
-            }
-        }
-        .frame(minHeight: Layout.recentRowHeight)
-    }
-
-    private var project: some View {
-        HStack(spacing: Layout.spacingMedium) {
-            Image(systemName: item.isAvailable ? SymbolName.folder : SymbolName.missingFolder)
-                .font(Typography.recentProjectIcon)
-                .foregroundStyle(item.isAvailable ? Palette.accent : Palette.secondaryLabel)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
-                Text(verbatim: item.name)
-                    .font(Typography.headline)
-                    .foregroundStyle(Palette.label)
-                    .lineLimit(1)
-                Text(verbatim: item.displayPath)
-                    .font(Typography.monoSmall)
-                    .foregroundStyle(Palette.secondaryLabel)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+        Group {
+            if item.isAvailable {
+                Button(action: onOpen) {
+                    content
+                }
+                .buttonStyle(.plain)
+            } else {
+                content
+                    .accessibilityElement(children: .combine)
             }
         }
         .help(Text(verbatim: item.displayPath))
     }
 
-    private var missingMarker: some View {
-        Label {
-            Text("recents.missing")
-        } icon: {
-            Image(systemName: SymbolName.missingMarker)
+    private var content: some View {
+        HStack(spacing: Layout.spacingMedium) {
+            icon
+            VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
+                Text(verbatim: item.name)
+                    .font(Typography.headline)
+                    .foregroundStyle(Palette.label)
+                    .lineLimit(1)
+                    .opacity(item.isAvailable ? Layout.fullOpacity : Layout.missingProjectOpacity)
+                detail
+            }
         }
-        .font(Typography.callout)
-        .foregroundStyle(Palette.systemRed)
-        .labelStyle(.titleAndIcon)
-        .lineLimit(1)
-        .fixedSize()
+        .frame(maxWidth: .infinity, minHeight: Layout.recentRowHeight, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder private var detail: some View {
+        if item.isAvailable {
+            Text(verbatim: item.displayPath)
+                .font(Typography.monoSmall)
+                .foregroundStyle(Palette.secondaryLabel)
+                .lineLimit(1)
+                .truncationMode(.middle)
+        } else {
+            Text("recents.missing")
+                .font(Typography.callout)
+                .foregroundStyle(Palette.sunText)
+                .lineLimit(1)
+        }
+    }
+
+    private var icon: some View {
+        FileIconView(source: .icon(.folder), size: Layout.recentIconSize, store: icons)
+            .opacity(item.isAvailable ? Layout.fullOpacity : Layout.missingProjectOpacity)
+            .overlay(alignment: .bottomTrailing) {
+                if !item.isAvailable {
+                    missingBadge
+                }
+            }
+    }
+
+    /// The warning badge on a missing folder's icon (SunText glyph on a content-coloured disc).
+    private var missingBadge: some View {
+        Image(systemName: SymbolName.missingMarker)
+            .font(Typography.missingBadge)
+            .foregroundStyle(Palette.sunText)
+            .frame(width: Layout.missingBadgeSize, height: Layout.missingBadgeSize)
+            .background(Palette.contentBackground, in: Circle())
+            .accessibilityHidden(true)
     }
 }

@@ -35,7 +35,7 @@ struct ColourSnapshotTests {
     ) async throws {
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let window = SnapshotRenderer.window(
-                with: content().background { MaterialBackground(material: Palette.sidebarMaterial) },
+                with: content().background { SidebarBackground() },
                 appearance: appearance,
                 size: size
             )

@@ -22,8 +22,9 @@ enum Layout {
     static let sidebarMinWidth: Double = 190
     /// Widest the sidebar can be dragged.
     static let sidebarMaxWidth: Double = 480
-    /// Bottom panel height used when nothing is stored.
-    static let bottomPanelDefaultHeight: Double = 220
+    /// Bottom panel height used when nothing is stored (Kite Sky: fits a 16-line session; the 720 pt default window
+    /// keeps 376 pt for the main area, above `mainAreaMinHeight`).
+    static let bottomPanelDefaultHeight: Double = 344
     /// Shortest the bottom panel can be dragged.
     static let bottomPanelMinHeight: Double = 100
     /// Tallest the bottom panel can be dragged.
@@ -42,17 +43,21 @@ enum Layout {
     // MARK: Terminal
 
     /// Terminal font size used when nothing is stored.
-    static let terminalDefaultFontSize: Double = 13
+    static let terminalDefaultFontSize: Double = 12.5
     /// Height of the terminal tab bar.
-    static let terminalTabBarHeight: CGFloat = 30
+    static let terminalTabBarHeight: CGFloat = 34
     /// Narrowest a terminal tab may become; with more tabs than fit, the tab strip scrolls.
     static let terminalTabMinWidth: CGFloat = 120
     /// Widest a terminal tab may become (tabs are natural-width and left-aligned up to this).
     static let terminalTabMaxWidth: CGFloat = 220
     /// Diameter of the green dot before a running tab's title.
     static let terminalRunningDotSize: CGFloat = 6
-    /// Horizontal inset of a terminal tab's centered title on both sides (keeps it clear of the close button).
-    static let terminalTabTitleInset: CGFloat = 28
+    /// Horizontal padding inside a terminal tab (before the dot, after the close button).
+    static let terminalTabHorizontalPadding: CGFloat = 12
+    /// Vertical padding around the terminal view inside its panel.
+    static let terminalContentVerticalPadding: CGFloat = 12
+    /// Horizontal padding around the terminal view inside its panel.
+    static let terminalContentHorizontalPadding: CGFloat = 16
     /// Point size of a terminal tab's close glyph.
     static let terminalTabCloseGlyphSize: CGFloat = 9
     /// Opacity of a hidden (non-selected) terminal tab's content; it stays alive but invisible.
@@ -62,6 +67,35 @@ enum Layout {
 
     /// Size of the app icon on the welcome screen.
     static let welcomeIconSize: CGFloat = 128
+    /// Width of the soft glow ellipse behind the Welcome icon.
+    static let welcomeGlowWidth: CGFloat = 420
+    /// Height of the soft glow ellipse behind the Welcome icon.
+    static let welcomeGlowHeight: CGFloat = 380
+    /// Opacity of the accent in the glow's centre in light mode (it fades to clear at the ellipse's edge).
+    static let welcomeGlowOpacity: Double = 0.16
+    /// Opacity of the accent in the glow's centre in dark mode: stronger, so the blue glow reads on navy. The
+    /// subtitle over the centre still meets 4.5:1 (contrast guard).
+    static let welcomeGlowOpacityDark: Double = 0.19
+    /// Where the glow's shoulder stop sits (fraction of the ellipse radius): the glow stays bright around the icon.
+    static let welcomeGlowShoulderLocation: Double = 0.45
+    /// The glow's opacity at the shoulder stop, as a fraction of its centre opacity.
+    static let welcomeGlowShoulderLevel: Double = 0.85
+    /// Horizontal padding of the recent projects group inside its column.
+    static let recentsHorizontalPadding: CGFloat = 40
+    /// Size of a recent project's real folder icon.
+    static let recentIconSize: CGFloat = 32
+    /// Size of the warning badge on a missing recent project's folder icon.
+    static let missingBadgeSize: CGFloat = 14
+    /// Point size of the warning glyph inside that badge.
+    static let missingBadgeGlyphSize: CGFloat = 8
+    /// Opacity of a missing recent project's icon and name (the row is dimmed; "Folder not found" stays full).
+    static let missingProjectOpacity: Double = 0.5
+    /// Gap between "Open Folder…" and its ⌘O key cap.
+    static let keyCapSpacing: CGFloat = 10
+    /// Horizontal padding of the ⌘O key cap.
+    static let keyCapHorizontalPadding: CGFloat = 7
+    /// Vertical padding of the ⌘O key cap.
+    static let keyCapVerticalPadding: CGFloat = 3
     /// Opacity of normal, fully visible content.
     static let fullOpacity: Double = 1
 
@@ -81,6 +115,20 @@ enum Layout {
 
     /// Size of the real icon of the main area's Get Info block (design: 64–96).
     static let fileDetailIconSize: CGFloat = 64
+    /// Gap between the Get Info icon and its name / path.
+    static let fileDetailIconTitleGap: CGFloat = 16
+    /// Gap between the Get Info header (icon, name, path) and its card.
+    static let fileDetailCardGap: CGFloat = 24
+    /// Corner radius of the Get Info card.
+    static let cardCornerRadius: CGFloat = 10
+    /// Height of one Get Info card row.
+    static let cardRowHeight: CGFloat = 34
+    /// Inset of the hairlines between card rows from the card's edges.
+    static let cardHairlineInset: CGFloat = 14
+    /// Horizontal padding of a card row's key and value.
+    static let cardRowHorizontalPadding: CGFloat = 16
+    /// Width of the card's key column (keys are left-aligned in it; values start after it).
+    static let cardKeyColumnWidth: CGFloat = 92
     /// Point size of an SF Symbol shown in place of a real icon, relative to the icon's box (16 pt row → 13 pt,
     /// the body size the round-1 row symbols had).
     static let symbolToIconScale: CGFloat = 0.8

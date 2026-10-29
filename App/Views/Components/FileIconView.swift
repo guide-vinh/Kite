@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// An item's icon at `size`: a real system icon from the store (loaded off the main actor; the `doc` symbol shows
-/// until it arrives), or the accent `folder` / secondary symlink symbol. On a selected row (`isOnSelection`) the
+/// An item's icon at `size`: a real system icon from the store (loaded off the main actor; a secondary `folder` or
+/// `doc` symbol shows until it arrives), or the secondary symlink symbol. On a selected row (`isOnSelection`) the
 /// symbols turn white; real icons keep their colours, as in Finder.
 struct FileIconView: View {
     let source: FileIconSource
@@ -17,10 +17,8 @@ struct FileIconView: View {
 
     @ViewBuilder private var content: some View {
         switch source {
-        case .folderSymbol:
-            symbol(SymbolName.folder, color: Palette.accent)
         case .symlinkSymbol:
-            symbol(SymbolName.symlink, color: Palette.secondaryLabel)
+            symbol(SymbolName.symlink)
         case let .icon(key):
             if let image = store.image(for: key) {
                 Image(nsImage: image)
@@ -28,7 +26,7 @@ struct FileIconView: View {
                     .interpolation(.high)
                     .aspectRatio(contentMode: .fit)
             } else {
-                symbol(SymbolName.file, color: Palette.secondaryLabel)
+                symbol(key == .folder ? SymbolName.folder : SymbolName.file)
                     .task(id: key) {
                         await store.load(key)
                     }
@@ -36,9 +34,9 @@ struct FileIconView: View {
         }
     }
 
-    private func symbol(_ name: String, color: Color) -> some View {
+    private func symbol(_ name: String) -> some View {
         Image(systemName: name)
             .font(Typography.iconSymbol(fitting: size))
-            .foregroundStyle(isOnSelection ? Palette.onSelection : color)
+            .foregroundStyle(isOnSelection ? Palette.onSelection : Palette.secondaryLabel)
     }
 }

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// One terminal tab in the strip (natural width, capped by the strip): a leading close button (shown on hover and on
-/// the active tab), the centered title (follows the shell's title) after a green dot while the shell runs, or a
-/// `stop.circle` marker once it ended. The active tab takes the terminal surface, carries a 2 pt accent line on its
-/// top edge and has no bottom hairline, so it merges into the content; inactive tabs keep the hairline.
+/// One terminal tab in the strip (Kite Sky; natural width, capped by the strip, 12 pt padding): a green dot while the
+/// shell runs (or a `stop.circle` marker once it ended), the title (follows the shell's title), then the close button
+/// (shown on hover and on the active tab). Tabs sit on the tab strip; the active one has primary text and a 2 pt
+/// accent line on its bottom edge, over the strip's hairline.
 struct TerminalTabButton: View {
     let tab: TerminalTab
     let isSelected: Bool
@@ -18,28 +18,19 @@ struct TerminalTabButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack {
+        HStack(spacing: Layout.spacingMedium) {
             title
-                .padding(.horizontal, Layout.terminalTabTitleInset)
-            HStack(spacing: 0) {
-                closeButton
-                Spacer(minLength: 0)
-            }
-            .padding(.leading, Layout.spacingMedium)
+            Spacer(minLength: 0)
+            closeButton
         }
+        .padding(.horizontal, Layout.terminalTabHorizontalPadding)
         .frame(maxHeight: .infinity)
-        .background(isSelected ? Palette.terminalBackground : Palette.clear)
-        .overlay(alignment: .bottom) {
-            if !isSelected {
-                Palette.separator.frame(height: Layout.hairlineWidth)
-            }
-        }
         .overlay(alignment: .leading) {
             if showsLeadingSeparator {
                 Palette.separator.frame(width: Layout.hairlineWidth)
             }
         }
-        .overlay(alignment: .top) {
+        .overlay(alignment: .bottom) {
             if isSelected {
                 indicator
             }
@@ -58,7 +49,7 @@ struct TerminalTabButton: View {
     }
 
     private var title: some View {
-        HStack(spacing: Layout.spacingXSmall) {
+        HStack(spacing: Layout.spacingMedium) {
             if tab.hasExited {
                 Image(systemName: SymbolName.exited)
                     .accessibilityLabel(Text("terminal.tab.exited", tableName: "Terminal"))
@@ -76,7 +67,7 @@ struct TerminalTabButton: View {
         .foregroundStyle(isSelected ? Palette.label : Palette.secondaryLabel)
     }
 
-    /// The 2 pt accent line on the active tab's top edge (inside the tab: no added height). It slides to the newly
+    /// The 2 pt accent line on the active tab's bottom edge (inside the tab: no added height). It slides to the newly
     /// selected tab, or cross-fades in place with Reduce Motion.
     @ViewBuilder private var indicator: some View {
         let line = Palette.accent

@@ -51,7 +51,7 @@ enum SnapshotChanges {
                 Spacer(minLength: 0)
             }
             .padding(Layout.spacingMedium)
-            .background(Palette.controlBackground)
+            .background(Palette.contentBackground)
             let window = SnapshotRenderer.window(with: content, appearance: appearance, size: selectedRowSize)
             try await SnapshotRenderer.render(window, name: "changes-selected-row", appearance: name, in: directory)
             window.close()

@@ -24,7 +24,7 @@ struct SidebarView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea(edges: .top) // The top row sits in the title-bar area, level with the traffic lights.
         .background {
-            MaterialBackground(material: Palette.sidebarMaterial)
+            SidebarBackground()
                 .ignoresSafeArea()
         }
     }

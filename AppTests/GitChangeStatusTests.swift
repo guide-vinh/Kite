@@ -20,7 +20,7 @@ struct GitChangeStatusTests {
     }
 
     @Test(arguments: [
-        (GitChangeStatus.modified, ColorAssetName.statusModifiedBadge, ColorAssetName.statusModifiedText),
+        (GitChangeStatus.modified, ColorAssetName.sunFill, ColorAssetName.sunText),
         (.added, .statusAddedBadge, .statusAddedText),
         (.deleted, .statusDeletedBadge, .statusDeletedText),
         (.renamed, .statusRenamedBadge, .statusRenamedText),

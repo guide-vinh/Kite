@@ -1,9 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// Shown when no project is open, under a hidden title bar: the brand column (app icon, title, Open Folder… and
-/// its shortcut hint) beside the 380 pt recent projects column on the sidebar material. The error banner spans the
-/// top, under the traffic lights.
+/// Shown when no project is open, under a hidden title bar: the brand column (half the window: app icon with a soft
+/// glow, title, subtitle, Open Folder… with its ⌘O key cap) on the hero gradient, beside the recent projects column
+/// on the content background, its group vertically centred.
+/// The error banner spans the top, under the traffic lights.
 struct WelcomeView: View {
     let viewModel: ProjectPickerViewModel
 
@@ -12,24 +13,26 @@ struct WelcomeView: View {
             ErrorBannerView(viewModel: viewModel)
             HStack(spacing: 0) {
                 brandColumn
+                    .containerRelativeFrame(.horizontal) { width, _ in
+                        width * Layout.welcomeBrandColumnFraction
+                    }
                 Palette.separator
                     .frame(width: Layout.hairlineWidth)
                     .ignoresSafeArea()
-                RecentProjectsListView(items: viewModel.recentItems) { item in
+                RecentProjectsListView(items: viewModel.recentItems, icons: viewModel.icons) { item in
                     Task { await viewModel.openRecent(item) }
                 } onRemove: { item in
                     viewModel.removeRecent(item.url)
                 }
-                .frame(width: Layout.recentsColumnWidth)
-                .frame(maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
-                    MaterialBackground(material: Palette.sidebarMaterial)
+                    Palette.contentBackground
                         .ignoresSafeArea()
                 }
             }
         }
         .background {
-            Palette.controlBackground
+            Palette.contentBackground
                 .ignoresSafeArea()
         }
         .task(id: viewModel.recentURLs) {
@@ -42,34 +45,43 @@ struct WelcomeView: View {
             Image(nsImage: NSApplication.shared.applicationIconImage)
                 .resizable()
                 .frame(width: Layout.welcomeIconSize, height: Layout.welcomeIconSize)
+                .background {
+                    Ellipse()
+                        .fill(Palette.heroGlow)
+                        .frame(width: Layout.welcomeGlowWidth, height: Layout.welcomeGlowHeight)
+                        .allowsHitTesting(false)
+                }
                 .accessibilityHidden(true)
             Text(verbatim: viewModel.welcomeTitle)
                 .font(Typography.welcomeTitle)
+                .tracking(Typography.welcomeTitleTracking)
                 .foregroundStyle(Palette.label)
                 .padding(.top, Layout.spacingXLarge)
             Text("welcome.subtitle")
                 .font(Typography.welcomeSubtitle)
                 .foregroundStyle(Palette.secondaryLabel)
-            openFolderButton
+            openFolderRow
                 .padding(.top, Layout.spacingXXLarge)
         }
         .multilineTextAlignment(.center)
         .padding(Layout.spacingXXLarge)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            Palette.heroGradient
+                .ignoresSafeArea()
+        }
     }
 
-    private var openFolderButton: some View {
-        VStack(spacing: Layout.spacingMedium) {
+    /// The prominent Open Folder… button with its ⌘O key cap beside it, on one row.
+    private var openFolderRow: some View {
+        HStack(spacing: Layout.keyCapSpacing) {
             Button("welcome.openFolder") {
                 Task { await viewModel.openFolderFromPicker() }
             }
             .controlSize(.large)
             .buttonStyle(.borderedProminent)
             .tint(Palette.primaryButtonFill)
-            Text(verbatim: ShortcutRegistry.shortcut(for: .openFolder).displayText())
-                .font(Typography.callout)
-                .foregroundStyle(Palette.secondaryLabel)
-                .accessibilityHidden(true)
+            KeyCapView(text: ShortcutRegistry.shortcut(for: .openFolder).displayText())
         }
     }
 }

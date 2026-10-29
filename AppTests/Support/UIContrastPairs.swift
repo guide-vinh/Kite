@@ -15,36 +15,12 @@ struct ContrastPair {
     }
 }
 
-/// Every text and meaningful-glyph pair of the app chrome. Backdrops: the sidebar, bars and the Welcome recents column
-/// by the sidebar material approximation over `windowBackgroundColor`, the main area by
-/// `textBackgroundColor`, the focused selection by `selectedContentBackgroundColor`, the terminal surface by the
-/// Kite theme background.
+/// Every text, meaningful-glyph and selection pair of the Kite Sky chrome, on the surfaces of
+/// `UIContrastBackdrops` (sidebar = material + SidebarTint, main = ContentBackground, card, tab strip, hero,
+/// terminal surface).
 @MainActor
 enum UIContrastPairs {
-    typealias Resolver = AppearanceColorResolver
-
-    static func system(_ color: NSColor, _ appearance: NSAppearance.Name) throws -> RGBA {
-        try Resolver.resolve(color, in: appearance)
-    }
-
-    /// The sidebar / bar material: the design's approximation (#F2F1F4E6 light, #262628E6 dark) over the window
-    /// background. Darker than the bare window background in light mode, so the stricter backdrop.
-    static func sidebar(_ appearance: NSAppearance.Name) throws -> RGBA {
-        let material = appearance == .darkAqua ? RGBA(hex: 0x262628, alpha: 0.9) : RGBA(hex: 0xF2F1F4, alpha: 0.9)
-        return try WCAGContrast.flatten([system(.windowBackgroundColor, appearance), material])
-    }
-
-    static func secondary(_ appearance: NSAppearance.Name) throws -> RGBA {
-        try Resolver.asset(.secondaryLabel, in: appearance)
-    }
-
-    static func main(_ appearance: NSAppearance.Name) throws -> RGBA {
-        try system(.textBackgroundColor, appearance)
-    }
-
-    static func terminal(_ appearance: NSAppearance.Name) throws -> RGBA {
-        try Resolver.asset(.terminalBackground, in: appearance)
-    }
+    typealias Surface = UIContrastBackdrops
 
     static func pair(
         _ name: String,
@@ -58,17 +34,41 @@ enum UIContrastPairs {
     }
 
     static var all: [ContrastPair] {
-        textPairs + bannerPairs + badgePairs + glyphPairs
+        textPairs + surfaceTextPairs + accentPairs + bannerPairs + badgePairs + glyphPairs + selectionPairs
     }
 
     /// Decoration measured for the record but not asserted (WCAG sets no minimum for non-informative lines).
     static var decorationPairs: [ContrastPair] {
         [
             pair("Tree indent guide on sidebar (decoration, measured only)", 0) {
-                try (Resolver.asset(.treeIndentGuide, in: $0), [sidebar($0)])
+                try (Surface.asset(.treeIndentGuide, $0), [Surface.sidebar($0)])
             },
-            pair("Unfocused selection fill on sidebar (native grey, measured only)", 0) {
-                try (system(.unemphasizedSelectedContentBackgroundColor, $0), [sidebar($0)])
+            pair("Separator on main (decoration, measured only)", 0) {
+                try (Surface.asset(.separator, $0), [Surface.main($0)])
+            },
+            pair("Sun stroke on sidebar (merge banner edge, measured only)", 0) {
+                try (Surface.asset(.sunStroke, $0), [Surface.sidebar($0)])
+            },
+            pair("Focused selection fill vs sidebar (measured only; white text is asserted)", 0) {
+                try (Surface.asset(.selectionFill, $0), [Surface.sidebar($0)])
+            },
+        ]
+    }
+
+    /// Unfocused selection: the fill must be visible against the sidebar, and the row's text readable on it.
+    static var selectionPairs: [ContrastPair] {
+        [
+            pair("Unfocused selection fill vs sidebar", WCAGContrast.unfocusedSelection) {
+                try (Surface.asset(.selectionUnfocused, $0), [Surface.sidebar($0)])
+            },
+            pair("Selected row text, unfocused list (label on SelectionUnfocused)", WCAGContrast.text) {
+                try (Surface.label($0), [Surface.sidebar($0), Surface.asset(.selectionUnfocused, $0)])
+            },
+            pair("Chevron on an unfocused selection (secondary on SelectionUnfocused)", WCAGContrast.nonText) {
+                try (Surface.secondary($0), [Surface.sidebar($0), Surface.asset(.selectionUnfocused, $0)])
+            },
+            pair("Selected row text, focused list (white on SelectionFill)", WCAGContrast.text) {
+                try (Surface.onSelection($0), [Surface.asset(.selectionFill, $0)])
             },
         ]
     }
@@ -76,40 +76,85 @@ enum UIContrastPairs {
     static var textPairs: [ContrastPair] {
         [
             pair("Tree / change-row name (label on sidebar)", WCAGContrast.text) {
-                try (system(.labelColor, $0), [sidebar($0)])
+                try (Surface.label($0), [Surface.sidebar($0)])
             },
             pair("Section header, folder hint, chevron (secondary on sidebar)", WCAGContrast.text) {
-                try (secondary($0), [sidebar($0)])
-            },
-            pair("Selected row text (white on selection)", WCAGContrast.text) {
-                try (system(.alternateSelectedControlTextColor, $0), [system(.selectedContentBackgroundColor, $0)])
-            },
-            pair("Selected row text, unfocused list (label on unemphasized selection)", WCAGContrast.text) {
-                try (system(.labelColor, $0), [sidebar($0), system(.unemphasizedSelectedContentBackgroundColor, $0)])
+                try (Surface.secondary($0), [Surface.sidebar($0)])
             },
             pair("Get Info name, values (label on main)", WCAGContrast.text) {
-                try (system(.labelColor, $0), [main($0)])
+                try (Surface.label($0), [Surface.main($0)])
             },
             pair("Get Info path, keys (secondary on main)", WCAGContrast.text) {
-                try (secondary($0), [main($0)])
+                try (Surface.secondary($0), [Surface.main($0)])
             },
-            pair("Branch accessory, inactive tab title (secondary on bar)", WCAGContrast.text) {
-                try (secondary($0), [sidebar($0)])
+            pair("Get Info card values (label on card)", WCAGContrast.text) {
+                try (Surface.label($0), [Surface.card($0)])
             },
-            pair("Active tab title (label on terminal surface)", WCAGContrast.text) {
-                try (system(.labelColor, $0), [terminal($0)])
-            },
-            pair("Terminal states, exit bar (secondary on terminal surface)", WCAGContrast.text) {
-                try (secondary($0), [terminal($0)])
-            },
-            pair("Welcome subtitle, ⌘O hint (secondary on control background)", WCAGContrast.text) {
-                try (secondary($0), [system(.controlBackgroundColor, $0)])
-            },
-            pair("Section count (label on count capsule on sidebar)", WCAGContrast.text) {
-                try (system(.labelColor, $0), [sidebar($0), system(.quaternarySystemFill, $0)])
+            pair("Get Info card keys (secondary on card)", WCAGContrast.text) {
+                try (Surface.secondary($0), [Surface.card($0)])
             },
             pair("Open Folder… label (white on primary button fill)", WCAGContrast.text) {
-                try (system(.alternateSelectedControlTextColor, $0), [Resolver.asset(.primaryButtonFill, in: $0)])
+                try (Surface.onSelection($0), [Surface.asset(.primaryButtonFill, $0)])
+            },
+        ]
+    }
+
+    /// Text on the tab strip, the terminal surface, the Welcome hero gradient (both ends) and the recents column.
+    static var surfaceTextPairs: [ContrastPair] {
+        [
+            pair("Branch accessory, inactive tab title (secondary on tab strip)", WCAGContrast.text) {
+                try (Surface.secondary($0), [Surface.tabStrip($0)])
+            },
+            pair("Active tab title (label on tab strip)", WCAGContrast.text) {
+                try (Surface.label($0), [Surface.tabStrip($0)])
+            },
+            pair("Recent project name, path on the highlighted row (secondary on card)", WCAGContrast.text) {
+                try (Surface.secondary($0), [Surface.card($0)])
+            },
+            pair("Welcome title over the icon glow (label on accent glow on hero top)", WCAGContrast.text) {
+                try (Surface.label($0), [Surface.heroTop($0), Surface.heroGlow($0)])
+            },
+            pair("Welcome subtitle over the icon glow (secondary on accent glow on hero top)", WCAGContrast.text) {
+                try (Surface.secondary($0), [Surface.heroTop($0), Surface.heroGlow($0)])
+            },
+            pair("Terminal states, exit bar (secondary on terminal surface)", WCAGContrast.text) {
+                try (Surface.secondary($0), [Surface.terminal($0)])
+            },
+            pair("Welcome title (label on hero top)", WCAGContrast.text) {
+                try (Surface.label($0), [Surface.heroTop($0)])
+            },
+            pair("Welcome subtitle, ⌘O hint (secondary on hero top)", WCAGContrast.text) {
+                try (Surface.secondary($0), [Surface.heroTop($0)])
+            },
+            pair("Welcome subtitle, ⌘O hint (secondary on hero bottom)", WCAGContrast.text) {
+                try (Surface.secondary($0), [Surface.heroBottom($0)])
+            },
+            pair("Recent project path (secondary on content)", WCAGContrast.text) {
+                try (Surface.secondary($0), [Surface.main($0)])
+            },
+        ]
+    }
+
+    /// The accent as text and the sun amber pairs.
+    static var accentPairs: [ContrastPair] {
+        [
+            pair("Branch name (AccentText on sidebar)", WCAGContrast.text) {
+                try (Surface.asset(.accentText, $0), [Surface.sidebar($0)])
+            },
+            pair("Branch chip (AccentText on AccentSoft on sidebar)", WCAGContrast.text) {
+                try (Surface.asset(.accentText, $0), [Surface.sidebar($0), Surface.asset(.accentSoft, $0)])
+            },
+            pair("Branch accessory name (AccentText on tab strip)", WCAGContrast.text) {
+                try (Surface.asset(.accentText, $0), [Surface.tabStrip($0)])
+            },
+            pair("↑↓ chip (SunText on SunFill on sidebar)", WCAGContrast.text) {
+                try (Surface.asset(.sunText, $0), [Surface.sidebar($0), Surface.asset(.sunFill, $0)])
+            },
+            pair("↑↓ chip (SunText on SunFill on tab strip)", WCAGContrast.text) {
+                try (Surface.asset(.sunText, $0), [Surface.tabStrip($0), Surface.asset(.sunFill, $0)])
+            },
+            pair("Folder not found (SunText on content)", WCAGContrast.text) {
+                try (Surface.asset(.sunText, $0), [Surface.main($0)])
             },
         ]
     }
@@ -117,16 +162,13 @@ enum UIContrastPairs {
     static var bannerPairs: [ContrastPair] {
         [
             pair("Error banner text (label on banner fill)", WCAGContrast.text) {
-                try (system(.labelColor, $0), [main($0), Resolver.asset(.errorBannerBackground, in: $0)])
+                try (Surface.label($0), [Surface.main($0), Surface.asset(.errorBannerBackground, $0)])
             },
             pair("Fallback notice text (label on notice fill)", WCAGContrast.text) {
-                try (system(.labelColor, $0), [terminal($0), Resolver.asset(.noticeBackground, in: $0)])
+                try (Surface.label($0), [Surface.terminal($0), Surface.asset(.noticeBackground, $0)])
             },
-            pair("Merge/rebase banner text (on its fill)", WCAGContrast.text) {
-                try (
-                    Resolver.asset(.gitOperationText, in: $0),
-                    [sidebar($0), Resolver.asset(.gitOperationBannerBackground, in: $0)]
-                )
+            pair("Merge/rebase banner text (SunText on SunFill on sidebar)", WCAGContrast.text) {
+                try (Surface.asset(.sunText, $0), [Surface.sidebar($0), Surface.asset(.sunFill, $0)])
             },
         ]
     }
@@ -135,15 +177,15 @@ enum UIContrastPairs {
         GitChangeStatus.allCases.map { status in
             pair("Badge \(status.badgeLetter) letter on its fill", WCAGContrast.text) {
                 try (
-                    Resolver.asset(status.badgeTextAsset, in: $0),
-                    [sidebar($0), Resolver.asset(status.badgeBackgroundAsset, in: $0)]
+                    Surface.asset(status.badgeTextAsset, $0),
+                    [Surface.sidebar($0), Surface.asset(status.badgeBackgroundAsset, $0)]
                 )
             }
         } + [
             pair("Badge letter on a selected row", WCAGContrast.text) {
                 try (
-                    system(.alternateSelectedControlTextColor, $0),
-                    [system(.selectedContentBackgroundColor, $0), Resolver.asset(.statusBadgeOnSelection, in: $0)]
+                    Surface.onSelection($0),
+                    [Surface.asset(.selectionFill, $0), Surface.asset(.statusBadgeOnSelection, $0)]
                 )
             },
         ]
@@ -152,22 +194,19 @@ enum UIContrastPairs {
     static var glyphPairs: [ContrastPair] {
         [
             pair("Folder glyph (accent on sidebar)", WCAGContrast.nonText) {
-                try (system(.controlAccentColor, $0), [sidebar($0)])
+                try (Surface.system(.controlAccentColor, $0), [Surface.sidebar($0)])
             },
             pair("Folder symbol (Kite AccentColor asset on sidebar)", WCAGContrast.nonText) {
-                try (Resolver.asset(.accentColor, in: $0), [sidebar($0)])
+                try (Surface.asset(.accentColor, $0), [Surface.sidebar($0)])
             },
-            pair("Active tab indicator (accent on terminal surface)", WCAGContrast.nonText) {
-                try (system(.controlAccentColor, $0), [terminal($0)])
+            pair("Active tab indicator (accent on tab strip)", WCAGContrast.nonText) {
+                try (Surface.system(.controlAccentColor, $0), [Surface.tabStrip($0)])
             },
-            pair("Active tab indicator (Kite AccentColor asset on terminal surface)", WCAGContrast.nonText) {
-                try (Resolver.asset(.accentColor, in: $0), [terminal($0)])
+            pair("Active tab indicator (Kite AccentColor asset on tab strip)", WCAGContrast.nonText) {
+                try (Surface.asset(.accentColor, $0), [Surface.tabStrip($0)])
             },
-            pair("Running-tab dot (on bar)", WCAGContrast.nonText) {
-                try (Resolver.asset(.runningIndicator, in: $0), [sidebar($0)])
-            },
-            pair("Running-tab dot (on active tab)", WCAGContrast.nonText) {
-                try (Resolver.asset(.runningIndicator, in: $0), [terminal($0)])
+            pair("Running-tab dot (on tab strip)", WCAGContrast.nonText) {
+                try (Surface.asset(.runningIndicator, $0), [Surface.tabStrip($0)])
             },
         ]
     }

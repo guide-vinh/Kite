@@ -21,6 +21,7 @@ struct ProjectPickerViewModelTests {
             validator: FakeFolderValidator(directories: [projectA, projectB], files: [file]),
             appName: "KiteTest",
             logger: Logger(subsystem: "kite.tests", category: "ProjectPickerViewModelTests"),
+            icons: FileIconStore(provider: FakeFileIconProvider()),
             makeWorkspace: { fixture.makeWorkspace(project: $0.url) }
         )
     }

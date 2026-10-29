@@ -44,6 +44,7 @@ final class AppEnvironment {
             validator: FileManagerFolderValidator(),
             appName: appName,
             logger: logger,
+            icons: FileIconStore(provider: services.fileIcons),
             restoresLastProject: !isUnderTest,
             makeWorkspace: { project in
                 WorkspaceViewModel(
