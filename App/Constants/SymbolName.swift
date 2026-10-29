@@ -12,4 +12,24 @@ enum SymbolName {
     static let folder = "folder"
     /// Icon of a recent project whose folder is missing.
     static let missingFolder = "questionmark.folder"
+    /// Icon of a file in the file tree and the file details.
+    static let file = "doc"
+    /// Icon of a symbolic link in the file tree.
+    static let symlink = "arrow.up.right.square"
+    /// Icon of a package (e.g. `.app`) in the file tree.
+    static let package = "shippingbox"
+    /// Disclosure chevron of a collapsed folder.
+    static let collapsed = "chevron.right"
+    /// Disclosure chevron of an expanded folder.
+    static let expanded = "chevron.down"
+    /// The file tree's view options menu.
+    static let viewOptions = "line.3.horizontal.decrease.circle"
+    /// Empty state of the git panel when the folder is not a repository.
+    static let notARepository = "folder.badge.questionmark"
+    /// Empty state of the git panel when git status is not available.
+    static let gitUnavailable = "exclamationmark.triangle"
+    /// The branch name in the git panel header.
+    static let branch = "arrow.triangle.branch"
+    /// A clean repository in the git panel.
+    static let clean = "checkmark.circle"
 }

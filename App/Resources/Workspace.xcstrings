@@ -1,0 +1,737 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "detail.folder" : {
+      "comment" : "File details value for a folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục"
+          }
+        }
+      }
+    },
+    "detail.kind" : {
+      "comment" : "File details label before the item kind.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kind"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loại"
+          }
+        }
+      }
+    },
+    "detail.modified" : {
+      "comment" : "File details label before the modification date.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modified"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngày sửa"
+          }
+        }
+      }
+    },
+    "detail.size" : {
+      "comment" : "File details label before the file size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kích thước"
+          }
+        }
+      }
+    },
+    "fileInfo.error.unreadable" : {
+      "comment" : "Error when a selected file's details cannot be read. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The details of “%@” could not be read."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc thông tin của “%@”."
+          }
+        }
+      }
+    },
+    "git.aheadBehind" : {
+      "comment" : "Commits ahead and behind the upstream branch. First %lld: ahead, second %lld: behind.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑%1$lld ↓%2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑%1$lld ↓%2$lld"
+          }
+        }
+      }
+    },
+    "git.clean.message" : {
+      "comment" : "Git panel explanation when the repository has no changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The working tree matches the last commit."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cây làm việc khớp với commit gần nhất."
+          }
+        }
+      }
+    },
+    "git.clean.title" : {
+      "comment" : "Git panel title when the repository has no changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thay đổi"
+          }
+        }
+      }
+    },
+    "git.head.detached" : {
+      "comment" : "Git panel header for a detached HEAD. %@ is the short commit id.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detached at %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tách rời tại %@"
+          }
+        }
+      }
+    },
+    "git.head.unborn" : {
+      "comment" : "Git panel header for a branch without commits. %@ is the branch name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — No commits yet"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — Chưa có commit nào"
+          }
+        }
+      }
+    },
+    "git.head.unknown" : {
+      "comment" : "Git panel header when git reports no branch information.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown branch"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhánh không xác định"
+          }
+        }
+      }
+    },
+    "git.loading" : {
+      "comment" : "Git panel while the shell environment or the first status is loading.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading git status…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang đọc trạng thái git…"
+          }
+        }
+      }
+    },
+    "git.notARepository.message" : {
+      "comment" : "Git panel empty state explanation when the folder is not a git repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder is not inside a git repository, so there are no changes to show."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục này không nằm trong kho git nên không có thay đổi nào để hiển thị."
+          }
+        }
+      }
+    },
+    "git.notARepository.title" : {
+      "comment" : "Git panel empty state title when the folder is not a git repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a git repository"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không phải kho git"
+          }
+        }
+      }
+    },
+    "git.operation.merging" : {
+      "comment" : "Git panel notice while a merge is in progress.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merge in progress"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang hợp nhất (merge)"
+          }
+        }
+      }
+    },
+    "git.operation.rebasing" : {
+      "comment" : "Git panel notice while a rebase is in progress.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rebase in progress"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang rebase"
+          }
+        }
+      }
+    },
+    "git.rename" : {
+      "comment" : "A renamed file in the git panel. %1$@ is the old path, %2$@ the new path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@"
+          }
+        }
+      }
+    },
+    "git.section.conflicted" : {
+      "comment" : "Git panel section of files with merge conflicts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflicted"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xung đột"
+          }
+        }
+      }
+    },
+    "git.section.staged" : {
+      "comment" : "Git panel section of staged changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staged"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã stage"
+          }
+        }
+      }
+    },
+    "git.section.unstaged" : {
+      "comment" : "Git panel section of unstaged changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay đổi"
+          }
+        }
+      }
+    },
+    "git.section.untracked" : {
+      "comment" : "Git panel section of untracked files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untracked"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa theo dõi"
+          }
+        }
+      }
+    },
+    "git.status.added" : {
+      "comment" : "Git file status label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã thêm"
+          }
+        }
+      }
+    },
+    "git.status.conflicted" : {
+      "comment" : "Git file status label for a file with merge conflicts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflicted"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xung đột"
+          }
+        }
+      }
+    },
+    "git.status.copied" : {
+      "comment" : "Git file status label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã sao chép"
+          }
+        }
+      }
+    },
+    "git.status.deleted" : {
+      "comment" : "Git file status label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã xóa"
+          }
+        }
+      }
+    },
+    "git.status.ignored" : {
+      "comment" : "Git file status label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignored"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bị bỏ qua"
+          }
+        }
+      }
+    },
+    "git.status.modified" : {
+      "comment" : "Git file status label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modified"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã sửa"
+          }
+        }
+      }
+    },
+    "git.status.renamed" : {
+      "comment" : "Git file status label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renamed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã đổi tên"
+          }
+        }
+      }
+    },
+    "git.status.typeChanged" : {
+      "comment" : "Git file status label: the file type changed (e.g. file to symlink).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type changed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi loại"
+          }
+        }
+      }
+    },
+    "git.status.unmodified" : {
+      "comment" : "Git file status label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmodified"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đổi"
+          }
+        }
+      }
+    },
+    "git.status.untracked" : {
+      "comment" : "Git file status label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untracked"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa theo dõi"
+          }
+        }
+      }
+    },
+    "git.unavailable.message" : {
+      "comment" : "Git panel empty state explanation when git status could not be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git status could not be read. The error is shown above."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc trạng thái git. Lỗi được hiển thị ở trên."
+          }
+        }
+      }
+    },
+    "git.unavailable.title" : {
+      "comment" : "Git panel empty state title when git status could not be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git status unavailable"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được trạng thái git"
+          }
+        }
+      }
+    },
+    "sidebar.tab.changes" : {
+      "comment" : "Sidebar tab showing git changes (no changes).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay đổi"
+          }
+        }
+      }
+    },
+    "sidebar.tab.changes.count" : {
+      "comment" : "Sidebar tab showing git changes. %lld is the number of changed files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes (%lld)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay đổi (%lld)"
+          }
+        }
+      }
+    },
+    "sidebar.tab.files" : {
+      "comment" : "Sidebar tab showing the file tree.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp"
+          }
+        }
+      }
+    },
+    "sidebar.tab.label" : {
+      "comment" : "Accessibility label of the sidebar's Files/Changes switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidebar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanh bên"
+          }
+        }
+      }
+    },
+    "tree.collapse" : {
+      "comment" : "Accessibility label of an expanded folder's disclosure button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn thư mục"
+          }
+        }
+      }
+    },
+    "tree.empty" : {
+      "comment" : "Shown when the project folder has no visible entries.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder is empty."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục này trống."
+          }
+        }
+      }
+    },
+    "tree.expand" : {
+      "comment" : "Accessibility label of a collapsed folder's disclosure button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng thư mục"
+          }
+        }
+      }
+    },
+    "tree.option.respectGitignore" : {
+      "comment" : "File tree option: hide files ignored by .gitignore.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respect .gitignore"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuân theo .gitignore"
+          }
+        }
+      }
+    },
+    "tree.option.showHidden" : {
+      "comment" : "File tree option: show dotfiles and hidden files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Hidden Files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện tệp ẩn"
+          }
+        }
+      }
+    },
+    "tree.options" : {
+      "comment" : "Tooltip and label of the file tree's view options menu.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Options"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tùy chọn hiển thị"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

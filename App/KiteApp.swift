@@ -7,6 +7,9 @@ struct KiteApp: App {
     var body: some Scene {
         Window(environment.appName, id: AppEnvironment.mainWindowID) {
             RootView(viewModel: environment.projectPicker)
+                .task {
+                    await environment.start()
+                }
         }
         .defaultSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight)
         .commands {

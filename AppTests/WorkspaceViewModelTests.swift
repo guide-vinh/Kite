@@ -1,0 +1,140 @@
+import CoreKit
+import Foundation
+@testable import Kite
+import Testing
+
+@MainActor
+struct WorkspaceViewModelTests {
+    private let root = URL(filePath: "/project", directoryHint: .isDirectory)
+    private var readme: URL {
+        root.appending(path: "README.md")
+    }
+
+    private func prepare(_ fixture: WorkspaceFixture) async {
+        await fixture.lister.setChildren([
+            FileNodeFactory.folder("src", in: root),
+            FileNodeFactory.file("README.md", in: root),
+        ], of: root)
+    }
+
+    /// Starts the workspace and waits until the root is listed and git has settled in a non-loading state.
+    private func started(_ workspace: WorkspaceViewModel) async -> Task<Void, Never> {
+        let task = Task { await workspace.start() }
+        #expect(await Poll.until { workspace.tree.isRootLoaded })
+        return task
+    }
+
+    @Test func gitShowsLoadingWhileTheEnvironmentLoadsAndTheTreeDoesNotWait() async {
+        let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(root: root)))
+        await prepare(fixture)
+        await fixture.provider.hold()
+        let workspace = fixture.makeWorkspace(project: root)
+        let task = await started(workspace)
+        defer { task.cancel() }
+        #expect(workspace.tree.rows.map(\.node.name) == ["src", "README.md"])
+        #expect(workspace.git.state == .waitingForEnvironment)
+        #expect(await fixture.git.callCount == 0)
+        await fixture.provider.release()
+        let expected = GitPanelState.ready(GitStatusPresentation(status: GitStatusFactory.status(root: root)))
+        #expect(await Poll.until { workspace.git.state == expected })
+        #expect(await fixture.provider.callCount == 1)
+    }
+
+    @Test func nonRepositoryDisablesGitignoreAndNeverCallsTheChecker() async {
+        let fixture = WorkspaceFixture(gitResult: .failure(.notARepository))
+        await prepare(fixture)
+        let workspace = fixture.makeWorkspace(project: root)
+        let task = await started(workspace)
+        defer { task.cancel() }
+        #expect(await Poll.until { workspace.git.state == .notARepository })
+        #expect(!workspace.tree.isGitignoreAvailable)
+        #expect(await fixture.ignore.callCount == 0)
+        #expect(workspace.errorMessage == nil)
+    }
+
+    @Test func repositoryRootEnablesGitignoreFiltering() async {
+        let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(root: root)))
+        await prepare(fixture)
+        let workspace = fixture.makeWorkspace(project: root)
+        let task = await started(workspace)
+        defer { task.cancel() }
+        #expect(await Poll.until { workspace.tree.isGitignoreAvailable })
+        #expect(await Poll.until { await fixture.ignore.callCount == 1 })
+    }
+
+    @Test func fileEventRefreshesGitAndOnlyTheAffectedLoadedFolder() async {
+        let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(root: root)))
+        await prepare(fixture)
+        let workspace = fixture.makeWorkspace(project: root)
+        let task = await started(workspace)
+        defer { task.cancel() }
+        #expect(await Poll.until { workspace.tree.isGitignoreAvailable })
+        await workspace.git.waitUntilIdle()
+        #expect(await Poll.until { await fixture.lister.listCount(of: root) == 2 }) // open + re-filter
+        let gitCalls = await fixture.git.callCount
+        await fixture.lister.clearLog()
+        fixture.watcher.send(FileChangeEvent(
+            directories: [root.appending(path: "src", directoryHint: .isDirectory), root],
+            gitMetadataChanged: false,
+            requiresRescan: false
+        ))
+        #expect(await Poll.until { await fixture.lister.listedPaths == ["/project"] })
+        #expect(await Poll.until { await fixture.git.callCount == gitCalls + 1 })
+        #expect(fixture.watcher.roots == [root])
+    }
+
+    @Test func watcherFailureGoesToTheBannerAndTheTreeStillLoads() async {
+        let fixture = WorkspaceFixture(watcher: FakeFileWatcher(failure: .watchFailed(root)))
+        await prepare(fixture)
+        let workspace = fixture.makeWorkspace(project: root)
+        let task = await started(workspace)
+        defer { task.cancel() }
+        #expect(workspace.errorMessage == FileSystemError.watchFailed(root).errorDescription)
+        #expect(workspace.tree.rows.count == 2)
+        workspace.dismissError()
+        #expect(workspace.errorMessage == nil)
+    }
+
+    @Test func selectingAFileShowsItsDetails() async throws {
+        let modified = Date(timeIntervalSince1970: 1_700_000_000)
+        let info = FileInfo(url: readme, isDirectory: false, size: 2048, modificationDate: modified)
+        let fixture = WorkspaceFixture(fileInfo: FakeFileInfoProvider(infos: [readme: info]))
+        let workspace = fixture.makeWorkspace(project: root)
+        await workspace.select(readme).value
+        #expect(workspace.selection == readme)
+        guard case let .item(detail) = workspace.detail.content else {
+            Issue.record("Expected file details, got \(workspace.detail.content)")
+            return
+        }
+        #expect(detail == FileDetail(info: info))
+        #expect(detail.name == "README.md")
+        #expect(detail.path == "/project/README.md")
+        #expect(try #require(detail.size).contains("2"))
+        #expect(detail.modified != nil)
+        await workspace.select(nil).value
+        #expect(workspace.detail.content == .none)
+    }
+
+    @Test func unreadableSelectionGoesToTheBanner() async {
+        let fixture = WorkspaceFixture()
+        let workspace = fixture.makeWorkspace(project: root)
+        await workspace.select(readme).value
+        #expect(workspace.detail.content == .none)
+        #expect(workspace.errorMessage == FileInfoError.unreadable(path: "/project/README.md").errorDescription)
+    }
+
+    @Test func changesTabTitleShowsTheCountOnlyWhenThereAreChanges() async {
+        let changes = [
+            GitStatusFactory.change("a", kind: .untracked),
+            GitStatusFactory.change("b", worktree: .modified),
+        ]
+        let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(changes: changes, root: root)))
+        let workspace = fixture.makeWorkspace(project: root)
+        let plainTitle = workspace.changesTabTitle
+        let task = await started(workspace)
+        defer { task.cancel() }
+        #expect(await Poll.until { workspace.git.changedFileCount == 2 })
+        #expect(workspace.changesTabTitle.contains("2"))
+        #expect(workspace.changesTabTitle != plainTitle)
+    }
+}
