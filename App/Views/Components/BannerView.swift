@@ -26,7 +26,8 @@ struct BannerView: View {
         .padding(.vertical, Layout.spacingMedium)
         .frame(minHeight: minHeight)
         .background { background }
-        .padding(outerPadding)
+        .padding(.horizontal, outerHorizontalPadding)
+        .padding(.vertical, outerVerticalPadding)
     }
 
     @ViewBuilder private var messageText: some View {
@@ -46,11 +47,11 @@ struct BannerView: View {
                 }
             }
         case .inset:
-            RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
+            RoundedRectangle(cornerRadius: Layout.insetBannerCornerRadius)
                 .fill(style.background)
                 .overlay {
                     if let border = style.border {
-                        RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
+                        RoundedRectangle(cornerRadius: Layout.insetBannerCornerRadius)
                             .strokeBorder(border, lineWidth: Layout.hairlineWidth)
                     }
                 }
@@ -77,7 +78,12 @@ struct BannerView: View {
         style.shape == .bar ? Layout.barMinHeight : nil
     }
 
-    private var outerPadding: CGFloat {
+    /// Inset banners line up with the sidebar's 12 pt content edge.
+    private var outerHorizontalPadding: CGFloat {
+        style.shape == .bar ? 0 : Layout.spacingLarge
+    }
+
+    private var outerVerticalPadding: CGFloat {
         style.shape == .bar ? 0 : Layout.spacingMedium
     }
 }

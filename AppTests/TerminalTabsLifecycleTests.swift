@@ -160,6 +160,7 @@ struct TerminalTabsLifecycleTests {
             validator: FakeFolderValidator(directories: [projectA, projectB], files: []),
             appName: "KiteTest",
             logger: Logger(subsystem: "kite.tests", category: "TerminalTabsLifecycleTests"),
+            icons: FileIconStore(provider: FakeFileIconProvider()),
             makeWorkspace: {
                 workspaceFixture.makeWorkspace(
                     project: $0.url, loader: fixture.loader, terminal: fixture.makeViewModel()

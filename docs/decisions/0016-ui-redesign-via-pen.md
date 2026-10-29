@@ -1,5 +1,5 @@
-# 0016 — UI redesign in pen.app (Proposed)
-- **Status:** Proposed
+# 0016 — UI redesign in pen.app (Accepted)
+- **Status:** Accepted (2026-10-29)
 - **Date:** 2026-10-29
 
 ## Context
@@ -35,3 +35,10 @@
 ## References
 - [DECISIONS — UI redesign requested](../DECISIONS.md#2026-10-29--ui-redesign-requested)
 - Brief `docs/slp/briefs/design-ui.md` (on main, uncommitted at the time of writing; no link from this worktree)
+
+## Status note — 2026-10-29: Accepted
+- The user chose round 4, direction B ("Kite Sky"). It is applied in the app: asset colorsets (light and dark) are
+  mapped by `App/Theme/KiteTheme.swift`, and the per-screen deltas follow the B spec.
+- Three tokens were adjusted minimally so they pass the unchanged contrast guard: TerminalCursor light #1873CC,
+  TerminalForeground dark #E1EBF5, AccentText light #1563B4.
+- Evidence: `docs/slp/reviews/ui-kite-sky.md`.

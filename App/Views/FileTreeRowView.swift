@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// One row of the file tree (24 pt): 1 pt indent guides under each ancestor's chevron, 16 pt indent per level, a
-/// 12 pt secondary chevron for expandable folders, the 16 pt icon (real file icon; accent `folder` symbol for
-/// folders) and the name (primary). On a selected row the symbols and the name turn white.
+/// 12 pt secondary chevron for expandable folders, the 16 pt real icon (the system folder icon for folders, the
+/// type icon for files) and the name (primary). On a selected row the chevron and the name turn white.
 struct FileTreeRowView: View {
     let row: FileTreeRow
     let icons: FileIconStore

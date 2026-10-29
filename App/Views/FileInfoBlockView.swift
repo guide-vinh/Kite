@@ -14,6 +14,6 @@ struct FileInfoBlockView: View {
             .frame(maxWidth: Layout.fileInfoMaxWidth)
             .padding(Layout.spacingXLarge)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Palette.textBackground)
+            .background(Palette.contentBackground)
     }
 }

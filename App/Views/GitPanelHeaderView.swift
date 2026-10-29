@@ -1,8 +1,8 @@
 import CoreKit
 import SwiftUI
 
-/// The Changes tab's repository header: a 24 pt branch row (glyph, branch / "Detached at <hash>" / "<branch> — No
-/// commits yet", trailing "↑2 ↓1") and, during a merge or rebase, an inset orange operation banner.
+/// The Changes tab's repository header: a 24 pt branch row (glyph, branch in AccentText / "Detached at <hash>" /
+/// "<branch> — No commits yet", trailing sun "↑2 ↓1" chip) and, during a merge or rebase, an inset sun banner.
 struct GitPanelHeaderView: View {
     let presentation: GitStatusPresentation
 
@@ -19,21 +19,18 @@ struct GitPanelHeaderView: View {
     private var branchRow: some View {
         HStack(spacing: Layout.rowInnerSpacing) {
             Image(systemName: headSymbol)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(headColor)
                 .frame(width: Layout.mediumIconSize)
                 .accessibilityHidden(true)
             Text(GitHeadStyledTitle.text(for: presentation.head, hashFont: Typography.mono))
                 .font(headFont)
-                .foregroundStyle(Palette.label)
+                .foregroundStyle(headColor)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .textSelection(.enabled)
             Spacer(minLength: Layout.spacingMedium)
             if let aheadBehind = presentation.aheadBehindText {
-                Text(verbatim: aheadBehind)
-                    .font(Typography.callout)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.secondaryLabel)
+                AheadBehindChipView(text: aheadBehind)
             }
         }
         .padding(.horizontal, Layout.spacingXLarge)
@@ -46,6 +43,14 @@ struct GitPanelHeaderView: View {
             return Typography.headline
         }
         return Typography.body
+    }
+
+    /// A branch reads in the accent; the detached and unborn sentences stay primary text.
+    private var headColor: Color {
+        if case .branch = presentation.head {
+            return Palette.accentText
+        }
+        return Palette.label
     }
 
     private var headSymbol: String {

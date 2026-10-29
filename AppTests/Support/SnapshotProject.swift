@@ -43,6 +43,7 @@ struct SnapshotProject {
             validator: FakeFolderValidator(directories: [Self.root]),
             appName: "Kite",
             logger: WorkspaceFixture.logger,
+            icons: FileIconStore(provider: WorkspaceFileIconProvider()),
             restoresLastProject: false,
             makeWorkspace: { fixture.makeWorkspace(project: $0.url, loader: loader) }
         )

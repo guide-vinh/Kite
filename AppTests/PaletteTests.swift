@@ -29,17 +29,30 @@ struct PaletteTests {
     @Test func everyAssetColorIsListed() {
         // 23 round-1 + RunningIndicator, SecondaryLabel (Fix round 2)
         // + AccentColor, TreeIndentGuide, PrimaryButtonFill (Fix round 3)
-        // + 20 terminal theme colours (fg, bg, cursor, selection, 16 ANSI; Fix round resumed).
-        #expect(ColorAssetName.allCases.count == 48)
+        // + 20 terminal theme colours (fg, bg, cursor, selection, 16 ANSI; Fix round resumed)
+        // − 5 replaced by the Kite Sky sun pair (StatusModified*, GitOperation*) + 15 Kite Sky tokens.
+        #expect(ColorAssetName.allCases.count == 58)
         #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
     }
 
     @Test(arguments: [
-        ColorAssetName.statusModifiedText,
+        ColorAssetName.sunText,
         .errorBannerBackground,
-        .gitOperationText,
         .terminalBackground,
-        .terminalForeground
+        .terminalForeground,
+        .label,
+        .separator,
+        .sidebarTint,
+        .contentBackground,
+        .cardBackground,
+        .tabStripBackground,
+        .selectionFill,
+        .selectionUnfocused,
+        .accentText,
+        .accentSoft,
+        .sunFill,
+        .heroTop,
+        .heroBottom
     ])
     func assetColorHasDistinctDarkValue(name: ColorAssetName) throws {
         let color = try #require(NSColor(named: name.rawValue))
@@ -52,6 +65,22 @@ struct PaletteTests {
         let color = try #require(NSColor(named: ColorAssetName.statusConflictedText.rawValue))
         #expect(try resolvedComponents(of: color, appearance: .aqua) == [1, 1, 1, 1])
         #expect(try resolvedComponents(of: color, appearance: .darkAqua) == [1, 1, 1, 1])
+    }
+
+    /// The Welcome glow centre is the accent asset at the light / dark glow opacity (stronger in dark).
+    @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
+    func heroGlowCentreIsTheAccentAtTheAppearanceOpacity(appearance: NSAppearance.Name) throws {
+        let opacity = KiteTheme.heroGlowOpacity(isDark: appearance == .darkAqua)
+        #expect(opacity == (appearance == .darkAqua ? Layout.welcomeGlowOpacityDark : Layout.welcomeGlowOpacity))
+        let accent = try resolvedComponents(of: KiteTheme.nsColor(.accentColor), appearance: appearance)
+        let glow = try resolvedComponents(of: NSColor(KiteTheme.heroGlowCentre), appearance: appearance)
+        let tolerance = 0.002
+        #expect(zip(glow.prefix(3), accent.prefix(3)).allSatisfy { abs($0 - $1) <= tolerance })
+        #expect(abs(glow[3] - accent[3] * opacity) <= tolerance)
+    }
+
+    @Test func heroGlowIsStrongerInDark() {
+        #expect(Layout.welcomeGlowOpacityDark > Layout.welcomeGlowOpacity)
     }
 
     private func resolvedComponents(of color: NSColor, appearance name: NSAppearance.Name) throws -> [Double] {

@@ -1,21 +1,27 @@
 import SwiftUI
 
-/// One row of a Get Info grid: the key (callout, secondary, trailing-aligned) and its value (body). Use inside a
-/// `Grid`.
+/// One 34 pt row of the Get Info card: the key (12 pt, secondary) in a fixed-width column, then the value (13 pt
+/// body, primary, selectable).
 struct InfoRowView: View {
     let key: Text
     let value: Text
 
     var body: some View {
-        GridRow(alignment: .firstTextBaseline) {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
             key
-                .font(Typography.callout)
+                .font(Typography.infoKey)
                 .foregroundStyle(Palette.secondaryLabel)
-                .gridColumnAlignment(.trailing)
+                .lineLimit(1)
+                .frame(width: Layout.cardKeyColumnWidth, alignment: .leading)
             value
                 .font(Typography.body)
+                .foregroundStyle(Palette.label)
+                .lineLimit(1)
+                .truncationMode(.middle)
                 .textSelection(.enabled)
-                .gridColumnAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.horizontal, Layout.cardRowHorizontalPadding)
+        .frame(minHeight: Layout.cardRowHeight)
     }
 }

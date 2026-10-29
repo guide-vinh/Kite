@@ -68,7 +68,7 @@ enum GitChangeStatus: Sendable, Equatable, CaseIterable {
     /// The asset color behind the badge letter.
     var badgeBackgroundAsset: ColorAssetName {
         switch self {
-        case .modified: .statusModifiedBadge
+        case .modified: .sunFill // Kite Sky: Modified uses the sun amber pair.
         case .added: .statusAddedBadge
         case .deleted: .statusDeletedBadge
         case .renamed: .statusRenamedBadge
@@ -82,7 +82,7 @@ enum GitChangeStatus: Sendable, Equatable, CaseIterable {
     /// The asset color of the badge letter.
     var badgeTextAsset: ColorAssetName {
         switch self {
-        case .modified: .statusModifiedText
+        case .modified: .sunText
         case .added: .statusAddedText
         case .deleted: .statusDeletedText
         case .renamed: .statusRenamedText

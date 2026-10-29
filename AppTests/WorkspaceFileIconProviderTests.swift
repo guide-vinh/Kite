@@ -5,7 +5,7 @@ import Testing
 
 /// The real `NSWorkspace` provider (no disk access for type keys; a temporary folder for the path key).
 struct WorkspaceFileIconProviderTests {
-    @Test(arguments: [FileIconKey.type("swift"), .type(""), .type("no-such-extension-kite")])
+    @Test(arguments: [FileIconKey.type("swift"), .type(""), .type("no-such-extension-kite"), .folder])
     func returnsAnIconForEveryType(key: FileIconKey) async {
         let image = await WorkspaceFileIconProvider().icon(for: key)
         #expect(image.size.width > 0)

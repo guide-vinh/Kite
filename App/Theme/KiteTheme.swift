@@ -26,7 +26,23 @@ enum KiteTheme {
         return color
     }
 
-    /// Kite Light or Kite Dark, from the terminal assets resolved for `colorScheme`.
+    /// The centre of the Welcome icon glow: the `AccentColor` asset at `heroGlowOpacity(isDark:)` of the appearance
+    /// it is drawn in.
+    static let heroGlowCentre = Color(nsColor: NSColor(name: nil) { appearance in
+        var accent = nsColor(.accentColor)
+        appearance.performAsCurrentDrawingAppearance {
+            accent = nsColor(.accentColor).usingColorSpace(.sRGB) ?? accent
+        }
+        let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        return accent.withAlphaComponent(accent.alphaComponent * heroGlowOpacity(isDark: isDark))
+    })
+
+    /// The glow's centre opacity: stronger in dark mode, so the blue glow reads on navy.
+    static func heroGlowOpacity(isDark: Bool) -> Double {
+        isDark ? Layout.welcomeGlowOpacityDark : Layout.welcomeGlowOpacity
+    }
+
+    /// Kite Sky (light) or Kite Night (dark), from the terminal assets resolved for `colorScheme`.
     static func terminalTheme(for colorScheme: ColorScheme) -> TerminalTheme {
         let name: NSAppearance.Name = colorScheme == .dark ? .darkAqua : .aqua
         return terminalTheme(for: NSAppearance(named: name) ?? NSAppearance.currentDrawing())

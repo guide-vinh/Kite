@@ -17,6 +17,9 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
     /// Size of the split view at the last resize notification; nil until positioned from the stored size.
     private var laidOutSize: CGSize?
     private var isApplyingLayout = false
+    /// Panel height last set programmatically (possibly clamped by a small window). Layout passes that leave the
+    /// panel at this height are not divider moves, so a clamp is never saved as the user's height.
+    private var appliedBottomHeight: CGFloat?
 
     init(layout: WorkspaceLayoutViewModel) {
         self.layout = layout
@@ -80,7 +83,10 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
         }
         laidOutSize = splitView.bounds.size
         guard splitView.bounds.size == previousSize else {
-            return // The split view itself was resized (window resize), not a divider move.
+            // The split view itself was resized (window resize), not a divider move: re-apply the stored panel
+            // height, clamped so the main area keeps its minimum (the panel regrows when the window does).
+            applyStoredPosition()
+            return
         }
         reportBottomPanelHeight()
     }
@@ -101,19 +107,31 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
         guard laidOutSize == nil, splitView.window != nil, !splitView.bounds.isEmpty else {
             return
         }
-        let position = splitView.bounds.height - splitView.dividerThickness - CGFloat(layout.bottomPanelHeight)
-        isApplyingLayout = true
-        splitView.setPosition(position, ofDividerAt: 0)
-        isApplyingLayout = false
+        applyStoredPosition()
         laidOutSize = splitView.bounds.size
     }
 
-    /// Reports the panel height to the view model when it differs from the stored one (layout passes without a
-    /// real move also post resize notifications).
+    /// Puts the divider where the stored panel height wants it, clamped to `positionRange`. Not reported to the
+    /// view model: a clamp forced by a small window must not overwrite the user's panel height.
+    private func applyStoredPosition() {
+        let wanted = splitView.bounds.height - splitView.dividerThickness - CGFloat(layout.bottomPanelHeight)
+        let range = positionRange
+        isApplyingLayout = true
+        splitView.setPosition(min(max(wanted, range.lowerBound), range.upperBound), ofDividerAt: 0)
+        isApplyingLayout = false
+        appliedBottomHeight = bottomHost.frame.height
+    }
+
+    /// Reports the panel height to the view model when it differs from both the stored one and the last applied one
+    /// (layout passes without a real move also post resize notifications).
     private func reportBottomPanelHeight() {
-        let height = Double(bottomHost.frame.height)
-        if abs(height - layout.bottomPanelHeight) >= Layout.paneSizeChangeThreshold {
-            layout.updateBottomPanelHeight(height)
+        let height = bottomHost.frame.height
+        if let applied = appliedBottomHeight, abs(Double(height - applied)) < Layout.paneSizeChangeThreshold {
+            return
+        }
+        appliedBottomHeight = nil
+        if abs(Double(height) - layout.bottomPanelHeight) >= Layout.paneSizeChangeThreshold {
+            layout.updateBottomPanelHeight(Double(height))
         }
     }
 }

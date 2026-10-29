@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The terminal tab strip (30 pt, bar material): left-aligned natural-width tabs up to a maximum, shrinking equally
-/// when space runs out (scrolling once they reach their minimum width), then the branch accessory and the 36 pt New
-/// Tab button.
+/// The terminal tab strip (34 pt, `TabStripBackground`): left-aligned natural-width tabs up to a maximum, shrinking
+/// equally when space runs out (scrolling once they reach their minimum width), then the branch accessory and the
+/// 36 pt New Tab button.
 struct TerminalTabBarView: View {
     let viewModel: TerminalTabsViewModel
     /// The branch item before the New Tab button; `nil` hides it (no repository).
@@ -39,7 +39,7 @@ struct TerminalTabBarView: View {
                     .frame(minWidth: proxy.size.width, alignment: .leading)
                     .animation(Motion.tabIndicator(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
                     .background(alignment: .bottom) {
-                        // The strip's hairline after the last tab; the active tab's opaque surface covers it.
+                        // The strip's bottom hairline under every tab; the active tab's accent line covers it.
                         Palette.separator.frame(height: Layout.hairlineWidth)
                     }
                 }
@@ -47,7 +47,7 @@ struct TerminalTabBarView: View {
             trailingControls
         }
         .frame(height: Layout.terminalTabBarHeight)
-        .background(Palette.barMaterial)
+        .background(Palette.tabStripBackground)
     }
 
     /// The fixed controls after the tabs: the branch accessory (if any), then the New Tab button.

@@ -29,12 +29,12 @@ final class SampleTerminalOutput {
 
     /// Installs the theme each tab was configured with (as `SwiftTermSession` does at creation from its
     /// configuration), then writes the sample into every real view (call after the window has laid them out).
-    func feedSample() {
+    func feedSample(_ text: String = sample) {
         for (fake, real) in zip(fakes, realSessions) {
             if let theme = fake.configuration?.theme {
                 real.apply(theme: theme)
             }
-            (real.view as? TerminalView)?.feed(text: Self.sample)
+            (real.view as? TerminalView)?.feed(text: text)
         }
     }
 

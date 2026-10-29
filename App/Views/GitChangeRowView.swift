@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One changed file (26 pt): the file type's real icon, the file name (primary; renames "old → new"), the folder
+/// One changed file (28 pt): the file type's real icon, the file name (primary; renames "old → new"), the folder
 /// (secondary, head-truncated), and the trailing coloured status badge. The name tail-truncates; the full path is the
 /// tooltip.
 struct GitChangeRowView: View {

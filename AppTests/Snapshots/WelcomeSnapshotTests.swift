@@ -25,6 +25,7 @@ struct WelcomeSnapshotTests {
                 validator: FakeFolderValidator(directories: Set(recents.dropLast())),
                 appName: "Kite",
                 logger: WorkspaceFixture.logger,
+                icons: FileIconStore(provider: WorkspaceFileIconProvider()),
                 restoresLastProject: false,
                 makeWorkspace: { fixture.makeWorkspace(project: $0.url) }
             )

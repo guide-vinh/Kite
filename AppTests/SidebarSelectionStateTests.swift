@@ -5,10 +5,11 @@ import SwiftUI
 import Testing
 
 /// The file tree's selection is AppKit's own: nothing in the app turns the highlight off or keeps the list from
-/// becoming first responder, so the focused list draws the emphasized (accent) selection and the unfocused list the
-/// native unemphasized one. Offscreen renders cannot draw the selection material (see the report), so this checks the
-/// state AppKit draws from. Emphasis itself needs a window that is really key, which a test host cannot always get
-/// (locked screen, inactive app): that part is the opt-in probe below, with a plain `List` as the control.
+/// becoming first responder. Kite Sky draws its selection fill (`SelectionBackgroundView`) as the row background,
+/// which AppKit layers above the native selection view, so the native fill is covered, not disabled. Offscreen
+/// renders cannot draw the selection material (see the report), so this checks the state AppKit draws from.
+/// Emphasis itself needs a window that is really key, which a test host cannot always get (locked screen, inactive
+/// app): that part is the opt-in probe below, with a plain `List` as the control.
 @MainActor
 @Suite(.serialized) // The probes need the one key window.
 struct SidebarSelectionStateTests {
@@ -45,6 +46,11 @@ struct SidebarSelectionStateTests {
         let row = try #require(table.rowView(atRow: table.selectedRow, makeIfNecessary: false))
         #expect(row.isSelected)
         #expect(row.selectionHighlightStyle != .none)
+        // The Kite fill (a hosting view) sits above the native selection material.
+        let native = try #require(row.subviews.firstIndex { $0 is NSVisualEffectView })
+        let kiteFill = try #require(row.subviews
+            .firstIndex { String(describing: type(of: $0)).hasPrefix("NSHostingView") })
+        #expect(kiteFill > native)
         await project.close()
     }
 

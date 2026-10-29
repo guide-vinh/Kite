@@ -6,10 +6,8 @@ enum SymbolName {
     static let error = "exclamationmark.triangle.fill"
     /// Icon of the dismiss button.
     static let dismiss = "xmark"
-    /// Icon of a recent project folder.
+    /// A folder: the empty tree and the stand-in while a real folder icon loads.
     static let folder = "folder"
-    /// Icon of a recent project whose folder is missing.
-    static let missingFolder = "questionmark.folder"
     /// Button that opens a new terminal tab.
     static let newTab = "plus"
     /// A terminal tab whose shell has ended (tab marker and exit bar).
@@ -44,6 +42,6 @@ enum SymbolName {
     static let merging = "arrow.triangle.merge"
     /// Rebase in progress (git panel operation banner).
     static let rebasing = "arrow.triangle.2.circlepath"
-    /// The "Folder not found" marker of a missing recent project.
-    static let missingMarker = "exclamationmark.circle.fill"
+    /// The warning badge on a missing recent project's folder icon.
+    static let missingMarker = "exclamationmark.triangle"
 }

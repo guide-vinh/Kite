@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The Get Info grid: the item's real icon beside the name (title, semibold, the title column's full width, at most
-/// `Limits.detailTitleMaxLines` lines, then tail-truncated) and the path (SF Mono, secondary, wrapping; both
-/// selectable); with details, a hairline and a key/value grid whose values align with the name. It takes the full
-/// width it is offered (`FileInfoBlockView` caps it at `Layout.fileInfoMaxWidth`).
+/// The Get Info group (Kite Sky): the item's real icon beside the name (22 pt semibold, tracked, at most
+/// `Limits.detailTitleMaxLines` lines, then tail-truncated) and the path (SF Mono 11.5, secondary, wrapping; both
+/// selectable); with details, the `InfoCardView` below. It takes the full width it is offered (`FileInfoBlockView`
+/// caps it at `Layout.fileInfoMaxWidth`).
 struct FileInfoGridView: View {
     let icon: FileIconSource
     let icons: FileIconStore
@@ -12,41 +12,31 @@ struct FileInfoGridView: View {
     var details: [(key: Text, value: Text)] = []
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: Layout.spacingXLarge, verticalSpacing: Layout.spacingMedium) {
-            GridRow(alignment: .center) {
+        VStack(alignment: .leading, spacing: Layout.fileDetailCardGap) {
+            HStack(alignment: .center, spacing: Layout.fileDetailIconTitleGap) {
                 FileIconView(source: icon, size: Layout.fileDetailIconSize, store: icons)
-                    .gridColumnAlignment(.trailing)
                 title
             }
+            .padding(.horizontal, Layout.cardRowHorizontalPadding)
             if !details.isEmpty {
-                GridRow {
-                    // A zero-size spacer cell, not `Color.clear.gridCellUnsizedAxes(...)`: that flexible cell made
-                    // `Grid` split the offered width evenly between both columns, so the title column got about
-                    // half of it.
-                    Palette.clear
-                        .frame(width: .zero, height: .zero)
-                    Palette.separator
-                        .frame(height: Layout.hairlineWidth)
-                        .padding(.vertical, Layout.spacingLarge)
-                }
-                ForEach(details.indices, id: \.self) { index in
-                    InfoRowView(key: details[index].key, value: details[index].value)
-                }
+                InfoCardView(rows: details)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var title: some View {
         VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
             Text(verbatim: name)
                 .font(Typography.detailTitle)
+                .tracking(Typography.detailTitleTracking)
                 .foregroundStyle(Palette.label)
                 .lineLimit(Limits.detailTitleMaxLines)
                 .truncationMode(.tail)
                 .fixedSize(horizontal: false, vertical: true)
                 .help(Text(verbatim: name))
             Text(verbatim: path)
-                .font(Typography.monoSmall)
+                .font(Typography.monoPath)
                 .foregroundStyle(Palette.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
                 .help(Text(verbatim: path))

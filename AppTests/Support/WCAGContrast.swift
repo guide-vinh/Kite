@@ -38,6 +38,10 @@ enum WCAGContrast {
     static let nonText = 3.0
     /// The terminal's default foreground on its background (WCAG AAA body text).
     static let terminalDefault = 7.0
+    /// An unfocused row selection against the sidebar: clearly visible (Kite Sky charter, item 3).
+    static let unfocusedSelection = 1.6
+    /// Dim (SGR 2) text on the light terminal: the user-approved exception (DECISIONS 2026-10-29).
+    static let lightDimText = 3.0
 
     static func relativeLuminance(_ color: RGBA) -> Double {
         func linear(_ channel: Double) -> Double {

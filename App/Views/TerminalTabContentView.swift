@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// One tab's content: the hosted terminal (with the exit bar once its shell ended), or the tab's error.
+/// One tab's content: the hosted terminal inset 12 / 16 pt on the terminal surface (with the exit bar once its shell
+/// ended), or the tab's error.
 struct TerminalTabContentView: View {
     let tab: TerminalTab
     let isSelected: Bool
@@ -13,6 +14,8 @@ struct TerminalTabContentView: View {
         } else {
             VStack(spacing: 0) {
                 TerminalHostView(hostedView: tab.hostedView, isSelected: isSelected, onFocusChange: onFocusChange)
+                    .padding(.vertical, Layout.terminalContentVerticalPadding)
+                    .padding(.horizontal, Layout.terminalContentHorizontalPadding)
                 if let exitMessage = tab.exitMessage {
                     Divider()
                     TerminalExitBarView(message: exitMessage, onRestart: onRestart)

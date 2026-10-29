@@ -1,25 +1,36 @@
 import SwiftUI
 
-/// A sidebar section header: the title (subheadline bold, secondary) and its count in a subtle capsule (caption,
-/// monospaced digits, primary on `quaternarySystemFill`). The capsule fits inside the header's text height.
+/// A section header (Kite Sky): the title in 11 pt semibold, uppercase, tracked, secondary; then, when given, its count
+/// as plain secondary text right after the title. Used by the Changes sections and the Welcome "Recent Projects".
 struct SectionHeaderView: View {
-    let title: String
-    let count: Int
+    let title: Text
+    var count: Int?
+
+    init(title: Text, count: Int? = nil) {
+        self.title = title
+        self.count = count
+    }
+
+    init(title: String, count: Int?) {
+        self.init(title: Text(verbatim: title), count: count)
+    }
 
     var body: some View {
-        HStack(spacing: Layout.rowInnerSpacing) {
-            Text(verbatim: title)
+        HStack(alignment: .firstTextBaseline, spacing: Layout.rowInnerSpacing) {
+            title
                 .font(Typography.sectionHeader)
-                .foregroundStyle(Palette.secondaryLabel)
-            Spacer(minLength: Layout.spacingMedium)
-            Text(count, format: .number)
-                .font(Typography.countCapsule)
-                .monospacedDigit()
-                .foregroundStyle(Palette.label)
-                .padding(.horizontal, Layout.countCapsuleHorizontalPadding)
-                .padding(.vertical, Layout.countCapsuleVerticalPadding)
-                .background(Palette.countCapsule, in: Capsule())
+                .tracking(Layout.sectionHeaderTracking)
+                .textCase(.uppercase)
+            if let count {
+                Text(count, format: .number)
+                    .font(Typography.sectionCount)
+                    .monospacedDigit()
+            }
+            Spacer(minLength: 0)
         }
+        .foregroundStyle(Palette.secondaryLabel)
+        .lineLimit(1)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
