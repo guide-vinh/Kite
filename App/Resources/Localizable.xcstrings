@@ -1,19 +1,325 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "app.launch.placeholder" : {
-      "comment" : "Temporary window content until the workspace UI lands (step 7a).",
+    "error.dismiss" : {
+      "comment" : "Accessibility label and tooltip of the error banner's close button.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kite"
+            "value" : "Dismiss"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kite"
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "error.project.notADirectory" : {
+      "comment" : "Error when the chosen project path is a file, not a folder. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not a folder."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” không phải là thư mục."
+          }
+        }
+      }
+    },
+    "error.project.notFound" : {
+      "comment" : "Error when opening a project folder that does not exist. %@ is the folder path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder “%@” could not be found."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy thư mục “%@”."
+          }
+        }
+      }
+    },
+    "menu.clearRecents" : {
+      "comment" : "File > Open Recent item that empties the recent projects list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Recent Projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa danh sách dự án gần đây"
+          }
+        }
+      }
+    },
+    "menu.openFolder" : {
+      "comment" : "File menu item that shows the folder picker.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Folder…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở thư mục…"
+          }
+        }
+      }
+    },
+    "menu.openRecent" : {
+      "comment" : "File menu submenu listing recent projects.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Recent"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở gần đây"
+          }
+        }
+      }
+    },
+    "panel.openFolder.message" : {
+      "comment" : "Message shown at the top of the folder picker panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a project folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn thư mục dự án"
+          }
+        }
+      }
+    },
+    "panel.openFolder.prompt" : {
+      "comment" : "Confirm button of the folder picker panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở"
+          }
+        }
+      }
+    },
+    "recents.missing" : {
+      "comment" : "Note under a recent project whose folder no longer exists.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder not found"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy thư mục"
+          }
+        }
+      }
+    },
+    "recents.remove" : {
+      "comment" : "Context menu item that removes a project from the recent projects list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Recent Projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa khỏi Dự án gần đây"
+          }
+        }
+      }
+    },
+    "welcome.openFolder" : {
+      "comment" : "Welcome screen button that shows the folder picker.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Folder…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở thư mục…"
+          }
+        }
+      }
+    },
+    "welcome.recents.empty" : {
+      "comment" : "Welcome screen text when the recent projects list is empty.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No recent projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có dự án gần đây"
+          }
+        }
+      }
+    },
+    "welcome.recents.title" : {
+      "comment" : "Welcome screen heading above the recent projects list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án gần đây"
+          }
+        }
+      }
+    },
+    "welcome.subtitle" : {
+      "comment" : "Welcome screen line under the headline.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a folder to start working."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở một thư mục để bắt đầu làm việc."
+          }
+        }
+      }
+    },
+    "welcome.title" : {
+      "comment" : "Welcome screen headline. %@ is the app name from the bundle.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chào mừng bạn đến với %@"
+          }
+        }
+      }
+    },
+    "workspace.bottom.empty" : {
+      "comment" : "Bottom panel empty state: the terminal feature is not implemented yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The terminal is not available yet."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal chưa khả dụng."
+          }
+        }
+      }
+    },
+    "workspace.bottom.title" : {
+      "comment" : "Title of the bottom panel's empty state.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
+    },
+    "workspace.sidebar.empty" : {
+      "comment" : "Sidebar empty state: the file tree feature is not implemented yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file tree is not available yet."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cây thư mục chưa khả dụng."
+          }
+        }
+      }
+    },
+    "workspace.sidebar.title" : {
+      "comment" : "Title of the sidebar's empty state.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File Tree"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cây thư mục"
           }
         }
       }
