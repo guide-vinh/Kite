@@ -49,3 +49,8 @@ Small, local design choices stay in the step's brief, report or review.
 | [0014](0014-hosted-app-test-isolation.md) | Test isolation of the hosted app | Accepted | 2026-10-29 |
 | [0015](0015-app-icon-prompt-kite.md) | App icon: Prompt Kite without tail | Accepted | 2026-10-29 |
 | [0016](0016-ui-redesign-via-pen.md) | UI redesign in pen.app (Proposed) | Proposed | 2026-10-29 |
+| [0017](0017-typed-settings.md) | Typed Settings with one source of defaults | Accepted | 2026-10-29 |
+| [0018](0018-terminal-session-lifecycle.md) | Terminal session lifecycle and ⌘W / ⌘T focus routing | Accepted | 2026-10-29 |
+| [0019](0019-string-catalogs.md) | String catalogs per kit and per step | Accepted | 2026-10-29 |
+| [0020](0020-terminal-environment.md) | Terminal environment | Accepted | 2026-10-29 |
+| [0021](0021-logging-policy.md) | Logging policy | Accepted | 2026-10-28 |

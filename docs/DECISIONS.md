@@ -104,7 +104,7 @@ Format: date — decision — reason. Newest last.
   - a relative `$SHELL` is rejected;
   - the login-shell timeout is 10 s and the SIGTERM-to-SIGKILL grace period is 2 s (named constants in
     `ProcessKitTiming`).
-- ADR: [0007](decisions/0007-login-shell-environment.md)
+- ADR: [0007](decisions/0007-login-shell-environment.md), [0020](decisions/0020-terminal-environment.md)
 
 ## 2026-10-29 — Step 3 GitKit parser accepted
 - **Invalid UTF-8 in a path fails the whole status with `parseFailed`.** This is the strict option; revisit if real
@@ -164,7 +164,7 @@ Format: date — decision — reason. Newest last.
   - link clicks open only on a user click; review them in step 8.
 - **Sessions released without `terminate()`** are killed and reaped off the main thread. 7c must still call
   `terminate()` when a tab closes, so the exit is reported.
-- ADR: [0012](decisions/0012-terminal-session-view-anyobject.md), [0013](decisions/0013-terminal-escape-sequence-security.md)
+- ADR: [0012](decisions/0012-terminal-session-view-anyobject.md), [0013](decisions/0013-terminal-escape-sequence-security.md), [0018](decisions/0018-terminal-session-lifecycle.md)
 
 ## 2026-10-29 — Step 4 GitKit service accepted
 - **`GitService.status(at:)` returns `GitRepositoryStatus`** (repo root + `GitStatus` + operation in progress:
@@ -185,7 +185,7 @@ Format: date — decision — reason. Newest last.
   - a repository root path containing a newline gives `parseFailed`;
   - cherry-pick and revert in progress are not detected;
   - a process killed by a signal is reported as `commandFailed(-signal)`.
-- ADR: [0009](decisions/0009-process-runner-stdin.md), [0010](decisions/0010-git-cli-integration.md)
+- ADR: [0009](decisions/0009-process-runner-stdin.md), [0010](decisions/0010-git-cli-integration.md), [0021](decisions/0021-logging-policy.md)
 
 ## 2026-10-29 — Step 7b file tree + git panel accepted
 - **Sidebar:** segmented "Files" / "Changes" tabs; Changes shows the count.
@@ -217,7 +217,7 @@ Format: date — decision — reason. Newest last.
 - **Supervisor verification on main after the merge:** clean rebuild, 377 tests pass (App 137, CoreKit 34,
   ProcessKit 55, GitKit 79, FileSystemKit 35, TerminalKit 37); lint clean; grep clean apart from the justified
   `UserDefaults.standard`.
-- ADR: [0007](decisions/0007-login-shell-environment.md)
+- ADR: [0007](decisions/0007-login-shell-environment.md), [0018](decisions/0018-terminal-session-lifecycle.md), [0020](decisions/0020-terminal-environment.md)
 
 ## 2026-10-29 — Step 7a App shell accepted (recorded retroactively)
 - **Design choices accepted by the Supervisor** (review `07a-app-shell.md`):
@@ -242,7 +242,7 @@ Format: date — decision — reason. Newest last.
 - **⌘W clashes with the system Close Window item;** handed to 7c (resolved there).
 - **Pending with the user** (the screen was locked): the visual light/dark check, pane sizes after relaunch, the
   real Open Folder… panel flow.
-- ADR: [0014](decisions/0014-hosted-app-test-isolation.md)
+- ADR: [0014](decisions/0014-hosted-app-test-isolation.md), [0017](decisions/0017-typed-settings.md), [0018](decisions/0018-terminal-session-lifecycle.md), [0019](decisions/0019-string-catalogs.md)
 
 ## 2026-10-29 — App icon
 - **Prompt Kite, with the tail removed,** chosen by the user. The Lead had recommended Glide; the third concept
