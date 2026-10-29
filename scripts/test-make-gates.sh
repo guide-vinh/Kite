@@ -28,6 +28,9 @@ fail() { echo "FAIL $1${2:+ ($2)}"; failures=$((failures + 1)); }
     printf 'gate:\n'
     printf '\t"$(RUN_LOGGED)" "$(LOG)" -- $(CMD)\n'
     printf '\t"$(CHECK_WARNINGS)" "$(LOG)" "$(ALLOWLIST)"\n'
+    printf '.PHONY: check\n'
+    printf 'check:\n'
+    printf '\t"$(CHECK_WARNINGS)" "$(LOG)" "$(ALLOWLIST)"\n'
 } > "$work/Makefile"
 # The pre-fix pattern, for the optional sanity case (separate file: .SHELLFLAGS is global).
 {
@@ -43,6 +46,13 @@ run_gate() {
     "$make_bin" -s -f "$work/Makefile" -C "$work" gate \
         RUN_LOGGED="$run_logged" CHECK_WARNINGS="$check_warnings" ALLOWLIST="$allowlist" \
         LOG="$work/logs/$1" CMD="$2" > "$work/$1.out" 2>&1
+    echo "$?"
+}
+
+# run_check <log path> <allowlist path>: runs only the warning-gate recipe; prints make's exit status.
+run_check() {
+    "$make_bin" -s -f "$work/Makefile" -C "$work" check \
+        CHECK_WARNINGS="$check_warnings" ALLOWLIST="$2" LOG="$1" > "$work/check.out" 2>&1
     echo "$?"
 }
 
@@ -109,6 +119,26 @@ elif ! grep -qx 'direct-output' "$work/direct/run.log"; then
     fail "run-logged-status" "output not in log"
 else
     pass "run-logged-status"
+fi
+
+# 7. warning gate fails closed: missing log
+status=$(run_check "$work/logs/does-not-exist.log" "$allowlist")
+expect_nonzero "gate-missing-log" "$status"
+
+# 8. warning gate fails closed: missing allowlist (log exists and is clean)
+printf 'all good\n' > "$work/logs/present.log"
+status=$(run_check "$work/logs/present.log" "$work/does-not-exist.txt")
+expect_nonzero "gate-missing-allowlist" "$status"
+
+# 9. warning gate fails closed: unreadable log (meaningless as root, who can read mode-000 files)
+if [ "$(id -u)" -eq 0 ]; then
+    echo "INFO gate-unreadable-log: skipped (running as root)"
+else
+    printf 'all good\n' > "$work/logs/unreadable.log"
+    chmod 000 "$work/logs/unreadable.log"
+    status=$(run_check "$work/logs/unreadable.log" "$allowlist")
+    chmod 600 "$work/logs/unreadable.log"
+    expect_nonzero "gate-unreadable-log" "$status"
 fi
 
 # Optional sanity: the old `cmd | tee log` recipe with .SHELLFLAGS (informational only).
