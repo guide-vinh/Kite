@@ -1,0 +1,132 @@
+import CoreKit
+import Foundation
+import os
+
+/// `ProcessRunner` on top of Foundation's `Process`. Never blocks the calling thread:
+/// exit is observed through `terminationHandler`, pipes are drained on GCD threads.
+/// `timeout` and task cancellation bound the whole call, including draining the pipes after exit.
+public struct FoundationProcessRunner: ProcessRunner {
+    private let logger: Logger
+    private let terminationGracePeriod: Duration
+
+    public init(logger: Logger, terminationGracePeriod: Duration = ProcessKitTiming.terminationGracePeriod) {
+        self.logger = logger
+        self.terminationGracePeriod = terminationGracePeriod
+    }
+
+    public func run(
+        executable: URL,
+        arguments: [String],
+        environment: [String: String],
+        currentDirectory: URL?,
+        timeout: Duration
+    ) async throws(ProcessError) -> ProcessResult {
+        let deadline = ContinuousClock.now.advanced(by: timeout)
+        guard !Task.isCancelled else { throw .cancelled(executable: executable) }
+        let process = Process()
+        process.executableURL = executable
+        process.arguments = arguments
+        process.environment = environment
+        process.currentDirectoryURL = currentDirectory
+        process.standardInput = FileHandle.nullDevice
+        let outputPipe = Pipe()
+        let errorPipe = Pipe()
+        process.standardOutput = outputPipe
+        process.standardError = errorPipe
+        let monitor = ProcessExitMonitor()
+        process.terminationHandler = { finished in
+            monitor.recordExit(Self.exitStatus(of: finished))
+        }
+        do {
+            try process.run()
+        } catch {
+            logger.error("Launch failed for \(executable.lastPathComponent, privacy: .public)")
+            throw .launchFailed(executable: executable, reason: error.localizedDescription)
+        }
+        let output = PipeDrain.start(outputPipe.fileHandleForReading, logger: logger)
+        let errors = PipeDrain.start(errorPipe.fileHandleForReading, logger: logger)
+        let status = try await awaitExit(
+            process, executable: executable, monitor: monitor, timeout: timeout, deadline: deadline
+        )
+        return try await awaitOutput(
+            status, executable: executable, output: output, errors: errors, timeout: timeout, deadline: deadline
+        )
+    }
+
+    private func awaitExit(
+        _ process: Process,
+        executable: URL,
+        monitor: ProcessExitMonitor,
+        timeout: Duration,
+        deadline: ContinuousClock.Instant
+    ) async throws(ProcessError) -> ProcessExitStatus {
+        switch await monitor.wait(timeout: Self.remaining(until: deadline), honoringCancellation: true) {
+        case let .exited(status):
+            status
+        case .timedOut:
+            logger.warning("Timed out: \(executable.lastPathComponent, privacy: .public)")
+            await stop(process, monitor: monitor)
+            throw .timedOut(executable: executable, timeout: timeout)
+        case .cancelled:
+            await stop(process, monitor: monitor)
+            throw .cancelled(executable: executable)
+        }
+    }
+
+    /// Waits for both pipes to reach EOF within the time left before `deadline`, honouring cancellation.
+    /// A grandchild that inherited a pipe can hold it open after the child exited; then the drains are
+    /// abandoned (they finish when that grandchild closes the pipe) and the call fails.
+    private func awaitOutput(
+        _ status: ProcessExitStatus,
+        executable: URL,
+        output: AsyncOneShot<Data>,
+        errors: AsyncOneShot<Data>,
+        timeout: Duration,
+        deadline: ContinuousClock.Instant
+    ) async throws(ProcessError) -> ProcessResult {
+        // Reuses the exit monitor as a one-shot "both pipes drained" signal carrying the exit status.
+        let drained = ProcessExitMonitor()
+        Task {
+            _ = await output.value()
+            _ = await errors.value()
+            drained.recordExit(status)
+        }
+        switch await drained.wait(timeout: Self.remaining(until: deadline), honoringCancellation: true) {
+        case .exited:
+            return await ProcessResult(status: status, standardOutput: output.value(), standardError: errors.value())
+        case .timedOut:
+            logger.warning("Timed out draining output: \(executable.lastPathComponent, privacy: .public)")
+            throw .timedOut(executable: executable, timeout: timeout)
+        case .cancelled:
+            throw .cancelled(executable: executable)
+        }
+    }
+
+    private static func remaining(until deadline: ContinuousClock.Instant) -> Duration {
+        max(.zero, ContinuousClock.now.duration(to: deadline))
+    }
+
+    /// SIGTERM, then SIGKILL if the process is still running after the grace period.
+    /// Returns once the process has exited; does not wait for pipe EOF.
+    private func stop(_ process: Process, monitor: ProcessExitMonitor) async {
+        guard !monitor.hasExited else { return }
+        process.terminate()
+        let graceOutcome = await monitor.wait(timeout: terminationGracePeriod, honoringCancellation: false)
+        if case .exited = graceOutcome {
+            return
+        }
+        if process.isRunning {
+            logger.warning("Process ignored SIGTERM; sending SIGKILL")
+            kill(process.processIdentifier, SIGKILL)
+        }
+        _ = await monitor.wait(timeout: nil, honoringCancellation: false)
+    }
+
+    private static func exitStatus(of process: Process) -> ProcessExitStatus {
+        switch process.terminationReason {
+        case .uncaughtSignal: .signaled(process.terminationStatus)
+        case .exit: .exited(process.terminationStatus)
+        @unknown default: .exited(process.terminationStatus)
+        }
+    }
+}

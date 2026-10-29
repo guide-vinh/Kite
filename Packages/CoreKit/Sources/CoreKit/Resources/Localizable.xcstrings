@@ -1,0 +1,60 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Could not start “%@”: %@": {
+      "comment": "Shown when an external program could not be launched. 1: program name, 2: system reason.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not start “%1$@”: %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể khởi chạy “%1$@”: %2$@"
+          }
+        }
+      }
+    },
+    "“%@” did not finish within %@ and was stopped.": {
+      "comment": "Shown when an external program timed out. 1: program name, 2: time limit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” did not finish within %2$@ and was stopped."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” không hoàn tất trong %2$@ và đã bị dừng."
+          }
+        }
+      }
+    },
+    "“%@” was cancelled and stopped.": {
+      "comment": "Shown when an external program was stopped because the operation was cancelled. %@: program name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” was cancelled and stopped."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” đã bị huỷ và dừng lại."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

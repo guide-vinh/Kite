@@ -5,12 +5,17 @@ let strictSettings: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 
 let package = Package(
     name: "CoreKit",
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "CoreKit", targets: ["CoreKit"]),
     ],
     targets: [
-        .target(name: "CoreKit", swiftSettings: strictSettings),
+        .target(
+            name: "CoreKit",
+            resources: [.process("Resources")],
+            swiftSettings: strictSettings
+        ),
         .testTarget(name: "CoreKitTests", dependencies: ["CoreKit"], swiftSettings: strictSettings),
     ],
     swiftLanguageModes: [.v6]
