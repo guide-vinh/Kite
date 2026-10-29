@@ -3,7 +3,12 @@ import Foundation
 import os
 
 /// Captures the environment of the user's login shell (`$SHELL -l -i -c ...`), so PATH includes
-/// what rc files add (brew, nvm, ...). Falls back to `baseEnvironment` on any failure.
+/// what rc files add (brew, nvm, ...).
+///
+/// The shell starts from a clean, launchd-like base environment (`LoginShellBaseEnvironmentKey.all`: account
+/// `HOME`/`USER`/`LOGNAME`, `SHELL`, `TMPDIR`, `LANG`, the system default `PATH`, `__CF_USER_TEXT_ENCODING`),
+/// never from Kite's own process environment, so the result depends only on the account and the shell's startup
+/// files, not on how Kite was launched. On any failure the same clean base is returned with a `.fallback` source.
 /// Stateless: resolving once at startup is the composition root's job.
 public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
     /// Printed before `env -0`; everything the rc files print earlier is ignored.
@@ -14,11 +19,35 @@ public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
 
     private let runner: any ProcessRunner
     private let shellResolver: LoginShellResolver
-    private let baseEnvironment: [String: String]
+    private let inheritedEnvironment: [String: String]
+    private let systemValues: LoginShellSystemValues
     private let logger: Logger
     private let timeout: Duration
     private let parser = EnvironmentOutputParser(marker: environmentMarker)
 
+    /// - Parameters:
+    ///   - inheritedEnvironment: Kite's own process environment. Only `__CF_USER_TEXT_ENCODING` is read from it;
+    ///     nothing else is passed to the shell or returned.
+    ///   - systemValues: sources for the clean base environment (`LoginShellSystemValues.live()` in the app).
+    public init(
+        runner: any ProcessRunner,
+        shellResolver: LoginShellResolver,
+        inheritedEnvironment: [String: String],
+        systemValues: LoginShellSystemValues,
+        logger: Logger,
+        timeout: Duration = ProcessKitTiming.loginShellEnvironmentTimeout
+    ) {
+        self.runner = runner
+        self.shellResolver = shellResolver
+        self.inheritedEnvironment = inheritedEnvironment
+        self.systemValues = systemValues
+        self.logger = logger
+        self.timeout = timeout
+    }
+
+    /// Same as the designated init with `systemValues: .live()`.
+    /// - Parameter baseEnvironment: treated as the **inherited** environment (Kite's process environment):
+    ///   only `__CF_USER_TEXT_ENCODING` is read from it. It is no longer passed to the shell or used as fallback.
     public init(
         runner: any ProcessRunner,
         shellResolver: LoginShellResolver,
@@ -26,11 +55,14 @@ public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
         logger: Logger,
         timeout: Duration = ProcessKitTiming.loginShellEnvironmentTimeout
     ) {
-        self.runner = runner
-        self.shellResolver = shellResolver
-        self.baseEnvironment = baseEnvironment
-        self.logger = logger
-        self.timeout = timeout
+        self.init(
+            runner: runner,
+            shellResolver: shellResolver,
+            inheritedEnvironment: baseEnvironment,
+            systemValues: .live(),
+            logger: logger,
+            timeout: timeout
+        )
     }
 
     public func resolve() async -> ShellEnvironment {
@@ -42,7 +74,7 @@ public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
             result = try await runner.run(
                 executable: shell,
                 arguments: Self.shellArguments + [Self.captureCommand],
-                environment: baseEnvironment,
+                environment: baseEnvironment(shell: shell),
                 currentDirectory: nil,
                 timeout: timeout
             )
@@ -63,11 +95,15 @@ public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
         }
     }
 
+    private func baseEnvironment(shell: URL?) -> [String: String] {
+        LoginShellBaseEnvironment.make(inherited: inheritedEnvironment, shell: shell, values: systemValues)
+    }
+
     /// Logs the shell path and the reason only — never variable names, values or process output.
     private func fallback(shell: URL?, reason: ShellEnvironmentFallbackReason) -> ShellEnvironment {
         let shellPath = shell?.path ?? "-"
         let reasonText = String(describing: reason)
-        logger.warning("Using app environment; shell \(shellPath): \(reasonText, privacy: .public)")
-        return ShellEnvironment(shell: shell, variables: baseEnvironment, source: .fallback(reason))
+        logger.warning("Using clean base environment; shell \(shellPath): \(reasonText, privacy: .public)")
+        return ShellEnvironment(shell: shell, variables: baseEnvironment(shell: shell), source: .fallback(reason))
     }
 }

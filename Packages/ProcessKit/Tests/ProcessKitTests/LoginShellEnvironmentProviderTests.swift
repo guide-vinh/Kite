@@ -5,19 +5,26 @@ import os
 import Testing
 
 struct LoginShellEnvironmentProviderTests {
-    private static let baseEnvironment = ["PATH": "base-path", "BASE_ONLY": "1"]
+    private typealias Fake = FakeLoginShellSystemValues
+    /// Variables from the app's own environment that must never reach the shell or the fallback.
+    private static let pollutingKeys = ["CLAUDE_CODE_CHILD_SESSION", "FOO", "VIRTUAL_ENV", "TERM_PROGRAM"]
+    private static let inheritedEnvironment = [
+        "CLAUDE_CODE_CHILD_SESSION": "1",
+        "FOO": "bar",
+        "VIRTUAL_ENV": FileManager.default.temporaryDirectory.appendingPathComponent("venv").path,
+        "TERM_PROGRAM": "x",
+        "__CF_USER_TEXT_ENCODING": Fake.textEncoding,
+    ]
     private static let timeout: Duration = .milliseconds(1234)
     private let logger = LoggerFactory(subsystem: "ProcessKitTests").logger(for: .processKit)
 
-    private func makeProvider(
-        runner: FakeProcessRunner,
-        shell: URL?
-    ) -> LoginShellEnvironmentProvider {
+    private func makeProvider(runner: FakeProcessRunner, shell: URL?) -> LoginShellEnvironmentProvider {
         let shellPath = shell?.path
         return LoginShellEnvironmentProvider(
             runner: runner,
             shellResolver: LoginShellResolver(environment: [:]) { shellPath },
-            baseEnvironment: Self.baseEnvironment,
+            inheritedEnvironment: Self.inheritedEnvironment,
+            systemValues: Fake.make(),
             logger: logger,
             timeout: Self.timeout
         )
@@ -25,6 +32,14 @@ struct LoginShellEnvironmentProviderTests {
 
     private static func result(status: ProcessExitStatus = .exited(0), stdout: String) -> ProcessResult {
         ProcessResult(status: status, standardOutput: Data(stdout.utf8), standardError: Data("rc error".utf8))
+    }
+
+    /// The fallback is exactly the clean base: no inherited pollution.
+    private static func expectCleanFallback(_ environment: ShellEnvironment, shell: URL?) {
+        #expect(environment.variables == Fake.expectedBase(shell: shell))
+        for key in pollutingKeys {
+            #expect(environment.variables[key] == nil)
+        }
     }
 
     @Test func successReturnsParsedLoginEnvironment() async throws {
@@ -45,9 +60,24 @@ struct LoginShellEnvironmentProviderTests {
         let command = try #require(call.arguments.last)
         #expect(command.contains(marker))
         #expect(command.contains("env -0"))
-        #expect(call.environment == Self.baseEnvironment)
         #expect(call.timeout == Self.timeout)
         #expect(call.currentDirectory == nil)
+    }
+
+    @Test func captureRunsWithExactlyTheCleanBaseEnvironment() async throws {
+        let directory = try TemporaryDirectory()
+        defer { directory.remove() }
+        let shell = try directory.makeFile("fake-shell", executable: true)
+        let marker = LoginShellEnvironmentProvider.environmentMarker
+        let runner = FakeProcessRunner(outcome: .success(Self.result(stdout: "\(marker)A=1\0")))
+        _ = await makeProvider(runner: runner, shell: shell).resolve()
+        let call = try #require(await runner.calls.first)
+        #expect(call.environment == [
+            "HOME": Fake.home, "USER": Fake.userName, "LOGNAME": Fake.userName, "SHELL": shell.path,
+            "TMPDIR": Fake.temporaryDirectory, "LANG": Fake.lang, "PATH": Fake.searchPath,
+            "__CF_USER_TEXT_ENCODING": Fake.textEncoding,
+        ])
+        #expect(Set(call.environment.keys).isSubset(of: LoginShellBaseEnvironmentKey.all))
     }
 
     @Test func timeoutFallsBack() async throws {
@@ -57,9 +87,9 @@ struct LoginShellEnvironmentProviderTests {
         let error = ProcessError.timedOut(executable: shell, timeout: Self.timeout)
         let environment = await makeProvider(runner: FakeProcessRunner(outcome: .failure(error)), shell: shell)
             .resolve()
-        #expect(environment == ShellEnvironment(
-            shell: shell, variables: Self.baseEnvironment, source: .fallback(.processFailed(error))
-        ))
+        #expect(environment.shell == shell)
+        #expect(environment.source == .fallback(.processFailed(error)))
+        Self.expectCleanFallback(environment, shell: shell)
     }
 
     @Test(arguments: [ProcessExitStatus.exited(1), .signaled(9)])
@@ -70,9 +100,9 @@ struct LoginShellEnvironmentProviderTests {
         let marker = LoginShellEnvironmentProvider.environmentMarker
         let runner = FakeProcessRunner(outcome: .success(Self.result(status: status, stdout: "\(marker)A=1\0")))
         let environment = await makeProvider(runner: runner, shell: shell).resolve()
-        #expect(environment == ShellEnvironment(
-            shell: shell, variables: Self.baseEnvironment, source: .fallback(.unsuccessfulExit(status))
-        ))
+        #expect(environment.shell == shell)
+        #expect(environment.source == .fallback(.unsuccessfulExit(status)))
+        Self.expectCleanFallback(environment, shell: shell)
     }
 
     @Test func missingMarkerFallsBack() async throws {
@@ -81,9 +111,8 @@ struct LoginShellEnvironmentProviderTests {
         let shell = try directory.makeFile("fake-shell", executable: true)
         let runner = FakeProcessRunner(outcome: .success(Self.result(stdout: "A=1\0")))
         let environment = await makeProvider(runner: runner, shell: shell).resolve()
-        #expect(environment == ShellEnvironment(
-            shell: shell, variables: Self.baseEnvironment, source: .fallback(.markerMissing)
-        ))
+        #expect(environment.source == .fallback(.markerMissing))
+        Self.expectCleanFallback(environment, shell: shell)
     }
 
     @Test func markerWithoutEntriesFallsBackAsUnparsable() async throws {
@@ -94,15 +123,32 @@ struct LoginShellEnvironmentProviderTests {
         let runner = FakeProcessRunner(outcome: .success(Self.result(stdout: "\(marker)garbage")))
         let environment = await makeProvider(runner: runner, shell: shell).resolve()
         #expect(environment.source == .fallback(.unparsableOutput))
-        #expect(environment.variables == Self.baseEnvironment)
+        Self.expectCleanFallback(environment, shell: shell)
     }
 
     @Test func noUsableShellFallsBackWithoutRunning() async {
         let runner = FakeProcessRunner(outcome: .success(Self.result(stdout: "")))
         let environment = await makeProvider(runner: runner, shell: nil).resolve()
-        #expect(environment == ShellEnvironment(
-            shell: nil, variables: Self.baseEnvironment, source: .fallback(.noUsableShell)
-        ))
+        #expect(environment.shell == nil)
+        #expect(environment.source == .fallback(.noUsableShell))
+        Self.expectCleanFallback(environment, shell: nil)
+        #expect(environment.variables["SHELL"] == nil)
         #expect(await runner.calls.isEmpty)
+    }
+
+    @Test func legacyInitTreatsBaseEnvironmentAsInherited() async {
+        let provider = LoginShellEnvironmentProvider(
+            runner: FakeProcessRunner(outcome: .success(Self.result(stdout: ""))),
+            shellResolver: LoginShellResolver(environment: [:]) { nil },
+            baseEnvironment: Self.inheritedEnvironment,
+            logger: logger
+        )
+        let environment = await provider.resolve()
+        #expect(environment.source == .fallback(.noUsableShell))
+        #expect(Set(environment.variables.keys).isSubset(of: LoginShellBaseEnvironmentKey.all))
+        #expect(environment.variables["__CF_USER_TEXT_ENCODING"] == Fake.textEncoding)
+        for key in Self.pollutingKeys {
+            #expect(environment.variables[key] == nil)
+        }
     }
 }
