@@ -269,3 +269,12 @@ Format: date — decision — reason. Newest last.
 - **The ui-ux-pro-max skill** (commit `28b3b8d`, audited: stdlib only, no network) was used read-only from the
   scratchpad. Its `stack/.mcp.json` npx servers were not used.
 - **Implementation** goes to the UI-impl Lead in the same step. ADR 0016 becomes Accepted when it merges.
+
+## 2026-10-29 — Login-shell capture starts from a clean base environment
+- **Bug:** the capture ran with Kite's inherited process environment, so variables of the launching process
+  (e.g. `CLAUDE_CODE_CHILD_SESSION`) leaked into every terminal and git call, and the fallback returned them too.
+- **Decision:** the login shell starts from an allowlist only (`HOME`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, `LANG`,
+  `PATH` = `confstr(_CS_PATH)`, inherited `__CF_USER_TEXT_ENCODING`); every fallback returns the same clean base.
+  The old provider init keeps compiling; its dictionary now means "inherited environment".
+- **Consequence:** the fallback `PATH` is the system default only.
+- ADR: [0007 amendment](decisions/0007-login-shell-environment.md#amendment-2026-10-29--clean-base-environment)

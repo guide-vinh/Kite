@@ -80,3 +80,48 @@
   [ShellEnvironmentLoader.swift](../../App/Services/ShellEnvironmentLoader.swift),
   [AppEnvironment.swift](../../App/AppEnvironment.swift)
 - Commits `5202d54`, `fec4933`, `3471b3a`
+
+## Amendment 2026-10-29 — clean base environment
+### Bug
+Kite launched from a Claude Code session: `claude` inside Kite's terminal printed
+`Transcript saving is off — inherited CLAUDE_CODE_CHILD_SESSION marker`. The capture ran with Kite's whole inherited
+process environment (`baseEnvironment: processEnvironment` in the composition root), so `CLAUDE_CODE_*`, a parent's
+`VIRTUAL_ENV`, `TERM_PROGRAM`, ... leaked into every terminal and git call; the fallback returned the same environment.
+
+### Decision
+- The login shell starts from a clean, launchd-like base environment (like Terminal.app); the shell's startup files
+  (`path_helper`, profile/rc files) build the rest. The result depends only on the account and the startup files,
+  not on how Kite was launched.
+- Allowlist (`LoginShellBaseEnvironmentKey.all`, one comment per entry), built by `LoginShellBaseEnvironment.make`
+  from injectable `LoginShellSystemValues` (`live()` in the app):
+  - `HOME`, `USER` — account record `getpwuid_r(getuid())` (`pw_dir`, `pw_name`); `LOGNAME` = `USER`;
+  - `SHELL` — path of the resolved shell actually executed;
+  - `TMPDIR` — `confstr(_CS_DARWIN_USER_TEMP_DIR)`, else `FileManager.default.temporaryDirectory`;
+  - `LANG` — `ll_RR.UTF-8` from `Locale.current` (only a two-letter ASCII country region, else omitted);
+    `POSIXLocaleName` duplicates TerminalKit's rule because kits must not depend on each other;
+  - `PATH` — `confstr(_CS_PATH)` (system default search path);
+  - `__CF_USER_TEXT_ENCODING` — the only key copied from the inherited environment, if present.
+  A key whose value cannot be derived (or is empty) is omitted; no literal fallback values.
+- **Fallback change:** every failure reason returns
+  `ShellEnvironment(shell:, variables: <same clean base>, source: .fallback(reason))`; for `noUsableShell` the base
+  has no `SHELL`. The warning reads "Using clean base environment" and still logs only the shell path (private) and
+  the reason.
+- API: the designated init is `init(runner:shellResolver:inheritedEnvironment:systemValues:logger:timeout:)`. The old
+  `init(runner:shellResolver:baseEnvironment:logger:timeout:)` stays (composition root unchanged) and forwards with
+  `.live()`; its dictionary now means the **inherited** environment.
+- `getpwuid_r` buffer handling moved to `PasswordEntryReader`, shared with `LoginShellResolver.accountShellPath`
+  (public API and behaviour unchanged).
+
+### Consequences
+- Terminals and git calls no longer see variables of whatever process launched Kite.
+- The fallback `PATH` is now the system default only (no brew/nvm entries); the previous fallback could include
+  them only by accident of the launching process.
+
+### Evidence
+- `ProcessKitTests`: `LoginShellEnvironmentProviderTests.captureRunsWithExactlyTheCleanBaseEnvironment` (exact
+  8-key dictionary, keys ⊆ allowlist), the fallback tests for every reason (`expectCleanFallback`),
+  `legacyInitTreatsBaseEnvironmentAsInherited`; `LoginShellBaseEnvironmentTests` (7 tests: omission of missing or
+  empty values, no `LANG` without a country region, `LOGNAME == USER`, `__CF_USER_TEXT_ENCODING` only when
+  inherited); `LoginShellSystemValuesLiveTests` (4 tests); `LoginShellEnvironmentRealShellTests` (real shell,
+  inherited `CLAUDE_CODE_CHILD_SESSION` and a unique `KITE_LEAK_*` key are absent, source `loginShell`).
+- ProcessKit: 69 tests in 12 suites pass. Report: [fix-clean-shell-env](../slp/reports/fix-clean-shell-env.md).
