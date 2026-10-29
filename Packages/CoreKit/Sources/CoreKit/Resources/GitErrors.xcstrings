@@ -1,0 +1,57 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "git.error.commandFailed %lld" : {
+      "comment" : "A git command failed. The argument is the process exit code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git command failed (exit code %lld)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lệnh git thất bại (mã thoát %lld)."
+          }
+        }
+      }
+    },
+    "git.error.notARepository" : {
+      "comment" : "The opened folder is not a git repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder is not a git repository."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục này không phải là kho git."
+          }
+        }
+      }
+    },
+    "git.error.parseFailed" : {
+      "comment" : "Git produced output that Kite could not read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read the output of git."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được kết quả trả về từ git."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

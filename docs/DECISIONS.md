@@ -96,3 +96,9 @@ Format: date — decision — reason. Newest last.
   - a relative `$SHELL` is rejected;
   - the login-shell timeout is 10 s and the SIGTERM-to-SIGKILL grace period is 2 s (named constants in
     `ProcessKitTiming`).
+
+## 2026-10-29 — Step 3 GitKit parser accepted
+- **Invalid UTF-8 in a path fails the whole status with `parseFailed`.** This is the strict option; revisit if real
+  repos hit it.
+- **`GitStatus.branch` is optional,** so empty input is a valid, empty status.
+- **`GitError.commandFailed(exitCode:)` carries no stderr.** Step 4 decides whether a sanitized summary is safe to show.
