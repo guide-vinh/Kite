@@ -5,10 +5,11 @@ enum ShortcutRegistry {
         case .openFolder:
             Shortcut(key: "o", modifiers: [.command])
         case .newTerminalTab:
-            // Used by step 7c; not bound to any menu item in 7a.
+            // ⌘T: free in Kite (single `Window` scene, no automatic window tabbing). See `TerminalCommands`.
             Shortcut(key: "t", modifiers: [.command])
         case .closeTerminalTab:
-            // Used by step 7c; not bound to any menu item in 7a.
+            // ⌘W: also the system Close shortcut. The system item is replaced by one routed item, so only one ⌘W
+            // menu item exists (see `TerminalCommands`, `CloseCommandRouter`).
             Shortcut(key: "w", modifiers: [.command])
         }
     }

@@ -15,13 +15,16 @@ struct ProjectPickerViewModelTests {
 
     private func makeViewModel() -> ProjectPickerViewModel {
         let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: .zero)
+        let terminalFixture = TerminalTestFixture()
         return ProjectPickerViewModel(
             store: store,
             picker: picker,
             validator: FakeFolderValidator(directories: [projectA, projectB], files: [file]),
             appName: "KiteTest",
             logger: Logger(subsystem: "kite.tests", category: "ProjectPickerViewModelTests"),
-            makeWorkspace: { WorkspaceViewModel(project: $0, layout: layout) }
+            makeWorkspace: {
+                WorkspaceViewModel(project: $0, layout: layout, terminal: terminalFixture.makeViewModel())
+            }
         )
     }
 

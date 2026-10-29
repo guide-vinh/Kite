@@ -140,6 +140,7 @@ final class ProjectPickerViewModel {
     private func didOpen(_ project: Project) {
         logger.info("Opened project \(project.url.path(percentEncoded: false), privacy: .private)")
         error = nil
+        workspace?.close()
         workspace = makeWorkspace(project)
         store.set(project.url, for: AppSettings.lastOpenedProject)
         updateRecents(recents.inserting(project.url), opened: project.url)

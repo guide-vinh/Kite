@@ -1,6 +1,8 @@
 import CoreKit
 import Foundation
 import os
+import ProcessKit
+import TerminalKit
 
 /// The composition root: the one place where services and view models are built and wired together.
 @MainActor
@@ -12,6 +14,8 @@ final class AppEnvironment {
     let projectPicker: ProjectPickerViewModel
     /// The settings store every service and view model receives. Read-only; exposed for tests.
     let settingsStore: any SettingsStore
+    /// The login-shell environment, resolved once per app run (started here) and shared by every workspace.
+    let shellEnvironment: ShellEnvironmentLoader
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -27,7 +31,14 @@ final class AppEnvironment {
             settingsStore = UserDefaultsSettingsStore(defaults: UserDefaults.standard, logger: logger)
         }
         let store = settingsStore
+        let loggerFactory = LoggerFactory(subsystem: subsystem)
+        let loader = Self.makeShellEnvironmentLoader(
+            processEnvironment: ProcessInfo.processInfo.environment,
+            loggerFactory: loggerFactory
+        )
+        shellEnvironment = loader
         let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: Timing.layoutSaveDebounce)
+        let sessionProvider = SwiftTermSessionProvider(loggerFactory: loggerFactory)
         self.appName = appName
         projectPicker = ProjectPickerViewModel(
             store: store,
@@ -36,8 +47,40 @@ final class AppEnvironment {
             appName: appName,
             logger: logger,
             restoresLastProject: !isUnderTest,
-            makeWorkspace: { project in WorkspaceViewModel(project: project, layout: layout) }
+            makeWorkspace: { project in
+                let terminal = TerminalTabsViewModel(
+                    loader: loader,
+                    sessionProvider: sessionProvider,
+                    settings: store,
+                    projectRoot: project.url,
+                    logger: logger
+                )
+                return WorkspaceViewModel(project: project, layout: layout, terminal: terminal)
+            }
         )
+        Task {
+            await loader.load()
+        }
+    }
+
+    /// The real login-shell environment loader. Only the shell path and failure reasons are logged, never values.
+    ///
+    /// `processEnvironment` is the app's real environment (`$SHELL`, base variables), not the launch flags.
+    private static func makeShellEnvironmentLoader(
+        processEnvironment: [String: String],
+        loggerFactory: LoggerFactory
+    ) -> ShellEnvironmentLoader {
+        let processLogger = loggerFactory.logger(for: .processKit)
+        let provider = LoginShellEnvironmentProvider(
+            runner: FoundationProcessRunner(logger: processLogger),
+            shellResolver: LoginShellResolver(
+                environment: processEnvironment,
+                accountShellPath: { LoginShellResolver.accountShellPath() }
+            ),
+            baseEnvironment: processEnvironment,
+            logger: processLogger
+        )
+        return ShellEnvironmentLoader(provider: provider)
     }
 
     /// The user-visible app name from the bundle (display name, then bundle name, then process name).

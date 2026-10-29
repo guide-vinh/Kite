@@ -42,6 +42,28 @@ enum Layout {
 
     /// Terminal font size used when nothing is stored.
     static let terminalDefaultFontSize: Double = 13
+    /// Height of the terminal tab bar.
+    static let terminalTabBarHeight: CGFloat = 30
+    /// Spacing between terminal tabs and between a tab's title and its close button.
+    static let terminalTabSpacing: CGFloat = 6
+    /// Horizontal padding inside one terminal tab.
+    static let terminalTabHorizontalPadding: CGFloat = 10
+    /// Vertical padding inside one terminal tab.
+    static let terminalTabVerticalPadding: CGFloat = 4
+    /// Widest a terminal tab can be before its title is truncated.
+    static let terminalTabMaxWidth: CGFloat = 200
+    /// Corner radius of a terminal tab's background.
+    static let terminalTabCornerRadius: CGFloat = 5
+    /// Opacity of the selected terminal tab's accent tint.
+    static let terminalSelectedTabTintOpacity: Double = 0.15
+    /// Horizontal padding of the terminal tab bar.
+    static let terminalTabBarPadding: CGFloat = 6
+    /// Spacing between the parts of the terminal exit bar and the fallback notice.
+    static let terminalBarSpacing: CGFloat = 8
+    /// Padding inside the terminal exit bar and the fallback notice.
+    static let terminalBarPadding: CGFloat = 8
+    /// Opacity of a hidden (non-selected) terminal tab's content; it stays alive but invisible.
+    static let hiddenOpacity: Double = 0
 
     // MARK: Welcome screen
 

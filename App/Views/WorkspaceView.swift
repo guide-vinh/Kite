@@ -15,17 +15,14 @@ struct WorkspaceView: View {
         } main: {
             ProjectSummaryView(name: viewModel.projectName, path: viewModel.projectPath)
         } bottom: {
-            EmptyPaneView(
-                title: "workspace.bottom.title",
-                message: "workspace.bottom.empty",
-                systemImage: SymbolName.terminal
-            )
+            TerminalPanelView(viewModel: viewModel.terminal)
         }
+        .focusedSceneValue(\.terminalTabs, viewModel.terminal)
         .onDisappear {
             viewModel.saveLayout()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-            viewModel.saveLayout()
+            viewModel.close()
         }
     }
 }
