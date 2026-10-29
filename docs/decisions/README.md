@@ -1,0 +1,51 @@
+# Architecture Decision Records
+
+An ADR records one significant architectural or process decision: the context, the decision, the alternatives that
+were rejected, the consequences and the evidence behind it. One decision per file.
+
+`../DECISIONS.md` stays the short chronological log (CLAUDE.md §9.7). Each of its sections links to the ADRs that
+explain it in depth.
+
+## When to write one
+- A choice that is hard to reverse or that later steps must follow (structure, dependencies, build gates, process).
+- A deviation from `CLAUDE.md` or from an approved plan.
+- A choice made between real alternatives, where the reason would otherwise be lost.
+
+Small, local design choices stay in the step's brief, report or review.
+
+## How to write one
+1. Copy [`0000-template.md`](0000-template.md) to `NNNN-<short-kebab-title>.md` (next free number, 4 digits).
+2. Fill every section. Only write what a source records: DECISIONS.md, a brief/report/review, the code or the git
+   log. If no alternative is recorded, write "None recorded." or mark an obvious one "(not recorded in sources)".
+3. Add a row to the index below and an `ADR:` link line to the matching `../DECISIONS.md` section.
+
+## Status values
+- **Proposed** — under discussion or work in progress; not binding yet.
+- **Accepted** — binding.
+- **Superseded by NNNN** — replaced; keep the file, do not rewrite it.
+- **Deprecated** — no longer applies, nothing replaces it.
+
+## How to supersede
+- Write a new ADR. In its Context, link the old one and say what changed.
+- In the old ADR, change only the Status line to `Superseded by NNNN` (link to the new file). Leave the rest as is.
+- Update both rows in the index.
+
+## Index
+| # | Title | Status | Date |
+|---|---|---|---|
+| [0001](0001-app-target-and-local-packages.md) | App target plus local Swift packages, one-way dependencies | Accepted | 2026-10-28 |
+| [0002](0002-swiftterm-pinned-by-commit.md) | SwiftTerm v1.19.0 pinned by commit SHA, reviewed plugin, `make audit` | Accepted | 2026-10-28 |
+| [0003](0003-lock-enforcement-verify-pins.md) | Lock enforcement with `verify-pins` | Accepted | 2026-10-28 |
+| [0004](0004-slp-working-model.md) | Supervisor–Lead–Peer working model and handoff files | Accepted | 2026-10-28 (authority 2026-10-29) |
+| [0005](0005-zero-warning-gate.md) | Zero-warning gate with an exact allowlist, fail closed | Accepted | 2026-10-29 |
+| [0006](0006-conventional-commits-hook.md) | Conventional Commits commit-msg hook | Accepted | 2026-10-29 |
+| [0007](0007-login-shell-environment.md) | Login-shell environment captured once at startup | Accepted | 2026-10-29 |
+| [0008](0008-build-failure-propagation-make-381.md) | Build failure propagation under GNU Make 3.81 | Accepted | 2026-10-29 |
+| [0009](0009-process-runner-stdin.md) | `ProcessRunner` standard input for `check-ignore --stdin` | Accepted | 2026-10-29 |
+| [0010](0010-git-cli-integration.md) | Git through the CLI: porcelain v2 `-z`, no stderr, clean env | Accepted | 2026-10-29 |
+| [0011](0011-filesystemkit-listing-and-watcher.md) | Lazy listing and debounced FSEvents watcher | Accepted | 2026-10-29 |
+| [0012](0012-terminal-session-view-anyobject.md) | `TerminalSession.view` as `AnyObject` | Accepted | 2026-10-29 |
+| [0013](0013-terminal-escape-sequence-security.md) | Terminal security: OSC 52 and title reports | Accepted | 2026-10-29 |
+| [0014](0014-hosted-app-test-isolation.md) | Test isolation of the hosted app | Accepted | 2026-10-29 |
+| [0015](0015-app-icon-prompt-kite.md) | App icon: Prompt Kite without tail | Accepted | 2026-10-29 |
+| [0016](0016-ui-redesign-via-pen.md) | UI redesign in pen.app (Proposed) | Proposed | 2026-10-29 |
