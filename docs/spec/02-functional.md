@@ -1,0 +1,1081 @@
+# 02 — Functional requirements
+
+Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [01-product.md](01-product.md#glossary).
+
+**Conventions**
+- Every requirement has: Statement, Rationale, Acceptance, Source and a Verification hint. The status is set only in
+  [06-traceability.md](06-traceability.md).
+- Verification hints name tests as `File.swift::function`. Test file names are unique in the repository. App tests
+  live in `AppTests/`; kit tests live in `Packages/<Kit>/Tests/<Kit>Tests/`. Every name was found with grep. "manual"
+  means a check in the running app; no test covers it.
+- `PROMPT` means `PROMPT-phase1.md`. `DECISIONS` means `docs/DECISIONS.md`.
+
+| Area | Code | Count |
+|---|---|---|
+| Project | `PRJ` | 9 |
+| Layout | `LAY` | 6 |
+| File tree | `TREE` | 12 |
+| Git panel | `GIT` | 15 |
+| Terminal | `TERM` | 15 |
+| Shell environment | `ENV` | 6 |
+| Settings | `SET` | 10 |
+| Keyboard shortcuts | `KEY` | 5 |
+| Localization | `L10N` | 4 |
+| Errors | `ERR` | 10 |
+| **Total** | | **92** |
+
+---
+
+## PRJ — Project
+
+### FR-PRJ-01 · Open Folder… (⌘O)
+- **Statement:** Kite shall offer File > Open Folder… (⌘O). It shows a folder-only, single-selection open panel and
+  opens the chosen folder as the project.
+- **Rationale:** This is the main way to start working on a project.
+- **Acceptance:** (1) The menu item exists, with the shortcut from `ShortcutRegistry` (⌘O). (2) The panel lets the
+  user choose directories only, one at a time. (3) It is shown non-modally (`NSOpenPanel.begin`), so the main thread
+  is not blocked. (4) Choosing a folder opens it and adds it to the recents. (5) Cancel changes nothing.
+- **Source:** PROMPT "Scope — IN" 2; `App/Commands/ProjectCommands.swift`, `App/Services/OpenPanelFolderPicker.swift`.
+- **Verification hint:** `ProjectPickerViewModelTests.swift::openViaPickerSetsProjectAndPersistsRecents`,
+  `::pickerCancelChangesNothing`, `ShortcutRegistryTests.swift::commandOOpensFolder`. Real `NSOpenPanel` flow:
+  manual (pending, `docs/slp/reviews/07a-app-shell.md`).
+
+### FR-PRJ-02 · Folder validation
+- **Statement:** Kite shall validate a folder before opening it. It stores the folder as a canonical URL
+  (standardized, symlinks resolved). A missing path or a path that is not a directory is rejected with a readable
+  error, and the current state is left unchanged.
+- **Rationale:** A missing or wrong project path must not leave a half-open workspace.
+- **Acceptance:** (1) An existing directory is accepted; a symlink to a directory resolves to its target. (2) A
+  missing path gives `ProjectOpenError.notFound`. (3) A regular file gives `.notADirectory`. (4) Both errors are shown
+  in the banner. The open workspace and the recents do not change.
+- **Source:** `CLAUDE.md §6` (errors visible); as built (`App/Services/FileManagerFolderValidator.swift`).
+- **Verification hint:** `FileManagerFolderValidatorTests.swift::existingDirectoryIsAccepted`, `::missingPathIsNotFound`,
+  `::regularFileIsNotADirectory`, `::symlinkToDirectoryResolvesToCanonicalURL`;
+  `ProjectPickerViewModelTests.swift::openingMissingPathShowsNotFoundAndKeepsRecents`, `::openingRegularFileShowsNotADirectory`.
+
+### FR-PRJ-03 · Recent projects list
+- **Statement:** Kite shall keep a recent projects list: most recent first, no duplicates, at most
+  `Limits.maxRecentProjects` (10) entries, persisted under the setting `projects.recent`.
+- **Rationale:** Reopening a project should take one click.
+- **Acceptance:** (1) Opening a project puts it first. (2) Reopening an entry moves it to the front without a
+  duplicate. (3) A path with and without a trailing slash counts as one entry. (4) Beyond 10 entries the oldest is
+  dropped. (5) The list is written to Settings on every change.
+- **Source:** PROMPT "Scope — IN" 2; `App/Models/RecentProjectsList.swift`, `App/Constants/Limits.swift`.
+- **Verification hint:** `RecentProjectsListTests.swift::insertPutsNewestFirst`, `::reinsertingMovesToFrontWithoutDuplicates`,
+  `::trailingSlashVariantCountsAsDuplicate`, `::capDropsOldest`, `::initDeduplicatesAndCaps`;
+  `ProjectPickerViewModelTests.swift::openViaPickerSetsProjectAndPersistsRecents`.
+
+### FR-PRJ-04 · Recents on the welcome screen and in the menu
+- **Statement:** Kite shall show the recent projects on the welcome screen (name, path with `~`) and in
+  File > Open Recent. Each entry opens its project. A single entry can be removed (context menu "Remove"), and the
+  whole list can be cleared (Clear Recents; disabled when the list is empty).
+- **Rationale:** The list must be easy to reach and to keep tidy.
+- **Acceptance:** (1) The welcome screen lists every recent, or shows "No recent projects". (2) The Open Recent menu
+  lists every recent by folder name. (3) Remove and Clear update the list and persist it.
+- **Source:** PROMPT "Scope — IN" 2; `App/Views/RecentProjectsListView.swift`, `App/Commands/ProjectCommands.swift`.
+- **Verification hint:** `ProjectPickerViewModelTests.swift::removeRecentPersists`, `::clearRecentsPersists`; menu and
+  list appearance: manual. Known limitation: two recents with the same folder name look the same in the menu
+  (`docs/slp/reports/07a-app-shell.md`).
+
+### FR-PRJ-05 · Missing recent folders
+- **Statement:** Kite shall mark a recent project whose folder no longer exists as missing, without removing it. The
+  entry is dimmed and disabled, with the label "Folder not found". Opening it shows the not-found error and keeps
+  the entry.
+- **Rationale:** A folder on an unmounted drive may come back, so it should not be deleted from the list.
+- **Acceptance:** (1) Availability is re-checked on launch and whenever the list changes. (2) A missing folder is
+  shown as unavailable, with the missing-folder icon, and its menu item is disabled. (3) Opening it gives
+  `ProjectOpenError.notFound`, and the list is unchanged.
+- **Source:** brief `docs/slp/briefs/docs-spec.md` ("recents incl. missing folders"); as built
+  (`App/ViewModels/ProjectPickerViewModel.swift`, `App/Models/RecentProjectItem.swift`).
+- **Verification hint:** `ProjectPickerViewModelTests.swift::missingRecentIsMarkedUnavailable`,
+  `::openingMissingRecentShowsNotFoundAndKeepsEntry`.
+
+### FR-PRJ-06 · Restore the last project on launch
+- **Statement:** On launch, Kite shall reopen the last opened project (setting `projects.lastOpened`) if its folder
+  still exists. Otherwise it shows the welcome screen without an error. Under tests (`KITE_UNDER_TEST=1`) it never
+  restores.
+- **Rationale:** Users usually continue where they stopped. A missing folder is not the user's mistake, so no
+  error is shown.
+- **Acceptance:** (1) An existing last project is opened at launch. (2) A missing one leaves the welcome screen
+  shown, with no banner. (3) Restoring runs at most once per app run.
+- **Source:** brief (restore last project); `App/ViewModels/ProjectPickerViewModel.swift` `restoreLastProject()`.
+- **Verification hint:** `ProjectPickerViewModelTests.swift::restoresExistingLastProjectOnLaunch`,
+  `::missingLastProjectShowsWelcomeWithoutError`; `AppEnvironmentIsolationTests.swift::underTestDoesNotRestoreLastProject`.
+
+### FR-PRJ-07 · Window title
+- **Statement:** Kite shall title the window with the project's folder name while a project is open, and with the
+  app name (from the bundle) otherwise. The welcome headline contains the app name.
+- **Rationale:** The user can tell which project a window shows. `CLAUDE.md §4` says the app name comes from the bundle.
+- **Acceptance:** (1) The title is the project name with a project open, and the app name without one. (2) The app
+  name is read from `CFBundleDisplayName`, then `CFBundleName`, then the process name.
+- **Source:** `CLAUDE.md §4` (identifiers); `App/AppEnvironment.swift` `appName(from:)`.
+- **Verification hint:** `ProjectPickerViewModelTests.swift::welcomeTitleContainsAppName`; `windowTitle` is asserted
+  in `ProjectPickerViewModelTests.swift` (grep `windowTitle`), including
+  `ProjectPickerViewModelTests.swift::openViaPickerSetsProjectAndPersistsRecents`, `::pickerCancelChangesNothing`.
+  The bundle lookup order of `appName(from:)` (acceptance 2) is untested.
+
+### FR-PRJ-08 · Switching projects
+- **Statement:** When another project is opened, Kite shall close the current workspace: it saves the pane sizes,
+  ends every terminal session of that workspace, and replaces the workspace with the new project's.
+- **Rationale:** Shells must not keep running in the old project's folder without the user seeing them.
+- **Acceptance:** (1) The old workspace's terminal sessions all receive `terminate()`. (2) The new workspace shows
+  the new project.
+- **Source:** DECISIONS 2026-10-29 "Step 7c terminal UI accepted"; `App/ViewModels/ProjectPickerViewModel.swift` `didOpen`.
+- **Verification hint:** `TerminalTabsLifecycleTests.swift::switchingProjectsClosesTheOldWorkspace`.
+
+### FR-PRJ-09 · Open errors in the banner
+- **Statement:** Kite shall show a project-open error in the error banner until the user dismisses it or a later
+  open succeeds.
+- **Rationale:** `CLAUDE.md §6`: errors are visible to the user and never silently swallowed.
+- **Acceptance:** (1) A failed open from a user action sets the banner message. (2) Dismiss clears it. (3) A
+  successful open clears it.
+- **Source:** `CLAUDE.md §6`; `App/Views/RootView.swift`.
+- **Verification hint:** `ProjectPickerViewModelTests.swift::dismissErrorClearsIt`, `::successfulOpenClearsPreviousError`;
+  `LocalizationTests.swift::projectOpenErrorDescriptionIsLocalized`.
+
+---
+
+## LAY — Layout
+
+### FR-LAY-01 · Three areas
+- **Statement:** With a project open, Kite shall show three areas: the sidebar on the left, and on the right the
+  main area above the bottom (terminal) panel.
+- **Rationale:** The Phase 1 layout.
+- **Acceptance:** The workspace shows all three areas, split by two draggable dividers.
+- **Source:** PROMPT "Scope — IN" 7; `App/Views/WorkspaceView.swift`, `App/Views/WorkspaceSplitView.swift`.
+- **Verification hint:** `WorkspaceSplitCoordinatorTests.swift` (hosted split view); appearance: manual.
+
+### FR-LAY-02 · Resizing with limits
+- **Statement:** Kite shall let the user drag the sidebar width and the bottom panel height within limits:
+  sidebar 160–480 pt, bottom panel 100–600 pt. The main area keeps at least 300 pt width and 120 pt height.
+- **Rationale:** The user can resize the panes without making one disappear.
+- **Acceptance:** (1) Drag positions are clamped to `Layout.sidebarMinWidth`/`sidebarMaxWidth`,
+  `bottomPanelMinHeight`/`bottomPanelMaxHeight`, `mainAreaMinWidth`/`mainAreaMinHeight`. (2) Out-of-range stored
+  values are clamped on load.
+- **Source:** PROMPT "Scope — IN" 7; `App/Constants/Layout.swift`, `App/ViewModels/WorkspaceLayoutViewModel.swift`,
+  `App/Views/WorkspaceSplitCoordinator.swift`.
+- **Verification hint:** `WorkspaceLayoutViewModelTests.swift::updatesAreClampedToLayoutBounds`,
+  `::outOfRangeStoredValuesAreClamped`; `WorkspaceSplitCoordinatorTests.swift::dividerMoveIsReportedAndSaved`.
+
+### FR-LAY-03 · Persisted pane sizes
+- **Statement:** Kite shall persist the sidebar width and the bottom panel height through Settings
+  (`layout.sidebarWidth`, `layout.bottomPanelHeight`). It writes them `Timing.layoutSaveDebounce` (500 ms) after the
+  last divider move, and at once when the workspace disappears, closes, or the app terminates. It restores them on
+  the next launch.
+- **Rationale:** PROMPT: "sizes persisted".
+- **Acceptance:** (1) Nothing is written before the debounce elapses. (2) It is written after the debounce. (3)
+  `saveNow()` writes at once. (4) Stored sizes are applied when the split view attaches to its window, without being
+  written back.
+- **Source:** PROMPT "Scope — IN" 7; `CLAUDE.md §4` (Settings, named durations).
+- **Verification hint:** `WorkspaceLayoutViewModelTests.swift::updateIsNotSavedBeforeDebounceElapses`,
+  `::updateThenFlushPersists`, `::saveNowPersistsImmediately`, `::initialSizesReadFromStore`, `::defaultsWhenNothingStored`;
+  `WorkspaceSplitCoordinatorTests.swift::storedSizesAreAppliedWhenAttachedToWindowWithoutWritingToStore`. Sizes after
+  a real relaunch: manual (pending).
+
+### FR-LAY-04 · Window resize goes to the main area
+- **Statement:** When the window is resized, Kite shall keep the sidebar width and the bottom panel height, and let
+  the main area absorb the change.
+- **Rationale:** Side panes keep the sizes the user chose.
+- **Acceptance:** After a window resize, the sidebar and bottom sizes are unchanged (holding priorities
+  `Layout.sidePaneHoldingPriority` 260 > `mainPaneHoldingPriority` 250).
+- **Source:** as built (`App/Views/WorkspaceSplitCoordinator.swift`, `App/Constants/Layout.swift`).
+- **Verification hint:** `WorkspaceSplitCoordinatorTests.swift::windowResizeKeepsSidebarAndBottomSizes`.
+
+### FR-LAY-05 · Window size
+- **Statement:** Kite shall open a single main window, 1100 × 720 pt on first launch, which cannot be made smaller
+  than 640 × 420 pt.
+- **Rationale:** The minimum leaves room for every pane's minimum size.
+- **Acceptance:** `Layout.windowDefaultWidth`/`Height` = 1100/720; `Layout.windowMinWidth`/`Height` = 640/420,
+  applied in `KiteApp` and `RootView`.
+- **Source:** as built (`App/KiteApp.swift`, `App/Views/RootView.swift`, `App/Constants/Layout.swift`).
+- **Verification hint:** code review of the named files; manual.
+
+### FR-LAY-06 · App-wide pane sizes
+- **Statement:** Kite shall use one set of pane sizes for every project (app-wide, not per project).
+- **Rationale:** There is a single settings key per size.
+- **Acceptance:** The composition root creates one `WorkspaceLayoutViewModel`, and every workspace shares it.
+- **Source:** as built (`App/AppEnvironment.swift`; doc comment on `WorkspaceViewModel.layout`).
+- **Verification hint:** code review of `App/AppEnvironment.swift`.
+
+---
+
+## TREE — File tree
+
+### FR-TREE-01 · Lazy loading
+- **Statement:** Kite shall list the project root when the project opens, and list a folder only when it is first
+  expanded. Each listing covers exactly one level and never recurses. Collapsing a folder keeps its children, so
+  expanding it again does not list it again.
+- **Rationale:** `CLAUDE.md §7`: "lazy loading per folder; handles 50k files".
+- **Acceptance:** (1) Opening a project lists only the root. (2) The first expand lists that folder once. (3)
+  Collapse and expand do not list it again. (4) The lister returns one level only.
+- **Source:** `CLAUDE.md §7`; PROMPT "Scope — IN" 4; `App/ViewModels/FileTreeViewModel.swift`.
+- **Verification hint:** `FileTreeViewModelTests.swift::rootLoadsOnOpenInListerOrder`,
+  `::expandingListsTheFolderOnceAndCollapseKeepsIt`; `FileManagerDirectoryListerTests.swift::listsOneLevelOnly`.
+
+### FR-TREE-02 · Sorting
+- **Statement:** Kite shall sort each folder's entries with folders first, then by a Finder-like name comparison
+  (case-insensitive, numeric, width-insensitive) in the user's locale. Ties are broken by plain string order, so the
+  order is deterministic.
+- **Rationale:** PROMPT: "sorted (folders first, case-insensitive)".
+- **Acceptance:** (1) Directories come before files. (2) `file2` comes before `file10`. (3) Upper and lower case
+  sort together. (4) The collation follows the injected locale; for example, `sv_SE` sorts `Ärger` after `Zebra`.
+- **Source:** PROMPT "Scope — IN" 4; DECISIONS 2026-10-29 "Step 5 FileSystemKit accepted";
+  `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerDirectoryLister.swift`.
+- **Verification hint:** `FileManagerDirectoryListerTests.swift::sortsDirectoriesFirstThenFinderOrder`,
+  `::collationFollowsTheInjectedLocale`.
+
+### FR-TREE-03 · Hidden files toggle
+- **Statement:** Kite shall hide hidden entries (names starting with `.`, or entries with the hidden file flag)
+  unless "Show hidden files" is on. The toggle is off by default and persisted (`fileTree.showHiddenFiles`).
+  Changing it lists every loaded folder again and keeps the expansion.
+- **Rationale:** PROMPT: "hidden files toggle".
+- **Acceptance:** (1) The lister includes hidden entries only when `ListingOptions.includeHidden` is set. (2)
+  Toggling persists the value and lists only the already-loaded folders again. (3) Expanded folders stay expanded.
+- **Source:** PROMPT "Scope — IN" 4; `App/Views/FileTreeOptionsBar.swift`.
+- **Verification hint:** `FileManagerDirectoryListerTests.swift::hiddenEntriesFollowTheOption`;
+  `FileTreeViewModelTests.swift::hiddenToggleReloadsOnlyLoadedFoldersAndKeepsExpansion`.
+
+### FR-TREE-04 · `.gitignore` toggle
+- **Statement:** Kite shall hide the entries that the repository's ignore rules exclude while "Respect .gitignore"
+  is on. The toggle is on by default and persisted (`fileTree.respectGitignore`). Ignore decisions come from
+  `git check-ignore -z --stdin`; tracked files are never hidden. Outside a repository, or when git is unavailable,
+  the toggle is disabled and no check runs. If the check fails, the folder is shown unfiltered and the error goes
+  to the banner.
+- **Rationale:** `CLAUDE.md §7` ("respects .gitignore filter toggle"); DECISIONS 2026-10-28 "Project structure".
+- **Acceptance:** (1) With the toggle on in a repository, ignored paths are not shown. (2) Toggling it lists the
+  loaded folders again. (3) Not a repository: the toggle is disabled and the checker is never called. (4) Ignore
+  rules cover patterns, directories, negation, nesting and tracked files.
+- **Source:** `CLAUDE.md §7`; DECISIONS 2026-10-28 "Project structure", 2026-10-29 "Step 4 GitKit service accepted".
+- **Verification hint:** `FileTreeViewModelTests.swift::ignoredPathsFromTheCheckerAreDropped`;
+  `WorkspaceViewModelTests.swift::repositoryRootEnablesGitignoreFiltering`, `::nonRepositoryDisablesGitignoreAndNeverCallsTheChecker`;
+  `WorkspaceLiveUpdateTests.swift::ignoredDirectoryIsHiddenWhileTheToggleIsOn`;
+  `CLIIgnoreCheckerTests.swift::patternsDirectoriesNegationNestingAndTrackedFiles`. No test found for "check failure
+  shows the folder unfiltered".
+
+### FR-TREE-05 · Symlinks and packages
+- **Statement:** Kite shall list symlinks once and never expand them. Its type follows the link target (a broken
+  link counts as a file). Packages (for example `.app`) are shown as leaves.
+- **Rationale:** No symlink loops; bundles are not browsed.
+- **Acceptance:** `FileNode.isExpandable` is true only for a plain directory: not a package, not a symlink.
+- **Source:** as built (`Packages/CoreKit/Sources/CoreKit/FileNode.swift`, `FileManagerDirectoryLister.swift`).
+- **Verification hint:** `DirectoryListerSpecialEntryTests.swift::symlinksAreListedOnceAndNeverExpandable`,
+  `::brokenSymlinkIsListedAsNonDirectory`, `::packageIsALeaf`; `FileNodeTests.swift::plainDirectoryIsExpandable`,
+  `::packageIsNotExpandable`, `::symlinkToDirectoryIsNotExpandable`.
+
+### FR-TREE-06 · Selection shows file info (no editor)
+- **Statement:** When an item is selected in the tree, Kite shall show its details in the main area: name, path,
+  size (files only), modification date and kind, formatted for the user's locale. With nothing selected, the main
+  area shows the project summary (name and path). No editor exists in Phase 1.
+- **Rationale:** PROMPT: "No editor yet (selecting a file only shows its path/info)".
+- **Acceptance:** (1) Selecting a file shows its size and modification date. (2) A folder shows no size. (3) A
+  failed read shows the banner, and the main area falls back to the summary. (4) A slower read for an older
+  selection never overwrites a newer one.
+- **Source:** PROMPT "Goal of Phase 1"; `App/ViewModels/FileDetailViewModel.swift`, `App/Models/FileDetail.swift`.
+- **Verification hint:** `WorkspaceViewModelTests.swift::selectingAFileShowsItsDetails`, `::unreadableSelectionGoesToTheBanner`;
+  `FileManagerFileInfoProviderTests.swift::readsSizeAndModificationDateOfAFile`, `::folderIsReportedAsDirectory`,
+  `::missingFileIsUnreadable`. Point (4): code review (generation counter); no test found.
+
+### FR-TREE-07 · Live updates, debounced, affected folders only
+- **Statement:** Kite shall watch the project with FSEvents and apply changes after a trailing debounce of
+  `Timing.fileEventDebounce` (200 ms), capped at `FileSystemTiming.maxCoalescingDelay` (800 ms) from the first
+  pending event. Only the loaded folders named by an event are listed again. An event that requires a rescan lists
+  every loaded folder again. Expansion is kept.
+- **Rationale:** `CLAUDE.md §7` ("FSEvents changes debounced, refresh only affected subtrees"); PROMPT acceptance
+  ("within ~1s, without full reloads").
+- **Acceptance:** (1) A create, delete or rename in a folder reports that folder (for delete and rename, the parent).
+  (2) A burst of writes yields one debounced event. (3) An event for a folder that is not loaded lists nothing. (4)
+  An event URL with a trailing `/` matches the folder. (5) A rescan lists each loaded folder once. (6) Create, rename
+  and delete appear in the tree within 1 s (see NFR-PERF-03).
+- **Source:** `CLAUDE.md §7`; PROMPT "Scope — IN" 4 and "Acceptance criteria"; DECISIONS 2026-10-29 "Step 5 FileSystemKit accepted".
+- **Verification hint:** `FSEventsFileWatcherTests.swift::createInSubdirectoryReportsSubdirectory`, `::deleteReportsParentDirectory`,
+  `::renameReportsParentDirectory`, `::burstOfWritesIsDebounced`; `FileTreeViewModelTests.swift::eventForOneLoadedFolderListsOnlyThatFolder`,
+  `::eventForAFolderThatIsNotLoadedListsNothing`, `::eventURLWithTrailingSlashMatchesFolderWithout`,
+  `::rescanListsEveryLoadedFolderOnceAndKeepsExpansion`; `WorkspaceLiveUpdateTests.swift::createRenameDeleteShowInTreeAndGitWithinOneSecond`.
+  The 800 ms cap has no deterministic test (DECISIONS 2026-10-29 "Step 5").
+
+### FR-TREE-08 · Removed folders
+- **Statement:** When a loaded folder disappears, Kite shall drop it from the tree, together with the expansion
+  state and the loaded children of everything inside it. This is logged and shown without a banner.
+- **Rationale:** Deleting or renaming a folder is normal and not an error (DECISIONS 2026-10-29 "Step 7b").
+- **Acceptance:** (1) A subfolder that is missing from a new listing loses its state. (2) A `notFound` while
+  listing a vanished subfolder does not set the banner.
+- **Source:** DECISIONS 2026-10-29 "Step 7b file tree + git panel accepted".
+- **Verification hint:** `FileTreeViewModelTests.swift::removedSubfolderDropsItsState`. The "no banner on notFound"
+  branch has no dedicated test found.
+
+### FR-TREE-09 · Listing errors
+- **Statement:** When a folder cannot be listed (permission denied, read failure), Kite shall show the error in the
+  banner, and the folder stays collapsed.
+- **Rationale:** `CLAUDE.md §6`.
+- **Acceptance:** (1) A failed listing sets the banner message. (2) The folder is not shown as expanded. (3) The
+  lister maps errors to `FileSystemError` cases.
+- **Source:** `CLAUDE.md §6`; `App/ViewModels/FileTreeViewModel.swift`.
+- **Verification hint:** `FileTreeViewModelTests.swift::listingErrorGoesToTheBannerAndTheFolderStaysCollapsed`;
+  `FileManagerDirectoryListerTests.swift::permissionDenied`, `::missingPathIsNotFound`, `::regularFileIsNotADirectory`.
+
+### FR-TREE-10 · Watcher failure
+- **Statement:** If watching the project cannot start, Kite shall report the error in the banner. The tree still
+  loads, without live updates.
+- **Rationale:** A missing live update must not block browsing.
+- **Acceptance:** (1) `FileWatcher.events` throws `.watchFailed`, `.notFound` or `.notADirectory`. (2) The banner
+  shows the error. (3) The root is still listed.
+- **Source:** `CLAUDE.md §6`; `App/ViewModels/WorkspaceViewModel.swift` `startWatching()`.
+- **Verification hint:** `WorkspaceViewModelTests.swift::watcherFailureGoesToTheBannerAndTheTreeStillLoads`;
+  `FSEventsFileWatcherTests.swift::missingRootThrowsNotFound`, `::fileRootThrowsNotADirectory`.
+
+### FR-TREE-11 · Empty folder
+- **Statement:** Kite shall show "This folder is empty." when the project root has no visible entries.
+- **Rationale:** An empty tree should not look broken.
+- **Acceptance:** The root is loaded with no children, and the empty text is shown.
+- **Source:** as built (`App/Views/FileTreeView.swift`, key `tree.empty`).
+- **Verification hint:** `FileManagerDirectoryListerTests.swift::emptyDirectoryListsNothing`; the view: manual.
+
+### FR-TREE-12 · Git noise filtering in events
+- **Statement:** Kite's watcher shall drop events that come only from `.git/objects` and similar noise. It flags git
+  metadata changes (`.git/HEAD`, `.git/index`, refs) as `gitMetadataChanged`, and noise never hides real changes in
+  the same batch.
+- **Rationale:** Every `git` command writes objects; those writes must not reload the tree.
+- **Acceptance:** (1) A batch with only noise yields no event. (2) A metadata path sets the flag. (3) A mixed batch
+  still reports the real directories.
+- **Source:** `docs/slp/STATE.md` (watcher design choice); `Packages/FileSystemKit/Sources/FileSystemKit/PathCoalescer.swift`.
+- **Verification hint:** `PathCoalescerTests.swift::gitNoiseOnlyGivesNoEvent`, `::gitMetadataSetsFlag`,
+  `::noiseDoesNotHideRealChanges`, `::otherGitPathsAreNormal`.
+
+---
+
+## GIT — Git panel (read-only)
+
+### FR-GIT-01 · Status source
+- **Statement:** Kite shall read the repository state with one `git rev-parse --path-format=absolute --show-toplevel
+  --git-path MERGE_HEAD --git-path rebase-merge --git-path rebase-apply`, then run `git status --porcelain=v2 -z
+  --branch --untracked-files=all` in the repository root. It parses only this machine-readable output.
+- **Rationale:** `CLAUDE.md §5` (machine-readable output only). `--untracked-files=all` ignores the user's
+  `status.showUntrackedFiles`, so the panel is consistent.
+- **Acceptance:** (1) Exactly these subcommands and arguments are run. (2) Opening a subdirectory of a repository
+  uses the repository root.
+- **Source:** `CLAUDE.md §5`; PROMPT "Scope — IN" 6; DECISIONS 2026-10-29 "Step 4 GitKit service accepted".
+- **Verification hint:** `GitCommandInvocationTests.swift::probeAndStatusCalls`;
+  `CLIGitServiceStatusTests.swift::statusFromSubdirectoryUsesRepositoryRoot`.
+
+### FR-GIT-02 · HEAD display (branch / detached / unborn)
+- **Statement:** Kite shall show the branch name; for a detached HEAD, "Detached at <first 7 hex digits>"; for a
+  branch without commits, "<branch> — No commits yet"; when git reports no branch headers, an "unknown" title.
+- **Rationale:** `CLAUDE.md §5` (detached HEAD, no commits yet); PROMPT "current branch / detached state".
+- **Acceptance:** (1) Each `GitHead` case gives its title. (2) The detached title uses
+  `Limits.shortObjectIDLength` (7) hex digits.
+- **Source:** `CLAUDE.md §5`; PROMPT "Scope — IN" 6; `App/Models/GitStatusPresentation.swift`.
+- **Verification hint:** `GitStatusPresentationTests.swift::detachedHeadShowsShortObjectID`, `::unbornBranchSaysNoCommitsYet`;
+  `GitStatusParserBranchTests.swift::detachedHead`, `::noCommitsYetIsUnborn`;
+  `CLIGitServiceStatusTests.swift::detachedHeadReportsCommitOid`, `::noCommitsYetIsUnborn`.
+
+### FR-GIT-03 · Ahead / behind
+- **Statement:** Kite shall show "↑ahead ↓behind" when the branch has an upstream, and nothing when there is no
+  upstream or the upstream is gone.
+- **Rationale:** PROMPT: "ahead/behind".
+- **Acceptance:** (1) With an upstream, both counts are shown. (2) Without an upstream, or with a gone upstream,
+  no counts are shown.
+- **Source:** PROMPT "Scope — IN" 6.
+- **Verification hint:** `GitStatusPresentationTests.swift::branchWithUpstreamShowsAheadBehind`, `::branchWithoutUpstreamHasNoAheadBehind`;
+  `GitStatusParserBranchTests.swift::aheadBehindWithUpstream`, `::upstreamGoneHasNoAheadBehind`, `::branchWithoutUpstream`.
+
+### FR-GIT-04 · Merge / rebase in progress
+- **Statement:** Kite shall show "Merge in progress" or "Rebase in progress" while a merge or rebase is stopped in
+  the repository. Rebase is checked first.
+- **Rationale:** `CLAUDE.md §5`: "merge/rebase in progress".
+- **Acceptance:** (1) `MERGE_HEAD` gives merging. (2) `rebase-merge` or `rebase-apply` gives rebasing. (3) The two
+  notices differ. Cherry-pick and revert are **not** detected (known limitation, DECISIONS 2026-10-29 "Step 4").
+- **Source:** `CLAUDE.md §5`; `Packages/GitKit/Sources/GitKit/RepositoryProbe.swift`.
+- **Verification hint:** `GitStatusPresentationTests.swift::mergeAndRebaseShowDistinctNotices`;
+  `CLIGitServiceStateTests.swift::mergeConflictIsMergingAndConflicted`, `::stoppedRebaseIsRebasing`.
+
+### FR-GIT-05 · Grouped changes
+- **Statement:** Kite shall list changed files in four sections, in this order: Conflicted, Staged, Changes
+  (unstaged), Untracked. Empty sections are hidden. A file that is both staged and modified appears in both Staged
+  and Changes. A rename or copy shows "original → path". Each row has a localized status label (modified, added,
+  deleted, renamed, copied, type changed, conflicted, untracked). Ignored entries appear in no section.
+- **Rationale:** PROMPT: "list of staged / unstaged / untracked / conflicted files".
+- **Acceptance:** (1) The section order is as stated, with empty sections omitted. (2) Within a section, rows keep
+  git's order. (3) Conflicted entries are only in Conflicted. (4) The status labels are distinct and localized.
+- **Source:** PROMPT "Scope — IN" 6; `Packages/CoreKit/Sources/CoreKit/GitStatus+Groups.swift`, `App/Models/GitStatusPresentation.swift`.
+- **Verification hint:** `GitStatusPresentationTests.swift::sectionsAreGroupedAndOrdered`, `::statusLabelsAreLocalizedAndDistinct`;
+  `GitStatusGroupsTests.swift::groupsMixedChangesPreservingOrder`; `GitStatusParserChangeTests.swift::conflictsAreOnlyInConflicted`,
+  `::ignoredRecordIsInNoGroup`, `::stagedAndUnstagedSameFile`, `::renameHasOriginalPath`. Note:
+  `statusLabelsAreLocalizedAndDistinct` does not cover the conflicted label.
+
+### FR-GIT-06 · Clean repository
+- **Statement:** Kite shall show a "clean" state (keys `git.clean.title` / `git.clean.message`) when a repository
+  has no changes.
+- **Rationale:** A clean repository should be clearly different from "not loaded".
+- **Acceptance:** A status with no sections shows the clean state.
+- **Source:** as built (`App/Views/GitPanelView.swift`, `GitStatusPresentation.isClean`).
+- **Verification hint:** `CLIGitServiceStatusTests.swift::cleanRepositoryWithCommit`;
+  `GitStatusParserBranchTests.swift::cleanRepoHasBranchAndNoChanges`; the view: manual.
+
+### FR-GIT-07 · Change count on the Changes tab
+- **Statement:** Kite shall title the sidebar tab "Changes (N)", where N is the number of distinct changed paths. A
+  file that is both staged and modified counts once. With no changes, the title is "Changes".
+- **Rationale:** DECISIONS 2026-10-29 "Step 7b": "Changes shows the count".
+- **Acceptance:** (1) The count is shown only when N > 0. (2) Each path is counted once.
+- **Source:** DECISIONS 2026-10-29 "Step 7b file tree + git panel accepted".
+- **Verification hint:** `WorkspaceViewModelTests.swift::changesTabTitleShowsTheCountOnlyWhenThereAreChanges`;
+  `GitStatusPresentationTests.swift::sectionsAreGroupedAndOrdered`. The
+  locale-aware number formatting asked for by DECISIONS (step 8 clean-ups) is **not built**: the code uses
+  `String(format:)` with `%lld`.
+
+### FR-GIT-08 · Not a repository
+- **Statement:** When the project folder is not inside a git repository, Kite shall show a friendly empty state
+  ("Not a git repository"), with no error banner, and disable the `.gitignore` toggle.
+- **Rationale:** PROMPT: "Non-repo folder shows a friendly empty state"; `CLAUDE.md §5`.
+- **Acceptance:** (1) `GitError.notARepository` gives the state `.notARepository`. (2) The banner stays empty. (3)
+  The ignore checker is never called.
+- **Source:** PROMPT "Scope — IN" 6; `CLAUDE.md §5`.
+- **Verification hint:** `GitPanelViewModelTests.swift::notARepositoryShowsEmptyStateWithoutBanner`;
+  `CLIGitServiceStateTests.swift::folderOutsideAnyRepositoryIsNotARepository`;
+  `WorkspaceViewModelTests.swift::nonRepositoryDisablesGitignoreAndNeverCallsTheChecker`.
+
+### FR-GIT-09 · Git unavailable
+- **Statement:** When the first status read fails for any reason other than "not a repository" (git not found,
+  timeout, non-zero exit, parse failure), Kite shall show "Git status unavailable" and put the error in the banner.
+  A later failure keeps the last good status on screen and reports the error in the banner.
+- **Rationale:** DECISIONS 2026-10-29 "Step 7b": the `unavailable` state; `CLAUDE.md §6`.
+- **Acceptance:** (1) A first failure gives `.unavailable` and a banner. (2) A failure after a good status keeps
+  `.ready` and sets the banner. (3) A missing `git` never launches a process.
+- **Source:** DECISIONS 2026-10-29 "Step 7b file tree + git panel accepted"; `CLAUDE.md §6`.
+- **Verification hint:** `GitPanelViewModelTests.swift::firstStatusErrorShowsUnavailable`, `::otherErrorGoesToBannerAndKeepsLastStatus`;
+  `GitServiceFailureTests.swift::missingGitNeverRunsAProcess`.
+
+### FR-GIT-10 · Waiting and loading states
+- **Statement:** Kite shall show "Reading git status…" with a spinner from the moment the workspace opens: first
+  while the shell environment is resolved (git is located on its PATH), then until the first status arrives. The
+  view is the same for `.waitingForEnvironment` and `.loading`. The tree does not wait for git.
+- **Rationale:** Git must run with the resolved environment (`CLAUDE.md §4`).
+- **Acceptance:** (1) The state is `.waitingForEnvironment` until git is attached, then `.loading`, then a result.
+  (2) The tree root loads while the environment is still loading.
+- **Source:** `CLAUDE.md §4`; DECISIONS 2026-10-29 "Step 2 ProcessKit accepted" (resolve once, inject).
+- **Verification hint:** `GitPanelViewModelTests.swift::waitsForTheEnvironmentUntilAttached`, `::attachShowsTheStatus`;
+  `WorkspaceViewModelTests.swift::gitShowsLoadingWhileTheEnvironmentLoadsAndTheTreeDoesNotWait`.
+
+### FR-GIT-11 · Refresh triggers and coalescing
+- **Statement:** Kite shall refresh the git status on every (debounced) file system event under the project,
+  including changes at the repository root when `.git` is a file, and whenever the app becomes active. Refreshes
+  are coalesced: at most one `git status` is in flight, and any number of requests during it cause exactly one
+  follow-up.
+- **Rationale:** PROMPT: "Auto-refresh on file changes (debounced)"; DECISIONS 2026-10-29 "Step 5" (a `.git` file
+  produces no metadata events).
+- **Acceptance:** (1) Any event requests a refresh. (2) A burst of requests during a running status gives one
+  follow-up. (3) Changes appear in the panel within 1 s (NFR-PERF-03). (4) Becoming active requests a refresh.
+- **Source:** PROMPT "Scope — IN" 6; DECISIONS 2026-10-29 "Step 5 FileSystemKit accepted"; `App/ViewModels/WorkspaceViewModel.swift`.
+- **Verification hint:** `WorkspaceViewModelTests.swift::fileEventRefreshesGitAndOnlyTheAffectedLoadedFolder`;
+  `GitPanelViewModelTests.swift::rapidRequestsWhileOneIsInFlightCauseExactlyOneFollowUp`;
+  `WorkspaceLiveUpdateTests.swift::createRenameDeleteShowInTreeAndGitWithinOneSecond`. Point (4): code review
+  (`App/Views/WorkspaceView.swift`, `didBecomeActiveNotification`); no test found.
+
+### FR-GIT-12 · Read-only
+- **Statement:** Kite shall run only read-only git commands in Phase 1 (`rev-parse`, `status`, `check-ignore`), with
+  `GIT_OPTIONAL_LOCKS=0`, so it never takes the index lock that the user's own git commands need. There is no
+  staging, commit, discard or any other write.
+- **Rationale:** PROMPT: "Git panel (read-only)"; `CLAUDE.md §5` (destructive operations only from an explicit
+  user action with confirmation).
+- **Acceptance:** (1) Only these three subcommands appear in `Packages/GitKit/Sources`. (2) Their environment sets
+  `GIT_OPTIONAL_LOCKS=0`.
+- **Source:** PROMPT "Scope — IN" 6; `CLAUDE.md §5`.
+- **Verification hint:** `GitCommandInvocationTests.swift::probeAndStatusCalls`, `::checkIgnoreCall`,
+  `::environmentIsInheritedSanitizedAndForced`; code review (grep of subcommands in `Packages/GitKit/Sources`).
+
+### FR-GIT-13 · Unusual file names
+- **Statement:** Kite shall show paths with spaces, a leading space, Unicode (including Vietnamese diacritics,
+  emoji and combining marks), newlines and special characters exactly as stored, never unquoted or altered. Invalid
+  UTF-8 in a path fails the whole status with `parseFailed`.
+- **Rationale:** `CLAUDE.md §5`: "files with spaces/unicode/newlines in names".
+- **Acceptance:** The parser, and the service against a real repository, return these names byte for byte.
+- **Source:** `CLAUDE.md §5`; PROMPT "Acceptance criteria"; DECISIONS 2026-10-29 "Step 3 GitKit parser accepted".
+- **Verification hint:** `GitStatusParserPathTests.swift::pathWithSpaces`, `::pathWithLeadingSpace`, `::vietnameseDiacritics`,
+  `::emoji`, `::newlineInName`, `::specialCharactersAreNotUnquoted`, `::pathStartingWithCombiningMark`;
+  `CLIGitServicePathTests.swift::unusualFileNames`; `GitStatusParserMalformedTests.swift::invalidUTF8InPath`.
+
+### FR-GIT-14 · Submodules
+- **Statement:** Kite shall recognise submodule entries in the status (`GitFileChange.isSubmodule`).
+- **Rationale:** `CLAUDE.md §5`: "Handle … submodules".
+- **Acceptance:** (1) A submodule record is parsed with the flag set. (2) A modified submodule in a real repository
+  is flagged. The panel does **not** show submodules differently from files (no use of `isSubmodule` in `App/`).
+- **Source:** `CLAUDE.md §5`.
+- **Verification hint:** `GitStatusParserChangeTests.swift::submoduleFlag`; `CLIGitServiceStateTests.swift::modifiedSubmoduleIsFlagged`;
+  UI distinction: not built.
+
+### FR-GIT-15 · Git process environment
+- **Statement:** Kite shall run git found on the resolved environment's PATH, with that environment plus
+  `GIT_TERMINAL_PROMPT=0` and `LC_ALL=C`. It removes `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`,
+  `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY` and `GIT_NAMESPACE`, so git always inspects the opened folder.
+- **Rationale:** `CLAUDE.md §5` (required variables); DECISIONS 2026-10-29 "Step 4" (variables that redirect git
+  to another repository).
+- **Acceptance:** (1) The variables are set and stripped as stated. (2) Without `readOnly`, `GIT_OPTIONAL_LOCKS` is
+  not overridden. (3) When git is not on PATH, `.gitNotFound` is thrown and nothing is run.
+- **Source:** `CLAUDE.md §4`, `§5`; DECISIONS 2026-10-29 "Step 4 GitKit service accepted".
+- **Verification hint:** `GitCommandInvocationTests.swift::environmentIsInheritedSanitizedAndForced`,
+  `::environmentWithoutReadOnlyHasNoOptionalLocksOverride`; `GitServiceFailureTests.swift::missingGitNeverRunsAProcess`.
+
+---
+
+## TERM — Terminal
+
+### FR-TERM-01 · Login shell in the project root
+- **Statement:** Kite shall start each terminal session with the user's resolved login shell, as a login shell
+  (argv[0] prefixed with `-`), with the resolved login-shell environment, in the project root.
+- **Rationale:** PROMPT: "starts in the project root using the resolved shell + environment"; `CLAUDE.md §4`.
+- **Acceptance:** (1) The shell's `pwd` is the project root. (2) The environment reaches the shell. (3) `command -v
+  node`, `command -v claude`, `git --version` and `pwd -P` in a real session match `$SHELL -l -i -c` for the same
+  folder.
+- **Source:** PROMPT "Scope — IN" 5 and "Acceptance criteria"; `CLAUDE.md §4`; DECISIONS 2026-10-29 "Step 7c".
+- **Verification hint:** `SwiftTermSessionProcessTests.swift::workingDirectoryAndEnvironmentReachTheShell`;
+  `TerminalTabsViewModelTests.swift::configurationUsesProjectRootAndFontFromSettings`;
+  `TerminalEnvironmentMatchTests.swift::inAppTerminalMatchesLoginShell`. Note: that test passes when a tool is
+  missing on both sides. That `claude` actually runs interactively: manual (pending).
+
+### FR-TERM-02 · Terminal environment variables
+- **Statement:** Kite shall pass the captured variables unchanged, and add `TERM=xterm-256color` and
+  `COLORTERM=truecolor` (these override captured values). If `LANG` is missing, it sets `LANG=<ll>_<RR>.UTF-8` from
+  the locale; when the locale has no two-letter region, it sets `LC_CTYPE=UTF-8` instead (only if missing).
+  Configuration overrides win over everything.
+- **Rationale:** Programs like `claude` need a capable terminal type and a UTF-8 locale.
+- **Acceptance:** As stated; entries are passed to SwiftTerm sorted.
+- **Source:** `docs/slp/STATE.md` (design choice: `TERM`/`COLORTERM`); `Packages/TerminalKit/Sources/TerminalKit/TerminalEnvironmentBuilder.swift`.
+- **Verification hint:** `TerminalEnvironmentBuilderTests.swift::addsTermAndColorTermOverridingCapturedValues`,
+  `::preservesEveryCapturedVariable`, `::overridesWinOverEverythingIncludingTerm`, `::derivesLangFromLocaleWhenMissing`,
+  `::keepsLangWhenPresent`, `::regionlessLocaleSetsCharacterTypeOnly`, `::regionlessLocaleKeepsExistingCharacterType`,
+  `::nonISORegionIsNotUsedForLang`, `::entriesAreSortedKeyValuePairs`.
+
+### FR-TERM-03 · First tab after the environment is ready
+- **Statement:** Kite shall show "Loading your shell environment…" in the terminal panel until the environment is
+  resolved, then open exactly one first tab automatically.
+- **Rationale:** Sessions need the resolved environment (resolved once, DECISIONS 2026-10-29 "Step 2").
+- **Acceptance:** (1) While loading, there are no tabs and the loading state is shown. (2) When ready, exactly one
+  tab opens, even if activation runs again.
+- **Source:** DECISIONS 2026-10-29 "Step 2 ProcessKit accepted"; `App/ViewModels/TerminalTabsViewModel.swift`.
+- **Verification hint:** `TerminalTabsViewModelTests.swift::loadingThenReadyOpensExactlyOneFirstTab`.
+
+### FR-TERM-04 · New tab (⌘T)
+- **Statement:** Kite shall open a new terminal tab with ⌘T (Terminal menu "New Terminal Tab") and with the tab
+  bar's "+" button. The new tab is appended and selected. The command is disabled until the environment is ready.
+- **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)".
+- **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
+  command is disabled while `canCreateTab` is false.
+- **Source:** PROMPT "Scope — IN" 5; `App/Commands/TerminalCommands.swift`.
+- **Verification hint:** `TerminalTabsViewModelTests.swift::newTabsAreAppendedAndSelected`;
+  `TerminalMenuTests.swift::exactlyOneCommandTItem`; `ShortcutRegistryTests.swift::commandTOpensTerminalTab`.
+
+### FR-TERM-05 · Switching tabs keeps sessions
+- **Statement:** Kite shall keep every tab's session and view alive while another tab is selected. Only the
+  selected tab is visible, accepts clicks and is exposed to accessibility.
+- **Rationale:** Switching tabs must not restart shells (`docs/slp/STATE.md` design choice).
+- **Acceptance:** (1) Selecting another tab keeps the same session and view objects. (2) Non-selected containers
+  are hidden. (3) Selecting an unknown tab ID changes nothing.
+- **Source:** `docs/slp/STATE.md` ("Terminal tab views are kept alive when switching tabs").
+- **Verification hint:** `TerminalTabsViewModelTests.swift::switchingTabsKeepsSessionsAndViews`, `::selectingUnknownTabChangesNothing`;
+  `TerminalHostContainerViewTests.swift::switchingTabsKeepsTheSameHostedViews`, `::nonSelectedContainerIsHidden`.
+
+### FR-TERM-06 · Close tab (⌘W) and focus routing
+- **Statement:** Kite shall have exactly one ⌘W menu item. It closes the selected terminal tab while a terminal
+  view has keyboard focus and a tab exists; otherwise it closes the window (system Close). With no window it is
+  disabled. Each tab also has a close button. Closing a tab terminates its session, and a selected tab passes the
+  selection to its neighbour. Closing the last tab shows the "No Terminal Tabs" state with a way to open one.
+- **Rationale:** PROMPT: "close ⌘W when terminal focused"; DECISIONS 2026-10-29 "Step 7c" (⌘W clash with the
+  system Close).
+- **Acceptance:** (1) The router gives close tab / close window / none as stated. (2) Exactly one ⌘W item. (3)
+  Closing calls `terminate()` once. (4) The neighbour is selected; closing an unselected tab keeps the selection.
+  (5) After the last tab closes, a new tab can be opened. (6) The route is evaluated again at click time.
+- **Source:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c terminal UI accepted".
+- **Verification hint:** `CloseCommandRouterTests.swift::focusedTerminalWithTabsClosesTab`, `::unfocusedTerminalClosesWindow`,
+  `::noTabsClosesWindow`, `::noWindowRoutesToNone`; `TerminalMenuTests.swift::exactlyOneCommandWItem`;
+  `TerminalTabsViewModelTests.swift::closeTerminatesOnceAndSelectsNeighbour`, `::closingUnselectedTabKeepsSelection`,
+  `::closingLastTabLeavesNoTabsAndAllowsNewTab`. Live ⌘W focus routing and the live menu label: manual (pending).
+
+### FR-TERM-07 · Keyboard focus
+- **Statement:** Kite shall make the terminal view first responder when its tab is selected or appears, and track
+  whether keyboard focus is inside a terminal view (the view or any subview).
+- **Rationale:** ⌘W routing (FR-TERM-06) depends on knowing where the focus is.
+- **Acceptance:** (1) Selecting a tab makes its view first responder. (2) Focus in a subview counts as terminal
+  focus. (3) The view model's `isTerminalFocused` follows the reports.
+- **Source:** DECISIONS 2026-10-29 "Step 7c"; `App/Views/TerminalHostContainerView.swift`.
+- **Verification hint:** `TerminalHostContainerViewTests.swift::selectingMakesHostedViewFirstResponder`,
+  `::reportsFocusOfHostedViewAndItsSubviews`; `TerminalTabsViewModelTests.swift::focusTracking`. The KVO path with a
+  live window: manual (`docs/slp/reports/07c-terminal-ui.md`).
+
+### FR-TERM-08 · Tab title
+- **Statement:** Kite shall title each tab with the session title. It starts as the shell's name and follows
+  OSC 0/2 title changes. A tab without a session shows a default title.
+- **Rationale:** Tabs need to be told apart.
+- **Acceptance:** (1) The initial title is the shell name. (2) An OSC 2 sequence changes it. (3) The tab title
+  follows the session.
+- **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`).
+- **Verification hint:** `SwiftTermSessionViewTests.swift::titleStartsAsShellNameAndFollowsOSCTwo`;
+  `TerminalTabsViewModelTests.swift::titleFollowsSessionTitle`.
+
+### FR-TERM-09 · Exit status and Restart
+- **Statement:** When a tab's shell ends, Kite shall keep the tab and show how it ended: "Process exited with code
+  N.", "Process was terminated by signal N." or "Process ended with an unknown status.". It also shows a Restart
+  button that starts a new session in the same tab (same ID and position).
+- **Rationale:** PROMPT: "process exit is shown in the tab".
+- **Acceptance:** (1) The exit code or signal is decoded from the raw wait status. (2) `onExit` fires exactly once.
+  (3) The three texts differ. (4) Restart keeps the tab's slot, starts a new session and clears the exit status.
+- **Source:** PROMPT "Scope — IN" 5.
+- **Verification hint:** `TerminalTabsLifecycleTests.swift::exitStatusIsShownInTheTab`, `::exitTextsDifferPerKind`,
+  `::restartKeepsTabSlotAndStartsNewSession`; `SwiftTermSessionProcessTests.swift::exitCodeIsDecodedAndOnExitFiresOnce`;
+  `WaitStatusTests.swift::decodesRawStatus`, `::exitSevenIsNotReportedAsRawWord`, `::nilIsUnknown`.
+
+### FR-TERM-10 · Copy, paste, select all
+- **Statement:** Kite shall support copy, paste and select all in the terminal through the standard Edit menu
+  actions (⌘C, ⌘V, ⌘A).
+- **Rationale:** PROMPT: "Copy/paste/select-all work".
+- **Acceptance:** (1) The terminal view responds to the standard edit selectors. (2) With a real selection, the
+  Edit menu items work.
+- **Source:** PROMPT "Scope — IN" 5.
+- **Verification hint:** `SwiftTermSessionViewTests.swift::respondsToStandardEditSelectors`. Use through the Edit
+  menu with a real selection: manual (pending, `docs/slp/reviews/07c-terminal-ui.md`).
+
+### FR-TERM-11 · Resize
+- **Statement:** Kite shall resize the terminal with its pane, so that a larger frame gives more columns and rows.
+- **Rationale:** PROMPT: "resize works".
+- **Acceptance:** (1) The hosted view autoresizes to its container. (2) A larger frame gives more columns and rows.
+- **Source:** PROMPT "Scope — IN" 5.
+- **Verification hint:** `SwiftTermSessionViewTests.swift::largerFrameGivesMoreColumnsAndRows`. Live panel resize:
+  manual (pending).
+
+### FR-TERM-12 · Terminal font from Settings
+- **Statement:** Kite shall take the terminal font from Settings: `terminal.fontName` (`nil` means the system
+  monospaced font) and `terminal.fontSize`. They are read for every new session. A font name that is not installed
+  falls back to the monospaced system font at the same size.
+- **Rationale:** `CLAUDE.md §4`: "Terminal/editor font comes from Settings, not a literal".
+- **Acceptance:** (1) The configuration uses the stored size and name. (2) A `nil` name uses the system monospaced
+  font. (3) A missing font falls back and keeps the size. (4) An existing font is used.
+- **Source:** `CLAUDE.md §4`.
+- **Verification hint:** `TerminalTabsViewModelTests.swift::configurationUsesProjectRootAndFontFromSettings`,
+  `::nilFontNameUsesSystemMonospacedFont`; `SwiftTermSessionViewTests.swift::missingFontFallsBackToMonospacedSystemFontKeepingSize`,
+  `::existingFontIsUsed`.
+
+### FR-TERM-13 · No usable shell
+- **Statement:** When no usable login shell exists (`ShellEnvironment.shell == nil`), Kite shall start no session
+  and show `TerminalError.noUsableShell` ("No usable shell was found. …") in the tab. There is no hardcoded fallback
+  shell.
+- **Rationale:** DECISIONS 2026-10-29 "Step 2": `shell` is `URL?` and `nil` must show a readable error; `CLAUDE.md §4`.
+- **Acceptance:** (1) No process is spawned. (2) The tab shows the error.
+- **Source:** DECISIONS 2026-10-29 "Step 2 ProcessKit accepted"; `CLAUDE.md §4`.
+- **Verification hint:** `TerminalTabsLifecycleTests.swift::noUsableShellStartsNoSessionAndShowsError`;
+  `SwiftTermSessionStartTests.swift::missingShellThrowsNoUsableShellWithoutSpawning`.
+
+### FR-TERM-14 · Start errors in the tab
+- **Statement:** When a session cannot start (working directory missing, spawn failed, or a view that is not an
+  `NSView`), Kite shall show the typed error in that tab ("Terminal Unavailable" + message) with a Retry button
+  that tries again in the same tab.
+- **Rationale:** `CLAUDE.md §6`; DECISIONS 2026-10-29 "Step 6" (cast with `as? NSView`, typed error on failure).
+- **Acceptance:** (1) `startFailed` and `workingDirectoryMissing` are shown in the failing tab only. (2) A view
+  that is not an `NSView` gives `TerminalPanelError.unsupportedView`. (3) Nothing is spawned for a missing or
+  non-directory working directory.
+- **Source:** `CLAUDE.md §6`; DECISIONS 2026-10-29 "Step 6 TerminalKit accepted".
+- **Verification hint:** `TerminalTabsLifecycleTests.swift::startFailureIsShownInThatTab`, `::unsupportedViewIsATypedError`;
+  `SwiftTermSessionStartTests.swift::missingWorkingDirectoryThrowsWithoutSpawning`,
+  `::regularFileAsWorkingDirectoryThrowsWithoutSpawning`, `::providerMakesSwiftTermSessionWithNSView`.
+
+### FR-TERM-15 · Session lifetime
+- **Statement:** Kite shall keep terminal sessions running while their tab exists, including while the window is
+  closed (they are re-hosted when it reopens). It ends all of a workspace's sessions when another project opens or
+  the app quits. A session is started at most once; `terminate()` before `start()` does nothing.
+- **Rationale:** DECISIONS 2026-10-29 "Step 7c" (closing the window keeps sessions alive; accepted).
+- **Acceptance:** (1) Workspace teardown terminates every session. (2) The app's will-terminate notification
+  closes the workspace. (3) A second `start()` spawns no second process.
+- **Source:** DECISIONS 2026-10-29 "Step 7c terminal UI accepted", "Step 6 TerminalKit accepted".
+- **Verification hint:** `TerminalTabsLifecycleTests.swift::teardownTerminatesEverySession`, `::switchingProjectsClosesTheOldWorkspace`;
+  `SwiftTermSessionProcessTests.swift::secondStartDoesNotSpawnAnotherProcess`, `::terminateBeforeStartIsNoOp`.
+  Window close and reopen: manual.
+
+OSC 52 clipboard handling and title reports are security requirements: see
+[NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
+[NFR-REL-05](03-non-functional.md#rel--reliability).
+
+---
+
+## ENV — Shell environment
+
+### FR-ENV-01 · Resolve the login shell
+- **Statement:** Kite shall take the user's login shell from `$SHELL` if it is an absolute path to an executable
+  non-directory file. Otherwise it uses the account's shell from the user database (`getpwuid_r(getuid())`), with
+  the same check. Otherwise there is no shell (`nil`). No shell path is hardcoded.
+- **Rationale:** `CLAUDE.md §4`: "read the user's login shell (from `$SHELL`, fallback to the account's shell via
+  `getpwuid`)".
+- **Acceptance:** (1) `$SHELL` wins when usable. (2) A missing, relative, non-executable or directory `$SHELL`
+  falls back to the account shell. (3) If both are invalid, the result is `nil`.
+- **Source:** `CLAUDE.md §4`; PROMPT "Scope — IN" 3; DECISIONS 2026-10-29 "Step 2" (relative `$SHELL` rejected).
+- **Verification hint:** `LoginShellResolverTests.swift::usesShellVariableWhenExecutable`,
+  `::fallsBackToAccountShellWhenShellVariableMissing`, `::fallsBackToAccountShellWhenShellVariableNotExecutable`,
+  `::fallsBackWhenShellVariableIsMissingFileOrRelative`, `::bothInvalidReturnsNil`, `::directoryIsRejected`,
+  `::accountShellPathReadsUserDatabase`.
+
+### FR-ENV-02 · Capture the environment once at startup
+- **Statement:** At app start, Kite shall run `<shell> -l -i -c "printf '%s' '<marker>'; env -0"` once, with stdin
+  as the null device. It parses only the NUL-separated entries after the first marker and injects the result into
+  git and every terminal session. Later requests reuse the same result.
+- **Rationale:** `CLAUDE.md §4` ("capture the login-shell environment once at startup … so PATH includes
+  nvm/brew/etc."); DECISIONS 2026-10-29 "Step 2" (resolved once by the composition root).
+- **Acceptance:** (1) Concurrent and repeated `load()` calls ask the provider exactly once. (2) Output printed
+  before the marker by rc files is ignored. (3) Values may contain `=` or newlines; Unicode is kept; invalid
+  entries are skipped; the last duplicate wins.
+- **Source:** `CLAUDE.md §4`; PROMPT "Scope — IN" 3; DECISIONS 2026-10-29 "Step 2 ProcessKit accepted".
+- **Verification hint:** `ShellEnvironmentLoaderTests.swift::concurrentAndRepeatedLoadsResolveExactlyOnce`,
+  `::loadBecomesReadyWithTheProvidersEnvironment`; `LoginShellEnvironmentProviderTests.swift::successReturnsParsedLoginEnvironment`;
+  `EnvironmentOutputParserTests.swift::ignoresNoiseBeforeMarker`, `::usesFirstMarkerOccurrence`, `::valueMayContainEquals`,
+  `::valueMayContainNewline`, `::unicodeNameAndValue`, `::duplicateNameLastWins`, `::invalidUTF8EntryIsSkipped`.
+
+### FR-ENV-03 · Timeout and fallback with a logged warning
+- **Statement:** Kite shall stop the capture after `ProcessKitTiming.loginShellEnvironmentTimeout` (10 s). On any
+  failure (no usable shell, launch failure, timeout, cancellation, non-zero exit, missing marker, no valid entries)
+  it uses the app's own environment, records the reason in `ShellEnvironmentSource.fallback(reason)`, and logs a
+  warning that contains only the shell path and the reason.
+- **Rationale:** PROMPT: "with timeout and a clear fallback + logged warning if it fails".
+- **Acceptance:** Each failure kind gives `.fallback` with its own reason. With no usable shell, nothing is run.
+- **Source:** PROMPT "Scope — IN" 3; `CLAUDE.md §4`; DECISIONS 2026-10-29 "Step 2 ProcessKit accepted".
+- **Verification hint:** `LoginShellEnvironmentProviderTests.swift::timeoutFallsBack`, `::unsuccessfulExitFallsBack`,
+  `::missingMarkerFallsBack`, `::markerWithoutEntriesFallsBackAsUnparsable`, `::noUsableShellFallsBackWithoutRunning`;
+  `ShellEnvironmentTests.swift::fallbackReasonsAreDistinguished`. Warning text: code review
+  (`LoginShellEnvironmentProvider.fallback`); no test asserts the log line. No provider test covers the
+  launch-failure or cancellation fallbacks.
+
+### FR-ENV-04 · Fallback notice
+- **Statement:** When the environment comes from the fallback, Kite shall show a dismissible notice in the terminal
+  panel ("Your login shell environment could not be loaded, … Some tools may be missing from PATH.").
+- **Rationale:** PROMPT: "a clear fallback".
+- **Acceptance:** (1) The notice is shown for `.fallback` and never for `.loginShell`. (2) Dismiss hides it.
+- **Source:** PROMPT "Scope — IN" 3.
+- **Verification hint:** `TerminalTabsLifecycleTests.swift::fallbackSourceShowsDismissibleNotice`, `::loginShellSourceShowsNoNotice`.
+
+### FR-ENV-05 · Startup does not wait for the shell
+- **Statement:** Kite shall resolve the environment in the background. The window, the welcome screen and the file
+  tree do not wait for it; only git and the terminal wait, and they show loading states.
+- **Rationale:** `CLAUDE.md §7` (fast launch); rc files can be slow.
+- **Acceptance:** (1) The loader starts in `.loading`. (2) The tree loads while git still waits. (3) Constructing
+  `AppEnvironment` never spawns the shell; `start()` does.
+- **Source:** `CLAUDE.md §7`; `App/AppEnvironment.swift` `start()`.
+- **Verification hint:** `ShellEnvironmentLoaderTests.swift::startsLoading`;
+  `WorkspaceViewModelTests.swift::gitShowsLoadingWhileTheEnvironmentLoadsAndTheTreeDoesNotWait`.
+
+### FR-ENV-06 · Locate executables on the resolved PATH
+- **Statement:** Kite shall find executables (for example `git`) by name on the resolved environment's `PATH`,
+  using the first executable, non-directory match. It never uses a hardcoded location.
+- **Rationale:** `CLAUDE.md §4`: "Resolve executables (git, user shell) at runtime".
+- **Acceptance:** (1) The first PATH entry wins. (2) Missing, non-executable or directory matches give `nil`. (3) A
+  name containing `/` and an empty name give `nil`. (4) No `PATH` gives `nil`.
+- **Source:** `CLAUDE.md §4`.
+- **Verification hint:** `PathExecutableLocatorTests.swift::findsExecutableOnPath`, `::nilWhenAbsent`,
+  `::nilForNonExecutableFile`, `::nilForDirectory`, `::firstPathEntryWins`, `::nilForNameWithSlashOrEmptyName`, `::nilWithoutPath`.
+
+---
+
+## SET — Settings
+
+### FR-SET-01 · One typed settings model
+- **Statement:** Kite shall define every setting as a typed `SettingsKey<Value>` (stable name + default value) in
+  the single enum `AppSettings`, and persist values through the injected `SettingsStore`. The store JSON-encodes
+  each value as `Data` in `UserDefaults` under the key's name. A missing or undecodable value yields the default.
+  Only key names are logged, never values.
+- **Rationale:** `CLAUDE.md §4`: "one typed `Settings` model with typed keys …, persisted via `UserDefaults`,
+  default values defined in one place". The enum is named `AppSettings` so it does not shadow SwiftUI's `Settings`.
+- **Acceptance:** (1) Defaults are returned when nothing is stored. (2) Every value type used round-trips. (3)
+  Corrupt data, or a value that is not `Data`, yields the default. (4) The data is stored under the key name.
+- **Source:** `CLAUDE.md §4`; `App/Settings/AppSettings.swift`, `App/Settings/UserDefaultsSettingsStore.swift`.
+- **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
+  `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
+
+### Settings keys (FR-SET-02 to FR-SET-09)
+Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
+(copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
+written only through `AppSettings`.
+
+| ID | Statement: Kite shall persist … | Key name | Type | Default | Verification hint |
+|---|---|---|---|---|---|
+| FR-SET-02 | the recent projects, most recent first | `projects.recent` | `[URL]` | `[]` | `UserDefaultsSettingsStoreTests.swift::roundTripsURLList`; `ProjectPickerViewModelTests.swift::openViaPickerSetsProjectAndPersistsRecents`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-03 | the last opened project | `projects.lastOpened` | `URL?` | `nil` | `UserDefaultsSettingsStoreTests.swift::roundTripsOptionalURLIncludingBackToNil`; `ProjectPickerViewModelTests.swift::restoresExistingLastProjectOnLaunch`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-04 | the sidebar width (pt) | `layout.sidebarWidth` | `Double` | `Layout.sidebarDefaultWidth` = 240 | `UserDefaultsSettingsStoreTests.swift::roundTripsDouble`; `WorkspaceLayoutViewModelTests.swift::defaultsWhenNothingStored`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-05 | the bottom panel height (pt) | `layout.bottomPanelHeight` | `Double` | `Layout.bottomPanelDefaultHeight` = 220 | `WorkspaceLayoutViewModelTests.swift::defaultsWhenNothingStored`, `::initialSizesReadFromStore`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-06 | whether the tree shows hidden files | `fileTree.showHiddenFiles` | `Bool` | `false` | `UserDefaultsSettingsStoreTests.swift::roundTripsBool`; `FileTreeViewModelTests.swift::hiddenToggleReloadsOnlyLoadedFoldersAndKeepsExpansion`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-07 | whether the tree respects `.gitignore` | `fileTree.respectGitignore` | `Bool` | `true` | `FileTreeViewModelTests.swift::ignoredPathsFromTheCheckerAreDropped`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-08 | the terminal font family (`nil` = system monospaced) | `terminal.fontName` | `String?` | `nil` | `UserDefaultsSettingsStoreTests.swift::roundTripsOptionalString`; `TerminalTabsViewModelTests.swift::nilFontNameUsesSystemMonospacedFont`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-09 | the terminal font size (pt) | `terminal.fontSize` | `Double` | `Layout.terminalDefaultFontSize` = 13 | `TerminalTabsViewModelTests.swift::configurationUsesProjectRootAndFontFromSettings`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+
+No settings UI exists in Phase 1 (PROMPT "Scope — OUT": "settings UI beyond what is needed above"). The toggles
+(FR-SET-06/07) are set from the tree options menu, and the pane sizes by dragging. The font keys have no UI.
+
+### FR-SET-10 · Test isolation of settings
+- **Statement:** When launched with `KITE_UNDER_TEST=1` (set by the `Kite` scheme's test action), Kite shall use an
+  in-memory settings store that never touches the user's defaults, and shall not restore the last project.
+- **Rationale:** `CLAUDE.md §8`: no test depends on the developer's machine state (`docs/slp/reports/07a-app-shell.md`
+  "Issues found outside scope").
+- **Acceptance:** (1) The scheme sets the variable. (2) The isolated store does not see the real defaults. (3)
+  Nothing is restored.
+- **Source:** `CLAUDE.md §8`; `App/Constants/LaunchEnvironment.swift`, `App/Settings/InMemorySettingsStore.swift`.
+- **Verification hint:** `AppEnvironmentIsolationTests.swift::schemeSetsUnderTestVariable`,
+  `::isolatedStoreDoesNotSeeRealDefaults`, `::underTestDoesNotRestoreLastProject`.
+
+---
+
+## KEY — Keyboard shortcuts
+
+All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from code):
+
+| `ShortcutAction` | Key | Modifiers | Menu item | Behaviour |
+|---|---|---|---|---|
+| `openFolder` | `o` | command | File > Open Folder… | FR-PRJ-01 |
+| `newTerminalTab` | `t` | command | File > New Terminal Tab (after New items) | FR-TERM-04 |
+| `closeTerminalTab` | `w` | command | File > Close Tab / Close (replaces the system Close item) | FR-TERM-06 |
+
+### FR-KEY-01 · One registry, no conflicts
+- **Statement:** Kite shall define every keyboard shortcut only in `ShortcutRegistry`. Menus and views read them
+  from there, and no two actions share a key combination.
+- **Rationale:** `CLAUDE.md §4`: "Keyboard shortcuts: defined in one `ShortcutRegistry`, not sprinkled across views".
+- **Acceptance:** (1) Every `.keyboardShortcut(` call in `App/` uses `ShortcutRegistry.shortcut(for:)`. (2) The
+  combinations are unique. (3) Each converts to the matching SwiftUI `KeyboardShortcut`.
+- **Source:** `CLAUDE.md §4`.
+- **Verification hint:** `ShortcutRegistryTests.swift::noTwoActionsShareAKeyCombination`, `::convertsToSwiftUIKeyboardShortcut`;
+  code review (grep `keyboardShortcut(` in `App/`).
+
+### FR-KEY-02 · ⌘O Open Folder
+- **Statement:** Kite shall bind ⌘O to Open Folder….
+- **Rationale:** PROMPT "Scope — IN" 2.
+- **Acceptance:** `shortcut(for: .openFolder)` is `o` + command.
+- **Source:** PROMPT "Scope — IN" 2.
+- **Verification hint:** `ShortcutRegistryTests.swift::commandOOpensFolder`.
+
+### FR-KEY-03 · ⌘T New Terminal Tab
+- **Statement:** Kite shall bind ⌘T to New Terminal Tab, with exactly one ⌘T menu item. ⌘T is free because the
+  main window is a single `Window` scene without automatic window tabbing.
+- **Rationale:** PROMPT "Scope — IN" 5.
+- **Acceptance:** `shortcut(for: .newTerminalTab)` is `t` + command; one ⌘T item in the menu.
+- **Source:** PROMPT "Scope — IN" 5; `App/Commands/TerminalCommands.swift`.
+- **Verification hint:** `ShortcutRegistryTests.swift::commandTOpensTerminalTab`; `TerminalMenuTests.swift::exactlyOneCommandTItem`.
+
+### FR-KEY-04 · ⌘W routed close
+- **Statement:** Kite shall bind ⌘W to one routed item that replaces the system Close item (see FR-TERM-06).
+- **Rationale:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c".
+- **Acceptance:** `shortcut(for: .closeTerminalTab)` is `w` + command; exactly one ⌘W item in the menu.
+- **Source:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c terminal UI accepted".
+- **Verification hint:** `ShortcutRegistryTests.swift::commandWClosesTerminalTab`; `TerminalMenuTests.swift::exactlyOneCommandWItem`.
+
+### FR-KEY-05 · Standard Edit shortcuts
+- **Statement:** Kite shall keep the system Edit menu (Copy ⌘C, Paste ⌘V, Select All ⌘A) and route it to the
+  focused terminal view. These are system items and are not declared in `ShortcutRegistry`.
+- **Rationale:** PROMPT: "Copy/paste/select-all work".
+- **Acceptance:** The terminal view responds to the standard edit selectors; live use works.
+- **Source:** PROMPT "Scope — IN" 5; as built (no custom Edit commands in `App/Commands/`).
+- **Verification hint:** `SwiftTermSessionViewTests.swift::respondsToStandardEditSelectors`; live: manual (pending).
+
+---
+
+## L10N — Localization
+
+String tables (all in String Catalogs, source language `en`, with `en` and `vi` for every key, counted with a
+script from the `.xcstrings` files):
+
+| Table | File | Keys | Used for |
+|---|---|---|---|
+| `Localizable` (app) | `App/Resources/Localizable.xcstrings` | 17 | Menus, open panel, welcome, recents, project-open errors, banner dismiss |
+| `Workspace` | `App/Resources/Workspace.xcstrings` | 43 | Sidebar tabs, tree, file details, git panel, `FileInfoError` |
+| `Terminal` | `App/Resources/Terminal.xcstrings` | 17 | Terminal panel, tabs, menus, exit texts, `TerminalPanelError`, fallback notice |
+| `Localizable` (CoreKit) | `Packages/CoreKit/Sources/CoreKit/Resources/Localizable.xcstrings` | 3 | `ProcessError` |
+| `GitErrors` | `Packages/CoreKit/Sources/CoreKit/Resources/GitErrors.xcstrings` | 4 | `GitError` |
+| `TerminalErrors` | `Packages/CoreKit/Sources/CoreKit/Resources/TerminalErrors.xcstrings` | 3 | `TerminalError` |
+| `FileSystemErrors` | `Packages/CoreKit/Sources/CoreKit/Resources/FileSystemErrors.xcstrings` | 5 | `FileSystemError` |
+
+### FR-L10N-01 · English and Vietnamese
+- **Statement:** Kite shall show every user-facing text from a String Catalog, through `String(localized:)` or
+  `LocalizedStringKey`, in English and Vietnamese. Every key has both languages.
+- **Rationale:** `CLAUDE.md §4`: "all user-facing text goes through a String Catalog … English + Vietnamese".
+- **Acceptance:** (1) Each `vi` table has every `en` key. (2) The English values differ from their keys. (3) The
+  host app ships the `vi` localization. (4) The error enums have VI text that differs from EN.
+- **Source:** `CLAUDE.md §4`.
+- **Verification hint:** `LocalizationTests.swift::vietnameseTableHasEveryEnglishKey`, `::englishErrorStringsDifferFromTheirKeys`;
+  `WorkspaceLocalizationTests.swift::everyEnglishKeyExistsInVietnamese`, `::englishValuesDifferFromTheirKeys`;
+  `TerminalLocalizationTests.swift::vietnameseTerminalTableHasEveryEnglishKey`; `BundleConfigurationTests.swift::hostAppShipsVietnameseLocalization`;
+  `GitErrorLocalizationTests.swift::englishAndVietnameseDiffer`; `FileSystemErrorLocalizationTests.swift::hasEnglishAndVietnameseText`;
+  `ProcessErrorTests.swift::vietnameseLocalizationExistsAndDiffersFromEnglish`; `TerminalErrorTests.swift::vietnameseTranslationExistsAndDiffersFromEnglish`.
+  The Vietnamese UI was never checked visually (`docs/slp/reports/07a-app-shell.md`).
+
+### FR-L10N-02 · Formatted messages and locale-aware values
+- **Statement:** Kite shall keep the arguments of formatted messages (paths, counts, codes) in every language, and
+  format file sizes and dates for the user's locale.
+- **Rationale:** `CLAUDE.md §4`.
+- **Acceptance:** (1) Formatted messages contain their argument in both languages. (2) `FileDetail` uses
+  `.byteCount(style: .file)` and `Date.FormatStyle` with the locale.
+- **Source:** `CLAUDE.md §4`; `App/Models/FileDetail.swift`.
+- **Verification hint:** `WorkspaceLocalizationTests.swift::formattedMessagesAreLocalized`;
+  `TerminalLocalizationTests.swift::exitFormatsKeepTheirArgument`, `::panelErrorMessages`;
+  `FileSystemErrorLocalizationTests.swift::readFailedIncludesCode`. Counts in `sidebar.tab.changes.count` and
+  `git.aheadBehind` are formatted with `String(format:)` (`%lld`), not with a locale-aware number format (see FR-GIT-07).
+
+### FR-L10N-03 · Kit errors localized in their own module
+- **Statement:** Kite's typed errors in CoreKit shall carry their own string tables (bundle `.module`), so they are
+  localized wherever they are shown.
+- **Rationale:** `docs/slp/STATE.md` design choice: "Kits with `LocalizedError` ship their own `Localizable.xcstrings`
+  (EN + VI, `Bundle.module`)".
+- **Acceptance:** `errorDescription` of `ProcessError`, `GitError`, `FileSystemError` and `TerminalError` reads its
+  table from `.module`, and every case has text in both languages.
+- **Source:** `docs/slp/STATE.md`; `Packages/CoreKit/Sources/CoreKit/*Error.swift`.
+- **Verification hint:** `GitErrorLocalizationTests.swift::exactMessages`, `GitErrorServiceCaseTests.swift::gitNotFoundExactMessages`,
+  `FileSystemErrorLocalizationTests.swift::errorDescriptionUsesCatalogKey`, `TerminalErrorTests.swift::descriptionIsNonEmptyWithoutPlaceholdersOrFullPaths`.
+
+### FR-L10N-04 · No unused strings
+- **Statement:** Kite's String Catalogs shall contain no keys that the code does not use.
+- **Rationale:** DECISIONS 2026-10-29 "Step 7b" step 8 clean-ups: "remove the unused `workspace.sidebar.*` keys and
+  `SymbolName.sidebar`".
+- **Acceptance:** Every key in each `.xcstrings` file is referenced in `App/` or `Packages/*/Sources`. Today
+  `workspace.sidebar.empty` and `workspace.sidebar.title` (`App/Resources/Localizable.xcstrings`) and
+  `SymbolName.sidebar` are still present and unused (grep found no reference).
+- **Source:** DECISIONS 2026-10-29 "Step 7b file tree + git panel accepted".
+- **Verification hint:** grep of each key; similar guards exist: `LocalizationTests.swift::launchPlaceholderIsGone`,
+  `TerminalLocalizationTests.swift::bottomPanelPlaceholderKeysAreGone`.
+
+---
+
+## ERR — Errors
+
+### FR-ERR-01 · Typed errors, always visible
+- **Statement:** Kite shall represent every failure as a case of a typed `enum …Error: Error, LocalizedError`, and
+  show it to the user, either in the error banner or in place (git panel, terminal tab). Nothing is silently
+  swallowed; `try?` is only used with a comment.
+- **Rationale:** `CLAUDE.md §6`.
+- **Acceptance:** (1) Every error enum below conforms to `LocalizedError`. (2) Each `catch` in `App/` either reports
+  to the banner, shows the error in place, or is a documented silent case (restoring the last project, a vanished
+  subfolder). (3) There is no `try?` in `App/` or `Packages/*/Sources` (grep).
+- **Source:** `CLAUDE.md §6`.
+- **Verification hint:** code review (grep `catch`, `try?`); the tests named per enum below.
+
+### FR-ERR-02 · `ProcessError` (CoreKit)
+Table `Localizable` (CoreKit). Shown through `GitError.processFailed` (banner) or used as a fallback reason (FR-ENV-03).
+
+| Case | When | Message key (EN) |
+|---|---|---|
+| `launchFailed(executable:reason:)` | `Process.run()` threw | `Could not start “%@”: %@` |
+| `timedOut(executable:timeout:)` | did not finish within the timeout; terminated | `“%@” did not finish within %@ and was stopped.` |
+| `cancelled(executable:)` | the calling task was cancelled; terminated | `“%@” was cancelled and stopped.` |
+
+- **Statement:** Kite shall report process failures with these cases and messages, naming only the executable's
+  last path component.
+- **Rationale:** `CLAUDE.md §6`. **Source:** `Packages/CoreKit/Sources/CoreKit/ProcessError.swift`.
+- **Acceptance:** Each case has a non-empty EN and VI message that names the executable.
+- **Verification hint:** `ProcessErrorTests.swift::descriptionIsNonEmptyAndNamesExecutable`, `::launchFailedIncludesReason`,
+  `::vietnameseLocalizationExistsAndDiffersFromEnglish`; `FoundationProcessRunnerTests.swift::nonexistentExecutableThrowsLaunchFailed`.
+
+### FR-ERR-03 · `GitError` (CoreKit)
+Table `GitErrors`. `notARepository` is shown as the empty state (FR-GIT-08); the others go to the banner and give
+the `unavailable` state (FR-GIT-09).
+
+| Case | When | Message key |
+|---|---|---|
+| `notARepository` | exit 128 and stderr contains "not a git repository" | `git.error.notARepository` |
+| `parseFailed(detail:)` | porcelain or rev-parse output cannot be parsed (detail never shown) | `git.error.parseFailed` |
+| `commandFailed(exitCode:)` | any other non-zero exit; killed by signal N → `-N` | `git.error.commandFailed %lld` |
+| `gitNotFound` | no `git` on the resolved PATH | `git.error.gitNotFound` |
+| `processFailed(ProcessError)` | launch failure, timeout, cancellation | the wrapped `ProcessError` message |
+
+- **Statement:** Kite shall classify git failures into these cases. It never puts stderr in an error.
+- **Rationale:** `CLAUDE.md §6`; DECISIONS 2026-10-29 "Step 4" (`commandFailed` never carries stderr).
+- **Source:** `Packages/CoreKit/Sources/CoreKit/GitError.swift`, `Packages/GitKit/Sources/GitKit/GitFailureClassifier.swift`.
+- **Acceptance:** As in the table; `parseFailed`'s detail is not in the message.
+- **Verification hint:** `GitErrorLocalizationTests.swift::exactMessages`, `::parseFailedDoesNotExposeDetail`;
+  `GitErrorServiceCaseTests.swift::processFailedUsesWrappedMessage`; `GitServiceFailureTests.swift::probeFailureMapping`,
+  `::statusNonZeroExitIsMapped`, `::runnerErrorsAreWrapped`, `::checkIgnoreFailuresAreMapped`.
+
+### FR-ERR-04 · `FileSystemError` (CoreKit)
+Table `FileSystemErrors`. Shown in the banner (FR-TREE-09, FR-TREE-10). The message includes the full path.
+
+| Case | When | Message key |
+|---|---|---|
+| `notFound(URL)` | path does not exist | `fileSystem.error.notFound %@` |
+| `permissionDenied(URL)` | `EACCES` / `EPERM` / no read permission | `fileSystem.error.permissionDenied %@` |
+| `notADirectory(URL)` | path is not a directory | `fileSystem.error.notADirectory %@` |
+| `readFailed(URL, code:)` | any other Cocoa / POSIX error | `fileSystem.error.readFailed %@ %lld` |
+| `watchFailed(URL)` | the FSEvents stream could not be created or started | `fileSystem.error.watchFailed %@` |
+
+- **Statement:** Kite shall map listing and watching failures to these cases.
+- **Rationale:** `CLAUDE.md §6`. **Source:** `Packages/CoreKit/Sources/CoreKit/FileSystemError.swift`, `Packages/FileSystemKit/Sources/FileSystemKit/FileSystemErrorMapping.swift`.
+- **Acceptance:** Each case uses its catalog key and has EN + VI text.
+- **Verification hint:** `FileSystemErrorLocalizationTests.swift::errorDescriptionUsesCatalogKey`, `::hasEnglishAndVietnameseText`,
+  `::readFailedIncludesCode`; `FileManagerDirectoryListerTests.swift::permissionDenied`.
+
+### FR-ERR-05 · `TerminalError` (CoreKit)
+Table `TerminalErrors`. Shown in the failing terminal tab (FR-TERM-13, FR-TERM-14).
+
+| Case | When | Message key (EN) |
+|---|---|---|
+| `noUsableShell` | `ShellEnvironment.shell == nil` | `No usable shell was found. Check the login shell set for your user account.` |
+| `workingDirectoryMissing(URL)` | the project folder is missing or not a folder | `The folder “%@” does not exist or is not a folder.` |
+| `startFailed(shell:)` | the backend could not spawn the shell | `Could not start the shell “%@”.` |
+
+- **Statement:** Kite shall report terminal start failures with these cases. Messages show only the last path
+  component, never a full path.
+- **Rationale:** `CLAUDE.md §6`. **Source:** `Packages/CoreKit/Sources/CoreKit/TerminalError.swift`.
+- **Acceptance:** As in the table; no full paths, no unfilled placeholders.
+- **Verification hint:** `TerminalErrorTests.swift::descriptionIsNonEmptyWithoutPlaceholdersOrFullPaths`,
+  `::workingDirectoryMissingNamesOnlyTheFolder`, `::startFailedNamesOnlyTheShell`.
+
+### FR-ERR-06 · `ProjectOpenError` (App)
+Table `Localizable` (app). Shown in the banner (FR-PRJ-09). The path has `~` for the home folder.
+
+| Case | When | Message key |
+|---|---|---|
+| `notFound(path:)` | nothing exists at the chosen or recent path | `error.project.notFound` |
+| `notADirectory(path:)` | the path is not a directory | `error.project.notADirectory` |
+
+- **Statement:** Kite shall report project-open failures with these cases.
+- **Rationale:** `CLAUDE.md §6`. **Source:** `App/Models/ProjectOpenError.swift`.
+- **Acceptance:** As in the table.
+- **Verification hint:** `LocalizationTests.swift::projectOpenErrorDescriptionIsLocalized`;
+  `ProjectPickerViewModelTests.swift::openingMissingPathShowsNotFoundAndKeepsRecents`, `::openingRegularFileShowsNotADirectory`.
+
+### FR-ERR-07 · `FileInfoError` (App)
+Table `Workspace`. Shown in the banner (FR-TREE-06).
+
+| Case | When | Message key |
+|---|---|---|
+| `unreadable(path:)` | the selected item's attributes cannot be read | `fileInfo.error.unreadable` |
+
+- **Statement:** Kite shall report a failure to read the selected item's details with this case.
+- **Rationale:** `CLAUDE.md §6`. **Source:** `App/Models/FileInfoError.swift`.
+- **Acceptance:** As in the table.
+- **Verification hint:** `FileManagerFileInfoProviderTests.swift::missingFileIsUnreadable`;
+  `WorkspaceViewModelTests.swift::unreadableSelectionGoesToTheBanner`.
+
+### FR-ERR-08 · `TerminalPanelError` (App)
+Table `Terminal`. Shown in the failing tab.
+
+| Case | When | Message |
+|---|---|---|
+| `start(TerminalError)` | the session could not start, including no usable shell | the wrapped `TerminalError` message |
+| `unsupportedView` | `session.view` is not an `NSView` | `terminal.error.unsupportedView` |
+
+- **Statement:** Kite shall show why a tab has no running shell with these cases.
+- **Rationale:** DECISIONS 2026-10-29 "Step 6" (typed error when the cast fails). **Source:** `App/Models/TerminalPanelError.swift`.
+- **Acceptance:** As in the table.
+- **Verification hint:** `TerminalLocalizationTests.swift::panelErrorMessages`; `TerminalTabsLifecycleTests.swift::unsupportedViewIsATypedError`.
+
+### FR-ERR-09 · Internal failures that are not shown as errors
+- **Statement:** Kite shall turn the internal failures of environment capture into a fallback reason, not a
+  user-facing error:
+  - `EnvironmentOutputParser.Failure` (`markerMissing`, `noEntries`) becomes
+    `ShellEnvironmentFallbackReason.markerMissing` or `.unparsableOutput`;
+  - `ShellEnvironmentFallbackReason` (`noUsableShell`, `processFailed`, `unsuccessfulExit`, `markerMissing`,
+    `unparsableOutput`) is surfaced as the fallback notice (FR-ENV-04).
+- **Rationale:** The environment capture never fails; it falls back (`ShellEnvironmentProvider.resolve()` doc).
+- **Acceptance:** As stated.
+- **Source:** `Packages/ProcessKit/Sources/ProcessKit/EnvironmentOutputParser.swift`,
+  `LoginShellEnvironmentProvider.swift`, `Packages/CoreKit/Sources/CoreKit/ShellEnvironmentFallbackReason.swift`.
+- **Verification hint:** `EnvironmentOutputParserTests.swift::missingMarkerThrows`, `::markerWithNothingAfterThrowsNoEntries`;
+  `LoginShellEnvironmentProviderTests.swift::missingMarkerFallsBack`, `::markerWithoutEntriesFallsBackAsUnparsable`.
+
+### FR-ERR-10 · Error banner
+- **Statement:** Kite shall show one error banner at the top of the window. A project-open error takes precedence
+  over the workspace's error. The workspace has a single error slot that the tree, git panel, file details and
+  watcher report to; the latest message wins. The banner stays until dismissed.
+- **Rationale:** `CLAUDE.md §6`: errors surface to the UI with a readable message.
+- **Acceptance:** (1) Reporting sets the message, and the newest replaces the older one. (2) Dismiss clears it. (3)
+  With both errors present, the project-open error is shown.
+- **Source:** `CLAUDE.md §6`; `App/ViewModels/WorkspaceErrorReporter.swift`, `App/Views/RootView.swift`.
+- **Verification hint:** `ProjectPickerViewModelTests.swift::dismissErrorClearsIt`;
+  `GitPanelViewModelTests.swift::otherErrorGoesToBannerAndKeepsLastStatus`. Precedence: code review of
+  `App/Views/RootView.swift`; no test found.
