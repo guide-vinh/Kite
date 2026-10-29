@@ -1,0 +1,60 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Could not start the shell “%@”.": {
+      "comment": "Shown when the terminal could not launch the shell process. %@: shell name (e.g. zsh).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not start the shell “%@”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể khởi chạy shell “%@”."
+          }
+        }
+      }
+    },
+    "No usable shell was found. Check the login shell set for your user account.": {
+      "comment": "Shown in the terminal when no usable login shell could be determined.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No usable shell was found. Check the login shell set for your user account."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy shell nào dùng được. Hãy kiểm tra login shell của tài khoản người dùng."
+          }
+        }
+      }
+    },
+    "The folder “%@” does not exist or is not a folder.": {
+      "comment": "Shown when the terminal's working directory is missing. %@: folder name only.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The folder “%@” does not exist or is not a folder."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục “%@” không tồn tại hoặc không phải là thư mục."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

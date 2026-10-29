@@ -1,0 +1,20 @@
+import Foundation
+
+/// One terminal: a shell process attached to the view that renders it.
+@MainActor
+public protocol TerminalSession: AnyObject {
+    var id: UUID { get }
+    /// The platform view that renders the session (an `NSView` on macOS). Opaque so CoreKit stays UI-free;
+    /// the App casts it with `as? NSView`.
+    var view: AnyObject { get }
+    /// The current window title (OSC 0/2); initially the shell's name.
+    var title: String { get }
+    /// `nil` until the shell process has ended.
+    var exitStatus: TerminalExitStatus? { get }
+    /// Called once, on the main actor, when the process ends (including after `terminate()`).
+    var onExit: (@MainActor (TerminalExitStatus) -> Void)? { get set }
+    /// Spawns the shell. Calling it again after the first successful call does nothing.
+    func start() throws(TerminalError)
+    /// Ends the shell. Does nothing before `start()` or after the process has ended.
+    func terminate()
+}
