@@ -18,6 +18,23 @@
         }
       }
     },
+    "git.error.gitNotFound" : {
+      "comment" : "Git could not be found on the PATH of the user's login shell.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git was not found. Install Git or check your PATH."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy Git. Hãy cài Git hoặc kiểm tra PATH."
+          }
+        }
+      }
+    },
     "git.error.notARepository" : {
       "comment" : "The opened folder is not a git repository.",
       "localizations" : {

@@ -8,6 +8,7 @@ actor FakeProcessRunner: ProcessRunner {
         let arguments: [String]
         let environment: [String: String]
         let currentDirectory: URL?
+        let standardInput: Data?
         let timeout: Duration
     }
 
@@ -23,11 +24,12 @@ actor FakeProcessRunner: ProcessRunner {
         arguments: [String],
         environment: [String: String],
         currentDirectory: URL?,
+        standardInput: Data?,
         timeout: Duration
     ) async throws(ProcessError) -> ProcessResult {
         calls.append(Call(
             executable: executable, arguments: arguments, environment: environment,
-            currentDirectory: currentDirectory, timeout: timeout
+            currentDirectory: currentDirectory, standardInput: standardInput, timeout: timeout
         ))
         return try outcome.get()
     }

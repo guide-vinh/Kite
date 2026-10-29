@@ -19,6 +19,7 @@ public struct FoundationProcessRunner: ProcessRunner {
         arguments: [String],
         environment: [String: String],
         currentDirectory: URL?,
+        standardInput: Data?,
         timeout: Duration
     ) async throws(ProcessError) -> ProcessResult {
         let deadline = ContinuousClock.now.advanced(by: timeout)
@@ -28,7 +29,8 @@ public struct FoundationProcessRunner: ProcessRunner {
         process.arguments = arguments
         process.environment = environment
         process.currentDirectoryURL = currentDirectory
-        process.standardInput = FileHandle.nullDevice
+        let feeder = try makeFeeder(for: standardInput, executable: executable)
+        process.standardInput = feeder?.pipe ?? FileHandle.nullDevice
         let outputPipe = Pipe()
         let errorPipe = Pipe()
         process.standardOutput = outputPipe
@@ -37,11 +39,11 @@ public struct FoundationProcessRunner: ProcessRunner {
         process.terminationHandler = { finished in
             monitor.recordExit(Self.exitStatus(of: finished))
         }
-        do {
-            try process.run()
-        } catch {
-            logger.error("Launch failed for \(executable.lastPathComponent, privacy: .public)")
-            throw .launchFailed(executable: executable, reason: error.localizedDescription)
+        try launch(process, executable: executable)
+        // The stdin write is bounded by this call: however it ends, a pending write is abandoned.
+        defer { feeder?.stop() }
+        if let feeder, let standardInput {
+            feeder.start(writing: standardInput)
         }
         let output = PipeDrain.start(outputPipe.fileHandleForReading, logger: logger)
         let errors = PipeDrain.start(errorPipe.fileHandleForReading, logger: logger)
@@ -51,6 +53,21 @@ public struct FoundationProcessRunner: ProcessRunner {
         return try await awaitOutput(
             status, executable: executable, output: output, errors: errors, timeout: timeout, deadline: deadline
         )
+    }
+
+    /// `nil` input needs no feeder: the child's stdin is the null device.
+    private func makeFeeder(for input: Data?, executable: URL) throws(ProcessError) -> StandardInputFeeder? {
+        guard input != nil else { return nil }
+        return try StandardInputFeeder(executable: executable, logger: logger)
+    }
+
+    private func launch(_ process: Process, executable: URL) throws(ProcessError) {
+        do {
+            try process.run()
+        } catch {
+            logger.error("Launch failed for \(executable.lastPathComponent, privacy: .public)")
+            throw .launchFailed(executable: executable, reason: error.localizedDescription)
+        }
     }
 
     private func awaitExit(
