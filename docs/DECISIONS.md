@@ -102,3 +102,13 @@ Format: date — decision — reason. Newest last.
   repos hit it.
 - **`GitStatus.branch` is optional,** so empty input is a valid, empty status.
 - **`GitError.commandFailed(exitCode:)` carries no stderr.** Step 4 decides whether a sanitized summary is safe to show.
+
+## 2026-10-29 — Build gates under GNU Make 3.81
+- **The `.SHELLFLAGS` pipefail approach never worked** (macOS make 3.81 ignores it), so piped build and test recipes
+  masked failures.
+- **Fix: `scripts/run-logged.sh`** propagates the command's status. `make test-gates` proves it, and so did a
+  Supervisor probe: a failing test gives exit 2.
+- **The warning gate must fail closed when the log or allowlist is missing** (fix round requested).
+- **Known limitation:** only make 3.81 was tested.
+- **Step 4:** `CLIIgnoreChecker` uses `git check-ignore -z -- <paths>` in batches (option B). `ProcessRunner` stdin
+  support is deferred until a feature needs it. `GitKitTests` may depend on `ProcessKit` (test target only).
