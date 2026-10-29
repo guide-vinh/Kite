@@ -1,0 +1,45 @@
+import AppKit
+import CoreKit
+import Foundation
+import Observation
+
+/// Scripted `TerminalSession`: records `start`/`terminate`, can throw on start, can simulate the shell's exit.
+@MainActor
+@Observable
+final class FakeTerminalSession: TerminalSession {
+    let id = UUID()
+    var title: String
+    private(set) var exitStatus: TerminalExitStatus?
+    @ObservationIgnored var onExit: (@MainActor (TerminalExitStatus) -> Void)?
+    @ObservationIgnored let view: AnyObject
+    /// Thrown by `start()` when set.
+    @ObservationIgnored var startError: TerminalError?
+    @ObservationIgnored private(set) var startCount = 0
+    @ObservationIgnored private(set) var terminateCount = 0
+    /// Set by `FakeTerminalSessionProvider` to the configuration the session was made with.
+    @ObservationIgnored var configuration: TerminalConfiguration?
+
+    /// - Parameter view: a real `NSView` by default; pass any other object to simulate an unsupported view.
+    init(title: String = "zsh", view: AnyObject = NSView(), startError: TerminalError? = nil) {
+        self.title = title
+        self.view = view
+        self.startError = startError
+    }
+
+    func start() throws(TerminalError) {
+        startCount += 1
+        if let startError {
+            throw startError
+        }
+    }
+
+    func terminate() {
+        terminateCount += 1
+    }
+
+    /// Ends the "shell" as the real session would: sets `exitStatus`, then calls `onExit` once.
+    func simulateExit(_ status: TerminalExitStatus) {
+        exitStatus = status
+        onExit?(status)
+    }
+}

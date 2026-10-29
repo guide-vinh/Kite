@@ -1,0 +1,295 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "terminal.empty.message" : {
+      "comment" : "Explanation under the empty terminal panel title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a new tab to start your shell in this project."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở tab mới để chạy shell trong dự án này."
+          }
+        }
+      }
+    },
+    "terminal.empty.title" : {
+      "comment" : "Bottom panel after every terminal tab was closed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Terminal Tabs"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có tab terminal"
+          }
+        }
+      }
+    },
+    "terminal.error.title" : {
+      "comment" : "Title shown in a terminal tab whose shell could not be started.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal Unavailable"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal không khả dụng"
+          }
+        }
+      }
+    },
+    "terminal.error.unsupportedView" : {
+      "comment" : "Error when the terminal session's view cannot be displayed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The terminal view could not be displayed."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể hiển thị khung terminal."
+          }
+        }
+      }
+    },
+    "terminal.exit.code %lld" : {
+      "comment" : "Shown under a terminal whose shell exited. %lld = exit code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process exited with code %lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiến trình đã thoát với mã %lld."
+          }
+        }
+      }
+    },
+    "terminal.exit.signal %lld" : {
+      "comment" : "Shown under a terminal whose shell was killed by a signal. %lld = signal number.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process was terminated by signal %lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiến trình bị dừng bởi tín hiệu %lld."
+          }
+        }
+      }
+    },
+    "terminal.exit.unknown" : {
+      "comment" : "Shown under a terminal whose shell ended with no usable status.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process ended with an unknown status."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiến trình đã kết thúc với trạng thái không xác định."
+          }
+        }
+      }
+    },
+    "terminal.fallback.dismiss" : {
+      "comment" : "Accessibility label and tooltip of the button that hides the environment notice.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "terminal.fallback.notice" : {
+      "comment" : "Notice when the login-shell environment could not be loaded.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your login shell environment could not be loaded, so the terminal uses the app's environment. Some tools may be missing from PATH."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tải được môi trường shell đăng nhập, nên terminal dùng môi trường của ứng dụng. Một số công cụ có thể không có trong PATH."
+          }
+        }
+      }
+    },
+    "terminal.loading" : {
+      "comment" : "Bottom panel while the login-shell environment is being loaded.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading your shell environment…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tải môi trường shell…"
+          }
+        }
+      }
+    },
+    "terminal.menu.close" : {
+      "comment" : "File menu item that closes the window (⌘W when the terminal does not have focus).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "terminal.menu.closeTab" : {
+      "comment" : "File menu item and tab button that close the current terminal tab (⌘W while the terminal has focus).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng tab"
+          }
+        }
+      }
+    },
+    "terminal.menu.newTab" : {
+      "comment" : "File menu item that opens a new terminal tab (⌘T).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Terminal Tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab terminal mới"
+          }
+        }
+      }
+    },
+    "terminal.newTab" : {
+      "comment" : "Button that opens a new terminal tab.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab mới"
+          }
+        }
+      }
+    },
+    "terminal.restart" : {
+      "comment" : "Button that starts a new shell in a tab whose shell has ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khởi động lại"
+          }
+        }
+      }
+    },
+    "terminal.retry" : {
+      "comment" : "Button that tries again to start the shell in a tab that failed to start.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "terminal.tab.defaultTitle" : {
+      "comment" : "Title of a terminal tab that has no running shell.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

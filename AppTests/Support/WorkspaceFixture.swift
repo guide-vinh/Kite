@@ -14,6 +14,7 @@ struct WorkspaceFixture {
     let ignore = FakeIgnoreChecker()
     let provider = FakeShellEnvironmentProvider()
     let store = FakeSettingsStore()
+    let sessionProvider = FakeTerminalSessionProvider()
     let fileInfo: FakeFileInfoProvider
 
     init(
@@ -38,12 +39,22 @@ struct WorkspaceFixture {
         )
     }
 
-    func makeWorkspace(project: URL, loader: ShellEnvironmentLoader? = nil) -> WorkspaceViewModel {
-        WorkspaceViewModel(
+    /// A workspace over `project`. `terminal` defaults to a terminal VM over fake sessions sharing the same loader.
+    func makeWorkspace(
+        project: URL,
+        loader: ShellEnvironmentLoader? = nil,
+        terminal: TerminalTabsViewModel? = nil
+    ) -> WorkspaceViewModel {
+        let loader = loader ?? ShellEnvironmentLoader(provider: provider)
+        return WorkspaceViewModel(
             project: Project(url: project),
             layout: WorkspaceLayoutViewModel(store: store, saveDebounce: .zero),
-            environmentLoader: loader ?? ShellEnvironmentLoader(provider: provider),
-            services: services
+            environmentLoader: loader,
+            services: services,
+            terminal: terminal ?? TerminalTabsViewModel(
+                loader: loader, sessionProvider: sessionProvider, settings: store,
+                projectRoot: project, logger: Self.logger
+            )
         )
     }
 }

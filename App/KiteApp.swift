@@ -14,6 +14,7 @@ struct KiteApp: App {
         .defaultSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight)
         .commands {
             ProjectCommands(viewModel: environment.projectPicker)
+            TerminalCommands()
         }
     }
 }

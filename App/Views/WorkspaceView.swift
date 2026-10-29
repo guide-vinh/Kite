@@ -11,12 +11,9 @@ struct WorkspaceView: View {
         } main: {
             WorkspaceMainView(viewModel: viewModel)
         } bottom: {
-            EmptyPaneView(
-                title: "workspace.bottom.title",
-                message: "workspace.bottom.empty",
-                systemImage: SymbolName.terminal
-            )
+            TerminalPanelView(viewModel: viewModel.terminal)
         }
+        .focusedSceneValue(\.terminalTabs, viewModel.terminal)
         .task {
             await viewModel.start()
         }
@@ -27,7 +24,7 @@ struct WorkspaceView: View {
             viewModel.applicationDidBecomeActive()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-            viewModel.saveLayout()
+            viewModel.close()
         }
     }
 }

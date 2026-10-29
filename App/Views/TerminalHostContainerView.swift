@@ -1,0 +1,79 @@
+import AppKit
+
+/// Container for one terminal tab's session view.
+///
+/// Sizes the hosted view to its own bounds (autoresizing), so resizing the bottom panel resizes the terminal.
+/// Reports whether the window's first responder is the hosted view or one of its descendants (KVO on
+/// `NSWindow.firstResponder`), and makes the hosted view first responder when its tab becomes visible.
+final class TerminalHostContainerView: NSView {
+    /// Called on the main actor whenever the hosted view gains or loses keyboard focus.
+    var onFocusChange: ((Bool) -> Void)?
+
+    private(set) var hostedView: NSView?
+    private var firstResponderObservation: NSKeyValueObservation?
+    private var isVisibleTab = false
+    private var wantsFocus = false
+    private var lastReportedFocus: Bool?
+
+    /// Shows `view` (swapping out a previous one) and applies the tab's visibility.
+    func update(hostedView view: NSView?, isSelected: Bool) {
+        let viewChanged = host(view)
+        isHidden = !isSelected
+        if isSelected, viewChanged || !isVisibleTab {
+            requestFocus()
+        }
+        isVisibleTab = isSelected
+        reportFocus()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        firstResponderObservation = window?.observe(\.firstResponder, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor [weak self] in
+                self?.reportFocus()
+            }
+        }
+        if wantsFocus {
+            requestFocus()
+        }
+        reportFocus()
+    }
+
+    /// Returns `true` when the hosted view changed.
+    private func host(_ view: NSView?) -> Bool {
+        guard hostedView !== view else {
+            return false
+        }
+        hostedView?.removeFromSuperview()
+        hostedView = view
+        if let view {
+            view.frame = bounds
+            view.autoresizingMask = [.width, .height]
+            addSubview(view)
+        }
+        return true
+    }
+
+    /// Makes the hosted view first responder now, or as soon as this container is in a window.
+    private func requestFocus() {
+        guard let window, let hostedView else {
+            wantsFocus = true
+            return
+        }
+        wantsFocus = false
+        window.makeFirstResponder(hostedView)
+    }
+
+    private func reportFocus() {
+        let isFocused: Bool = if let hostedView, let responder = window?.firstResponder as? NSView {
+            responder.isDescendant(of: hostedView)
+        } else {
+            false
+        }
+        guard isFocused != lastReportedFocus else {
+            return
+        }
+        lastReportedFocus = isFocused
+        onFocusChange?(isFocused)
+    }
+}

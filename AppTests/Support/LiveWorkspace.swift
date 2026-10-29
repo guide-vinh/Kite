@@ -32,13 +32,16 @@ struct LiveWorkspace {
             },
             logger: loggerFactory.logger(for: .app)
         )
+        let loader = ShellEnvironmentLoader(provider: FakeShellEnvironmentProvider(environment: repository.environment))
         workspace = WorkspaceViewModel(
             project: Project(url: repository.root),
             layout: WorkspaceLayoutViewModel(store: store, saveDebounce: .zero),
-            environmentLoader: ShellEnvironmentLoader(
-                provider: FakeShellEnvironmentProvider(environment: repository.environment)
-            ),
-            services: services
+            environmentLoader: loader,
+            services: services,
+            terminal: TerminalTabsViewModel(
+                loader: loader, sessionProvider: FakeTerminalSessionProvider(), settings: store,
+                projectRoot: repository.root, logger: loggerFactory.logger(for: .app)
+            )
         )
     }
 

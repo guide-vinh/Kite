@@ -14,6 +14,8 @@ final class WorkspaceViewModel {
     let tree: FileTreeViewModel
     let git: GitPanelViewModel
     let detail: FileDetailViewModel
+    /// The terminal tabs of this workspace's bottom panel.
+    let terminal: TerminalTabsViewModel
     let errors: WorkspaceErrorReporter
     var sidebarTab: SidebarTab = .files
     /// The URL selected in the file tree.
@@ -29,12 +31,14 @@ final class WorkspaceViewModel {
         project: Project,
         layout: WorkspaceLayoutViewModel,
         environmentLoader: ShellEnvironmentLoader,
-        services: WorkspaceServices
+        services: WorkspaceServices,
+        terminal: TerminalTabsViewModel
     ) {
         self.project = project
         self.layout = layout
         self.environmentLoader = environmentLoader
         self.services = services
+        self.terminal = terminal
         let errors = WorkspaceErrorReporter()
         self.errors = errors
         tree = FileTreeViewModel(
@@ -116,6 +120,13 @@ final class WorkspaceViewModel {
     /// Writes pending pane sizes; called when the workspace disappears or the app terminates.
     func saveLayout() {
         layout.saveNow()
+    }
+
+    /// The workspace is going away (another project opened, or the app terminates): saves pane sizes and ends
+    /// every terminal session.
+    func close() {
+        saveLayout()
+        terminal.terminateAll()
     }
 
     // MARK: Private

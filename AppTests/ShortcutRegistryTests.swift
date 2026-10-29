@@ -14,6 +14,19 @@ struct ShortcutRegistryTests {
         #expect(actions == [.openFolder])
     }
 
+    @Test func commandTOpensTerminalTab() {
+        let commandT = Shortcut(key: "t", modifiers: [.command])
+        #expect(ShortcutRegistry.shortcut(for: .newTerminalTab) == commandT)
+        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == commandT } == [.newTerminalTab])
+    }
+
+    @Test func commandWClosesTerminalTab() {
+        let commandW = Shortcut(key: "w", modifiers: [.command])
+        #expect(ShortcutRegistry.shortcut(for: .closeTerminalTab) == commandW)
+        #expect(ShortcutAction.allCases
+            .filter { ShortcutRegistry.shortcut(for: $0) == commandW } == [.closeTerminalTab])
+    }
+
     @Test func convertsToSwiftUIKeyboardShortcut() {
         let shortcut = ShortcutRegistry.shortcut(for: .openFolder).keyboardShortcut
         #expect(shortcut.key.character == "o")

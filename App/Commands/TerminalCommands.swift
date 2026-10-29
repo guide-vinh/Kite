@@ -1,0 +1,67 @@
+import AppKit
+import SwiftUI
+
+/// Terminal menu items: New Terminal Tab (⌘T) and the single ⌘W item.
+///
+/// Shortcut conflicts with system items (documented here and in `docs/slp/reports/07c-terminal-ui.md`):
+/// - ⌘W is the system File > Close (window) shortcut. Two items with the same key equivalent would compete, so the
+///   system Close item is replaced (`CommandGroup(replacing: .saveItem)`) by ONE item whose action
+///   `CloseCommandRouter` decides: close the terminal tab while a terminal view has keyboard focus, otherwise send
+///   `performClose(_:)` through the responder chain, exactly what the system item does. With no key or main window
+///   the item is disabled (`.none`), like the system item. `hasWindow` is read when SwiftUI re-evaluates this body
+///   (e.g. when the focused scene value changes) and again at click time.
+/// - ⌘T is the system Show Tab Bar / New Tab shortcut only for windows with automatic tabbing; the main window is a
+///   single `Window` scene, so ⌘T is free and opens a terminal tab.
+struct TerminalCommands: Commands {
+    @FocusedValue(\.terminalTabs) private var terminal: TerminalTabsViewModel?
+
+    var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Button {
+                terminal?.newTab()
+            } label: {
+                Text("terminal.menu.newTab", tableName: "Terminal")
+            }
+            .keyboardShortcut(ShortcutRegistry.shortcut(for: .newTerminalTab).keyboardShortcut)
+            .disabled(!(terminal?.canCreateTab ?? false))
+        }
+        CommandGroup(replacing: .saveItem) {
+            Button {
+                performClose()
+            } label: {
+                closeLabel
+            }
+            .keyboardShortcut(ShortcutRegistry.shortcut(for: .closeTerminalTab).keyboardShortcut)
+            .disabled(route == CloseCommandRouter.Route.none)
+        }
+    }
+
+    private var route: CloseCommandRouter.Route {
+        CloseCommandRouter.route(
+            terminalFocused: terminal?.isTerminalFocused ?? false,
+            hasTabs: !(terminal?.tabs.isEmpty ?? true),
+            hasWindow: (NSApp.keyWindow ?? NSApp.mainWindow) != nil
+        )
+    }
+
+    @ViewBuilder private var closeLabel: some View {
+        switch route {
+        case .closeTab:
+            Text("terminal.menu.closeTab", tableName: "Terminal")
+        case .closeWindow, .none:
+            Text("terminal.menu.close", tableName: "Terminal")
+        }
+    }
+
+    /// Re-evaluates the route at the moment of the action, so a stale menu label never closes the wrong thing.
+    private func performClose() {
+        switch route {
+        case .closeTab:
+            terminal?.closeSelectedTab()
+        case .closeWindow:
+            NSApp.sendAction(#selector(NSWindow.performClose(_:)), to: nil, from: nil)
+        case .none:
+            break // No window: the item is disabled; nothing to close if it is invoked anyway.
+        }
+    }
+}

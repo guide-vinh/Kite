@@ -1,15 +1,17 @@
 import CoreKit
 import Foundation
 
-/// `ShellEnvironmentProvider` returning a preset environment. Counts calls; `hold()` makes calls wait.
+/// `ShellEnvironmentProvider` returning a preset environment. Counts calls; `hold()` (or
+/// `suspendsUntilReleased: true`) makes calls wait until `release()`.
 actor FakeShellEnvironmentProvider: ShellEnvironmentProvider {
     private(set) var callCount = 0
     private let environment: ShellEnvironment
-    private var isHolding = false
+    private var isHolding: Bool
     private var held: [CheckedContinuation<Void, Never>] = []
 
-    init(environment: ShellEnvironment = FakeShellEnvironmentProvider.sample) {
+    init(environment: ShellEnvironment = FakeShellEnvironmentProvider.sample, suspendsUntilReleased: Bool = false) {
         self.environment = environment
+        isHolding = suspendsUntilReleased
     }
 
     static let sample = ShellEnvironment(
@@ -22,6 +24,7 @@ actor FakeShellEnvironmentProvider: ShellEnvironmentProvider {
         isHolding = true
     }
 
+    /// Lets every pending and future `resolve()` return.
     func release() {
         isHolding = false
         let waiting = held

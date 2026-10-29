@@ -12,6 +12,12 @@ enum SymbolName {
     static let folder = "folder"
     /// Icon of a recent project whose folder is missing.
     static let missingFolder = "questionmark.folder"
+    /// Button that opens a new terminal tab.
+    static let newTab = "plus"
+    /// Restart action of a terminal tab whose shell has ended.
+    static let restart = "arrow.clockwise"
+    /// Icon of the notice shown when the login-shell environment could not be loaded.
+    static let notice = "info.circle"
     /// Icon of a file in the file tree and the file details.
     static let file = "doc"
     /// Icon of a symbolic link in the file tree.

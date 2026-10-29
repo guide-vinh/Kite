@@ -4,6 +4,7 @@ import Foundation
 import GitKit
 import os
 import ProcessKit
+import TerminalKit
 
 /// The composition root: the one place where services and view models are built and wired together.
 @MainActor
@@ -24,15 +25,8 @@ final class AppEnvironment {
         let loggerFactory = LoggerFactory(subsystem: subsystem)
         let logger = loggerFactory.logger(for: .app)
         let isUnderTest = processEnvironment[LaunchEnvironment.underTestKey] == LaunchEnvironment.enabledValue
-        if isUnderTest {
-            logger.info("Running under tests with in-memory settings; nothing is persisted")
-            settingsStore = InMemorySettingsStore(logger: logger)
-        } else {
-            // Composition root: the only place in the app that touches the process-wide defaults database.
-            // Everything else receives it through the injected `SettingsStore`.
-            settingsStore = UserDefaultsSettingsStore(defaults: UserDefaults.standard, logger: logger)
-        }
-        let store = settingsStore
+        let store = Self.settingsStore(isUnderTest: isUnderTest, logger: logger)
+        settingsStore = store
         let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
         let loader = Self.shellEnvironmentLoader(
             runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory
@@ -42,6 +36,7 @@ final class AppEnvironment {
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
         )
         let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: Timing.layoutSaveDebounce)
+        let sessionProvider = SwiftTermSessionProvider(loggerFactory: loggerFactory)
         self.appName = appName
         projectPicker = ProjectPickerViewModel(
             store: store,
@@ -51,7 +46,13 @@ final class AppEnvironment {
             logger: logger,
             restoresLastProject: !isUnderTest,
             makeWorkspace: { project in
-                WorkspaceViewModel(project: project, layout: layout, environmentLoader: loader, services: services)
+                WorkspaceViewModel(
+                    project: project, layout: layout, environmentLoader: loader, services: services,
+                    terminal: TerminalTabsViewModel(
+                        loader: loader, sessionProvider: sessionProvider, settings: store,
+                        projectRoot: project.url, logger: logger
+                    )
+                )
             }
         )
     }
@@ -62,6 +63,18 @@ final class AppEnvironment {
         await shellEnvironmentLoader.load()
     }
 
+    /// In-memory settings under tests (nothing is persisted), the user's defaults otherwise.
+    private static func settingsStore(isUnderTest: Bool, logger: Logger) -> any SettingsStore {
+        if isUnderTest {
+            logger.info("Running under tests with in-memory settings; nothing is persisted")
+            return InMemorySettingsStore(logger: logger)
+        }
+        // Composition root: the only place in the app that touches the process-wide defaults database.
+        // Everything else receives it through the injected `SettingsStore`.
+        return UserDefaultsSettingsStore(defaults: UserDefaults.standard, logger: logger)
+    }
+
+    /// The real login-shell environment loader. Only the shell path and failure reasons are logged, never values.
     private static func shellEnvironmentLoader(
         runner: FoundationProcessRunner,
         processEnvironment: [String: String],

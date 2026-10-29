@@ -256,40 +256,6 @@
         }
       }
     },
-    "workspace.bottom.empty" : {
-      "comment" : "Bottom panel empty state: the terminal feature is not implemented yet.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The terminal is not available yet."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminal chưa khả dụng."
-          }
-        }
-      }
-    },
-    "workspace.bottom.title" : {
-      "comment" : "Title of the bottom panel's empty state.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminal"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminal"
-          }
-        }
-      }
-    },
     "workspace.sidebar.empty" : {
       "comment" : "Sidebar empty state: the file tree feature is not implemented yet.",
       "localizations" : {
