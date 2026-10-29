@@ -13,6 +13,7 @@ Format: date — decision — reason. Newest last.
 - **`.gitignore` filter toggle is in Phase 1:** a protocol `IgnoreChecking` in CoreKit, implemented in GitKit with
   `git check-ignore -z --stdin`. Reason: CLAUDE.md §7; user confirmed.
 - **Tooling: XcodeGen + SwiftFormat via Homebrew; SwiftLint is not used in Phase 1.** Reason: user's choice.
+- ADR: [0001](decisions/0001-app-target-and-local-packages.md)
 
 ## 2026-10-28 — SwiftTerm v1.19.0 pinned by commit `464df5207fc2432e16c9a23abe538187196daf5f`
 - **Why v1.19.0:** it is the latest stable 1.x release (2026-08-18) and it includes the 1.18.0 fix for
@@ -48,12 +49,14 @@ Format: date — decision — reason. Newest last.
   - Dependency updates only happen through `make resolve`; review the lockfile diff before committing.
 - **Prerequisite:** SwiftTerm compiles a Metal shader, so Xcode's *Metal Toolchain* component must be installed:
   `xcodebuild -downloadComponent MetalToolchain` (Apple component, about 840 MB).
+- ADR: [0002](decisions/0002-swiftterm-pinned-by-commit.md), [0003](decisions/0003-lock-enforcement-verify-pins.md), [0013](decisions/0013-terminal-escape-sequence-security.md)
 
 ## 2026-10-28 — Working model: Supervisor–Lead–Peer
 - **The `slp-rules` plugin only injects rules; the roles are run with Claude Code subagents.** The main session is
   Supervisor + Lead: it writes briefs, reviews, re-runs build/test as evidence, accepts and commits.
 - **A new Peer subagent implements each step.** Handoff happens only through `docs/slp/`.
 - Reason: user's choice, to save tokens; no Peer needs the chat history. See `docs/slp/README.md`.
+- ADR: [0004](decisions/0004-slp-working-model.md)
 
 ## 2026-10-28 — Known non-diagnostic build output → resolved 2026-10-29
 - **Two "warning:" lines do not come from our code and cannot be turned off by a build setting.** Exact text:
@@ -64,6 +67,7 @@ Format: date — decision — reason. Newest last.
 - **The rule is enforced more strictly than before:** `make build` and `make test` now fail on *any* other `warning:`
   line (`scripts/check-warnings.sh`, with `pipefail`). Verified with an injected compiler warning, and with the same
   "missing creator" warning for a different bundle; both were rejected (exit 1).
+- ADR: [0005](decisions/0005-zero-warning-gate.md)
 
 ## 2026-10-29 — Authority delegated to the Supervisor
 - **The user delegated full decision authority to the Supervisor (main session).** Issues are discussed with the Lead,
@@ -77,10 +81,12 @@ Format: date — decision — reason. Newest last.
 - **Note:** the commit-msg hook and the zero-warning gate (this commit) were written by the Supervisor before this
   clarification. They are build infrastructure, verified with positive and negative tests. From step 2 on, all code
   goes through Lead → Peer.
+- ADR: [0004](decisions/0004-slp-working-model.md)
 
 ## 2026-10-29 — Commit message hook
 - **`scripts/git-hooks/commit-msg` enforces Conventional Commits.** `make hooks` installs it; `make generate` runs that.
   Reason: user request; CLAUDE.md §9.6.
+- ADR: [0006](decisions/0006-conventional-commits-hook.md)
 
 ## 2026-10-29 — Step 2 ProcessKit accepted (Supervisor decisions on the Lead's open points)
 - **`ShellEnvironment.shell` is `URL?`, with `nil` when no usable shell exists.** There is no hardcoded `/bin/sh`
@@ -96,12 +102,14 @@ Format: date — decision — reason. Newest last.
   - a relative `$SHELL` is rejected;
   - the login-shell timeout is 10 s and the SIGTERM-to-SIGKILL grace period is 2 s (named constants in
     `ProcessKitTiming`).
+- ADR: [0007](decisions/0007-login-shell-environment.md)
 
 ## 2026-10-29 — Step 3 GitKit parser accepted
 - **Invalid UTF-8 in a path fails the whole status with `parseFailed`.** This is the strict option; revisit if real
   repos hit it.
 - **`GitStatus.branch` is optional,** so empty input is a valid, empty status.
 - **`GitError.commandFailed(exitCode:)` carries no stderr.** Step 4 decides whether a sanitized summary is safe to show.
+- ADR: [0010](decisions/0010-git-cli-integration.md)
 
 ## 2026-10-29 — Build gates under GNU Make 3.81
 - **The `.SHELLFLAGS` pipefail approach never worked** (macOS make 3.81 ignores it), so piped build and test recipes
@@ -120,6 +128,7 @@ Format: date — decision — reason. Newest last.
   - **The change to accepted step-2 code** is limited to the runner, the protocol, one helper and the fake, and is
     re-reviewed in step 4.
   - **Lesson:** the Supervisor decided B without checking git's real behaviour. Verify tool behaviour before choosing.
+- ADR: [0008](decisions/0008-build-failure-propagation-make-381.md), [0009](decisions/0009-process-runner-stdin.md), [0005](decisions/0005-zero-warning-gate.md)
 
 ## 2026-10-29 — Step 5 FileSystemKit accepted
 - **Approved exception: the 50k-entry listing perf test is opt-in** (`KITE_PERF_TESTS=1`).
@@ -136,6 +145,7 @@ Format: date — decision — reason. Newest last.
   - directory URLs in events end with `/`, so compare standardized file-path URLs;
   - not run on macOS 14.
 - **The lister takes a `locale` argument;** tests pin `en_US` (§8, no dependence on machine state).
+- ADR: [0011](decisions/0011-filesystemkit-listing-and-watcher.md)
 
 ## 2026-10-29 — Step 6 TerminalKit accepted
 - **`TerminalSession.view` is `AnyObject`** (documented as the `NSView`), so CoreKit stays free of AppKit. Step 7c
@@ -152,6 +162,7 @@ Format: date — decision — reason. Newest last.
   - link clicks open only on a user click; review them in step 8.
 - **Sessions released without `terminate()`** are killed and reaped off the main thread. 7c must still call
   `terminate()` when a tab closes, so the exit is reported.
+- ADR: [0012](decisions/0012-terminal-session-view-anyobject.md), [0013](decisions/0013-terminal-escape-sequence-security.md)
 
 ## 2026-10-29 — Step 4 GitKit service accepted
 - **`GitService.status(at:)` returns `GitRepositoryStatus`** (repo root + `GitStatus` + operation in progress:
@@ -172,6 +183,7 @@ Format: date — decision — reason. Newest last.
   - a repository root path containing a newline gives `parseFailed`;
   - cherry-pick and revert in progress are not detected;
   - a process killed by a signal is reported as `commandFailed(-signal)`.
+- ADR: [0009](decisions/0009-process-runner-stdin.md), [0010](decisions/0010-git-cli-integration.md)
 
 ## 2026-10-29 — Step 7b file tree + git panel accepted
 - **Sidebar:** segmented "Files" / "Changes" tabs; Changes shows the count.
@@ -186,6 +198,7 @@ Format: date — decision — reason. Newest last.
 - **Step 8 clean-ups:**
   - remove the unused `workspace.sidebar.*` keys and `SymbolName.sidebar`;
   - format the Changes count with locale-aware formatting.
+- ADR: [0007](decisions/0007-login-shell-environment.md), [0011](decisions/0011-filesystemkit-listing-and-watcher.md)
 
 ## 2026-10-29 — Step 7c terminal UI accepted (Phase 1 MVP features complete)
 - **Environment match** (real `LoginShellEnvironmentProvider` + SwiftTerm session vs `$SHELL -l -i -c`): node, claude,
@@ -202,3 +215,43 @@ Format: date — decision — reason. Newest last.
 - **Supervisor verification on main after the merge:** clean rebuild, 377 tests pass (App 137, CoreKit 34,
   ProcessKit 55, GitKit 79, FileSystemKit 35, TerminalKit 37); lint clean; grep clean apart from the justified
   `UserDefaults.standard`.
+- ADR: [0007](decisions/0007-login-shell-environment.md)
+
+## 2026-10-29 — Step 7a App shell accepted (recorded retroactively)
+- **Design choices accepted by the Supervisor** (review `07a-app-shell.md`):
+  - `FolderPicking` and `FolderValidating` stay in `App/`, because they are UI adapters.
+  - Missing recent projects are marked, not pruned, and can be removed or cleared.
+  - The settings namespace is `AppSettings`.
+  - A single `Window` scene; opening a folder replaces the workspace.
+  - The last project is restored on launch silently.
+  - Layout saves are debounced by `Timing.layoutSaveDebounce`, with a save on quit or disappear.
+  - `terminalFontName` defaults to `nil`, meaning the system monospaced font.
+- **Hosted tests are isolated from the user's defaults** (§8):
+  - the scheme test action sets `KITE_UNDER_TEST=1` (Supervisor-authorised `project.yml` change);
+  - under test the last project is not restored and the store is always `InMemorySettingsStore`;
+  - `UserDefaultsSettingsStore` tests use `TemporaryDefaultsSuite` (`$TMPDIR/kite-tests-<UUID>/defaults.plist`).
+  - Reason: 64 + 1 leaked plists in `~/Library/Preferences`, then a `cfprefsd` race when deleting them.
+- **`UserDefaults.standard` is used only in the composition root** (`App/AppEnvironment.swift`, with a comment).
+- **7b/7c integration contract** (STATE):
+  - `App/Services/ShellEnvironmentLoader.swift` is owned by 7b, with a fixed signature; `AppEnvironment` creates it
+    once and calls `load()` at startup.
+  - Each step uses its own string table: 7b `Workspace.xcstrings`, 7c `Terminal.xcstrings`.
+  - The Lead that finishes second merges main and resolves the conflicts.
+- **⌘W clashes with the system Close Window item;** handed to 7c (resolved there).
+- **Pending with the user** (the screen was locked): the visual light/dark check, pane sizes after relaunch, the
+  real Open Folder… panel flow.
+- ADR: [0014](decisions/0014-hosted-app-test-isolation.md)
+
+## 2026-10-29 — App icon
+- **Prompt Kite, with the tail removed,** chosen by the user. The Lead had recommended Glide; the third concept
+  was Facet.
+- **Source:** `design/kite-logo.pen` (pen.app), frame "Prompt Kite — final"; the 32 and 16 px masters are redrawn
+  on the pixel grid.
+- **AppIcon set** with 10 mac slots in `App/Resources/Assets.xcassets/AppIcon.appiconset/`; `project.yml` gains
+  `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon`. Commit `e7932a6`.
+- ADR: [0015](decisions/0015-app-icon-prompt-kite.md)
+
+## 2026-10-29 — UI redesign requested
+- **The user finds the current UI ugly and asked for a redesign.**
+- **Design first, in pen.app, by a Design Lead; no code changes in that task.** Status: Proposed, outcome pending.
+- ADR: [0016](decisions/0016-ui-redesign-via-pen.md)
