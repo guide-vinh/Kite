@@ -1,17 +1,51 @@
+import CoreKit
 import Foundation
 import Observation
+import os
 
-/// State of the workspace window for one opened project.
+/// State of the workspace window for one opened project: the file tree, the git panel, the selection's details
+/// and the one error banner. Owns the project's single file system event stream and fans it out.
 @MainActor
 @Observable
 final class WorkspaceViewModel {
     let project: Project
     /// Pane sizes; shared by all workspaces because they are app-wide settings.
     let layout: WorkspaceLayoutViewModel
+    let tree: FileTreeViewModel
+    let git: GitPanelViewModel
+    let detail: FileDetailViewModel
+    let errors: WorkspaceErrorReporter
+    var sidebarTab: SidebarTab = .files
+    /// The URL selected in the file tree.
+    private(set) var selection: URL?
 
-    init(project: Project, layout: WorkspaceLayoutViewModel) {
+    @ObservationIgnored private let environmentLoader: ShellEnvironmentLoader
+    @ObservationIgnored private let services: WorkspaceServices
+    @ObservationIgnored private var gitServices: GitServices?
+    @ObservationIgnored private var didStart = false
+    @ObservationIgnored private var selectionTask: Task<Void, Never>?
+
+    init(
+        project: Project,
+        layout: WorkspaceLayoutViewModel,
+        environmentLoader: ShellEnvironmentLoader,
+        services: WorkspaceServices
+    ) {
         self.project = project
         self.layout = layout
+        self.environmentLoader = environmentLoader
+        self.services = services
+        let errors = WorkspaceErrorReporter()
+        self.errors = errors
+        tree = FileTreeViewModel(
+            root: project.url, lister: services.lister, store: services.settings,
+            errors: errors, logger: services.logger
+        )
+        git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
+        detail = FileDetailViewModel(provider: services.fileInfo, errors: errors, logger: services.logger)
+        git.onRepositoryRootChange = { [weak self] root in
+            await self?.repositoryRootChanged(root)
+        }
     }
 
     var projectName: String {
@@ -22,8 +56,99 @@ final class WorkspaceViewModel {
         project.displayPath
     }
 
+    /// The banner message: the latest error from the tree, git panel, file details or watcher.
+    var errorMessage: String? {
+        errors.message
+    }
+
+    /// Title of the sidebar's "Changes" tab, with the number of changed files when there are any.
+    var changesTabTitle: String {
+        let count = git.changedFileCount
+        guard count > 0 else {
+            return String(localized: "sidebar.tab.changes", table: "Workspace")
+        }
+        return String(format: String(localized: "sidebar.tab.changes.count", table: "Workspace"), count)
+    }
+
+    func dismissError() {
+        errors.dismiss()
+    }
+
+    /// Starts the workspace: watches the project, lists the root, and connects git once the shell environment is
+    /// ready. Runs until the calling task is cancelled (the view disappears). Later calls return at once.
+    func start() async {
+        guard !didStart else { return }
+        didStart = true
+        let events = startWatching()
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { await self.tree.loadRoot() }
+            group.addTask { await self.connectGit() }
+            if let events {
+                group.addTask { await self.consume(events) }
+            }
+        }
+    }
+
+    /// Applies one file system event: the git panel refreshes on any change (including changes at the repository
+    /// root when `.git` is a file), the tree lists again only the affected loaded folders.
+    func handle(_ event: FileChangeEvent) async {
+        git.requestRefresh()
+        await tree.handle(event)
+    }
+
+    /// The app became active: changes made while it was in the background are picked up.
+    func applicationDidBecomeActive() {
+        git.requestRefresh()
+    }
+
+    /// Selects `url` in the tree and loads its details. Returns the loading task (awaited by tests).
+    @discardableResult
+    func select(_ url: URL?) -> Task<Void, Never> {
+        selection = url
+        selectionTask?.cancel()
+        let task = Task { [detail] in
+            await detail.show(url)
+        }
+        selectionTask = task
+        return task
+    }
+
     /// Writes pending pane sizes; called when the workspace disappears or the app terminates.
     func saveLayout() {
         layout.saveNow()
+    }
+
+    // MARK: Private
+
+    private func startWatching() -> AsyncStream<FileChangeEvent>? {
+        do throws(FileSystemError) {
+            return try services.watcher.events(for: project.url, debounce: Timing.fileEventDebounce)
+        } catch {
+            services.logger.error("File watching could not start; the tree works without live updates")
+            errors.report(error)
+            return nil
+        }
+    }
+
+    private func consume(_ events: AsyncStream<FileChangeEvent>) async {
+        for await event in events {
+            await handle(event)
+        }
+    }
+
+    private func connectGit() async {
+        await environmentLoader.load()
+        guard case let .ready(environment) = environmentLoader.state else { return }
+        let gitServices = services.makeGitServices(environment)
+        self.gitServices = gitServices
+        git.attach(gitServices.status)
+    }
+
+    private func repositoryRootChanged(_ root: URL?) async {
+        guard let root, let gitServices else {
+            await tree.setRepository(nil)
+            return
+        }
+        await tree.setRepository(TreeRepositoryContext(root: root, ignoreChecker: gitServices.ignore))
     }
 }
