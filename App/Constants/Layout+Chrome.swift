@@ -5,8 +5,8 @@ import SwiftUI
 extension Layout {
     // MARK: Traffic-light row
 
-    /// Height of the title-bar row that holds the traffic lights: the sidebar's top row and the main column's drag
-    /// strip use it until the real window reports its own (`TitlebarGeometry`).
+    /// Height of the title-bar row that holds the traffic lights: the sidebar's top row and the main column's top row
+    /// (editor tab strip or drag strip) use it until the real window reports its own (`TitlebarGeometry`).
     ///
     /// Measured on macOS 27.0.1 (2026-10-29) in a real `NSWindow` (`.titled`, `.fullSizeContentView`, hidden
     /// transparent title, empty `NSToolbar`, `toolbarStyle = .unifiedCompact`):

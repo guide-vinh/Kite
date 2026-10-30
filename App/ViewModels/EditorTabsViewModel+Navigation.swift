@@ -48,11 +48,22 @@ extension EditorTabsViewModel {
         activeEditor?.document?.buffer.requestFocus()
     }
 
-    /// Opens `url` like a selection (the preview tab, or its open tab activated, loading a restored tab), then
+    /// How a single click opens a file, read from Settings at each open (a change applies without reopening the
+    /// window): the preview tab when "Use preview tab" is on, otherwise a permanent tab.
+    var singleClickOpenMode: OpenMode {
+        settings.value(for: AppSettings.editorUsesPreviewTab) ? .preview : .permanent
+    }
+
+    /// Opens `url` for a single click (tree, Changes list, search result) in `singleClickOpenMode`.
+    func openFromSelection(_ url: URL) async {
+        await open(url, mode: singleClickOpenMode)
+    }
+
+    /// Opens `url` like a selection (`openFromSelection`; its open tab is activated, loading a restored tab), then
     /// selects `length` characters at the 1-based `line` and `column` (characters, not UTF-16 units; clamped to the
     /// text and to the line) and scrolls them into view. A folder or a file without text selects nothing.
     func open(_ url: URL, line: Int, column: Int, length: Int = 0) async {
-        await open(url, mode: .preview)
+        await openFromSelection(url)
         guard let tab = activeTab, tab.isShowing(url), let buffer = tab.editor.document?.buffer else {
             return
         }

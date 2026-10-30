@@ -188,6 +188,23 @@
         }
       }
     },
+    "settings.general.editor" : {
+      "comment" : "Label of the editor options in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trình soạn thảo"
+          }
+        }
+      }
+    },
     "settings.general.fileTree" : {
       "comment" : "Label of the file tree defaults in Settings > General.",
       "localizations" : {
@@ -252,6 +269,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiện tệp ẩn"
+          }
+        }
+      }
+    },
+    "settings.general.usesPreviewTab" : {
+      "comment" : "Toggle in Settings > General: a single click opens a file in the preview tab.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use preview tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng tab xem nhanh"
+          }
+        }
+      }
+    },
+    "settings.general.usesPreviewTab.note" : {
+      "comment" : "Note under the preview tab toggle in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, a single click opens a file in a temporary tab that the next click replaces; double-click keeps it open. When off, every click opens its own tab."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi bật, nhấp một lần sẽ mở tệp trong một tab tạm, lần nhấp tiếp theo sẽ thay thế nó; nhấp đúp để giữ tab. Khi tắt, mỗi lần nhấp mở một tab riêng."
           }
         }
       }

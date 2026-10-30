@@ -1,25 +1,25 @@
 import SwiftUI
 
-/// Sizes of the editor pane in the main area (header, dirty dot, Get Info popover) and its defaults.
+/// Sizes of the editor pane in the main area (dirty dot, Get Info popover, tab strip) and its defaults.
 extension Layout {
     /// Editor font size used when nothing is stored for the editor or the terminal (equals
     /// `terminalDefaultFontSize`, so the two code fonts start out alike); View > Actual Size returns to it.
     static let editorDefaultFontSize: Double = 12.5
     /// Columns per tab stop when Settings hold no value (`AppSettings.editorTabWidth`).
     static let editorDefaultTabWidth = 4
-    /// Height of the slim header above the editor (icon, file name, dirty dot, notice, Info button).
-    static let editorHeaderHeight: CGFloat = 30
-    /// Diameter of the unsaved-changes dot after the file name.
+    /// Diameter of the unsaved-changes dot in an editor tab.
     static let editorDirtyDotSize: CGFloat = 7
-    /// Width of the Get Info popover opened from the editor header.
+    /// Width of the Get Info popover opened from the Info button at the editor strip's trailing end.
     static let editorInfoPopoverWidth: CGFloat = 420
     /// Padding around the Get Info block inside that popover.
     static let editorInfoPopoverPadding: CGFloat = 16
 
     // MARK: Editor tab strip (styled like the terminal strip)
 
-    /// Height of the editor tab strip: the terminal strip's.
-    static let editorTabBarHeight: CGFloat = terminalTabBarHeight
+    // The strip shares the terminal strip's tokens below; only its height differs: it is the main column's top row,
+    // as high as the window's traffic-light row (`TitlebarGeometry.rowHeight`, `Layout.titlebarRowHeight` until the
+    // window reports its own), not `terminalTabBarHeight`.
+
     /// Narrowest an editor tab may become; with more tabs than fit, the strip scrolls.
     static let editorTabMinWidth: CGFloat = terminalTabMinWidth
     /// Widest an editor tab may become (tabs are natural-width and left-aligned up to this).

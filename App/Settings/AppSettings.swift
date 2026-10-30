@@ -48,6 +48,9 @@ enum AppSettings {
     /// The editor tabs open per project (files in strip order, preview flags, active tab), most recently written
     /// project first; at most `Limits.maxRememberedEditorTabProjects` projects. Restored when the project opens.
     static let editorOpenTabs = SettingsKey<[EditorTabsRecord]>(name: "editor.openTabs", defaultValue: [])
+    /// Whether a single click (tree, Changes list, search result) opens the preview tab, which the next single click
+    /// replaces (off, the default: a single click opens a permanent tab). Read at each open.
+    static let editorUsesPreviewTab = SettingsKey<Bool>(name: "editor.usesPreviewTab", defaultValue: false)
     /// Columns per tab stop and indentation level in the editor.
     static let editorTabWidth = SettingsKey<Int>(name: "editor.tabWidth", defaultValue: Layout.editorDefaultTabWidth)
     /// The app theme (UI palette, and the terminal palette while `terminalTheme` matches it). The only place that

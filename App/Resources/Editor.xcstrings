@@ -218,7 +218,7 @@
       }
     },
     "editor.header.info" : {
-      "comment" : "Editor header button (tooltip and accessibility label) that shows the file's Get Info.",
+      "comment" : "Button at the trailing end of the editor tab strip (tooltip and accessibility label) that shows the active file's Get Info.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -231,24 +231,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xem thông tin"
-          }
-        }
-      }
-    },
-    "editor.header.unsaved" : {
-      "comment" : "Accessibility label and tooltip of the dot after the file name in the editor header.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unsaved changes"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Có thay đổi chưa lưu"
           }
         }
       }

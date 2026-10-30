@@ -7,22 +7,24 @@ import Testing
 /// The selection path (tree or Changes list) into the editor tabs of a workspace, migrated from the single-document
 /// `EditorSelectionFlowTests`: switching files never asks any more (the dirty document stays open in its own tab);
 /// the Save / Don't Save / Cancel cases moved to closing a tab (`EditorTabsCloseTests`). Also the window title, the
-/// selection following the active tab, and tree renames / Move to Trash reaching the tabs.
+/// selection following the active tab, and tree renames / Move to Trash reaching the tabs. Preview tab claims run
+/// with Settings › General › "Use preview tab" on (the default is off: `EditorTabsDefaultOpenTests`).
 @MainActor
 struct EditorTabsWorkspaceTests {
     private let root = URL(filePath: "/project", directoryHint: .isDirectory)
     private let first = EditorFixture.file
     private let second = EditorFixture.other
 
-    private func workspace() -> (WorkspaceFixture, WorkspaceViewModel) {
+    private func workspace(usesPreviewTab: Bool = false) -> (WorkspaceFixture, WorkspaceViewModel) {
         let fixture = WorkspaceFixture()
+        fixture.store.set(usesPreviewTab, for: AppSettings.editorUsesPreviewTab)
         fixture.textFiles.setText("one\n", at: first, fingerprint: FakeTextFileService.fingerprint(1))
         fixture.textFiles.setText("two\n", at: second, fingerprint: FakeTextFileService.fingerprint(2))
         return (fixture, fixture.makeWorkspace(project: root))
     }
 
     @Test func cleanPreviewIsReplacedWithoutAsking() async {
-        let (_, workspace) = workspace()
+        let (_, workspace) = workspace(usesPreviewTab: true)
         await workspace.select(first).value
         await workspace.select(second).value
         #expect(workspace.unsavedChanges.prompt == nil)
@@ -31,8 +33,9 @@ struct EditorTabsWorkspaceTests {
         #expect(workspace.selection == second)
     }
 
-    @Test func switchingAwayFromADirtyDocumentKeepsItInItsTabWithoutAsking() async throws {
-        let (fixture, workspace) = workspace()
+    @Test(arguments: [false, true])
+    func switchingAwayFromADirtyDocumentKeepsItInItsTabWithoutAsking(usesPreviewTab: Bool) async throws {
+        let (fixture, workspace) = workspace(usesPreviewTab: usesPreviewTab)
         await workspace.select(first).value
         let tab = try #require(workspace.editorTabs.activeTab)
         let document = try #require(tab.editor.document)
@@ -46,7 +49,7 @@ struct EditorTabsWorkspaceTests {
         #expect(workspace.editorTabs.tabs.map(\.url) == [first, second])
         #expect(workspace.editorTabs.activeEditor?.document?.url == second)
         #expect(tab.isDirty)
-        #expect(!tab.isPreview, "the edited preview was pinned")
+        #expect(!tab.isPreview, "a permanent tab, or the edited preview pinned")
         #expect(fixture.textFiles.saves.isEmpty)
     }
 

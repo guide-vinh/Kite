@@ -3,8 +3,8 @@ import Foundation
 /// Opening files permanently or at a position, and the editor tab context menu's actions.
 extension WorkspaceViewModel {
     /// A double click on a tree or Changes row: the file opens in a permanent tab (its preview tab, opened by the
-    /// first click, is pinned). Waits for the first click's open, so the file is not loaded twice. Folders open no
-    /// tab (as a selection). Returns the task (awaited by tests).
+    /// first click while "Use preview tab" is on, is pinned). Waits for the first click's open, so the file is not
+    /// loaded twice. Folders open no tab (as a selection). Returns the task (awaited by tests).
     @discardableResult
     func openPermanently(_ url: URL) -> Task<Void, Never> {
         let pending = lastSelectTask
@@ -14,7 +14,8 @@ extension WorkspaceViewModel {
         }
     }
 
-    /// Opens `url` in the preview tab (or activates its tab), selects `length` characters at the 1-based `line` and
+    /// Opens `url` like a single click (a permanent tab, or the preview tab when that setting is on; or activates its
+    /// tab), selects `length` characters at the 1-based `line` and
     /// `column` (counted in characters; clamped) and scrolls them into view. Moves the tree / Changes selection to
     /// the file like a click. Entry point for search results. Returns the task (awaited by tests).
     @discardableResult

@@ -1,11 +1,19 @@
 import SwiftUI
 
-/// The editor tab strip above the main area, styled like the terminal strip (`TabStripBackground`, the bottom
-/// hairline, separators between tabs, the active tab's accent line) but without a New Tab button. Tabs are
-/// natural-width up to a maximum and shrink equally when space runs out; at their minimum width the strip scrolls
-/// (`TerminalTabStripLayout` with no "+" width), and the active tab is scrolled into view when it changes.
+/// The editor tab strip: the main column's top row, level with the traffic lights and the sidebar's title row (its
+/// `height` is the window's `titlebarGeometry.rowHeight`). Styled like the terminal strip (`TabStripBackground`, the
+/// bottom hairline inside the row, separators between tabs, the active tab's accent line) but without a New Tab
+/// button. Tabs are natural-width up to a maximum and shrink equally when space runs out; at their minimum width the
+/// strip scrolls (`TerminalTabStripLayout` with no "+" width), and the active tab is scrolled into view when it
+/// changes. The Info button (Get Info popover) sits at the trailing end while the active tab shows a text file.
+///
+/// Empty strip space acts as the title bar: while the tabs do not overflow, the scroll view is only as wide as its
+/// tabs and a `WindowDragStrip` fills the rest of the row up to the Info button; dragging it moves the window and a
+/// double-click runs the system's title-bar double-click action (zoom by default). Tabs keep their own clicks.
 struct EditorTabBarView: View {
     let viewModel: WorkspaceViewModel
+    /// The strip's height: the window's traffic-light row.
+    let height: CGFloat
 
     @Namespace private var indicatorNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -16,35 +24,51 @@ struct EditorTabBarView: View {
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            let layout = TerminalTabStripLayout(
-                available: proxy.size.width,
-                count: tabs.tabs.count,
-                minimumTabWidth: Layout.editorTabMinWidth,
-                maximumTabWidth: Layout.editorTabMaxWidth,
-                newTabWidth: Layout.editorTabStripNewTabWidth
-            )
-            ScrollViewReader { scroller in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    tabRow(maxWidth: layout.tabMaximumWidth)
+        HStack(spacing: 0) {
+            GeometryReader { proxy in
+                HStack(spacing: 0) {
+                    scroller(available: proxy.size.width)
+                        .layoutPriority(1) // Overflowing tabs take the whole width.
+                    WindowDragStrip() // The empty space right of the tabs (none while they overflow).
                 }
-                .scrollDisabled(!layout.tabsOverflow)
-                .onChange(of: tabs.activeTabID, initial: true) { _, id in
-                    if let id {
-                        scroller.scrollTo(id)
-                    }
-                }
+                .frame(width: proxy.size.width, height: proxy.size.height)
             }
-            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
+            if tabs.activeTab?.editor.document != nil {
+                EditorInfoButton(detail: viewModel.detail.content, icons: viewModel.icons)
+                    .padding(.horizontal, Layout.spacingLarge)
+            }
         }
-        .frame(height: Layout.editorTabBarHeight)
+        .frame(height: height)
         .background(alignment: .bottom) {
-            // The strip's bottom hairline; the active tab's accent line covers it.
+            // The strip's bottom hairline, inside the row; the active tab's accent line covers it.
             palette.separator.frame(height: Layout.hairlineWidth)
         }
         .background(palette.tabStripBackground)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("editor.tabs.label", tableName: "Editor"))
+    }
+
+    private func scroller(available: CGFloat) -> some View {
+        let layout = TerminalTabStripLayout(
+            available: available,
+            count: tabs.tabs.count,
+            minimumTabWidth: Layout.editorTabMinWidth,
+            maximumTabWidth: Layout.editorTabMaxWidth,
+            newTabWidth: Layout.editorTabStripNewTabWidth
+        )
+        return ScrollViewReader { scroller in
+            ScrollView(.horizontal, showsIndicators: false) {
+                tabRow(maxWidth: layout.tabMaximumWidth)
+            }
+            .scrollDisabled(!layout.tabsOverflow)
+            // Without overflow the scroll view hugs its tabs, leaving the rest of the row to the drag strip.
+            .fixedSize(horizontal: !layout.tabsOverflow, vertical: false)
+            .onChange(of: tabs.activeTabID, initial: true) { _, id in
+                if let id {
+                    scroller.scrollTo(id)
+                }
+            }
+        }
     }
 
     private func tabRow(maxWidth: CGFloat) -> some View {
@@ -56,7 +80,7 @@ struct EditorTabBarView: View {
                     .id(tab.id)
             }
         }
-        .frame(height: Layout.editorTabBarHeight)
+        .frame(height: height)
         .animation(Motion.tabIndicator(reduceMotion: reduceMotion), value: tabs.activeTabID)
     }
 

@@ -202,11 +202,11 @@ Refreshes are coalesced: one in flight, at most one follow-up. When a refresh re
 | State | Condition | Shown |
 |---|---|---|
 | **Project summary** | Nothing selected (`.none`). | Project folder name and full path (selectable). |
-| **Editor** | A text file is selected (tree or Changes row) and loaded. | Header (file icon, name, Info button → Get Info popover), then the editor: line-number gutter, highlighted text in the app theme's colours, current-line band. Window title "<file> — <project>". |
-| **Editor, unsaved changes** | The buffer differs from the saved text. | A dot after the file name in the header; the close button's edited dot. File > Save (⌘S) enabled. |
-| **Editor, read-only** | Over 2 MiB (also no highlighting) or not writable. | Header notice with the reason; text selectable, not editable; Save disabled. |
+| **Editor** | A text file is selected (tree or Changes row) and loaded. | Directly under the editor tab strip (§4.5; no header row: the name and unsaved dot are in the tab, the Info button → Get Info popover at the strip's trailing end), the editor: line-number gutter, highlighted text in the app theme's colours, current-line band. Window title "<file> — <project>". |
+| **Editor, unsaved changes** | The buffer differs from the saved text. | The dot in the file's tab (§4.5); the close button's edited dot. File > Save (⌘S) enabled. |
+| **Editor, read-only** | Over 2 MiB (also no highlighting) or not writable. | Slim notice bar (lock glyph) with the reason under the tab strip, above the changed-on-disk bar; text selectable, not editable; Save disabled. |
 | **Editor, changed on disk** | Another program changed the file while it has unsaved changes. | Calm notice bar "This file changed on disk." with Reload and Keep Mine above the editor. (While clean, the file reloads silently.) |
-| **Editor, deleted on disk** | The open file no longer exists. | Header notice; the text stays; Save disabled. Cleared when the file reappears. |
+| **Editor, deleted on disk** | The open file no longer exists. | Slim notice bar "deleted on disk" under the tab strip; the text stays; Save disabled. Cleared when the file reappears. |
 | **Editor, find** | ⌘F with the editor focused. | The system find bar above the text. |
 | **Unsaved-changes dialog** | Closing a dirty tab, Move to Trash of a dirty tab's file (or a folder above it), window close or quit while a tab is dirty. Selecting another file never asks. | One file: sheet "Do you want to save the changes you made to “<file>”?" — Save / Don't Save / Cancel. Several files (Close Others / to the Right, trash of a folder, window close, quit): one sheet "…to N files?" listing them — Save All / Don't Save / Cancel. |
 | **Binary / too large** | Binary file, or over 20 MiB. | Notice bar ("Binary file — not shown in the editor" / too large with the limit) over Get Info. |
@@ -218,21 +218,25 @@ A newer selection always wins: a slow read for an older selection is discarded.
 
 ### 4.5 Editor tab strip
 
-`EditorTabBarView`, `EditorTabButton`, `EditorTabContextMenuContent`, `EditorTabsViewModel` (step 18, ADR 0026).
-Styled like the terminal strip (`tabStripBackground`, separator hairline, accent line under the active tab) in every
-theme, light and dark.
+`EditorTabBarView`, `EditorTabButton`, `EditorInfoButton`, `EditorTabContextMenuContent`, `EditorTabsViewModel` (step 18,
+ADR 0026; step 21). The strip is the main column's top row, level with the traffic lights and the sidebar's title row
+(height = the window's title-bar row, `TitlebarGeometry.rowHeight`; its bottom hairline inside the row); the editor
+starts directly under it. Styled like the terminal strip (`tabStripBackground`, separator hairline, accent line under
+the active tab; same tab paddings and widths) in every theme, light and dark. Empty space right of the tabs acts as
+the title bar: drag moves the window, double-click runs the system's title-bar action (zoom by default). The Info
+button sits at the trailing end while the active tab shows a text file.
 
 | State | Condition | Shown |
 |---|---|---|
-| **Hidden** | No editor tabs. | Main area as in 4.4 (summary, folder details). |
-| **Tabs, one active** | At least one tab and an active tab. | Strip above the main area; the active tab has primary text, an × and the accent line; its file is shown below. Window title "<file> — <project>". |
+| **Hidden** | No editor tabs. | The top row is an empty window-drag row (title-bar height, same drag / double-click behaviour); the main area as in 4.4 (summary, folder details) starts directly under it. |
+| **Tabs, one active** | At least one tab and an active tab. | Strip in the top row above the main area; the active tab has primary text, an × and the accent line; its file is shown below. Window title "<file> — <project>". |
 | **Tabs, none active** | A folder is selected while tabs are open. | Strip stays; the main area shows the folder's Get Info (or the summary); no tab highlighted; title is the project name. |
-| **Preview tab** | The tab opened by a single click and not pinned. | Title in italics. Accessibility label "<name>, preview". |
+| **Preview tab** | Only with Settings › General › "Use preview tab" on (off by default: every single click opens a permanent tab): the tab opened by a single click and not pinned. | Title in italics. Accessibility label "<name>, preview". |
 | **Dirty tab** | The tab's buffer has unsaved changes. | A dot in the trailing slot instead of the ×; hovering shows the ×. Accessibility label "<name>, edited". |
 | **Hovered tab** | Pointer over an inactive tab. | × in the trailing slot; tooltip with the project-relative path (absolute outside the project). |
 | **Overflow** | The tabs do not fit at their minimum width. | The strip scrolls horizontally; the active tab is scrolled into view. |
 | **Tab context menu** | Right click on a tab. | Close; Close Others (2+ tabs); Close Tabs to the Right (not the last tab); Keep Open (preview only); divider; Reveal in File Tree, Reveal in Finder, Copy Path, Copy Relative Path (Reveal in File Tree and Copy Relative Path disabled outside the project). |
-| **Deleted on disk** | The tab's file (or a folder above it) was trashed or removed. | The tab stays; header notice "deleted on disk", text kept, Save disabled. |
+| **Deleted on disk** | The tab's file (or a folder above it) was trashed or removed. | The tab stays; notice bar "deleted on disk" under the strip, text kept, Save disabled. |
 
 Interactions: click activates and focuses the editor; double click pins; middle click closes; ⌘W closes the active
 tab while the editor has focus; ⇧⌘] / ⇧⌘[ (Window menu) and ⌃Tab / ⌃⇧Tab switch tabs while the editor has focus.
@@ -324,7 +328,7 @@ The window is drawn in the app theme and follows the app-wide appearance.
 
 | Tab | Shown | Actions | Leads to |
 |---|---|---|---|
-| **General** | "File tree": "Show hidden files", "Respect .gitignore", note "Used by windows opened from now on. Changing View Options in a window also updates these defaults." Values re-read from the store each time the tab appears. | Toggle either. | The default is stored; windows opened later start with it; open windows keep their own toggles. |
+| **General** | "File tree": "Show hidden files", "Respect .gitignore", note "Used by windows opened from now on. Changing View Options in a window also updates these defaults." "Editor": "Use preview tab" (off by default) with a note on what it does. Values re-read from the store each time the tab appears. | Toggle any. | Tree defaults: stored; windows opened later start with them; open windows keep their own toggles. "Use preview tab": every window's next single click follows it (no reopen). |
 | **Appearance** | "Appearance": System / Light / Dark (segmented). "Theme": six preview cards (3 × 2), each a miniature window in that theme for the current appearance and the theme name; the selected card has an accent ring and a check mark. | Pick an appearance; click a card, or focus cards with Tab, move with the arrow keys (no wrap) and pick with Space / Return. | Every window, the Settings window and every terminal (while "Match app theme") redraw in the theme / appearance at once. |
 | **Terminal** | "Theme": "Match app theme" or a theme. "Font": "System monospaced" or an installed monospaced family (a stored family that is no longer installed stays listed). "Size": the value ("12.5 pt") and a stepper (8–36, step 0.5). "Preview": sample shell output in the chosen font and the effective terminal theme. | Pick a theme or font; step the size. | Every open terminal of every window takes the theme / font at once; new tabs start with it; the preview redraws. |
 

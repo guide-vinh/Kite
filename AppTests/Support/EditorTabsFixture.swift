@@ -59,6 +59,18 @@ struct EditorTabsFixture {
         }
     }
 
+    /// Opens `names` one after another like single clicks (`openFromSelection`, following the preview tab setting).
+    func select(_ names: [String]) async {
+        for name in names {
+            await tabs.openFromSelection(Self.file(name))
+        }
+    }
+
+    /// Turns Settings › General › "Use preview tab" on or off (read at the next open).
+    func setUsesPreviewTab(_ isOn: Bool) {
+        store.set(isOn, for: AppSettings.editorUsesPreviewTab)
+    }
+
     /// The strip as file names, in order.
     var strip: [String] {
         tabs.tabs.map(\.fileName)
