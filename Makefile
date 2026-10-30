@@ -32,7 +32,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate hooks resolve verify-pins build test test-gates run lint audit clean
+.PHONY: generate hooks resolve verify-pins build test test-gates perf perf-launch run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -68,6 +68,16 @@ test: verify-pins
 # Slow self-test of the gate mechanism (on demand; not part of `make test`).
 test-gates:
 	scripts/test-make-gates.sh
+
+# Opt-in performance check (not part of `make test`): lists a 50k-entry folder (CLAUDE.md §7).
+perf:
+	KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-listing.log -- \
+		swift test --package-path Packages/FileSystemKit --filter listsFiftyThousandEntries
+	$(CHECK_WARNINGS) $(LOG_DIR)/perf-listing.log $(ALLOWED_WARNINGS)
+
+# Cold launch to first window, 3 new processes, min/median/max; fails over the 1 s budget (CLAUDE.md §7).
+perf-launch: build
+	scripts/measure-launch.sh $(APP_PRODUCT)
 
 run: build
 	open $(APP_PRODUCT)

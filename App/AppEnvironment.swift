@@ -18,12 +18,15 @@ final class AppEnvironment {
     let settingsStore: any SettingsStore
     /// The login-shell environment, resolved once per app run (`start()`), shared by git and the terminal.
     let shellEnvironmentLoader: ShellEnvironmentLoader
+    /// Logs the cold-launch time once, when the first window appears.
+    let launchTimer: LaunchTimer
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
         let subsystem = bundle.bundleIdentifier ?? ProcessInfo.processInfo.processName
         let loggerFactory = LoggerFactory(subsystem: subsystem)
         let logger = loggerFactory.logger(for: .app)
+        launchTimer = LaunchTimer(logger: logger)
         let isUnderTest = processEnvironment[LaunchEnvironment.underTestKey] == LaunchEnvironment.enabledValue
         let store = Self.settingsStore(isUnderTest: isUnderTest, logger: logger)
         settingsStore = store
