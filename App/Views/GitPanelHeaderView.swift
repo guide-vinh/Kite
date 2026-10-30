@@ -5,12 +5,13 @@ import SwiftUI
 /// "<branch> — No commits yet", trailing sun "↑2 ↓1" chip) and, during a merge or rebase, an inset sun banner.
 struct GitPanelHeaderView: View {
     let presentation: GitStatusPresentation
+    @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             branchRow
             if let notice = presentation.operationNotice, let symbol = operationSymbol {
-                BannerView(style: .gitOperation(systemImage: symbol), message: Text(verbatim: notice))
+                BannerView(style: .gitOperation(systemImage: symbol, palette: palette), message: Text(verbatim: notice))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -48,9 +49,9 @@ struct GitPanelHeaderView: View {
     /// A branch reads in the accent; the detached and unborn sentences stay primary text.
     private var headColor: Color {
         if case .branch = presentation.head {
-            return Palette.accentText
+            return palette.accentText
         }
-        return Palette.label
+        return palette.label
     }
 
     private var headSymbol: String {

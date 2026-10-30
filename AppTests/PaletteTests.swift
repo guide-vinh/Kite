@@ -153,13 +153,13 @@ struct PaletteTests {
         }
     }
 
-    /// The Welcome glow centre is the accent asset at the light / dark glow opacity (stronger in dark).
-    @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
-    func heroGlowCentreIsTheAccentAtTheAppearanceOpacity(appearance: NSAppearance.Name) throws {
+    /// The Welcome glow centre is the theme's accent asset at the light / dark glow opacity (stronger in dark).
+    @Test(arguments: ThemeID.allCases, [NSAppearance.Name.aqua, .darkAqua])
+    func heroGlowCentreIsTheAccentAtTheAppearanceOpacity(theme: ThemeID, appearance: NSAppearance.Name) throws {
         let opacity = KiteTheme.heroGlowOpacity(isDark: appearance == .darkAqua)
         #expect(opacity == (appearance == .darkAqua ? Layout.welcomeGlowOpacityDark : Layout.welcomeGlowOpacity))
-        let accent = try resolvedComponents(of: KiteTheme.nsColor(.accentColor), appearance: appearance)
-        let glow = try resolvedComponents(of: NSColor(KiteTheme.heroGlowCentre), appearance: appearance)
+        let accent = try resolvedComponents(of: KiteTheme.nsColor(.accentColor, theme: theme), appearance: appearance)
+        let glow = try resolvedComponents(of: NSColor(KiteTheme.heroGlowCentre(theme: theme)), appearance: appearance)
         let tolerance = 0.002
         #expect(zip(glow.prefix(3), accent.prefix(3)).allSatisfy { abs($0 - $1) <= tolerance })
         #expect(abs(glow[3] - accent[3] * opacity) <= tolerance)

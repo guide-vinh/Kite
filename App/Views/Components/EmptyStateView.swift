@@ -10,20 +10,21 @@ struct EmptyStateView: View {
     /// Lets the user select and copy the message (error details).
     var isMessageSelectable = false
     var action: LabeledAction?
+    @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(spacing: Layout.spacingMedium) {
             Image(systemName: systemImage)
                 .font(Typography.emptyStateIcon)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
                 .accessibilityHidden(true)
             title
                 .font(style.titleFont)
-                .foregroundStyle(Palette.label)
+                .foregroundStyle(palette.label)
             if let message {
                 messageText(message)
                     .font(Typography.callout)
-                    .foregroundStyle(Palette.secondaryLabel)
+                    .foregroundStyle(palette.secondaryLabel)
             }
             if let action {
                 actionButton(action)

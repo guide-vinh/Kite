@@ -23,20 +23,27 @@ struct TerminalTestFixture {
         loader = ShellEnvironmentLoader(provider: environmentProvider)
     }
 
-    func makeViewModel() -> TerminalTabsViewModel {
+    /// A settings model over `settings`, read now (set stored values before calling it).
+    func makeAppearanceSettings() -> AppearanceSettingsViewModel {
+        AppearanceSettingsViewModel(store: settings, appearanceApplier: FakeAppearanceApplier())
+    }
+
+    /// - Parameter appearance: the shared settings model (pass one to several view models to model several
+    ///   windows); a new one over `settings` when `nil`.
+    func makeViewModel(appearance: AppearanceSettingsViewModel? = nil) -> TerminalTabsViewModel {
         TerminalTabsViewModel(
             loader: loader,
             sessionProvider: sessionProvider,
-            settings: settings,
+            appearance: appearance ?? makeAppearanceSettings(),
             projectRoot: projectRoot,
             logger: Logger(subsystem: "kite.tests", category: "TerminalTabsViewModelTests")
         )
     }
 
     /// A view model whose environment is ready and whose first tab is open.
-    func makeActivatedViewModel() async -> TerminalTabsViewModel {
+    func makeActivatedViewModel(appearance: AppearanceSettingsViewModel? = nil) async -> TerminalTabsViewModel {
         await loader.load()
-        let viewModel = makeViewModel()
+        let viewModel = makeViewModel(appearance: appearance)
         await viewModel.activate()
         return viewModel
     }

@@ -9,6 +9,7 @@ struct WelcomeView: View {
     let viewModel: ProjectPickerViewModel
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.palette) private var palette
 
     private var presenter: ProjectWindowPresenter {
         ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow)
@@ -22,7 +23,7 @@ struct WelcomeView: View {
                     .containerRelativeFrame(.horizontal) { width, _ in
                         width * Layout.welcomeBrandColumnFraction
                     }
-                Palette.separator
+                palette.separator
                     .frame(width: Layout.hairlineWidth)
                     .ignoresSafeArea()
                 RecentProjectsListView(items: viewModel.recentItems, icons: viewModel.icons) { item in
@@ -36,13 +37,13 @@ struct WelcomeView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
-                    Palette.contentBackground
+                    palette.contentBackground
                         .ignoresSafeArea()
                 }
             }
         }
         .background {
-            Palette.contentBackground
+            palette.contentBackground
                 .ignoresSafeArea()
         }
         .task(id: viewModel.recentURLs) {
@@ -57,7 +58,7 @@ struct WelcomeView: View {
                 .frame(width: Layout.welcomeIconSize, height: Layout.welcomeIconSize)
                 .background {
                     Ellipse()
-                        .fill(Palette.heroGlow)
+                        .fill(palette.heroGlow)
                         .frame(width: Layout.welcomeGlowWidth, height: Layout.welcomeGlowHeight)
                         .allowsHitTesting(false)
                 }
@@ -65,11 +66,11 @@ struct WelcomeView: View {
             Text(verbatim: viewModel.welcomeTitle)
                 .font(Typography.welcomeTitle)
                 .tracking(Typography.welcomeTitleTracking)
-                .foregroundStyle(Palette.label)
+                .foregroundStyle(palette.label)
                 .padding(.top, Layout.spacingXLarge)
             Text("welcome.subtitle")
                 .font(Typography.welcomeSubtitle)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
             openFolderRow
                 .padding(.top, Layout.spacingXXLarge)
         }
@@ -77,7 +78,7 @@ struct WelcomeView: View {
         .padding(Layout.spacingXXLarge)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            Palette.heroGradient
+            palette.heroGradient
                 .ignoresSafeArea()
         }
     }
@@ -96,7 +97,7 @@ struct WelcomeView: View {
             }
             .controlSize(.large)
             .buttonStyle(.borderedProminent)
-            .tint(Palette.primaryButtonFill)
+            .tint(palette.primaryButtonFill)
             KeyCapView(text: ShortcutRegistry.shortcut(for: .openFolder).displayText())
         }
     }

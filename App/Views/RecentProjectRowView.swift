@@ -9,6 +9,7 @@ struct RecentProjectRowView: View {
     let icons: FileIconStore
     let isHighlighted: Bool
     let onOpen: () -> Void
+    @Environment(\.palette) private var palette
 
     var body: some View {
         Group {
@@ -31,7 +32,7 @@ struct RecentProjectRowView: View {
             VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
                 Text(verbatim: item.name)
                     .font(Typography.headline)
-                    .foregroundStyle(Palette.label)
+                    .foregroundStyle(palette.label)
                     .lineLimit(1)
                     .opacity(item.isAvailable ? Layout.fullOpacity : Layout.missingProjectOpacity)
                 detail
@@ -40,7 +41,7 @@ struct RecentProjectRowView: View {
             if isHighlighted {
                 Image(systemName: SymbolName.recentRowChevron)
                     .font(Typography.recentChevron)
-                    .foregroundStyle(Palette.secondaryLabel)
+                    .foregroundStyle(palette.secondaryLabel)
                     .padding(.trailing, Layout.spacingMedium)
                     .accessibilityHidden(true)
             }
@@ -53,13 +54,13 @@ struct RecentProjectRowView: View {
         if item.isAvailable {
             Text(verbatim: item.displayPath)
                 .font(Typography.monoSmall)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
                 .lineLimit(1)
                 .truncationMode(.middle)
         } else {
             Text("recents.missing")
                 .font(Typography.callout)
-                .foregroundStyle(Palette.sunText)
+                .foregroundStyle(palette.sunText)
                 .lineLimit(1)
         }
     }
@@ -78,9 +79,9 @@ struct RecentProjectRowView: View {
     private var missingBadge: some View {
         Image(systemName: SymbolName.missingMarker)
             .font(Typography.missingBadge)
-            .foregroundStyle(Palette.sunText)
+            .foregroundStyle(palette.sunText)
             .frame(width: Layout.missingBadgeSize, height: Layout.missingBadgeSize)
-            .background(Palette.contentBackground, in: Circle())
+            .background(palette.contentBackground, in: Circle())
             .accessibilityHidden(true)
     }
 }

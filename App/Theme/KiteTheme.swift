@@ -56,16 +56,18 @@ enum KiteTheme {
         "\(theme.assetNamespace)/\(name.rawValue)"
     }
 
-    /// The centre of the Welcome icon glow: the `AccentColor` asset at `heroGlowOpacity(isDark:)` of the appearance
-    /// it is drawn in.
-    static let heroGlowCentre = Color(nsColor: NSColor(name: nil) { appearance in
-        var accent = nsColor(.accentColor)
-        appearance.performAsCurrentDrawingAppearance {
-            accent = nsColor(.accentColor).usingColorSpace(.sRGB) ?? accent
-        }
-        let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        return accent.withAlphaComponent(accent.alphaComponent * heroGlowOpacity(isDark: isDark))
-    })
+    /// The centre of the Welcome icon glow: `theme`'s `AccentColor` asset at `heroGlowOpacity(isDark:)` of the
+    /// appearance it is drawn in.
+    static func heroGlowCentre(theme: ThemeID) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            var accent = nsColor(.accentColor, theme: theme)
+            appearance.performAsCurrentDrawingAppearance {
+                accent = nsColor(.accentColor, theme: theme).usingColorSpace(.sRGB) ?? accent
+            }
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            return accent.withAlphaComponent(accent.alphaComponent * heroGlowOpacity(isDark: isDark))
+        })
+    }
 
     /// The glow's centre opacity: stronger in dark mode, so the blue glow reads on navy.
     static func heroGlowOpacity(isDark: Bool) -> Double {
@@ -74,8 +76,13 @@ enum KiteTheme {
 
     /// The default theme's terminal palette (Kite Sky light / Kite Night dark), resolved for `colorScheme`.
     static func terminalTheme(for colorScheme: ColorScheme) -> TerminalTheme {
+        terminalTheme(for: defaultTheme, colorScheme: colorScheme)
+    }
+
+    /// `theme`'s terminal palette resolved for `colorScheme` (the light or dark appearance of the window).
+    static func terminalTheme(for theme: ThemeID, colorScheme: ColorScheme) -> TerminalTheme {
         let name: NSAppearance.Name = colorScheme == .dark ? .darkAqua : .aqua
-        return terminalTheme(for: NSAppearance(named: name) ?? NSAppearance.currentDrawing())
+        return terminalTheme(for: theme, appearance: NSAppearance(named: name) ?? NSAppearance.currentDrawing())
     }
 
     /// The default theme's terminal palette with every colour resolved under `appearance`, in sRGB.

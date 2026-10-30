@@ -4,14 +4,15 @@ import SwiftUI
 struct TerminalExitBarView: View {
     let message: String
     let onRestart: () -> Void
+    @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(spacing: Layout.spacingMedium) {
             Image(systemName: SymbolName.exited)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
                 .accessibilityHidden(true)
             Text(verbatim: message)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onRestart) {
                 Label {

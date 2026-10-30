@@ -20,6 +20,8 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var configuration: TerminalConfiguration?
     /// Every theme passed to `apply(theme:)`, in order.
     @ObservationIgnored private(set) var appliedThemes: [TerminalTheme] = []
+    /// Every font passed to `apply(fontName:size:)`, in order.
+    @ObservationIgnored private(set) var appliedFonts: [AppliedFont] = []
     /// Also called by `apply(theme:)` (snapshots forward it to a real terminal view).
     @ObservationIgnored var onApplyTheme: ((TerminalTheme) -> Void)?
 
@@ -44,6 +46,10 @@ final class FakeTerminalSession: TerminalSession {
     func apply(theme: TerminalTheme) {
         appliedThemes.append(theme)
         onApplyTheme?(theme)
+    }
+
+    func apply(fontName: String, size: Double) {
+        appliedFonts.append(AppliedFont(name: fontName, size: size))
     }
 
     /// Ends the "shell" as the real session would: sets `exitStatus`, then calls `onExit` once.

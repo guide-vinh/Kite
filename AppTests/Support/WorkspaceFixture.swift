@@ -56,7 +56,8 @@ struct WorkspaceFixture {
             environmentLoader: loader,
             services: services,
             terminal: terminal ?? TerminalTabsViewModel(
-                loader: loader, sessionProvider: sessionProvider, settings: store,
+                loader: loader, sessionProvider: sessionProvider,
+                appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
                 projectRoot: project, logger: Self.logger
             )
         )

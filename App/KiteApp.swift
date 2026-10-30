@@ -9,6 +9,7 @@ struct KiteApp: App {
     var body: some Scene {
         Window(environment.appName, id: AppEnvironment.welcomeWindowID) {
             RootView(viewModel: environment.projectPicker)
+                .appTheme(environment.appearanceSettings)
                 .task {
                     await startEnvironment()
                 }
@@ -22,6 +23,7 @@ struct KiteApp: App {
 
         WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self) { $url in
             ProjectWindowView(url: url, picker: environment.projectPicker, workspaces: environment.workspaces)
+                .appTheme(environment.appearanceSettings)
                 .task {
                     await startEnvironment()
                 }

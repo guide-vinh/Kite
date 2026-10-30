@@ -10,6 +10,7 @@ struct RecentProjectsListView: View {
     let icons: FileIconStore
     let onOpen: (RecentProjectItem) -> Void
     let onRemove: (RecentProjectItem) -> Void
+    @Environment(\.palette) private var palette
 
     @State private var hoveredID: RecentProjectItem.ID?
 
@@ -32,7 +33,7 @@ struct RecentProjectsListView: View {
             if items.isEmpty {
                 Text("welcome.recents.empty")
                     .font(Typography.callout)
-                    .foregroundStyle(Palette.secondaryLabel)
+                    .foregroundStyle(palette.secondaryLabel)
                     .padding(.horizontal, Layout.spacingMedium)
                     .padding(.top, Layout.spacingMedium)
             } else {
@@ -69,6 +70,6 @@ struct RecentProjectsListView: View {
 
     private func rowBackground(isHighlighted: Bool) -> some View {
         RoundedRectangle(cornerRadius: Layout.panelCornerRadius)
-            .fill(isHighlighted ? Palette.cardBackground : Palette.clear)
+            .fill(isHighlighted ? palette.cardBackground : palette.clear)
     }
 }

@@ -20,4 +20,7 @@ public protocol TerminalSession: AnyObject {
     /// Applies `theme` to the session's view now (e.g. after the system appearance changed). Text already on
     /// screen is redrawn with the new colors.
     func apply(theme: TerminalTheme)
+    /// Sets the session's font now (e.g. after the font changed in Settings). A font that is not installed falls back
+    /// to the monospaced system font at `size`.
+    func apply(fontName: String, size: Double)
 }

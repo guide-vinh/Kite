@@ -9,4 +9,8 @@ enum Limits {
     /// Real file icons kept per workspace (`FileIconStore`). Regular files are cached by type, so a few dozen entries
     /// cover most projects; the rest of the room is for packages, which are cached by path.
     static let fileIconCacheSize = 256
+    /// Smallest terminal font size Settings accept, in points (smaller values are clamped to it).
+    static let minTerminalFontSize: Double = 8
+    /// Largest terminal font size Settings accept, in points (larger values are clamped to it).
+    static let maxTerminalFontSize: Double = 36
 }

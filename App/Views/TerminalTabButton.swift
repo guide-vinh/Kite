@@ -16,6 +16,7 @@ struct TerminalTabButton: View {
 
     @State private var isHovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(spacing: Layout.spacingMedium) {
@@ -27,7 +28,7 @@ struct TerminalTabButton: View {
         .frame(maxHeight: .infinity)
         .overlay(alignment: .leading) {
             if showsLeadingSeparator {
-                Palette.separator.frame(width: Layout.hairlineWidth)
+                palette.separator.frame(width: Layout.hairlineWidth)
             }
         }
         .overlay(alignment: .bottom) {
@@ -55,7 +56,7 @@ struct TerminalTabButton: View {
                     .accessibilityLabel(Text("terminal.tab.exited", tableName: "Terminal"))
             } else if tab.isRunning {
                 Circle()
-                    .fill(Palette.runningIndicator)
+                    .fill(palette.runningIndicator)
                     .frame(width: Layout.terminalRunningDotSize, height: Layout.terminalRunningDotSize)
                     .accessibilityLabel(Text("terminal.tab.running", tableName: "Terminal"))
             }
@@ -64,13 +65,13 @@ struct TerminalTabButton: View {
                 .truncationMode(.middle)
         }
         .font(Typography.callout)
-        .foregroundStyle(isSelected ? Palette.label : Palette.secondaryLabel)
+        .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
     }
 
     /// The 2 pt accent line on the active tab's bottom edge (inside the tab: no added height). It slides to the newly
     /// selected tab, or cross-fades in place with Reduce Motion.
     @ViewBuilder private var indicator: some View {
-        let line = Palette.accent
+        let line = palette.accent
             .frame(height: Layout.terminalTabIndicatorHeight)
             .accessibilityHidden(true)
         if Motion.tabIndicatorMoves(reduceMotion: reduceMotion) {
@@ -87,7 +88,7 @@ struct TerminalTabButton: View {
         Button(action: onClose) {
             Image(systemName: SymbolName.dismiss)
                 .font(Typography.terminalTabClose)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
         }
         .buttonStyle(.borderless)
         .opacity(showsCloseButton ? Layout.fullOpacity : Layout.hiddenOpacity)

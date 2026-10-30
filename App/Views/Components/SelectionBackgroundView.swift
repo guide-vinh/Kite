@@ -5,6 +5,7 @@ import SwiftUI
 /// selection view; the inset and radius are within the native pill's, so the native fill never shows around it.
 struct SelectionBackgroundView: View {
     let style: RowSelectionStyle
+    @Environment(\.palette) private var palette
 
     var body: some View {
         if let fill {
@@ -13,15 +14,15 @@ struct SelectionBackgroundView: View {
                 .padding(.horizontal, Layout.selectionHorizontalInset)
                 .accessibilityHidden(true)
         } else {
-            Palette.clear
+            palette.clear
         }
     }
 
     private var fill: Color? {
         switch style {
         case .none: nil
-        case .focused: Palette.selectionFill
-        case .unfocused: Palette.selectionUnfocused
+        case .focused: palette.selectionFill
+        case .unfocused: palette.selectionUnfocused
         }
     }
 }

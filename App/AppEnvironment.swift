@@ -21,6 +21,9 @@ final class AppEnvironment {
     let workspaces: WorkspaceRegistry
     /// The settings store every service and view model receives. Read-only; exposed for tests.
     let settingsStore: any SettingsStore
+    /// Theme, appearance, terminal theme and font: one instance shared by every window and every terminal panel, so a
+    /// change reaches all of them live.
+    let appearanceSettings: AppearanceSettingsViewModel
     /// The login-shell environment, resolved once per app run (`start()`), shared by git and the terminal.
     let shellEnvironmentLoader: ShellEnvironmentLoader
     /// Logs the cold-launch time once, when the first window appears.
@@ -35,6 +38,10 @@ final class AppEnvironment {
         let isUnderTest = processEnvironment[LaunchEnvironment.underTestKey] == LaunchEnvironment.enabledValue
         let store = Self.settingsStore(isUnderTest: isUnderTest, logger: logger)
         settingsStore = store
+        let appearance = AppearanceSettingsViewModel(
+            store: store, appearanceApplier: Self.appearanceApplier(isUnderTest: isUnderTest)
+        )
+        appearanceSettings = appearance
         let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
         let loader = Self.shellEnvironmentLoader(
             runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory
@@ -63,7 +70,7 @@ final class AppEnvironment {
                 environmentLoader: loader,
                 services: services,
                 terminal: TerminalTabsViewModel(
-                    loader: loader, sessionProvider: sessionProvider, settings: store,
+                    loader: loader, sessionProvider: sessionProvider, appearance: appearance,
                     projectRoot: project.url, logger: logger
                 )
             )
@@ -85,6 +92,12 @@ final class AppEnvironment {
         // Composition root: the only place in the app that touches the process-wide defaults database.
         // Everything else receives it through the injected `SettingsStore`.
         return UserDefaultsSettingsStore(defaults: UserDefaults.standard, logger: logger)
+    }
+
+    /// Sets `NSApp.appearance`, except under tests: the hosted test app keeps the host's appearance (tests set the
+    /// appearance of their own windows).
+    private static func appearanceApplier(isUnderTest: Bool) -> any AppAppearanceApplying {
+        isUnderTest ? InertAppearanceApplier() : AppKitAppearanceApplier()
     }
 
     /// The real login-shell environment loader. Only the shell path and failure reasons are logged, never values.

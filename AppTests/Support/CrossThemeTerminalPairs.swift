@@ -2,16 +2,17 @@ import AppKit
 @testable import Kite
 
 /// The app chrome drawn on the terminal surface when the terminal theme differs from the app theme: the app theme's
-/// text colours on the terminal theme's `TerminalBackground`. Measured for every (app theme, terminal theme) pair so
-/// Round B can decide whether the surround follows the terminal theme; NOT asserted for cross pairs (a failing cross
-/// pair is reported, not hidden). Where the two themes are the same, the pairs equal asserted `UIContrastPairs`.
+/// text colours on the terminal theme's `TerminalBackground`. The terminal panel's surround follows the terminal
+/// theme (`TerminalPanelView`) while this chrome keeps the app theme, so every (app theme, terminal theme) pair is
+/// shipped and asserted (`UIContrastGuardTests`). Where the two themes are the same, the pairs equal asserted
+/// `UIContrastPairs`.
 ///
 /// Sources (views): `TerminalEmptyStateView` / `TerminalErrorView` (`EmptyStateView`: label title, secondary
 /// message and glyph), `TerminalLoadingView` (secondary), `TerminalExitBarView` (secondary on the bar material over
 /// the terminal surface, measured as on the surface, as the asserted guard does), `TerminalFallbackNoticeView`
 /// (label on `NoticeBackground`, secondary glyph). The active tab title is drawn on `TabStripBackground` in the
 /// current views (`TerminalTabBarView`); it is measured on the terminal surface too, as the design merges the active
-/// tab into that surface (`Palette.terminalBackground`).
+/// tab into that surface (`Palette.terminalBackground` of the terminal theme).
 @MainActor
 enum CrossThemeTerminalPairs {
     typealias Surface = UIContrastBackdrops

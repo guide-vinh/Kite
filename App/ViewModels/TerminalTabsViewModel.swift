@@ -9,6 +9,9 @@ import os
 /// Waits for the app's login-shell environment (`ShellEnvironmentLoader`), then opens the first tab once.
 /// Every session runs the login shell in the project root with that environment. Sessions belong to their tab;
 /// switching tabs never recreates a session or its view.
+///
+/// Observes the shared `AppearanceSettingsViewModel`: a change of the terminal theme (or of the app theme it matches)
+/// or of the terminal font is applied to every open session of every window, without recreating any view.
 @MainActor
 @Observable
 final class TerminalTabsViewModel {
@@ -22,23 +25,38 @@ final class TerminalTabsViewModel {
     @ObservationIgnored private let loader: ShellEnvironmentLoader
     @ObservationIgnored private let sessionProvider: any TerminalSessionProvider
     @ObservationIgnored private let configurationFactory: TerminalConfigurationFactory
+    @ObservationIgnored private let appearance: AppearanceSettingsViewModel
     @ObservationIgnored private let logger: Logger
     @ObservationIgnored private var didOpenFirstTab = false
     @ObservationIgnored private var isClosed = false
     /// The colors for the current appearance, set by the panel; new sessions start with them.
     @ObservationIgnored private(set) var theme: TerminalTheme?
+    /// Whether the panel is drawn dark; `nil` until the panel reports its appearance.
+    @ObservationIgnored private var isDark: Bool?
+    /// The font the open sessions use (set at init from the settings, then on every change).
+    @ObservationIgnored private var fontName: String
+    @ObservationIgnored private var fontSize: Double
 
     init(
         loader: ShellEnvironmentLoader,
         sessionProvider: any TerminalSessionProvider,
-        settings: any SettingsStore,
+        appearance: AppearanceSettingsViewModel,
         projectRoot: URL,
         logger: Logger
     ) {
         self.loader = loader
         self.sessionProvider = sessionProvider
-        configurationFactory = TerminalConfigurationFactory(settings: settings, projectRoot: projectRoot)
+        self.appearance = appearance
+        configurationFactory = TerminalConfigurationFactory(appearance: appearance, projectRoot: projectRoot)
         self.logger = logger
+        fontName = appearance.resolvedTerminalFontName
+        fontSize = appearance.terminalFontSize
+        observeAppearanceSettings()
+    }
+
+    /// The theme of the terminal palette and of the surface around it (observable through the settings model).
+    var terminalThemeID: ThemeID {
+        appearance.effectiveTerminalTheme
     }
 
     /// The resolved environment, or `nil` while it is still loading.
@@ -150,6 +168,13 @@ final class TerminalTabsViewModel {
         }
     }
 
+    /// The panel's light/dark appearance (on first appearance and on every change): applies the terminal theme's
+    /// palette for it.
+    func applyAppearance(isDark: Bool) {
+        self.isDark = isDark
+        applyTerminalTheme()
+    }
+
     func dismissFallbackNotice() {
         isFallbackNoticeDismissed = true
     }
@@ -201,6 +226,52 @@ final class TerminalTabsViewModel {
         } catch {
             logger.error("Terminal session failed to start: \(error.localizedDescription, privacy: .private)")
             tab.fail(with: .start(error))
+        }
+    }
+
+    /// Applies the effective terminal theme for the panel's appearance; nothing before the panel reported it.
+    private func applyTerminalTheme() {
+        guard let isDark else {
+            return
+        }
+        let name: NSAppearance.Name = isDark ? .darkAqua : .aqua
+        guard let nsAppearance = NSAppearance(named: name) else {
+            return // Aqua and Dark Aqua always exist; nothing to apply otherwise.
+        }
+        apply(theme: KiteTheme.terminalTheme(for: appearance.effectiveTerminalTheme, appearance: nsAppearance))
+    }
+
+    /// Applies the settings' terminal font to every open session when it changed.
+    private func applyTerminalFont() {
+        let name = appearance.resolvedTerminalFontName
+        let size = appearance.terminalFontSize
+        guard name != fontName || size != fontSize else {
+            return
+        }
+        fontName = name
+        fontSize = size
+        for tab in tabs {
+            tab.session?.apply(fontName: name, size: size)
+        }
+    }
+
+    /// Re-applies the terminal theme and font after every change of the values they come from. Observation fires
+    /// before the change is stored, so the work runs in a main-actor task that reads the new values, then observes
+    /// again. Stops once the workspace is closed (or this view model is gone).
+    private func observeAppearanceSettings() {
+        withObservationTracking {
+            _ = appearance.effectiveTerminalTheme
+            _ = appearance.resolvedTerminalFontName
+            _ = appearance.terminalFontSize
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, !isClosed else {
+                    return
+                }
+                applyTerminalTheme()
+                applyTerminalFont()
+                observeAppearanceSettings()
+            }
         }
     }
 

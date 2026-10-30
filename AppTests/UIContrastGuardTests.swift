@@ -33,7 +33,7 @@ struct UIContrastGuardTests {
     }
 
     /// The chrome on the terminal surface passes when the terminal theme is the app theme (the shipped default,
-    /// "Match app theme"). Cross-theme combinations are measured only (`writeMeasuredTables`).
+    /// "Match app theme").
     @Test(arguments: ContrastScope.all)
     func terminalSurfaceChromePassesWhenTheTerminalMatchesTheApp(scope: ContrastScope) throws {
         for pair in CrossThemeTerminalPairs.all {
@@ -42,10 +42,18 @@ struct UIContrastGuardTests {
         }
     }
 
-    @Test func crossThemeMeasurementCoversEveryCombination() throws {
-        let count = try CrossThemeTerminalPairs.measureAll().count
+    /// The terminal surround follows the terminal theme while the chrome on it keeps the app theme, so every
+    /// (app theme, terminal theme, appearance) combination is shipped: each pair is asserted at its threshold.
+    @Test func everyCrossThemeTerminalSurfacePairMeetsItsThreshold() throws {
+        let measurements = try CrossThemeTerminalPairs.measureAll()
         let themes = ThemeID.allCases.count
-        #expect(count == themes * themes * 2 * CrossThemeTerminalPairs.all.count)
+        #expect(measurements.count == themes * themes * 2 * CrossThemeTerminalPairs.all.count)
+        for measurement in measurements {
+            #expect(
+                measurement.passes,
+                "\(measurement.pair) [\(measurement.app) on \(measurement.terminal)]: \(measurement.ratio)"
+            )
+        }
     }
 
     /// Opt-in (`KITE_SNAPSHOT_DIR`): writes one measured table per theme, the minima and the cross-theme table.
