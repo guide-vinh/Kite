@@ -12,9 +12,11 @@ import os
 /// (NFR-SEC-03); a root that itself lies in such a folder finds nothing.
 ///
 /// The pattern and highlight follow `GitGrepPattern` (Unicode case-insensitive literals are rewritten). Highlights
-/// are computed by `LineMatchLocator` (ICU) and fall back to git's `--column` when ICU finds nothing. Globs are
-/// filtered after the search. stdout is bounded by `GitKitLimits.grepMaxOutputBytes`: on reaching it git is
-/// stopped, the incomplete last record dropped and the result marked truncated. Logs only counts and durations.
+/// are computed by `LineMatchLocator` (ICU) and fall back to git's `--column` when ICU finds nothing. Globs go to
+/// git as pathspecs where git matches them exactly or as a superset (`GitGrepPathspecs.globs`), so files they reject
+/// do not fill the output budget; `GlobFilter` still filters the records afterwards and decides the result.
+/// stdout is bounded by `GitKitLimits.grepMaxOutputBytes`: on reaching it git is stopped, the incomplete last record
+/// dropped and the result marked truncated. Logs only counts and durations.
 public struct GitGrepContentSearcher: ContentSearching {
     static let subcommand = "grep"
     static let baseArguments = [
@@ -76,6 +78,7 @@ public struct GitGrepContentSearcher: ContentSearching {
         let pattern = GitGrepPattern(query)
         return arguments + pattern.options + [patternOption, pattern.pattern, endOfOptions]
             + GitGrepPathspecs.excludes(includeHidden: query.includeHidden)
+            + GitGrepPathspecs.globs(GlobFilter(includes: query.includeGlobs, excludes: query.excludeGlobs))
     }
 
     /// The parsed records and whether stdout was cut at `maxOutputBytes`.
