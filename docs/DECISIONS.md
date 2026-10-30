@@ -395,3 +395,7 @@ Format: date — decision — reason. Newest last.
 ## 2026-10-30 — Scope added by the user: search
 - **Decision (user):** Quick Open (⌘P) finds files and folders by name with fuzzy matching. Find in Files (⇧⌘F) searches file contents across the project and opens results at the right line. This reverses the "search" item in the PROMPT-phase1 Scope OUT list (line 37).
 - **Supervisor choices:** content search uses the git CLI that is already required (`git grep`, with a FileManager walk as the fallback in non-repo folders); there are no new dependencies. Results open in the editor tabs from step 18.
+
+## 2026-10-30 — User decisions on step-17 open items
+- **F10c:** before closing a terminal tab or window, or quitting, ask for confirmation when a process other than the idle login shell is running in a terminal (for example `claude` or `npm run dev`), as Terminal.app does. An idle shell closes without asking. This amends FR-TERM-06.
+- **F8:** rewrite `TerminalEnvironmentMatchTests` so it does not depend on the developer's login shell (a fake shell with a temporary rc file), and keep it in `make test`.
