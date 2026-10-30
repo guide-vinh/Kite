@@ -86,6 +86,23 @@
         }
       }
     },
+    "detail.modified.dayTime" : {
+      "comment" : "Get Info modification date for today or yesterday. %1$@ is the day name (Today, Yesterday), %2$@ the time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ at %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lúc %2$@"
+          }
+        }
+      }
+    },
     "detail.size" : {
       "comment" : "File details label before the file size.",
       "localizations" : {

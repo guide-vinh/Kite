@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The Welcome screen's recent projects column: the uppercase "Recent Projects" header over 52 pt rows, or
 /// "No recent projects". The group is vertically centred in the column and scrolls only when it does not fit. The
-/// hovered (else the first) available row sits on the card fill (`RecentRowHighlight`). Each row has a
+/// hovered (else the first) available row sits on the card fill with a trailing chevron (`RecentRowHighlight`). Each
+/// row has a
 /// "Remove from Recent Projects" context menu.
 struct RecentProjectsListView: View {
     let items: [RecentProjectItem]
@@ -45,7 +46,7 @@ struct RecentProjectsListView: View {
         let highlighted = RecentRowHighlight.highlightedID(in: items, hovered: hoveredID)
         return VStack(spacing: 0) {
             ForEach(items) { item in
-                RecentProjectRowView(item: item, icons: icons) {
+                RecentProjectRowView(item: item, icons: icons, isHighlighted: item.id == highlighted) {
                     onOpen(item)
                 }
                 .padding(.horizontal, Layout.spacingMedium)
