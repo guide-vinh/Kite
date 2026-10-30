@@ -103,23 +103,6 @@
         }
       }
     },
-    "fileInfo.error.unreadable" : {
-      "comment" : "Error when a selected file's details cannot be read. %@ is the path.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The details of “%@” could not be read."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không thể đọc thông tin của “%@”."
-          }
-        }
-      }
-    },
     "git.aheadBehind" : {
       "comment" : "Commits ahead and behind the upstream branch. First %lld: ahead, second %lld: behind.",
       "localizations" : {

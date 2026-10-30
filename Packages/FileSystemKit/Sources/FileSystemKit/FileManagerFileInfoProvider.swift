@@ -1,13 +1,16 @@
+import CoreKit
 import Foundation
 
-/// `FileInfoProviding` backed by `URL` resource values. Disk access runs off the main actor (`@concurrent`).
-struct FileManagerFileInfoProvider: FileInfoProviding {
+/// `FileInfoProviding` backed by `URL` resource values. Disk access runs off the caller's actor (`@concurrent`).
+public struct FileManagerFileInfoProvider: FileInfoProviding {
     private static let keys: Set<URLResourceKey> = [
         .fileSizeKey, .contentModificationDateKey, .isDirectoryKey, .isPackageKey, .isSymbolicLinkKey,
     ]
 
+    public init() {}
+
     @concurrent
-    func info(for url: URL) async throws(FileInfoError) -> FileInfo {
+    public func info(for url: URL) async throws(FileInfoError) -> FileInfo {
         let values: URLResourceValues
         do {
             values = try url.resourceValues(forKeys: Self.keys)

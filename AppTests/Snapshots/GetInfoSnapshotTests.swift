@@ -1,4 +1,5 @@
 import AppKit
+import CoreKit
 @testable import Kite
 import SwiftUI
 import Testing
