@@ -171,4 +171,56 @@ struct QuickOpenViewModelTests {
         await harness.viewModel.searchTask?.value
         #expect(harness.viewModel.rows.map(\.relativePath) == ["zz.txt"])
     }
+
+    // MARK: Index failure (step 24 B5)
+
+    private static let failure = SearchError.git(.commandFailed(exitCode: 128))
+
+    @Test func aFailedBuildShowsItsErrorInsteadOfIndexingAndTheNextPresentRebuilds() async {
+        let harness = await Harness(ready: false)
+        await harness.index.failRebuilds(with: Self.failure)
+        await harness.controller.rebuild(options: FileIndexOptions(includeHidden: true)).value
+        harness.viewModel.present() // Retries at once; the fake still fails.
+        await harness.controller.waitUntilIdle()
+        await type("zz", into: harness.viewModel)
+        #expect(!harness.viewModel.isIndexing, "a failed build is not shown as Indexing… forever")
+        #expect(harness.viewModel.indexFailure == Self.failure)
+        #expect(!harness.viewModel.showsNoMatches)
+        #expect(await harness.index.rebuilds.count == 2, "the present right after the failure retried once")
+
+        await harness.index.failRebuilds(with: nil)
+        await harness.index.setResults([Self.match("zz.txt", offsets: [0, 1])], for: "zz")
+        harness.viewModel.dismiss()
+        harness.viewModel.present()
+        await harness.controller.waitUntilIdle()
+        #expect(await harness.index.rebuilds == Array(repeating: FileIndexOptions(includeHidden: true), count: 3))
+        #expect(harness.viewModel.indexFailure == nil)
+        await type("zz", into: harness.viewModel)
+        #expect(harness.viewModel.rows.map(\.relativePath) == ["zz.txt"])
+    }
+
+    @Test func presentDoesNotRebuildAHealthyIndex() async {
+        let harness = await Harness()
+        harness.viewModel.present()
+        await harness.controller.waitUntilIdle()
+        #expect(await harness.index.rebuilds.count == 1)
+        #expect(harness.controller.failure == nil)
+    }
+
+    @Test func aCancelledBuildIsNotAFailure() async {
+        let harness = await Harness(ready: false)
+        await harness.index.failRebuilds(with: .cancelled)
+        await harness.controller.rebuild(options: FileIndexOptions()).value
+        #expect(harness.viewModel.indexFailure == nil)
+        #expect(harness.viewModel.isIndexing)
+    }
+
+    @Test func indexFailureMessageReadsInBothLanguages() throws {
+        let en = try LocalizationBundle.bundle(for: "en")
+        let vi = try LocalizationBundle.bundle(for: "vi")
+        #expect(SearchText.quickOpenIndexFailed(reason: "Git failed.", bundle: en)
+            == "Couldn't list the project's files. Git failed. Open Quick Open again to retry.")
+        #expect(SearchText.quickOpenIndexFailed(reason: "Git lỗi.", bundle: vi)
+            == "Không thể liệt kê các tệp của dự án. Git lỗi. Mở lại Quick Open để thử lại.")
+    }
 }

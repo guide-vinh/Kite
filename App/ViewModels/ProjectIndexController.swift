@@ -8,13 +8,16 @@ import os
 /// The workspace installs the index once the tree's first listing is done and git is known, then asks for rebuilds
 /// (start, a tree toggle change) and forwards every file system event. Every rebuild and update runs in a `.utility`
 /// task, one after another in request order, so the main actor only awaits; failures go to the window's error
-/// banner. Quick Open reads `isReady` ("Indexing…" until the first rebuild finished) and `revision` (bumped after
-/// each rebuild or update, so a shown query is searched again).
+/// banner. Quick Open reads `isReady` ("Indexing…" until the first rebuild finished), `failure` (the latest rebuild
+/// failed: its error instead of "Indexing…", and `retryIfFailed()` when the card is shown again) and `revision`
+/// (bumped after each rebuild or update, so a shown query is searched again).
 @MainActor
 @Observable
 final class ProjectIndexController {
     /// A rebuild finished successfully at least once.
     private(set) var isReady = false
+    /// The error of the latest rebuild when it failed (not cancelled); cleared when a rebuild is requested.
+    private(set) var failure: SearchError?
     /// Bumped after every finished rebuild or update.
     private(set) var revision = 0
 
@@ -53,11 +56,24 @@ final class ProjectIndexController {
     @discardableResult
     func rebuild(options: FileIndexOptions) -> Task<Void, Never> {
         self.options = options
+        failure = nil
         return enqueue { [root] index throws(SearchError) in
             try await index.rebuild(root: root, options: options)
         } succeeded: { [weak self] in
             self?.isReady = true
+        } failed: { [weak self] error in
+            self?.failure = error
         }
+    }
+
+    /// Rebuilds with the latest options if the latest rebuild failed (Quick Open shown again); otherwise does
+    /// nothing and returns `nil`. Returns the task (awaited by tests).
+    @discardableResult
+    func retryIfFailed() -> Task<Void, Never>? {
+        guard failure != nil, let options else {
+            return nil
+        }
+        return rebuild(options: options)
     }
 
     /// Forwards a file system event to the index (after the queued work). Returns the task (awaited by tests).
@@ -65,7 +81,7 @@ final class ProjectIndexController {
     func apply(_ event: FileChangeEvent) -> Task<Void, Never> {
         enqueue { index throws(SearchError) in
             try await index.apply(event)
-        } succeeded: {}
+        } succeeded: {} failed: { _ in }
     }
 
     /// The best `limit` entries for `query`; none before an index is installed.
@@ -86,7 +102,8 @@ final class ProjectIndexController {
 
     private func enqueue(
         _ work: @escaping @Sendable (any FileIndexing) async throws(SearchError) -> Void,
-        succeeded: @escaping @MainActor () -> Void
+        succeeded: @escaping @MainActor () -> Void,
+        failed: @escaping @MainActor (SearchError) -> Void
     ) -> Task<Void, Never> {
         guard let index else { return Task {} }
         let previous = lastWork
@@ -97,7 +114,7 @@ final class ProjectIndexController {
                 succeeded()
                 self?.finished()
             } catch {
-                self?.failed(error)
+                self?.failed(error, then: failed)
             }
         }
         lastWork = task
@@ -109,11 +126,12 @@ final class ProjectIndexController {
         onChange?()
     }
 
-    private func failed(_ error: SearchError) {
+    private func failed(_ error: SearchError, then record: @MainActor (SearchError) -> Void) {
         if case .cancelled = error {
             return // A newer rebuild replaced it; nothing to report.
         }
         logger.error("Quick Open index update failed")
         errors.report(error)
+        record(error)
     }
 }

@@ -379,6 +379,24 @@
         }
       }
     },
+    "quickOpen.indexFailed" : {
+      "comment" : "Quick Open when the project's file list could not be built. %@ is the error's own message (a sentence).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't list the project's files. %@ Open Quick Open again to retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể liệt kê các tệp của dự án. %@ Mở lại Quick Open để thử lại."
+          }
+        }
+      }
+    },
     "quickOpen.indexing" : {
       "comment" : "Quick Open while the project's file list is being built.",
       "extractionState" : "manual",

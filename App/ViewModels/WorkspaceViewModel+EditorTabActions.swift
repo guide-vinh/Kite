@@ -17,14 +17,25 @@ extension WorkspaceViewModel {
     /// Opens `url` like a single click (a permanent tab, or the preview tab when that setting is on; or activates its
     /// tab), selects `length` characters at the 1-based `line` and
     /// `column` (counted in characters; clamped) and scrolls them into view. Moves the tree / Changes selection to
-    /// the file like a click. Entry point for search results. Returns the task (awaited by tests).
+    /// the file like a click. Entry point for search results. If a newer selection (a tree or Changes click, another
+    /// result, a tab activation) happened while the file was opening, the position is dropped: nothing more is
+    /// opened or selected, so the newer selection keeps the main area. Returns the task (awaited by tests).
     @discardableResult
     func open(url: URL, line: Int, column: Int, length: Int = 0) -> Task<Void, Never> {
         let selecting = select(url)
-        return Task { [editorTabs] in
+        return Task { [weak self] in
             await selecting.value
+            guard let self, isLatestSelection(selecting, of: url) else {
+                return
+            }
             await editorTabs.open(url, line: line, column: column, length: length)
         }
+    }
+
+    /// Whether `task` (a `select(url)`) is still the latest selection: no later `select(_:)` and no tab of another
+    /// file activated since.
+    private func isLatestSelection(_ task: Task<Void, Never>, of url: URL) -> Bool {
+        lastSelectTask == task && selection?.standardizedFileURL == url.standardizedFileURL
     }
 
     /// The context menu of tab `tab`.

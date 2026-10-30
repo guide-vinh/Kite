@@ -13,6 +13,9 @@ struct ProjectWindowObserver: NSViewRepresentable {
     /// Asked before the window closes with `close`, the action that closes it once the user confirmed; returns
     /// `false` to keep the window open.
     var shouldClose: (@MainActor (_ close: @escaping @MainActor () -> Void) -> Bool)?
+    /// Receives the action that brings the hosting window forward (`ProjectWindowObserverView.bringWindowForward()`),
+    /// e.g. to store it as the workspace's `windowActivator`.
+    var installWindowActivator: (@MainActor (_ activate: @escaping @MainActor () -> Void) -> Void)?
 
     func makeNSView(context _: Context) -> ProjectWindowObserverView {
         let view = ProjectWindowObserverView()
@@ -31,6 +34,9 @@ struct ProjectWindowObserver: NSViewRepresentable {
 
     private func configure(_ view: ProjectWindowObserverView) {
         view.onWillClose = onWillClose
+        installWindowActivator? { [weak view] in
+            view?.bringWindowForward()
+        }
         view.isDocumentEdited = isDocumentEdited
         if view.closesWindow != closesWindow {
             view.closesWindow = closesWindow

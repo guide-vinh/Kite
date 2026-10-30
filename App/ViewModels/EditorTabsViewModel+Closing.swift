@@ -62,6 +62,14 @@ extension EditorTabsViewModel {
         await closeGroup(Array(tabs[(index + 1)...]))
     }
 
+    /// The dirty tabs with their edit counts (`EditorBuffer.changeCount`). It changes when a tab becomes dirty or a
+    /// dirty tab is edited again, so the quit flow can tell whether a window was edited after its question.
+    var unsavedEdits: [UUID: Int] {
+        Dictionary(uniqueKeysWithValues: tabs.filter(\.isDirty).map { tab in
+            (tab.id, tab.editor.document?.buffer.changeCount ?? 0)
+        })
+    }
+
     /// The window is closing or the app quitting: asks once about every dirty tab. Returns whether closing may go
     /// on (no dirty tab, Don't Save, or every save succeeded).
     func confirmClosingAll(_ reason: UnsavedChangesPrompt.Reason) async -> Bool {

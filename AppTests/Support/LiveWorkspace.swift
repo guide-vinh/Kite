@@ -14,39 +14,9 @@ struct LiveWorkspace {
     let store = FakeSettingsStore()
 
     init(repository: TemporaryGitRepository, loggerFactory: LoggerFactory, watcher: (any FileWatcher)? = nil) {
-        let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
-        let locator = PathExecutableLocator()
-        let services = WorkspaceServices(
-            lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
-            watcher: watcher ?? FSEventsFileWatcher(loggerFactory: loggerFactory),
-            fileInfo: FileManagerFileInfoProvider(),
-            textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
-            fileIcons: FakeFileIconProvider(),
-            settings: store,
-            fileActions: FileActionServices(
-                fileOperations: FileManagerFileOperator(loggerFactory: loggerFactory),
-                revealer: FakeFileRevealer(),
-                opener: FakeDefaultAppOpener(),
-                pasteboard: FakePasteboardWriter()
-            ),
-            search: Self.searchServices(loggerFactory: loggerFactory),
-            makeGitServices: { environment in
-                GitServices(
-                    status: CLIGitService(
-                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
-                    ),
-                    ignore: CLIIgnoreChecker(
-                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
-                    ),
-                    contentSearch: GitGrepContentSearcher(
-                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
-                    ),
-                    fileEnumerator: GitLsFilesEnumerator(
-                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
-                    )
-                )
-            },
-            logger: loggerFactory.logger(for: .app)
+        let services = Self.services(
+            store: store, loggerFactory: loggerFactory,
+            watcher: watcher ?? FSEventsFileWatcher(loggerFactory: loggerFactory)
         )
         let loader = ShellEnvironmentLoader(provider: FakeShellEnvironmentProvider(environment: repository.environment))
         workspace = WorkspaceViewModel(
@@ -58,6 +28,53 @@ struct LiveWorkspace {
                 loader: loader, sessionProvider: FakeTerminalSessionProvider(),
                 appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
                 projectRoot: repository.root, logger: loggerFactory.logger(for: .app)
+            )
+        )
+    }
+
+    /// The real services over `store`, with `watcher`.
+    static func services(
+        store: FakeSettingsStore,
+        loggerFactory: LoggerFactory,
+        watcher: any FileWatcher
+    ) -> WorkspaceServices {
+        WorkspaceServices(
+            lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
+            watcher: watcher,
+            fileInfo: FileManagerFileInfoProvider(),
+            textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
+            fileIcons: FakeFileIconProvider(),
+            settings: store,
+            fileActions: FileActionServices(
+                fileOperations: FileManagerFileOperator(loggerFactory: loggerFactory),
+                revealer: FakeFileRevealer(),
+                opener: FakeDefaultAppOpener(),
+                pasteboard: FakePasteboardWriter()
+            ),
+            search: searchServices(loggerFactory: loggerFactory),
+            makeGitServices: { environment in
+                gitServices(environment: environment, loggerFactory: loggerFactory)
+            },
+            logger: loggerFactory.logger(for: .app)
+        )
+    }
+
+    /// The real git CLI services in `environment`.
+    nonisolated static func gitServices(environment: ShellEnvironment, loggerFactory: LoggerFactory) -> GitServices {
+        let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
+        let locator = PathExecutableLocator()
+        return GitServices(
+            status: CLIGitService(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            ignore: CLIIgnoreChecker(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            contentSearch: GitGrepContentSearcher(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            fileEnumerator: GitLsFilesEnumerator(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
             )
         )
     }

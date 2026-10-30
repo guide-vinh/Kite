@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// Quick Open's card at the top centre of the project window (Xcode's Open Quickly): the query field, then the
-/// results (at most `Layout.quickOpenVisibleRows` visible, the list scrolls to the selection), or "Indexing…" /
-/// "No matches". A faint scrim covers the window's whole content, the title-bar row included; a click on it dismisses
-/// the card (`QuickOpenScrim`, an AppKit view, so a click in the row is not taken as a window drag). Colours come from
-/// the theme's palette.
+/// results (at most `Layout.quickOpenVisibleRows` visible, the list scrolls to the selection), or the index error /
+/// "Indexing…" / "No matches". A faint scrim covers the window's whole content, the title-bar row included; a click on
+/// it dismisses the card (`QuickOpenScrim`, an AppKit view, so a click in the row is not taken as a window drag).
+/// Colours come from the theme's palette.
 struct QuickOpenOverlay: View {
     let viewModel: QuickOpenViewModel
     let icons: FileIconStore
@@ -88,8 +88,12 @@ struct QuickOpenOverlay: View {
         }
     }
 
-    /// "Indexing…" until the index is built; "No matches" for a query that found nothing.
+    /// The index error when it could not be built; "Indexing…" until it is built; "No matches" for a query that found
+    /// nothing.
     private var message: String? {
+        if !viewModel.isQueryEmpty, let failure = viewModel.indexFailure {
+            return SearchText.quickOpenIndexFailed(reason: failure.localizedDescription)
+        }
         if !viewModel.isQueryEmpty, viewModel.isIndexing {
             return String(localized: "quickOpen.indexing", table: "Search")
         }

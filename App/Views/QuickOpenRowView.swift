@@ -17,41 +17,53 @@ struct QuickOpenRowView: View {
                 store: icons,
                 isOnSelection: isSelected
             )
-            Text(HighlightedText.attributed(
-                row.name,
-                utf16Ranges: row.nameHighlights,
-                highlight: highlight(Typography.body)
-            ))
-            .font(Typography.body)
-            .foregroundStyle(isSelected ? palette.onSelection : palette.label)
-            .lineLimit(1)
-            .truncationMode(.tail)
-            .layoutPriority(1)
+            nameText
             if !row.folder.isEmpty {
-                Text(HighlightedText.attributed(
-                    row.folder, utf16Ranges: row.folderHighlights, highlight: highlight(Typography.callout)
-                ))
-                .font(Typography.callout)
-                .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
-                .lineLimit(1)
-                .truncationMode(.head)
+                folderText
             }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Layout.spacingLarge)
         .frame(height: Layout.quickOpenRowHeight)
         .background {
-            if isSelected {
-                RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
-                    .fill(palette.selectionFill)
-                    .padding(.horizontal, Layout.spacingXSmall)
-            }
+            selectionBackground
         }
         .contentShape(Rectangle())
         .help(Text(verbatim: row.relativePath))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: SearchText.quickOpenRowLabel(row)))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var nameText: some View {
+        Text(HighlightedText.attributed(
+            row.name,
+            utf16Ranges: row.nameHighlights,
+            highlight: highlight(Typography.body)
+        ))
+        .font(Typography.body)
+        .foregroundStyle(isSelected ? palette.onSelection : palette.label)
+        .lineLimit(1)
+        .truncationMode(.tail)
+        .layoutPriority(1)
+    }
+
+    private var folderText: some View {
+        Text(HighlightedText.attributed(
+            row.folder, utf16Ranges: row.folderHighlights, highlight: highlight(Typography.callout)
+        ))
+        .font(Typography.callout)
+        .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
+        .lineLimit(1)
+        .truncationMode(.head)
+    }
+
+    @ViewBuilder private var selectionBackground: some View {
+        if isSelected {
+            RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
+                .fill(palette.selectionFill)
+                .padding(.horizontal, Layout.spacingXSmall)
+        }
     }
 
     private func highlight(_ font: Font) -> AttributeContainer {

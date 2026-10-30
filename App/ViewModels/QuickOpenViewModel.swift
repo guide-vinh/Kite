@@ -9,7 +9,10 @@ import Observation
 /// editor tabs in strip order ([design choice] the tab model does not record activation order). ↑/↓ clamp at the
 /// first and last row ([design choice] Xcode's Open Quickly does not wrap either). Return or a click confirms: a file
 /// opens like a tree click (`onOpenFile`, the workspace's `select(_:)`), a folder is revealed and selected in the
-/// tree on the Files tab (`onRevealFolder`). Esc or a click outside dismisses.
+/// tree on the Files tab (`onRevealFolder`). Esc or a click outside dismisses. When the index could not be built the
+/// card shows the error instead of "Indexing…" (`indexFailure`), and showing the card again rebuilds it ([design
+/// choice] retry on the next ⌘P rather than a Retry button: no extra control in the card, and the user's next
+/// attempt is the natural moment to try again).
 @MainActor
 @Observable
 final class QuickOpenViewModel {
@@ -43,14 +46,19 @@ final class QuickOpenViewModel {
         self.index = index
     }
 
-    /// "Indexing…": the index has not finished its first build.
+    /// "Indexing…": the index has not finished its first build, and the latest build did not fail.
     var isIndexing: Bool {
-        !index.isReady
+        !index.isReady && index.failure == nil
+    }
+
+    /// The latest index build failed: the card shows this error (a readable message) instead of results.
+    var indexFailure: SearchError? {
+        index.failure
     }
 
     /// "No matches": the index is ready, the query is not empty and its search found nothing.
     var showsNoMatches: Bool {
-        index.isReady && !isQueryEmpty && resultQuery == query && rows.isEmpty
+        index.isReady && indexFailure == nil && !isQueryEmpty && resultQuery == query && rows.isEmpty
     }
 
     /// Whether the rows are the open editor tabs (empty query).
@@ -62,10 +70,11 @@ final class QuickOpenViewModel {
         rows.indices.contains(selectedIndex) ? rows[selectedIndex] : nil
     }
 
-    /// Shows the card with an empty query (the open tabs).
+    /// Shows the card with an empty query (the open tabs). If the latest index build failed, it is rebuilt.
     func present() {
         query = ""
         isPresented = true
+        index.retryIfFailed()
         search()
     }
 

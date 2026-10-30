@@ -23,6 +23,15 @@ enum SearchText {
         )
     }
 
+    /// Quick Open when the project's file list could not be built: "Couldn't list the project's files. <reason> …".
+    static func quickOpenIndexFailed(reason: String, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        String(
+            localized: "quickOpen.indexFailed",
+            defaultValue: "Couldn't list the project's files. \(reason) Open Quick Open again to retry.",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+
     /// VoiceOver label of a result line: "Line 12: let x = 1".
     static func lineLabel(line: Int, text: String, bundle: Bundle = .main, locale: Locale = .current) -> String {
         let number = String(line) // A line number, not a count: no grouping separators.
