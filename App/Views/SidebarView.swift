@@ -18,11 +18,15 @@ struct SidebarView: View {
             case .files:
                 FileTreeView(
                     viewModel: viewModel.tree, selection: selection, icons: viewModel.icons, actions: viewModel.actions
-                )
+                ) { url in
+                    viewModel.openPermanently(url)
+                }
             case .changes:
                 GitPanelView(
                     viewModel: viewModel.git, icons: viewModel.icons, actions: viewModel.actions, selection: selection
-                )
+                ) { url in
+                    viewModel.openPermanently(url)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

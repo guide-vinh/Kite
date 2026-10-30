@@ -271,6 +271,42 @@
         }
       }
     },
+    "editor.menu.nextTab" : {
+      "comment" : "Window menu item: activates the next editor tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Next Tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện tab tiếp theo"
+          }
+        }
+      }
+    },
+    "editor.menu.previousTab" : {
+      "comment" : "Window menu item: activates the previous editor tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Previous Tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện tab trước"
+          }
+        }
+      }
+    },
     "editor.menu.save" : {
       "comment" : "File menu item that saves the file open in the editor.",
       "extractionState" : "manual",
@@ -411,6 +447,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lớn hơn %@ — không hiển thị trong trình soạn thảo"
+          }
+        }
+      }
+    },
+    "editor.tab.accessibility.edited" : {
+      "comment" : "VoiceOver label of an editor tab with unsaved changes. %@ is the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, edited"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, đã sửa"
+          }
+        }
+      }
+    },
+    "editor.tab.accessibility.preview" : {
+      "comment" : "VoiceOver label of the preview editor tab. %@ is the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, preview"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, xem trước"
+          }
+        }
+      }
+    },
+    "editor.tab.menu.close" : {
+      "comment" : "Editor tab context menu item (and the tab's close button tooltip): closes the tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "editor.tab.menu.closeOthers" : {
+      "comment" : "Editor tab context menu item: closes every other editor tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Others"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng các tab khác"
+          }
+        }
+      }
+    },
+    "editor.tab.menu.closeToTheRight" : {
+      "comment" : "Editor tab context menu item: closes the tabs after this one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Tabs to the Right"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng các tab bên phải"
+          }
+        }
+      }
+    },
+    "editor.tab.menu.keepOpen" : {
+      "comment" : "Editor tab context menu item for the preview tab: makes it a permanent tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Open"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giữ mở"
+          }
+        }
+      }
+    },
+    "editor.tab.menu.revealInFileTree" : {
+      "comment" : "Editor tab context menu item: shows and selects the file in the sidebar's file tree.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reveal in File Tree"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện trong cây tệp"
+          }
+        }
+      }
+    },
+    "editor.tabs.label" : {
+      "comment" : "VoiceOver label of the editor tab strip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor tabs"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các tab trình soạn thảo"
           }
         }
       }

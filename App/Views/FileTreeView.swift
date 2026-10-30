@@ -7,11 +7,18 @@ import SwiftUI
 /// Right-click opens the file context menu: on a row for that item, on the empty area for the project root. Return
 /// renames the selected row (handled here, only while the list has focus); ⌘⌫ is the File menu's Move to Trash,
 /// fed by `\.fileTreeActions`, which is published only while the list has focus.
+///
+/// A single click selects the row (the file opens in the preview tab); a double click on a file row opens it in a
+/// permanent tab (`onOpenPermanently`). The double click is a pointer gesture (`TapGesture(count: 2)`), so Return
+/// stays Rename (`contextMenu(forSelectionType:primaryAction:)` is not used: its primary action can also fire on
+/// Return).
 struct FileTreeView: View {
     let viewModel: FileTreeViewModel
     let selection: Binding<URL?>
     let icons: FileIconStore
     let actions: FileTreeActionsViewModel
+    /// A double click on a file row: open it in a permanent editor tab (a single click selects = preview tab).
+    let onOpenPermanently: (URL) -> Void
 
     @FocusState private var isListFocused: Bool
     @Environment(\.controlActiveState) private var controlActiveState
@@ -43,6 +50,11 @@ struct FileTreeView: View {
                 }
                 .environment(\.backgroundProminence, style.prominence)
                 .tag(row.id)
+                .simultaneousGesture(TapGesture(count: 2).onEnded {
+                    if !row.node.isExpandable {
+                        onOpenPermanently(row.node.url)
+                    }
+                })
                 .listRowInsets(Layout.sidebarRowInsets)
                 .listRowBackground(SelectionBackgroundView(style: style))
             }

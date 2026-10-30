@@ -54,6 +54,8 @@ enum Typography {
     static let mono = Font.system(size: Layout.monoFontSize, design: .monospaced)
     /// The close glyph of a terminal tab.
     static let terminalTabClose = Font.system(size: Layout.terminalTabCloseGlyphSize, weight: .semibold)
+    /// The preview editor tab's title: italic, as in VS Code (replaced by the next file opened from a selection).
+    static let editorPreviewTabTitle = Font.callout.italic()
     /// The 12 pt tree disclosure chevron.
     static let disclosureChevron = Font.system(size: Layout.smallIconSize, weight: .semibold)
     /// The warning glyph of the badge on a missing recent project's folder icon.

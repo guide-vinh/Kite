@@ -52,10 +52,9 @@ struct TerminalCommands: Commands {
     }
 
     @ViewBuilder private var closeLabel: some View {
-        switch route {
-        case .closeTerminalTab, .closeEditorTab:
+        if route.closesTab {
             Text("terminal.menu.closeTab", tableName: "Terminal")
-        case .closeWindow, .none:
+        } else {
             Text("terminal.menu.close", tableName: "Terminal")
         }
     }

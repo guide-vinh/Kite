@@ -95,6 +95,22 @@ final class FileTreeActionsViewModel {
         }
     }
 
+    // MARK: Editor tab menu (same adapters as the file menus)
+
+    func revealInFinder(_ url: URL) {
+        services.revealer.reveal(url)
+    }
+
+    func copyPath(of url: URL) {
+        services.pasteboard.write(ProjectRelativePath.absoluteText(of: url))
+    }
+
+    /// Writes `url`'s path relative to the project root; nothing for a file outside it.
+    func copyRelativePath(of url: URL) {
+        guard let relativePath = ProjectRelativePath.text(of: url, root: projectRoot) else { return }
+        services.pasteboard.write(relativePath)
+    }
+
     // MARK: Keyboard (selection)
 
     /// Whether a tree row is selected (Rename and Move to Trash by keyboard act on it).

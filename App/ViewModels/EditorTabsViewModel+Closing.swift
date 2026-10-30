@@ -36,13 +36,17 @@ extension EditorTabsViewModel {
         return true
     }
 
-    /// ⌘W while the editor has focus: closes the active tab.
+    /// ⌘W while the editor has focus: closes the active tab; the tab activated next gets keyboard focus.
     @discardableResult
     func closeActive() async -> Bool {
         guard let activeTabID else {
             return false
         }
-        return await close(activeTabID)
+        let closed = await close(activeTabID)
+        if closed {
+            focusActiveEditor()
+        }
+        return closed
     }
 
     /// Close Others: every tab except `id`.

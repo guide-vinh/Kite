@@ -1,31 +1,43 @@
 import SwiftUI
 
-/// Main area: the active editor tab (the editor for a text file; Get Info with a notice for a binary, too large or
-/// missing file); without an active tab the selection's Get Info (a folder) or the project summary.
+/// Main area: the editor tab strip (whenever a tab is open, also while a folder's Get Info shows with no active
+/// tab), then the active tab (the editor for a text file; Get Info with a notice for a binary, too large or missing
+/// file); without an active tab the selection's Get Info (a folder) or the project summary.
 ///
 /// The editor is identified by its tab (`.id`), so switching tabs builds the editor for the new tab's buffer and the
-/// old one stores its selection and scroll position in its buffer (EditorKit's `EditorViewState`).
+/// old one stores its selection and scroll position in its buffer (EditorKit's `EditorViewState`). The editor reports
+/// keyboard focus per tab (⌘W, Show Next / Previous Tab) and handles ⌃Tab / ⌃⇧Tab itself.
 struct WorkspaceMainView: View {
     let viewModel: WorkspaceViewModel
 
     @Environment(\.palette) private var palette
 
     var body: some View {
-        if let tab = viewModel.editorTabs.activeTab {
-            tabContent(tab)
-        } else {
-            details(showsSummary: true)
+        VStack(spacing: 0) {
+            if !viewModel.editorTabs.tabs.isEmpty {
+                EditorTabBarView(viewModel: viewModel)
+            }
+            if let tab = viewModel.editorTabs.activeTab {
+                tabContent(tab)
+            } else {
+                details(showsSummary: true)
+            }
         }
     }
 
     @ViewBuilder private func tabContent(_ tab: EditorTab) -> some View {
         if let document = tab.editor.document {
+            let tabs = viewModel.editorTabs
+            let id = tab.id
             EditorPaneView(
                 document: document,
                 editor: tab.editor,
                 detail: viewModel.detail.content,
-                icons: viewModel.icons
-            )
+                icons: viewModel.icons,
+                keyCommands: EditorTabKeyCommands.commands(for: tabs)
+            ) { isFocused in
+                tabs.updateEditorFocus(tabID: id, isFocused: isFocused)
+            }
             .id(tab.id)
         } else if let notice = tab.editor.notice {
             VStack(spacing: 0) {

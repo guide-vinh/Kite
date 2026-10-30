@@ -26,8 +26,9 @@ final class EditorTabsViewModel {
     private(set) var tabs: [EditorTab] = []
     /// The tab shown in the main area; `nil` while a folder's Get Info (or the project summary) is shown.
     private(set) var activeTabID: UUID?
-    /// Whether an editor of this window has keyboard focus (set by the view layer; routes ⌘W to the active tab).
-    var isEditorFocused = false
+    /// The tab whose editor last reported keyboard focus (`updateEditorFocus(tabID:isFocused:)`, from EditorKit's
+    /// focus callback); `nil` once it reported losing it.
+    var focusedEditorTabID: UUID?
 
     /// Moves the workspace selection to an activated tab's file (set by `WorkspaceViewModel`; it does not reopen).
     @ObservationIgnored var onActivate: (@MainActor (URL) -> Void)?
@@ -138,16 +139,6 @@ final class EditorTabsViewModel {
         await detail.show(showsInfo ? tab.url : nil)
     }
 
-    /// Activates the tab after the active one (the first after the last; the first when none is active).
-    func selectNextTab() async {
-        await selectTab(offset: 1)
-    }
-
-    /// Activates the tab before the active one (the last before the first; the last when none is active).
-    func selectPreviousTab() async {
-        await selectTab(offset: -1)
-    }
-
     /// Keep Open (tab menu) or a double click on the tab: the preview tab becomes permanent.
     func keepOpen(_ id: UUID) {
         if tab(withID: id)?.pin() == true {
@@ -240,15 +231,6 @@ final class EditorTabsViewModel {
             return nil
         }
         return index
-    }
-
-    private func selectTab(offset: Int) async {
-        guard !tabs.isEmpty else {
-            return
-        }
-        let current = activeIndex ?? (offset > 0 ? -1 : tabs.count)
-        let next = ((current + offset) % tabs.count + tabs.count) % tabs.count
-        await activate(tabs[next].id)
     }
 
     private func successor(ofActiveExcluding ids: Set<UUID>) -> UUID? {

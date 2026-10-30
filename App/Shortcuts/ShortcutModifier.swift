@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// A modifier key that is part of a keyboard shortcut.
@@ -6,6 +7,16 @@ enum ShortcutModifier: Hashable, Sendable, CaseIterable {
     case shift
     case option
     case control
+
+    /// The AppKit flag (key handling in an AppKit view, e.g. the editor's `EditorKeyCommand`).
+    var modifierFlag: NSEvent.ModifierFlags {
+        switch self {
+        case .command: .command
+        case .shift: .shift
+        case .option: .option
+        case .control: .control
+        }
+    }
 
     var eventModifiers: EventModifiers {
         switch self {

@@ -9,6 +9,8 @@ struct GitPanelView: View {
     let icons: FileIconStore
     let actions: FileTreeActionsViewModel
     let selection: Binding<URL?>
+    /// A double click on a row: open its file in a permanent editor tab (a single click selects = preview tab).
+    let onOpenPermanently: (URL) -> Void
 
     @FocusState private var isListFocused: Bool
     @Environment(\.controlActiveState) private var controlActiveState
@@ -57,6 +59,9 @@ struct GitPanelView: View {
                             GitChangeRowView(row: row, icons: icons)
                                 .environment(\.backgroundProminence, style.prominence)
                                 .tag(url)
+                                .simultaneousGesture(TapGesture(count: 2).onEnded {
+                                    onOpenPermanently(url)
+                                })
                                 .listRowInsets(Layout.sidebarRowInsets)
                                 .listRowBackground(SelectionBackgroundView(style: style))
                                 .contextMenu {

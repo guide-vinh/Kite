@@ -13,6 +13,13 @@ public final class EditorController: NSObject {
     private(set) var highlighter: SyntaxHighlighter
     /// A restored scroll origin waiting for the scroll view to get a size (an editor created before layout).
     private var pendingScrollOrigin: CGPoint?
+    /// A requested selection to scroll into view once the scroll view has a size (`EditorBuffer.requestSelection`).
+    var pendingReveal: NSRange?
+    /// Called with `true` when keyboard focus enters this editor (its text view, or its find bar) and `false` when it
+    /// leaves; only changes are reported.
+    var onFocusChange: (@MainActor (Bool) -> Void)?
+    /// The focus last reported through `onFocusChange`.
+    var lastReportedFocus: Bool?
 
     init(buffer: EditorBuffer, configuration: EditorConfiguration) {
         self.buffer = buffer
@@ -103,6 +110,8 @@ public final class EditorController: NSObject {
     /// Shows the buffer's stored view state (selection clamped to the text); a buffer never shown before starts with
     /// the caret at the top.
     private func restoreViewState() {
+        defer { applyBufferRequests() }
+        pendingReveal = nil
         guard let state = buffer.viewState else {
             pendingScrollOrigin = nil
             textView.setSelectedRange(NSRange(location: 0, length: 0))
@@ -114,11 +123,36 @@ public final class EditorController: NSObject {
         applyPendingScroll()
     }
 
+    /// Shows the buffer's pending selection request (it wins over a restored scroll position) and gives the text view
+    /// focus when that was requested and the editor is in a window.
+    func applyBufferRequests() {
+        if let range = buffer.pendingSelection {
+            buffer.pendingSelection = nil
+            let clamped = EditorViewState(selectedRanges: [range], scrollOrigin: .zero)
+                .clampedRanges(toLength: buffer.storage.length)
+            textView.selectedRanges = clamped.map { NSValue(range: $0) }
+            pendingScrollOrigin = nil
+            pendingReveal = clamped.first
+            applyPendingScroll()
+        }
+        if buffer.isFocusRequested, let window = textView.window {
+            buffer.isFocusRequested = false
+            window.makeFirstResponder(textView)
+        }
+    }
+
     /// Scrolls to the pending origin once the clip view has a size; lays the text out down to that point first, so
     /// the text view is tall enough for the origin.
     private func applyPendingScroll() {
         let clipView = scrollView.contentView
-        guard let origin = pendingScrollOrigin, clipView.bounds.height > 0 else {
+        guard clipView.bounds.height > 0 else {
+            return
+        }
+        if let range = pendingReveal {
+            pendingReveal = nil
+            reveal(range)
+        }
+        guard let origin = pendingScrollOrigin else {
             return
         }
         pendingScrollOrigin = nil
@@ -139,6 +173,10 @@ public final class EditorController: NSObject {
         }
         textView.contentsOrSelectionChanged = { [weak self] in
             self?.gutter.needsDisplay = true
+        }
+        textView.firstResponderChanged = { [weak self] in
+            self?.applyBufferRequests() // A focus request made before the editor was in a window.
+            self?.reportFocus()
         }
         gutter.lineIndex = { [weak self] in
             self?.buffer.lineIndex ?? LineIndex(text: "")
@@ -179,5 +217,9 @@ extension EditorController: EditorBufferObserver {
     func buffer(_: EditorBuffer, didEditLines edit: LineIndexEdit) {
         highlighter.bufferDidEdit(edit)
         gutter.needsDisplay = true
+    }
+
+    func bufferDidRequestViewChange(_: EditorBuffer) {
+        applyBufferRequests()
     }
 }

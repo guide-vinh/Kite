@@ -20,6 +20,10 @@ public final class EditorBuffer {
     /// The selection and scroll position an editor last had in this buffer; `nil` until an editor stopped showing
     /// it. Written and restored by `EditorController`, so each document keeps its place across editor switches.
     @ObservationIgnored public internal(set) var viewState: EditorViewState?
+    /// A selection waiting to be shown by the editor showing this buffer (`requestSelection(_:)`).
+    @ObservationIgnored var pendingSelection: NSRange?
+    /// Keyboard focus was requested for the editor showing this buffer and not given yet (`requestFocus()`).
+    @ObservationIgnored public internal(set) var isFocusRequested = false
     @ObservationIgnored let storage: NSTextStorage
     @ObservationIgnored private(set) var lineIndex: LineIndex
     /// Font, color and paragraph style of the whole text (set by the editor controller).

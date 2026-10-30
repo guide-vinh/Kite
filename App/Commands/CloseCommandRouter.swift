@@ -12,6 +12,11 @@ enum CloseCommandRouter {
         case closeWindow
         /// Nothing to close: the menu item is disabled.
         case none
+
+        /// Whether the ⌘W item reads Close Tab (a terminal or editor tab) rather than Close.
+        var closesTab: Bool {
+            self == .closeTerminalTab || self == .closeEditorTab
+        }
     }
 
     /// `hasWindow` is whether the app has a key or main window, evaluated by the caller (the menu command).

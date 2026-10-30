@@ -19,7 +19,9 @@ struct EditorLocalizationTests {
     @Test func everyEnglishKeyExistsInVietnameseWithText() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        #expect(english.count == 24) // 22 (brief 16) + several-files title and Save All (brief 18).
+        // 22 (brief 16) + several-files title and Save All (brief 18 round A) + tab menu, Window menu items, tab
+        // and strip accessibility labels (round B).
+        #expect(english.count == 34)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }
@@ -74,6 +76,30 @@ struct EditorLocalizationTests {
         #expect(prompt.title(bundle: vietnamese) == "Bạn có muốn lưu các thay đổi trong “main.swift” không?")
         #expect(prompt.saveTitle(bundle: english) == "Save")
         #expect(prompt.message(bundle: english) == "Your changes will be lost if you don't save them.")
+    }
+
+    /// VoiceOver labels of editor tabs: "<name>, preview" / "<name>, edited", the plain name otherwise.
+    @Test func tabAccessibilityLabelsReadInBothLanguages() throws {
+        let english = try LocalizationBundle.bundle(for: "en")
+        let vietnamese = try LocalizationBundle.bundle(for: "vi")
+        let enLocale = Locale(identifier: "en_US")
+        let viLocale = Locale(identifier: "vi_VN")
+        func label(_ isPreview: Bool, _ isDirty: Bool, _ bundle: Bundle, _ locale: Locale) -> String {
+            EditorTabLabel.accessibilityLabel(
+                fileName: "a.swift", isPreview: isPreview, isDirty: isDirty, bundle: bundle, locale: locale
+            )
+        }
+        #expect(label(true, false, english, enLocale) == "a.swift, preview")
+        #expect(label(false, true, english, enLocale) == "a.swift, edited")
+        #expect(label(false, false, english, enLocale) == "a.swift")
+        #expect(label(true, false, vietnamese, viLocale) == "a.swift, xem trước")
+        #expect(label(false, true, vietnamese, viLocale) == "a.swift, đã sửa")
+    }
+
+    @Test func tabTooltipIsTheProjectRelativePath() {
+        let root = URL(filePath: "/project", directoryHint: .isDirectory)
+        #expect(EditorTabLabel.help(for: URL(filePath: "/project/src/a.swift"), projectRoot: root) == "src/a.swift")
+        #expect(EditorTabLabel.help(for: URL(filePath: "/repo/b.md"), projectRoot: root) == "/repo/b.md")
     }
 
     /// Several dirty tabs (window close, quit, Close Others): one question counting and listing the files, Save All.

@@ -34,6 +34,9 @@ final class WorkspaceViewModel {
     @ObservationIgnored private var gitServices: GitServices?
     /// A `start()` run is in progress; reset when it ends so the next appearance starts again.
     @ObservationIgnored private var isRunning = false
+    /// The open started by the latest `select(_:)`: a double click waits for it, so the file opened by its first
+    /// click is pinned instead of loaded a second time.
+    @ObservationIgnored private(set) var lastSelectTask: Task<Void, Never>?
 
     init(
         project: Project,
@@ -159,13 +162,15 @@ final class WorkspaceViewModel {
     @discardableResult
     func select(_ url: URL?) -> Task<Void, Never> {
         selection = url
-        return Task { [editorTabs] in
+        let task = Task { [editorTabs] in
             guard let url else {
                 await editorTabs.selectionCleared()
                 return
             }
             await editorTabs.open(url, mode: .preview)
         }
+        lastSelectTask = task
+        return task
     }
 
     /// Writes pending pane sizes; called when the workspace disappears or the app terminates.
