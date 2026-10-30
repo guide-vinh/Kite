@@ -26,8 +26,7 @@ struct WelcomeSnapshotTests {
                 appName: "Kite",
                 logger: WorkspaceFixture.logger,
                 icons: FileIconStore(provider: WorkspaceFileIconProvider()),
-                restoresLastProject: false,
-                makeWorkspace: { fixture.makeWorkspace(project: $0.url) }
+                restoresOpenProjects: false
             )
             await picker.refreshAvailability()
             let window = SnapshotRenderer.window(with: RootView(viewModel: picker), appearance: appearance)

@@ -1,16 +1,22 @@
 import AppKit
 import SwiftUI
 
-/// Shown when no project is open, under a hidden title bar: the brand column (half the window: app icon with a soft
-/// glow, title, subtitle, Open Folder… with its ⌘O key cap) on the hero gradient, beside the recent projects column
-/// on the content background, its group vertically centred.
+/// The Welcome window's content, shown when no project window is open, under a hidden title bar: the brand column
+/// (half the window: app icon with a soft glow, title, subtitle, Open Folder… with its ⌘O key cap) on the hero
+/// gradient, beside the recent projects column on the content background, its group vertically centred.
 /// The error banner spans the top, under the traffic lights.
 struct WelcomeView: View {
     let viewModel: ProjectPickerViewModel
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
+
+    private var presenter: ProjectWindowPresenter {
+        ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            ErrorBannerView(viewModel: viewModel)
+            ErrorBannerView(message: viewModel.bannerMessage, dismiss: viewModel.dismissBanner)
             HStack(spacing: 0) {
                 brandColumn
                     .containerRelativeFrame(.horizontal) { width, _ in
@@ -20,7 +26,11 @@ struct WelcomeView: View {
                     .frame(width: Layout.hairlineWidth)
                     .ignoresSafeArea()
                 RecentProjectsListView(items: viewModel.recentItems, icons: viewModel.icons) { item in
-                    Task { await viewModel.openRecent(item) }
+                    Task {
+                        if let project = await viewModel.openRecent(item, reportingTo: nil) {
+                            presenter.present(project)
+                        }
+                    }
                 } onRemove: { item in
                     viewModel.removeRecent(item.url)
                 }
@@ -76,7 +86,11 @@ struct WelcomeView: View {
     private var openFolderRow: some View {
         HStack(spacing: Layout.keyCapSpacing) {
             Button {
-                Task { await viewModel.openFolderFromPicker() }
+                Task {
+                    if let project = await viewModel.openFolderFromPicker(reportingTo: nil) {
+                        presenter.present(project)
+                    }
+                }
             } label: {
                 Label("welcome.openFolder", systemImage: SymbolName.openFolder)
             }

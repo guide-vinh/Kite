@@ -10,8 +10,11 @@ import SwiftUI
 ///   `performClose(_:)` through the responder chain, exactly what the system item does. With no key or main window
 ///   the item is disabled (`.none`), like the system item. `hasWindow` is read when SwiftUI re-evaluates this body
 ///   (e.g. when the focused scene value changes) and again at click time.
-/// - ⌘T is the system Show Tab Bar / New Tab shortcut only for windows with automatic tabbing; the main window is a
-///   single `Window` scene, so ⌘T is free and opens a terminal tab.
+/// - ⌘T is the system Show Tab Bar / New Tab shortcut only for windows with automatic tabbing; project windows
+///   disallow tabbing (`ProjectWindowObserverView`) and Welcome is a single `Window` scene, so ⌘T is free and opens
+///   a terminal tab in the key project window.
+/// Both items act on the key window: `\.terminalTabs` is published per project window. Closing a project window
+/// ends that window's terminal sessions only (`WorkspaceRegistry.close(_:)`).
 struct TerminalCommands: Commands {
     @FocusedValue(\.terminalTabs) private var terminal: TerminalTabsViewModel?
 

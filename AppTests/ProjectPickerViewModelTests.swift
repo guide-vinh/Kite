@@ -14,67 +14,96 @@ struct ProjectPickerViewModelTests {
     private let file = URL(filePath: "/projects/readme.md")
 
     private func makeViewModel() -> ProjectPickerViewModel {
-        let fixture = WorkspaceFixture()
-        return ProjectPickerViewModel(
+        ProjectPickerViewModel(
             store: store,
             picker: picker,
             validator: FakeFolderValidator(directories: [projectA, projectB], files: [file]),
             appName: "KiteTest",
             logger: Logger(subsystem: "kite.tests", category: "ProjectPickerViewModelTests"),
-            icons: FileIconStore(provider: FakeFileIconProvider()),
-            makeWorkspace: { fixture.makeWorkspace(project: $0.url) }
+            icons: FileIconStore(provider: FakeFileIconProvider())
         )
     }
 
-    @Test func openViaPickerSetsProjectAndPersistsRecents() async {
+    @Test func openViaPickerReturnsTheProjectAndPersistsRecents() async {
         store.set([projectB], for: AppSettings.recentProjects)
         picker.result = projectA
         let viewModel = makeViewModel()
-        await viewModel.openFolderFromPicker()
+        let project = await viewModel.openFolderFromPicker(reportingTo: nil)
         #expect(picker.pickCount == 1)
-        #expect(viewModel.currentProject == Project(url: projectA))
-        #expect(viewModel.windowTitle == "a")
+        #expect(project == Project(url: projectA))
+        #expect(viewModel.windowTitle == "KiteTest")
         #expect(viewModel.recentItems.map(\.url) == [projectA, projectB])
         #expect(store.value(for: AppSettings.recentProjects) == [projectA, projectB])
-        #expect(store.value(for: AppSettings.lastOpenedProject) == projectA)
+        #expect(!store.hasValue(for: AppSettings.lastOpenedProject))
         #expect(viewModel.error == nil)
+    }
+
+    @Test func successfulOpenRecordsRecentsAndReturnsTheCanonicalProject() async {
+        let canonical = URL(filePath: "/real/a", directoryHint: .isDirectory)
+        let viewModel = ProjectPickerViewModel(
+            store: store,
+            picker: picker,
+            validator: CanonicalizingFolderValidator(canonical: [projectA: canonical]),
+            appName: "KiteTest",
+            logger: Logger(subsystem: "kite.tests", category: "ProjectPickerViewModelTests"),
+            icons: FileIconStore(provider: FakeFileIconProvider())
+        )
+        let project = await viewModel.open(projectA, reportingTo: nil)
+        #expect(project == Project(url: canonical))
+        #expect(store.value(for: AppSettings.recentProjects) == [canonical])
+        #expect(viewModel.recentItems == [RecentProjectItem(url: canonical, isAvailable: true)])
     }
 
     @Test func pickerCancelChangesNothing() async {
         store.set([projectB], for: AppSettings.recentProjects)
         let viewModel = makeViewModel()
-        await viewModel.openFolderFromPicker()
+        let project = await viewModel.openFolderFromPicker(reportingTo: nil)
         #expect(picker.pickCount == 1)
-        #expect(viewModel.currentProject == nil)
-        #expect(viewModel.windowTitle == "KiteTest")
+        #expect(project == nil)
         #expect(viewModel.error == nil)
         #expect(store.value(for: AppSettings.recentProjects) == [projectB])
-        #expect(!store.hasValue(for: AppSettings.lastOpenedProject))
     }
 
     @Test func openingMissingPathShowsNotFoundAndKeepsRecents() async {
         store.set([projectB], for: AppSettings.recentProjects)
         let viewModel = makeViewModel()
-        await viewModel.open(missing)
+        let project = await viewModel.open(missing, reportingTo: nil)
+        #expect(project == nil)
         #expect(viewModel.error == .notFound(path: missing.path(percentEncoded: false)))
         #expect(viewModel.errorMessage?.isEmpty == false)
-        #expect(viewModel.currentProject == nil)
         #expect(store.value(for: AppSettings.recentProjects) == [projectB])
         #expect(viewModel.recentItems.map(\.url) == [projectB])
-        #expect(!store.hasValue(for: AppSettings.lastOpenedProject))
+    }
+
+    @Test func openFailureWithAReporterGoesToThatReporterOnly() async throws {
+        let viewModel = makeViewModel()
+        let reporter = WorkspaceErrorReporter()
+        let project = await viewModel.open(missing, reportingTo: reporter)
+        #expect(project == nil)
+        let message = try #require(reporter.message)
+        #expect(message == ProjectOpenError.notFound(path: missing.path(percentEncoded: false)).errorDescription)
+        #expect(viewModel.error == nil)
+        #expect(viewModel.bannerMessage == nil)
+    }
+
+    @Test func openFailureWithoutAReporterGoesToTheWelcomeBanner() async {
+        let viewModel = makeViewModel()
+        _ = await viewModel.openRecent(RecentProjectItem(url: missing, isAvailable: false), reportingTo: nil)
+        #expect(viewModel.error == .notFound(path: missing.path(percentEncoded: false)))
+        #expect(viewModel.bannerMessage == viewModel.errorMessage)
     }
 
     @Test func openingRegularFileShowsNotADirectory() async {
         let viewModel = makeViewModel()
-        await viewModel.open(file)
+        let project = await viewModel.open(file, reportingTo: nil)
+        #expect(project == nil)
         #expect(viewModel.error == .notADirectory(path: file.path(percentEncoded: false)))
-        #expect(viewModel.currentProject == nil)
         #expect(store.value(for: AppSettings.recentProjects) == [])
     }
 
     @Test func dismissErrorClearsIt() async {
         let viewModel = makeViewModel()
-        await viewModel.open(missing)
+        _ = await viewModel.open(missing, reportingTo: nil)
         #expect(viewModel.error != nil)
         viewModel.dismissError()
         #expect(viewModel.error == nil)
@@ -83,10 +112,10 @@ struct ProjectPickerViewModelTests {
 
     @Test func successfulOpenClearsPreviousError() async {
         let viewModel = makeViewModel()
-        await viewModel.open(missing)
-        await viewModel.open(projectA)
+        _ = await viewModel.open(missing, reportingTo: nil)
+        let project = await viewModel.open(projectA, reportingTo: nil)
         #expect(viewModel.error == nil)
-        #expect(viewModel.currentProject == Project(url: projectA))
+        #expect(project == Project(url: projectA))
     }
 
     @Test func missingRecentIsMarkedUnavailable() async {
@@ -104,7 +133,7 @@ struct ProjectPickerViewModelTests {
         let viewModel = makeViewModel()
         await viewModel.refreshAvailability()
         let item = try #require(viewModel.recentItems.first)
-        await viewModel.openRecent(item)
+        _ = await viewModel.openRecent(item, reportingTo: nil)
         #expect(viewModel.error == .notFound(path: missing.path(percentEncoded: false)))
         #expect(store.value(for: AppSettings.recentProjects) == [missing])
     }
@@ -126,23 +155,6 @@ struct ProjectPickerViewModelTests {
         #expect(store.value(for: AppSettings.recentProjects) == [])
     }
 
-    @Test func restoresExistingLastProjectOnLaunch() async {
-        store.set(projectB, for: AppSettings.lastOpenedProject)
-        let viewModel = makeViewModel()
-        await viewModel.restoreLastProject()
-        #expect(viewModel.currentProject == Project(url: projectB))
-        #expect(viewModel.error == nil)
-    }
-
-    @Test func missingLastProjectShowsWelcomeWithoutError() async {
-        store.set(missing, for: AppSettings.lastOpenedProject)
-        let viewModel = makeViewModel()
-        await viewModel.restoreLastProject()
-        #expect(viewModel.currentProject == nil)
-        #expect(viewModel.workspace == nil)
-        #expect(viewModel.error == nil)
-    }
-
     @Test func welcomeTitleContainsAppName() {
         #expect(makeViewModel().welcomeTitle.contains("KiteTest"))
     }
@@ -150,7 +162,7 @@ struct ProjectPickerViewModelTests {
     @Test func bannerShowsTheOpenFailureAndDismissesIt() async {
         let viewModel = makeViewModel()
         #expect(viewModel.bannerMessage == nil)
-        await viewModel.open(missing)
+        _ = await viewModel.open(missing, reportingTo: nil)
         #expect(viewModel.bannerMessage != nil)
         #expect(viewModel.bannerMessage == viewModel.errorMessage)
         viewModel.dismissBanner()
@@ -158,28 +170,20 @@ struct ProjectPickerViewModelTests {
         #expect(viewModel.error == nil)
     }
 
-    @Test func bannerShowsTheWorkspaceErrorAndDismissesIt() async throws {
+    @Test func projectWindowWithAMissingFolderReportsToTheWelcomeBanner() async {
+        store.set([projectB], for: AppSettings.recentProjects)
         let viewModel = makeViewModel()
-        await viewModel.open(projectA)
-        let workspace = try #require(viewModel.workspace)
-        workspace.errors.report(FileInfoError.unreadable(path: "/projects/a/x"))
-        let message = try #require(workspace.errorMessage)
-        #expect(viewModel.bannerMessage == message)
-        viewModel.dismissBanner()
-        #expect(viewModel.bannerMessage == nil)
-        #expect(workspace.errorMessage == nil)
+        #expect(await viewModel.project(forWindow: projectA) == Project(url: projectA))
+        #expect(await viewModel.project(forWindow: missing) == nil)
+        #expect(viewModel.error == .notFound(path: missing.path(percentEncoded: false)))
+        #expect(await viewModel.project(forWindow: nil) == nil)
+        #expect(store.value(for: AppSettings.recentProjects) == [projectB]) // Recents untouched.
     }
 
-    @Test func openFailureWinsOverTheWorkspaceErrorAndIsDismissedFirst() async throws {
+    @Test func reportShowsTheErrorInTheWelcomeBanner() {
         let viewModel = makeViewModel()
-        await viewModel.open(projectA)
-        let workspace = try #require(viewModel.workspace)
-        workspace.errors.report(FileInfoError.unreadable(path: "/projects/a/x"))
-        await viewModel.open(missing)
-        #expect(viewModel.bannerMessage == viewModel.errorMessage)
-        viewModel.dismissBanner()
-        #expect(viewModel.error == nil)
-        #expect(viewModel.bannerMessage == workspace.errorMessage)
+        viewModel.report(.notADirectory(path: "/x"))
+        #expect(viewModel.error == .notADirectory(path: "/x"))
         #expect(viewModel.bannerMessage != nil)
     }
 }

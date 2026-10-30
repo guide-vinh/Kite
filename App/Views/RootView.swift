@@ -1,29 +1,20 @@
 import SwiftUI
 
-/// Window content: the Welcome screen or the open project's workspace. Each places the error banner as a bar at
-/// the top of its content column; the title bar follows the content (`WindowChromeModifier`).
+/// The Welcome window's root: the Welcome screen (its banner shows the picker's open failures) under the welcome
+/// title bar. At launch it reopens the project windows of the previous run and, when at least one opened, dismisses
+/// itself (`ProjectWindowPresenter`). Project windows have their own root, `ProjectWindowView`.
 struct RootView: View {
     let viewModel: ProjectPickerViewModel
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
-        content
+        WelcomeView(viewModel: viewModel)
             .frame(minWidth: Layout.windowMinWidth, minHeight: Layout.windowMinHeight)
-            .windowChrome(
-                viewModel.workspace == nil ? .welcome : .workspace,
-                title: viewModel.windowTitle
-            )
+            .windowChrome(.welcome, title: viewModel.windowTitle)
             .task {
-                await viewModel.restoreLastProject()
+                let urls = await viewModel.projectsToRestore()
+                ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow).present(urls)
             }
-    }
-
-    @ViewBuilder private var content: some View {
-        if let workspace = viewModel.workspace {
-            WorkspaceView(viewModel: workspace) {
-                ErrorBannerView(viewModel: viewModel)
-            }
-        } else {
-            WelcomeView(viewModel: viewModel)
-        }
     }
 }

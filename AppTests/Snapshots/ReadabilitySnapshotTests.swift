@@ -41,7 +41,10 @@ struct ReadabilitySnapshotTests {
                 Issue.record("Project did not open")
                 return
             }
-            let window = SnapshotRenderer.window(with: RootView(viewModel: project.picker), appearance: appearance)
+            let window = SnapshotRenderer.window(
+                with: ProjectWindowContent(viewModel: workspace),
+                appearance: appearance
+            )
             await SnapshotSessions.openTabs(tabTitles.count, in: workspace.terminal)
             await prepare(project, workspace)
             try await Task.sleep(for: SnapshotRenderer.settleTime) // Let the terminal views take their size.
@@ -125,8 +128,7 @@ struct ReadabilitySnapshotTests {
                 appName: "Kite",
                 logger: WorkspaceFixture.logger,
                 icons: FileIconStore(provider: WorkspaceFileIconProvider()),
-                restoresLastProject: false,
-                makeWorkspace: { fixture.makeWorkspace(project: $0.url) }
+                restoresOpenProjects: false
             )
             await picker.refreshAvailability()
             let window = SnapshotRenderer.window(with: RootView(viewModel: picker), appearance: appearance)

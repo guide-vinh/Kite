@@ -24,7 +24,10 @@ struct TerminalSnapshotTests {
                 Issue.record("Project did not open")
                 return
             }
-            let window = SnapshotRenderer.window(with: RootView(viewModel: project.picker), appearance: appearance)
+            let window = SnapshotRenderer.window(
+                with: ProjectWindowContent(viewModel: workspace),
+                appearance: appearance
+            )
             await project.expandPackages(in: workspace)
             await workspace.select(SnapshotProject.selectedFile).value
             await prepare(workspace)

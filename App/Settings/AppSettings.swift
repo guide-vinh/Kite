@@ -7,7 +7,10 @@ import Foundation
 enum AppSettings {
     /// Recently opened project folders, most recent first.
     static let recentProjects = SettingsKey<[URL]>(name: "projects.recent", defaultValue: [])
-    /// The project folder opened last; reopened on launch when it still exists.
+    /// The project folders whose windows are open, in open order; their windows are reopened on launch.
+    static let openProjects = SettingsKey<[URL]>(name: "projects.open", defaultValue: [])
+    /// Legacy (single-window builds): the project folder opened last. No longer written except to clear it once it
+    /// has been migrated into `openProjects` on launch.
     static let lastOpenedProject = SettingsKey<URL?>(name: "projects.lastOpened", defaultValue: nil)
     /// Width of the workspace sidebar, in points.
     static let sidebarWidth = SettingsKey<Double>(

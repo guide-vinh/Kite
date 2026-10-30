@@ -22,7 +22,7 @@ struct SidebarSelectionStateTests {
     private func openTree(_ project: SnapshotProject) async throws -> (NSWindow, NSTableView) {
         let workspace = try #require(await project.open())
         let window = HostingWindowFactory.makeWindow(
-            with: RootView(viewModel: project.picker),
+            with: ProjectWindowContent(viewModel: workspace),
             size: SnapshotRenderer.windowSize,
             appearance: .aqua,
             appearsKey: true

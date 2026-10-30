@@ -149,32 +149,32 @@ struct TerminalTabsLifecycleTests {
         #expect(viewModel.tabs.isEmpty)
     }
 
-    @Test func switchingProjectsClosesTheOldWorkspace() async throws {
+    /// Multi-window: opening a second project keeps the first one's terminals; closing a window ends only its own.
+    @Test func closingOneProjectWindowEndsOnlyItsTerminals() async throws {
         await fixture.loader.load()
         let workspaceFixture = WorkspaceFixture()
-        let projectA = URL(filePath: "/projects/a", directoryHint: .isDirectory)
-        let projectB = URL(filePath: "/projects/b", directoryHint: .isDirectory)
-        let picker = ProjectPickerViewModel(
+        let projectA = Project(url: URL(filePath: "/projects/a", directoryHint: .isDirectory))
+        let projectB = Project(url: URL(filePath: "/projects/b", directoryHint: .isDirectory))
+        let registry = WorkspaceRegistry(
             store: fixture.settings,
-            picker: FakeFolderPicker(),
-            validator: FakeFolderValidator(directories: [projectA, projectB], files: []),
-            appName: "KiteTest",
-            logger: Logger(subsystem: "kite.tests", category: "TerminalTabsLifecycleTests"),
-            icons: FileIconStore(provider: FakeFileIconProvider()),
-            makeWorkspace: {
-                workspaceFixture.makeWorkspace(
-                    project: $0.url, loader: fixture.loader, terminal: fixture.makeViewModel()
-                )
-            }
-        )
-        await picker.open(projectA)
-        let terminalA = try #require(picker.workspace?.terminal)
+            logger: Logger(subsystem: "kite.tests", category: "TerminalTabsLifecycleTests")
+        ) {
+            workspaceFixture.makeWorkspace(project: $0.url, loader: fixture.loader, terminal: fixture.makeViewModel())
+        }
+        let terminalA = registry.workspace(for: projectA).terminal
         await terminalA.activate()
         let sessionA = try #require(fixture.session(of: terminalA.tabs.first))
 
-        await picker.open(projectB)
+        let terminalB = registry.workspace(for: projectB).terminal
+        await terminalB.activate()
+        let sessionB = try #require(fixture.session(of: terminalB.tabs.first))
+        #expect(terminalB !== terminalA)
+        #expect(sessionA.terminateCount == 0)
+
+        registry.close(projectA.url)
         #expect(sessionA.terminateCount == 1)
         #expect(terminalA.tabs.isEmpty)
-        #expect(picker.workspace?.terminal !== terminalA)
+        #expect(sessionB.terminateCount == 0)
+        #expect(terminalB.tabs.count == 1)
     }
 }
