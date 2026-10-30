@@ -84,10 +84,8 @@ struct ReadabilitySnapshotTests {
         }
     }
 
-    @Test func terminalPanelSingleAndMultiTab() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func terminalPanelSingleAndMultiTab() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         let variants = [("f-terminal-single", ["zsh — Kite"]), ("f-terminal", ["zsh — Kite", "zsh", "make"])]
         for (name, titles) in variants {
             for (appearanceName, appearance) in SnapshotRenderer.appearances {
@@ -111,10 +109,8 @@ struct ReadabilitySnapshotTests {
         }
     }
 
-    @Test func welcome() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func welcome() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         let recents = ["Kite", "SwiftTerm", "dotfiles", "Prototype"].map {
             URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
         }

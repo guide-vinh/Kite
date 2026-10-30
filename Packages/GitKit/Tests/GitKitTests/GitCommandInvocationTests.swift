@@ -42,7 +42,7 @@ struct GitCommandInvocationTests {
         let result = try await FakeGit.service(runner).status(at: FakeGit.subfolder)
 
         let environment = GitEnvironment.variables(from: FakeGit.environment, readOnly: true)
-        let probeArguments = [
+        let probeArguments = GitCommandRunner.globalOptions + [
             "rev-parse", "--path-format=absolute", "--show-toplevel",
             "--git-path", "MERGE_HEAD", "--git-path", "rebase-merge", "--git-path", "rebase-apply",
         ]
@@ -54,7 +54,8 @@ struct GitCommandInvocationTests {
             ),
             FakeProcessRunner.Call(
                 executable: FakeGit.executable,
-                arguments: ["status", "--porcelain=v2", "-z", "--branch", "--untracked-files=all"],
+                arguments: GitCommandRunner.globalOptions
+                    + ["status", "--porcelain=v2", "-z", "--branch", "--untracked-files=all"],
                 environment: environment,
                 currentDirectory: URL(fileURLWithPath: FakeGit.root.path, isDirectory: true),
                 standardInput: nil,
@@ -77,7 +78,8 @@ struct GitCommandInvocationTests {
         #expect(ignored == [file])
         #expect(await runner.calls == [
             FakeProcessRunner.Call(
-                executable: FakeGit.executable, arguments: ["check-ignore", "-z", "--stdin"],
+                executable: FakeGit.executable,
+                arguments: GitCommandRunner.globalOptions + ["check-ignore", "-z", "--stdin"],
                 environment: GitEnvironment.variables(from: FakeGit.environment, readOnly: true),
                 currentDirectory: FakeGit.root, standardInput: Data("-x.log\0".utf8),
                 timeout: GitKitTiming.checkIgnoreTimeout

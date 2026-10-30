@@ -57,10 +57,8 @@ struct UIContrastGuardTests {
     }
 
     /// Opt-in (`KITE_SNAPSHOT_DIR`): writes one measured table per theme, the minima and the cross-theme table.
-    @Test func writeMeasuredTables() throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func writeMeasuredTables() throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         for theme in ThemeID.allCases {
             try ContrastTables.themeTable(theme)
                 .write(

@@ -11,12 +11,15 @@ public enum TextFileError: Error, LocalizedError, Equatable, Sendable {
     /// today; kept for safety.
     case cannotEncode(path: String)
     case permissionDenied(path: String)
+    /// Saving was refused because another program changed the file since the editor loaded or last saved it.
+    case changedOnDisk(path: String)
 
     /// The file's path as given to the service.
     public var path: String {
         switch self {
         case let .notFound(path), let .unreadable(path), let .isDirectory(path),
-             let .writeFailed(path), let .cannotEncode(path), let .permissionDenied(path):
+             let .writeFailed(path), let .cannotEncode(path), let .permissionDenied(path),
+             let .changedOnDisk(path):
             path
         }
     }
@@ -36,6 +39,7 @@ public enum TextFileError: Error, LocalizedError, Equatable, Sendable {
         case .writeFailed: "textFile.error.writeFailed %@"
         case .cannotEncode: "textFile.error.cannotEncode %@"
         case .permissionDenied: "textFile.error.permissionDenied %@"
+        case .changedOnDisk: "textFile.error.changedOnDisk %@"
         }
     }
 
@@ -54,6 +58,8 @@ public enum TextFileError: Error, LocalizedError, Equatable, Sendable {
             String(localized: "textFile.error.cannotEncode \(path)", table: "TextFileErrors", bundle: .module)
         case .permissionDenied:
             String(localized: "textFile.error.permissionDenied \(path)", table: "TextFileErrors", bundle: .module)
+        case .changedOnDisk:
+            String(localized: "textFile.error.changedOnDisk \(path)", table: "TextFileErrors", bundle: .module)
         }
     }
 }

@@ -71,12 +71,7 @@ final class WorkspaceViewModel {
         git.onRepositoryRootChange = { [weak self] root in
             await self?.repositoryRootChanged(root)
         }
-        actions.onSelect = { [weak self] url in
-            self?.select(url)
-        }
-        actions.currentSelection = { [weak self] in
-            self?.selection
-        }
+        connectActions()
     }
 
     var projectName: String {
@@ -198,6 +193,42 @@ final class WorkspaceViewModel {
     }
 
     // MARK: Private
+
+    /// The file actions select through this workspace, and the open document follows a rename or a trash of its
+    /// file (or of a folder containing it).
+    private func connectActions() {
+        actions.onSelect = { [weak self] url in
+            self?.select(url)
+        }
+        actions.currentSelection = { [weak self] in
+            self?.selection
+        }
+        actions.onItemRenamed = { [weak self] old, new in
+            self?.itemRenamed(from: old, to: new)
+        }
+        actions.confirmTrashingItem = { [weak self] item in
+            await self?.confirmTrashing(item) ?? true
+        }
+        actions.onItemTrashed = { [weak self] item in
+            self?.editor.documentTrashed(item)
+        }
+    }
+
+    /// Rebases the open document and the last shown selection, so the renamed file stays open without asking.
+    private func itemRenamed(from old: URL, to new: URL) {
+        editor.documentMoved(from: old, to: new)
+        if let shown = shownSelection, let moved = MovedURL.rebased(shown, from: old, to: new) {
+            shownSelection = moved
+        }
+    }
+
+    /// Before `item` goes to the Trash: Save / Don't Save / Cancel when it is or contains the open dirty document.
+    private func confirmTrashing(_ item: URL) async -> Bool {
+        guard editor.isDirty, editor.documentIsInside(item) else {
+            return true
+        }
+        return await documents.confirmLeaving(.moveToTrash)
+    }
 
     private func startWatching() -> AsyncStream<FileChangeEvent>? {
         do throws(FileSystemError) {

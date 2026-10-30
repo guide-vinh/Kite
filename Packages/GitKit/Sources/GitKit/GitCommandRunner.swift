@@ -6,6 +6,9 @@ import os
 /// Logs only the subcommand name and the exit status — never paths, arguments, environment or output.
 struct GitCommandRunner: Sendable {
     static let executableName = "git"
+    /// Global options placed before every subcommand. `core.fsmonitor` set in a repository's own config names a
+    /// command that `git status` runs as a hook; opening a folder must never run a command the folder configures.
+    static let globalOptions = ["-c", "core.fsmonitor=false"]
 
     private let runner: any ProcessRunner
     private let locator: any ExecutableLocating
@@ -19,8 +22,8 @@ struct GitCommandRunner: Sendable {
         self.logger = logger
     }
 
-    /// Runs `git <subcommand> <arguments...>` in `directory`, feeding `standardInput` (`nil`: null device).
-    /// A non-zero exit is returned, not thrown.
+    /// Runs `git <globalOptions> <subcommand> <arguments...>` in `directory`, feeding `standardInput` (`nil`: null
+    /// device). A non-zero exit is returned, not thrown.
     /// - Throws: `.gitNotFound` (the runner is not called) or `.processFailed`.
     func run(
         _ subcommand: String,
@@ -37,7 +40,7 @@ struct GitCommandRunner: Sendable {
         do {
             result = try await runner.run(
                 executable: git,
-                arguments: [subcommand] + arguments,
+                arguments: Self.globalOptions + [subcommand] + arguments,
                 environment: GitEnvironment.variables(from: environment, readOnly: true),
                 currentDirectory: directory,
                 standardInput: standardInput,

@@ -61,7 +61,7 @@ struct TextFileServiceFingerprintTests {
         let url = try directory.makeFile("atomic.txt", contents: "v1")
         let before = try #require(try await service.fingerprint(of: url))
         let format = TextFileFormat(encoding: .utf8, hasByteOrderMark: false, lineEnding: .lf)
-        let saved = try await service.save("v2", to: url, format: format)
+        let saved = try await service.saveOverCurrentCopy("v2", to: url, format: format)
         #expect(saved != before)
         #expect(saved.fileIdentifier != nil)
     }

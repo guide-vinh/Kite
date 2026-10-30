@@ -108,7 +108,7 @@ struct EditorSnapshotTests {
         }
     }
 
-    @Test func swiftFileWithHighlighting() async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func swiftFileWithHighlighting() async throws {
         let source = try Self.realSwiftSource()
         try await render("ed-swift") { project, workspace, window in
             try await Self.openSwiftFile(source, project: project, workspace: workspace, window: window)
@@ -116,7 +116,7 @@ struct EditorSnapshotTests {
     }
 
     /// The same file in a non-default app theme (Dusk, dark): the editor takes the app theme's colors.
-    @Test func swiftFileInDuskTheme() async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func swiftFileInDuskTheme() async throws {
         let source = try Self.realSwiftSource()
         let dark: [(name: String, appearance: NSAppearance.Name)] = [("dark", .darkAqua)]
         try await render("ed-swift-dusk", appearances: dark, theme: .dusk) { project, workspace, window in

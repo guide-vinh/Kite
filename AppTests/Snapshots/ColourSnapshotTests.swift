@@ -61,10 +61,8 @@ struct ColourSnapshotTests {
         return store
     }
 
-    @Test func folderIconOptions() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func folderIconOptions() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         let realFolder = FileIconKey.path(FileManager.default.temporaryDirectory.path(percentEncoded: false))
         let rows = Self.sampleRows
         let store = await loadedStore(for: rows, extra: [realFolder])
@@ -78,10 +76,8 @@ struct ColourSnapshotTests {
         }
     }
 
-    @Test func treeSelectedRow() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func treeSelectedRow() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         let rows = Self.sampleRows
         let selectedID = rows[2].id
         let store = await loadedStore(for: rows)
@@ -107,10 +103,8 @@ struct ColourSnapshotTests {
         }
     }
 
-    @Test func segmentedControlAtMinimumWidth() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func segmentedControlAtMinimumWidth() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         for language in ["vi", "en"] {
             let bundle = try LocalizationBundle.bundle(for: language)
             let locale = Locale(identifier: language)

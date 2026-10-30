@@ -10,6 +10,7 @@ final class FakeTextFileService: TextFileServicing {
         let text: String
         let url: URL
         let format: TextFileFormat
+        let expected: FileFingerprint
     }
 
     private struct State {
@@ -121,9 +122,14 @@ final class FakeTextFileService: TextFileServicing {
         return try result.get()
     }
 
-    func save(_ text: String, to url: URL, format: TextFileFormat) async throws(TextFileError) -> FileFingerprint {
+    func save(
+        _ text: String,
+        to url: URL,
+        format: TextFileFormat,
+        expected: FileFingerprint
+    ) async throws(TextFileError) -> FileFingerprint {
         let result = state.withLock { state in
-            state.saves.append(SaveCall(text: text, url: url, format: format))
+            state.saves.append(SaveCall(text: text, url: url, format: format, expected: expected))
             if case let .success(fingerprint) = state.saveResult {
                 state.fingerprints[url] = .success(fingerprint)
             }
