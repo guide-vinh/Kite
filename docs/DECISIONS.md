@@ -358,3 +358,10 @@ Format: date — decision — reason. Newest last.
 - **Step 10:** the user's `git push` → `git puâh` (OpenKey Telex) was NOT reproduced in 48 synthetic sequences, so it is still open and needs a live repro with the user. Fixed two real IME bugs: attributed `insertText` dropped, and Press-and-Hold not replacing the base letter. Symbol fallback (`✻`/`⎿`) works for regular weight only.
 - **Pending user decision:** a SwiftTerm change (vendor patch or pin bump) for the 3 pt line gap and for bold/italic symbol fallback.
 - **2026-10-30 update:** the user confirmed live that typing `git push` with OpenKey now works in the build with the step-10 fixes. Most likely cause (inferred, not proven): the dropped attributed `insertText` from the input method, fixed in `KiteTerminalView`. Marked resolved.
+
+## 2026-10-30 — Themes: scope added; user decisions
+- **Decision (user):** add configurable app themes plus a Settings window (themes were out of the original Phase 1 scope; the user asked for them).
+- **Decision (user):** skip pen.dev, whose plan usage limit was reached. Implement directly and review offscreen renders of the real app.
+- **Decision (user):** status-letter colours stay shared across themes; five light-mode letters get slightly darker, Kite Sky included (for example Added #1D7633 → #1C7332).
+- **Palette source:** the design Lead's measured `themes.json` (6 themes × light/dark, 0 contrast failures). Themes: Kite Sky (default), Graphite, Paper, Fern, Dusk, High Contrast.
+- **Also merged:** the step-12 fix for a real race (a stale listing result after a context or option change during the first listing), which was the root cause of the flaky `fileEventRefreshesGitAndOnlyTheAffectedLoadedFolder`; 660 tests.
