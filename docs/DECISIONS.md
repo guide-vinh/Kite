@@ -383,3 +383,11 @@ Format: date — decision — reason. Newest last.
 ## 2026-10-30 — Step 16: project window restoration
 - **Decision:** project windows set `NSWindow.isRestorable = false`; Kite's `projects.open` list is the only restore source.
 - **Reason:** the system restored project windows without their URL, giving two windows per project after a relaunch.
+
+## 2026-10-30 — Scope added by the user: editor tabs
+- **Decision (user):** files open as tabs in the editor area.
+- **Supervisor choices:**
+  - VS Code-style preview tab: a single click opens or reuses one preview tab (italic title). Editing it, double-clicking, or pressing Return keeps it.
+  - Opening a file that already has a tab focuses that tab.
+  - Each tab keeps its own undo, selection, scroll and dirty state.
+  - Open tabs are restored per project when the app relaunches.
