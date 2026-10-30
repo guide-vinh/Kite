@@ -1,0 +1,76 @@
+import CoreKit
+import Foundation
+
+/// Quick Open and Find in Files in a workspace: the index lifecycle, the searcher choice and the open / reveal
+/// actions of the results.
+extension WorkspaceViewModel {
+    /// The index's options: the tree's toggles, so what the tree can show is what Quick Open can find.
+    var indexOptions: FileIndexOptions {
+        FileIndexOptions(includeHidden: tree.showHiddenFiles, respectsGitignore: tree.respectGitignore)
+    }
+
+    /// The Find in Files searcher: `git grep` when the project is inside a git repository (as the git panel last
+    /// reported), else the folder walk.
+    var contentSearcher: any ContentSearching {
+        if repositoryRoot != nil, let gitServices {
+            return gitServices.contentSearch
+        }
+        return services.search.folderSearch
+    }
+
+    /// ⇧⌘F: shows the Search segment and focuses its query field.
+    func showFindInFiles() {
+        sidebarTab = .search
+        findInFiles.requestFocus()
+    }
+
+    /// Called after the tree's first listing (`start()`): installs the index once git is known (its `ls-files`
+    /// enumerator, or none without git) and rebuilds it with the tree's toggles in a `.utility` task. A later
+    /// `start()` (the window reopened) rebuilds again, picking up changes made while it was closed.
+    func startIndexing() async {
+        if !fileIndex.isInstalled {
+            let gitEnumerator = await resolveGitServices()?.fileEnumerator
+            fileIndex.install(services.search.makeFileIndex(gitEnumerator))
+        }
+        fileIndex.rebuild(options: indexOptions)
+    }
+
+    /// Wires Quick Open and Find in Files to the workspace (called once from `init`).
+    func connectSearch() {
+        fileIndex.onChange = { [weak self] in
+            self?.quickOpen.indexChanged()
+        }
+        tree.onOptionsChange = { [weak self] in
+            self?.searchScopeChanged()
+        }
+        quickOpen.openTabFiles = { [weak self] in
+            self?.editorTabs.tabs.map(\.url) ?? []
+        }
+        quickOpen.onOpenFile = { [weak self] url in
+            self?.select(url)
+        }
+        quickOpen.onRevealFolder = { [weak self] url in
+            guard let self else { return }
+            Task {
+                await self.revealInTree(url)
+            }
+        }
+        findInFiles.searcher = { [weak self] in
+            self?.contentSearcher
+        }
+        findInFiles.scope = { [weak self] in
+            self?.indexOptions ?? FileIndexOptions()
+        }
+        findInFiles.onOpen = { [weak self] url, line, column, length in
+            self?.open(url: url, line: line, column: column, length: length)
+        }
+    }
+
+    /// A tree toggle changed: the index is rebuilt with the new options and a shown search runs again.
+    private func searchScopeChanged() {
+        if fileIndex.isInstalled {
+            fileIndex.rebuild(options: indexOptions)
+        }
+        findInFiles.scopeChanged()
+    }
+}

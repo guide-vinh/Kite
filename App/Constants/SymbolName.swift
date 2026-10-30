@@ -66,4 +66,18 @@ enum SymbolName {
     static let settingsTerminal = "terminal"
     /// The check mark on the selected theme card.
     static let selectedTheme = "checkmark.circle.fill"
+    /// The Quick Open field and the Find in Files query field.
+    static let search = "magnifyingglass"
+    /// Find in Files option: match case.
+    static let matchCase = "textformat"
+    /// Find in Files option: whole word.
+    static let wholeWord = "text.word.spacing"
+    /// Find in Files option: regular expression.
+    static let regularExpression = "asterisk"
+    /// Find in Files: the include / exclude fields' disclosure (collapsed).
+    static let filtersCollapsed = "chevron.right"
+    /// Find in Files: the include / exclude fields' disclosure (expanded).
+    static let filtersExpanded = "chevron.down"
+    /// Find in Files: the empty state before a search.
+    static let findInFilesEmpty = "doc.text.magnifyingglass"
 }

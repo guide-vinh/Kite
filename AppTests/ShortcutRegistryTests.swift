@@ -72,6 +72,16 @@ struct ShortcutRegistryTests {
         #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == expected } == [action])
     }
 
+    /// Open Quickly ⌘P and Find in Files ⇧⌘F, each used by exactly one action.
+    @Test(arguments: [
+        (ShortcutAction.quickOpen, Shortcut(key: "p", modifiers: [.command])),
+        (ShortcutAction.findInFiles, Shortcut(key: "f", modifiers: [.command, .shift])),
+    ])
+    func searchShortcutsAreUnique(action: ShortcutAction, expected: Shortcut) {
+        #expect(ShortcutRegistry.shortcut(for: action) == expected)
+        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == expected } == [action])
+    }
+
     @Test func appKitModifierFlagsMatchTheModifiers() {
         let previous = ShortcutRegistry.shortcut(for: .selectPreviousTabAlternate)
         #expect(previous.modifierFlags == [.control, .shift])

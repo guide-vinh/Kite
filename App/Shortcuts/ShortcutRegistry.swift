@@ -44,6 +44,17 @@ enum ShortcutRegistry {
             Shortcut(key: KeyEquivalent.tab.character, modifiers: [.control])
         case .selectPreviousTabAlternate:
             Shortcut(key: KeyEquivalent.tab.character, modifiers: [.control, .shift])
+        case .quickOpen:
+            // ⌘P, as in Xcode / VS Code. SwiftUI's File menu has Print… on ⌘P; Kite prints nothing, so
+            // `SearchCommands` replaces that group and only one ⌘P item exists. A menu key equivalent is offered to
+            // the main menu (`NSApp.mainMenu.performKeyEquivalent`) before the focused view's `keyDown`, and the
+            // terminal view does not claim ⌘P in `performKeyEquivalent` (`TerminalMenuKeyEquivalentTests`), so ⌘P
+            // never reaches the shell. Enabled only in a project window.
+            Shortcut(key: "p", modifiers: [.command])
+        case .findInFiles:
+            // ⇧⌘F, VS Code's Find in Files; no other Kite item uses it (Find… is ⌘F). A menu item in the Edit menu,
+            // so like ⌘P it reaches the menu before the terminal. Enabled only in a project window.
+            Shortcut(key: "f", modifiers: [.command, .shift])
         }
     }
 }

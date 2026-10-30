@@ -25,13 +25,21 @@ final class WorkspaceViewModel {
     /// The context menu actions of the file tree and the Changes rows (name sheet, Trash confirmation).
     let actions: FileTreeActionsViewModel
     let errors: WorkspaceErrorReporter
+    /// The Quick Open index of this project (built after the tree's first listing).
+    let fileIndex: ProjectIndexController
+    /// Quick Open (⌘P).
+    let quickOpen: QuickOpenViewModel
+    /// Find in Files (⇧⌘F), the sidebar's Search segment.
+    let findInFiles: FindInFilesViewModel
     var sidebarTab: SidebarTab = .files
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
     private(set) var selection: URL?
 
-    @ObservationIgnored private let environmentLoader: ShellEnvironmentLoader
-    @ObservationIgnored private let services: WorkspaceServices
-    @ObservationIgnored private var gitServices: GitServices?
+    @ObservationIgnored let environmentLoader: ShellEnvironmentLoader
+    @ObservationIgnored let services: WorkspaceServices
+    @ObservationIgnored private(set) var gitServices: GitServices?
+    /// The repository root the git panel last reported (`nil`: not a repository, or not known yet).
+    @ObservationIgnored private(set) var repositoryRoot: URL?
     /// A `start()` run is in progress; reset when it ends so the next appearance starts again.
     @ObservationIgnored private var isRunning = false
     /// The open started by the latest `select(_:)`: a double click waits for it, so the file opened by its first
@@ -57,6 +65,13 @@ final class WorkspaceViewModel {
             errors: errors, logger: services.logger
         )
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
+        let fileIndex = ProjectIndexController(root: project.url, errors: errors, logger: services.logger)
+        self.fileIndex = fileIndex
+        quickOpen = QuickOpenViewModel(projectRoot: project.url, index: fileIndex)
+        findInFiles = FindInFilesViewModel(
+            projectRoot: project.url, errors: errors, logger: services.logger,
+            resultLimit: services.search.findResultLimit
+        )
         detail = FileDetailViewModel(provider: services.fileInfo, errors: errors, logger: services.logger)
         unsavedChanges = UnsavedChangesPrompter()
         editorTabs = EditorTabsViewModel(
@@ -84,6 +99,7 @@ final class WorkspaceViewModel {
             self?.selection
         }
         connectEditorTabs()
+        connectSearch()
     }
 
     var projectName: String {
@@ -129,7 +145,10 @@ final class WorkspaceViewModel {
         defer { isRunning = false }
         let events = startWatching()
         await withTaskGroup(of: Void.self) { group in
-            group.addTask { await self.tree.loadRoot() }
+            group.addTask {
+                await self.tree.loadRoot()
+                await self.startIndexing()
+            }
             group.addTask { await self.editorTabs.restore() }
             group.addTask { await self.connectGit() }
             if let events {
@@ -142,6 +161,7 @@ final class WorkspaceViewModel {
     /// root when `.git` is a file), the tree lists again only the affected loaded folders.
     func handle(_ event: FileChangeEvent) async {
         git.requestRefresh()
+        fileIndex.apply(event) // Queued off the main actor; the tree does not wait for it.
         await tree.handle(event)
         await editorTabs.handle(event)
     }
@@ -208,14 +228,25 @@ final class WorkspaceViewModel {
             git.requestRefresh() // Restarted: pick up changes made while the window was closed.
             return
         }
+        guard let gitServices = await resolveGitServices() else { return }
+        git.attach(gitServices.status) // Ignored when already attached.
+    }
+
+    /// The git services, built once the shell environment is ready (by the first caller: the git panel or the
+    /// Quick Open index).
+    func resolveGitServices() async -> GitServices? {
         await environmentLoader.load()
-        guard case let .ready(environment) = environmentLoader.state else { return }
+        if let gitServices {
+            return gitServices
+        }
+        guard case let .ready(environment) = environmentLoader.state else { return nil }
         let gitServices = services.makeGitServices(environment)
         self.gitServices = gitServices
-        git.attach(gitServices.status)
+        return gitServices
     }
 
     private func repositoryRootChanged(_ root: URL?) async {
+        repositoryRoot = root
         guard let root, let gitServices else {
             await tree.setRepository(nil)
             return

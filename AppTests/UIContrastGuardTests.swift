@@ -32,6 +32,14 @@ struct UIContrastGuardTests {
         #expect(badgeNames.contains(UIContrastPairs.selectedRowBadgeName))
     }
 
+    /// The search UI's pairs (Quick Open card, Find in Files on the sidebar) are part of the asserted list.
+    @Test func pairListCoversTheSearchUI() {
+        let names = Set(UIContrastPairs.all.map(\.name))
+        let searchNames = SearchContrastPairs.all.map(\.name)
+        #expect(searchNames.count == 11)
+        #expect(searchNames.allSatisfy(names.contains))
+    }
+
     /// The chrome on the terminal surface passes when the terminal theme is the app theme (the shipped default,
     /// "Match app theme").
     @Test(arguments: ContrastScope.all)

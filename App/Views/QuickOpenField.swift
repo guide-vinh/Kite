@@ -1,0 +1,67 @@
+import AppKit
+import SwiftUI
+
+/// The Quick Open query field: a borderless `NSTextField` that takes keyboard focus when it appears and maps the
+/// field editor's commands to the card — ↑/↓ (`moveUp:`/`moveDown:`) move the selection, Return (`insertNewline:`)
+/// confirms, Esc (`cancelOperation:`) dismisses. AppKit delivers these as commands to the field's delegate, so the
+/// caret never moves and SwiftUI key handling is not involved.
+struct QuickOpenField: NSViewRepresentable {
+    let viewModel: QuickOpenViewModel
+    let placeholder: String
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(viewModel: viewModel)
+    }
+
+    func makeNSView(context: Context) -> NSTextField {
+        let field = FocusOnAppearTextField(string: viewModel.query)
+        field.isBordered = false
+        field.drawsBackground = false
+        field.focusRingType = .none
+        field.font = .systemFont(ofSize: Layout.quickOpenFieldFontSize)
+        field.placeholderString = placeholder
+        field.setAccessibilityLabel(String(localized: "quickOpen.accessibility.field", table: "Search"))
+        field.delegate = context.coordinator
+        field.cell?.lineBreakMode = .byTruncatingTail
+        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        return field
+    }
+
+    func updateNSView(_ field: NSTextField, context: Context) {
+        context.coordinator.viewModel = viewModel
+        if field.stringValue != viewModel.query {
+            field.stringValue = viewModel.query
+        }
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, NSTextFieldDelegate {
+        var viewModel: QuickOpenViewModel
+
+        init(viewModel: QuickOpenViewModel) {
+            self.viewModel = viewModel
+        }
+
+        func controlTextDidChange(_ notification: Notification) {
+            guard let field = notification.object as? NSTextField else { return }
+            viewModel.query = field.stringValue
+        }
+
+        /// The field editor's commands: handled ones return `true`, so AppKit does not also perform them.
+        func control(_: NSControl, textView _: NSTextView, doCommandBy selector: Selector) -> Bool {
+            switch selector {
+            case #selector(NSResponder.moveUp(_:)):
+                viewModel.moveSelection(by: -1)
+            case #selector(NSResponder.moveDown(_:)):
+                viewModel.moveSelection(by: 1)
+            case #selector(NSResponder.insertNewline(_:)):
+                viewModel.confirm()
+            case #selector(NSResponder.cancelOperation(_:)):
+                viewModel.dismiss()
+            default:
+                return false
+            }
+            return true
+        }
+    }
+}

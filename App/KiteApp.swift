@@ -24,6 +24,7 @@ struct KiteApp: App {
             EditorCommands()
             EditorTabCommands()
             FileCommands()
+            SearchCommands()
         }
 
         WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self) { $url in

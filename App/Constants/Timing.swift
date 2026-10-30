@@ -7,6 +7,9 @@ enum Timing {
     /// Debounce of file system events before the tree and the git panel refresh. Short enough that a change is
     /// visible in both well within a second (FSEvents latency + this + one listing + one `git status`).
     static let fileEventDebounce: Duration = .milliseconds(200)
+    /// Idle time after the last change of the Find in Files query or options before the search runs: one `git grep`
+    /// per pause in typing, not per keystroke.
+    static let findInFilesDebounce: Duration = .milliseconds(300)
 
     // MARK: Motion (design round 2 motion table; hover-in 120 ms from round 3)
 
