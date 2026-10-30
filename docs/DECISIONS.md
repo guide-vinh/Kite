@@ -339,3 +339,16 @@ Format: date — decision — reason. Newest last.
 ## 2026-10-30 — Step 8 items 1–6 and Kite Sky polish merged
 - **Verified by the Supervisor:** clean gate exits 0; 599 tests (CoreKit 42, ProcessKit 69, GitKit 79, FileSystemKit 38, TerminalKit 40, App 331). Probe: removing the `isRunning` reset makes `startAgainAfterTheViewTaskEndsWatchesAgainAndAppliesEvents` fail (4 expectations); restored. Cold launch (Debug, new process, 3 runs): 161 / 168 / 308 ms, under the 1 s budget.
 - **Open for the final review (item 7):** a `start()` that arrives before the cancelled run unwinds returns at once (theoretical race); `FileIconProviding` is still an App protocol (it returns `NSImage`); the `✻`/`⎿` glyph fallback needs a TerminalKit font-cascade change; the launch was not measured on a Release build or on macOS 14.
+
+## 2026-10-30 — Step 9: one window per project (multi-window, like Xcode)
+- **Decision (user, 2026-10-30):** each project opens in its own independent window; this supersedes "opening another
+  project replaces the workspace" — ADR [0023](decisions/0023-multi-window-per-project.md); ADR
+  [0018](decisions/0018-terminal-session-lifecycle.md) amended (sessions end when their window closes; ⌘T free because
+  window tabbing is disallowed).
+- **Design choices (Lead):** restore via our own `projects.open` list (the macOS default "close windows when quitting"
+  disables SwiftUI restoration), `projects.lastOpened` migrated once then cleared; Welcome at launch with nothing to
+  restore and after the last project window closes; pane sizes app-wide in storage but per-window state; teardown on
+  `NSWindow.willCloseNotification`; a project window whose folder is gone reports to the Welcome banner and closes.
+- **Lead verification:** clean gate exit 0; 617 tests (CoreKit 42, ProcessKit 69, GitKit 79, FileSystemKit 38,
+  TerminalKit 40, App 349); only allowlisted warnings; cold launch 170 / 181 / 269 ms. Live two-window check by the
+  Peer on a renamed-bundle copy (real defaults untouched). Review: `docs/slp/reviews/09-multi-window.md`.

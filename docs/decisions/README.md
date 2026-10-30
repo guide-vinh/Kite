@@ -55,3 +55,4 @@ Small, local design choices stay in the step's brief, report or review.
 | [0020](0020-terminal-environment.md) | Terminal environment | Accepted | 2026-10-29 |
 | [0021](0021-logging-policy.md) | Logging policy | Accepted | 2026-10-28 |
 | [0022](0022-file-info-service-in-corekit.md) | File info service in CoreKit / FileSystemKit | Accepted | 2026-10-30 |
+| [0023](0023-multi-window-per-project.md) | One window per project (multi-window) | Accepted | 2026-10-30 |

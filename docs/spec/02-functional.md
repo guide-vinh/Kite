@@ -18,11 +18,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Git panel | `GIT` | 15 |
 | Terminal | `TERM` | 15 |
 | Shell environment | `ENV` | 6 |
-| Settings | `SET` | 10 |
+| Settings | `SET` | 11 |
 | Keyboard shortcuts | `KEY` | 5 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 10 |
-| **Total** | | **92** |
+| **Total** | | **93** |
 
 ---
 
@@ -36,7 +36,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   user choose directories only, one at a time. (3) It is shown non-modally (`NSOpenPanel.begin`), so the main thread
   is not blocked. (4) Choosing a folder opens it and adds it to the recents. (5) Cancel changes nothing.
 - **Source:** PROMPT "Scope — IN" 2; `App/Commands/ProjectCommands.swift`, `App/Services/OpenPanelFolderPicker.swift`.
-- **Verification hint:** `ProjectPickerViewModelTests.swift::openViaPickerSetsProjectAndPersistsRecents`,
+- **Verification hint:** `ProjectPickerViewModelTests.swift::openViaPickerReturnsTheProjectAndPersistsRecents`,
   `::pickerCancelChangesNothing`, `ShortcutRegistryTests.swift::commandOOpensFolder`. Real `NSOpenPanel` flow:
   manual (pending, `docs/slp/reviews/07a-app-shell.md`).
 
@@ -63,7 +63,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Source:** PROMPT "Scope — IN" 2; `App/Models/RecentProjectsList.swift`, `App/Constants/Limits.swift`.
 - **Verification hint:** `RecentProjectsListTests.swift::insertPutsNewestFirst`, `::reinsertingMovesToFrontWithoutDuplicates`,
   `::trailingSlashVariantCountsAsDuplicate`, `::capDropsOldest`, `::initDeduplicatesAndCaps`;
-  `ProjectPickerViewModelTests.swift::openViaPickerSetsProjectAndPersistsRecents`.
+  `ProjectPickerViewModelTests.swift::openViaPickerReturnsTheProjectAndPersistsRecents`.
 
 ### FR-PRJ-04 · Recents on the welcome screen and in the menu
 - **Statement:** Kite shall show the recent projects on the welcome screen (name, path with `~`) and in
@@ -90,47 +90,70 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Verification hint:** `ProjectPickerViewModelTests.swift::missingRecentIsMarkedUnavailable`,
   `::openingMissingRecentShowsNotFoundAndKeepsEntry`.
 
-### FR-PRJ-06 · Restore the last project on launch
-- **Statement:** On launch, Kite shall reopen the last opened project (setting `projects.lastOpened`) if its folder
-  still exists. Otherwise it shows the welcome screen without an error. Under tests (`KITE_UNDER_TEST=1`) it never
-  restores.
+### FR-PRJ-06 · Restore the open project windows on launch
+- **Statement:** Kite shall persist the open project windows (setting `projects.open`, canonical URLs in open order,
+  written on every window open and close, but not by the closes of an app quit). On launch it reopens a window for
+  each stored folder that still exists and dismisses the Welcome window if at least one opened; missing folders are
+  skipped without an error and dropped from the list. Migration: when `projects.open` is empty and the legacy
+  `projects.lastOpened` is set, that one folder is restored once and the legacy value is cleared. Under tests
+  (`KITE_UNDER_TEST=1`) it never restores.
 - **Rationale:** Users usually continue where they stopped. A missing folder is not the user's mistake, so no
-  error is shown.
-- **Acceptance:** (1) An existing last project is opened at launch. (2) A missing one leaves the welcome screen
-  shown, with no banner. (3) Restoring runs at most once per app run.
-- **Source:** brief (restore last project); `App/ViewModels/ProjectPickerViewModel.swift` `restoreLastProject()`.
-- **Verification hint:** `ProjectPickerViewModelTests.swift::restoresExistingLastProjectOnLaunch`,
-  `::missingLastProjectShowsWelcomeWithoutError`; `AppEnvironmentIsolationTests.swift::underTestDoesNotRestoreLastProject`.
+  error is shown. Kite keeps its own list because the system's window restoration is off when "Close windows when
+  quitting an application" is on (the macOS default).
+- **Acceptance:** (1) Existing stored projects are reopened at launch, in order. (2) Missing ones are skipped
+  silently and removed from the list. (3) The legacy last project is migrated once. (4) Restoring runs at most once
+  per app run; it reads the list stored at launch. (5) Quitting keeps the list. (6) A project window whose folder is
+  gone (e.g. restored by the system) shows the error in the Welcome window's banner, opens Welcome and closes itself.
+- **Source:** user decision 2026-10-30 (multi-window), ADR 0023; `App/ViewModels/ProjectPickerViewModel.swift`
+  `projectsToRestore()`, `project(forWindow:)`; `App/ViewModels/WorkspaceRegistry.swift`; `App/Views/RootView.swift`.
+- **Verification hint:** `ProjectRestoreTests.swift` (all cases);
+  `ProjectPickerViewModelTests.swift::projectWindowWithAMissingFolderReportsToTheWelcomeBanner`;
+  `WorkspaceRegistryTests.swift::terminationEndsEverySessionAndKeepsTheList`;
+  `AppEnvironmentIsolationTests.swift::underTestRestoresNothing`. Live relaunch: report 09.
 
 ### FR-PRJ-07 · Window title
-- **Statement:** Kite shall title the window with the project's folder name while a project is open, and with the
-  app name (from the bundle) otherwise. The welcome headline contains the app name.
+- **Statement:** Kite shall title each project window with its project's folder name, and the Welcome window with
+  the app name (from the bundle). The welcome headline contains the app name.
 - **Rationale:** The user can tell which project a window shows. `CLAUDE.md §4` says the app name comes from the bundle.
-- **Acceptance:** (1) The title is the project name with a project open, and the app name without one. (2) The app
-  name is read from `CFBundleDisplayName`, then `CFBundleName`, then the process name.
-- **Source:** `CLAUDE.md §4` (identifiers); `App/AppEnvironment.swift` `appName(from:)`.
-- **Verification hint:** `ProjectPickerViewModelTests.swift::welcomeTitleContainsAppName`; `windowTitle` is asserted
-  in `ProjectPickerViewModelTests.swift` (grep `windowTitle`), including
-  `ProjectPickerViewModelTests.swift::openViaPickerSetsProjectAndPersistsRecents`, `::pickerCancelChangesNothing`.
-  The bundle lookup order of `appName(from:)` (acceptance 2) is untested.
+- **Acceptance:** (1) A project window's title is the project name; the Welcome window's is the app name. (2) The
+  app name is read from `CFBundleDisplayName`, then `CFBundleName`, then the process name.
+- **Source:** `CLAUDE.md §4` (identifiers); `App/AppEnvironment.swift` `appName(from:)`;
+  `App/Views/ProjectWindowContent.swift`.
+- **Verification hint:** `ProjectPickerViewModelTests.swift::welcomeTitleContainsAppName`,
+  `::openViaPickerReturnsTheProjectAndPersistsRecents` (`windowTitle` is the app name); the project window's title is
+  `WorkspaceViewModel.projectName` (code review of `ProjectWindowContent`; live window names in report 09). The
+  bundle lookup order of `appName(from:)` (acceptance 2) is untested.
 
-### FR-PRJ-08 · Switching projects
-- **Statement:** When another project is opened, Kite shall close the current workspace: it saves the pane sizes,
-  ends every terminal session of that workspace, and replaces the workspace with the new project's.
-- **Rationale:** Shells must not keep running in the old project's folder without the user seeing them.
-- **Acceptance:** (1) The old workspace's terminal sessions all receive `terminate()`. (2) The new workspace shows
-  the new project.
-- **Source:** DECISIONS 2026-10-29 "Step 7c terminal UI accepted"; `App/ViewModels/ProjectPickerViewModel.swift` `didOpen`.
-- **Verification hint:** `TerminalTabsLifecycleTests.swift::switchingProjectsClosesTheOldWorkspace`.
+### FR-PRJ-08 · One window per project
+- **Statement:** Kite shall open each project in its own window with its own workspace (file tree, watcher, git
+  panel, terminal tabs, error banner). Opening a project that is already open brings its window to the front
+  instead of opening a second one; projects are told apart by their canonical folder URL. Closing a project window
+  saves its pane sizes and ends that window's terminal sessions and file watching only. When the last project window
+  closes, the Welcome window opens. Menu commands act on the key window.
+- **Rationale:** Work on several projects side by side, like Xcode (user decision 2026-10-30, which replaces the
+  earlier "opening another project replaces the workspace"). Shells must not keep running in a folder whose window
+  is gone.
+- **Acceptance:** (1) The same canonical URL twice gives the same workspace and one entry. (2) Two projects get
+  independent workspaces. (3) Closing A terminates A's sessions only; B's keep running. (4) With no project window
+  left, Welcome is shown (not while the app quits).
+- **Source:** user decision 2026-10-30; ADR 0023; `App/ViewModels/WorkspaceRegistry.swift`,
+  `App/Views/ProjectWindowView.swift`, `App/Views/Window/ProjectWindowPresenter.swift`.
+- **Verification hint:** `WorkspaceRegistryTests.swift::sameURLTwiceReturnsTheSameWorkspaceWithOneEntry`,
+  `::twoURLsGetIndependentWorkspaces`, `::closingAEndsOnlyItsTerminalsAndDropsItFromTheList`;
+  `TerminalTabsLifecycleTests.swift::closingOneProjectWindowEndsOnlyItsTerminals`. Live: report 09 (two windows,
+  re-open focuses, close ends only that window's shell).
 
 ### FR-PRJ-09 · Open errors in the banner
-- **Statement:** Kite shall show a project-open error in the error banner until the user dismisses it or a later
-  open succeeds.
+- **Statement:** Kite shall show a project-open error in an error banner until the user dismisses it or a later
+  open succeeds: in the key project window's banner when the command came from a project window, otherwise in the
+  Welcome window's banner.
 - **Rationale:** `CLAUDE.md §6`: errors are visible to the user and never silently swallowed.
-- **Acceptance:** (1) A failed open from a user action sets the banner message. (2) Dismiss clears it. (3) A
-  successful open clears it.
-- **Source:** `CLAUDE.md §6`; `App/Views/RootView.swift`.
-- **Verification hint:** `ProjectPickerViewModelTests.swift::dismissErrorClearsIt`, `::successfulOpenClearsPreviousError`;
+- **Acceptance:** (1) A failed open from a user action sets the banner message of the window it came from. (2)
+  Dismiss clears it. (3) A successful open clears the Welcome banner.
+- **Source:** `CLAUDE.md §6`; `App/Commands/ProjectCommands.swift`, `App/Views/RootView.swift`,
+  `App/Views/ProjectWindowContent.swift`.
+- **Verification hint:** `ProjectPickerViewModelTests.swift::dismissErrorClearsIt`, `::successfulOpenClearsPreviousError`,
+  `::openFailureWithAReporterGoesToThatReporterOnly`, `::openFailureWithoutAReporterGoesToTheWelcomeBanner`;
   `LocalizationTests.swift::projectOpenErrorDescriptionIsLocalized`.
 
 ---
@@ -182,20 +205,25 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Verification hint:** `WorkspaceSplitCoordinatorTests.swift::windowResizeKeepsSidebarAndBottomSizes`.
 
 ### FR-LAY-05 · Window size
-- **Statement:** Kite shall open a single main window, 1100 × 720 pt on first launch, which cannot be made smaller
-  than 640 × 420 pt.
+- **Statement:** Kite shall open the Welcome window and each project window at 1100 × 720 pt by default; no window
+  can be made smaller than 640 × 420 pt.
 - **Rationale:** The minimum leaves room for every pane's minimum size.
-- **Acceptance:** `Layout.windowDefaultWidth`/`Height` = 1100/720; `Layout.windowMinWidth`/`Height` = 640/420,
-  applied in `KiteApp` and `RootView`.
-- **Source:** as built (`App/KiteApp.swift`, `App/Views/RootView.swift`, `App/Constants/Layout.swift`).
+- **Acceptance:** `Layout.windowDefaultWidth`/`Height` = 1100/720 on both scenes; `Layout.windowMinWidth`/`Height`
+  = 640/420, applied in `RootView` (Welcome) and `ProjectWindowContent` / `ProjectWindowView` (project windows).
+- **Source:** as built (`App/KiteApp.swift`, `App/Views/RootView.swift`, `App/Views/ProjectWindowContent.swift`,
+  `App/Constants/Layout.swift`).
 - **Verification hint:** code review of the named files; manual.
 
-### FR-LAY-06 · App-wide pane sizes
-- **Statement:** Kite shall use one set of pane sizes for every project (app-wide, not per project).
-- **Rationale:** There is a single settings key per size.
-- **Acceptance:** The composition root creates one `WorkspaceLayoutViewModel`, and every workspace shares it.
-- **Source:** as built (`App/AppEnvironment.swift`; doc comment on `WorkspaceViewModel.layout`).
-- **Verification hint:** code review of `App/AppEnvironment.swift`.
+### FR-LAY-06 · App-wide pane sizes, per-window dividers
+- **Statement:** Kite shall store one set of pane sizes for every project (app-wide, not per project). Each project
+  window has its own pane-size state, read from the stored sizes when the window opens, so dragging a divider in one
+  window does not move the others; the sizes of the window resized last are saved and used by the next window.
+- **Rationale:** There is a single settings key per size; windows side by side must not move each other's dividers.
+- **Acceptance:** (1) The composition root's workspace factory creates a new `WorkspaceLayoutViewModel` per workspace
+  over the shared settings store. (2) Resizing in one window leaves another's sizes unchanged.
+- **Source:** user decision 2026-10-30 (multi-window), ADR 0023; `App/AppEnvironment.swift`.
+- **Verification hint:** `AppEnvironmentIsolationTests.swift::eachProjectWindowGetsItsOwnWorkspaceAndLayout`;
+  `WorkspaceRegistryTests.swift::closeSavesThatWindowsLayout`.
 
 ---
 
@@ -579,7 +607,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   disabled. Each tab also has a close button. Closing a tab terminates its session, and a selected tab passes the
   selection to its neighbour. Closing the last tab shows the "No Terminal Tabs" state with a way to open one.
 - **Rationale:** PROMPT: "close ⌘W when terminal focused"; DECISIONS 2026-10-29 "Step 7c" (⌘W clash with the
-  system Close).
+  system Close). With one window per project (ADR 0023), the item acts on the key window: its terminal tabs
+  (`\.terminalTabs` is published per project window), else it closes that window, which ends that window's terminal
+  sessions (FR-TERM-15).
 - **Acceptance:** (1) The router gives close tab / close window / none as stated. (2) Exactly one ⌘W item. (3)
   Closing calls `terminate()` once. (4) The neighbour is selected; closing an unselected tab keeps the selection.
   (5) After the last tab closes, a new tab can be opened. (6) The route is evaluated again at click time.
@@ -676,16 +706,22 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `::regularFileAsWorkingDirectoryThrowsWithoutSpawning`, `::providerMakesSwiftTermSessionWithNSView`.
 
 ### FR-TERM-15 · Session lifetime
-- **Statement:** Kite shall keep terminal sessions running while their tab exists, including while the window is
-  closed (they are re-hosted when it reopens). It ends all of a workspace's sessions when another project opens or
-  the app quits. A session is started at most once; `terminate()` before `start()` does nothing.
-- **Rationale:** DECISIONS 2026-10-29 "Step 7c" (closing the window keeps sessions alive; accepted).
-- **Acceptance:** (1) Workspace teardown terminates every session. (2) The app's will-terminate notification
-  closes the workspace. (3) A second `start()` spawns no second process.
-- **Source:** DECISIONS 2026-10-29 "Step 7c terminal UI accepted", "Step 6 TerminalKit accepted".
-- **Verification hint:** `TerminalTabsLifecycleTests.swift::teardownTerminatesEverySession`, `::switchingProjectsClosesTheOldWorkspace`;
+- **Statement:** Kite shall keep terminal sessions running while their tab and their project window exist. When a
+  project window closes (the window's will-close notification, not a view disappearing), it ends every session of
+  that window's workspace and no other. When the app quits, it ends the sessions of every workspace. A session is
+  started at most once; `terminate()` before `start()` does nothing.
+- **Rationale:** User decision 2026-10-30 (one window per project, ADR 0023): a closed window's shells must not keep
+  running unseen. This replaces DECISIONS 2026-10-29 "Step 7c" (closing the single window kept sessions alive).
+- **Acceptance:** (1) Workspace teardown terminates every session. (2) Closing window A terminates A's sessions
+  only. (3) The app's will-terminate notification closes every workspace (`WorkspaceRegistry.prepareForTermination`).
+  (4) A second `start()` spawns no second process.
+- **Source:** user decision 2026-10-30; ADR 0018 (amended), ADR 0023; DECISIONS 2026-10-29 "Step 6 TerminalKit
+  accepted".
+- **Verification hint:** `TerminalTabsLifecycleTests.swift::teardownTerminatesEverySession`,
+  `::closingOneProjectWindowEndsOnlyItsTerminals`; `WorkspaceRegistryTests.swift::closingAEndsOnlyItsTerminalsAndDropsItFromTheList`,
+  `::terminationEndsEverySessionAndKeepsTheList`;
   `SwiftTermSessionProcessTests.swift::secondStartDoesNotSpawnAnotherProcess`, `::terminateBeforeStartIsNoOp`.
-  Window close and reopen: manual.
+  Live window close: report 09.
 
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
@@ -783,21 +819,22 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
   `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
 
-### Settings keys (FR-SET-02 to FR-SET-09)
+### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11)
 Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
 (copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
 written only through `AppSettings`.
 
 | ID | Statement: Kite shall persist … | Key name | Type | Default | Verification hint |
 |---|---|---|---|---|---|
-| FR-SET-02 | the recent projects, most recent first | `projects.recent` | `[URL]` | `[]` | `UserDefaultsSettingsStoreTests.swift::roundTripsURLList`; `ProjectPickerViewModelTests.swift::openViaPickerSetsProjectAndPersistsRecents`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
-| FR-SET-03 | the last opened project | `projects.lastOpened` | `URL?` | `nil` | `UserDefaultsSettingsStoreTests.swift::roundTripsOptionalURLIncludingBackToNil`; `ProjectPickerViewModelTests.swift::restoresExistingLastProjectOnLaunch`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-02 | the recent projects, most recent first | `projects.recent` | `[URL]` | `[]` | `UserDefaultsSettingsStoreTests.swift::roundTripsURLList`; `ProjectPickerViewModelTests.swift::openViaPickerReturnsTheProjectAndPersistsRecents`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-03 | (legacy) the last opened project of the single-window app: read once at launch to migrate it into `projects.open` (FR-SET-11), then cleared to `nil`; never written otherwise | `projects.lastOpened` | `URL?` | `nil` | `UserDefaultsSettingsStoreTests.swift::roundTripsOptionalURLIncludingBackToNil`; `ProjectRestoreTests.swift::migratesTheLegacyLastOpenedProjectOnce`, `::storedOpenProjectsWinOverTheLegacyValue`, `::missingLegacyProjectRestoresNothingWithoutError`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 | FR-SET-04 | the sidebar width (pt) | `layout.sidebarWidth` | `Double` | `Layout.sidebarDefaultWidth` = 240 | `UserDefaultsSettingsStoreTests.swift::roundTripsDouble`; `WorkspaceLayoutViewModelTests.swift::defaultsWhenNothingStored`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 | FR-SET-05 | the bottom panel height (pt) | `layout.bottomPanelHeight` | `Double` | `Layout.bottomPanelDefaultHeight` = 220 | `WorkspaceLayoutViewModelTests.swift::defaultsWhenNothingStored`, `::initialSizesReadFromStore`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 | FR-SET-06 | whether the tree shows hidden files | `fileTree.showHiddenFiles` | `Bool` | `false` | `UserDefaultsSettingsStoreTests.swift::roundTripsBool`; `FileTreeViewModelTests.swift::hiddenToggleReloadsOnlyLoadedFoldersAndKeepsExpansion`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 | FR-SET-07 | whether the tree respects `.gitignore` | `fileTree.respectGitignore` | `Bool` | `true` | `FileTreeViewModelTests.swift::ignoredPathsFromTheCheckerAreDropped`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 | FR-SET-08 | the terminal font family (`nil` = system monospaced) | `terminal.fontName` | `String?` | `nil` | `UserDefaultsSettingsStoreTests.swift::roundTripsOptionalString`; `TerminalTabsViewModelTests.swift::nilFontNameUsesSystemMonospacedFont`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 | FR-SET-09 | the terminal font size (pt) | `terminal.fontSize` | `Double` | `Layout.terminalDefaultFontSize` = 13 | `TerminalTabsViewModelTests.swift::configurationUsesProjectRootAndFontFromSettings`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-11 | the open project windows, canonical URLs in open order (FR-PRJ-06) | `projects.open` | `[URL]` | `[]` | `UserDefaultsSettingsStoreTests.swift::roundTripsURLList`; `WorkspaceRegistryTests.swift::sameURLTwiceReturnsTheSameWorkspaceWithOneEntry`, `::twoURLsGetIndependentWorkspaces`, `::closingAEndsOnlyItsTerminalsAndDropsItFromTheList`, `::terminationEndsEverySessionAndKeepsTheList`; `ProjectRestoreTests.swift::returnsExistingStoredProjectsInOrder`, `::dropsMissingProjectsSilentlyAndRewritesTheList`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 
 No settings UI exists in Phase 1 (PROMPT "Scope — OUT": "settings UI beyond what is needed above"). The toggles
 (FR-SET-06/07) are set from the tree options menu, and the pane sizes by dragging. The font keys have no UI.
@@ -811,7 +848,7 @@ No settings UI exists in Phase 1 (PROMPT "Scope — OUT": "settings UI beyond wh
   Nothing is restored.
 - **Source:** `CLAUDE.md §8`; `App/Constants/LaunchEnvironment.swift`, `App/Settings/InMemorySettingsStore.swift`.
 - **Verification hint:** `AppEnvironmentIsolationTests.swift::schemeSetsUnderTestVariable`,
-  `::isolatedStoreDoesNotSeeRealDefaults`, `::underTestDoesNotRestoreLastProject`.
+  `::isolatedStoreDoesNotSeeRealDefaults`, `::underTestRestoresNothing`.
 
 ---
 
@@ -843,8 +880,9 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from
 - **Verification hint:** `ShortcutRegistryTests.swift::commandOOpensFolder`.
 
 ### FR-KEY-03 · ⌘T New Terminal Tab
-- **Statement:** Kite shall bind ⌘T to New Terminal Tab, with exactly one ⌘T menu item. ⌘T is free because the
-  main window is a single `Window` scene without automatic window tabbing.
+- **Statement:** Kite shall bind ⌘T to New Terminal Tab of the key project window, with exactly one ⌘T menu item.
+  ⌘T is free because project windows disallow window tabbing (`tabbingMode = .disallowed`) and the Welcome window is
+  a single `Window` scene.
 - **Rationale:** PROMPT "Scope — IN" 5.
 - **Acceptance:** `shortcut(for: .newTerminalTab)` is `t` + command; one ⌘T item in the menu.
 - **Source:** PROMPT "Scope — IN" 5; `App/Commands/TerminalCommands.swift`.
