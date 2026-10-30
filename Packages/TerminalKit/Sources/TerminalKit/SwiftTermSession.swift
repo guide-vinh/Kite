@@ -58,15 +58,7 @@ public final class SwiftTermSession: TerminalSession {
         )
         title = configuration.shellEnvironment.shell?.lastPathComponent
             ?? configuration.workingDirectory.lastPathComponent
-        let view = KiteTerminalView(frame: .zero)
-        view.font = TerminalFontResolver.font(
-            name: configuration.fontName,
-            size: configuration.fontSize,
-            logger: logger
-        )
-        if let theme = configuration.theme {
-            Self.install(theme, on: view)
-        }
+        let view = Self.makeView(configuration: configuration, logger: logger)
         terminalView = view
         delegateProxy = TerminalDelegateProxy(
             target: view,
@@ -84,6 +76,20 @@ public final class SwiftTermSession: TerminalSession {
         exitRelay.onProcessTerminated = { [weak self] rawStatus in
             self?.handleProcessTerminated(rawStatus: rawStatus)
         }
+    }
+
+    /// The terminal view with the configured font and, when given, theme.
+    private static func makeView(configuration: TerminalConfiguration, logger: Logger) -> KiteTerminalView {
+        let view = KiteTerminalView(frame: .zero)
+        view.font = TerminalFontResolver.font(
+            name: configuration.fontName,
+            size: configuration.fontSize,
+            logger: logger
+        )
+        if let theme = configuration.theme {
+            install(theme, on: view)
+        }
+        return view
     }
 
     /// Validates, then spawns the shell. A second call after a successful start is a no-op.

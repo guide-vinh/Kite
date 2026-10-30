@@ -9,6 +9,8 @@ struct UnsavedChangesPrompt: Sendable, Equatable, Identifiable {
         case closeWindow
         /// The app is quitting.
         case quit
+        /// The file (or a folder containing it) is about to be moved to the Trash.
+        case moveToTrash
     }
 
     let id = UUID()

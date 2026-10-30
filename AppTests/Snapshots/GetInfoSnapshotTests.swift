@@ -30,10 +30,8 @@ struct GetInfoSnapshotTests {
         #expect(Self.detail.path.hasPrefix("~/Developer/Kite/"))
     }
 
-    @Test func longNameAndPath() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func longNameAndPath() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         let store = FileIconStore(provider: WorkspaceFileIconProvider())
         let key = FileIconSource.fileType(ofName: Self.name)
         await store.load(key)

@@ -40,12 +40,14 @@ final class EditorViewModel {
         document?.buffer.isDirty ?? false
     }
 
-    /// File > Save is available: a dirty, writable document that still exists on disk, and no save in progress.
+    /// File > Save is available: a dirty, writable document that still exists on disk, no save in progress, and no
+    /// "changed on disk" banner waiting for Reload or Keep Mine (FR-EDIT-08: only Keep Mine lets a save overwrite).
     var canSave: Bool {
         guard let document, !isSaving else {
             return false
         }
         return document.buffer.isDirty && !document.isReadOnly && !document.isDeletedOnDisk
+            && document.pendingExternalChange == nil
     }
 
     /// The open file's name; `nil` without a document.
@@ -79,7 +81,9 @@ final class EditorViewModel {
     }
 
     /// Writes the buffer to disk in the document's format. Returns whether it was saved; a failure is shown in the
-    /// banner and the document stays dirty. Edits typed while the write runs keep the document dirty.
+    /// banner and the document stays dirty. Edits typed while the write runs keep the document dirty. Nothing is
+    /// written while the "changed on disk" banner is shown; when the disk copy changed since the editor's fingerprint
+    /// the service refuses, and the banner appears instead of an error.
     @discardableResult
     func save() async -> Bool {
         guard let document else {
@@ -182,7 +186,9 @@ final class EditorViewModel {
         let changeCount = buffer.changeCount
         let text = buffer.text
         do throws(TextFileError) {
-            let fingerprint = try await service.save(text, to: document.url, format: document.format)
+            let fingerprint = try await service.save(
+                text, to: document.url, format: document.format, expected: document.fingerprint
+            )
             guard self.document?.buffer === buffer else {
                 return true // Another file was opened meanwhile; this one is saved.
             }
@@ -190,6 +196,10 @@ final class EditorViewModel {
             self.document?.pendingExternalChange = nil
             buffer.markSaved(changeCount: changeCount, text: text)
             return true
+        } catch .changedOnDisk {
+            logger.info("Save refused: the open file changed on disk")
+            await saveRefusedAsChanged(buffer)
+            return false
         } catch {
             logger.error("Could not save \(document.url.path(percentEncoded: false), privacy: .private)")
             errors.report(error)

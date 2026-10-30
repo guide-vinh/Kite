@@ -12,10 +12,8 @@ struct WelcomeSnapshotTests {
         URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
     }
 
-    @Test func welcomeWithRecents() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func welcomeWithRecents() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         for (name, appearance) in SnapshotRenderer.appearances {
             let fixture = WorkspaceFixture()
             fixture.store.set(recents, for: AppSettings.recentProjects)

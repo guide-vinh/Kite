@@ -21,7 +21,7 @@ struct TextFileServiceMetadataTests {
         }
         try #require(set == 0, "setxattr failed: errno \(errno)")
 
-        _ = try await service.save("new\n", to: url, format: Self.format)
+        _ = try await service.saveOverCurrentCopy("new\n", to: url, format: Self.format)
 
         #expect(try String(contentsOf: url, encoding: .utf8) == "new\n")
         #expect(Self.attribute(Self.attributeName, atPath: path) == Self.attributeValue)
@@ -35,7 +35,7 @@ struct TextFileServiceMetadataTests {
         try Self.addReadEntryForCurrentUser(atPath: path)
         let before = try #require(Self.aclText(atPath: path))
 
-        _ = try await service.save("new\n", to: url, format: Self.format)
+        _ = try await service.saveOverCurrentCopy("new\n", to: url, format: Self.format)
 
         #expect(try String(contentsOf: url, encoding: .utf8) == "new\n")
         #expect(Self.aclText(atPath: path) == before)

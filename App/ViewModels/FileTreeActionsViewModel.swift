@@ -21,6 +21,13 @@ final class FileTreeActionsViewModel {
     @ObservationIgnored var onSelect: (@MainActor (URL?) -> Void)?
     /// The workspace's current selection (set by `WorkspaceViewModel`).
     @ObservationIgnored var currentSelection: (@MainActor () -> URL?)?
+    /// An item was renamed from the first URL to the second (set by `WorkspaceViewModel`: the open document follows).
+    @ObservationIgnored var onItemRenamed: (@MainActor (URL, URL) -> Void)?
+    /// Asked after the Trash confirmation, before the item is moved: Save / Don't Save / Cancel when it is or contains
+    /// the open dirty document. `false` cancels the trash (set by `WorkspaceViewModel`).
+    @ObservationIgnored var confirmTrashingItem: (@MainActor (URL) async -> Bool)?
+    /// An item was moved to the Trash (set by `WorkspaceViewModel`: an open document inside it closes).
+    @ObservationIgnored var onItemTrashed: (@MainActor (URL) -> Void)?
 
     @ObservationIgnored private let projectRoot: URL
     @ObservationIgnored private let tree: FileTreeViewModel
@@ -134,6 +141,9 @@ final class FileTreeActionsViewModel {
         defer { isPerforming = false }
         do throws(FileSystemError) {
             let url = try await run(prompt)
+            if case let .rename(item, _) = prompt.kind {
+                onItemRenamed?(item, url) // Before selecting: the open document must not look left behind.
+            }
             if namePrompt?.id == prompt.id {
                 namePrompt = nil
             }
@@ -159,10 +169,14 @@ final class FileTreeActionsViewModel {
         pendingTrash = nil
     }
 
-    /// The user confirmed `request` in the dialog: moves its item to the Trash.
+    /// The user confirmed `request` in the dialog: moves its item to the Trash. When the item is or contains the open
+    /// document with unsaved changes, asks Save / Don't Save / Cancel first; Cancel or a failed save trashes nothing.
     func confirmTrash(_ request: TrashRequest) async {
         if pendingTrash?.id == request.id {
             pendingTrash = nil
+        }
+        guard await confirmTrashingItem?(request.item) ?? true else {
+            return
         }
         do throws(FileSystemError) {
             try await services.fileOperations.moveToTrash(request.item, root: projectRoot)
@@ -171,6 +185,7 @@ final class FileTreeActionsViewModel {
             errors.report(error)
             return
         }
+        onItemTrashed?(request.item)
         clearSelection(ifInside: request.item)
         await tree.refresh(request.item.deletingLastPathComponent())
     }

@@ -66,7 +66,7 @@ extension EditorTextView {
             return selection
         }
         let last = NSMaxRange(selection) - 1
-        let endsAfterBreak = text.character(at: last) == unichar(0x0A)
+        let endsAfterBreak = text.character(at: last) == CodeUnit.lineFeed
         return endsAfterBreak ? NSRange(location: selection.location, length: selection.length - 1) : selection
     }
 

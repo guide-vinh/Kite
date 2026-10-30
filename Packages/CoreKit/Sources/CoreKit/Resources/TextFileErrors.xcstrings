@@ -18,6 +18,23 @@
         }
       }
     },
+    "textFile.error.changedOnDisk %@" : {
+      "comment" : "Saving was refused because another program changed the file on disk after it was opened. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was changed by another program, so it was not saved."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” đã bị chương trình khác thay đổi nên chưa được lưu."
+          }
+        }
+      }
+    },
     "textFile.error.isDirectory %@" : {
       "comment" : "A path opened as a text file is a folder. %@ is the path.",
       "localizations" : {

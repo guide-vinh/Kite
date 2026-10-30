@@ -62,18 +62,52 @@ final class AppEnvironment {
         )
         let sessionProvider = SwiftTermSessionProvider(loggerFactory: loggerFactory)
         self.appName = appName
-        projectPicker = ProjectPickerViewModel(
+        projectPicker = Self.projectPicker(
+            store: store, appName: appName, services: services, restoresOpenProjects: !isUnderTest, logger: logger
+        )
+        let registry = Self.workspaceRegistry(
+            store: store, loader: loader, services: services, sessionProvider: sessionProvider,
+            appearance: appearance, logger: logger
+        )
+        workspaces = registry
+        terminationGuard = TerminationGuard { registry.openWorkspaces }
+    }
+
+    /// Resolves the login-shell environment once. Called from every window's `.task` (the loader is single-flight,
+    /// so the login shell runs once per app run); constructing an `AppEnvironment` (e.g. in tests) never spawns it.
+    func start() async {
+        await shellEnvironmentLoader.load()
+    }
+
+    private static func projectPicker(
+        store: any SettingsStore,
+        appName: String,
+        services: WorkspaceServices,
+        restoresOpenProjects: Bool,
+        logger: Logger
+    ) -> ProjectPickerViewModel {
+        ProjectPickerViewModel(
             store: store,
             picker: OpenPanelFolderPicker(),
             validator: FileManagerFolderValidator(),
             appName: appName,
             logger: logger,
             icons: FileIconStore(provider: services.fileIcons),
-            restoresOpenProjects: !isUnderTest
+            restoresOpenProjects: restoresOpenProjects
         )
-        let registry = WorkspaceRegistry(store: store, logger: logger) { project in
-            // Per window: its own pane sizes (read from the app-wide settings when created), tree, version control
-            // panel and terminal tabs. Shared: the services, the settings store and the login-shell environment.
+    }
+
+    /// Per window: its own pane sizes (read from the app-wide settings when created), tree, version control panel
+    /// and terminal tabs. Shared: the services, the settings store and the login-shell environment.
+    private static func workspaceRegistry(
+        store: any SettingsStore,
+        loader: ShellEnvironmentLoader,
+        services: WorkspaceServices,
+        sessionProvider: SwiftTermSessionProvider,
+        appearance: AppearanceSettingsViewModel,
+        logger: Logger
+    ) -> WorkspaceRegistry {
+        WorkspaceRegistry(store: store, logger: logger) { project in
             WorkspaceViewModel(
                 project: project,
                 layout: WorkspaceLayoutViewModel(store: store, saveDebounce: Timing.layoutSaveDebounce),
@@ -85,14 +119,6 @@ final class AppEnvironment {
                 )
             )
         }
-        workspaces = registry
-        terminationGuard = TerminationGuard { registry.openWorkspaces }
-    }
-
-    /// Resolves the login-shell environment once. Called from every window's `.task` (the loader is single-flight,
-    /// so the login shell runs once per app run); constructing an `AppEnvironment` (e.g. in tests) never spawns it.
-    func start() async {
-        await shellEnvironmentLoader.load()
     }
 
     /// In-memory settings under tests (nothing is persisted), the user's defaults otherwise.

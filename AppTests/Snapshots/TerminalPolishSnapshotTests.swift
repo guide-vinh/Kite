@@ -63,17 +63,13 @@ struct TerminalPolishSnapshotTests {
         }
     }
 
-    @Test func terminalPanel() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func terminalPanel() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         try await capturePanel("t-panel", text: ClaudeCodeSampleOutput.text, in: directory)
     }
 
-    @Test func vietnameseGlyphs() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func vietnameseGlyphs() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         try await capturePanel("t-vi", text: Self.vietnameseSample, in: directory)
     }
 }

@@ -19,7 +19,19 @@ struct DirectoryKey: Hashable, Sendable {
 
     /// Whether this directory lies strictly inside `ancestor`.
     func isDescendant(of ancestor: DirectoryKey) -> Bool {
-        let prefix = ancestor.path == Self.separator ? ancestor.path : ancestor.path + Self.separator
-        return path != ancestor.path && path.hasPrefix(prefix)
+        path != ancestor.path && path.hasPrefix(ancestor.childPrefix)
+    }
+
+    /// This path relative to `ancestor` (no leading separator); `nil` unless it lies strictly inside `ancestor`.
+    func relativePath(from ancestor: DirectoryKey) -> String? {
+        guard isDescendant(of: ancestor) else {
+            return nil
+        }
+        return String(path.dropFirst(ancestor.childPrefix.count))
+    }
+
+    /// What every path strictly inside this one starts with.
+    private var childPrefix: String {
+        path == Self.separator ? path : path + Self.separator
     }
 }
