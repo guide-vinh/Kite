@@ -21,6 +21,12 @@ enum Limits {
     static let editorFirstLineScanLength = 512
     /// The editor's size limits, as the text file service takes them.
     static let textFiles = TextFileLimits(maxEditableSize: maxEditableFileSize, maxLoadableSize: maxLoadableFileSize)
+    /// Editor tabs restored when a project opens (the first ones in strip order); more are dropped. Only the active
+    /// one is loaded at launch, so this bounds the work of checking that the files still exist.
+    static let maxRestoredEditorTabs = 20
+    /// Projects whose editor tabs are remembered (`AppSettings.editorOpenTabs`); the oldest is forgotten beyond this.
+    /// As many as the recent projects list keeps.
+    static let maxRememberedEditorTabProjects = maxRecentProjects
     /// Smallest terminal font size Settings accept, in points (smaller values are clamped to it).
     static let minTerminalFontSize: Double = 8
     /// Largest terminal font size Settings accept, in points (larger values are clamped to it).

@@ -22,6 +22,7 @@ struct KiteApp: App {
             ProjectCommands(viewModel: environment.projectPicker)
             TerminalCommands()
             EditorCommands()
+            EditorTabCommands()
             FileCommands()
         }
 

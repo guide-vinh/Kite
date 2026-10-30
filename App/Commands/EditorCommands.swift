@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// File > Save (⌘S) and the Edit menu's find items (Find… ⌘F, Find Next ⌘G, Find Previous ⇧⌘G, Use Selection for
-/// Find ⌘E) for the key project window's editor.
+/// Find ⌘E) for the key project window's active editor tab.
 ///
 /// Placement: `TerminalCommands` already replaces the system `.saveItem` group with the single routed ⌘W Close item,
 /// so a second `CommandGroup(replacing: .saveItem)` would compete for that slot. A group placed `after: .saveItem`
@@ -18,7 +18,7 @@ struct EditorCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .newItem) {
             Button {
-                guard let editor = workspace?.editor else { return }
+                guard let editor = workspace?.editorTabs.activeEditor else { return }
                 Task {
                     await editor.save()
                 }
@@ -26,7 +26,7 @@ struct EditorCommands: Commands {
                 Text("editor.menu.save", tableName: "Editor")
             }
             .keyboardShortcut(ShortcutRegistry.shortcut(for: .save).keyboardShortcut)
-            .disabled(!(workspace?.editor.canSave ?? false))
+            .disabled(!(workspace?.editorTabs.activeEditor?.canSave ?? false))
         }
         CommandGroup(after: .textEditing) {
             findItem("editor.menu.find", .showFindInterface, shortcut: .find)
@@ -47,6 +47,6 @@ struct EditorCommands: Commands {
             Text(title, tableName: "Editor")
         }
         .keyboardShortcut(ShortcutRegistry.shortcut(for: shortcut).keyboardShortcut)
-        .disabled(workspace?.editor.document == nil)
+        .disabled(workspace?.editorTabs.activeEditor?.document == nil)
     }
 }

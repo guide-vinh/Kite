@@ -36,6 +36,9 @@ enum AppSettings {
     /// Whether the editor soft-wraps long lines (off: horizontal scrolling). The editor font is the terminal font
     /// (`terminalFontName` / `terminalFontSize`): one monospaced font setting for both.
     static let editorWrapsLines = SettingsKey<Bool>(name: "editor.wrapsLines", defaultValue: false)
+    /// The editor tabs open per project (files in strip order, preview flags, active tab), most recently written
+    /// project first; at most `Limits.maxRememberedEditorTabProjects` projects. Restored when the project opens.
+    static let editorOpenTabs = SettingsKey<[EditorTabsRecord]>(name: "editor.openTabs", defaultValue: [])
     /// Columns per tab stop and indentation level in the editor.
     static let editorTabWidth = SettingsKey<Int>(name: "editor.tabWidth", defaultValue: Layout.editorDefaultTabWidth)
     /// The app theme (UI palette, and the terminal palette while `terminalTheme` matches it). The only place that

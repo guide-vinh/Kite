@@ -33,6 +33,17 @@ enum ShortcutRegistry {
             Shortcut(key: "g", modifiers: [.command, .shift])
         case .useSelectionForFind:
             Shortcut(key: "e", modifiers: [.command])
+        case .selectNextTab:
+            // ⇧⌘] / ⇧⌘[, Safari's and Xcode's tab keys; no other Kite item uses them. Disabled unless an editor has
+            // focus, so the terminal receives them otherwise.
+            Shortcut(key: "]", modifiers: [.command, .shift])
+        case .selectPreviousTab:
+            Shortcut(key: "[", modifiers: [.command, .shift])
+        case .selectNextTabAlternate:
+            // ⌃Tab / ⌃⇧Tab: handled only by the focused editor (never a menu key equivalent).
+            Shortcut(key: KeyEquivalent.tab.character, modifiers: [.control])
+        case .selectPreviousTabAlternate:
+            Shortcut(key: KeyEquivalent.tab.character, modifiers: [.control, .shift])
         }
     }
 }

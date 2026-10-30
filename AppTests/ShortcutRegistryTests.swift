@@ -60,6 +60,24 @@ struct ShortcutRegistryTests {
         #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == expected } == [action])
     }
 
+    /// Show Next / Previous Tab: ⇧⌘] / ⇧⌘[ (menu) and ⌃Tab / ⌃⇧Tab (handled by the focused editor), each unique.
+    @Test(arguments: [
+        (ShortcutAction.selectNextTab, Shortcut(key: "]", modifiers: [.command, .shift])),
+        (ShortcutAction.selectPreviousTab, Shortcut(key: "[", modifiers: [.command, .shift])),
+        (ShortcutAction.selectNextTabAlternate, Shortcut(key: "\t", modifiers: [.control])),
+        (ShortcutAction.selectPreviousTabAlternate, Shortcut(key: "\t", modifiers: [.control, .shift])),
+    ])
+    func tabSwitchingShortcutsAreUnique(action: ShortcutAction, expected: Shortcut) {
+        #expect(ShortcutRegistry.shortcut(for: action) == expected)
+        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == expected } == [action])
+    }
+
+    @Test func appKitModifierFlagsMatchTheModifiers() {
+        let previous = ShortcutRegistry.shortcut(for: .selectPreviousTabAlternate)
+        #expect(previous.modifierFlags == [.control, .shift])
+        #expect(ShortcutRegistry.shortcut(for: .openFolder).modifierFlags == .command)
+    }
+
     @Test func convertsToSwiftUIKeyboardShortcut() {
         let shortcut = ShortcutRegistry.shortcut(for: .openFolder).keyboardShortcut
         #expect(shortcut.key.character == "o")

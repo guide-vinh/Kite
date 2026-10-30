@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// A key combination: one key character plus a set of modifier keys.
@@ -20,6 +21,13 @@ struct Shortcut: Hashable, Sendable {
 
     var eventModifiers: EventModifiers {
         keyboardShortcut.modifiers
+    }
+
+    /// The modifiers as AppKit flags.
+    var modifierFlags: NSEvent.ModifierFlags {
+        modifiers.reduce(into: NSEvent.ModifierFlags()) { result, modifier in
+            result.insert(modifier.modifierFlag)
+        }
     }
 
     /// The shortcut as menus show it, e.g. "⌘O", "⇧⌘T" or "⌘⌫" (modifier glyphs in the system order ⌃⌥⇧⌘, then the

@@ -19,7 +19,9 @@ struct EditorLocalizationTests {
     @Test func everyEnglishKeyExistsInVietnameseWithText() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        #expect(english.count == 22) // 19 + Find Next, Find Previous, Use Selection for Find (brief 16).
+        // 22 (brief 16) + several-files title and Save All (brief 18 round A) + tab menu, Window menu items, tab
+        // and strip accessibility labels (round B) + the two move-to-Trash messages (fix round 1).
+        #expect(english.count == 36)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }
@@ -67,10 +69,72 @@ struct EditorLocalizationTests {
     }
 
     @Test func dialogTitleNamesTheFile() throws {
-        let prompt = UnsavedChangesPrompt(fileName: "main.swift", reason: .switchFile)
+        let prompt = UnsavedChangesPrompt(fileNames: ["main.swift"], reason: .closeTab)
         let english = try LocalizationBundle.bundle(for: "en")
         let vietnamese = try LocalizationBundle.bundle(for: "vi")
         #expect(prompt.title(bundle: english) == "Do you want to save the changes you made to “main.swift”?")
         #expect(prompt.title(bundle: vietnamese) == "Bạn có muốn lưu các thay đổi trong “main.swift” không?")
+        #expect(prompt.saveTitle(bundle: english) == "Save")
+        #expect(prompt.message(bundle: english) == "Your changes will be lost if you don't save them.")
+    }
+
+    /// VoiceOver labels of editor tabs: "<name>, preview" / "<name>, edited", the plain name otherwise.
+    @Test func tabAccessibilityLabelsReadInBothLanguages() throws {
+        let english = try LocalizationBundle.bundle(for: "en")
+        let vietnamese = try LocalizationBundle.bundle(for: "vi")
+        let enLocale = Locale(identifier: "en_US")
+        let viLocale = Locale(identifier: "vi_VN")
+        func label(_ isPreview: Bool, _ isDirty: Bool, _ bundle: Bundle, _ locale: Locale) -> String {
+            EditorTabLabel.accessibilityLabel(
+                fileName: "a.swift", isPreview: isPreview, isDirty: isDirty, bundle: bundle, locale: locale
+            )
+        }
+        #expect(label(true, false, english, enLocale) == "a.swift, preview")
+        #expect(label(false, true, english, enLocale) == "a.swift, edited")
+        #expect(label(false, false, english, enLocale) == "a.swift")
+        #expect(label(true, false, vietnamese, viLocale) == "a.swift, xem trước")
+        #expect(label(false, true, vietnamese, viLocale) == "a.swift, đã sửa")
+    }
+
+    @Test func tabTooltipIsTheProjectRelativePath() {
+        let root = URL(filePath: "/project", directoryHint: .isDirectory)
+        #expect(EditorTabLabel.help(for: URL(filePath: "/project/src/a.swift"), projectRoot: root) == "src/a.swift")
+        #expect(EditorTabLabel.help(for: URL(filePath: "/repo/b.md"), projectRoot: root) == "/repo/b.md")
+    }
+
+    /// Several dirty tabs (window close, quit, Close Others): one question counting and listing the files, Save All.
+    @Test func dialogForSeveralFilesListsThemAndSavesAll() throws {
+        let prompt = UnsavedChangesPrompt(fileNames: ["a.swift", "b.swift"], reason: .closeWindow)
+        let english = try LocalizationBundle.bundle(for: "en")
+        let vietnamese = try LocalizationBundle.bundle(for: "vi")
+        let enLocale = Locale(identifier: "en_US")
+        let viLocale = Locale(identifier: "vi_VN")
+        #expect(prompt.isMultiple)
+        #expect(prompt
+            .title(bundle: english, locale: enLocale) == "Do you want to save the changes you made to 2 files?")
+        #expect(prompt.title(bundle: vietnamese, locale: viLocale) == "Bạn có muốn lưu các thay đổi trong 2 tệp không?")
+        #expect(prompt.saveTitle(bundle: english) == "Save All")
+        #expect(prompt.saveTitle(bundle: vietnamese) == "Lưu tất cả")
+        #expect(prompt
+            .message(bundle: english) == "a.swift\nb.swift\n\nYour changes will be lost if you don't save them.")
+    }
+
+    /// Trashing a file with unsaved changes: the text tells what Save / Don't Save do (the tab stays open), not
+    /// that the changes will be lost.
+    @Test func trashDialogSaysChangesStayOpen() throws {
+        let english = try LocalizationBundle.bundle(for: "en")
+        let vietnamese = try LocalizationBundle.bundle(for: "vi")
+        let one = UnsavedChangesPrompt(fileNames: ["a.swift"], reason: .moveToTrash)
+        let several = UnsavedChangesPrompt(fileNames: ["a.swift", "b.swift"], reason: .moveToTrash)
+        let closing = UnsavedChangesPrompt(fileNames: ["a.swift"], reason: .closeWindow)
+        #expect(one.message(bundle: english) == "Save writes your changes before the file goes to the Trash. "
+            + "Don't Save moves the saved version to the Trash; your changes stay open in the editor tab.")
+        #expect(one.message(bundle: english) != closing.message(bundle: english))
+        #expect(one.message(bundle: vietnamese).hasPrefix("Lưu sẽ ghi các thay đổi"))
+        #expect(one.message(bundle: vietnamese) != closing.message(bundle: vietnamese))
+        #expect(several.message(bundle: english).hasPrefix("a.swift\nb.swift\n\nSave All writes your changes"))
+        #expect(several.message(bundle: vietnamese).contains("Lưu tất cả sẽ ghi"))
+        #expect(one.saveTitle(bundle: english) == "Save")
+        #expect(several.saveTitle(bundle: english) == "Save All")
     }
 }
