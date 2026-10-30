@@ -2,8 +2,9 @@ import SwiftUI
 
 /// Quick Open's card at the top centre of the project window (Xcode's Open Quickly): the query field, then the
 /// results (at most `Layout.quickOpenVisibleRows` visible, the list scrolls to the selection), or "Indexing…" /
-/// "No matches". A faint scrim covers the window; a click on it dismisses the card. Colours come from the theme's
-/// palette.
+/// "No matches". A faint scrim covers the window's whole content, the title-bar row included; a click on it dismisses
+/// the card (`QuickOpenScrim`, an AppKit view, so a click in the row is not taken as a window drag). Colours come from
+/// the theme's palette.
 struct QuickOpenOverlay: View {
     let viewModel: QuickOpenViewModel
     let icons: FileIconStore
@@ -12,11 +13,11 @@ struct QuickOpenOverlay: View {
     var body: some View {
         ZStack(alignment: .top) {
             palette.label.opacity(Layout.quickOpenScrimOpacity)
-                .ignoresSafeArea()
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    viewModel.dismiss()
+                .allowsHitTesting(false)
+                .overlay {
+                    QuickOpenScrim(dismiss: viewModel.dismiss)
                 }
+                .ignoresSafeArea()
                 .accessibilityHidden(true)
             card
                 .padding(.top, Layout.quickOpenTopInset)
