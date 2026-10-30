@@ -237,8 +237,12 @@ Typed errors in CoreKit (all `Error, LocalizedError, Equatable, Sendable`): `Pro
 ## 4. Composition root
 
 `App/AppEnvironment.swift` — `@MainActor final class AppEnvironment`, created once as `@State` in
-`App/KiteApp.swift`. It is the only place that builds services. `KiteApp` shows one `Window` scene
-(`AppEnvironment.mainWindowID = "main"`) whose root view's `.task` calls `environment.start()`.
+`App/KiteApp.swift`. It is the only place that builds services. `KiteApp` declares two scenes: the Welcome
+`Window` (`AppEnvironment.welcomeWindowID = "welcome"`, root `RootView`) and one window per project,
+`WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self)` (`projectWindowID = "project"`, root
+`ProjectWindowView`, value = the project's canonical URL). Every window's `.task` calls `environment.start()`
+(single-flight). All window opening/dismissing goes through `ProjectWindowPresenter` (`openWindow(id:value:)` focuses
+an already open project window instead of creating a second one).
 
 ### Built once per app run (in `AppEnvironment.init`)
 
@@ -250,16 +254,17 @@ Typed errors in CoreKit (all `Error, LocalizedError, Equatable, Sendable`): `Pro
 | `FoundationProcessRunner` | logger `.processKit` | Shared by the shell loader and git. |
 | `shellEnvironmentLoader` | `ShellEnvironmentLoader(provider: LoginShellEnvironmentProvider(runner, LoginShellResolver(environment: processEnvironment, accountShellPath:), baseEnvironment: processEnvironment, logger))` | Resolution happens in `start()`, not in `init`, so tests constructing `AppEnvironment` never spawn a shell. |
 | `WorkspaceServices` | `FileManagerDirectoryLister`, `FSEventsFileWatcher`, `FileManagerFileInfoProvider`, the settings store, the app logger, and a `makeGitServices` closure | `PathExecutableLocator` is created here and captured by the closure. |
-| `WorkspaceLayoutViewModel` | store, `Timing.layoutSaveDebounce` | Shared by every workspace (pane sizes are app-wide). |
 | `SwiftTermSessionProvider` | logger factory | Default OSC 52 write policy `.deny`. |
-| `projectPicker` (`ProjectPickerViewModel`) | store, `OpenPanelFolderPicker`, `FileManagerFolderValidator`, app name, logger, `restoresLastProject: !isUnderTest`, `makeWorkspace` closure | |
+| `projectPicker` (`ProjectPickerViewModel`) | store, `OpenPanelFolderPicker`, `FileManagerFolderValidator`, app name, logger, `FileIconStore`, `restoresOpenProjects: !isUnderTest` | Validates folders and keeps recents; builds no workspace. |
+| `workspaces` (`WorkspaceRegistry`) | store, logger, and the workspace factory closure | One workspace per canonical project URL; persists the open list (`projects.open`) on every open/close. |
 
 ### Built per workspace (each opened project)
 
 | What | When |
 |---|---|
-| `WorkspaceViewModel` | `makeWorkspace(project)` on every successful open; the previous workspace is `close()`d first. |
-| `TerminalTabsViewModel` | Inside `makeWorkspace`, with the shared loader, session provider, store and `project.url`. |
+| `WorkspaceViewModel` | `WorkspaceRegistry.workspace(for:)` when a project window has validated its URL; an already open URL gets its existing workspace. Closed by `WorkspaceRegistry.close(_:)` when that window closes (`NSWindow.willCloseNotification`); other windows are untouched. |
+| `WorkspaceLayoutViewModel` | Inside the factory closure: each window has its own (pane sizes read from the app-wide settings when created). |
+| `TerminalTabsViewModel` | Inside the factory closure, with the shared loader, session provider, store and `project.url`. |
 | `FileTreeViewModel`, `GitPanelViewModel`, `FileDetailViewModel`, `WorkspaceErrorReporter` | In `WorkspaceViewModel.init`. |
 | `GitServices` (`CLIGitService` + `CLIIgnoreChecker`) | Once the shell environment is ready (`WorkspaceViewModel.connectGit()` calls `services.makeGitServices(environment)`), because git is located on the resolved `PATH`. |
 | File watch stream | `WorkspaceViewModel.start()` calls `watcher.events(for: project.url, debounce: Timing.fileEventDebounce)`. |
@@ -281,10 +286,13 @@ sequenceDiagram
     participant Run as FoundationProcessRunner
 
     App->>Env: init - builds services and view models, no process spawned
-    App->>Root: show Window main
-    Root->>Picker: task restoreLastProject
-    Picker->>Picker: validate projects.lastOpened, open it if it still exists
-    Picker->>Picker: refreshAvailability of recents
+    App->>Root: show the Welcome Window
+    Root->>Picker: task projectsToRestore
+    Picker->>Picker: read projects.open captured at init, or once migrate legacy projects.lastOpened into it
+    Picker->>Picker: keep those that are still directories, rewrite projects.open without the missing ones
+    Root->>Root: ProjectWindowPresenter.present urls - one project window each, dismiss Welcome if any opened
+    Note over Root: under tests (KITE_UNDER_TEST=1) the list is empty and Welcome stays
+    Root->>Picker: WelcomeView task refreshAvailability of recents
     App->>Env: window task start
     Env->>Loader: load - state is loading
     Loader->>Prov: resolve, asked exactly once
@@ -319,11 +327,13 @@ sequenceDiagram
     participant Panel as OpenPanelFolderPicker
     participant Val as FileManagerFolderValidator
     participant Store as SettingsStore
-    participant Old as previous WorkspaceViewModel
-    participant WS as new WorkspaceViewModel
+    participant Pres as ProjectWindowPresenter
+    participant PW as ProjectWindowView
+    participant Reg as WorkspaceRegistry
+    participant WS as WorkspaceViewModel
 
     User->>Cmd: Open Folder with Cmd-O, or a recent project
-    Cmd->>Picker: openFolderFromPicker or openRecent
+    Cmd->>Picker: openFolderFromPicker or openRecent, reportingTo the key project window's error reporter or nil
     opt Open Folder
         Picker->>Panel: pickFolder, non-modal NSOpenPanel
         Panel-->>Picker: URL, or nil when cancelled - nothing changes
@@ -331,15 +341,20 @@ sequenceDiagram
     Picker->>Val: validateDirectory
     alt invalid
         Val-->>Picker: ProjectOpenError notFound or notADirectory
-        Picker->>Picker: error is set and shown in the banner, nothing else changes
+        Picker->>Picker: error goes to the reporting project window, or to the Welcome banner, nothing else changes
     else valid
         Val-->>Picker: canonical URL
-        Picker->>Old: close - saves layout, terminates all terminal sessions
-        Picker->>WS: makeWorkspace project
-        Picker->>Store: set projects.lastOpened and projects.recent
-        Note over WS: RootView swaps WelcomeView for WorkspaceView, whose task calls WS.start
+        Picker->>Store: set projects.recent
+        Picker-->>Cmd: project
+        Cmd->>Pres: present project - open or focus its window, dismiss Welcome
+        Pres->>PW: WindowGroup value = canonical URL
+        PW->>Picker: project forWindow url - validate again
+        PW->>Reg: workspace for project - existing or new, append to projects.open
+        Reg->>WS: built by the factory closure
         WS->>WS: start watching, loadRoot, connectGit run concurrently
     end
+    Note over PW,Reg: Window close (NSWindow.willCloseNotification): Reg.close url ends only this workspace and rewrites projects.open, if no project window remains, Welcome reopens
+    Note over PW,Reg: App quit (willTerminateNotification): Reg.prepareForTermination closes every workspace, keeps projects.open
 ```
 
 ### 5.3 File system event to tree and git refresh

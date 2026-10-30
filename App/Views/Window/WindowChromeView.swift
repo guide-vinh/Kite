@@ -3,11 +3,12 @@ import AppKit
 /// An invisible view that applies a `WindowChrome` to the window it is in and reports the window's traffic-light
 /// geometry.
 ///
-/// The scene is a single `Window` whose content switches between Welcome and a workspace, and `.windowStyle` is
-/// fixed per scene, so the title bar is switched here. Both looks use full-size content with a hidden, transparent
-/// title (no title band): Welcome hides the toolbar (`WindowChromeModifier`), the workspace keeps an empty
-/// `.unifiedCompact` toolbar so the traffic lights sit at their standard position. `window.title` is left alone (the
-/// SwiftUI navigation title sets it), so the Window menu, Mission Control and VoiceOver still get the project name.
+/// The Welcome window and the project windows share one toolbar style (`.windowStyle` is fixed per scene and the
+/// toolbar is set per content), so the title bar look is applied here. Both looks use full-size content with a
+/// hidden, transparent title (no title band): Welcome hides the toolbar (`WindowChromeModifier`), the workspace keeps
+/// an empty `.unifiedCompact` toolbar so the traffic lights sit at their standard position. `window.title` is left
+/// alone (the SwiftUI navigation title sets it), so the Window menu, Mission Control and VoiceOver still get the
+/// project name.
 final class WindowChromeView: NSView {
     var chrome: WindowChrome = .workspace {
         didSet {

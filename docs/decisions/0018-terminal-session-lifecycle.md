@@ -1,6 +1,23 @@
 # 0018 — Terminal session lifecycle and ⌘W / ⌘T focus routing
-- **Status:** Accepted
+- **Status:** Accepted (amended 2026-10-30 by [0023](0023-multi-window-per-project.md), see "Amendment" below)
 - **Date:** 2026-10-29
+
+## Amendment 2026-10-30 — one window per project (ADR 0023)
+This amendment overrides the parts of the decision below that assume a single window:
+- **Sessions end when their window closes.** Each project window owns its workspace. When the hosting `NSWindow`
+  posts `willCloseNotification`, `WorkspaceRegistry.close(_:)` calls `WorkspaceViewModel.close()`, which saves the
+  layout and calls `terminateAll()` for that window's terminal tabs only; other windows' sessions keep running.
+  "Sessions survive window close and reattach" no longer holds; neither does "until another project opens" (opening
+  another project now opens another window and closes nothing).
+- **App quit:** `NSApplication.willTerminateNotification` calls `WorkspaceRegistry.prepareForTermination()`, which
+  closes every workspace (no longer `WorkspaceView`'s own observer).
+- **⌘W** acts on the key window: close its terminal tab when a terminal view has focus and tabs exist, otherwise
+  close that window (which ends its sessions as above). Routing itself is unchanged.
+- **⌘T stays free** because project windows set `tabbingMode = .disallowed` (`ProjectWindowObserverView`) and the
+  Welcome window is a single `Window` scene; the statement "the main window is a single `Window` scene" below is
+  superseded.
+- The negative consequence "Sessions of a closed window keep running until another project opens or the app quits"
+  no longer applies; the positive "A closed window does not lose running terminal work" no longer applies either.
 
 ## Context
 - A terminal session owns a child shell. It must never be left as a zombie, and ending it must not block the main

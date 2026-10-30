@@ -19,24 +19,27 @@ name, or the app name when no project is open (`ProjectPickerViewModel.windowTit
 
 ```mermaid
 stateDiagram-v2
-    state "Launching - restore last project" as Launching
-    state "Welcome" as Welcome
-    state "Workspace" as Workspace
+    state "Launching - restore open projects" as Launching
+    state "Welcome window" as Welcome
+    state "One or more project windows" as ProjectWindows
     [*] --> Launching
-    Launching --> Workspace : last project still exists
-    Launching --> Welcome : no last project, or it is missing, or running under tests
-    Welcome --> Workspace : open succeeds
+    Launching --> ProjectWindows : projects.open has folders that still exist - one window each, Welcome dismissed
+    Launching --> Welcome : nothing to restore, all missing, or running under tests
+    Welcome --> ProjectWindows : open succeeds - project window opens, Welcome dismissed
     Welcome --> Welcome : open fails - error banner
-    Workspace --> Workspace : another project opened - old workspace closed
-    Workspace --> Workspace : open fails - error banner, workspace kept
+    ProjectWindows --> ProjectWindows : another project opened - new window, or the existing one focused
+    ProjectWindows --> ProjectWindows : open fails - error banner in the window the command came from
+    ProjectWindows --> ProjectWindows : a project window closes - only its workspace closes
+    ProjectWindows --> Welcome : the last project window closes
 ```
 
 | Trigger | Behaviour | Source |
 |---|---|---|
-| Launch | `restoreLastProject()` runs once: if `projects.lastOpened` is still a directory it opens silently; otherwise the welcome screen shows, **with no error**. Disabled under tests (`KITE_UNDER_TEST=1`). Then the recents' availability is re-checked. | `ProjectPickerViewModel.restoreLastProject` |
+| Launch | The Welcome window's `RootView` task calls `projectsToRestore()` once: the stored `projects.open` list (read at init; when empty, the legacy `projects.lastOpened` is migrated into it once and cleared), keeping only folders that are still directories (missing ones skipped **with no error**, the list rewritten). `ProjectWindowPresenter.present(_:)` opens one project window per URL and dismisses Welcome if any opened. Disabled under tests (`KITE_UNDER_TEST=1`). The Welcome screen re-checks the recents' availability. | `ProjectPickerViewModel.projectsToRestore`, `RootView` |
 | File > Open Folder… (⌘O) or welcome button | Non-modal folder panel (prompt "Open", message "Choose a project folder"). Cancel changes nothing. | `openFolderFromPicker`, `OpenPanelFolderPicker` |
-| A folder is chosen / a recent is clicked | Validated off the main thread. Success: the previous workspace is closed (pane sizes saved, all its terminal shells ended), a new workspace opens, the folder becomes the last-opened project and moves to the top of recents (max `Limits.maxRecentProjects` = 10). Failure: the error banner shows and nothing else changes. | `open(_:)`, `didOpen(_:)` |
-| App quits | The workspace saves pane sizes and ends every shell. | `WorkspaceView` (`willTerminateNotification`) → `WorkspaceViewModel.close()` |
+| A folder is chosen / a recent is clicked | Validated off the main thread. Success: the folder moves to the top of recents (max `Limits.maxRecentProjects` = 10) and its project window opens (or, if already open, is focused); other project windows are untouched. The window gets its workspace from `WorkspaceRegistry`, which appends it to `projects.open`. Failure: the error is shown in the project window the command came from, or in the Welcome banner, and nothing else changes. | `open(_:reportingTo:)`, `didOpen(_:)`, `ProjectWindowPresenter`, `WorkspaceRegistry.workspace(for:)` |
+| A project window closes | On `NSWindow.willCloseNotification` its workspace closes (pane sizes saved, only its terminal shells ended) and is removed from `projects.open`. If no project window remains, the Welcome window reopens. | `ProjectWindowObserverView` → `WorkspaceRegistry.close(_:)`, `showsWelcome` |
+| App quits | Every workspace saves pane sizes and ends its shells; `projects.open` is kept so relaunch reopens those windows. | `ProjectWindowView` (`willTerminateNotification`) → `WorkspaceRegistry.prepareForTermination()` |
 
 ## 2. Error banner
 

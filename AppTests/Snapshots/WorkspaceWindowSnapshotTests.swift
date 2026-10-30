@@ -27,7 +27,10 @@ struct WorkspaceWindowSnapshotTests {
                 Issue.record("Project did not open")
                 return
             }
-            let window = SnapshotRenderer.window(with: RootView(viewModel: project.picker), appearance: appearance)
+            let window = SnapshotRenderer.window(
+                with: ProjectWindowContent(viewModel: workspace),
+                appearance: appearance
+            )
             await prepare(project, workspace)
             try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
             await project.close()
@@ -97,10 +100,10 @@ struct WorkspaceWindowSnapshotTests {
         }
         try await capture("error-banner", in: directory) {
             SnapshotProject(gitResult: .failure(.commandFailed(exitCode: 128)), sessions: SnapshotSessions.threeTabs())
-        } prepare: { project, workspace in
+        } prepare: { _, workspace in
             workspace.sidebarTab = .changes
             await SnapshotSessions.openTabs(3, in: workspace.terminal)
-            #expect(await Poll.until { project.picker.bannerMessage != nil })
+            #expect(await Poll.until { workspace.errorMessage != nil })
         }
     }
 }

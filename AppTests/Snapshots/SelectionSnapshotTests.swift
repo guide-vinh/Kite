@@ -38,7 +38,10 @@ struct SelectionSnapshotTests {
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let project = SnapshotProject(gitResult: .failure(.notARepository), sessions: [FakeTerminalSession()])
             let workspace = try #require(await project.open())
-            let window = SnapshotRenderer.window(with: RootView(viewModel: project.picker), appearance: appearance)
+            let window = SnapshotRenderer.window(
+                with: ProjectWindowContent(viewModel: workspace),
+                appearance: appearance
+            )
             _ = await Poll.until { workspace.tree.isRootLoaded }
             await workspace.select(SnapshotProject.selectedFile).value
             try await Task.sleep(for: SnapshotRenderer.settleTime)

@@ -1,0 +1,98 @@
+import CoreKit
+import Foundation
+import Observation
+import os
+
+/// The workspaces of the open project windows, one per canonical project URL.
+///
+/// Each project window asks for its workspace here (`workspace(for:)`), so two windows can never get two workspaces
+/// for the same folder. A window that closes calls `close(_:)`, which ends only that workspace (its terminal
+/// sessions, its layout save). The list of open projects is persisted (`AppSettings.openProjects`, in open order) on
+/// every open and close, so relaunch reopens those windows; quitting the app (`prepareForTermination()`) closes
+/// every workspace but keeps that list.
+@MainActor
+@Observable
+final class WorkspaceRegistry {
+    /// The canonical URLs of the open projects, in open order.
+    private(set) var openProjectURLs: [URL] = []
+    /// `true` once the app is quitting: closes no longer change the persisted list.
+    private(set) var isTerminating = false
+
+    @ObservationIgnored private var workspaces: [URL: WorkspaceViewModel] = [:]
+    @ObservationIgnored private let store: any SettingsStore
+    @ObservationIgnored private let logger: Logger
+    @ObservationIgnored private let makeWorkspace: @MainActor (Project) -> WorkspaceViewModel
+
+    init(
+        store: any SettingsStore,
+        logger: Logger,
+        makeWorkspace: @escaping @MainActor (Project) -> WorkspaceViewModel
+    ) {
+        self.store = store
+        self.logger = logger
+        self.makeWorkspace = makeWorkspace
+    }
+
+    /// Whether no project is open.
+    var isEmpty: Bool {
+        openProjectURLs.isEmpty
+    }
+
+    /// Whether the Welcome window should be shown after a project window closed: no project is open and the app is
+    /// not quitting.
+    var showsWelcome: Bool {
+        isEmpty && !isTerminating
+    }
+
+    /// The workspace of `project`: the existing one when its URL is already open, otherwise a new one, which is
+    /// recorded in the persisted list of open projects.
+    func workspace(for project: Project) -> WorkspaceViewModel {
+        if let existing = workspaces[project.url] {
+            return existing
+        }
+        let workspace = makeWorkspace(project)
+        workspaces[project.url] = workspace
+        openProjectURLs.append(project.url)
+        logger.info("Opened project window \(project.url.path(percentEncoded: false), privacy: .private)")
+        persist()
+        return workspace
+    }
+
+    /// The workspace already open for `url`, if any.
+    func existingWorkspace(for url: URL) -> WorkspaceViewModel? {
+        workspaces[url]
+    }
+
+    /// The window of `url` closed: closes its workspace (saves the layout, ends its terminal sessions), forgets it
+    /// and persists the list, unless the app is quitting. Unknown URLs are ignored.
+    func close(_ url: URL) {
+        guard let workspace = workspaces.removeValue(forKey: url) else {
+            return
+        }
+        workspace.close()
+        openProjectURLs.removeAll { $0 == url }
+        logger.info("Closed project window \(url.path(percentEncoded: false), privacy: .private)")
+        persist()
+    }
+
+    /// The app is quitting: closes every workspace and keeps the persisted list, so relaunch restores the windows.
+    /// Later window closes do not change the list either. Calling it again does nothing.
+    func prepareForTermination() {
+        guard !isTerminating else {
+            return
+        }
+        isTerminating = true
+        for url in openProjectURLs {
+            workspaces[url]?.close()
+        }
+        let count = openProjectURLs.count
+        logger.info("Closed \(count, privacy: .public) project windows for termination")
+    }
+
+    private func persist() {
+        guard !isTerminating else {
+            return
+        }
+        store.set(openProjectURLs, for: AppSettings.openProjects)
+    }
+}

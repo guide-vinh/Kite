@@ -36,8 +36,8 @@ Code IDE integration, a settings UI beyond what Phase 1 needs, themes.
 |---|---|
 | **Project** | A folder the user opened. Kite validates it and keeps it as a canonical URL (standardized, symlinks resolved): `App/Models/Project.swift`. |
 | **Recent projects** | Up to `Limits.maxRecentProjects` (10) project folders, most recent first, persisted in Settings. A folder that no longer exists is shown as missing, not removed. |
-| **Workspace** | The window content for one open project: sidebar, main area, bottom panel, and the services that feed them (`WorkspaceViewModel`). Opening another project replaces the workspace. |
-| **Welcome screen** | What the window shows when no project is open: Open Folder… and the recent projects. |
+| **Workspace** | The content of one project window: sidebar, main area, bottom panel, and the services that feed them (`WorkspaceViewModel`). Each open project has its own window and its own workspace (`WorkspaceRegistry`, one per canonical folder URL); opening another project opens another window (ADR 0023). |
+| **Welcome screen** | The Welcome window, shown when no project window is open (at launch with nothing to restore, and after the last project window closes): Open Folder… and the recent projects. |
 | **Pane** | One of the three resizable areas of the workspace: the **sidebar** (left), the **main area** (top right) and the **bottom panel** (terminal). |
 | **Tree / file tree** | The sidebar's "Files" view. It lists the project lazily, one folder level at a time. |
 | **Loaded folder** | A tree folder whose children have been listed at least once. Only loaded folders are listed again on file system events. |

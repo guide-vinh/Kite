@@ -3,28 +3,30 @@ import Foundation
 import Observation
 import os
 
-/// Opening projects: Open Folder…, recent projects, restoring the last project on launch, open errors.
+/// Opening projects, app-wide (shared by every window): Open Folder…, recent projects, the projects to restore on
+/// launch and the Welcome window's open errors. It validates folders and records recents; the windows themselves are
+/// opened by the view layer (`ProjectWindowPresenter`) and get their workspaces from `WorkspaceRegistry`.
 @MainActor
 @Observable
 final class ProjectPickerViewModel {
-    /// The workspace of the open project, or `nil` while the welcome screen is shown.
-    private(set) var workspace: WorkspaceViewModel?
     private(set) var recentItems: [RecentProjectItem] = []
-    /// The last open failure from a user action; shown in the error banner until dismissed.
+    /// The last open failure shown in the Welcome window's banner until dismissed.
     private(set) var error: ProjectOpenError?
     /// Real folder icons of the Welcome screen's recent projects (cached, looked up off the main actor).
     @ObservationIgnored let icons: FileIconStore
 
     @ObservationIgnored private var recents: RecentProjectsList
     @ObservationIgnored private var didRestore = false
+    /// The open projects stored by the previous run, read at launch before any window can rewrite them (the system
+    /// may restore a project window, which registers itself, before the Welcome window asks what to restore).
+    @ObservationIgnored private let launchOpenProjects: [URL]
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let picker: any FolderPicking
     @ObservationIgnored private let validator: any FolderValidating
     @ObservationIgnored private let appName: String
     @ObservationIgnored private let logger: Logger
-    /// `false` when running under tests: launch never reopens the last project.
-    @ObservationIgnored private let restoresLastProject: Bool
-    @ObservationIgnored private let makeWorkspace: @MainActor (Project) -> WorkspaceViewModel
+    /// `false` when running under tests: launch never reopens projects.
+    @ObservationIgnored private let restoresOpenProjects: Bool
 
     init(
         store: any SettingsStore,
@@ -33,8 +35,7 @@ final class ProjectPickerViewModel {
         appName: String,
         logger: Logger,
         icons: FileIconStore,
-        restoresLastProject: Bool = true,
-        makeWorkspace: @escaping @MainActor (Project) -> WorkspaceViewModel
+        restoresOpenProjects: Bool = true
     ) {
         self.icons = icons
         self.store = store
@@ -42,19 +43,15 @@ final class ProjectPickerViewModel {
         self.validator = validator
         self.appName = appName
         self.logger = logger
-        self.restoresLastProject = restoresLastProject
-        self.makeWorkspace = makeWorkspace
+        self.restoresOpenProjects = restoresOpenProjects
+        launchOpenProjects = store.value(for: AppSettings.openProjects)
         recents = RecentProjectsList(urls: store.value(for: AppSettings.recentProjects))
         recentItems = recents.urls.map { RecentProjectItem(url: $0, isAvailable: true) }
     }
 
-    var currentProject: Project? {
-        workspace?.project
-    }
-
-    /// Project name when a project is open, the app name otherwise.
+    /// The Welcome window's title: the app name.
     var windowTitle: String {
-        currentProject?.name ?? appName
+        appName
     }
 
     var welcomeTitle: String {
@@ -65,18 +62,14 @@ final class ProjectPickerViewModel {
         error?.errorDescription
     }
 
-    /// The one error banner of the window: the last open failure first, otherwise the open workspace's error.
+    /// The Welcome window's banner: the last open failure.
     var bannerMessage: String? {
-        errorMessage ?? workspace?.errorMessage
+        errorMessage
     }
 
     /// Dismisses the message `bannerMessage` currently shows.
     func dismissBanner() {
-        if error != nil {
-            dismissError()
-        } else {
-            workspace?.dismissError()
-        }
+        dismissError()
     }
 
     var hasRecentProjects: Bool {
@@ -88,45 +81,84 @@ final class ProjectPickerViewModel {
         recents.urls
     }
 
-    /// File > Open Folder…: asks for a folder and opens it. Cancelling changes nothing.
-    func openFolderFromPicker() async {
+    /// File > Open Folder…: asks for a folder and validates it (see `open(_:reportingTo:)`). Cancelling changes
+    /// nothing and returns `nil`.
+    func openFolderFromPicker(reportingTo errors: WorkspaceErrorReporter?) async -> Project? {
         guard let url = await picker.pickFolder() else {
-            return
+            return nil
         }
-        await open(url)
+        return await open(url, reportingTo: errors)
     }
 
-    /// Validates and opens `url`. On failure the error is shown and nothing else changes.
-    func open(_ url: URL) async {
+    /// Validates `url` and records it in the recent projects; returns the project with its canonical URL. On
+    /// failure the error goes to `errors` (the project window the command came from) when given, otherwise to the
+    /// Welcome banner, and `nil` is returned.
+    func open(_ url: URL, reportingTo errors: WorkspaceErrorReporter?) async -> Project? {
         do {
-            let canonical = try await validator.validateDirectory(url)
-            didOpen(Project(url: canonical))
+            let project = try await Project(url: validator.validateDirectory(url))
+            didOpen(project)
+            return project
         } catch {
             logger.error("Could not open folder \(url.path(percentEncoded: false), privacy: .private)")
-            self.error = error
+            if let errors {
+                errors.report(error)
+            } else {
+                self.error = error
+            }
+            return nil
         }
     }
 
-    func openRecent(_ item: RecentProjectItem) async {
-        await open(item.url)
+    func openRecent(_ item: RecentProjectItem, reportingTo errors: WorkspaceErrorReporter?) async -> Project? {
+        await open(item.url, reportingTo: errors)
     }
 
-    /// Reopens the last project on launch if it still exists. Fails silently (not a user action).
-    /// When restoring is disabled (under tests) it only refreshes the recent projects' availability.
-    func restoreLastProject() async {
-        guard !didRestore, workspace == nil else {
-            return
+    /// The project a project window shows: validates the window's URL (it may come from the system's window
+    /// restoration after the folder was deleted) without touching the recents. On failure the error is shown in the
+    /// Welcome banner and `nil` is returned.
+    func project(forWindow url: URL?) async -> Project? {
+        guard let url else {
+            logger.error("A project window was opened without a folder")
+            return nil
+        }
+        do {
+            return try await Project(url: validator.validateDirectory(url))
+        } catch {
+            logger.error("Project window folder is unavailable \(url.path(percentEncoded: false), privacy: .private)")
+            report(error)
+            return nil
+        }
+    }
+
+    /// Shows `error` in the Welcome banner.
+    func report(_ error: ProjectOpenError) {
+        self.error = error
+    }
+
+    /// The project folders to reopen on launch: the stored open projects (or, once, the legacy last opened project)
+    /// that still exist, in stored order, as canonical URLs. Missing ones are skipped silently and the stored list
+    /// is rewritten without them. Returns `[]` when restoring is disabled (under tests) and on every later call.
+    func projectsToRestore() async -> [URL] {
+        guard !didRestore else {
+            return []
         }
         didRestore = true
-        if restoresLastProject, let url = store.value(for: AppSettings.lastOpenedProject) {
+        guard restoresOpenProjects else {
+            return []
+        }
+        let stored = storedOpenProjects()
+        var existing: [URL] = []
+        for url in stored {
             do {
-                let canonical = try await validator.validateDirectory(url)
-                didOpen(Project(url: canonical))
+                try await existing.append(validator.validateDirectory(url))
             } catch {
-                logger.info("Last project is no longer available; showing the welcome screen")
+                logger.info("A project to restore is no longer available; skipping it")
             }
         }
-        await refreshAvailability()
+        if existing != stored {
+            store.set(existing, for: AppSettings.openProjects)
+        }
+        return existing
     }
 
     func removeRecent(_ url: URL) {
@@ -156,12 +188,21 @@ final class ProjectPickerViewModel {
     }
 
     private func didOpen(_ project: Project) {
-        logger.info("Opened project \(project.url.path(percentEncoded: false), privacy: .private)")
+        logger.info("Opening project \(project.url.path(percentEncoded: false), privacy: .private)")
         error = nil
-        workspace?.close()
-        workspace = makeWorkspace(project)
-        store.set(project.url, for: AppSettings.lastOpenedProject)
         updateRecents(recents.inserting(project.url), opened: project.url)
+    }
+
+    /// The stored open projects; when there are none, the legacy last opened project, migrated once: it is moved
+    /// into `openProjects` and cleared, so it is never restored again after the user closes every window.
+    private func storedOpenProjects() -> [URL] {
+        let stored = launchOpenProjects
+        guard stored.isEmpty, let legacy = store.value(for: AppSettings.lastOpenedProject) else {
+            return stored
+        }
+        store.set(nil, for: AppSettings.lastOpenedProject)
+        store.set([legacy], for: AppSettings.openProjects)
+        return [legacy]
     }
 
     private func updateRecents(_ newRecents: RecentProjectsList, opened: URL? = nil) {

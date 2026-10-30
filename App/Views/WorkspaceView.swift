@@ -33,8 +33,7 @@ struct WorkspaceView<Banner: View>: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             viewModel.applicationDidBecomeActive()
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-            viewModel.close()
-        }
+        // Teardown (terminal sessions, layout) runs when the window closes or the app quits: `ProjectWindowView`
+        // through `WorkspaceRegistry`.
     }
 }

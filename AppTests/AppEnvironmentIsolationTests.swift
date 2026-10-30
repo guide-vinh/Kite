@@ -34,7 +34,7 @@ struct AppEnvironmentIsolationTests {
         #expect(isolated == nil)
     }
 
-    @Test func underTestDoesNotRestoreLastProject() async throws {
+    @Test func underTestRestoresNothing() async throws {
         let folder = FileManager.default.temporaryDirectory
             .appending(path: "kite-isolation-\(UUID().uuidString)", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -43,10 +43,38 @@ struct AppEnvironmentIsolationTests {
             try? FileManager.default.removeItem(at: folder)
         }
         let environment = AppEnvironment(processEnvironment: underTest)
+        environment.settingsStore.set([folder], for: AppSettings.openProjects)
         environment.settingsStore.set(folder, for: AppSettings.lastOpenedProject)
-        #expect(environment.settingsStore.value(for: AppSettings.lastOpenedProject) == folder)
+        #expect(environment.settingsStore.value(for: AppSettings.openProjects) == [folder])
 
-        await environment.projectPicker.restoreLastProject()
-        #expect(environment.projectPicker.workspace == nil)
+        #expect(await environment.projectPicker.projectsToRestore() == [])
+        #expect(environment.workspaces.isEmpty)
+        #expect(environment.settingsStore.value(for: AppSettings.openProjects) == [folder])
+    }
+
+    /// The composition root's factory gives every project window its own workspace objects, including its own pane
+    /// sizes (`WorkspaceLayoutViewModel`), while the settings store is shared.
+    @Test func eachProjectWindowGetsItsOwnWorkspaceAndLayout() {
+        let environment = AppEnvironment(processEnvironment: underTest)
+        let projectA = Project(url: URL(filePath: "/kite-tests/a", directoryHint: .isDirectory))
+        let projectB = Project(url: URL(filePath: "/kite-tests/b", directoryHint: .isDirectory))
+        let workspaceA = environment.workspaces.workspace(for: projectA)
+        let workspaceB = environment.workspaces.workspace(for: projectB)
+        defer {
+            environment.workspaces.close(projectA.url)
+            environment.workspaces.close(projectB.url)
+        }
+        #expect(workspaceA !== workspaceB)
+        #expect(workspaceA.layout !== workspaceB.layout)
+        #expect(workspaceA.terminal !== workspaceB.terminal)
+        #expect(workspaceA.tree !== workspaceB.tree)
+        #expect(environment.workspaces.workspace(for: projectA) === workspaceA)
+
+        // Dragging A's divider does not move B's.
+        let widthB = workspaceB.layout.sidebarWidth
+        #expect(widthB != Layout.sidebarMaxWidth)
+        workspaceA.layout.updateSidebarWidth(Layout.sidebarMaxWidth)
+        #expect(workspaceA.layout.sidebarWidth == Layout.sidebarMaxWidth)
+        #expect(workspaceB.layout.sidebarWidth == widthB)
     }
 }

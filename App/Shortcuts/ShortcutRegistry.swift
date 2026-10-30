@@ -5,7 +5,7 @@ enum ShortcutRegistry {
         case .openFolder:
             Shortcut(key: "o", modifiers: [.command])
         case .newTerminalTab:
-            // ⌘T: free in Kite (single `Window` scene, no automatic window tabbing). See `TerminalCommands`.
+            // ⌘T: free in Kite (project windows disallow window tabbing). See `TerminalCommands`.
             Shortcut(key: "t", modifiers: [.command])
         case .closeTerminalTab:
             // ⌘W: also the system Close shortcut. The system item is replaced by one routed item, so only one ⌘W

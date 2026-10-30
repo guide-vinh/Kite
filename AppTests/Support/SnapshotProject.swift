@@ -3,8 +3,9 @@ import Foundation
 @testable import Kite
 import os
 
-/// A project picker with one open sample project, wired to fakes only (for snapshot evidence): a small file tree,
-/// file infos, a scripted git result, a shell environment (optionally held back) and queued terminal sessions.
+/// A project picker and workspace registry with one sample project, wired to fakes only (for snapshot evidence): a
+/// small file tree, file infos, a scripted git result, a shell environment (optionally held back) and queued terminal
+/// sessions. Render the opened workspace with `ProjectWindowContent(viewModel:)`.
 @MainActor
 struct SnapshotProject {
     static let root = URL(filePath: "/Developer/Kite", directoryHint: .isDirectory)
@@ -26,6 +27,7 @@ struct SnapshotProject {
     let fixture: WorkspaceFixture
     let environmentProvider: FakeShellEnvironmentProvider
     let picker: ProjectPickerViewModel
+    let workspaces: WorkspaceRegistry
 
     init(
         gitResult: Result<GitRepositoryStatus, GitError>,
@@ -54,9 +56,11 @@ struct SnapshotProject {
             appName: "Kite",
             logger: WorkspaceFixture.logger,
             icons: FileIconStore(provider: WorkspaceFileIconProvider()),
-            restoresLastProject: false,
-            makeWorkspace: { fixture.makeWorkspace(project: $0.url, loader: loader) }
+            restoresOpenProjects: false
         )
+        workspaces = WorkspaceRegistry(store: fixture.store, logger: WorkspaceFixture.logger) {
+            fixture.makeWorkspace(project: $0.url, loader: loader)
+        }
     }
 
     /// Fills the fake tree and opens the project; returns its workspace.
@@ -86,8 +90,10 @@ struct SnapshotProject {
             FileNodeFactory.file("Package.swift", in: coreKit),
             FileNodeFactory.file("README.md", in: coreKit),
         ], of: coreKit)
-        await picker.open(root)
-        return picker.workspace
+        guard let project = await picker.open(root, reportingTo: nil) else {
+            return nil
+        }
+        return workspaces.workspace(for: project)
     }
 
     /// Expands `Packages` in the tree once the root is listed (and `Packages/CoreKit` with `nested`).
@@ -104,6 +110,6 @@ struct SnapshotProject {
     /// Ends the sample: releases a held environment and closes the workspace.
     func close() async {
         await environmentProvider.release()
-        picker.workspace?.close()
+        workspaces.close(Self.root)
     }
 }

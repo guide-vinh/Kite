@@ -9,11 +9,16 @@ import TerminalKit
 /// The composition root: the one place where services and view models are built and wired together.
 @MainActor
 final class AppEnvironment {
-    /// Identifier of the single main window scene.
-    static let mainWindowID = "main"
+    /// Identifier of the Welcome window scene (shown when no project window is open).
+    static let welcomeWindowID = "welcome"
+    /// Identifier of the project window scene: one window per project, presenting its canonical folder URL.
+    static let projectWindowID = "project"
 
     let appName: String
+    /// Recents, open errors and launch restore; shared by every window.
     let projectPicker: ProjectPickerViewModel
+    /// The workspaces of the open project windows, built by the factory below.
+    let workspaces: WorkspaceRegistry
     /// The settings store every service and view model receives. Read-only; exposed for tests.
     let settingsStore: any SettingsStore
     /// The login-shell environment, resolved once per app run (`start()`), shared by git and the terminal.
@@ -38,7 +43,6 @@ final class AppEnvironment {
         let services = Self.workspaceServices(
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
         )
-        let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: Timing.layoutSaveDebounce)
         let sessionProvider = SwiftTermSessionProvider(loggerFactory: loggerFactory)
         self.appName = appName
         projectPicker = ProjectPickerViewModel(
@@ -48,21 +52,26 @@ final class AppEnvironment {
             appName: appName,
             logger: logger,
             icons: FileIconStore(provider: services.fileIcons),
-            restoresLastProject: !isUnderTest,
-            makeWorkspace: { project in
-                WorkspaceViewModel(
-                    project: project, layout: layout, environmentLoader: loader, services: services,
-                    terminal: TerminalTabsViewModel(
-                        loader: loader, sessionProvider: sessionProvider, settings: store,
-                        projectRoot: project.url, logger: logger
-                    )
-                )
-            }
+            restoresOpenProjects: !isUnderTest
         )
+        workspaces = WorkspaceRegistry(store: store, logger: logger) { project in
+            // Per window: its own pane sizes (read from the app-wide settings when created), tree, version control
+            // panel and terminal tabs. Shared: the services, the settings store and the login-shell environment.
+            WorkspaceViewModel(
+                project: project,
+                layout: WorkspaceLayoutViewModel(store: store, saveDebounce: Timing.layoutSaveDebounce),
+                environmentLoader: loader,
+                services: services,
+                terminal: TerminalTabsViewModel(
+                    loader: loader, sessionProvider: sessionProvider, settings: store,
+                    projectRoot: project.url, logger: logger
+                )
+            )
+        }
     }
 
-    /// Resolves the login-shell environment once. Called from the window's `.task` at launch, so constructing
-    /// an `AppEnvironment` (e.g. in tests) never spawns the user's shell.
+    /// Resolves the login-shell environment once. Called from every window's `.task` (the loader is single-flight,
+    /// so the login shell runs once per app run); constructing an `AppEnvironment` (e.g. in tests) never spawns it.
     func start() async {
         await shellEnvironmentLoader.load()
     }
