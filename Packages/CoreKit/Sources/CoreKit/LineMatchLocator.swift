@@ -3,7 +3,8 @@ import Foundation
 /// Finds where a Find in Files query matches inside one line, as UTF-16 ranges. Pure.
 ///
 /// The query is compiled into an ICU (`NSRegularExpression`) pattern: a fixed string is escaped, a regex is used as
-/// written, whole word wraps it in look-arounds that forbid a letter, digit or `_` on either side, and the match is
+/// written, whole word wraps it in look-arounds that forbid a letter, combining mark (a decomposed letter continues),
+/// digit or `_` on either side, and the match is
 /// case-insensitive unless `isCaseSensitive`. In a repository the search itself is done by `git grep -E` (POSIX
 /// extended); this type then only computes the highlight, so a regex git accepts but ICU reads differently highlights
 /// from git's `--column` instead (`fallbackRange`).
@@ -17,7 +18,7 @@ public struct LineMatchLocator: @unchecked Sendable {
         guard !query.pattern.isEmpty else { throw .invalidPattern }
         var source = query.isRegex ? query.pattern : NSRegularExpression.escapedPattern(for: query.pattern)
         if query.isWholeWord {
-            source = "(?<![\\p{L}\\p{N}_])(?:\(source))(?![\\p{L}\\p{N}_])"
+            source = "(?<![\\p{L}\\p{M}\\p{N}_])(?:\(source))(?![\\p{L}\\p{M}\\p{N}_])"
         }
         var options: NSRegularExpression.Options = [.anchorsMatchLines]
         if !query.isCaseSensitive {

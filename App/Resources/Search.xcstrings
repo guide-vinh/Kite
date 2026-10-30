@@ -271,6 +271,24 @@
         }
       }
     },
+    "find.option.regex.help" : {
+      "comment" : "Tooltip of the Find in Files regular-expression toggle: its name, then the limit of case-insensitive regex search inside a git repository.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Regular Expression. Inside a git repository, a regular expression ignores case for ASCII letters only (Match Case off)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng biểu thức chính quy. Trong kho git, biểu thức chính quy chỉ bỏ qua chữ hoa/thường với chữ cái ASCII (khi tắt Phân biệt chữ hoa/thường)."
+          }
+        }
+      }
+    },
     "find.option.wholeWord" : {
       "comment" : "Find in Files option toggle: tooltip and VoiceOver label.",
       "extractionState" : "manual",
@@ -375,6 +393,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở nhanh"
+          }
+        }
+      }
+    },
+    "quickOpen.indexFailed" : {
+      "comment" : "Quick Open when the project's file list could not be built. %@ is the error's own message (a sentence).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't list the project's files. %@ Open Quick Open again to retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể liệt kê các tệp của dự án. %@ Mở lại Quick Open để thử lại."
           }
         }
       }

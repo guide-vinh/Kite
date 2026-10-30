@@ -40,6 +40,13 @@ struct LineMatchLocatorTests {
         #expect(try ranges(query, "ab xx") == [3 ..< 5])
     }
 
+    /// A combining mark continues the letter before it, so a decomposed `é` after the match is not a word end.
+    @Test func wholeWordTreatsCombiningMarksAsPartOfTheWord() throws {
+        let query = ContentSearchQuery(pattern: "cafe", isWholeWord: true)
+        #expect(try ranges(query, "cafe\u{301} cafe") == [6 ..< 10])
+        #expect(try ranges(ContentSearchQuery(pattern: "\u{301}x", isWholeWord: true), "e\u{301}x").isEmpty)
+    }
+
     @Test func rangesAreUTF16Offsets() throws {
         // "😀" is two UTF-16 units, "ệ" one (precomposed).
         #expect(try ranges(ContentSearchQuery(pattern: "tệp"), "😀 tệp") == [3 ..< 6])

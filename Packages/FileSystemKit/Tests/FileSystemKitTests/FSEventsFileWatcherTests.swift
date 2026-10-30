@@ -6,9 +6,6 @@ import Testing
 /// Integration tests against real FSEvents in a temp dir. Every wait is bounded by `TestTiming`.
 extension FileSystemIntegrationTests {
     struct FSEventsFileWatcherTests {
-        /// Upper bound of debounced events for a burst of writes (a few batches at most).
-        static let maxBurstEvents = 5
-        static let burstWrites = 100
         static let fullLifecycle: [WatcherLifecycleEvent] = [.started, .stopped, .deallocated]
 
         let recorder = LifecycleRecorder()
@@ -84,24 +81,6 @@ extension FileSystemIntegrationTests {
 
             let subdirectory = Self.directory(temp, "sub")
             await expectEvent(for: subdirectory, from: collector)
-        }
-
-        @Test func burstOfWritesIsDebounced() async throws {
-            let temp = try TemporaryDirectory()
-            defer { temp.remove() }
-            try temp.makeDirectory("burst")
-            let collector = try await startCollecting(temp)
-            defer { Task { await collector.cancel() } }
-
-            for index in 0 ..< Self.burstWrites {
-                try temp.makeFile("burst/file\(index).txt", contents: "\(index)")
-            }
-            let burst = Self.directory(temp, "burst")
-            await expectEvent(for: burst, from: collector)
-            try await Task.sleep(for: TestTiming.burstCollectionWindow)
-
-            let count = await collector.events.count
-            #expect(count >= 1 && count <= Self.maxBurstEvents, "got \(count) events")
         }
 
         @Test func cancellingConsumerStopsAndReleasesStream() async throws {

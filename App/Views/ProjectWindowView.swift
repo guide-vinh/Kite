@@ -33,7 +33,8 @@ struct ProjectWindowView: View {
                     onWillClose: windowWillClose,
                     isDocumentEdited: workspace?.editorTabs.isDirty ?? false,
                     closesWindow: closesWindow,
-                    shouldClose: shouldClose
+                    shouldClose: shouldClose,
+                    installWindowActivator: installWindowActivator
                 )
             }
             .task {
@@ -79,6 +80,16 @@ struct ProjectWindowView: View {
         }
         return { @MainActor close in
             workspace.shouldCloseWindow(close)
+        }
+    }
+
+    /// Hands the window's bring-forward action to its workspace (the quit questions call it before asking).
+    private var installWindowActivator: (@MainActor (_ activate: @escaping @MainActor () -> Void) -> Void)? {
+        guard let workspace else {
+            return nil
+        }
+        return { @MainActor activate in
+            workspace.windowActivator = activate
         }
     }
 

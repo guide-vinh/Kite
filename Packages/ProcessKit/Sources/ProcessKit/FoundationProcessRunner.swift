@@ -8,10 +8,17 @@ import os
 public struct FoundationProcessRunner: ProcessRunner {
     private let logger: Logger
     private let terminationGracePeriod: Duration
+    private let timer: any ProcessTimer
 
-    public init(logger: Logger, terminationGracePeriod: Duration = ProcessKitTiming.terminationGracePeriod) {
+    /// - Parameter timer: what the timeout and the grace period wait on (real time unless a test injects its own).
+    public init(
+        logger: Logger,
+        terminationGracePeriod: Duration = ProcessKitTiming.terminationGracePeriod,
+        timer: any ProcessTimer = ContinuousProcessTimer()
+    ) {
         self.logger = logger
         self.terminationGracePeriod = terminationGracePeriod
+        self.timer = timer
     }
 
     public func run(
@@ -22,20 +29,34 @@ public struct FoundationProcessRunner: ProcessRunner {
         standardInput: Data?,
         timeout: Duration
     ) async throws(ProcessError) -> ProcessResult {
+        try await run(
+            executable: executable, arguments: arguments, environment: environment,
+            currentDirectory: currentDirectory, standardInput: standardInput, timeout: timeout, outputLimit: nil
+        )
+    }
+
+    /// Reaching `outputLimit` stops the stdout drain, which closes the read end and stops the process the way a
+    /// timeout does (`stop`: SIGTERM, then SIGKILL after the grace period); the run then ends normally with the bytes
+    /// read so far and `isOutputTruncated`.
+    public func run(
+        executable: URL,
+        arguments: [String],
+        environment: [String: String],
+        currentDirectory: URL?,
+        standardInput: Data?,
+        timeout: Duration,
+        outputLimit: Int?
+    ) async throws(ProcessError) -> ProcessResult {
         let deadline = ContinuousClock.now.advanced(by: timeout)
         guard !Task.isCancelled else { throw .cancelled(executable: executable) }
-        let process = Process()
-        process.executableURL = executable
-        process.arguments = arguments
-        process.environment = environment
-        process.currentDirectoryURL = currentDirectory
+        let process = Self.makeProcess(executable, arguments, environment, currentDirectory)
         let feeder = try makeFeeder(for: standardInput, executable: executable)
         process.standardInput = feeder?.pipe ?? FileHandle.nullDevice
         let outputPipe = Pipe()
         let errorPipe = Pipe()
         process.standardOutput = outputPipe
         process.standardError = errorPipe
-        let monitor = ProcessExitMonitor()
+        let monitor = ProcessExitMonitor(timer: timer)
         process.terminationHandler = { finished in
             monitor.recordExit(Self.exitStatus(of: finished))
         }
@@ -45,14 +66,26 @@ public struct FoundationProcessRunner: ProcessRunner {
         if let feeder, let standardInput {
             feeder.start(writing: standardInput)
         }
-        let output = PipeDrain.start(outputPipe.fileHandleForReading, logger: logger)
+        let output = PipeDrain.start(outputPipe.fileHandleForReading, limit: outputLimit, logger: logger) {
+            Task { await stop(process, monitor: monitor) }
+        }
         let errors = PipeDrain.start(errorPipe.fileHandleForReading, logger: logger)
-        let status = try await awaitExit(
-            process, executable: executable, monitor: monitor, timeout: timeout, deadline: deadline
-        )
-        return try await awaitOutput(
-            status, executable: executable, output: output, errors: errors, timeout: timeout, deadline: deadline
-        )
+        let status = try await awaitExit(process, executable: executable, monitor: monitor, deadline: deadline, timeout)
+        return try await awaitOutput(status, executable: executable, output: output, errors: errors, deadline, timeout)
+    }
+
+    private static func makeProcess(
+        _ executable: URL,
+        _ arguments: [String],
+        _ environment: [String: String],
+        _ currentDirectory: URL?
+    ) -> Process {
+        let process = Process()
+        process.executableURL = executable
+        process.arguments = arguments
+        process.environment = environment
+        process.currentDirectoryURL = currentDirectory
+        return process
     }
 
     /// `nil` input needs no feeder: the child's stdin is the null device.
@@ -74,8 +107,8 @@ public struct FoundationProcessRunner: ProcessRunner {
         _ process: Process,
         executable: URL,
         monitor: ProcessExitMonitor,
-        timeout: Duration,
-        deadline: ContinuousClock.Instant
+        deadline: ContinuousClock.Instant,
+        _ timeout: Duration
     ) async throws(ProcessError) -> ProcessExitStatus {
         switch await monitor.wait(timeout: Self.remaining(until: deadline), honoringCancellation: true) {
         case let .exited(status):
@@ -96,13 +129,13 @@ public struct FoundationProcessRunner: ProcessRunner {
     private func awaitOutput(
         _ status: ProcessExitStatus,
         executable: URL,
-        output: AsyncOneShot<Data>,
-        errors: AsyncOneShot<Data>,
-        timeout: Duration,
-        deadline: ContinuousClock.Instant
+        output: AsyncOneShot<PipeOutput>,
+        errors: AsyncOneShot<PipeOutput>,
+        _ deadline: ContinuousClock.Instant,
+        _ timeout: Duration
     ) async throws(ProcessError) -> ProcessResult {
         // Reuses the exit monitor as a one-shot "both pipes drained" signal carrying the exit status.
-        let drained = ProcessExitMonitor()
+        let drained = ProcessExitMonitor(timer: timer)
         Task {
             _ = await output.value()
             _ = await errors.value()
@@ -110,7 +143,11 @@ public struct FoundationProcessRunner: ProcessRunner {
         }
         switch await drained.wait(timeout: Self.remaining(until: deadline), honoringCancellation: true) {
         case .exited:
-            return await ProcessResult(status: status, standardOutput: output.value(), standardError: errors.value())
+            let standardOutput = await output.value()
+            return await ProcessResult(
+                status: status, standardOutput: standardOutput.data, standardError: errors.value().data,
+                isOutputTruncated: standardOutput.reachedLimit
+            )
         case .timedOut:
             logger.warning("Timed out draining output: \(executable.lastPathComponent, privacy: .public)")
             throw .timedOut(executable: executable, timeout: timeout)

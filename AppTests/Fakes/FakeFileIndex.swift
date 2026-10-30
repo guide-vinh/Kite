@@ -57,7 +57,8 @@ actor FakeFileIndex: FileIndexing {
         }
     }
 
-    func failRebuilds(with error: SearchError) {
+    /// Later rebuilds throw `error`; `nil` lets them succeed again.
+    func failRebuilds(with error: SearchError?) {
         rebuildError = error
     }
 }

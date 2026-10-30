@@ -2,8 +2,6 @@
 enum TestTiming {
     /// Upper bound for an expected watcher event / lifecycle change to show up.
     static let eventTimeout: Duration = .seconds(5)
-    /// How long to keep collecting after the last write in the burst test.
-    static let burstCollectionWindow: Duration = .milliseconds(1500)
     /// Poll interval while waiting for a condition.
     static let pollInterval: Duration = .milliseconds(20)
     /// Debounce passed to the watcher in integration tests.

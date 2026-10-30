@@ -11,6 +11,7 @@ actor WatchSession {
     private let queue: DispatchSerialQueue
     private let coalescer: PathCoalescer
     private let debounce: Duration
+    private let clock: any DebounceClock
     private let rawContinuation: AsyncStream<[RawFileEvent]>.Continuation
     private let output: AsyncStream<FileChangeEvent>.Continuation
     private let logger: Logger
@@ -34,6 +35,7 @@ actor WatchSession {
         self.queue = queue
         coalescer = configuration.coalescer
         debounce = configuration.debounce
+        clock = configuration.clock
         rawContinuation = configuration.rawContinuation
         output = configuration.output
         logger = configuration.logger
@@ -45,18 +47,18 @@ actor WatchSession {
     }
 
     /// Adds raw events and (re)schedules the flush: `debounce` after the last batch, but no later than
-    /// `FileSystemTiming.maxCoalescingDelay` after the first pending batch.
+    /// `FileSystemTiming.maxCoalescingDelay` after the first pending batch, both measured on `clock`.
     func receive(_ batch: [RawFileEvent]) {
         guard stream != nil, !batch.isEmpty else { return }
         pending.append(contentsOf: batch)
-        let now = ContinuousClock.now
+        let now = clock.now
         let first = firstPendingTime ?? now
         firstPendingTime = first
         let deadline = min(now + debounce, first + FileSystemTiming.maxCoalescingDelay)
         flushTask?.cancel()
-        flushTask = Task {
+        flushTask = Task { [clock] in
             do {
-                try await Task.sleep(until: deadline, clock: .continuous)
+                try await clock.sleep(until: deadline)
             } catch {
                 // Cancelled: a newer batch rescheduled the flush, or the session stopped.
                 return

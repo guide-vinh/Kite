@@ -23,6 +23,28 @@ enum SearchText {
         )
     }
 
+    /// Tooltip of the regex toggle: its name, then that a case-insensitive regex is ASCII-only inside a repository
+    /// (`git grep` runs under `LC_ALL=C`; FR-SEARCH-05).
+    static func regexOptionHelp(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        String(
+            localized: "find.option.regex.help",
+            defaultValue: """
+            Use Regular Expression. Inside a git repository, a regular expression ignores case for ASCII letters only \
+            (Match Case off).
+            """,
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+
+    /// Quick Open when the project's file list could not be built: "Couldn't list the project's files. <reason> …".
+    static func quickOpenIndexFailed(reason: String, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        String(
+            localized: "quickOpen.indexFailed",
+            defaultValue: "Couldn't list the project's files. \(reason) Open Quick Open again to retry.",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+
     /// VoiceOver label of a result line: "Line 12: let x = 1".
     static func lineLabel(line: Int, text: String, bundle: Bundle = .main, locale: Locale = .current) -> String {
         let number = String(line) // A line number, not a count: no grouping separators.

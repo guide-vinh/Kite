@@ -3,6 +3,8 @@ import Foundation
 
 /// Time from a file operation until the tree and the git panel each reflect it.
 struct LatencyMeasurement {
+    /// Acceptance budget: a change must show in both the tree and the git panel within this time.
+    static let budget: Duration = .seconds(1)
     /// Interval between two checks of the view models.
     static let pollInterval: Duration = .milliseconds(2)
 
@@ -46,6 +48,16 @@ struct LatencyMeasurement {
             try await Task.sleep(for: pollInterval)
         }
         return LatencyMeasurement(operation: operation, run: run, tree: tree, git: git)
+    }
+
+    /// "KITE-LATENCY summary": min / median / max of the measurements' `both` values (timeouts left out).
+    static func summary(of measurements: [LatencyMeasurement]) -> String {
+        let sorted = measurements.compactMap(\.both).sorted()
+        guard let first = sorted.first, let last = sorted.last else {
+            return "KITE-LATENCY summary: no measurement finished"
+        }
+        let median = sorted[sorted.count / 2]
+        return "KITE-LATENCY summary n=\(sorted.count) min=\(format(first)) median=\(format(median)) max=\(format(last))"
     }
 
     private static func format(_ duration: Duration?) -> String {

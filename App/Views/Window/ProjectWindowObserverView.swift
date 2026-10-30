@@ -6,8 +6,8 @@ import AppKit
 /// project URL and would be a second window for the same project), closes the window when asked (`closesWindow`),
 /// calls `onWillClose` when that window is about to close
 /// (`NSWindow.willCloseNotification`; a real close, unlike SwiftUI's `onDisappear`, which may also run without one),
-/// mirrors `isDocumentEdited` (the close button's dot) and installs the `WindowCloseGuard` that asks before a window
-/// with unsaved changes closes.
+/// mirrors `isDocumentEdited` (the close button's dot), installs the `WindowCloseGuard` that asks before a window
+/// with unsaved changes closes, and brings the window forward for a quit question (`bringWindowForward()`).
 final class ProjectWindowObserverView: NSView {
     /// Called once per close of the hosting window.
     var onWillClose: (() -> Void)?
@@ -73,6 +73,26 @@ final class ProjectWindowObserverView: NSView {
         Task { @MainActor [weak window] in
             window?.close()
         }
+    }
+
+    /// A quit question is about to be shown as a sheet on this window: the app is activated (when quitting from the
+    /// Dock it may not be) and the window is brought forward, so the sheet is visible.
+    func bringWindowForward() {
+        guard let window else {
+            return
+        }
+        if !NSApp.isActive {
+            NSApp.activate()
+        }
+        Self.orderFront(window)
+    }
+
+    /// Deminiaturizes `window` if it is in the Dock, then makes it key and orders it in front.
+    static func orderFront(_ window: NSWindow) {
+        if window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
+        window.makeKeyAndOrderFront(nil)
     }
 
     /// Re-installs the close guard if the window's delegate was replaced after the view joined the window.

@@ -45,6 +45,9 @@ final class WorkspaceViewModel {
     /// The open started by the latest `select(_:)`: a double click waits for it, so the file opened by its first
     /// click is pinned instead of loaded a second time.
     @ObservationIgnored private(set) var lastSelectTask: Task<Void, Never>?
+    /// Brings this workspace's window forward (deminiaturized, key and in front), set by the window's view
+    /// (`ProjectWindowObserver`); `nil` without a window. Keeps AppKit out of the view model.
+    @ObservationIgnored var windowActivator: (@MainActor () -> Void)?
 
     init(
         project: Project,
@@ -65,13 +68,7 @@ final class WorkspaceViewModel {
             errors: errors, logger: services.logger
         )
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
-        let fileIndex = ProjectIndexController(root: project.url, errors: errors, logger: services.logger)
-        self.fileIndex = fileIndex
-        quickOpen = QuickOpenViewModel(projectRoot: project.url, index: fileIndex)
-        findInFiles = FindInFilesViewModel(
-            projectRoot: project.url, errors: errors, logger: services.logger,
-            resultLimit: services.search.findResultLimit
-        )
+        (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
         detail = FileDetailViewModel(provider: services.fileInfo, errors: errors, logger: services.logger)
         unsavedChanges = UnsavedChangesPrompter()
         editorTabs = EditorTabsViewModel(
@@ -84,21 +81,7 @@ final class WorkspaceViewModel {
             projectRoot: project.url, tree: tree, terminal: terminal,
             services: services.fileActions, errors: errors, logger: services.logger
         )
-        git.onRepositoryRootChange = { [weak self] root in
-            await self?.repositoryRootChanged(root)
-        }
-        actions.onSelect = { [weak self] url in
-            self?.select(url)
-        }
-        actions.currentSelection = { [weak self] in
-            self?.selection
-        }
-        editorTabs.onActivate = { [weak self] url in
-            self?.selection = url
-        }
-        editorTabs.currentSelection = { [weak self] in
-            self?.selection
-        }
+        connectSelection()
         connectEditorTabs()
         connectSearch()
     }
@@ -207,7 +190,32 @@ final class WorkspaceViewModel {
         terminal.terminateAll()
     }
 
+    /// A quit question is about to be asked in this window: brings it forward (`windowActivator`).
+    func bringWindowForward() {
+        windowActivator?()
+    }
+
     // MARK: Private
+
+    /// Wires the version control panel's repository root and the selection shared by the tree, the Changes list,
+    /// the file actions and the editor tabs (called once from `init`).
+    private func connectSelection() {
+        git.onRepositoryRootChange = { [weak self] root in
+            await self?.repositoryRootChanged(root)
+        }
+        actions.onSelect = { [weak self] url in
+            self?.select(url)
+        }
+        actions.currentSelection = { [weak self] in
+            self?.selection
+        }
+        editorTabs.onActivate = { [weak self] url in
+            self?.selection = url
+        }
+        editorTabs.currentSelection = { [weak self] in
+            self?.selection
+        }
+    }
 
     private func startWatching() -> AsyncStream<FileChangeEvent>? {
         do throws(FileSystemError) {

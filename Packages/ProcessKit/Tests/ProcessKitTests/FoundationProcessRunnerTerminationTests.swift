@@ -3,32 +3,37 @@ import Foundation
 import ProcessKit
 import Testing
 
+/// Timeout and cancellation stop the child: SIGTERM first, SIGKILL after the grace period if it is still running.
+/// The time limits run on a `ManualProcessTimer`, so the tests decide when time passes and never measure it.
+/// `.timeLimit` is a hang guard only (nothing waits on it): a broken runner fails the suite instead of hanging it.
+@Suite(.timeLimit(.minutes(1)))
 struct FoundationProcessRunnerTerminationTests {
     private static let timeout: Duration = .seconds(1)
     private static let shortGrace: Duration = .milliseconds(500)
     private static let longGrace: Duration = .seconds(10)
-    /// Generous upper bound for "returned promptly" checks on a loaded machine.
-    private static let slack: Duration = .seconds(4)
 
     @Test func timeoutTerminatesChildAndThrowsTimedOut() async throws {
         let harness = try #require(ShellScriptHarness())
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
         let pidFile = directory.url.appendingPathComponent("pid")
-        let clock = ContinuousClock()
-        let start = clock.now
-        let error = await #expect(throws: ProcessError.self) {
+        let timer = ManualProcessTimer()
+        let runner = harness.runner(gracePeriod: Self.longGrace, timer: timer)
+        let run = ScriptRun {
             try await harness.run(
-                "echo $$ > \"$1\"; exec sleep 60", argument: pidFile.path,
-                runner: harness.runner(gracePeriod: Self.longGrace), timeout: Self.timeout
+                "echo $$ > \"$1\"; exec sleep 60", argument: pidFile.path, runner: runner, timeout: Self.timeout
             )
         }
-        let elapsed = clock.now - start
-        #expect(error == .timedOut(executable: harness.shell, timeout: Self.timeout))
-        // SIGTERM is enough here, so the long grace period must not be waited out.
-        #expect(elapsed >= Self.timeout)
-        #expect(elapsed < Self.timeout + Self.slack)
-        let pid = try #require(try await ShellScriptHarness.waitForPID(in: pidFile))
+        let pid = try #require(try await run.waitForPID(in: pidFile))
+        await timer.waitForRequest(1) // The exit wait, bounded by the timeout.
+        #expect(timer.requests[0].duration <= Self.timeout)
+        #expect(!run.isFinished)
+        #expect(!ShellScriptHarness.isGone(pid))
+        timer.fire(0) // The timeout passes.
+        #expect(await run.error == .timedOut(executable: harness.shell, timeout: Self.timeout))
+        // SIGTERM was enough: the grace period was started and ended by the exit, never waited out.
+        #expect(timer.requests.map(\.duration) == [timer.requests[0].duration, Self.longGrace])
+        #expect(timer.requests[1].outcome == .cancelled)
         #expect(ShellScriptHarness.isGone(pid))
     }
 
@@ -37,19 +42,23 @@ struct FoundationProcessRunnerTerminationTests {
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
         let pidFile = directory.url.appendingPathComponent("pid")
-        let clock = ContinuousClock()
-        let start = clock.now
-        let error = await #expect(throws: ProcessError.self) {
+        let timer = ManualProcessTimer()
+        let runner = harness.runner(gracePeriod: Self.shortGrace, timer: timer)
+        let run = ScriptRun {
             try await harness.run(
                 "trap '' TERM; echo $$ > \"$1\"; while :; do sleep 1; done", argument: pidFile.path,
-                runner: harness.runner(gracePeriod: Self.shortGrace), timeout: Self.timeout
+                runner: runner, timeout: Self.timeout
             )
         }
-        let elapsed = clock.now - start
-        #expect(error == .timedOut(executable: harness.shell, timeout: Self.timeout))
-        #expect(elapsed >= Self.timeout + Self.shortGrace)
-        #expect(elapsed < Self.timeout + Self.shortGrace + Self.slack)
-        let pid = try #require(try await ShellScriptHarness.waitForPID(in: pidFile))
+        let pid = try #require(try await run.waitForPID(in: pidFile))
+        await timer.waitForRequest(1)
+        timer.fire(0) // The timeout passes: SIGTERM, which the child ignores.
+        await timer.waitForRequest(2)
+        #expect(timer.requests[1].duration == Self.shortGrace)
+        #expect(!run.isFinished, "the runner waits out the grace period")
+        #expect(!ShellScriptHarness.isGone(pid))
+        timer.fire(1) // The grace period passes: SIGKILL.
+        #expect(await run.error == .timedOut(executable: harness.shell, timeout: Self.timeout))
         #expect(ShellScriptHarness.isGone(pid))
     }
 
@@ -58,19 +67,19 @@ struct FoundationProcessRunnerTerminationTests {
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
         let pidFile = directory.url.appendingPathComponent("pid")
-        let task = Task {
-            try await harness.run("echo $$ > \"$1\"; exec sleep 60", argument: pidFile.path, timeout: .seconds(60))
+        let timer = ManualProcessTimer()
+        let runner = harness.runner(timer: timer)
+        let run = ScriptRun {
+            try await harness.run(
+                "echo $$ > \"$1\"; exec sleep 60", argument: pidFile.path, runner: runner, timeout: .seconds(60)
+            )
         }
-        let pid = try #require(try await ShellScriptHarness.waitForPID(in: pidFile))
+        let pid = try #require(try await run.waitForPID(in: pidFile))
         #expect(!ShellScriptHarness.isGone(pid))
-        task.cancel()
-        let outcome = await task.result
-        guard case let .failure(error) = outcome else {
-            Issue.record("Expected cancellation error, got \(outcome)")
-            return
-        }
-        #expect(error as? ProcessError == .cancelled(executable: harness.shell))
+        run.cancel()
+        #expect(await run.error == .cancelled(executable: harness.shell))
         #expect(ShellScriptHarness.isGone(pid))
+        #expect(!timer.requests.contains { $0.outcome == .fired }, "no time limit ended the run")
     }
 
     @Test func alreadyCancelledTaskThrowsCancelledWithoutWaiting() async throws {

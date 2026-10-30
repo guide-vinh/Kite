@@ -35,6 +35,20 @@ extension WorkspaceViewModel {
         fileIndex.rebuild(options: indexOptions)
     }
 
+    /// The project's Quick Open index, Quick Open and Find in Files (built once, in `init`).
+    static func makeSearch(
+        project: Project,
+        services: WorkspaceServices,
+        errors: WorkspaceErrorReporter
+    ) -> (ProjectIndexController, QuickOpenViewModel, FindInFilesViewModel) {
+        let fileIndex = ProjectIndexController(root: project.url, errors: errors, logger: services.logger)
+        let findInFiles = FindInFilesViewModel(
+            projectRoot: project.url, errors: errors, logger: services.logger,
+            resultLimit: services.search.findResultLimit
+        )
+        return (fileIndex, QuickOpenViewModel(projectRoot: project.url, index: fileIndex), findInFiles)
+    }
+
     /// Wires Quick Open and Find in Files to the workspace (called once from `init`).
     func connectSearch() {
         fileIndex.onChange = { [weak self] in
