@@ -21,6 +21,12 @@ struct LiveWorkspace {
             fileInfo: FileManagerFileInfoProvider(),
             fileIcons: FakeFileIconProvider(),
             settings: store,
+            fileActions: FileActionServices(
+                fileOperations: FileManagerFileOperator(loggerFactory: loggerFactory),
+                revealer: FakeFileRevealer(),
+                opener: FakeDefaultAppOpener(),
+                pasteboard: FakePasteboardWriter()
+            ),
             makeGitServices: { environment in
                 GitServices(
                     status: CLIGitService(

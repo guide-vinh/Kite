@@ -7,4 +7,10 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// The single ⌘W item: closes the current terminal tab while the terminal has keyboard focus, otherwise the
     /// window (see `CloseCommandRouter` and `TerminalCommands`).
     case closeTerminalTab
+    /// Rename… of the selected file tree row: Return, handled ONLY by the tree list while it has focus (never a menu
+    /// key equivalent, which would take Return from the terminal). See `FileTreeView`.
+    case renameItem
+    /// File > Move to Trash (`FileCommands`): enabled only while the file tree has focus and a row is selected
+    /// (`TrashCommandRouter`); always asks for confirmation.
+    case moveToTrash
 }

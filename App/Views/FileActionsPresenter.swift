@@ -1,0 +1,67 @@
+import SwiftUI
+
+/// Presents the file actions' name sheet (New File…, New Folder…, Rename…) and the Move to Trash confirmation.
+/// Nothing is trashed unless the dialog's destructive button is chosen.
+struct FileActionsPresenter: ViewModifier {
+    let actions: FileTreeActionsViewModel
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: promptBinding) { presented in
+                FileNameSheet(
+                    prompt: actions.namePrompt ?? presented,
+                    text: promptText,
+                    confirm: { Task { await actions.confirmPrompt() } },
+                    cancel: actions.cancelPrompt
+                )
+            }
+            .confirmationDialog(
+                Text("trash.confirm.title \(actions.pendingTrash?.displayName ?? "")", tableName: "Workspace"),
+                isPresented: trashBinding,
+                titleVisibility: .visible,
+                presenting: actions.pendingTrash
+            ) { request in
+                Button(role: .destructive) {
+                    Task { await actions.confirmTrash(request) }
+                } label: {
+                    Text("trash.confirm.button", tableName: "Workspace")
+                }
+                Button(role: .cancel, action: actions.cancelTrash) {
+                    Text("trash.confirm.cancel", tableName: "Workspace")
+                }
+            } message: { _ in
+                Text("trash.confirm.message", tableName: "Workspace")
+            }
+    }
+
+    private var promptText: Binding<String> {
+        Binding(
+            get: { actions.namePrompt?.text ?? "" },
+            set: { actions.updatePromptText($0) }
+        )
+    }
+
+    private var promptBinding: Binding<FileNamePrompt?> {
+        Binding(
+            get: { actions.namePrompt },
+            set: { newValue in
+                if newValue == nil {
+                    actions.cancelPrompt()
+                }
+            }
+        )
+    }
+
+    /// Dismissing the dialog any other way cancels; a confirmed request is passed to `confirmTrash(_:)` directly,
+    /// so the order of the dismissal and the button action does not matter.
+    private var trashBinding: Binding<Bool> {
+        Binding(
+            get: { actions.pendingTrash != nil },
+            set: { isPresented in
+                if !isPresented {
+                    actions.cancelTrash()
+                }
+            }
+        )
+    }
+}

@@ -11,6 +11,12 @@ struct FileSystemErrorLocalizationTests {
         .notADirectory(url),
         .readFailed(url, code: code),
         .watchFailed(url),
+        .invalidName("a/b"),
+        .nameTaken(url),
+        .outsideProject(url),
+        .projectRootNotModifiable(url),
+        .writeFailed(url, code: code),
+        .trashFailed(url, code: code),
     ]
 
     static func bundle(for language: String) throws -> Bundle {
@@ -18,9 +24,13 @@ struct FileSystemErrorLocalizationTests {
         return try #require(Bundle(path: path))
     }
 
-    static func message(_ error: FileSystemError, language: String) throws -> String {
-        let format = try bundle(for: language)
+    static func format(_ error: FileSystemError, language: String) throws -> String {
+        try bundle(for: language)
             .localizedString(forKey: error.localizationKey, value: nil, table: "FileSystemErrors")
+    }
+
+    static func message(_ error: FileSystemError, language: String) throws -> String {
+        let format = try format(error, language: language)
         #expect(format != error.localizationKey, "missing \(language) text for \(error.localizationKey)")
         return String(format: format, error.displayPath, code)
     }
@@ -32,8 +42,8 @@ struct FileSystemErrorLocalizationTests {
         #expect(!english.isEmpty)
         #expect(!vietnamese.isEmpty)
         #expect(english != vietnamese)
-        #expect(english.contains(Self.url.path(percentEncoded: false)))
-        #expect(vietnamese.contains(Self.url.path(percentEncoded: false)))
+        #expect(english.contains(error.displayPath))
+        #expect(vietnamese.contains(error.displayPath))
         #expect(!english.contains("fileSystem.error"))
         #expect(!vietnamese.contains("fileSystem.error"))
     }
@@ -45,8 +55,29 @@ struct FileSystemErrorLocalizationTests {
         #expect(candidates.contains(description))
     }
 
-    @Test func readFailedIncludesCode() throws {
-        let english = try Self.message(.readFailed(Self.url, code: Self.code), language: "en")
-        #expect(english.contains(String(Self.code)))
+    @Test(arguments: allCases)
+    func formatDiffersFromItsKeyInBothLanguages(fileSystemError error: FileSystemError) throws {
+        for language in ["en", "vi"] {
+            #expect(try Self.format(error, language: language) != error.localizationKey)
+        }
+    }
+
+    @Test(arguments: [
+        FileSystemError.readFailed(url, code: code),
+        .writeFailed(url, code: code),
+        .trashFailed(url, code: code),
+    ])
+    func codedErrorsIncludePathAndCode(fileSystemError error: FileSystemError) throws {
+        for language in ["en", "vi"] {
+            let message = try Self.message(error, language: language)
+            #expect(message.contains(String(Self.code)))
+            #expect(message.contains(Self.url.path(percentEncoded: false)))
+        }
+    }
+
+    @Test func invalidNameQuotesTheNameNotAPath() throws {
+        let error = FileSystemError.invalidName("a:b")
+        #expect(error.displayPath == "a:b")
+        #expect(try Self.message(error, language: "en").contains("“a:b”"))
     }
 }

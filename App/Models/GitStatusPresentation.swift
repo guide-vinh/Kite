@@ -15,8 +15,11 @@ struct GitStatusPresentation: Sendable, Equatable {
     let sections: [GitChangeSection]
     /// Number of distinct changed paths (a file both staged and modified counts once).
     let changedFileCount: Int
+    /// The repository's top-level folder; a row's absolute URL is this + its path.
+    let repositoryRoot: URL
 
     init(status: GitRepositoryStatus) {
+        repositoryRoot = status.root
         head = GitHeadDisplay(head: status.status.branch?.head)
         aheadBehind = status.status.branch?.aheadBehind
         operation = status.operation

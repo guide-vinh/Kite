@@ -9,6 +9,8 @@ struct WorkspaceServices: Sendable {
     /// Real file icons for the tree, the change rows and the Get Info block.
     let fileIcons: any FileIconProviding
     let settings: any SettingsStore
+    /// Create / rename / Trash and the Finder, default app and clipboard adapters of the context menu.
+    let fileActions: FileActionServices
     /// Builds the git services from the resolved shell environment (git is located on its `PATH`).
     let makeGitServices: @Sendable (ShellEnvironment) -> GitServices
     /// The app's logger (`LogCategory.app`).

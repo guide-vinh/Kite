@@ -1,0 +1,33 @@
+import SwiftUI
+
+/// The items of a file context menu (tree row, tree empty area or Changes row): sections separated by dividers,
+/// disabled items greyed out, Move to Trash destructive with its ⌘⌫ hint.
+struct FileContextMenuContent: View {
+    let menu: FileContextMenu
+    let perform: (FileContextAction) -> Void
+
+    var body: some View {
+        ForEach(Array(menu.sections.enumerated()), id: \.offset) { index, section in
+            if index > 0 {
+                Divider()
+            }
+            ForEach(section) { item in
+                button(for: item)
+            }
+        }
+    }
+
+    @ViewBuilder private func button(for item: FileContextMenuItem) -> some View {
+        let button = Button(role: item.action.isDestructive ? .destructive : nil) {
+            perform(item.action)
+        } label: {
+            Text(item.action.title, tableName: "Workspace")
+        }
+        .disabled(!item.isEnabled)
+        if let shortcut = item.action.shortcutAction {
+            button.keyboardShortcut(ShortcutRegistry.shortcut(for: shortcut).keyboardShortcut)
+        } else {
+            button
+        }
+    }
+}
