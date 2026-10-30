@@ -15,14 +15,19 @@ struct TopRowHarness {
     let workspace: WorkspaceViewModel
     let window: NSWindow
 
-    static func make(opensFile: Bool, overlay: AnyView? = nil) async throws -> TopRowHarness {
+    /// `titleRemoval` forces a branch of the toolbar-title removal (default: this system's).
+    static func make(
+        opensFile: Bool, overlay: AnyView? = nil, titleRemoval: ToolbarTitleRemoval = .current
+    ) async throws -> TopRowHarness {
         let size = Int64(EditorSnapshotSample.swiftSource.utf8.count)
         let infos = [swiftFile: FileInfo(url: swiftFile, isDirectory: false, size: size, modificationDate: nil)]
         let status = GitStatusFactory.status(root: SnapshotProject.root)
         let project = SnapshotProject(gitResult: .success(status), extraInfos: infos)
         await project.fixture.lister.setChildren([FileNodeFactory.file("WordCounter.swift", in: app)], of: app)
         let workspace = try #require(await project.open())
-        let content = ProjectWindowContent(viewModel: workspace).overlay(alignment: .topTrailing) { overlay }
+        let content = ProjectWindowContent(viewModel: workspace)
+            .overlay(alignment: .topTrailing) { overlay }
+            .environment(\.toolbarTitleRemoval, titleRemoval)
         let window = SnapshotRenderer.window(with: content, appearance: .aqua)
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         if opensFile {
@@ -62,6 +67,19 @@ struct TopRowHarness {
         return found
     }
 
+    /// The first view of type `T` in `window`'s content (breadth first).
+    static func firstView<T: NSView>(of _: T.Type, in window: NSWindow) -> T? {
+        var pending = window.contentView.map { [$0] } ?? []
+        while !pending.isEmpty {
+            let view = pending.removeFirst()
+            if let match = view as? T {
+                return match
+            }
+            pending += view.subviews
+        }
+        return nil
+    }
+
     /// The window-drag views and their frames in window coordinates.
     func dragViews() -> [(view: WindowDragView, frame: NSRect)] {
         views(of: WindowDragView.self)
@@ -80,20 +98,26 @@ struct TopRowHarness {
     }
 
     /// Sends a double-click at `point` through the window's normal event path (`NSWindow.sendEvent`: hit test, then
-    /// the hit view's `mouseDown`); each mouse-up is queued first, ending the drag loop a single click starts.
+    /// the hit view's `mouseDown`).
     func doubleClick(at point: NSPoint) throws {
         for clickCount in 1 ... 2 {
-            for type in [NSEvent.EventType.leftMouseUp, .leftMouseDown] {
-                let event = try #require(NSEvent.mouseEvent(
-                    with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: clickCount,
-                    pressure: type == .leftMouseDown ? 1 : 0
-                ))
-                if type == .leftMouseUp {
-                    window.postEvent(event, atStart: false)
-                } else {
-                    window.sendEvent(event)
-                }
+            try click(at: point, clickCount: clickCount)
+        }
+    }
+
+    /// Sends one click at `point` through `NSWindow.sendEvent`; its mouse-up is queued first, ending the tracking or
+    /// drag loop the mouse-down starts.
+    func click(at point: NSPoint, clickCount: Int = 1) throws {
+        for type in [NSEvent.EventType.leftMouseUp, .leftMouseDown] {
+            let event = try #require(NSEvent.mouseEvent(
+                with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: clickCount,
+                pressure: type == .leftMouseDown ? 1 : 0
+            ))
+            if type == .leftMouseUp {
+                window.postEvent(event, atStart: false)
+            } else {
+                window.sendEvent(event)
             }
         }
     }
