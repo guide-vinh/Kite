@@ -13,12 +13,33 @@ struct Shortcut: Hashable, Sendable {
         return KeyboardShortcut(KeyEquivalent(key), modifiers: eventModifiers)
     }
 
-    /// The shortcut as menus show it, e.g. "⌘O" or "⇧⌘T" (modifier glyphs in the system order ⌃⌥⇧⌘, then the key
-    /// in upper case). Used where `.keyboardShortcut` draws no hint (the Welcome screen).
+    /// The key and modifiers for a SwiftUI `onKeyPress` handler.
+    var keyEquivalent: KeyEquivalent {
+        KeyEquivalent(key)
+    }
+
+    var eventModifiers: EventModifiers {
+        keyboardShortcut.modifiers
+    }
+
+    /// The shortcut as menus show it, e.g. "⌘O", "⇧⌘T" or "⌘⌫" (modifier glyphs in the system order ⌃⌥⇧⌘, then the
+    /// key: ↩ for Return, ⌫ for Delete, otherwise the character in upper case). Used where `.keyboardShortcut` draws
+    /// no hint (the Welcome screen, tooltips).
     func displayText(bundle: Bundle = .main, locale: Locale = .current) -> String {
         let glyphs = ShortcutModifier.displayOrder
             .filter(modifiers.contains)
             .map { $0.glyph(bundle: bundle, locale: locale) }
-        return glyphs.joined() + String(key).uppercased(with: locale)
+        return glyphs.joined() + keyText(bundle: bundle, locale: locale)
+    }
+
+    private func keyText(bundle: Bundle, locale: Locale) -> String {
+        switch key {
+        case KeyEquivalent.return.character:
+            String(localized: "shortcut.key.return", bundle: bundle, locale: locale)
+        case KeyEquivalent.delete.character:
+            String(localized: "shortcut.key.delete", bundle: bundle, locale: locale)
+        default:
+            String(key).uppercased(with: locale)
+        }
     }
 }

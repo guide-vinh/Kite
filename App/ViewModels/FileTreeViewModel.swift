@@ -113,6 +113,37 @@ final class FileTreeViewModel {
         await reload(event.directories.compactMap { loaded[DirectoryKey($0)]?.url })
     }
 
+    /// Makes `url` visible right after a create or rename, without waiting for the file system event: expands every
+    /// folder between the root and `url`, lists the ones not loaded yet and lists `url`'s parent again. Does nothing
+    /// for a URL outside the root.
+    func reveal(_ url: URL) async {
+        let target = DirectoryKey(url)
+        guard target.isDescendant(of: rootKey) else { return }
+        var ancestors: [URL] = []
+        var folder = url.deletingLastPathComponent()
+        while DirectoryKey(folder).isDescendant(of: rootKey) {
+            ancestors.insert(folder, at: 0)
+            folder = folder.deletingLastPathComponent()
+        }
+        let parentKey = DirectoryKey(url.deletingLastPathComponent())
+        for ancestor in [root] + ancestors {
+            let key = DirectoryKey(ancestor)
+            if key != rootKey {
+                expanded.insert(key)
+            }
+            if loaded[key] == nil || key == parentKey {
+                await reload(ancestor)
+            }
+        }
+        rebuildRows()
+    }
+
+    /// Lists `folder` again if it is loaded (e.g. after an item in it was moved to the Trash).
+    func refresh(_ folder: URL) async {
+        guard let loadedURL = loaded[DirectoryKey(folder)]?.url else { return }
+        await reload(loadedURL)
+    }
+
     // MARK: Listing
 
     private func reloadLoadedFolders() async {

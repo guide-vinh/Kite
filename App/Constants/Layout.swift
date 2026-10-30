@@ -110,6 +110,8 @@ enum Layout {
     static let treeDisclosureWidth: CGFloat = 12
     /// Width of one tree indent guide line.
     static let treeIndentGuideWidth: CGFloat = 1
+    /// Width of the name sheet (New File…, New Folder…, Rename…).
+    static let nameSheetWidth: CGFloat = 360
 
     // MARK: File details
 

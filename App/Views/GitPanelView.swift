@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// The read-only Changes tab: loading, not-a-repository, unavailable, or the repository header over the change
-/// sections (or the "No changes" state).
+/// sections (or the "No changes" state). Each row has the read-only file context menu (no New, Rename or Trash).
 struct GitPanelView: View {
     let viewModel: GitPanelViewModel
     let icons: FileIconStore
+    let actions: FileTreeActionsViewModel
 
     var body: some View {
         switch viewModel.state {
@@ -47,6 +48,9 @@ struct GitPanelView: View {
                         ForEach(section.rows) { row in
                             GitChangeRowView(row: row, icons: icons)
                                 .listRowInsets(Layout.sidebarRowInsets)
+                                .contextMenu {
+                                    contextMenu(for: row, repositoryRoot: presentation.repositoryRoot)
+                                }
                         }
                     } header: {
                         SectionHeaderView(title: section.title, count: section.rows.count)
@@ -57,6 +61,13 @@ struct GitPanelView: View {
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, Layout.changeRowHeight)
             .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 26 pt.
+        }
+    }
+
+    private func contextMenu(for row: GitChangeRow, repositoryRoot: URL) -> some View {
+        let menu = actions.menu(for: actions.changeTarget(for: row, repositoryRoot: repositoryRoot))
+        return FileContextMenuContent(menu: menu) { action in
+            actions.perform(action, from: menu)
         }
     }
 }

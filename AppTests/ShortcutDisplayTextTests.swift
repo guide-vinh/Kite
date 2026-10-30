@@ -12,6 +12,22 @@ struct ShortcutDisplayTextTests {
         #expect(text == "⌘O")
     }
 
+    @Test func moveToTrashReadsCommandDelete() throws {
+        for language in ["en", "vi"] {
+            let bundle = try LocalizationBundle.bundle(for: language)
+            let text = ShortcutRegistry.shortcut(for: .moveToTrash).displayText(bundle: bundle, locale: english)
+            #expect(text == "⌘⌫")
+        }
+    }
+
+    @Test func renameReadsReturnGlyph() throws {
+        for language in ["en", "vi"] {
+            let bundle = try LocalizationBundle.bundle(for: language)
+            let text = ShortcutRegistry.shortcut(for: .renameItem).displayText(bundle: bundle, locale: english)
+            #expect(text == "↩")
+        }
+    }
+
     @Test func modifiersFollowTheMenuOrder() throws {
         let bundle = try LocalizationBundle.bundle(for: "en")
         let shortcut = Shortcut(key: "t", modifiers: [.command, .shift, .option, .control])
