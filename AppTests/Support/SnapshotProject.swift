@@ -16,6 +16,13 @@ struct SnapshotProject {
         directoryHint: .notDirectory
     )
 
+    /// The design's project.yml size ("1.8 KB (1,842 bytes)").
+    static let selectedFileSize: Int64 = 1842
+    /// The design's "Today at 10:42": 10:42 today on the machine's clock (render evidence only; no test asserts it).
+    static var todayAt1042: Date {
+        Calendar.current.date(bySettingHour: 10, minute: 42, second: 0, of: .now) ?? .now
+    }
+
     let fixture: WorkspaceFixture
     let environmentProvider: FakeShellEnvironmentProvider
     let picker: ProjectPickerViewModel
@@ -27,7 +34,10 @@ struct SnapshotProject {
         sessions: [FakeTerminalSession] = []
     ) {
         let fileInfo = FakeFileInfoProvider(infos: [
-            Self.selectedFile: FileInfo(url: Self.selectedFile, isDirectory: false, size: 1024, modificationDate: nil),
+            Self.selectedFile: FileInfo(
+                url: Self.selectedFile, isDirectory: false, size: Self.selectedFileSize,
+                modificationDate: Self.todayAt1042
+            ),
             Self.longFile: FileInfo(url: Self.longFile, isDirectory: false, size: 18432, modificationDate: nil),
         ])
         // Real system icons, so the evidence shows what the app shows.

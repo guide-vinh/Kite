@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The selected file's Get Info block: name, full path, then Kind, Size and Modified when known.
+/// The selected item's Get Info block: name, full path, then the card rows of `FileDetail.rows` (files: Size and
+/// Modified; folders: Kind and Modified).
 struct FileDetailView: View {
     let detail: FileDetail
     let icons: FileIconStore
@@ -16,16 +17,16 @@ struct FileDetailView: View {
     }
 
     private var details: [(key: Text, value: Text)] {
-        var rows: [(key: Text, value: Text)] = []
-        if let kind = detail.kind {
-            rows.append((Text("detail.kind", tableName: "Workspace"), Text(verbatim: kind)))
+        detail.rows.map { row in
+            (Self.title(of: row.key), Text(verbatim: row.value))
         }
-        if let size = detail.size {
-            rows.append((Text("detail.size", tableName: "Workspace"), Text(verbatim: size)))
+    }
+
+    private static func title(of key: FileDetailRow.Key) -> Text {
+        switch key {
+        case .kind: Text("detail.kind", tableName: "Workspace")
+        case .size: Text("detail.size", tableName: "Workspace")
+        case .modified: Text("detail.modified", tableName: "Workspace")
         }
-        if let modified = detail.modified {
-            rows.append((Text("detail.modified", tableName: "Workspace"), Text(verbatim: modified)))
-        }
-        return rows
     }
 }

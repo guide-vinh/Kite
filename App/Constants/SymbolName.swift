@@ -42,6 +42,10 @@ enum SymbolName {
     static let merging = "arrow.triangle.merge"
     /// Rebase in progress (git panel operation banner).
     static let rebasing = "arrow.triangle.2.circlepath"
+    /// The trailing chevron on the highlighted recent project row.
+    static let recentRowChevron = "chevron.right"
+    /// The glyph before the Welcome screen's "Open Folder…" title.
+    static let openFolder = "folder"
     /// The warning badge on a missing recent project's folder icon.
     static let missingMarker = "exclamationmark.triangle"
 }

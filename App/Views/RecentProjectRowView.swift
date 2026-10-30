@@ -2,10 +2,12 @@ import SwiftUI
 
 /// One 52 pt recent project: the real 32 pt folder icon, the name (headline) and the path (SF Mono, secondary).
 /// A missing folder is not a button: its icon and name are dimmed, the icon carries a warning badge, and
-/// "Folder not found" (SunText, full strength) replaces the path line.
+/// "Folder not found" (SunText, full strength) replaces the path line. The highlighted row (decided by
+/// `RecentRowHighlight`) shows a trailing secondary chevron, hidden from accessibility.
 struct RecentProjectRowView: View {
     let item: RecentProjectItem
     let icons: FileIconStore
+    let isHighlighted: Bool
     let onOpen: () -> Void
 
     var body: some View {
@@ -33,6 +35,14 @@ struct RecentProjectRowView: View {
                     .lineLimit(1)
                     .opacity(item.isAvailable ? Layout.fullOpacity : Layout.missingProjectOpacity)
                 detail
+            }
+            Spacer(minLength: Layout.spacingMedium)
+            if isHighlighted {
+                Image(systemName: SymbolName.recentRowChevron)
+                    .font(Typography.recentChevron)
+                    .foregroundStyle(Palette.secondaryLabel)
+                    .padding(.trailing, Layout.spacingMedium)
+                    .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity, minHeight: Layout.recentRowHeight, alignment: .leading)

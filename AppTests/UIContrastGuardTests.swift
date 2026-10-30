@@ -23,6 +23,9 @@ struct UIContrastGuardTests {
         #expect(badgeNames.count == GitChangeStatus.allCases.count + 1)
     }
 
+    /// File name of the measured table (the render round's prefix, as `KiteSkySnapshotTests`).
+    private static let tableFileName = "h-contrast-table.md"
+
     /// Opt-in (`KITE_SNAPSHOT_DIR`): writes the measured table for the report.
     @Test func writeMeasuredTable() throws {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
@@ -48,6 +51,6 @@ struct UIContrastGuardTests {
         }
         lines += TerminalContrastPairs.minimumLines()
         try (lines.joined(separator: "\n") + "\n")
-            .write(to: directory.appending(path: "g-contrast-table.md"), atomically: true, encoding: .utf8)
+            .write(to: directory.appending(path: Self.tableFileName), atomically: true, encoding: .utf8)
     }
 }
