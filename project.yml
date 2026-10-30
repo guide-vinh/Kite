@@ -32,6 +32,8 @@ packages:
     path: Packages/FileSystemKit
   TerminalKit:
     path: Packages/TerminalKit
+  EditorKit:
+    path: Packages/EditorKit
 
 targets:
   Kite:
@@ -45,6 +47,7 @@ targets:
       - package: GitKit
       - package: FileSystemKit
       - package: TerminalKit
+      - package: EditorKit
     info:
       path: build/generated/Info.plist
       properties:

@@ -25,7 +25,11 @@ struct ProjectWindowView: View {
     var body: some View {
         content
             .background {
-                ProjectWindowObserver(onWillClose: windowWillClose)
+                ProjectWindowObserver(
+                    onWillClose: windowWillClose,
+                    isDocumentEdited: workspace?.editor.isDirty ?? false,
+                    shouldClose: shouldClose
+                )
             }
             .task {
                 await resolveWorkspace()
@@ -60,6 +64,16 @@ struct ProjectWindowView: View {
             return
         }
         workspace = workspaces.workspace(for: project)
+    }
+
+    /// Asks the workspace before the window closes (unsaved changes); a window still loading closes at once.
+    private var shouldClose: (@MainActor (_ close: @escaping @MainActor () -> Void) -> Bool)? {
+        guard let workspace else {
+            return nil
+        }
+        return { @MainActor close in
+            workspace.shouldCloseWindow(close)
+        }
     }
 
     private func windowWillClose() {

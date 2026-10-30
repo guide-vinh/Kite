@@ -27,6 +27,29 @@ struct TerminalMenuTests {
         #expect(matching.count == 1)
     }
 
+    /// File > Save (`EditorCommands`) exists once, in the File menu before the routed Close item, and does not
+    /// displace ⌘W.
+    @Test func exactlyOneCommandSItemBeforeClose() async throws {
+        let matching = try await menuItems(key: "s")
+        #expect(matching.count == 1)
+        let save = try #require(matching.first)
+        let close = try #require(try await menuItems(key: "w").first)
+        let fileMenu = try #require(save.menu)
+        print("File menu: \(fileMenu.items.map(\.title))")
+        #expect(close.menu === fileMenu)
+        #expect(fileMenu.index(of: save) < fileMenu.index(of: close))
+    }
+
+    /// Edit > Find… (`EditorCommands`): SwiftUI's Edit menu has no Find item of its own, so ⌘F exists exactly once,
+    /// in the menu that holds Select All.
+    @Test func exactlyOneCommandFItemInTheEditMenu() async throws {
+        let matching = try await menuItems(key: "f")
+        #expect(matching.count == 1)
+        let find = try #require(matching.first)
+        let selectAll = try #require(try await menuItems(key: "a").first)
+        #expect(find.menu === selectAll.menu)
+    }
+
     @Test func exactlyOneCommandTItem() async throws {
         let matching = try await menuItems(key: "t")
         #expect(matching.count == 1)

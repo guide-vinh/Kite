@@ -38,6 +38,11 @@ struct Palette: Equatable {
         asset(.sunText)
     }
 
+    /// Editor comments (`EditorPaletteMapping`): muted and tinted, so they never read like code.
+    var editorComment: Color {
+        asset(.editorComment)
+    }
+
     // MARK: Surfaces
 
     /// Pane hairlines and header dividers.

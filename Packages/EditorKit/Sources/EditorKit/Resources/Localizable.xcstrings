@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "editor.accessibility.lineNumbers" : {
+      "comment" : "Accessibility label of the editor's line-number gutter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line numbers"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số dòng"
+          }
+        }
+      }
+    },
+    "editor.accessibility.textView" : {
+      "comment" : "Accessibility label of the code editor text area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trình soạn thảo"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

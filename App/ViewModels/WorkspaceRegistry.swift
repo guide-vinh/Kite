@@ -58,6 +58,11 @@ final class WorkspaceRegistry {
         return workspace
     }
 
+    /// The open workspaces, in open order (quitting asks each one with unsaved changes).
+    var openWorkspaces: [WorkspaceViewModel] {
+        openProjectURLs.compactMap { workspaces[$0] }
+    }
+
     /// The workspace already open for `url`, if any.
     func existingWorkspace(for url: URL) -> WorkspaceViewModel? {
         workspaces[url]

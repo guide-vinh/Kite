@@ -2,17 +2,43 @@ import AppKit
 import SwiftUI
 
 /// Hosts `ProjectWindowObserverView` in a project window's content: window tabbing off, `onWillClose` on a real
-/// close of the hosting window. Place it in the content's background.
+/// close of the hosting window, the close button's unsaved-changes dot, and the close guard. Place it in the
+/// content's background.
 struct ProjectWindowObserver: NSViewRepresentable {
     let onWillClose: () -> Void
+    /// Mirrors into `NSWindow.isDocumentEdited`.
+    var isDocumentEdited = false
+    /// Asked before the window closes with `close`, the action that closes it once the user confirmed; returns
+    /// `false` to keep the window open.
+    var shouldClose: (@MainActor (_ close: @escaping @MainActor () -> Void) -> Bool)?
 
     func makeNSView(context _: Context) -> ProjectWindowObserverView {
         let view = ProjectWindowObserverView()
-        view.onWillClose = onWillClose
+        configure(view)
         return view
     }
 
     func updateNSView(_ view: ProjectWindowObserverView, context _: Context) {
+        configure(view)
+        view.ensureCloseGuard()
+    }
+
+    static func dismantleNSView(_ view: ProjectWindowObserverView, coordinator _: ()) {
+        view.closeGuard.uninstall()
+    }
+
+    private func configure(_ view: ProjectWindowObserverView) {
         view.onWillClose = onWillClose
+        view.isDocumentEdited = isDocumentEdited
+        guard let shouldClose else {
+            view.shouldClose = nil
+            return
+        }
+        let closeGuard = view.closeGuard
+        view.shouldClose = { [weak closeGuard] in
+            shouldClose {
+                closeGuard?.closeWithoutAsking()
+            }
+        }
     }
 }

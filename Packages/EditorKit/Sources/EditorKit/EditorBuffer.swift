@@ -1,0 +1,148 @@
+import AppKit
+import Observation
+
+/// One open document's text: owns the `NSTextStorage` and its `UndoManager`, so a SwiftUI re-render never copies
+/// the text, and tracks dirty state.
+///
+/// Every character edit (typing, paste, undo, redo) increments `changeCount`; `markSaved()` records the saved
+/// count and text. The buffer is clean when the count equals the saved one, or when the text equals the saved
+/// text again (e.g. after undoing back to it): the text is compared only when the lengths match, so typing does
+/// not compare whole documents. Only `isDirty` is observable, so observers are not invalidated on every keystroke.
+@MainActor
+@Observable
+public final class EditorBuffer {
+    /// `true` when the text changed since it was loaded, last saved or replaced.
+    public private(set) var isDirty = false
+
+    /// Character edits since the buffer was created (not counting `replaceAll`).
+    @ObservationIgnored public private(set) var changeCount = 0
+    @ObservationIgnored public let undoManager = UndoManager()
+    @ObservationIgnored let storage: NSTextStorage
+    @ObservationIgnored private(set) var lineIndex: LineIndex
+    /// Font, color and paragraph style of the whole text (set by the editor controller).
+    @ObservationIgnored private(set) var baseAttributes: [NSAttributedString.Key: Any] = [:]
+    @ObservationIgnored weak var observer: (any EditorBufferObserver)?
+    @ObservationIgnored private var savedChangeCount = 0
+    /// The text as last loaded, saved or replaced; `nil` when unknown (saved at an older change count without it).
+    @ObservationIgnored private var savedText: String?
+    /// `savedText`'s length in UTF-16 code units (the storage's unit), so most edits are decided without comparing.
+    @ObservationIgnored private var savedLength = 0
+    @ObservationIgnored private var isReplacingAll = false
+    @ObservationIgnored private let editRelay = TextStorageEditRelay()
+
+    /// A buffer holding `text` (`\n` line breaks), clean.
+    public init(text: String) {
+        storage = NSTextStorage(string: text)
+        lineIndex = LineIndex(text: storage.mutableString)
+        editRelay.onCharactersEdited = { [weak self] range, delta in
+            self?.charactersEdited(range: range, delta: delta)
+        }
+        storage.delegate = editRelay
+        recordSavedText(text)
+    }
+
+    /// The current contents (`\n` line breaks). Copies the text; do not call on every keystroke.
+    public var text: String {
+        storage.string
+    }
+
+    /// Number of lines (a text ending with `\n` has an empty last line).
+    public var lineCount: Int {
+        lineIndex.lineCount
+    }
+
+    /// Records the current text as saved (clean).
+    public func markSaved() {
+        markSaved(changeCount: changeCount, text: currentTextCopy)
+    }
+
+    /// Records the text as of `changeCount` as saved (e.g. the count taken when a save started); edits made since
+    /// then keep the buffer dirty. Pass the `text` that was saved, so undoing back to it makes the buffer clean;
+    /// without it only the change count decides.
+    /// Typing after a save starts a new undo step, so one undo returns exactly to the saved text.
+    public func markSaved(changeCount savedCount: Int, text savedText: String? = nil) {
+        savedChangeCount = savedCount
+        recordSavedText(savedText)
+        for view in attachedTextViews {
+            view.breakUndoCoalescing()
+        }
+        updateDirty()
+    }
+
+    /// Replaces the whole text in one operation (external reload): keeps each view's selection and scroll
+    /// position clamped to the new length, clears undo, marks the buffer clean.
+    public func replaceAll(with newText: String) {
+        let views = attachedTextViews
+        let selections = views.map { $0.selectedRanges.map(\.rangeValue) }
+        let origins = views.map { $0.enclosingScrollView?.contentView.bounds.origin }
+        isReplacingAll = true
+        storage.beginEditing()
+        storage.replaceCharacters(in: NSRange(location: 0, length: storage.length), with: newText)
+        storage.setAttributes(baseAttributes, range: NSRange(location: 0, length: storage.length))
+        storage.endEditing()
+        isReplacingAll = false
+        for (index, view) in views.enumerated() {
+            restore(view, selection: selections[index], origin: origins[index])
+        }
+        undoManager.removeAllActions()
+        markSaved(changeCount: changeCount, text: newText)
+    }
+
+    /// Sets the attributes of the whole text (an attribute-only edit: not a change, no undo entry).
+    func applyBaseAttributes(_ attributes: [NSAttributedString.Key: Any]) {
+        baseAttributes = attributes
+        storage.setAttributes(attributes, range: NSRange(location: 0, length: storage.length))
+    }
+
+    private var attachedTextViews: [NSTextView] {
+        storage.layoutManagers.compactMap(\.firstTextView)
+    }
+
+    private func charactersEdited(range: NSRange, delta: Int) {
+        let edit = lineIndex.applyEdit(editedRange: range, changeInLength: delta, in: storage.mutableString)
+        if !isReplacingAll {
+            changeCount += 1
+            updateDirty()
+        }
+        observer?.buffer(self, didEditLines: edit)
+    }
+
+    private func updateDirty() {
+        let dirty = changeCount != savedChangeCount && !matchesSavedText
+        if dirty != isDirty {
+            isDirty = dirty
+        }
+    }
+
+    /// An immutable copy of the current text (the storage's string is mutable).
+    private var currentTextCopy: String {
+        NSString(string: storage.mutableString) as String
+    }
+
+    private func recordSavedText(_ text: String?) {
+        savedText = text
+        savedLength = text?.utf16.count ?? 0
+    }
+
+    /// Whether the current text equals the saved text; compares contents only when the lengths match.
+    private var matchesSavedText: Bool {
+        guard let savedText, storage.length == savedLength else {
+            return false
+        }
+        return storage.mutableString.isEqual(to: savedText)
+    }
+
+    private func restore(_ view: NSTextView, selection: [NSRange], origin: NSPoint?) {
+        let length = storage.length
+        let clamped = selection.map { range in
+            let location = min(range.location, length)
+            return NSValue(range: NSRange(location: location, length: min(range.length, length - location)))
+        }
+        view.selectedRanges = clamped.isEmpty ? [NSValue(range: NSRange(location: 0, length: 0))] : clamped
+        guard let origin, let scrollView = view.enclosingScrollView else {
+            return
+        }
+        scrollView.contentView.scroll(to: origin)
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+    }
+}

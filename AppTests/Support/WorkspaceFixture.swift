@@ -16,6 +16,7 @@ struct WorkspaceFixture {
     let store = FakeSettingsStore()
     let sessionProvider = FakeTerminalSessionProvider()
     let fileInfo: FakeFileInfoProvider
+    let textFiles = FakeTextFileService()
     let fileIcons: any FileIconProviding
     let fileOperator = FakeFileOperator()
     let revealer = FakeFileRevealer()
@@ -40,6 +41,7 @@ struct WorkspaceFixture {
             lister: lister,
             watcher: watcher,
             fileInfo: fileInfo,
+            textFiles: textFiles,
             fileIcons: fileIcons,
             settings: store,
             fileActions: FileActionServices(

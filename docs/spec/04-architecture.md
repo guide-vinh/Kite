@@ -18,6 +18,7 @@ flowchart TD
     GK["GitKit"]
     FSK["FileSystemKit"]
     TK["TerminalKit"]
+    EK["EditorKit<br/>NSTextView editor, syntax engine"]
     CK["CoreKit<br/>protocols, models, errors, logging"]
     ST["SwiftTerm v1.19.0<br/>pinned by commit 464df52"]
     GKT["GitKitTests"]
@@ -27,11 +28,13 @@ flowchart TD
     App --> GK
     App --> FSK
     App --> TK
+    App --> EK
     App --> CK
     PK --> CK
     GK --> CK
     FSK --> CK
     TK --> CK
+    EK --> CK
     TK --> ST
     GKT -.->|test only| GK
     GKT -.->|test only| PK
@@ -43,10 +46,10 @@ flowchart TD
 | CoreKit | `Packages/CoreKit` | — (Foundation, `os`) | Service protocols, models, typed errors, `LoggerFactory`, settings key type. Has string catalogs for its errors. |
 | ProcessKit | `Packages/ProcessKit` | CoreKit | `FoundationProcessRunner`, login-shell resolution and environment capture, `PathExecutableLocator`. |
 | GitKit | `Packages/GitKit` | CoreKit (tests also ProcessKit) | `CLIGitService`, `CLIIgnoreChecker`, porcelain v2 parsers. |
-| FileSystemKit | `Packages/FileSystemKit` | CoreKit | `FileManagerDirectoryLister`, `FSEventsFileWatcher`. |
+| FileSystemKit | `Packages/FileSystemKit` | CoreKit | `FileManagerDirectoryLister`, `FSEventsFileWatcher`, `FileManagerFileInfoProvider`, `FileManagerFileOperator`, `FileManagerTextFileService` (load / atomic save / fingerprint of text files: encoding, BOM, line endings, permissions, symlinks kept; ADR 0025). |
 | TerminalKit | `Packages/TerminalKit` | CoreKit, SwiftTerm | `SwiftTermSession`, `SwiftTermSessionProvider`, OSC 52 policy, child reaping. |
 | App (`Kite`) | `App/` | all of the above | `AppEnvironment` (composition root), view models, SwiftUI/AppKit views, settings stores, app-level services. |
-| EditorKit | — | — | Not created (later phase, CLAUDE.md §2). |
+| EditorKit | `Packages/EditorKit` | CoreKit | The code editor without disk I/O (ADR 0025): `CodeEditorView` (`NSViewRepresentable` over `EditorTextView`, an `NSTextView` with `LineNumberGutterView`, current-line band, tab / indent handling, find bar), `EditorBuffer` (text, dirty state, undo), `EditorConfiguration`, `SyntaxPalette`, and the pure syntax engine (`SyntaxLanguage` detection, tokenizers for Swift, JavaScript, TypeScript, JSON, YAML, Markdown, Python, shell, plain text; `SyntaxHighlighter` with per-line states so an edit re-lexes only from the edited line until the state matches again). Has a string catalog (`EditorStrings`). |
 
 Test-only dependency: `GitKitTests` depends on the `ProcessKit` product so integration tests run real git through
 `FoundationProcessRunner` / `PathExecutableLocator` (`Packages/GitKit/Package.swift`, comment "Test-only"). The
@@ -149,6 +152,21 @@ public protocol FileWatcher: Sendable {
 }
 ```
 
+### `TextFileServicing` — `TextFileServicing.swift`
+Implemented by `FileManagerTextFileService` (FileSystemKit, disk work `@concurrent`; ADR 0025). Used by the editor
+(`EditorViewModel`) through `WorkspaceServices.textFiles`.
+```swift
+public protocol TextFileServicing: Sendable {
+    /// Reads `url`, checking its size against `limits` before reading any content.
+    func load(_ url: URL, limits: TextFileLimits) async throws(TextFileError) -> TextFileLoadResult
+    /// Writes `text` (\n line breaks) atomically in `format`, preserving permissions; returns the new fingerprint.
+    /// A missing file throws `notFound` (creating files is not supported).
+    func save(_ text: String, to url: URL, format: TextFileFormat) async throws(TextFileError) -> FileFingerprint
+    /// `nil` when the file no longer exists.
+    func fingerprint(of url: URL) async throws(TextFileError) -> FileFingerprint?
+}
+```
+
 ### `TerminalSession` — `TerminalSession.swift`
 Implemented by `SwiftTermSession` (TerminalKit).
 ```swift
@@ -228,12 +246,20 @@ All are `public`, `Sendable`, `Equatable` value types unless noted.
 | `GitChangeKind` | enum | `ordinary, renamedOrCopied, unmerged, untracked, ignored`. |
 | `TerminalConfiguration` | struct | `workingDirectory`, `shellEnvironment`, `fontName`, `fontSize`, `environmentOverrides` (default `[:]`). |
 | `TerminalExitStatus` | enum | `.exited(Int32)` · `.signaled(Int32)` · `.unknown`. |
+| `TextEncodingKind` | enum | `utf8`, `utf16LittleEndian`, `utf16BigEndian`. |
+| `LineEnding` | enum | `lf`, `crlf`, `cr`, `mixed` (a file without a line break is `lf`; `mixed` text is kept and saved as is). |
+| `TextFileFormat` | struct | `encoding`, `hasByteOrderMark`, `lineEnding`. |
+| `FileFingerprint` | struct | `modificationDate: Date?`, `size: Int64`, `fileIdentifier: UInt64?`: tells "changed on disk" from "unchanged". |
+| `TextFileLimits` | struct | `maxEditableSize`, `maxLoadableSize` (the App passes `Limits.textFiles`: 2 MiB / 20 MiB). |
+| `TextDocumentSnapshot` | struct | `url`, `text` (`\n` breaks unless `mixed`, BOM removed), `format`, `fingerprint`, `isReadOnly`, `readOnlyReason` (`ReadOnlyReason`: `tooLargeToEdit` · `notWritable`). |
+| `TextFileLoadResult` | enum | `.text(TextDocumentSnapshot)` · `.binary(size:)` · `.tooLarge(size:)`. |
 | `SettingsKey<Value: Codable & Sendable>` | struct (`Sendable`) | `name: String`, `defaultValue: Value`. |
 | `LogCategory` | struct (`Sendable`, `Hashable`) | `name: String`. |
 | `LoggerFactory` | struct (`Sendable`) | `subsystem`; `logger(for: LogCategory) -> Logger`. |
 
 Typed errors in CoreKit (all `Error, LocalizedError, Equatable, Sendable`): `ProcessError`, `GitError`,
-`FileSystemError`, `TerminalError`. Their cases and messages are catalogued in [02-functional](02-functional.md)
+`FileSystemError`, `TerminalError`, `TextFileError` (`notFound`, `unreadable`, `isDirectory`, `writeFailed`,
+`cannotEncode`, `permissionDenied`, each with the path; table `TextFileErrors`). Their cases and messages are catalogued in [02-functional](02-functional.md)
 (area ERR).
 
 ## 4. Composition root
@@ -258,6 +284,8 @@ an already open project window instead of creating a second one).
 | `shellEnvironmentLoader` | `ShellEnvironmentLoader(provider: LoginShellEnvironmentProvider(runner, LoginShellResolver(environment: processEnvironment, accountShellPath:), baseEnvironment: processEnvironment, logger))` | Resolution happens in `start()`, not in `init`, so tests constructing `AppEnvironment` never spawn a shell. |
 | `WorkspaceServices` | `FileManagerDirectoryLister`, `FSEventsFileWatcher`, `FileManagerFileInfoProvider`, the settings store, the app logger, and a `makeGitServices` closure | `PathExecutableLocator` is created here and captured by the closure. |
 | `SwiftTermSessionProvider` | logger factory | Default OSC 52 write policy `.deny`. |
+| `FileManagerTextFileService` | logger factory | In `WorkspaceServices.textFiles`; every workspace's editor loads and saves through it. |
+| `terminationGuard` (`TerminationGuard`) | `{ registry.openWorkspaces }` | Handed to `KiteAppDelegate` (`NSApplicationDelegateAdaptor`): on quit, each window with unsaved changes asks Save / Don't Save / Cancel (`.terminateLater`). |
 | `projectPicker` (`ProjectPickerViewModel`) | store, `OpenPanelFolderPicker`, `FileManagerFolderValidator`, app name, logger, `FileIconStore`, `restoresOpenProjects: !isUnderTest` | Validates folders and keeps recents; builds no workspace. |
 | `workspaces` (`WorkspaceRegistry`) | store, logger, and the workspace factory closure | One workspace per canonical project URL; persists the open list (`projects.open`) on every open/close. |
 | `appearanceSettings` (`AppearanceSettingsViewModel`) | store, `AppKitAppearanceApplier` (`InertAppearanceApplier` under tests) | Shared by every window, terminal panel and the Settings window. |
@@ -296,6 +324,7 @@ an already open project window instead of creating a second one).
 | `WorkspaceLayoutViewModel` | Inside the factory closure: each window has its own (pane sizes read from the app-wide settings when created). |
 | `TerminalTabsViewModel` | Inside the factory closure, with the shared loader, session provider, store and `project.url`. |
 | `FileTreeViewModel`, `GitPanelViewModel`, `FileDetailViewModel`, `WorkspaceErrorReporter` | In `WorkspaceViewModel.init`. |
+| `EditorViewModel`, `EditorSelectionFlow`, `UnsavedChangesPrompter` | In `WorkspaceViewModel.init`, with `services.textFiles`, the settings store and `Limits.textFiles`. The flow opens the selection (tree or Changes row) in the editor, asking Save / Don't Save / Cancel first when the open file is dirty; FS events and app activation reach `EditorViewModel.handle(_:)` / `checkDisk()` for external changes. The pane (`EditorPaneView`) builds `EditorConfiguration` with `EditorPaletteMapping.palette(theme: palette.theme, colorScheme:)`, so the editor follows the app theme. The window's close button goes through `WindowCloseGuard` (an `NSWindowDelegate` proxy installed by `ProjectWindowObserverView`). |
 | `GitServices` (`CLIGitService` + `CLIIgnoreChecker`) | Once the shell environment is ready (`WorkspaceViewModel.connectGit()` calls `services.makeGitServices(environment)`), because git is located on the resolved `PATH`. |
 | File watch stream | `WorkspaceViewModel.start()` calls `watcher.events(for: project.url, debounce: Timing.fileEventDebounce)`. |
 

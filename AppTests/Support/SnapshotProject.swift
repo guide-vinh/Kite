@@ -33,15 +33,16 @@ struct SnapshotProject {
         gitResult: Result<GitRepositoryStatus, GitError>,
         environment: ShellEnvironment = FakeShellEnvironmentProvider.sample,
         holdsEnvironment: Bool = false,
-        sessions: [FakeTerminalSession] = []
+        sessions: [FakeTerminalSession] = [],
+        extraInfos: [URL: FileInfo] = [:]
     ) {
-        let fileInfo = FakeFileInfoProvider(infos: [
+        let fileInfo = FakeFileInfoProvider(infos: extraInfos.merging([
             Self.selectedFile: FileInfo(
                 url: Self.selectedFile, isDirectory: false, size: Self.selectedFileSize,
                 modificationDate: Self.todayAt1042
             ),
             Self.longFile: FileInfo(url: Self.longFile, isDirectory: false, size: 18432, modificationDate: nil),
-        ])
+        ]) { extra, _ in extra })
         // Real system icons, so the evidence shows what the app shows.
         let fixture = WorkspaceFixture(gitResult: gitResult, fileInfo: fileInfo, fileIcons: WorkspaceFileIconProvider())
         fixture.sessionProvider.queued = sessions

@@ -197,17 +197,24 @@ Refreshes are coalesced: one in flight, at most one follow-up. When a refresh re
 
 ### 4.4 Main area
 
-`WorkspaceMainView`, `FileDetailViewModel`, state enum `FileDetailContent`.
+`WorkspaceMainView`, `EditorPaneView`, `EditorViewModel`, `FileDetailViewModel` (state enum `FileDetailContent`).
 
 | State | Condition | Shown |
 |---|---|---|
 | **Project summary** | Nothing selected (`.none`). | Project folder name and full path (selectable). |
-| **File details** | A file is selected (`.item`). | File icon, name, full path, "Size" (locale-formatted byte count) and "Modified" (when the file system reports a date). |
+| **Editor** | A text file is selected (tree or Changes row) and loaded. | Header (file icon, name, Info button → Get Info popover), then the editor: line-number gutter, highlighted text in the app theme's colours, current-line band. Window title "<file> — <project>". |
+| **Editor, unsaved changes** | The buffer differs from the saved text. | A dot after the file name in the header; the close button's edited dot. File > Save (⌘S) enabled. |
+| **Editor, read-only** | Over 2 MiB (also no highlighting) or not writable. | Header notice with the reason; text selectable, not editable; Save disabled. |
+| **Editor, changed on disk** | Another program changed the file while it has unsaved changes. | Calm notice bar "This file changed on disk." with Reload and Keep Mine above the editor. (While clean, the file reloads silently.) |
+| **Editor, deleted on disk** | The open file no longer exists. | Header notice; the text stays; Save disabled. Cleared when the file reappears. |
+| **Editor, find** | ⌘F with the editor focused. | The system find bar above the text. |
+| **Unsaved-changes dialog** | Another selection, window close or quit while dirty. | Sheet "Do you want to save the changes you made to “<file>”?" — Save / Don't Save / Cancel. |
+| **Binary / too large** | Binary file, or over 20 MiB. | Notice bar ("Binary file — not shown in the editor" / too large with the limit) over Get Info. |
+| **Not found** | The selected file does not exist (e.g. a deleted Changes row). | The notice only (no error banner). |
 | **Folder details** | A folder is selected. | Folder icon, name, full path, "Kind: Folder", "Modified" when available. |
-| **Details error** | Reading the attributes fails. | Banner "The details of “%@” could not be read."; the main area returns to the project summary. |
+| **Load / details error** | Reading the file or its attributes fails. | Error banner; the main area returns to the project summary. |
 
-A newer selection always wins: a slow read for an older selection is discarded. No file content is shown (the editor
-is not part of Phase 1).
+A newer selection always wins: a slow read for an older selection is discarded.
 
 ## 5. Terminal (bottom panel)
 

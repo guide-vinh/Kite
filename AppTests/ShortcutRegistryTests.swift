@@ -37,6 +37,18 @@ struct ShortcutRegistryTests {
         #expect(trash.keyboardShortcut.modifiers == .command)
     }
 
+    @Test func commandSSavesAndIsUnique() {
+        let commandS = Shortcut(key: "s", modifiers: [.command])
+        #expect(ShortcutRegistry.shortcut(for: .save) == commandS)
+        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == commandS } == [.save])
+    }
+
+    @Test func commandFFindsAndIsUnique() {
+        let commandF = Shortcut(key: "f", modifiers: [.command])
+        #expect(ShortcutRegistry.shortcut(for: .find) == commandF)
+        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == commandF } == [.find])
+    }
+
     @Test func convertsToSwiftUIKeyboardShortcut() {
         let shortcut = ShortcutRegistry.shortcut(for: .openFolder).keyboardShortcut
         #expect(shortcut.key.character == "o")

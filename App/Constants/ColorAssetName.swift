@@ -66,6 +66,9 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     case heroTop = "HeroTop"
     /// Bottom of the Welcome brand column gradient.
     case heroBottom = "HeroBottom"
+    /// Editor comments: a muted, tinted ink distinct from the code text (≥ 4.5:1 on the editor background and the
+    /// current-line band, `EditorContrastPairs`).
+    case editorComment = "EditorComment"
 
     // MARK: Terminal theme (Kite Sky / Kite Night; read by `KiteTheme.terminalTheme(for:)`)
 

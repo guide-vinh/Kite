@@ -79,10 +79,11 @@ struct PaletteTests {
     }
 
     @Test func tokenCountsMatchTheThemeData() {
-        // themes.json: 23 tokens + 16 ANSI per theme; 18 `_shared` tokens + ErrorBannerBorder (not themed data).
-        #expect(Self.themedTokens.count == 39)
+        // themes.json: 24 tokens (incl. EditorComment) + 16 ANSI per theme; 18 `_shared` tokens + ErrorBannerBorder
+        // (not themed data).
+        #expect(Self.themedTokens.count == 40)
         #expect(Self.sharedTokens.count == 19)
-        #expect(ColorAssetName.allCases.count == 58)
+        #expect(ColorAssetName.allCases.count == 59)
         #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
     }
 
