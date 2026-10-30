@@ -1,0 +1,69 @@
+import Foundation
+
+/// The formatted texts of Quick Open and Find in Files (`Search` string table), with counts formatted for the locale.
+/// `bundle` selects the table (a language's `.lproj` in tests).
+enum SearchText {
+    private static let table = "Search"
+
+    /// "Showing first 2,000 results" above a truncated result list.
+    static func truncatedNotice(limit: Int, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        let count = CountFormatting.text(limit, locale: locale)
+        return String(
+            localized: "find.truncated", defaultValue: "Showing first \(count) results",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+
+    /// "First 100 matches in this file" under a file that reached the searcher's per-file cap.
+    static func cappedFileNotice(count: Int, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        let formatted = CountFormatting.text(count, locale: locale)
+        return String(
+            localized: "find.fileCapped", defaultValue: "First \(formatted) matches in this file",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+
+    /// VoiceOver label of a result line: "Line 12: let x = 1".
+    static func lineLabel(line: Int, text: String, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        let number = String(line) // A line number, not a count: no grouping separators.
+        return String(
+            localized: "find.row.label", defaultValue: "Line \(number): \(text)",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+
+    /// VoiceOver label of a file header: "Sources/a.swift, matches: 3".
+    static func fileLabel(path: String, count: Int, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        let formatted = CountFormatting.text(count, locale: locale)
+        return String(
+            localized: "find.file.label", defaultValue: "\(path), matches: \(formatted)",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+
+    /// VoiceOver label of a Quick Open row: "a.swift, in Sources", "Sources, folder, in Packages/CoreKit"; at the
+    /// root just the name ("README.md") or "<name>, folder".
+    static func quickOpenRowLabel(_ row: QuickOpenRow, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        let name = row.name
+        let folder = row.folder
+        switch (row.isDirectory, folder.isEmpty) {
+        case (false, true):
+            return name
+        case (false, false):
+            return String(
+                localized: "quickOpen.row.file", defaultValue: "\(name), in \(folder)",
+                table: table, bundle: bundle, locale: locale
+            )
+        case (true, true):
+            return String(
+                localized: "quickOpen.row.rootFolder", defaultValue: "\(name), folder",
+                table: table, bundle: bundle, locale: locale
+            )
+        case (true, false):
+            return String(
+                localized: "quickOpen.row.folder", defaultValue: "\(name), folder, in \(folder)",
+                table: table, bundle: bundle, locale: locale
+            )
+        }
+    }
+}

@@ -37,7 +37,7 @@ public struct FileManagerContentSearcher: ContentSearching {
             locator: LineMatchLocator(query), maxFileBytes: maxFileBytes, maxMatchesPerFile: maxMatchesPerFile
         )
         let globs = GlobFilter(includes: query.includeGlobs, excludes: query.excludeGlobs)
-        var collector = ContentMatchCollector(limit: limit)
+        var collector = ContentMatchCollector(limit: limit, perFileLimit: maxMatchesPerFile)
         var walker = ProjectTreeWalker(includeHidden: query.includeHidden)
         try walker.walk(root, relativePath: "") { item throws(SearchError) in
             guard !item.isDirectory, !item.isSymbolicLink, globs.accepts(item.relativePath) else { return true }

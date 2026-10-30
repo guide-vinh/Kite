@@ -124,6 +124,7 @@ struct FileManagerContentSearcherTests {
 
         #expect(all.matches.count == 6) // 3 per file (`maxMatchesPerFile`)
         #expect(!all.isTruncated)
+        #expect(all.cappedFiles == ["a.txt", "b.txt"])
         #expect(capped.matches.count == 4)
         #expect(capped.isTruncated)
         // Grouped by file: the first file's three lines come first.

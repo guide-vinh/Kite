@@ -13,6 +13,8 @@ struct WorkspaceServices: Sendable {
     let settings: any SettingsStore
     /// Create / rename / Trash and the Finder, default app and clipboard adapters of the context menu.
     let fileActions: FileActionServices
+    /// Quick Open's index and Find in Files outside a repository.
+    let search: SearchServices
     /// Builds the git services from the resolved shell environment (git is located on its `PATH`).
     let makeGitServices: @Sendable (ShellEnvironment) -> GitServices
     /// The app's logger (`LogCategory.app`).

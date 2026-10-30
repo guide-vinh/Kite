@@ -28,12 +28,19 @@ struct LiveWorkspace {
                 opener: FakeDefaultAppOpener(),
                 pasteboard: FakePasteboardWriter()
             ),
+            search: Self.searchServices(loggerFactory: loggerFactory),
             makeGitServices: { environment in
                 GitServices(
                     status: CLIGitService(
                         runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
                     ),
                     ignore: CLIIgnoreChecker(
+                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+                    ),
+                    contentSearch: GitGrepContentSearcher(
+                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+                    ),
+                    fileEnumerator: GitLsFilesEnumerator(
                         runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
                     )
                 )
@@ -52,6 +59,14 @@ struct LiveWorkspace {
                 projectRoot: repository.root, logger: loggerFactory.logger(for: .app)
             )
         )
+    }
+
+    /// The real search services (folder walk searcher, project index).
+    static func searchServices(loggerFactory: LoggerFactory) -> SearchServices {
+        let walk = FileManagerProjectEnumerator(loggerFactory: loggerFactory)
+        return SearchServices(folderSearch: FileManagerContentSearcher(loggerFactory: loggerFactory)) { git in
+            ProjectFileIndex(gitEnumerator: git, walkEnumerator: walk, loggerFactory: loggerFactory)
+        }
     }
 
     /// Names of the root folder's visible rows.

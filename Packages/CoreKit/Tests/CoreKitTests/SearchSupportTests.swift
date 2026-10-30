@@ -34,6 +34,21 @@ struct SearchSupportTests {
         #expect(collector.result == ContentSearchResult(matches: [match, match], isTruncated: true))
     }
 
+    @Test func collectorReportsFilesThatReachThePerFileLimit() {
+        func match(_ path: String, _ line: Int) -> ContentSearchMatch {
+            ContentSearchMatch(relativePath: path, line: line, column: 1, lineText: "x", matchRanges: [0 ..< 1])
+        }
+        var collector = ContentMatchCollector(limit: 10, perFileLimit: 2)
+        for next in [match("a", 1), match("a", 2), match("b", 1), match("c", 1), match("c", 4)] {
+            _ = collector.append(next)
+        }
+        #expect(collector.result.cappedFiles == ["a", "c"])
+        var unlimited = ContentMatchCollector(limit: 10)
+        _ = unlimited.append(match("a", 1))
+        _ = unlimited.append(match("a", 2))
+        #expect(unlimited.result.cappedFiles.isEmpty)
+    }
+
     private func languageBundle(_ language: String) throws -> Bundle {
         let path = try #require(Bundle.module.path(forResource: language, ofType: "lproj"))
         return try #require(Bundle(path: path))

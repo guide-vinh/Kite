@@ -34,4 +34,8 @@ enum ShortcutAction: CaseIterable, Sendable {
     case selectNextTabAlternate
     /// ⌃⇧Tab, the second Show Previous Tab key, handled by the focused editor like `selectNextTabAlternate`.
     case selectPreviousTabAlternate
+    /// File > Open Quickly… (`SearchCommands`): shows the Quick Open card of the key project window.
+    case quickOpen
+    /// Edit > Find in Files… (`SearchCommands`): shows the sidebar's Search segment and focuses its query field.
+    case findInFiles
 }

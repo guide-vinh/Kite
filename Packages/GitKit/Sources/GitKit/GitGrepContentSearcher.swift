@@ -50,7 +50,7 @@ public struct GitGrepContentSearcher: ContentSearching {
         let start = clock.now
         let records = try await run(query, in: root)
         guard !Task.isCancelled else { throw .cancelled }
-        let result = Self.collect(records, query: query, limit: limit)
+        let result = Self.collect(records, query: query, limit: limit, perFileLimit: maxCountPerFile)
         let elapsed = start.duration(to: clock.now)
         logger.info("git grep: \(records.count) lines, \(result.matches.count) kept in \(elapsed, privacy: .public)")
         return result
@@ -108,12 +108,18 @@ public struct GitGrepContentSearcher: ContentSearching {
     }
 
     /// Filters hidden paths and globs, converts to matches and applies the limit. git prints files in index order and
-    /// all lines of a file together, so matches stay grouped by file.
-    static func collect(_ records: [GitGrepRecord], query: ContentSearchQuery, limit: Int) -> ContentSearchResult {
+    /// all lines of a file together, so matches stay grouped by file. A file that reached `perFileLimit` lines
+    /// (`--max-count`) is reported in `cappedFiles`.
+    static func collect(
+        _ records: [GitGrepRecord],
+        query: ContentSearchQuery,
+        limit: Int,
+        perFileLimit: Int? = nil
+    ) -> ContentSearchResult {
         // `try?`: ICU may reject a valid POSIX ERE; highlights then come from git's column (`match(_:locator:)`).
         let locator = try? LineMatchLocator(query)
         let globs = GlobFilter(includes: query.includeGlobs, excludes: query.excludeGlobs)
-        var collector = ContentMatchCollector(limit: limit)
+        var collector = ContentMatchCollector(limit: limit, perFileLimit: perFileLimit)
         for record in records {
             if !query.includeHidden, ProjectPathRules.isHidden(record.path) {
                 continue

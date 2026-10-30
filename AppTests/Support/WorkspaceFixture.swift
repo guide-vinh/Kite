@@ -22,21 +22,38 @@ struct WorkspaceFixture {
     let revealer = FakeFileRevealer()
     let opener = FakeDefaultAppOpener()
     let pasteboard = FakePasteboardWriter()
+    /// The Quick Open index every workspace of this fixture gets (unless `search` is given).
+    let fileIndex = FakeFileIndex()
+    /// Find in Files inside a repository (`git grep`) and outside one (the walk), unless replaced.
+    let gitSearcher: any ContentSearching
+    let folderSearcher = FakeContentSearcher()
+    /// The `git ls-files` stand-in handed to the index factory once git is available.
+    let gitEnumerator = FakeProjectEnumerator(name: "git")
+    /// The names of the git enumerators the index factory received (`"none"` for `nil`), in call order.
+    let indexFactoryCalls = OSAllocatedUnfairLock<[String]>(initialState: [])
+    /// Real search services (snapshot evidence); `nil` uses the fakes above.
+    private let search: SearchServices?
 
     init(
         gitResult: Result<GitRepositoryStatus, GitError> = .failure(.notARepository),
         watcher: FakeFileWatcher = FakeFileWatcher(),
         fileInfo: FakeFileInfoProvider = FakeFileInfoProvider(),
-        fileIcons: any FileIconProviding = FakeFileIconProvider()
+        fileIcons: any FileIconProviding = FakeFileIconProvider(),
+        search: SearchServices? = nil,
+        gitSearcher: any ContentSearching = FakeContentSearcher()
     ) {
         self.fileIcons = fileIcons
         git = FakeGitService(result: gitResult)
         self.watcher = watcher
         self.fileInfo = fileInfo
+        self.search = search
+        self.gitSearcher = gitSearcher
     }
 
     var services: WorkspaceServices {
-        let gitServices = GitServices(status: git, ignore: ignore)
+        let gitServices = GitServices(
+            status: git, ignore: ignore, contentSearch: gitSearcher, fileEnumerator: gitEnumerator
+        )
         return WorkspaceServices(
             lister: lister,
             watcher: watcher,
@@ -47,9 +64,20 @@ struct WorkspaceFixture {
             fileActions: FileActionServices(
                 fileOperations: fileOperator, revealer: revealer, opener: opener, pasteboard: pasteboard
             ),
+            search: search ?? fakeSearchServices,
             makeGitServices: { _ in gitServices },
             logger: Self.logger
         )
+    }
+
+    private var fakeSearchServices: SearchServices {
+        let index = fileIndex
+        let calls = indexFactoryCalls
+        return SearchServices(folderSearch: folderSearcher) { enumerator in
+            let name = (enumerator as? FakeProjectEnumerator)?.name ?? "none"
+            calls.withLock { $0.append(name) }
+            return index
+        }
     }
 
     /// A workspace over `project`. `terminal` defaults to a terminal VM over fake sessions sharing the same loader.

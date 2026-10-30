@@ -21,10 +21,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Shell environment | `ENV` | 6 |
 | Settings | `SET` | 18 |
 | Themes and appearance | `THEME` | 5 |
+| Search | `SEARCH` | 8 |
 | Keyboard shortcuts | `KEY` | 7 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **132** |
+| **Total** | | **140** |
 
 ---
 
@@ -1461,6 +1462,107 @@ also sets). The pane sizes are still set by dragging only.
 
 ---
 
+## SEARCH — Quick Open and Find in Files
+
+Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); step 19, ADR 0027. Services: CoreKit
+`FileIndexing`, `ProjectFileEnumerating`, `ContentSearching` (report 19 rounds A–A2); App: report 19 round B.
+
+### FR-SEARCH-01 · Quick Open finds files and folders by fuzzy name
+- **Statement:** ⌘P (File > Open Quickly…) shall show a card at the top centre of the project window. Typing ranks the
+  project's files and folders by fuzzy match on their relative path (contiguous runs, word starts and basename matches
+  score higher); each row shows the real icon, the name and its folder with the matched characters highlighted.
+  Each query change cancels the previous search; the first row is selected. An empty query lists the open editor
+  tabs (strip order). "Indexing…" shows until the index is built, "No matches" for a query that found nothing.
+- **Rationale:** User scope 2026-10-30.
+- **Acceptance:** (1) Rows with highlights split between folder and name. (2) A stale search never replaces a newer
+  one's rows. (3) Empty query → open tabs. (4) Indexing / No matches states.
+- **Source:** `App/ViewModels/QuickOpenViewModel.swift`, `App/Models/QuickOpenRow.swift`, `App/Views/QuickOpenOverlay.swift`.
+- **Verification hint:** `QuickOpenViewModelTests.swift::queryShowsRowsWithHighlightsAndSelectsTheFirst`,
+  `::staleSearchResultsAreDropped`, `::emptyQueryShowsTheOpenTabsOrNothing`,
+  `::indexingThenNoMatchesThenResultsAfterTheIndexChanges`; `SearchPresentationTests.swift::quickOpenRowSplitsHighlightsBetweenFolderAndName`;
+  render `s-quickopen-{light,dark}.png`.
+
+### FR-SEARCH-02 · Quick Open keyboard and confirm
+- **Statement:** ↑/↓ move the selection (clamped), Return opens a file like a tree click and reveals a folder in the
+  tree (Files tab, parents expanded, row selected), Esc or a click outside dismisses.
+- **Rationale:** User scope 2026-10-30.
+- **Acceptance:** As stated.
+- **Source:** `App/Views/QuickOpenField.swift`, `App/ViewModels/WorkspaceViewModel+Search.swift`.
+- **Verification hint:** `QuickOpenViewModelTests.swift::arrowsClampAtTheEndsAndANewQueryResetsTheSelection`,
+  `::returnOnAFileOpensItAndDismisses`, `::returnOnAFolderRevealsIt`, `::escapeDismissesWithoutOpening`,
+  `::fieldCommandsMoveConfirmAndDismiss`; `WorkspaceSearchTests.swift::quickOpenFileOpensLikeATreeClickAndFolderRevealsInTheTree`.
+  Not live-checked: keys and click-outside in a real window.
+
+### FR-SEARCH-03 · Quick Open index lifecycle
+- **Statement:** Each workspace owns one index, installed after the tree's first listing (git `ls-files` source when
+  git is available), built in a `.utility` task with the tree's hidden / .gitignore toggles, rebuilt when a toggle
+  changes, and updated by every file system event. Failures show in the error banner.
+- **Rationale:** Brief 19 design choice; CLAUDE.md §7 (no main-thread work, launch < 1 s).
+- **Acceptance:** As stated; `make perf-launch` < 1 s.
+- **Source:** `App/ViewModels/ProjectIndexController.swift`, `WorkspaceViewModel+Search.swift`, `App/AppEnvironment.swift`.
+- **Verification hint:** `WorkspaceSearchTests.swift::indexIsBuiltAfterTheFirstListingWithTheTreeToggles`,
+  `::fileEventsAreForwardedToTheIndex`, `::toggleChangeRebuildsWithTheNewOptions`, `::rebuildFailureShowsInTheBanner`;
+  `make perf-launch` (report 19 round B).
+
+### FR-SEARCH-04 · Find in Files query and options
+- **Statement:** ⇧⌘F (Edit > Find in Files…) shall show the sidebar's Search segment and focus its query field. The
+  query is searched with Match Case, Match Whole Word and Use Regular Expression toggles and optional comma-separated
+  include / exclude globs; typing is debounced (`Timing.findInFilesDebounce`), each change cancels the previous search,
+  Return searches at once. Ignored and hidden files follow the tree's toggles.
+- **Rationale:** User scope 2026-10-30.
+- **Acceptance:** As stated.
+- **Source:** `App/ViewModels/FindInFilesViewModel.swift`, `App/Views/FindInFilesView.swift`, `FindQueryBar.swift`.
+- **Verification hint:** `FindInFilesViewModelTests.swift::typingIsDebouncedIntoOneSearch`,
+  `::aNewChangeCancelsTheRunningSearch`, `::optionsAndScopeAreMappedToTheQuery`, `::returnSearchesWithoutWaitingForTheDebounce`;
+  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandShowsTheSearchSegmentAndRequestsFocus`.
+
+### FR-SEARCH-05 · Find in Files searcher
+- **Statement:** Inside a git repository Find in Files shall use `git grep` (machine-readable flags, CLAUDE.md §5
+  environment); in a plain folder a FileManager walk (byte limit per file, binaries skipped). An invalid regular
+  expression shows under the field; other failures show in the error banner.
+- **Rationale:** Brief 19; CLAUDE.md §5.
+- **Acceptance:** As stated.
+- **Source:** `Packages/GitKit/Sources/GitKit/GitGrepContentSearcher.swift`,
+  `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerContentSearcher.swift`, `WorkspaceViewModel+Search.swift`.
+- **Verification hint:** `WorkspaceSearchTests.swift::findUsesGitGrepInARepositoryAndTheWalkOtherwise`;
+  `FindInFilesViewModelTests.swift::invalidPatternShowsInlineAndOtherErrorsGoToTheBanner`; the GitKit / FileSystemKit
+  searcher tests of report 19 round A.
+
+### FR-SEARCH-06 · Grouped results and caps
+- **Statement:** Results shall be grouped by file (header: icon, name, folder, count; rows: line number and the line's
+  snippet with every match highlighted, long lines cut around the first match). At most
+  `Limits.findInFilesResultLimit` lines are kept with a "Showing first N results" notice; a file that reached the
+  searcher's per-file cap says "First N matches in this file".
+- **Rationale:** Brief 19.
+- **Acceptance:** As stated.
+- **Source:** `App/Models/FindResultGroup.swift`, `SearchSnippet.swift`, `App/Views/FindResultsList.swift`;
+  `ContentSearchResult.cappedFiles` (CoreKit).
+- **Verification hint:** `FindInFilesViewModelTests.swift::resultsAreGroupedWithTheCapNoticeAndTruncation`;
+  `SearchPresentationTests.swift::resultsAreGroupedByFileInOrderWithTheirCap`, `::snippetCutsALongLineAroundTheFirstMatch`;
+  `SearchSupportTests.swift::collectorReportsFilesThatReachThePerFileLimit`;
+  `GitGrepContentSearcherTests.swift::filesThatReachTheMaxCountAreReportedAsCapped`; render `s-find-{light,dark}.png`.
+
+### FR-SEARCH-07 · Open a result at its match
+- **Statement:** A click on a result line shall open its file (like a tree click) with the line's first match
+  selected; UTF-16 positions from the searchers are converted to characters.
+- **Rationale:** Brief 19; one open entry point (`WorkspaceViewModel.open(url:line:column:length:)`, FR-EDIT-21).
+- **Acceptance:** As stated, including emoji / combining marks before the match.
+- **Source:** `App/Models/CharacterColumn.swift`, `FindInFilesViewModel.open(_:)`.
+- **Verification hint:** `CharacterColumnTests.swift` (all); `FindInFilesViewModelTests.swift::clickOpensAtTheFirstMatchInCharacters`;
+  `WorkspaceSearchTests.swift::findClickOpensTheFileAtTheConvertedLocation`.
+
+### FR-SEARCH-08 · ⌘P and ⇧⌘F
+- **Statement:** ⌘P (Open Quickly…, replacing SwiftUI's Print… so one ⌘P exists, File menu) and ⇧⌘F (Find in Files…,
+  Edit menu) are in `ShortcutRegistry`, enabled only in a project window, and never reach the terminal's shell.
+- **Rationale:** Brief 19.
+- **Acceptance:** As stated; strings EN + VI.
+- **Source:** `App/Commands/SearchCommands.swift`, `App/Shortcuts/ShortcutRegistry.swift`, `App/Resources/Search.xcstrings`.
+- **Verification hint:** `ShortcutRegistryTests.swift::searchShortcutsAreUnique`; `SearchMenuTests.swift` (both);
+  `TerminalMenuKeyEquivalentTests.swift::terminalViewDeclinesMenuKeyEquivalents`; `SearchLocalizationTests.swift` (all).
+  Not live-checked: the keys typed in a real window.
+
+---
+
 ## KEY — Keyboard shortcuts
 
 All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from code):
@@ -1478,6 +1580,8 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from
 | `selectPreviousTab` | `[` | command, shift | Window > Show Previous Tab (same enablement) | FR-KEY-08 |
 | `selectNextTabAlternate` | Tab | control | none (handled by the focused editor only) | FR-KEY-08 |
 | `selectPreviousTabAlternate` | Tab | control, shift | none (handled by the focused editor only) | FR-KEY-08 |
+| `quickOpen` | `p` | command | File > Open Quickly… (replaces Page Setup… / Print…) | FR-SEARCH-08 |
+| `findInFiles` | `f` | command, shift | Edit > Find in Files… | FR-SEARCH-08 |
 
 ### FR-KEY-01 · One registry, no conflicts
 - **Statement:** Kite shall define every keyboard shortcut only in `ShortcutRegistry`. Menus and views read them

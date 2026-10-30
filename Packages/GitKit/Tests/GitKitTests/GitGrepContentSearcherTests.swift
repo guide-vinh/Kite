@@ -152,6 +152,25 @@ struct GitGrepContentSearcherTests {
         #expect(!perFile.isTruncated)
     }
 
+    /// Files whose lines reached `--max-count` are reported, so the UI can say "first N matches in this file".
+    @Test func filesThatReachTheMaxCountAreReportedAsCapped() async throws {
+        let sandbox = try GitTestSandbox()
+        defer { sandbox.remove() }
+        let repository = try await makeRepository(sandbox)
+
+        // "foo" (case-insensitive): a.txt has 3 matching lines, the unicode file 1.
+        let capped = try await makeSearcher(sandbox, maxCount: 2).search(
+            ContentSearchQuery(pattern: "foo"), in: repository, limit: 100
+        )
+        let roomy = try await makeSearcher(sandbox, maxCount: 100).search(
+            ContentSearchQuery(pattern: "foo"), in: repository, limit: 100
+        )
+
+        #expect(capped.matches.map(\.relativePath) == ["a.txt", "a.txt", "dir x/tệp\nmới.txt"])
+        #expect(capped.cappedFiles == ["a.txt"])
+        #expect(roomy.cappedFiles.isEmpty)
+    }
+
     @Test func subfolderRootGivesPathsRelativeToIt() async throws {
         let sandbox = try GitTestSandbox()
         defer { sandbox.remove() }

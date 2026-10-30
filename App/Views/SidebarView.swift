@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The sidebar on the sidebar material, from the window's top edge: the top row (traffic lights, project name,
-/// view options), then a segmented control switching between the file tree ("Files") and the git panel
-/// ("Changes (n)").
+/// view options), then a segmented control switching between the file tree ("Files"), the git panel
+/// ("Changes (n)") and Find in Files (the magnifying glass).
 struct SidebarView: View {
     @Bindable var viewModel: WorkspaceViewModel
 
@@ -27,6 +27,8 @@ struct SidebarView: View {
                 ) { url in
                     viewModel.openPermanently(url)
                 }
+            case .search:
+                FindInFilesView(viewModel: viewModel.findInFiles, icons: viewModel.icons)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
