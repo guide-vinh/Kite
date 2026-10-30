@@ -19,7 +19,7 @@ struct SearchLocalizationTests {
     @Test func everyEnglishKeyExistsInVietnameseWithText() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        #expect(english.count == 31)
+        #expect(english.count == 32)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
         for (key, value) in english {
@@ -32,6 +32,20 @@ struct SearchLocalizationTests {
         let vietnamese = try table(for: "vi")
         let sameText = english.keys.filter { english[$0] == vietnamese[$0] }
         #expect(sameText.isEmpty, "untranslated: \(sameText)")
+    }
+
+    /// The regex toggle's tooltip says that a case-insensitive regex is ASCII-only inside a repository (FR-SEARCH-05).
+    @Test func regexHelpSaysCaseInsensitiveRegexIsASCIIOnlyInARepository() throws {
+        let en = try LocalizationBundle.bundle(for: "en")
+        let vi = try LocalizationBundle.bundle(for: "vi")
+        #expect(SearchText.regexOptionHelp(bundle: en, locale: Self.english) == """
+        Use Regular Expression. Inside a git repository, a regular expression ignores case for ASCII letters only \
+        (Match Case off).
+        """)
+        #expect(SearchText.regexOptionHelp(bundle: vi, locale: Self.vietnamese) == """
+        Dùng biểu thức chính quy. Trong kho git, biểu thức chính quy chỉ bỏ qua chữ hoa/thường với chữ cái ASCII \
+        (khi tắt Phân biệt chữ hoa/thường).
+        """)
     }
 
     @Test func noticesFormatCountsForTheLocale() throws {

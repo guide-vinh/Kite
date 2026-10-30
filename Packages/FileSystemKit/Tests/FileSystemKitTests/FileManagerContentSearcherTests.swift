@@ -98,6 +98,44 @@ struct FileManagerContentSearcherTests {
         #expect(Set(hiddenOn.matches.map(\.relativePath)) == ["src/a.swift", "src/b.md", ".config/c.swift"])
     }
 
+    /// NFR-SEC-03: `.env*`, `.ssh/**` and keychains are never read, even with hidden files on; ordinary hidden files
+    /// are
+    /// read only with hidden files on.
+    @Test func secretsAreNeverSearchedAndHiddenFilesOnlyWithTheToggle() async throws {
+        let temp = try TemporaryDirectory()
+        defer { temp.remove() }
+        try temp.makeDirectory(".ssh")
+        try temp.makeDirectory("sub")
+        try temp.makeDirectory(".hidden")
+        for path in [".env", "sub/.env.local", "prod.env", ".ssh/id_ed25519", "login.keychain", "sub/a.keychain-db"] {
+            try temp.makeFile(path, contents: "token foo\n")
+        }
+        try temp.makeFile("plain.txt", contents: "foo\n")
+        try temp.makeFile(".hidden/h.txt", contents: "foo\n")
+
+        let hiddenOff = try await searcher().search(ContentSearchQuery(pattern: "foo"), in: temp.url, limit: 10)
+        let hiddenOn = try await searcher().search(
+            ContentSearchQuery(pattern: "foo", includeIgnored: true, includeHidden: true), in: temp.url, limit: 10
+        )
+
+        #expect(hiddenOff.matches.map(\.relativePath) == ["plain.txt"])
+        #expect(Set(hiddenOn.matches.map(\.relativePath)) == ["plain.txt", ".hidden/h.txt"])
+    }
+
+    /// A project opened inside a `.ssh` folder (e.g. the folder itself) finds nothing.
+    @Test func rootInsideASSHFolderFindsNothing() async throws {
+        let temp = try TemporaryDirectory()
+        defer { temp.remove() }
+        let folder = try temp.makeDirectory(".ssh")
+        try temp.makeFile(".ssh/id_rsa", contents: "foo\n")
+
+        let result = try await searcher().search(
+            ContentSearchQuery(pattern: "foo", includeHidden: true), in: folder, limit: 10
+        )
+
+        #expect(result == ContentSearchResult(matches: [], isTruncated: false))
+    }
+
     @Test func optionsAreApplied() async throws {
         let temp = try TemporaryDirectory()
         defer { temp.remove() }

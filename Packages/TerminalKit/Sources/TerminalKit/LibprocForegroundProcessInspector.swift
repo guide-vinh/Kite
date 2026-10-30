@@ -7,7 +7,11 @@ import Darwin
 /// `.running` with the names of its processes (`proc_pidpath` last component, else `proc_name`), unique and in pid
 /// order. If the group's members cannot be listed, the group leader (pid = pgid) is named.
 ///
-/// Known limitation: `exec program` in the shell replaces the shell in place (same pid and group), so it reads as idle.
+/// Known limitations:
+/// - `exec program` in the shell replaces the shell in place (same pid and group), so it reads as idle.
+/// - Background jobs (`cmd &`, or a job sent to the background with ⌃Z + `bg`) are not detected: only the foreground
+///   group counts, and once the prompt is back that group is the shell's, so the session reads as idle and closing it
+///   (which hangs up the shell, ending its jobs) asks no question. Documented in FR-TERM-06.
 public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
     public init() {}
 

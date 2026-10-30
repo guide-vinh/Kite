@@ -203,8 +203,22 @@ struct GitGrepContentSearcherTests {
             maxCountPerFile: 7
         )
 
-        #expect(plain == base + ["-F", "-i", "-e", "-x", "--"])
-        #expect(all == base + ["--no-exclude-standard", "-E", "-w", "-e", "a|b", "--"])
+        let secrets = [
+            ":(exclude,glob,icase)**/.env", ":(exclude,glob,icase)**/.env/**",
+            ":(exclude,glob,icase)**/.env.*", ":(exclude,glob,icase)**/.env.*/**",
+            ":(exclude,glob,icase)**/*.env", ":(exclude,glob,icase)**/*.env/**",
+            ":(exclude,glob,icase)**/.ssh", ":(exclude,glob,icase)**/.ssh/**",
+            ":(exclude,glob,icase)**/*.keychain", ":(exclude,glob,icase)**/*.keychain/**",
+            ":(exclude,glob,icase)**/*.keychain-db", ":(exclude,glob,icase)**/*.keychain-db/**",
+        ]
+        let hidden = [":(exclude,glob,icase)**/.*", ":(exclude,glob,icase)**/.*/**"]
+        let withHidden = GitGrepContentSearcher.arguments(
+            for: ContentSearchQuery(pattern: "x", includeHidden: true), maxCountPerFile: 7
+        )
+
+        #expect(plain == base + ["-F", "-i", "-e", "-x", "--"] + secrets + hidden)
+        #expect(all == base + ["--no-exclude-standard", "-E", "-w", "-e", "a|b", "--"] + secrets + hidden)
+        #expect(withHidden == base + ["-F", "-i", "-e", "x", "--"] + secrets)
     }
 
     @Test func gitFailureOtherThanBadPatternIsAGitError() async throws {

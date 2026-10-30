@@ -145,10 +145,20 @@ set only in [06-traceability.md](06-traceability.md).
   - file details read attributes only (size, modification date, kind);
   - git and `check-ignore` read the repository.
 
-  No code references `.ssh`, `Keychain` / `SecItem` or `.env`.
+  No code references `.ssh`, `Keychain` / `SecItem` or `.env`, except the exclusion rule below.
+
+  Since Find in Files (steps 19 and 24) the only readers of file contents are the editor (the file the user opens)
+  and Find in Files, which never reads `.env*`, `.ssh/**` or keychain files, whatever its toggles and even when the
+  file is open in the editor: one rule, `ProjectPathRules.isSensitive` (CoreKit); `git grep` gets exclude pathspecs
+  built from it, the folder walk skips such files before reading them (Supervisor decision 2026-10-30, strictest
+  option of review 24 R3). Quick Open lists names only and reads no contents.
 - **Source:** `CLAUDE.md §6`.
 - **Verification hint:** code review (`FileManagerDirectoryLister.swift`, `FileManagerFileInfoProvider.swift`; grep
-  for `ssh`, `SecItem`, `.env`).
+  for `ssh`, `SecItem`, `.env`: only `ProjectPathRules.sensitiveNamePatterns`); `SensitivePathRuleTests.swift` (all);
+  `GitGrepSearchBoundsTests.swift::secretsAreNeverSearchedAndHiddenFilesFollowTheToggle`,
+  `::gitItselfExcludesSecretsAndHiddenPaths`, `::aRootInsideASSHFolderFindsNothingWithoutRunningGit`;
+  `FileManagerContentSearcherTests.swift::secretsAreNeverSearchedAndHiddenFilesOnlyWithTheToggle`,
+  `::rootInsideASSHFolderFindsNothing`.
 
 ### NFR-SEC-04 · OSC 52 clipboard
 - **Statement:** Kite shall never let a program in the terminal read the clipboard through OSC 52, and shall deny

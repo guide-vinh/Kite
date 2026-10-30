@@ -5,6 +5,8 @@ import Testing
 
 /// `standardInput` of `FoundationProcessRunner.run`: exact bytes, large payloads in both directions,
 /// children that never read, and the null device for `nil`.
+/// `.timeLimit` is a hang guard only (nothing waits on it): a broken runner fails the suite instead of hanging it.
+@Suite(.timeLimit(.minutes(1)))
 struct FoundationProcessRunnerStandardInputTests {
     private static let largeSize = 2 * 1024 * 1024
     private static let timeout: Duration = .seconds(1)

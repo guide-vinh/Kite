@@ -9,14 +9,22 @@ public struct FSEventsFileWatcher: FileWatcher {
 
     private let loggerFactory: LoggerFactory
     private let lifecycle: @Sendable (WatcherLifecycleEvent) -> Void
+    private let clock: any DebounceClock
 
     public init(loggerFactory: LoggerFactory) {
         self.init(loggerFactory: loggerFactory, lifecycle: { _ in })
     }
 
-    /// - Parameter lifecycle: called on start, stop and session deallocation (observed by tests).
-    init(loggerFactory: LoggerFactory, lifecycle: @escaping @Sendable (WatcherLifecycleEvent) -> Void) {
+    /// - Parameters:
+    ///   - lifecycle: called on start, stop and session deallocation (observed by tests).
+    ///   - clock: the debounce's time source (real time unless a test injects its own).
+    init(
+        loggerFactory: LoggerFactory,
+        clock: any DebounceClock = ContinuousDebounceClock(),
+        lifecycle: @escaping @Sendable (WatcherLifecycleEvent) -> Void
+    ) {
         self.loggerFactory = loggerFactory
+        self.clock = clock
         self.lifecycle = lifecycle
     }
 
@@ -40,6 +48,7 @@ public struct FSEventsFileWatcher: FileWatcher {
         let configuration = WatchSessionConfiguration(
             coalescer: coalescer,
             debounce: debounce,
+            clock: clock,
             rawContinuation: rawContinuation,
             output: outputContinuation,
             logger: logger,

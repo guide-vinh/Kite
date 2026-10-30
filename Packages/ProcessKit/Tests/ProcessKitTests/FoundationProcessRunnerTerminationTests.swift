@@ -5,6 +5,8 @@ import Testing
 
 /// Timeout and cancellation stop the child: SIGTERM first, SIGKILL after the grace period if it is still running.
 /// The time limits run on a `ManualProcessTimer`, so the tests decide when time passes and never measure it.
+/// `.timeLimit` is a hang guard only (nothing waits on it): a broken runner fails the suite instead of hanging it.
+@Suite(.timeLimit(.minutes(1)))
 struct FoundationProcessRunnerTerminationTests {
     private static let timeout: Duration = .seconds(1)
     private static let shortGrace: Duration = .milliseconds(500)

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Find in Files' query field and its three option toggles (Match Case, Match Whole Word, Use Regular Expression):
-/// SF Symbol toggle buttons with a tooltip and a VoiceOver label each. Return in the field searches at once.
+/// SF Symbol toggle buttons with a tooltip and a VoiceOver label each (the regex tooltip adds that case-insensitive
+/// regex is ASCII-only inside a repository). Return in the field searches at once.
 struct FindQueryBar: View {
     @Bindable var viewModel: FindInFilesViewModel
     var isQueryFocused: FocusState<Bool>.Binding
@@ -28,12 +29,12 @@ struct FindQueryBar: View {
             )
             option(
                 $viewModel.isRegex, symbol: SymbolName.regularExpression,
-                title: String(localized: "find.option.regex", table: "Search")
+                title: String(localized: "find.option.regex", table: "Search"), help: SearchText.regexOptionHelp()
             )
         }
     }
 
-    private func option(_ isOn: Binding<Bool>, symbol: String, title: String) -> some View {
-        FindOptionToggle(isOn: isOn, symbol: symbol, title: title)
+    private func option(_ isOn: Binding<Bool>, symbol: String, title: String, help: String? = nil) -> some View {
+        FindOptionToggle(isOn: isOn, symbol: symbol, title: title, help: help)
     }
 }

@@ -117,6 +117,23 @@ struct GitLsFilesEnumeratorTests {
         #expect(entries == [file("a.swift")])
     }
 
+    /// An untracked nested repository (not a submodule) is one folder entry, never a file named `nested/`.
+    @Test func untrackedNestedRepositoryIsOneFolderEntry() async throws {
+        let sandbox = try GitTestSandbox()
+        defer { sandbox.remove() }
+        let repository = try await sandbox.makeRepository("outer")
+        let nested = try sandbox.makeDirectory("nested", in: repository)
+        try await sandbox.git(["init", "-q", "-b", "main"], in: nested)
+        try sandbox.write("inner.txt", "i\n", in: nested)
+
+        let entries = try await makeEnumerator(sandbox).entries(
+            under: repository, root: repository, options: FileIndexOptions()
+        )
+
+        #expect(Set(entries) == [file("README.md"), folder("nested")])
+        #expect(entries.count == 2)
+    }
+
     @Test func folderOutsideAnyRepositoryIsNotARepository() async throws {
         let sandbox = try GitTestSandbox()
         defer { sandbox.remove() }

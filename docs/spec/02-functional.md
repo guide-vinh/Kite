@@ -330,10 +330,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   and delete appear in the tree within 1 s (see NFR-PERF-03).
 - **Source:** `CLAUDE.md §7`; PROMPT "Scope — IN" 4 and "Acceptance criteria"; DECISIONS 2026-10-29 "Step 5 FileSystemKit accepted".
 - **Verification hint:** `FSEventsFileWatcherTests.swift::createInSubdirectoryReportsSubdirectory`, `::deleteReportsParentDirectory`,
-  `::renameReportsParentDirectory`, `::burstOfWritesIsDebounced`; `FileTreeViewModelTests.swift::eventForOneLoadedFolderListsOnlyThatFolder`,
+  `::renameReportsParentDirectory`; `WatchSessionDebounceTests.swift::burstWithinTheIntervalIsOneBatchAndALaterBatchIsAnother`,
+  `::continuousBatchesFlushAtTheMaximumCoalescingDelay` (manual clock, the 800 ms cap included);
+  `FileTreeViewModelTests.swift::eventForOneLoadedFolderListsOnlyThatFolder`,
   `::eventForAFolderThatIsNotLoadedListsNothing`, `::eventURLWithTrailingSlashMatchesFolderWithout`,
   `::rescanListsEveryLoadedFolderOnceAndKeepsExpansion`; `WorkspaceLiveUpdateTests.swift::createRenameDeleteShowInTreeAndGitWithinOneSecond`.
-  The 800 ms cap has no deterministic test (DECISIONS 2026-10-29 "Step 5").
 
 ### FR-TREE-08 · Removed folders
 - **Statement:** When a loaded folder disappears, Kite shall drop it from the tree, together with the expansion
@@ -1104,6 +1105,10 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   terminal question first, then the unsaved one, and Cancel at the first skips the second. (9) Quit with nothing
   dirty and no running session terminates at once; busy tabs in several windows give ONE question; Cancel cancels
   the quit. (10) The foreground process is detected without shell-outs and off the main thread.
+  Known limitation: only the terminal's **foreground** process group counts as running. Background jobs (`cmd &`, or
+  ⌃Z then `bg`) are not detected: once the prompt is back the tab reads as idle, so closing it, its window or quitting
+  asks no question, and the shell's hang-up ends those jobs. `exec program` reads as idle too (same pid as the shell).
+  Source: `LibprocForegroundProcessInspector` doc comment; review 24 finding R10 (Supervisor: document only).
 - **Source:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c terminal UI accepted"; DECISIONS 2026-10-30
   "User decisions on step-17 open items" (F10c); ADR 0018 amendment "confirm before ending running processes".
 - **Verification hint:** `CloseCommandRouterTests.swift::focusedTerminalWithTabsClosesTab`, `::unfocusedTerminalClosesWindow`,
@@ -1616,13 +1621,29 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 - **Statement:** Inside a git repository Find in Files shall use `git grep` (machine-readable flags, CLAUDE.md §5
   environment); in a plain folder a FileManager walk (byte limit per file, binaries skipped). An invalid regular
   expression shows under the field; other failures show in the error banner.
-- **Rationale:** Brief 19; CLAUDE.md §5.
+  - **Never read:** `.env` files (`.env`, `.env.*`, `*.env`), anything inside a `.ssh` folder and keychains
+    (`*.keychain`, `*.keychain-db`), whatever the toggles and even when the file is open in the editor; hidden files
+    only with the tree's "show hidden files" on (`ProjectPathRules.isSensitive` / `isHidden`; git gets exclude
+    pathspecs so it never opens them, the walk skips them before reading; NFR-SEC-03).
+  - **Output bound:** at most `GitKitLimits.grepMaxOutputBytes` (8 MiB) of `git grep` output is held; then git is
+    stopped and the result shows the "Showing first N results" notice even when fewer lines were kept.
+  - **Unicode case:** git runs under `LC_ALL=C`, where `-i` folds ASCII only. A literal (non-regex),
+    case-insensitive query with a non-ASCII character is therefore rewritten into an ERE of alternation groups of each
+    character's case variants in NFC and NFD (`đường` finds `Đường`, `ĐƯỜNG` and NFD text; `straße` finds `STRASSE`
+    and `strasse`). Match Whole Word for such a query uses Unicode word boundaries. Known limitations: text that mixes
+    composed and decomposed marks inside one character is not matched; `ß` does not match the capital `ẞ`.
+    **A case-insensitive regular expression is ASCII-only inside a repository** (the regex toggle's help says so); in a
+    plain folder it uses ICU's full Unicode folding.
+- **Rationale:** Brief 19; CLAUDE.md §5; review 24 findings R2, R3, R4 (Supervisor decisions 2026-10-30).
 - **Acceptance:** As stated.
 - **Source:** `Packages/GitKit/Sources/GitKit/GitGrepContentSearcher.swift`,
   `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerContentSearcher.swift`, `WorkspaceViewModel+Search.swift`.
 - **Verification hint:** `WorkspaceSearchTests.swift::findUsesGitGrepInARepositoryAndTheWalkOtherwise`;
   `FindInFilesViewModelTests.swift::invalidPatternShowsInlineAndOtherErrorsGoToTheBanner`; the GitKit / FileSystemKit
-  searcher tests of report 19 round A.
+  searcher tests of report 19 round A; `GitGrepUnicodeCaseTests.swift` (all), `CaseInsensitiveLiteralTests.swift` (all),
+  `GitGrepSearchBoundsTests.swift` (all), `GitSearchParserTests.swift::grepTruncatedOutputDropsOnlyTheIncompleteLastRecord`,
+  ProcessKit `FoundationProcessRunnerOutputLimitTests.swift` (all),
+  `SearchLocalizationTests.swift::regexHelpSaysCaseInsensitiveRegexIsASCIIOnlyInARepository`.
 
 ### FR-SEARCH-06 · Grouped results and caps
 - **Statement:** Results shall be grouped by file (header: icon, name, folder, count; rows: line number and the line's

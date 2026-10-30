@@ -23,14 +23,16 @@ struct GitCommandRunner: Sendable {
     }
 
     /// Runs `git <globalOptions> <subcommand> <arguments...>` in `directory`, feeding `standardInput` (`nil`: null
-    /// device). A non-zero exit is returned, not thrown.
+    /// device). A non-zero exit is returned, not thrown. `outputLimit` bounds the stdout bytes held (`nil`: none), see
+    /// `ProcessRunner.run(...outputLimit:)`.
     /// - Throws: `.gitNotFound` (the runner is not called) or `.processFailed`.
     func run(
         _ subcommand: String,
         arguments: [String],
         in directory: URL,
         standardInput: Data? = nil,
-        timeout: Duration
+        timeout: Duration,
+        outputLimit: Int? = nil
     ) async throws(GitError) -> ProcessResult {
         guard let git = locator.locate(Self.executableName, in: environment) else {
             logger.error("git executable not found on PATH")
@@ -44,7 +46,8 @@ struct GitCommandRunner: Sendable {
                 environment: GitEnvironment.variables(from: environment, readOnly: true),
                 currentDirectory: directory,
                 standardInput: standardInput,
-                timeout: timeout
+                timeout: timeout,
+                outputLimit: outputLimit
             )
         } catch {
             logger.error("git \(subcommand, privacy: .public) could not be run")

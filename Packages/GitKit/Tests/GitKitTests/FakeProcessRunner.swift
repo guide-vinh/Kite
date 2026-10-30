@@ -36,4 +36,24 @@ actor FakeProcessRunner: ProcessRunner {
         }
         return try outcomes.removeFirst().get()
     }
+
+    /// The `outputLimit` of each call, in order (`nil`: none).
+    private(set) var outputLimits: [Int?] = []
+
+    /// Records the limit and returns the scripted outcome unchanged (a scripted result decides `isOutputTruncated`).
+    func run(
+        executable: URL,
+        arguments: [String],
+        environment: [String: String],
+        currentDirectory: URL?,
+        standardInput: Data?,
+        timeout: Duration,
+        outputLimit: Int?
+    ) async throws(ProcessError) -> ProcessResult {
+        outputLimits.append(outputLimit)
+        return try await run(
+            executable: executable, arguments: arguments, environment: environment,
+            currentDirectory: currentDirectory, standardInput: standardInput, timeout: timeout
+        )
+    }
 }

@@ -6,6 +6,8 @@ import Testing
 
 /// The child exits but a background grandchild keeps stdout open: timeout and cancellation must still bound the call.
 /// The time limits run on a `ManualProcessTimer`: the tests decide when time passes and never measure it.
+/// `.timeLimit` is a hang guard only (nothing waits on it): a broken runner fails the suite instead of hanging it.
+@Suite(.timeLimit(.minutes(1)))
 struct FoundationProcessRunnerDrainTests {
     private static let timeout: Duration = .seconds(1)
     /// The `sleep` grandchild holds stdout far longer than the test may take. Writes the grandchild PID to `$1`, then

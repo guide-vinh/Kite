@@ -5,6 +5,8 @@ import os
 struct WatchSessionConfiguration: Sendable {
     let coalescer: PathCoalescer
     let debounce: Duration
+    /// The time source of the debounce.
+    let clock: any DebounceClock
     /// Finished on stop so the raw-event pump ends.
     let rawContinuation: AsyncStream<[RawFileEvent]>.Continuation
     /// The consumer-facing stream.
