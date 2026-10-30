@@ -3,27 +3,57 @@ import CoreKit
 import SwiftUI
 
 /// The Kite theme: the one mapping from the asset catalog (`Assets.xcassets`, light and dark values) to the colours
-/// the UI and the terminal draw. Every Kite colour is a named asset (`ColorAssetName`), so swapping the theme means
-/// editing colorset JSON only — no Swift changes. Views read colours through `Palette`; terminal sessions get a
-/// CoreKit `TerminalTheme` built here for the effective appearance.
+/// the UI and the terminal draw. Every Kite colour is a named asset (`ColorAssetName`); each built-in theme
+/// (`ThemeID`) is a namespaced folder of colorsets generated from `docs/design/themes/themes.json` (ADR 0024), so a
+/// palette change means regenerating colorset JSON only — no Swift changes. Views read colours through `Palette`;
+/// terminal sessions get a CoreKit `TerminalTheme` built here for a theme and the effective appearance.
+///
+/// Lookup: a themed token is `"<namespace>/<Token>"` only; a shared token is the theme's override
+/// `"<namespace>/<Token>"` if it has one, else the root `"<Token>"`.
 enum KiteTheme {
     /// Asset colours are 8-bit per channel; resolved components are rounded to that grid so a theme compares equal
     /// across resolutions.
     private static let channelSteps = 255.0
+    /// The theme of the lookups that take no theme (the default theme until the setting is wired in).
+    private static let defaultTheme = AppSettings.appTheme.defaultValue
 
-    /// The asset colour `name` as a SwiftUI colour (follows light/dark).
+    /// The asset colour `name` of the default theme as a SwiftUI colour (follows light/dark).
     static func color(_ name: ColorAssetName) -> Color {
-        Color(nsColor: nsColor(name))
+        color(name, theme: defaultTheme)
     }
 
-    /// The asset colour `name` as a dynamic `NSColor` (follows light/dark).
+    /// The asset colour `name` of `theme` as a SwiftUI colour (follows light/dark).
+    static func color(_ name: ColorAssetName, theme: ThemeID) -> Color {
+        Color(nsColor: nsColor(name, theme: theme))
+    }
+
+    /// The asset colour `name` of the default theme as a dynamic `NSColor` (follows light/dark).
     static func nsColor(_ name: ColorAssetName) -> NSColor {
-        guard let color = NSColor(named: name.rawValue) else {
-            // Every `ColorAssetName` is checked to exist in both appearances (`PaletteTests`); this is a build error.
-            assertionFailure("Missing colour asset \(name.rawValue)")
-            return .textColor
+        nsColor(name, theme: defaultTheme)
+    }
+
+    /// The asset colour `name` of `theme` as a dynamic `NSColor` (follows light/dark).
+    static func nsColor(_ name: ColorAssetName, theme: ThemeID) -> NSColor {
+        for assetName in assetNames(name, theme: theme) {
+            if let color = NSColor(named: assetName) {
+                return color
+            }
         }
-        return color
+        // Every `ColorAssetName` is checked to exist in every theme and both appearances (`PaletteTests`); this is a
+        // build error.
+        assertionFailure("Missing colour asset \(name.rawValue) for theme \(theme.rawValue)")
+        return .textColor
+    }
+
+    /// The asset names tried for `name` in `theme`, in lookup order.
+    static func assetNames(_ name: ColorAssetName, theme: ThemeID) -> [String] {
+        let namespaced = namespacedAssetName(name, theme: theme)
+        return name.isThemed ? [namespaced] : [namespaced, name.rawValue]
+    }
+
+    /// `"<namespace>/<Token>"`: the asset name of `name` inside `theme`'s folder.
+    static func namespacedAssetName(_ name: ColorAssetName, theme: ThemeID) -> String {
+        "\(theme.assetNamespace)/\(name.rawValue)"
     }
 
     /// The centre of the Welcome icon glow: the `AccentColor` asset at `heroGlowOpacity(isDark:)` of the appearance
@@ -42,24 +72,30 @@ enum KiteTheme {
         isDark ? Layout.welcomeGlowOpacityDark : Layout.welcomeGlowOpacity
     }
 
-    /// Kite Sky (light) or Kite Night (dark), from the terminal assets resolved for `colorScheme`.
+    /// The default theme's terminal palette (Kite Sky light / Kite Night dark), resolved for `colorScheme`.
     static func terminalTheme(for colorScheme: ColorScheme) -> TerminalTheme {
         let name: NSAppearance.Name = colorScheme == .dark ? .darkAqua : .aqua
         return terminalTheme(for: NSAppearance(named: name) ?? NSAppearance.currentDrawing())
     }
 
-    /// The terminal theme with every colour resolved under `appearance` and converted to sRGB.
+    /// The default theme's terminal palette with every colour resolved under `appearance`, in sRGB.
     static func terminalTheme(for appearance: NSAppearance) -> TerminalTheme {
-        var theme: TerminalTheme?
-        appearance.performAsCurrentDrawingAppearance {
-            theme = makeTerminalTheme()
-        }
-        // `performAsCurrentDrawingAppearance` runs its block synchronously, so `theme` is always set here.
-        return theme ?? makeTerminalTheme()
+        terminalTheme(for: defaultTheme, appearance: appearance)
     }
 
-    /// Builds the theme in the current drawing appearance.
-    private static func makeTerminalTheme() -> TerminalTheme {
+    /// `theme`'s terminal palette with every colour resolved under `appearance` and converted to sRGB.
+    static func terminalTheme(for theme: ThemeID, appearance: NSAppearance) -> TerminalTheme {
+        var terminalTheme: TerminalTheme?
+        appearance.performAsCurrentDrawingAppearance {
+            terminalTheme = makeTerminalTheme(theme)
+        }
+        // `performAsCurrentDrawingAppearance` runs its block synchronously, so `terminalTheme` is always set here.
+        return terminalTheme ?? makeTerminalTheme(theme)
+    }
+
+    /// Builds `theme`'s terminal palette in the current drawing appearance.
+    private static func makeTerminalTheme(_ theme: ThemeID) -> TerminalTheme {
+        let terminalColor = { (name: ColorAssetName) in Self.terminalColor(name, theme: theme) }
         let ansi = ColorAssetName.terminalANSI.map(terminalColor)
         return TerminalTheme(
             foreground: terminalColor(.terminalForeground),
@@ -75,9 +111,9 @@ enum KiteTheme {
         )
     }
 
-    /// The asset `name` in the current drawing appearance, in sRGB.
-    private static func terminalColor(_ name: ColorAssetName) -> TerminalColor {
-        let resolved = nsColor(name).usingColorSpace(.sRGB) ?? NSColor.textColor.usingColorSpace(.sRGB)
+    /// The asset `name` of `theme` in the current drawing appearance, in sRGB.
+    private static func terminalColor(_ name: ColorAssetName, theme: ThemeID) -> TerminalColor {
+        let resolved = nsColor(name, theme: theme).usingColorSpace(.sRGB) ?? NSColor.textColor.usingColorSpace(.sRGB)
         guard let srgb = resolved else {
             // Unreachable: catalog colours are sRGB and `textColor` converts to sRGB.
             assertionFailure("Colour asset \(name.rawValue) has no sRGB representation")

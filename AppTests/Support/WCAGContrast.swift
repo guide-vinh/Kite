@@ -42,6 +42,8 @@ enum WCAGContrast {
     static let unfocusedSelection = 1.6
     /// Dim (SGR 2) text on the light terminal: the user-approved exception (DECISIONS 2026-10-29).
     static let lightDimText = 3.0
+    /// High Contrast's text design target (`themes.json`, `text: 7.0`): stricter, on top of `text`, never instead.
+    static let highContrastText = 7.0
 
     static func relativeLuminance(_ color: RGBA) -> Double {
         func linear(_ channel: Double) -> Double {

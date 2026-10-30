@@ -32,10 +32,15 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate hooks resolve verify-pins build test test-gates perf perf-launch run lint audit clean
+.PHONY: generate themes hooks resolve verify-pins build test test-gates perf perf-launch run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
+
+# Regenerates the theme colorsets in App/Resources/Assets.xcassets from docs/design/themes/themes.json
+# (ADR 0024). Not part of `make build`: run it after editing themes.json and commit the output.
+themes:
+	python3 -I scripts/generate-theme-assets.py
 
 # Conventional Commits check on every commit (scripts/git-hooks/commit-msg).
 hooks:
