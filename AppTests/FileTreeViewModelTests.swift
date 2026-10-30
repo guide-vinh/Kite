@@ -182,4 +182,48 @@ struct FileTreeViewModelTests {
         #expect(!tree.isExpanded(folderB))
         #expect(names(tree) == ["a", "b", "c.txt"])
     }
+
+    // MARK: Context or option changes while a first listing is in flight
+
+    @Test func contextChangeDuringTheIgnoreCheckDoesNotApplyTheStaleFilter() async {
+        let tree = await makeTree()
+        let checker = FakeIgnoreChecker(ignored: [folderB])
+        await tree.setRepository(TreeRepositoryContext(root: root, ignoreChecker: checker))
+        await checker.hold()
+        let load = Task { await tree.loadRoot() }
+        #expect(await Poll.until { await checker.heldCount == 1 }, "the root's first listing waits on the checker")
+        await tree.setRepository(nil)
+        await checker.release()
+        await load.value
+        #expect(!tree.isGitignoreAvailable)
+        #expect(names(tree) == ["a", "b", "c.txt"], "filtered with a context that no longer applies")
+    }
+
+    @Test func contextArrivingDuringTheListerCallFiltersTheResult() async {
+        let tree = await makeTree()
+        let checker = FakeIgnoreChecker(ignored: [folderB])
+        await lister.hold()
+        let load = Task { await tree.loadRoot() }
+        #expect(await Poll.until { await lister.heldCount == 1 })
+        let context = Task { await tree.setRepository(TreeRepositoryContext(root: root, ignoreChecker: checker)) }
+        #expect(await Poll.until { tree.isGitignoreAvailable })
+        await lister.release()
+        await load.value
+        await context.value
+        #expect(names(tree) == ["a", "c.txt"])
+        #expect(tree.isRootLoaded)
+    }
+
+    @Test func hiddenToggleDuringTheFirstListingAppliesTheNewOption() async {
+        let tree = await makeTree()
+        await lister.hold()
+        let load = Task { await tree.loadRoot() }
+        #expect(await Poll.until { await lister.heldCount == 1 })
+        let toggle = Task { await tree.setShowHiddenFiles(true) }
+        #expect(await Poll.until { await lister.calls.count == 2 }, "the in-flight listing is listed again")
+        await lister.release()
+        await load.value
+        await toggle.value
+        #expect(names(tree) == ["a", "b", ".hidden", "c.txt"])
+    }
 }

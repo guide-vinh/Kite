@@ -55,22 +55,31 @@ struct WorkspaceViewModelTests {
     @Test func repositoryRootEnablesGitignoreFiltering() async {
         let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(root: root)))
         await prepare(fixture)
+        await fixture.ignore.setIgnored([readme])
+        await fixture.git.hold() // The repository context arrives only after the root is loaded.
         let workspace = fixture.makeWorkspace(project: root)
         let task = await started(workspace)
         defer { task.cancel() }
+        #expect(workspace.tree.rows.map(\.node.name) == ["src", "README.md"])
+        await fixture.git.release()
         #expect(await Poll.until { workspace.tree.isGitignoreAvailable })
-        #expect(await Poll.until { await fixture.ignore.callCount == 1 })
+        await workspace.git.waitUntilIdle()
+        #expect(await fixture.ignore.callCount == 1)
+        #expect(workspace.tree.rows.map(\.node.name) == ["src"])
     }
 
     @Test func fileEventRefreshesGitAndOnlyTheAffectedLoadedFolder() async {
         let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(root: root)))
         await prepare(fixture)
+        await fixture.git.hold() // The repository context arrives only after the root is loaded.
         let workspace = fixture.makeWorkspace(project: root)
         let task = await started(workspace)
         defer { task.cancel() }
+        #expect(!workspace.tree.isGitignoreAvailable)
+        await fixture.git.release()
         #expect(await Poll.until { workspace.tree.isGitignoreAvailable })
         await workspace.git.waitUntilIdle()
-        #expect(await Poll.until { await fixture.lister.listCount(of: root) == 2 }) // open + re-filter
+        #expect(await fixture.lister.listCount(of: root) == 2) // open, then re-filter for the new context
         let gitCalls = await fixture.git.callCount
         await fixture.lister.clearLog()
         fixture.watcher.send(FileChangeEvent(
@@ -81,6 +90,25 @@ struct WorkspaceViewModelTests {
         #expect(await Poll.until { await fixture.lister.listedPaths == ["/project"] })
         #expect(await Poll.until { await fixture.git.callCount == gitCalls + 1 })
         #expect(fixture.watcher.roots == [root])
+    }
+
+    /// The ordering behind the old flaky failure: the repository context arrives while the root's first listing is
+    /// in flight. That listing is listed again with the context (not only filtered by luck), and only once more.
+    @Test func repositoryContextArrivingDuringTheRootListingListsTheRootAgain() async {
+        let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(root: root)))
+        await prepare(fixture)
+        await fixture.ignore.setIgnored([readme])
+        await fixture.lister.hold()
+        let workspace = fixture.makeWorkspace(project: root)
+        let task = Task { await workspace.start() }
+        defer { task.cancel() }
+        #expect(await Poll.until { await fixture.lister.heldCount > 0 }, "the root's first listing is in flight")
+        #expect(await Poll.until { workspace.tree.isGitignoreAvailable }, "the context arrived meanwhile")
+        await fixture.lister.release()
+        await workspace.git.waitUntilIdle()
+        #expect(await fixture.lister.listCount(of: root) == 2) // open, then listed again for the new context
+        #expect(workspace.tree.isRootLoaded)
+        #expect(workspace.tree.rows.map(\.node.name) == ["src"])
     }
 
     @Test func watcherFailureGoesToTheBannerAndTheTreeStillLoads() async {
