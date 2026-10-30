@@ -38,6 +38,8 @@ final class EditorTabsViewModel {
     @ObservationIgnored let project: URL
     @ObservationIgnored let service: any TextFileServicing
     @ObservationIgnored let settings: any SettingsStore
+    /// The shared code font settings every editor of this workspace reads its font from.
+    @ObservationIgnored let appearance: AppearanceSettingsViewModel
     @ObservationIgnored let errors: WorkspaceErrorReporter
     @ObservationIgnored let logger: Logger
     @ObservationIgnored let detail: FileDetailViewModel
@@ -51,6 +53,7 @@ final class EditorTabsViewModel {
         project: URL,
         service: any TextFileServicing,
         settings: any SettingsStore,
+        appearance: AppearanceSettingsViewModel,
         detail: FileDetailViewModel,
         prompter: UnsavedChangesPrompter,
         errors: WorkspaceErrorReporter,
@@ -59,6 +62,7 @@ final class EditorTabsViewModel {
         self.project = project
         self.service = service
         self.settings = settings
+        self.appearance = appearance
         self.detail = detail
         self.prompter = prompter
         self.errors = errors
@@ -162,7 +166,7 @@ final class EditorTabsViewModel {
     }
 
     func makeEditor() -> EditorViewModel {
-        EditorViewModel(service: service, settings: settings, errors: errors, logger: logger)
+        EditorViewModel(service: service, settings: settings, appearance: appearance, errors: errors, logger: logger)
     }
 
     /// Adds restored or opened tabs; tracks their pin-by-edit so it is persisted.

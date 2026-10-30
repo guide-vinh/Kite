@@ -23,6 +23,9 @@ final class TerminalTabsViewModel {
     private(set) var isFallbackNoticeDismissed = false
     /// The window's "terminate running processes?" question (tab close, window close, quit).
     let terminationPrompter = TerminalTerminationPrompter()
+    /// The shared appearance settings (one instance for every window); the workspace's editors read the code font
+    /// from it too.
+    @ObservationIgnored let appearance: AppearanceSettingsViewModel
 
     @ObservationIgnored private let loader: ShellEnvironmentLoader
     @ObservationIgnored private let sessionProvider: any TerminalSessionProvider
@@ -41,6 +44,7 @@ final class TerminalTabsViewModel {
     ) {
         self.loader = loader
         self.sessionProvider = sessionProvider
+        self.appearance = appearance
         appearanceSync = TerminalAppearanceSync(appearance: appearance)
         configurationFactory = TerminalConfigurationFactory(appearance: appearance, projectRoot: projectRoot)
         self.logger = logger

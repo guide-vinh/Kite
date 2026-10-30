@@ -49,12 +49,12 @@ struct TerminalSettingsViewModelTests {
 
     @Test func fontSizeIsClampedToTheSettingsLimits() {
         let viewModel = makeViewModel()
-        #expect(viewModel.fontSizeRange == Limits.minTerminalFontSize ... Limits.maxTerminalFontSize)
-        viewModel.fontSize = Limits.maxTerminalFontSize + Limits.terminalFontSizeStep
-        #expect(viewModel.fontSize == Limits.maxTerminalFontSize)
-        #expect(store.value(for: AppSettings.terminalFontSize) == Limits.maxTerminalFontSize)
-        viewModel.fontSize = Limits.minTerminalFontSize - Limits.terminalFontSizeStep
-        #expect(viewModel.fontSize == Limits.minTerminalFontSize)
+        #expect(viewModel.fontSizeRange == Limits.minCodeFontSize ... Limits.maxCodeFontSize)
+        viewModel.fontSize = Limits.maxCodeFontSize + Limits.fontSizeStepperStep
+        #expect(viewModel.fontSize == Limits.maxCodeFontSize)
+        #expect(store.value(for: AppSettings.terminalFontSize) == Limits.maxCodeFontSize)
+        viewModel.fontSize = Limits.minCodeFontSize - Limits.fontSizeStepperStep
+        #expect(viewModel.fontSize == Limits.minCodeFontSize)
         viewModel.fontSize = 14.5
         #expect(store.value(for: AppSettings.terminalFontSize) == 14.5)
     }

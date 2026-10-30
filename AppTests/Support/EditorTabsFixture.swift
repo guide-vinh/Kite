@@ -30,8 +30,9 @@ struct EditorTabsFixture {
             provider: FakeFileInfoProvider(infos: infos), errors: errors, logger: WorkspaceFixture.logger
         )
         tabs = EditorTabsViewModel(
-            project: project, service: service, settings: store, detail: detail, prompter: prompter,
-            errors: errors, logger: WorkspaceFixture.logger
+            project: project, service: service, settings: store,
+            appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
+            detail: detail, prompter: prompter, errors: errors, logger: WorkspaceFixture.logger
         )
         let selections = selections
         tabs.onActivate = { url in

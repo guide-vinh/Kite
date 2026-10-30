@@ -27,16 +27,23 @@ enum Limits {
     /// Projects whose editor tabs are remembered (`AppSettings.editorOpenTabs`); the oldest is forgotten beyond this.
     /// As many as the recent projects list keeps.
     static let maxRememberedEditorTabProjects = maxRecentProjects
-    /// Smallest terminal font size Settings accept, in points (smaller values are clamped to it).
-    static let minTerminalFontSize: Double = 8
-    /// Largest terminal font size Settings accept, in points (larger values are clamped to it).
-    static let maxTerminalFontSize: Double = 36
-    /// Step of the terminal font size stepper in Settings, in points.
-    static let terminalFontSizeStep: Double = 0.5
+    /// Smallest code font size (editor and terminal) Settings and View > Smaller accept, in points (smaller values
+    /// are clamped to it).
+    static let minCodeFontSize: Double = 8
+    /// Largest code font size (editor and terminal) Settings and View > Bigger accept, in points (larger values are
+    /// clamped to it).
+    static let maxCodeFontSize: Double = 36
+    /// The range of the editor and terminal font size steppers in Settings.
+    static let codeFontSizeRange = minCodeFontSize ... maxCodeFontSize
+    /// Step of the editor and terminal font size steppers in Settings, in points.
+    static let fontSizeStepperStep: Double = 0.5
+    /// Step of View > Bigger / Smaller, in points: whole points, as Xcode and Terminal.app zoom (half points would
+    /// take about 20 presses across the range).
+    static let codeFontZoomStep: Double = 1
     /// Theme preview cards per row in the Settings window's theme grid.
     static let themeGridColumns = 3
-    /// Most decimals shown for the terminal font size in Settings (the stepper moves in half points).
-    static let terminalFontSizeFractionDigits = 1
+    /// Most decimals shown for the editor and terminal font sizes in Settings (the steppers move in half points).
+    static let fontSizeFractionDigits = 1
 
     // MARK: Search
 

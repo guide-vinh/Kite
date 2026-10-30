@@ -8,16 +8,17 @@ struct FindResultLineRow: View {
     let match: ContentSearchMatch
     let isSelected: Bool
     @Environment(\.palette) private var palette
+    @Environment(\.sidebarTypography) private var typography
 
     var body: some View {
         let snippet = SearchSnippet(line: match.lineText, ranges: match.matchRanges)
         HStack(alignment: .firstTextBaseline, spacing: Layout.rowInnerSpacing) {
             Text(verbatim: String(match.line)) // A line number, not a count: no grouping separators.
-                .font(Typography.monoSmall)
+                .font(typography.lineNumber)
                 .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                 .frame(width: Layout.findLineNumberWidth, alignment: .trailing)
             Text(HighlightedText.attributed(snippet.text, utf16Ranges: snippet.ranges, highlight: highlight))
-                .font(Typography.callout)
+                .font(typography.secondary)
                 .foregroundStyle(isSelected ? palette.onSelection : palette.label)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -25,7 +26,7 @@ struct FindResultLineRow: View {
         }
         .padding(.leading, Layout.spacingXSmall)
         .padding(.trailing, Layout.spacingLarge)
-        .frame(height: Layout.findResultRowHeight)
+        .frame(height: typography.findResultRowHeight)
         .background {
             if isSelected {
                 RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
@@ -42,7 +43,7 @@ struct FindResultLineRow: View {
     private var highlight: AttributeContainer {
         var container = AttributeContainer()
         container.backgroundColor = isSelected ? palette.clear : palette.accentSoft
-        container.font = Typography.callout.bold()
+        container.font = typography.secondary.bold()
         return container
     }
 }

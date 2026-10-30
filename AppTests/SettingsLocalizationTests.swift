@@ -10,6 +10,8 @@ struct SettingsLocalizationTests {
         "settings.general.fileTree.note",
         "settings.appearance.mode", "settings.appearance.mode.system", "settings.appearance.mode.light",
         "settings.appearance.mode.dark", "settings.appearance.theme", "settings.appearance.theme.card %@",
+        "settings.appearance.editorSize", "settings.appearance.sidebarSize", "settings.appearance.sidebarSize.small",
+        "settings.appearance.sidebarSize.medium", "settings.appearance.sidebarSize.large",
         "settings.terminal.theme", "settings.terminal.theme.matchApp", "settings.terminal.font",
         "settings.terminal.font.system", "settings.terminal.size", "settings.terminal.size.value %@",
         "settings.terminal.preview", "settings.terminal.preview.accessibility",

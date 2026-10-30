@@ -55,6 +55,17 @@ enum ShortcutRegistry {
             // ⇧⌘F, VS Code's Find in Files; no other Kite item uses it (Find… is ⌘F). A menu item in the Edit menu,
             // so like ⌘P it reaches the menu before the terminal. Enabled only in a project window.
             Shortcut(key: "f", modifiers: [.command, .shift])
+        case .codeFontBigger:
+            // ⌘+ / ⌘− / ⌘0, the zoom keys of Xcode, Terminal.app and browsers; no other Kite or SwiftUI default item
+            // uses them (`ViewMenuTests`). Like ⌘P they reach the main menu before the terminal, which declines them
+            // (`TerminalZoomKeyEquivalentTests`), so they never reach the shell.
+            Shortcut(key: "+", modifiers: [.command])
+        case .codeFontBiggerAlternate:
+            Shortcut(key: "=", modifiers: [.command])
+        case .codeFontSmaller:
+            Shortcut(key: "-", modifiers: [.command])
+        case .codeFontActualSize:
+            Shortcut(key: "0", modifiers: [.command])
         }
     }
 }

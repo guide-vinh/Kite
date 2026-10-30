@@ -46,13 +46,19 @@ public final class EditorController: NSObject {
         restoreViewState()
     }
 
-    /// Shows `buffer` and `configuration` (called on every SwiftUI update; does nothing when unchanged).
+    /// Shows `buffer` and `configuration` (called on every SwiftUI update; does nothing when unchanged). A change on
+    /// the same buffer (e.g. a font size change) keeps the top visible line at the top (`EditorController+TopLine`).
     func update(buffer newBuffer: EditorBuffer, configuration newConfiguration: EditorConfiguration) {
         if newBuffer !== buffer {
             attach(newBuffer)
             applyConfiguration(newConfiguration)
         } else if newConfiguration != configuration {
+            let anchor = pendingScrollOrigin == nil ? scrollAnchor() : nil
+            let scale = configuration.fontSize > 0 ? newConfiguration.fontSize / configuration.fontSize : 1
             applyConfiguration(newConfiguration)
+            if let anchor {
+                restore(anchor, offsetScale: CGFloat(scale))
+            }
         }
     }
 

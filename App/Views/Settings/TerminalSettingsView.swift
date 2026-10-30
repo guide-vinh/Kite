@@ -67,7 +67,7 @@ struct TerminalSettingsView: View {
                 Stepper(
                     value: $viewModel.fontSize,
                     in: viewModel.fontSizeRange,
-                    step: Limits.terminalFontSizeStep
+                    step: Limits.fontSizeStepperStep
                 ) {
                     Text("settings.terminal.size", tableName: "Settings")
                 }

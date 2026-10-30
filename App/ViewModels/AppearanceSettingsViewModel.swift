@@ -2,7 +2,8 @@ import CoreKit
 import Foundation
 import Observation
 
-/// The app-wide look the user chose: theme, light/dark appearance, terminal theme and terminal font.
+/// The app-wide look the user chose: theme, light/dark appearance, terminal theme, the code fonts (terminal family,
+/// editor and terminal sizes) and the sidebar text size.
 ///
 /// Built once by the composition root and shared by every window (and the Settings window): a change here re-renders
 /// every window through its observation, and every terminal panel observing it re-applies its theme and font. Values
@@ -30,7 +31,7 @@ final class AppearanceSettingsViewModel {
         didSet { store.set(terminalFontName, for: AppSettings.terminalFontName) }
     }
 
-    /// The terminal font size in points; a value outside `Limits.minTerminalFontSize ... maxTerminalFontSize` is
+    /// The terminal font size in points; a value outside `Limits.minCodeFontSize ... maxCodeFontSize` is
     /// clamped before it is kept and stored.
     var terminalFontSize: Double {
         get { clampedTerminalFontSize }
@@ -40,8 +41,25 @@ final class AppearanceSettingsViewModel {
         }
     }
 
+    /// The editor font size in points, clamped like `terminalFontSize`. Until it is first set, it is the stored
+    /// terminal size (`AppSettings.editorFontSize` migration); setting it stores a value.
+    var editorFontSize: Double {
+        get { clampedEditorFontSize }
+        set {
+            clampedEditorFontSize = Self.clampedFontSize(newValue)
+            store.set(clampedEditorFontSize, for: AppSettings.editorFontSize)
+        }
+    }
+
+    /// The text size of the sidebar lists and the tab strip labels.
+    var sidebarTextSize: SidebarTextSize {
+        didSet { store.set(sidebarTextSize, for: AppSettings.sidebarTextSize) }
+    }
+
     /// The storage behind `terminalFontSize` (observed; always in range).
     private var clampedTerminalFontSize: Double
+    /// The storage behind `editorFontSize` (observed; always in range).
+    private var clampedEditorFontSize: Double
 
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let appearanceApplier: any AppAppearanceApplying
@@ -54,8 +72,16 @@ final class AppearanceSettingsViewModel {
         appearance = store.value(for: AppSettings.appearance)
         terminalTheme = store.value(for: AppSettings.terminalTheme)
         terminalFontName = store.value(for: AppSettings.terminalFontName)
-        clampedTerminalFontSize = Self.clampedFontSize(store.value(for: AppSettings.terminalFontSize))
+        let terminalSize = store.value(for: AppSettings.terminalFontSize)
+        clampedTerminalFontSize = Self.clampedFontSize(terminalSize)
+        clampedEditorFontSize = Self.clampedFontSize(store.value(for: AppSettings.editorFontSize) ?? terminalSize)
+        sidebarTextSize = store.value(for: AppSettings.sidebarTextSize)
         appearanceApplier.apply(appearance)
+    }
+
+    /// The editor font size as Settings > Appearance shows it next to its stepper (e.g. "12.5", "12,5", "13").
+    func editorFontSizeText(locale: Locale) -> String {
+        FontSizeText.text(editorFontSize, locale: locale)
     }
 
     /// The theme whose terminal palette the terminals use: the app theme while "Match app theme" is chosen.
@@ -69,6 +95,6 @@ final class AppearanceSettingsViewModel {
     }
 
     private static func clampedFontSize(_ size: Double) -> Double {
-        min(max(size, Limits.minTerminalFontSize), Limits.maxTerminalFontSize)
+        min(max(size, Limits.minCodeFontSize), Limits.maxCodeFontSize)
     }
 }

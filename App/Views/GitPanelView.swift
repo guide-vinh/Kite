@@ -14,6 +14,7 @@ struct GitPanelView: View {
 
     @FocusState private var isListFocused: Bool
     @Environment(\.controlActiveState) private var controlActiveState
+    @Environment(\.sidebarTypography) private var typography
 
     var body: some View {
         switch viewModel.state {
@@ -76,7 +77,7 @@ struct GitPanelView: View {
             .focused($isListFocused)
             .listStyle(.sidebar)
             .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, Layout.changeRowHeight)
+            .environment(\.defaultMinListRowHeight, typography.changeRowHeight)
             .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 26 pt.
         }
     }

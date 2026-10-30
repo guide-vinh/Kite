@@ -38,4 +38,13 @@ enum ShortcutAction: CaseIterable, Sendable {
     case quickOpen
     /// Edit > Find in Files… (`SearchCommands`): shows the sidebar's Search segment and focuses its query field.
     case findInFiles
+    /// View > Bigger (`ViewCommands`): the editor and terminal code fonts one step larger.
+    case codeFontBigger
+    /// ⌘=, the second Bigger key (no Shift needed on layouts where + is Shift-=): a menu item has one key
+    /// equivalent, so a hidden AppKit item next to Bigger carries it (`CodeFontBiggerAlias`).
+    case codeFontBiggerAlternate
+    /// View > Smaller (`ViewCommands`): the editor and terminal code fonts one step smaller.
+    case codeFontSmaller
+    /// View > Actual Size (`ViewCommands`): each code font back to its own default size.
+    case codeFontActualSize
 }

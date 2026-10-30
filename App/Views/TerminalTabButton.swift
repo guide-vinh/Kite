@@ -17,6 +17,7 @@ struct TerminalTabButton: View {
     @State private var isHovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
+    @Environment(\.sidebarTypography) private var typography
 
     var body: some View {
         HStack(spacing: Layout.spacingMedium) {
@@ -64,7 +65,7 @@ struct TerminalTabButton: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
-        .font(Typography.callout)
+        .font(typography.secondary)
         .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
     }
 

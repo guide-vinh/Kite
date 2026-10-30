@@ -33,8 +33,17 @@ enum AppSettings {
         name: "terminal.fontSize",
         defaultValue: Layout.terminalDefaultFontSize
     )
-    /// Whether the editor soft-wraps long lines (off: horizontal scrolling). The editor font is the terminal font
-    /// (`terminalFontName` / `terminalFontSize`): one monospaced font setting for both.
+    /// Editor font size, in points; `nil` (nothing stored yet) means "the stored terminal size": builds before the
+    /// editor had its own size drew it in the terminal size, so an existing user sees no change until the editor
+    /// size is first edited (Settings stepper, View > Bigger / Smaller / Actual Size), which stores a value.
+    static let editorFontSize = SettingsKey<Double?>(name: "editor.fontSize", defaultValue: nil)
+    /// Text size of the sidebar lists (file tree, Changes, Search) and the tab strip labels.
+    static let sidebarTextSize = SettingsKey<SidebarTextSize>(
+        name: "appearance.sidebarTextSize",
+        defaultValue: .medium
+    )
+    /// Whether the editor soft-wraps long lines (off: horizontal scrolling). The editor font family is the terminal
+    /// font family (`terminalFontName`); its size is `editorFontSize`.
     static let editorWrapsLines = SettingsKey<Bool>(name: "editor.wrapsLines", defaultValue: false)
     /// The editor tabs open per project (files in strip order, preview flags, active tab), most recently written
     /// project first; at most `Limits.maxRememberedEditorTabProjects` projects. Restored when the project opens.

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// One row of the file tree (24 pt): 1 pt indent guides under each ancestor's chevron, 16 pt indent per level, a
+/// One row of the file tree (24 pt at the Medium sidebar text size, `SidebarTypography`): 1 pt indent guides under each
+/// ancestor's chevron, 16 pt indent per level, a
 /// 12 pt secondary chevron for expandable folders, the 16 pt real icon (the system folder icon for folders, the
 /// type icon for files) and the name (primary). On a selected row the chevron and the name turn white.
 struct FileTreeRowView: View {
@@ -8,6 +9,7 @@ struct FileTreeRowView: View {
     let icons: FileIconStore
     let onToggle: () -> Void
     @Environment(\.palette) private var palette
+    @Environment(\.sidebarTypography) private var typography
 
     @Environment(\.backgroundProminence) private var backgroundProminence
 
@@ -18,7 +20,7 @@ struct FileTreeRowView: View {
             HStack(spacing: Layout.rowInnerSpacing) {
                 FileIconView(source: iconSource, size: Layout.mediumIconSize, store: icons, isOnSelection: isSelected)
                 Text(verbatim: row.node.name)
-                    .font(Typography.body)
+                    .font(typography.body)
                     .foregroundStyle(isSelected ? palette.onSelection : palette.label)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -26,7 +28,7 @@ struct FileTreeRowView: View {
         }
         .help(Text(verbatim: row.node.name))
         .padding(.leading, CGFloat(row.depth) * Layout.treeIndentPerLevel)
-        .frame(minHeight: Layout.treeRowHeight)
+        .frame(minHeight: typography.treeRowHeight)
         .background(alignment: .leading) {
             if !isSelected {
                 TreeIndentGuidesView(depth: row.depth)
@@ -40,7 +42,7 @@ struct FileTreeRowView: View {
                 Image(systemName: row.isExpanded ? SymbolName.expanded : SymbolName.collapsed)
                     .font(Typography.disclosureChevron)
                     .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
-                    .frame(width: Layout.treeDisclosureWidth, height: Layout.treeRowHeight)
+                    .frame(width: Layout.treeDisclosureWidth, height: typography.treeRowHeight)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

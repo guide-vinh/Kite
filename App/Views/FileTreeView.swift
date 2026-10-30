@@ -22,6 +22,7 @@ struct FileTreeView: View {
 
     @FocusState private var isListFocused: Bool
     @Environment(\.controlActiveState) private var controlActiveState
+    @Environment(\.sidebarTypography) private var typography
 
     var body: some View {
         VStack(spacing: 0) {
@@ -73,7 +74,7 @@ struct FileTreeView: View {
         .focusedValue(\.fileTreeActions, isListFocused ? actions : nil)
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
-        .environment(\.defaultMinListRowHeight, Layout.treeRowHeight)
+        .environment(\.defaultMinListRowHeight, typography.treeRowHeight)
         .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 24 pt.
     }
 

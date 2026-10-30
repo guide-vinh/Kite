@@ -98,8 +98,9 @@ struct EditorViewModelTests {
         let fixture = EditorFixture()
         fixture.store.set(true, for: AppSettings.editorWrapsLines)
         fixture.store.set(2, for: AppSettings.editorTabWidth)
-        fixture.store.set("Menlo", for: AppSettings.terminalFontName)
-        fixture.store.set(15.0, for: AppSettings.terminalFontSize)
+        // The font comes from the shared appearance settings (live), not from the store.
+        fixture.appearance.terminalFontName = "Menlo"
+        fixture.appearance.editorFontSize = 15
         let document = try await fixture.openFile()
         let palette = EditorPaletteMapping.palette(theme: .kiteSky, colorScheme: .light)
         let configuration = fixture.editor.configuration(for: document, palette: palette)
