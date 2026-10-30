@@ -2,10 +2,16 @@ import SwiftUI
 
 /// The read-only Changes tab: loading, not-a-repository, unavailable, or the repository header over the change
 /// sections (or the "No changes" state). Each row has the read-only file context menu (no New, Rename or Trash).
+/// Rows are selectable: selecting one opens its file (repository root + path) in the main area, through the same
+/// workspace selection as the file tree, drawn with the tree's Kite Sky selection style.
 struct GitPanelView: View {
     let viewModel: GitPanelViewModel
     let icons: FileIconStore
     let actions: FileTreeActionsViewModel
+    let selection: Binding<URL?>
+
+    @FocusState private var isListFocused: Bool
+    @Environment(\.controlActiveState) private var controlActiveState
 
     var body: some View {
         switch viewModel.state {
@@ -42,12 +48,17 @@ struct GitPanelView: View {
                 message: Text("git.clean.message", tableName: "Workspace")
             )
         } else {
-            List {
+            List(selection: selection) {
                 ForEach(presentation.sections) { section in
                     Section {
                         ForEach(section.rows) { row in
+                            let url = row.url(in: presentation.repositoryRoot)
+                            let style = selectionStyle(of: url)
                             GitChangeRowView(row: row, icons: icons)
+                                .environment(\.backgroundProminence, style.prominence)
+                                .tag(url)
                                 .listRowInsets(Layout.sidebarRowInsets)
+                                .listRowBackground(SelectionBackgroundView(style: style))
                                 .contextMenu {
                                     contextMenu(for: row, repositoryRoot: presentation.repositoryRoot)
                                 }
@@ -57,11 +68,20 @@ struct GitPanelView: View {
                     }
                 }
             }
+            .focused($isListFocused)
             .listStyle(.sidebar)
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, Layout.changeRowHeight)
             .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 26 pt.
         }
+    }
+
+    private func selectionStyle(of url: URL) -> RowSelectionStyle {
+        RowSelectionStyle(
+            isSelected: url == selection.wrappedValue,
+            isListFocused: isListFocused,
+            isWindowKey: controlActiveState == .key
+        )
     }
 
     private func contextMenu(for row: GitChangeRow, repositoryRoot: URL) -> some View {

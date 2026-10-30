@@ -5,6 +5,7 @@ import SwiftUI
 @main
 struct KiteApp: App {
     @State private var environment = AppEnvironment()
+    @NSApplicationDelegateAdaptor private var appDelegate: KiteAppDelegate
 
     var body: some Scene {
         Window(environment.appName, id: AppEnvironment.welcomeWindowID) {
@@ -18,6 +19,7 @@ struct KiteApp: App {
         .commands {
             ProjectCommands(viewModel: environment.projectPicker)
             TerminalCommands()
+            EditorCommands()
             FileCommands()
         }
 
@@ -35,6 +37,7 @@ struct KiteApp: App {
     /// (single-flight: the shell runs once per app run).
     private func startEnvironment() async {
         environment.launchTimer.recordFirstWindow()
+        appDelegate.terminationGuard = environment.terminationGuard
         await environment.start()
     }
 }

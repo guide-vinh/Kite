@@ -1,0 +1,29 @@
+import SwiftUI
+
+/// File > Save (⌘S) for the key project window's editor.
+///
+/// Placement: `TerminalCommands` already replaces the system `.saveItem` group with the single routed ⌘W Close item,
+/// so a second `CommandGroup(replacing: .saveItem)` would compete for that slot. A group placed `after: .saveItem`
+/// is not shown at all once `.saveItem` is replaced (measured in the hosted app's real main menu on macOS 27,
+/// `TerminalMenuTests`), so Save is placed after the New items: the File menu reads Open Folder…, Open Recent,
+/// New Terminal Tab, Save, then Close. The item is disabled when the key window has no document with unsaved
+/// changes, or it is read-only or deleted on disk (`EditorViewModel.canSave`). A failed save shows in that window's
+/// banner.
+struct EditorCommands: Commands {
+    @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
+
+    var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Button {
+                guard let editor = workspace?.editor else { return }
+                Task {
+                    await editor.save()
+                }
+            } label: {
+                Text("editor.menu.save", tableName: "Editor")
+            }
+            .keyboardShortcut(ShortcutRegistry.shortcut(for: .save).keyboardShortcut)
+            .disabled(!(workspace?.editor.canSave ?? false))
+        }
+    }
+}

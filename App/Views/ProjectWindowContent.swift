@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A project window's content once its workspace is known: the workspace with its own error banner, titled with the
-/// project's folder name, and published to the menu commands as the key window's workspace (`\.workspace`).
+/// project's folder name ("<file> — <project>" while a file is open in the editor), with the window's unsaved-changes
+/// dialog, and published to the menu commands as the key window's workspace (`\.workspace`).
 struct ProjectWindowContent: View {
     let viewModel: WorkspaceViewModel
 
@@ -10,7 +11,8 @@ struct ProjectWindowContent: View {
             ErrorBannerView(message: viewModel.errorMessage, dismiss: viewModel.dismissError)
         }
         .frame(minWidth: Layout.windowMinWidth, minHeight: Layout.windowMinHeight)
-        .windowChrome(.workspace, title: viewModel.projectName)
+        .windowChrome(.workspace, title: viewModel.windowTitle)
+        .unsavedChangesDialog(viewModel.unsavedChanges)
         .focusedSceneValue(\.workspace, viewModel)
     }
 }

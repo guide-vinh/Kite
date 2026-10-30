@@ -50,10 +50,13 @@ final class LineNumberGutterView: NSRulerView {
         ruleThickness
     }
 
+    /// Fills only the gutter's own bounds: views do not clip to their bounds by default (macOS 14+), and the dirty
+    /// rect may cover the text next to the ruler, which a plain `dirtyRect.fill()` painted over.
     override func draw(_ dirtyRect: NSRect) {
+        let area = dirtyRect.intersection(bounds)
         fillColor.setFill()
-        dirtyRect.fill()
-        drawHashMarksAndLabels(in: dirtyRect)
+        area.fill()
+        drawHashMarksAndLabels(in: area)
     }
 
     override func drawHashMarksAndLabels(in _: NSRect) {

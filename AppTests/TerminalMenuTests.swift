@@ -27,6 +27,19 @@ struct TerminalMenuTests {
         #expect(matching.count == 1)
     }
 
+    /// File > Save (`EditorCommands`) exists once, in the File menu before the routed Close item, and does not
+    /// displace ⌘W.
+    @Test func exactlyOneCommandSItemBeforeClose() async throws {
+        let matching = try await menuItems(key: "s")
+        #expect(matching.count == 1)
+        let save = try #require(matching.first)
+        let close = try #require(try await menuItems(key: "w").first)
+        let fileMenu = try #require(save.menu)
+        print("File menu: \(fileMenu.items.map(\.title))")
+        #expect(close.menu === fileMenu)
+        #expect(fileMenu.index(of: save) < fileMenu.index(of: close))
+    }
+
     @Test func exactlyOneCommandTItem() async throws {
         let matching = try await menuItems(key: "t")
         #expect(matching.count == 1)

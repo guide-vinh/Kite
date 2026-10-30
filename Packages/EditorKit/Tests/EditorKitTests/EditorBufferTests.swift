@@ -38,7 +38,61 @@ struct EditorBufferTests {
         #expect(!harness.buffer.isDirty)
     }
 
-    @Test func undoCountsAsAChange() {
+    @Test func typingThenUndoingIsClean() {
+        let harness = EditorHarness(text: "x")
+        defer { harness.close() }
+        harness.type("a")
+        #expect(harness.buffer.isDirty)
+        harness.buffer.undoManager.undo()
+        #expect(harness.buffer.text == "x")
+        #expect(!harness.buffer.isDirty)
+    }
+
+    @Test func undoingBackToTheSavedTextIsClean() {
+        let harness = EditorHarness(text: "x")
+        defer { harness.close() }
+        harness.type("a")
+        harness.finishEvent()
+        harness.buffer.markSaved()
+        harness.type("b")
+        #expect(harness.buffer.isDirty)
+        harness.buffer.undoManager.undo()
+        #expect(harness.buffer.text == "ax") // The caret starts at 0.
+        #expect(!harness.buffer.isDirty)
+        harness.buffer.undoManager.redo()
+        #expect(harness.buffer.isDirty)
+    }
+
+    @Test func savedTextPassedWithAnOlderCountMakesUndoClean() {
+        let harness = EditorHarness(text: "x")
+        defer { harness.close() }
+        harness.type("a")
+        let countAtSaveStart = harness.buffer.changeCount
+        let textAtSaveStart = harness.buffer.text
+        harness.finishEvent()
+        harness.textView.breakUndoCoalescing() // A separate undo step, as after a pause in typing.
+        harness.type("b")
+        harness.buffer.markSaved(changeCount: countAtSaveStart, text: textAtSaveStart)
+        #expect(harness.buffer.isDirty)
+        harness.buffer.undoManager.undo()
+        #expect(!harness.buffer.isDirty)
+    }
+
+    @Test func replaceAllThenEditAndUndoIsClean() {
+        let harness = EditorHarness(text: "old")
+        defer { harness.close() }
+        harness.type("1")
+        harness.finishEvent()
+        harness.buffer.replaceAll(with: "new")
+        #expect(!harness.buffer.isDirty)
+        harness.type("2")
+        #expect(harness.buffer.isDirty)
+        harness.buffer.undoManager.undo()
+        #expect(harness.buffer.text == "new")
+        #expect(!harness.buffer.isDirty)
+    }
+
+    @Test func undoAfterSaveIsDirty() {
         let harness = EditorHarness(text: "x")
         defer { harness.close() }
         harness.type("a")

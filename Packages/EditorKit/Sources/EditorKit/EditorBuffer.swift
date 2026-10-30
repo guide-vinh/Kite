@@ -5,8 +5,9 @@ import Observation
 /// the text, and tracks dirty state.
 ///
 /// Every character edit (typing, paste, undo, redo) increments `changeCount`; `markSaved()` records the saved
-/// count. Undoing back to the saved text still counts as a change (the buffer stays dirty) — a deliberate,
-/// simple rule. Only `isDirty` is observable, so observers are not invalidated on every keystroke.
+/// count and text. The buffer is clean when the count equals the saved one, or when the text equals the saved
+/// text again (e.g. after undoing back to it): the text is compared only when the lengths match, so typing does
+/// not compare whole documents. Only `isDirty` is observable, so observers are not invalidated on every keystroke.
 @MainActor
 @Observable
 public final class EditorBuffer {
@@ -22,6 +23,10 @@ public final class EditorBuffer {
     @ObservationIgnored private(set) var baseAttributes: [NSAttributedString.Key: Any] = [:]
     @ObservationIgnored weak var observer: (any EditorBufferObserver)?
     @ObservationIgnored private var savedChangeCount = 0
+    /// The text as last loaded, saved or replaced; `nil` when unknown (saved at an older change count without it).
+    @ObservationIgnored private var savedText: String?
+    /// `savedText`'s length in UTF-16 code units (the storage's unit), so most edits are decided without comparing.
+    @ObservationIgnored private var savedLength = 0
     @ObservationIgnored private var isReplacingAll = false
     @ObservationIgnored private let editRelay = TextStorageEditRelay()
 
@@ -33,6 +38,7 @@ public final class EditorBuffer {
             self?.charactersEdited(range: range, delta: delta)
         }
         storage.delegate = editRelay
+        recordSavedText(text)
     }
 
     /// The current contents (`\n` line breaks). Copies the text; do not call on every keystroke.
@@ -47,13 +53,19 @@ public final class EditorBuffer {
 
     /// Records the current text as saved (clean).
     public func markSaved() {
-        markSaved(changeCount: changeCount)
+        markSaved(changeCount: changeCount, text: currentTextCopy)
     }
 
     /// Records the text as of `changeCount` as saved (e.g. the count taken when a save started); edits made since
-    /// then keep the buffer dirty.
-    public func markSaved(changeCount savedCount: Int) {
+    /// then keep the buffer dirty. Pass the `text` that was saved, so undoing back to it makes the buffer clean;
+    /// without it only the change count decides.
+    /// Typing after a save starts a new undo step, so one undo returns exactly to the saved text.
+    public func markSaved(changeCount savedCount: Int, text savedText: String? = nil) {
         savedChangeCount = savedCount
+        recordSavedText(savedText)
+        for view in attachedTextViews {
+            view.breakUndoCoalescing()
+        }
         updateDirty()
     }
 
@@ -73,7 +85,7 @@ public final class EditorBuffer {
             restore(view, selection: selections[index], origin: origins[index])
         }
         undoManager.removeAllActions()
-        markSaved()
+        markSaved(changeCount: changeCount, text: newText)
     }
 
     /// Sets the attributes of the whole text (an attribute-only edit: not a change, no undo entry).
@@ -96,10 +108,28 @@ public final class EditorBuffer {
     }
 
     private func updateDirty() {
-        let dirty = changeCount != savedChangeCount
+        let dirty = changeCount != savedChangeCount && !matchesSavedText
         if dirty != isDirty {
             isDirty = dirty
         }
+    }
+
+    /// An immutable copy of the current text (the storage's string is mutable).
+    private var currentTextCopy: String {
+        NSString(string: storage.mutableString) as String
+    }
+
+    private func recordSavedText(_ text: String?) {
+        savedText = text
+        savedLength = text?.utf16.count ?? 0
+    }
+
+    /// Whether the current text equals the saved text; compares contents only when the lengths match.
+    private var matchesSavedText: Bool {
+        guard let savedText, storage.length == savedLength else {
+            return false
+        }
+        return storage.mutableString.isEqual(to: savedText)
     }
 
     private func restore(_ view: NSTextView, selection: [NSRange], origin: NSPoint?) {

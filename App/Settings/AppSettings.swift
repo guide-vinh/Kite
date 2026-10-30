@@ -33,4 +33,9 @@ enum AppSettings {
         name: "terminal.fontSize",
         defaultValue: Layout.terminalDefaultFontSize
     )
+    /// Whether the editor soft-wraps long lines (off: horizontal scrolling). The editor font is the terminal font
+    /// (`terminalFontName` / `terminalFontSize`): one monospaced font setting for both.
+    static let editorWrapsLines = SettingsKey<Bool>(name: "editor.wrapsLines", defaultValue: false)
+    /// Columns per tab stop and indentation level in the editor.
+    static let editorTabWidth = SettingsKey<Int>(name: "editor.tabWidth", defaultValue: Layout.editorDefaultTabWidth)
 }

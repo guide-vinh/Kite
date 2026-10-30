@@ -1,0 +1,330 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "editor.banner.changedOnDisk" : {
+      "comment" : "Banner over the editor: another program changed the open file while it had unsaved changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file changed on disk."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp này đã thay đổi trên ổ đĩa."
+          }
+        }
+      }
+    },
+    "editor.banner.keepMine" : {
+      "comment" : "Banner button: keep the editor text; the next save overwrites the file on disk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Mine"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giữ bản của tôi"
+          }
+        }
+      }
+    },
+    "editor.banner.reload" : {
+      "comment" : "Banner button: replace the editor text with the file on disk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tải lại"
+          }
+        }
+      }
+    },
+    "editor.dialog.cancel" : {
+      "comment" : "Unsaved changes dialog button: keep the document open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
+          }
+        }
+      }
+    },
+    "editor.dialog.dontSave" : {
+      "comment" : "Unsaved changes dialog button: drop the changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't Save"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không lưu"
+          }
+        }
+      }
+    },
+    "editor.dialog.message" : {
+      "comment" : "Unsaved changes dialog message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your changes will be lost if you don't save them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thay đổi sẽ bị mất nếu bạn không lưu."
+          }
+        }
+      }
+    },
+    "editor.dialog.save" : {
+      "comment" : "Unsaved changes dialog button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu"
+          }
+        }
+      }
+    },
+    "editor.dialog.title" : {
+      "comment" : "Unsaved changes dialog title. %@ is the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to save the changes you made to “%@”?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có muốn lưu các thay đổi trong “%@” không?"
+          }
+        }
+      }
+    },
+    "editor.header.info" : {
+      "comment" : "Editor header button (tooltip and accessibility label) that shows the file's Get Info.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Info"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem thông tin"
+          }
+        }
+      }
+    },
+    "editor.header.unsaved" : {
+      "comment" : "Accessibility label and tooltip of the dot after the file name in the editor header.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsaved changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có thay đổi chưa lưu"
+          }
+        }
+      }
+    },
+    "editor.menu.save" : {
+      "comment" : "File menu item that saves the file open in the editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu"
+          }
+        }
+      }
+    },
+    "editor.notice.binary" : {
+      "comment" : "Main area notice above Get Info when the selected file is binary.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binary file — not shown in the editor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp nhị phân — không hiển thị trong trình soạn thảo"
+          }
+        }
+      }
+    },
+    "editor.notice.deletedOnDisk" : {
+      "comment" : "Editor header notice: the open file was deleted on disk; its text is kept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted on disk — Save is unavailable"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã bị xóa trên ổ đĩa — không thể lưu"
+          }
+        }
+      }
+    },
+    "editor.notice.notFound" : {
+      "comment" : "Main area notice when the selected file does not exist (e.g. a deleted file in the Changes list).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file no longer exists on disk."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp này không còn tồn tại trên ổ đĩa."
+          }
+        }
+      }
+    },
+    "editor.notice.readOnlyNotWritable" : {
+      "comment" : "Editor header notice: the file opened read-only because it cannot be written.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read-only — you don't have permission to change this file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ đọc — bạn không có quyền thay đổi tệp này"
+          }
+        }
+      }
+    },
+    "editor.notice.readOnlyTooLarge" : {
+      "comment" : "Editor header notice: the file opened read-only because it is large. %@ is the size limit, e.g. 2 MB.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read-only — larger than %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ đọc — lớn hơn %@"
+          }
+        }
+      }
+    },
+    "editor.notice.tooLarge" : {
+      "comment" : "Main area notice above Get Info when the file is too large to load. %@ is the size limit, e.g. 20 MB.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larger than %@ — not shown in the editor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lớn hơn %@ — không hiển thị trong trình soạn thảo"
+          }
+        }
+      }
+    },
+    "editor.window.title" : {
+      "comment" : "Window title while a file is open. %1$@ is the file name, %2$@ the project name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

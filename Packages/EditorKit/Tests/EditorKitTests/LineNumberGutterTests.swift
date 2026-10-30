@@ -8,6 +8,33 @@ struct LineNumberGutterTests {
         (1 ... count).map { "line \($0)" }.joined(separator: "\n")
     }
 
+    /// Pixels darker than this count as drawn text ("W" is a `type` token, purple, brightness ≈ 0.65; the
+    /// background is white).
+    private static let inkBrightness: CGFloat = 0.8
+
+    /// Regression: the gutter filled its whole dirty rect, which (views do not clip to bounds on macOS 14+) painted
+    /// the background over the text whenever the scroll view drew as a whole.
+    @Test func gutterDoesNotPaintOverTheText() throws {
+        let harness = EditorHarness(text: "WWWWWWWWWWWWWWWWWWWW\nWWWWWWWWWWWWWWWWWWWW")
+        defer { harness.close() }
+        harness.highlight()
+        let scrollView = harness.controller.scrollView
+        scrollView.layoutSubtreeIfNeeded()
+        let rep = try #require(scrollView.bitmapImageRepForCachingDisplay(in: scrollView.bounds))
+        scrollView.cacheDisplay(in: scrollView.bounds, to: rep)
+        let scale = CGFloat(rep.pixelsWide) / scrollView.bounds.width
+        let gutterEnd = Int((harness.controller.gutter.ruleThickness + 1) * scale)
+        var inkPixels = 0
+        for x in gutterEnd ..< min(rep.pixelsWide, gutterEnd + Int(200 * scale)) {
+            for y in 0 ..< min(rep.pixelsHigh, Int(40 * scale)) {
+                if let color = rep.colorAt(x: x, y: y), color.brightnessComponent < Self.inkBrightness {
+                    inkPixels += 1
+                }
+            }
+        }
+        #expect(inkPixels > 100, "text right of the gutter is drawn (\(inkPixels) ink pixels)")
+    }
+
     @Test func widthGrowsFromThreeToFiveDigits() {
         let small = EditorHarness(text: Self.lines(5))
         let threeDigits = EditorHarness(text: Self.lines(999))

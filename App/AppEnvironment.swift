@@ -25,6 +25,8 @@ final class AppEnvironment {
     let shellEnvironmentLoader: ShellEnvironmentLoader
     /// Logs the cold-launch time once, when the first window appears.
     let launchTimer: LaunchTimer
+    /// Asks before quitting while a window has unsaved changes (handed to the app delegate).
+    let terminationGuard: TerminationGuard
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -54,7 +56,7 @@ final class AppEnvironment {
             icons: FileIconStore(provider: services.fileIcons),
             restoresOpenProjects: !isUnderTest
         )
-        workspaces = WorkspaceRegistry(store: store, logger: logger) { project in
+        let registry = WorkspaceRegistry(store: store, logger: logger) { project in
             // Per window: its own pane sizes (read from the app-wide settings when created), tree, version control
             // panel and terminal tabs. Shared: the services, the settings store and the login-shell environment.
             WorkspaceViewModel(
@@ -68,6 +70,8 @@ final class AppEnvironment {
                 )
             )
         }
+        workspaces = registry
+        terminationGuard = TerminationGuard { registry.openWorkspaces }
     }
 
     /// Resolves the login-shell environment once. Called from every window's `.task` (the loader is single-flight,
@@ -116,6 +120,7 @@ final class AppEnvironment {
             lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
             watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
             fileInfo: FileManagerFileInfoProvider(),
+            textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
             fileIcons: WorkspaceFileIconProvider(),
             settings: store,
             fileActions: FileActionServices(

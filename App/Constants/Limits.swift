@@ -1,3 +1,5 @@
+import CoreKit
+
 /// Every count and size limit used by the app.
 enum Limits {
     /// Number of entries kept in the recent projects list; the oldest is dropped beyond this.
@@ -9,4 +11,14 @@ enum Limits {
     /// Real file icons kept per workspace (`FileIconStore`). Regular files are cached by type, so a few dozen entries
     /// cover most projects; the rest of the room is for packages, which are cached by path.
     static let fileIconCacheSize = 256
+    /// Files larger than this (bytes) open read-only and without syntax highlighting (CLAUDE.md §7): 2 MiB keeps
+    /// highlighting and typing fast.
+    static let maxEditableFileSize: Int64 = 2 * 1024 * 1024
+    /// Files larger than this (bytes) are not loaded into the editor at all (Get Info with a notice): 20 MiB caps the
+    /// memory of read-only viewing.
+    static let maxLoadableFileSize: Int64 = 20 * 1024 * 1024
+    /// Characters of a file's start searched for its first line (the shebang used to detect the language).
+    static let editorFirstLineScanLength = 512
+    /// The editor's size limits, as the text file service takes them.
+    static let textFiles = TextFileLimits(maxEditableSize: maxEditableFileSize, maxLoadableSize: maxLoadableFileSize)
 }

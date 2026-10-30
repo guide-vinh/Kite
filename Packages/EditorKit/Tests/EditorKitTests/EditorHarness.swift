@@ -89,6 +89,12 @@ final class EditorHarness {
         textView.insertText(text, replacementRange: textView.selectedRange())
     }
 
+    /// Ends the current undo group, as the end of an event-loop cycle does after a key press (the undo manager
+    /// groups by event; without a turn of the run loop every edit of a test would be one undo step).
+    func finishEvent() {
+        RunLoop.main.run(mode: .default, before: Date())
+    }
+
     func close() {
         controller.detach()
         window.close()

@@ -48,4 +48,14 @@ enum SymbolName {
     static let openFolder = "folder"
     /// The warning badge on a missing recent project's folder icon.
     static let missingMarker = "exclamationmark.triangle"
+    /// The editor header's Info button (Get Info popover).
+    static let editorInfo = "info.circle"
+    /// The editor header's read-only marker.
+    static let readOnly = "lock"
+    /// The editor header's "deleted on disk" marker.
+    static let deletedOnDisk = "trash"
+    /// The "This file changed on disk" banner.
+    static let changedOnDisk = "arrow.triangle.2.circlepath"
+    /// The notice of a file the editor does not show (binary, too large, not found).
+    static let editorUnavailable = "doc.text.magnifyingglass"
 }

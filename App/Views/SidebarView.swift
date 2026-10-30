@@ -20,7 +20,9 @@ struct SidebarView: View {
                     viewModel: viewModel.tree, selection: selection, icons: viewModel.icons, actions: viewModel.actions
                 )
             case .changes:
-                GitPanelView(viewModel: viewModel.git, icons: viewModel.icons, actions: viewModel.actions)
+                GitPanelView(
+                    viewModel: viewModel.git, icons: viewModel.icons, actions: viewModel.actions, selection: selection
+                )
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -6,6 +6,8 @@ struct WorkspaceServices: Sendable {
     let lister: any DirectoryListing
     let watcher: any FileWatcher
     let fileInfo: any FileInfoProviding
+    /// Loads and saves the files opened in the editor; also reads their fingerprints for external changes.
+    let textFiles: any TextFileServicing
     /// Real file icons for the tree, the change rows and the Get Info block.
     let fileIcons: any FileIconProviding
     let settings: any SettingsStore

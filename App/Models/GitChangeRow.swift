@@ -26,6 +26,12 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
         path
     }
 
+    /// The file's location: the repository root plus the row's path (for a rename, the new path). Selecting the row
+    /// opens this URL in the main area.
+    func url(in repositoryRoot: URL) -> URL {
+        repositoryRoot.appending(path: path, directoryHint: .notDirectory)
+    }
+
     init(change: GitFileChange, section: GitSectionKind) {
         path = change.path
         status = GitChangeStatus(change: change, section: section)

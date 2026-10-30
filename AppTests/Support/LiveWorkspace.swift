@@ -19,6 +19,7 @@ struct LiveWorkspace {
             lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
             watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
             fileInfo: FileManagerFileInfoProvider(),
+            textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
             fileIcons: FakeFileIconProvider(),
             settings: store,
             fileActions: FileActionServices(
