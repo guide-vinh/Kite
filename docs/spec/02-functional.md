@@ -21,10 +21,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Shell environment | `ENV` | 6 |
 | Settings | `SET` | 18 |
 | Themes and appearance | `THEME` | 5 |
+| Search | `SEARCH` | 8 |
 | Keyboard shortcuts | `KEY` | 7 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **132** |
+| **Total** | | **140** |
 
 ---
 
@@ -1021,14 +1022,19 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** Kite shall start each terminal session with the user's resolved login shell, as a login shell
   (argv[0] prefixed with `-`), with the resolved login-shell environment, in the project root.
 - **Rationale:** PROMPT: "starts in the project root using the resolved shell + environment"; `CLAUDE.md §4`.
-- **Acceptance:** (1) The shell's `pwd` is the project root. (2) The environment reaches the shell. (3) `command -v
-  node`, `command -v claude`, `git --version` and `pwd -P` in a real session match `$SHELL -l -i -c` for the same
-  folder.
+- **Acceptance:** (1) The shell's `pwd` is the project root. (2) The environment reaches the shell. (3) A `PATH`
+  entry that the login shell's rc file adds (a marker tool in a temp `HOME`) is in the captured environment and
+  reaches a real in-app session: `command -v <marker tool>` there matches `$SHELL -l -i -c`, even after the rc file
+  is emptied, and `pwd -P` is the project folder.
+- **Manual check (not automated):** on the user's machine, `which claude`, `which node` and `git --version` in a Kite
+  terminal match the user's own Terminal.
 - **Source:** PROMPT "Scope — IN" 5 and "Acceptance criteria"; `CLAUDE.md §4`; DECISIONS 2026-10-29 "Step 7c".
 - **Verification hint:** `SwiftTermSessionProcessTests.swift::workingDirectoryAndEnvironmentReachTheShell`;
   `TerminalTabsViewModelTests.swift::configurationUsesProjectRootAndFontFromSettings`;
-  `TerminalEnvironmentMatchTests.swift::inAppTerminalMatchesLoginShell`. Note: that test passes when a tool is
-  missing on both sides. That `claude` actually runs interactively: manual (pending).
+  `TerminalEnvironmentMatchTests.swift::inAppTerminalMatchesLoginShell` (machine-independent since 2026-10-30: a
+  temp HOME whose rc files put a marker tool on PATH; the in-app session resolves it like `$SHELL -l -i -c` and starts
+  in the project folder). That `node`, `claude` and `git` resolve on the user's own machine, and that `claude` runs
+  interactively: manual (pending).
 
 ### FR-TERM-02 · Terminal environment variables
 - **Statement:** Kite shall pass the captured variables unchanged, and add `TERM=xterm-256color` and
@@ -1080,6 +1086,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   view has keyboard focus and a tab exists; otherwise it closes the window (system Close). With no window it is
   disabled. Each tab also has a close button. Closing a tab terminates its session, and a selected tab passes the
   selection to its neighbour. Closing the last tab shows the "No Terminal Tabs" state with a way to open one.
+  Before ending a session whose foreground process is not its idle shell (e.g. `claude`, `npm run dev`), Kite asks
+  "Do you want to terminate running processes in this tab / this window / all windows?" (Terminate / Cancel) when
+  closing a tab (× or ⌘W), closing a project window, or quitting; an idle shell (or a tab without a running shell)
+  closes at once. Window close and quit ask one terminal question listing the busy tabs (quit: of all windows), then
+  the unsaved-changes questions (FR-EDIT); Cancel at the terminal question stops the close or quit.
 - **Rationale:** PROMPT: "close ⌘W when terminal focused"; DECISIONS 2026-10-29 "Step 7c" (⌘W clash with the
   system Close). With one window per project (ADR 0023), the item acts on the key window: its terminal tabs
   (`\.terminalTabs` is published per project window), else it closes that window, which ends that window's terminal
@@ -1087,11 +1098,22 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** (1) The router gives close tab / close window / none as stated. (2) Exactly one ⌘W item. (3)
   Closing calls `terminate()` once. (4) The neighbour is selected; closing an unselected tab keeps the selection.
   (5) After the last tab closes, a new tab can be opened. (6) The route is evaluated again at click time.
-- **Source:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c terminal UI accepted".
+  (7) An idle tab closes without a question; an exited tab closes without probing; a busy tab asks with its process
+  names, Cancel keeps tab and session, Terminate closes and terminates once (× and ⌘W alike). (8) A window with idle
+  tabs only closes without a question; a busy window asks once, listing only the busy tabs; busy and dirty asks the
+  terminal question first, then the unsaved one, and Cancel at the first skips the second. (9) Quit with nothing
+  dirty and no running session terminates at once; busy tabs in several windows give ONE question; Cancel cancels
+  the quit. (10) The foreground process is detected without shell-outs and off the main thread.
+- **Source:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c terminal UI accepted"; DECISIONS 2026-10-30
+  "User decisions on step-17 open items" (F10c); ADR 0018 amendment "confirm before ending running processes".
 - **Verification hint:** `CloseCommandRouterTests.swift::focusedTerminalWithTabsClosesTab`, `::unfocusedTerminalClosesWindow`,
   `::noTabsClosesWindow`, `::noWindowRoutesToNone`; `TerminalMenuTests.swift::exactlyOneCommandWItem`;
   `TerminalTabsViewModelTests.swift::closeTerminatesOnceAndSelectsNeighbour`, `::closingUnselectedTabKeepsSelection`,
-  `::closingLastTabLeavesNoTabsAndAllowsNewTab`. Live ⌘W focus routing and the live menu label: manual (pending).
+  `::closingLastTabLeavesNoTabsAndAllowsNewTab`; `TerminalTabCloseConfirmationTests.swift` (all);
+  `TerminalWindowCloseConfirmationTests.swift` (all); `TerminalTerminationPrompterTests.swift`,
+  `TerminalTerminationPromptTests.swift`, `TerminalLocalizationTests.swift::terminationDialogKeysHaveEnglishAndVietnamese`;
+  TerminalKit `ForegroundActivityTests.swift`, `LibprocForegroundProcessInspectorTests.swift`. Live ⌘W focus
+  routing, the live menu label and the live dialog: manual (pending).
 
 ### FR-TERM-07 · Keyboard focus
 - **Statement:** Kite shall make the terminal view first responder when its tab is selected or appears, and track
@@ -1473,6 +1495,107 @@ also sets). The pane sizes are still set by dragging only.
 
 ---
 
+## SEARCH — Quick Open and Find in Files
+
+Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); step 19, ADR 0027. Services: CoreKit
+`FileIndexing`, `ProjectFileEnumerating`, `ContentSearching` (report 19 rounds A–A2); App: report 19 round B.
+
+### FR-SEARCH-01 · Quick Open finds files and folders by fuzzy name
+- **Statement:** ⌘P (File > Open Quickly…) shall show a card at the top centre of the project window. Typing ranks the
+  project's files and folders by fuzzy match on their relative path (contiguous runs, word starts and basename matches
+  score higher); each row shows the real icon, the name and its folder with the matched characters highlighted.
+  Each query change cancels the previous search; the first row is selected. An empty query lists the open editor
+  tabs (strip order). "Indexing…" shows until the index is built, "No matches" for a query that found nothing.
+- **Rationale:** User scope 2026-10-30.
+- **Acceptance:** (1) Rows with highlights split between folder and name. (2) A stale search never replaces a newer
+  one's rows. (3) Empty query → open tabs. (4) Indexing / No matches states.
+- **Source:** `App/ViewModels/QuickOpenViewModel.swift`, `App/Models/QuickOpenRow.swift`, `App/Views/QuickOpenOverlay.swift`.
+- **Verification hint:** `QuickOpenViewModelTests.swift::queryShowsRowsWithHighlightsAndSelectsTheFirst`,
+  `::staleSearchResultsAreDropped`, `::emptyQueryShowsTheOpenTabsOrNothing`,
+  `::indexingThenNoMatchesThenResultsAfterTheIndexChanges`; `SearchPresentationTests.swift::quickOpenRowSplitsHighlightsBetweenFolderAndName`;
+  render `s-quickopen-{light,dark}.png`.
+
+### FR-SEARCH-02 · Quick Open keyboard and confirm
+- **Statement:** ↑/↓ move the selection (clamped), Return opens a file like a tree click and reveals a folder in the
+  tree (Files tab, parents expanded, row selected), Esc or a click outside dismisses.
+- **Rationale:** User scope 2026-10-30.
+- **Acceptance:** As stated.
+- **Source:** `App/Views/QuickOpenField.swift`, `App/ViewModels/WorkspaceViewModel+Search.swift`.
+- **Verification hint:** `QuickOpenViewModelTests.swift::arrowsClampAtTheEndsAndANewQueryResetsTheSelection`,
+  `::returnOnAFileOpensItAndDismisses`, `::returnOnAFolderRevealsIt`, `::escapeDismissesWithoutOpening`,
+  `::fieldCommandsMoveConfirmAndDismiss`; `WorkspaceSearchTests.swift::quickOpenFileOpensLikeATreeClickAndFolderRevealsInTheTree`.
+  Not live-checked: keys and click-outside in a real window.
+
+### FR-SEARCH-03 · Quick Open index lifecycle
+- **Statement:** Each workspace owns one index, installed after the tree's first listing (git `ls-files` source when
+  git is available), built in a `.utility` task with the tree's hidden / .gitignore toggles, rebuilt when a toggle
+  changes, and updated by every file system event. Failures show in the error banner.
+- **Rationale:** Brief 19 design choice; CLAUDE.md §7 (no main-thread work, launch < 1 s).
+- **Acceptance:** As stated; `make perf-launch` < 1 s.
+- **Source:** `App/ViewModels/ProjectIndexController.swift`, `WorkspaceViewModel+Search.swift`, `App/AppEnvironment.swift`.
+- **Verification hint:** `WorkspaceSearchTests.swift::indexIsBuiltAfterTheFirstListingWithTheTreeToggles`,
+  `::fileEventsAreForwardedToTheIndex`, `::toggleChangeRebuildsWithTheNewOptions`, `::rebuildFailureShowsInTheBanner`;
+  `make perf-launch` (report 19 round B).
+
+### FR-SEARCH-04 · Find in Files query and options
+- **Statement:** ⇧⌘F (Edit > Find in Files…) shall show the sidebar's Search segment and focus its query field. The
+  query is searched with Match Case, Match Whole Word and Use Regular Expression toggles and optional comma-separated
+  include / exclude globs; typing is debounced (`Timing.findInFilesDebounce`), each change cancels the previous search,
+  Return searches at once. Ignored and hidden files follow the tree's toggles.
+- **Rationale:** User scope 2026-10-30.
+- **Acceptance:** As stated.
+- **Source:** `App/ViewModels/FindInFilesViewModel.swift`, `App/Views/FindInFilesView.swift`, `FindQueryBar.swift`.
+- **Verification hint:** `FindInFilesViewModelTests.swift::typingIsDebouncedIntoOneSearch`,
+  `::aNewChangeCancelsTheRunningSearch`, `::optionsAndScopeAreMappedToTheQuery`, `::returnSearchesWithoutWaitingForTheDebounce`;
+  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandShowsTheSearchSegmentAndRequestsFocus`.
+
+### FR-SEARCH-05 · Find in Files searcher
+- **Statement:** Inside a git repository Find in Files shall use `git grep` (machine-readable flags, CLAUDE.md §5
+  environment); in a plain folder a FileManager walk (byte limit per file, binaries skipped). An invalid regular
+  expression shows under the field; other failures show in the error banner.
+- **Rationale:** Brief 19; CLAUDE.md §5.
+- **Acceptance:** As stated.
+- **Source:** `Packages/GitKit/Sources/GitKit/GitGrepContentSearcher.swift`,
+  `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerContentSearcher.swift`, `WorkspaceViewModel+Search.swift`.
+- **Verification hint:** `WorkspaceSearchTests.swift::findUsesGitGrepInARepositoryAndTheWalkOtherwise`;
+  `FindInFilesViewModelTests.swift::invalidPatternShowsInlineAndOtherErrorsGoToTheBanner`; the GitKit / FileSystemKit
+  searcher tests of report 19 round A.
+
+### FR-SEARCH-06 · Grouped results and caps
+- **Statement:** Results shall be grouped by file (header: icon, name, folder, count; rows: line number and the line's
+  snippet with every match highlighted, long lines cut around the first match). At most
+  `Limits.findInFilesResultLimit` lines are kept with a "Showing first N results" notice; a file that reached the
+  searcher's per-file cap says "First N matches in this file".
+- **Rationale:** Brief 19.
+- **Acceptance:** As stated.
+- **Source:** `App/Models/FindResultGroup.swift`, `SearchSnippet.swift`, `App/Views/FindResultsList.swift`;
+  `ContentSearchResult.cappedFiles` (CoreKit).
+- **Verification hint:** `FindInFilesViewModelTests.swift::resultsAreGroupedWithTheCapNoticeAndTruncation`;
+  `SearchPresentationTests.swift::resultsAreGroupedByFileInOrderWithTheirCap`, `::snippetCutsALongLineAroundTheFirstMatch`;
+  `SearchSupportTests.swift::collectorReportsFilesThatReachThePerFileLimit`;
+  `GitGrepContentSearcherTests.swift::filesThatReachTheMaxCountAreReportedAsCapped`; render `s-find-{light,dark}.png`.
+
+### FR-SEARCH-07 · Open a result at its match
+- **Statement:** A click on a result line shall open its file (like a tree click) with the line's first match
+  selected; UTF-16 positions from the searchers are converted to characters.
+- **Rationale:** Brief 19; one open entry point (`WorkspaceViewModel.open(url:line:column:length:)`, FR-EDIT-21).
+- **Acceptance:** As stated, including emoji / combining marks before the match.
+- **Source:** `App/Models/CharacterColumn.swift`, `FindInFilesViewModel.open(_:)`.
+- **Verification hint:** `CharacterColumnTests.swift` (all); `FindInFilesViewModelTests.swift::clickOpensAtTheFirstMatchInCharacters`;
+  `WorkspaceSearchTests.swift::findClickOpensTheFileAtTheConvertedLocation`.
+
+### FR-SEARCH-08 · ⌘P and ⇧⌘F
+- **Statement:** ⌘P (Open Quickly…, replacing SwiftUI's Print… so one ⌘P exists, File menu) and ⇧⌘F (Find in Files…,
+  Edit menu) are in `ShortcutRegistry`, enabled only in a project window, and never reach the terminal's shell.
+- **Rationale:** Brief 19.
+- **Acceptance:** As stated; strings EN + VI.
+- **Source:** `App/Commands/SearchCommands.swift`, `App/Shortcuts/ShortcutRegistry.swift`, `App/Resources/Search.xcstrings`.
+- **Verification hint:** `ShortcutRegistryTests.swift::searchShortcutsAreUnique`; `SearchMenuTests.swift` (both);
+  `TerminalMenuKeyEquivalentTests.swift::terminalViewDeclinesMenuKeyEquivalents`; `SearchLocalizationTests.swift` (all).
+  Not live-checked: the keys typed in a real window.
+
+---
+
 ## KEY — Keyboard shortcuts
 
 All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from code):
@@ -1490,6 +1613,8 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from
 | `selectPreviousTab` | `[` | command, shift | Window > Show Previous Tab (same enablement) | FR-KEY-08 |
 | `selectNextTabAlternate` | Tab | control | none (handled by the focused editor only) | FR-KEY-08 |
 | `selectPreviousTabAlternate` | Tab | control, shift | none (handled by the focused editor only) | FR-KEY-08 |
+| `quickOpen` | `p` | command | File > Open Quickly… (replaces Page Setup… / Print…) | FR-SEARCH-08 |
+| `findInFiles` | `f` | command, shift | Edit > Find in Files… | FR-SEARCH-08 |
 
 ### FR-KEY-01 · One registry, no conflicts
 - **Statement:** Kite shall define every keyboard shortcut only in `ShortcutRegistry`. Menus and views read them

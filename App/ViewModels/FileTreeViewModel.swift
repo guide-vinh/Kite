@@ -21,6 +21,9 @@ final class FileTreeViewModel {
     private(set) var isRootLoaded = false
 
     let root: URL
+    /// Called when "Show hidden files" or "Respect .gitignore" changes (the workspace rebuilds the Quick Open index
+    /// and repeats a Find in Files search with the new scope).
+    @ObservationIgnored var onOptionsChange: (@MainActor () -> Void)?
     @ObservationIgnored private let rootKey: DirectoryKey
     @ObservationIgnored private var loaded: [DirectoryKey: LoadedDirectory] = [:]
     @ObservationIgnored private var expanded: Set<DirectoryKey> = []
@@ -82,6 +85,7 @@ final class FileTreeViewModel {
         guard value != showHiddenFiles else { return }
         showHiddenFiles = value
         store.set(value, for: AppSettings.showHiddenFiles)
+        onOptionsChange?()
         await reloadForChangedOptions()
     }
 
@@ -90,6 +94,7 @@ final class FileTreeViewModel {
         guard value != respectGitignore else { return }
         respectGitignore = value
         store.set(value, for: AppSettings.respectGitignore)
+        onOptionsChange?()
         await reloadForChangedOptions()
     }
 

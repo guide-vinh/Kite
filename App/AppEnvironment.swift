@@ -60,7 +60,9 @@ final class AppEnvironment {
         let services = Self.workspaceServices(
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
         )
-        let sessionProvider = SwiftTermSessionProvider(loggerFactory: loggerFactory)
+        let sessionProvider = SwiftTermSessionProvider(
+            loggerFactory: loggerFactory, foregroundInspector: LibprocForegroundProcessInspector()
+        )
         self.appName = appName
         projectPicker = Self.projectPicker(
             store: store, appName: appName, services: services, restoresOpenProjects: !isUnderTest, logger: logger
@@ -176,17 +178,45 @@ final class AppEnvironment {
                 opener: WorkspaceDefaultAppOpener(),
                 pasteboard: GeneralPasteboardWriter()
             ),
+            search: searchServices(loggerFactory: loggerFactory),
             makeGitServices: { environment in
-                GitServices(
-                    status: CLIGitService(
-                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
-                    ),
-                    ignore: CLIIgnoreChecker(
-                        runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
-                    )
-                )
+                gitServices(runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory)
             },
             logger: logger
+        )
+    }
+
+    /// Find in Files outside a repository and the Quick Open index (git source when available, else the walk).
+    private static func searchServices(loggerFactory: LoggerFactory) -> SearchServices {
+        let walk = FileManagerProjectEnumerator(loggerFactory: loggerFactory)
+        return SearchServices(
+            folderSearch: FileManagerContentSearcher(loggerFactory: loggerFactory),
+            makeFileIndex: { gitEnumerator in
+                ProjectFileIndex(gitEnumerator: gitEnumerator, walkEnumerator: walk, loggerFactory: loggerFactory)
+            }
+        )
+    }
+
+    /// `nonisolated`: called from the `@Sendable` factory once the shell environment is ready.
+    private nonisolated static func gitServices(
+        runner: FoundationProcessRunner,
+        locator: PathExecutableLocator,
+        environment: ShellEnvironment,
+        loggerFactory: LoggerFactory
+    ) -> GitServices {
+        GitServices(
+            status: CLIGitService(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            ignore: CLIIgnoreChecker(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            contentSearch: GitGrepContentSearcher(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            fileEnumerator: GitLsFilesEnumerator(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            )
         )
     }
 

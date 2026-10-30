@@ -1,0 +1,39 @@
+import SwiftUI
+
+/// A file's header in the Find in Files results: its real icon, name, folder (secondary, head-truncated) and the
+/// number of matching lines. VoiceOver reads "<path>, matches: n".
+struct FindResultFileHeader: View {
+    let group: FindResultGroup
+    let icons: FileIconStore
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        HStack(spacing: Layout.rowInnerSpacing) {
+            FileIconView(
+                source: .icon(FileIconSource.fileType(ofName: group.name)), size: Layout.mediumIconSize, store: icons
+            )
+            Text(verbatim: group.name)
+                .font(Typography.body.weight(.medium))
+                .foregroundStyle(palette.label)
+                .lineLimit(1)
+                .layoutPriority(1)
+            if !group.folder.isEmpty {
+                Text(verbatim: group.folder)
+                    .font(Typography.callout)
+                    .foregroundStyle(palette.secondaryLabel)
+                    .lineLimit(1)
+                    .truncationMode(.head)
+            }
+            Spacer(minLength: Layout.spacingXSmall)
+            Text(verbatim: CountFormatting.text(group.matches.count))
+                .font(Typography.sectionCount)
+                .foregroundStyle(palette.secondaryLabel)
+        }
+        .padding(.horizontal, Layout.spacingLarge)
+        .frame(height: Layout.findFileRowHeight)
+        .help(Text(verbatim: group.relativePath))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: SearchText.fileLabel(path: group.relativePath, count: group.matches.count)))
+        .accessibilityAddTraits(.isHeader)
+    }
+}

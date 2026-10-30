@@ -37,4 +37,16 @@ enum Limits {
     static let themeGridColumns = 3
     /// Most decimals shown for the terminal font size in Settings (the stepper moves in half points).
     static let terminalFontSizeFractionDigits = 1
+
+    // MARK: Search
+
+    /// Quick Open rows shown (and results asked from the index) per query: Xcode's Open Quickly shows a similar
+    /// screenful; more would only scroll past results the next keystroke reorders anyway.
+    static let quickOpenMaxRows = 50
+    /// Matching lines Find in Files keeps per search; beyond it the sidebar shows "Showing first N results".
+    static let findInFilesResultLimit = 2000
+    /// Characters of a long result line kept before its first match (the rest of the head is replaced by "…").
+    static let findSnippetLeadingCharacters = 24
+    /// Characters of a result line shown at most (the tail beyond it is cut).
+    static let findSnippetMaxCharacters = 160
 }

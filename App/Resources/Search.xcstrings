@@ -1,0 +1,546 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "find.exclude.label" : {
+      "comment" : "VoiceOver label of the exclude field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files to exclude"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp cần loại trừ"
+          }
+        }
+      }
+    },
+    "find.exclude.placeholder" : {
+      "comment" : "Placeholder of the exclude field (comma-separated patterns).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exclude, e.g. *.min.js"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loại trừ, vd. *.min.js"
+          }
+        }
+      }
+    },
+    "find.field.label" : {
+      "comment" : "VoiceOver label of the Find in Files query field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in Files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm trong các tệp"
+          }
+        }
+      }
+    },
+    "find.file.label" : {
+      "comment" : "VoiceOver label of a result file header. %1$@ path, %2$@ number of matching lines.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, matches: %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, số kết quả: %2$@"
+          }
+        }
+      }
+    },
+    "find.fileCapped" : {
+      "comment" : "Under a file whose matches were capped. %@ is the number of matches shown for it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First %@ matches in this file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kết quả đầu tiên trong tệp này"
+          }
+        }
+      }
+    },
+    "find.filters" : {
+      "comment" : "Disclosure button showing the include / exclude fields.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files to include or exclude"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp cần bao gồm hoặc loại trừ"
+          }
+        }
+      }
+    },
+    "find.filters.collapsed" : {
+      "comment" : "VoiceOver value of the include / exclude disclosure when closed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapsed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang thu gọn"
+          }
+        }
+      }
+    },
+    "find.filters.expanded" : {
+      "comment" : "VoiceOver value of the include / exclude disclosure when open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expanded"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang mở"
+          }
+        }
+      }
+    },
+    "find.include.label" : {
+      "comment" : "VoiceOver label of the include field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files to include"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp cần bao gồm"
+          }
+        }
+      }
+    },
+    "find.include.placeholder" : {
+      "comment" : "Placeholder of the include field (comma-separated patterns).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include, e.g. *.swift, docs/*"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bao gồm, vd. *.swift, docs/*"
+          }
+        }
+      }
+    },
+    "find.noResults" : {
+      "comment" : "Find in Files found nothing for the query.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có kết quả"
+          }
+        }
+      }
+    },
+    "find.option.matchCase" : {
+      "comment" : "Find in Files option toggle: tooltip and VoiceOver label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match Case"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phân biệt chữ hoa/thường"
+          }
+        }
+      }
+    },
+    "find.option.off" : {
+      "comment" : "VoiceOver value of a Find in Files option toggle that is off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt"
+          }
+        }
+      }
+    },
+    "find.option.on" : {
+      "comment" : "VoiceOver value of a Find in Files option toggle that is on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật"
+          }
+        }
+      }
+    },
+    "find.option.regex" : {
+      "comment" : "Find in Files option toggle: tooltip and VoiceOver label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Regular Expression"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng biểu thức chính quy"
+          }
+        }
+      }
+    },
+    "find.option.wholeWord" : {
+      "comment" : "Find in Files option toggle: tooltip and VoiceOver label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match Whole Word"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khớp nguyên từ"
+          }
+        }
+      }
+    },
+    "find.placeholder" : {
+      "comment" : "Placeholder of the Find in Files query field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm kiếm"
+          }
+        }
+      }
+    },
+    "find.row.label" : {
+      "comment" : "VoiceOver label of a result line. %1$@ line number, %2$@ the line's text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line %1$@: %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dòng %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "find.searching" : {
+      "comment" : "Find in Files while a search runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tìm…"
+          }
+        }
+      }
+    },
+    "find.truncated" : {
+      "comment" : "Above a capped result list. %@ is the number of results shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing first %@ results"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang hiển thị %@ kết quả đầu tiên"
+          }
+        }
+      }
+    },
+    "quickOpen.accessibility.field" : {
+      "comment" : "VoiceOver label of the Quick Open card and its field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Quickly"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở nhanh"
+          }
+        }
+      }
+    },
+    "quickOpen.indexing" : {
+      "comment" : "Quick Open while the project's file list is being built.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indexing…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang lập chỉ mục…"
+          }
+        }
+      }
+    },
+    "quickOpen.noMatches" : {
+      "comment" : "Quick Open when no file or folder matches the query.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matches"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có kết quả phù hợp"
+          }
+        }
+      }
+    },
+    "quickOpen.placeholder" : {
+      "comment" : "Placeholder of the Quick Open field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Quickly — file or folder name"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở nhanh — tên tệp hoặc thư mục"
+          }
+        }
+      }
+    },
+    "quickOpen.row.file" : {
+      "comment" : "VoiceOver label of a Quick Open file row. %1$@ file name, %2$@ its folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, in %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, trong %2$@"
+          }
+        }
+      }
+    },
+    "quickOpen.row.folder" : {
+      "comment" : "VoiceOver label of a Quick Open folder row. %1$@ folder name, %2$@ its parent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, folder, in %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, thư mục, trong %2$@"
+          }
+        }
+      }
+    },
+    "quickOpen.row.rootFolder" : {
+      "comment" : "VoiceOver label of a Quick Open row for a folder at the project root. %@ name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, thư mục"
+          }
+        }
+      }
+    },
+    "search.menu.findInFiles" : {
+      "comment" : "Edit menu item (⇧⌘F): shows the sidebar's Search segment.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in Files…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm trong các tệp…"
+          }
+        }
+      }
+    },
+    "search.menu.openQuickly" : {
+      "comment" : "File menu item (⌘P): shows the Quick Open card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Quickly…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở nhanh…"
+          }
+        }
+      }
+    },
+    "search.tab" : {
+      "comment" : "Sidebar segment (magnifying glass) showing Find in Files; tooltip and VoiceOver label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm kiếm"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

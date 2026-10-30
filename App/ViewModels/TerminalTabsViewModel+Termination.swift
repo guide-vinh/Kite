@@ -1,0 +1,66 @@
+import CoreKit
+import Foundation
+
+/// Asking before ending sessions that run something other than their idle shell (like Terminal.app).
+///
+/// Tabs without a running shell (failed or exited) close without probing. A running tab's session is probed
+/// (`foregroundActivity()`, off the main actor); only a `.running` answer asks Terminate / Cancel.
+extension TerminalTabsViewModel {
+    /// `true` while any tab has a live shell (it may be idle; `busyTabs()` tells).
+    var hasRunningSessions: Bool {
+        tabs.contains(where: \.isRunning)
+    }
+
+    /// The running tabs (all, or those in `ids`) whose foreground process is not their idle shell, in tab order.
+    func busyTabs(_ ids: [UUID]? = nil) async -> [TerminalBusyTab] {
+        let candidates = tabs.filter { tab in
+            tab.isRunning && (ids?.contains(tab.id) ?? true)
+        }
+        var busy: [TerminalBusyTab] = []
+        for tab in candidates {
+            guard let session = tab.session,
+                  case let .running(names) = await session.foregroundActivity()
+            else {
+                continue
+            }
+            busy.append(TerminalBusyTab(tabID: tab.id, title: tab.title, processNames: names))
+        }
+        return busy
+    }
+
+    /// × on a tab (and ⌘W through `requestCloseSelectedTab`): closes it at once when nothing but the idle shell runs
+    /// in it; otherwise asks first and closes only on Terminate. Works for any tab id. Returns the task (awaited by
+    /// tests); a tab without a running shell is closed before this returns.
+    @discardableResult
+    func requestCloseTab(id: UUID) -> Task<Void, Never> {
+        guard let tab = tabs.first(where: { $0.id == id }), tab.isRunning else {
+            closeTab(id: id)
+            return Task {}
+        }
+        return Task { [weak self] in
+            guard let self, await confirmTermination(scope: .tab, ids: [id]) else {
+                return
+            }
+            closeTab(id: id)
+        }
+    }
+
+    /// ⌘W while the terminal has focus; `nil` when no tab is selected.
+    @discardableResult
+    func requestCloseSelectedTab() -> Task<Void, Never>? {
+        guard let selectedTabID else {
+            return nil
+        }
+        return requestCloseTab(id: selectedTabID)
+    }
+
+    /// Probes the tabs (all, or those in `ids`) and, when any is busy, asks Terminate / Cancel in this window.
+    /// Returns whether closing may go on (`true` when nothing is busy).
+    func confirmTermination(scope: TerminalTerminationPrompt.Scope, ids: [UUID]? = nil) async -> Bool {
+        let busy = await busyTabs(ids)
+        guard !busy.isEmpty else {
+            return true
+        }
+        return await terminationPrompter.ask(TerminalTerminationPrompt(scope: scope, entries: busy))
+    }
+}

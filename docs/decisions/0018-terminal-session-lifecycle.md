@@ -1,5 +1,6 @@
 # 0018 — Terminal session lifecycle and ⌘W / ⌘T focus routing
-- **Status:** Accepted (amended 2026-10-30 by [0023](0023-multi-window-per-project.md), see "Amendment" below)
+- **Status:** Accepted (amended 2026-10-30 by [0023](0023-multi-window-per-project.md), and on 2026-10-30 to confirm
+  before ending running processes; see the "Amendment" sections below)
 - **Date:** 2026-10-29
 
 ## Amendment 2026-10-30 — one window per project (ADR 0023)
@@ -18,6 +19,30 @@ This amendment overrides the parts of the decision below that assume a single wi
   superseded.
 - The negative consequence "Sessions of a closed window keep running until another project opens or the app quits"
   no longer applies; the positive "A closed window does not lose running terminal work" no longer applies either.
+
+## Amendment 2026-10-30 — confirm before ending running processes
+Like Terminal.app, Kite asks "Do you want to terminate running processes …?" (Terminate / Cancel) before it ends a
+session whose foreground process is something other than its idle login shell. Idle shells close without asking.
+- **Detection (TerminalKit):** `SwiftTermSession.foregroundActivity()` reads the shell pid and the pty master
+  (`LocalProcess.childfd`) on the main actor and duplicates the descriptor there (`F_DUPFD_CLOEXEC`), so a later
+  `terminate()` cannot make the probe read a reused descriptor number. `LibprocForegroundProcessInspector` (behind
+  CoreKit's `ForegroundProcessInspecting`, injected through `SwiftTermSessionProvider` by `AppEnvironment`) runs
+  `@concurrent`, off the main actor, and always closes the duplicate: `tcgetpgrp` equal to the shell pid (or `-1`)
+  is `.idle`; another group is `.running` with its processes named by libproc (`proc_listpids(PROC_PGRP_ONLY)`,
+  `proc_pidpath` last component, else `proc_name`; the group leader when the list cannot be read). No shell-outs.
+  Not started, exited or terminating sessions are `.idle`. Process names are never logged.
+- **Where it asks (App):** × on a tab and ⌘W (`requestCloseTab(id:)` / `requestCloseSelectedTab()`), closing a
+  project window (`WorkspaceViewModel.shouldCloseWindow`), quitting (`TerminationGuard`). Tabs without a running
+  shell close without probing. `closeTab(id:)` stays the unconditional primitive. The question is a
+  `TerminalTerminationPrompter` per window (same contract as `UnsavedChangesPrompter`), shown by
+  `TerminalTerminationDialog` on a different view than the unsaved-changes dialog.
+- **Sequence, not combined:** window close and quit ask the terminal question first, then the existing
+  unsaved-changes questions; Cancel at the terminal question stops everything. Quit shows ONE terminal question
+  listing the busy tabs of all windows (`<project> — <tab>: names`), in the first open window that has a busy tab.
+  Reason: the terminal question is Terminate / Cancel for many tabs at once, the save question is Save / Don't Save /
+  Cancel per document; merging them would change the accepted editor flow.
+- **Known limitation:** `exec program` replaces the shell in place (same pid and process group), so it reads as idle
+  and closes without asking.
 
 ## Context
 - A terminal session owns a child shell. It must never be left as a zombie, and ending it must not block the main

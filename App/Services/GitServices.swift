@@ -4,4 +4,8 @@ import CoreKit
 struct GitServices: Sendable {
     let status: any GitService
     let ignore: any IgnoreChecking
+    /// Find in Files inside a repository (`git grep`).
+    let contentSearch: any ContentSearching
+    /// The Quick Open index's source inside a repository with the .gitignore toggle on (`git ls-files`).
+    let fileEnumerator: any ProjectFileEnumerating
 }
