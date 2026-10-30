@@ -60,7 +60,7 @@ struct TerminalCommands: Commands {
     private func performClose() {
         switch route {
         case .closeTab:
-            terminal?.closeSelectedTab()
+            terminal?.requestCloseSelectedTab()
         case .closeWindow:
             NSApp.sendAction(#selector(NSWindow.performClose(_:)), to: nil, from: nil)
         case .none:

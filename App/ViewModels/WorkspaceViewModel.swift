@@ -166,16 +166,22 @@ final class WorkspaceViewModel {
         await documents.confirmLeaving(reason)
     }
 
-    /// The project window is about to close. Without unsaved changes it may close at once (`true`); otherwise it
-    /// stays open (`false`) while the user is asked, and `close` runs after Save (when it succeeded) or Don't Save.
+    /// The project window is about to close. Without unsaved changes and without running terminal sessions it may
+    /// close at once (`true`). Otherwise it stays open (`false`): the terminal tabs are probed and, if any runs more
+    /// than its idle shell, Terminate / Cancel is asked first; then, if the editor is (still) dirty, Save / Don't Save
+    /// / Cancel. `close` runs once every question allowed it (an idle-shell-only window closes without a question).
     func shouldCloseWindow(_ close: @escaping @MainActor () -> Void) -> Bool {
-        guard editor.isDirty else {
+        guard editor.isDirty || terminal.hasRunningSessions else {
             return true
         }
-        Task { [documents] in
-            if await documents.confirmLeaving(.closeWindow) {
-                close()
+        Task { [documents, editor, terminal] in
+            guard await terminal.confirmTermination(scope: .window) else {
+                return
             }
+            if editor.isDirty, await !documents.confirmLeaving(.closeWindow) {
+                return
+            }
+            close()
         }
         return false
     }
