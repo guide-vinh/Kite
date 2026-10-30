@@ -1,6 +1,6 @@
 import Foundation
 
-/// Errors from directory listing and file watching.
+/// Errors from directory listing, file watching and file operations (create, rename, move to Trash).
 public enum FileSystemError: Error, LocalizedError, Equatable, Sendable {
     case notFound(URL)
     case permissionDenied(URL)
@@ -9,17 +9,32 @@ public enum FileSystemError: Error, LocalizedError, Equatable, Sendable {
     case readFailed(URL, code: Int)
     /// The file system event stream could not be created or started.
     case watchFailed(URL)
+    /// The name can't be used for a file or folder (see `FileNameValidator`).
+    case invalidName(String)
+    /// An item with the destination name already exists.
+    case nameTaken(URL)
+    /// The item (or its folder) lies outside the project folder; nothing was changed.
+    case outsideProject(URL)
+    /// The project folder itself can't be renamed or moved to the Trash.
+    case projectRootNotModifiable(URL)
+    /// Creating or renaming failed for another reason; `code` is the `NSError`/POSIX code.
+    case writeFailed(URL, code: Int)
+    /// Moving to the Trash failed for another reason; `code` is the `NSError` code.
+    case trashFailed(URL, code: Int)
 
-    /// The path shown to the user.
+    /// The text shown in the message: the path, or the rejected name for `invalidName`.
     var displayPath: String {
         switch self {
         case let .notFound(url), let .permissionDenied(url), let .notADirectory(url),
-             let .readFailed(url, _), let .watchFailed(url):
+             let .readFailed(url, _), let .watchFailed(url), let .nameTaken(url), let .outsideProject(url),
+             let .projectRootNotModifiable(url), let .writeFailed(url, _), let .trashFailed(url, _):
             url.path(percentEncoded: false)
+        case let .invalidName(name):
+            name
         }
     }
 
-    /// The String Catalog key used by `errorDescription` (`%@` = path, `%lld` = error code).
+    /// The String Catalog key used by `errorDescription` (`%@` = path or name, `%lld` = error code).
     /// Exposed to tests so every case can be checked in every language.
     var localizationKey: String {
         switch self {
@@ -28,6 +43,12 @@ public enum FileSystemError: Error, LocalizedError, Equatable, Sendable {
         case .notADirectory: "fileSystem.error.notADirectory %@"
         case .readFailed: "fileSystem.error.readFailed %@ %lld"
         case .watchFailed: "fileSystem.error.watchFailed %@"
+        case .invalidName: "fileSystem.error.invalidName %@"
+        case .nameTaken: "fileSystem.error.nameTaken %@"
+        case .outsideProject: "fileSystem.error.outsideProject %@"
+        case .projectRootNotModifiable: "fileSystem.error.projectRootNotModifiable %@"
+        case .writeFailed: "fileSystem.error.writeFailed %@ %lld"
+        case .trashFailed: "fileSystem.error.trashFailed %@ %lld"
         }
     }
 
@@ -44,6 +65,40 @@ public enum FileSystemError: Error, LocalizedError, Equatable, Sendable {
             String(localized: "fileSystem.error.readFailed \(path) \(code)", table: "FileSystemErrors", bundle: .module)
         case .watchFailed:
             String(localized: "fileSystem.error.watchFailed \(path)", table: "FileSystemErrors", bundle: .module)
+        default:
+            operationErrorDescription(path: path)
+        }
+    }
+
+    /// Messages of the file operation cases (create, rename, move to Trash).
+    private func operationErrorDescription(path: String) -> String? {
+        switch self {
+        case .invalidName:
+            String(localized: "fileSystem.error.invalidName \(path)", table: "FileSystemErrors", bundle: .module)
+        case .nameTaken:
+            String(localized: "fileSystem.error.nameTaken \(path)", table: "FileSystemErrors", bundle: .module)
+        case .outsideProject:
+            String(localized: "fileSystem.error.outsideProject \(path)", table: "FileSystemErrors", bundle: .module)
+        case .projectRootNotModifiable:
+            String(
+                localized: "fileSystem.error.projectRootNotModifiable \(path)",
+                table: "FileSystemErrors",
+                bundle: .module
+            )
+        case let .writeFailed(_, code):
+            String(
+                localized: "fileSystem.error.writeFailed \(path) \(code)",
+                table: "FileSystemErrors",
+                bundle: .module
+            )
+        case let .trashFailed(_, code):
+            String(
+                localized: "fileSystem.error.trashFailed \(path) \(code)",
+                table: "FileSystemErrors",
+                bundle: .module
+            )
+        default:
+            nil // Listing and watching cases are handled by `errorDescription`.
         }
     }
 }

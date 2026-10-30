@@ -10,6 +10,8 @@ import Observation
 @Observable
 final class TerminalTab: Identifiable {
     let id = UUID()
+    /// Where the shell starts (also after a restart); `nil` = the project root.
+    let workingDirectory: URL?
     /// The current session; `nil` when starting failed.
     private(set) var session: (any TerminalSession)?
     /// The session's view, already cast to `NSView`. Owned by the session; the panel only hosts it.
@@ -40,6 +42,10 @@ final class TerminalTab: Identifiable {
 
     var exitMessage: String? {
         exitStatus.map(TerminalExitText.message(for:))
+    }
+
+    init(workingDirectory: URL? = nil) {
+        self.workingDirectory = workingDirectory
     }
 
     /// Shows `session` in this tab, replacing any previous session, error or exit status.

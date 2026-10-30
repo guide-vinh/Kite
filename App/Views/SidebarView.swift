@@ -16,9 +16,11 @@ struct SidebarView: View {
             )
             switch viewModel.sidebarTab {
             case .files:
-                FileTreeView(viewModel: viewModel.tree, selection: selection, icons: viewModel.icons)
+                FileTreeView(
+                    viewModel: viewModel.tree, selection: selection, icons: viewModel.icons, actions: viewModel.actions
+                )
             case .changes:
-                GitPanelView(viewModel: viewModel.git, icons: viewModel.icons)
+                GitPanelView(viewModel: viewModel.git, icons: viewModel.icons, actions: viewModel.actions)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

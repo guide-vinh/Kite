@@ -18,6 +18,8 @@ final class WorkspaceViewModel {
     let icons: FileIconStore
     /// The terminal tabs of this workspace's bottom panel.
     let terminal: TerminalTabsViewModel
+    /// The context menu actions of the file tree and the Changes rows (name sheet, Trash confirmation).
+    let actions: FileTreeActionsViewModel
     let errors: WorkspaceErrorReporter
     var sidebarTab: SidebarTab = .files
     /// The URL selected in the file tree.
@@ -51,8 +53,18 @@ final class WorkspaceViewModel {
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
         detail = FileDetailViewModel(provider: services.fileInfo, errors: errors, logger: services.logger)
         icons = FileIconStore(provider: services.fileIcons)
+        actions = FileTreeActionsViewModel(
+            projectRoot: project.url, tree: tree, terminal: terminal,
+            services: services.fileActions, errors: errors, logger: services.logger
+        )
         git.onRepositoryRootChange = { [weak self] root in
             await self?.repositoryRootChanged(root)
+        }
+        actions.onSelect = { [weak self] url in
+            self?.select(url)
+        }
+        actions.currentSelection = { [weak self] in
+            self?.selection
         }
     }
 

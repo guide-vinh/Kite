@@ -110,14 +110,45 @@ selected segment starts at Files for each workspace and is not persisted.
 |---|---|
 | Click a chevron | Expands (lists the folder the first time only) or collapses. Collapsing keeps the children, so re-expanding does not list again. Symlinks and packages (e.g. `.app`) never expand. |
 | Select a row | Main area shows that item's details (§4.4). |
+| Right-click | File context menu (§4.2.1). |
 | View Options menu → "Show Hidden Files" | Persisted (`fileTree.showHiddenFiles`, default off); every loaded folder is listed again, expansion kept. |
 | View Options menu → "Respect .gitignore" | Persisted (`fileTree.respectGitignore`, default on); every loaded folder is listed again. **Disabled** until a repository root is known (not a repository / git unavailable → disabled, no filtering). |
 | File system change | Only loaded folders named by the event are listed again (all loaded folders when a rescan is required). Removed subfolders drop their state. Newer listings of a folder always win over older ones. |
+
+#### 4.2.1 Context menu, name sheet, Move to Trash (step 14)
+
+`FileContextMenu` (model), `FileContextMenuContent`, `FileTreeActionsViewModel`, `FileActionsPresenter`,
+`FileNameSheet`. Requirements FR-TREE-13 to FR-TREE-23.
+
+| Right-click on | Enabled | Disabled (shown) | New File/Folder create in | Terminal opens in |
+|---|---|---|---|---|
+| Folder row | all | — | the folder | the folder |
+| File, package or symlink row | all | — | its parent | its parent |
+| Empty area (also the "This folder is empty." state) — the project root | New File…, New Folder…, Reveal in Finder, Open Terminal Here, Copy Path | Open with Default App, Copy Relative Path, Rename…, Move to Trash | the root | the root |
+
+Menu order, dividers between groups: New File…, New Folder… · Reveal in Finder, Open with Default App, Open
+Terminal Here · Copy Path, Copy Relative Path · Rename… · Move to Trash (⌘⌫ hint, destructive style). Open Terminal
+Here is also disabled while no terminal tab can be opened (environment loading).
+
+| State | Shown |
+|---|---|
+| **Name sheet** | Sheet over the window: title "New File" / "New Folder" / "Rename “name”", the folder ("In “folder”"), a focused name field (Rename: prefilled; on macOS 15+ the name without its extension is selected, on macOS 14 the whole name), the validation message once the name was edited or confirmed while invalid, Cancel (Esc) and Create / Rename (Return; disabled while the name is invalid). A service error closes the sheet and shows the banner. |
+| **Move to Trash dialog** | "Move “name” to the Trash?" — "You can restore it from the Trash in Finder." — destructive "Move to Trash", "Cancel". Nothing is trashed until the destructive button is chosen. |
+| **After create / rename** | The parent folder is listed at once, its ancestors expanded, and the new item selected. |
+| **After Move to Trash** | The parent is listed again; a selection equal to or inside the trashed item is cleared. |
+
+| Key (tree list focused) | Effect |
+|---|---|
+| Return | Rename… of the selected row (handled by the list only, never a menu key equivalent). |
+| ⌘⌫ | File > Move to Trash: the confirmation dialog for the selected row. Disabled without tree focus, without a selection, or while a terminal has focus. |
 
 ### 4.3 Git panel ("Changes")
 
 `GitPanelView`, `GitPanelHeaderView`, `GitChangeRowView`, `GitPanelViewModel`, state enum `GitPanelState`
 (`App/Models/GitPanelState.swift`). The panel is **read-only**: no stage, discard, commit or refresh actions exist.
+Each change row has a read-only context menu (FR-TREE-15): Reveal in Finder, Open with Default App, Open Terminal
+Here (the file's folder), Copy Path, Copy Relative Path; Reveal/Open/Terminal are disabled for a deleted file, Copy
+Relative Path for a file outside the project folder.
 Header text is selectable.
 
 ```mermaid

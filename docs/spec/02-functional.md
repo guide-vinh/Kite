@@ -14,15 +14,15 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 |---|---|---|
 | Project | `PRJ` | 9 |
 | Layout | `LAY` | 6 |
-| File tree | `TREE` | 12 |
+| File tree | `TREE` | 23 |
 | Git panel | `GIT` | 15 |
 | Terminal | `TERM` | 15 |
 | Shell environment | `ENV` | 6 |
 | Settings | `SET` | 11 |
 | Keyboard shortcuts | `KEY` | 5 |
 | Localization | `L10N` | 4 |
-| Errors | `ERR` | 10 |
-| **Total** | | **93** |
+| Errors | `ERR` | 11 |
+| **Total** | | **105** |
 
 ---
 
@@ -368,6 +368,157 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Source:** `docs/slp/STATE.md` (watcher design choice); `Packages/FileSystemKit/Sources/FileSystemKit/PathCoalescer.swift`.
 - **Verification hint:** `PathCoalescerTests.swift::gitNoiseOnlyGivesNoEvent`, `::gitMetadataSetsFlag`,
   `::noiseDoesNotHideRealChanges`, `::otherGitPathsAreNormal`.
+
+### FR-TREE-13 · File context menu
+- **Statement:** Kite shall open a context menu on a right-click in the Files tab: on a row for that item, on the
+  empty area for the project root. Its items, in order and grouped by dividers: New File…, New Folder… | Reveal in
+  Finder, Open with Default App, Open Terminal Here | Copy Path, Copy Relative Path | Rename… | Move to Trash (⌘⌫
+  shown). There is no double-click action (reserved for the editor).
+- **Rationale:** DECISIONS 2026-10-30 "Scope added by the user".
+- **Acceptance:** (1) The menu model lists these items in this order and sections for every tree target. (2) The
+  tree list uses `contextMenu(forSelectionType: URL.self)`: a row click gives that row, an empty-area click gives the
+  root. (3) Titles come from `Workspace.xcstrings` in EN + VI.
+- **Source:** DECISIONS 2026-10-30; `App/Models/FileContextMenu.swift`, `App/Views/FileTreeView.swift`,
+  `App/Views/FileContextMenuContent.swift`.
+- **Verification hint:** `FileContextMenuTests.swift::folderEnablesEverythingAndTargetsItself`,
+  `::backgroundIsTheProjectRootWithItsLimitsShownDisabled`; `WorkspaceLocalizationTests.swift::everyEnglishKeyExistsInVietnamese`;
+  the right-click itself: manual (pending).
+
+### FR-TREE-14 · Menu targets and enablement
+- **Statement:** Kite shall enable the context menu items per target: a folder enables everything and New File/New
+  Folder/Open Terminal Here act in the folder; a file, package or symlink (never followed) enables everything and
+  they act in its parent; the empty area (project root) enables only New File, New Folder, Open Terminal Here, Reveal
+  in Finder and Copy Path, and shows the other items disabled. Open Terminal Here is disabled while no terminal tab can
+  be opened.
+- **Rationale:** DECISIONS 2026-10-30; design choice (brief 14): packages and symlinks behave as files; the root's
+  limits stay visible.
+- **Acceptance:** As in the statement, for folder, file, package, symlink and background targets.
+- **Source:** `App/Models/FileContextMenu.swift`.
+- **Verification hint:** `FileContextMenuTests.swift::folderEnablesEverythingAndTargetsItself`,
+  `::fileLikeItemsEnableEverythingAndTargetTheParent`, `::backgroundIsTheProjectRootWithItsLimitsShownDisabled`,
+  `::terminalIsDisabledWhenNoTabCanOpen`.
+
+### FR-TREE-15 · Changes row context menu (read-only)
+- **Statement:** Kite shall offer on each Changes row only Reveal in Finder, Open with Default App, Open Terminal Here
+  (the file's folder), Copy Path and Copy Relative Path. No New, Rename or Trash (the panel stays read-only,
+  FR-GIT-12). The row's file is the repository root plus its path. Reveal, Open and Terminal are disabled when the
+  file is deleted in the working tree; Copy Relative Path is disabled when the file lies outside the project folder.
+- **Rationale:** DECISIONS 2026-10-30; FR-GIT-12.
+- **Acceptance:** As in the statement.
+- **Source:** `App/Models/FileContextMenu.swift`, `App/ViewModels/FileTreeActionsViewModel.swift` (`changeTarget`),
+  `App/Models/GitChangeRow.swift` (`isMissingFromWorktree`), `App/Views/GitPanelView.swift`.
+- **Verification hint:** `FileContextMenuTests.swift::existingChangeIsReadOnlyWithEverythingEnabled`,
+  `::deletedChangeDisablesRevealOpenAndTerminal`, `::changeOutsideTheProjectDisablesCopyRelativePath`;
+  `FileTreeActionsAdapterTests.swift::changeRowTargetIsTheRepositoryRootPlusItsPath`, `::deletedChangesAreMissingFromTheWorktree`.
+
+### FR-TREE-16 · New File… and New Folder…
+- **Statement:** Kite shall create an empty file or folder with the name typed in the name sheet, inside the target
+  folder, never overwriting an existing item. The tree lists the parent at once (without waiting for the file system
+  event), expands its ancestors, and selects the new item.
+- **Rationale:** DECISIONS 2026-10-30; `CLAUDE.md §5` (nothing destructive without confirmation).
+- **Acceptance:** (1) A file is created with exclusive creation and a folder without intermediate folders. (2) An
+  existing name gives `nameTaken` and leaves the existing item untouched. (3) After success the parent is listed and
+  the new URL selected. (4) A failure goes to the banner.
+- **Source:** `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerFileOperator.swift`,
+  `App/ViewModels/FileTreeActionsViewModel.swift`, `App/ViewModels/FileTreeViewModel.swift` (`reveal`).
+- **Verification hint:** `FileManagerFileOperatorTests.swift::createsAnEmptyFileAndAFolder`,
+  `::createFileOverAnExistingFileIsNameTakenAndKeepsItsContent`, `::createFolderOverAnExistingItemIsNameTaken`;
+  `FileTreeActionsNameSheetTests.swift::newFileInAFolderCreatesListsTheFolderAndSelectsTheFile`,
+  `::newFolderOnAFileCreatesInItsParent`, `::serviceFailureShowsTheBannerAndClosesTheSheet`;
+  `FileTreeRevealTests.swift::revealExpandsAndListsEveryCollapsedAncestor`.
+
+### FR-TREE-17 · Rename…
+- **Statement:** Kite shall rename an item in place with the name typed in the name sheet (prefilled with the current
+  name). Renaming onto an existing item fails with `nameTaken`, except a case-only rename of the same item on a
+  case-insensitive volume. A symlink is renamed itself, never its target. The renamed item becomes the selection.
+- **Rationale:** DECISIONS 2026-10-30.
+- **Acceptance:** As in the statement; the same name is a no-op.
+- **Source:** `Packages/FileSystemKit/Sources/FileSystemKit/ItemRenamer.swift` (`renamex_np` with `RENAME_EXCL`),
+  `App/ViewModels/FileTreeActionsViewModel.swift`.
+- **Verification hint:** `FileManagerFileOperatorTests.swift::renamesAFileKeepingItsContent`, `::renamesAFolder`,
+  `::renameOntoAnExistingItemIsNameTakenAndChangesNothing`, `::caseOnlyRenameSucceeds`, `::sameNameRenameIsANoOp`,
+  `::renamingASymlinkRenamesTheLinkNotItsTarget`; `FileTreeActionsNameSheetTests.swift::renameStartsWithTheCurrentNameAndSelectsTheRenamedItem`.
+
+### FR-TREE-18 · Move to Trash with confirmation
+- **Statement:** Kite shall move an item to the Trash only after the user confirms a dialog that names the item and
+  says it can be restored from the Trash. It uses `FileManager.trashItem` only, never a permanent delete. A selection
+  equal to or inside the trashed item is cleared.
+- **Rationale:** `CLAUDE.md §5` (destructive operations only from an explicit user action with a confirmation
+  dialog); DECISIONS 2026-10-30.
+- **Acceptance:** (1) Requesting asks; nothing is trashed. (2) Cancel trashes nothing. (3) Confirm trashes once. (4)
+  The service calls only the injected Trash call. (5) The trashed selection is cleared. (6) A failure goes to the
+  banner.
+- **Source:** `App/ViewModels/FileTreeActionsViewModel.swift`, `App/Views/FileActionsPresenter.swift`,
+  `Packages/FileSystemKit/Sources/FileSystemKit/FileManagerFileOperator.swift`.
+- **Verification hint:** `FileTreeActionsViewModelTests.swift::trashNeedsConfirmationAndCancelTrashesNothing`,
+  `::confirmingTrashesOnceAndClearsTheTrashedSelection`, `::trashingAFolderClearsASelectionInsideIt`,
+  `::trashFailureShowsTheBannerAndKeepsTheSelection`; `FileOperatorContainmentTests.swift::trashCallsTheTrasherWithTheItemAndNeverDeletes`,
+  `::realTrashMovesTheItemAndTheTestRemovesIt`; the dialog itself: manual (pending).
+
+### FR-TREE-19 · Operations stay inside the project
+- **Statement:** Kite shall refuse to create, rename or trash anything whose folder lies outside the project root
+  (`outsideProject`), and refuse to rename or trash the root itself (`projectRootNotModifiable`). Folders are compared
+  by real paths (symlinks, `.` and `..` resolved) component by component; the item's own last component is not
+  resolved.
+- **Rationale:** Supervisor charter for step 14.
+- **Acceptance:** A sibling folder, a folder sharing the root's name prefix, a `../` path and a symlinked folder inside
+  the root that points outside are all refused; the root is refused.
+- **Source:** `Packages/FileSystemKit/Sources/FileSystemKit/ProjectContainment.swift`.
+- **Verification hint:** `FileOperatorContainmentTests.swift::creatingInASiblingFolderIsOutsideProject`,
+  `::aFolderSharingTheRootsNamePrefixIsOutsideProject`, `::dotDotPathOutOfTheRootIsOutsideProject`,
+  `::symlinkedFolderPointingOutsideIsOutsideProject`, `::renamingOrTrashingTheRootIsRefused`.
+
+### FR-TREE-20 · Name validation
+- **Statement:** Kite shall reject a new name that is empty or whitespace-only, `.` or `..`, contains `/`, `:` or NUL,
+  or is longer than 255 UTF-8 bytes, and accept spaces, any Unicode and leading dots. The name sheet shows the reason
+  live and keeps its default button disabled; the service applies the same rules (`FileNameValidator`, CoreKit).
+- **Rationale:** DECISIONS 2026-10-30; file system limits.
+- **Acceptance:** (1) The validator's rules as stated. (2) An invalid name keeps the sheet open with the message and
+  never reaches the service. (3) The service rejects invalid names itself.
+- **Source:** `Packages/CoreKit/Sources/CoreKit/FileNameValidator.swift`, `App/Models/FileNamePrompt.swift`.
+- **Verification hint:** `FileNameValidatorTests.swift::rejectsInvalidNames`, `::acceptsValidNames`,
+  `::acceptsExactlyTheByteLimit`, `::rejectsOneByteOverTheLimit`, `::limitCountsUTF8BytesNotCharacters`;
+  `FileTreeActionsNameSheetTests.swift::invalidNameKeepsTheSheetOpenWithAMessageAndCallsNothing`;
+  `FileManagerFileOperatorTests.swift::invalidNameCreatesNothing`, `::renameWithAnInvalidNameChangesNothing`.
+
+### FR-TREE-21 · Open Terminal Here
+- **Statement:** Kite shall open and select a new terminal tab in the same window whose shell starts in the folder
+  (or the file's parent folder). A restart of that tab keeps its folder. New tabs from ⌘T still start in the project
+  root.
+- **Rationale:** DECISIONS 2026-10-30.
+- **Acceptance:** As in the statement.
+- **Source:** `App/ViewModels/TerminalTabsViewModel.swift` (`newTab(workingDirectory:)`), `App/ViewModels/TerminalTab.swift`,
+  `App/Services/TerminalConfigurationFactory.swift`.
+- **Verification hint:** `FileTreeActionsAdapterTests.swift::openTerminalHereUsesTheFolderOrTheFilesParent`,
+  `::restartKeepsTheTabsWorkingDirectory`, `::newTabWithoutAFolderStartsInTheProjectRoot`.
+
+### FR-TREE-22 · Reveal, Open, Copy Path, Copy Relative Path
+- **Statement:** Kite shall reveal the item in Finder (`NSWorkspace.activateFileViewerSelecting`), open it with its
+  default app (`NSWorkspace.open`; a failure shows `FileActionError.openFailed` in the banner), and copy its absolute
+  path (no trailing `/`) or its path relative to the project root (`/`-separated, no leading `./`) as plain text.
+- **Rationale:** DECISIONS 2026-10-30; design choice (brief 14): relative to the project root, not the repository root.
+- **Acceptance:** As in the statement.
+- **Source:** `App/Services/WorkspaceFileRevealer.swift`, `App/Services/WorkspaceDefaultAppOpener.swift`,
+  `App/Services/GeneralPasteboardWriter.swift`, `App/Models/ProjectRelativePath.swift`.
+- **Verification hint:** `FileTreeActionsAdapterTests.swift::copyPathAndCopyRelativePathWriteTheExactStrings`,
+  `::revealAndOpenCallTheAdaptersWithTheURL`, `::openFailureShowsTheBanner`;
+  `FileContextMenuTests.swift::relativePathIsSlashSeparatedWithoutDotPrefix`. The real `NSWorkspace` / `NSPasteboard`
+  adapters: manual (pending).
+
+### FR-TREE-23 · Keyboard: Return renames, ⌘⌫ moves to the Trash
+- **Statement:** Kite shall start Rename… for the selected row when Return is pressed while the tree list has focus
+  (handled by the list, never a menu key equivalent, so the terminal keeps Return). File > Move to Trash (⌘⌫) asks to
+  trash the selected row; it is enabled only while the tree list has focus, a row is selected and no terminal view
+  has focus. Both are defined in `ShortcutRegistry`; their hints read "↩" and "⌘⌫".
+- **Rationale:** DECISIONS 2026-10-30; `CLAUDE.md §4` (one shortcut registry).
+- **Acceptance:** As in the statement.
+- **Source:** `App/Shortcuts/ShortcutRegistry.swift`, `App/Commands/FileCommands.swift`,
+  `App/Commands/TrashCommandRouter.swift`, `App/Views/FileTreeView.swift`.
+- **Verification hint:** `TrashCommandRouterTests.swift::treeFocusWithSelectionEnables`, `::terminalFocusDisables`,
+  `::noSelectionDisables`, `::noTreeFocusDisables`; `ShortcutDisplayTextTests.swift::moveToTrashReadsCommandDelete`,
+  `::renameReadsReturnGlyph`; `ShortcutRegistryTests.swift::returnRenamesAndCommandDeleteTrashes`;
+  `FileTreeActionsNameSheetTests.swift::returnRenamesTheSelectedRow`; `FileTreeActionsViewModelTests.swift::commandDeleteOnlyAsksForTheSelectedRow`.
+  Live key handling (Return in the list, ⌘⌫ with terminal focus): manual (pending).
 
 ---
 
@@ -864,6 +1015,8 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from
 | `openFolder` | `o` | command | File > Open Folder… | FR-PRJ-01 |
 | `newTerminalTab` | `t` | command | File > New Terminal Tab (after New items) | FR-TERM-04 |
 | `closeTerminalTab` | `w` | command | File > Close Tab / Close (replaces the system Close item) | FR-TERM-06 |
+| `renameItem` | Return | — | none (handled by the focused file tree list only) | FR-TREE-23 |
+| `moveToTrash` | Delete (⌫) | command | File > Move to Trash (enabled only with tree focus) | FR-TREE-18, FR-TREE-23 |
 
 ### FR-KEY-01 · One registry, no conflicts
 - **Statement:** Kite shall define every keyboard shortcut only in `ShortcutRegistry`. Menus and views read them
@@ -915,13 +1068,13 @@ script from the `.xcstrings` files):
 
 | Table | File | Keys | Used for |
 |---|---|---|---|
-| `Localizable` (app) | `App/Resources/Localizable.xcstrings` | 17 | Menus, open panel, welcome, recents, project-open errors, banner dismiss |
-| `Workspace` | `App/Resources/Workspace.xcstrings` | 43 | Sidebar tabs, tree, file details, git panel, `FileInfoError` |
+| `Localizable` (app) | `App/Resources/Localizable.xcstrings` | 21 | Menus, open panel, welcome, recents, project-open errors, banner dismiss, shortcut glyphs |
+| `Workspace` | `App/Resources/Workspace.xcstrings` | 74 | Sidebar tabs, tree, file details, git panel, `FileInfoError`, context menu, name sheet, Trash dialog, `FileActionError` |
 | `Terminal` | `App/Resources/Terminal.xcstrings` | 17 | Terminal panel, tabs, menus, exit texts, `TerminalPanelError`, fallback notice |
 | `Localizable` (CoreKit) | `Packages/CoreKit/Sources/CoreKit/Resources/Localizable.xcstrings` | 3 | `ProcessError` |
 | `GitErrors` | `Packages/CoreKit/Sources/CoreKit/Resources/GitErrors.xcstrings` | 4 | `GitError` |
 | `TerminalErrors` | `Packages/CoreKit/Sources/CoreKit/Resources/TerminalErrors.xcstrings` | 3 | `TerminalError` |
-| `FileSystemErrors` | `Packages/CoreKit/Sources/CoreKit/Resources/FileSystemErrors.xcstrings` | 5 | `FileSystemError` |
+| `FileSystemErrors` | `Packages/CoreKit/Sources/CoreKit/Resources/FileSystemErrors.xcstrings` | 12 | `FileSystemError` (11 cases), `FileInfoError` |
 
 ### FR-L10N-01 · English and Vietnamese
 - **Statement:** Kite shall show every user-facing text from a String Catalog, through `String(localized:)` or
@@ -946,7 +1099,7 @@ script from the `.xcstrings` files):
 - **Source:** `CLAUDE.md §4`; `App/Models/FileDetail.swift`.
 - **Verification hint:** `WorkspaceLocalizationTests.swift::formattedMessagesAreLocalized`;
   `TerminalLocalizationTests.swift::exitFormatsKeepTheirArgument`, `::panelErrorMessages`;
-  `FileSystemErrorLocalizationTests.swift::readFailedIncludesCode`. Counts in `sidebar.tab.changes.count` and
+  `FileSystemErrorLocalizationTests.swift::codedErrorsIncludePathAndCode`. Counts in `sidebar.tab.changes.count` and
   `git.aheadBehind` are formatted with `String(format:)` (`%lld`), not with a locale-aware number format (see FR-GIT-07).
 
 ### FR-L10N-03 · Kit errors localized in their own module
@@ -1023,7 +1176,9 @@ the `unavailable` state (FR-GIT-09).
   `::statusNonZeroExitIsMapped`, `::runnerErrorsAreWrapped`, `::checkIgnoreFailuresAreMapped`.
 
 ### FR-ERR-04 · `FileSystemError` (CoreKit)
-Table `FileSystemErrors`. Shown in the banner (FR-TREE-09, FR-TREE-10). The message includes the full path.
+Table `FileSystemErrors`. Shown in the banner (FR-TREE-09, FR-TREE-10, FR-TREE-16 to FR-TREE-19). The message
+includes the full path (the name for `invalidName`). A write without permission maps to `permissionDenied`, whose
+text says "read" (case kept unchanged; see `docs/slp/reports/14-tree-context-menu.md`).
 
 | Case | When | Message key |
 |---|---|---|
@@ -1032,12 +1187,20 @@ Table `FileSystemErrors`. Shown in the banner (FR-TREE-09, FR-TREE-10). The mess
 | `notADirectory(URL)` | path is not a directory | `fileSystem.error.notADirectory %@` |
 | `readFailed(URL, code:)` | any other Cocoa / POSIX error | `fileSystem.error.readFailed %@ %lld` |
 | `watchFailed(URL)` | the FSEvents stream could not be created or started | `fileSystem.error.watchFailed %@` |
+| `invalidName(String)` | a typed name fails `FileNameValidator` (FR-TREE-20); the message quotes the name | `fileSystem.error.invalidName %@` |
+| `nameTaken(URL)` | create or rename onto an existing item (`EEXIST`, `NSFileWriteFileExistsError`) | `fileSystem.error.nameTaken %@` |
+| `outsideProject(URL)` | the item's folder is outside the project root (FR-TREE-19) | `fileSystem.error.outsideProject %@` |
+| `projectRootNotModifiable(URL)` | rename or trash of the project root itself | `fileSystem.error.projectRootNotModifiable %@` |
+| `writeFailed(URL, code:)` | any other create / rename error | `fileSystem.error.writeFailed %@ %lld` |
+| `trashFailed(URL, code:)` | any other Move to Trash error | `fileSystem.error.trashFailed %@ %lld` |
 
-- **Statement:** Kite shall map listing and watching failures to these cases.
+- **Statement:** Kite shall map listing, watching and file operation failures to these cases.
 - **Rationale:** `CLAUDE.md §6`. **Source:** `Packages/CoreKit/Sources/CoreKit/FileSystemError.swift`, `Packages/FileSystemKit/Sources/FileSystemKit/FileSystemErrorMapping.swift`.
 - **Acceptance:** Each case uses its catalog key and has EN + VI text.
 - **Verification hint:** `FileSystemErrorLocalizationTests.swift::errorDescriptionUsesCatalogKey`, `::hasEnglishAndVietnameseText`,
-  `::readFailedIncludesCode`; `FileManagerDirectoryListerTests.swift::permissionDenied`.
+  `::formatDiffersFromItsKeyInBothLanguages`, `::codedErrorsIncludePathAndCode`, `::invalidNameQuotesTheNameNotAPath`;
+  `FileManagerDirectoryListerTests.swift::permissionDenied`; `FileManagerFileOperatorTests.swift::createFileOverAnExistingFileIsNameTakenAndKeepsItsContent`;
+  `FileOperatorContainmentTests.swift::trashFailureIsTrashFailedWithItsCode`.
 
 ### FR-ERR-05 · `TerminalError` (CoreKit)
 Table `TerminalErrors`. Shown in the failing terminal tab (FR-TERM-13, FR-TERM-14).
@@ -1120,3 +1283,16 @@ Table `Terminal`. Shown in the failing tab.
 - **Verification hint:** `ProjectPickerViewModelTests.swift::dismissErrorClearsIt`;
   `GitPanelViewModelTests.swift::otherErrorGoesToBannerAndKeepsLastStatus`. Precedence: code review of
   `App/Views/RootView.swift`; no test found.
+
+### FR-ERR-11 · `FileActionError` (App)
+Table `Workspace`. Shown in the banner (FR-TREE-22).
+
+| Case | When | Message key |
+|---|---|---|
+| `openFailed(path:)` | Open with Default App: `NSWorkspace.open` returned `false` | `fileAction.error.openFailed %@` |
+
+- **Statement:** Kite shall report a failed Open with Default App with this case.
+- **Rationale:** `CLAUDE.md §6`. **Source:** `App/Models/FileActionError.swift`.
+- **Acceptance:** The banner shows the message with the path.
+- **Verification hint:** `FileTreeActionsAdapterTests.swift::openFailureShowsTheBanner`;
+  `WorkspaceLocalizationTests.swift::everyEnglishKeyExistsInVietnamese`.

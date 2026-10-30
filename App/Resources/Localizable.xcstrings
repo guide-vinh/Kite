@@ -171,6 +171,40 @@
         }
       }
     },
+    "shortcut.key.delete" : {
+      "comment" : "Menu glyph of the Delete (backspace) key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌫"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌫"
+          }
+        }
+      }
+    },
+    "shortcut.key.return" : {
+      "comment" : "Menu glyph of the Return key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↩"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↩"
+          }
+        }
+      }
+    },
     "shortcut.modifier.command" : {
       "comment" : "Menu glyph of the Command key, shown in keyboard shortcut hints.",
       "localizations" : {

@@ -18,6 +18,7 @@ struct KiteApp: App {
         .commands {
             ProjectCommands(viewModel: environment.projectPicker)
             TerminalCommands()
+            FileCommands()
         }
 
         WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self) { $url in

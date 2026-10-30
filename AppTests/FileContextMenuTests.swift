@@ -1,0 +1,139 @@
+import CoreKit
+import Foundation
+@testable import Kite
+import Testing
+
+/// The pure context menu model: items, enablement, creation folder, terminal folder and relative path per target.
+struct FileContextMenuTests {
+    private let root = URL(filePath: "/projects/kite", directoryHint: .isDirectory)
+    private var src: URL {
+        root.appending(path: "src", directoryHint: .isDirectory)
+    }
+
+    private let treeOrder: [FileContextAction] = [
+        .newFile, .newFolder, .revealInFinder, .openWithDefaultApp, .openTerminalHere, .copyPath, .copyRelativePath,
+        .rename, .moveToTrash,
+    ]
+    private let changeOrder: [FileContextAction] = [
+        .revealInFinder, .openWithDefaultApp, .openTerminalHere, .copyPath, .copyRelativePath,
+    ]
+
+    private func menu(_ target: FileContextTarget, canOpenTerminal: Bool = true) -> FileContextMenu {
+        FileContextMenu(target: target, projectRoot: root, canOpenTerminal: canOpenTerminal)
+    }
+
+    private func node(
+        _ name: String,
+        in parent: URL,
+        isDirectory: Bool = false,
+        isSymlink: Bool = false,
+        isPackage: Bool = false
+    ) -> FileNode {
+        FileNode(
+            url: parent.appending(path: name, directoryHint: isDirectory ? .isDirectory : .notDirectory),
+            name: name, isDirectory: isDirectory, isHidden: false, isSymlink: isSymlink, isPackage: isPackage
+        )
+    }
+
+    @Test func folderEnablesEverythingAndTargetsItself() {
+        let folder = node("lib", in: src, isDirectory: true)
+        let menu = menu(.treeItem(folder))
+        #expect(menu.items.map(\.action) == treeOrder)
+        let allEnabled = menu.items.allSatisfy(\.isEnabled)
+        #expect(allEnabled)
+        #expect(menu.creationFolder == folder.url)
+        #expect(menu.terminalDirectory == folder.url)
+        #expect(menu.itemURL == folder.url)
+        #expect(menu.relativePath == "src/lib")
+        #expect(menu.sections.count == 5)
+    }
+
+    @Test(arguments: [
+        (false, false, "main.swift"), // plain file
+        (true, false, "Kite.app"), // package
+        (false, true, "link"), // symlink to a file
+        (true, true, "linked-dir"), // symlink to a folder: not followed, behaves as a file
+    ])
+    func fileLikeItemsEnableEverythingAndTargetTheParent(isDirectory: Bool, isSymlink: Bool, name: String) {
+        let item = node(
+            name,
+            in: src,
+            isDirectory: isDirectory,
+            isSymlink: isSymlink,
+            isPackage: name.hasSuffix(".app")
+        )
+        let menu = menu(.treeItem(item))
+        #expect(menu.items.map(\.action) == treeOrder)
+        let allEnabled = menu.items.allSatisfy(\.isEnabled)
+        #expect(allEnabled)
+        #expect(menu.creationFolder?.standardizedFileURL == src.standardizedFileURL)
+        #expect(menu.terminalDirectory.standardizedFileURL == src.standardizedFileURL)
+        #expect(menu.itemURL == item.url)
+        #expect(menu.relativePath == "src/\(name)")
+    }
+
+    @Test func backgroundIsTheProjectRootWithItsLimitsShownDisabled() {
+        let menu = menu(.treeBackground)
+        #expect(menu.items.map(\.action) == treeOrder)
+        let enabled = Set(menu.items.filter(\.isEnabled).map(\.action))
+        #expect(enabled == [.newFile, .newFolder, .openTerminalHere, .revealInFinder, .copyPath])
+        #expect(menu.creationFolder == root)
+        #expect(menu.terminalDirectory == root)
+        #expect(menu.itemURL == root)
+        #expect(menu.relativePath == nil)
+    }
+
+    @Test func existingChangeIsReadOnlyWithEverythingEnabled() {
+        let url = src.appending(path: "main.swift")
+        let menu = menu(.change(url: url, exists: true))
+        #expect(menu.items.map(\.action) == changeOrder)
+        let allEnabled = menu.items.allSatisfy(\.isEnabled)
+        #expect(allEnabled)
+        #expect(menu.creationFolder == nil)
+        #expect(menu.terminalDirectory.standardizedFileURL == src.standardizedFileURL)
+        #expect(menu.relativePath == "src/main.swift")
+        #expect(!menu.isEnabled(.rename))
+        #expect(!menu.isEnabled(.moveToTrash))
+        #expect(!menu.isEnabled(.newFile))
+    }
+
+    @Test func deletedChangeDisablesRevealOpenAndTerminal() {
+        let menu = menu(.change(url: src.appending(path: "gone.swift"), exists: false))
+        #expect(menu.items.map(\.action) == changeOrder)
+        let enabled = Set(menu.items.filter(\.isEnabled).map(\.action))
+        #expect(enabled == [.copyPath, .copyRelativePath])
+    }
+
+    /// The repository root is above the project folder: a change outside the project has no relative path.
+    @Test func changeOutsideTheProjectDisablesCopyRelativePath() {
+        let outside = URL(filePath: "/projects/README.md")
+        let menu = menu(.change(url: outside, exists: true))
+        #expect(menu.relativePath == nil)
+        #expect(!menu.isEnabled(.copyRelativePath))
+        #expect(menu.isEnabled(.copyPath))
+        #expect(menu.isEnabled(.revealInFinder))
+        #expect(menu.terminalDirectory.standardizedFileURL == URL(filePath: "/projects/").standardizedFileURL)
+    }
+
+    @Test(arguments: [
+        FileContextTarget.treeBackground,
+        .change(url: URL(filePath: "/projects/kite/a.txt"), exists: true),
+    ])
+    func terminalIsDisabledWhenNoTabCanOpen(target: FileContextTarget) {
+        #expect(!menu(target, canOpenTerminal: false).isEnabled(.openTerminalHere))
+        #expect(menu(target, canOpenTerminal: true).isEnabled(.openTerminalHere))
+    }
+
+    @Test func relativePathIsSlashSeparatedWithoutDotPrefix() {
+        let deep = root.appending(path: "a b/ü/c.txt")
+        #expect(ProjectRelativePath.text(of: deep, root: root) == "a b/ü/c.txt")
+        #expect(ProjectRelativePath.text(of: root, root: root) == nil)
+        // `/projects/kite-other` shares the string prefix but is not inside `/projects/kite`.
+        #expect(ProjectRelativePath.text(of: URL(filePath: "/projects/kite-other/x"), root: root) == nil)
+        let rootWithoutSlash = URL(filePath: "/projects/kite", directoryHint: .notDirectory)
+        #expect(ProjectRelativePath.text(of: deep, root: rootWithoutSlash) == "a b/ü/c.txt")
+        #expect(ProjectRelativePath.absoluteText(of: root.appending(path: "src/", directoryHint: .isDirectory))
+            == "/projects/kite/src")
+        #expect(ProjectRelativePath.absoluteText(of: URL(filePath: "/", directoryHint: .isDirectory)) == "/")
+    }
+}
