@@ -403,3 +403,10 @@ Format: date — decision — reason. Newest last.
 ## 2026-10-30 — User decision: no preview tab by default
 - **Decision (user):** a single click on a file opens it in its own permanent tab, as in Xcode and JetBrains. The VS Code-style preview tab from step 18 is off by default. A Settings → General option "Use preview tab" turns it back on. This amends the 2026-10-30 "Editor tabs" choice.
 - **Reason:** with the preview tab on, the user saw at most 2 tabs, because each single click replaced the preview. There is no tab limit; `Limits.maxRestoredEditorTabs` = 20 only caps the tabs restored on relaunch.
+
+## 2026-10-30 — Scope added by the user: adjustable font size
+- **Decision (user):** let the user make text larger.
+- **Supervisor choices:**
+  - View > Bigger (⌘+ / ⌘=), Smaller (⌘−) and Actual Size (⌘0) change the code font size of the editor and the terminal together. The change is live in all windows and is saved.
+  - Settings shows separate Editor and Terminal sizes, plus a Sidebar text size (Small / Medium / Large), in the spirit of macOS's sidebar size.
+  - The size is clamped between named minimum and maximum `Limits`.
