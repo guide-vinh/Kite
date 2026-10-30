@@ -3,12 +3,17 @@
 /// Stored as a single JSON string: `"matchAppTheme"` or a `ThemeID` raw value. Any other stored string (e.g. a theme
 /// that no longer exists) fails to decode, so the settings store falls back to
 /// `AppSettings.terminalTheme.defaultValue`.
-enum TerminalThemeChoice: Codable, Sendable, Equatable {
+enum TerminalThemeChoice: Codable, Sendable, Hashable {
     case matchAppTheme
     case theme(ThemeID)
 
     /// The stored value of `.matchAppTheme` (no `ThemeID` raw value may equal it).
     static let matchAppThemeStorageValue = "matchAppTheme"
+
+    /// Every choice, in the order the Settings picker lists them: "Match app theme", then each theme.
+    static var allChoices: [TerminalThemeChoice] {
+        [.matchAppTheme] + ThemeID.allCases.map(TerminalThemeChoice.theme)
+    }
 
     /// The theme whose terminal palette is used when the app theme is `appTheme`.
     func resolved(appTheme: ThemeID) -> ThemeID {

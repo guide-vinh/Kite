@@ -48,4 +48,12 @@ enum SymbolName {
     static let openFolder = "folder"
     /// The warning badge on a missing recent project's folder icon.
     static let missingMarker = "exclamationmark.triangle"
+    /// The Settings window's General tab.
+    static let settingsGeneral = "gearshape"
+    /// The Settings window's Appearance tab.
+    static let settingsAppearance = "paintpalette"
+    /// The Settings window's Terminal tab.
+    static let settingsTerminal = "terminal"
+    /// The check mark on the selected theme card.
+    static let selectedTheme = "checkmark.circle.fill"
 }

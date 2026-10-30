@@ -35,6 +35,7 @@ enum UIContrastPairs {
 
     static var all: [ContrastPair] {
         textPairs + surfaceTextPairs + accentPairs + bannerPairs + badgePairs + glyphPairs + selectionPairs
+            + SettingsContrastPairs.all
     }
 
     /// The badge on a selected row: white on the selection fill darkened by `StatusBadgeOnSelection`. Its design

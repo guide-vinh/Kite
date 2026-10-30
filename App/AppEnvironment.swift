@@ -24,6 +24,10 @@ final class AppEnvironment {
     /// Theme, appearance, terminal theme and font: one instance shared by every window and every terminal panel, so a
     /// change reaches all of them live.
     let appearanceSettings: AppearanceSettingsViewModel
+    /// Settings > General: the file tree defaults for new windows.
+    let generalSettings: GeneralSettingsViewModel
+    /// Settings > Terminal: over `appearanceSettings`, plus the installed monospaced fonts.
+    let terminalSettings: TerminalSettingsViewModel
     /// The login-shell environment, resolved once per app run (`start()`), shared by git and the terminal.
     let shellEnvironmentLoader: ShellEnvironmentLoader
     /// Logs the cold-launch time once, when the first window appears.
@@ -42,6 +46,10 @@ final class AppEnvironment {
             store: store, appearanceApplier: Self.appearanceApplier(isUnderTest: isUnderTest)
         )
         appearanceSettings = appearance
+        generalSettings = GeneralSettingsViewModel(store: store)
+        terminalSettings = TerminalSettingsViewModel(
+            appearance: appearance, fontLister: FontManagerMonospacedFontLister()
+        )
         let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
         let loader = Self.shellEnvironmentLoader(
             runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory

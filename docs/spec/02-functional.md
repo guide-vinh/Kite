@@ -16,13 +16,14 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Layout | `LAY` | 6 |
 | File tree | `TREE` | 12 |
 | Git panel | `GIT` | 15 |
-| Terminal | `TERM` | 15 |
+| Terminal | `TERM` | 16 |
 | Shell environment | `ENV` | 6 |
-| Settings | `SET` | 11 |
+| Settings | `SET` | 18 |
+| Themes and appearance | `THEME` | 5 |
 | Keyboard shortcuts | `KEY` | 5 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 10 |
-| **Total** | | **93** |
+| **Total** | | **106** |
 
 ---
 
@@ -726,6 +727,21 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `SwiftTermSessionProcessTests.swift::secondStartDoesNotSpawnAnotherProcess`, `::terminateBeforeStartIsNoOp`.
   Live window close: report 09.
 
+### FR-TERM-16 · Terminal font changes apply live
+- **Statement:** When the terminal font family or size changes in Settings, Kite shall apply the new font to every
+  open terminal session of every window at once, and new tabs shall start with it. A font that is not installed
+  falls back to the monospaced system font at the chosen size. The size is clamped to
+  `Limits.minTerminalFontSize` (8) … `Limits.maxTerminalFontSize` (36).
+- **Rationale:** Supervisor charter step 13 (themes + Settings window): every change applies live, without reopening.
+- **Acceptance:** (1) One change reaches the sessions of two windows. (2) An unchanged font is not re-applied.
+  (3) `apply(fontName:size:)` changes the view's font and keeps the symbol cascade. (4) An unknown name falls back.
+  (5) Sizes outside the limits are clamped.
+- **Source:** `docs/slp/briefs/13-themes.md` Round B item 5; `CoreKit/TerminalSession.swift`.
+- **Verification hint:** `TerminalLiveSettingsTests.swift::fontChangeReachesEveryOpenSessionOfEveryWindow`,
+  `::unchangedFontIsNotReapplied`; `SwiftTermFontTests.swift::applyingAFontChangesTheViewsFontAndSize`,
+  `::appliedFontKeepsTheSymbolCascade`, `::unknownFontNameFallsBackToTheMonospacedSystemFont`;
+  `AppearanceSettingsViewModelTests.swift::fontSizeIsClampedWhenSetAndWhenRead`.
+
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
@@ -822,7 +838,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
   `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
 
-### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11)
+### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14)
 Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
 (copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
 written only through `AppSettings`.
@@ -838,9 +854,13 @@ written only through `AppSettings`.
 | FR-SET-08 | the terminal font family (`nil` = system monospaced) | `terminal.fontName` | `String?` | `nil` | `UserDefaultsSettingsStoreTests.swift::roundTripsOptionalString`; `TerminalTabsViewModelTests.swift::nilFontNameUsesSystemMonospacedFont`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 | FR-SET-09 | the terminal font size (pt) | `terminal.fontSize` | `Double` | `Layout.terminalDefaultFontSize` = 13 | `TerminalTabsViewModelTests.swift::configurationUsesProjectRootAndFontFromSettings`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 | FR-SET-11 | the open project windows, canonical URLs in open order (FR-PRJ-06) | `projects.open` | `[URL]` | `[]` | `UserDefaultsSettingsStoreTests.swift::roundTripsURLList`; `WorkspaceRegistryTests.swift::sameURLTwiceReturnsTheSameWorkspaceWithOneEntry`, `::twoURLsGetIndependentWorkspaces`, `::closingAEndsOnlyItsTerminalsAndDropsItFromTheList`, `::terminationEndsEverySessionAndKeepsTheList`; `ProjectRestoreTests.swift::returnsExistingStoredProjectsInOrder`, `::dropsMissingProjectsSilentlyAndRewritesTheList`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-12 | the app theme | `appearance.theme` | `ThemeID` | `.kiteSky` | `ThemeSettingsTests.swift::keysAndDefaults`, `::roundTripsEveryAppTheme`, `::unknownStoredValuesDecodeToTheDefaults` |
+| FR-SET-13 | the app-wide appearance (System / Light / Dark) | `appearance.mode` | `AppearancePreference` | `.system` | `ThemeSettingsTests.swift::keysAndDefaults`, `::roundTripsEveryAppearance`, `::unknownStoredValuesDecodeToTheDefaults` |
+| FR-SET-14 | the terminal theme: "Match app theme" or a theme, stored as one string | `terminal.theme` | `TerminalThemeChoice` | `.matchAppTheme` | `ThemeSettingsTests.swift::roundTripsEveryTerminalThemeChoice`, `::storedEncodingIsAPlainString`, `::unknownStoredValuesDecodeToTheDefaults`, `::malformedStoredValuesDecodeToTheDefaults` |
 
-No settings UI exists in Phase 1 (PROMPT "Scope — OUT": "settings UI beyond what is needed above"). The toggles
-(FR-SET-06/07) are set from the tree options menu, and the pane sizes by dragging. The font keys have no UI.
+Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
+terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu
+also sets). The pane sizes are still set by dragging only.
 
 ### FR-SET-10 · Test isolation of settings
 - **Statement:** When launched with `KITE_UNDER_TEST=1` (set by the `Kite` scheme's test action), Kite shall use an
@@ -852,6 +872,134 @@ No settings UI exists in Phase 1 (PROMPT "Scope — OUT": "settings UI beyond wh
 - **Source:** `CLAUDE.md §8`; `App/Constants/LaunchEnvironment.swift`, `App/Settings/InMemorySettingsStore.swift`.
 - **Verification hint:** `AppEnvironmentIsolationTests.swift::schemeSetsUnderTestVariable`,
   `::isolatedStoreDoesNotSeeRealDefaults`, `::underTestRestoresNothing`.
+
+### FR-SET-15 · Settings window
+- **Statement:** Kite shall have a Settings window, opened from the app menu's Settings item (⌘,, both provided by the
+  SwiftUI `Settings` scene; no `ShortcutRegistry` entry), with three toolbar tabs: General, Appearance and Terminal.
+  It is drawn in the app theme (palette and accent) like every other window. Every control applies its change at
+  once (no OK / Apply button) and the window shares the one settings model of the composition root.
+- **Rationale:** Supervisor charter step 13; `CLAUDE.md §4` (typed settings, one model).
+- **Acceptance:** (1) The scene exists and is given the shared models. (2) The three tabs render in light and dark.
+  (3) The window follows the theme. (4) ⌘, opens it (manual).
+- **Source:** `App/KiteApp.swift`, `App/Views/Settings/SettingsView.swift`.
+- **Verification hint:** renders `SettingsSnapshotTests.swift::appearanceTab`, `::terminalTab` (opt-in); code review
+  of `KiteApp.swift`. Manual: ⌘, in the running app.
+
+### FR-SET-16 · General tab: file tree defaults
+- **Statement:** The General tab shall show "Show hidden files" and "Respect .gitignore", labelled as defaults for
+  windows opened from now on. They write `fileTree.showHiddenFiles` / `fileTree.respectGitignore`; each window keeps
+  its own toggles in its tree's View Options (which also write the defaults), and the tab re-reads the store when it
+  appears.
+- **Rationale:** Brief 13 Round C ("keeps General non-empty without inventing features").
+- **Acceptance:** (1) Each toggle writes its key. (2) A change from a window shows after a refresh. (3) A new window's
+  tree starts from the defaults.
+- **Source:** `App/ViewModels/GeneralSettingsViewModel.swift`, `App/Views/Settings/GeneralSettingsView.swift`.
+- **Verification hint:** `GeneralSettingsViewModelTests.swift::eachToggleWritesItsKey`, `::refreshShowsAChangeMadeByAWindow`,
+  `::aNewWindowTreeStartsFromTheDefaults`, `::startsFromTheStoredDefaults`.
+
+### FR-SET-17 · Appearance tab: appearance and theme cards
+- **Statement:** The Appearance tab shall have a System / Light / Dark segmented picker (`appearance.mode`) and the six
+  themes as a 3 × 2 grid of preview cards (`appearance.theme`). A card is a miniature window drawn from that theme's
+  tokens in the current appearance (tinted sidebar with tree rows and a selection bar, content area, terminal strip
+  with ANSI bars, accent dot) with the localized theme name under it. The selected card has an accent ring, a check
+  mark and the selected accessibility trait; VoiceOver reads "<name>, theme". Cards are focusable: Tab moves between
+  them, the arrow keys move within the grid (no wrap), Space / Return or a click picks one.
+- **Rationale:** Brief 13 Round C item 2.
+- **Acceptance:** (1) Arrow movement is correct at every edge. (2) The card labels are localized EN + VI. (3) The card
+  ring and check mark pass the contrast guard. (4) The cards render in light, dark and Vietnamese without clipping.
+  (5) Keyboard and VoiceOver work in the running app (manual).
+- **Source:** `App/Views/Settings/AppearanceSettingsView.swift`, `ThemeGridView.swift`, `ThemePreviewCard.swift`,
+  `ThemeThumbnailView.swift`, `App/Models/ThemeGridNavigation.swift`.
+- **Verification hint:** `ThemeGridNavigationTests.swift::horizontalMovesStayInTheRow`,
+  `::verticalMovesChangeTheRowAndStopAtTheEdges`; `SettingsLocalizationTests.swift::appearanceOptionsAndCardLabelReadTheTable`;
+  `UIContrastGuardTests.swift::everyUIPairMeetsItsThreshold` (pairs in `SettingsContrastPairs.swift`); renders
+  `SettingsSnapshotTests.swift::appearanceTab`, `::appearanceTabInVietnamese`.
+
+### FR-SET-18 · Terminal tab: theme, font, size, preview
+- **Statement:** The Terminal tab shall have a theme picker ("Match app theme", then the six themes;
+  `terminal.theme`), a font picker ("System monospaced" = `nil`, then the installed monospaced families from an
+  injected `MonospacedFontListing`; a stored font that is not listed stays selectable; `terminal.fontName`), a size
+  stepper in steps of `Limits.terminalFontSizeStep` within the size limits with the value shown in the user's locale
+  (`terminal.fontSize`), and a live preview of sample shell output drawn in the chosen font and the effective terminal
+  theme's colours (no shell runs).
+- **Rationale:** Brief 13 Round C item 2.
+- **Acceptance:** (1) Font options come from the lister, system first. (2) Each control writes the shared model and
+  the store. (3) The size is clamped. (4) "Match app theme" follows the app theme; a chosen theme wins. (5) Every
+  preview colour reads at 7:1 on the terminal background in every theme. (6) The tab renders in light and dark.
+- **Source:** `App/ViewModels/TerminalSettingsViewModel.swift`, `App/Views/Settings/TerminalSettingsView.swift`,
+  `TerminalPreviewView.swift`, `App/Models/TerminalPreviewSample.swift`, `App/Services/FontManagerMonospacedFontLister.swift`.
+- **Verification hint:** `TerminalSettingsViewModelTests.swift::fontOptionsAreTheSystemFontThenTheListersFamilies`,
+  `::aStoredFontThatIsNotListedStaysSelectable`, `::choosingAFontWritesTheModelAndTheStore`,
+  `::fontSizeIsClampedToTheSettingsLimits`, `::fontSizeTextUsesTheLocaleAndAtMostOneDecimal`,
+  `::matchAppThemeFollowsTheAppThemeAndASpecificThemeWins`;
+  `TerminalPreviewSampleTests.swift::everyPreviewColourReadsOnTheTerminalBackground`; render
+  `SettingsSnapshotTests.swift::terminalTab`. The real `FontManagerMonospacedFontLister` has no test (machine fonts).
+
+---
+
+## THEME — Themes and appearance
+
+### FR-THEME-01 · Six built-in themes
+- **Statement:** Kite shall ship six themes — Kite Sky (default), Graphite, Paper, Fern, Dusk, High Contrast — each a
+  UI palette and a terminal palette with light and dark values. Every theme colour is an asset-catalog colorset in a
+  namespaced folder `Themes/<Namespace>/`, generated from `docs/design/themes/themes.json` by
+  `scripts/generate-theme-assets.py` (`make themes`); theme-independent tokens stay at the catalog root and a theme
+  may override them (High Contrast's status colours). Theme names are localized (EN + VI, table `Themes`).
+- **Rationale:** Supervisor charter step 13; `CLAUDE.md §4` (colours only in the asset catalog, light and dark); ADR 0024.
+- **Acceptance:** (1) Every themed token resolves in every namespace in both appearances. (2) Every shared token is at
+  the root. (3) The overrides are exactly High Contrast's. (4) Kite Sky equals the previous values except the
+  approved status letters. (5) Names exist in both languages.
+- **Source:** ADR 0024; DECISIONS 2026-10-30 "Themes: scope added; user decisions".
+- **Verification hint:** `PaletteTests.swift::everyThemedTokenResolvesInTheThemeNamespace`,
+  `::everySharedTokenIsAtTheRoot`, `::sharedOverridesAreExactlyHighContrastsBadgeColors`, `::tokenCountsMatchTheThemeData`;
+  `KiteSkyTerminalPaletteTests.swift`; `ThemeLocalizationTests.swift::everyThemeHasItsNameInBothLanguages`.
+
+### FR-THEME-02 · Contrast guard for every theme
+- **Statement:** Every text, glyph and selection pair the UI draws, and every terminal colour, shall meet its WCAG
+  threshold in every theme × appearance, with the same thresholds for all: UI text ≥ 4.5, non-text ≥ 3, terminal
+  foreground and every ANSI colour ≥ 7, dim default foreground ≥ 4.5 dark / ≥ 3.0 light (approved exception), High
+  Contrast UI text ≥ 7. The chrome drawn on the terminal surface passes for every (app theme, terminal theme) pair. A
+  failing pair is fixed in the colours, never by changing a threshold.
+- **Rationale:** `CLAUDE.md §4` (light and dark); NFR-UI contrast rules; brief 13.
+- **Acceptance:** all pairs pass for 6 × 2 scopes and all 288 cross-theme pairs.
+- **Source:** `AppTests/Support/UIContrastPairs.swift`, `SettingsContrastPairs.swift`, `TerminalContrastPairs.swift`,
+  `CrossThemeTerminalPairs.swift`.
+- **Verification hint:** `UIContrastGuardTests.swift::everyUIPairMeetsItsThreshold`, `::highContrastTextReachesSevenToOne`,
+  `::everyCrossThemeTerminalSurfacePairMeetsItsThreshold`; `TerminalPaletteContrastTests.swift`.
+
+### FR-THEME-03 · Theme changes apply live to every window
+- **Statement:** When the app theme changes, Kite shall redraw every open window (project windows, Welcome, Settings)
+  in the new theme at once, through the `palette` environment value and the window tint set at each window root, and
+  shall not recreate any terminal view.
+- **Rationale:** Supervisor charter step 13 ("changes apply live to every open project window and terminal").
+- **Acceptance:** (1) Palette colours change with the theme. (2) A hosted window repaints in the new theme and keeps
+  the same terminal view object. (3) Seen in the running app with several windows (manual).
+- **Source:** `App/Theme/AppThemeModifier.swift`, `EnvironmentValues+Palette.swift`, `App/Constants/Palette.swift`.
+- **Verification hint:** `PaletteThemeTests.swift::changingTheThemeChangesThePaletteColours`,
+  `::paletteColoursAreTheThemesAssets`; `ThemeLiveSwitchTests.swift::switchingThemesRepaintsWithoutRecreatingTheTerminalView`.
+
+### FR-THEME-04 · Terminal theme
+- **Statement:** The terminals shall use the effective terminal theme (`terminal.theme` resolved against the app
+  theme) for the panel's light or dark appearance, re-applied to every open session of every window when the app
+  theme, the terminal theme or the appearance changes, and given to new tabs. The panel surround uses the terminal
+  theme's background, so there is no seam; the tab strip keeps the app theme.
+- **Rationale:** Brief 13 Round B item 4.
+- **Acceptance:** (1) A theme change reaches every session of two windows. (2) A chosen terminal theme wins over the
+  app theme. (3) The panel's appearance is used. (4) The surround follows the terminal theme.
+- **Source:** `App/ViewModels/TerminalTabsViewModel.swift`, `App/Views/TerminalPanelView.swift`.
+- **Verification hint:** `TerminalLiveSettingsTests.swift::appThemeChangeReachesEveryOpenSessionOfEveryWindow`,
+  `::chosenTerminalThemeWinsOverTheAppTheme`, `::themeChangeUsesThePanelsAppearance`;
+  `ThemeLiveSwitchTests.swift::switchingThemesRepaintsWithoutRecreatingTheTerminalView`.
+
+### FR-THEME-05 · App-wide appearance
+- **Statement:** Kite shall apply `appearance.mode` app-wide (`NSApp.appearance` = nil / aqua / darkAqua) at launch and
+  on every change. Under `KITE_UNDER_TEST` the composition root does not change the test host's appearance.
+- **Rationale:** Supervisor charter step 13.
+- **Acceptance:** (1) The applier receives the stored value at launch and every change. (2) Each preference maps to its
+  appearance. (3) Under tests the inert applier is used. (4) Every window switches in the running app (manual).
+- **Source:** `App/Services/AppKitAppearanceApplier.swift`, `App/ViewModels/AppearanceSettingsViewModel.swift`.
+- **Verification hint:** `AppearanceSettingsViewModelTests.swift::appearanceIsAppliedAtLaunchAndOnEveryChange`,
+  `::appKitApplierMapsEachPreferenceToItsAppearance`, `::compositionRootUnderTestLeavesTheAppAppearanceAlone`.
 
 ---
 
