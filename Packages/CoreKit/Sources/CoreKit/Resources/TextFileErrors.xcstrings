@@ -1,0 +1,108 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "textFile.error.cannotEncode %@" : {
+      "comment" : "The text contains characters the file's encoding cannot store. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” contains characters that can’t be saved in its text encoding."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” chứa ký tự không thể lưu bằng bảng mã của tệp."
+          }
+        }
+      }
+    },
+    "textFile.error.isDirectory %@" : {
+      "comment" : "A path opened as a text file is a folder. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is a folder, not a file."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” là thư mục, không phải tệp."
+          }
+        }
+      }
+    },
+    "textFile.error.notFound %@" : {
+      "comment" : "A text file to open or save does not exist. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be found."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy “%@”."
+          }
+        }
+      }
+    },
+    "textFile.error.permissionDenied %@" : {
+      "comment" : "No permission to read or write a text file. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don’t have permission to access “%@”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn không có quyền truy cập “%@”."
+          }
+        }
+      }
+    },
+    "textFile.error.unreadable %@" : {
+      "comment" : "A text file could not be read. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be read."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc “%@”."
+          }
+        }
+      }
+    },
+    "textFile.error.writeFailed %@" : {
+      "comment" : "Saving a text file failed. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be saved."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể lưu “%@”."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
