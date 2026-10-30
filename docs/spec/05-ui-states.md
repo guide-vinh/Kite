@@ -200,7 +200,7 @@ stateDiagram-v2
 | State | Condition | Shown | Actions |
 |---|---|---|---|
 | **Environment loading** | `ShellEnvironmentLoader.state == .loading` | Spinner and "Loading your shell environment…". | ⌘T disabled. |
-| **Tabs** | Environment ready, ≥ 1 tab | Tab bar (each tab: title + close button; "New Tab" + button at the end; selected tab highlighted) over the selected tab's content. All tabs stay alive; switching never recreates a session. | Click a tab to select; close button closes it; + / ⌘T opens a tab at the end and selects it. |
+| **Tabs** | Environment ready, ≥ 1 tab | Tab bar (each tab: title + close button; "New Tab" + button right after the last tab, tooltip "New Tab (⌘T)"; the branch accessory at the trailing edge; when the tabs no longer fit at their minimum width they scroll and "+" stays pinned just before the branch accessory; selected tab highlighted) over the selected tab's content. All tabs stay alive; switching never recreates a session. | Click a tab to select; close button closes it; + / ⌘T opens a tab at the end and selects it. |
 | **No tabs** | Environment ready, every tab closed | Empty state "No Terminal Tabs" — "Open a new tab to start your shell in this project." and a "New Tab" button. | "New Tab" / ⌘T. |
 | **Fallback notice** (overlay row, any state) | The environment's source is `.fallback` and the notice was not dismissed in this workspace | Info icon and "Your login shell environment could not be loaded, so the terminal uses the app's environment. Some tools may be missing from PATH." with a dismiss button. Non-blocking: tabs still work. | Dismiss (per workspace; it shows again in the next opened project). |
 

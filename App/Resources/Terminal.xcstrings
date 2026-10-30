@@ -239,6 +239,23 @@
         }
       }
     },
+    "terminal.newTab.help" : {
+      "comment" : "Tooltip of the New Tab (+) button. %@ is the keyboard shortcut, e.g. ⌘T.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Tab (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab mới (%@)"
+          }
+        }
+      }
+    },
     "terminal.restart" : {
       "comment" : "Button that starts a new shell in a tab whose shell has ended.",
       "localizations" : {

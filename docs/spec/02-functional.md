@@ -584,12 +584,15 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 ### FR-TERM-04 · New tab (⌘T)
 - **Statement:** Kite shall open a new terminal tab with ⌘T (Terminal menu "New Terminal Tab") and with the tab
   bar's "+" button. The new tab is appended and selected. The command is disabled until the environment is ready.
+  The "+" button sits right after the last tab (tooltip "New Tab (⌘T)", shortcut text from `ShortcutRegistry`); when
+  the tabs overflow they scroll and "+" stays visible, pinned just before the branch accessory.
 - **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)".
 - **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
   command is disabled while `canCreateTab` is false.
 - **Source:** PROMPT "Scope — IN" 5; `App/Commands/TerminalCommands.swift`.
 - **Verification hint:** `TerminalTabsViewModelTests.swift::newTabsAreAppendedAndSelected`;
-  `TerminalMenuTests.swift::exactlyOneCommandTItem`; `ShortcutRegistryTests.swift::commandTOpensTerminalTab`.
+  `TerminalMenuTests.swift::exactlyOneCommandTItem`; `ShortcutRegistryTests.swift::commandTOpensTerminalTab`;
+  `TerminalTabStripLayoutTests.swift`; `NewTabHelpTextTests.swift`.
 
 ### FR-TERM-05 · Switching tabs keeps sessions
 - **Statement:** Kite shall keep every tab's session and view alive while another tab is selected. Only the
