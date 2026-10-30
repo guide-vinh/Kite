@@ -7,22 +7,22 @@ import Testing
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files `ed-*`): the workspace window with a real Swift file open in
 /// the editor (highlighting, line numbers, current line), a dirty document with the "changed on disk" banner, and
 /// the binary-file notice over Get Info. Fakes only, except the file's text, which is this repository's own
-/// `App/ViewModels/EditorSelectionFlow.swift`.
+/// `App/ViewModels/TerminationGuard.swift`.
 @MainActor
 struct EditorSnapshotTests {
     private static let app = SnapshotProject.root.appending(path: "App", directoryHint: .isDirectory)
-    private static let swiftFile = app.appending(path: "EditorSelectionFlow.swift", directoryHint: .notDirectory)
+    private static let swiftFile = app.appending(path: "TerminationGuard.swift", directoryHint: .notDirectory)
     private static let binaryFile = app.appending(path: "AppIcon.png", directoryHint: .notDirectory)
     private static let binarySize: Int64 = 48213
     /// The line the caret sits on (current-line band).
     private static let caretLine = 14
 
-    /// This repository's real `EditorSelectionFlow.swift` (the test file's location gives the repository root).
+    /// This repository's real `TerminationGuard.swift` (the test file's location gives the repository root).
     private static func realSwiftSource() throws -> String {
         let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent()
         return try String(
-            contentsOf: repository.appending(path: "App/ViewModels/EditorSelectionFlow.swift"), encoding: .utf8
+            contentsOf: repository.appending(path: "App/ViewModels/TerminationGuard.swift"), encoding: .utf8
         )
     }
 
@@ -39,7 +39,7 @@ struct EditorSnapshotTests {
     private static func openWorkspace(_ project: SnapshotProject) async -> WorkspaceViewModel? {
         await project.fixture.lister.setChildren([
             FileNodeFactory.file("AppIcon.png", in: app),
-            FileNodeFactory.file("EditorSelectionFlow.swift", in: app),
+            FileNodeFactory.file("TerminationGuard.swift", in: app),
         ], of: app)
         return await project.open()
     }
@@ -135,7 +135,7 @@ struct EditorSnapshotTests {
         await workspace.select(swiftFile).value
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         _ = try placeCaret(onLine: caretLine, in: window)
-        #expect(workspace.editor.document?.language == .swift)
+        #expect(workspace.editorTabs.activeEditor?.document?.language == .swift)
         #expect(workspace.selection == swiftFile) // The tree row is selected.
     }
 
@@ -155,8 +155,8 @@ struct EditorSnapshotTests {
             )
             let folder = FileChangeEvent(directories: [Self.app], gitMetadataChanged: false, requiresRescan: false)
             await workspace.handle(folder)
-            #expect(workspace.editor.isDirty)
-            #expect(workspace.editor.document?.pendingExternalChange != nil)
+            #expect(workspace.editorTabs.activeEditor?.isDirty == true)
+            #expect(workspace.editorTabs.activeEditor?.document?.pendingExternalChange != nil)
         }
     }
 
@@ -164,7 +164,7 @@ struct EditorSnapshotTests {
         try await render("ed-binary", appearances: [("light", .aqua)]) { project, workspace, _ in
             project.fixture.textFiles.setLoad(.success(.binary(size: Self.binarySize)), for: Self.binaryFile)
             await workspace.select(Self.binaryFile).value
-            #expect(workspace.editor.notice == .binary)
+            #expect(workspace.editorTabs.activeEditor?.notice == .binary)
         }
     }
 }

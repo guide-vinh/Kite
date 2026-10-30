@@ -19,7 +19,7 @@ struct EditorLocalizationTests {
     @Test func everyEnglishKeyExistsInVietnameseWithText() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        #expect(english.count == 22) // 19 + Find Next, Find Previous, Use Selection for Find (brief 16).
+        #expect(english.count == 24) // 22 (brief 16) + several-files title and Save All (brief 18).
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }
@@ -67,10 +67,29 @@ struct EditorLocalizationTests {
     }
 
     @Test func dialogTitleNamesTheFile() throws {
-        let prompt = UnsavedChangesPrompt(fileName: "main.swift", reason: .switchFile)
+        let prompt = UnsavedChangesPrompt(fileNames: ["main.swift"], reason: .closeTab)
         let english = try LocalizationBundle.bundle(for: "en")
         let vietnamese = try LocalizationBundle.bundle(for: "vi")
         #expect(prompt.title(bundle: english) == "Do you want to save the changes you made to “main.swift”?")
         #expect(prompt.title(bundle: vietnamese) == "Bạn có muốn lưu các thay đổi trong “main.swift” không?")
+        #expect(prompt.saveTitle(bundle: english) == "Save")
+        #expect(prompt.message(bundle: english) == "Your changes will be lost if you don't save them.")
+    }
+
+    /// Several dirty tabs (window close, quit, Close Others): one question counting and listing the files, Save All.
+    @Test func dialogForSeveralFilesListsThemAndSavesAll() throws {
+        let prompt = UnsavedChangesPrompt(fileNames: ["a.swift", "b.swift"], reason: .closeWindow)
+        let english = try LocalizationBundle.bundle(for: "en")
+        let vietnamese = try LocalizationBundle.bundle(for: "vi")
+        let enLocale = Locale(identifier: "en_US")
+        let viLocale = Locale(identifier: "vi_VN")
+        #expect(prompt.isMultiple)
+        #expect(prompt
+            .title(bundle: english, locale: enLocale) == "Do you want to save the changes you made to 2 files?")
+        #expect(prompt.title(bundle: vietnamese, locale: viLocale) == "Bạn có muốn lưu các thay đổi trong 2 tệp không?")
+        #expect(prompt.saveTitle(bundle: english) == "Save All")
+        #expect(prompt.saveTitle(bundle: vietnamese) == "Lưu tất cả")
+        #expect(prompt
+            .message(bundle: english) == "a.swift\nb.swift\n\nYour changes will be lost if you don't save them.")
     }
 }

@@ -14,8 +14,8 @@ final class WorkspaceViewModel {
     let tree: FileTreeViewModel
     let git: GitPanelViewModel
     let detail: FileDetailViewModel
-    /// The main area's editor (the open text file).
-    let editor: EditorViewModel
+    /// The main area's editor tabs (the open files, the active one).
+    let editorTabs: EditorTabsViewModel
     /// The Save / Don't Save / Cancel question of this window.
     let unsavedChanges: UnsavedChangesPrompter
     /// Real file icons of the tree, the change rows and the Get Info block.
@@ -26,7 +26,7 @@ final class WorkspaceViewModel {
     let actions: FileTreeActionsViewModel
     let errors: WorkspaceErrorReporter
     var sidebarTab: SidebarTab = .files
-    /// The URL selected in the file tree or the Changes list.
+    /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
     private(set) var selection: URL?
 
     @ObservationIgnored private let environmentLoader: ShellEnvironmentLoader
@@ -34,9 +34,6 @@ final class WorkspaceViewModel {
     @ObservationIgnored private var gitServices: GitServices?
     /// A `start()` run is in progress; reset when it ends so the next appearance starts again.
     @ObservationIgnored private var isRunning = false
-    @ObservationIgnored private let documents: EditorSelectionFlow
-    /// The selection the main area last finished showing; a cancelled switch puts the selection back to it.
-    @ObservationIgnored private var shownSelection: URL?
 
     init(
         project: Project,
@@ -58,11 +55,11 @@ final class WorkspaceViewModel {
         )
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
         detail = FileDetailViewModel(provider: services.fileInfo, errors: errors, logger: services.logger)
-        editor = EditorViewModel(
-            service: services.textFiles, settings: services.settings, errors: errors, logger: services.logger
-        )
         unsavedChanges = UnsavedChangesPrompter()
-        documents = EditorSelectionFlow(editor: editor, detail: detail, prompter: unsavedChanges)
+        editorTabs = EditorTabsViewModel(
+            project: project.url, service: services.textFiles, settings: services.settings,
+            detail: detail, prompter: unsavedChanges, errors: errors, logger: services.logger
+        )
         icons = FileIconStore(provider: services.fileIcons)
         actions = FileTreeActionsViewModel(
             projectRoot: project.url, tree: tree, terminal: terminal,
@@ -77,15 +74,22 @@ final class WorkspaceViewModel {
         actions.currentSelection = { [weak self] in
             self?.selection
         }
+        editorTabs.onActivate = { [weak self] url in
+            self?.selection = url
+        }
+        editorTabs.currentSelection = { [weak self] in
+            self?.selection
+        }
+        connectEditorTabs()
     }
 
     var projectName: String {
         project.name
     }
 
-    /// The window title: "<file> — <project>" while a file is open in the editor, otherwise the project name.
+    /// The window title: "<file> — <project>" while an editor tab is active, otherwise the project name.
     var windowTitle: String {
-        guard let fileName = editor.fileName else {
+        guard let fileName = editorTabs.activeTab?.fileName else {
             return projectName
         }
         return String(localized: "editor.window.title", defaultValue: "\(fileName) — \(projectName)", table: "Editor")
@@ -111,11 +115,11 @@ final class WorkspaceViewModel {
         errors.dismiss()
     }
 
-    /// Starts the workspace: watches the project, lists the root, and connects the version control panel once
-    /// the shell environment is ready. Runs until the calling task is cancelled (the view disappears), which ends
-    /// the file event stream. A later call (the window reopened) starts again: a new stream, the root listed again
-    /// and a status refresh, reusing the services connected by the first run. A call while a run is in progress
-    /// returns at once.
+    /// Starts the workspace: watches the project, lists the root, restores the editor tabs (first run only) and
+    /// connects the version control panel once the shell environment is ready. Runs until the calling task is
+    /// cancelled (the view disappears), which ends the file event stream. A later call (the window reopened) starts
+    /// again: a new stream, the root listed again and a status refresh, reusing the services connected by the first
+    /// run. A call while a run is in progress returns at once.
     func start() async {
         guard !isRunning else { return }
         isRunning = true
@@ -123,6 +127,7 @@ final class WorkspaceViewModel {
         let events = startWatching()
         await withTaskGroup(of: Void.self) { group in
             group.addTask { await self.tree.loadRoot() }
+            group.addTask { await self.editorTabs.restore() }
             group.addTask { await self.connectGit() }
             if let events {
                 group.addTask { await self.consume(events) }
@@ -135,54 +140,32 @@ final class WorkspaceViewModel {
     func handle(_ event: FileChangeEvent) async {
         git.requestRefresh()
         await tree.handle(event)
-        await editor.handle(event)
+        await editorTabs.handle(event)
     }
 
     /// The app became active: changes made while it was in the background are picked up (version control status
-    /// and the file open in the editor). Returns the editor's check (awaited by tests).
+    /// and the files open in the editor tabs). Returns the tabs' check (awaited by tests).
     @discardableResult
     func applicationDidBecomeActive() -> Task<Void, Never> {
         git.requestRefresh()
-        return Task { [editor] in
-            await editor.checkDisk()
+        return Task { [editorTabs] in
+            await editorTabs.checkDiskOfAllTabs()
         }
     }
 
-    /// Selects `url` (file tree or Changes list) and shows it in the main area. If the open document has unsaved
-    /// changes, asks first; Cancel (or a failed save) keeps the document and puts the selection back. Returns the
-    /// task (awaited by tests).
+    /// Selects `url` (file tree or Changes list) and shows it in the main area: opens it in the preview tab (an
+    /// already open file is only activated), or a folder's Get Info. `nil` keeps the tabs. Returns the task (awaited
+    /// by tests).
     @discardableResult
     func select(_ url: URL?) -> Task<Void, Never> {
         selection = url
-        return Task { [weak self, documents] in
-            let opened = await documents.open(url)
-            guard let self else { return }
-            if opened {
-                shownSelection = url
-            } else if selection == url {
-                selection = shownSelection
+        return Task { [editorTabs] in
+            guard let url else {
+                await editorTabs.selectionCleared()
+                return
             }
+            await editorTabs.open(url, mode: .preview)
         }
-    }
-
-    /// Asks Save / Don't Save / Cancel when the open document has unsaved changes (window close, quit). Returns
-    /// whether closing may go on.
-    func confirmLeaving(_ reason: UnsavedChangesPrompt.Reason) async -> Bool {
-        await documents.confirmLeaving(reason)
-    }
-
-    /// The project window is about to close. Without unsaved changes it may close at once (`true`); otherwise it
-    /// stays open (`false`) while the user is asked, and `close` runs after Save (when it succeeded) or Don't Save.
-    func shouldCloseWindow(_ close: @escaping @MainActor () -> Void) -> Bool {
-        guard editor.isDirty else {
-            return true
-        }
-        Task { [documents] in
-            if await documents.confirmLeaving(.closeWindow) {
-                close()
-            }
-        }
-        return false
     }
 
     /// Writes pending pane sizes; called when the workspace disappears or the app terminates.

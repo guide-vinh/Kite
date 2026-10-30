@@ -127,6 +127,24 @@
         }
       }
     },
+    "editor.dialog.saveAll" : {
+      "comment" : "Unsaved changes dialog button that saves every listed file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu tất cả"
+          }
+        }
+      }
+    },
     "editor.dialog.title" : {
       "comment" : "Unsaved changes dialog title. %@ is the file name.",
       "extractionState" : "manual",
@@ -141,6 +159,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bạn có muốn lưu các thay đổi trong “%@” không?"
+          }
+        }
+      }
+    },
+    "editor.dialog.titleMultiple" : {
+      "comment" : "Unsaved changes dialog title for several files (closing tabs, the window or quitting). %lld is the number of files (2 or more).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to save the changes you made to %lld files?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có muốn lưu các thay đổi trong %lld tệp không?"
           }
         }
       }

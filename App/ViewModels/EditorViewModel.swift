@@ -4,8 +4,8 @@ import Foundation
 import Observation
 import os
 
-/// The main area's editor of one workspace: the open text document (or the notice shown instead of it), saving, and
-/// live handling of changes made on disk by other programs (`EditorViewModel+DiskChanges`).
+/// The editor of one editor tab: the open text document (or the notice shown instead of it), saving, and live
+/// handling of changes made on disk by other programs (`EditorViewModel+DiskChanges`).
 ///
 /// Loading and saving run off the main actor in the injected `TextFileServicing`. A generation counter makes sure a
 /// slow load for an older selection never replaces a newer one. Errors go to the workspace's banner.
@@ -115,6 +115,12 @@ final class EditorViewModel {
             palette: palette,
             highlightsSyntax: document.highlightsSyntax
         )
+    }
+
+    /// The open file (or a folder above it) was renamed: the document now lives at `url`. The buffer, its undo
+    /// history and dirty state are kept.
+    func repoint(to url: URL) {
+        document?.url = url
     }
 
     /// Whether `url` names the open document (standardized, so `a/./b` and `a/b` match).

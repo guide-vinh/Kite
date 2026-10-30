@@ -11,6 +11,8 @@ public final class EditorController: NSObject {
     private(set) var buffer: EditorBuffer
     private(set) var configuration: EditorConfiguration
     private(set) var highlighter: SyntaxHighlighter
+    /// A restored scroll origin waiting for the scroll view to get a size (an editor created before layout).
+    private var pendingScrollOrigin: CGPoint?
 
     init(buffer: EditorBuffer, configuration: EditorConfiguration) {
         self.buffer = buffer
@@ -34,6 +36,7 @@ public final class EditorController: NSObject {
         connectCallbacks()
         buffer.observer = self
         applyConfiguration(configuration)
+        restoreViewState()
     }
 
     /// Shows `buffer` and `configuration` (called on every SwiftUI update; does nothing when unchanged).
@@ -46,16 +49,27 @@ public final class EditorController: NSObject {
         }
     }
 
-    /// Disconnects the views from the buffer's text storage (the buffer may outlive this editor).
+    /// Disconnects the views from the buffer's text storage (the buffer may outlive this editor). While this editor
+    /// is the one showing the buffer, its selection and scroll position are stored in the buffer first.
     func detach() {
         if buffer.observer === self {
+            buffer.viewState = currentViewState
             buffer.observer = nil
         }
         buffer.storage.removeLayoutManager(layoutManager)
     }
 
+    /// The selection and scroll origin this editor shows now.
+    var currentViewState: EditorViewState {
+        EditorViewState(
+            selectedRanges: textView.selectedRanges.map(\.rangeValue),
+            scrollOrigin: pendingScrollOrigin ?? scrollView.contentView.bounds.origin
+        )
+    }
+
     /// Lexes and colors the visible lines; runs before each draw of the text view.
     func updateHighlighting() {
+        applyPendingScroll()
         gutter.updateThickness()
         guard let container = textView.textContainer else {
             return
@@ -83,8 +97,40 @@ public final class EditorController: NSObject {
             isEnabled: configuration.highlightsSyntax
         )
         highlighter.reset()
-        textView.setSelectedRange(NSRange(location: 0, length: 0))
-        textView.scroll(.zero)
+        restoreViewState()
+    }
+
+    /// Shows the buffer's stored view state (selection clamped to the text); a buffer never shown before starts with
+    /// the caret at the top.
+    private func restoreViewState() {
+        guard let state = buffer.viewState else {
+            pendingScrollOrigin = nil
+            textView.setSelectedRange(NSRange(location: 0, length: 0))
+            textView.scroll(.zero)
+            return
+        }
+        textView.selectedRanges = state.clampedRanges(toLength: buffer.storage.length).map { NSValue(range: $0) }
+        pendingScrollOrigin = state.scrollOrigin
+        applyPendingScroll()
+    }
+
+    /// Scrolls to the pending origin once the clip view has a size; lays the text out down to that point first, so
+    /// the text view is tall enough for the origin.
+    private func applyPendingScroll() {
+        let clipView = scrollView.contentView
+        guard let origin = pendingScrollOrigin, clipView.bounds.height > 0 else {
+            return
+        }
+        pendingScrollOrigin = nil
+        if let container = textView.textContainer, origin.y > 0 {
+            let height = origin.y + clipView.bounds.height
+            layoutManager.ensureLayout(
+                forBoundingRect: NSRect(x: 0, y: 0, width: container.size.width, height: height),
+                in: container
+            )
+        }
+        clipView.scroll(to: origin)
+        scrollView.reflectScrolledClipView(clipView)
     }
 
     private func connectCallbacks() {

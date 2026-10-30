@@ -4,8 +4,8 @@ enum ShortcutAction: CaseIterable, Sendable {
     case openFolder
     /// File > New Terminal Tab (`TerminalCommands`).
     case newTerminalTab
-    /// The single ⌘W item: closes the current terminal tab while the terminal has keyboard focus, otherwise the
-    /// window (see `CloseCommandRouter` and `TerminalCommands`).
+    /// The single ⌘W item: closes the current terminal tab while the terminal has keyboard focus, the active editor
+    /// tab while an editor has keyboard focus, otherwise the window (see `CloseCommandRouter` and `TerminalCommands`).
     case closeTerminalTab
     /// Rename… of the selected file tree row: Return, handled ONLY by the tree list while it has focus (never a menu
     /// key equivalent, which would take Return from the terminal). See `FileTreeView`.

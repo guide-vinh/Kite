@@ -1,34 +1,47 @@
 import SwiftUI
 
-/// Main area: the editor for an open text file; otherwise the selection's Get Info (with a notice when a file is
-/// not shown in the editor: binary, too large, not found), or the project summary when nothing is selected.
+/// Main area: the active editor tab (the editor for a text file; Get Info with a notice for a binary, too large or
+/// missing file); without an active tab the selection's Get Info (a folder) or the project summary.
+///
+/// The editor is identified by its tab (`.id`), so switching tabs builds the editor for the new tab's buffer and the
+/// old one stores its selection and scroll position in its buffer (EditorKit's `EditorViewState`).
 struct WorkspaceMainView: View {
     let viewModel: WorkspaceViewModel
 
     @Environment(\.palette) private var palette
 
     var body: some View {
-        if let document = viewModel.editor.document {
-            EditorPaneView(
-                document: document,
-                editor: viewModel.editor,
-                detail: viewModel.detail.content,
-                icons: viewModel.icons
-            )
-        } else if let notice = viewModel.editor.notice {
-            VStack(spacing: 0) {
-                BannerView(style: .notice(palette), message: Text(verbatim: notice.message()))
-                details
-            }
+        if let tab = viewModel.editorTabs.activeTab {
+            tabContent(tab)
         } else {
-            details
+            details(showsSummary: true)
         }
     }
 
-    @ViewBuilder private var details: some View {
+    @ViewBuilder private func tabContent(_ tab: EditorTab) -> some View {
+        if let document = tab.editor.document {
+            EditorPaneView(
+                document: document,
+                editor: tab.editor,
+                detail: viewModel.detail.content,
+                icons: viewModel.icons
+            )
+            .id(tab.id)
+        } else if let notice = tab.editor.notice {
+            VStack(spacing: 0) {
+                BannerView(style: .notice(palette), message: Text(verbatim: notice.message()))
+                details(showsSummary: false)
+            }
+        } else {
+            details(showsSummary: true) // Still loading (a restored tab's first activation).
+        }
+    }
+
+    /// The selection's Get Info; without one, the project summary, or nothing under a notice (a missing file).
+    @ViewBuilder private func details(showsSummary: Bool) -> some View {
         switch viewModel.detail.content {
         case .none:
-            if viewModel.editor.notice == nil {
+            if showsSummary {
                 ProjectSummaryView(project: viewModel.project, icons: viewModel.icons)
             } else {
                 Spacer() // A missing file: the notice only.

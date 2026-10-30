@@ -17,6 +17,9 @@ public final class EditorBuffer {
     /// Character edits since the buffer was created (not counting `replaceAll`).
     @ObservationIgnored public private(set) var changeCount = 0
     @ObservationIgnored public let undoManager = UndoManager()
+    /// The selection and scroll position an editor last had in this buffer; `nil` until an editor stopped showing
+    /// it. Written and restored by `EditorController`, so each document keeps its place across editor switches.
+    @ObservationIgnored public internal(set) var viewState: EditorViewState?
     @ObservationIgnored let storage: NSTextStorage
     @ObservationIgnored private(set) var lineIndex: LineIndex
     /// Font, color and paragraph style of the whole text (set by the editor controller).

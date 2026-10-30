@@ -1,0 +1,118 @@
+import Foundation
+import Observation
+
+/// One editor tab: a file and its own `EditorViewModel` (document, buffer and undo, notices, save, disk changes).
+///
+/// A preview tab (VS Code's italic tab) is replaced by the next file opened from a selection; it becomes permanent
+/// (pinned) when its text is first edited, and stays pinned after undo. A tab restored at launch is not loaded until
+/// it is first activated (`load()`). Closing the tab drops its `EditorViewModel`, which releases the buffer.
+@MainActor
+@Observable
+final class EditorTab: Identifiable {
+    let id = UUID()
+    /// The tab's file; follows renames of the file or a folder above it.
+    private(set) var url: URL
+    /// Whether this is the preview tab (at most one per window).
+    private(set) var isPreview: Bool
+    let editor: EditorViewModel
+    /// Whether Get Info applies to the tab's file (the result of loading it); `nil` until loaded.
+    private(set) var showsInfo: Bool?
+
+    /// The tab became permanent because its text was edited (set by `EditorTabsViewModel` to persist the change).
+    @ObservationIgnored var onPinnedByEdit: (@MainActor () -> Void)?
+    @ObservationIgnored private var loadTask: Task<Bool, Never>?
+
+    /// A tab for `url`. `showsInfo` is the result of a load already done by `editor`; `nil` for a tab that loads on
+    /// first activation.
+    init(url: URL, isPreview: Bool, editor: EditorViewModel, showsInfo: Bool? = nil) {
+        self.url = url
+        self.isPreview = isPreview
+        self.editor = editor
+        self.showsInfo = showsInfo
+        if let showsInfo {
+            loadTask = Task { showsInfo }
+        }
+        trackEdits()
+    }
+
+    /// The file name shown in the tab and the window title.
+    var fileName: String {
+        url.lastPathComponent
+    }
+
+    /// Whether the tab's file has unsaved changes.
+    var isDirty: Bool {
+        editor.isDirty
+    }
+
+    /// Whether the text was ever edited (also when undone since): such a tab is never replaced as a preview.
+    var hasBeenEdited: Bool {
+        (editor.document?.buffer.changeCount ?? 0) > 0
+    }
+
+    /// Whether `url` names this tab's file (standardized, so `a/./b` and `a/b` match).
+    func isShowing(_ other: URL) -> Bool {
+        url.standardizedFileURL == other.standardizedFileURL
+    }
+
+    /// Makes the tab permanent. Returns whether it was a preview tab.
+    @discardableResult
+    func pin() -> Bool {
+        guard isPreview else {
+            return false
+        }
+        isPreview = false
+        return true
+    }
+
+    /// Loads the file on the first call; later calls wait for that load. Returns whether Get Info applies.
+    @discardableResult
+    func load() async -> Bool {
+        if let loadTask {
+            return await loadTask.value
+        }
+        let task = Task { [editor, url] in
+            await editor.open(url)
+        }
+        loadTask = task
+        let result = await task.value
+        showsInfo = result
+        return result
+    }
+
+    /// Whether the file was loaded (or its load started).
+    var isLoaded: Bool {
+        loadTask != nil
+    }
+
+    /// The file (or a folder above it) was renamed: the tab and its document now point at `newURL`.
+    func repoint(to newURL: URL) {
+        url = newURL
+        editor.repoint(to: newURL)
+    }
+
+    // MARK: Private
+
+    /// Pins the preview tab on its first edit. Observation fires before the change, so the check runs one turn
+    /// later on the main actor; tracking stops once the tab is permanent.
+    private func trackEdits() {
+        guard isPreview else {
+            return
+        }
+        withObservationTracking {
+            _ = editor.isDirty
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.editsChanged()
+            }
+        }
+    }
+
+    private func editsChanged() {
+        if isPreview, editor.isDirty || hasBeenEdited {
+            isPreview = false
+            onPinnedByEdit?()
+        }
+        trackEdits()
+    }
+}

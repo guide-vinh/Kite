@@ -5,8 +5,9 @@ import Foundation
 /// The file open in a workspace's editor: its text (`buffer`, which owns the undo history), how it is stored on disk
 /// and what the editor knows about the disk copy.
 struct EditorDocument: Sendable, Equatable {
-    /// The file as selected (a symbolic link stays the link; saving writes its target).
-    let url: URL
+    /// The file as selected (a symbolic link stays the link; saving writes its target). Changes when the file or a
+    /// folder above it is renamed in the tree (the open tab follows it).
+    var url: URL
     let buffer: EditorBuffer
     let language: SyntaxLanguage
     /// Encoding, byte order mark and line endings to write back on save.

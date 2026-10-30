@@ -21,6 +21,10 @@ final class FileTreeActionsViewModel {
     @ObservationIgnored var onSelect: (@MainActor (URL?) -> Void)?
     /// The workspace's current selection (set by `WorkspaceViewModel`).
     @ObservationIgnored var currentSelection: (@MainActor () -> URL?)?
+    /// An item was renamed from the first URL to the second (set by `WorkspaceViewModel`: editor tabs follow it).
+    @ObservationIgnored var onRename: (@MainActor (URL, URL) -> Void)?
+    /// An item was moved to the Trash (set by `WorkspaceViewModel`: editor tabs under it check the disk).
+    @ObservationIgnored var onTrashed: (@MainActor (URL) async -> Void)?
 
     @ObservationIgnored private let projectRoot: URL
     @ObservationIgnored private let tree: FileTreeViewModel
@@ -137,6 +141,9 @@ final class FileTreeActionsViewModel {
             if namePrompt?.id == prompt.id {
                 namePrompt = nil
             }
+            if case let .rename(item, _) = prompt.kind {
+                onRename?(item, url)
+            }
             await tree.reveal(url)
             onSelect?(url)
         } catch {
@@ -172,6 +179,7 @@ final class FileTreeActionsViewModel {
             return
         }
         clearSelection(ifInside: request.item)
+        await onTrashed?(request.item)
         await tree.refresh(request.item.deletingLastPathComponent())
     }
 

@@ -1,0 +1,111 @@
+import Foundation
+
+/// Closing tabs, and the Save / Don't Save / Cancel questions for tabs with unsaved changes.
+///
+/// One dirty tab is asked about with the classic wording; several (Close Others, Close Tabs to the Right, the window
+/// closing, quitting) are asked about ONCE with the files listed: Save All saves each in strip order and stops at the
+/// first failure (shown in the banner). Clean tabs never ask. For Close Others / Close Tabs to the Right the clean
+/// tabs are closed before the question, so Cancel keeps only the dirty ones (the clean ones are already gone, as in
+/// VS Code).
+extension EditorTabsViewModel {
+    /// The outcome of asking about tabs with unsaved changes.
+    enum UnsavedResolution: Equatable {
+        /// Saved (all of them) or Don't Save: closing may go on.
+        case proceed
+        /// Cancel: nothing closes.
+        case cancelled
+        /// A save failed (the banner shows it): the tabs not saved stay open.
+        case saveFailed
+    }
+
+    /// Closes tab `id`; a dirty tab asks first. Returns whether it closed (Cancel or a failed save keeps it).
+    @discardableResult
+    func close(_ id: UUID) async -> Bool {
+        guard let tab = tab(withID: id) else {
+            return false
+        }
+        if tab.isDirty {
+            guard await resolveUnsaved([tab], reason: .closeTab) == .proceed else {
+                return false
+            }
+        }
+        guard self.tab(withID: id) != nil else {
+            return false // Closed meanwhile (e.g. by another close while the question was open).
+        }
+        await remove([tab])
+        return true
+    }
+
+    /// ⌘W while the editor has focus: closes the active tab.
+    @discardableResult
+    func closeActive() async -> Bool {
+        guard let activeTabID else {
+            return false
+        }
+        return await close(activeTabID)
+    }
+
+    /// Close Others: every tab except `id`.
+    func closeOthers(_ id: UUID) async {
+        await closeGroup(tabs.filter { $0.id != id })
+    }
+
+    /// Close Tabs to the Right: every tab after `id`.
+    func closeTabsToTheRight(_ id: UUID) async {
+        guard let index = tabs.firstIndex(where: { $0.id == id }) else {
+            return
+        }
+        await closeGroup(Array(tabs[(index + 1)...]))
+    }
+
+    /// The window is closing or the app quitting: asks once about every dirty tab. Returns whether closing may go
+    /// on (no dirty tab, Don't Save, or every save succeeded).
+    func confirmClosingAll(_ reason: UnsavedChangesPrompt.Reason) async -> Bool {
+        let dirty = tabs.filter(\.isDirty)
+        guard !dirty.isEmpty else {
+            return true
+        }
+        return await resolveUnsaved(dirty, reason: reason) == .proceed
+    }
+
+    /// Asks one question about `dirty` and carries out the answer (Save saves each, stopping at the first failure).
+    func resolveUnsaved(
+        _ dirty: [EditorTab],
+        reason: UnsavedChangesPrompt.Reason
+    ) async -> UnsavedResolution {
+        switch await prompter.ask(fileNames: dirty.map(\.fileName), reason: reason) {
+        case .save:
+            for tab in dirty where tab.isDirty {
+                guard await tab.editor.save() else {
+                    return .saveFailed
+                }
+            }
+            return .proceed
+        case .dontSave:
+            return .proceed
+        case .cancel:
+            return .cancelled
+        }
+    }
+
+    // MARK: Private
+
+    private func closeGroup(_ group: [EditorTab]) async {
+        await remove(group.filter { !$0.isDirty })
+        let dirty = group.filter(\.isDirty)
+        guard !dirty.isEmpty else {
+            return
+        }
+        let still = { [weak self] (tab: EditorTab) -> Bool in
+            self?.tab(withID: tab.id) != nil
+        }
+        switch await resolveUnsaved(dirty, reason: .closeTab) {
+        case .proceed:
+            await remove(dirty.filter(still))
+        case .saveFailed:
+            await remove(dirty.filter { still($0) && !$0.isDirty }) // The ones saved before the failure.
+        case .cancelled:
+            break
+        }
+    }
+}
