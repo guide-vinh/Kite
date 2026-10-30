@@ -32,7 +32,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate hooks resolve verify-pins build test test-gates perf perf-launch run lint audit clean
+.PHONY: generate hooks resolve verify-pins build test test-gates perf perf-editor perf-launch run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -74,6 +74,12 @@ perf:
 	KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-listing.log -- \
 		swift test --package-path Packages/FileSystemKit --filter listsFiftyThousandEntries
 	$(CHECK_WARNINGS) $(LOG_DIR)/perf-listing.log $(ALLOWED_WARNINGS)
+
+# Opt-in editor performance check (not part of `make test`): open a 1 MB file < 200 ms, typing in 10k lines.
+perf-editor:
+	KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-editor.log -- \
+		swift test --package-path Packages/EditorKit --filter EditorPerformanceTests
+	$(CHECK_WARNINGS) $(LOG_DIR)/perf-editor.log $(ALLOWED_WARNINGS)
 
 # Cold launch to first window, 3 new processes, min/median/max; fails over the 1 s budget (CLAUDE.md §7).
 perf-launch: build

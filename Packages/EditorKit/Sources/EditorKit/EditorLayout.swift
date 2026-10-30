@@ -1,0 +1,15 @@
+import Foundation
+
+/// Named sizes of the editor view (CLAUDE.md §4).
+enum EditorLayout {
+    /// Space between the text and the scroll view edges (points).
+    static let textContainerInset = NSSize(width: 4, height: 4)
+    /// The gutter always reserves room for at least this many digits.
+    static let gutterMinimumDigits = 3
+    /// Space left and right of the line numbers (points).
+    static let gutterHorizontalPadding: CGFloat = 8
+    /// Line numbers are drawn at this fraction of the editor font size.
+    static let gutterFontScale: CGFloat = 0.9
+    /// Base used when counting the digits of a line number.
+    static let decimalBase = 10
+}

@@ -1,0 +1,40 @@
+/// How a `CodeEditorView` shows and edits its buffer (a value; the App builds it from Settings and the theme).
+public struct EditorConfiguration: Sendable, Equatable {
+    /// PostScript or family name of the font; `nil` (or an unknown name) uses the system monospaced font.
+    public var fontName: String?
+    public var fontSize: Double
+    /// Columns per tab stop and per indentation level (at least 1).
+    public var tabWidth: Int
+    /// `true` inserts spaces for Tab, `false` a tab character, `nil` detects it from the document's indentation.
+    public var insertsSpacesForTab: Bool?
+    /// Soft wrap at the view's width; off by default (horizontal scrolling).
+    public var wrapsLines: Bool
+    /// `false` still allows selection, copy and find.
+    public var isEditable: Bool
+    public var language: SyntaxLanguage
+    public var palette: SyntaxPalette
+    /// `false` turns syntax coloring off (e.g. for huge read-only files); text uses the palette's foreground.
+    public var highlightsSyntax: Bool
+
+    public init(
+        fontName: String? = nil,
+        fontSize: Double,
+        tabWidth: Int,
+        insertsSpacesForTab: Bool? = nil,
+        wrapsLines: Bool = false,
+        isEditable: Bool = true,
+        language: SyntaxLanguage,
+        palette: SyntaxPalette,
+        highlightsSyntax: Bool = true
+    ) {
+        self.fontName = fontName
+        self.fontSize = fontSize
+        self.tabWidth = max(1, tabWidth)
+        self.insertsSpacesForTab = insertsSpacesForTab
+        self.wrapsLines = wrapsLines
+        self.isEditable = isEditable
+        self.language = language
+        self.palette = palette
+        self.highlightsSyntax = highlightsSyntax
+    }
+}
