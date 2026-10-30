@@ -33,6 +33,11 @@ struct WorkspaceLocalizationTests {
         }
     }
 
+    @Test func submoduleBadgeIsLocalized() throws {
+        #expect(try table(for: "en")["git.change.submodule"] == "Submodule")
+        #expect(try table(for: "vi")["git.change.submodule"] == "Mô-đun con")
+    }
+
     @Test func formattedMessagesAreLocalized() {
         let message = FileInfoError.unreadable(path: "/tmp/missing.txt").errorDescription ?? ""
         #expect(message.contains("/tmp/missing.txt"))

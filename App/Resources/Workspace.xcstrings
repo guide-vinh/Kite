@@ -256,6 +256,23 @@
         }
       }
     },
+    "git.change.submodule" : {
+      "comment" : "Badge before the status letter of a changed entry that is a git submodule.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submodule"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mô-đun con"
+          }
+        }
+      }
+    },
     "git.clean.message" : {
       "comment" : "Git panel explanation when the repository has no changes.",
       "localizations" : {

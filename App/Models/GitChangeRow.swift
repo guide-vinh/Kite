@@ -16,6 +16,8 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
     /// The row's dimmed second column: the containing folder (repository-relative); empty at the root and for
     /// moves (whose `fileName` already holds both paths).
     let directory: String
+    /// The entry is a submodule (§5): the row shows a "Submodule" badge before the status badge.
+    let isSubmodule: Bool
 
     var id: String {
         path
@@ -24,6 +26,7 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
     init(change: GitFileChange, section: GitSectionKind) {
         path = change.path
         status = GitChangeStatus(change: change, section: section)
+        isSubmodule = change.isSubmodule
         let name = Self.lastComponent(of: change.path)
         let folder = Self.parentDirectory(of: change.path)
         guard let original = change.originalPath else {
