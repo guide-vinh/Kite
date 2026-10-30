@@ -32,7 +32,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate themes hooks resolve verify-pins build test test-gates perf perf-editor perf-launch run lint audit clean
+.PHONY: generate themes hooks resolve verify-pins build test test-gates perf perf-editor perf-search perf-launch run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -85,6 +85,16 @@ perf-editor:
 	KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-editor.log -- \
 		swift test --package-path Packages/EditorKit --filter EditorPerformanceTests
 	$(CHECK_WARNINGS) $(LOG_DIR)/perf-editor.log $(ALLOWED_WARNINGS)
+
+# Opt-in Quick Open performance check (not part of `make test`): a generated nested 50k-file project; index build +
+# first results (3 runs) and keystroke latency per query (min/median/max), failing over a 50 ms median. Built
+# optimized (`-c release`, like the shipped app; `-enable-testing` because other test files use `@testable`): the
+# Debug build of the matcher is 10-30x slower (numbers in docs/slp/reports/19-search.md).
+perf-search:
+	KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-search.log -- \
+		swift test -c release -Xswiftc -enable-testing --package-path Packages/FileSystemKit \
+		--filter SearchPerformanceTests
+	$(CHECK_WARNINGS) $(LOG_DIR)/perf-search.log $(ALLOWED_WARNINGS)
 
 # Cold launch to first window, 3 new processes, min/median/max; fails over the 1 s budget (CLAUDE.md §7).
 perf-launch: build

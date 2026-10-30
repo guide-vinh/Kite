@@ -7,4 +7,6 @@ public enum GitKitLimits {
     /// time against `GitKitTiming.checkIgnoreTimeout`) of one process. 256 KiB is a few thousand typical
     /// paths, more than one expanded folder of the file tree needs.
     public static let checkIgnoreMaxInputBytesPerBatch = 256 * 1024
+    /// `git grep --max-count`: matching lines reported per file, so one huge file cannot fill the whole result.
+    public static let grepMaxCountPerFile = 100
 }

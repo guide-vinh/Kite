@@ -1,0 +1,40 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "search.error.cancelled" : {
+      "comment" : "A search was stopped because a newer search replaced it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search was cancelled."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã huỷ tìm kiếm."
+          }
+        }
+      }
+    },
+    "search.error.invalidPattern" : {
+      "comment" : "The regular expression typed in Find in Files is not valid.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The regular expression is not valid."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biểu thức chính quy không hợp lệ."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
