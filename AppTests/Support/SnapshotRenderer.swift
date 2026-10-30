@@ -42,22 +42,29 @@ enum SnapshotRenderer {
     /// - Parameter backdrop: flattens the image onto this color. SwiftTerm clears its backing store to transparent
     ///   and lets its layer's background color show through; `cacheDisplay` has no layer background, so those pixels
     ///   come out transparent. Pass the terminal background so they show what the window server composites.
+    /// - Parameter terminalViews: real SwiftTerm views to draw on their own (`TerminalViewCapture`).
     static func render(
         _ window: NSWindow,
         name: String,
         appearance: String,
         in directory: URL,
-        backdrop: CGColor? = nil
+        backdrop: CGColor? = nil,
+        terminalViews: [NSView] = []
     ) async throws {
-        guard let output = try await capture(window, backdrop: backdrop) else {
+        guard let output = try await capture(window, backdrop: backdrop, terminalViews: terminalViews) else {
             return
         }
         try write(output, to: directory.appending(path: "\(name)-\(appearance).png"))
     }
 
     /// Lets the window settle, then returns its whole frame (title bar included), flattened onto `backdrop` if given
-    /// (see `render`). Records an issue and returns `nil` when there is nothing to capture.
-    static func capture(_ window: NSWindow, backdrop: CGColor? = nil) async throws -> NSBitmapImageRep? {
+    /// (see `render`), with each visible view of `terminalViews` drawn over its place from a capture of its own
+    /// (`TerminalViewCapture`). Records an issue and returns `nil` when there is nothing to capture.
+    static func capture(
+        _ window: NSWindow,
+        backdrop: CGColor? = nil,
+        terminalViews: [NSView] = []
+    ) async throws -> NSBitmapImageRep? {
         try await Task.sleep(for: settleTime)
         window.layoutIfNeeded()
         window.displayIfNeeded()
@@ -67,7 +74,10 @@ enum SnapshotRenderer {
             return nil
         }
         frameView.cacheDisplay(in: frameView.bounds, to: bitmap)
-        return backdrop.flatMap { flatten(bitmap, onto: $0) } ?? bitmap
+        let flattened = backdrop.flatMap { flatten(bitmap, onto: $0) } ?? bitmap
+        return terminalViews.isEmpty
+            ? flattened
+            : TerminalViewCapture.overlay(terminalViews, on: flattened, frameView: frameView)
     }
 
     /// Writes `image` as a PNG file at `url`.
@@ -79,7 +89,8 @@ enum SnapshotRenderer {
         try png.write(to: url)
     }
 
-    private static func flatten(_ bitmap: NSBitmapImageRep, onto color: CGColor) -> NSBitmapImageRep? {
+    /// `bitmap` drawn over a fill of `color` (transparent pixels then show `color`).
+    static func flatten(_ bitmap: NSBitmapImageRep, onto color: CGColor) -> NSBitmapImageRep? {
         guard let image = bitmap.cgImage,
               let context = CGContext(
                   data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0,

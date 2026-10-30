@@ -47,15 +47,18 @@ public final class EditorController: NSObject {
     }
 
     /// Shows `buffer` and `configuration` (called on every SwiftUI update; does nothing when unchanged). A change on
-    /// the same buffer (e.g. a font size change) keeps the top visible line at the top (`EditorController+TopLine`).
+    /// the same buffer that edits the text's attributes (e.g. a font size change) keeps the top visible line at the top
+    /// (`EditorController+TopLine`); other changes (e.g. highlighting, background colors) leave the text and the
+    /// scroll position alone.
     func update(buffer newBuffer: EditorBuffer, configuration newConfiguration: EditorConfiguration) {
         if newBuffer !== buffer {
             attach(newBuffer)
             applyConfiguration(newConfiguration)
         } else if newConfiguration != configuration {
-            let anchor = pendingScrollOrigin == nil ? scrollAnchor() : nil
+            let edits = Self.editsTextAttributes(from: configuration, to: newConfiguration)
+            let anchor = pendingScrollOrigin == nil && edits ? scrollAnchor() : nil
             let scale = configuration.fontSize > 0 ? newConfiguration.fontSize / configuration.fontSize : 1
-            applyConfiguration(newConfiguration)
+            applyConfiguration(newConfiguration, previous: configuration)
             if let anchor {
                 restore(anchor, offsetScale: CGFloat(scale))
             }
@@ -189,11 +192,13 @@ public final class EditorController: NSObject {
         }
     }
 
-    private func applyConfiguration(_ newConfiguration: EditorConfiguration) {
+    /// Applies `newConfiguration`; `previous` is the configuration shown before on the same buffer (`nil` for a new
+    /// editor or buffer, which sets everything).
+    private func applyConfiguration(_ newConfiguration: EditorConfiguration, previous: EditorConfiguration? = nil) {
         configuration = newConfiguration
         let font = EditorViewFactory.font(for: newConfiguration)
         let attributes = EditorViewFactory.baseAttributes(for: newConfiguration, font: font)
-        buffer.applyBaseAttributes(attributes)
+        applyTextAttributes(attributes, for: newConfiguration, previous: previous)
         textView.typingAttributes = attributes
         textView.isEditable = newConfiguration.isEditable
         textView.tabWidth = newConfiguration.tabWidth
@@ -209,6 +214,24 @@ public final class EditorController: NSObject {
         )
         textView.needsDisplay = true
         gutter.needsDisplay = true
+    }
+
+    /// Sets the text's attributes only as far as they change. Re-setting the font and paragraph style lays the whole
+    /// text out again and, on a long text, AppKit then loses the scroll position (the top-line anchor restores it for
+    /// layout changes); a change that keeps the layout (colors, highlighting, editability, language) must not cause
+    /// that, so it sets at most the text color.
+    private func applyTextAttributes(
+        _ attributes: [NSAttributedString.Key: Any],
+        for newConfiguration: EditorConfiguration,
+        previous: EditorConfiguration?
+    ) {
+        guard let previous, !Self.changesLayout(from: previous, to: newConfiguration) else {
+            buffer.applyBaseAttributes(attributes)
+            return
+        }
+        if previous.palette.foreground != newConfiguration.palette.foreground {
+            buffer.applyBaseForeground(NSColor(newConfiguration.palette.foreground))
+        }
     }
 }
 

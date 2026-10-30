@@ -112,6 +112,22 @@ struct SidebarLargeTextLayoutTests {
         #expect(size(of: editorLabel, font: Self.large.secondary).height <= Layout.terminalTabBarHeight)
     }
 
+    /// Since step 21 the editor tabs sit in the window's traffic-light row (`EditorTabBarView`, height
+    /// `TitlebarGeometry.rowHeight`, `Layout.titlebarRowHeight` until the window reports its own): at every sidebar
+    /// size a permanent and a preview tab's label, and the trailing control, with the active tab's indicator line
+    /// below them, fit that row's height.
+    @Test(arguments: SidebarTextSize.allCases)
+    func editorTabLabelsFitTheTitleRow(_ textSize: SidebarTextSize) throws {
+        let typography = SidebarTypography.tokens(for: textSize)
+        let label = try vietnamese("nameSheet.newFile.title", table: "Workspace")
+        let room = Layout.titlebarRowHeight - Layout.terminalTabIndicatorHeight
+        for font in [typography.secondary, typography.previewTabTitle] {
+            let height = size(of: label, font: font).height
+            #expect(height <= room, "\(textSize): \(height) > \(room)")
+        }
+        #expect(Layout.editorTabTrailingControlSize <= room)
+    }
+
     /// The Files / Changes / Search control is not scaled: with Large in the environment its Vietnamese labels keep
     /// their room at the narrowest sidebar.
     @Test func segmentedControlKeepsRoomForItsVietnameseLabels() throws {

@@ -95,7 +95,12 @@ struct FontSizeSnapshotTests {
             try await Task.sleep(for: SnapshotRenderer.settleTime)
             output.feedSample()
             #expect(workspace.editorTabs.activeEditor?.document != nil)
-            try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
+            // The real terminal views are drawn on their own: through the window's capture SwiftTerm's glyphs
+            // inherit another view's text matrix and come out upside down (`TerminalViewCapture`).
+            try await SnapshotRenderer.render(
+                window, name: name, appearance: appearanceName, in: directory,
+                terminalViews: output.realSessions.compactMap { $0.view as? NSView }
+            )
             workspace.terminal.terminateAll()
             await project.close()
             window.close()

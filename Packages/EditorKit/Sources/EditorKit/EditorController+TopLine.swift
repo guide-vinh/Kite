@@ -1,11 +1,29 @@
 import AppKit
 
-/// Keeps the line at the top of the viewport in place across a configuration change (a font size change from View >
-/// Bigger / Smaller or Settings, but also tab width, wrapping or colors): every change re-applies the text's
-/// attributes, which lays the text out again, and AppKit alone does not keep the scroll position on a long document.
+/// Keeps the line at the top of the viewport in place across a configuration change that edits the text's attributes
+/// (a font size change from View > Bigger / Smaller or Settings, but also font name, tab width, wrapping or the text
+/// color; `editsTextAttributes`): such a change lays the text out again, and AppKit alone does not keep the scroll
+/// position on a long document.
 /// Afterwards the text is scrolled so the same line is at the top edge again; the offset into that line is scaled by
 /// the font size change.
 extension EditorController {
+    /// Whether going from `old` to `new` can move lines: only the font (name, size), the tab width and wrapping
+    /// change glyph sizes or line breaks. Colors, highlighting, editability and language do not; for them the anchor
+    /// (which lays the text out down to the top line, expensive deep in a large file) is skipped unless the text color
+    /// changes (`editsTextAttributes`).
+    static func changesLayout(from old: EditorConfiguration, to new: EditorConfiguration) -> Bool {
+        old.fontName != new.fontName || old.fontSize != new.fontSize || old.tabWidth != new.tabWidth
+            || old.wrapsLines != new.wrapsLines
+    }
+
+    /// Whether going from `old` to `new` edits the text storage's attributes, and so needs the anchor: a layout
+    /// change, or a new text color (the base text color is a storage attribute, and AppKit lays the text out again
+    /// after ANY attribute edit — measured: without the anchor a text-color change on line 3000 of 5000 lines moved
+    /// the scroll origin from 48004 to 11850 pt, `EditorScrollAnchorScopeTests`).
+    static func editsTextAttributes(from old: EditorConfiguration, to new: EditorConfiguration) -> Bool {
+        changesLayout(from: old, to: new) || old.palette.foreground != new.palette.foreground
+    }
+
     /// The viewport's top edge in text terms; `nil` before the editor has a size.
     func scrollAnchor() -> EditorScrollAnchor? {
         let clipView = scrollView.contentView

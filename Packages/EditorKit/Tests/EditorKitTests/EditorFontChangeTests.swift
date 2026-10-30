@@ -55,7 +55,9 @@ struct EditorFontChangeTests {
         #expect(harness.controller.gutter.font.pointSize == CGFloat(24) * EditorLayout.gutterFontScale)
     }
 
-    /// A change of anything but the font (here the tab width) leaves the scroll position alone.
+    /// A layout change other than the font (here the tab width, on text without tabs) leaves the scroll position
+    /// exactly where it was: it takes the anchor path (`changesLayout`), and without the restore AppKit's relayout
+    /// moves the origin (checked by disabling the restore). Non-layout changes: `EditorScrollAnchorScopeTests`.
     @Test func otherConfigurationChangesDoNotScroll() {
         let harness = EditorHarness(text: Self.text)
         defer { harness.close() }
