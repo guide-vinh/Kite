@@ -32,7 +32,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate themes hooks resolve verify-pins build test test-gates perf perf-editor perf-search perf-search-debug perf-launch run lint audit clean
+.PHONY: generate themes hooks resolve verify-pins build test test-gates perf perf-fs perf-editor perf-search perf-search-debug perf-launch run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -102,6 +102,15 @@ perf-search-debug:
 	KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-search-debug.log -- \
 		swift test --package-path Packages/FileSystemKit --filter SearchPerformanceTests
 	$(CHECK_WARNINGS) $(LOG_DIR)/perf-search-debug.log $(ALLOWED_WARNINGS)
+
+# Opt-in file-event latency check (not part of `make test`): real FSEvents watcher, lister and git CLI in a temp repo;
+# create / rename / delete, 3 runs each, must reach the tree and the git panel within 1 s (CLAUDE.md §7); prints
+# every measurement and min/median/max (`KITE-LATENCY` lines in the log).
+perf-fs:
+	TEST_RUNNER_KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-fs.log -- \
+		$(XCODEBUILD) test -only-testing:KiteTests/WorkspaceLiveUpdatePerformanceTests
+	$(CHECK_WARNINGS) $(LOG_DIR)/perf-fs.log $(ALLOWED_WARNINGS)
+	@grep 'KITE-LATENCY' $(LOG_DIR)/perf-fs.log
 
 # Cold launch to first window, 3 new processes, min/median/max; fails over the 1 s budget (CLAUDE.md §7).
 perf-launch: build

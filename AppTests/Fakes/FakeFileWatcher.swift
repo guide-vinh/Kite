@@ -2,15 +2,19 @@ import CoreKit
 import Foundation
 import os
 
-/// `FileWatcher` whose stream the test feeds with `send(_:)`. Can be set to fail on start.
+/// `FileWatcher` whose stream the test feeds with `send(_:)`. Can be set to fail on start, or to end every stream at
+/// once (`finishesAtOnce`: `WorkspaceViewModel.start()` then returns once the workspace has loaded, and the test
+/// applies events itself with `handle(_:)`).
 final class FakeFileWatcher: FileWatcher {
     private let continuation = OSAllocatedUnfairLock<AsyncStream<FileChangeEvent>.Continuation?>(initialState: nil)
     private let watchedRoots = OSAllocatedUnfairLock<[URL]>(initialState: [])
     private let terminations = OSAllocatedUnfairLock<Int>(initialState: 0)
     private let failure: FileSystemError?
+    private let finishesAtOnce: Bool
 
-    init(failure: FileSystemError? = nil) {
+    init(failure: FileSystemError? = nil, finishesAtOnce: Bool = false) {
         self.failure = failure
+        self.finishesAtOnce = finishesAtOnce
     }
 
     var roots: [URL] {
@@ -32,6 +36,9 @@ final class FakeFileWatcher: FileWatcher {
             terminations.withLock { $0 += 1 }
         }
         self.continuation.withLock { $0 = continuation }
+        if finishesAtOnce {
+            continuation.finish()
+        }
         return stream
     }
 

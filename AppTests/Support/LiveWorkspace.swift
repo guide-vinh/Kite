@@ -6,18 +6,19 @@ import GitKit
 import os
 import ProcessKit
 
-/// A workspace wired to the REAL kits (FSEvents watcher, FileManager lister, git CLI) over a temporary repository.
+/// A workspace wired to the REAL kits (FileManager lister, git CLI and, unless a test passes its own watcher, the
+/// FSEvents watcher) over a temporary repository.
 @MainActor
 struct LiveWorkspace {
     let workspace: WorkspaceViewModel
     let store = FakeSettingsStore()
 
-    init(repository: TemporaryGitRepository, loggerFactory: LoggerFactory) {
+    init(repository: TemporaryGitRepository, loggerFactory: LoggerFactory, watcher: (any FileWatcher)? = nil) {
         let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
         let locator = PathExecutableLocator()
         let services = WorkspaceServices(
             lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
-            watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
+            watcher: watcher ?? FSEventsFileWatcher(loggerFactory: loggerFactory),
             fileInfo: FileManagerFileInfoProvider(),
             textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
             fileIcons: FakeFileIconProvider(),

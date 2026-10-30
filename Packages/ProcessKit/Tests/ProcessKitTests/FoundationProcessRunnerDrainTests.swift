@@ -4,32 +4,48 @@ import Foundation
 import ProcessKit
 import Testing
 
-/// The child exits at once but a background grandchild keeps stdout open: timeout and cancellation
-/// must still bound the call.
+/// The child exits but a background grandchild keeps stdout open: timeout and cancellation must still bound the call.
+/// The time limits run on a `ManualProcessTimer`: the tests decide when time passes and never measure it.
 struct FoundationProcessRunnerDrainTests {
     private static let timeout: Duration = .seconds(1)
-    /// Generous upper bound for "returned promptly" checks on a loaded machine.
-    private static let slack: Duration = .seconds(4)
-    /// The `sleep` grandchild holds stdout far longer than the test may take.
-    /// Writes the grandchild PID to `$1` and the shell's own PID to `$1.sh`.
-    private static let script = "sleep 60 & echo $! > \"$1\"; echo $$ > \"$1.sh\"; printf hi"
+    /// The `sleep` grandchild holds stdout far longer than the test may take. Writes the grandchild PID to `$1`, then
+    /// waits for the test to create `$1.go` before the shell itself exits (so its exit comes after the runner's exit
+    /// wait has started), and exits printing "hi".
+    private static let script =
+        "sleep 60 & echo $! > \"$1\"; while [ ! -e \"$1.go\" ]; do sleep 0.01; done; printf hi"
+
+    /// Starts the script and lets the shell exit once the exit wait (timer request 0) is pending; returns when the
+    /// output drain wait (request 1) is pending, with the grandchild's PID.
+    private func startDraining(
+        harness: ShellScriptHarness, timer: ManualProcessTimer, pidFile: URL, timeout: Duration
+    ) async throws -> (ScriptRun, pid_t) {
+        let runner = harness.runner(timer: timer)
+        let run = ScriptRun {
+            try await harness.run(Self.script, argument: pidFile.path, runner: runner, timeout: timeout)
+        }
+        await timer.waitForRequest(1)
+        let grandchild = try #require(try await run.waitForPID(in: pidFile))
+        try Data().write(to: pidFile.appendingPathExtension("go"))
+        await timer.waitForRequest(2) // The shell exited (request 0 ended) and the drain wait started.
+        #expect(timer.requests[0].outcome == .cancelled, "the exit ended the exit wait")
+        #expect(timer.requests[1].outcome == .pending)
+        return (run, grandchild)
+    }
 
     @Test func grandchildHoldingPipeThrowsTimedOutWithinTimeout() async throws {
         let harness = try #require(ShellScriptHarness())
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
         let pidFile = directory.url.appendingPathComponent("pid")
-        let clock = ContinuousClock()
-        let start = clock.now
-        let error = await #expect(throws: ProcessError.self) {
-            try await harness.run(Self.script, argument: pidFile.path, timeout: Self.timeout)
-        }
-        let elapsed = clock.now - start
-        let grandchild = try #require(try await ShellScriptHarness.waitForPID(in: pidFile))
+        let timer = ManualProcessTimer()
+        let (run, grandchild) = try await startDraining(
+            harness: harness, timer: timer, pidFile: pidFile, timeout: Self.timeout
+        )
         defer { kill(grandchild, SIGKILL) }
-        #expect(error == .timedOut(executable: harness.shell, timeout: Self.timeout))
-        #expect(elapsed >= Self.timeout)
-        #expect(elapsed < Self.timeout + Self.slack)
+        #expect(timer.requests[1].duration <= Self.timeout, "the drain only gets the time left")
+        #expect(!run.isFinished)
+        timer.fire(1) // The rest of the timeout passes while the grandchild holds stdout.
+        #expect(await run.error == .timedOut(executable: harness.shell, timeout: Self.timeout))
         // The grandchild is still alive, so the timeout really came from the drain wait.
         #expect(!ShellScriptHarness.isGone(grandchild))
     }
@@ -39,37 +55,15 @@ struct FoundationProcessRunnerDrainTests {
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
         let pidFile = directory.url.appendingPathComponent("pid")
-        let task = Task {
-            try await harness.run(Self.script, argument: pidFile.path, timeout: .seconds(60))
-        }
-        let grandchild = try #require(try await ShellScriptHarness.waitForPID(in: pidFile))
+        let timer = ManualProcessTimer()
+        let (run, grandchild) = try await startDraining(
+            harness: harness, timer: timer, pidFile: pidFile, timeout: .seconds(60)
+        )
         defer { kill(grandchild, SIGKILL) }
-        let shellPID = try #require(try await ShellScriptHarness.waitForPID(in: pidFile.appendingPathExtension("sh")))
-        // Cancel only once the shell itself has exited and been reaped, so the drain wait is what gets cancelled.
-        #expect(try await Self.waitUntilGone(shellPID))
-        let clock = ContinuousClock()
-        let start = clock.now
-        task.cancel()
-        let outcome = await task.result
-        let elapsed = clock.now - start
-        guard case let .failure(error) = outcome else {
-            Issue.record("Expected cancellation error, got \(outcome)")
-            return
-        }
-        #expect(error as? ProcessError == .cancelled(executable: harness.shell))
-        #expect(elapsed < Self.slack)
+        run.cancel() // Cancels the drain wait.
+        #expect(await run.error == .cancelled(executable: harness.shell))
+        // Promptly: no time limit ended the call, the cancellation did.
+        #expect(!timer.requests.contains { $0.outcome == .fired })
         #expect(!ShellScriptHarness.isGone(grandchild))
-    }
-
-    private static func waitUntilGone(_ pid: pid_t) async throws -> Bool {
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: ShellScriptHarness.pollLimit)
-        while clock.now < deadline {
-            if ShellScriptHarness.isGone(pid) {
-                return true
-            }
-            try await Task.sleep(for: ShellScriptHarness.pollInterval)
-        }
-        return false
     }
 }

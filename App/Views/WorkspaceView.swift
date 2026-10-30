@@ -4,7 +4,8 @@ import SwiftUI
 /// The workspace of an open project: sidebar | main area over bottom panel. The main column starts at the window's
 /// top edge with its top row, as high as the traffic-light row and level with the sidebar's title row: the editor tab
 /// strip while tabs are open (its empty space drags the window), otherwise an empty window-drag strip. The error banner
-/// and the main area (`WorkspaceMainView`) follow directly under it.
+/// and the main area (`WorkspaceMainView`) follow directly under it; the main area gets only the height left and clips
+/// taller content at its bottom, so the top row and the banners stay in the window at its minimum size.
 ///
 /// The top row is drawn above the content below it (`zIndex`): that content's backgrounds (`.background(_:)` ignores
 /// safe-area edges by default) reach up into the title-bar row, and as later stack children they would otherwise sit
@@ -24,6 +25,14 @@ struct WorkspaceView<Banner: View>: View {
                     .zIndex(1) // Above the content backgrounds that extend into the row (see the type's comment).
                 banner
                 WorkspaceMainView(viewModel: viewModel)
+                    // [layout] step 24: the main area takes only the height left under the top row and the banner,
+                    // even when its content (Get Info, the project summary) is taller: that content is cut off at the
+                    // bottom. Without this the column overflowed the pane and, centred in it, pushed the tab strip and
+                    // the banners out of the window at the minimum window size. The mask ignores the safe area, so
+                    // only the bottom overflow is cut: the content's background still reaches up under the top row
+                    // (as `.clipped()` would not allow).
+                    .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+                    .mask { Rectangle().ignoresSafeArea() }
             }
             .ignoresSafeArea(edges: .top)
         } bottom: {

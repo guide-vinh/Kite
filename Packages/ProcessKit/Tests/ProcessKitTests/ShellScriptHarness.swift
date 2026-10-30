@@ -6,8 +6,8 @@ import ProcessKit
 
 /// Runs `sh -c <script>` through the real runner. `sh` is resolved on the test process's PATH at runtime.
 struct ShellScriptHarness {
+    /// Interval between two looks for a file the script writes (`ScriptRun.waitForPID`; no deadline).
     static let pollInterval: Duration = .milliseconds(10)
-    static let pollLimit: Duration = .seconds(5)
 
     let shell: URL
     let childEnvironment: [String: String]
@@ -23,8 +23,11 @@ struct ShellScriptHarness {
         childEnvironment = ["PATH": path]
     }
 
-    func runner(gracePeriod: Duration = ProcessKitTiming.terminationGracePeriod) -> FoundationProcessRunner {
-        FoundationProcessRunner(logger: logger, terminationGracePeriod: gracePeriod)
+    func runner(
+        gracePeriod: Duration = ProcessKitTiming.terminationGracePeriod,
+        timer: any ProcessTimer = ContinuousProcessTimer()
+    ) -> FoundationProcessRunner {
+        FoundationProcessRunner(logger: logger, terminationGracePeriod: gracePeriod, timer: timer)
     }
 
     /// `$1` inside the script is `argument`.
@@ -45,19 +48,11 @@ struct ShellScriptHarness {
         )
     }
 
-    /// Waits until the script has written its PID to `file`.
-    static func waitForPID(in file: URL) async throws -> pid_t? {
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: pollLimit)
-        while clock.now < deadline {
-            if let text = try? String(contentsOf: file, encoding: .utf8), // `try?`: file may not exist yet.
-               let pid = pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines))
-            {
-                return pid
-            }
-            try await Task.sleep(for: pollInterval)
-        }
-        return nil
+    /// The PID the script wrote to `file`, or `nil` while it has not (yet).
+    static func readPID(in file: URL) -> pid_t? {
+        // `try?`: the file does not exist until the script writes it.
+        guard let text = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+        return pid_t(text.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     /// `true` when no process with `pid` exists any more.

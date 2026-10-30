@@ -16,6 +16,11 @@ final class ProcessExitMonitor: Sendable {
     }
 
     private let state = OSAllocatedUnfairLock<State>(initialState: State())
+    private let timer: any ProcessTimer
+
+    init(timer: any ProcessTimer) {
+        self.timer = timer
+    }
 
     var hasExited: Bool {
         state.withLock { $0.status != nil }
@@ -76,9 +81,9 @@ final class ProcessExitMonitor: Sendable {
     private func scheduleTimeout(id: UUID, after timeout: Duration) {
         let timer = Task.detached { [self] in
             do {
-                try await Task.sleep(for: timeout)
+                try await self.timer.sleep(for: timeout)
             } catch {
-                // Task.sleep only throws on cancellation, which means the wait already resolved.
+                // `ProcessTimer.sleep` only throws on cancellation, which means the wait already resolved.
                 return
             }
             resolve(id, with: .timedOut, rememberIfPending: false)

@@ -8,10 +8,17 @@ import os
 public struct FoundationProcessRunner: ProcessRunner {
     private let logger: Logger
     private let terminationGracePeriod: Duration
+    private let timer: any ProcessTimer
 
-    public init(logger: Logger, terminationGracePeriod: Duration = ProcessKitTiming.terminationGracePeriod) {
+    /// - Parameter timer: what the timeout and the grace period wait on (real time unless a test injects its own).
+    public init(
+        logger: Logger,
+        terminationGracePeriod: Duration = ProcessKitTiming.terminationGracePeriod,
+        timer: any ProcessTimer = ContinuousProcessTimer()
+    ) {
         self.logger = logger
         self.terminationGracePeriod = terminationGracePeriod
+        self.timer = timer
     }
 
     public func run(
@@ -35,7 +42,7 @@ public struct FoundationProcessRunner: ProcessRunner {
         let errorPipe = Pipe()
         process.standardOutput = outputPipe
         process.standardError = errorPipe
-        let monitor = ProcessExitMonitor()
+        let monitor = ProcessExitMonitor(timer: timer)
         process.terminationHandler = { finished in
             monitor.recordExit(Self.exitStatus(of: finished))
         }
@@ -102,7 +109,7 @@ public struct FoundationProcessRunner: ProcessRunner {
         deadline: ContinuousClock.Instant
     ) async throws(ProcessError) -> ProcessResult {
         // Reuses the exit monitor as a one-shot "both pipes drained" signal carrying the exit status.
-        let drained = ProcessExitMonitor()
+        let drained = ProcessExitMonitor(timer: timer)
         Task {
             _ = await output.value()
             _ = await errors.value()

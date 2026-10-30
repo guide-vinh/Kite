@@ -8,8 +8,6 @@ import Testing
 struct FoundationProcessRunnerStandardInputTests {
     private static let largeSize = 2 * 1024 * 1024
     private static let timeout: Duration = .seconds(1)
-    /// Generous upper bound for "returned promptly" checks on a loaded machine.
-    private static let slack: Duration = .seconds(4)
     private static let shortGrace: Duration = .milliseconds(200)
 
     /// Deterministic bytes covering every value, including NUL.
@@ -82,19 +80,25 @@ struct FoundationProcessRunnerStandardInputTests {
         #expect(result.standardOutput.isEmpty)
     }
 
+    /// The timeout runs on a `ManualProcessTimer`: the test fires it instead of measuring how long the call took.
     @Test func childNeverReadingNorExitingTimesOutWithoutHanging() async throws {
         let harness = try #require(ShellScriptHarness())
-        let clock = ContinuousClock()
-        let start = clock.now
-        let error = await #expect(throws: ProcessError.self) {
-            try await run(
-                "exec sleep 60", input: Self.pattern(count: Self.largeSize), harness: harness,
-                runner: harness.runner(gracePeriod: Self.shortGrace), timeout: Self.timeout
-            )
+        let timer = ManualProcessTimer()
+        let runner = harness.runner(gracePeriod: Self.shortGrace, timer: timer)
+        let input = Self.pattern(count: Self.largeSize)
+        let task = Task {
+            try await run("exec sleep 60", input: input, harness: harness, runner: runner, timeout: Self.timeout)
         }
-        let elapsed = clock.now - start
-        #expect(error == .timedOut(executable: harness.shell, timeout: Self.timeout))
-        #expect(elapsed >= Self.timeout)
-        #expect(elapsed < Self.timeout + Self.slack)
+        await timer.waitForRequest(1) // Launched; the exit wait is pending while the stdin write is stuck.
+        timer.fire(0) // The timeout passes.
+        let outcome = await task.result
+        guard case let .failure(error) = outcome else {
+            Issue.record("Expected a timeout, got \(outcome)")
+            return
+        }
+        #expect(error as? ProcessError == .timedOut(executable: harness.shell, timeout: Self.timeout))
+        // SIGTERM ended the child: the grace period was started and ended by the exit, never waited out.
+        #expect(timer.requests.count == 2)
+        #expect(timer.requests.last?.outcome == .cancelled)
     }
 }
