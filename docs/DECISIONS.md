@@ -317,3 +317,21 @@ Format: date — decision — reason. Newest last.
 - **Contrast (light / dark):** UI text 4.52 / 4.54; non-text 3.37 / 4.15; unfocused selection vs sidebar 1.69 / 1.78; terminal fg 14.31 / 14.52; lowest ANSI 7.02 / 7.05; dim default 3.07 / 4.51 (light uses the approved ≥ 3.0 exception; dim ANSI slots measured, not asserted, per that exception).
 - **Test changes accepted:** Get Info wide minimum 600 → 560 (spec caps the card at 560); light-dim headroom check replaced by the approved ≥ 3.0 check.
 - **Known deviations:** status capsules on the right; no chevron on highlighted recent row; no folder glyph on Open Folder…; regular-weight "Merge in progress"; dark hero greyer; extra tab-strip separator; `✻`/`⎿` font fallback. Live key-window checks still pending with the user.
+
+## 2026-10-30 — Step 8 hardening (items 1–6) and cold-launch measurement method
+- **Watcher restart:** `WorkspaceViewModel.start()` can run again after its task ends (window closed and reopened);
+  git services are reused and only refreshed.
+- **Logging:** error descriptions are `.private` — ADR [0021 amendment](decisions/0021-logging-policy.md).
+- **File info service** moved to CoreKit (protocol, model, error) and FileSystemKit (implementation) — ADR
+  [0022](decisions/0022-file-info-service-in-corekit.md). Folder picking/validating and the SettingsStore
+  implementations stay in App.
+- **Submodule badge** in the Changes list (existing tokens, EN+VI).
+- **Cold-launch method (CLAUDE.md §7, < 1 s):** "usable window" = the main window's SwiftUI content has appeared (its
+  `.task` runs; `LaunchTimer.recordFirstWindow()` in `KiteApp`, before the shell environment loads). Measured in the
+  app from the kernel's process start time (`sysctl KERN_PROC_PID`, `kp_proc.p_starttime`, includes exec and dyld),
+  logged once as `Launch: first window after <ms> ms` plus `os_signpost` event `FirstWindow`. "Cold" = a new process
+  per run, not the first launch after a reboot. `make perf-launch` launches the Debug build 3× with
+  `KITE_UNDER_TEST=1` (in-memory settings, no project restore), reads the line with `log stream`, prints
+  min/median/max, fails at ≥ 1000 ms.
+- **Numbers (Lead run):** launch 137 / 140 / 261 ms (min / median / max); `make perf` 50k listing 0.609 / 0.611 /
+  0.639 s. Tests: 587 (CoreKit 42, ProcessKit 69, GitKit 79, FileSystemKit 38, TerminalKit 40, App 319).
