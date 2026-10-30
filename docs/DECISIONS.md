@@ -391,3 +391,7 @@ Format: date — decision — reason. Newest last.
   - Opening a file that already has a tab focuses that tab.
   - Each tab keeps its own undo, selection, scroll and dirty state.
   - Open tabs are restored per project when the app relaunches.
+
+## 2026-10-30 — Scope added by the user: search
+- **Decision (user):** Quick Open (⌘P) finds files and folders by name with fuzzy matching. Find in Files (⇧⌘F) searches file contents across the project and opens results at the right line. This reverses the "search" item in the PROMPT-phase1 Scope OUT list (line 37).
+- **Supervisor choices:** content search uses the git CLI that is already required (`git grep`, with a FileManager walk as the fallback in non-repo folders); there are no new dependencies. Results open in the editor tabs from step 18.
