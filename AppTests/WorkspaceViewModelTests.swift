@@ -159,4 +159,50 @@ struct WorkspaceViewModelTests {
         #expect(await Poll.until { workspace.git.state == .notARepository })
         #expect(workspace.branchAccessory == nil)
     }
+
+    // MARK: Restart after the window closes and reopens
+
+    /// Waits until a restarted run has listed the root again and read git again, so later counts are stable.
+    private func waitForRestartLoad(_ fixture: WorkspaceFixture, rootListings: Int, gitCalls: Int) async {
+        #expect(await Poll.until { await fixture.lister.listCount(of: root) > rootListings })
+        #expect(await Poll.until { await fixture.git.callCount > gitCalls })
+    }
+
+    @Test func startAgainAfterTheViewTaskEndsWatchesAgainAndAppliesEvents() async {
+        let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(root: root)))
+        await prepare(fixture)
+        let workspace = fixture.makeWorkspace(project: root)
+        let first = await started(workspace)
+        #expect(await Poll.until { workspace.tree.isGitignoreAvailable })
+        await workspace.git.waitUntilIdle()
+        first.cancel()
+        await first.value
+        #expect(await Poll.until { fixture.watcher.terminatedCount == 1 }, "the first stream must end")
+        let rootListings = await fixture.lister.listCount(of: root)
+        let gitCallsBeforeRestart = await fixture.git.callCount
+
+        let second = Task { await workspace.start() }
+        defer { second.cancel() }
+        #expect(await Poll.until { fixture.watcher.roots.count == 2 }, "the watcher must be asked again")
+        await waitForRestartLoad(fixture, rootListings: rootListings, gitCalls: gitCallsBeforeRestart)
+        await workspace.git.waitUntilIdle()
+        let gitCalls = await fixture.git.callCount
+        await fixture.lister.clearLog()
+        fixture.watcher.send(FileChangeEvent(directories: [root], gitMetadataChanged: false, requiresRescan: false))
+        #expect(await Poll.until { await fixture.lister.listedPaths == ["/project"] })
+        #expect(await Poll.until { await fixture.git.callCount == gitCalls + 1 })
+        #expect(fixture.watcher.terminatedCount == 1)
+        #expect(await fixture.provider.callCount == 1, "git is connected once, not again on restart")
+    }
+
+    @Test func secondStartDuringARunReturnsAtOnce() async {
+        let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(root: root)))
+        await prepare(fixture)
+        let workspace = fixture.makeWorkspace(project: root)
+        let first = await started(workspace)
+        defer { first.cancel() }
+        await Task { await workspace.start() }.value
+        #expect(fixture.watcher.roots == [root])
+        #expect(fixture.watcher.terminatedCount == 0)
+    }
 }

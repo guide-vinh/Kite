@@ -26,7 +26,8 @@ final class WorkspaceViewModel {
     @ObservationIgnored private let environmentLoader: ShellEnvironmentLoader
     @ObservationIgnored private let services: WorkspaceServices
     @ObservationIgnored private var gitServices: GitServices?
-    @ObservationIgnored private var didStart = false
+    /// A `start()` run is in progress; reset when it ends so the next appearance starts again.
+    @ObservationIgnored private var isRunning = false
     @ObservationIgnored private var selectionTask: Task<Void, Never>?
 
     init(
@@ -79,11 +80,15 @@ final class WorkspaceViewModel {
         errors.dismiss()
     }
 
-    /// Starts the workspace: watches the project, lists the root, and connects git once the shell environment is
-    /// ready. Runs until the calling task is cancelled (the view disappears). Later calls return at once.
+    /// Starts the workspace: watches the project, lists the root, and connects the version control panel once
+    /// the shell environment is ready. Runs until the calling task is cancelled (the view disappears), which ends
+    /// the file event stream. A later call (the window reopened) starts again: a new stream, the root listed again
+    /// and a status refresh, reusing the services connected by the first run. A call while a run is in progress
+    /// returns at once.
     func start() async {
-        guard !didStart else { return }
-        didStart = true
+        guard !isRunning else { return }
+        isRunning = true
+        defer { isRunning = false }
         let events = startWatching()
         await withTaskGroup(of: Void.self) { group in
             group.addTask { await self.tree.loadRoot() }
@@ -149,6 +154,10 @@ final class WorkspaceViewModel {
     }
 
     private func connectGit() async {
+        guard gitServices == nil else {
+            git.requestRefresh() // Restarted: pick up changes made while the window was closed.
+            return
+        }
         await environmentLoader.load()
         guard case let .ready(environment) = environmentLoader.state else { return }
         let gitServices = services.makeGitServices(environment)
