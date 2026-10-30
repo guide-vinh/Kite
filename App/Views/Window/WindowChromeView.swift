@@ -21,9 +21,13 @@ final class WindowChromeView: NSView {
     /// Called with the window's traffic-light geometry whenever it is first known or changes.
     var onGeometryChange: ((TitlebarGeometry) -> Void)?
     private var reportedGeometry: TitlebarGeometry?
+    /// Watches `titleVisibility`: SwiftUI sets it back to `.visible` when the navigation title changes (e.g. a file
+    /// opens), after this view's last update or layout pass.
+    private var titleVisibilityObservation: NSKeyValueObservation?
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        observeTitleVisibility()
         apply()
     }
 
@@ -60,6 +64,21 @@ final class WindowChromeView: NSView {
             applyCompactToolbar(to: window)
         }
         reportGeometry()
+    }
+
+    /// Hides the title again whenever something shows it. With a visible title AppKit puts the toolbar's title view
+    /// over the main column's top row, above the content, where it takes the clicks meant for the editor tabs and the
+    /// window-drag space; hiding the title removes that view (hosted tests, brief 21 fix round 2). On macOS 15+
+    /// SwiftUI also removes the title item (`WindowChromeModifier`); on macOS 14 this is the only guard.
+    private func observeTitleVisibility() {
+        titleVisibilityObservation = window?.observe(\.titleVisibility) { [weak self] window, _ in
+            // AppKit reports the change on the main thread (window properties are set there only).
+            MainActor.assumeIsolated {
+                if window.titleVisibility != .hidden {
+                    self?.apply()
+                }
+            }
+        }
     }
 
     private func applyCompactToolbar(to window: NSWindow) {

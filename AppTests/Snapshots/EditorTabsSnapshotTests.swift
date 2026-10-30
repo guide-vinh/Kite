@@ -49,6 +49,7 @@ struct EditorTabsSnapshotTests {
         for (appearanceName, appearance) in appearances {
             let project = Self.makeProject()
             project.fixture.store.set(theme, for: AppSettings.appTheme)
+            project.fixture.store.set(true, for: AppSettings.editorUsesPreviewTab) // The fourth tab is the preview.
             await project.fixture.lister.setChildren(Self.files.map {
                 FileNodeFactory.file($0.lastPathComponent, in: Self.app)
             }, of: Self.app)

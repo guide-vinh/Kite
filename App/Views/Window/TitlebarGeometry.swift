@@ -1,8 +1,8 @@
 import AppKit
 
 /// Where the traffic lights are: the height of their row and where content after them may start (zoom button's
-/// right edge plus a gap). The sidebar's top row and the main column's drag strip use it, so they follow the real
-/// window on every macOS version instead of a mock value.
+/// right edge plus a gap). The sidebar's top row and the main column's top row (editor tab strip or drag strip) use
+/// it, so they follow the real window on every macOS version instead of a mock value.
 struct TitlebarGeometry: Sendable, Equatable {
     /// Height of the traffic-light row, from the window's top edge.
     var rowHeight: CGFloat

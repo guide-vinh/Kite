@@ -45,8 +45,8 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
                 )
         } detail: {
             MainBottomSplitView(layout: layout, main: main, bottom: bottom)
-                // No title band: the right column starts at the window's top edge; the main content places its own
-                // drag strip there (`WorkspaceView`).
+                // No title band: the right column starts at the window's top edge; the main content's top row sits
+                // there (`WorkspaceView`: the editor tab strip, or a window-drag strip while no tab is open).
                 .ignoresSafeArea(edges: .top)
                 .navigationSplitViewColumnWidth(min: Layout.mainAreaMinWidth, ideal: Layout.mainAreaMinWidth)
         }

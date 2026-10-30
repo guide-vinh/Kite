@@ -542,15 +542,15 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user"). Text file
 code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileServicing` (ADR 0025).
 
 ### FR-EDIT-01 · Open a text file in the editor
-- **Statement:** Selecting a text file in the tree or a Changes row shall open it in the main area's editor, with a
-  slim header (file icon, name, unsaved-changes dot, Info button with the Get Info block in a popover). Reselecting
-  the open file keeps its buffer.
+- **Statement:** Selecting a text file in the tree or a Changes row shall open it in the main area's editor, directly
+  under the editor tab strip (name and unsaved-changes dot in the tab; Info button with the Get Info block in a
+  popover at the strip's trailing end; no header row since step 21). Reselecting the open file keeps its buffer.
 - **Rationale:** User scope change 2026-10-30: "a native code editor".
 - **Acceptance:** (1) A text file opens with its language, format (encoding, BOM, line endings) and fingerprint.
   (2) A Changes row opens the repository root + its path. (3) A stale load never replaces a newer selection. (4)
   Reselecting the open file keeps its buffer. (5) Load errors show in the banner.
 - **Source:** DECISIONS 2026-10-30; `App/ViewModels/EditorViewModel.swift`, `EditorTabsViewModel.swift`,
-  `App/Views/Editor/EditorPaneView.swift`, `EditorHeaderView.swift`.
+  `App/Views/Editor/EditorPaneView.swift`, `EditorInfoButton.swift`, `App/Views/EditorTabBarView.swift`.
 - **Verification hint:** `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`,
   `::staleLoadNeverReplacesANewerSelection`, `::reselectingTheOpenFileKeepsItsBuffer`, `::loadErrorGoesToTheBanner`;
   `EditorTabsWorkspaceTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`;
@@ -692,17 +692,21 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   renders `ed-swift-*` (report 15 round D).
 
 ### FR-EDIT-13 · Editor tabs and the preview tab
-- **Statement:** Files shall open as tabs above the editor area, one `EditorViewModel` per tab. A single click in the
-  tree or the Changes list opens the file in the preview tab (italic title): a clean preview is replaced in place by
-  the next file opened that way; otherwise a new preview tab is inserted after the active tab. At most one preview
-  exists. The preview becomes permanent on its first edit (and stays so after undo), on a double click on its tab or
+- **Statement:** Files shall open as tabs in the main column's top row (level with the traffic lights), one
+  `EditorViewModel` per tab. By default a single click in the tree, the Changes list or on a search result opens the
+  file in its own permanent tab (an open file is only focused; a restored preview tab is pinned by its next click).
+  With Settings › General › "Use preview tab" on (`AppSettings.editorUsesPreviewTab`, default off, read at each
+  open) a single click opens the preview tab (italic title): a clean preview is replaced in place by the next file
+  opened that way; otherwise a new preview tab is inserted after the active tab. At most one preview exists. The preview becomes permanent on its first edit (and stays so after undo), on a double click on its tab or
   on the tree / Changes row, or with Keep Open. Binaries, too-large and missing files open in tabs with their notice;
   a folder shows its Get Info with no active tab (the tabs stay); a cleared selection keeps the active tab. There is
   no limit on open tabs; a closed tab releases its buffer.
-- **Rationale:** User scope change 2026-10-30 (DECISIONS "Scope added by the user: editor tabs"); VS Code model.
+- **Rationale:** User scope change 2026-10-30 (DECISIONS "Scope added by the user: editor tabs"); VS Code model,
+  made opt-in by DECISIONS "2026-10-30 — User decision: no preview tab by default" (Xcode / JetBrains default).
 - **Acceptance:** As stated, each by test.
-- **Source:** `App/ViewModels/EditorTabsViewModel.swift`, `EditorTab.swift`, `WorkspaceViewModel.swift` (`select`),
-  `WorkspaceViewModel+EditorTabActions.swift` (double click); ADR 0026.
+- **Source:** `App/ViewModels/EditorTabsViewModel.swift`, `EditorTabsViewModel+Navigation.swift`
+  (`openFromSelection`, `singleClickOpenMode`), `EditorTab.swift`, `WorkspaceViewModel.swift` (`select`),
+  `WorkspaceViewModel+EditorTabActions.swift` (double click), `GeneralSettingsViewModel.swift`; ADR 0026.
 - **Verification hint:** `EditorTabsOpenTests.swift::singleOpenCreatesAPreviewTab`,
   `::secondSingleOpenReplacesThePreviewAtTheSameIndexAndReleasesItsBuffer`, `::newPreviewIsInsertedAfterTheActiveTab`,
   `::openingThePreviewsFilePermanentlyPinsIt`, `::editingPinsThePreviewAndItStaysPinnedAfterUndo`,
@@ -710,7 +714,14 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `::binaryTooLargeAndMissingFilesOpenInTabsWithTheirNotice`, `::clearedSelectionKeepsTheActiveTab`,
   `::closingATabReleasesItsBuffer`; `EditorTabsWorkspaceTests.swift::cleanPreviewIsReplacedWithoutAsking`;
   `EditorTabsWorkspaceActionsTests.swift::doubleClickPinsThePreviewOpenedByItsFirstClick`,
-  `::doubleClickOnAChangesRowOpensItsFilePermanently`. Double click on the real rows: not live-checked.
+  `::doubleClickOnAChangesRowOpensItsFilePermanently`, `::doubleClickedFileStaysOpenWhenAnotherFileIsSelected`,
+  `::openingAnUnopenedFileAtALineSelectsTheRangeInANewTab` (preview tests run with the setting on; the ones that hold
+  either way run with both values); default: `EditorTabsDefaultOpenTests.swift::previewTabIsOffByDefault`,
+  `::threeSingleClicksOpenThreePermanentTabs`, `::clickingAnOpenFileFocusesItsTab`,
+  `::openingAtAPositionOpensAPermanentTab`, `::aClickOnARestoredPreviewPinsIt`, `::togglingTheSettingChangesTheNextOpen`;
+  `GeneralSettingsViewModelTests.swift::previewTabToggleReadsAndWritesItsKey`, `::refreshShowsAChangedPreviewTabValue`,
+  `::toggleChangesTheNextOpenOfAnOpenWindow`; strip in the top row: `EditorTopRowTests.swift` (all). Double click on
+  the real rows: not live-checked.
 
 ### FR-EDIT-14 · An open file is focused, not opened again
 - **Statement:** Opening a file that already has a tab shall activate that tab without loading the file again and
@@ -819,13 +830,14 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-EDIT-21 · Open a file at a position
 - **Statement:** `WorkspaceViewModel.open(url:line:column:length:)` (1-based line and column; column and length count
-  characters) shall open the file in the preview tab (or activate its tab, loading a restored one first), select the
+  characters) shall open the file like a single click (a permanent tab, or the preview tab while "Use preview tab" is
+  on; or activate its tab, loading a restored one first), select the
   range clamped to the file and the line, and scroll it into view.
 - **Rationale:** Entry point for project search (step 19).
 - **Acceptance:** As stated, including out-of-range values, the last line and non-ASCII text.
 - **Source:** `WorkspaceViewModel+EditorTabActions.swift`, `EditorTabsViewModel+Navigation.swift`;
   `Packages/EditorKit/Sources/EditorKit/TextPosition.swift`, `EditorBuffer+Requests.swift`.
-- **Verification hint:** `EditorTabsWorkspaceActionsTests.swift::openingAnUnopenedFileAtALineSelectsTheRangeInThePreviewTab`,
+- **Verification hint:** `EditorTabsWorkspaceActionsTests.swift::openingAnUnopenedFileAtALineSelectsTheRangeInANewTab`,
   `::openingAnOpenFileAtALineActivatesItsTabWithoutReloading`, `::openingARestoredTabNotLoadedYetLoadsItThenSelects`,
   `::positionsAreClampedToTheFile`; `TextPositionTests.swift` (all); `EditorRequestsTests.swift` (all).
 

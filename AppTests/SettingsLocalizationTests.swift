@@ -7,7 +7,8 @@ struct SettingsLocalizationTests {
     private static let keys: Set<String> = [
         "settings.tab.general", "settings.tab.appearance", "settings.tab.terminal",
         "settings.general.fileTree", "settings.general.showHidden", "settings.general.respectGitignore",
-        "settings.general.fileTree.note",
+        "settings.general.fileTree.note", "settings.general.editor", "settings.general.usesPreviewTab",
+        "settings.general.usesPreviewTab.note",
         "settings.appearance.mode", "settings.appearance.mode.system", "settings.appearance.mode.light",
         "settings.appearance.mode.dark", "settings.appearance.theme", "settings.appearance.theme.card %@",
         "settings.terminal.theme", "settings.terminal.theme.matchApp", "settings.terminal.font",

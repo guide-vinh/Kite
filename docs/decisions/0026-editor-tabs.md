@@ -39,12 +39,24 @@
 ## Alternatives considered
 - **One `EditorViewModel` for all tabs, swapping documents** — rejected: the banner, notices, save state and load
   generation would have to be keyed by tab everywhere; per-tab view models already isolate them.
-- **No preview tab (every click opens a permanent tab)** — rejected: clicking through the tree would pile up tabs;
-  the user asked for VS Code behaviour.
+- **No preview tab (every click opens a permanent tab)** — rejected at first: clicking through the tree would pile up
+  tabs; the user asked for VS Code behaviour. **Now the default** (amendment below).
 - **Restore through SwiftUI scene storage / window restoration** — rejected: windows are not restorable
   (`isRestorable = false`, step 16) and the typed Settings store is the project rule (§4) and testable with fakes.
 - **Close the trashed file's tab (step-17 single-editor behaviour)** — rejected for tabs: the tab can keep the text,
   so nothing is lost even after Don't Save; the question stays so that Save can put the edits into the trashed copy.
+
+## Amendment 2026-10-30 — preview tab opt-in, default off
+- **Decision (user):** DECISIONS "2026-10-30 — User decision: no preview tab by default". A single click (tree,
+  Changes list, search result) opens a permanent tab, as in Xcode and JetBrains; the preview model above is kept
+  unchanged behind Settings › General › "Use preview tab" (`AppSettings.editorUsesPreviewTab`, default `false`).
+  The alternative "No preview tab" rejected above is now the default behaviour.
+- **Mechanism:** every single-click open goes through `EditorTabsViewModel.openFromSelection(_:)`, which reads the
+  setting at open time (`singleClickOpenMode`), so a change applies to open windows at their next click. Off:
+  `.permanent` (an open file is only activated; a restored preview tab is pinned by its next click). On: `.preview`
+  (step-18 behaviour exactly). Double click, Keep Open and restore are unchanged.
+- **Reason:** with the preview tab on, the user saw at most two tabs, because each single click replaced the preview.
+- **Evidence:** brief / report 21 (`EditorTabsDefaultOpenTests`, the step-18 preview tests run with the setting on).
 
 ## Consequences
 ### Positive
@@ -63,6 +75,7 @@
   under 1 s; renders `et-*`.
 
 ## References
-- Brief [`18-editor-tabs.md`](../slp/briefs/18-editor-tabs.md)
+- Brief [`18-editor-tabs.md`](../slp/briefs/18-editor-tabs.md); amendment: brief
+  [`21-compact-editor-header.md`](../slp/briefs/21-compact-editor-header.md)
 - `../DECISIONS.md` 2026-10-30 "Scope added by the user: editor tabs"
 - Related: [0025](0025-text-file-service.md), [0017](0017-typed-settings.md), [0023](0023-multi-window-per-project.md)

@@ -36,6 +36,33 @@ struct GeneralSettingsViewModelTests {
         #expect(viewModel.respectGitignore == true)
     }
 
+    @Test func previewTabToggleReadsAndWritesItsKey() {
+        #expect(GeneralSettingsViewModel(store: store).usesPreviewTab == false)
+        store.set(true, for: AppSettings.editorUsesPreviewTab)
+        let viewModel = GeneralSettingsViewModel(store: store)
+        #expect(viewModel.usesPreviewTab == true)
+        viewModel.usesPreviewTab = false
+        #expect(store.value(for: AppSettings.editorUsesPreviewTab) == false)
+        #expect(!store.hasValue(for: AppSettings.showHiddenFiles))
+    }
+
+    @Test func refreshShowsAChangedPreviewTabValue() {
+        let viewModel = GeneralSettingsViewModel(store: store)
+        store.set(true, for: AppSettings.editorUsesPreviewTab)
+        viewModel.refresh()
+        #expect(viewModel.usesPreviewTab == true)
+    }
+
+    /// The toggle reaches a window's next single click without reopening it.
+    @Test func toggleChangesTheNextOpenOfAnOpenWindow() async {
+        let fixture = EditorTabsFixture(store: store)
+        let viewModel = GeneralSettingsViewModel(store: store)
+        await fixture.select(["a.swift"])
+        viewModel.usesPreviewTab = true
+        await fixture.select(["b.swift"])
+        #expect(fixture.tabs.tabs.map(\.isPreview) == [false, true])
+    }
+
     /// A new window's tree starts from what Settings wrote.
     @Test func aNewWindowTreeStartsFromTheDefaults() {
         let viewModel = GeneralSettingsViewModel(store: store)
