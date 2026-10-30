@@ -1,4 +1,5 @@
 import AppKit
+import CoreKit
 import Foundation
 @testable import Kite
 import Testing

@@ -8,6 +8,7 @@ struct KiteApp: App {
         Window(environment.appName, id: AppEnvironment.mainWindowID) {
             RootView(viewModel: environment.projectPicker)
                 .task {
+                    environment.launchTimer.recordFirstWindow()
                     await environment.start()
                 }
         }

@@ -33,6 +33,13 @@ struct GitChangeRowView: View {
                     .truncationMode(.head)
             }
             Spacer(minLength: Layout.spacingXSmall)
+            if row.isSubmodule {
+                Text("git.change.submodule", tableName: "Workspace")
+                    .font(Typography.badgeLetter)
+                    .foregroundStyle(isSelected ? Palette.onSelection : Palette.secondaryLabel)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
         }
         .frame(minHeight: Layout.changeRowHeight)
         .help(Text(verbatim: row.displayPath))

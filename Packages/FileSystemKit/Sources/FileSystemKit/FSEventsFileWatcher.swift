@@ -57,7 +57,7 @@ public struct FSEventsFileWatcher: FileWatcher {
             try DirectoryValidator.validate(root)
         } catch {
             let rootPath = root.path(percentEncoded: false)
-            logger.error("Cannot watch \(rootPath, privacy: .private): \(String(describing: error), privacy: .public)")
+            logger.error("Cannot watch \(rootPath, privacy: .private): \(String(describing: error), privacy: .private)")
             throw error
         }
     }

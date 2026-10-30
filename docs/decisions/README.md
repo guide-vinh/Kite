@@ -54,3 +54,4 @@ Small, local design choices stay in the step's brief, report or review.
 | [0019](0019-string-catalogs.md) | String catalogs per kit and per step | Accepted | 2026-10-29 |
 | [0020](0020-terminal-environment.md) | Terminal environment | Accepted | 2026-10-29 |
 | [0021](0021-logging-policy.md) | Logging policy | Accepted | 2026-10-28 |
+| [0022](0022-file-info-service-in-corekit.md) | File info service in CoreKit / FileSystemKit | Accepted | 2026-10-30 |

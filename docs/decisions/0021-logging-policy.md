@@ -74,3 +74,15 @@
   brief [`02-processkit.md`](../slp/briefs/02-processkit.md)
 - Commits: `55b072e` (setup: `LoggerFactory`, `LogCategory`)
 - Related: [0010](0010-git-cli-integration.md), [0007](0007-login-shell-environment.md)
+
+## Amendment — 2026-10-30 (step 8, NFR-SEC-08)
+- **New rule: error descriptions are `.private`.** `String(describing: error)`, `error.localizedDescription` and any
+  value derived from an error (e.g. a `ShellEnvironmentFallbackReason` carrying a `ProcessError`) are logged with
+  `privacy: .private`, because Cocoa and process errors can contain paths and file names.
+- Changed: `FileManagerDirectoryLister.swift:39, 76`, `FSEventsFileWatcher.swift:60`, `PipeDrain.swift:13`,
+  `LoginShellEnvironmentProvider.swift:106`. This supersedes the "Negative" note above that some error descriptions
+  are `.public`.
+- **May stay `.public`:** counts, byte counts, durations, PIDs, exit statuses, errno numbers, git subcommand names,
+  an executable's `lastPathComponent`, settings key names and font names.
+- Check: `grep -rn "privacy: .public" App Packages/*/Sources` — every hit is one of the kinds above (list in report
+  `docs/slp/reports/08-hardening.md`, item 2).

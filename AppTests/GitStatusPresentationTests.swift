@@ -52,6 +52,15 @@ struct GitStatusPresentationTests {
         #expect(row.displayPath == "App/Views/Badge.swift")
     }
 
+    @Test(arguments: [true, false])
+    func rowCarriesTheSubmoduleFlag(isSubmodule: Bool) {
+        let change = Factory.change("Vendor/Lib", worktree: .modified, isSubmodule: isSubmodule)
+        let row = GitChangeRow(change: change, section: .unstaged)
+        #expect(row.isSubmodule == isSubmodule)
+        let presentation = GitStatusPresentation(status: Factory.status(changes: [change]))
+        #expect(presentation.sections.flatMap(\.rows).map(\.isSubmodule) == [isSubmodule])
+    }
+
     @Test func rowAtTheRepositoryRootHasNoFolder() {
         let row = GitChangeRow(change: Factory.change("README.md", kind: .untracked), section: .untracked)
         #expect(row.fileName == "README.md")

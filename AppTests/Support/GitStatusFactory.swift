@@ -29,7 +29,8 @@ enum GitStatusFactory {
         index: GitFileStatus = .unmodified,
         worktree: GitFileStatus = .unmodified,
         kind: GitChangeKind = .ordinary,
-        originalPath: String? = nil
+        originalPath: String? = nil,
+        isSubmodule: Bool = false
     ) -> GitFileChange {
         GitFileChange(
             path: path,
@@ -37,7 +38,7 @@ enum GitStatusFactory {
             indexStatus: index,
             worktreeStatus: worktree,
             kind: kind,
-            isSubmodule: false
+            isSubmodule: isSubmodule
         )
     }
 }

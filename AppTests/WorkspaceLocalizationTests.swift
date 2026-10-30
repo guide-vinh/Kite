@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 @testable import Kite
 import Testing
@@ -30,6 +31,11 @@ struct WorkspaceLocalizationTests {
             #expect(!value.isEmpty, "\(key) is empty")
             #expect(value != key, "\(key) has no English text")
         }
+    }
+
+    @Test func submoduleBadgeIsLocalized() throws {
+        #expect(try table(for: "en")["git.change.submodule"] == "Submodule")
+        #expect(try table(for: "vi")["git.change.submodule"] == "Mô-đun con")
     }
 
     @Test func formattedMessagesAreLocalized() {

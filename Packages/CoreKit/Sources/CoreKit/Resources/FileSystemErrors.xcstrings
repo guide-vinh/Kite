@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "fileInfo.error.unreadable %@" : {
+      "comment" : "Error when a selected file's details cannot be read. %@ is the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The details of “%@” could not be read."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc thông tin của “%@”."
+          }
+        }
+      }
+    },
     "fileSystem.error.notADirectory %@" : {
       "comment" : "A path that should be a folder is a file. %@ = the path.",
       "localizations" : {
