@@ -32,6 +32,17 @@ struct SearchSnapshotTests {
         }
     }
 
+    /// An invalid regular expression: the inline error in SunText under the query field (`s-find-regex-error-*`).
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func findInFilesWithAnInvalidPattern() async throws {
+        try await render("s-find-regex-error") { workspace in
+            workspace.showFindInFiles()
+            workspace.findInFiles.isRegex = true
+            workspace.findInFiles.query = "("
+            await workspace.findInFiles.searchNow().value
+            #expect(workspace.findInFiles.patternError != nil)
+        }
+    }
+
     /// The Files / Changes / Search control at the narrowest sidebar with the longer Vietnamese label: nothing is
     /// truncated (`s-sidebar-min-*`).
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func sidebarSegmentsAtTheNarrowestSidebar() async throws {

@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The sidebar's Search segment (Find in Files, ⇧⌘F): the query field with its case / whole word / regex toggles, an
-/// inline error for an invalid regular expression, the optional include / exclude fields and the "Showing first N
-/// results" / "No results" line, then the results grouped by file. ⇧⌘F focuses the query field
+/// inline error for an invalid regular expression (SunText like "Folder not found": system red text is below 4.5:1 on
+/// the sidebar), the optional include / exclude fields and the "Showing first N results" / "No results" line, then
+/// the results grouped by file. ⇧⌘F focuses the query field
 /// (`FindInFilesViewModel.focusRequest`); Return searches at once.
 struct FindInFilesView: View {
     @Bindable var viewModel: FindInFilesViewModel
@@ -17,7 +18,7 @@ struct FindInFilesView: View {
                 if let error = viewModel.patternError {
                     Text(verbatim: error)
                         .font(Typography.callout)
-                        .foregroundStyle(palette.systemRed)
+                        .foregroundStyle(palette.sunText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 FindFiltersView(viewModel: viewModel)
