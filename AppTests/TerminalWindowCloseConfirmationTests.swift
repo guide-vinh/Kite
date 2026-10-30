@@ -26,13 +26,14 @@ struct TerminalWindowCloseConfirmationTests {
         return (fixture, workspace)
     }
 
-    /// Makes the workspace's editor dirty (the open document gets one typed character).
+    /// Makes the workspace's active editor tab dirty (the opened document gets one typed character).
     private func makeDirty(_ fixture: WorkspaceFixture, _ workspace: WorkspaceViewModel) async throws -> HostedEditor {
         let file = EditorFixture.file
         fixture.textFiles.setText("one\n", at: file, fingerprint: FakeTextFileService.fingerprint(1))
         await workspace.select(file).value
-        let document = try #require(workspace.editor.document)
-        let hosted = try #require(HostedEditor(document: document, editor: workspace.editor))
+        let editor = try #require(workspace.editorTabs.activeEditor)
+        let document = try #require(editor.document)
+        let hosted = try #require(HostedEditor(document: document, editor: editor))
         hosted.type("x")
         return hosted
     }

@@ -1,0 +1,89 @@
+import CoreKit
+import Foundation
+
+/// Remembering the tabs per project (`AppSettings.editorOpenTabs`) and restoring them when the project opens.
+///
+/// Restore checks each remembered file off the main actor (the text service's `fingerprint(of:)`), drops missing
+/// files silently (a `.debug` log without the path), keeps at most `Limits.maxRestoredEditorTabs` tabs (the first in
+/// strip order) and loads only the active tab; the others load on their first activation, so launch stays fast.
+extension EditorTabsViewModel {
+    /// Restores the project's remembered tabs, once per workspace. Does nothing when tabs were opened meanwhile (the
+    /// user's newer choice wins).
+    func restore() async {
+        guard !hasRestored else {
+            return
+        }
+        hasRestored = true
+        guard let record = EditorTabsRecord.record(for: project, in: settings.value(for: AppSettings.editorOpenTabs))
+        else {
+            return
+        }
+        let kept = await existingEntries(of: record)
+        guard tabs.isEmpty else {
+            logger.debug("Tabs were opened before the remembered tabs were checked; not restoring")
+            return
+        }
+        restoreTabs(kept.map(\.entry))
+        let activeOffset = record.activeIndex.map { active in
+            kept.firstIndex { $0.offset == active } ?? 0
+        }
+        if let activeOffset, tabs.indices.contains(activeOffset) {
+            await activate(tabs[activeOffset].id)
+        }
+        persist()
+    }
+
+    /// Writes the tabs (strip order, preview flags, active tab) for this project.
+    func persist() {
+        let record = EditorTabsRecord(
+            project: project,
+            tabs: tabs.map { EditorTabRecord(url: $0.url, isPreview: $0.isPreview) },
+            activeIndex: activeIndex
+        )
+        let stored = settings.value(for: AppSettings.editorOpenTabs)
+        settings.set(
+            EditorTabsRecord.storing(record, in: stored, limit: Limits.maxRememberedEditorTabProjects),
+            for: AppSettings.editorOpenTabs
+        )
+    }
+
+    // MARK: Private
+
+    /// The record's entries whose files still exist, with their original positions, at most the restore limit.
+    private func existingEntries(of record: EditorTabsRecord) async -> [(offset: Int, entry: EditorTabRecord)] {
+        var kept: [(offset: Int, entry: EditorTabRecord)] = []
+        for (offset, entry) in record.tabs.enumerated() {
+            guard kept.count < Limits.maxRestoredEditorTabs else {
+                break
+            }
+            if await fileExists(entry.url) {
+                kept.append((offset, entry))
+            } else {
+                logger.debug("Dropped a remembered editor tab whose file is missing")
+            }
+        }
+        return kept
+    }
+
+    private func fileExists(_ url: URL) async -> Bool {
+        do throws(TextFileError) {
+            return try await service.fingerprint(of: url) != nil
+        } catch {
+            // The file exists but could not be checked (e.g. no permission): keep the tab; loading it on activation
+            // reports the error in the banner.
+            return true
+        }
+    }
+
+    /// Creates unloaded tabs for `entries`; only the first preview flag is kept (one preview tab per window).
+    private func restoreTabs(_ entries: [EditorTabRecord]) {
+        var hasPreview = false
+        let restored = entries.map { entry in
+            let isPreview = entry.isPreview && !hasPreview
+            hasPreview = hasPreview || isPreview
+            return EditorTab(url: entry.url, isPreview: isPreview, editor: makeEditor())
+        }
+        restored.forEach(adopt)
+        append(restored)
+    }
+}

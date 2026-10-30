@@ -13,12 +13,13 @@ final class UnsavedChangesPrompter {
 
     @ObservationIgnored private var continuation: CheckedContinuation<UnsavedChangesChoice, Never>?
 
-    /// Shows the question for `fileName` and returns the user's choice.
-    func ask(fileName: String, reason: UnsavedChangesPrompt.Reason) async -> UnsavedChangesChoice {
+    /// Shows the question for `fileNames` (one question for all of them) and returns the user's choice: `.save` is
+    /// Save (Save All for several files).
+    func ask(fileNames: [String], reason: UnsavedChangesPrompt.Reason) async -> UnsavedChangesChoice {
         answer(.cancel)
         return await withCheckedContinuation { continuation in
             self.continuation = continuation
-            prompt = UnsavedChangesPrompt(fileName: fileName, reason: reason)
+            prompt = UnsavedChangesPrompt(fileNames: fileNames, reason: reason)
         }
     }
 

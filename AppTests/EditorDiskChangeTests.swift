@@ -183,6 +183,6 @@ struct EditorDiskChangeTests {
         await workspace.applicationDidBecomeActive().value
 
         #expect(workspaceFixture.textFiles.fingerprintChecks == [file])
-        #expect(workspace.editor.document?.buffer.text == "b")
+        #expect(workspace.editorTabs.activeEditor?.document?.buffer.text == "b")
     }
 }

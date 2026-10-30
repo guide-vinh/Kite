@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The window's Save / Don't Save / Cancel dialog for `UnsavedChangesPrompter.prompt` (switching files, closing the
-/// window, quitting). Escape or a dismissal without a button cancels.
+/// The window's Save (Save All) / Don't Save / Cancel dialog for `UnsavedChangesPrompter.prompt` (closing editor tabs,
+/// closing the window, quitting); several files are listed in the message. Escape or a dismissal without a button
+/// cancels.
 struct UnsavedChangesDialog: ViewModifier {
     let prompter: UnsavedChangesPrompter
 
@@ -11,11 +12,11 @@ struct UnsavedChangesDialog: ViewModifier {
             isPresented: isPresented,
             titleVisibility: .visible,
             presenting: prompter.prompt
-        ) { _ in
+        ) { prompt in
             Button {
                 prompter.answer(.save)
             } label: {
-                Text("editor.dialog.save", tableName: "Editor")
+                Text(verbatim: prompt.saveTitle())
             }
             .keyboardShortcut(.defaultAction)
             Button(role: .destructive) {
@@ -28,8 +29,8 @@ struct UnsavedChangesDialog: ViewModifier {
             } label: {
                 Text("editor.dialog.cancel", tableName: "Editor")
             }
-        } message: { _ in
-            Text("editor.dialog.message", tableName: "Editor")
+        } message: { prompt in
+            Text(verbatim: prompt.message())
         }
     }
 

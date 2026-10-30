@@ -31,7 +31,7 @@ struct ProjectWindowView: View {
             .background {
                 ProjectWindowObserver(
                     onWillClose: windowWillClose,
-                    isDocumentEdited: workspace?.editor.isDirty ?? false,
+                    isDocumentEdited: workspace?.editorTabs.isDirty ?? false,
                     closesWindow: closesWindow,
                     shouldClose: shouldClose
                 )

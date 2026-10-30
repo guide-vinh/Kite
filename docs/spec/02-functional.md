@@ -127,7 +127,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `App/Views/ProjectWindowContent.swift`; `WorkspaceViewModel.windowTitle`.
 - **Verification hint:** `ProjectPickerViewModelTests.swift::welcomeTitleContainsAppName`,
   `::openViaPickerReturnsTheProjectAndPersistsRecents` (`windowTitle` is the app name);
-  `EditorSelectionFlowTests.swift::windowTitleNamesTheOpenFile`; live window names (reports 09 and 15 round D:
+  `EditorTabsWorkspaceTests.swift::windowTitleNamesTheActiveTab`; live window names (reports 09 and 15 round D:
   "Main.swift — EdProj"). The bundle lookup order of `appName(from:)` (acceptance 2) is untested.
 
 ### FR-PRJ-08 · One window per project
@@ -308,7 +308,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   Selecting a file shows its size and modification date (Get Info, or the Info popover). (3) A failed read shows the
   banner, and the main area falls back to the summary. (4) A slower read for an older selection never overwrites a
   newer one.
-- **Source:** PROMPT "Goal of Phase 1"; DECISIONS 2026-10-30; `App/ViewModels/EditorSelectionFlow.swift`,
+- **Source:** PROMPT "Goal of Phase 1"; DECISIONS 2026-10-30; `App/ViewModels/EditorTabsViewModel.swift`,
   `App/ViewModels/FileDetailViewModel.swift`, `App/Models/FileDetail.swift`.
 - **Verification hint:** `WorkspaceViewModelTests.swift::selectingAFileShowsItsDetails`, `::unreadableSelectionGoesToTheBanner`;
   `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`, `::folderShowsGetInfoWithoutNoticeOrBanner`,
@@ -548,11 +548,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** (1) A text file opens with its language, format (encoding, BOM, line endings) and fingerprint.
   (2) A Changes row opens the repository root + its path. (3) A stale load never replaces a newer selection. (4)
   Reselecting the open file keeps its buffer. (5) Load errors show in the banner.
-- **Source:** DECISIONS 2026-10-30; `App/ViewModels/EditorViewModel.swift`, `EditorSelectionFlow.swift`,
+- **Source:** DECISIONS 2026-10-30; `App/ViewModels/EditorViewModel.swift`, `EditorTabsViewModel.swift`,
   `App/Views/Editor/EditorPaneView.swift`, `EditorHeaderView.swift`.
 - **Verification hint:** `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`,
   `::staleLoadNeverReplacesANewerSelection`, `::reselectingTheOpenFileKeepsItsBuffer`, `::loadErrorGoesToTheBanner`;
-  `EditorSelectionFlowTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`;
+  `EditorTabsWorkspaceTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`;
   `TextFileServiceLoadTests.swift::loadsTextWithFormatAndFingerprint`; live (report 15 round D).
 
 ### FR-EDIT-02 · Files the editor does not show
@@ -565,7 +565,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Source:** `App/Constants/Limits.swift`; `App/Models/EditorNotice.swift`; `TextFileDecoder`.
 - **Verification hint:** `EditorViewModelTests.swift::binaryShowsTheNoticeAndGetInfo`,
   `::tooLargeShowsTheNoticeWithTheLoadLimit`, `::missingFileShowsTheNotFoundNoticeNotTheBanner`,
-  `::folderShowsGetInfoWithoutNoticeOrBanner`; `EditorSelectionFlowTests.swift::selectingADeletedChangesRowShowsTheNotFoundNoticeNotTheBanner`;
+  `::folderShowsGetInfoWithoutNoticeOrBanner`; `EditorTabsWorkspaceTests.swift::selectingADeletedChangesRowShowsTheNotFoundNoticeNotTheBanner`;
   `TextFileServiceLoadTests.swift::binaryFileIsReportedWithItsSize`, `::fileOverLoadableLimitIsNotRead`;
   `TextFileDecoderTests.swift` (all).
 
@@ -618,17 +618,23 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   true after typing, false after ⌘S (report 15 round D).
 
 ### FR-EDIT-07 · Confirm before unsaved changes are lost
-- **Statement:** Selecting another file, closing the window or quitting while the open document has unsaved changes
-  shall ask Save / Don't Save / Cancel. Cancel keeps everything (the selection returns to the open file); a failed
-  save counts as Cancel. Quitting asks each dirty window in turn.
+- **Statement:** Closing a dirty editor tab, closing the window or quitting while tabs have unsaved changes, and moving
+  to the Trash an item that is or contains a dirty tab's file shall ask Save / Don't Save / Cancel. One dirty file
+  keeps the classic wording; several are asked about ONCE with the files listed and Save All. Cancel keeps
+  everything; a failed save counts as Cancel and shows the banner. Quitting asks each dirty window in turn. Selecting
+  another file never asks: the dirty file stays open in its tab (FR-EDIT-13).
 - **Rationale:** No silent data loss.
-- **Acceptance:** As stated, for the three triggers.
-- **Source:** `EditorSelectionFlow`, `UnsavedChangesPrompter`, `WindowCloseGuard`, `TerminationGuard`, `KiteAppDelegate`.
-- **Verification hint:** `EditorSelectionFlowTests.swift::switchingWhileDirtyAsksAndCancelKeepsTheDocumentAndRevertsTheSelection`,
-  `::saveWritesThenSwitches`, `::dontSaveSwitchesWithoutWriting`, `::failedSaveKeepsTheDocumentShowsTheBannerAndRevertsTheSelection`,
-  `::dismissingTheDialogCancels`; `UnsavedChangesCloseTests.swift` (all); `WindowCloseGuardTests.swift` (all); live:
-  close button → dialog, Cancel keeps the window, Don't Save closes it; ⌘Q → dialog, Cancel keeps the app (report 15
-  round D).
+- **Acceptance:** As stated, for the four triggers.
+- **Source:** `EditorTabsViewModel+Closing.swift`, `EditorTabsViewModel+FileEvents.swift`, `UnsavedChangesPrompter`,
+  `UnsavedChangesPrompt`, `WindowCloseGuard`, `TerminationGuard`, `KiteAppDelegate`; step 18 (editor tabs).
+- **Verification hint:** `EditorTabsCloseTests.swift::dirtyCloseSaveWritesThenCloses`, `::dirtyCloseDontSaveClosesWithoutWriting`,
+  `::dirtyCloseCancelKeepsTheTab`, `::dirtyCloseWithAFailedSaveKeepsTheTabAndShowsTheBanner`,
+  `::closingAllAsksOnceListingEveryDirtyFile`, `::closingAllSaveAllSavesEachAndAFailureStops`;
+  `EditorTabsWorkspaceTests.swift::switchingAwayFromADirtyDocumentKeepsItInItsTabWithoutAsking`;
+  `UnsavedChangesCloseTests.swift` (all); `WindowCloseGuardTests.swift` (all);
+  `FileTreeActionsOpenDocumentTests.swift::trashingTheOpenDirtyFileAsksAndCancelTrashesNothing`, `::failedSaveAbortsTheTrash`;
+  `EditorTabsRestoreTests.swift::trashingAFolderAsksOnceAboutEveryDirtyTabInsideIt`. Live (single-editor version,
+  report 15 round D): close button and ⌘Q dialogs; the several-files wording is not live-checked.
 
 ### FR-EDIT-08 · External changes
 - **Statement:** When another program changes the open file (FS event for its folder, a rescan, or app activation),
@@ -683,6 +689,144 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Verification hint:** `EditorPaletteTests.swift::rolesComeFromTheAppThemesTerminalSlots`,
   `::commentsUseTheEditorCommentTokenAndStandApartFromCode`, `::followsTheAppThemeNotTheDefault`, `::lightAndDarkDiffer`;
   renders `ed-swift-*` (report 15 round D).
+
+### FR-EDIT-13 · Editor tabs and the preview tab
+- **Statement:** Files shall open as tabs above the editor area, one `EditorViewModel` per tab. A single click in the
+  tree or the Changes list opens the file in the preview tab (italic title): a clean preview is replaced in place by
+  the next file opened that way; otherwise a new preview tab is inserted after the active tab. At most one preview
+  exists. The preview becomes permanent on its first edit (and stays so after undo), on a double click on its tab or
+  on the tree / Changes row, or with Keep Open. Binaries, too-large and missing files open in tabs with their notice;
+  a folder shows its Get Info with no active tab (the tabs stay); a cleared selection keeps the active tab. There is
+  no limit on open tabs; a closed tab releases its buffer.
+- **Rationale:** User scope change 2026-10-30 (DECISIONS "Scope added by the user: editor tabs"); VS Code model.
+- **Acceptance:** As stated, each by test.
+- **Source:** `App/ViewModels/EditorTabsViewModel.swift`, `EditorTab.swift`, `WorkspaceViewModel.swift` (`select`),
+  `WorkspaceViewModel+EditorTabActions.swift` (double click); ADR 0026.
+- **Verification hint:** `EditorTabsOpenTests.swift::singleOpenCreatesAPreviewTab`,
+  `::secondSingleOpenReplacesThePreviewAtTheSameIndexAndReleasesItsBuffer`, `::newPreviewIsInsertedAfterTheActiveTab`,
+  `::openingThePreviewsFilePermanentlyPinsIt`, `::editingPinsThePreviewAndItStaysPinnedAfterUndo`,
+  `::onlyOnePreviewExistsAfterManyOpens`, `::keepOpenPinsThePreview`, `::folderOpensNoTabAndShowsItsGetInfoWithNoActiveTab`,
+  `::binaryTooLargeAndMissingFilesOpenInTabsWithTheirNotice`, `::clearedSelectionKeepsTheActiveTab`,
+  `::closingATabReleasesItsBuffer`; `EditorTabsWorkspaceTests.swift::cleanPreviewIsReplacedWithoutAsking`;
+  `EditorTabsWorkspaceActionsTests.swift::doubleClickPinsThePreviewOpenedByItsFirstClick`,
+  `::doubleClickOnAChangesRowOpensItsFilePermanently`. Double click on the real rows: not live-checked.
+
+### FR-EDIT-14 · An open file is focused, not opened again
+- **Statement:** Opening a file that already has a tab shall activate that tab without loading the file again and
+  without changing its preview / permanent state; activation runs the tab's disk check (reload only when the
+  fingerprint changed). Activating a tab (strip click, shortcut, restore) moves the tree / Changes selection to its
+  file without reopening it.
+- **Rationale:** No duplicate tabs, no needless disk reads.
+- **Acceptance:** As stated.
+- **Source:** `EditorTabsViewModel.open(_:mode:)`, `activate(_:)`.
+- **Verification hint:** `EditorTabsOpenTests.swift::openingAnOpenFileActivatesItWithoutLoadingOrChangingItsPin`,
+  `::switchingBackReloadsOnlyWhenTheFingerprintChanged`; `EditorTabsWorkspaceTests.swift::activatingATabMovesTheSelectionWithoutReopening`.
+
+### FR-EDIT-15 · Per-tab state
+- **Statement:** Each tab shall keep its own undo stack, dirty state, changed-on-disk banner, deleted / read-only /
+  too-large notices, selection and scroll position across tab switches. EditorKit stores the view state
+  (`EditorViewState`) in the buffer when the editor leaves it and restores it, clamped to the text, when it returns.
+- **Rationale:** Switching tabs must not lose work or position.
+- **Acceptance:** As stated.
+- **Source:** `EditorViewModel` (one per tab); `Packages/EditorKit/Sources/EditorKit/EditorViewState.swift`,
+  `EditorController.swift`.
+- **Verification hint:** `EditorTabsOpenTests.swift::dirtyBannerAndReadOnlySurviveSwitching`;
+  `EditorViewStateTests.swift::leavingABufferForAnotherAndBackRestoresSelectionAndScroll`,
+  `::detachThenANewEditorRestoresTheState`, `::restoredSelectionIsClampedAfterTheTextShrank`. The round trip through
+  SwiftUI's `.id(tab.id)` in a real window: not live-checked.
+
+### FR-EDIT-16 · Closing tabs
+- **Statement:** Closing a clean tab closes it; a dirty one asks first (FR-EDIT-07). After the active tab closes, the
+  tab to its right becomes active, else the one to its left, else none (the selection's Get Info or the project
+  summary). Close Others / Close Tabs to the Right close the clean tabs, then ask ONE question about the dirty ones;
+  Cancel keeps every dirty tab (the clean ones are already closed). A tab closes with its × button, a middle click,
+  the tab menu, or ⌘W while the editor has focus (FR-KEY-04).
+- **Rationale:** Safari / VS Code behaviour.
+- **Acceptance:** As stated.
+- **Source:** `EditorTabsViewModel+Closing.swift`; `App/Views/MiddleClickCatcherView.swift`; `CloseCommandRouter`.
+- **Verification hint:** `EditorTabsCloseTests.swift::cleanTabClosesWithoutAsking`,
+  `::closingTheActiveTabActivatesTheRightThenTheLeftThenNone`, `::closingAnInactiveTabKeepsTheActiveOne`,
+  `::closingTheLastTabShowsTheSelectionsGetInfo`, `::closeOthersClosesCleanTabsAndAsksOnceForTheDirtyOnes`,
+  `::closeTabsToTheRightLeavesTheLeftOnes`, `::closeGroupWithAFailedSaveKeepsTheUnsavedTabs`;
+  `MiddleClickCatcherViewTests.swift` (all); `EditorTabsFocusTests.swift::closingTheActiveTabWithCommandWFocusesTheNextOne`.
+  The × button and a middle click in a real window: not live-checked.
+
+### FR-EDIT-17 · Window close and quit with several dirty tabs
+- **Statement:** Closing a project window or quitting while several tabs are dirty shall ask ONE question per window
+  listing the files (Save All / Don't Save / Cancel). Save All saves in strip order and stops at the first failure
+  (window stays open / quit cancelled, banner). The window's edited dot is on while any tab is dirty; the window
+  title is "<active file> — <project>", or the project name without an active tab.
+- **Rationale:** One decision per window, as in Xcode.
+- **Acceptance:** As stated.
+- **Source:** `EditorTabsViewModel.confirmClosingAll(_:)`, `WorkspaceViewModel+EditorTabs.swift`, `TerminationGuard`,
+  `ProjectWindowView` (`isDocumentEdited`), `UnsavedChangesPrompt` (`editor.dialog.titleMultiple`, `saveAll`).
+- **Verification hint:** `UnsavedChangesCloseTests.swift::windowWithTwoDirtyTabsAsksOnceAndSaveAllClosesIt`,
+  `::quitWithTwoDirtyTabsAsksOnce`; `EditorTabsCloseTests.swift::closingAllAsksOnceListingEveryDirtyFile`,
+  `::closingAllSaveAllSavesEachAndAFailureStops`, `::closingAllWithoutDirtyTabsDoesNotAsk`;
+  `EditorLocalizationTests.swift::dialogForSeveralFilesListsThemAndSavesAll`;
+  `EditorTabsWorkspaceTests.swift::windowTitleNamesTheActiveTab`. The real sheet with several files: not live-checked.
+
+### FR-EDIT-18 · Tab strip and tab menu
+- **Statement:** The tab strip shall show above the editor whenever tabs exist (also over a folder's Get Info), styled
+  like the terminal strip in every theme, scrolling horizontally when the tabs overflow with the active tab scrolled
+  into view. A tab shows the file name (italic for the preview), the project-relative path as its tooltip, a × on
+  hover / when active, and a dirty dot in place of the × (hover shows ×). Its context menu: Close, Close Others, Close
+  Tabs to the Right, Keep Open (preview only), Reveal in File Tree, Reveal in Finder, Copy Path, Copy Relative Path
+  (the last and Reveal in File Tree disabled outside the project). Accessibility labels say "preview" / "edited".
+- **Rationale:** User scope change 2026-10-30.
+- **Acceptance:** Menu items per position and preview; layout math; strings EN + VI; renders in three themes.
+- **Source:** `App/Views/EditorTabBarView.swift`, `EditorTabButton.swift`, `EditorTabContextMenuContent.swift`;
+  `App/Models/EditorTabContextMenu.swift`, `EditorTabLabel.swift`; `TerminalTabStripLayout` (shared, no "+").
+- **Verification hint:** `EditorTabContextMenuTests.swift` (all); `EditorTabStripLayoutTests.swift` (all);
+  `EditorTabsWorkspaceActionsTests.swift::tabMenuActionsUseTheFileAdapters`, `::tabMenuClosesAndKeepsOpen`,
+  `::disabledActionDoesNothing`, `::revealInFileTreeShowsTheFilesTabAndSelectsTheFile`;
+  `EditorLocalizationTests.swift::tabAccessibilityLabelsReadInBothLanguages`, `::tabTooltipIsTheProjectRelativePath`;
+  opt-in renders `et-kitesky-light/dark`, `et-dusk-dark` (report 18). Hover, tooltips, the open menu and VoiceOver
+  in a real window: not live-checked.
+
+### FR-EDIT-19 · Tabs follow renames and trashes
+- **Statement:** A rename in the tree (of the file or a folder above it) shall re-point every affected tab, keeping
+  its buffer, undo and unsaved changes, without asking; the change is persisted. A Move to Trash of an item that is
+  or contains dirty tabs asks first (FR-EDIT-07); afterwards every tab at or under the item keeps its text and shows
+  "deleted on disk" (Save disabled) instead of closing. File system events and app activation reach every tab; a tab
+  not loaded yet does nothing.
+- **Rationale:** Step 17 F2 ("rename / trash of an open dirty file must not strand edits") adapted to tabs.
+- **Acceptance:** As stated.
+- **Source:** `EditorTabsViewModel+FileEvents.swift`, `EditorTab.moved(from:to:)`, `EditorViewModel+FileMoves.swift`,
+  `MovedURL`, `FileTreeActionsViewModel` (`onItemRenamed`, `confirmTrashingItem`, `onItemTrashed`).
+- **Verification hint:** `FileTreeActionsOpenDocumentTests.swift` (all); `EditorTabsRestoreTests.swift::renamedFileIsFollowedKeepingTheDirtyBuffer`,
+  `::renamedFolderRepointsTabsInsideIt`, `::onlyRenamesAtOrAboveTheTabMoveIt`,
+  `::tabUnderATrashedFolderShowsTheDeletedNoticeAndKeepsItsText`, `::trashingAFolderAsksOnceAboutEveryDirtyTabInsideIt`;
+  `EditorTabsWorkspaceTests.swift::renamingTheFolderInTheTreeRepointsTheDirtyTabInsideIt`,
+  `::trashingTheFolderMarksTheTabInsideItDeletedAndKeepsItsText`; `MovedURLTests.swift` (all).
+
+### FR-EDIT-20 · Restore tabs per project
+- **Statement:** The open tabs (order, preview flag, active tab) shall be stored per project in the typed setting
+  `editor.openTabs` on every change and restored when the project's window starts. Missing files are dropped silently
+  (a `.debug` log without the path); at most `Limits.maxRestoredEditorTabs` (20) tabs are restored; only the active
+  tab is loaded, the others on first activation. At most `Limits.maxRememberedEditorTabProjects` projects are
+  remembered (oldest dropped). Tabs opened before the restore finishes win.
+- **Rationale:** Pick up where the user left off without hurting launch time (NFR-PERF launch budget).
+- **Acceptance:** As stated.
+- **Source:** `EditorTabsViewModel+Restore.swift`, `EditorTabsRecord`, `EditorTabRecord`, `AppSettings.editorOpenTabs`,
+  `Limits`.
+- **Verification hint:** `EditorTabsRestoreTests.swift::everyChangeIsWritten`,
+  `::restoreKeepsOrderPreviewAndActiveAndLoadsOnlyTheActiveTab`, `::restoreDropsMissingFilesAndRewritesTheEntry`,
+  `::restoreCapsTheNumberOfTabs`, `::restoreKeepsOnlyOnePreview`, `::projectsAreIsolated`,
+  `::rememberedProjectsAreCappedOldestFirst`, `::restoreRunsOnceAndYieldsToTabsOpenedMeanwhile`. A real relaunch: not
+  live-checked.
+
+### FR-EDIT-21 · Open a file at a position
+- **Statement:** `WorkspaceViewModel.open(url:line:column:length:)` (1-based line and column; column and length count
+  characters) shall open the file in the preview tab (or activate its tab, loading a restored one first), select the
+  range clamped to the file and the line, and scroll it into view.
+- **Rationale:** Entry point for project search (step 19).
+- **Acceptance:** As stated, including out-of-range values, the last line and non-ASCII text.
+- **Source:** `WorkspaceViewModel+EditorTabActions.swift`, `EditorTabsViewModel+Navigation.swift`;
+  `Packages/EditorKit/Sources/EditorKit/TextPosition.swift`, `EditorBuffer+Requests.swift`.
+- **Verification hint:** `EditorTabsWorkspaceActionsTests.swift::openingAnUnopenedFileAtALineSelectsTheRangeInThePreviewTab`,
+  `::openingAnOpenFileAtALineActivatesItsTabWithoutReloading`, `::openingARestoredTabNotLoadedYetLoadsItThenSelects`,
+  `::positionsAreClampedToTheFile`; `TextPositionTests.swift` (all); `EditorRequestsTests.swift` (all).
 
 ---
 
@@ -1351,6 +1495,10 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from
 | `moveToTrash` | Delete (⌫) | command | File > Move to Trash (enabled only with tree focus) | FR-TREE-18, FR-TREE-23 |
 | `save` | `s` | command | File > Save (after New Terminal Tab, before Close) | FR-EDIT-05, FR-KEY-06 |
 | `find` | `f` | command | Edit > Find… (after Select All) | FR-EDIT-10, FR-KEY-07 |
+| `selectNextTab` | `]` | command, shift | Window > Show Next Tab (enabled only with editor focus and 2+ tabs) | FR-KEY-08 |
+| `selectPreviousTab` | `[` | command, shift | Window > Show Previous Tab (same enablement) | FR-KEY-08 |
+| `selectNextTabAlternate` | Tab | control | none (handled by the focused editor only) | FR-KEY-08 |
+| `selectPreviousTabAlternate` | Tab | control, shift | none (handled by the focused editor only) | FR-KEY-08 |
 
 ### FR-KEY-01 · One registry, no conflicts
 - **Statement:** Kite shall define every keyboard shortcut only in `ShortcutRegistry`. Menus and views read them
@@ -1379,11 +1527,18 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from
 - **Verification hint:** `ShortcutRegistryTests.swift::commandTOpensTerminalTab`; `TerminalMenuTests.swift::exactlyOneCommandTItem`.
 
 ### FR-KEY-04 · ⌘W routed close
-- **Statement:** Kite shall bind ⌘W to one routed item that replaces the system Close item (see FR-TERM-06).
-- **Rationale:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c".
-- **Acceptance:** `shortcut(for: .closeTerminalTab)` is `w` + command; exactly one ⌘W item in the menu.
-- **Source:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c terminal UI accepted".
-- **Verification hint:** `ShortcutRegistryTests.swift::commandWClosesTerminalTab`; `TerminalMenuTests.swift::exactlyOneCommandWItem`.
+- **Statement:** Kite shall bind ⌘W to one routed item that replaces the system Close item (see FR-TERM-06): it
+  closes the terminal tab while the terminal has focus, the active editor tab while the editor has focus (label
+  "Close Tab"; the next active tab's editor gets focus), otherwise the window.
+- **Rationale:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c"; step 18 (editor tabs).
+- **Acceptance:** `shortcut(for: .closeTerminalTab)` is `w` + command; exactly one ⌘W item in the menu; the routing
+  table holds for every combination of terminal / editor focus, tabs and window.
+- **Source:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c terminal UI accepted";
+  `App/Commands/CloseCommandRouter.swift`; `EditorTabsViewModel.isEditorFocused`.
+- **Verification hint:** `ShortcutRegistryTests.swift::commandWClosesTerminalTab`; `TerminalMenuTests.swift::exactlyOneCommandWItem`;
+  `CloseCommandRouterTests.swift` (all); `EditorTabsFocusTests.swift::focusedActiveEditorRoutesCommandWToTheTabWithTheCloseTabLabel`,
+  `::editorLosingFocusRoutesCommandWAwayFromTheTab`, `::lateFocusLossOfAnotherTabsEditorIsIgnored`. Live ⌘W with
+  the editor focused: not live-checked.
 
 ### FR-KEY-05 · Standard Edit shortcuts
 - **Statement:** Kite shall keep the system Edit menu (Copy ⌘C, Paste ⌘V, Select All ⌘A) and route it to the
@@ -1414,6 +1569,21 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from
 - **Verification hint:** `ShortcutRegistryTests.swift::commandFFindsAndIsUnique`;
   `TerminalMenuTests.swift::exactlyOneCommandFItemInTheEditMenu`; `TextFinderCommandTests.swift::showsTheFindBarOfTheFocusedEditor`,
   `::doesNothingWithoutAnEditor`; live ⌘F (report 15 round D).
+
+### FR-KEY-08 · Next / previous editor tab
+- **Statement:** Kite shall bind ⇧⌘] / ⇧⌘[ (Window > Show Next / Previous Tab) and ⌃Tab / ⌃⇧Tab (handled by the
+  focused editor, fed by the registry) to the next / previous editor tab, wrapping around. They act only while the
+  editor has focus (the menu items are disabled otherwise, so the keys reach the terminal); ⌃Tab is never a menu key
+  equivalent. The shown editor gets focus.
+- **Rationale:** Step 18 (editor tabs); ⌘1…⌘9 are out of scope.
+- **Acceptance:** As stated; the four combinations are unique in the registry.
+- **Source:** `App/Shortcuts/ShortcutRegistry.swift`, `App/Commands/EditorTabCommands.swift`, `EditorTabKeyCommands.swift`,
+  `EditorTabSwitchRouter.swift`; `Packages/EditorKit/Sources/EditorKit/EditorKeyCommand.swift`.
+- **Verification hint:** `ShortcutRegistryTests.swift::tabSwitchingShortcutsAreUnique`, `::appKitModifierFlagsMatchTheModifiers`;
+  `EditorTabMenuTests.swift::controlTabIsNotAMenuKeyEquivalent`; `EditorTabsOpenTests.swift::nextAndPreviousWrapAround`,
+  `::nextAndPreviousWithNoOrOneTab`; `EditorTabsFocusTests.swift::switchingTabsByKeyboardFocusesTheShownEditor`,
+  `::editorKeyCommandsUseTheRegistryAndSwitchTabs`; `EditorRequestsTests.swift::keyCommandsRunForTheirKeysOnly`. The
+  keys in a real window: not live-checked.
 
 ---
 

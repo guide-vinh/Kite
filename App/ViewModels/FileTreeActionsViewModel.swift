@@ -21,13 +21,15 @@ final class FileTreeActionsViewModel {
     @ObservationIgnored var onSelect: (@MainActor (URL?) -> Void)?
     /// The workspace's current selection (set by `WorkspaceViewModel`).
     @ObservationIgnored var currentSelection: (@MainActor () -> URL?)?
-    /// An item was renamed from the first URL to the second (set by `WorkspaceViewModel`: the open document follows).
+    /// An item was renamed from the first URL to the second (set by `WorkspaceViewModel`: every editor tab at or
+    /// under it follows, keeping its buffer).
     @ObservationIgnored var onItemRenamed: (@MainActor (URL, URL) -> Void)?
     /// Asked after the Trash confirmation, before the item is moved: Save / Don't Save / Cancel when it is or contains
-    /// the open dirty document. `false` cancels the trash (set by `WorkspaceViewModel`).
+    /// files open with unsaved changes. `false` cancels the trash (set by `WorkspaceViewModel`).
     @ObservationIgnored var confirmTrashingItem: (@MainActor (URL) async -> Bool)?
-    /// An item was moved to the Trash (set by `WorkspaceViewModel`: an open document inside it closes).
-    @ObservationIgnored var onItemTrashed: (@MainActor (URL) -> Void)?
+    /// An item was moved to the Trash (set by `WorkspaceViewModel`: editor tabs at or under it show "deleted on disk"
+    /// and keep their text).
+    @ObservationIgnored var onItemTrashed: (@MainActor (URL) async -> Void)?
 
     @ObservationIgnored private let projectRoot: URL
     @ObservationIgnored private let tree: FileTreeViewModel
@@ -98,6 +100,22 @@ final class FileTreeActionsViewModel {
         }
     }
 
+    // MARK: Editor tab menu (same adapters as the file menus)
+
+    func revealInFinder(_ url: URL) {
+        services.revealer.reveal(url)
+    }
+
+    func copyPath(of url: URL) {
+        services.pasteboard.write(ProjectRelativePath.absoluteText(of: url))
+    }
+
+    /// Writes `url`'s path relative to the project root; nothing for a file outside it.
+    func copyRelativePath(of url: URL) {
+        guard let relativePath = ProjectRelativePath.text(of: url, root: projectRoot) else { return }
+        services.pasteboard.write(relativePath)
+    }
+
     // MARK: Keyboard (selection)
 
     /// Whether a tree row is selected (Rename and Move to Trash by keyboard act on it).
@@ -142,7 +160,7 @@ final class FileTreeActionsViewModel {
         do throws(FileSystemError) {
             let url = try await run(prompt)
             if case let .rename(item, _) = prompt.kind {
-                onItemRenamed?(item, url) // Before selecting: the open document must not look left behind.
+                onItemRenamed?(item, url) // Before selecting: the open tabs must not look left behind.
             }
             if namePrompt?.id == prompt.id {
                 namePrompt = nil
@@ -169,8 +187,8 @@ final class FileTreeActionsViewModel {
         pendingTrash = nil
     }
 
-    /// The user confirmed `request` in the dialog: moves its item to the Trash. When the item is or contains the open
-    /// document with unsaved changes, asks Save / Don't Save / Cancel first; Cancel or a failed save trashes nothing.
+    /// The user confirmed `request` in the dialog: moves its item to the Trash. When the item is or contains files open
+    /// with unsaved changes, asks Save / Don't Save / Cancel first; Cancel or a failed save trashes nothing.
     func confirmTrash(_ request: TrashRequest) async {
         if pendingTrash?.id == request.id {
             pendingTrash = nil
@@ -185,8 +203,8 @@ final class FileTreeActionsViewModel {
             errors.report(error)
             return
         }
-        onItemTrashed?(request.item)
         clearSelection(ifInside: request.item)
+        await onItemTrashed?(request.item)
         await tree.refresh(request.item.deletingLastPathComponent())
     }
 

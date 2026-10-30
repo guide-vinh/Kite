@@ -1,8 +1,9 @@
 import AppKit
 
 /// Decides whether the app may quit (⌘Q): at once when no open document has unsaved changes and no terminal session
-/// runs; otherwise later, after asking Terminate / Cancel once for every busy terminal tab (if any), then Save /
-/// Don't Save / Cancel in each window with unsaved changes, in open order. Cancel (or a failed save) cancels the quit.
+/// runs; otherwise later, after asking Terminate / Cancel once for every busy terminal tab (if any), then once per
+/// window with unsaved changes (Save All / Don't Save / Cancel, listing its dirty files), in open order. Cancel (or a
+/// failed save) cancels the quit.
 @MainActor
 final class TerminationGuard {
     /// The workspaces that may hold unsaved changes (the registry's open workspaces).
@@ -21,7 +22,7 @@ final class TerminationGuard {
     /// question.
     func shouldTerminate(reply: @escaping @MainActor (Bool) -> Void) -> NSApplication.TerminateReply {
         let open = workspaces()
-        let dirty = open.filter(\.editor.isDirty)
+        let dirty = open.filter(\.editorTabs.isDirty)
         let running = open.filter(\.terminal.hasRunningSessions)
         guard !dirty.isEmpty || !running.isEmpty else {
             return .terminateNow

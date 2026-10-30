@@ -1,0 +1,46 @@
+import Foundation
+
+/// The workspace's glue to its editor tabs: tree renames and trashes reach the tabs, and closing the window or
+/// quitting asks once about every tab with unsaved changes.
+extension WorkspaceViewModel {
+    /// Asks Save All / Don't Save / Cancel about every tab with unsaved changes (window close, quit). Returns whether
+    /// closing may go on.
+    func confirmLeaving(_ reason: UnsavedChangesPrompt.Reason) async -> Bool {
+        await editorTabs.confirmClosingAll(reason)
+    }
+
+    /// The project window is about to close. Without unsaved changes and without running terminal sessions it may
+    /// close at once (`true`). Otherwise it stays open (`false`): the terminal tabs are probed and, if any runs more
+    /// than its idle shell, Terminate / Cancel is asked first; then, if tabs are (still) dirty, Save All / Don't Save
+    /// / Cancel. `close` runs once every question allowed it (an idle-shell-only window closes without a question).
+    func shouldCloseWindow(_ close: @escaping @MainActor () -> Void) -> Bool {
+        guard editorTabs.isDirty || terminal.hasRunningSessions else {
+            return true
+        }
+        Task { [editorTabs, terminal] in
+            guard await terminal.confirmTermination(scope: .window) else {
+                return
+            }
+            if editorTabs.isDirty, await !editorTabs.confirmClosingAll(.closeWindow) {
+                return
+            }
+            close()
+        }
+        return false
+    }
+
+    /// File actions reach the tabs: a rename re-points every tab at or under the renamed item; before a Move to
+    /// Trash, the tabs with unsaved changes at or under the item are asked about once (Save / Don't Save / Cancel);
+    /// after it, those tabs show "deleted on disk" and keep their text.
+    func connectEditorTabs() {
+        actions.onItemRenamed = { [weak self] old, new in
+            self?.editorTabs.renamed(from: old, to: new)
+        }
+        actions.confirmTrashingItem = { [weak self] item in
+            await self?.editorTabs.confirmTrashing(item) ?? true
+        }
+        actions.onItemTrashed = { [weak self] item in
+            await self?.editorTabs.trashed(item)
+        }
+    }
+}
