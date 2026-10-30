@@ -5,6 +5,8 @@ import SwiftUI
 struct WorkspaceMainView: View {
     let viewModel: WorkspaceViewModel
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         if let document = viewModel.editor.document {
             EditorPaneView(
@@ -15,7 +17,7 @@ struct WorkspaceMainView: View {
             )
         } else if let notice = viewModel.editor.notice {
             VStack(spacing: 0) {
-                BannerView(style: .notice, message: Text(verbatim: notice.message()))
+                BannerView(style: .notice(palette), message: Text(verbatim: notice.message()))
                 details
             }
         } else {

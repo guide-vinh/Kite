@@ -1,5 +1,5 @@
-# 0024 — Text file service: protocol in CoreKit, implementation in FileSystemKit
-- **Status:** Proposed
+# 0025 — Text file service: protocol in CoreKit, implementation in FileSystemKit
+- **Status:** Accepted
 - **Date:** 2026-10-30
 
 ## Context

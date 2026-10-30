@@ -5,15 +5,16 @@ import Testing
 
 /// The editor's text pairs: every syntax role, the plain foreground and both line-number colors, each on the editor
 /// background AND on the current-line band (the translucent band over the background), from the real
-/// `EditorPaletteMapping` in light and dark. Line numbers are drawn on the gutter background, measured as well.
+/// `EditorPaletteMapping` in every app theme, light and dark (`ContrastScope.all`). Line numbers are drawn on the
+/// gutter background, measured as well.
 @MainActor
 enum EditorContrastPairs {
     /// WCAG AA for normal text.
     static let threshold = 4.5
 
-    static func palette(in appearance: NSAppearance.Name) throws -> SyntaxPalette {
-        let resolved = try #require(NSAppearance(named: appearance))
-        return EditorPaletteMapping.palette(theme: KiteTheme.terminalTheme(for: resolved), appearance: resolved)
+    static func palette(in scope: ContrastScope) throws -> SyntaxPalette {
+        let resolved = try #require(NSAppearance(named: scope.appearance))
+        return EditorPaletteMapping.palette(theme: scope.theme, appearance: resolved)
     }
 
     /// The foregrounds that must reach the threshold, by name.
@@ -38,9 +39,9 @@ enum EditorContrastPairs {
         ]
     }
 
-    /// Every measured pair for `appearance`: (description, ratio).
-    static func ratios(in appearance: NSAppearance.Name) throws -> [(name: String, ratio: Double)] {
-        let palette = try palette(in: appearance)
+    /// Every measured pair in `scope`: (description, ratio).
+    static func ratios(in scope: ContrastScope) throws -> [(name: String, ratio: Double)] {
+        let palette = try palette(in: scope)
         var ratios: [(String, Double)] = []
         for (surfaceName, layers) in surfaces(of: palette) {
             for (name, color) in foregrounds(of: palette) {

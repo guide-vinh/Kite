@@ -21,4 +21,14 @@ enum Limits {
     static let editorFirstLineScanLength = 512
     /// The editor's size limits, as the text file service takes them.
     static let textFiles = TextFileLimits(maxEditableSize: maxEditableFileSize, maxLoadableSize: maxLoadableFileSize)
+    /// Smallest terminal font size Settings accept, in points (smaller values are clamped to it).
+    static let minTerminalFontSize: Double = 8
+    /// Largest terminal font size Settings accept, in points (larger values are clamped to it).
+    static let maxTerminalFontSize: Double = 36
+    /// Step of the terminal font size stepper in Settings, in points.
+    static let terminalFontSizeStep: Double = 0.5
+    /// Theme preview cards per row in the Settings window's theme grid.
+    static let themeGridColumns = 3
+    /// Most decimals shown for the terminal font size in Settings (the stepper moves in half points).
+    static let terminalFontSizeFractionDigits = 1
 }

@@ -22,6 +22,9 @@ enum ShortcutRegistry {
         case .save:
             // ⌘S, the system Save shortcut; the system Save item is gone (`TerminalCommands` replaces `.saveItem`).
             Shortcut(key: "s", modifiers: [.command])
+        case .find:
+            // ⌘F, the system Find shortcut. SwiftUI's Edit menu has no Find item, so `EditorCommands` adds one.
+            Shortcut(key: "f", modifiers: [.command])
         }
     }
 }

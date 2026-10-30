@@ -7,12 +7,13 @@ struct SidebarHeaderView: View {
     let projectName: String
     let tree: FileTreeViewModel
     @Environment(\.titlebarGeometry) private var titlebarGeometry
+    @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(spacing: Layout.spacingMedium) {
             Text(verbatim: projectName)
                 .font(Typography.headline)
-                .foregroundStyle(Palette.label)
+                .foregroundStyle(palette.label)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .accessibilityAddTraits(.isHeader)

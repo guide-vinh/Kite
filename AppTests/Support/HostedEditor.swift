@@ -13,7 +13,7 @@ final class HostedEditor {
     let textView: NSTextView
 
     init?(document: EditorDocument, editor: EditorViewModel) {
-        let palette = EditorPaletteMapping.palette(for: .light)
+        let palette = EditorPaletteMapping.palette(theme: .kiteSky, colorScheme: .light)
         let view = CodeEditorView(
             buffer: document.buffer,
             configuration: editor.configuration(for: document, palette: palette)

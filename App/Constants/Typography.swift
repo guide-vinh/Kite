@@ -60,6 +60,8 @@ enum Typography {
     static let missingBadge = Font.system(size: Layout.missingBadgeGlyphSize, weight: .bold)
     /// The 28 pt empty-state glyph.
     static let emptyStateIcon = Font.system(size: Layout.emptyStateIconSize)
+    /// The check mark on the selected theme card in Settings.
+    static let themeCheckmark = Font.system(size: Layout.themeCheckmarkSize)
     /// An SF Symbol standing in for a real file icon of `size` points (a symbol's glyph fills less of its box).
     static func iconSymbol(fitting size: CGFloat) -> Font {
         Font.system(size: size * Layout.symbolToIconScale)

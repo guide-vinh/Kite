@@ -8,19 +8,20 @@ struct FolderIconColumn: View {
     let rows: [FileTreeRow]
     let store: FileIconStore
     let realFolder: FileIconKey?
+    @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: caption)
                 .font(Typography.sectionHeader)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
                 .padding(.bottom, Layout.spacingMedium)
             ForEach(rows) { row in
                 if let realFolder, row.node.isDirectory {
                     HStack(spacing: Layout.rowInnerSpacing) {
                         FileIconView(source: .icon(realFolder), size: Layout.mediumIconSize, store: store)
                         Text(verbatim: row.node.name)
-                            .foregroundStyle(Palette.label)
+                            .foregroundStyle(palette.label)
                     }
                     .padding(
                         .leading,

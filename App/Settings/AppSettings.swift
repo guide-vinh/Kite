@@ -38,4 +38,11 @@ enum AppSettings {
     static let editorWrapsLines = SettingsKey<Bool>(name: "editor.wrapsLines", defaultValue: false)
     /// Columns per tab stop and indentation level in the editor.
     static let editorTabWidth = SettingsKey<Int>(name: "editor.tabWidth", defaultValue: Layout.editorDefaultTabWidth)
+    /// The app theme (UI palette, and the terminal palette while `terminalTheme` matches it). The only place that
+    /// names the default theme.
+    static let appTheme = SettingsKey<ThemeID>(name: "appearance.theme", defaultValue: .kiteSky)
+    /// Light, dark or the system appearance, app-wide.
+    static let appearance = SettingsKey<AppearancePreference>(name: "appearance.mode", defaultValue: .system)
+    /// The terminal palette: the app theme's own, or a specific theme's.
+    static let terminalTheme = SettingsKey<TerminalThemeChoice>(name: "terminal.theme", defaultValue: .matchAppTheme)
 }

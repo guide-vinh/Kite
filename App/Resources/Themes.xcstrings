@@ -1,0 +1,108 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "theme.name.dusk" : {
+      "comment" : "Name of a built-in colour theme (rose twilight).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dusk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàng hôn"
+          }
+        }
+      }
+    },
+    "theme.name.fern" : {
+      "comment" : "Name of a built-in colour theme (forest green).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fern"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dương xỉ"
+          }
+        }
+      }
+    },
+    "theme.name.graphite" : {
+      "comment" : "Name of a built-in colour theme (neutral greys).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        }
+      }
+    },
+    "theme.name.highContrast" : {
+      "comment" : "Name of a built-in colour theme (maximum legibility).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High Contrast"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tương phản cao"
+          }
+        }
+      }
+    },
+    "theme.name.kiteSky" : {
+      "comment" : "Name of the default colour theme (the Kite brand; a proper name).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite Sky"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite Sky"
+          }
+        }
+      }
+    },
+    "theme.name.paper" : {
+      "comment" : "Name of a built-in colour theme (warm sepia).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paper"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giấy"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

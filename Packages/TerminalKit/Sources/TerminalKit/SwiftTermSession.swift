@@ -134,6 +134,12 @@ public final class SwiftTermSession: TerminalSession {
         Self.install(theme, on: terminalView)
     }
 
+    /// Replaces the view's font (with the symbol cascade of `TerminalFontResolver`); SwiftTerm re-measures its cells
+    /// and redraws.
+    public func apply(fontName: String, size: Double) {
+        terminalView.font = TerminalFontResolver.font(name: fontName, size: size, logger: logger)
+    }
+
     /// Default colors first: SwiftTerm derives the extended palette from them when the 16 ANSI colors are installed.
     /// Selected text and the text under the block cursor keep a readable color (SwiftTerm's defaults are fixed
     /// black, and the foreground on the cursor fill).

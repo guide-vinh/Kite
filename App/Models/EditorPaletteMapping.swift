@@ -3,11 +3,12 @@ import CoreKit
 import EditorKit
 import SwiftUI
 
-/// The one mapping from a theme to the editor's colors. Its only inputs are the appearance's CoreKit
-/// `TerminalTheme` (every theme provides one) and that appearance, for the two shared asset colors below; so the
-/// editor follows any future theme without changes here.
+/// The one mapping from an app theme to the editor's colors. The editor follows the **app theme** (the window's
+/// `\.palette`, `AppSettings.appTheme`), not the terminal-theme choice: its inputs are that theme's CoreKit
+/// `TerminalTheme` (every theme provides one) and three of its asset colors, all resolved under one appearance, so the
+/// editor follows any theme without changes here.
 ///
-/// | Editor | Source |
+/// | Editor | Source (of the app theme) |
 /// |---|---|
 /// | background, gutter background | terminal background |
 /// | foreground, punctuation, current line number | terminal foreground |
@@ -18,51 +19,64 @@ import SwiftUI
 /// | number | ANSI yellow |
 /// | type | ANSI cyan |
 /// | function | ANSI blue |
-/// | comment, line numbers | `SecondaryLabel` asset (muted; ≥ 4.5:1, see `EditorContrastPairs`) |
+/// | comment | `EditorComment` asset (muted, tinted away from the foreground's hue) |
+/// | line numbers | `SecondaryLabel` asset |
 /// | current line band | `AccentSoft` asset (translucent accent) |
 ///
-/// The ANSI slots are tuned for ≥ 7:1 on the terminal background; the contrast guard asserts every role ≥ 4.5:1 on
-/// the background AND on the current-line band, in light and dark.
+/// The contrast guard (`EditorContrastPairs`) asserts every role ≥ 4.5:1 on the background AND on the current-line
+/// band, in every theme, light and dark.
 enum EditorPaletteMapping {
-    /// The palette for `colorScheme` (Kite Sky in light, Kite Night in dark).
-    static func palette(for colorScheme: ColorScheme) -> SyntaxPalette {
+    /// The palette of `theme` for `colorScheme`.
+    static func palette(theme: ThemeID, colorScheme: ColorScheme) -> SyntaxPalette {
         let name: NSAppearance.Name = colorScheme == .dark ? .darkAqua : .aqua
         let appearance = NSAppearance(named: name) ?? NSAppearance.currentDrawing()
-        return palette(theme: KiteTheme.terminalTheme(for: appearance), appearance: appearance)
+        return palette(theme: theme, appearance: appearance)
     }
 
-    /// The palette from `theme`, with the asset colors resolved under `appearance`.
-    static func palette(theme: TerminalTheme, appearance: NSAppearance) -> SyntaxPalette {
-        let muted = resolve(.secondaryLabel, in: appearance, fallback: theme.foreground)
-        let ansi = theme.ansi
-        return SyntaxPalette(
-            background: theme.background,
-            foreground: theme.foreground,
-            selection: theme.selection,
-            currentLine: resolve(.accentSoft, in: appearance, fallback: theme.selection),
-            lineNumber: muted,
-            lineNumberCurrent: theme.foreground,
-            gutterBackground: theme.background,
-            insertionPoint: theme.cursor,
-            keyword: ansi.magenta,
-            string: ansi.green,
-            comment: muted,
-            number: ansi.yellow,
-            type: ansi.cyan,
-            function: ansi.blue,
-            punctuation: theme.foreground
+    /// The palette of `theme` with every color resolved under `appearance`.
+    static func palette(theme: ThemeID, appearance: NSAppearance) -> SyntaxPalette {
+        palette(
+            terminal: KiteTheme.terminalTheme(for: theme, appearance: appearance),
+            theme: theme,
+            appearance: appearance
         )
     }
 
-    /// The asset `name` resolved under `appearance`, in sRGB.
+    /// The palette from the terminal colors `terminal`, with `theme`'s asset colors resolved under `appearance`.
+    static func palette(terminal: TerminalTheme, theme: ThemeID, appearance: NSAppearance) -> SyntaxPalette {
+        let resolve = { (name: ColorAssetName, fallback: TerminalColor) in
+            Self.resolve(name, theme: theme, in: appearance, fallback: fallback)
+        }
+        let ansi = terminal.ansi
+        return SyntaxPalette(
+            background: terminal.background,
+            foreground: terminal.foreground,
+            selection: terminal.selection,
+            currentLine: resolve(.accentSoft, terminal.selection),
+            lineNumber: resolve(.secondaryLabel, terminal.foreground),
+            lineNumberCurrent: terminal.foreground,
+            gutterBackground: terminal.background,
+            insertionPoint: terminal.cursor,
+            keyword: ansi.magenta,
+            string: ansi.green,
+            comment: resolve(.editorComment, terminal.foreground),
+            number: ansi.yellow,
+            type: ansi.cyan,
+            function: ansi.blue,
+            punctuation: terminal.foreground
+        )
+    }
+
+    /// The asset `name` of `theme` resolved under `appearance`, in sRGB.
     private static func resolve(
         _ name: ColorAssetName,
+        theme: ThemeID,
         in appearance: NSAppearance,
         fallback: TerminalColor
     ) -> TerminalColor {
         var resolved: TerminalColor?
         appearance.performAsCurrentDrawingAppearance {
-            guard let srgb = KiteTheme.nsColor(name).usingColorSpace(.sRGB) else {
+            guard let srgb = KiteTheme.nsColor(name, theme: theme).usingColorSpace(.sRGB) else {
                 return
             }
             resolved = TerminalColor(

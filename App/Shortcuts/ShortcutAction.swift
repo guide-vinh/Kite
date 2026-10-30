@@ -16,4 +16,6 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// File > Save (`EditorCommands`): writes the editor's open document; disabled unless it has unsaved changes and
     /// is writable.
     case save
+    /// Edit > Find… (`EditorCommands`): shows the find bar of the focused editor (`TextFinderCommand`).
+    case find
 }

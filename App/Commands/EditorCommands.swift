@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// File > Save (⌘S) for the key project window's editor.
+/// File > Save (⌘S) and Edit > Find… (⌘F) for the key project window's editor.
 ///
 /// Placement: `TerminalCommands` already replaces the system `.saveItem` group with the single routed ⌘W Close item,
 /// so a second `CommandGroup(replacing: .saveItem)` would compete for that slot. A group placed `after: .saveItem`
@@ -8,7 +8,8 @@ import SwiftUI
 /// `TerminalMenuTests`), so Save is placed after the New items: the File menu reads Open Folder…, Open Recent,
 /// New Terminal Tab, Save, then Close. The item is disabled when the key window has no document with unsaved
 /// changes, or it is read-only or deleted on disk (`EditorViewModel.canSave`). A failed save shows in that window's
-/// banner.
+/// banner. Find… sends the text-finder action to the first responder (`TextFinderCommand`); it is disabled while the
+/// key window has no open document.
 struct EditorCommands: Commands {
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
 
@@ -24,6 +25,15 @@ struct EditorCommands: Commands {
             }
             .keyboardShortcut(ShortcutRegistry.shortcut(for: .save).keyboardShortcut)
             .disabled(!(workspace?.editor.canSave ?? false))
+        }
+        CommandGroup(after: .textEditing) {
+            Button {
+                TextFinderCommand.showFindInterface(in: NSApp.keyWindow)
+            } label: {
+                Text("editor.menu.find", tableName: "Editor")
+            }
+            .keyboardShortcut(ShortcutRegistry.shortcut(for: .find).keyboardShortcut)
+            .disabled(workspace?.editor.document == nil)
         }
     }
 }

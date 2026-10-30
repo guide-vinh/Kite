@@ -66,6 +66,9 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     case heroTop = "HeroTop"
     /// Bottom of the Welcome brand column gradient.
     case heroBottom = "HeroBottom"
+    /// Editor comments: a muted, tinted ink distinct from the code text (≥ 4.5:1 on the editor background and the
+    /// current-line band, `EditorContrastPairs`).
+    case editorComment = "EditorComment"
 
     // MARK: Terminal theme (Kite Sky / Kite Night; read by `KiteTheme.terminalTheme(for:)`)
 
@@ -90,6 +93,22 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     case terminalANSI13 = "TerminalANSI13"
     case terminalANSI14 = "TerminalANSI14"
     case terminalANSI15 = "TerminalANSI15"
+
+    /// The theme-independent colours: one root colorset shared by every theme (a theme may override one inside its
+    /// namespace, ADR 0024). Every other case is themed: it exists only as `"<ThemeID.assetNamespace>/<rawValue>"`
+    /// (plus the root `AccentColor`, the app's global accent).
+    static let themeIndependent: Set<ColorAssetName> = [
+        .statusAddedBadge, .statusAddedText, .statusDeletedBadge, .statusDeletedText,
+        .statusRenamedBadge, .statusRenamedText, .statusCopiedBadge, .statusCopiedText,
+        .statusTypeChangedBadge, .statusTypeChangedText, .statusUntrackedBadge, .statusUntrackedText,
+        .statusConflictedBadge, .statusConflictedText, .statusBadgeOnSelection,
+        .errorBannerBackground, .errorBannerBorder, .noticeBackground, .runningIndicator,
+    ]
+
+    /// Whether each theme has its own value (`Themes/<namespace>/`) rather than the shared root colorset.
+    var isThemed: Bool {
+        !Self.themeIndependent.contains(self)
+    }
 
     /// The 16 ANSI slots in ANSI order (0 black … 15 bright white).
     static let terminalANSI: [ColorAssetName] = [

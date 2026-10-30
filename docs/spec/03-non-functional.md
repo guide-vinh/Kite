@@ -7,15 +7,15 @@ set only in [06-traceability.md](06-traceability.md).
 
 | Area | Code | Count |
 |---|---|---|
-| Performance | `PERF` | 6 |
+| Performance | `PERF` | 8 |
 | Security and privacy | `SEC` | 10 |
 | Reliability | `REL` | 8 |
 | Accessibility | `A11Y` | 4 |
-| UI appearance | `UI` | 3 |
+| UI appearance | `UI` | 4 |
 | Compatibility and build | `COMP` | 5 |
 | Maintainability | `MAINT` | 12 |
 | Testing | `TEST` | 6 |
-| **Total** | | **54** |
+| **Total** | | **57** |
 
 ---
 
@@ -91,6 +91,26 @@ set only in [06-traceability.md](06-traceability.md).
   visible stall. The tree lists one level per expand (FR-TREE-01) and renders a flat list of visible rows.
 - **Source:** PROMPT "Acceptance criteria"; `CLAUDE.md §7`.
 - **Verification hint:** manual. Not measured in the UI (`docs/slp/reports/07b-tree-git.md` "Not done").
+
+### NFR-PERF-07 · Opening a 1 MB file in the editor < 200 ms
+- **Statement:** Kite shall show a 1 MB source file in the editor, highlighted around the visible lines, in under
+  200 ms.
+- **Rationale:** Claude Code users open large generated files; the editor must feel instant (`CLAUDE.md §7` spirit).
+- **Acceptance:** `EditorPerformanceTests` (opt-in, `make perf-editor`, Debug, offscreen window, 3 runs): every run
+  of "open 1 MB" < 200 ms. The measured span is the EditorKit view: setting the text, layout and the first
+  highlight; reading the file from disk (`FileManagerTextFileService`) and the view-model update are not in it.
+- **Source:** Brief 15 (editor step).
+- **Verification hint:** measurement. `EditorPerformanceTests.swift::opensAMegabyteSwiftFileWithinBudget`; numbers
+  in `docs/slp/reports/15-editor.md` (rounds B–D).
+
+### NFR-PERF-08 · Typing stays responsive in a 10k-line file
+- **Statement:** A keystroke in a 10 000-line file shall be handled (edit + incremental re-highlight) with a median
+  under 16 ms and a maximum under 50 ms.
+- **Rationale:** One frame at 60 Hz; incremental highlighting (FR-EDIT-09).
+- **Acceptance:** `EditorPerformanceTests` (opt-in): 200 keystrokes, 3 runs, median < 16 ms and max < 50 ms.
+- **Source:** Brief 15 (editor step).
+- **Verification hint:** measurement. `EditorPerformanceTests.swift::typingInATenThousandLineFileStaysResponsive`;
+  numbers in `docs/slp/reports/15-editor.md`.
 
 ---
 
@@ -377,6 +397,18 @@ set only in [06-traceability.md](06-traceability.md).
   (see FR-L10N-04).
 - **Source:** as built (`App/Constants/SymbolName.swift`).
 - **Verification hint:** code review (grep `systemName:`).
+
+### NFR-UI-04 · Editor text contrast in every theme
+- **Statement:** Every editor text colour (each syntax role, the plain foreground, line numbers and the current line
+  number) shall reach WCAG AA (4.5:1) on the editor background, on the current-line band and on the gutter, in all
+  six app themes, light and dark.
+- **Rationale:** Readability; the editor follows the app theme (FR-EDIT-12). The threshold is never lowered: a failing
+  role gets a dedicated editor token (as `EditorComment`).
+- **Acceptance:** `EditorContrastPairs` over `ContrastScope.all` (6 themes × 2 appearances, 30 pairs each): every
+  ratio ≥ 4.5.
+- **Source:** Brief 15 round D; ADR 0024.
+- **Verification hint:** `EditorPaletteTests.swift::everyEditorTextPairMeetsAAInEveryThemeLightAndDark`; table
+  `ed-contrast-table.md` (`::writeMeasuredTable`, opt-in), minimum 4.79 (Graphite light, comment on the current line).
 
 ---
 

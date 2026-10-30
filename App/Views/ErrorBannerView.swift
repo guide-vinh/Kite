@@ -6,11 +6,12 @@ import SwiftUI
 struct ErrorBannerView: View {
     let message: String?
     let dismiss: () -> Void
+    @Environment(\.palette) private var palette
 
     var body: some View {
         if let message {
             BannerView(
-                style: .error,
+                style: .error(palette),
                 message: Text(verbatim: message),
                 isSelectable: true,
                 dismiss: LabeledAction(title: Text("error.dismiss")) {

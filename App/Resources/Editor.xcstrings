@@ -181,6 +181,24 @@
         }
       }
     },
+    "editor.menu.find" : {
+      "comment" : "Edit menu item that shows the find bar of the editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm…"
+          }
+        }
+      }
+    },
     "editor.menu.save" : {
       "comment" : "File menu item that saves the file open in the editor.",
       "extractionState" : "manual",

@@ -2,9 +2,15 @@ import CoreKit
 @testable import Kite
 import Testing
 
-/// Kite Sky / Kite Night: every color is readable on its own background. Fix colors, never thresholds.
+/// Every theme's terminal palette, light and dark: every color is readable on its own background. Fix colors, never
+/// thresholds.
+@MainActor
 struct TerminalPaletteContrastTests {
     typealias Pairs = TerminalContrastPairs
+
+    @Test func everyThemeHasALightAndADarkPalette() {
+        #expect(Pairs.themes.count == ThemeID.allCases.count * 2)
+    }
 
     @Test func defaultForegroundReachesSevenToOne() {
         for (name, theme) in Pairs.themes {
@@ -31,24 +37,27 @@ struct TerminalPaletteContrastTests {
     }
 
     @Test func dimDefaultForegroundReachesTextContrastInDark() {
-        let ratio = Pairs.dimRatio(Pairs.dark.foreground, on: Pairs.dark)
-        #expect(ratio >= WCAGContrast.text, "dark dim fg: \(ratio)")
+        for (name, theme) in Pairs.darkThemes {
+            let ratio = Pairs.dimRatio(theme.foreground, on: theme)
+            #expect(ratio >= WCAGContrast.text, "\(name) dim fg: \(ratio)")
+        }
     }
 
     /// SwiftTerm 1.19.0 limit: SGR 2 is a fixed 50 % blend toward the background (`AppleTerminalView.swift:894`,
     /// `MacExtensions.swift:43`), so on a light background no dim text can reach 4.5:1 — even black dims to mid
     /// grey. The user approved ≥ 3.0 for dim text on the light terminal (DECISIONS 2026-10-29); this is that
-    /// exception and nothing else.
+    /// exception and nothing else, applied to every theme's light palette.
     @Test func lightDimTextMeetsTheApprovedException() {
-        let light = Pairs.light
-        let ceiling = Pairs.dimCeiling(on: light)
-        #expect(ceiling < WCAGContrast.text)
-        let ratio = Pairs.dimRatio(light.foreground, on: light)
-        #expect(ratio >= WCAGContrast.lightDimText, "light dim fg: \(ratio)")
-        #expect(ratio <= ceiling)
+        for (name, light) in Pairs.lightThemes {
+            let ceiling = Pairs.dimCeiling(on: light)
+            #expect(ceiling < WCAGContrast.text, "\(name) ceiling: \(ceiling)")
+            let ratio = Pairs.dimRatio(light.foreground, on: light)
+            #expect(ratio >= WCAGContrast.lightDimText, "\(name) dim fg: \(ratio)")
+            #expect(ratio <= ceiling, "\(name)")
+        }
     }
 
-    /// Kite Sky / Kite Night: every ANSI slot reaches 7:1 on its background, as the round-4 spec solved it.
+    /// Every ANSI slot reaches 7:1 on its background in every theme, as `themes.json` solved it.
     @Test func everyANSIColorReachesSevenToOne() {
         for (name, theme) in Pairs.themes {
             for (index, slot) in Pairs.slotNames.enumerated() {

@@ -40,6 +40,16 @@ struct TerminalMenuTests {
         #expect(fileMenu.index(of: save) < fileMenu.index(of: close))
     }
 
+    /// Edit > Find… (`EditorCommands`): SwiftUI's Edit menu has no Find item of its own, so ⌘F exists exactly once,
+    /// in the menu that holds Select All.
+    @Test func exactlyOneCommandFItemInTheEditMenu() async throws {
+        let matching = try await menuItems(key: "f")
+        #expect(matching.count == 1)
+        let find = try #require(matching.first)
+        let selectAll = try #require(try await menuItems(key: "a").first)
+        #expect(find.menu === selectAll.menu)
+    }
+
     @Test func exactlyOneCommandTItem() async throws {
         let matching = try await menuItems(key: "t")
         #expect(matching.count == 1)

@@ -5,14 +5,15 @@ import SwiftUI
 /// only vertical separator is the one before "+". The full text is the tooltip and the accessibility label.
 struct TerminalBranchAccessoryView: View {
     let accessory: BranchAccessory
+    @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(spacing: Layout.branchAccessoryGap) {
             Image(systemName: SymbolName.branch)
-                .foregroundStyle(Palette.accentText)
+                .foregroundStyle(palette.accentText)
             Text(verbatim: accessory.head)
                 .font(Typography.branchAccessory)
-                .foregroundStyle(Palette.accentText)
+                .foregroundStyle(palette.accentText)
                 .lineLimit(1)
                 .truncationMode(.middle)
             if let counts = accessory.counts {
@@ -23,7 +24,7 @@ struct TerminalBranchAccessoryView: View {
         .padding(.horizontal, Layout.branchAccessoryHorizontalPadding)
         .frame(height: Layout.terminalTabBarHeight)
         .overlay(alignment: .bottom) {
-            Palette.separator.frame(height: Layout.hairlineWidth)
+            palette.separator.frame(height: Layout.hairlineWidth)
         }
         .help(accessory.accessibilityLabel)
         .accessibilityElement(children: .ignore)

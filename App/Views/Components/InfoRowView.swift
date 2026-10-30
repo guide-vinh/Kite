@@ -5,17 +5,18 @@ import SwiftUI
 struct InfoRowView: View {
     let key: Text
     let value: Text
+    @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             key
                 .font(Typography.infoKey)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
                 .lineLimit(1)
                 .frame(width: Layout.cardKeyColumnWidth, alignment: .leading)
             value
                 .font(Typography.body)
-                .foregroundStyle(Palette.label)
+                .foregroundStyle(palette.label)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .textSelection(.enabled)

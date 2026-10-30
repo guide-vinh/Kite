@@ -7,23 +7,28 @@ struct ExternalChangeBannerView: View {
     let reload: () -> Void
     let keepMine: () -> Void
 
-    private static let style = BannerStyle(
-        systemImage: SymbolName.changedOnDisk,
-        iconColor: BannerStyle.notice.iconColor,
-        textColor: BannerStyle.notice.textColor,
-        background: BannerStyle.notice.background,
-        border: BannerStyle.notice.border,
-        shape: BannerStyle.notice.shape,
-        font: BannerStyle.notice.font
-    )
+    @Environment(\.palette) private var palette
+
+    private var style: BannerStyle {
+        let notice = BannerStyle.notice(palette)
+        return BannerStyle(
+            systemImage: SymbolName.changedOnDisk,
+            iconColor: notice.iconColor,
+            textColor: notice.textColor,
+            background: notice.background,
+            border: notice.border,
+            shape: notice.shape,
+            font: notice.font
+        )
+    }
 
     var body: some View {
         HStack(alignment: .center, spacing: Layout.spacingMedium) {
-            Image(systemName: Self.style.systemImage)
-                .foregroundStyle(Self.style.iconColor)
+            Image(systemName: style.systemImage)
+                .foregroundStyle(style.iconColor)
                 .accessibilityHidden(true)
             Text("editor.banner.changedOnDisk", tableName: "Editor")
-                .foregroundStyle(Self.style.textColor ?? Palette.label)
+                .foregroundStyle(style.textColor ?? palette.label)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: reload) {
@@ -33,12 +38,12 @@ struct ExternalChangeBannerView: View {
                 Text("editor.banner.keepMine", tableName: "Editor")
             }
         }
-        .font(Self.style.font)
+        .font(style.font)
         .controlSize(.small)
         .padding(.horizontal, Layout.spacingLarge)
         .padding(.vertical, Layout.spacingXSmall)
         .frame(minHeight: Layout.barMinHeight)
-        .background(Self.style.background)
+        .background(style.background)
         .accessibilityElement(children: .contain)
     }
 }

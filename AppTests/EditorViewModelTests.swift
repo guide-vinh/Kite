@@ -69,7 +69,7 @@ struct EditorViewModelTests {
         #expect(document.highlightsSyntax)
         let configuration = fixture.editor.configuration(
             for: document,
-            palette: EditorPaletteMapping.palette(for: .light)
+            palette: EditorPaletteMapping.palette(theme: .kiteSky, colorScheme: .light)
         )
         #expect(!configuration.isEditable)
         #expect(!fixture.editor.canSave)
@@ -88,7 +88,7 @@ struct EditorViewModelTests {
         #expect(document.headerNotice == .readOnlyTooLarge(limit: Limits.maxEditableFileSize))
         let configuration = fixture.editor.configuration(
             for: document,
-            palette: EditorPaletteMapping.palette(for: .dark)
+            palette: EditorPaletteMapping.palette(theme: .kiteSky, colorScheme: .dark)
         )
         #expect(!configuration.isEditable)
         #expect(!configuration.highlightsSyntax)
@@ -101,7 +101,7 @@ struct EditorViewModelTests {
         fixture.store.set("Menlo", for: AppSettings.terminalFontName)
         fixture.store.set(15.0, for: AppSettings.terminalFontSize)
         let document = try await fixture.openFile()
-        let palette = EditorPaletteMapping.palette(for: .light)
+        let palette = EditorPaletteMapping.palette(theme: .kiteSky, colorScheme: .light)
         let configuration = fixture.editor.configuration(for: document, palette: palette)
         #expect(configuration.wrapsLines)
         #expect(configuration.tabWidth == 2)

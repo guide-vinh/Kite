@@ -15,14 +15,16 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Project | `PRJ` | 9 |
 | Layout | `LAY` | 6 |
 | File tree | `TREE` | 23 |
+| Editor | `EDIT` | 12 |
 | Git panel | `GIT` | 15 |
-| Terminal | `TERM` | 15 |
+| Terminal | `TERM` | 16 |
 | Shell environment | `ENV` | 6 |
-| Settings | `SET` | 11 |
-| Keyboard shortcuts | `KEY` | 5 |
+| Settings | `SET` | 18 |
+| Themes and appearance | `THEME` | 5 |
+| Keyboard shortcuts | `KEY` | 7 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **105** |
+| **Total** | | **132** |
 
 ---
 
@@ -112,17 +114,21 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `AppEnvironmentIsolationTests.swift::underTestRestoresNothing`. Live relaunch: report 09.
 
 ### FR-PRJ-07 · Window title
-- **Statement:** Kite shall title each project window with its project's folder name, and the Welcome window with
-  the app name (from the bundle). The welcome headline contains the app name.
-- **Rationale:** The user can tell which project a window shows. `CLAUDE.md §4` says the app name comes from the bundle.
-- **Acceptance:** (1) A project window's title is the project name; the Welcome window's is the app name. (2) The
-  app name is read from `CFBundleDisplayName`, then `CFBundleName`, then the process name.
+- **Statement:** Kite shall title each project window with its project's folder name, or "<file> — <project>" while
+  a file is open in the editor, and the Welcome window with the app name (from the bundle). The welcome headline
+  contains the app name. The title is set for the Window menu, Mission Control and VoiceOver; the title bar itself
+  does not draw it (`windowToolbarStyle(.unifiedCompact(showsTitle: false))`).
+- **Rationale:** The user can tell which project (and file) a window shows. `CLAUDE.md §4` says the app name comes
+  from the bundle.
+- **Acceptance:** (1) A project window's title is the project name, or "<file> — <project>" (table `Editor`,
+  `editor.window.title`) while a file is open; the Welcome window's is the app name. (2) The app name is read from
+  `CFBundleDisplayName`, then `CFBundleName`, then the process name.
 - **Source:** `CLAUDE.md §4` (identifiers); `App/AppEnvironment.swift` `appName(from:)`;
-  `App/Views/ProjectWindowContent.swift`.
+  `App/Views/ProjectWindowContent.swift`; `WorkspaceViewModel.windowTitle`.
 - **Verification hint:** `ProjectPickerViewModelTests.swift::welcomeTitleContainsAppName`,
-  `::openViaPickerReturnsTheProjectAndPersistsRecents` (`windowTitle` is the app name); the project window's title is
-  `WorkspaceViewModel.projectName` (code review of `ProjectWindowContent`; live window names in report 09). The
-  bundle lookup order of `appName(from:)` (acceptance 2) is untested.
+  `::openViaPickerReturnsTheProjectAndPersistsRecents` (`windowTitle` is the app name);
+  `EditorSelectionFlowTests.swift::windowTitleNamesTheOpenFile`; live window names (reports 09 and 15 round D:
+  "Main.swift — EdProj"). The bundle lookup order of `appName(from:)` (acceptance 2) is untested.
 
 ### FR-PRJ-08 · One window per project
 - **Statement:** Kite shall open each project in its own window with its own workspace (file tree, watcher, git
@@ -290,18 +296,25 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `::brokenSymlinkIsListedAsNonDirectory`, `::packageIsALeaf`; `FileNodeTests.swift::plainDirectoryIsExpandable`,
   `::packageIsNotExpandable`, `::symlinkToDirectoryIsNotExpandable`.
 
-### FR-TREE-06 · Selection shows file info (no editor)
-- **Statement:** When an item is selected in the tree, Kite shall show its details in the main area: name, path,
-  size (files only), modification date and kind, formatted for the user's locale. With nothing selected, the main
-  area shows the project summary (name and path). No editor exists in Phase 1.
-- **Rationale:** PROMPT: "No editor yet (selecting a file only shows its path/info)".
-- **Acceptance:** (1) Selecting a file shows its size and modification date. (2) A folder shows no size. (3) A
-  failed read shows the banner, and the main area falls back to the summary. (4) A slower read for an older
-  selection never overwrites a newer one.
-- **Source:** PROMPT "Goal of Phase 1"; `App/ViewModels/FileDetailViewModel.swift`, `App/Models/FileDetail.swift`.
+### FR-TREE-06 · Selection opens the file or shows its info
+- **Statement:** When an item is selected in the tree (or a row in the Changes list), Kite shall show it in the main
+  area: a text file opens in the editor (FR-EDIT-01); a folder, a binary or too-large file shows its details (name,
+  path, size for files, modification date and kind, formatted for the user's locale), the last two with a notice
+  (FR-EDIT-02). With nothing selected, the main area shows the project summary (name and path). The details of an
+  open text file are in the editor header's Info popover.
+- **Rationale:** PROMPT: "No editor yet (selecting a file only shows its path/info)", changed by the user on
+  2026-10-30 (DECISIONS "Scope added by the user": a code viewer/editor).
+- **Acceptance:** (1) Selecting a text file opens it in the editor; a folder shows its details without size. (2)
+  Selecting a file shows its size and modification date (Get Info, or the Info popover). (3) A failed read shows the
+  banner, and the main area falls back to the summary. (4) A slower read for an older selection never overwrites a
+  newer one.
+- **Source:** PROMPT "Goal of Phase 1"; DECISIONS 2026-10-30; `App/ViewModels/EditorSelectionFlow.swift`,
+  `App/ViewModels/FileDetailViewModel.swift`, `App/Models/FileDetail.swift`.
 - **Verification hint:** `WorkspaceViewModelTests.swift::selectingAFileShowsItsDetails`, `::unreadableSelectionGoesToTheBanner`;
+  `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`, `::folderShowsGetInfoWithoutNoticeOrBanner`,
+  `::staleLoadNeverReplacesANewerSelection`, `::loadErrorGoesToTheBanner`;
   `FileManagerFileInfoProviderTests.swift::readsSizeAndModificationDateOfAFile`, `::folderIsReportedAsDirectory`,
-  `::missingFileIsUnreadable`. Point (4): code review (generation counter); no test found.
+  `::missingFileIsUnreadable`.
 
 ### FR-TREE-07 · Live updates, debounced, affected folders only
 - **Statement:** Kite shall watch the project with FSEvents and apply changes after a trailing debounce of
@@ -519,6 +532,157 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `::renameReadsReturnGlyph`; `ShortcutRegistryTests.swift::returnRenamesAndCommandDeleteTrashes`;
   `FileTreeActionsNameSheetTests.swift::returnRenamesTheSelectedRow`; `FileTreeActionsViewModelTests.swift::commandDeleteOnlyAsksForTheSelectedRow`.
   Live key handling (Return in the list, ⌘⌫ with terminal focus): manual (pending).
+
+---
+
+## EDIT — Editor
+
+Added by the user on 2026-10-30 (DECISIONS "Scope added by the user"). Text files open in the main area in a native
+code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileServicing` (ADR 0025).
+
+### FR-EDIT-01 · Open a text file in the editor
+- **Statement:** Selecting a text file in the tree or a Changes row shall open it in the main area's editor, with a
+  slim header (file icon, name, unsaved-changes dot, Info button with the Get Info block in a popover). Reselecting
+  the open file keeps its buffer.
+- **Rationale:** User scope change 2026-10-30: "a native code editor".
+- **Acceptance:** (1) A text file opens with its language, format (encoding, BOM, line endings) and fingerprint.
+  (2) A Changes row opens the repository root + its path. (3) A stale load never replaces a newer selection. (4)
+  Reselecting the open file keeps its buffer. (5) Load errors show in the banner.
+- **Source:** DECISIONS 2026-10-30; `App/ViewModels/EditorViewModel.swift`, `EditorSelectionFlow.swift`,
+  `App/Views/Editor/EditorPaneView.swift`, `EditorHeaderView.swift`.
+- **Verification hint:** `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`,
+  `::staleLoadNeverReplacesANewerSelection`, `::reselectingTheOpenFileKeepsItsBuffer`, `::loadErrorGoesToTheBanner`;
+  `EditorSelectionFlowTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`;
+  `TextFileServiceLoadTests.swift::loadsTextWithFormatAndFingerprint`; live (report 15 round D).
+
+### FR-EDIT-02 · Files the editor does not show
+- **Statement:** A binary file (BOM-less data with a NUL byte in the first 8 KiB, or invalid UTF-8) and a file over
+  `Limits.maxLoadableFileSize` (20 MiB, not read) shall show Get Info with a notice bar; a file that no longer exists
+  shows the "not found" notice only (no error banner); a folder shows Get Info.
+- **Rationale:** `CLAUDE.md §7` (large files); binary content is not text.
+- **Acceptance:** The notices "Binary file — not shown in the editor" / too large (with the limit) / not found; no
+  banner for a missing file.
+- **Source:** `App/Constants/Limits.swift`; `App/Models/EditorNotice.swift`; `TextFileDecoder`.
+- **Verification hint:** `EditorViewModelTests.swift::binaryShowsTheNoticeAndGetInfo`,
+  `::tooLargeShowsTheNoticeWithTheLoadLimit`, `::missingFileShowsTheNotFoundNoticeNotTheBanner`,
+  `::folderShowsGetInfoWithoutNoticeOrBanner`; `EditorSelectionFlowTests.swift::selectingADeletedChangesRowShowsTheNotFoundNoticeNotTheBanner`;
+  `TextFileServiceLoadTests.swift::binaryFileIsReportedWithItsSize`, `::fileOverLoadableLimitIsNotRead`;
+  `TextFileDecoderTests.swift` (all).
+
+### FR-EDIT-03 · Read-only files
+- **Statement:** A file over `Limits.maxEditableFileSize` (2 MiB) shall open read-only and without syntax
+  highlighting; a file without write permission shall open read-only. The header shows the reason.
+- **Rationale:** `CLAUDE.md §7`: "Large files (> `Limits.maxEditableFileSize`) open read-only with a notice."
+- **Acceptance:** Not editable, header notice, Save disabled.
+- **Source:** `CLAUDE.md §7`; `Limits.textFiles`.
+- **Verification hint:** `EditorViewModelTests.swift::tooLargeToEditOpensReadOnlyWithoutHighlighting`,
+  `::notWritableOpensReadOnlyWithANotice`; `TextFileServiceLoadTests.swift::fileOverEditableLimitIsReadOnly`,
+  `::fileWithoutWritePermissionIsReadOnly`; `EditorTextViewTests.swift::readOnlyViewRefusesEditsButAllowsSelection`.
+
+### FR-EDIT-04 · Editing
+- **Statement:** The editor shall support undo / redo, Return keeping the line's indentation, Tab / Shift-Tab
+  (indent / outdent of a multi-line selection as one undo step; spaces or tabs as the document already uses), no
+  smart quotes or other substitutions, the font from the terminal font setting, and the `editor.tabWidth` /
+  `editor.wrapsLines` settings (soft wrap off by default).
+- **Rationale:** A light code editor for Claude Code users (`CLAUDE.md §1`).
+- **Acceptance:** As listed, each by test.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/EditorTextView*.swift`, `IndentationDetector.swift`,
+  `App/Settings/AppSettings.swift`.
+- **Verification hint:** `EditorTextViewTests.swift::returnKeepsTheLineIndentation`,
+  `::tabWithMultiLineSelectionIndentsAsOneUndoStep`, `::shiftTabOutdentsAsOneUndoStep`, `::quotesAreTypedVerbatim`,
+  `::softWrapIsOffByDefault`, `::undoUsesTheBufferUndoManager`; `IndentationTests.swift` (all);
+  `EditorViewModelTests.swift::configurationComesFromSettings`, `::editorSettingsDefaults`.
+
+### FR-EDIT-05 · Save (⌘S) keeps the file's format
+- **Statement:** File > Save (⌘S) shall write the buffer atomically in the file's own encoding, BOM and line endings
+  (a mixed-ending file is written as is), keep its permissions, and write through a symlink to its target. A failed
+  save shows the banner and keeps the document dirty. A deleted file cannot be saved (the editor never creates
+  files).
+- **Rationale:** Claude Code and git see exactly the user's edit, nothing else changes.
+- **Acceptance:** As stated; no temporary file is left behind, also after a failure.
+- **Source:** `FileManagerTextFileService`, `AtomicFileWriter`, `LineEndingConverter`; `App/Commands/EditorCommands.swift`.
+- **Verification hint:** `TextFileServiceSaveTests.swift` (all); `LineEndingConverterTests.swift` (all);
+  `EditorViewModelTests.swift::saveWritesTheBufferInTheSnapshotFormatAndMarksClean`,
+  `::saveErrorGoesToTheBannerAndStaysDirty`, `::cleanDocumentIsNotSaved`; live ⌘S changed the file's bytes (report 15
+  round D).
+
+### FR-EDIT-06 · Unsaved-changes state
+- **Statement:** While the document differs from the saved text, the header shall show a dot and the window's close
+  button its edited dot (`NSWindow.isDocumentEdited`); undoing back to the saved text makes it clean again.
+- **Rationale:** Standard macOS document behaviour.
+- **Acceptance:** Dot and close-button state follow dirty / clean, including undo to the saved text.
+- **Source:** `EditorBuffer`; `App/Views/Window/ProjectWindowObserver.swift`.
+- **Verification hint:** `EditorBufferTests.swift::userEditMakesDirtyAndSaveMakesClean`,
+  `::undoingBackToTheSavedTextIsClean`; `UnsavedChangesCloseTests.swift::documentEditedFollowsDirtyAndUndo`;
+  `WindowCloseGuardTests.swift::observerViewInstallsTheGuardAndMirrorsDocumentEdited`; live: close button `AXEdited`
+  true after typing, false after ⌘S (report 15 round D).
+
+### FR-EDIT-07 · Confirm before unsaved changes are lost
+- **Statement:** Selecting another file, closing the window or quitting while the open document has unsaved changes
+  shall ask Save / Don't Save / Cancel. Cancel keeps everything (the selection returns to the open file); a failed
+  save counts as Cancel. Quitting asks each dirty window in turn.
+- **Rationale:** No silent data loss.
+- **Acceptance:** As stated, for the three triggers.
+- **Source:** `EditorSelectionFlow`, `UnsavedChangesPrompter`, `WindowCloseGuard`, `TerminationGuard`, `KiteAppDelegate`.
+- **Verification hint:** `EditorSelectionFlowTests.swift::switchingWhileDirtyAsksAndCancelKeepsTheDocumentAndRevertsTheSelection`,
+  `::saveWritesThenSwitches`, `::dontSaveSwitchesWithoutWriting`, `::failedSaveKeepsTheDocumentShowsTheBannerAndRevertsTheSelection`,
+  `::dismissingTheDialogCancels`; `UnsavedChangesCloseTests.swift` (all); `WindowCloseGuardTests.swift` (all); live:
+  close button → dialog, Cancel keeps the window, Don't Save closes it; ⌘Q → dialog, Cancel keeps the app (report 15
+  round D).
+
+### FR-EDIT-08 · External changes
+- **Statement:** When another program changes the open file (FS event for its folder, a rescan, or app activation),
+  Kite shall reload it silently while clean; while dirty it shows "This file changed on disk." with Reload (take the
+  disk copy) and Keep Mine (keep editing; the next save overwrites). A deleted file shows a notice, keeps the text
+  and disables Save; a recreated file clears it. Kite's own save never triggers the banner.
+- **Rationale:** Claude Code edits files constantly.
+- **Acceptance:** As stated.
+- **Source:** `App/ViewModels/EditorViewModel+DiskChanges.swift`; `FileFingerprint`.
+- **Verification hint:** `EditorDiskChangeTests.swift` (all); `TextFileServiceFingerprintTests.swift` (all); live:
+  silent reload while clean, banner + Keep Mine + Reload while dirty (report 15 round D).
+
+### FR-EDIT-09 · Syntax highlighting
+- **Statement:** The editor shall highlight Swift, JavaScript, TypeScript, JSON, YAML, Markdown, Python and shell
+  (language from the file name / extension, then a `#!` shebang; otherwise plain text). An edit re-lexes from the
+  edited line until the line state matches again; the first paint lexes only around the visible lines.
+- **Rationale:** Readable code without an LSP (`CLAUDE.md §1` non-goals).
+- **Acceptance:** Token roles at exact ranges per language; multi-line constructs (block comments, multi-line
+  strings, fences) recolor following lines; highlighting never touches the undo stack or the change count.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/` (tokenizers, `SyntaxHighlighter`, `LineStateCache`).
+- **Verification hint:** `SwiftTokenizerTests.swift`, `ScriptTokenizerTests.swift`, `DataFormatTokenizerTests.swift`,
+  `MarkdownTokenizerTests.swift`, `TokenizerRobustnessTests.swift`, `SyntaxLanguageDetectionTests.swift`,
+  `SyntaxHighlighterTests.swift` (all); `EditorViewModelTests.swift::shebangPicksTheLanguageOfAFileWithoutExtension`.
+
+### FR-EDIT-10 · Find
+- **Statement:** Edit > Find… (⌘F) shall show the editor's find bar (`NSTextView.usesFindBar`, the system find bar
+  with next / previous and replace).
+- **Rationale:** User scope change 2026-10-30 (find).
+- **Acceptance:** With the editor focused, ⌘F shows the find bar (FR-KEY-07).
+- **Source:** `EditorViewFactory` (`usesFindBar = true`); `App/Commands/EditorCommands.swift`, `TextFinderCommand.swift`.
+- **Verification hint:** `EditorTextViewTests.swift::substitutionsAndCheckersAreOffAndFindBarIsOn`;
+  `TextFinderCommandTests.swift::showsTheFindBarOfTheFocusedEditor`; live ⌘F (report 15 round D). Find next /
+  replace are the system find bar's own behaviour (not tested by Kite).
+
+### FR-EDIT-11 · Line numbers and current line
+- **Statement:** The editor shall show line numbers in a gutter (width growing with the digit count; the caret's line
+  number in bold) and a current-line band across the view while there is no selection.
+- **Rationale:** Orientation in code.
+- **Acceptance:** As stated; the gutter never paints over the text.
+- **Source:** `LineNumberGutterView`, `EditorTextView+CurrentLine.swift`.
+- **Verification hint:** `LineNumberGutterTests.swift` (all); `EditorTextViewTests.swift::currentLineBandSpansTheViewWidthOnlyWithoutSelection`.
+
+### FR-EDIT-12 · Editor colours follow the app theme
+- **Statement:** The editor's colours shall come from the window's app theme (`AppSettings.appTheme`, not the
+  terminal theme) in the current appearance: background, foreground, selection, cursor and syntax roles from that
+  theme's terminal tokens, comments from its `EditorComment` token (muted and tinted away from the code text), line
+  numbers from `SecondaryLabel`, the current line from `AccentSoft` (`EditorPaletteMapping`).
+- **Rationale:** One look per window; `CLAUDE.md §4` (asset colours only, light and dark); ADR 0024.
+- **Acceptance:** Every role maps to the named token of the app theme in all 6 themes × light / dark; comments differ
+  from the foreground by a luminance ratio ≥ 2.0; contrast per NFR-UI-04.
+- **Source:** `App/Models/EditorPaletteMapping.swift`; `docs/design/themes/themes.json` (`EditorComment`).
+- **Verification hint:** `EditorPaletteTests.swift::rolesComeFromTheAppThemesTerminalSlots`,
+  `::commentsUseTheEditorCommentTokenAndStandApartFromCode`, `::followsTheAppThemeNotTheDefault`, `::lightAndDarkDiffer`;
+  renders `ed-swift-*` (report 15 round D).
 
 ---
 
@@ -877,6 +1041,21 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `SwiftTermSessionProcessTests.swift::secondStartDoesNotSpawnAnotherProcess`, `::terminateBeforeStartIsNoOp`.
   Live window close: report 09.
 
+### FR-TERM-16 · Terminal font changes apply live
+- **Statement:** When the terminal font family or size changes in Settings, Kite shall apply the new font to every
+  open terminal session of every window at once, and new tabs shall start with it. A font that is not installed
+  falls back to the monospaced system font at the chosen size. The size is clamped to
+  `Limits.minTerminalFontSize` (8) … `Limits.maxTerminalFontSize` (36).
+- **Rationale:** Supervisor charter step 13 (themes + Settings window): every change applies live, without reopening.
+- **Acceptance:** (1) One change reaches the sessions of two windows. (2) An unchanged font is not re-applied.
+  (3) `apply(fontName:size:)` changes the view's font and keeps the symbol cascade. (4) An unknown name falls back.
+  (5) Sizes outside the limits are clamped.
+- **Source:** `docs/slp/briefs/13-themes.md` Round B item 5; `CoreKit/TerminalSession.swift`.
+- **Verification hint:** `TerminalLiveSettingsTests.swift::fontChangeReachesEveryOpenSessionOfEveryWindow`,
+  `::unchangedFontIsNotReapplied`; `SwiftTermFontTests.swift::applyingAFontChangesTheViewsFontAndSize`,
+  `::appliedFontKeepsTheSymbolCascade`, `::unknownFontNameFallsBackToTheMonospacedSystemFont`;
+  `AppearanceSettingsViewModelTests.swift::fontSizeIsClampedWhenSetAndWhenRead`.
+
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
@@ -973,7 +1152,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
   `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
 
-### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11)
+### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14)
 Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
 (copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
 written only through `AppSettings`.
@@ -989,9 +1168,13 @@ written only through `AppSettings`.
 | FR-SET-08 | the terminal font family (`nil` = system monospaced) | `terminal.fontName` | `String?` | `nil` | `UserDefaultsSettingsStoreTests.swift::roundTripsOptionalString`; `TerminalTabsViewModelTests.swift::nilFontNameUsesSystemMonospacedFont`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 | FR-SET-09 | the terminal font size (pt) | `terminal.fontSize` | `Double` | `Layout.terminalDefaultFontSize` = 13 | `TerminalTabsViewModelTests.swift::configurationUsesProjectRootAndFontFromSettings`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
 | FR-SET-11 | the open project windows, canonical URLs in open order (FR-PRJ-06) | `projects.open` | `[URL]` | `[]` | `UserDefaultsSettingsStoreTests.swift::roundTripsURLList`; `WorkspaceRegistryTests.swift::sameURLTwiceReturnsTheSameWorkspaceWithOneEntry`, `::twoURLsGetIndependentWorkspaces`, `::closingAEndsOnlyItsTerminalsAndDropsItFromTheList`, `::terminationEndsEverySessionAndKeepsTheList`; `ProjectRestoreTests.swift::returnsExistingStoredProjectsInOrder`, `::dropsMissingProjectsSilentlyAndRewritesTheList`; `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored` |
+| FR-SET-12 | the app theme | `appearance.theme` | `ThemeID` | `.kiteSky` | `ThemeSettingsTests.swift::keysAndDefaults`, `::roundTripsEveryAppTheme`, `::unknownStoredValuesDecodeToTheDefaults` |
+| FR-SET-13 | the app-wide appearance (System / Light / Dark) | `appearance.mode` | `AppearancePreference` | `.system` | `ThemeSettingsTests.swift::keysAndDefaults`, `::roundTripsEveryAppearance`, `::unknownStoredValuesDecodeToTheDefaults` |
+| FR-SET-14 | the terminal theme: "Match app theme" or a theme, stored as one string | `terminal.theme` | `TerminalThemeChoice` | `.matchAppTheme` | `ThemeSettingsTests.swift::roundTripsEveryTerminalThemeChoice`, `::storedEncodingIsAPlainString`, `::unknownStoredValuesDecodeToTheDefaults`, `::malformedStoredValuesDecodeToTheDefaults` |
 
-No settings UI exists in Phase 1 (PROMPT "Scope — OUT": "settings UI beyond what is needed above"). The toggles
-(FR-SET-06/07) are set from the tree options menu, and the pane sizes by dragging. The font keys have no UI.
+Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
+terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu
+also sets). The pane sizes are still set by dragging only.
 
 ### FR-SET-10 · Test isolation of settings
 - **Statement:** When launched with `KITE_UNDER_TEST=1` (set by the `Kite` scheme's test action), Kite shall use an
@@ -1003,6 +1186,134 @@ No settings UI exists in Phase 1 (PROMPT "Scope — OUT": "settings UI beyond wh
 - **Source:** `CLAUDE.md §8`; `App/Constants/LaunchEnvironment.swift`, `App/Settings/InMemorySettingsStore.swift`.
 - **Verification hint:** `AppEnvironmentIsolationTests.swift::schemeSetsUnderTestVariable`,
   `::isolatedStoreDoesNotSeeRealDefaults`, `::underTestRestoresNothing`.
+
+### FR-SET-15 · Settings window
+- **Statement:** Kite shall have a Settings window, opened from the app menu's Settings item (⌘,, both provided by the
+  SwiftUI `Settings` scene; no `ShortcutRegistry` entry), with three toolbar tabs: General, Appearance and Terminal.
+  It is drawn in the app theme (palette and accent) like every other window. Every control applies its change at
+  once (no OK / Apply button) and the window shares the one settings model of the composition root.
+- **Rationale:** Supervisor charter step 13; `CLAUDE.md §4` (typed settings, one model).
+- **Acceptance:** (1) The scene exists and is given the shared models. (2) The three tabs render in light and dark.
+  (3) The window follows the theme. (4) ⌘, opens it (manual).
+- **Source:** `App/KiteApp.swift`, `App/Views/Settings/SettingsView.swift`.
+- **Verification hint:** renders `SettingsSnapshotTests.swift::appearanceTab`, `::terminalTab` (opt-in); code review
+  of `KiteApp.swift`. Manual: ⌘, in the running app.
+
+### FR-SET-16 · General tab: file tree defaults
+- **Statement:** The General tab shall show "Show hidden files" and "Respect .gitignore", labelled as defaults for
+  windows opened from now on. They write `fileTree.showHiddenFiles` / `fileTree.respectGitignore`; each window keeps
+  its own toggles in its tree's View Options (which also write the defaults), and the tab re-reads the store when it
+  appears.
+- **Rationale:** Brief 13 Round C ("keeps General non-empty without inventing features").
+- **Acceptance:** (1) Each toggle writes its key. (2) A change from a window shows after a refresh. (3) A new window's
+  tree starts from the defaults.
+- **Source:** `App/ViewModels/GeneralSettingsViewModel.swift`, `App/Views/Settings/GeneralSettingsView.swift`.
+- **Verification hint:** `GeneralSettingsViewModelTests.swift::eachToggleWritesItsKey`, `::refreshShowsAChangeMadeByAWindow`,
+  `::aNewWindowTreeStartsFromTheDefaults`, `::startsFromTheStoredDefaults`.
+
+### FR-SET-17 · Appearance tab: appearance and theme cards
+- **Statement:** The Appearance tab shall have a System / Light / Dark segmented picker (`appearance.mode`) and the six
+  themes as a 3 × 2 grid of preview cards (`appearance.theme`). A card is a miniature window drawn from that theme's
+  tokens in the current appearance (tinted sidebar with tree rows and a selection bar, content area, terminal strip
+  with ANSI bars, accent dot) with the localized theme name under it. The selected card has an accent ring, a check
+  mark and the selected accessibility trait; VoiceOver reads "<name>, theme". Cards are focusable: Tab moves between
+  them, the arrow keys move within the grid (no wrap), Space / Return or a click picks one.
+- **Rationale:** Brief 13 Round C item 2.
+- **Acceptance:** (1) Arrow movement is correct at every edge. (2) The card labels are localized EN + VI. (3) The card
+  ring and check mark pass the contrast guard. (4) The cards render in light, dark and Vietnamese without clipping.
+  (5) Keyboard and VoiceOver work in the running app (manual).
+- **Source:** `App/Views/Settings/AppearanceSettingsView.swift`, `ThemeGridView.swift`, `ThemePreviewCard.swift`,
+  `ThemeThumbnailView.swift`, `App/Models/ThemeGridNavigation.swift`.
+- **Verification hint:** `ThemeGridNavigationTests.swift::horizontalMovesStayInTheRow`,
+  `::verticalMovesChangeTheRowAndStopAtTheEdges`; `SettingsLocalizationTests.swift::appearanceOptionsAndCardLabelReadTheTable`;
+  `UIContrastGuardTests.swift::everyUIPairMeetsItsThreshold` (pairs in `SettingsContrastPairs.swift`); renders
+  `SettingsSnapshotTests.swift::appearanceTab`, `::appearanceTabInVietnamese`.
+
+### FR-SET-18 · Terminal tab: theme, font, size, preview
+- **Statement:** The Terminal tab shall have a theme picker ("Match app theme", then the six themes;
+  `terminal.theme`), a font picker ("System monospaced" = `nil`, then the installed monospaced families from an
+  injected `MonospacedFontListing`; a stored font that is not listed stays selectable; `terminal.fontName`), a size
+  stepper in steps of `Limits.terminalFontSizeStep` within the size limits with the value shown in the user's locale
+  (`terminal.fontSize`), and a live preview of sample shell output drawn in the chosen font and the effective terminal
+  theme's colours (no shell runs).
+- **Rationale:** Brief 13 Round C item 2.
+- **Acceptance:** (1) Font options come from the lister, system first. (2) Each control writes the shared model and
+  the store. (3) The size is clamped. (4) "Match app theme" follows the app theme; a chosen theme wins. (5) Every
+  preview colour reads at 7:1 on the terminal background in every theme. (6) The tab renders in light and dark.
+- **Source:** `App/ViewModels/TerminalSettingsViewModel.swift`, `App/Views/Settings/TerminalSettingsView.swift`,
+  `TerminalPreviewView.swift`, `App/Models/TerminalPreviewSample.swift`, `App/Services/FontManagerMonospacedFontLister.swift`.
+- **Verification hint:** `TerminalSettingsViewModelTests.swift::fontOptionsAreTheSystemFontThenTheListersFamilies`,
+  `::aStoredFontThatIsNotListedStaysSelectable`, `::choosingAFontWritesTheModelAndTheStore`,
+  `::fontSizeIsClampedToTheSettingsLimits`, `::fontSizeTextUsesTheLocaleAndAtMostOneDecimal`,
+  `::matchAppThemeFollowsTheAppThemeAndASpecificThemeWins`;
+  `TerminalPreviewSampleTests.swift::everyPreviewColourReadsOnTheTerminalBackground`; render
+  `SettingsSnapshotTests.swift::terminalTab`. The real `FontManagerMonospacedFontLister` has no test (machine fonts).
+
+---
+
+## THEME — Themes and appearance
+
+### FR-THEME-01 · Six built-in themes
+- **Statement:** Kite shall ship six themes — Kite Sky (default), Graphite, Paper, Fern, Dusk, High Contrast — each a
+  UI palette and a terminal palette with light and dark values. Every theme colour is an asset-catalog colorset in a
+  namespaced folder `Themes/<Namespace>/`, generated from `docs/design/themes/themes.json` by
+  `scripts/generate-theme-assets.py` (`make themes`); theme-independent tokens stay at the catalog root and a theme
+  may override them (High Contrast's status colours). Theme names are localized (EN + VI, table `Themes`).
+- **Rationale:** Supervisor charter step 13; `CLAUDE.md §4` (colours only in the asset catalog, light and dark); ADR 0024.
+- **Acceptance:** (1) Every themed token resolves in every namespace in both appearances. (2) Every shared token is at
+  the root. (3) The overrides are exactly High Contrast's. (4) Kite Sky equals the previous values except the
+  approved status letters. (5) Names exist in both languages.
+- **Source:** ADR 0024; DECISIONS 2026-10-30 "Themes: scope added; user decisions".
+- **Verification hint:** `PaletteTests.swift::everyThemedTokenResolvesInTheThemeNamespace`,
+  `::everySharedTokenIsAtTheRoot`, `::sharedOverridesAreExactlyHighContrastsBadgeColors`, `::tokenCountsMatchTheThemeData`;
+  `KiteSkyTerminalPaletteTests.swift`; `ThemeLocalizationTests.swift::everyThemeHasItsNameInBothLanguages`.
+
+### FR-THEME-02 · Contrast guard for every theme
+- **Statement:** Every text, glyph and selection pair the UI draws, and every terminal colour, shall meet its WCAG
+  threshold in every theme × appearance, with the same thresholds for all: UI text ≥ 4.5, non-text ≥ 3, terminal
+  foreground and every ANSI colour ≥ 7, dim default foreground ≥ 4.5 dark / ≥ 3.0 light (approved exception), High
+  Contrast UI text ≥ 7. The chrome drawn on the terminal surface passes for every (app theme, terminal theme) pair. A
+  failing pair is fixed in the colours, never by changing a threshold.
+- **Rationale:** `CLAUDE.md §4` (light and dark); NFR-UI contrast rules; brief 13.
+- **Acceptance:** all pairs pass for 6 × 2 scopes and all 288 cross-theme pairs.
+- **Source:** `AppTests/Support/UIContrastPairs.swift`, `SettingsContrastPairs.swift`, `TerminalContrastPairs.swift`,
+  `CrossThemeTerminalPairs.swift`.
+- **Verification hint:** `UIContrastGuardTests.swift::everyUIPairMeetsItsThreshold`, `::highContrastTextReachesSevenToOne`,
+  `::everyCrossThemeTerminalSurfacePairMeetsItsThreshold`; `TerminalPaletteContrastTests.swift`.
+
+### FR-THEME-03 · Theme changes apply live to every window
+- **Statement:** When the app theme changes, Kite shall redraw every open window (project windows, Welcome, Settings)
+  in the new theme at once, through the `palette` environment value and the window tint set at each window root, and
+  shall not recreate any terminal view.
+- **Rationale:** Supervisor charter step 13 ("changes apply live to every open project window and terminal").
+- **Acceptance:** (1) Palette colours change with the theme. (2) A hosted window repaints in the new theme and keeps
+  the same terminal view object. (3) Seen in the running app with several windows (manual).
+- **Source:** `App/Theme/AppThemeModifier.swift`, `EnvironmentValues+Palette.swift`, `App/Constants/Palette.swift`.
+- **Verification hint:** `PaletteThemeTests.swift::changingTheThemeChangesThePaletteColours`,
+  `::paletteColoursAreTheThemesAssets`; `ThemeLiveSwitchTests.swift::switchingThemesRepaintsWithoutRecreatingTheTerminalView`.
+
+### FR-THEME-04 · Terminal theme
+- **Statement:** The terminals shall use the effective terminal theme (`terminal.theme` resolved against the app
+  theme) for the panel's light or dark appearance, re-applied to every open session of every window when the app
+  theme, the terminal theme or the appearance changes, and given to new tabs. The panel surround uses the terminal
+  theme's background, so there is no seam; the tab strip keeps the app theme.
+- **Rationale:** Brief 13 Round B item 4.
+- **Acceptance:** (1) A theme change reaches every session of two windows. (2) A chosen terminal theme wins over the
+  app theme. (3) The panel's appearance is used. (4) The surround follows the terminal theme.
+- **Source:** `App/ViewModels/TerminalTabsViewModel.swift`, `App/Views/TerminalPanelView.swift`.
+- **Verification hint:** `TerminalLiveSettingsTests.swift::appThemeChangeReachesEveryOpenSessionOfEveryWindow`,
+  `::chosenTerminalThemeWinsOverTheAppTheme`, `::themeChangeUsesThePanelsAppearance`;
+  `ThemeLiveSwitchTests.swift::switchingThemesRepaintsWithoutRecreatingTheTerminalView`.
+
+### FR-THEME-05 · App-wide appearance
+- **Statement:** Kite shall apply `appearance.mode` app-wide (`NSApp.appearance` = nil / aqua / darkAqua) at launch and
+  on every change. Under `KITE_UNDER_TEST` the composition root does not change the test host's appearance.
+- **Rationale:** Supervisor charter step 13.
+- **Acceptance:** (1) The applier receives the stored value at launch and every change. (2) Each preference maps to its
+  appearance. (3) Under tests the inert applier is used. (4) Every window switches in the running app (manual).
+- **Source:** `App/Services/AppKitAppearanceApplier.swift`, `App/ViewModels/AppearanceSettingsViewModel.swift`.
+- **Verification hint:** `AppearanceSettingsViewModelTests.swift::appearanceIsAppliedAtLaunchAndOnEveryChange`,
+  `::appKitApplierMapsEachPreferenceToItsAppearance`, `::compositionRootUnderTestLeavesTheAppAppearanceAlone`.
 
 ---
 
@@ -1017,6 +1328,8 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from
 | `closeTerminalTab` | `w` | command | File > Close Tab / Close (replaces the system Close item) | FR-TERM-06 |
 | `renameItem` | Return | — | none (handled by the focused file tree list only) | FR-TREE-23 |
 | `moveToTrash` | Delete (⌫) | command | File > Move to Trash (enabled only with tree focus) | FR-TREE-18, FR-TREE-23 |
+| `save` | `s` | command | File > Save (after New Terminal Tab, before Close) | FR-EDIT-05, FR-KEY-06 |
+| `find` | `f` | command | Edit > Find… (after Select All) | FR-EDIT-10, FR-KEY-07 |
 
 ### FR-KEY-01 · One registry, no conflicts
 - **Statement:** Kite shall define every keyboard shortcut only in `ShortcutRegistry`. Menus and views read them
@@ -1058,6 +1371,28 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from
 - **Acceptance:** The terminal view responds to the standard edit selectors; live use works.
 - **Source:** PROMPT "Scope — IN" 5; as built (no custom Edit commands in `App/Commands/`).
 - **Verification hint:** `SwiftTermSessionViewTests.swift::respondsToStandardEditSelectors`; live: manual (pending).
+
+### FR-KEY-06 · ⌘S Save
+- **Statement:** Kite shall bind ⌘S to File > Save of the key project window's editor, with exactly one ⌘S menu item.
+  The item is disabled unless the open document has unsaved changes and is writable (`EditorViewModel.canSave`).
+- **Rationale:** User scope change 2026-10-30 (editor); the system Save item is gone (`TerminalCommands` replaces
+  `.saveItem` with the routed ⌘W item), so `EditorCommands` adds Save after the New items.
+- **Acceptance:** `shortcut(for: .save)` is `s` + command and unique; one ⌘S item, in the File menu before Close.
+- **Source:** DECISIONS 2026-10-30 "Scope added by the user"; `App/Commands/EditorCommands.swift`.
+- **Verification hint:** `ShortcutRegistryTests.swift::commandSSavesAndIsUnique`;
+  `TerminalMenuTests.swift::exactlyOneCommandSItemBeforeClose`; live ⌘S (report 15 round D).
+
+### FR-KEY-07 · ⌘F Find
+- **Statement:** Kite shall bind ⌘F to Edit > Find…, which shows the find bar of the focused editor. SwiftUI's Edit
+  menu has no Find item, so `EditorCommands` adds one (after the text-editing group) that sends the standard
+  text-finder action to the key window's responder chain (`TextFinderCommand`). Disabled while no document is open.
+- **Rationale:** User scope change 2026-10-30 (editor with find).
+- **Acceptance:** `shortcut(for: .find)` is `f` + command and unique; one ⌘F item, in the Edit menu with Select All;
+  with the editor focused it shows the find bar.
+- **Source:** DECISIONS 2026-10-30; `App/Commands/EditorCommands.swift`, `App/Commands/TextFinderCommand.swift`.
+- **Verification hint:** `ShortcutRegistryTests.swift::commandFFindsAndIsUnique`;
+  `TerminalMenuTests.swift::exactlyOneCommandFItemInTheEditMenu`; `TextFinderCommandTests.swift::showsTheFindBarOfTheFocusedEditor`,
+  `::doesNothingWithoutAnEditor`; live ⌘F (report 15 round D).
 
 ---
 

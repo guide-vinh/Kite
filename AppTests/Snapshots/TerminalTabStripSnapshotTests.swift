@@ -53,7 +53,7 @@ struct TerminalTabStripSnapshotTests {
             }
             .padding(.vertical, Self.rowGap)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(Palette.terminalBackground)
+            .background(Palette(theme: AppSettings.appTheme.defaultValue).terminalBackground)
             let window = SnapshotRenderer.window(with: content, appearance: appearance, size: Self.size)
             try await SnapshotRenderer.render(window, name: "p-tabs", appearance: appearanceName, in: directory)
             strips.forEach { $0.terminateAll() }

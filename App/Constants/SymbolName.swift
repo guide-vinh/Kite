@@ -58,4 +58,12 @@ enum SymbolName {
     static let changedOnDisk = "arrow.triangle.2.circlepath"
     /// The notice of a file the editor does not show (binary, too large, not found).
     static let editorUnavailable = "doc.text.magnifyingglass"
+    /// The Settings window's General tab.
+    static let settingsGeneral = "gearshape"
+    /// The Settings window's Appearance tab.
+    static let settingsAppearance = "paintpalette"
+    /// The Settings window's Terminal tab.
+    static let settingsTerminal = "terminal"
+    /// The check mark on the selected theme card.
+    static let selectedTheme = "checkmark.circle.fill"
 }

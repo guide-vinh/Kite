@@ -47,7 +47,8 @@ struct LiveWorkspace {
             environmentLoader: loader,
             services: services,
             terminal: TerminalTabsViewModel(
-                loader: loader, sessionProvider: FakeTerminalSessionProvider(), settings: store,
+                loader: loader, sessionProvider: FakeTerminalSessionProvider(),
+                appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
                 projectRoot: repository.root, logger: loggerFactory.logger(for: .app)
             )
         )

@@ -35,20 +35,24 @@ struct EditorSnapshotTests {
         return SnapshotProject(gitResult: .success(status), sessions: SnapshotSessions.threeTabs(), extraInfos: infos)
     }
 
-    /// Opens the project with `App/` expanded holding the Swift file and the binary file.
+    /// Opens the project; `App/` holds the Swift file and the binary file.
     private static func openWorkspace(_ project: SnapshotProject) async -> WorkspaceViewModel? {
         await project.fixture.lister.setChildren([
             FileNodeFactory.file("AppIcon.png", in: app),
             FileNodeFactory.file("EditorSelectionFlow.swift", in: app),
         ], of: app)
-        guard let workspace = await project.open() else {
-            return nil
-        }
+        return await project.open()
+    }
+
+    /// Expands `App/` once the window's workspace has listed the root (expanding before the window's own start
+    /// does not stick: the start lists the tree again).
+    private static func expandApp(in workspace: WorkspaceViewModel) async throws {
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
         _ = await Poll.until { workspace.tree.isRootLoaded }
         if let node = workspace.tree.rows.first(where: { $0.node.name == "App" })?.node {
             await workspace.tree.toggleExpansion(of: node)
         }
-        return workspace
+        #expect(workspace.tree.rows.contains { $0.node.url == swiftFile })
     }
 
     /// The editor's text view in `window` (the one whose scroll view has the line-number ruler).
@@ -80,19 +84,23 @@ struct EditorSnapshotTests {
     private func render(
         _ name: String,
         appearances: [(name: String, appearance: NSAppearance.Name)] = SnapshotRenderer.appearances,
+        theme: ThemeID = AppSettings.appTheme.defaultValue,
         prepare: (SnapshotProject, WorkspaceViewModel, NSWindow) async throws -> Void
     ) async throws {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
             return // Opt-in only.
         }
+        let palette = Palette(theme: theme)
         for (appearanceName, appearance) in appearances {
             let project = Self.makeProject()
+            project.fixture.store.set(theme, for: AppSettings.appTheme) // Read when the workspace is built.
             let workspace = try #require(await Self.openWorkspace(project))
             let window = SnapshotRenderer.window(
-                with: ProjectWindowContent(viewModel: workspace),
+                with: ProjectWindowContent(viewModel: workspace).environment(\.palette, palette).tint(palette.accent),
                 appearance: appearance
             )
             await SnapshotSessions.openTabs(3, in: workspace.terminal)
+            try await Self.expandApp(in: workspace)
             try await prepare(project, workspace, window)
             try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
             await project.close()
@@ -103,16 +111,32 @@ struct EditorSnapshotTests {
     @Test func swiftFileWithHighlighting() async throws {
         let source = try Self.realSwiftSource()
         try await render("ed-swift") { project, workspace, window in
-            project.fixture.textFiles.setText(
-                source,
-                at: Self.swiftFile,
-                fingerprint: FakeTextFileService.fingerprint(1)
-            )
-            await workspace.select(Self.swiftFile).value
-            try await Task.sleep(for: SnapshotRenderer.settleTime)
-            _ = try Self.placeCaret(onLine: Self.caretLine, in: window)
-            #expect(workspace.editor.document?.language == .swift)
+            try await Self.openSwiftFile(source, project: project, workspace: workspace, window: window)
         }
+    }
+
+    /// The same file in a non-default app theme (Dusk, dark): the editor takes the app theme's colors.
+    @Test func swiftFileInDuskTheme() async throws {
+        let source = try Self.realSwiftSource()
+        let dark: [(name: String, appearance: NSAppearance.Name)] = [("dark", .darkAqua)]
+        try await render("ed-swift-dusk", appearances: dark, theme: .dusk) { project, workspace, window in
+            try await Self.openSwiftFile(source, project: project, workspace: workspace, window: window)
+        }
+    }
+
+    /// Opens `source` as the Swift file and puts the caret on `caretLine`.
+    private static func openSwiftFile(
+        _ source: String,
+        project: SnapshotProject,
+        workspace: WorkspaceViewModel,
+        window: NSWindow
+    ) async throws {
+        project.fixture.textFiles.setText(source, at: swiftFile, fingerprint: FakeTextFileService.fingerprint(1))
+        await workspace.select(swiftFile).value
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        _ = try placeCaret(onLine: caretLine, in: window)
+        #expect(workspace.editor.document?.language == .swift)
+        #expect(workspace.selection == swiftFile) // The tree row is selected.
     }
 
     @Test func dirtyDocumentWithChangedOnDiskBanner() async throws {

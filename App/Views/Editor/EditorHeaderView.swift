@@ -7,6 +7,7 @@ struct EditorHeaderView: View {
     let detail: FileDetailContent
     let icons: FileIconStore
 
+    @Environment(\.palette) private var palette
     @State private var showsInfo = false
 
     var body: some View {
@@ -19,7 +20,7 @@ struct EditorHeaderView: View {
             )
             Text(verbatim: fileName)
                 .font(Typography.body)
-                .foregroundStyle(Palette.label)
+                .foregroundStyle(palette.label)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .help(Text(verbatim: document.url.path(percentEncoded: false)))
@@ -34,9 +35,9 @@ struct EditorHeaderView: View {
         }
         .padding(.horizontal, Layout.spacingLarge)
         .frame(height: Layout.editorHeaderHeight)
-        .background(Palette.contentBackground)
+        .background(palette.contentBackground)
         .overlay(alignment: .bottom) {
-            Palette.separator.frame(height: Layout.hairlineWidth)
+            palette.separator.frame(height: Layout.hairlineWidth)
         }
     }
 
@@ -46,7 +47,7 @@ struct EditorHeaderView: View {
 
     private var dirtyDot: some View {
         Circle()
-            .fill(Palette.secondaryLabel)
+            .fill(palette.secondaryLabel)
             .frame(width: Layout.editorDirtyDotSize, height: Layout.editorDirtyDotSize)
             .accessibilityLabel(Text("editor.header.unsaved", tableName: "Editor"))
             .help(Text("editor.header.unsaved", tableName: "Editor"))
@@ -61,7 +62,7 @@ struct EditorHeaderView: View {
             Image(systemName: notice == .deletedOnDisk ? SymbolName.deletedOnDisk : SymbolName.readOnly)
         }
         .font(Typography.callout)
-        .foregroundStyle(Palette.secondaryLabel)
+        .foregroundStyle(palette.secondaryLabel)
     }
 
     private var infoButton: some View {

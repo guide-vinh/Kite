@@ -4,6 +4,7 @@ import SwiftUI
 /// "Respect .gitignore" for the file tree. Shown on both sidebar tabs.
 struct ViewOptionsMenu: View {
     let viewModel: FileTreeViewModel
+    @Environment(\.palette) private var palette
 
     var body: some View {
         Menu {
@@ -25,7 +26,7 @@ struct ViewOptionsMenu: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .frame(width: Layout.viewOptionsButtonSize, height: Layout.viewOptionsButtonSize)
-        .foregroundStyle(Palette.secondaryLabel)
+        .foregroundStyle(palette.secondaryLabel)
         .accessibilityLabel(Text("tree.options", tableName: "Workspace"))
         .help(Text("tree.options", tableName: "Workspace"))
     }

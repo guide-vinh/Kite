@@ -3,7 +3,7 @@
 Spec version 1.0 (Phase 1), 2026-10-29. Every state below is derived from the view models and views in `App/`
 (state enums and view conditionals); the file/type named for each state is where the behaviour lives. Quoted text is
 the English value from the string catalogs (`App/Resources/Localizable.xcstrings`, `Workspace.xcstrings`,
-`Terminal.xcstrings`); every key also has a Vietnamese value.
+`Terminal.xcstrings`, `Settings.xcstrings`, `Themes.xcstrings`); every key also has a Vietnamese value.
 
 > **Layout-agnostic.** This file describes *behaviour* — what is shown, when, which actions are available and what
 > each action leads to — not pixels, colours or positions. A visual redesign is in progress in pen.app
@@ -197,17 +197,24 @@ Refreshes are coalesced: one in flight, at most one follow-up. When a refresh re
 
 ### 4.4 Main area
 
-`WorkspaceMainView`, `FileDetailViewModel`, state enum `FileDetailContent`.
+`WorkspaceMainView`, `EditorPaneView`, `EditorViewModel`, `FileDetailViewModel` (state enum `FileDetailContent`).
 
 | State | Condition | Shown |
 |---|---|---|
 | **Project summary** | Nothing selected (`.none`). | Project folder name and full path (selectable). |
-| **File details** | A file is selected (`.item`). | File icon, name, full path, "Size" (locale-formatted byte count) and "Modified" (when the file system reports a date). |
+| **Editor** | A text file is selected (tree or Changes row) and loaded. | Header (file icon, name, Info button → Get Info popover), then the editor: line-number gutter, highlighted text in the app theme's colours, current-line band. Window title "<file> — <project>". |
+| **Editor, unsaved changes** | The buffer differs from the saved text. | A dot after the file name in the header; the close button's edited dot. File > Save (⌘S) enabled. |
+| **Editor, read-only** | Over 2 MiB (also no highlighting) or not writable. | Header notice with the reason; text selectable, not editable; Save disabled. |
+| **Editor, changed on disk** | Another program changed the file while it has unsaved changes. | Calm notice bar "This file changed on disk." with Reload and Keep Mine above the editor. (While clean, the file reloads silently.) |
+| **Editor, deleted on disk** | The open file no longer exists. | Header notice; the text stays; Save disabled. Cleared when the file reappears. |
+| **Editor, find** | ⌘F with the editor focused. | The system find bar above the text. |
+| **Unsaved-changes dialog** | Another selection, window close or quit while dirty. | Sheet "Do you want to save the changes you made to “<file>”?" — Save / Don't Save / Cancel. |
+| **Binary / too large** | Binary file, or over 20 MiB. | Notice bar ("Binary file — not shown in the editor" / too large with the limit) over Get Info. |
+| **Not found** | The selected file does not exist (e.g. a deleted Changes row). | The notice only (no error banner). |
 | **Folder details** | A folder is selected. | Folder icon, name, full path, "Kind: Folder", "Modified" when available. |
-| **Details error** | Reading the attributes fails. | Banner "The details of “%@” could not be read."; the main area returns to the project summary. |
+| **Load / details error** | Reading the file or its attributes fails. | Error banner; the main area returns to the project summary. |
 
-A newer selection always wins: a slow read for an older selection is discarded. No file content is shown (the editor
-is not part of Phase 1).
+A newer selection always wins: a slow read for an older selection is discarded.
 
 ## 5. Terminal (bottom panel)
 
@@ -288,7 +295,22 @@ quits (DECISIONS.md 2026-10-29, "Step 7c terminal UI accepted").
 > app becomes active). Raised as hypothetical in `docs/slp/reviews/07b-tree-git.md` finding 3; the 7c window-close
 > behaviour makes it reachable.
 
-## 6. Strings defined but not shown
+## 6. Settings window
+
+`SettingsView` (SwiftUI `Settings` scene, ⌘,). Three toolbar tabs; the window opens on General. Every control
+applies at once; there is no OK / Apply and no error state (settings writes cannot fail visibly: the store logs).
+The window is drawn in the app theme and follows the app-wide appearance.
+
+| Tab | Shown | Actions | Leads to |
+|---|---|---|---|
+| **General** | "File tree": "Show hidden files", "Respect .gitignore", note "Used by windows opened from now on. Changing View Options in a window also updates these defaults." Values re-read from the store each time the tab appears. | Toggle either. | The default is stored; windows opened later start with it; open windows keep their own toggles. |
+| **Appearance** | "Appearance": System / Light / Dark (segmented). "Theme": six preview cards (3 × 2), each a miniature window in that theme for the current appearance and the theme name; the selected card has an accent ring and a check mark. | Pick an appearance; click a card, or focus cards with Tab, move with the arrow keys (no wrap) and pick with Space / Return. | Every window, the Settings window and every terminal (while "Match app theme") redraw in the theme / appearance at once. |
+| **Terminal** | "Theme": "Match app theme" or a theme. "Font": "System monospaced" or an installed monospaced family (a stored family that is no longer installed stays listed). "Size": the value ("12.5 pt") and a stepper (8–36, step 0.5). "Preview": sample shell output in the chosen font and the effective terminal theme. | Pick a theme or font; step the size. | Every open terminal of every window takes the theme / font at once; new tabs start with it; the preview redraws. |
+
+Accessibility: a card reads "<theme name>, theme" with the button trait and, when chosen, the selected trait; the
+stepper reads "Size" and its value; the preview reads "Terminal preview with sample output".
+
+## 7. Strings defined but not shown
 
 `workspace.sidebar.title`, `workspace.sidebar.empty` (Localizable) and the view `EmptyPaneView` have no call site in
 `App/` (scheduled for removal in Step 8, DECISIONS.md 2026-10-29, "Step 7b file tree + git panel accepted").

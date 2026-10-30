@@ -51,7 +51,7 @@ enum SnapshotChanges {
                 Spacer(minLength: 0)
             }
             .padding(Layout.spacingMedium)
-            .background(Palette.contentBackground)
+            .background(Palette(theme: AppSettings.appTheme.defaultValue).contentBackground)
             let window = SnapshotRenderer.window(with: content, appearance: appearance, size: selectedRowSize)
             try await SnapshotRenderer.render(window, name: "changes-selected-row", appearance: name, in: directory)
             window.close()
@@ -66,7 +66,7 @@ enum SnapshotChanges {
         if isSelected {
             GitChangeRowView(row: row, icons: icons)
                 .padding(.horizontal, Layout.spacingMedium)
-                .foregroundStyle(Palette.onSelection)
+                .foregroundStyle(Palette(theme: AppSettings.appTheme.defaultValue).onSelection)
                 .background(
                     Color(nsColor: .selectedContentBackgroundColor),
                     in: RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
