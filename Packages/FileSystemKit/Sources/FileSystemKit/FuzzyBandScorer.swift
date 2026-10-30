@@ -3,75 +3,106 @@
 /// Query unit `i` can only be matched between its earliest position (greedy left-to-right match) and its latest
 /// position (greedy right-to-left match); every other cell of `FuzzyScoreTable` is impossible. Computing only that
 /// band gives the same best score with far fewer cells, which matters for 50k paths per keystroke.
+///
+/// Written for the unoptimized (Debug) build the app is run with: raw pointers (their subscripts are inlined even
+/// without optimization) and `while` loops with plain comparisons, no ranges, `max` or other generic calls, which an
+/// unoptimized build does not specialize.
 struct FuzzyBandScorer {
-    let query: UnsafeBufferPointer<UInt16>
-    let units: UnsafeBufferPointer<UInt16>
-    let bonus: UnsafeBufferPointer<Int32>
+    let query: UnsafePointer<UInt16>
+    let queryCount: Int
+    let units: UnsafePointer<UInt16>
+    let bonus: UnsafePointer<Int32>
+    let width: Int
 
-    /// The best score, or `nil` when the query is not a subsequence of the path. `rows` holds at least
-    /// `2 * units.count` cells, `low` and `high` at least `query.count`; all are scratch, reused between candidates.
+    /// The best score, or `nil` when the query is empty, longer than the path or not a subsequence of it. `rows`
+    /// holds at least `2 * width` cells, `low` and `high` at least `queryCount`; all are scratch, reused between
+    /// candidates.
     func best(
-        rows: UnsafeMutableBufferPointer<Int32>,
-        low: UnsafeMutableBufferPointer<Int>,
-        high: UnsafeMutableBufferPointer<Int>
+        rows: UnsafeMutablePointer<Int32>,
+        low: UnsafeMutablePointer<Int>,
+        high: UnsafeMutablePointer<Int>
     ) -> Int32? {
-        guard bounds(low: low, high: high) else { return nil }
-        if query.count == 1 {
+        guard queryCount > 0, width >= queryCount, bounds(low: low, high: high) else { return nil }
+        if queryCount == 1 {
             return singleUnitBest(low: low[0], high: high[0])
         }
         return bandBest(rows: rows, low: low, high: high)
     }
 
     /// Earliest (`low`) and latest (`high`) column of each query unit; `false` when the query does not fit.
-    private func bounds(low: UnsafeMutableBufferPointer<Int>, high: UnsafeMutableBufferPointer<Int>) -> Bool {
+    private func bounds(low: UnsafeMutablePointer<Int>, high: UnsafeMutablePointer<Int>) -> Bool {
         var position = 0
-        for row in 0 ..< query.count {
-            while position < units.count, units[position] != query[row] {
+        var row = 0
+        while row < queryCount {
+            let needle = query[row]
+            while position < width, units[position] != needle {
                 position += 1
             }
-            guard position < units.count else { return false }
+            guard position < width else { return false }
             low[row] = position
             position += 1
+            row += 1
         }
-        position = units.count - 1
-        for row in stride(from: query.count - 1, through: 0, by: -1) {
-            while units[position] != query[row] {
+        position = width - 1
+        row = queryCount - 1
+        while row >= 0 {
+            let needle = query[row]
+            while units[position] != needle {
                 position -= 1
             }
             high[row] = position
             position -= 1
+            row -= 1
         }
         return true
     }
 
     private func singleUnitBest(low: Int, high: Int) -> Int32 {
         var best = FuzzyScoring.impossible
-        for column in low ... high where units[column] == query[0] {
-            best = max(best, FuzzyScoring.match + bonus[column])
+        let needle = query[0]
+        var column = low
+        while column <= high {
+            if units[column] == needle {
+                let score = FuzzyScoring.match + bonus[column]
+                if score > best {
+                    best = score
+                }
+            }
+            column += 1
         }
         return best
     }
 
     private func bandBest(
-        rows: UnsafeMutableBufferPointer<Int32>,
-        low: UnsafeMutableBufferPointer<Int>,
-        high: UnsafeMutableBufferPointer<Int>
+        rows: UnsafeMutablePointer<Int32>,
+        low: UnsafeMutablePointer<Int>,
+        high: UnsafeMutablePointer<Int>
     ) -> Int32 {
-        let width = units.count
-        var previous = UnsafeMutableBufferPointer(rebasing: rows[0 ..< width])
-        var current = UnsafeMutableBufferPointer(rebasing: rows[width ..< 2 * width])
-        for column in low[0] ... high[0] {
-            previous[column] = units[column] == query[0]
+        var previous = rows
+        var current = rows + width
+        let first = query[0]
+        var column = low[0]
+        while column <= high[0] {
+            previous[column] = units[column] == first
                 ? FuzzyScoring.match + bonus[column] : FuzzyScoring.impossible
+            column += 1
         }
-        for row in 1 ..< query.count {
+        var row = 1
+        while row < queryCount {
             fillRow(row, previous: previous, current: current, low: low, high: high)
-            swap(&previous, &current)
+            let filled = current
+            current = previous
+            previous = filled
+            row += 1
         }
         var best = FuzzyScoring.impossible
-        let last = query.count - 1
-        for column in low[last] ... high[last] {
-            best = max(best, previous[column])
+        let last = queryCount - 1
+        column = low[last]
+        while column <= high[last] {
+            if previous[column] > best {
+                best = previous[column]
+            }
+            column += 1
         }
         return best
     }
@@ -79,33 +110,54 @@ struct FuzzyBandScorer {
     /// Same recurrence as `FuzzyScoreTable`; cells of the previous row outside its band count as impossible.
     private func fillRow(
         _ row: Int,
-        previous: UnsafeMutableBufferPointer<Int32>,
-        current: UnsafeMutableBufferPointer<Int32>,
-        low: UnsafeMutableBufferPointer<Int>,
-        high: UnsafeMutableBufferPointer<Int>
+        previous: UnsafeMutablePointer<Int32>,
+        current: UnsafeMutablePointer<Int32>,
+        low: UnsafeMutablePointer<Int>,
+        high: UnsafeMutablePointer<Int>
     ) {
         let impossible = FuzzyScoring.impossible
         let previousLow = low[row - 1]
         let previousHigh = high[row - 1]
+        let rowLow = low[row]
+        let rowHigh = high[row]
         let needle = query[row]
         var gapBest = impossible
-        for column in previousLow + 1 ... high[row] {
+        var column = previousLow + 1
+        while column <= rowHigh {
+            gapBest -= FuzzyScoring.gapExtend
             let gapSource = column - 2
             if gapSource >= previousLow, gapSource <= previousHigh {
-                gapBest = max(gapBest - FuzzyScoring.gapExtend, previous[gapSource] - FuzzyScoring.gapOpen)
-            } else {
-                gapBest -= FuzzyScoring.gapExtend
+                let opened = previous[gapSource] - FuzzyScoring.gapOpen
+                if opened > gapBest {
+                    gapBest = opened
+                }
             }
-            guard column >= low[row] else { continue }
-            guard units[column] == needle else {
-                current[column] = impossible
-                continue
+            if column >= rowLow {
+                current[column] = cell(
+                    column, needle: needle, gapBest: gapBest, previous: previous, previousHigh: previousHigh
+                )
             }
-            var best = gapBest > impossible ? gapBest : impossible
-            if column - 1 <= previousHigh, previous[column - 1] > impossible {
-                best = max(best, previous[column - 1] + FuzzyScoring.consecutive)
-            }
-            current[column] = best > impossible ? best + FuzzyScoring.match + bonus[column] : impossible
+            column += 1
         }
+    }
+
+    /// One cell: `needle` matched at `column`, after a gap (`gapBest`) or directly after the previous unit.
+    private func cell(
+        _ column: Int,
+        needle: UInt16,
+        gapBest: Int32,
+        previous: UnsafeMutablePointer<Int32>,
+        previousHigh: Int
+    ) -> Int32 {
+        let impossible = FuzzyScoring.impossible
+        guard units[column] == needle else { return impossible }
+        var best = gapBest > impossible ? gapBest : impossible
+        if column - 1 <= previousHigh, previous[column - 1] > impossible {
+            let contiguous = previous[column - 1] + FuzzyScoring.consecutive
+            if contiguous > best {
+                best = contiguous
+            }
+        }
+        return best > impossible ? best + FuzzyScoring.match + bonus[column] : impossible
     }
 }

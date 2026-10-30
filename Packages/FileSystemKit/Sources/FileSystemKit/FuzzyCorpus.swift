@@ -1,5 +1,5 @@
 /// Every indexed path's folded units and position bonuses in flat arrays, so a keystroke scans contiguous memory with
-/// no per-candidate allocation or closure (this keeps Debug builds fast enough too).
+/// no per-candidate allocation (the scan itself is `FuzzyCorpusScan`).
 ///
 /// Each candidate also has a 64-bit mask of the units it contains (letters and digits one bit each, other units
 /// hashed into the remaining bits); a candidate whose mask lacks a bit of the query's mask cannot match and is skipped
@@ -55,51 +55,42 @@ struct FuzzyCorpus {
     }
 
     /// Calls `visit(index, score)` for every candidate that matches `query` (folded units), in index order.
+    /// `subset` (ascending candidate indices) limits the scan to those candidates; `nil` scans all of them.
     /// Returns `false` (and stops) when the current task is cancelled; checked every `cancellationStride` candidates.
-    func scores(query: [UInt16], cancellationStride: Int, visit: (Int, Int32) -> Void) -> Bool {
+    func scores(
+        query: [UInt16],
+        among subset: [Int]?,
+        cancellationStride: Int,
+        visit: (Int, Int32) -> Void
+    ) -> Bool {
         guard !query.isEmpty else { return true }
         let queryMask = Self.mask(query)
-        var rows = [Int32](repeating: 0, count: 2 * maxWidth)
-        var low = [Int](repeating: 0, count: query.count)
-        var high = [Int](repeating: 0, count: query.count)
-        return withScratch(&rows, &low, &high) { rows, low, high in
-            units.withUnsafeBufferPointer { units in
-                bonus.withUnsafeBufferPointer { bonus in
-                    query.withUnsafeBufferPointer { query in
-                        for index in masks.indices {
-                            if index % cancellationStride == 0, Task.isCancelled {
-                                return false
-                            }
-                            guard masks[index] & queryMask == queryMask else { continue }
-                            let range = starts[index] ..< starts[index + 1]
-                            guard range.count >= query.count else { continue }
-                            let scorer = FuzzyBandScorer(
-                                query: query,
-                                units: UnsafeBufferPointer(rebasing: units[range]),
-                                bonus: UnsafeBufferPointer(rebasing: bonus[range])
-                            )
-                            if let score = scorer.best(rows: rows, low: low, high: high) {
-                                visit(index, score)
-                            }
-                        }
-                        return true
-                    }
-                }
-            }
+        let rows = UnsafeMutablePointer<Int32>.allocate(capacity: 2 * maxWidth)
+        let low = UnsafeMutablePointer<Int>.allocate(capacity: query.count)
+        let high = UnsafeMutablePointer<Int>.allocate(capacity: query.count)
+        defer {
+            rows.deallocate()
+            low.deallocate()
+            high.deallocate()
         }
-    }
-
-    private func withScratch(
-        _ rows: inout [Int32],
-        _ low: inout [Int],
-        _ high: inout [Int],
-        _ body: (UnsafeMutableBufferPointer<Int32>, UnsafeMutableBufferPointer<Int>, UnsafeMutableBufferPointer<Int>)
-            -> Bool
-    ) -> Bool {
-        rows.withUnsafeMutableBufferPointer { rows in
-            low.withUnsafeMutableBufferPointer { low in
-                high.withUnsafeMutableBufferPointer { high in
-                    body(rows, low, high)
+        return units.withUnsafeBufferPointer { units in
+            bonus.withUnsafeBufferPointer { bonus in
+                starts.withUnsafeBufferPointer { starts in
+                    masks.withUnsafeBufferPointer { masks in
+                        query.withUnsafeBufferPointer { query in
+                            // An empty buffer may have no base address; then no candidate can match.
+                            guard let unitBase = units.baseAddress, let bonusBase = bonus.baseAddress,
+                                  let startBase = starts.baseAddress, let maskBase = masks.baseAddress,
+                                  let queryBase = query.baseAddress else { return true }
+                            let scan = FuzzyCorpusScan(
+                                units: unitBase, bonus: bonusBase, starts: startBase, masks: maskBase,
+                                count: masks.count, maxWidth: maxWidth,
+                                query: queryBase, queryCount: query.count, queryMask: queryMask,
+                                rows: rows, low: low, high: high
+                            )
+                            return scan.run(subset: subset, cancellationStride: cancellationStride, visit: visit)
+                        }
+                    }
                 }
             }
         }

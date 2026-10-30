@@ -72,7 +72,8 @@ struct FuzzyMatcherTests {
         let matcher = FuzzyMatcher(query: query)
         var scanned: [Int: Int] = [:]
 
-        let completed = FuzzyCorpus(candidates).scores(query: matcher.query, cancellationStride: 1) { index, score in
+        let corpus = FuzzyCorpus(candidates)
+        let completed = corpus.scores(query: matcher.query, among: nil, cancellationStride: 1) { index, score in
             scanned[index] = Int(score)
         }
 

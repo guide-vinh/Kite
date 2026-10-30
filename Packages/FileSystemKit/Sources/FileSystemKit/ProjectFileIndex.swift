@@ -21,7 +21,13 @@ public actor ProjectFileIndex: FileIndexing {
     var usesGitSource = false
     var candidates: [FuzzyCandidate] = []
     /// `candidates` in the flat form searched per keystroke; rebuilt after every change of `candidates`.
-    var corpus = FuzzyCorpus([])
+    var corpus = FuzzyCorpus([]) {
+        // Survivor indices refer to the previous corpus: every rebuild or incremental update invalidates them.
+        didSet { survivors = nil }
+    }
+
+    /// Every candidate that matched the last completed search, for narrowing the next keystroke.
+    var survivors: FuzzySurvivors?
     /// Bumped by every rebuild; an enumeration that finishes after a newer rebuild started is discarded.
     var generation = 0
 
@@ -64,9 +70,13 @@ public actor ProjectFileIndex: FileIndexing {
             Self.ranks(lhs, before: rhs, in: candidates)
         }
         var threshold = FuzzyScoring.impossible
+        var matched: [Int] = []
         let completed = corpus.scores(
-            query: matcher.query, cancellationStride: FileSystemLimits.indexSearchCancellationStride
+            query: matcher.query,
+            among: survivors?.candidates(for: matcher.query),
+            cancellationStride: FileSystemLimits.indexSearchCancellationStride
         ) { index, score in
+            matched.append(index)
             // A lower score than the worst kept result can never enter a full list; skip the comparisons.
             guard score >= threshold else { return }
             top.insert(Ranked(score: score, length: corpus.length(of: index), index: index))
@@ -75,6 +85,7 @@ public actor ProjectFileIndex: FileIndexing {
             }
         }
         guard completed else { return [] }
+        survivors = FuzzySurvivors(query: matcher.query, indices: matched)
         return top.items.compactMap { matcher.match(candidates[$0.index]) }
     }
 
