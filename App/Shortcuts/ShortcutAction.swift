@@ -4,8 +4,8 @@ enum ShortcutAction: CaseIterable, Sendable {
     case openFolder
     /// File > New Terminal Tab (`TerminalCommands`).
     case newTerminalTab
-    /// The single ⌘W item: closes the current terminal tab while the terminal has keyboard focus, otherwise the
-    /// window (see `CloseCommandRouter` and `TerminalCommands`).
+    /// The single ⌘W item: closes the current terminal tab while the terminal has keyboard focus, the active editor
+    /// tab while an editor has keyboard focus, otherwise the window (see `CloseCommandRouter` and `TerminalCommands`).
     case closeTerminalTab
     /// Rename… of the selected file tree row: Return, handled ONLY by the tree list while it has focus (never a menu
     /// key equivalent, which would take Return from the terminal). See `FileTreeView`.
@@ -24,4 +24,14 @@ enum ShortcutAction: CaseIterable, Sendable {
     case findPrevious
     /// Edit > Use Selection for Find (`EditorCommands`): the focused editor's selection becomes the find string.
     case useSelectionForFind
+    /// Window > Show Next Tab (`EditorTabCommands`): the next editor tab; enabled only while an editor has focus.
+    case selectNextTab
+    /// Window > Show Previous Tab (`EditorTabCommands`): the previous editor tab; enabled only while an editor has
+    /// focus.
+    case selectPreviousTab
+    /// ⌃Tab, the second Show Next Tab key: a menu item has one key equivalent, so the focused editor handles it
+    /// itself (`EditorKeyCommand`, see `EditorTabKeyCommands`). Never a menu key equivalent.
+    case selectNextTabAlternate
+    /// ⌃⇧Tab, the second Show Previous Tab key, handled by the focused editor like `selectNextTabAlternate`.
+    case selectPreviousTabAlternate
 }

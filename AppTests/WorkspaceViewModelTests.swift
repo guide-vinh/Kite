@@ -139,8 +139,11 @@ struct WorkspaceViewModelTests {
         #expect(detail.path == "/project/README.md")
         #expect(try #require(detail.size).contains("2"))
         #expect(detail.modified != nil)
+        // Editor tabs (brief 18): the file opened in a tab (a binary notice here); a cleared selection keeps the
+        // active tab and its details.
         await workspace.select(nil).value
-        #expect(workspace.detail.content == .none)
+        #expect(workspace.editorTabs.activeTab?.url == readme)
+        #expect(workspace.detail.content == .item(FileDetail(info: info)))
     }
 
     @Test func unreadableSelectionGoesToTheBanner() async {

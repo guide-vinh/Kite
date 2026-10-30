@@ -3,8 +3,10 @@ import Foundation
 @testable import Kite
 import Testing
 
-/// Renaming or trashing the file open with unsaved changes (or a folder containing it), over fakes. Tree: `/project`
-/// holds folder `src` (with `main.swift`) and `README.md`.
+/// Renaming or trashing a file open in an editor tab with unsaved changes (or a folder containing it), over fakes.
+/// Tree: `/project` holds folder `src` (with `main.swift`) and `README.md`. With tabs, a rename never asks (every tab
+/// at or under the item follows); a trash asks Save / Don't Save / Cancel first, and afterwards the tab stays open
+/// with its text and the "deleted on disk" notice instead of closing.
 @MainActor
 struct FileTreeActionsOpenDocumentTests {
     private let root = URL(filePath: "/project", directoryHint: .isDirectory)
@@ -20,11 +22,12 @@ struct FileTreeActionsOpenDocumentTests {
         src.appending(path: "main.swift", directoryHint: .notDirectory)
     }
 
-    /// A started workspace with `file` open and typed into (dirty). Close the editor and cancel the task at the end.
+    /// A started workspace with `file` open in a tab and typed into (dirty). Close the editor and cancel the task at
+    /// the end.
     private func startDirty(
         _ fixture: WorkspaceFixture,
         file: URL
-    ) async throws -> (WorkspaceViewModel, HostedEditor, Task<Void, Never>) {
+    ) async throws -> (WorkspaceViewModel, EditorTab, HostedEditor, Task<Void, Never>) {
         await fixture.lister.setChildren([
             FileNodeFactory.folder("src", in: root),
             FileNodeFactory.file("README.md", in: root),
@@ -35,11 +38,12 @@ struct FileTreeActionsOpenDocumentTests {
         let task = Task { await workspace.start() }
         #expect(await Poll.until { workspace.tree.isRootLoaded })
         await workspace.select(file).value
-        let document = try #require(workspace.editor.document)
-        let hosted = try #require(HostedEditor(document: document, editor: workspace.editor))
+        let tab = try #require(workspace.editorTabs.activeTab)
+        let document = try #require(tab.editor.document)
+        let hosted = try #require(HostedEditor(document: document, editor: tab.editor))
         hosted.type("x")
-        #expect(workspace.editor.isDirty)
-        return (workspace, hosted, task)
+        #expect(tab.isDirty)
+        return (workspace, tab, hosted, task)
     }
 
     private func menu(for name: String, in workspace: WorkspaceViewModel) throws -> FileContextMenu {
@@ -57,9 +61,9 @@ struct FileTreeActionsOpenDocumentTests {
 
     @Test func renamingTheOpenDirtyFileKeepsTheBufferWithTheNewURL() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, hosted, task) = try await startDirty(fixture, file: readme)
+        let (workspace, tab, hosted, task) = try await startDirty(fixture, file: readme)
         defer { hosted.close(); task.cancel() }
-        let buffer = try #require(workspace.editor.document?.buffer)
+        let buffer = try #require(tab.editor.document?.buffer)
         let guide = root.appending(path: "GUIDE.md", directoryHint: .notDirectory)
 
         try await rename("README.md", to: "GUIDE.md", in: workspace)
@@ -67,46 +71,51 @@ struct FileTreeActionsOpenDocumentTests {
 
         #expect(workspace.unsavedChanges.prompt == nil, "no unsaved-changes question")
         #expect(workspace.selection == guide)
-        #expect(workspace.editor.document?.url == guide)
-        #expect(workspace.editor.document?.buffer === buffer)
-        #expect(workspace.editor.isDirty)
+        #expect(workspace.editorTabs.activeTab === tab, "the renamed file's tab is still the active one")
+        #expect(workspace.editorTabs.tabs.count == 1)
+        #expect(tab.url == guide)
+        #expect(tab.editor.document?.url == guide)
+        #expect(tab.editor.document?.buffer === buffer)
+        #expect(tab.isDirty)
         #expect(buffer.text == "xone\n")
         #expect(buffer.undoManager.canUndo)
-        #expect(workspace.editor.fileName == "GUIDE.md")
+        #expect(tab.editor.fileName == "GUIDE.md")
         #expect(fixture.textFiles.saves.isEmpty)
     }
 
     @Test func renamingTheParentFolderRebasesTheOpenDocument() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, hosted, task) = try await startDirty(fixture, file: mainSwift)
+        let (workspace, tab, hosted, task) = try await startDirty(fixture, file: mainSwift)
         defer { hosted.close(); task.cancel() }
-        let buffer = try #require(workspace.editor.document?.buffer)
+        let buffer = try #require(tab.editor.document?.buffer)
         let sources = root.appending(path: "Sources", directoryHint: .isDirectory)
         let movedFile = sources.appending(path: "main.swift", directoryHint: .notDirectory)
+        // The fake rename returns the folder without a trailing slash; it loads as a folder (Get Info, no tab).
+        let renamedFolder = root.appending(path: "Sources", directoryHint: .notDirectory)
+        fixture.textFiles.setLoad(.failure(.isDirectory(path: "/project/Sources")), for: renamedFolder)
 
         try await rename("src", to: "Sources", in: workspace)
-        // Selecting the renamed folder leaves the document, which asks as usual; Cancel keeps it open.
-        #expect(await Poll.until { workspace.unsavedChanges.prompt != nil })
-        workspace.unsavedChanges.answer(.cancel)
-        #expect(await Poll.until { workspace.selection.map(DirectoryKey.init) == DirectoryKey(movedFile) })
+        // Selecting the renamed folder shows its Get Info; the dirty tab simply stays in the strip (no question).
+        try await Task.sleep(for: Poll.interval * 4)
+        #expect(workspace.unsavedChanges.prompt == nil)
 
-        let documentURL = try #require(workspace.editor.document?.url)
+        #expect(DirectoryKey(tab.url) == DirectoryKey(movedFile))
+        let documentURL = try #require(tab.editor.document?.url)
         #expect(DirectoryKey(documentURL) == DirectoryKey(movedFile))
-        #expect(workspace.editor.document?.buffer === buffer)
-        #expect(workspace.editor.isDirty)
+        #expect(tab.editor.document?.buffer === buffer)
+        #expect(tab.isDirty)
         #expect(buffer.text == "xone\n")
+        #expect(workspace.editorTabs.tabs.map(\.id) == [tab.id])
     }
 
     @Test func savingAfterAFolderRenameWritesTheNewPath() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, hosted, task) = try await startDirty(fixture, file: mainSwift)
+        let (workspace, tab, hosted, task) = try await startDirty(fixture, file: mainSwift)
         defer { hosted.close(); task.cancel() }
         let movedFile = root.appending(path: "Sources/main.swift", directoryHint: .notDirectory)
 
         try await rename("src", to: "Sources", in: workspace)
-        #expect(await Poll.until { workspace.unsavedChanges.prompt != nil })
-        workspace.unsavedChanges.answer(.save)
-        #expect(await Poll.until { !fixture.textFiles.saves.isEmpty })
+        #expect(await tab.editor.save())
 
         let saved = try #require(fixture.textFiles.saves.first)
         #expect(DirectoryKey(saved.url) == DirectoryKey(movedFile))
@@ -123,7 +132,7 @@ struct FileTreeActionsOpenDocumentTests {
 
     @Test func trashingTheOpenDirtyFileAsksAndCancelTrashesNothing() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, hosted, task) = try await startDirty(fixture, file: readme)
+        let (workspace, tab, hosted, task) = try await startDirty(fixture, file: readme)
         defer { hosted.close(); task.cancel() }
 
         let trash = try confirmTrash(of: "README.md", in: workspace)
@@ -132,14 +141,15 @@ struct FileTreeActionsOpenDocumentTests {
         await trash.value
 
         #expect(await fixture.fileOperator.calls.isEmpty)
-        #expect(workspace.editor.document?.url == readme)
-        #expect(workspace.editor.isDirty)
+        #expect(tab.editor.document?.url == readme)
+        #expect(tab.isDirty)
+        #expect(tab.editor.document?.isDeletedOnDisk == false)
         #expect(workspace.selection == readme)
     }
 
     @Test func trashingAFolderContainingTheOpenDirtyFileAsks() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, hosted, task) = try await startDirty(fixture, file: mainSwift)
+        let (workspace, tab, hosted, task) = try await startDirty(fixture, file: mainSwift)
         defer { hosted.close(); task.cancel() }
 
         let trash = try confirmTrash(of: "src", in: workspace)
@@ -148,12 +158,15 @@ struct FileTreeActionsOpenDocumentTests {
         await trash.value
 
         #expect(await fixture.fileOperator.calls.isEmpty)
-        #expect(workspace.editor.isDirty)
+        #expect(tab.isDirty)
     }
 
-    @Test func saveThenTrashWritesFirstAndClosesTheDocument() async throws {
+    /// Save writes the edits before the file goes to the Trash (so the trashed copy holds them); the tab stays open,
+    /// clean, with the saved text (the fake keeps the saved fingerprint, so no "deleted" notice here; see
+    /// `dontSaveTrashesWithoutAskingTwice`).
+    @Test func saveThenTrashWritesFirstAndKeepsTheTab() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, hosted, task) = try await startDirty(fixture, file: readme)
+        let (workspace, tab, hosted, task) = try await startDirty(fixture, file: readme)
         defer { hosted.close(); task.cancel() }
 
         let trash = try confirmTrash(of: "README.md", in: workspace)
@@ -163,15 +176,18 @@ struct FileTreeActionsOpenDocumentTests {
 
         #expect(fixture.textFiles.saves.map(\.text) == ["xone\n"])
         #expect(await fixture.fileOperator.calls == [.moveToTrash(item: readme, root: root)])
-        #expect(await Poll.until { workspace.editor.document == nil })
+        #expect(workspace.editorTabs.tabs.map(\.id) == [tab.id])
+        #expect(!tab.isDirty)
+        #expect(tab.editor.document?.buffer.text == "xone\n")
         #expect(workspace.selection == nil)
     }
 
     @Test func dontSaveTrashesWithoutAskingTwice() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, hosted, task) = try await startDirty(fixture, file: readme)
+        let (workspace, tab, hosted, task) = try await startDirty(fixture, file: readme)
         defer { hosted.close(); task.cancel() }
 
+        fixture.textFiles.setFingerprint(.success(nil), for: readme) // Gone from disk once trashed.
         let trash = try confirmTrash(of: "README.md", in: workspace)
         #expect(await Poll.until { workspace.unsavedChanges.prompt != nil })
         workspace.unsavedChanges.answer(.dontSave)
@@ -181,13 +197,15 @@ struct FileTreeActionsOpenDocumentTests {
         #expect(workspace.unsavedChanges.prompt == nil, "asked once")
         #expect(fixture.textFiles.saves.isEmpty)
         #expect(await fixture.fileOperator.calls == [.moveToTrash(item: readme, root: root)])
-        #expect(workspace.editor.document == nil)
+        #expect(workspace.editorTabs.tabs.map(\.id) == [tab.id], "the tab stays open")
+        #expect(tab.editor.document?.isDeletedOnDisk == true)
+        #expect(tab.editor.document?.buffer.text == "xone\n", "the edits are not dropped")
         #expect(workspace.selection == nil)
     }
 
     @Test func failedSaveAbortsTheTrash() async throws {
         let fixture = WorkspaceFixture()
-        let (workspace, hosted, task) = try await startDirty(fixture, file: readme)
+        let (workspace, tab, hosted, task) = try await startDirty(fixture, file: readme)
         defer { hosted.close(); task.cancel() }
         fixture.textFiles.setSaveResult(.failure(.permissionDenied(path: readme.path(percentEncoded: false))))
 
@@ -197,7 +215,7 @@ struct FileTreeActionsOpenDocumentTests {
         await trash.value
 
         #expect(await fixture.fileOperator.calls.isEmpty)
-        #expect(workspace.editor.isDirty)
+        #expect(tab.isDirty)
         #expect(workspace.errorMessage != nil)
     }
 }

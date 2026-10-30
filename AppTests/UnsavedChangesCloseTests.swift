@@ -4,7 +4,7 @@ import Foundation
 @testable import Kite
 import Testing
 
-/// Closing a project window and quitting the app while a document has unsaved changes.
+/// Closing a project window and quitting the app while editor tabs have unsaved changes.
 @MainActor
 struct UnsavedChangesCloseTests {
     private let root = URL(filePath: "/project", directoryHint: .isDirectory)
@@ -18,8 +18,9 @@ struct UnsavedChangesCloseTests {
         guard dirty else {
             return (fixture, workspace, nil)
         }
-        let document = try #require(workspace.editor.document)
-        let hosted = try #require(HostedEditor(document: document, editor: workspace.editor))
+        let editor = try #require(workspace.editorTabs.activeEditor)
+        let document = try #require(editor.document)
+        let hosted = try #require(HostedEditor(document: document, editor: editor))
         hosted.type("x")
         return (fixture, workspace, hosted)
     }
@@ -64,7 +65,7 @@ struct UnsavedChangesCloseTests {
         workspace.unsavedChanges.answer(.save)
         #expect(await Poll.until { closes.count == 1 })
         #expect(fixture.textFiles.saves.map(\.text) == ["xone\n"])
-        #expect(!workspace.editor.isDirty)
+        #expect(!workspace.editorTabs.isDirty)
     }
 
     @Test func quitWithoutUnsavedChangesTerminatesNow() async throws {
@@ -114,11 +115,58 @@ struct UnsavedChangesCloseTests {
         window.isReleasedWhenClosed = false
         let observer = ProjectWindowObserverView()
         window.contentView?.addSubview(observer)
-        observer.isDocumentEdited = workspace.editor.isDirty
+        observer.isDocumentEdited = workspace.editorTabs.isDirty
         #expect(window.isDocumentEdited)
-        workspace.editor.document?.buffer.undoManager.undo()
-        observer.isDocumentEdited = workspace.editor.isDirty
+        workspace.editorTabs.activeEditor?.document?.buffer.undoManager.undo()
+        observer.isDocumentEdited = workspace.editorTabs.isDirty
         #expect(!window.isDocumentEdited, "undo back to the saved text is clean")
         observer.removeFromSuperview()
+    }
+
+    /// Two dirty tabs: ONE question for the window listing both; Save All saves both, then the window closes.
+    @Test func windowWithTwoDirtyTabsAsksOnceAndSaveAllClosesIt() async throws {
+        let (fixture, workspace, hosted) = try await workspace(dirty: true)
+        defer { hosted?.close() }
+        let other = EditorFixture.other
+        fixture.textFiles.setText("two\n", at: other, fingerprint: FakeTextFileService.fingerprint(2))
+        await workspace.editorTabs.open(other, mode: .permanent)
+        let editor = try #require(workspace.editorTabs.activeEditor)
+        let otherDocument = try #require(editor.document)
+        let otherHosted = try #require(HostedEditor(document: otherDocument, editor: editor))
+        defer { otherHosted.close() }
+        otherHosted.type("y")
+
+        let closes = CallRecorder<Void>()
+        #expect(workspace.shouldCloseWindow { closes.record(()) } == false)
+        #expect(await Poll.until { workspace.unsavedChanges.prompt != nil })
+        #expect(workspace.unsavedChanges.prompt?.fileNames == ["main.swift", "other.swift"])
+        #expect(workspace.unsavedChanges.prompt?.reason == .closeWindow)
+        workspace.unsavedChanges.answer(.save)
+        #expect(await Poll.until { closes.count == 1 })
+        #expect(fixture.textFiles.saves.map(\.text) == ["xone\n", "ytwo\n"])
+    }
+
+    /// Quitting with two dirty tabs in one window asks once for that window.
+    @Test func quitWithTwoDirtyTabsAsksOnce() async throws {
+        let (fixture, workspace, hosted) = try await workspace(dirty: true)
+        defer { hosted?.close() }
+        let other = EditorFixture.other
+        fixture.textFiles.setText("two\n", at: other, fingerprint: FakeTextFileService.fingerprint(2))
+        await workspace.editorTabs.open(other, mode: .permanent)
+        let editor = try #require(workspace.editorTabs.activeEditor)
+        let otherDocument = try #require(editor.document)
+        let otherHosted = try #require(HostedEditor(document: otherDocument, editor: editor))
+        defer { otherHosted.close() }
+        otherHosted.type("y")
+
+        let terminationGuard = TerminationGuard { [workspace] }
+        let replies = CallRecorder<Bool>()
+        #expect(terminationGuard.shouldTerminate { replies.record($0) } == .terminateLater)
+        #expect(await Poll.until { workspace.unsavedChanges.prompt?.reason == .quit })
+        #expect(workspace.unsavedChanges.prompt?.fileNames == ["main.swift", "other.swift"])
+        workspace.unsavedChanges.answer(.dontSave)
+        #expect(await Poll.until { replies.count > 0 })
+        #expect(replies.values == [true])
+        #expect(fixture.textFiles.saves.isEmpty)
     }
 }

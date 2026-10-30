@@ -6,29 +6,27 @@ import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files `ed-*`): the workspace window with a real Swift file open in
 /// the editor (highlighting, line numbers, current line), a dirty document with the "changed on disk" banner, and
-/// the binary-file notice over Get Info. Fakes only, except the file's text, which is this repository's own
-/// `App/ViewModels/EditorSelectionFlow.swift`.
+/// the binary-file notice over Get Info. Fakes only; the file's text is the fixed `EditorSnapshotSample`.
 @MainActor
 struct EditorSnapshotTests {
     private static let app = SnapshotProject.root.appending(path: "App", directoryHint: .isDirectory)
-    private static let swiftFile = app.appending(path: "EditorSelectionFlow.swift", directoryHint: .notDirectory)
+    private static let swiftFile = app.appending(path: "WordCounter.swift", directoryHint: .notDirectory)
     private static let binaryFile = app.appending(path: "AppIcon.png", directoryHint: .notDirectory)
     private static let binarySize: Int64 = 48213
     /// The line the caret sits on (current-line band).
-    private static let caretLine = 14
+    private static let caretLine = EditorSnapshotSample.caretLine
 
-    /// This repository's real `EditorSelectionFlow.swift` (the test file's location gives the repository root).
-    private static func realSwiftSource() throws -> String {
-        let repository = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent()
-        return try String(
-            contentsOf: repository.appending(path: "App/ViewModels/EditorSelectionFlow.swift"), encoding: .utf8
-        )
-    }
+    /// The fixed sample source (never a repository file, so the renders are stable).
+    private static let sampleSource = EditorSnapshotSample.swiftSource
 
     private static func makeProject() -> SnapshotProject {
         let infos = [
-            swiftFile: FileInfo(url: swiftFile, isDirectory: false, size: 2214, modificationDate: nil),
+            swiftFile: FileInfo(
+                url: swiftFile,
+                isDirectory: false,
+                size: Int64(EditorSnapshotSample.swiftSource.utf8.count),
+                modificationDate: nil
+            ),
             binaryFile: FileInfo(url: binaryFile, isDirectory: false, size: binarySize, modificationDate: nil),
         ]
         let status = GitStatusFactory.status(root: SnapshotProject.root)
@@ -39,7 +37,7 @@ struct EditorSnapshotTests {
     private static func openWorkspace(_ project: SnapshotProject) async -> WorkspaceViewModel? {
         await project.fixture.lister.setChildren([
             FileNodeFactory.file("AppIcon.png", in: app),
-            FileNodeFactory.file("EditorSelectionFlow.swift", in: app),
+            FileNodeFactory.file("WordCounter.swift", in: app),
         ], of: app)
         return await project.open()
     }
@@ -109,7 +107,7 @@ struct EditorSnapshotTests {
     }
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func swiftFileWithHighlighting() async throws {
-        let source = try Self.realSwiftSource()
+        let source = Self.sampleSource
         try await render("ed-swift") { project, workspace, window in
             try await Self.openSwiftFile(source, project: project, workspace: workspace, window: window)
         }
@@ -117,7 +115,7 @@ struct EditorSnapshotTests {
 
     /// The same file in a non-default app theme (Dusk, dark): the editor takes the app theme's colors.
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func swiftFileInDuskTheme() async throws {
-        let source = try Self.realSwiftSource()
+        let source = Self.sampleSource
         let dark: [(name: String, appearance: NSAppearance.Name)] = [("dark", .darkAqua)]
         try await render("ed-swift-dusk", appearances: dark, theme: .dusk) { project, workspace, window in
             try await Self.openSwiftFile(source, project: project, workspace: workspace, window: window)
@@ -135,12 +133,12 @@ struct EditorSnapshotTests {
         await workspace.select(swiftFile).value
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         _ = try placeCaret(onLine: caretLine, in: window)
-        #expect(workspace.editor.document?.language == .swift)
+        #expect(workspace.editorTabs.activeEditor?.document?.language == .swift)
         #expect(workspace.selection == swiftFile) // The tree row is selected.
     }
 
-    @Test func dirtyDocumentWithChangedOnDiskBanner() async throws {
-        let source = try Self.realSwiftSource()
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func dirtyDocumentWithChangedOnDiskBanner() async throws {
+        let source = Self.sampleSource
         try await render("ed-dirty-banner") { project, workspace, window in
             let files = project.fixture.textFiles
             files.setText(source, at: Self.swiftFile, fingerprint: FakeTextFileService.fingerprint(1))
@@ -155,16 +153,16 @@ struct EditorSnapshotTests {
             )
             let folder = FileChangeEvent(directories: [Self.app], gitMetadataChanged: false, requiresRescan: false)
             await workspace.handle(folder)
-            #expect(workspace.editor.isDirty)
-            #expect(workspace.editor.document?.pendingExternalChange != nil)
+            #expect(workspace.editorTabs.activeEditor?.isDirty == true)
+            #expect(workspace.editorTabs.activeEditor?.document?.pendingExternalChange != nil)
         }
     }
 
-    @Test func binaryFileNotice() async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func binaryFileNotice() async throws {
         try await render("ed-binary", appearances: [("light", .aqua)]) { project, workspace, _ in
             project.fixture.textFiles.setLoad(.success(.binary(size: Self.binarySize)), for: Self.binaryFile)
             await workspace.select(Self.binaryFile).value
-            #expect(workspace.editor.notice == .binary)
+            #expect(workspace.editorTabs.activeEditor?.notice == .binary)
         }
     }
 }
