@@ -20,8 +20,9 @@ struct EditorLocalizationTests {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
         // 22 (brief 16) + several-files title and Save All (brief 18 round A) + tab menu, Window menu items, tab
-        // and strip accessibility labels (round B) + the two move-to-Trash messages (fix round 1).
-        #expect(english.count == 36)
+        // and strip accessibility labels (round B) + the two move-to-Trash messages (fix round 1) − the editor
+        // header's unsaved-dot label (brief 21: the header is gone; the dot is in the tab).
+        #expect(english.count == 35)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }

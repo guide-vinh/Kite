@@ -5,8 +5,10 @@ import os
 
 /// The editor tabs of one workspace window: the open files in strip order and the active one.
 ///
-/// Selecting a file (tree or Changes list) opens it in the preview tab (`open(_:mode:)`), which the next selection
-/// replaces unless it was edited or kept open; an already open file is only activated. Activating a tab loads a tab
+/// Selecting a file (tree or Changes list) opens it with `openFromSelection(_:)`: in a permanent tab by default, or
+/// in the preview tab when Settings › General › "Use preview tab" is on (`AppSettings.editorUsesPreviewTab`, read at
+/// each open), which the next selection replaces unless it was edited or kept open; an already open file is only
+/// activated. Activating a tab loads a tab
 /// restored at launch, or checks a loaded one against the disk, shows its Get Info in the header and moves the
 /// workspace selection to it (`onActivate`). A folder selection shows its Get Info with no active tab. Closing,
 /// restore and file events live in the extensions. Every change of the tab set, order, preview flags or active tab
@@ -16,9 +18,10 @@ import os
 final class EditorTabsViewModel {
     /// How a file is opened from a selection.
     enum OpenMode: Sendable, Equatable {
-        /// Single click: the preview tab (replaced by the next selection).
+        /// Single click with "Use preview tab" on: the preview tab (replaced by the next selection).
         case preview
-        /// Double click: a permanent tab (an open preview of the same file is pinned).
+        /// Double click, or a single click with "Use preview tab" off (the default): a permanent tab (an open preview
+        /// of the same file is pinned).
         case permanent
     }
 

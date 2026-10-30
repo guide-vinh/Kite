@@ -6,7 +6,8 @@ import Foundation
 import Testing
 
 /// Workspace entry points of round B: double click from the tree / Changes list (permanent tab), opening a file at a
-/// line and column (search results), and the editor tab menu's actions.
+/// line and column (search results), and the editor tab menu's actions. Preview tab claims run with Settings ›
+/// General › "Use preview tab" on; claims that hold either way run with both values.
 @MainActor
 struct EditorTabsWorkspaceActionsTests {
     private let root = URL(filePath: "/project", directoryHint: .isDirectory)
@@ -14,8 +15,9 @@ struct EditorTabsWorkspaceActionsTests {
     private let second = EditorFixture.other
     private static let lines = (1 ... 300).map { "let value\($0) = \($0)" }.joined(separator: "\n") + "\n"
 
-    private func workspace() -> (WorkspaceFixture, WorkspaceViewModel) {
+    private func workspace(usesPreviewTab: Bool = false) -> (WorkspaceFixture, WorkspaceViewModel) {
         let fixture = WorkspaceFixture()
+        fixture.store.set(usesPreviewTab, for: AppSettings.editorUsesPreviewTab)
         fixture.textFiles.setText(Self.lines, at: first, fingerprint: FakeTextFileService.fingerprint(1))
         fixture.textFiles.setText("two\nlines\n", at: second, fingerprint: FakeTextFileService.fingerprint(2))
         return (fixture, fixture.makeWorkspace(project: root))
@@ -32,9 +34,11 @@ struct EditorTabsWorkspaceActionsTests {
 
     // MARK: Double click
 
-    /// The first click selects (preview tab), the double click pins that same tab: one tab, one load.
-    @Test func doubleClickPinsThePreviewOpenedByItsFirstClick() async {
-        let (fixture, workspace) = workspace()
+    /// The first click selects (preview tab when that setting is on), the double click pins that same tab: one tab,
+    /// one load.
+    @Test(arguments: [false, true])
+    func doubleClickPinsThePreviewOpenedByItsFirstClick(usesPreviewTab: Bool) async {
+        let (fixture, workspace) = workspace(usesPreviewTab: usesPreviewTab)
         workspace.select(first)
         await workspace.openPermanently(first).value
         #expect(workspace.editorTabs.tabs.map(\.url) == [first])
@@ -43,14 +47,16 @@ struct EditorTabsWorkspaceActionsTests {
         #expect(workspace.selection == first)
     }
 
-    /// A double-clicked file is not replaced by the next single click.
-    @Test func doubleClickedFileStaysOpenWhenAnotherFileIsSelected() async {
-        let (_, workspace) = workspace()
+    /// A double-clicked file is not replaced by the next single click (which opens the preview tab when that setting
+    /// is on, a permanent tab otherwise).
+    @Test(arguments: [false, true])
+    func doubleClickedFileStaysOpenWhenAnotherFileIsSelected(usesPreviewTab: Bool) async {
+        let (_, workspace) = workspace(usesPreviewTab: usesPreviewTab)
         workspace.select(first)
         await workspace.openPermanently(first).value
         await workspace.select(second).value
         #expect(workspace.editorTabs.tabs.map(\.url) == [first, second])
-        #expect(workspace.editorTabs.tabs.map(\.isPreview) == [false, true])
+        #expect(workspace.editorTabs.tabs.map(\.isPreview) == [false, usesPreviewTab])
     }
 
     /// Changes rows use the same path with the row's URL (repository root + path), here outside the project folder.
@@ -67,10 +73,13 @@ struct EditorTabsWorkspaceActionsTests {
 
     // MARK: Open at a position
 
-    @Test func openingAnUnopenedFileAtALineSelectsTheRangeInThePreviewTab() async throws {
-        let (_, workspace) = workspace()
+    /// In the preview tab with that setting on, in a permanent tab by default.
+    @Test(arguments: [false, true])
+    func openingAnUnopenedFileAtALineSelectsTheRangeInANewTab(usesPreviewTab: Bool) async throws {
+        let (_, workspace) = workspace(usesPreviewTab: usesPreviewTab)
         await workspace.open(url: first, line: 250, column: 5, length: 8).value
-        #expect(workspace.editorTabs.activeTab?.isPreview == true)
+        #expect(workspace.editorTabs.tabs.count == 1)
+        #expect(workspace.editorTabs.activeTab?.isPreview == usesPreviewTab)
         #expect(workspace.selection == first)
         #expect(try shownSelection(of: workspace.editorTabs.activeTab) == "value250")
     }
@@ -126,7 +135,7 @@ struct EditorTabsWorkspaceActionsTests {
     }
 
     @Test func tabMenuClosesAndKeepsOpen() async throws {
-        let (_, workspace) = workspace()
+        let (_, workspace) = workspace(usesPreviewTab: true)
         await workspace.editorTabs.open(first, mode: .permanent)
         await workspace.select(second).value
         let preview = try #require(workspace.editorTabs.activeTab)

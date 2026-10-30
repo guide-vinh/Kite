@@ -1,17 +1,18 @@
 import SwiftUI
 
 /// The single place that decides how the window's title bar and toolbar look (round 3, Option A: no title band):
-/// the hidden title (still set, for the Window menu, Mission Control and VoiceOver), the empty toolbar, toolbar
-/// visibility, the title-bar style (`WindowChromeConfigurator`) and the traffic-light geometry it publishes as
-/// `\.titlebarGeometry`. Apply it once to the window content (`RootView`); the scene-level toolbar style is
-/// `Scene.windowChromeToolbarStyle()`. Changing the chrome means changing only `App/Views/Window/`.
+/// the hidden title (still set, for the Window menu, Mission Control and VoiceOver; the toolbar's title item is removed
+/// so it covers no content), the empty toolbar, toolbar visibility, the title-bar style (`WindowChromeConfigurator`)
+/// and the traffic-light geometry it publishes as `\.titlebarGeometry`. Apply it once to the window content
+/// (`RootView`); the scene-level toolbar style is `Scene.windowChromeToolbarStyle()`. Changing the chrome means
+/// changing only `App/Views/Window/`.
 struct WindowChromeModifier: ViewModifier {
     let chrome: WindowChrome
     let title: String
     @State private var geometry = TitlebarGeometry.measuredDefault
 
     func body(content: Content) -> some View {
-        content
+        withoutToolbarTitle(content)
             .environment(\.titlebarGeometry, geometry)
             .background {
                 WindowChromeConfigurator(chrome: chrome) { measured in
@@ -22,6 +23,18 @@ struct WindowChromeModifier: ViewModifier {
             }
             .navigationTitle(title)
             .toolbar(chrome == .welcome ? .hidden : .automatic, for: .windowToolbar)
+    }
+
+    /// Removes the toolbar's title item (the window title stays set). Its title view spans the main column's top row
+    /// even with `titleVisibility == .hidden` and sat above the content there, taking the clicks meant for the editor
+    /// tabs and the window-drag space (found in hosted hit tests, brief 21 fix round 1).
+    @ViewBuilder
+    private func withoutToolbarTitle(_ content: Content) -> some View {
+        if #available(macOS 15.0, *) {
+            content.toolbar(removing: .title)
+        } else {
+            content // No API to remove it on macOS 14.
+        }
     }
 }
 

@@ -156,7 +156,8 @@ final class WorkspaceViewModel {
         }
     }
 
-    /// Selects `url` (file tree or Changes list) and shows it in the main area: opens it in the preview tab (an
+    /// Selects `url` (file tree or Changes list) and shows it in the main area: opens it like a single click
+    /// (`EditorTabsViewModel.openFromSelection`: a permanent tab, or the preview tab when that setting is on; an
     /// already open file is only activated), or a folder's Get Info. `nil` keeps the tabs. Returns the task (awaited
     /// by tests).
     @discardableResult
@@ -167,7 +168,7 @@ final class WorkspaceViewModel {
                 await editorTabs.selectionCleared()
                 return
             }
-            await editorTabs.open(url, mode: .preview)
+            await editorTabs.openFromSelection(url)
         }
         lastSelectTask = task
         return task
