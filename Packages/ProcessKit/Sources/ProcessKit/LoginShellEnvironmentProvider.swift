@@ -103,7 +103,7 @@ public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
     private func fallback(shell: URL?, reason: ShellEnvironmentFallbackReason) -> ShellEnvironment {
         let shellPath = shell?.path ?? "-"
         let reasonText = String(describing: reason)
-        logger.warning("Using clean base environment; shell \(shellPath): \(reasonText, privacy: .public)")
+        logger.warning("Using clean base environment; shell \(shellPath): \(reasonText, privacy: .private)")
         return ShellEnvironment(shell: shell, variables: baseEnvironment(shell: shell), source: .fallback(reason))
     }
 }

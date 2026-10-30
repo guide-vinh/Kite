@@ -10,7 +10,7 @@ enum PipeDrain {
             do {
                 try result.fulfill(handle.readToEnd() ?? Data())
             } catch {
-                logger.error("Reading process output failed: \(error.localizedDescription, privacy: .public)")
+                logger.error("Reading process output failed: \(error.localizedDescription, privacy: .private)")
                 result.fulfill(Data())
             }
         }

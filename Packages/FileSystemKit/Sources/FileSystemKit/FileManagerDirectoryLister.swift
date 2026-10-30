@@ -36,7 +36,7 @@ public struct FileManagerDirectoryLister: DirectoryListing {
         } catch {
             let path = directory.path(percentEncoded: false)
             logger
-                .error("Listing failed for \(path, privacy: .private): \(String(describing: error), privacy: .public)")
+                .error("Listing failed for \(path, privacy: .private): \(String(describing: error), privacy: .private)")
             throw error
         }
     }
@@ -73,7 +73,7 @@ public struct FileManagerDirectoryLister: DirectoryListing {
             // The entry vanished between listing and reading its attributes; skip it, the watcher
             // reports the change and the directory is listed again.
             let path = entry.path(percentEncoded: false)
-            logger.error("Skipping entry \(path, privacy: .private): \(error.localizedDescription, privacy: .public)")
+            logger.error("Skipping entry \(path, privacy: .private): \(error.localizedDescription, privacy: .private)")
             return nil
         }
         let name = entry.lastPathComponent
