@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// The terminal tab strip (34 pt, `TabStripBackground`): left-aligned natural-width tabs up to a maximum, shrinking
-/// equally when space runs out (scrolling once they reach their minimum width), then the branch accessory and the
-/// 36 pt New Tab button.
+/// The terminal tab strip (34 pt, `TabStripBackground`), left to right: left-aligned natural-width tabs up to a
+/// maximum, the 36 pt New Tab ("+") button right after the last tab, empty space, then the branch accessory at the
+/// trailing edge. Tabs shrink equally when space runs out; once they reach their minimum width they scroll and "+" is
+/// pinned just before the branch accessory (`TerminalTabStripLayout`).
 struct TerminalTabBarView: View {
     let viewModel: TerminalTabsViewModel
-    /// The branch item before the New Tab button; `nil` hides it (no repository).
+    /// The branch item at the strip's trailing edge; `nil` hides it (no repository).
     let branch: BranchAccessory?
 
     @Namespace private var indicatorNamespace
@@ -14,53 +15,59 @@ struct TerminalTabBarView: View {
     var body: some View {
         HStack(spacing: 0) {
             GeometryReader { proxy in
-                let maxWidth = TerminalTabWidth.maximumWidth(
-                    available: proxy.size.width,
-                    count: viewModel.tabs.count
-                )
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 0) {
-                        ForEach(Array(viewModel.tabs.enumerated()), id: \.element.id) { index, tab in
-                            TerminalTabButton(
-                                tab: tab,
-                                isSelected: tab.id == viewModel.selectedTabID,
-                                showsLeadingSeparator: index > 0,
-                                indicatorNamespace: indicatorNamespace
-                            ) {
-                                viewModel.select(id: tab.id)
-                            } onClose: {
-                                viewModel.closeTab(id: tab.id)
-                            }
-                            .frame(minWidth: Layout.terminalTabMinWidth, maxWidth: maxWidth)
-                            .fixedSize(horizontal: true, vertical: false)
-                        }
-                    }
-                    .frame(height: proxy.size.height)
-                    .frame(minWidth: proxy.size.width, alignment: .leading)
-                    .animation(Motion.tabIndicator(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
-                    .background(alignment: .bottom) {
-                        // The strip's bottom hairline under every tab; the active tab's accent line covers it.
-                        Palette.separator.frame(height: Layout.hairlineWidth)
-                    }
-                }
+                tabArea(TerminalTabStripLayout(available: proxy.size.width, count: viewModel.tabs.count))
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
             }
-            trailingControls
-        }
-        .frame(height: Layout.terminalTabBarHeight)
-        .background(Palette.tabStripBackground)
-    }
-
-    /// The fixed controls after the tabs: the branch accessory (if any), then the New Tab button (the only one with a
-    /// leading separator).
-    private var trailingControls: some View {
-        HStack(spacing: 0) {
             if let branch {
                 TerminalBranchAccessoryView(accessory: branch)
             }
-            newTabButton
+        }
+        .frame(height: Layout.terminalTabBarHeight)
+        .background(alignment: .bottom) {
+            // The strip's bottom hairline under the whole strip; the active tab's accent line covers it.
+            Palette.separator.frame(height: Layout.hairlineWidth)
+        }
+        .background(Palette.tabStripBackground)
+    }
+
+    /// The tabs and "+": inline while they fit; otherwise the tabs scroll and "+" stays at the area's trailing edge.
+    private func tabArea(_ layout: TerminalTabStripLayout) -> some View {
+        HStack(spacing: 0) {
+            if layout.tabsOverflow {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    tabRow(maxWidth: layout.tabMaximumWidth)
+                }
+                newTabButton
+            } else {
+                tabRow(maxWidth: layout.tabMaximumWidth)
+                newTabButton
+                Spacer(minLength: 0)
+            }
         }
     }
 
+    private func tabRow(maxWidth: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(viewModel.tabs.enumerated()), id: \.element.id) { index, tab in
+                TerminalTabButton(
+                    tab: tab,
+                    isSelected: tab.id == viewModel.selectedTabID,
+                    showsLeadingSeparator: index > 0,
+                    indicatorNamespace: indicatorNamespace
+                ) {
+                    viewModel.select(id: tab.id)
+                } onClose: {
+                    viewModel.closeTab(id: tab.id)
+                }
+                .frame(minWidth: Layout.terminalTabMinWidth, maxWidth: maxWidth)
+                .fixedSize(horizontal: true, vertical: false)
+            }
+        }
+        .frame(height: Layout.terminalTabBarHeight)
+        .animation(Motion.tabIndicator(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
+    }
+
+    /// The New Tab button, the strip's only control with a leading separator.
     private var newTabButton: some View {
         Button {
             viewModel.newTab()
@@ -75,10 +82,7 @@ struct TerminalTabBarView: View {
         .overlay(alignment: .leading) {
             Palette.separator.frame(width: Layout.hairlineWidth)
         }
-        .overlay(alignment: .bottom) {
-            Palette.separator.frame(height: Layout.hairlineWidth)
-        }
         .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
-        .help(Text("terminal.newTab", tableName: "Terminal"))
+        .help(NewTabHelpText.text())
     }
 }
