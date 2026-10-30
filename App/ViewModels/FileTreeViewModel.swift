@@ -26,6 +26,9 @@ final class FileTreeViewModel {
     @ObservationIgnored private var expanded: Set<DirectoryKey> = []
     /// Incremented per listing of a folder; only the newest listing's result is applied.
     @ObservationIgnored private var generations: [DirectoryKey: Int] = [:]
+    /// Folders whose newest listing has not finished (first listings included). An option or repository change
+    /// lists them again, so a result read with the old option or filtered with the old context is never applied.
+    @ObservationIgnored private var inFlight: [DirectoryKey: URL] = [:]
     @ObservationIgnored private var repository: TreeRepositoryContext?
     @ObservationIgnored private let lister: any DirectoryListing
     @ObservationIgnored private let store: any SettingsStore
@@ -74,30 +77,30 @@ final class FileTreeViewModel {
         rebuildRows()
     }
 
-    /// "Show hidden files": persisted, then every loaded folder is listed again (expansion kept).
+    /// "Show hidden files": persisted, then every loaded or in-flight folder is listed again (expansion kept).
     func setShowHiddenFiles(_ value: Bool) async {
         guard value != showHiddenFiles else { return }
         showHiddenFiles = value
         store.set(value, for: AppSettings.showHiddenFiles)
-        await reloadLoadedFolders()
+        await reloadForChangedOptions()
     }
 
-    /// "Respect .gitignore": persisted, then every loaded folder is listed again (expansion kept).
+    /// "Respect .gitignore": persisted, then every loaded or in-flight folder is listed again (expansion kept).
     func setRespectGitignore(_ value: Bool) async {
         guard value != respectGitignore else { return }
         respectGitignore = value
         store.set(value, for: AppSettings.respectGitignore)
-        await reloadLoadedFolders()
+        await reloadForChangedOptions()
     }
 
     /// The repository context arrived or changed (`nil`: not a repository, or git unavailable). When filtering is
-    /// on, the loaded folders are listed and filtered again.
+    /// on, the loaded and in-flight folders are listed and filtered again.
     func setRepository(_ context: TreeRepositoryContext?) async {
         guard context?.root != repository?.root else { return }
         repository = context
         isGitignoreAvailable = context != nil
         if respectGitignore {
-            await reloadLoadedFolders()
+            await reloadForChangedOptions()
         }
     }
 
@@ -116,6 +119,13 @@ final class FileTreeViewModel {
         await reload(loaded.values.map(\.url))
     }
 
+    /// Lists again every loaded folder and every folder whose listing is in flight; the newer listing wins.
+    private func reloadForChangedOptions() async {
+        var folders = loaded.mapValues(\.url)
+        folders.merge(inFlight) { loadedURL, _ in loadedURL }
+        await reload(Array(folders.values))
+    }
+
     private func reload(_ urls: [URL]) async {
         await withTaskGroup(of: Void.self) { group in
             for url in urls {
@@ -128,6 +138,12 @@ final class FileTreeViewModel {
         let key = DirectoryKey(directory)
         let generation = (generations[key] ?? 0) + 1
         generations[key] = generation
+        inFlight[key] = directory
+        defer {
+            if generations[key] == generation {
+                inFlight[key] = nil
+            }
+        }
         let started = ContinuousClock.now
         let options = ListingOptions(includeHidden: showHiddenFiles)
         do throws(FileSystemError) {
