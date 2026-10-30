@@ -9,6 +9,7 @@ struct FindResultsList: View {
     let icons: FileIconStore
     @State private var selectedLine: FindLineID?
     @Environment(\.palette) private var palette
+    @Environment(\.sidebarTypography) private var typography
 
     var body: some View {
         ScrollView {
@@ -26,10 +27,10 @@ struct FindResultsList: View {
                     }
                     if group.isCapped {
                         Text(verbatim: SearchText.cappedFileNotice(count: group.matches.count))
-                            .font(Typography.callout)
+                            .font(typography.secondary)
                             .foregroundStyle(palette.secondaryLabel)
                             .padding(.leading, Layout.spacingLarge + Layout.findResultIndent)
-                            .frame(height: Layout.findResultRowHeight)
+                            .frame(height: typography.findResultRowHeight)
                     }
                 }
             }

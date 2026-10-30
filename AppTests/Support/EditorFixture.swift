@@ -15,9 +15,16 @@ struct EditorFixture {
     let errors = WorkspaceErrorReporter()
     let store = FakeSettingsStore()
     let editor: EditorViewModel
+    /// The shared code font settings the editor reads its font from (over `store`).
+    let appearance: AppearanceSettingsViewModel
 
-    init() {
-        editor = EditorViewModel(service: service, settings: store, errors: errors, logger: WorkspaceFixture.logger)
+    init(appearance: AppearanceSettingsViewModel? = nil) {
+        let appearance = appearance
+            ?? AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        self.appearance = appearance
+        editor = EditorViewModel(
+            service: service, settings: store, appearance: appearance, errors: errors, logger: WorkspaceFixture.logger
+        )
     }
 
     /// Opens `file` holding `text` (fingerprint size 1) and returns its document.

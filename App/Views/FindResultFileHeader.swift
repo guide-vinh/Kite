@@ -6,6 +6,7 @@ struct FindResultFileHeader: View {
     let group: FindResultGroup
     let icons: FileIconStore
     @Environment(\.palette) private var palette
+    @Environment(\.sidebarTypography) private var typography
 
     var body: some View {
         HStack(spacing: Layout.rowInnerSpacing) {
@@ -13,13 +14,13 @@ struct FindResultFileHeader: View {
                 source: .icon(FileIconSource.fileType(ofName: group.name)), size: Layout.mediumIconSize, store: icons
             )
             Text(verbatim: group.name)
-                .font(Typography.body.weight(.medium))
+                .font(typography.body.weight(.medium))
                 .foregroundStyle(palette.label)
                 .lineLimit(1)
                 .layoutPriority(1)
             if !group.folder.isEmpty {
                 Text(verbatim: group.folder)
-                    .font(Typography.callout)
+                    .font(typography.secondary)
                     .foregroundStyle(palette.secondaryLabel)
                     .lineLimit(1)
                     .truncationMode(.head)
@@ -30,7 +31,7 @@ struct FindResultFileHeader: View {
                 .foregroundStyle(palette.secondaryLabel)
         }
         .padding(.horizontal, Layout.spacingLarge)
-        .frame(height: Layout.findFileRowHeight)
+        .frame(height: typography.findFileRowHeight)
         .help(Text(verbatim: group.relativePath))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: SearchText.fileLabel(path: group.relativePath, count: group.matches.count)))

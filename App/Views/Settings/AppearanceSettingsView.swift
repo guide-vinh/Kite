@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Settings > Appearance: System / Light / Dark for the whole app, and the theme as a grid of preview cards.
+/// Settings > Appearance: System / Light / Dark for the whole app, the theme as a grid of preview cards, the editor
+/// font size (the terminal's is in Settings > Terminal) and the sidebar text size (Small / Medium / Large).
 struct AppearanceSettingsView: View {
     @Bindable var appearance: AppearanceSettingsViewModel
+    @Environment(\.locale) private var locale
 
     var body: some View {
         SettingsPane {
@@ -22,8 +24,49 @@ struct AppearanceSettingsView: View {
                     // name, so "Theme" is aligned with the top of the first row instead.
                     .alignmentGuide(.firstTextBaseline) { $0[.top] + Layout.themeGridLabelBaselineOffset }
             } label: {
+                // Never wrapped: the longer labels below (Vietnamese) widen the label column, and the grid has a fixed
+                // width, so the window grows to fit instead.
                 Text("settings.appearance.theme", tableName: "Settings")
+                    .fixedSize()
             }
+            .padding(.bottom, Layout.settingsSectionSpacing)
+            editorSizeControl
+            sidebarSizePicker
         }
+    }
+
+    private var editorSizeControl: some View {
+        let size = appearance.editorFontSizeText(locale: locale)
+        let value = Text("settings.terminal.size.value \(size)", tableName: "Settings")
+        return LabeledContent {
+            HStack(spacing: Layout.spacingMedium) {
+                value
+                    .monospacedDigit()
+                Stepper(
+                    value: $appearance.editorFontSize,
+                    in: Limits.codeFontSizeRange,
+                    step: Limits.fontSizeStepperStep
+                ) {
+                    Text("settings.appearance.editorSize", tableName: "Settings")
+                }
+                .labelsHidden()
+                .accessibilityLabel(Text("settings.appearance.editorSize", tableName: "Settings"))
+                .accessibilityValue(value)
+            }
+        } label: {
+            Text("settings.appearance.editorSize", tableName: "Settings")
+        }
+    }
+
+    private var sidebarSizePicker: some View {
+        Picker(selection: $appearance.sidebarTextSize) {
+            ForEach(SidebarTextSize.allCases, id: \.self) { size in
+                Text(size.titleKey, tableName: "Settings").tag(size)
+            }
+        } label: {
+            Text("settings.appearance.sidebarSize", tableName: "Settings")
+        }
+        .pickerStyle(.segmented)
+        .fixedSize()
     }
 }

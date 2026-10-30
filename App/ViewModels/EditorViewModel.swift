@@ -23,14 +23,24 @@ final class EditorViewModel {
     @ObservationIgnored let errors: WorkspaceErrorReporter
     @ObservationIgnored let logger: Logger
     @ObservationIgnored private let settings: any SettingsStore
+    /// The shared code font settings (observed by the view that builds the configuration, so a size change made in
+    /// any window re-renders every open editor).
+    @ObservationIgnored private let appearance: AppearanceSettingsViewModel
     /// Incremented per `open(_:)`, so a slow load for an older selection never overwrites a newer one.
     @ObservationIgnored private var generation = 0
     /// A disk check was requested while a save was writing; it runs once the save has stored its fingerprint.
     @ObservationIgnored var needsDiskCheck = false
 
-    init(service: any TextFileServicing, settings: any SettingsStore, errors: WorkspaceErrorReporter, logger: Logger) {
+    init(
+        service: any TextFileServicing,
+        settings: any SettingsStore,
+        appearance: AppearanceSettingsViewModel,
+        errors: WorkspaceErrorReporter,
+        logger: Logger
+    ) {
         self.service = service
         self.settings = settings
+        self.appearance = appearance
         self.errors = errors
         self.logger = logger
     }
@@ -106,12 +116,13 @@ final class EditorViewModel {
         return saved
     }
 
-    /// The editor configuration for `document`: font (the terminal font settings), tab width and wrapping from
-    /// Settings, editability and highlighting from the document, colors from `palette`.
+    /// The editor configuration for `document`: font family (the terminal's) and editor size from the shared,
+    /// observable `AppearanceSettingsViewModel` (live in every window), tab width and wrapping from Settings,
+    /// editability and highlighting from the document, colors from `palette`.
     func configuration(for document: EditorDocument, palette: SyntaxPalette) -> EditorConfiguration {
         EditorConfiguration(
-            fontName: settings.value(for: AppSettings.terminalFontName),
-            fontSize: settings.value(for: AppSettings.terminalFontSize),
+            fontName: appearance.terminalFontName,
+            fontSize: appearance.editorFontSize,
             tabWidth: settings.value(for: AppSettings.editorTabWidth),
             wrapsLines: settings.value(for: AppSettings.editorWrapsLines),
             isEditable: !document.isReadOnly,

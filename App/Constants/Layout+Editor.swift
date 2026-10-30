@@ -2,6 +2,9 @@ import SwiftUI
 
 /// Sizes of the editor pane in the main area (dirty dot, Get Info popover, tab strip) and its defaults.
 extension Layout {
+    /// Editor font size used when nothing is stored for the editor or the terminal (equals
+    /// `terminalDefaultFontSize`, so the two code fonts start out alike); View > Actual Size returns to it.
+    static let editorDefaultFontSize: Double = 12.5
     /// Columns per tab stop when Settings hold no value (`AppSettings.editorTabWidth`).
     static let editorDefaultTabWidth = 4
     /// Diameter of the unsaved-changes dot in an editor tab.

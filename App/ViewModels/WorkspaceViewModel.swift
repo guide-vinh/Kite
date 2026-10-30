@@ -76,7 +76,8 @@ final class WorkspaceViewModel {
         unsavedChanges = UnsavedChangesPrompter()
         editorTabs = EditorTabsViewModel(
             project: project.url, service: services.textFiles, settings: services.settings,
-            detail: detail, prompter: unsavedChanges, errors: errors, logger: services.logger
+            appearance: terminal.appearance, detail: detail, prompter: unsavedChanges, errors: errors,
+            logger: services.logger
         )
         icons = FileIconStore(provider: services.fileIcons)
         actions = FileTreeActionsViewModel(

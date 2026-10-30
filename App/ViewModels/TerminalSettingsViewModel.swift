@@ -54,13 +54,12 @@ final class TerminalSettingsViewModel {
 
     /// The range of the size stepper.
     var fontSizeRange: ClosedRange<Double> {
-        Limits.minTerminalFontSize ... Limits.maxTerminalFontSize
+        Limits.codeFontSizeRange
     }
 
     /// The size as shown next to the stepper: at most one decimal, in `locale` (e.g. "12.5", "12,5", "13").
     func fontSizeText(locale: Locale) -> String {
-        let digits = 0 ... Limits.terminalFontSizeFractionDigits
-        return fontSize.formatted(.number.precision(.fractionLength(digits)).locale(locale))
+        FontSizeText.text(fontSize, locale: locale)
     }
 
     /// The theme whose terminal colours the preview (and every terminal) uses.

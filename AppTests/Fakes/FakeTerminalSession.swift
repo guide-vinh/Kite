@@ -24,6 +24,8 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored private(set) var appliedFonts: [AppliedFont] = []
     /// Also called by `apply(theme:)` (snapshots forward it to a real terminal view).
     @ObservationIgnored var onApplyTheme: ((TerminalTheme) -> Void)?
+    /// Also called by `apply(fontName:size:)` (snapshots forward it to a real terminal view).
+    @ObservationIgnored var onApplyFont: ((String, Double) -> Void)?
     /// What `foregroundActivity()` reports (scripted by the test).
     @ObservationIgnored var foregroundActivityResult: TerminalForegroundActivity = .idle
     /// How often `foregroundActivity()` was asked.
@@ -59,6 +61,7 @@ final class FakeTerminalSession: TerminalSession {
 
     func apply(fontName: String, size: Double) {
         appliedFonts.append(AppliedFont(name: fontName, size: size))
+        onApplyFont?(fontName, size)
     }
 
     /// Ends the "shell" as the real session would: sets `exitStatus`, then calls `onExit` once.

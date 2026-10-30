@@ -64,18 +64,18 @@ struct AppearanceSettingsViewModelTests {
     @Test func fontSizeIsClampedWhenSetAndWhenRead() {
         let store = FakeSettingsStore()
         let model = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
-        model.terminalFontSize = Limits.maxTerminalFontSize + 10
-        #expect(model.terminalFontSize == Limits.maxTerminalFontSize)
-        #expect(store.value(for: AppSettings.terminalFontSize) == Limits.maxTerminalFontSize)
-        model.terminalFontSize = Limits.minTerminalFontSize - 1
-        #expect(model.terminalFontSize == Limits.minTerminalFontSize)
-        #expect(store.value(for: AppSettings.terminalFontSize) == Limits.minTerminalFontSize)
+        model.terminalFontSize = Limits.maxCodeFontSize + 10
+        #expect(model.terminalFontSize == Limits.maxCodeFontSize)
+        #expect(store.value(for: AppSettings.terminalFontSize) == Limits.maxCodeFontSize)
+        model.terminalFontSize = Limits.minCodeFontSize - 1
+        #expect(model.terminalFontSize == Limits.minCodeFontSize)
+        #expect(store.value(for: AppSettings.terminalFontSize) == Limits.minCodeFontSize)
 
-        store.set(Limits.maxTerminalFontSize * 4, for: AppSettings.terminalFontSize)
+        store.set(Limits.maxCodeFontSize * 4, for: AppSettings.terminalFontSize)
         let reopened = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
-        #expect(reopened.terminalFontSize == Limits.maxTerminalFontSize)
-        #expect(Limits.minTerminalFontSize < AppSettings.terminalFontSize.defaultValue)
-        #expect(AppSettings.terminalFontSize.defaultValue < Limits.maxTerminalFontSize)
+        #expect(reopened.terminalFontSize == Limits.maxCodeFontSize)
+        #expect(Limits.minCodeFontSize < AppSettings.terminalFontSize.defaultValue)
+        #expect(AppSettings.terminalFontSize.defaultValue < Limits.maxCodeFontSize)
     }
 
     @Test func effectiveTerminalThemeMatchesTheAppThemeOrTheChosenOne() {

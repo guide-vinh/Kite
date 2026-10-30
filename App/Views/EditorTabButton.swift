@@ -22,6 +22,7 @@ struct EditorTabButton: View {
     @State private var isHovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
+    @Environment(\.sidebarTypography) private var typography
 
     var body: some View {
         HStack(spacing: Layout.spacingMedium) {
@@ -65,7 +66,7 @@ struct EditorTabButton: View {
 
     private var title: some View {
         Text(verbatim: tab.fileName)
-            .font(tab.isPreview ? Typography.editorPreviewTabTitle : Typography.callout)
+            .font(tab.isPreview ? typography.previewTabTitle : typography.secondary)
             .foregroundStyle(isActive ? palette.label : palette.secondaryLabel)
             .lineLimit(1)
             .truncationMode(.middle)

@@ -1223,7 +1223,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** When the terminal font family or size changes in Settings, Kite shall apply the new font to every
   open terminal session of every window at once, and new tabs shall start with it. A font that is not installed
   falls back to the monospaced system font at the chosen size. The size is clamped to
-  `Limits.minTerminalFontSize` (8) … `Limits.maxTerminalFontSize` (36).
+  `Limits.minCodeFontSize` (8) … `Limits.maxCodeFontSize` (36).
 - **Rationale:** Supervisor charter step 13 (themes + Settings window): every change applies live, without reopening.
 - **Acceptance:** (1) One change reaches the sessions of two windows. (2) An unchanged font is not re-applied.
   (3) `apply(fontName:size:)` changes the view's font and keeps the symbol cascade. (4) An unknown name falls back.
@@ -1349,6 +1349,8 @@ written only through `AppSettings`.
 | FR-SET-12 | the app theme | `appearance.theme` | `ThemeID` | `.kiteSky` | `ThemeSettingsTests.swift::keysAndDefaults`, `::roundTripsEveryAppTheme`, `::unknownStoredValuesDecodeToTheDefaults` |
 | FR-SET-13 | the app-wide appearance (System / Light / Dark) | `appearance.mode` | `AppearancePreference` | `.system` | `ThemeSettingsTests.swift::keysAndDefaults`, `::roundTripsEveryAppearance`, `::unknownStoredValuesDecodeToTheDefaults` |
 | FR-SET-14 | the terminal theme: "Match app theme" or a theme, stored as one string | `terminal.theme` | `TerminalThemeChoice` | `.matchAppTheme` | `ThemeSettingsTests.swift::roundTripsEveryTerminalThemeChoice`, `::storedEncodingIsAPlainString`, `::unknownStoredValuesDecodeToTheDefaults`, `::malformedStoredValuesDecodeToTheDefaults` |
+| FR-SET-19 | the editor font size (pt); `nil` = not edited yet, the editor then uses the stored terminal size (migration: no visible change for an existing user); the first edit (Settings stepper, View > Bigger / Smaller / Actual Size) stores a value, clamped to `Limits.minCodeFontSize` … `maxCodeFontSize` | `editor.fontSize` | `Double?` | `nil` (Actual Size: `Layout.editorDefaultFontSize` = 12.5) | `AppearanceFontSizeSettingsTests.swift::defaults`, `::editorAndSidebarSizesRoundTrip`, `::editorSizeFollowsTheStoredTerminalSizeUntilFirstEdited`, `::storedOutOfRangeSizesAreClamped` |
+| FR-SET-20 | the sidebar text size (Small / Medium / Large) | `appearance.sidebarTextSize` | `SidebarTextSize` | `.medium` | `AppearanceFontSizeSettingsTests.swift::defaults`, `::editorAndSidebarSizesRoundTrip` |
 
 Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
 terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu
@@ -1400,6 +1402,8 @@ also sets). The pane sizes are still set by dragging only.
 - **Acceptance:** (1) Arrow movement is correct at every edge. (2) The card labels are localized EN + VI. (3) The card
   ring and check mark pass the contrast guard. (4) The cards render in light, dark and Vietnamese without clipping.
   (5) Keyboard and VoiceOver work in the running app (manual).
+- **Step 22:** the tab also has the "Editor font size" stepper (FR-VIEW-01, `editor.fontSize`) and the "Sidebar text
+  size" picker (FR-VIEW-03, `appearance.sidebarTextSize`).
 - **Source:** `App/Views/Settings/AppearanceSettingsView.swift`, `ThemeGridView.swift`, `ThemePreviewCard.swift`,
   `ThemeThumbnailView.swift`, `App/Models/ThemeGridNavigation.swift`.
 - **Verification hint:** `ThemeGridNavigationTests.swift::horizontalMovesStayInTheRow`,
@@ -1411,7 +1415,7 @@ also sets). The pane sizes are still set by dragging only.
 - **Statement:** The Terminal tab shall have a theme picker ("Match app theme", then the six themes;
   `terminal.theme`), a font picker ("System monospaced" = `nil`, then the installed monospaced families from an
   injected `MonospacedFontListing`; a stored font that is not listed stays selectable; `terminal.fontName`), a size
-  stepper in steps of `Limits.terminalFontSizeStep` within the size limits with the value shown in the user's locale
+  stepper in steps of `Limits.fontSizeStepperStep` within the size limits with the value shown in the user's locale
   (`terminal.fontSize`), and a live preview of sample shell output drawn in the chosen font and the effective terminal
   theme's colours (no shell runs).
 - **Rationale:** Brief 13 Round C item 2.
@@ -1426,6 +1430,65 @@ also sets). The pane sizes are still set by dragging only.
   `::matchAppThemeFollowsTheAppThemeAndASpecificThemeWins`;
   `TerminalPreviewSampleTests.swift::everyPreviewColourReadsOnTheTerminalBackground`; render
   `SettingsSnapshotTests.swift::terminalTab`. The real `FontManagerMonospacedFontLister` has no test (machine fonts).
+
+---
+
+## VIEW — Text size
+
+Source: `docs/DECISIONS.md` 2026-10-30 "Scope added by the user: adjustable font size"; brief
+`docs/slp/briefs/22-font-size.md`; ADR `docs/decisions/0028-adjustable-font-size.md`.
+
+### FR-VIEW-01 · Bigger, Smaller, Actual Size for the code font
+- **Statement:** The View menu shall have Bigger (⌘+, and ⌘= without Shift), Smaller (⌘−) and Actual Size (⌘0). Bigger
+  and Smaller shall move the editor and the terminal font size together by `Limits.codeFontZoomStep` (1 pt), each
+  clamped to `Limits.minCodeFontSize` (8) … `maxCodeFontSize` (36); when a whole step would take either size past its
+  limit both move by the smaller amount that lands it on the limit, so a difference between the two sizes is always
+  kept. Bigger shall be disabled while either size is at the max, Smaller while either is at the min, Actual Size while
+  both are at their defaults (`Layout.editorDefaultFontSize`, `Layout.terminalDefaultFontSize`); Actual Size returns
+  each to its own default. Settings shall keep separate Editor (Appearance tab) and Terminal (Terminal tab) size
+  steppers; the font family is unchanged (the editor uses the terminal family). The keys shall not conflict with any
+  other item (⌘0 included) and shall not be swallowed by the terminal.
+- **Rationale:** User scope (charter 1 and 2): readable code without a font family change.
+- **Acceptance:** (1) Step, clamp, partial step, kept difference, Actual Size and enablement are table-tested.
+  (2) Exactly one menu item per key in the real main menu; ⌘= reaches the hidden alias through
+  `NSApp.mainMenu.performKeyEquivalent`, ⌘+ (Shift-=) reaches Bigger. (3) The terminal view declines ⌘+, ⌘=, ⌘−, ⌘0
+  in both keyboard modes. (4) The sizes persist (FR-SET-09, FR-SET-19).
+- **Source:** `App/Models/CodeFontZoom.swift`, `CodeFontSizes.swift`, `App/ViewModels/AppearanceSettingsViewModel+CodeFontZoom.swift`,
+  `App/Commands/ViewCommands.swift`, `CodeFontBiggerAlias.swift`, `App/KiteAppDelegate.swift`, `App/Shortcuts/ShortcutRegistry.swift`.
+- **Verification hint:** `CodeFontZoomTests.swift`; `AppearanceFontSizeSettingsTests.swift::biggerSmallerAndActualSizeMoveBothSizesAndPersist`,
+  `::menuEnablementAtTheLimitsAndTheDefaults`; `ViewMenuTests.swift`; `TerminalZoomKeyEquivalentTests.swift`.
+
+### FR-VIEW-02 · Size changes apply live to every editor and terminal
+- **Statement:** A code font size change shall reach every open editor and terminal session of every window at once.
+  In the terminal the grid shall reflow and the pty window size shall be updated (`TIOCSWINSZ`, so the shell gets
+  SIGWINCH). In the editor the line height and gutter width shall follow the new font and the line at the top of the
+  viewport shall stay at the top.
+- **Rationale:** Charter 1.
+- **Acceptance:** (1) Two terminal panels over one settings model both receive the new size. (2) Two editors'
+  configurations both report it, and building a configuration observes the size. (3) `TIOCGWINSZ` after a font change
+  equals the terminal's new cols/rows (fewer for a bigger font). (4) The top visible line is kept across a font change
+  on a 5000-line document, and the gutter widens.
+- **Source:** `App/ViewModels/EditorViewModel.swift` (`configuration` reads the shared model),
+  `App/ViewModels/TerminalAppearanceSync.swift`, `Packages/EditorKit/Sources/EditorKit/EditorController+TopLine.swift`,
+  `Packages/TerminalKit/Sources/TerminalKit/SwiftTermSession.swift` (`apply(fontName:size:)`).
+- **Verification hint:** `CodeFontLivePropagationTests.swift`; `SwiftTermFontResizeTests.swift`;
+  `EditorFontChangeTests.swift`. Renders: `FontSizeSnapshotTests.swift::editorAndTerminalAtTheMinimumSize`, `::…MaximumSize`.
+
+### FR-VIEW-03 · Sidebar text size
+- **Statement:** Settings > Appearance shall offer a sidebar text size of Small, Medium or Large (EN + VI). It shall
+  scale, through named `SidebarTypography` tokens in the SwiftUI environment, the fonts and row heights of the file tree,
+  the Changes list, the Find in Files results and the editor and terminal tab labels. Medium shall be the original look
+  exactly. Every theme shall still pass the contrast guard, and at Large the Vietnamese labels shall not be clipped in
+  the smallest window with the sidebar at its minimum width.
+- **Rationale:** Charter 2 and 3.
+- **Acceptance:** (1) Medium equals the original fonts and 24 / 28 / 22 / 26 pt rows; sizes grow Small → Large.
+  (2) Measured Large widths of the Vietnamese labels plus their rows' fixed parts fit the measured sidebar row width.
+  (3) Contrast guard unchanged and passing. (4) Renders at Small and Large.
+- **Source:** `App/Constants/SidebarTypography.swift`, `App/Theme/EnvironmentValues+SidebarTypography.swift`,
+  `App/Theme/AppThemeModifier.swift`, the row and tab views.
+- **Verification hint:** `SidebarLargeTextLayoutTests.swift`; `UIContrastGuardTests.swift`; renders
+  `FontSizeSnapshotTests.swift::workspaceAtSmallSidebarText`, `::workspaceAtLargeSidebarText`,
+  `::largeSidebarTextAtTheMinimumWindowInVietnamese`, `::settingsAppearanceTab`.
 
 ---
 

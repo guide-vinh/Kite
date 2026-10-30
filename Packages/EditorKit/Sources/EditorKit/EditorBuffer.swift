@@ -101,6 +101,13 @@ public final class EditorBuffer {
         storage.setAttributes(attributes, range: NSRange(location: 0, length: storage.length))
     }
 
+    /// Changes only the text color of the whole text (a palette change that keeps the font): unlike
+    /// `applyBaseAttributes`, it does not touch the font or paragraph style.
+    func applyBaseForeground(_ color: NSColor) {
+        baseAttributes[.foregroundColor] = color
+        storage.addAttribute(.foregroundColor, value: color, range: NSRange(location: 0, length: storage.length))
+    }
+
     private var attachedTextViews: [NSTextView] {
         storage.layoutManagers.compactMap(\.firstTextView)
     }

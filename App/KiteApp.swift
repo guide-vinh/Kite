@@ -25,6 +25,7 @@ struct KiteApp: App {
             EditorTabCommands()
             FileCommands()
             SearchCommands()
+            ViewCommands(appearance: environment.appearanceSettings)
         }
 
         WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self) { $url in
@@ -45,10 +46,14 @@ struct KiteApp: App {
     }
 
     /// Every window records the first-window launch time (recorded once) and resolves the login-shell environment
-    /// (single-flight: the shell runs once per app run).
+    /// (single-flight: the shell runs once per app run). The app delegate gets the termination guard and the ⌘= alias
+    /// of View > Bigger once.
     private func startEnvironment() async {
         environment.launchTimer.recordFirstWindow()
         appDelegate.terminationGuard = environment.terminationGuard
+        if appDelegate.codeFontBiggerAlias == nil {
+            appDelegate.codeFontBiggerAlias = CodeFontBiggerAlias(appearance: environment.appearanceSettings)
+        }
         await environment.start()
     }
 }

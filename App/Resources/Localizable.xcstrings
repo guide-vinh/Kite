@@ -103,6 +103,57 @@
         }
       }
     },
+    "menu.view.actualSize" : {
+      "comment" : "View menu item: returns the editor and terminal font to their default sizes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual Size"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kích thước thực"
+          }
+        }
+      }
+    },
+    "menu.view.bigger" : {
+      "comment" : "View menu item: makes the editor and terminal font one step larger.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bigger"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lớn hơn"
+          }
+        }
+      }
+    },
+    "menu.view.smaller" : {
+      "comment" : "View menu item: makes the editor and terminal font one step smaller.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhỏ hơn"
+          }
+        }
+      }
+    },
     "panel.openFolder.message" : {
       "comment" : "Message shown at the top of the folder picker panel.",
       "localizations" : {

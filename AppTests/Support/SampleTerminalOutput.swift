@@ -7,7 +7,7 @@ import TerminalKit
 
 /// Snapshot-only: tabs whose views are REAL SwiftTerm views (from `SwiftTermSessionProvider`, never started, so no
 /// shell runs) wrapped in `FakeTerminalSession`s. Themes reach the real view through `apply(theme:)` (from the
-/// tab's configuration and on appearance change); sample ANSI
+/// tab's configuration and on appearance change), fonts through `apply(fontName:size:)`; sample ANSI
 /// output is fed through SwiftTerm's public `feed(text:)` once the views are sized in the window.
 @MainActor
 final class SampleTerminalOutput {
@@ -22,6 +22,7 @@ final class SampleTerminalOutput {
             realSessions.append(real)
             let fake = FakeTerminalSession(title: title, view: real.view)
             fake.onApplyTheme = { theme in real.apply(theme: theme) }
+            fake.onApplyFont = { name, size in real.apply(fontName: name, size: size) }
             fakes.append(fake)
             return fake
         }
