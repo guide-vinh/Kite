@@ -19,7 +19,7 @@ struct EditorLocalizationTests {
     @Test func everyEnglishKeyExistsInVietnameseWithText() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        #expect(english.count == 19)
+        #expect(english.count == 22) // 19 + Find Next, Find Previous, Use Selection for Find (brief 16).
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }

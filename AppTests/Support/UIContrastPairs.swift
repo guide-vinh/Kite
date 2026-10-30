@@ -202,18 +202,22 @@ enum UIContrastPairs {
         ]
     }
 
+    /// The tree's folder glyph as drawn: `FileIconView`'s placeholder `folder` symbol in `palette.secondaryLabel`
+    /// until the real (multicolour) system folder icon is loaded. Not the system `controlAccentColor`, which does not
+    /// follow the theme.
+    static let folderGlyphName = "Folder glyph (placeholder symbol, SecondaryLabel on sidebar)"
+    /// The active terminal tab's 2 pt line as drawn: `palette.accent`, the theme's `AccentColor` asset.
+    static let activeTabIndicatorName = "Active tab indicator (theme AccentColor on tab strip)"
+
     static var glyphPairs: [ContrastPair] {
         [
-            pair("Folder glyph (accent on sidebar)", WCAGContrast.nonText) {
-                try (Surface.system(.controlAccentColor, $0), [Surface.sidebar($0)])
+            pair(folderGlyphName, WCAGContrast.nonText) {
+                try (Surface.asset(.secondaryLabel, $0), [Surface.sidebar($0)])
             },
-            pair("Folder symbol (Kite AccentColor asset on sidebar)", WCAGContrast.nonText) {
+            pair("Theme AccentColor on sidebar (accent-tinted glyphs and controls)", WCAGContrast.nonText) {
                 try (Surface.asset(.accentColor, $0), [Surface.sidebar($0)])
             },
-            pair("Active tab indicator (accent on tab strip)", WCAGContrast.nonText) {
-                try (Surface.system(.controlAccentColor, $0), [Surface.tabStrip($0)])
-            },
-            pair("Active tab indicator (Kite AccentColor asset on tab strip)", WCAGContrast.nonText) {
+            pair(activeTabIndicatorName, WCAGContrast.nonText) {
                 try (Surface.asset(.accentColor, $0), [Surface.tabStrip($0)])
             },
             pair("Running-tab dot (on tab strip)", WCAGContrast.nonText) {

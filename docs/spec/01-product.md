@@ -5,8 +5,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md).
 ## Vision
 
 Kite (a working name) is a **lightweight, native macOS IDE optimized for working with Claude Code**. It has a file
-tree, a fast terminal, a git review panel and, in later phases, a light code viewer and editor. It stays small and
-fast. It is not a full IDE (source: `CLAUDE.md §1`).
+tree, a fast terminal, a git review panel and a light code viewer and editor (added to the scope by the user on
+2026-10-30, see Non-goals). It stays small and fast. It is not a full IDE (source: `CLAUDE.md §1`).
 
 ## Target users
 
@@ -27,8 +27,14 @@ like their own login shell, and the git changes, all in one small native window,
 
 **Never (product non-goals, `CLAUDE.md §1`):** LSP, refactoring, a debugger, a plugin system, indexing.
 
-**Not in Phase 1 (`PROMPT-phase1.md` "Scope — OUT"):** an editor, a diff view, staging and commit, search, Claude
-Code IDE integration, a settings UI beyond what Phase 1 needs, themes.
+**Not in Phase 1 (`PROMPT-phase1.md` "Scope — OUT", minus the user's additions below):** a diff view, staging and
+commit, search, Claude Code IDE integration.
+
+**Scope additions after `PROMPT-phase1.md` (user decisions):** app themes with a Settings window (ADR
+[0024](../decisions/0024-themes-as-namespaced-asset-colors.md), `docs/DECISIONS.md` 2026-10-30 "Themes: scope
+added; user decisions") and the code viewer/editor in `EditorKit` (ADR
+[0025](../decisions/0025-text-file-service.md), `docs/DECISIONS.md` 2026-10-30 "Scope added by the user: tree
+context menu and code editor") are in scope.
 
 ## Glossary
 
@@ -85,17 +91,18 @@ measurements, `make perf`, final report) has not been done.
 
 ## Roadmap: candidates only, NOT committed
 
-The items below come from the Phase 1 "Scope — OUT" list and `CLAUDE.md §1–2`. They are **candidates**. None of them
-is scheduled or approved, and none of them is part of this spec's requirements. Any of them needs its own phase
+The items below come from the Phase 1 "Scope — OUT" list and `CLAUDE.md §1–2`. They are **candidates**. Except the
+rows marked **In scope now** (user scope additions), none of them is scheduled or approved, and none of them is
+part of this spec's requirements. Any of them needs its own phase
 prompt and a Supervisor decision.
 
 | Candidate | Notes from the existing docs |
 |---|---|
-| Code viewer / editor | Planned as the package `EditorKit` ("later phase", `CLAUDE.md §2`). `CLAUDE.md §7` already asks that files larger than `Limits.maxEditableFileSize` open read-only with a notice. |
+| Code viewer / editor | **In scope now** (user scope addition after `PROMPT-phase1.md`): `EditorKit`, ADR [0025](../decisions/0025-text-file-service.md), `docs/DECISIONS.md` 2026-10-30 "Scope added by the user" and "Step 15". Files larger than `Limits.maxEditableFileSize` open read-only with a notice (`CLAUDE.md §7`). |
 | Diff view | Out of scope for Phase 1. |
 | Staging and commit | Out of scope for Phase 1. `CLAUDE.md §5` rules apply: destructive operations only from an explicit user action with a confirmation dialog. |
 | Search | Out of scope for Phase 1. Indexing is a permanent non-goal (`CLAUDE.md §1`). |
 | Claude Code integration | "Claude Code IDE integration" is out of scope for Phase 1. |
-| Themes | Out of scope for Phase 1. Colours stay semantic system colours. |
-| Settings UI | Only "what is needed" in Phase 1. The terminal font keys exist but have no UI. |
+| Themes | **In scope now** (user scope addition after `PROMPT-phase1.md`): six themes and a Settings window, ADR [0024](../decisions/0024-themes-as-namespaced-asset-colors.md), `docs/DECISIONS.md` 2026-10-30 "Themes: scope added; user decisions". |
+| Settings UI | **In scope now** with the themes addition: a Settings window with General, Appearance and Terminal tabs (ADR [0024](../decisions/0024-themes-as-namespaced-asset-colors.md)). Anything beyond those tabs is still a candidate. |
 | OSC 52 clipboard-write opt-in | Possible later Settings opt-in (`docs/DECISIONS.md` 2026-10-29 "Step 6 TerminalKit accepted"). |

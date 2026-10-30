@@ -25,6 +25,14 @@ enum ShortcutRegistry {
         case .find:
             // ⌘F, the system Find shortcut. SwiftUI's Edit menu has no Find item, so `EditorCommands` adds one.
             Shortcut(key: "f", modifiers: [.command])
+        case .findNext:
+            // ⌘G, ⇧⌘G and ⌘E: the system Find Next / Find Previous / Use Selection for Find shortcuts, which
+            // SwiftUI's Edit menu does not provide either (`EditorCommands` adds them next to Find…).
+            Shortcut(key: "g", modifiers: [.command])
+        case .findPrevious:
+            Shortcut(key: "g", modifiers: [.command, .shift])
+        case .useSelectionForFind:
+            Shortcut(key: "e", modifiers: [.command])
         }
     }
 }

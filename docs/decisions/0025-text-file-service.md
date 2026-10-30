@@ -33,7 +33,12 @@
 - All disk services live in one kit with shared test helpers; EditorKit stays UI/text processing and is testable
   without a file system.
 ### Negative
-- The atomic `rename(2)` gives the file a new inode and drops extended attributes and ACLs of the original file.
+- The atomic `rename(2)` gives the file a new inode.
+- (step 16, 2026-10-30) Extended attributes and the ACL are no longer dropped: before `rename(2)` the save copies them
+  onto the temp file with `copyfile(3)` (`COPYFILE_XATTR | COPYFILE_ACL`). If the volume does not support them
+  (`ENOTSUP`/`EOPNOTSUPP`, e.g. exFAT, FAT, some SMB shares) the save continues without them (such a volume could not
+  hold them, so nothing is lost; logged at `.debug` without the path). Any other copy error fails the save with a
+  typed `TextFileError`, the temp file is removed and the original is untouched.
 ### Follow-ups
 - Round C wires `FileManagerTextFileService` in `AppEnvironment` with `TextFileLimits` from App `Limits`.
 

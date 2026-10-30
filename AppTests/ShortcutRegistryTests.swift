@@ -49,6 +49,17 @@ struct ShortcutRegistryTests {
         #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == commandF } == [.find])
     }
 
+    /// Find Next ⌘G, Find Previous ⇧⌘G and Use Selection for Find ⌘E, each used by exactly one action.
+    @Test(arguments: [
+        (ShortcutAction.findNext, Shortcut(key: "g", modifiers: [.command])),
+        (ShortcutAction.findPrevious, Shortcut(key: "g", modifiers: [.command, .shift])),
+        (ShortcutAction.useSelectionForFind, Shortcut(key: "e", modifiers: [.command])),
+    ])
+    func findShortcutsAreTheSystemOnesAndUnique(action: ShortcutAction, expected: Shortcut) {
+        #expect(ShortcutRegistry.shortcut(for: action) == expected)
+        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == expected } == [action])
+    }
+
     @Test func convertsToSwiftUIKeyboardShortcut() {
         let shortcut = ShortcutRegistry.shortcut(for: .openFolder).keyboardShortcut
         #expect(shortcut.key.character == "o")

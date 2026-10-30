@@ -136,8 +136,10 @@ final class ProjectPickerViewModel {
     }
 
     /// The project folders to reopen on launch: the stored open projects (or, once, the legacy last opened project)
-    /// that still exist, in stored order, as canonical URLs. Missing ones are skipped silently and the stored list
-    /// is rewritten without them. Returns `[]` when restoring is disabled (under tests) and on every later call.
+    /// that still exist, in stored order, as canonical URLs, each folder once (the same folder stored in two forms,
+    /// e.g. through a symlink, restores one window). Missing ones are skipped silently and the stored list is
+    /// rewritten without them and without duplicates. Returns `[]` when restoring is disabled (under tests) and on
+    /// every later call.
     func projectsToRestore() async -> [URL] {
         guard !didRestore else {
             return []
@@ -150,7 +152,10 @@ final class ProjectPickerViewModel {
         var existing: [URL] = []
         for url in stored {
             do {
-                try await existing.append(validator.validateDirectory(url))
+                let canonical = try await validator.validateDirectory(url)
+                if !existing.contains(canonical) {
+                    existing.append(canonical)
+                }
             } catch {
                 logger.info("A project to restore is no longer available; skipping it")
             }

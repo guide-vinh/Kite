@@ -3,9 +3,11 @@ import SwiftUI
 
 /// The root of one project window (`WindowGroup` value: the project's canonical URL).
 ///
-/// It gets its workspace from the registry once the folder is validated; a folder that is gone (e.g. a window the
-/// system restored after the folder was deleted) reports its error in the Welcome window, which it opens, and the
-/// window dismisses itself. When the window really closes, the registry closes its workspace (only this window's
+/// It claims its workspace from the registry once the folder is validated. A folder that is gone reports its error in
+/// the Welcome window, which it opens, and the window closes itself; so does a window without a folder (the system
+/// restored it without its value) and a window whose canonical project another window already shows
+/// (`WorkspaceClaim.shownElsewhere`): a project never has two windows. When the window really closes, the registry
+/// closes its workspace (only this window's
 /// terminal sessions end) and, if no project window remains, the Welcome window opens. Quitting the app closes every
 /// workspace but keeps the list of open projects for the next launch.
 struct ProjectWindowView: View {
@@ -13,9 +15,11 @@ struct ProjectWindowView: View {
     let picker: ProjectPickerViewModel
     let workspaces: WorkspaceRegistry
     @State private var workspace: WorkspaceViewModel?
+    /// This window's identity for `WorkspaceRegistry.claimWorkspace(for:window:)`.
+    @State private var windowToken = UUID()
+    @State private var closesWindow = false
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.palette) private var palette
 
     private var presenter: ProjectWindowPresenter {
@@ -28,6 +32,7 @@ struct ProjectWindowView: View {
                 ProjectWindowObserver(
                     onWillClose: windowWillClose,
                     isDocumentEdited: workspace?.editor.isDirty ?? false,
+                    closesWindow: closesWindow,
                     shouldClose: shouldClose
                 )
             }
@@ -56,14 +61,15 @@ struct ProjectWindowView: View {
         }
         guard let project = await picker.project(forWindow: url) else {
             presenter.showWelcome()
-            if let url {
-                presenter.dismissProjectWindow(url)
-            } else {
-                dismiss()
-            }
+            closesWindow = true
             return
         }
-        workspace = workspaces.workspace(for: project)
+        switch workspaces.claimWorkspace(for: project, window: windowToken) {
+        case let .owner(owned):
+            workspace = owned
+        case .shownElsewhere:
+            closesWindow = true
+        }
     }
 
     /// Asks the workspace before the window closes (unsaved changes); a window still loading closes at once.
