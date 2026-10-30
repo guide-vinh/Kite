@@ -20,8 +20,8 @@ struct EditorLocalizationTests {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
         // 22 (brief 16) + several-files title and Save All (brief 18 round A) + tab menu, Window menu items, tab
-        // and strip accessibility labels (round B).
-        #expect(english.count == 34)
+        // and strip accessibility labels (round B) + the two move-to-Trash messages (fix round 1).
+        #expect(english.count == 36)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }
@@ -117,5 +117,24 @@ struct EditorLocalizationTests {
         #expect(prompt.saveTitle(bundle: vietnamese) == "Lưu tất cả")
         #expect(prompt
             .message(bundle: english) == "a.swift\nb.swift\n\nYour changes will be lost if you don't save them.")
+    }
+
+    /// Trashing a file with unsaved changes: the text tells what Save / Don't Save do (the tab stays open), not
+    /// that the changes will be lost.
+    @Test func trashDialogSaysChangesStayOpen() throws {
+        let english = try LocalizationBundle.bundle(for: "en")
+        let vietnamese = try LocalizationBundle.bundle(for: "vi")
+        let one = UnsavedChangesPrompt(fileNames: ["a.swift"], reason: .moveToTrash)
+        let several = UnsavedChangesPrompt(fileNames: ["a.swift", "b.swift"], reason: .moveToTrash)
+        let closing = UnsavedChangesPrompt(fileNames: ["a.swift"], reason: .closeWindow)
+        #expect(one.message(bundle: english) == "Save writes your changes before the file goes to the Trash. "
+            + "Don't Save moves the saved version to the Trash; your changes stay open in the editor tab.")
+        #expect(one.message(bundle: english) != closing.message(bundle: english))
+        #expect(one.message(bundle: vietnamese).hasPrefix("Lưu sẽ ghi các thay đổi"))
+        #expect(one.message(bundle: vietnamese) != closing.message(bundle: vietnamese))
+        #expect(several.message(bundle: english).hasPrefix("a.swift\nb.swift\n\nSave All writes your changes"))
+        #expect(several.message(bundle: vietnamese).contains("Lưu tất cả sẽ ghi"))
+        #expect(one.saveTitle(bundle: english) == "Save")
+        #expect(several.saveTitle(bundle: english) == "Save All")
     }
 }

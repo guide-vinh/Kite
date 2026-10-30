@@ -109,6 +109,42 @@
         }
       }
     },
+    "editor.dialog.messageTrash" : {
+      "comment" : "Unsaved changes dialog message before one file is moved to the Trash.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save writes your changes before the file goes to the Trash. Don't Save moves the saved version to the Trash; your changes stay open in the editor tab."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu sẽ ghi các thay đổi trước khi tệp được chuyển vào Thùng rác. Không lưu sẽ chuyển phiên bản đã lưu vào Thùng rác; các thay đổi vẫn mở trong tab trình soạn thảo."
+          }
+        }
+      }
+    },
+    "editor.dialog.messageTrashMultiple" : {
+      "comment" : "Unsaved changes dialog message before several files are moved to the Trash.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save All writes your changes before the files go to the Trash. Don't Save moves the saved versions to the Trash; your changes stay open in their editor tabs."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu tất cả sẽ ghi các thay đổi trước khi các tệp được chuyển vào Thùng rác. Không lưu sẽ chuyển các phiên bản đã lưu vào Thùng rác; các thay đổi vẫn mở trong các tab trình soạn thảo."
+          }
+        }
+      }
+    },
     "editor.dialog.save" : {
       "comment" : "Unsaved changes dialog button.",
       "extractionState" : "manual",

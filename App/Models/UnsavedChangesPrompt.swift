@@ -48,13 +48,25 @@ struct UnsavedChangesPrompt: Sendable, Equatable, Identifiable {
         )
     }
 
-    /// "Your changes will be lost…", preceded by the list of files when there are several.
+    /// "Your changes will be lost…" (for the Trash: what Save and Don't Save really do), preceded by the list of
+    /// files when there are several.
     func message(bundle: Bundle = .main, locale: Locale = .current) -> String {
-        let warning = String(localized: "editor.dialog.message", table: "Editor", bundle: bundle, locale: locale)
+        let warning = warningText(bundle: bundle, locale: locale)
         guard isMultiple else {
             return warning
         }
         return (fileNames + ["", warning]).joined(separator: "\n")
+    }
+
+    /// Moving to the Trash keeps a dirty tab open with its text after Don't Save, so its text says so instead of
+    /// warning that the changes will be lost.
+    private func warningText(bundle: Bundle, locale: Locale) -> String {
+        guard reason == .moveToTrash else {
+            return String(localized: "editor.dialog.message", table: "Editor", bundle: bundle, locale: locale)
+        }
+        return isMultiple
+            ? String(localized: "editor.dialog.messageTrashMultiple", table: "Editor", bundle: bundle, locale: locale)
+            : String(localized: "editor.dialog.messageTrash", table: "Editor", bundle: bundle, locale: locale)
     }
 
     /// The default button: Save, or Save All for several files.
