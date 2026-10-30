@@ -33,6 +33,7 @@ public final class SwiftTermSession: TerminalSession {
     @ObservationIgnored private let configuration: TerminalConfiguration
     @ObservationIgnored private let environment: [String]
     @ObservationIgnored private let reaper: ChildProcessReaper
+    @ObservationIgnored private let foregroundInspector: any ForegroundProcessInspecting
     @ObservationIgnored private let logger: Logger
     @ObservationIgnored private(set) var state: SwiftTermSessionState = .idle
     /// PID of a spawned shell that nobody has reaped or taken over yet; read by the nonisolated `deinit`.
@@ -42,14 +43,17 @@ public final class SwiftTermSession: TerminalSession {
     /// - Parameters:
     ///   - locale: used to derive `LANG` when the captured environment has none.
     ///   - clipboardWritePolicy: OSC 52 writes; `.deny` by default. OSC 52 reads are always refused.
+    ///   - foregroundInspector: reads the pty's foreground process group for `foregroundActivity()`.
     public init(
         configuration: TerminalConfiguration,
         logger: Logger,
         locale: Locale,
         clipboardWritePolicy: ClipboardWritePolicy = .deny,
-        clipboardWriter: any ClipboardWriting = SystemClipboardWriter()
+        clipboardWriter: any ClipboardWriting = SystemClipboardWriter(),
+        foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector()
     ) {
         self.configuration = configuration
+        self.foregroundInspector = foregroundInspector
         self.logger = logger
         environment = TerminalEnvironmentBuilder.entries(
             shellVariables: configuration.shellEnvironment.variables,
@@ -134,6 +138,21 @@ public final class SwiftTermSession: TerminalSession {
             let rawStatus = await reaper.reap(pid: pid)
             finish(with: WaitStatus.decode(rawStatus))
         }
+    }
+
+    /// Reads the shell pid and duplicates the pty master here, on the main actor (so a later `terminate()` cannot
+    /// make the inspector read a reused descriptor number), then lets the inspector read and close the duplicate off
+    /// the main actor. The duplicate is close-on-exec, so a shell spawned meanwhile never inherits it.
+    public func foregroundActivity() async -> TerminalForegroundActivity {
+        guard case let .running(pid) = state, let master = terminalView.process?.childfd, master >= 0 else {
+            return .idle
+        }
+        let duplicate = fcntl(master, F_DUPFD_CLOEXEC, 0)
+        guard duplicate >= 0 else {
+            logger.error("Could not duplicate the terminal descriptor; treating the session as idle")
+            return .idle
+        }
+        return await foregroundInspector.activity(shellPID: pid, terminalDescriptor: duplicate)
     }
 
     public func apply(theme: TerminalTheme) {

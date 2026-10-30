@@ -7,15 +7,18 @@ import ProcessKit
 import TerminalKit
 import Testing
 
-/// Acceptance evidence: a REAL terminal session started the way the app starts it resolves `node`, `claude` and
-/// `git` exactly like the user's login shell, and starts in the project folder.
+/// Acceptance evidence: a REAL terminal session started the way the app starts it resolves executables exactly like
+/// the login shell, and starts in the project folder.
 ///
-/// Machine-independent: it compares the two shells' answers; a tool missing from the machine is an empty line in
-/// both outputs and does not fail the test. Prints tool paths and `pwd` only, never environment variables.
+/// Machine-independent: the shell (`zsh`, else `sh`) is located on the system default search path, HOME is a temp
+/// folder whose rc files (`.zshrc` and `.profile`) prepend a marker folder holding `kite-marker-tool` to PATH, and
+/// nothing reads the developer's rc files, global config or tools. The environment is captured with the app's
+/// `LoginShellEnvironmentProvider`; the rc files are then emptied before the in-app session starts, so the marker can
+/// only come from the captured environment. Prints the marker path and `pwd` only, never environment variables.
 @MainActor
 struct TerminalEnvironmentMatchTests {
     private enum Constants {
-        /// Longest wait for the shell's first output (rc files with nvm/conda can be slow).
+        /// Longest wait for the shell's first output.
         static let promptTimeout: Duration = .seconds(30)
         /// Pause after the first output so the line editor is set up before input arrives.
         static let settleDelay: Duration = .milliseconds(500)
@@ -27,60 +30,59 @@ struct TerminalEnvironmentMatchTests {
         static let viewFrame = NSRect(x: 0, y: 0, width: 900, height: 500)
         static let fontSize = 13.0
         static let sectionSeparator = "--\n"
-        static let expectedSections = 4
+        static let expectedSections = 2
+        static let markerTool = "kite-marker-tool"
+        /// Preferred shells, in order, looked up on the system default search path.
+        static let shellNames = ["zsh", "sh"]
+        static let rcFiles = [".zshrc", ".profile"]
+        static let executablePermissions = 0o755
     }
 
-    /// node | claude | git --version | physical working directory, separated by `--` lines.
-    private static let probe =
-        #"{ command -v node; echo "--"; command -v claude; echo "--"; git --version; echo "--"; pwd -P; }"#
+    /// The marker tool's path | the physical working directory, separated by a `--` line.
+    private static let probe = #"{ command -v \#(Constants.markerTool); echo "--"; pwd -P; }"#
 
     @Test func inAppTerminalMatchesLoginShell() async throws {
-        let logger = Logger(subsystem: "kite.tests", category: "TerminalEnvironmentMatchTests")
-        let processEnvironment = ProcessInfo.processInfo.environment
-        let runner = FoundationProcessRunner(logger: logger)
-        let resolver = LoginShellResolver(
-            environment: processEnvironment,
-            accountShellPath: { LoginShellResolver.accountShellPath() }
-        )
-        let environment = await LoginShellEnvironmentProvider(
-            runner: runner,
-            shellResolver: resolver,
-            baseEnvironment: processEnvironment,
-            logger: logger
-        ).resolve()
-        print("Environment source: \(environment.source)")
-        let shell = try #require(environment.shell)
-
-        let directory = try makeTemporaryDirectory()
+        let sandbox = try Sandbox()
         defer {
             // Best-effort cleanup of this test's temp folder; a failure must not mask the result.
-            try? FileManager.default.removeItem(at: directory)
+            try? FileManager.default.removeItem(at: sandbox.root)
         }
-        let inAppFile = directory.appending(path: "in-app.txt")
-        let loginShellFile = directory.appending(path: "login-shell.txt")
+        let shell = try Self.locateShell()
+        let logger = Logger(subsystem: "kite.tests", category: "TerminalEnvironmentMatchTests")
+        let runner = FoundationProcessRunner(logger: logger)
+        let environment = await LoginShellEnvironmentProvider(
+            runner: runner,
+            shellResolver: LoginShellResolver(environment: ["SHELL": shell.path], accountShellPath: { nil }),
+            inheritedEnvironment: [:],
+            systemValues: sandbox.systemValues,
+            logger: logger
+        ).resolve()
+        #expect(environment.source == .loginShell, "the login shell capture fell back")
+        let path = try #require(environment.variables["PATH"])
+        #expect(path.split(separator: ":").contains { $0 == sandbox.markerDirectory })
 
-        try await runInAppTerminal(environment: environment, directory: directory, output: inAppFile)
+        let reference = try await runReference(shell: shell, sandbox: sandbox, runner: runner)
+        #expect(reference[0] == sandbox.markerToolPath)
+
+        try sandbox.emptyRCFiles()
+        try await runInAppTerminal(environment: environment, directory: sandbox.project, output: sandbox.inAppOutput)
+        let inApp = try sections(of: sandbox.inAppOutput)
+        print("reference marker=\(reference[0]) | in-app marker=\(inApp[0]) | in-app pwd=\(inApp[1])")
+        #expect(inApp[0] == reference[0], "the in-app shell resolves the marker tool differently")
+        #expect(try inApp[1] == physicalPath(of: sandbox.project))
+    }
+
+    /// `$SHELL -l -i -c probe` in the same clean environment the provider uses, with the rc files present.
+    private func runReference(shell: URL, sandbox: Sandbox, runner: some ProcessRunner) async throws -> [String] {
         let result = try await runner.run(
             executable: shell,
-            arguments: ["-l", "-i", "-c", "\(Self.probe) > \(quoted(loginShellFile)) 2>&1"],
-            environment: processEnvironment,
-            currentDirectory: directory,
+            arguments: ["-l", "-i", "-c", "\(Self.probe) > \(quoted(sandbox.referenceOutput)) 2>&1"],
+            environment: sandbox.cleanEnvironment(shell: shell),
+            currentDirectory: sandbox.project,
             timeout: Constants.loginShellTimeout
         )
         #expect(result.succeeded, "login shell reference run ended with \(result.status)")
-
-        let inApp = try sections(of: inAppFile)
-        let loginShell = try sections(of: loginShellFile)
-        print("in-app      node=\(inApp[0]) | claude=\(inApp[1]) | git=\(inApp[2]) | pwd=\(inApp[3])")
-        print(
-            "login shell node=\(loginShell[0]) | claude=\(loginShell[1]) | git=\(loginShell[2]) | pwd=\(loginShell[3])"
-        )
-
-        #expect(try inApp[3] == physicalPath(of: directory))
-        #expect(inApp[0] == loginShell[0], "node differs")
-        #expect(inApp[1] == loginShell[1], "claude differs")
-        #expect(inApp[2] == loginShell[2], "git differs")
-        #expect(inApp[2].hasPrefix("git version"))
+        return try sections(of: sandbox.referenceOutput)
     }
 
     /// Starts a real session like the app does, types the probe, and waits until the shell has exited.
@@ -99,22 +101,21 @@ struct TerminalEnvironmentMatchTests {
         let input = try #require(session.view as? NSTextInputClient)
         try session.start()
 
-        let prompted = await waitUntil(timeout: Constants.promptTimeout) { input.selectedRange().location > 0 }
-        print("Shell printed its first output before typing: \(prompted)")
+        _ = await waitUntil(timeout: Constants.promptTimeout) { input.selectedRange().location > 0 }
         try await Task.sleep(for: Constants.settleDelay)
         let line = "\(Self.probe) > \(quoted(output)) 2>&1; exit\r"
         input.insertText(line, replacementRange: NSRange(location: NSNotFound, length: 0))
 
         let exited = await waitUntil(timeout: Constants.exitTimeout) { session.exitStatus != nil }
         try #require(exited, "the in-app shell did not exit within \(Constants.exitTimeout)")
-        print("In-app shell exit status: \(String(describing: session.exitStatus))")
     }
 
-    private func makeTemporaryDirectory() throws -> URL {
-        let directory = FileManager.default.temporaryDirectory
-            .appending(path: "kite-env-match-\(UUID().uuidString)", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        return directory
+    /// `zsh`, else `sh`, from the system default search path (`confstr(_CS_PATH)`), never a literal path.
+    private static func locateShell() throws -> URL {
+        let searchPath = try #require(LoginShellSystemValues.live().defaultSearchPath())
+        let system = ShellEnvironment(shell: nil, variables: ["PATH": searchPath], source: .loginShell)
+        let locator = PathExecutableLocator()
+        return try #require(Constants.shellNames.lazy.compactMap { locator.locate($0, in: system) }.first)
     }
 
     /// Single-quoted for the shell (temp paths contain no single quotes; checked).
@@ -124,15 +125,14 @@ struct TerminalEnvironmentMatchTests {
         return "'\(path)'"
     }
 
-    /// The fully resolved path, like `pwd -P`. `URL.resolvingSymlinksInPath()` is not usable here: it maps
-    /// `/private/var/...` back to `/var/...`, while `pwd -P` reports `/private/var/...`.
+    /// The fully resolved path, like `pwd -P` (`/private/var/...`, not `/var/...`).
     private func physicalPath(of url: URL) throws -> String {
         let resolved = try #require(realpath(url.path(percentEncoded: false), nil))
         defer { free(resolved) }
         return String(cString: resolved)
     }
 
-    /// The four probe answers, each without its trailing newline ("" when the tool is missing).
+    /// The probe answers, each without its trailing newline ("" when the tool is not found).
     private func sections(of file: URL) throws -> [String] {
         let text = try String(contentsOf: file, encoding: .utf8)
         let parts = text.components(separatedBy: Constants.sectionSeparator).map {
@@ -140,5 +140,90 @@ struct TerminalEnvironmentMatchTests {
         }
         try #require(parts.count == Constants.expectedSections, "unexpected probe output in \(file.lastPathComponent)")
         return parts
+    }
+
+    /// The temp folder: `home/` with the rc files, `home/marker-bin/kite-marker-tool`, `project/`, and the outputs.
+    private struct Sandbox {
+        let root: URL
+        let home: URL
+        let project: URL
+        /// Physical path of the marker folder, as written into the rc files.
+        let markerDirectory: String
+        let referenceOutput: URL
+        let inAppOutput: URL
+
+        var markerToolPath: String {
+            markerDirectory + "/" + Constants.markerTool
+        }
+
+        init() throws {
+            let manager = FileManager.default
+            let created = manager.temporaryDirectory
+                .appending(path: "kite-env-match-\(UUID().uuidString)", directoryHint: .isDirectory)
+            try manager.createDirectory(at: created, withIntermediateDirectories: true)
+            let rootPath = try Self.physicalPath(created)
+            root = URL(filePath: rootPath, directoryHint: .isDirectory)
+            home = root.appending(path: "home", directoryHint: .isDirectory)
+            project = root.appending(path: "project", directoryHint: .isDirectory)
+            markerDirectory = rootPath + "/home/marker-bin"
+            for directory in [home, project, URL(filePath: markerDirectory, directoryHint: .isDirectory)] {
+                try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+            }
+            referenceOutput = root.appending(path: "login-shell.txt")
+            inAppOutput = root.appending(path: "in-app.txt")
+            try writeMarkerTool()
+            try writeRCFiles("export PATH='\(markerDirectory)':\"$PATH\"\n")
+        }
+
+        /// The provider's system values with HOME in the sandbox (TMPDIR, search path and locale from the system).
+        var systemValues: LoginShellSystemValues {
+            let live = LoginShellSystemValues.live()
+            let home = home.path(percentEncoded: false)
+            return LoginShellSystemValues(
+                accountHome: { home },
+                accountUserName: live.accountUserName,
+                temporaryDirectory: live.temporaryDirectory,
+                defaultSearchPath: live.defaultSearchPath,
+                locale: live.locale
+            )
+        }
+
+        /// A clean, launchd-like environment like the provider's base environment.
+        func cleanEnvironment(shell: URL) -> [String: String] {
+            let values = systemValues
+            var environment = ["HOME": home.path(percentEncoded: false), "SHELL": shell.path(percentEncoded: false)]
+            environment["PATH"] = values.defaultSearchPath()
+            environment["TMPDIR"] = values.temporaryDirectory()
+            environment["USER"] = values.accountUserName()
+            environment["LOGNAME"] = values.accountUserName()
+            return environment
+        }
+
+        /// Empties (does not delete) the rc files: zsh offers its new-user menu when no startup file exists.
+        func emptyRCFiles() throws {
+            try writeRCFiles("")
+        }
+
+        private func writeRCFiles(_ contents: String) throws {
+            for name in Constants.rcFiles {
+                try contents.write(to: home.appending(path: name), atomically: true, encoding: .utf8)
+            }
+        }
+
+        private func writeMarkerTool() throws {
+            let tool = URL(filePath: markerToolPath)
+            // Only found by `command -v` (never run), so it needs the executable bit, not an interpreter line.
+            try "exit 0\n".write(to: tool, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes(
+                [.posixPermissions: Constants.executablePermissions],
+                ofItemAtPath: tool.path(percentEncoded: false)
+            )
+        }
+
+        private static func physicalPath(_ url: URL) throws -> String {
+            let resolved = try #require(realpath(url.path(percentEncoded: false), nil))
+            defer { free(resolved) }
+            return String(cString: resolved)
+        }
     }
 }

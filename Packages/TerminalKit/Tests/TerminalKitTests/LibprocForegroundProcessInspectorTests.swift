@@ -1,0 +1,43 @@
+import CoreKit
+import Darwin
+import Foundation
+@testable import TerminalKit
+import Testing
+
+/// The inspector on descriptors that are not a terminal, and the naming of a process group.
+struct LibprocForegroundProcessInspectorTests {
+    private static func isOpen(_ descriptor: Int32) -> Bool {
+        fcntl(descriptor, F_GETFD) != -1
+    }
+
+    @Test func pipeIsIdleAndTheDescriptorIsClosed() async throws {
+        var ends: [Int32] = [-1, -1]
+        try #require(pipe(&ends) == 0)
+        defer { close(ends[1]) }
+        let readEnd = ends[0]
+
+        let activity = await LibprocForegroundProcessInspector().activity(
+            shellPID: getpid(),
+            terminalDescriptor: readEnd
+        )
+        #expect(activity == .idle)
+        #expect(!Self.isOpen(readEnd), "the inspector owns the descriptor and must close it")
+    }
+
+    @Test func invalidDescriptorIsIdle() async {
+        let activity = await LibprocForegroundProcessInspector().activity(shellPID: getpid(), terminalDescriptor: -1)
+        #expect(activity == .idle)
+    }
+
+    @Test func ownProcessGroupIsNamedUniquely() {
+        let names = LibprocForegroundProcessInspector.processNames(inGroup: getpgrp())
+        #expect(!names.isEmpty)
+        #expect(Set(names).count == names.count)
+        #expect(names.allSatisfy { !$0.isEmpty && !$0.contains("/") })
+    }
+
+    @Test func missingProcessGroupHasNoNames() {
+        // Process groups are named after a process id; pid_t's maximum is never in use.
+        #expect(LibprocForegroundProcessInspector.processNames(inGroup: pid_t.max).isEmpty)
+    }
+}

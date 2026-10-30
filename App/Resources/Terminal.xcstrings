@@ -340,6 +340,150 @@
           }
         }
       }
+    },
+    "terminal.terminate.cancel" : {
+      "comment" : "Terminate question button: keep the processes running and do not close.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
+          }
+        }
+      }
+    },
+    "terminal.terminate.confirm" : {
+      "comment" : "Terminate question button: end the running processes and close.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminate"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết thúc"
+          }
+        }
+      }
+    },
+    "terminal.terminate.line %@ %@" : {
+      "comment" : "One busy tab in the terminate question. First %@: tab title; second %@: process names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "terminal.terminate.lineInProject %@ %@ %@" : {
+      "comment" : "One busy tab in the quit question. First %@: project name; second: tab title; third: process names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@: %3$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@: %3$@"
+          }
+        }
+      }
+    },
+    "terminal.terminate.title.quit" : {
+      "comment" : "Title of the question shown before quitting while terminal tabs in any window are busy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to terminate running processes in all windows?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có muốn kết thúc các tiến trình đang chạy trong tất cả cửa sổ không?"
+          }
+        }
+      }
+    },
+    "terminal.terminate.title.tab" : {
+      "comment" : "Title of the question shown before closing a terminal tab whose foreground process is not the idle shell.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to terminate running processes in this tab?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có muốn kết thúc các tiến trình đang chạy trong tab này không?"
+          }
+        }
+      }
+    },
+    "terminal.terminate.title.window" : {
+      "comment" : "Title of the question shown before closing a project window with busy terminal tabs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to terminate running processes in this window?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có muốn kết thúc các tiến trình đang chạy trong cửa sổ này không?"
+          }
+        }
+      }
+    },
+    "terminal.terminate.unnamedProcess" : {
+      "comment" : "Stands in for the process names when they could not be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a running process"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "một tiến trình đang chạy"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

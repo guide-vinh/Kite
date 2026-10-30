@@ -652,14 +652,16 @@ set only in [06-traceability.md](06-traceability.md).
   1. The lister tests pin the `en_US` locale.
   2. The hosted app uses in-memory settings and no restore under tests (FR-SET-10).
   3. The git sandbox is isolated (NFR-TEST-03).
+  4. `TerminalEnvironmentMatchTests.swift::inAppTerminalMatchesLoginShell` uses a temp HOME with its own rc files,
+     a shell (`zsh`, else `sh`) located on the system default search path and a marker tool; it reads none of the
+     developer's rc files, tools or global config.
 
   Known exceptions:
-  - `TerminalEnvironmentMatchTests.swift::inAppTerminalMatchesLoginShell` runs the real login shell by design. It
-    compares two answers, and a tool missing on both sides passes.
   - The hosted test app resolves the user's login shell once at startup (`docs/slp/reports/07b-tree-git.md`).
 - **Source:** `CLAUDE.md §8`; DECISIONS 2026-10-29 "Step 5" (locale argument).
 - **Verification hint:** `FileManagerDirectoryListerTests.swift::collationFollowsTheInjectedLocale`;
-  `AppEnvironmentIsolationTests.swift::isolatedStoreDoesNotSeeRealDefaults`; code review for the exceptions.
+  `AppEnvironmentIsolationTests.swift::isolatedStoreDoesNotSeeRealDefaults`;
+  `TerminalEnvironmentMatchTests.swift::inAppTerminalMatchesLoginShell`; code review for the exceptions.
 
 ### NFR-TEST-05 · Every parser and service has tests
 - **Statement:** Kite shall have tests for every parser and service.

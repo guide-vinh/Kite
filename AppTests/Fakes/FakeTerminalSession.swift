@@ -24,6 +24,10 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored private(set) var appliedFonts: [AppliedFont] = []
     /// Also called by `apply(theme:)` (snapshots forward it to a real terminal view).
     @ObservationIgnored var onApplyTheme: ((TerminalTheme) -> Void)?
+    /// What `foregroundActivity()` reports (scripted by the test).
+    @ObservationIgnored var foregroundActivityResult: TerminalForegroundActivity = .idle
+    /// How often `foregroundActivity()` was asked.
+    @ObservationIgnored private(set) var foregroundProbeCount = 0
 
     /// - Parameter view: a real `NSView` by default; pass any other object to simulate an unsupported view.
     init(title: String = "zsh", view: AnyObject = NSView(), startError: TerminalError? = nil) {
@@ -41,6 +45,11 @@ final class FakeTerminalSession: TerminalSession {
 
     func terminate() {
         terminateCount += 1
+    }
+
+    func foregroundActivity() async -> TerminalForegroundActivity {
+        foregroundProbeCount += 1
+        return foregroundActivityResult
     }
 
     func apply(theme: TerminalTheme) {
