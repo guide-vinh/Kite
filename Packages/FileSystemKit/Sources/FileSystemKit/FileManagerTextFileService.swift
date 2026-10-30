@@ -1,14 +1,33 @@
 import CoreKit
+import Darwin
 import Foundation
 import os
 
 /// `TextFileServicing` backed by POSIX calls and `FileManager`. Disk work runs off the caller's actor
 /// (`@concurrent`). File contents are never logged; paths only with `.private`.
 public struct FileManagerTextFileService: TextFileServicing {
-    private let logger: Logger
+    /// Copies the extended attributes and ACL of the file at the first path onto the file at the second path.
+    /// Returns 0 on success, otherwise the `errno` of the failed call.
+    public typealias MetadataCopier = @Sendable (_ source: String, _ destination: String) -> Int32
 
-    public init(loggerFactory: LoggerFactory) {
+    private let logger: Logger
+    private let copyMetadata: MetadataCopier
+
+    /// - Parameter copyMetadata: the metadata copy used by `save`; tests pass a fake returning a chosen `errno`.
+    ///   Defaults to `copyfile(3)`.
+    public init(
+        loggerFactory: LoggerFactory,
+        copyMetadata: @escaping MetadataCopier = FileManagerTextFileService.systemMetadataCopy
+    ) {
         logger = loggerFactory.logger(for: .fileSystemKit)
+        self.copyMetadata = copyMetadata
+    }
+
+    /// `copyfile(3)` with `COPYFILE_XATTR | COPYFILE_ACL`: extended attributes and the ACL only (the permission bits
+    /// and owner are set separately; the data is the new content).
+    @Sendable
+    public static func systemMetadataCopy(_ source: String, _ destination: String) -> Int32 {
+        copyfile(source, destination, nil, copyfile_flags_t(COPYFILE_XATTR | COPYFILE_ACL)) == 0 ? 0 : errno
     }
 
     @concurrent
@@ -61,7 +80,14 @@ public struct FileManagerTextFileService: TextFileServicing {
                 encoding: format.encoding,
                 hasByteOrderMark: format.hasByteOrderMark
             )
-            try AtomicFileWriter.write(data, replacing: target, original: status, displayPath: path)
+            try AtomicFileWriter.write(
+                data,
+                replacing: target,
+                original: status,
+                displayPath: path,
+                copyMetadata: copyMetadata,
+                logger: logger
+            )
             let written = try self.status(of: target, displayPath: path, fallback: TextFileError.writeFailed)
             return written.fingerprint
         } catch {
