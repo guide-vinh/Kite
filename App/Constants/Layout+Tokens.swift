@@ -88,6 +88,10 @@ extension Layout {
     static let fileInfoMaxWidth: CGFloat = 560
     /// Share of the Welcome window taken by the brand column (spec "brand column 50%"); recents take the rest.
     static let welcomeBrandColumnFraction: CGFloat = 0.5
+    /// Point size of the trailing chevron on the highlighted recent project row.
+    static let recentChevronSize: CGFloat = 12
+    /// Accessibility sort priority of a row part that is drawn first but read last (a change row's status badge).
+    static let trailingAccessibilitySortPriority: Double = -1
     /// Width of the terminal tab bar's "+" button.
     static let terminalNewTabButtonWidth: CGFloat = 36
 }

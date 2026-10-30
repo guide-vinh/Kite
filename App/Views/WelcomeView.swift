@@ -72,11 +72,13 @@ struct WelcomeView: View {
         }
     }
 
-    /// The prominent Open Folder… button with its ⌘O key cap beside it, on one row.
+    /// The prominent Open Folder… button (folder glyph, then title) with its ⌘O key cap beside it, on one row.
     private var openFolderRow: some View {
         HStack(spacing: Layout.keyCapSpacing) {
-            Button("welcome.openFolder") {
+            Button {
                 Task { await viewModel.openFolderFromPicker() }
+            } label: {
+                Label("welcome.openFolder", systemImage: SymbolName.openFolder)
             }
             .controlSize(.large)
             .buttonStyle(.borderedProminent)

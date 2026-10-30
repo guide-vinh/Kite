@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The terminal strip's trailing branch item ("⑂ main" in AccentText, then the sun "↑2 ↓1" chip), one line. The HEAD
-/// text truncates in the middle; the chip never shrinks. The full text is the tooltip and the accessibility label.
+/// text truncates in the middle; the chip never shrinks. No leading separator: as the Kite Sky design, the strip's
+/// only vertical separator is the one before "+". The full text is the tooltip and the accessibility label.
 struct TerminalBranchAccessoryView: View {
     let accessory: BranchAccessory
 
@@ -21,9 +22,6 @@ struct TerminalBranchAccessoryView: View {
         .font(Typography.branchAccessory)
         .padding(.horizontal, Layout.branchAccessoryHorizontalPadding)
         .frame(height: Layout.terminalTabBarHeight)
-        .overlay(alignment: .leading) {
-            Palette.separator.frame(width: Layout.hairlineWidth)
-        }
         .overlay(alignment: .bottom) {
             Palette.separator.frame(height: Layout.hairlineWidth)
         }

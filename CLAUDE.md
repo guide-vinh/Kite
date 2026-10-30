@@ -97,6 +97,8 @@ Non-goals: LSP, refactoring, debugger, plugin system, indexing. Keep it small an
 7. Record important decisions in `docs/DECISIONS.md` (date, decision, reason).
 8. At the end of each task, report: what was done, what was verified and how,
    known limitations, suggested next step.
+9. After merging a worktree branch into `main`, remove that worktree and its branch right away
+   (see `docs/slp/README.md`, loop step 6). Never leave finished worktrees on disk.
 
 ## 10. Commands
 - `make generate` — run XcodeGen

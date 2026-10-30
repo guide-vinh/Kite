@@ -50,7 +50,8 @@ struct TerminalTabBarView: View {
         .background(Palette.tabStripBackground)
     }
 
-    /// The fixed controls after the tabs: the branch accessory (if any), then the New Tab button.
+    /// The fixed controls after the tabs: the branch accessory (if any), then the New Tab button (the only one with a
+    /// leading separator).
     private var trailingControls: some View {
         HStack(spacing: 0) {
             if let branch {

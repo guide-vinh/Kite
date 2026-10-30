@@ -4,12 +4,15 @@ import CoreKit
 import SwiftUI
 import Testing
 
-/// Opt-in Kite Sky evidence (`KITE_SNAPSHOT_DIR`, files `g-*.png`), light and dark, laid out like the round-4 B
+/// Opt-in Kite Sky evidence (`KITE_SNAPSHOT_DIR`, files `<renderPrefix>-*.png`), light and dark, laid out like the
+/// round-4 B
 /// renders: Workspace Files (project.yml selected), Workspace Changes (merge, every section, ↑↓), Welcome (one missing
 /// folder) and the terminal panel. Terminals are REAL SwiftTerm views fed `ClaudeCodeSampleOutput`. Fakes only.
 @MainActor
 struct KiteSkySnapshotTests {
     private let root = SnapshotProject.root
+    /// File name prefix of this render round (`h-workspace-files-light.png`, …).
+    private static let renderPrefix = "h"
     private static let tabTitles = ["claude — Kite", "zsh — Packages"]
     private static let terminalPanelSize = NSSize(width: Layout.windowDefaultWidth, height: 420)
 
@@ -57,7 +60,11 @@ struct KiteSkySnapshotTests {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
             return // Opt-in only.
         }
-        try await captureWorkspace("g-workspace-files", in: directory, status: sampleStatus) { project, workspace in
+        try await captureWorkspace(
+            "\(Self.renderPrefix)-workspace-files",
+            in: directory,
+            status: sampleStatus
+        ) { project, workspace in
             await project.expandPackages(in: workspace, nested: true)
             await workspace.select(SnapshotProject.selectedFile).value
             #expect(await Poll.until { workspace.branchAccessory != nil })
@@ -69,7 +76,11 @@ struct KiteSkySnapshotTests {
             return // Opt-in only.
         }
         let status = SnapshotChanges.status(root: root)
-        try await captureWorkspace("g-workspace-changes", in: directory, status: status) { _, workspace in
+        try await captureWorkspace(
+            "\(Self.renderPrefix)-workspace-changes",
+            in: directory,
+            status: status
+        ) { _, workspace in
             workspace.sidebarTab = .changes
             await workspace.select(SnapshotProject.selectedFile).value
             #expect(await Poll.until { workspace.branchAccessory != nil })
@@ -93,7 +104,7 @@ struct KiteSkySnapshotTests {
             try await Task.sleep(for: SnapshotRenderer.settleTime)
             output.feedSample(ClaudeCodeSampleOutput.text)
             try await SnapshotRenderer.render(
-                window, name: "g-terminal", appearance: appearanceName, in: directory,
+                window, name: "\(Self.renderPrefix)-terminal", appearance: appearanceName, in: directory,
                 backdrop: Self.backdrop(appearance)
             )
             terminal.terminateAll()
@@ -123,7 +134,12 @@ struct KiteSkySnapshotTests {
             await picker.refreshAvailability()
             await picker.icons.load(.folder) // The real folder icon, loaded before the capture.
             let window = SnapshotRenderer.window(with: RootView(viewModel: picker), appearance: appearance)
-            try await SnapshotRenderer.render(window, name: "g-welcome", appearance: name, in: directory)
+            try await SnapshotRenderer.render(
+                window,
+                name: "\(Self.renderPrefix)-welcome",
+                appearance: name,
+                in: directory
+            )
             window.close()
         }
     }

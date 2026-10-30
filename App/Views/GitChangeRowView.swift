@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// One changed file (28 pt): the file type's real icon, the file name (primary; renames "old → new"), the folder
-/// (secondary, head-truncated), and the trailing coloured status badge. The name tail-truncates; the full path is the
-/// tooltip.
+/// One changed file (28 pt), as the Kite Sky design: the leading coloured status badge, the file type's real icon,
+/// the file name (primary; renames "old → new") and the folder (secondary, head-truncated). The name tail-truncates;
+/// the full path is the tooltip. VoiceOver still reads name, folder, then status (the badge sorts last).
 struct GitChangeRowView: View {
     let row: GitChangeRow
     let icons: FileIconStore
@@ -11,6 +11,8 @@ struct GitChangeRowView: View {
 
     var body: some View {
         HStack(spacing: Layout.rowInnerSpacing) {
+            StatusBadgeView(status: row.status)
+                .accessibilitySortPriority(Layout.trailingAccessibilitySortPriority)
             FileIconView(
                 source: .icon(FileIconSource.fileType(ofName: row.path)),
                 size: Layout.mediumIconSize,
@@ -38,7 +40,6 @@ struct GitChangeRowView: View {
                     .lineLimit(1)
                     .fixedSize()
             }
-            StatusBadgeView(status: row.status)
         }
         .frame(minHeight: Layout.changeRowHeight)
         .help(Text(verbatim: row.displayPath))

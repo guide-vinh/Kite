@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The look of a `BannerView`: glyph, tints and shape. The presets are the app's banners; a re-skin changes them
+/// The look of a `BannerView`: glyph, tints, message font and shape. The presets are the app's banners; a re-skin
+/// changes them
 /// (and `Palette`) only.
 struct BannerStyle {
     /// SF Symbol shown before the message.
@@ -12,6 +13,8 @@ struct BannerStyle {
     /// Hairline color; `nil` draws no border.
     let border: Color?
     let shape: BannerShape
+    /// Font of the glyph and message.
+    let font: Font
 }
 
 extension BannerStyle {
@@ -22,7 +25,8 @@ extension BannerStyle {
         textColor: nil,
         background: Palette.errorBannerBackground,
         border: Palette.errorBannerBorder,
-        shape: .bar
+        shape: .bar,
+        font: Typography.callout
     )
 
     /// Calm yellow notice (terminal fallback environment).
@@ -32,10 +36,11 @@ extension BannerStyle {
         textColor: nil,
         background: Palette.noticeBackground,
         border: nil,
-        shape: .bar
+        shape: .bar,
+        font: Typography.callout
     )
 
-    /// Merge or rebase in progress (`systemImage` is the operation's glyph).
+    /// Merge or rebase in progress (`systemImage` is the operation's glyph), semibold as the Kite Sky design.
     static func gitOperation(systemImage: String) -> BannerStyle {
         BannerStyle(
             systemImage: systemImage,
@@ -43,7 +48,8 @@ extension BannerStyle {
             textColor: Palette.gitOperationText,
             background: Palette.gitOperationBannerBackground,
             border: Palette.gitOperationBannerBorder,
-            shape: .inset
+            shape: .inset,
+            font: Typography.gitOperationBanner
         )
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A tinted bar with a glyph, a callout message and an optional trailing dismiss button (its title is the
+/// A tinted bar with a glyph, a message in the style's font and an optional trailing dismiss button (its title is the
 /// accessibility label). Used by the error banner, the merge/rebase banner and the terminal fallback notice.
 struct BannerView: View {
     let style: BannerStyle
@@ -21,7 +21,7 @@ struct BannerView: View {
                 dismissButton(dismiss)
             }
         }
-        .font(Typography.callout)
+        .font(style.font)
         .padding(.horizontal, horizontalPadding)
         .padding(.vertical, Layout.spacingMedium)
         .frame(minHeight: minHeight)

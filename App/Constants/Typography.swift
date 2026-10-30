@@ -36,6 +36,10 @@ enum Typography {
     static let sectionHeader = Font.system(size: sectionHeaderSize, weight: .semibold)
     /// Point size of a section header.
     static let sectionHeaderSize: CGFloat = 11
+    /// The merge / rebase (git operation) banner message (callout, semibold).
+    static let gitOperationBanner = Font.callout.weight(.semibold)
+    /// The trailing chevron on the highlighted recent project row.
+    static let recentChevron = Font.system(size: Layout.recentChevronSize, weight: .semibold)
     /// The ↑↓ chip (callout, medium, monospaced digits).
     static let chip = Font.callout.weight(.medium)
     /// The terminal strip's branch accessory (callout, medium, in AccentText).
