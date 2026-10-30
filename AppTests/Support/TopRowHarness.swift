@@ -80,6 +80,20 @@ struct TopRowHarness {
         return nil
     }
 
+    /// Presents Quick Open (⌘P) and waits until its field is in the window and laid out.
+    func presentQuickOpen() async throws {
+        workspace.quickOpen.present()
+        let window = window
+        #expect(await Poll.until { Self.firstView(of: FocusOnAppearTextField.self, in: window) != nil })
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        window.layoutIfNeeded()
+    }
+
+    /// Quick Open's scrim view (the click catcher behind its card), `nil` while Quick Open is not shown.
+    func quickOpenScrim() -> QuickOpenScrimView? {
+        Self.firstView(of: QuickOpenScrimView.self, in: window)
+    }
+
     /// The window-drag views and their frames in window coordinates.
     func dragViews() -> [(view: WindowDragView, frame: NSRect)] {
         views(of: WindowDragView.self)
