@@ -56,7 +56,8 @@ struct CLIIgnoreCheckerBatchTests {
 
         #expect(ignored.isEmpty)
         let calls = await runner.calls
-        #expect(calls.map(\.arguments) == Array(repeating: ["check-ignore", "-z", "--stdin"], count: 5))
+        let arguments = GitCommandRunner.globalOptions + ["check-ignore", "-z", "--stdin"]
+        #expect(calls.map(\.arguments) == Array(repeating: arguments, count: 5))
         #expect(calls.map(\.standardInput) == [
             Data("a.log\0b.log\0".utf8),
             Data("c.log\0".utf8),

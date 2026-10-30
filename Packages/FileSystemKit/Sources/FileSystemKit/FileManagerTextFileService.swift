@@ -65,21 +65,26 @@ public struct FileManagerTextFileService: TextFileServicing {
     public func save(
         _ text: String,
         to url: URL,
-        format: TextFileFormat
+        format: TextFileFormat,
+        expected: FileFingerprint
     ) async throws(TextFileError) -> FileFingerprint {
         let path = url.path(percentEncoded: false)
         do throws(TextFileError) {
-            let target = url.resolvingSymlinksInPath()
-            let status = try status(of: target, displayPath: path, fallback: TextFileError.writeFailed)
-            guard !status.isDirectory else {
-                throw .isDirectory(path: path)
-            }
             let stored = LineEndingConverter.denormalize(text, to: format.lineEnding)
             let data = TextFileEncoder.encode(
                 stored,
                 encoding: format.encoding,
                 hasByteOrderMark: format.hasByteOrderMark
             )
+            let target = url.resolvingSymlinksInPath()
+            // Read right before writing: another program may have replaced the file since `expected` was taken.
+            let status = try status(of: target, displayPath: path, fallback: TextFileError.writeFailed)
+            guard !status.isDirectory else {
+                throw .isDirectory(path: path)
+            }
+            guard status.fingerprint == expected else {
+                throw .changedOnDisk(path: path)
+            }
             try AtomicFileWriter.write(
                 data,
                 replacing: target,

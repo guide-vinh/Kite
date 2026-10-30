@@ -12,10 +12,8 @@ import Testing
 struct FileActionsSnapshotTests {
     private static let sheetSize = NSSize(width: Layout.nameSheetWidth, height: 190)
 
-    @Test func nameSheet() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func nameSheet() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         let folder = URL(filePath: "/projects/kite/Sources", directoryHint: .isDirectory)
         var prompt = FileNamePrompt(
             kind: .rename(item: folder.appending(path: "main.swift"), isFolder: false), folder: folder,
@@ -31,10 +29,8 @@ struct FileActionsSnapshotTests {
         }
     }
 
-    @Test func trashConfirmation() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func trashConfirmation() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let alert = NSAlert()
             alert.messageText = String(localized: "trash.confirm.title \("main.swift")", table: "Workspace")

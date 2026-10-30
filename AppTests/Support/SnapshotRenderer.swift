@@ -14,9 +14,18 @@ enum SnapshotRenderer {
     /// Time for SwiftUI to apply state changes and finish implicit animations before a render.
     static let settleTime: Duration = .milliseconds(400)
 
+    /// The environment variable naming the output directory.
+    nonisolated static let outputDirectoryVariable = "KITE_SNAPSHOT_DIR"
+
+    /// Snapshots are requested. Opt-in tests that only write evidence use it as `.enabled(if:)`, so without it they
+    /// report as skipped, not passed.
+    nonisolated static var isEnabled: Bool {
+        ProcessInfo.processInfo.environment[outputDirectoryVariable] != nil
+    }
+
     /// The output directory (created), or `nil` when snapshots are not requested.
     static func outputDirectory() throws -> URL? {
-        guard let path = ProcessInfo.processInfo.environment["KITE_SNAPSHOT_DIR"] else {
+        guard let path = ProcessInfo.processInfo.environment[outputDirectoryVariable] else {
             return nil
         }
         let url = URL(filePath: path, directoryHint: .isDirectory)

@@ -85,10 +85,20 @@ final class EditorTab: Identifiable {
         loadTask != nil
     }
 
-    /// The file (or a folder above it) was renamed: the tab and its document now point at `newURL`.
-    func repoint(to newURL: URL) {
-        url = newURL
-        editor.repoint(to: newURL)
+    /// `old` (the tab's file or a folder above it) was renamed to `new`: the tab and its document follow (buffer,
+    /// undo and unsaved changes kept). Returns whether the tab moved.
+    func moved(from old: URL, to new: URL) -> Bool {
+        guard let movedURL = MovedURL.rebased(url, from: old, to: new) else {
+            return false
+        }
+        url = movedURL
+        editor.documentMoved(from: old, to: new)
+        return true
+    }
+
+    /// Whether the tab's file is `item` or lies inside it.
+    func isAtOrInside(_ item: URL) -> Bool {
+        MovedURL.rebased(url, from: item, to: item) != nil
     }
 
     // MARK: Private

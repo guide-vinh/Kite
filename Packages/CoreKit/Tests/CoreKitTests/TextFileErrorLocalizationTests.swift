@@ -12,6 +12,7 @@ struct TextFileErrorLocalizationTests {
         .writeFailed(path: path),
         .cannotEncode(path: path),
         .permissionDenied(path: path),
+        .changedOnDisk(path: path),
     ]
 
     static func message(_ error: TextFileError, language: String) throws -> String {

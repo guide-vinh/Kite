@@ -100,10 +100,8 @@ struct EditorPaletteTests {
     }
 
     /// Opt-in (`KITE_SNAPSHOT_DIR`): the minimum editor pair and the comment separation per theme, for the report.
-    @Test func writeMeasuredTable() throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func writeMeasuredTable() throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         var lines = ["| Theme | Weakest editor pair | Ratio | Comment vs foreground |", "|---|---|---|---|"]
         for scope in ContrastScope.all {
             let ratios = try EditorContrastPairs.ratios(in: scope)

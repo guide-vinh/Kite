@@ -24,12 +24,17 @@ extension WorkspaceViewModel {
         return false
     }
 
-    /// Renames in the tree re-point the tabs; a Move to Trash marks the tabs at or under the item deleted on disk.
+    /// File actions reach the tabs: a rename re-points every tab at or under the renamed item; before a Move to
+    /// Trash, the tabs with unsaved changes at or under the item are asked about once (Save / Don't Save / Cancel);
+    /// after it, those tabs show "deleted on disk" and keep their text.
     func connectEditorTabs() {
-        actions.onRename = { [weak self] old, new in
+        actions.onItemRenamed = { [weak self] old, new in
             self?.editorTabs.renamed(from: old, to: new)
         }
-        actions.onTrashed = { [weak self] item in
+        actions.confirmTrashingItem = { [weak self] item in
+            await self?.editorTabs.confirmTrashing(item) ?? true
+        }
+        actions.onItemTrashed = { [weak self] item in
             await self?.editorTabs.trashed(item)
         }
     }

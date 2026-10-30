@@ -25,7 +25,8 @@ struct TextFileServiceMetadataFallbackTests {
         defer { directory.remove() }
         let url = try directory.makeFile(Self.fileName, contents: Self.original)
 
-        _ = try await Self.service(copyError: copyError).save(Self.edited, to: url, format: Self.format)
+        let service = Self.service(copyError: copyError)
+        _ = try await service.saveOverCurrentCopy(Self.edited, to: url, format: Self.format)
 
         #expect(try String(contentsOf: url, encoding: .utf8) == Self.edited)
         #expect(try Self.entries(in: directory) == [Self.fileName])
@@ -45,7 +46,8 @@ struct TextFileServiceMetadataFallbackTests {
         let url = try directory.makeFile(Self.fileName, contents: Self.original)
 
         await #expect(throws: expected(url.path(percentEncoded: false))) {
-            _ = try await Self.service(copyError: copyError).save(Self.edited, to: url, format: Self.format)
+            let service = Self.service(copyError: copyError)
+            _ = try await service.saveOverCurrentCopy(Self.edited, to: url, format: Self.format)
         }
 
         #expect(try String(contentsOf: url, encoding: .utf8) == Self.original)

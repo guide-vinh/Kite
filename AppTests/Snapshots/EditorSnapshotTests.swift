@@ -106,7 +106,7 @@ struct EditorSnapshotTests {
         }
     }
 
-    @Test func swiftFileWithHighlighting() async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func swiftFileWithHighlighting() async throws {
         let source = Self.sampleSource
         try await render("ed-swift") { project, workspace, window in
             try await Self.openSwiftFile(source, project: project, workspace: workspace, window: window)
@@ -114,7 +114,7 @@ struct EditorSnapshotTests {
     }
 
     /// The same file in a non-default app theme (Dusk, dark): the editor takes the app theme's colors.
-    @Test func swiftFileInDuskTheme() async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func swiftFileInDuskTheme() async throws {
         let source = Self.sampleSource
         let dark: [(name: String, appearance: NSAppearance.Name)] = [("dark", .darkAqua)]
         try await render("ed-swift-dusk", appearances: dark, theme: .dusk) { project, workspace, window in
@@ -137,7 +137,7 @@ struct EditorSnapshotTests {
         #expect(workspace.selection == swiftFile) // The tree row is selected.
     }
 
-    @Test func dirtyDocumentWithChangedOnDiskBanner() async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func dirtyDocumentWithChangedOnDiskBanner() async throws {
         let source = Self.sampleSource
         try await render("ed-dirty-banner") { project, workspace, window in
             let files = project.fixture.textFiles
@@ -158,7 +158,7 @@ struct EditorSnapshotTests {
         }
     }
 
-    @Test func binaryFileNotice() async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func binaryFileNotice() async throws {
         try await render("ed-binary", appearances: [("light", .aqua)]) { project, workspace, _ in
             project.fixture.textFiles.setLoad(.success(.binary(size: Self.binarySize)), for: Self.binaryFile)
             await workspace.select(Self.binaryFile).value

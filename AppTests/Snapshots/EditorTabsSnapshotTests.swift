@@ -29,11 +29,11 @@ struct EditorTabsSnapshotTests {
         return SnapshotProject(gitResult: .success(status), sessions: SnapshotSessions.threeTabs(), extraInfos: infos)
     }
 
-    @Test func fourTabsInKiteSky() async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func fourTabsInKiteSky() async throws {
         try await render("et-kitesky", appearances: SnapshotRenderer.appearances, theme: .kiteSky)
     }
 
-    @Test func fourTabsInDusk() async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func fourTabsInDusk() async throws {
         try await render("et-dusk", appearances: [("dark", .darkAqua)], theme: .dusk)
     }
 

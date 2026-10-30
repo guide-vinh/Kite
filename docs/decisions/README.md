@@ -58,3 +58,4 @@ Small, local design choices stay in the step's brief, report or review.
 | [0023](0023-multi-window-per-project.md) | One window per project (multi-window) | Accepted | 2026-10-30 |
 | [0024](0024-themes-as-namespaced-asset-colors.md) | Themes as namespaced asset-catalog colours | Accepted | 2026-10-30 |
 | [0025](0025-text-file-service.md) | Text file service in CoreKit / FileSystemKit | Accepted | 2026-10-30 |
+| [0026](0026-editor-tabs.md) | Editor tabs: one `EditorViewModel` per tab, preview model, per-project restore | Accepted (pending Supervisor review) | 2026-10-30 |

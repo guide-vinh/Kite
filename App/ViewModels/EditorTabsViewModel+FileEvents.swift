@@ -3,7 +3,8 @@ import Foundation
 
 /// File system changes reaching the tabs: watcher events and app activation fan out to every tab (each one ignores
 /// events for other folders; a tab not loaded yet has no document and does nothing); renames in the tree re-point
-/// the tabs; a Move to Trash checks the tabs at or under the trashed item, which then show "deleted on disk".
+/// the tabs; a Move to Trash asks about unsaved tabs at or under the item first, then checks those tabs, which show
+/// "deleted on disk" and keep their text.
 extension EditorTabsViewModel {
     /// Passes a file system event to every tab.
     func handle(_ event: FileChangeEvent) async {
@@ -22,42 +23,27 @@ extension EditorTabsViewModel {
     /// `old` was renamed to `new` (a file, or a folder): tabs at `old` or inside it now point at the new location,
     /// keeping their buffers, undo and unsaved changes. Persisted when a tab moved.
     func renamed(from old: URL, to new: URL) {
-        var moved = false
-        for tab in tabs {
-            if let renamed = Self.renamedURL(tab.url, from: old, to: new) {
-                tab.repoint(to: renamed)
-                moved = true
-            }
-        }
-        if moved {
+        let movedTabs = tabs.filter { $0.moved(from: old, to: new) }
+        if !movedTabs.isEmpty {
             persist()
         }
     }
 
-    /// `item` was moved to the Trash: the tabs at or under it check the disk (and show "deleted on disk").
-    func trashed(_ item: URL) async {
-        let itemKey = DirectoryKey(item)
-        for tab in tabs {
-            let key = DirectoryKey(tab.url)
-            if key == itemKey || key.isDescendant(of: itemKey) {
-                await tab.editor.checkDisk()
-            }
+    /// Before `item` goes to the Trash: asks once about the tabs with unsaved changes at or under it (Save /
+    /// Don't Save / Cancel). Returns whether the trash may go on (Cancel or a failed save stops it).
+    func confirmTrashing(_ item: URL) async -> Bool {
+        let dirty = tabs.filter { $0.isDirty && $0.isAtOrInside(item) }
+        guard !dirty.isEmpty else {
+            return true
         }
+        return await resolveUnsaved(dirty, reason: .moveToTrash) == .proceed
     }
 
-    /// `url` after `old` was renamed to `new`: `new` itself, `new` plus the rest of the path for an item inside
-    /// `old`, or `nil` when `url` is neither.
-    static func renamedURL(_ url: URL, from old: URL, to new: URL) -> URL? {
-        let key = DirectoryKey(url)
-        let oldKey = DirectoryKey(old)
-        if key == oldKey {
-            return new
+    /// `item` was moved to the Trash: the tabs at or under it check the disk (and show "deleted on disk", keeping
+    /// their text).
+    func trashed(_ item: URL) async {
+        for tab in tabs where tab.isAtOrInside(item) {
+            await tab.editor.checkDisk()
         }
-        guard key.isDescendant(of: oldKey) else {
-            return nil
-        }
-        let depth = URL(filePath: oldKey.path).pathComponents.count
-        let rest = URL(filePath: key.path).pathComponents.dropFirst(depth)
-        return rest.reduce(new) { $0.appending(path: $1, directoryHint: .inferFromPath) }
     }
 }

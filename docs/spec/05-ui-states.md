@@ -208,13 +208,34 @@ Refreshes are coalesced: one in flight, at most one follow-up. When a refresh re
 | **Editor, changed on disk** | Another program changed the file while it has unsaved changes. | Calm notice bar "This file changed on disk." with Reload and Keep Mine above the editor. (While clean, the file reloads silently.) |
 | **Editor, deleted on disk** | The open file no longer exists. | Header notice; the text stays; Save disabled. Cleared when the file reappears. |
 | **Editor, find** | ⌘F with the editor focused. | The system find bar above the text. |
-| **Unsaved-changes dialog** | Another selection, window close or quit while dirty. | Sheet "Do you want to save the changes you made to “<file>”?" — Save / Don't Save / Cancel. |
+| **Unsaved-changes dialog** | Closing a dirty tab, Move to Trash of a dirty tab's file (or a folder above it), window close or quit while a tab is dirty. Selecting another file never asks. | One file: sheet "Do you want to save the changes you made to “<file>”?" — Save / Don't Save / Cancel. Several files (Close Others / to the Right, trash of a folder, window close, quit): one sheet "…to N files?" listing them — Save All / Don't Save / Cancel. |
 | **Binary / too large** | Binary file, or over 20 MiB. | Notice bar ("Binary file — not shown in the editor" / too large with the limit) over Get Info. |
 | **Not found** | The selected file does not exist (e.g. a deleted Changes row). | The notice only (no error banner). |
 | **Folder details** | A folder is selected. | Folder icon, name, full path, "Kind: Folder", "Modified" when available. |
 | **Load / details error** | Reading the file or its attributes fails. | Error banner; the main area returns to the project summary. |
 
 A newer selection always wins: a slow read for an older selection is discarded.
+
+### 4.5 Editor tab strip
+
+`EditorTabBarView`, `EditorTabButton`, `EditorTabContextMenuContent`, `EditorTabsViewModel` (step 18, ADR 0026).
+Styled like the terminal strip (`tabStripBackground`, separator hairline, accent line under the active tab) in every
+theme, light and dark.
+
+| State | Condition | Shown |
+|---|---|---|
+| **Hidden** | No editor tabs. | Main area as in 4.4 (summary, folder details). |
+| **Tabs, one active** | At least one tab and an active tab. | Strip above the main area; the active tab has primary text, an × and the accent line; its file is shown below. Window title "<file> — <project>". |
+| **Tabs, none active** | A folder is selected while tabs are open. | Strip stays; the main area shows the folder's Get Info (or the summary); no tab highlighted; title is the project name. |
+| **Preview tab** | The tab opened by a single click and not pinned. | Title in italics. Accessibility label "<name>, preview". |
+| **Dirty tab** | The tab's buffer has unsaved changes. | A dot in the trailing slot instead of the ×; hovering shows the ×. Accessibility label "<name>, edited". |
+| **Hovered tab** | Pointer over an inactive tab. | × in the trailing slot; tooltip with the project-relative path (absolute outside the project). |
+| **Overflow** | The tabs do not fit at their minimum width. | The strip scrolls horizontally; the active tab is scrolled into view. |
+| **Tab context menu** | Right click on a tab. | Close; Close Others (2+ tabs); Close Tabs to the Right (not the last tab); Keep Open (preview only); divider; Reveal in File Tree, Reveal in Finder, Copy Path, Copy Relative Path (Reveal in File Tree and Copy Relative Path disabled outside the project). |
+| **Deleted on disk** | The tab's file (or a folder above it) was trashed or removed. | The tab stays; header notice "deleted on disk", text kept, Save disabled. |
+
+Interactions: click activates and focuses the editor; double click pins; middle click closes; ⌘W closes the active
+tab while the editor has focus; ⇧⌘] / ⇧⌘[ (Window menu) and ⌃Tab / ⌃⇧Tab switch tabs while the editor has focus.
 
 ## 5. Terminal (bottom panel)
 

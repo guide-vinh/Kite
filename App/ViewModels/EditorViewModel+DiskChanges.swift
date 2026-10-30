@@ -8,8 +8,9 @@ import Foundation
 /// fingerprint with the one the editor holds:
 /// - equal → nothing (this also covers the editor's own save, whose fingerprint is stored);
 /// - gone → the "deleted on disk" notice (the text is kept; Save is disabled);
-/// - changed while clean → reloaded silently, keeping the selection and scroll position;
-/// - changed while dirty → the "changed on disk" banner: Reload or Keep Mine.
+/// - changed while clean → reloaded silently, keeping the selection and scroll position; if the user types while
+///   the disk copy loads, nothing is replaced and the banner asks instead;
+/// - changed while dirty → the "changed on disk" banner: Reload or Keep Mine. Save is disabled until one is chosen.
 extension EditorViewModel {
     /// Checks the open file when `event` touches its folder or asks for a rescan; other events are ignored.
     func handle(_ event: FileChangeEvent) async {
@@ -34,10 +35,11 @@ extension EditorViewModel {
             return
         }
         let buffer = document.buffer
+        let url = document.url
         do throws(TextFileError) {
-            let fingerprint = try await service.fingerprint(of: document.url)
-            guard self.document?.buffer === buffer else {
-                return // Another file was opened meanwhile.
+            let fingerprint = try await service.fingerprint(of: url)
+            guard self.document?.buffer === buffer, self.document?.url == url else {
+                return // Another file was opened, or this one was renamed, meanwhile.
             }
             await diskCopyChecked(fingerprint)
         } catch {
@@ -46,26 +48,10 @@ extension EditorViewModel {
         }
     }
 
-    /// Replaces the buffer with the disk copy (the banner's Reload, or a silent reload of a clean document). The
-    /// selection and scroll position are kept (clamped), undo is cleared, the document is clean.
+    /// The banner's Reload: replaces the buffer with the disk copy, whatever it holds. The selection and scroll
+    /// position are kept (clamped), undo is cleared, the document is clean.
     func reloadFromDisk() async {
-        guard let document else {
-            return
-        }
-        let buffer = document.buffer
-        do throws(TextFileError) {
-            let result = try await service.load(document.url, limits: Limits.textFiles)
-            guard self.document?.buffer === buffer else {
-                return
-            }
-            reloaded(result, into: buffer)
-        } catch .notFound {
-            guard self.document?.buffer === buffer else { return }
-            markDeletedOnDisk()
-        } catch {
-            logger.error("Could not reload the open file from disk")
-            errors.report(error)
-        }
+        await reload(silentlyAfter: nil)
     }
 
     /// The banner's Keep Mine: hides the banner and adopts the disk copy's fingerprint, so the next save overwrites
@@ -78,7 +64,62 @@ extension EditorViewModel {
         document?.pendingExternalChange = nil
     }
 
+    /// The service refused a save because the disk copy changed: shows the "changed on disk" banner for the current
+    /// disk copy (or the "deleted on disk" notice) instead of an error.
+    func saveRefusedAsChanged(_ buffer: EditorBuffer) async {
+        guard let url = document?.url else {
+            return
+        }
+        do throws(TextFileError) {
+            let fingerprint = try await service.fingerprint(of: url)
+            guard document?.buffer === buffer, document?.url == url else {
+                return // Another file was opened, or this one moved, meanwhile.
+            }
+            guard let fingerprint else {
+                markDeletedOnDisk()
+                return
+            }
+            document?.pendingExternalChange = fingerprint
+        } catch {
+            logger.error("Could not check the open file on disk")
+            errors.report(error)
+        }
+    }
+
     // MARK: Private
+
+    /// Replaces the buffer with the disk copy (see `reloadFromDisk`). `checked` is set for the silent reload of a
+    /// clean document (the disk fingerprint that triggered it): when the user typed while the copy was loading, or
+    /// the buffer is dirty by then, nothing is replaced and the "changed on disk" banner asks instead.
+    private func reload(silentlyAfter checked: FileFingerprint?) async {
+        guard let document else {
+            return
+        }
+        let buffer = document.buffer
+        let url = document.url
+        let changeCount = buffer.changeCount
+        do throws(TextFileError) {
+            let result = try await service.load(url, limits: Limits.textFiles)
+            guard self.document?.buffer === buffer, self.document?.url == url else {
+                return
+            }
+            if let checked, buffer.changeCount != changeCount || buffer.isDirty {
+                var fingerprint = checked
+                if case let .text(snapshot) = result {
+                    fingerprint = snapshot.fingerprint
+                }
+                self.document?.pendingExternalChange = fingerprint
+                return
+            }
+            reloaded(result, into: buffer)
+        } catch .notFound {
+            guard self.document?.buffer === buffer, self.document?.url == url else { return }
+            markDeletedOnDisk()
+        } catch {
+            logger.error("Could not reload the open file from disk")
+            errors.report(error)
+        }
+    }
 
     private func diskCopyChecked(_ fingerprint: FileFingerprint?) async {
         guard let document else {
@@ -97,7 +138,7 @@ extension EditorViewModel {
         if document.buffer.isDirty {
             self.document?.pendingExternalChange = fingerprint
         } else {
-            await reloadFromDisk()
+            await reload(silentlyAfter: fingerprint)
         }
     }
 

@@ -90,10 +90,8 @@ struct KiteSkySnapshotTests {
         }
     }
 
-    @Test func terminalPanel() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func terminalPanel() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         let branch = BranchAccessory(state: .ready(GitStatusPresentation(status: sampleStatus)))
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let output = SampleTerminalOutput()
@@ -115,10 +113,8 @@ struct KiteSkySnapshotTests {
         }
     }
 
-    @Test func welcome() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func welcome() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         let recents = ["Developer/Kite", "Developer/pen-studio", "Documents/Dự án Website", "Developer/old-prototype"]
             .map { FileManager.default.homeDirectoryForCurrentUser.appending(path: $0, directoryHint: .isDirectory) }
         for (name, appearance) in SnapshotRenderer.appearances {

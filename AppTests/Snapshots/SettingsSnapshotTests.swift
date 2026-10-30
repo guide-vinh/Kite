@@ -39,24 +39,18 @@ struct SettingsSnapshotTests {
         }
     }
 
-    @Test func appearanceTab() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func appearanceTab() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         try await render("settings", tab: .appearance, in: directory)
     }
 
-    @Test func terminalTab() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func terminalTab() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         try await render("settings-terminal", tab: .terminal, in: directory)
     }
 
-    @Test func appearanceTabInVietnamese() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func appearanceTabInVietnamese() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         try await render(
             "settings-appearance-vi",
             tab: .appearance,
@@ -67,10 +61,8 @@ struct SettingsSnapshotTests {
     }
 
     /// Not one of the requested renders: the General tab, in Vietnamese (its note is the longest string).
-    @Test func generalTabInVietnamese() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
-        }
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func generalTabInVietnamese() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
         try await render(
             "settings-general-vi",
             tab: .general,

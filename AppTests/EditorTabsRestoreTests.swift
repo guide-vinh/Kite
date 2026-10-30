@@ -167,13 +167,19 @@ struct EditorTabsRestoreTests {
         #expect(tab.editor.document?.url.path(percentEncoded: false) == "/project/source/a.swift")
     }
 
-    @Test func renamedURLMapping() {
-        let old = URL(filePath: "/p/old", directoryHint: .isDirectory)
-        let new = URL(filePath: "/p/new", directoryHint: .isDirectory)
-        let mapped = EditorTabsViewModel.renamedURL(URL(filePath: "/p/old/x/y.swift"), from: old, to: new)
-        #expect(mapped?.path(percentEncoded: false) == "/p/new/x/y.swift")
-        #expect(EditorTabsViewModel.renamedURL(URL(filePath: "/p/older/y.swift"), from: old, to: new) == nil)
-        #expect(EditorTabsViewModel.renamedURL(URL(filePath: "/p/old"), from: old, to: new) == new)
+    /// The mapping itself is `MovedURL` (tested in `MovedURLTests`); here: a rename of a folder whose name only
+    /// starts like the tab's folder leaves the tab alone, and a rename of the tab's file itself moves it.
+    @Test func onlyRenamesAtOrAboveTheTabMoveIt() async throws {
+        let fixture = Fixture()
+        await fixture.open(["a.swift"])
+        let tab = try fixture.tab("a.swift")
+        let lookalike = URL(filePath: "/project/srcx", directoryHint: .isDirectory) // The tab is in `/project/src`.
+        fixture.tabs.renamed(from: lookalike, to: URL(filePath: "/elsewhere", directoryHint: .isDirectory))
+        #expect(tab.url == Fixture.file("a.swift"))
+        #expect(!tab.isAtOrInside(lookalike))
+        #expect(tab.isAtOrInside(Fixture.folder))
+        fixture.tabs.renamed(from: Fixture.file("a.swift"), to: Fixture.file("b.swift"))
+        #expect(tab.url == Fixture.file("b.swift"))
     }
 
     // MARK: Trash
@@ -188,5 +194,30 @@ struct EditorTabsRestoreTests {
         #expect(tab.editor.document?.headerNotice == .deletedOnDisk)
         #expect(tab.editor.document?.buffer.text == "a.swift\n")
         #expect(fixture.strip == ["a.swift"])
+    }
+
+    /// Before a folder goes to the Trash: ONE question listing every dirty tab under it; clean tabs are not listed.
+    @Test func trashingAFolderAsksOnceAboutEveryDirtyTabInsideIt() async throws {
+        let fixture = Fixture()
+        await fixture.open(["a.swift", "b.swift", "c.swift"])
+        let hostedA = try fixture.type("x", into: "a.swift")
+        let hostedC = try fixture.type("y", into: "c.swift")
+        defer {
+            hostedA.close()
+            hostedC.close()
+        }
+        let cancelled = Task { await fixture.tabs.confirmTrashing(Fixture.folder) }
+        #expect(await Poll.until { fixture.prompter.prompt != nil })
+        #expect(fixture.prompter.prompt?.fileNames == ["a.swift", "c.swift"])
+        #expect(fixture.prompter.prompt?.reason == .moveToTrash)
+        fixture.prompter.answer(.cancel)
+        #expect(await cancelled.value == false)
+
+        let saved = Task { await fixture.tabs.confirmTrashing(Fixture.folder) }
+        #expect(await Poll.until { fixture.prompter.prompt != nil })
+        fixture.prompter.answer(.save)
+        #expect(await saved.value)
+        #expect(fixture.service.saves.map(\.url) == [Fixture.file("a.swift"), Fixture.file("c.swift")])
+        #expect(await fixture.tabs.confirmTrashing(Fixture.folder), "nothing dirty left: no question")
     }
 }
