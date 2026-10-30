@@ -58,7 +58,7 @@ public final class SwiftTermSession: TerminalSession {
         )
         title = configuration.shellEnvironment.shell?.lastPathComponent
             ?? configuration.workingDirectory.lastPathComponent
-        let view = LocalProcessTerminalView(frame: .zero)
+        let view = KiteTerminalView(frame: .zero)
         view.font = TerminalFontResolver.font(
             name: configuration.fontName,
             size: configuration.fontSize,

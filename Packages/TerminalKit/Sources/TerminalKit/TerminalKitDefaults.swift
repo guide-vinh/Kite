@@ -16,4 +16,7 @@ enum TerminalKitDefaults {
     static let loginShellArgv0Prefix = "-"
     /// Separator in SwiftTerm's `["KEY=value"]` environment format.
     static let environmentAssignment = "="
+    /// PostScript names of the fonts tried, in order, for characters the terminal font lacks. Looked up at runtime;
+    /// a font that is not installed is skipped. Apple Symbols draws `⎿` (U+23BF), Zapf Dingbats `✻` (U+273B).
+    static let fallbackFontNames = ["AppleSymbols", "ZapfDingbatsITC"]
 }
