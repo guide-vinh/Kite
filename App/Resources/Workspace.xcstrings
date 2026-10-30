@@ -35,6 +35,159 @@
         }
       }
     },
+    "contextMenu.copyPath" : {
+      "comment" : "Context menu: copy the item's absolute path to the clipboard.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Path"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép đường dẫn"
+          }
+        }
+      }
+    },
+    "contextMenu.copyRelativePath" : {
+      "comment" : "Context menu: copy the item's path relative to the project folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Relative Path"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép đường dẫn tương đối"
+          }
+        }
+      }
+    },
+    "contextMenu.moveToTrash" : {
+      "comment" : "File tree context menu and File menu: move the item to the Trash (asks for confirmation).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển vào Thùng rác"
+          }
+        }
+      }
+    },
+    "contextMenu.newFile" : {
+      "comment" : "File tree context menu: create an empty file (opens the name sheet).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New File…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp mới…"
+          }
+        }
+      }
+    },
+    "contextMenu.newFolder" : {
+      "comment" : "File tree context menu: create a folder (opens the name sheet).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Folder…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục mới…"
+          }
+        }
+      }
+    },
+    "contextMenu.openTerminalHere" : {
+      "comment" : "Context menu: open a new terminal tab in this folder (or the file's folder).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Terminal Here"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Terminal tại đây"
+          }
+        }
+      }
+    },
+    "contextMenu.openWithDefaultApp" : {
+      "comment" : "Context menu: open the item with the app macOS associates with it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open with Default App"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở bằng ứng dụng mặc định"
+          }
+        }
+      }
+    },
+    "contextMenu.rename" : {
+      "comment" : "File tree context menu: rename the item (opens the name sheet).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi tên…"
+          }
+        }
+      }
+    },
+    "contextMenu.revealInFinder" : {
+      "comment" : "Context menu: show the item selected in a Finder window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reveal in Finder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện trong Finder"
+          }
+        }
+      }
+    },
     "detail.folder" : {
       "comment" : "File details value for a folder.",
       "localizations" : {
@@ -116,6 +269,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kích thước"
+          }
+        }
+      }
+    },
+    "fileAction.error.openFailed %@" : {
+      "comment" : "Error banner when Open with Default App fails. %@ = the path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be opened with its default app."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể mở “%@” bằng ứng dụng mặc định."
           }
         }
       }
@@ -715,6 +885,142 @@
         }
       }
     },
+    "nameSheet.cancel" : {
+      "comment" : "Cancel button of the name sheet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
+          }
+        }
+      }
+    },
+    "nameSheet.create" : {
+      "comment" : "Default button of the name sheet for a new file or folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo"
+          }
+        }
+      }
+    },
+    "nameSheet.field" : {
+      "comment" : "Label of the name text field in the name sheet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên"
+          }
+        }
+      }
+    },
+    "nameSheet.location %@" : {
+      "comment" : "Subtitle of the name sheet: the folder the item is in. %@ = the folder name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In “%@”"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong “%@”"
+          }
+        }
+      }
+    },
+    "nameSheet.newFile.title" : {
+      "comment" : "Title of the name sheet for a new file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New File"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp mới"
+          }
+        }
+      }
+    },
+    "nameSheet.newFolder.title" : {
+      "comment" : "Title of the name sheet for a new folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục mới"
+          }
+        }
+      }
+    },
+    "nameSheet.rename" : {
+      "comment" : "Default button of the name sheet when renaming.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi tên"
+          }
+        }
+      }
+    },
+    "nameSheet.rename.title %@" : {
+      "comment" : "Title of the name sheet when renaming. %@ = the current name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename “%@”"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi tên “%@”"
+          }
+        }
+      }
+    },
     "sidebar.tab.changes" : {
       "comment" : "Sidebar tab showing git changes (no changes).",
       "localizations" : {
@@ -779,6 +1085,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thanh bên"
+          }
+        }
+      }
+    },
+    "trash.confirm.button" : {
+      "comment" : "Destructive button of the Move to Trash confirmation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển vào Thùng rác"
+          }
+        }
+      }
+    },
+    "trash.confirm.cancel" : {
+      "comment" : "Cancel button of the Move to Trash confirmation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
+          }
+        }
+      }
+    },
+    "trash.confirm.message" : {
+      "comment" : "Message of the Move to Trash confirmation.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can restore it from the Trash in Finder."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có thể khôi phục mục này từ Thùng rác trong Finder."
+          }
+        }
+      }
+    },
+    "trash.confirm.title %@" : {
+      "comment" : "Title of the Move to Trash confirmation. %@ = the item's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move “%@” to the Trash?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển “%@” vào Thùng rác?"
           }
         }
       }

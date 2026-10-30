@@ -17,6 +17,10 @@ struct WorkspaceFixture {
     let sessionProvider = FakeTerminalSessionProvider()
     let fileInfo: FakeFileInfoProvider
     let fileIcons: any FileIconProviding
+    let fileOperator = FakeFileOperator()
+    let revealer = FakeFileRevealer()
+    let opener = FakeDefaultAppOpener()
+    let pasteboard = FakePasteboardWriter()
 
     init(
         gitResult: Result<GitRepositoryStatus, GitError> = .failure(.notARepository),
@@ -38,6 +42,9 @@ struct WorkspaceFixture {
             fileInfo: fileInfo,
             fileIcons: fileIcons,
             settings: store,
+            fileActions: FileActionServices(
+                fileOperations: fileOperator, revealer: revealer, opener: opener, pasteboard: pasteboard
+            ),
             makeGitServices: { _ in gitServices },
             logger: Self.logger
         )

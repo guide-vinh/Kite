@@ -18,6 +18,9 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
     let directory: String
     /// The entry is a submodule (§5): the row shows a "Submodule" badge at its trailing end.
     let isSubmodule: Bool
+    /// The file is no longer in the working tree (deleted in the worktree, or a staged deletion): the context menu
+    /// disables Reveal, Open and Open Terminal Here.
+    let isMissingFromWorktree: Bool
 
     var id: String {
         path
@@ -27,6 +30,8 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
         path = change.path
         status = GitChangeStatus(change: change, section: section)
         isSubmodule = change.isSubmodule
+        isMissingFromWorktree = change.worktreeStatus == .deleted
+            || (change.indexStatus == .deleted && change.worktreeStatus == .unmodified)
         let name = Self.lastComponent(of: change.path)
         let folder = Self.parentDirectory(of: change.path)
         guard let original = change.originalPath else {

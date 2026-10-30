@@ -365,3 +365,7 @@ Format: date — decision — reason. Newest last.
 - **Decision (user):** status-letter colours stay shared across themes; five light-mode letters get slightly darker, Kite Sky included (for example Added #1D7633 → #1C7332).
 - **Palette source:** the design Lead's measured `themes.json` (6 themes × light/dark, 0 contrast failures). Themes: Kite Sky (default), Graphite, Paper, Fern, Dusk, High Contrast.
 - **Also merged:** the step-12 fix for a real race (a stale listing result after a context or option change during the first listing), which was the root cause of the flaky `fileEventRefreshesGitAndOnlyTheAffectedLoadedFolder`; 660 tests.
+
+## 2026-10-30 — Scope added by the user: tree context menu and code editor
+- **Decision (user):** a full context menu on the file tree: Reveal in Finder, Open with Default App, Copy Path, Copy Relative Path, Open Terminal Here, New File, New Folder, Rename, and Move to Trash (with a confirmation dialog, §5).
+- **Decision (user):** a code viewer **and editor** now. This reverses PROMPT-phase1 line 16 ("No editor yet"). It goes in the `EditorKit` package listed in CLAUDE.md §2. No new dependencies.

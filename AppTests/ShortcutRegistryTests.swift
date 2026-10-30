@@ -1,4 +1,5 @@
 @testable import Kite
+import SwiftUI
 import Testing
 
 struct ShortcutRegistryTests {
@@ -25,6 +26,15 @@ struct ShortcutRegistryTests {
         #expect(ShortcutRegistry.shortcut(for: .closeTerminalTab) == commandW)
         #expect(ShortcutAction.allCases
             .filter { ShortcutRegistry.shortcut(for: $0) == commandW } == [.closeTerminalTab])
+    }
+
+    @Test func returnRenamesAndCommandDeleteTrashes() {
+        let rename = ShortcutRegistry.shortcut(for: .renameItem)
+        #expect(rename.keyEquivalent == .return)
+        #expect(rename.modifiers.isEmpty)
+        let trash = ShortcutRegistry.shortcut(for: .moveToTrash)
+        #expect(trash.keyboardShortcut.key == .delete)
+        #expect(trash.keyboardShortcut.modifiers == .command)
     }
 
     @Test func convertsToSwiftUIKeyboardShortcut() {

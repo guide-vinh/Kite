@@ -139,6 +139,12 @@ final class AppEnvironment {
             fileInfo: FileManagerFileInfoProvider(),
             fileIcons: WorkspaceFileIconProvider(),
             settings: store,
+            fileActions: FileActionServices(
+                fileOperations: FileManagerFileOperator(loggerFactory: loggerFactory),
+                revealer: WorkspaceFileRevealer(),
+                opener: WorkspaceDefaultAppOpener(),
+                pasteboard: GeneralPasteboardWriter()
+            ),
             makeGitServices: { environment in
                 GitServices(
                     status: CLIGitService(

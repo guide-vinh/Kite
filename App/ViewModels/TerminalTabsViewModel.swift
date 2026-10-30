@@ -106,12 +106,13 @@ final class TerminalTabsViewModel {
         newTab()
     }
 
-    /// ⌘T: opens a tab at the end, selects it and starts its shell.
-    func newTab() {
+    /// ⌘T: opens a tab at the end, selects it and starts its shell in `workingDirectory` (default: the project root;
+    /// Open Terminal Here passes a folder).
+    func newTab(workingDirectory: URL? = nil) {
         guard let environment, !isClosed else {
             return
         }
-        let tab = TerminalTab()
+        let tab = TerminalTab(workingDirectory: workingDirectory)
         tabs.append(tab)
         selectedTabID = tab.id
         launch(in: tab, environment: environment)
@@ -209,7 +210,8 @@ final class TerminalTabsViewModel {
         }
         let session = sessionProvider.makeSession(configuration: configurationFactory.configuration(
             for: environment,
-            theme: theme
+            theme: theme,
+            workingDirectory: tab.workingDirectory
         ))
         guard let view = session.view as? NSView else {
             logger.error("Terminal session view is not an NSView; not starting it")

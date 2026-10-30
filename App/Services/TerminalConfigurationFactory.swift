@@ -11,10 +11,16 @@ struct TerminalConfigurationFactory {
     let appearance: AppearanceSettingsViewModel
     let projectRoot: URL
 
-    /// - Parameter theme: the terminal colors for the current appearance; `nil` keeps the terminal's defaults.
-    func configuration(for environment: ShellEnvironment, theme: TerminalTheme? = nil) -> TerminalConfiguration {
+    /// - Parameters:
+    ///   - theme: the terminal colors for the current appearance; `nil` keeps the terminal's defaults.
+    ///   - workingDirectory: where the shell starts; `nil` = the project root.
+    func configuration(
+        for environment: ShellEnvironment,
+        theme: TerminalTheme? = nil,
+        workingDirectory: URL? = nil
+    ) -> TerminalConfiguration {
         TerminalConfiguration(
-            workingDirectory: projectRoot,
+            workingDirectory: workingDirectory ?? projectRoot,
             shellEnvironment: environment,
             fontName: appearance.resolvedTerminalFontName,
             fontSize: appearance.terminalFontSize,
