@@ -60,7 +60,9 @@ final class AppEnvironment {
         let services = Self.workspaceServices(
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
         )
-        let sessionProvider = SwiftTermSessionProvider(loggerFactory: loggerFactory)
+        let sessionProvider = SwiftTermSessionProvider(
+            loggerFactory: loggerFactory, foregroundInspector: LibprocForegroundProcessInspector()
+        )
         self.appName = appName
         projectPicker = Self.projectPicker(
             store: store, appName: appName, services: services, restoresOpenProjects: !isUnderTest, logger: logger

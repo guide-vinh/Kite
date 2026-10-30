@@ -9,17 +9,22 @@ extension WorkspaceViewModel {
         await editorTabs.confirmClosingAll(reason)
     }
 
-    /// The project window is about to close. Without unsaved changes it may close at once (`true`); otherwise it
-    /// stays open (`false`) while the user is asked, and `close` runs after Save All (when every save succeeded) or
-    /// Don't Save.
+    /// The project window is about to close. Without unsaved changes and without running terminal sessions it may
+    /// close at once (`true`). Otherwise it stays open (`false`): the terminal tabs are probed and, if any runs more
+    /// than its idle shell, Terminate / Cancel is asked first; then, if tabs are (still) dirty, Save All / Don't Save
+    /// / Cancel. `close` runs once every question allowed it (an idle-shell-only window closes without a question).
     func shouldCloseWindow(_ close: @escaping @MainActor () -> Void) -> Bool {
-        guard editorTabs.isDirty else {
+        guard editorTabs.isDirty || terminal.hasRunningSessions else {
             return true
         }
-        Task { [editorTabs] in
-            if await editorTabs.confirmClosingAll(.closeWindow) {
-                close()
+        Task { [editorTabs, terminal] in
+            guard await terminal.confirmTermination(scope: .window) else {
+                return
             }
+            if editorTabs.isDirty, await !editorTabs.confirmClosingAll(.closeWindow) {
+                return
+            }
+            close()
         }
         return false
     }

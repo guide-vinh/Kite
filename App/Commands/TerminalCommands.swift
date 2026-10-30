@@ -63,7 +63,7 @@ struct TerminalCommands: Commands {
     private func performClose() {
         switch route {
         case .closeTerminalTab:
-            terminal?.closeSelectedTab()
+            terminal?.requestCloseSelectedTab()
         case .closeEditorTab:
             guard let editorTabs = workspace?.editorTabs else { return }
             Task {

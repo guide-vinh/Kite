@@ -58,7 +58,7 @@ struct TerminalTabBarView: View {
                 ) {
                     viewModel.select(id: tab.id)
                 } onClose: {
-                    viewModel.closeTab(id: tab.id)
+                    viewModel.requestCloseTab(id: tab.id)
                 }
                 .frame(minWidth: Layout.terminalTabMinWidth, maxWidth: maxWidth)
                 .fixedSize(horizontal: true, vertical: false)

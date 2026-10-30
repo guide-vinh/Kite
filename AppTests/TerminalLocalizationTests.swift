@@ -24,6 +24,23 @@ struct TerminalLocalizationTests {
         }
     }
 
+    @Test func terminationDialogKeysHaveEnglishAndVietnamese() throws {
+        let keys = [
+            "terminal.terminate.title.tab", "terminal.terminate.title.window", "terminal.terminate.title.quit",
+            "terminal.terminate.unnamedProcess", "terminal.terminate.line %@ %@",
+            "terminal.terminate.lineInProject %@ %@ %@", "terminal.terminate.confirm", "terminal.terminate.cancel",
+        ]
+        let english = try table(for: "en")
+        let vietnamese = try table(for: "vi")
+        for key in keys {
+            #expect(!(english[key] ?? "").isEmpty, "missing en value for \(key)")
+            #expect(!(vietnamese[key] ?? "").isEmpty, "missing vi value for \(key)")
+        }
+        #expect(english["terminal.terminate.confirm"] == "Terminate")
+        #expect(vietnamese["terminal.terminate.confirm"] == "Kết thúc")
+        #expect(vietnamese["terminal.terminate.cancel"] == "Hủy")
+    }
+
     @Test func runningDotLabelIsLocalized() throws {
         #expect(try table(for: "en")["terminal.tab.running"] == "Running")
         #expect(try table(for: "vi")["terminal.tab.running"] == "Đang chạy")

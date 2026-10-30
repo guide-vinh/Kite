@@ -21,21 +21,16 @@ final class TerminalTabsViewModel {
     /// The tab whose terminal view (or a descendant) is the window's first responder.
     private(set) var focusedTabID: UUID?
     private(set) var isFallbackNoticeDismissed = false
+    /// The window's "terminate running processes?" question (tab close, window close, quit).
+    let terminationPrompter = TerminalTerminationPrompter()
 
     @ObservationIgnored private let loader: ShellEnvironmentLoader
     @ObservationIgnored private let sessionProvider: any TerminalSessionProvider
     @ObservationIgnored private let configurationFactory: TerminalConfigurationFactory
-    @ObservationIgnored private let appearance: AppearanceSettingsViewModel
+    @ObservationIgnored private let appearanceSync: TerminalAppearanceSync
     @ObservationIgnored private let logger: Logger
     @ObservationIgnored private var didOpenFirstTab = false
     @ObservationIgnored private var isClosed = false
-    /// The colors for the current appearance, set by the panel; new sessions start with them.
-    @ObservationIgnored private(set) var theme: TerminalTheme?
-    /// Whether the panel is drawn dark; `nil` until the panel reports its appearance.
-    @ObservationIgnored private var isDark: Bool?
-    /// The font the open sessions use (set at init from the settings, then on every change).
-    @ObservationIgnored private var fontName: String
-    @ObservationIgnored private var fontSize: Double
 
     init(
         loader: ShellEnvironmentLoader,
@@ -46,17 +41,23 @@ final class TerminalTabsViewModel {
     ) {
         self.loader = loader
         self.sessionProvider = sessionProvider
-        self.appearance = appearance
+        appearanceSync = TerminalAppearanceSync(appearance: appearance)
         configurationFactory = TerminalConfigurationFactory(appearance: appearance, projectRoot: projectRoot)
         self.logger = logger
-        fontName = appearance.resolvedTerminalFontName
-        fontSize = appearance.terminalFontSize
-        observeAppearanceSettings()
+        appearanceSync.sessions = { [weak self] in
+            self?.tabs.compactMap(\.session) ?? []
+        }
+        appearanceSync.startObserving()
     }
 
     /// The theme of the terminal palette and of the surface around it (observable through the settings model).
     var terminalThemeID: ThemeID {
-        appearance.effectiveTerminalTheme
+        appearanceSync.terminalThemeID
+    }
+
+    /// The colors for the current appearance, set by the panel; new sessions start with them.
+    var theme: TerminalTheme? {
+        appearanceSync.theme
     }
 
     /// The resolved environment, or `nil` while it is still loading.
@@ -140,7 +141,7 @@ final class TerminalTabsViewModel {
         }
     }
 
-    /// ⌘W while the terminal has focus.
+    /// Closes the selected tab without asking (⌘W goes through `requestCloseSelectedTab()`, which asks when busy).
     func closeSelectedTab() {
         guard let selectedTabID else {
             return
@@ -160,20 +161,13 @@ final class TerminalTabsViewModel {
     /// Sets the terminal colors (on first appearance and whenever light/dark changes) for every open session and the
     /// sessions opened later.
     func apply(theme: TerminalTheme) {
-        guard theme != self.theme else {
-            return
-        }
-        self.theme = theme
-        for tab in tabs {
-            tab.session?.apply(theme: theme)
-        }
+        appearanceSync.apply(theme: theme)
     }
 
     /// The panel's light/dark appearance (on first appearance and on every change): applies the terminal theme's
     /// palette for it.
     func applyAppearance(isDark: Bool) {
-        self.isDark = isDark
-        applyTerminalTheme()
+        appearanceSync.applyAppearance(isDark: isDark)
     }
 
     func dismissFallbackNotice() {
@@ -192,6 +186,7 @@ final class TerminalTabsViewModel {
     /// The workspace is going away: ends every shell and removes all tabs. No tab opens afterwards.
     func terminateAll() {
         isClosed = true
+        appearanceSync.stop()
         for tab in tabs {
             tab.session?.terminate()
         }
@@ -228,52 +223,6 @@ final class TerminalTabsViewModel {
         } catch {
             logger.error("Terminal session failed to start: \(error.localizedDescription, privacy: .private)")
             tab.fail(with: .start(error))
-        }
-    }
-
-    /// Applies the effective terminal theme for the panel's appearance; nothing before the panel reported it.
-    private func applyTerminalTheme() {
-        guard let isDark else {
-            return
-        }
-        let name: NSAppearance.Name = isDark ? .darkAqua : .aqua
-        guard let nsAppearance = NSAppearance(named: name) else {
-            return // Aqua and Dark Aqua always exist; nothing to apply otherwise.
-        }
-        apply(theme: KiteTheme.terminalTheme(for: appearance.effectiveTerminalTheme, appearance: nsAppearance))
-    }
-
-    /// Applies the settings' terminal font to every open session when it changed.
-    private func applyTerminalFont() {
-        let name = appearance.resolvedTerminalFontName
-        let size = appearance.terminalFontSize
-        guard name != fontName || size != fontSize else {
-            return
-        }
-        fontName = name
-        fontSize = size
-        for tab in tabs {
-            tab.session?.apply(fontName: name, size: size)
-        }
-    }
-
-    /// Re-applies the terminal theme and font after every change of the values they come from. Observation fires
-    /// before the change is stored, so the work runs in a main-actor task that reads the new values, then observes
-    /// again. Stops once the workspace is closed (or this view model is gone).
-    private func observeAppearanceSettings() {
-        withObservationTracking {
-            _ = appearance.effectiveTerminalTheme
-            _ = appearance.resolvedTerminalFontName
-            _ = appearance.terminalFontSize
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in
-                guard let self, !isClosed else {
-                    return
-                }
-                applyTerminalTheme()
-                applyTerminalFont()
-                observeAppearanceSettings()
-            }
         }
     }
 

@@ -1010,14 +1010,19 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** Kite shall start each terminal session with the user's resolved login shell, as a login shell
   (argv[0] prefixed with `-`), with the resolved login-shell environment, in the project root.
 - **Rationale:** PROMPT: "starts in the project root using the resolved shell + environment"; `CLAUDE.md §4`.
-- **Acceptance:** (1) The shell's `pwd` is the project root. (2) The environment reaches the shell. (3) `command -v
-  node`, `command -v claude`, `git --version` and `pwd -P` in a real session match `$SHELL -l -i -c` for the same
-  folder.
+- **Acceptance:** (1) The shell's `pwd` is the project root. (2) The environment reaches the shell. (3) A `PATH`
+  entry that the login shell's rc file adds (a marker tool in a temp `HOME`) is in the captured environment and
+  reaches a real in-app session: `command -v <marker tool>` there matches `$SHELL -l -i -c`, even after the rc file
+  is emptied, and `pwd -P` is the project folder.
+- **Manual check (not automated):** on the user's machine, `which claude`, `which node` and `git --version` in a Kite
+  terminal match the user's own Terminal.
 - **Source:** PROMPT "Scope — IN" 5 and "Acceptance criteria"; `CLAUDE.md §4`; DECISIONS 2026-10-29 "Step 7c".
 - **Verification hint:** `SwiftTermSessionProcessTests.swift::workingDirectoryAndEnvironmentReachTheShell`;
   `TerminalTabsViewModelTests.swift::configurationUsesProjectRootAndFontFromSettings`;
-  `TerminalEnvironmentMatchTests.swift::inAppTerminalMatchesLoginShell`. Note: that test passes when a tool is
-  missing on both sides. That `claude` actually runs interactively: manual (pending).
+  `TerminalEnvironmentMatchTests.swift::inAppTerminalMatchesLoginShell` (machine-independent since 2026-10-30: a
+  temp HOME whose rc files put a marker tool on PATH; the in-app session resolves it like `$SHELL -l -i -c` and starts
+  in the project folder). That `node`, `claude` and `git` resolve on the user's own machine, and that `claude` runs
+  interactively: manual (pending).
 
 ### FR-TERM-02 · Terminal environment variables
 - **Statement:** Kite shall pass the captured variables unchanged, and add `TERM=xterm-256color` and
@@ -1069,6 +1074,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   view has keyboard focus and a tab exists; otherwise it closes the window (system Close). With no window it is
   disabled. Each tab also has a close button. Closing a tab terminates its session, and a selected tab passes the
   selection to its neighbour. Closing the last tab shows the "No Terminal Tabs" state with a way to open one.
+  Before ending a session whose foreground process is not its idle shell (e.g. `claude`, `npm run dev`), Kite asks
+  "Do you want to terminate running processes in this tab / this window / all windows?" (Terminate / Cancel) when
+  closing a tab (× or ⌘W), closing a project window, or quitting; an idle shell (or a tab without a running shell)
+  closes at once. Window close and quit ask one terminal question listing the busy tabs (quit: of all windows), then
+  the unsaved-changes questions (FR-EDIT); Cancel at the terminal question stops the close or quit.
 - **Rationale:** PROMPT: "close ⌘W when terminal focused"; DECISIONS 2026-10-29 "Step 7c" (⌘W clash with the
   system Close). With one window per project (ADR 0023), the item acts on the key window: its terminal tabs
   (`\.terminalTabs` is published per project window), else it closes that window, which ends that window's terminal
@@ -1076,11 +1086,22 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** (1) The router gives close tab / close window / none as stated. (2) Exactly one ⌘W item. (3)
   Closing calls `terminate()` once. (4) The neighbour is selected; closing an unselected tab keeps the selection.
   (5) After the last tab closes, a new tab can be opened. (6) The route is evaluated again at click time.
-- **Source:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c terminal UI accepted".
+  (7) An idle tab closes without a question; an exited tab closes without probing; a busy tab asks with its process
+  names, Cancel keeps tab and session, Terminate closes and terminates once (× and ⌘W alike). (8) A window with idle
+  tabs only closes without a question; a busy window asks once, listing only the busy tabs; busy and dirty asks the
+  terminal question first, then the unsaved one, and Cancel at the first skips the second. (9) Quit with nothing
+  dirty and no running session terminates at once; busy tabs in several windows give ONE question; Cancel cancels
+  the quit. (10) The foreground process is detected without shell-outs and off the main thread.
+- **Source:** PROMPT "Scope — IN" 5; DECISIONS 2026-10-29 "Step 7c terminal UI accepted"; DECISIONS 2026-10-30
+  "User decisions on step-17 open items" (F10c); ADR 0018 amendment "confirm before ending running processes".
 - **Verification hint:** `CloseCommandRouterTests.swift::focusedTerminalWithTabsClosesTab`, `::unfocusedTerminalClosesWindow`,
   `::noTabsClosesWindow`, `::noWindowRoutesToNone`; `TerminalMenuTests.swift::exactlyOneCommandWItem`;
   `TerminalTabsViewModelTests.swift::closeTerminatesOnceAndSelectsNeighbour`, `::closingUnselectedTabKeepsSelection`,
-  `::closingLastTabLeavesNoTabsAndAllowsNewTab`. Live ⌘W focus routing and the live menu label: manual (pending).
+  `::closingLastTabLeavesNoTabsAndAllowsNewTab`; `TerminalTabCloseConfirmationTests.swift` (all);
+  `TerminalWindowCloseConfirmationTests.swift` (all); `TerminalTerminationPrompterTests.swift`,
+  `TerminalTerminationPromptTests.swift`, `TerminalLocalizationTests.swift::terminationDialogKeysHaveEnglishAndVietnamese`;
+  TerminalKit `ForegroundActivityTests.swift`, `LibprocForegroundProcessInspectorTests.swift`. Live ⌘W focus
+  routing, the live menu label and the live dialog: manual (pending).
 
 ### FR-TERM-07 · Keyboard focus
 - **Statement:** Kite shall make the terminal view first responder when its tab is selected or appears, and track
