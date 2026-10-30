@@ -7,6 +7,7 @@ struct FileTreeRowView: View {
     let row: FileTreeRow
     let icons: FileIconStore
     let onToggle: () -> Void
+    @Environment(\.palette) private var palette
 
     @Environment(\.backgroundProminence) private var backgroundProminence
 
@@ -18,7 +19,7 @@ struct FileTreeRowView: View {
                 FileIconView(source: iconSource, size: Layout.mediumIconSize, store: icons, isOnSelection: isSelected)
                 Text(verbatim: row.node.name)
                     .font(Typography.body)
-                    .foregroundStyle(isSelected ? Palette.onSelection : Palette.label)
+                    .foregroundStyle(isSelected ? palette.onSelection : palette.label)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -38,14 +39,14 @@ struct FileTreeRowView: View {
             Button(action: onToggle) {
                 Image(systemName: row.isExpanded ? SymbolName.expanded : SymbolName.collapsed)
                     .font(Typography.disclosureChevron)
-                    .foregroundStyle(isSelected ? Palette.onSelection : Palette.secondaryLabel)
+                    .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                     .frame(width: Layout.treeDisclosureWidth, height: Layout.treeRowHeight)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(disclosureLabel)
         } else {
-            Palette.clear
+            palette.clear
         }
     }
 

@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The look of a `BannerView`: glyph, tints, message font and shape. The presets are the app's banners; a re-skin
-/// changes them
-/// (and `Palette`) only.
+/// The look of a `BannerView`: glyph, tints, message font and shape. The presets are the app's banners, in the colours
+/// of the window's theme (`palette`); a re-skin changes them (and `Palette`) only.
 struct BannerStyle {
     /// SF Symbol shown before the message.
     let systemImage: String
@@ -19,35 +18,39 @@ struct BannerStyle {
 
 extension BannerStyle {
     /// Error under the toolbar: red tint, bottom hairline, red warning glyph.
-    static let error = BannerStyle(
-        systemImage: SymbolName.error,
-        iconColor: Palette.systemRed,
-        textColor: nil,
-        background: Palette.errorBannerBackground,
-        border: Palette.errorBannerBorder,
-        shape: .bar,
-        font: Typography.callout
-    )
+    static func error(_ palette: Palette) -> BannerStyle {
+        BannerStyle(
+            systemImage: SymbolName.error,
+            iconColor: palette.systemRed,
+            textColor: nil,
+            background: palette.errorBannerBackground,
+            border: palette.errorBannerBorder,
+            shape: .bar,
+            font: Typography.callout
+        )
+    }
 
     /// Calm yellow notice (terminal fallback environment).
-    static let notice = BannerStyle(
-        systemImage: SymbolName.notice,
-        iconColor: Palette.secondaryLabel,
-        textColor: nil,
-        background: Palette.noticeBackground,
-        border: nil,
-        shape: .bar,
-        font: Typography.callout
-    )
+    static func notice(_ palette: Palette) -> BannerStyle {
+        BannerStyle(
+            systemImage: SymbolName.notice,
+            iconColor: palette.secondaryLabel,
+            textColor: nil,
+            background: palette.noticeBackground,
+            border: nil,
+            shape: .bar,
+            font: Typography.callout
+        )
+    }
 
     /// Merge or rebase in progress (`systemImage` is the operation's glyph), semibold as the Kite Sky design.
-    static func gitOperation(systemImage: String) -> BannerStyle {
+    static func gitOperation(systemImage: String, palette: Palette) -> BannerStyle {
         BannerStyle(
             systemImage: systemImage,
-            iconColor: Palette.gitOperationText,
-            textColor: Palette.gitOperationText,
-            background: Palette.gitOperationBannerBackground,
-            border: Palette.gitOperationBannerBorder,
+            iconColor: palette.gitOperationText,
+            textColor: palette.gitOperationText,
+            background: palette.gitOperationBannerBackground,
+            border: palette.gitOperationBannerBorder,
             shape: .inset,
             font: Typography.gitOperationBanner
         )

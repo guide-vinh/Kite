@@ -27,8 +27,10 @@ enum AppearanceColorResolver {
         return try #require(resolved, "color \(color) has no sRGB representation")
     }
 
-    static func asset(_ name: ColorAssetName, in appearance: NSAppearance.Name) throws -> RGBA {
-        try resolve(#require(NSColor(named: name.rawValue)), in: appearance)
+    /// The asset `name` of `theme` (theme namespace first, then the shared root asset, as `KiteTheme` looks it up).
+    static func asset(_ name: ColorAssetName, theme: ThemeID, in appearance: NSAppearance.Name) throws -> RGBA {
+        let color = KiteTheme.assetNames(name, theme: theme).lazy.compactMap { NSColor(named: $0) }.first
+        return try resolve(#require(color, "missing asset \(name.rawValue) in \(theme.rawValue)"), in: appearance)
     }
 
     static func rgba(_ color: TerminalColor) -> RGBA {

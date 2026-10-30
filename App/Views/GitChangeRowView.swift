@@ -6,6 +6,7 @@ import SwiftUI
 struct GitChangeRowView: View {
     let row: GitChangeRow
     let icons: FileIconStore
+    @Environment(\.palette) private var palette
 
     @Environment(\.backgroundProminence) private var backgroundProminence
 
@@ -21,14 +22,14 @@ struct GitChangeRowView: View {
             )
             Text(verbatim: row.fileName)
                 .font(Typography.body)
-                .foregroundStyle(isSelected ? Palette.onSelection : Palette.label)
+                .foregroundStyle(isSelected ? palette.onSelection : palette.label)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .layoutPriority(1)
             if !row.directory.isEmpty {
                 Text(verbatim: row.directory)
                     .font(Typography.callout)
-                    .foregroundStyle(isSelected ? Palette.onSelection : Palette.secondaryLabel)
+                    .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                     .lineLimit(1)
                     .truncationMode(.head)
             }
@@ -36,7 +37,7 @@ struct GitChangeRowView: View {
             if row.isSubmodule {
                 Text("git.change.submodule", tableName: "Workspace")
                     .font(Typography.badgeLetter)
-                    .foregroundStyle(isSelected ? Palette.onSelection : Palette.secondaryLabel)
+                    .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                     .lineLimit(1)
                     .fixedSize()
             }

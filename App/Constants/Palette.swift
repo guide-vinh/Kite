@@ -1,120 +1,210 @@
 import AppKit
 import SwiftUI
 
-/// Every color and material the views use. Semantic roles map to system colors (they follow light/dark mode, the
-/// accent color and accessibility settings); the rest are asset colors from `Assets.xcassets` with light and dark
-/// values, read through `KiteTheme`. Views reference only `Palette`; re-skinning Kite means editing the asset catalog.
-enum Palette {
+/// Every color and material the views use, for one theme. Semantic roles map to system colors (they follow light/dark
+/// mode and accessibility settings); the rest are the theme's asset colors from `Assets.xcassets` with light and dark
+/// values, read through `KiteTheme`. Views read the palette of their window's theme from the environment
+/// (`@Environment(\.palette)`); the window root sets it from the app theme setting, so a theme change re-renders every
+/// dependent view in every window. Only theme-independent constants (materials, an opacity) are `static`.
+struct Palette: Equatable {
+    /// The theme whose asset colors this palette reads.
+    let theme: ThemeID
+
     // MARK: Text
 
-    /// Primary text: Kite Sky ink (navy in light, pale sky in dark) instead of black.
-    static let label = asset(.label)
+    /// Primary text: the theme's ink (e.g. Kite Sky navy in light, pale sky in dark) instead of black.
+    var label: Color {
+        asset(.label)
+    }
+
     /// Paths, detail keys, descriptions, section headers, hints and meaningful glyphs. The lowest-contrast text role:
     /// tertiary / quaternary are never used for anything a user needs to read (WCAG 4.5:1, see the contrast tests).
-    static let secondaryLabel = asset(.secondaryLabel)
+    var secondaryLabel: Color {
+        asset(.secondaryLabel)
+    }
+
     /// Text and glyphs on a focused selection (`selectionFill`): white in both appearances.
-    static let onSelection = Color(nsColor: .alternateSelectedControlTextColor)
+    var onSelection: Color {
+        Color(nsColor: .alternateSelectedControlTextColor)
+    }
+
     /// The accent used as text (branch name): darker than the accent in light, lighter in dark.
-    static let accentText = asset(.accentText)
+    var accentText: Color {
+        asset(.accentText)
+    }
+
     /// Sun amber text: the Modified letter, the ↑↓ chip, the merge/rebase banner and "Folder not found".
-    static let sunText = asset(.sunText)
+    var sunText: Color {
+        asset(.sunText)
+    }
 
     // MARK: Surfaces
 
     /// Pane hairlines and header dividers.
-    static let separator = asset(.separator)
-    /// The main area (Get Info, the Welcome recents column): warm white / night.
-    static let contentBackground = asset(.contentBackground)
+    var separator: Color {
+        asset(.separator)
+    }
+
+    /// The main area (Get Info, the Welcome recents column).
+    var contentBackground: Color {
+        asset(.contentBackground)
+    }
+
     /// Cards (the Get Info card) and raised rows.
-    static let cardBackground = asset(.cardBackground)
+    var cardBackground: Color {
+        asset(.cardBackground)
+    }
+
     /// The terminal tab strip.
-    static let tabStripBackground = asset(.tabStripBackground)
-    /// The terminal surface (Kite Sky / Kite Night background): around the terminal view and the active tab.
-    static let terminalBackground = asset(.terminalBackground)
-    /// The soft glow behind the Welcome icon: the Kite accent asset at a low per-appearance opacity
-    /// (`KiteTheme.heroGlowCentre`), held near full around the icon and fading to clear (sky in light, a blue glow on
-    /// navy in dark).
-    static let heroGlow = EllipticalGradient(
-        stops: [
-            .init(color: KiteTheme.heroGlowCentre, location: 0),
-            .init(
-                color: KiteTheme.heroGlowCentre.opacity(Layout.welcomeGlowShoulderLevel),
-                location: Layout.welcomeGlowShoulderLocation
-            ),
-            .init(color: Color.clear, location: 1),
-        ],
-        center: .center
-    )
-    /// The Welcome brand column: the icon's sky gradient at low saturation (navy in dark).
-    static let heroGradient = LinearGradient(
-        colors: [asset(.heroTop), asset(.heroBottom)],
-        startPoint: .top,
-        endPoint: .bottom
-    )
+    var tabStripBackground: Color {
+        asset(.tabStripBackground)
+    }
+
+    /// The terminal surface: the panel around the terminal view. The panel takes it from the *terminal* theme's
+    /// palette, so it never shows a seam against the terminal's own background.
+    var terminalBackground: Color {
+        asset(.terminalBackground)
+    }
+
+    /// The soft glow behind the Welcome icon: the theme's accent at a low per-appearance opacity
+    /// (`KiteTheme.heroGlowCentre(theme:)`), held near full around the icon and fading to clear.
+    var heroGlow: EllipticalGradient {
+        let centre = KiteTheme.heroGlowCentre(theme: theme)
+        return EllipticalGradient(
+            stops: [
+                .init(color: centre, location: 0),
+                .init(
+                    color: centre.opacity(Layout.welcomeGlowShoulderLevel),
+                    location: Layout.welcomeGlowShoulderLocation
+                ),
+                .init(color: Color.clear, location: 1),
+            ],
+            center: .center
+        )
+    }
+
+    /// The Welcome brand column: the theme's hero gradient.
+    var heroGradient: LinearGradient {
+        LinearGradient(colors: [asset(.heroTop), asset(.heroBottom)], startPoint: .top, endPoint: .bottom)
+    }
+
     /// The tree's indent guide lines (non-text decoration).
-    static let treeIndentGuide = asset(.treeIndentGuide)
+    var treeIndentGuide: Color {
+        asset(.treeIndentGuide)
+    }
+
     /// No fill (an inactive tab, a placeholder that keeps its size).
-    static let clear = Color.clear
+    var clear: Color {
+        Color.clear
+    }
+
     /// Toolbar-like bars (exit bar).
     static let barMaterial: Material = .bar
     /// The sidebar's AppKit material (SwiftUI has no sidebar `Material`); `SidebarBackground` tints it.
     static let sidebarMaterial: NSVisualEffectView.Material = .sidebar
-    /// The sky tint drawn over the sidebar material (`SidebarBackground`).
-    static let sidebarTint = asset(.sidebarTint)
     /// Opacity of `sidebarTint` over the material: tinted like the design, still showing the native vibrancy.
     static let sidebarTintOpacity = 0.6
+
+    /// The tint drawn over the sidebar material (`SidebarBackground`).
+    var sidebarTint: Color {
+        asset(.sidebarTint)
+    }
 
     // MARK: Selection
 
     /// A selected row while its list is focused (white text on it).
-    static let selectionFill = asset(.selectionFill)
+    var selectionFill: Color {
+        asset(.selectionFill)
+    }
+
     /// A selected row while its list is not focused (label text on it).
-    static let selectionUnfocused = asset(.selectionUnfocused)
+    var selectionUnfocused: Color {
+        asset(.selectionUnfocused)
+    }
 
     // MARK: Accent and tints
 
-    /// The app accent: the Kite blue (`AccentColor`, the global accent) unless the user picked a system accent.
-    /// Folder symbols, the active terminal tab's indicator line, focus rings.
-    static let accent = Color.accentColor
+    /// The theme's accent (`<Theme>/AccentColor`). Window roots also set it as `.tint`, so focus rings and the
+    /// controls that use the tint follow the theme. The active terminal tab's indicator line.
+    var accent: Color {
+        asset(.accentColor)
+    }
+
     /// Soft accent fill (branch chip, hover).
-    static let accentSoft = asset(.accentSoft)
+    var accentSoft: Color {
+        asset(.accentSoft)
+    }
+
     /// The prominent button's fill (Welcome "Open Folder…"): white label ≥ 4.5:1 in light and dark.
-    static let primaryButtonFill = asset(.primaryButtonFill)
+    var primaryButtonFill: Color {
+        asset(.primaryButtonFill)
+    }
+
     /// The dot before a running terminal tab's title.
-    static let runningIndicator = asset(.runningIndicator)
+    var runningIndicator: Color {
+        asset(.runningIndicator)
+    }
+
     /// Error icons.
-    static let systemRed = Color(nsColor: .systemRed)
+    var systemRed: Color {
+        Color(nsColor: .systemRed)
+    }
+
     /// Sun amber fill (↑↓ chip; Modified badges use it through `GitChangeStatus`).
-    static let sunFill = asset(.sunFill)
+    var sunFill: Color {
+        asset(.sunFill)
+    }
+
     /// Sun amber 1 pt stroke (merge/rebase banner).
-    static let sunStroke = asset(.sunStroke)
+    var sunStroke: Color {
+        asset(.sunStroke)
+    }
 
     // MARK: Banners
 
-    static let errorBannerBackground = asset(.errorBannerBackground)
-    static let errorBannerBorder = asset(.errorBannerBorder)
-    static let noticeBackground = asset(.noticeBackground)
-    static let gitOperationBannerBackground = sunFill
-    static let gitOperationBannerBorder = sunStroke
-    static let gitOperationText = sunText
+    var errorBannerBackground: Color {
+        asset(.errorBannerBackground)
+    }
+
+    var errorBannerBorder: Color {
+        asset(.errorBannerBorder)
+    }
+
+    var noticeBackground: Color {
+        asset(.noticeBackground)
+    }
+
+    var gitOperationBannerBackground: Color {
+        sunFill
+    }
+
+    var gitOperationBannerBorder: Color {
+        sunStroke
+    }
+
+    var gitOperationText: Color {
+        sunText
+    }
 
     // MARK: Status badges
 
     /// Badge fill on a selected row (the letter then uses `onSelection`).
-    static let statusBadgeOnSelection = asset(.statusBadgeOnSelection)
+    var statusBadgeOnSelection: Color {
+        asset(.statusBadgeOnSelection)
+    }
 
     /// Badge fill for `status`.
-    static func statusBadgeBackground(_ status: GitChangeStatus) -> Color {
+    func statusBadgeBackground(_ status: GitChangeStatus) -> Color {
         asset(status.badgeBackgroundAsset)
     }
 
     /// Badge letter color for `status`.
-    static func statusBadgeText(_ status: GitChangeStatus) -> Color {
+    func statusBadgeText(_ status: GitChangeStatus) -> Color {
         asset(status.badgeTextAsset)
     }
 
-    /// The asset color `name` from the app bundle.
-    static func asset(_ name: ColorAssetName) -> Color {
-        KiteTheme.color(name)
+    /// The asset color `name` of this palette's theme (a shared token falls back to the catalog root).
+    func asset(_ name: ColorAssetName) -> Color {
+        KiteTheme.color(name, theme: theme)
     }
 }

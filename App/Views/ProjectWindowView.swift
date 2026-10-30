@@ -16,6 +16,7 @@ struct ProjectWindowView: View {
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.palette) private var palette
 
     private var presenter: ProjectWindowPresenter {
         ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow)
@@ -38,7 +39,7 @@ struct ProjectWindowView: View {
         if let workspace {
             ProjectWindowContent(viewModel: workspace)
         } else {
-            Palette.contentBackground
+            palette.contentBackground
                 .ignoresSafeArea()
                 .frame(minWidth: Layout.windowMinWidth, minHeight: Layout.windowMinHeight)
                 .windowChrome(.workspace, title: url?.lastPathComponent ?? "")

@@ -91,6 +91,22 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     case terminalANSI14 = "TerminalANSI14"
     case terminalANSI15 = "TerminalANSI15"
 
+    /// The theme-independent colours: one root colorset shared by every theme (a theme may override one inside its
+    /// namespace, ADR 0024). Every other case is themed: it exists only as `"<ThemeID.assetNamespace>/<rawValue>"`
+    /// (plus the root `AccentColor`, the app's global accent).
+    static let themeIndependent: Set<ColorAssetName> = [
+        .statusAddedBadge, .statusAddedText, .statusDeletedBadge, .statusDeletedText,
+        .statusRenamedBadge, .statusRenamedText, .statusCopiedBadge, .statusCopiedText,
+        .statusTypeChangedBadge, .statusTypeChangedText, .statusUntrackedBadge, .statusUntrackedText,
+        .statusConflictedBadge, .statusConflictedText, .statusBadgeOnSelection,
+        .errorBannerBackground, .errorBannerBorder, .noticeBackground, .runningIndicator,
+    ]
+
+    /// Whether each theme has its own value (`Themes/<namespace>/`) rather than the shared root colorset.
+    var isThemed: Bool {
+        !Self.themeIndependent.contains(self)
+    }
+
     /// The 16 ANSI slots in ANSI order (0 black … 15 bright white).
     static let terminalANSI: [ColorAssetName] = [
         .terminalANSI00, .terminalANSI01, .terminalANSI02, .terminalANSI03,

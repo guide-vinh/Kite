@@ -3,7 +3,7 @@
 Spec version 1.0 (Phase 1), 2026-10-29. Every state below is derived from the view models and views in `App/`
 (state enums and view conditionals); the file/type named for each state is where the behaviour lives. Quoted text is
 the English value from the string catalogs (`App/Resources/Localizable.xcstrings`, `Workspace.xcstrings`,
-`Terminal.xcstrings`); every key also has a Vietnamese value.
+`Terminal.xcstrings`, `Settings.xcstrings`, `Themes.xcstrings`); every key also has a Vietnamese value.
 
 > **Layout-agnostic.** This file describes *behaviour* — what is shown, when, which actions are available and what
 > each action leads to — not pixels, colours or positions. A visual redesign is in progress in pen.app
@@ -288,7 +288,22 @@ quits (DECISIONS.md 2026-10-29, "Step 7c terminal UI accepted").
 > app becomes active). Raised as hypothetical in `docs/slp/reviews/07b-tree-git.md` finding 3; the 7c window-close
 > behaviour makes it reachable.
 
-## 6. Strings defined but not shown
+## 6. Settings window
+
+`SettingsView` (SwiftUI `Settings` scene, ⌘,). Three toolbar tabs; the window opens on General. Every control
+applies at once; there is no OK / Apply and no error state (settings writes cannot fail visibly: the store logs).
+The window is drawn in the app theme and follows the app-wide appearance.
+
+| Tab | Shown | Actions | Leads to |
+|---|---|---|---|
+| **General** | "File tree": "Show hidden files", "Respect .gitignore", note "Used by windows opened from now on. Changing View Options in a window also updates these defaults." Values re-read from the store each time the tab appears. | Toggle either. | The default is stored; windows opened later start with it; open windows keep their own toggles. |
+| **Appearance** | "Appearance": System / Light / Dark (segmented). "Theme": six preview cards (3 × 2), each a miniature window in that theme for the current appearance and the theme name; the selected card has an accent ring and a check mark. | Pick an appearance; click a card, or focus cards with Tab, move with the arrow keys (no wrap) and pick with Space / Return. | Every window, the Settings window and every terminal (while "Match app theme") redraw in the theme / appearance at once. |
+| **Terminal** | "Theme": "Match app theme" or a theme. "Font": "System monospaced" or an installed monospaced family (a stored family that is no longer installed stays listed). "Size": the value ("12.5 pt") and a stepper (8–36, step 0.5). "Preview": sample shell output in the chosen font and the effective terminal theme. | Pick a theme or font; step the size. | Every open terminal of every window takes the theme / font at once; new tabs start with it; the preview redraws. |
+
+Accessibility: a card reads "<theme name>, theme" with the button trait and, when chosen, the selected trait; the
+stepper reads "Size" and its value; the preview reads "Terminal preview with sample output".
+
+## 7. Strings defined but not shown
 
 `workspace.sidebar.title`, `workspace.sidebar.empty` (Localizable) and the view `EmptyPaneView` have no call site in
 `App/` (scheduled for removal in Step 8, DECISIONS.md 2026-10-29, "Step 7b file tree + git panel accepted").

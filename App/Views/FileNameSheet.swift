@@ -9,15 +9,17 @@ struct FileNameSheet: View {
     let confirm: () -> Void
     let cancel: () -> Void
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.spacingLarge) {
             VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
                 title
                     .font(Typography.headline)
-                    .foregroundStyle(Palette.label)
+                    .foregroundStyle(palette.label)
                 Text("nameSheet.location \(prompt.folder.lastPathComponent)", tableName: "Workspace")
                     .font(Typography.callout)
-                    .foregroundStyle(Palette.secondaryLabel)
+                    .foregroundStyle(palette.secondaryLabel)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -25,7 +27,7 @@ struct FileNameSheet: View {
             if let message = prompt.validationMessage {
                 Text(verbatim: message)
                     .font(Typography.callout)
-                    .foregroundStyle(Palette.secondaryLabel)
+                    .foregroundStyle(palette.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             }
             buttons

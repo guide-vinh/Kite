@@ -7,6 +7,7 @@ struct BannerView: View {
     let message: Text
     var isSelectable = false
     var dismiss: LabeledAction?
+    @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Layout.spacingMedium) {
@@ -14,7 +15,7 @@ struct BannerView: View {
                 .foregroundStyle(style.iconColor)
                 .accessibilityHidden(true)
             messageText
-                .foregroundStyle(style.textColor ?? Palette.label)
+                .foregroundStyle(style.textColor ?? palette.label)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let dismiss {

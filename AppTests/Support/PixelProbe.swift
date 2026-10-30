@@ -1,0 +1,42 @@
+import AppKit
+import Testing
+
+/// Reads rendered pixels of a hosted window's content view, in sRGB.
+@MainActor
+enum PixelProbe {
+    /// The largest per-channel difference (0...1) at which a rendered pixel counts as a given colour: rendering goes
+    /// through the window's colour space and back, so 8-bit values can move by a step or two.
+    static let tolerance = 3.0 / 255.0
+
+    /// The colour drawn at `point` (points from the content view's top-left corner) after a layout and display pass.
+    static func color(in window: NSWindow, at point: CGPoint) -> RGBA? {
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+        guard let view = window.contentView,
+              let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)
+        else {
+            return nil
+        }
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        let scale = CGFloat(bitmap.pixelsWide) / max(view.bounds.width, 1)
+        let color = bitmap.colorAt(x: Int(point.x * scale), y: Int(point.y * scale))?.usingColorSpace(.sRGB)
+        return color.map {
+            RGBA(
+                red: Double($0.redComponent),
+                green: Double($0.greenComponent),
+                blue: Double($0.blueComponent),
+                alpha: Double($0.alphaComponent)
+            )
+        }
+    }
+
+    /// `true` when `actual` is `expected` within `tolerance` on every colour channel.
+    static func matches(_ actual: RGBA?, _ expected: RGBA) -> Bool {
+        guard let actual else {
+            return false
+        }
+        return abs(actual.red - expected.red) <= tolerance
+            && abs(actual.green - expected.green) <= tolerance
+            && abs(actual.blue - expected.blue) <= tolerance
+    }
+}

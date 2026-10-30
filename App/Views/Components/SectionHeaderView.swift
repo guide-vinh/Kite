@@ -5,6 +5,7 @@ import SwiftUI
 struct SectionHeaderView: View {
     let title: Text
     var count: Int?
+    @Environment(\.palette) private var palette
 
     init(title: Text, count: Int? = nil) {
         self.title = title
@@ -28,7 +29,7 @@ struct SectionHeaderView: View {
             }
             Spacer(minLength: 0)
         }
-        .foregroundStyle(Palette.secondaryLabel)
+        .foregroundStyle(palette.secondaryLabel)
         .lineLimit(1)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)

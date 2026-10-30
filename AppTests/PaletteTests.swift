@@ -3,14 +3,91 @@ import AppKit
 import SwiftUI
 import Testing
 
-/// Every asset color name in `ColorAssetName` exists in the app's asset catalog with a light and a dark value.
+/// Every asset color name in `ColorAssetName` exists in the app's asset catalog, in every theme, with a light and a
+/// dark value: themed tokens in each theme's namespace, shared tokens at the root (ADR 0024).
 @MainActor
 struct PaletteTests {
+    /// The shared tokens High Contrast overrides inside its namespace (`scripts/generate-theme-assets.py` output:
+    /// its stronger status letters and conflicted badge, `badge_set` in `themes.py`).
+    private static let highContrastOverrides: Set<ColorAssetName> = [
+        .statusAddedText, .statusConflictedBadge, .statusCopiedText, .statusDeletedText,
+        .statusRenamedText, .statusTypeChangedText, .statusUntrackedText,
+    ]
+
+    private static let themedTokens = ColorAssetName.allCases.filter(\.isThemed)
+    private static let sharedTokens = ColorAssetName.allCases.filter { !$0.isThemed }
+
+    @Test(arguments: ThemeID.allCases)
+    func everyThemedTokenResolvesInTheThemeNamespace(theme: ThemeID) throws {
+        for name in Self.themedTokens {
+            let asset = KiteTheme.namespacedAssetName(name, theme: theme)
+            let color = try #require(NSColor(named: asset), "missing color asset \(asset)")
+            #expect(try resolvedComponents(of: color, appearance: .aqua).count == 4)
+            #expect(try resolvedComponents(of: color, appearance: .darkAqua).count == 4)
+            #expect(KiteTheme.assetNames(name, theme: theme) == [asset])
+        }
+    }
+
     @Test(arguments: ColorAssetName.allCases)
-    func assetColorResolvesInLightAndDark(name: ColorAssetName) throws {
-        #expect(NSColor(named: name.rawValue) != nil, "missing color asset \(name.rawValue)")
-        #expect(try resolvedComponents(of: KiteTheme.nsColor(name), appearance: .aqua).count == 4)
-        #expect(try resolvedComponents(of: KiteTheme.nsColor(name), appearance: .darkAqua).count == 4)
+    func everyTokenResolvesThroughKiteThemeInEveryTheme(name: ColorAssetName) throws {
+        for theme in ThemeID.allCases {
+            #expect(try resolvedComponents(of: KiteTheme.nsColor(name, theme: theme), appearance: .aqua).count == 4)
+            #expect(try resolvedComponents(of: KiteTheme.nsColor(name, theme: theme), appearance: .darkAqua).count == 4)
+        }
+    }
+
+    @Test func everySharedTokenIsAtTheRoot() throws {
+        for name in Self.sharedTokens {
+            let color = try #require(NSColor(named: name.rawValue), "missing root color asset \(name.rawValue)")
+            #expect(try resolvedComponents(of: color, appearance: .aqua).count == 4)
+            #expect(try resolvedComponents(of: color, appearance: .darkAqua).count == 4)
+        }
+    }
+
+    /// Themed tokens moved into `Themes/KiteSky/`; only the global accent stays at the root (`project.yml`).
+    @Test func noThemedTokenIsAtTheRootExceptTheGlobalAccent() {
+        for name in Self.themedTokens {
+            #expect((NSColor(named: name.rawValue) != nil) == (name == .accentColor), "root \(name.rawValue)")
+        }
+    }
+
+    @Test func theRootAccentIsKiteSkyAccent() throws {
+        let root = try #require(NSColor(named: ColorAssetName.accentColor.rawValue))
+        let kiteSky = KiteTheme.nsColor(.accentColor, theme: .kiteSky)
+        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+            #expect(try resolvedComponents(of: root, appearance: appearance)
+                == resolvedComponents(of: kiteSky, appearance: appearance))
+        }
+    }
+
+    /// The overrides of shared tokens are exactly High Contrast's, and they differ from the shared value.
+    @Test func sharedOverridesAreExactlyHighContrastsBadgeColors() throws {
+        for theme in ThemeID.allCases {
+            for name in Self.sharedTokens {
+                let override = NSColor(named: KiteTheme.namespacedAssetName(name, theme: theme))
+                let expected = theme == .highContrast && Self.highContrastOverrides.contains(name)
+                #expect((override != nil) == expected, "\(theme.rawValue)/\(name.rawValue)")
+                if let override, let root = NSColor(named: name.rawValue) {
+                    let differs = try [NSAppearance.Name.aqua, .darkAqua].contains { appearance in
+                        try resolvedComponents(of: override, appearance: appearance)
+                            != resolvedComponents(of: root, appearance: appearance)
+                    }
+                    #expect(differs, "\(theme.rawValue)/\(name.rawValue) equals the shared value")
+                }
+            }
+        }
+    }
+
+    @Test func tokenCountsMatchTheThemeData() {
+        // themes.json: 23 tokens + 16 ANSI per theme; 18 `_shared` tokens + ErrorBannerBorder (not themed data).
+        #expect(Self.themedTokens.count == 39)
+        #expect(Self.sharedTokens.count == 19)
+        #expect(ColorAssetName.allCases.count == 58)
+        #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
+    }
+
+    @Test func themeNamespacesAreDistinct() {
+        #expect(Set(ThemeID.allCases.map(\.assetNamespace)).count == ThemeID.allCases.count)
     }
 
     @Test func terminalANSIListsTheSixteenSlotsInOrder() {
@@ -26,13 +103,18 @@ struct PaletteTests {
         #expect(light != dark)
     }
 
-    @Test func everyAssetColorIsListed() {
-        // 23 round-1 + RunningIndicator, SecondaryLabel (Fix round 2)
-        // + AccentColor, TreeIndentGuide, PrimaryButtonFill (Fix round 3)
-        // + 20 terminal theme colours (fg, bg, cursor, selection, 16 ANSI; Fix round resumed)
-        // − 5 replaced by the Kite Sky sun pair (StatusModified*, GitOperation*) + 15 Kite Sky tokens.
-        #expect(ColorAssetName.allCases.count == 58)
-        #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
+    /// The lookups without a theme are the default theme's (Kite Sky until Round B wires the setting).
+    @Test func lookupsWithoutAThemeUseTheDefaultTheme() throws {
+        let theme = AppSettings.appTheme.defaultValue
+        #expect(theme == .kiteSky)
+        for name in ColorAssetName.allCases {
+            for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+                #expect(try resolvedComponents(of: KiteTheme.nsColor(name), appearance: appearance)
+                    == resolvedComponents(of: KiteTheme.nsColor(name, theme: theme), appearance: appearance))
+            }
+        }
+        let aqua = try #require(NSAppearance(named: .aqua))
+        #expect(KiteTheme.terminalTheme(for: aqua) == KiteTheme.terminalTheme(for: theme, appearance: aqua))
     }
 
     @Test(arguments: [
@@ -52,28 +134,32 @@ struct PaletteTests {
         .accentSoft,
         .sunFill,
         .heroTop,
-        .heroBottom
+        .heroBottom,
     ])
-    func assetColorHasDistinctDarkValue(name: ColorAssetName) throws {
-        let color = try #require(NSColor(named: name.rawValue))
-        let light = try resolvedComponents(of: color, appearance: .aqua)
-        let dark = try resolvedComponents(of: color, appearance: .darkAqua)
-        #expect(light != dark)
+    func assetColorHasDistinctDarkValueInEveryTheme(name: ColorAssetName) throws {
+        for theme in ThemeID.allCases {
+            let color = KiteTheme.nsColor(name, theme: theme)
+            let light = try resolvedComponents(of: color, appearance: .aqua)
+            let dark = try resolvedComponents(of: color, appearance: .darkAqua)
+            #expect(light != dark, "\(theme.rawValue)/\(name.rawValue)")
+        }
     }
 
     @Test func conflictedBadgeLetterIsWhiteInBothAppearances() throws {
-        let color = try #require(NSColor(named: ColorAssetName.statusConflictedText.rawValue))
-        #expect(try resolvedComponents(of: color, appearance: .aqua) == [1, 1, 1, 1])
-        #expect(try resolvedComponents(of: color, appearance: .darkAqua) == [1, 1, 1, 1])
+        for theme in ThemeID.allCases {
+            let color = KiteTheme.nsColor(.statusConflictedText, theme: theme)
+            #expect(try resolvedComponents(of: color, appearance: .aqua) == [1, 1, 1, 1])
+            #expect(try resolvedComponents(of: color, appearance: .darkAqua) == [1, 1, 1, 1])
+        }
     }
 
-    /// The Welcome glow centre is the accent asset at the light / dark glow opacity (stronger in dark).
-    @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
-    func heroGlowCentreIsTheAccentAtTheAppearanceOpacity(appearance: NSAppearance.Name) throws {
+    /// The Welcome glow centre is the theme's accent asset at the light / dark glow opacity (stronger in dark).
+    @Test(arguments: ThemeID.allCases, [NSAppearance.Name.aqua, .darkAqua])
+    func heroGlowCentreIsTheAccentAtTheAppearanceOpacity(theme: ThemeID, appearance: NSAppearance.Name) throws {
         let opacity = KiteTheme.heroGlowOpacity(isDark: appearance == .darkAqua)
         #expect(opacity == (appearance == .darkAqua ? Layout.welcomeGlowOpacityDark : Layout.welcomeGlowOpacity))
-        let accent = try resolvedComponents(of: KiteTheme.nsColor(.accentColor), appearance: appearance)
-        let glow = try resolvedComponents(of: NSColor(KiteTheme.heroGlowCentre), appearance: appearance)
+        let accent = try resolvedComponents(of: KiteTheme.nsColor(.accentColor, theme: theme), appearance: appearance)
+        let glow = try resolvedComponents(of: NSColor(KiteTheme.heroGlowCentre(theme: theme)), appearance: appearance)
         let tolerance = 0.002
         #expect(zip(glow.prefix(3), accent.prefix(3)).allSatisfy { abs($0 - $1) <= tolerance })
         #expect(abs(glow[3] - accent[3] * opacity) <= tolerance)

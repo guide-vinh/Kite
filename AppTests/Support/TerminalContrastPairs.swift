@@ -1,8 +1,9 @@
+import AppKit
 import CoreKit
 @testable import Kite
 import SwiftUI
 
-/// The measured terminal pairs of Kite Sky and Kite Night (computed from the theme assets via `KiteTheme`).
+/// The measured terminal pairs of every theme's terminal palette (computed from the theme assets via `KiteTheme`).
 enum TerminalContrastPairs {
     static let slotNames = [
         "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
@@ -10,18 +11,35 @@ enum TerminalContrastPairs {
         "brightWhite",
     ]
 
-    /// Kite Sky: the terminal assets resolved in the light appearance.
+    /// `theme`'s terminal palette resolved in `appearance`.
+    static func theme(_ theme: ThemeID, _ appearance: NSAppearance.Name) -> TerminalTheme {
+        let resolvedAppearance = NSAppearance(named: appearance) ?? NSAppearance.currentDrawing()
+        return KiteTheme.terminalTheme(for: theme, appearance: resolvedAppearance)
+    }
+
+    /// Kite Sky: the default theme's terminal assets resolved in the light appearance.
     static var light: TerminalTheme {
-        KiteTheme.terminalTheme(for: .light)
+        theme(.kiteSky, .aqua)
     }
 
-    /// Kite Night: the terminal assets resolved in the dark appearance.
+    /// Kite Night: the default theme's terminal assets resolved in the dark appearance.
     static var dark: TerminalTheme {
-        KiteTheme.terminalTheme(for: .dark)
+        theme(.kiteSky, .darkAqua)
     }
 
+    /// Every theme's light palette, named "<theme> light".
+    static var lightThemes: [(name: String, theme: TerminalTheme)] {
+        ThemeID.allCases.map { ("\($0.rawValue) light", theme($0, .aqua)) }
+    }
+
+    /// Every theme's dark palette, named "<theme> dark".
+    static var darkThemes: [(name: String, theme: TerminalTheme)] {
+        ThemeID.allCases.map { ("\($0.rawValue) dark", theme($0, .darkAqua)) }
+    }
+
+    /// Every theme × light and dark.
     static var themes: [(name: String, theme: TerminalTheme)] {
-        [("light", light), ("dark", dark)]
+        lightThemes + darkThemes
     }
 
     static func rgba(_ color: TerminalColor) -> RGBA {
@@ -59,9 +77,29 @@ enum TerminalContrastPairs {
         WCAGContrast.ratio(rgba(theme.background), rgba(theme.cursor))
     }
 
-    static func tableLines() throws -> [String] {
-        let light = Self.light
-        let dark = Self.dark
+    /// The lowest of the four asserted terminal pairs (fg, fg on selection, cursor text, cursor on bg); the
+    /// `themes.json` "term" group.
+    static func terminalGroupMinimum(_ theme: TerminalTheme) -> Double {
+        min(
+            ratio(theme.foreground, on: theme),
+            selectionRatio(theme),
+            cursorTextRatio(theme),
+            ratio(theme.cursor, on: theme)
+        )
+    }
+
+    static func lowestANSI(_ theme: TerminalTheme) -> Double {
+        theme.ansi.colors.map { ratio($0, on: theme) }.min() ?? 0
+    }
+
+    static func lowestDimANSI(_ theme: TerminalTheme) -> Double {
+        theme.ansi.colors.map { dimRatio($0, on: theme) }.min() ?? 0
+    }
+
+    /// The measured table rows of one theme (light and dark columns).
+    static func tableLines(for themeID: ThemeID) -> [String] {
+        let light = theme(themeID, .aqua)
+        let dark = theme(themeID, .darkAqua)
         func row(_ name: String, _ threshold: String, _ value: (TerminalTheme) -> Double) -> String {
             "| \(name) | \(threshold) | \(WCAGContrast.format(value(light))) | "
                 + "\(WCAGContrast.format(value(dark))) |"
@@ -81,23 +119,5 @@ enum TerminalContrastPairs {
             lines.append(row("ANSI \(name) dim on bg (measured only)", "—") { dimRatio($0.ansi.colors[index], on: $0) })
         }
         return lines
-    }
-
-    /// The terminal minima per mode: default fg (≥ 7), the lowest of the 16 ANSI slots (≥ 7), dim default fg
-    /// (≥ 4.5 dark, ≥ 3 light) and the lowest dim ANSI slot (measured only).
-    static func minimumLines() -> [String] {
-        func row(_ name: String, _ threshold: String, _ value: (TerminalTheme) -> Double) -> String {
-            "| \(name) | \(threshold) | \(WCAGContrast.format(value(light))) | \(WCAGContrast.format(value(dark))) |"
-        }
-        return [
-            row("Terminal default fg on bg", "7") { ratio($0.foreground, on: $0) },
-            row("Lowest ANSI slot on bg", "7") { theme in
-                theme.ansi.colors.map { ratio($0, on: theme) }.min() ?? 0
-            },
-            row("Dim default fg on bg", "4.5 dark / 3 light") { dimRatio($0.foreground, on: $0) },
-            row("Lowest dim ANSI slot on bg (measured only)", "—") { theme in
-                theme.ansi.colors.map { dimRatio($0, on: theme) }.min() ?? 0
-            },
-        ]
     }
 }

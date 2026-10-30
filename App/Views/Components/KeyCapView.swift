@@ -5,19 +5,20 @@ import SwiftUI
 /// the button's own shortcut is announced.
 struct KeyCapView: View {
     let text: String
+    @Environment(\.palette) private var palette
 
     var body: some View {
         Text(verbatim: text)
             .font(Typography.callout)
-            .foregroundStyle(Palette.secondaryLabel)
+            .foregroundStyle(palette.secondaryLabel)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, Layout.keyCapHorizontalPadding)
             .padding(.vertical, Layout.keyCapVerticalPadding)
-            .background(Palette.cardBackground, in: Capsule())
+            .background(palette.cardBackground, in: Capsule())
             .overlay {
                 Capsule()
-                    .strokeBorder(Palette.separator, lineWidth: Layout.hairlineWidth)
+                    .strokeBorder(palette.separator, lineWidth: Layout.hairlineWidth)
             }
             .accessibilityHidden(true)
     }

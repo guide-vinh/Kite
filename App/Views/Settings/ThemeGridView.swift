@@ -1,0 +1,67 @@
+import SwiftUI
+
+/// The six theme cards in rows of `Limits.themeGridColumns`. Each card is keyboard-focusable: Tab moves between
+/// cards, the arrow keys move within the grid, Space or Return picks the focused theme, a click picks the clicked one.
+struct ThemeGridView: View {
+    @Binding var selection: ThemeID
+    @FocusState private var focusedTheme: ThemeID?
+
+    private var columns: [GridItem] {
+        Array(
+            repeating: GridItem(.fixed(Self.cardWidth), spacing: Layout.themeCardSpacing),
+            count: Limits.themeGridColumns
+        )
+    }
+
+    /// The thumbnail plus the ring gap on both sides.
+    private static let cardWidth = Layout.themeThumbnailWidth + 2 * Layout.themeSelectionRingGap
+
+    var body: some View {
+        LazyVGrid(columns: columns, alignment: .leading, spacing: Layout.themeCardSpacing) {
+            ForEach(ThemeID.allCases, id: \.self) { theme in
+                ThemePreviewCard(theme: theme, isSelected: theme == selection)
+                    .focusable()
+                    .focused($focusedTheme, equals: theme)
+                    .onTapGesture {
+                        select(theme)
+                    }
+                    .accessibilityAction {
+                        select(theme)
+                    }
+            }
+        }
+        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+            move(press.key)
+        }
+        .onKeyPress(keys: [.space, .return]) { _ in
+            guard let focusedTheme else {
+                return .ignored
+            }
+            select(focusedTheme)
+            return .handled
+        }
+    }
+
+    private func select(_ theme: ThemeID) {
+        selection = theme
+        focusedTheme = theme
+    }
+
+    private func move(_ key: KeyEquivalent) -> KeyPress.Result {
+        guard let current = focusedTheme, let direction = Self.direction(of: key) else {
+            return .ignored
+        }
+        focusedTheme = ThemeGridNavigation.theme(from: current, moving: direction, columns: Limits.themeGridColumns)
+        return .handled
+    }
+
+    private static func direction(of key: KeyEquivalent) -> ThemeGridNavigation.Direction? {
+        switch key {
+        case .leftArrow: .left
+        case .rightArrow: .right
+        case .upArrow: .up
+        case .downArrow: .down
+        default: nil
+        }
+    }
+}

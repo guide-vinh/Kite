@@ -40,21 +40,34 @@ enum SnapshotRenderer {
         in directory: URL,
         backdrop: CGColor? = nil
     ) async throws {
+        guard let output = try await capture(window, backdrop: backdrop) else {
+            return
+        }
+        try write(output, to: directory.appending(path: "\(name)-\(appearance).png"))
+    }
+
+    /// Lets the window settle, then returns its whole frame (title bar included), flattened onto `backdrop` if given
+    /// (see `render`). Records an issue and returns `nil` when there is nothing to capture.
+    static func capture(_ window: NSWindow, backdrop: CGColor? = nil) async throws -> NSBitmapImageRep? {
         try await Task.sleep(for: settleTime)
         window.layoutIfNeeded()
         window.displayIfNeeded()
         let frameView = window.contentView?.superview ?? window.contentView
         guard let frameView, let bitmap = frameView.bitmapImageRepForCachingDisplay(in: frameView.bounds) else {
             Issue.record("No view to render")
-            return
+            return nil
         }
         frameView.cacheDisplay(in: frameView.bounds, to: bitmap)
-        let output = backdrop.flatMap { flatten(bitmap, onto: $0) } ?? bitmap
-        guard let png = output.representation(using: .png, properties: [:]) else {
+        return backdrop.flatMap { flatten(bitmap, onto: $0) } ?? bitmap
+    }
+
+    /// Writes `image` as a PNG file at `url`.
+    static func write(_ image: NSBitmapImageRep, to url: URL) throws {
+        guard let png = image.representation(using: .png, properties: [:]) else {
             Issue.record("PNG encoding failed")
             return
         }
-        try png.write(to: directory.appending(path: "\(name)-\(appearance).png"))
+        try png.write(to: url)
     }
 
     private static func flatten(_ bitmap: NSBitmapImageRep, onto color: CGColor) -> NSBitmapImageRep? {

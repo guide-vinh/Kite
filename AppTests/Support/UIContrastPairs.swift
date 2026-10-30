@@ -5,17 +5,17 @@ import AppKit
 struct ContrastPair {
     let name: String
     let threshold: Double
-    /// The foreground and the stacked backdrop layers (bottom first) for an appearance.
-    let colors: @MainActor (NSAppearance.Name) throws -> (foreground: RGBA, layers: [RGBA])
+    /// The foreground and the stacked backdrop layers (bottom first) for a theme in an appearance.
+    let colors: @MainActor (ContrastScope) throws -> (foreground: RGBA, layers: [RGBA])
 
     @MainActor
-    func ratio(in appearance: NSAppearance.Name) throws -> Double {
-        let (foreground, layers) = try colors(appearance)
+    func ratio(in scope: ContrastScope) throws -> Double {
+        let (foreground, layers) = try colors(scope)
         return WCAGContrast.ratio(foreground: foreground, layers: layers)
     }
 }
 
-/// Every text, meaningful-glyph and selection pair of the Kite Sky chrome, on the surfaces of
+/// Every text, meaningful-glyph and selection pair of the app chrome (any theme), on the surfaces of
 /// `UIContrastBackdrops` (sidebar = material + SidebarTint, main = ContentBackground, card, tab strip, hero,
 /// terminal surface).
 @MainActor
@@ -25,16 +25,27 @@ enum UIContrastPairs {
     static func pair(
         _ name: String,
         _ threshold: Double,
-        _ colors: @escaping @MainActor (NSAppearance.Name) throws -> (RGBA, [RGBA])
+        _ colors: @escaping @MainActor (ContrastScope) throws -> (RGBA, [RGBA])
     ) -> ContrastPair {
-        ContrastPair(name: name, threshold: threshold) { appearance in
-            let (foreground, layers) = try colors(appearance)
+        ContrastPair(name: name, threshold: threshold) { scope in
+            let (foreground, layers) = try colors(scope)
             return (foreground, layers)
         }
     }
 
     static var all: [ContrastPair] {
         textPairs + surfaceTextPairs + accentPairs + bannerPairs + badgePairs + glyphPairs + selectionPairs
+            + SettingsContrastPairs.all
+    }
+
+    /// The badge on a selected row: white on the selection fill darkened by `StatusBadgeOnSelection`. Its design
+    /// target is 4.5 in every theme (`themes.json` "Badge on selected row"), so High Contrast's 7:1 text target does
+    /// not apply to it.
+    static let selectedRowBadgeName = "Badge letter on a selected row"
+
+    /// High Contrast's design target (`themes.json` `text: 7.0`): every text pair except the selected-row badge.
+    static var highContrastTextPairs: [ContrastPair] {
+        all.filter { $0.threshold == WCAGContrast.text && $0.name != selectedRowBadgeName }
     }
 
     /// Decoration measured for the record but not asserted (WCAG sets no minimum for non-informative lines).
@@ -182,7 +193,7 @@ enum UIContrastPairs {
                 )
             }
         } + [
-            pair("Badge letter on a selected row", WCAGContrast.text) {
+            pair(selectedRowBadgeName, WCAGContrast.text) {
                 try (
                     Surface.onSelection($0),
                     [Surface.asset(.selectionFill, $0), Surface.asset(.statusBadgeOnSelection, $0)]

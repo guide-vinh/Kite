@@ -4,16 +4,17 @@ import SwiftUI
 /// switches to a translucent white fill with a white letter.
 struct StatusBadgeView: View {
     let status: GitChangeStatus
+    @Environment(\.palette) private var palette
 
     @Environment(\.backgroundProminence) private var backgroundProminence
 
     var body: some View {
         Text(verbatim: status.badgeLetter)
             .font(Typography.badgeLetter)
-            .foregroundStyle(isOnSelection ? Palette.onSelection : Palette.statusBadgeText(status))
+            .foregroundStyle(isOnSelection ? palette.onSelection : palette.statusBadgeText(status))
             .frame(width: Layout.statusBadgeSize, height: Layout.statusBadgeSize)
             .background(
-                isOnSelection ? Palette.statusBadgeOnSelection : Palette.statusBadgeBackground(status),
+                isOnSelection ? palette.statusBadgeOnSelection : palette.statusBadgeBackground(status),
                 in: RoundedRectangle(cornerRadius: Layout.statusBadgeCornerRadius)
             )
             .accessibilityLabel(Text(verbatim: status.label))

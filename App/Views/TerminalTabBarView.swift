@@ -11,6 +11,7 @@ struct TerminalTabBarView: View {
 
     @Namespace private var indicatorNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(spacing: 0) {
@@ -25,9 +26,9 @@ struct TerminalTabBarView: View {
         .frame(height: Layout.terminalTabBarHeight)
         .background(alignment: .bottom) {
             // The strip's bottom hairline under the whole strip; the active tab's accent line covers it.
-            Palette.separator.frame(height: Layout.hairlineWidth)
+            palette.separator.frame(height: Layout.hairlineWidth)
         }
-        .background(Palette.tabStripBackground)
+        .background(palette.tabStripBackground)
     }
 
     /// The tabs and "+": inline while they fit; otherwise the tabs scroll and "+" stays at the area's trailing edge.
@@ -73,14 +74,14 @@ struct TerminalTabBarView: View {
             viewModel.newTab()
         } label: {
             Image(systemName: SymbolName.newTab)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
                 .frame(width: Layout.terminalNewTabButtonWidth, height: Layout.terminalTabBarHeight)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
         .disabled(!viewModel.canCreateTab)
         .overlay(alignment: .leading) {
-            Palette.separator.frame(width: Layout.hairlineWidth)
+            palette.separator.frame(width: Layout.hairlineWidth)
         }
         .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
         .help(NewTabHelpText.text())

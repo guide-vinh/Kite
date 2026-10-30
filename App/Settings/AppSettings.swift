@@ -33,4 +33,11 @@ enum AppSettings {
         name: "terminal.fontSize",
         defaultValue: Layout.terminalDefaultFontSize
     )
+    /// The app theme (UI palette, and the terminal palette while `terminalTheme` matches it). The only place that
+    /// names the default theme.
+    static let appTheme = SettingsKey<ThemeID>(name: "appearance.theme", defaultValue: .kiteSky)
+    /// Light, dark or the system appearance, app-wide.
+    static let appearance = SettingsKey<AppearancePreference>(name: "appearance.mode", defaultValue: .system)
+    /// The terminal palette: the app theme's own, or a specific theme's.
+    static let terminalTheme = SettingsKey<TerminalThemeChoice>(name: "terminal.theme", defaultValue: .matchAppTheme)
 }

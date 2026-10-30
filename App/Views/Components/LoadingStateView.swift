@@ -3,6 +3,7 @@ import SwiftUI
 /// A centered loading state: a small spinner above a callout secondary label.
 struct LoadingStateView: View {
     let label: Text
+    @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(spacing: Layout.spacingMedium) {
@@ -11,7 +12,7 @@ struct LoadingStateView: View {
                 .accessibilityHidden(true)
             label
                 .font(Typography.callout)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, Layout.spacingXXLarge)

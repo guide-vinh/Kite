@@ -8,6 +8,7 @@ struct FileIconView: View {
     let size: CGFloat
     let store: FileIconStore
     var isOnSelection = false
+    @Environment(\.palette) private var palette
 
     var body: some View {
         content
@@ -37,6 +38,6 @@ struct FileIconView: View {
     private func symbol(_ name: String) -> some View {
         Image(systemName: name)
             .font(Typography.iconSymbol(fitting: size))
-            .foregroundStyle(isOnSelection ? Palette.onSelection : Palette.secondaryLabel)
+            .foregroundStyle(isOnSelection ? palette.onSelection : palette.secondaryLabel)
     }
 }

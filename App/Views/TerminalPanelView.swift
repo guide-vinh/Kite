@@ -4,7 +4,8 @@ import SwiftUI
 /// tab's terminal; or the loading / no-tabs state without a tab strip.
 ///
 /// Every tab's content stays in a `ZStack` while the tab exists; only the selected one is visible. Session views are
-/// therefore never recreated when switching tabs (they are owned by the sessions anyway).
+/// therefore never recreated when switching tabs (they are owned by the sessions anyway), nor when the theme, the
+/// appearance or the font changes (the view model re-applies those to the open sessions).
 struct TerminalPanelView: View {
     let viewModel: TerminalTabsViewModel
     /// The workspace's branch, shown at the end of the tab strip; `nil` hides it.
@@ -23,9 +24,11 @@ struct TerminalPanelView: View {
             content
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Palette.terminalBackground)
+        // The surround is the terminal theme's surface (no seam when it differs from the app theme); the tab strip
+        // and the other chrome keep the app theme.
+        .background(Palette(theme: viewModel.terminalThemeID).terminalBackground)
         .onChange(of: colorScheme, initial: true) { _, scheme in
-            viewModel.apply(theme: KiteTheme.terminalTheme(for: scheme))
+            viewModel.applyAppearance(isDark: scheme == .dark)
         }
         .task {
             await viewModel.activate()

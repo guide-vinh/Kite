@@ -10,6 +10,7 @@ struct FileInfoGridView: View {
     let name: String
     let path: String
     var details: [(key: Text, value: Text)] = []
+    @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.fileDetailCardGap) {
@@ -30,14 +31,14 @@ struct FileInfoGridView: View {
             Text(verbatim: name)
                 .font(Typography.detailTitle)
                 .tracking(Typography.detailTitleTracking)
-                .foregroundStyle(Palette.label)
+                .foregroundStyle(palette.label)
                 .lineLimit(Limits.detailTitleMaxLines)
                 .truncationMode(.tail)
                 .fixedSize(horizontal: false, vertical: true)
                 .help(Text(verbatim: name))
             Text(verbatim: path)
                 .font(Typography.monoPath)
-                .foregroundStyle(Palette.secondaryLabel)
+                .foregroundStyle(palette.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
                 .help(Text(verbatim: path))
         }

@@ -194,13 +194,15 @@ public protocol SettingsStore: Sendable {
 
 ### App-level protocols (not in CoreKit)
 
-Three service protocols are declared in the App target, not in CoreKit (see the note in §9):
+Five service protocols are declared in the App target, not in CoreKit (see the note in §9):
 
 | Protocol | File | Implementation | Signature |
 |---|---|---|---|
 | `FolderPicking` (`@MainActor`) | `App/Services/FolderPicking.swift` | `OpenPanelFolderPicker` (non-modal `NSOpenPanel.begin`) | `func pickFolder() async -> URL?` |
 | `FolderValidating: Sendable` | `App/Services/FolderValidating.swift` | `FileManagerFolderValidator` (`@concurrent`) | `func validateDirectory(_ url: URL) async throws(ProjectOpenError) -> URL` · `func isExistingDirectory(_ url: URL) async -> Bool` |
 | `FileInfoProviding: Sendable` | `App/Services/FileInfoProviding.swift` | `FileManagerFileInfoProvider` (`@concurrent`) | `func info(for url: URL) async throws(FileInfoError) -> FileInfo` |
+| `AppAppearanceApplying` (`@MainActor`) | `App/Services/AppAppearanceApplying.swift` | `AppKitAppearanceApplier` (sets `NSApplication.shared.appearance`); `InertAppearanceApplier` under `KITE_UNDER_TEST` | `func apply(_ preference: AppearancePreference)` |
+| `MonospacedFontListing` (`@MainActor`) | `App/Services/MonospacedFontListing.swift` | `FontManagerMonospacedFontLister` (`NSFontManager` families whose regular face is fixed-pitch) | `func monospacedFamilies() -> [TerminalFontFamily]` |
 
 ## 3. Main CoreKit models
 
@@ -237,7 +239,8 @@ Typed errors in CoreKit (all `Error, LocalizedError, Equatable, Sendable`): `Pro
 ## 4. Composition root
 
 `App/AppEnvironment.swift` — `@MainActor final class AppEnvironment`, created once as `@State` in
-`App/KiteApp.swift`. It is the only place that builds services. `KiteApp` declares two scenes: the Welcome
+`App/KiteApp.swift`. It is the only place that builds services. `KiteApp` declares three scenes (the third is
+the `Settings` scene, see "Theming and the Settings window" below): the Welcome
 `Window` (`AppEnvironment.welcomeWindowID = "welcome"`, root `RootView`) and one window per project,
 `WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self)` (`projectWindowID = "project"`, root
 `ProjectWindowView`, value = the project's canonical URL). Every window's `.task` calls `environment.start()`
@@ -257,6 +260,33 @@ an already open project window instead of creating a second one).
 | `SwiftTermSessionProvider` | logger factory | Default OSC 52 write policy `.deny`. |
 | `projectPicker` (`ProjectPickerViewModel`) | store, `OpenPanelFolderPicker`, `FileManagerFolderValidator`, app name, logger, `FileIconStore`, `restoresOpenProjects: !isUnderTest` | Validates folders and keeps recents; builds no workspace. |
 | `workspaces` (`WorkspaceRegistry`) | store, logger, and the workspace factory closure | One workspace per canonical project URL; persists the open list (`projects.open`) on every open/close. |
+| `appearanceSettings` (`AppearanceSettingsViewModel`) | store, `AppKitAppearanceApplier` (`InertAppearanceApplier` under tests) | Shared by every window, terminal panel and the Settings window. |
+| `generalSettings`, `terminalSettings` | store; `appearanceSettings` + `FontManagerMonospacedFontLister` | The Settings window's General and Terminal tabs. |
+
+### Theming and the Settings window (step 13)
+
+- **Theme data = asset colours (ADR 0024).** Each `ThemeID` is a namespaced folder `Themes/<Namespace>/` in
+  `Assets.xcassets` (one colorset per themed token, "any" + "dark"), generated from `docs/design/themes/themes.json`
+  by `scripts/generate-theme-assets.py` (`make themes`). Shared tokens stay at the root; lookup
+  (`KiteTheme.nsColor(_:theme:)`) is the theme namespace first, then the root for shared tokens. The root
+  `AccentColor` (Kite Sky) stays the global accent of `project.yml`.
+- **One settings model.** `AppearanceSettingsViewModel` (`@MainActor @Observable`) is built once in
+  `AppEnvironment` and holds `appTheme`, `appearance`, `terminalTheme`, `terminalFontName`, `terminalFontSize`
+  (read at init, written through to the store, size clamped). Every window root, every `TerminalTabsViewModel` and
+  the Settings window share this instance; that is how one change reaches all of them. `GeneralSettingsViewModel`
+  (file tree defaults) and `TerminalSettingsViewModel` (over the shared model, plus the injected
+  `MonospacedFontListing`) are also built once, for the Settings window.
+- **Palette through the environment.** `Palette` is a value (`theme: ThemeID`, colours as instance properties).
+  Each window root applies `.appTheme(settings)` (`AppThemeModifier`): `.environment(\.palette, Palette(theme:
+  settings.appTheme))` and `.tint(palette.accent)`. Views read `@Environment(\.palette)`. A theme change re-renders
+  the dependent views in place; view identity is unchanged, so terminal views are never recreated.
+- **Terminals.** Each `TerminalTabsViewModel` observes the shared model and re-applies
+  `KiteTheme.terminalTheme(for: effectiveTerminalTheme, appearance:)` and the font to its sessions
+  (`TerminalSession.apply(theme:)`, `apply(fontName:size:)`). The panel surround takes the terminal theme's
+  `TerminalBackground`.
+- **Appearance.** `AppAppearanceApplying` sets `NSApp.appearance` at launch and on every change.
+- **Settings scene.** `KiteApp` declares `Settings { SettingsView(general:terminal:).appTheme(...) }`; ⌘, and the
+  menu item come from SwiftUI. Strings: table `Settings` (EN + VI); theme names: table `Themes`.
 
 ### Built per workspace (each opened project)
 
@@ -491,7 +521,7 @@ logged (doc comments in `GitCommandRunner`, `LoginShellEnvironmentProvider`, `Us
 |---|---|---|
 | `Layout` | `App/Constants/Layout.swift` | Window min/default size, pane default/min/max sizes, holding priorities, terminal tab bar metrics, welcome screen, banner, sidebar/tree/git row spacing, file detail metrics, default terminal font size (13). |
 | `Timing` | `App/Constants/Timing.swift` | `layoutSaveDebounce` 500 ms, `fileEventDebounce` 200 ms. |
-| `Limits` | `App/Constants/Limits.swift` | `maxRecentProjects` 10, `shortObjectIDLength` 7. |
+| `Limits` | `App/Constants/Limits.swift` | `maxRecentProjects` 10, `shortObjectIDLength` 7, terminal font size 8–36 (step 0.5), theme grid columns 3. |
 | `SymbolName` | `App/Constants/SymbolName.swift` | SF Symbol identifiers used by views. |
 | `LaunchEnvironment` | `App/Constants/LaunchEnvironment.swift` | `underTestKey = "KITE_UNDER_TEST"`, `enabledValue = "1"`. |
 | `AppSettings` | `App/Settings/AppSettings.swift` | Every typed `SettingsKey` and default (listed in [02-functional](02-functional.md), area SET). |
@@ -512,7 +542,7 @@ Recorded here for traceability; they are not fixed by this spec.
 
 | Observation | Evidence | Rule |
 |---|---|---|
-| Three service protocols live in the App target, not CoreKit. | `App/Services/FolderPicking.swift`, `FolderValidating.swift`, `FileInfoProviding.swift` | §3 "Every service is defined as a protocol in CoreKit". |
+| Five service protocols live in the App target, not CoreKit. | `App/Services/FolderPicking.swift`, `FolderValidating.swift`, `FileInfoProviding.swift`, `AppAppearanceApplying.swift`, `MonospacedFontListing.swift` (both AppKit-bound) | §3 "Every service is defined as a protocol in CoreKit". |
 | `SettingsStore` is implemented in the App target, not in a kit. | `App/Settings/UserDefaultsSettingsStore.swift`, `InMemorySettingsStore.swift` | §3 "implemented in its kit". |
 | `FileChangeEvent.gitMetadataChanged` is produced but never read; git refreshes on every event. | `grep gitMetadataChanged App` → no hit; `WorkspaceViewModel.handle(_:)` | Not a rule violation; extra `git status` runs. |
 | Unused view and string keys remain. | `App/Views/EmptyPaneView.swift` has no call site; `SymbolName.sidebar`, `workspace.sidebar.empty`, `workspace.sidebar.title` unused (DECISIONS.md 2026-10-29 "Step 7b", Step 8 clean-ups) | §9.5 (no placeholders) — scheduled for Step 8. |
