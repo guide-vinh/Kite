@@ -138,4 +138,41 @@ struct WorkspaceRegistryTests {
         registry.prepareForTermination() // Idempotent.
         #expect(fixture.store.value(for: AppSettings.openProjects) == [projectA.url, projectB.url])
     }
+
+    private func owned(_ claim: WorkspaceClaim) -> WorkspaceViewModel? {
+        if case let .owner(workspace) = claim {
+            return workspace
+        }
+        return nil
+    }
+
+    /// Two windows resolving to the same canonical project (e.g. the system's window restoration and Kite's own
+    /// launch restore): the first owns it, the second is told to close; the persisted list has it once.
+    @Test func secondWindowForTheSameProjectIsToldToClose() throws {
+        let registry = makeRegistry()
+        let first = UUID()
+        let second = UUID()
+        let workspace = try #require(owned(registry.claimWorkspace(for: projectA, window: first)))
+
+        let duplicate = registry.claimWorkspace(for: Project(url: projectA.url), window: second)
+
+        #expect(owned(duplicate) == nil)
+        #expect(owned(registry.claimWorkspace(for: projectA, window: first)) === workspace)
+        #expect(owned(registry.claimWorkspace(for: projectB, window: second)) != nil)
+        #expect(registry.openProjectURLs == [projectA.url, projectB.url])
+        #expect(fixture.store.value(for: AppSettings.openProjects) == [projectA.url, projectB.url])
+    }
+
+    @Test func anotherWindowMayClaimTheProjectAfterItsWindowClosed() {
+        let registry = makeRegistry()
+        let first = owned(registry.claimWorkspace(for: projectA, window: UUID()))
+        registry.close(projectA.url)
+
+        let reopened = owned(registry.claimWorkspace(for: projectA, window: UUID()))
+
+        #expect(reopened != nil)
+        #expect(reopened !== first)
+        #expect(registry.openProjectURLs == [projectA.url])
+        #expect(fixture.store.value(for: AppSettings.openProjects) == [projectA.url])
+    }
 }

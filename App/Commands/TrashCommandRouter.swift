@@ -1,10 +1,10 @@
 /// Decides whether File > Move to Trash (⌘⌫) is enabled.
 ///
-/// Only while the file tree list has keyboard focus and a row is selected. While a terminal view has focus the item
-/// is disabled, so ⌘⌫ never trashes anything from the terminal (a disabled item performs no action; see
-/// `docs/slp/reports/14-tree-context-menu.md` for whether the key then reaches the terminal).
+/// Only while the file tree list has keyboard focus and a row is selected. While a terminal view or the editor (a
+/// text view) has focus the item is disabled, so ⌘⌫ never trashes anything from there: a disabled item's key
+/// equivalent is not performed and the key reaches the focused view (the editor deletes to the start of the line).
 enum TrashCommandRouter {
-    static func isEnabled(treeFocused: Bool, terminalFocused: Bool, hasSelection: Bool) -> Bool {
-        treeFocused && !terminalFocused && hasSelection
+    static func isEnabled(treeFocused: Bool, terminalFocused: Bool, editorFocused: Bool, hasSelection: Bool) -> Bool {
+        treeFocused && !terminalFocused && !editorFocused && hasSelection
     }
 }

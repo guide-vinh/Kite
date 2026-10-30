@@ -33,9 +33,4 @@ struct ProjectWindowPresenter {
     func showWelcome() {
         openWindow(id: AppEnvironment.welcomeWindowID)
     }
-
-    /// Closes the project window presenting `url`.
-    func dismissProjectWindow(_ url: URL) {
-        dismissWindow(id: AppEnvironment.projectWindowID, value: url)
-    }
 }

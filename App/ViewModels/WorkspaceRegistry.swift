@@ -5,8 +5,11 @@ import os
 
 /// The workspaces of the open project windows, one per canonical project URL.
 ///
-/// Each project window asks for its workspace here (`workspace(for:)`), so two windows can never get two workspaces
-/// for the same folder. A window that closes calls `close(_:)`, which ends only that workspace (its terminal
+/// Each project window claims its workspace here (`claimWorkspace(for:window:)`): the first window that claims a
+/// project owns it, and any other window resolving to the same canonical folder is told to close
+/// (`WorkspaceClaim.shownElsewhere`), so a project never has two windows, even when two paths open one (Kite's own
+/// launch restore and the system's window restoration). A window that closes calls `close(_:)`, which ends only that
+/// workspace (its terminal
 /// sessions, its layout save). The list of open projects is persisted (`AppSettings.openProjects`, in open order) on
 /// every open and close, so relaunch reopens those windows; quitting the app (`prepareForTermination()`) closes
 /// every workspace but keeps that list.
@@ -19,6 +22,8 @@ final class WorkspaceRegistry {
     private(set) var isTerminating = false
 
     @ObservationIgnored private var workspaces: [URL: WorkspaceViewModel] = [:]
+    /// The window that shows each open project.
+    @ObservationIgnored private var owners: [URL: UUID] = [:]
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let logger: Logger
     @ObservationIgnored private let makeWorkspace: @MainActor (Project) -> WorkspaceViewModel
@@ -58,6 +63,18 @@ final class WorkspaceRegistry {
         return workspace
     }
 
+    /// The workspace of `project` for the project window `window` (a token the window keeps for its lifetime):
+    /// `.owner` when no other window shows the project (the first claim opens it, as `workspace(for:)`; a repeated
+    /// claim by the same window returns the same workspace), otherwise `.shownElsewhere`.
+    func claimWorkspace(for project: Project, window: UUID) -> WorkspaceClaim {
+        if let owner = owners[project.url], owner != window {
+            logger.info("Project already shown in another window; closing the duplicate")
+            return .shownElsewhere
+        }
+        owners[project.url] = window
+        return .owner(workspace(for: project))
+    }
+
     /// The open workspaces, in open order (quitting asks each one with unsaved changes).
     var openWorkspaces: [WorkspaceViewModel] {
         openProjectURLs.compactMap { workspaces[$0] }
@@ -75,6 +92,7 @@ final class WorkspaceRegistry {
             return
         }
         workspace.close()
+        owners[url] = nil
         openProjectURLs.removeAll { $0 == url }
         logger.info("Closed project window \(url.path(percentEncoded: false), privacy: .private)")
         persist()

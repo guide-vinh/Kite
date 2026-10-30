@@ -199,6 +199,42 @@
         }
       }
     },
+    "editor.menu.findNext" : {
+      "comment" : "Edit menu item that selects the next match of the editor's find string.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Next"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm tiếp"
+          }
+        }
+      }
+    },
+    "editor.menu.findPrevious" : {
+      "comment" : "Edit menu item that selects the previous match of the editor's find string.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Previous"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm ngược lại"
+          }
+        }
+      }
+    },
     "editor.menu.save" : {
       "comment" : "File menu item that saves the file open in the editor.",
       "extractionState" : "manual",
@@ -213,6 +249,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lưu"
+          }
+        }
+      }
+    },
+    "editor.menu.useSelectionForFind" : {
+      "comment" : "Edit menu item that makes the editor's selected text the find string.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Selection for Find"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng vùng chọn để tìm"
           }
         }
       }

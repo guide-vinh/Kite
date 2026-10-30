@@ -1,7 +1,10 @@
 import AppKit
 
 /// An invisible view in a project window: turns window tabbing off for its window (so ⌘T stays New Terminal Tab and
-/// no system tab items compete), calls `onWillClose` when that window is about to close
+/// no system tab items compete) and the system's window restoration off (Kite reopens the projects of the previous
+/// run itself, `ProjectPickerViewModel.projectsToRestore()`; a window restored by the system comes back without its
+/// project URL and would be a second window for the same project), closes the window when asked (`closesWindow`),
+/// calls `onWillClose` when that window is about to close
 /// (`NSWindow.willCloseNotification`; a real close, unlike SwiftUI's `onDisappear`, which may also run without one),
 /// mirrors `isDocumentEdited` (the close button's dot) and installs the `WindowCloseGuard` that asks before a window
 /// with unsaved changes closes.
@@ -19,6 +22,14 @@ final class ProjectWindowObserverView: NSView {
     var shouldClose: (@MainActor () -> Bool)? {
         get { closeGuard.shouldClose }
         set { closeGuard.shouldClose = newValue }
+    }
+
+    /// The window must close (its project is shown by another window, or it has none). Closed through `NSWindow`,
+    /// which also works while the system is still restoring windows at launch.
+    var closesWindow = false {
+        didSet {
+            closeWindowIfRequested()
+        }
     }
 
     let closeGuard = WindowCloseGuard()
@@ -41,6 +52,7 @@ final class ProjectWindowObserverView: NSView {
             return // Removed from its window, or already observing it.
         }
         window.tabbingMode = .disallowed
+        window.isRestorable = false
         window.isDocumentEdited = isDocumentEdited
         closeGuard.install(on: window)
         observedWindow = window
@@ -50,6 +62,17 @@ final class ProjectWindowObserverView: NSView {
             name: NSWindow.willCloseNotification,
             object: window
         )
+        closeWindowIfRequested()
+    }
+
+    /// Closes the window on the next main-actor turn, outside SwiftUI's view update.
+    private func closeWindowIfRequested() {
+        guard closesWindow, let window else {
+            return
+        }
+        Task { @MainActor [weak window] in
+            window?.close()
+        }
     }
 
     /// Re-installs the close guard if the window's delegate was replaced after the view joined the window.

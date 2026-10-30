@@ -8,6 +8,8 @@ struct ProjectWindowObserver: NSViewRepresentable {
     let onWillClose: () -> Void
     /// Mirrors into `NSWindow.isDocumentEdited`.
     var isDocumentEdited = false
+    /// Closes the hosting window (a duplicate of a project already shown, or a window without a project).
+    var closesWindow = false
     /// Asked before the window closes with `close`, the action that closes it once the user confirmed; returns
     /// `false` to keep the window open.
     var shouldClose: (@MainActor (_ close: @escaping @MainActor () -> Void) -> Bool)?
@@ -30,6 +32,9 @@ struct ProjectWindowObserver: NSViewRepresentable {
     private func configure(_ view: ProjectWindowObserverView) {
         view.onWillClose = onWillClose
         view.isDocumentEdited = isDocumentEdited
+        if view.closesWindow != closesWindow {
+            view.closesWindow = closesWindow
+        }
         guard let shouldClose else {
             view.shouldClose = nil
             return

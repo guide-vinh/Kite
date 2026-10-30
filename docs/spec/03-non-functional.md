@@ -136,7 +136,9 @@ set only in [06-traceability.md](06-traceability.md).
 
 ### NFR-SEC-03 · No reading of secrets
 - **Statement:** Kite shall not read `~/.ssh`, keychains or `.env` files, except when the user opens them in the
-  editor (there is no editor in Phase 1).
+  editor (the editor is a user scope addition after `PROMPT-phase1.md`: ADR
+  [0025](../decisions/0025-text-file-service.md), `docs/DECISIONS.md` 2026-10-30 "Scope added by the user"; it
+  reads only the file the user selects).
 - **Rationale:** `CLAUDE.md §6`.
 - **Acceptance:** In Phase 1, Kite reads no file contents at all:
   - the tree lists names and attributes only;

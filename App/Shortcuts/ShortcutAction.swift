@@ -18,4 +18,10 @@ enum ShortcutAction: CaseIterable, Sendable {
     case save
     /// Edit > Find… (`EditorCommands`): shows the find bar of the focused editor (`TextFinderCommand`).
     case find
+    /// Edit > Find Next (`EditorCommands`): the next match of the focused editor's find string.
+    case findNext
+    /// Edit > Find Previous (`EditorCommands`): the previous match of the focused editor's find string.
+    case findPrevious
+    /// Edit > Use Selection for Find (`EditorCommands`): the focused editor's selection becomes the find string.
+    case useSelectionForFind
 }

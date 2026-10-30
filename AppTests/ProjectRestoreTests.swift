@@ -54,6 +54,19 @@ struct ProjectRestoreTests {
         #expect(await viewModel.projectsToRestore() == [canonical])
     }
 
+    /// The same folder stored in two forms (e.g. `/tmp/x` and `/private/tmp/x`) restores ONE project window, and the
+    /// rewritten list has no duplicate.
+    @Test func sameFolderInTwoFormsRestoresOnce() async {
+        let canonical = URL(filePath: "/real/a", directoryHint: .isDirectory)
+        let alias = URL(filePath: "/alias/a", directoryHint: .isDirectory)
+        store.set([projectA, alias, projectB], for: AppSettings.openProjects)
+        let viewModel = makeViewModel(validator: CanonicalizingFolderValidator(
+            canonical: [projectA: canonical, alias: canonical, projectB: projectB]
+        ))
+        #expect(await viewModel.projectsToRestore() == [canonical, projectB])
+        #expect(store.value(for: AppSettings.openProjects) == [canonical, projectB])
+    }
+
     @Test func migratesTheLegacyLastOpenedProjectOnce() async {
         store.set(projectB, for: AppSettings.lastOpenedProject)
         let viewModel = makeViewModel(validator: validator)

@@ -3,12 +3,19 @@ import Darwin
 import Foundation
 
 /// Replaces an existing file atomically: writes a temp file in the same directory, copies the original's
-/// permissions (and owner where allowed), then `rename(2)`s it over the target. The temp file never survives a
-/// failure.
+/// permissions (and owner where allowed), extended attributes and ACL, then `rename(2)`s it over the target. The temp
+/// file never survives a failure.
+///
+/// Metadata policy: a failure to copy the extended attributes or the ACL fails the save (typed `TextFileError`, the
+/// original file untouched) rather than silently dropping them, e.g. a quarantine flag, Finder tags or an access
+/// list. Both live on the same volume as the original, so the copy fails only on a real error.
 enum AtomicFileWriter {
     private static let tempNamePrefix = "."
     private static let tempNameInfix = ".kite-save-"
     private static let tempNameSuffix = ".tmp"
+    /// What `copyfile(3)` copies from the original onto the temp file: extended attributes and the ACL only (the
+    /// permission bits and owner are set explicitly above it; the data is the new content).
+    private static let metadataFlags = copyfile_flags_t(COPYFILE_XATTR | COPYFILE_ACL)
 
     /// - Parameters:
     ///   - target: the real file (symlinks already resolved); must exist.
@@ -29,18 +36,22 @@ enum AtomicFileWriter {
             throw TextFileErrorMapping.map(error, path: displayPath, fallback: TextFileError.writeFailed)
         }
         guard chmod(tempPath, original.permissions) == 0 else {
-            let code = POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
-            removeTemporaryFile(atPath: tempPath)
-            throw TextFileErrorMapping.map(code, path: displayPath, fallback: TextFileError.writeFailed)
+            throw failure(errno, removing: tempPath, displayPath: displayPath)
         }
         // Best effort: only root (or the owner, for a group it belongs to) may change ownership. A temp file
         // created by this user already has this user as owner, which is the common case.
         _ = chown(tempPath, original.ownerID, original.groupID)
-        guard rename(tempPath, target.path(percentEncoded: false)) == 0 else {
-            let code = POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
-            removeTemporaryFile(atPath: tempPath)
-            throw TextFileErrorMapping.map(code, path: displayPath, fallback: TextFileError.writeFailed)
+        let targetPath = target.path(percentEncoded: false)
+        guard copyfile(targetPath, tempPath, nil, metadataFlags) == 0, rename(tempPath, targetPath) == 0 else {
+            throw failure(errno, removing: tempPath, displayPath: displayPath)
         }
+    }
+
+    /// Removes the temp file and maps the failed call's `errno` to the typed error.
+    private static func failure(_ code: Int32, removing tempPath: String, displayPath: String) -> TextFileError {
+        let error = POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+        removeTemporaryFile(atPath: tempPath)
+        return TextFileErrorMapping.map(error, path: displayPath, fallback: TextFileError.writeFailed)
     }
 
     private static func temporaryURL(next target: URL) -> URL {
