@@ -32,7 +32,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate themes hooks resolve verify-pins build test test-gates perf perf-fs perf-editor perf-search perf-search-debug perf-launch run lint audit clean
+.PHONY: generate themes hooks resolve verify-pins build test test-gates perf perf-fs perf-editor perf-search perf-search-debug perf-launch build-bench perf-launch-release perf-memory run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -115,6 +115,36 @@ perf-fs:
 # Cold launch to first window, 3 new processes, min/median/max; fails over the 1 s budget (CLAUDE.md §7).
 perf-launch: build
 	scripts/measure-launch.sh $(APP_PRODUCT)
+
+# Bench variant for the Release launch/memory targets (docs/slp/briefs/26-benchmark.md): a Release build renamed at
+# build time (bundle id + BENCH_ID_SUFFIX; Bundle.main, so the logger subsystem and the preferences domain, follow it),
+# in its own derived data so it never replaces the Debug product or a Release build of the original id. Launched in
+# place: no copy, no re-signing. Same zero-warning gate as `make build`. `make clean` removes it (under BUILD_DIR).
+BENCH_ID_SUFFIX    := .bench
+BENCH_DERIVED_DATA := $(BUILD_DIR)/DerivedData-bench
+BENCH_PRODUCT      := $(BENCH_DERIVED_DATA)/Build/Products/Release/Kite.app
+
+build-bench: verify-pins
+	@app_id="$$(sed -n 's/^ *PRODUCT_BUNDLE_IDENTIFIER: *//p' project.yml | head -n 1)"; \
+	test -n "$$app_id" || { echo "build-bench: no PRODUCT_BUNDLE_IDENTIFIER in project.yml"; exit 1; }; \
+	$(RUN_LOGGED) $(LOG_DIR)/build-bench.log -- \
+		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
+		-destination 'platform=macOS' -derivedDataPath $(BENCH_DERIVED_DATA) \
+		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
+		-disableAutomaticPackageResolution -skipPackagePluginValidation \
+		build PRODUCT_BUNDLE_IDENTIFIER="$$app_id$(BENCH_ID_SUFFIX)"
+	$(CHECK_WARNINGS) $(LOG_DIR)/build-bench.log $(ALLOWED_WARNINGS)
+
+# Cold launch to first window of the bench variant (Release): 3 new processes, min/median/max, fails over the 1 s
+# budget (scripts/measure-launch.sh, unchanged). Its preferences and saved state are removed afterwards; the user's
+# own Kite is never touched.
+perf-launch-release: build-bench
+	scripts/measure-launch-bench.sh $(BENCH_PRODUCT)
+
+# Idle memory (phys_footprint after 10 s) and idle CPU (cputime delta over 30 s) of the bench variant with this
+# repository open and one terminal tab; 3 runs, min/median/max (scripts/measure-idle.sh).
+perf-memory: build-bench
+	scripts/measure-idle.sh $(BENCH_PRODUCT)
 
 run: build
 	open $(APP_PRODUCT)
