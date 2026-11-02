@@ -681,16 +681,20 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-EDIT-12 · Editor colours follow the app theme
 - **Statement:** The editor's colours shall come from the window's app theme (`AppSettings.appTheme`, not the
-  terminal theme) in the current appearance: background, foreground, selection, cursor and syntax roles from that
-  theme's terminal tokens, comments from its `EditorComment` token (muted and tinted away from the code text), line
-  numbers from `SecondaryLabel`, the current line from `AccentSoft` (`EditorPaletteMapping`).
-- **Rationale:** One look per window; `CLAUDE.md §4` (asset colours only, light and dark); ADR 0024.
-- **Acceptance:** Every role maps to the named token of the app theme in all 6 themes × light / dark; comments differ
-  from the foreground by a luminance ratio ≥ 2.0; contrast per NFR-UI-04.
-- **Source:** `App/Models/EditorPaletteMapping.swift`; `docs/design/themes/themes.json` (`EditorComment`).
-- **Verification hint:** `EditorPaletteTests.swift::rolesComeFromTheAppThemesTerminalSlots`,
-  `::commentsUseTheEditorCommentTokenAndStandApartFromCode`, `::followsTheAppThemeNotTheDefault`, `::lightAndDarkDiffer`;
-  renders `ed-swift-*` (report 15 round D).
+  terminal theme) in the current appearance, never from the terminal theme or its ANSI slots (ADR 0029): background
+  and gutter from `ContentBackground`, foreground / punctuation / current line number from `Label`, line numbers from
+  `SecondaryLabel`, the current line from `AccentSoft`, the selection from `EditorSelection`, the insertion point
+  from `AccentColor`, and keyword / string / type / function / number / comment from the theme's `SyntaxKeyword`,
+  `SyntaxString`, `SyntaxType`, `SyntaxFunction`, `SyntaxNumber`, `SyntaxComment` tokens (`EditorPaletteMapping`).
+- **Rationale:** One look per window; readable syntax colours at the text target instead of the terminal's 7:1 ANSI
+  rule; `CLAUDE.md §4` (asset colours only, light and dark); ADR 0024, ADR 0029.
+- **Acceptance:** Every role maps to the named token of the app theme in all 6 themes × light / dark; no syntax role
+  equals an ANSI slot; comments differ from the foreground by a luminance ratio ≥ 2.0; contrast per NFR-UI-04.
+- **Source:** `App/Models/EditorPaletteMapping.swift`; `docs/design/themes/themes.py` + `surfaces.py` → `themes.json`
+  (`Syntax*`, `EditorSelection`).
+- **Verification hint:** `EditorPaletteTests.swift::rolesComeFromTheAppThemesEditorTokens`,
+  `::editorPaletteIsDecoupledFromTheTerminal`, `::commentsUseTheSyntaxCommentTokenAndStandApartFromCode`,
+  `::followsTheAppThemeNotTheDefault`, `::lightAndDarkDiffer`; renders `r6ws-*` (report 27).
 
 ### FR-EDIT-13 · Editor tabs and the preview tab
 - **Statement:** Files shall open as tabs in the main column's top row (level with the traffic lights), one

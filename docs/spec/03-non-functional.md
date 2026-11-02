@@ -412,15 +412,18 @@ set only in [06-traceability.md](06-traceability.md).
 
 ### NFR-UI-04 · Editor text contrast in every theme
 - **Statement:** Every editor text colour (each syntax role, the plain foreground, line numbers and the current line
-  number) shall reach WCAG AA (4.5:1) on the editor background, on the current-line band and on the gutter, in all
-  six app themes, light and dark.
-- **Rationale:** Readability; the editor follows the app theme (FR-EDIT-12). The threshold is never lowered: a failing
-  role gets a dedicated editor token (as `EditorComment`).
-- **Acceptance:** `EditorContrastPairs` over `ContrastScope.all` (6 themes × 2 appearances, 30 pairs each): every
-  ratio ≥ 4.5.
+  number) shall reach WCAG AA (4.5:1; High Contrast 7:1) on the editor background, on the current-line band, on the
+  selection and on the gutter, and the insertion point 3:1 on the background and the current-line band, in all six
+  app themes, light and dark.
+- **Rationale:** Readability; the editor follows the app theme (FR-EDIT-12). The threshold is never lowered: the
+  editor has its own solved tokens (`Syntax*`, `EditorSelection`, ADR 0029).
+- **Acceptance:** `EditorContrastPairs` over `ContrastScope.all` (6 themes × 2 appearances, 40 text pairs + 2
+  insertion-point pairs each): every text ratio ≥ 4.5 (High Contrast ≥ 7.0), every insertion-point ratio ≥ 3.0;
+  `themes.py` prints `FAILS: 0`.
 - **Source:** Brief 15 round D; ADR 0024.
-- **Verification hint:** `EditorPaletteTests.swift::everyEditorTextPairMeetsAAInEveryThemeLightAndDark`; table
-  `ed-contrast-table.md` (`::writeMeasuredTable`, opt-in), minimum 4.79 (Graphite light, comment on the current line).
+- **Verification hint:** `EditorPaletteTests.swift::everyEditorTextPairMeetsItsThresholdInEveryThemeLightAndDark`,
+  `::insertionPointMeetsNonTextContrastInEveryThemeLightAndDark`; table `ed-contrast-table.md`
+  (`::writeMeasuredTable`, opt-in); minima per theme in report 27.
 
 ---
 

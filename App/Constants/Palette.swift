@@ -38,11 +38,6 @@ struct Palette: Equatable {
         asset(.sunText)
     }
 
-    /// Editor comments (`EditorPaletteMapping`): muted and tinted, so they never read like code.
-    var editorComment: Color {
-        asset(.editorComment)
-    }
-
     // MARK: Surfaces
 
     /// Pane hairlines and header dividers.
@@ -107,8 +102,9 @@ struct Palette: Equatable {
     static let barMaterial: Material = .bar
     /// The sidebar's AppKit material (SwiftUI has no sidebar `Material`); `SidebarBackground` tints it.
     static let sidebarMaterial: NSVisualEffectView.Material = .sidebar
-    /// Opacity of `sidebarTint` over the material: tinted like the design, still showing the native vibrancy.
-    static let sidebarTintOpacity = 0.6
+    /// Opacity of `sidebarTint` over the material: a light tint (direction A, ADR 0029) that keeps the native
+    /// vibrancy; `themes.py` `TINT_OPACITY` must match (the contrast guard measures the flattened sidebar).
+    static let sidebarTintOpacity = 0.3
 
     /// The tint drawn over the sidebar material (`SidebarBackground`).
     var sidebarTint: Color {
