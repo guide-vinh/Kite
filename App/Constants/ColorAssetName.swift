@@ -66,9 +66,20 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     case heroTop = "HeroTop"
     /// Bottom of the Welcome brand column gradient.
     case heroBottom = "HeroBottom"
-    /// Editor comments: a muted, tinted ink distinct from the code text (≥ 4.5:1 on the editor background and the
-    /// current-line band, `EditorContrastPairs`).
-    case editorComment = "EditorComment"
+
+    // MARK: Editor (ADR 0029; read by `EditorPaletteMapping`, decoupled from the terminal's ANSI slots)
+
+    /// Editor syntax roles: each ≥ 4.5:1 (High Contrast 7:1) on the editor background, the current-line band and the
+    /// editor selection (`EditorContrastPairs`).
+    case syntaxKeyword = "SyntaxKeyword"
+    case syntaxString = "SyntaxString"
+    case syntaxType = "SyntaxType"
+    case syntaxFunction = "SyntaxFunction"
+    case syntaxNumber = "SyntaxNumber"
+    /// Comments: a muted ink in the theme tint's hue, distinct from the code text.
+    case syntaxComment = "SyntaxComment"
+    /// The editor's text selection: the theme accent at an alpha that keeps every editor text colour readable on it.
+    case editorSelection = "EditorSelection"
 
     // MARK: Terminal theme (Kite Sky / Kite Night; read by `KiteTheme.terminalTheme(for:)`)
 

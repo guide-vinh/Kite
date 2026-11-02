@@ -5,10 +5,10 @@
   "personality": "Brand default: sky-tinted surfaces, ink-navy text, Kite blue + sun amber.",
   "light": {
    "SidebarTint": "#E7F1FA",
-   "ContentBackground": "#FFFDF9",
+   "ContentBackground": "#FBFDFF",
    "CardBackground": "#F3F8FD",
    "TabStripBackground": "#E9F1F9",
-   "Separator": "#14243A@0.10",
+   "Separator": "#14243A@0.12",
    "Label": "#14243A",
    "SecondaryLabel": "#4E6077",
    "AccentColor": "#1877D2",
@@ -45,20 +45,19 @@
     "#50555E"
    ],
    "PrimaryButtonFill": "#1877D2",
-   "EditorComment": "#706151",
    "_shared": {
     "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#1C7332",
+    "StatusAddedText": "#1D7432",
     "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#C50013",
+    "StatusDeletedText": "#C80014",
     "StatusRenamedBadge": "#007AFF@0.10",
     "StatusRenamedText": "#0040DD",
     "StatusCopiedBadge": "#AF52DE@0.10",
-    "StatusCopiedText": "#8843AA",
+    "StatusCopiedText": "#8944AB",
     "StatusTypeChangedBadge": "#59ADC4@0.15",
-    "StatusTypeChangedText": "#006897",
+    "StatusTypeChangedText": "#006A99",
     "StatusUntrackedBadge": "#8E8E93@0.12",
-    "StatusUntrackedText": "#626266",
+    "StatusUntrackedText": "#646468",
     "StatusConflictedBadge": "#D92C22",
     "StatusConflictedText": "#FFFFFF",
     "StatusBadgeOnSelection": "#000000@0.20",
@@ -66,32 +65,39 @@
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D"
    },
-   "_sidebarEffective": "#EBF1F7"
+   "EditorSelection": "#1877D2@0.24",
+   "SyntaxKeyword": "#9B2393",
+   "SyntaxString": "#BD1915",
+   "SyntaxType": "#0B4F79",
+   "SyntaxFunction": "#2F676E",
+   "SyntaxNumber": "#1C00CF",
+   "SyntaxComment": "#54616D",
+   "_sidebarEffective": "#EEF1F5"
   },
   "lightPairs": [
    [
     "text",
     "Label on sidebar",
     4.5,
-    13.74
+    13.8
    ],
    [
     "text",
     "Secondary on sidebar",
     4.5,
-    5.66
+    5.68
    ],
    [
     "text",
     "Label on main",
     4.5,
-    15.39
+    15.33
    ],
    [
     "text",
     "Secondary on main",
     4.5,
-    6.33
+    6.31
    ],
    [
     "text",
@@ -169,13 +175,13 @@
     "text",
     "AccentText on sidebar",
     4.5,
-    5.31
+    5.33
    ],
    [
     "text",
     "AccentText on chip (AccentSoft/sidebar)",
     4.5,
-    4.58
+    4.59
    ],
    [
     "text",
@@ -187,7 +193,7 @@
     "text",
     "SunText on SunFill/sidebar",
     4.5,
-    4.78
+    4.81
    ],
    [
     "text",
@@ -199,13 +205,13 @@
     "text",
     "SunText on content",
     4.5,
-    5.91
+    5.89
    ],
    [
     "text",
     "Label on error banner",
     4.5,
-    13.51
+    13.44
    ],
    [
     "text",
@@ -223,37 +229,37 @@
     "text",
     "Badge Added",
     4.5,
-    4.79
+    4.74
    ],
    [
     "text",
     "Badge Deleted",
     4.5,
-    4.81
+    4.72
    ],
    [
     "text",
     "Badge Renamed",
     4.5,
-    5.88
+    5.9
    ],
    [
     "text",
     "Badge Copied",
     4.5,
-    4.78
+    4.74
    ],
    [
     "text",
     "Badge TypeChanged",
     4.5,
-    4.82
+    4.71
    ],
    [
     "text",
     "Badge Untracked",
     4.5,
-    4.79
+    4.66
    ],
    [
     "text",
@@ -271,7 +277,7 @@
     "nontext",
     "Accent on sidebar",
     3,
-    4.01
+    4.02
    ],
    [
     "nontext",
@@ -295,7 +301,7 @@
     "selection",
     "Unfocused selection vs sidebar",
     1.6,
-    1.68
+    1.69
    ],
    [
     "term",
@@ -518,6 +524,186 @@
     "ANSI brightWhite dim",
     0,
     2.28
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    4.5,
+    6.74
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    4.5,
+    6.22
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    4.5,
+    8.55
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    4.5,
+    6.27
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    4.5,
+    10.56
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    4.5,
+    6.23
+   ],
+   [
+    "editor",
+    "Label on editor",
+    4.5,
+    15.33
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    4.5,
+    6.31
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    4.5,
+    5.77
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    4.5,
+    5.32
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    4.5,
+    7.32
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    4.5,
+    5.37
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    4.5,
+    9.04
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    4.5,
+    5.33
+   ],
+   [
+    "editor",
+    "Label on current line",
+    4.5,
+    13.13
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    4.5,
+    5.4
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    4.5,
+    4.92
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    4.5,
+    4.53
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    4.5,
+    6.24
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    4.5,
+    4.57
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    4.5,
+    7.7
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    4.5,
+    4.54
+   ],
+   [
+    "editor",
+    "Label on selection",
+    4.5,
+    11.18
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    4.5,
+    4.6
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.46
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    4.47
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    3.83
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.12
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.11
+   ],
+   [
+    "separation",
+    "Terminal vs content",
+    1.03,
+    1.05
    ]
   ],
   "lightMin": {
@@ -531,7 +717,7 @@
    ],
    "selection": [
     "Unfocused selection vs sidebar",
-    1.68
+    1.69
    ],
    "term": [
     "Cursor text (bg on cursor)",
@@ -548,14 +734,34 @@
    "dim": [
     "ANSI brightWhite dim",
     2.28
+   ],
+   "syntax": [
+    "SyntaxString on selection",
+    4.53
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    4.6
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.46
+   ],
+   "separation": [
+    "Terminal vs content",
+    1.05
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    4.3
    ]
   },
   "dark": {
-   "SidebarTint": "#13202F",
+   "SidebarTint": "#152333",
    "ContentBackground": "#18212C",
    "CardBackground": "#1C2938",
-   "TabStripBackground": "#132131",
-   "Separator": "#FFFFFF@0.08",
+   "TabStripBackground": "#16273A",
+   "Separator": "#FFFFFF@0.10",
    "Label": "#E6EEF7",
    "SecondaryLabel": "#9FB2C8",
    "AccentColor": "#4AA6F0",
@@ -592,7 +798,6 @@
     "#E8EAEC"
    ],
    "PrimaryButtonFill": "#1F6CC0",
-   "EditorComment": "#AD9F8E",
    "_shared": {
     "StatusAddedBadge": "#32D74B@0.18",
     "StatusAddedText": "#30DB5B",
@@ -613,20 +818,27 @@
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158"
    },
-   "_sidebarEffective": "#1A222C"
+   "EditorSelection": "#4AA6F0@0.22",
+   "SyntaxKeyword": "#FF7AB2",
+   "SyntaxString": "#FF8170",
+   "SyntaxType": "#5DD8FF",
+   "SyntaxFunction": "#78C2B3",
+   "SyntaxNumber": "#D9C97C",
+   "SyntaxComment": "#9EA7B1",
+   "_sidebarEffective": "#20252B"
   },
   "darkPairs": [
    [
     "text",
     "Label on sidebar",
     4.5,
-    13.7
+    13.18
    ],
    [
     "text",
     "Secondary on sidebar",
     4.5,
-    7.39
+    7.11
    ],
    [
     "text",
@@ -656,13 +868,13 @@
     "text",
     "Label on tab strip",
     4.5,
-    13.91
+    12.95
    ],
    [
     "text",
     "Secondary on tab strip",
     4.5,
-    7.5
+    6.98
    ],
    [
     "text",
@@ -716,31 +928,31 @@
     "text",
     "AccentText on sidebar",
     4.5,
-    7.51
+    7.22
    ],
    [
     "text",
     "AccentText on chip (AccentSoft/sidebar)",
     4.5,
-    5.49
+    5.32
    ],
    [
     "text",
     "AccentText on tab strip",
     4.5,
-    7.62
+    7.09
    ],
    [
     "text",
     "SunText on SunFill/sidebar",
     4.5,
-    7.03
+    6.75
    ],
    [
     "text",
     "SunText on SunFill/tab strip",
     4.5,
-    7.25
+    6.75
    ],
    [
     "text",
@@ -770,37 +982,37 @@
     "text",
     "Badge Added",
     4.5,
-    5.99
+    5.8
    ],
    [
     "text",
     "Badge Deleted",
     4.5,
-    4.91
+    4.68
    ],
    [
     "text",
     "Badge Renamed",
     4.5,
-    4.76
+    4.63
    ],
    [
     "text",
     "Badge Copied",
     4.5,
-    5.54
+    5.3
    ],
    [
     "text",
     "Badge TypeChanged",
     4.5,
-    7.15
+    6.83
    ],
    [
     "text",
     "Badge Untracked",
     4.5,
-    5.42
+    5.17
    ],
    [
     "text",
@@ -818,19 +1030,19 @@
     "nontext",
     "Accent on sidebar",
     3,
-    6.11
+    5.88
    ],
    [
     "nontext",
     "Accent on tab strip",
     3,
-    6.21
+    5.78
    ],
    [
     "nontext",
     "Running dot on tab strip",
     3,
-    8.05
+    7.5
    ],
    [
     "nontext",
@@ -842,7 +1054,7 @@
     "selection",
     "Unfocused selection vs sidebar",
     1.6,
-    1.78
+    1.71
    ],
    [
     "term",
@@ -1065,6 +1277,186 @@
     "ANSI brightWhite dim",
     0,
     4.51
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    4.5,
+    6.71
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    4.5,
+    6.67
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    4.5,
+    9.85
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    4.5,
+    7.86
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    4.5,
+    9.74
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    4.5,
+    6.66
+   ],
+   [
+    "editor",
+    "Label on editor",
+    4.5,
+    13.88
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    4.5,
+    7.49
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    4.5,
+    4.92
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    4.5,
+    4.89
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    4.5,
+    7.22
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    4.5,
+    5.77
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    4.5,
+    7.15
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    4.5,
+    4.89
+   ],
+   [
+    "editor",
+    "Label on current line",
+    4.5,
+    10.18
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    4.5,
+    5.49
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    4.5,
+    4.57
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    4.5,
+    4.54
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    4.5,
+    6.71
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    4.5,
+    5.36
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    4.5,
+    6.64
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    4.5,
+    4.54
+   ],
+   [
+    "editor",
+    "Label on selection",
+    4.5,
+    9.45
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    4.5,
+    5.1
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.08
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    6.19
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    4.54
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.07
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.05
+   ],
+   [
+    "separation",
+    "Terminal vs content",
+    1.03,
+    1.08
    ]
   ],
   "darkMin": {
@@ -1078,7 +1470,7 @@
    ],
    "selection": [
     "Unfocused selection vs sidebar",
-    1.78
+    1.71
    ],
    "term": [
     "Cursor text (bg on cursor)",
@@ -1095,6 +1487,26 @@
    "dim": [
     "ANSI red dim",
     2.69
+   ],
+   "syntax": [
+    "SyntaxComment on selection",
+    4.54
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    5.1
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.08
+   ],
+   "separation": [
+    "Effective sidebar vs content",
+    1.05
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    2.6
    ]
   }
  },
@@ -1107,7 +1519,7 @@
    "ContentBackground": "#FFFFFF",
    "CardBackground": "#F5F5F7",
    "TabStripBackground": "#EEEEF0",
-   "Separator": "#000000@0.10",
+   "Separator": "#000000@0.12",
    "Label": "#1D1D1F",
    "SecondaryLabel": "#5B5B61",
    "AccentColor": "#0A72E0",
@@ -1122,10 +1534,9 @@
    "TerminalSelection": "#0A72E0@0.16",
    "SelectionFill": "#0F72E5",
    "PrimaryButtonFill": "#0F72E5",
-   "EditorComment": "#556571",
-   "AccentText": "#0C5FBD",
+   "AccentText": "#0C5FBE",
    "SunText": "#975204",
-   "SelectionUnfocused": "#B8BBC2",
+   "SelectionUnfocused": "#B9BCC3",
    "TerminalCursor": "#0E6DDB",
    "ansi": [
     "#2C2C2C",
@@ -1147,17 +1558,17 @@
    ],
    "_shared": {
     "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#1C7332",
+    "StatusAddedText": "#1D7432",
     "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#C50013",
+    "StatusDeletedText": "#C80014",
     "StatusRenamedBadge": "#007AFF@0.10",
     "StatusRenamedText": "#0040DD",
     "StatusCopiedBadge": "#AF52DE@0.10",
-    "StatusCopiedText": "#8843AA",
+    "StatusCopiedText": "#8944AB",
     "StatusTypeChangedBadge": "#59ADC4@0.15",
-    "StatusTypeChangedText": "#006897",
+    "StatusTypeChangedText": "#006A99",
     "StatusUntrackedBadge": "#8E8E93@0.12",
-    "StatusUntrackedText": "#626266",
+    "StatusUntrackedText": "#646468",
     "StatusConflictedBadge": "#D92C22",
     "StatusConflictedText": "#FFFFFF",
     "StatusBadgeOnSelection": "#000000@0.20",
@@ -1165,20 +1576,27 @@
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D"
    },
-   "_sidebarEffective": "#EFEEF1"
+   "EditorSelection": "#0A72E0@0.24",
+   "SyntaxKeyword": "#9B2393",
+   "SyntaxString": "#BD1915",
+   "SyntaxType": "#0B4F79",
+   "SyntaxFunction": "#2F676E",
+   "SyntaxNumber": "#1C00CF",
+   "SyntaxComment": "#54616D",
+   "_sidebarEffective": "#F0EFF2"
   },
   "lightPairs": [
    [
     "text",
     "Label on sidebar",
     4.5,
-    14.56
+    14.69
    ],
    [
     "text",
     "Secondary on sidebar",
     4.5,
-    5.84
+    5.89
    ],
    [
     "text",
@@ -1268,25 +1686,25 @@
     "text",
     "AccentText on sidebar",
     4.5,
-    5.36
+    5.4
    ],
    [
     "text",
     "AccentText on chip (AccentSoft/sidebar)",
     4.5,
-    4.61
+    4.63
    ],
    [
     "text",
     "AccentText on tab strip",
     4.5,
-    5.35
+    5.34
    ],
    [
     "text",
     "SunText on SunFill/sidebar",
     4.5,
-    4.67
+    4.72
    ],
    [
     "text",
@@ -1316,43 +1734,43 @@
     "text",
     "Label on unfocused selection",
     4.5,
-    8.76
+    8.85
    ],
    [
     "text",
     "Badge Added",
     4.5,
-    4.7
+    4.68
    ],
    [
     "text",
     "Badge Deleted",
     4.5,
-    4.74
+    4.67
    ],
    [
     "text",
     "Badge Renamed",
     4.5,
-    5.78
+    5.83
    ],
    [
     "text",
     "Badge Copied",
     4.5,
-    4.71
+    4.69
    ],
    [
     "text",
     "Badge TypeChanged",
     4.5,
-    4.73
+    4.64
    ],
    [
     "text",
     "Badge Untracked",
     4.5,
-    4.71
+    4.61
    ],
    [
     "text",
@@ -1370,7 +1788,7 @@
     "nontext",
     "Accent on sidebar",
     3,
-    4.04
+    4.08
    ],
    [
     "nontext",
@@ -1388,7 +1806,7 @@
     "nontext",
     "Secondary on unfocused selection",
     3,
-    3.51
+    3.55
    ],
    [
     "selection",
@@ -1617,6 +2035,186 @@
     "ANSI brightWhite dim",
     0,
     2.29
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    4.5,
+    6.87
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    4.5,
+    6.34
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    4.5,
+    8.72
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    4.5,
+    6.39
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    4.5,
+    10.77
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    4.5,
+    6.35
+   ],
+   [
+    "editor",
+    "Label on editor",
+    4.5,
+    16.83
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    4.5,
+    6.74
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    4.5,
+    5.83
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    4.5,
+    5.38
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    4.5,
+    7.4
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    4.5,
+    5.42
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    4.5,
+    9.14
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    4.5,
+    5.39
+   ],
+   [
+    "editor",
+    "Label on current line",
+    4.5,
+    14.28
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    4.5,
+    5.72
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    4.5,
+    4.92
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    4.5,
+    4.54
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    4.5,
+    6.25
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    4.5,
+    4.58
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    4.5,
+    7.71
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    4.5,
+    4.55
+   ],
+   [
+    "editor",
+    "Label on selection",
+    4.5,
+    12.06
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    4.5,
+    4.83
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.65
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    4.67
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    3.97
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.16
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.15
+   ],
+   [
+    "separation",
+    "Terminal vs content",
+    1.03,
+    1.07
    ]
   ],
   "lightMin": {
@@ -1626,7 +2224,7 @@
    ],
    "nontext": [
     "Secondary on unfocused selection",
-    3.51
+    3.55
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -1647,14 +2245,34 @@
    "dim": [
     "ANSI brightWhite dim",
     2.29
+   ],
+   "syntax": [
+    "SyntaxString on selection",
+    4.54
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    4.83
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.65
+   ],
+   "separation": [
+    "Terminal vs content",
+    1.07
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    0.9
    ]
   },
   "dark": {
    "SidebarTint": "#232325",
    "ContentBackground": "#1E1E20",
    "CardBackground": "#28282B",
-   "TabStripBackground": "#1B1B1D",
-   "Separator": "#FFFFFF@0.08",
+   "TabStripBackground": "#242427",
+   "Separator": "#FFFFFF@0.10",
    "Label": "#EDEDF0",
    "SecondaryLabel": "#A9A9AF",
    "AccentColor": "#3D95F5",
@@ -1669,10 +2287,9 @@
    "TerminalSelection": "#3D95F5@0.24",
    "SelectionFill": "#1F74D6",
    "PrimaryButtonFill": "#1F74D6",
-   "EditorComment": "#8C9DA8",
-   "AccentText": "#5EA4F5",
-   "SunText": "#F9931D",
-   "SelectionUnfocused": "#44474C",
+   "AccentText": "#60A5F5",
+   "SunText": "#F99522",
+   "SelectionUnfocused": "#45484E",
    "TerminalCursor": "#1C7FF1",
    "ansi": [
     "#A2A2A2",
@@ -1712,20 +2329,27 @@
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158"
    },
-   "_sidebarEffective": "#242426"
+   "EditorSelection": "#3D95F5@0.28",
+   "SyntaxKeyword": "#FF7DB4",
+   "SyntaxString": "#FF8574",
+   "SyntaxType": "#5DD8FF",
+   "SyntaxFunction": "#78C2B3",
+   "SyntaxNumber": "#D9C97C",
+   "SyntaxComment": "#9FAAB1",
+   "_sidebarEffective": "#252526"
   },
   "darkPairs": [
    [
     "text",
     "Label on sidebar",
     4.5,
-    13.26
+    13.11
    ],
    [
     "text",
     "Secondary on sidebar",
     4.5,
-    6.63
+    6.55
    ],
    [
     "text",
@@ -1755,13 +2379,13 @@
     "text",
     "Label on tab strip",
     4.5,
-    14.72
+    13.25
    ],
    [
     "text",
     "Secondary on tab strip",
     4.5,
-    7.35
+    6.62
    ],
    [
     "text",
@@ -1827,25 +2451,25 @@
     "text",
     "AccentText on tab strip",
     4.5,
-    6.64
+    6.04
    ],
    [
     "text",
     "SunText on SunFill/sidebar",
     4.5,
-    4.63
+    4.62
    ],
    [
     "text",
     "SunText on SunFill/tab strip",
     4.5,
-    5.15
+    4.69
    ],
    [
     "text",
     "SunText on content",
     4.5,
-    7.31
+    7.41
    ],
    [
     "text",
@@ -1863,43 +2487,43 @@
     "text",
     "Label on unfocused selection",
     4.5,
-    7.98
+    7.85
    ],
    [
     "text",
     "Badge Added",
     4.5,
-    5.85
+    5.78
    ],
    [
     "text",
     "Badge Deleted",
     4.5,
-    4.67
+    4.61
    ],
    [
     "text",
     "Badge Renamed",
     4.5,
-    4.69
+    4.63
    ],
    [
     "text",
     "Badge Copied",
     4.5,
-    5.32
+    5.25
    ],
    [
     "text",
     "Badge TypeChanged",
     4.5,
-    6.9
+    6.8
    ],
    [
     "text",
     "Badge Untracked",
     4.5,
-    5.21
+    5.14
    ],
    [
     "text",
@@ -1917,31 +2541,31 @@
     "nontext",
     "Accent on sidebar",
     3,
-    5.03
+    4.97
    ],
    [
     "nontext",
     "Accent on tab strip",
     3,
-    5.58
+    5.02
    ],
    [
     "nontext",
     "Running dot on tab strip",
     3,
-    8.51
+    7.66
    ],
    [
     "nontext",
     "Secondary on unfocused selection",
     3,
-    3.99
+    3.92
    ],
    [
     "selection",
     "Unfocused selection vs sidebar",
     1.6,
-    1.66
+    1.67
    ],
    [
     "term",
@@ -2164,6 +2788,186 @@
     "ANSI brightWhite dim",
     0,
     4.49
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    4.5,
+    7.01
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    4.5,
+    7.02
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    4.5,
+    10.09
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    4.5,
+    8.06
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    4.5,
+    9.98
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    4.5,
+    7.02
+   ],
+   [
+    "editor",
+    "Label on editor",
+    4.5,
+    14.24
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    4.5,
+    7.12
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    4.5,
+    5.4
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    4.5,
+    5.41
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    4.5,
+    7.78
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    4.5,
+    6.21
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    4.5,
+    7.69
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    4.5,
+    5.41
+   ],
+   [
+    "editor",
+    "Label on current line",
+    4.5,
+    10.98
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    4.5,
+    5.49
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    4.5,
+    4.54
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    4.5,
+    4.55
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    4.5,
+    6.53
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    4.5,
+    5.22
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    4.5,
+    6.47
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    4.5,
+    4.55
+   ],
+   [
+    "editor",
+    "Label on selection",
+    4.5,
+    9.22
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    4.5,
+    4.61
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.03
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    5.4
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    4.16
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.08
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.09
+   ],
+   [
+    "separation",
+    "Terminal vs content",
+    1.03,
+    1.09
    ]
   ],
   "darkMin": {
@@ -2173,11 +2977,11 @@
    ],
    "nontext": [
     "Secondary on unfocused selection",
-    3.99
+    3.92
    ],
    "selection": [
     "Unfocused selection vs sidebar",
-    1.66
+    1.67
    ],
    "term": [
     "Cursor text (bg on cursor)",
@@ -2194,6 +2998,26 @@
    "dim": [
     "ANSI cyan dim",
     2.68
+   ],
+   "syntax": [
+    "SyntaxKeyword on selection",
+    4.54
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    4.61
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.03
+   ],
+   "separation": [
+    "Tab strip vs content",
+    1.08
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    3.9
    ]
   }
  },
@@ -2216,47 +3040,46 @@
    "HeroTop": "#F3E3C8",
    "HeroBottom": "#FBF6EC",
    "TreeIndentGuide": "#3A2A18@0.08",
-   "TerminalBackground": "#FAF4E8",
+   "TerminalBackground": "#FAF3E6",
    "TerminalForeground": "#2E2418",
    "TerminalSelection": "#C0602A@0.16",
    "SelectionFill": "#BD5724",
    "PrimaryButtonFill": "#BD5724",
-   "EditorComment": "#516370",
-   "AccentText": "#99461D",
+   "AccentText": "#9B471E",
    "SunText": "#7B5703",
-   "SelectionUnfocused": "#D4B38E",
-   "TerminalCursor": "#B35222",
+   "SelectionUnfocused": "#D5B691",
+   "TerminalCursor": "#B25222",
    "ansi": [
-    "#2E2A24",
-    "#95221A",
+    "#2D2923",
+    "#94221A",
     "#16592D",
     "#684705",
-    "#104D93",
-    "#772A90",
-    "#0E5661",
-    "#534D44",
-    "#443F38",
-    "#A70E0E",
-    "#0E6022",
-    "#694F00",
-    "#045590",
-    "#8C1B96",
-    "#055C5F",
-    "#58524B"
+    "#104D92",
+    "#762A8F",
+    "#0E5560",
+    "#524C43",
+    "#433E37",
+    "#A60D0D",
+    "#0E5F22",
+    "#694E00",
+    "#04548E",
+    "#8B1A96",
+    "#055B5E",
+    "#57524A"
    ],
    "_shared": {
     "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#1C7332",
+    "StatusAddedText": "#1D7432",
     "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#C50013",
+    "StatusDeletedText": "#C80014",
     "StatusRenamedBadge": "#007AFF@0.10",
     "StatusRenamedText": "#0040DD",
     "StatusCopiedBadge": "#AF52DE@0.10",
-    "StatusCopiedText": "#8843AA",
+    "StatusCopiedText": "#8944AB",
     "StatusTypeChangedBadge": "#59ADC4@0.15",
-    "StatusTypeChangedText": "#006897",
+    "StatusTypeChangedText": "#006A99",
     "StatusUntrackedBadge": "#8E8E93@0.12",
-    "StatusUntrackedText": "#626266",
+    "StatusUntrackedText": "#646468",
     "StatusConflictedBadge": "#D92C22",
     "StatusConflictedText": "#FFFFFF",
     "StatusBadgeOnSelection": "#000000@0.20",
@@ -2264,20 +3087,27 @@
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D"
    },
-   "_sidebarEffective": "#F1EAE0"
+   "EditorSelection": "#C0602A@0.24",
+   "SyntaxKeyword": "#9B2393",
+   "SyntaxString": "#BB1915",
+   "SyntaxType": "#0B4F79",
+   "SyntaxFunction": "#2F666D",
+   "SyntaxNumber": "#1C00CF",
+   "SyntaxComment": "#665D4E",
+   "_sidebarEffective": "#F1EDEA"
   },
   "lightPairs": [
    [
     "text",
     "Label on sidebar",
     4.5,
-    12.73
+    13.06
    ],
    [
     "text",
     "Secondary on sidebar",
     4.5,
-    5.87
+    6.02
    ],
    [
     "text",
@@ -2355,7 +3185,7 @@
     "text",
     "Secondary on terminal surface",
     4.5,
-    6.4
+    6.35
    ],
    [
     "text",
@@ -2367,25 +3197,25 @@
     "text",
     "AccentText on sidebar",
     4.5,
-    5.41
+    5.44
    ],
    [
     "text",
     "AccentText on chip (AccentSoft/sidebar)",
     4.5,
-    4.63
+    4.62
    ],
    [
     "text",
     "AccentText on tab strip",
     4.5,
-    5.18
+    5.08
    ],
    [
     "text",
     "SunText on SunFill/sidebar",
     4.5,
-    4.83
+    4.92
    ],
    [
     "text",
@@ -2409,19 +3239,19 @@
     "text",
     "Label on notice",
     4.5,
-    13.11
+    13.02
    ],
    [
     "text",
     "Label on unfocused selection",
     4.5,
-    7.7
+    7.91
    ],
    [
     "text",
     "Badge Added",
     4.5,
-    4.58
+    4.61
    ],
    [
     "text",
@@ -2433,25 +3263,25 @@
     "text",
     "Badge Renamed",
     4.5,
-    5.62
+    5.78
    ],
    [
     "text",
     "Badge Copied",
     4.5,
-    4.58
+    4.64
    ],
    [
     "text",
     "Badge TypeChanged",
     4.5,
-    4.61
+    4.57
    ],
    [
     "text",
     "Badge Untracked",
     4.5,
-    4.59
+    4.57
    ],
    [
     "text",
@@ -2469,7 +3299,7 @@
     "nontext",
     "Accent on sidebar",
     3,
-    3.55
+    3.65
    ],
    [
     "nontext",
@@ -2487,7 +3317,7 @@
     "nontext",
     "Secondary on unfocused selection",
     3,
-    3.55
+    3.65
    ],
    [
     "selection",
@@ -2499,25 +3329,25 @@
     "term",
     "Terminal fg",
     7,
-    13.87
+    13.77
    ],
    [
     "term",
     "Terminal fg on selection",
     4.5,
-    11.46
+    11.37
    ],
    [
     "term",
     "Cursor text (bg on cursor)",
     4.5,
-    4.62
+    4.61
    ],
    [
     "term",
     "Cursor on bg",
     3,
-    4.62
+    4.61
    ],
    [
     "dimfg",
@@ -2529,7 +3359,7 @@
     "ansi",
     "ANSI black",
     7,
-    13.02
+    13.1
    ],
    [
     "ansi",
@@ -2541,91 +3371,91 @@
     "ansi",
     "ANSI green",
     7,
-    7.67
+    7.61
    ],
    [
     "ansi",
     "ANSI yellow",
     7,
-    7.69
+    7.64
    ],
    [
     "ansi",
     "ANSI blue",
     7,
-    7.65
+    7.62
    ],
    [
     "ansi",
     "ANSI magenta",
     7,
-    7.61
+    7.62
    ],
    [
     "ansi",
     "ANSI cyan",
     7,
-    7.6
+    7.65
    ],
    [
     "ansi",
     "ANSI white",
     7,
-    7.63
+    7.69
    ],
    [
     "ansi",
     "ANSI brightBlack",
     7,
-    9.52
+    9.6
    ],
    [
     "ansi",
     "ANSI brightRed",
     7,
-    7.07
+    7.09
    ],
    [
     "ansi",
     "ANSI brightGreen",
     7,
-    7.06
+    7.1
    ],
    [
     "ansi",
     "ANSI brightYellow",
     7,
-    7.05
+    7.07
    ],
    [
     "ansi",
     "ANSI brightBlue",
     7,
-    7.08
+    7.14
    ],
    [
     "ansi",
     "ANSI brightMagenta",
     7,
-    7.07
+    7.08
    ],
    [
     "ansi",
     "ANSI brightCyan",
     7,
-    7.09
+    7.14
    ],
    [
     "ansi",
     "ANSI brightWhite",
     7,
-    7.04
+    7.02
    ],
    [
     "dim",
     "ANSI black dim",
     0,
-    2.93
+    2.95
    ],
    [
     "dim",
@@ -2643,13 +3473,13 @@
     "dim",
     "ANSI yellow dim",
     0,
-    2.4
+    2.39
    ],
    [
     "dim",
     "ANSI blue dim",
     0,
-    2.46
+    2.45
    ],
    [
     "dim",
@@ -2673,13 +3503,13 @@
     "dim",
     "ANSI brightBlack dim",
     0,
-    2.57
+    2.58
    ],
    [
     "dim",
     "ANSI brightRed dim",
     0,
-    2.69
+    2.7
    ],
    [
     "dim",
@@ -2697,35 +3527,215 @@
     "dim",
     "ANSI brightBlue dim",
     0,
-    2.4
+    2.41
    ],
    [
     "dim",
     "ANSI brightMagenta dim",
     0,
-    2.53
+    2.54
    ],
    [
     "dim",
     "ANSI brightCyan dim",
     0,
-    2.38
+    2.39
    ],
    [
     "dim",
     "ANSI brightWhite dim",
     0,
-    2.29
+    2.28
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    4.5,
+    6.49
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    4.5,
+    6.08
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    4.5,
+    8.23
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    4.5,
+    6.11
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    4.5,
+    10.16
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    4.5,
+    6.12
+   ],
+   [
+    "editor",
+    "Label on editor",
+    4.5,
+    14.35
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    4.5,
+    6.62
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    4.5,
+    5.49
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    4.5,
+    5.14
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    4.5,
+    6.97
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    4.5,
+    5.18
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    4.5,
+    8.61
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    4.5,
+    5.18
+   ],
+   [
+    "editor",
+    "Label on current line",
+    4.5,
+    12.15
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    4.5,
+    5.6
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    4.5,
+    4.85
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    4.5,
+    4.54
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    4.5,
+    6.15
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    4.5,
+    4.57
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    4.5,
+    7.6
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    4.5,
+    4.57
+   ],
+   [
+    "editor",
+    "Label on selection",
+    4.5,
+    10.73
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    4.5,
+    4.95
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.35
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    4.01
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    3.39
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.18
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.1
+   ],
+   [
+    "separation",
+    "Terminal vs content",
+    1.03,
+    1.04
    ]
   ],
   "lightMin": {
    "text": [
-    "Badge Deleted",
-    4.58
+    "Badge TypeChanged",
+    4.57
    ],
    "nontext": [
-    "Accent on tab strip",
-    3.4
+    "Insertion point on current line",
+    3.39
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -2733,7 +3743,7 @@
    ],
    "term": [
     "Cursor text (bg on cursor)",
-    4.62
+    4.61
    ],
    "dimfg": [
     "Dim default fg (SwiftTerm 50 % blend)",
@@ -2741,19 +3751,39 @@
    ],
    "ansi": [
     "ANSI brightWhite",
-    7.04
+    7.02
    ],
    "dim": [
     "ANSI brightWhite dim",
-    2.29
+    2.28
+   ],
+   "syntax": [
+    "SyntaxString on selection",
+    4.54
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    4.95
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.35
+   ],
+   "separation": [
+    "Terminal vs content",
+    1.04
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    1.4
    ]
   },
   "dark": {
    "SidebarTint": "#251D15",
    "ContentBackground": "#1E1813",
    "CardBackground": "#2A221A",
-   "TabStripBackground": "#211A13",
-   "Separator": "#FFF2DE@0.09",
+   "TabStripBackground": "#261E16",
+   "Separator": "#FFF2DE@0.10",
    "Label": "#F1E6D5",
    "SecondaryLabel": "#C0AD95",
    "AccentColor": "#E4895A",
@@ -2763,33 +3793,32 @@
    "HeroTop": "#3A2A1A",
    "HeroBottom": "#1C1611",
    "TreeIndentGuide": "#FFF2DE@0.07",
-   "TerminalBackground": "#1A1510",
+   "TerminalBackground": "#191410",
    "TerminalForeground": "#F2E7D6",
    "TerminalSelection": "#E4895A@0.24",
    "SelectionFill": "#B55C30",
    "PrimaryButtonFill": "#B55C30",
-   "EditorComment": "#8EA0AD",
-   "AccentText": "#E18D62",
-   "SunText": "#E2A006",
-   "SelectionUnfocused": "#54402F",
-   "TerminalCursor": "#D06028",
+   "AccentText": "#E28F65",
+   "SunText": "#E4A206",
+   "SelectionUnfocused": "#564230",
+   "TerminalCursor": "#CE5F27",
    "ansi": [
-    "#ABA08F",
-    "#EA8780",
+    "#AA9F8E",
+    "#EA867E",
     "#45B76B",
-    "#D39822",
-    "#66A6EE",
-    "#C98CDD",
-    "#39B1C3",
-    "#D3CEC6",
-    "#AFA79A",
-    "#F8A8A5",
-    "#66D286",
-    "#EBB513",
-    "#7DC5F8",
-    "#E7A7EC",
-    "#38D0D5",
-    "#E8E6E2"
+    "#D19722",
+    "#65A5EE",
+    "#C98BDD",
+    "#38B0C2",
+    "#D2CDC5",
+    "#AFA699",
+    "#F8A7A4",
+    "#62D284",
+    "#EAB413",
+    "#7AC4F8",
+    "#E6A6EC",
+    "#36CFD4",
+    "#E7E5E1"
    ],
    "_shared": {
     "StatusAddedBadge": "#32D74B@0.18",
@@ -2811,20 +3840,27 @@
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158"
    },
-   "_sidebarEffective": "#25201C"
+   "EditorSelection": "#E4895A@0.24",
+   "SyntaxKeyword": "#FF7AB2",
+   "SyntaxString": "#FF8170",
+   "SyntaxType": "#5DD8FF",
+   "SyntaxFunction": "#78C2B3",
+   "SyntaxNumber": "#D9C97C",
+   "SyntaxComment": "#ABA196",
+   "_sidebarEffective": "#252322"
   },
   "darkPairs": [
    [
     "text",
     "Label on sidebar",
     4.5,
-    13.07
+    12.68
    ],
    [
     "text",
     "Secondary on sidebar",
     4.5,
-    7.41
+    7.19
    ],
    [
     "text",
@@ -2854,13 +3890,13 @@
     "text",
     "Label on tab strip",
     4.5,
-    13.93
+    13.3
    ],
    [
     "text",
     "Secondary on tab strip",
     4.5,
-    7.9
+    7.54
    ],
    [
     "text",
@@ -2902,7 +3938,7 @@
     "text",
     "Secondary on terminal surface",
     4.5,
-    8.33
+    8.4
    ],
    [
     "text",
@@ -2914,37 +3950,37 @@
     "text",
     "AccentText on sidebar",
     4.5,
-    6.29
+    6.22
    ],
    [
     "text",
     "AccentText on chip (AccentSoft/sidebar)",
     4.5,
-    4.62
+    4.6
    ],
    [
     "text",
     "AccentText on tab strip",
     4.5,
-    6.7
+    6.53
    ],
    [
     "text",
     "SunText on SunFill/sidebar",
     4.5,
-    4.62
+    4.6
    ],
    [
     "text",
     "SunText on SunFill/tab strip",
     4.5,
-    4.95
+    4.82
    ],
    [
     "text",
     "SunText on content",
     4.5,
-    7.75
+    7.92
    ],
    [
     "text",
@@ -2956,49 +3992,49 @@
     "text",
     "Label on notice",
     4.5,
-    11.21
+    11.32
    ],
    [
     "text",
     "Label on unfocused selection",
     4.5,
-    7.91
+    7.67
    ],
    [
     "text",
     "Badge Added",
     4.5,
-    6.11
+    5.94
    ],
    [
     "text",
     "Badge Deleted",
     4.5,
-    4.8
+    4.7
    ],
    [
     "text",
     "Badge Renamed",
     4.5,
-    4.9
+    4.76
    ],
    [
     "text",
     "Badge Copied",
     4.5,
-    5.51
+    5.37
    ],
    [
     "text",
     "Badge TypeChanged",
     4.5,
-    7.2
+    6.99
    ],
    [
     "text",
     "Badge Untracked",
     4.5,
-    5.41
+    5.27
    ],
    [
     "text",
@@ -3016,25 +4052,25 @@
     "nontext",
     "Accent on sidebar",
     3,
-    6.16
+    5.98
    ],
    [
     "nontext",
     "Accent on tab strip",
     3,
-    6.57
+    6.27
    ],
    [
     "nontext",
     "Running dot on tab strip",
     3,
-    8.5
+    8.12
    ],
    [
     "nontext",
     "Secondary on unfocused selection",
     3,
-    4.49
+    4.35
    ],
    [
     "selection",
@@ -3046,79 +4082,79 @@
     "term",
     "Terminal fg",
     7,
-    14.82
+    14.95
    ],
    [
     "term",
     "Terminal fg on selection",
     4.5,
-    9.8
+    9.89
    ],
    [
     "term",
     "Cursor text (bg on cursor)",
     4.5,
-    4.65
+    4.6
    ],
    [
     "term",
     "Cursor on bg",
     3,
-    4.65
+    4.6
    ],
    [
     "dimfg",
     "Dim default fg (SwiftTerm 50 % blend)",
     4.5,
-    4.53
+    4.54
    ],
    [
     "ansi",
     "ANSI black",
     7,
-    7.04
+    7.01
    ],
    [
     "ansi",
     "ANSI red",
     7,
-    7.14
+    7.15
    ],
    [
     "ansi",
     "ANSI green",
     7,
-    7.11
+    7.17
    ],
    [
     "ansi",
     "ANSI yellow",
     7,
-    7.15
+    7.1
    ],
    [
     "ansi",
     "ANSI blue",
     7,
-    7.12
+    7.11
    ],
    [
     "ansi",
     "ANSI magenta",
     7,
-    7.15
+    7.16
    ],
    [
     "ansi",
     "ANSI cyan",
     7,
-    7.12
+    7.1
    ],
    [
     "ansi",
     "ANSI white",
     7,
-    11.58
+    11.56
    ],
    [
     "ansi",
@@ -3130,55 +4166,55 @@
     "ansi",
     "ANSI brightRed",
     7,
-    9.61
+    9.62
    ],
    [
     "ansi",
     "ANSI brightGreen",
     7,
-    9.6
+    9.64
    ],
    [
     "ansi",
     "ANSI brightYellow",
     7,
-    9.62
+    9.61
    ],
    [
     "ansi",
     "ANSI brightBlue",
     7,
-    9.68
+    9.64
    ],
    [
     "ansi",
     "ANSI brightMagenta",
     7,
-    9.61
+    9.6
    ],
    [
     "ansi",
     "ANSI brightCyan",
     7,
-    9.62
+    9.6
    ],
    [
     "ansi",
     "ANSI brightWhite",
     7,
-    14.54
+    14.53
    ],
    [
     "dim",
     "ANSI black dim",
     0,
-    2.69
+    2.67
    ],
    [
     "dim",
     "ANSI red dim",
     0,
-    2.7
+    2.69
    ],
    [
     "dim",
@@ -3190,79 +4226,259 @@
     "dim",
     "ANSI yellow dim",
     0,
-    2.71
+    2.69
    ],
    [
     "dim",
     "ANSI blue dim",
     0,
-    2.68
+    2.67
    ],
    [
     "dim",
     "ANSI magenta dim",
     0,
-    2.71
+    2.7
    ],
    [
     "dim",
     "ANSI cyan dim",
     0,
-    2.66
+    2.65
    ],
    [
     "dim",
     "ANSI white dim",
     0,
-    3.78
+    3.75
    ],
    [
     "dim",
     "ANSI brightBlack dim",
     0,
-    2.83
+    2.82
    ],
    [
     "dim",
     "ANSI brightRed dim",
     0,
-    3.31
+    3.3
    ],
    [
     "dim",
     "ANSI brightGreen dim",
     0,
-    3.28
+    3.27
    ],
    [
     "dim",
     "ANSI brightYellow dim",
     0,
-    3.3
+    3.28
    ],
    [
     "dim",
     "ANSI brightBlue dim",
     0,
-    3.3
+    3.28
    ],
    [
     "dim",
     "ANSI brightMagenta dim",
     0,
-    3.3
+    3.29
    ],
    [
     "dim",
     "ANSI brightCyan dim",
     0,
-    3.25
+    3.23
    ],
    [
     "dim",
     "ANSI brightWhite dim",
     0,
-    4.46
+    4.44
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    4.5,
+    7.26
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    4.5,
+    7.22
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    4.5,
+    10.65
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    4.5,
+    8.51
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    4.5,
+    10.54
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    4.5,
+    6.92
+   ],
+   [
+    "editor",
+    "Label on editor",
+    4.5,
+    14.24
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    4.5,
+    8.08
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    4.5,
+    5.38
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    4.5,
+    5.35
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    4.5,
+    7.89
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    4.5,
+    6.3
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    4.5,
+    7.81
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    4.5,
+    5.13
+   ],
+   [
+    "editor",
+    "Label on current line",
+    4.5,
+    10.55
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    4.5,
+    5.99
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    4.5,
+    4.78
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    4.5,
+    4.75
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    4.5,
+    7.02
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    4.5,
+    5.6
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    4.5,
+    6.94
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    4.5,
+    4.56
+   ],
+   [
+    "editor",
+    "Label on selection",
+    4.5,
+    9.38
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    4.5,
+    5.32
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.06
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    6.71
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    4.98
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.07
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.12
+   ],
+   [
+    "separation",
+    "Terminal vs content",
+    1.03,
+    1.04
    ]
   ],
   "darkMin": {
@@ -3272,7 +4488,7 @@
    ],
    "nontext": [
     "Secondary on unfocused selection",
-    4.49
+    4.35
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -3280,19 +4496,39 @@
    ],
    "term": [
     "Cursor text (bg on cursor)",
-    4.65
+    4.6
    ],
    "dimfg": [
     "Dim default fg (SwiftTerm 50 % blend)",
-    4.53
+    4.54
    ],
    "ansi": [
     "ANSI black",
-    7.04
+    7.01
    ],
    "dim": [
     "ANSI cyan dim",
-    2.66
+    2.65
+   ],
+   "syntax": [
+    "SyntaxComment on selection",
+    4.56
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    5.32
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.06
+   ],
+   "separation": [
+    "Terminal vs content",
+    1.04
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    3.3
    ]
   }
  },
@@ -3302,10 +4538,10 @@
   "personality": "Forest calm: sage-tinted surfaces, pine text, fern-green accent, deep moss at night.",
   "light": {
    "SidebarTint": "#E3EFE6",
-   "ContentBackground": "#FBFDF9",
+   "ContentBackground": "#F9FDFA",
    "CardBackground": "#EEF6F0",
    "TabStripBackground": "#E5F0E8",
-   "Separator": "#16291D@0.10",
+   "Separator": "#16291D@0.12",
    "Label": "#15291D",
    "SecondaryLabel": "#4A6152",
    "AccentColor": "#258A55",
@@ -3320,10 +4556,9 @@
    "TerminalSelection": "#258A55@0.16",
    "SelectionFill": "#1F8552",
    "PrimaryButtonFill": "#1F8552",
-   "EditorComment": "#6F6050",
    "AccentText": "#1A6F45",
    "SunText": "#8F5704",
-   "SelectionUnfocused": "#92C7AB",
+   "SelectionUnfocused": "#93C7AB",
    "TerminalCursor": "#1E7F4F",
    "ansi": [
     "#242E29",
@@ -3345,17 +4580,17 @@
    ],
    "_shared": {
     "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#1C7332",
+    "StatusAddedText": "#1D7432",
     "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#C50013",
+    "StatusDeletedText": "#C80014",
     "StatusRenamedBadge": "#007AFF@0.10",
     "StatusRenamedText": "#0040DD",
     "StatusCopiedBadge": "#AF52DE@0.10",
-    "StatusCopiedText": "#8843AA",
+    "StatusCopiedText": "#8944AB",
     "StatusTypeChangedBadge": "#59ADC4@0.15",
-    "StatusTypeChangedText": "#006897",
+    "StatusTypeChangedText": "#006A99",
     "StatusUntrackedBadge": "#8E8E93@0.12",
-    "StatusUntrackedText": "#626266",
+    "StatusUntrackedText": "#646468",
     "StatusConflictedBadge": "#D92C22",
     "StatusConflictedText": "#FFFFFF",
     "StatusBadgeOnSelection": "#000000@0.20",
@@ -3363,32 +4598,39 @@
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D"
    },
-   "_sidebarEffective": "#E9F0EB"
+   "EditorSelection": "#258A55@0.24",
+   "SyntaxKeyword": "#9B2393",
+   "SyntaxString": "#BD1915",
+   "SyntaxType": "#0B4F79",
+   "SyntaxFunction": "#30686F",
+   "SyntaxNumber": "#1C00CF",
+   "SyntaxComment": "#4D6554",
+   "_sidebarEffective": "#EDF0EF"
   },
   "lightPairs": [
    [
     "text",
     "Label on sidebar",
     4.5,
-    13.26
+    13.4
    ],
    [
     "text",
     "Secondary on sidebar",
     4.5,
-    5.81
+    5.86
    ],
    [
     "text",
     "Label on main",
     4.5,
-    15.01
+    14.97
    ],
    [
     "text",
     "Secondary on main",
     4.5,
-    6.57
+    6.55
    ],
    [
     "text",
@@ -3466,13 +4708,13 @@
     "text",
     "AccentText on sidebar",
     4.5,
-    5.33
+    5.38
    ],
    [
     "text",
     "AccentText on chip (AccentSoft/sidebar)",
     4.5,
-    4.6
+    4.64
    ],
    [
     "text",
@@ -3484,7 +4726,7 @@
     "text",
     "SunText on SunFill/sidebar",
     4.5,
-    4.66
+    4.7
    ],
    [
     "text",
@@ -3496,13 +4738,13 @@
     "text",
     "SunText on content",
     4.5,
-    5.81
+    5.79
    ],
    [
     "text",
     "Label on error banner",
     4.5,
-    13.17
+    13.15
    ],
    [
     "text",
@@ -3514,43 +4756,43 @@
     "text",
     "Label on unfocused selection",
     4.5,
-    8.03
+    8.05
    ],
    [
     "text",
     "Badge Added",
     4.5,
-    4.71
+    4.68
    ],
    [
     "text",
     "Badge Deleted",
     4.5,
-    4.72
+    4.66
    ],
    [
     "text",
     "Badge Renamed",
     4.5,
-    5.78
+    5.83
    ],
    [
     "text",
     "Badge Copied",
     4.5,
-    4.7
+    4.68
    ],
    [
     "text",
     "Badge TypeChanged",
     4.5,
-    4.73
+    4.65
    ],
    [
     "text",
     "Badge Untracked",
     4.5,
-    4.71
+    4.62
    ],
    [
     "text",
@@ -3568,7 +4810,7 @@
     "nontext",
     "Accent on sidebar",
     3,
-    3.74
+    3.78
    ],
    [
     "nontext",
@@ -3592,7 +4834,7 @@
     "selection",
     "Unfocused selection vs sidebar",
     1.6,
-    1.65
+    1.66
    ],
    [
     "term",
@@ -3815,6 +5057,186 @@
     "ANSI brightWhite dim",
     0,
     2.28
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    4.5,
+    6.7
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    4.5,
+    6.17
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    4.5,
+    8.49
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    4.5,
+    6.13
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    4.5,
+    10.49
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    4.5,
+    6.19
+   ],
+   [
+    "editor",
+    "Label on editor",
+    4.5,
+    14.97
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    4.5,
+    6.55
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    4.5,
+    5.72
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    4.5,
+    5.27
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    4.5,
+    7.25
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    4.5,
+    5.24
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    4.5,
+    8.96
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    4.5,
+    5.28
+   ],
+   [
+    "editor",
+    "Label on current line",
+    4.5,
+    12.78
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    4.5,
+    5.59
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    4.5,
+    4.95
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    4.5,
+    4.56
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    4.5,
+    6.27
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    4.5,
+    4.53
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    4.5,
+    7.75
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    4.5,
+    4.57
+   ],
+   [
+    "editor",
+    "Label on selection",
+    4.5,
+    11.06
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    4.5,
+    4.84
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.42
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    4.22
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    3.6
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.14
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.12
+   ],
+   [
+    "separation",
+    "Terminal vs content",
+    1.03,
+    1.05
    ]
   ],
   "lightMin": {
@@ -3828,7 +5250,7 @@
    ],
    "selection": [
     "Unfocused selection vs sidebar",
-    1.65
+    1.66
    ],
    "term": [
     "Cursor text (bg on cursor)",
@@ -3845,14 +5267,34 @@
    "dim": [
     "ANSI brightWhite dim",
     2.28
+   ],
+   "syntax": [
+    "SyntaxFunction on selection",
+    4.53
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    4.84
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.42
+   ],
+   "separation": [
+    "Terminal vs content",
+    1.05
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    15.0
    ]
   },
   "dark": {
    "SidebarTint": "#12201A",
    "ContentBackground": "#16211B",
    "CardBackground": "#1C2B23",
-   "TabStripBackground": "#111F18",
-   "Separator": "#E8FFF0@0.08",
+   "TabStripBackground": "#16281F",
+   "Separator": "#E8FFF0@0.10",
    "Label": "#E2EFE6",
    "SecondaryLabel": "#A3BDAB",
    "AccentColor": "#4CC38A",
@@ -3867,10 +5309,9 @@
    "TerminalSelection": "#4CC38A@0.24",
    "SelectionFill": "#298457",
    "PrimaryButtonFill": "#298457",
-   "EditorComment": "#AFA090",
-   "AccentText": "#2CBB73",
-   "SunText": "#EF9206",
-   "SelectionUnfocused": "#284B39",
+   "AccentText": "#2CBE75",
+   "SunText": "#F49506",
+   "SelectionUnfocused": "#294D3B",
    "TerminalCursor": "#23945B",
    "ansi": [
     "#8CA99B",
@@ -3910,20 +5351,27 @@
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158"
    },
-   "_sidebarEffective": "#1A221F"
+   "EditorSelection": "#4CC38A@0.21",
+   "SyntaxKeyword": "#FF7AB2",
+   "SyntaxString": "#FF8271",
+   "SyntaxType": "#5DD8FF",
+   "SyntaxFunction": "#78C2B3",
+   "SyntaxNumber": "#D9C97C",
+   "SyntaxComment": "#97ACA3",
+   "_sidebarEffective": "#1F2423"
   },
   "darkPairs": [
    [
     "text",
     "Label on sidebar",
     4.5,
-    13.71
+    13.28
    ],
    [
     "text",
     "Secondary on sidebar",
     4.5,
-    8.07
+    7.81
    ],
    [
     "text",
@@ -3953,13 +5401,13 @@
     "text",
     "Label on tab strip",
     4.5,
-    14.37
+    13.06
    ],
    [
     "text",
     "Secondary on tab strip",
     4.5,
-    8.45
+    7.68
    ],
    [
     "text",
@@ -4013,37 +5461,37 @@
     "text",
     "AccentText on sidebar",
     4.5,
-    6.55
+    6.54
    ],
    [
     "text",
     "AccentText on chip (AccentSoft/sidebar)",
     4.5,
-    4.63
+    4.6
    ],
    [
     "text",
     "AccentText on tab strip",
     4.5,
-    6.86
+    6.43
    ],
    [
     "text",
     "SunText on SunFill/sidebar",
     4.5,
-    4.62
+    4.68
    ],
    [
     "text",
     "SunText on SunFill/tab strip",
     4.5,
-    4.91
+    4.6
    ],
    [
     "text",
     "SunText on content",
     4.5,
-    6.93
+    7.22
    ],
    [
     "text",
@@ -4061,43 +5509,43 @@
     "text",
     "Label on unfocused selection",
     4.5,
-    8.22
+    7.99
    ],
    [
     "text",
     "Badge Added",
     4.5,
-    6.05
+    5.92
    ],
    [
     "text",
     "Badge Deleted",
     4.5,
-    4.96
+    4.77
    ],
    [
     "text",
     "Badge Renamed",
     4.5,
-    4.85
+    4.74
    ],
    [
     "text",
     "Badge Copied",
     4.5,
-    5.64
+    5.43
    ],
    [
     "text",
     "Badge TypeChanged",
     4.5,
-    7.25
+    6.99
    ],
    [
     "text",
     "Badge Untracked",
     4.5,
-    5.49
+    5.29
    ],
    [
     "text",
@@ -4115,31 +5563,31 @@
     "nontext",
     "Accent on sidebar",
     3,
-    7.33
+    7.1
    ],
    [
     "nontext",
     "Accent on tab strip",
     3,
-    7.69
+    6.98
    ],
    [
     "nontext",
     "Running dot on tab strip",
     3,
-    8.42
+    7.65
    ],
    [
     "nontext",
     "Secondary on unfocused selection",
     3,
-    4.84
+    4.7
    ],
    [
     "selection",
     "Unfocused selection vs sidebar",
     1.6,
-    1.67
+    1.66
    ],
    [
     "term",
@@ -4362,6 +5810,186 @@
     "ANSI brightWhite dim",
     0,
     4.48
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    4.5,
+    6.85
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    4.5,
+    6.85
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    4.5,
+    10.04
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    4.5,
+    8.02
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    4.5,
+    9.94
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    4.5,
+    6.9
+   ],
+   [
+    "editor",
+    "Label on editor",
+    4.5,
+    13.98
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    4.5,
+    8.22
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    4.5,
+    4.84
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    4.5,
+    4.85
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    4.5,
+    7.11
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    4.5,
+    5.67
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    4.5,
+    7.03
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    4.5,
+    4.88
+   ],
+   [
+    "editor",
+    "Label on current line",
+    4.5,
+    9.89
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    4.5,
+    5.82
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    4.5,
+    4.53
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    4.5,
+    4.53
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    4.5,
+    6.65
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    4.5,
+    5.31
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    4.5,
+    6.58
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    4.5,
+    4.57
+   ],
+   [
+    "editor",
+    "Label on selection",
+    4.5,
+    9.25
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    4.5,
+    5.44
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.03
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    7.48
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    5.29
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.07
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.05
+   ],
+   [
+    "separation",
+    "Terminal vs content",
+    1.03,
+    1.08
    ]
   ],
   "darkMin": {
@@ -4371,11 +5999,11 @@
    ],
    "nontext": [
     "Secondary on unfocused selection",
-    4.84
+    4.7
    ],
    "selection": [
     "Unfocused selection vs sidebar",
-    1.67
+    1.66
    ],
    "term": [
     "Cursor text (bg on cursor)",
@@ -4392,6 +6020,26 @@
    "dim": [
     "ANSI red dim",
     2.67
+   ],
+   "syntax": [
+    "SyntaxKeyword on selection",
+    4.53
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    5.44
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.03
+   ],
+   "separation": [
+    "Effective sidebar vs content",
+    1.05
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    7.0
    ]
   }
  },
@@ -4404,7 +6052,7 @@
    "ContentBackground": "#FFFBFC",
    "CardBackground": "#FAF0F4",
    "TabStripBackground": "#F4E6EC",
-   "Separator": "#2E1A26@0.10",
+   "Separator": "#2E1A26@0.12",
    "Label": "#2E1A26",
    "SecondaryLabel": "#6C5061",
    "AccentColor": "#C8457A",
@@ -4419,10 +6067,9 @@
    "TerminalSelection": "#C8457A@0.15",
    "SelectionFill": "#D13A72",
    "PrimaryButtonFill": "#D13A72",
-   "EditorComment": "#516570",
-   "AccentText": "#B12A5B",
+   "AccentText": "#B32A5C",
    "SunText": "#984E04",
-   "SelectionUnfocused": "#DCAEC2",
+   "SelectionUnfocused": "#DDB0C3",
    "TerminalCursor": "#CC3069",
    "ansi": [
     "#33282E",
@@ -4444,17 +6091,17 @@
    ],
    "_shared": {
     "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#1C7332",
+    "StatusAddedText": "#1D7432",
     "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#C50013",
+    "StatusDeletedText": "#C80014",
     "StatusRenamedBadge": "#007AFF@0.10",
     "StatusRenamedText": "#0040DD",
     "StatusCopiedBadge": "#AF52DE@0.10",
-    "StatusCopiedText": "#8843AA",
+    "StatusCopiedText": "#8944AB",
     "StatusTypeChangedBadge": "#59ADC4@0.15",
-    "StatusTypeChangedText": "#006897",
+    "StatusTypeChangedText": "#006A99",
     "StatusUntrackedBadge": "#8E8E93@0.12",
-    "StatusUntrackedText": "#626266",
+    "StatusUntrackedText": "#646468",
     "StatusConflictedBadge": "#D92C22",
     "StatusConflictedText": "#FFFFFF",
     "StatusBadgeOnSelection": "#000000@0.20",
@@ -4462,20 +6109,27 @@
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D"
    },
-   "_sidebarEffective": "#F4EBEF"
+   "EditorSelection": "#C8457A@0.24",
+   "SyntaxKeyword": "#9B2393",
+   "SyntaxString": "#BA1915",
+   "SyntaxType": "#0B4F79",
+   "SyntaxFunction": "#2F666D",
+   "SyntaxNumber": "#1C00CF",
+   "SyntaxComment": "#715762",
+   "_sidebarEffective": "#F2EEF1"
   },
   "lightPairs": [
    [
     "text",
     "Label on sidebar",
     4.5,
-    13.91
+    14.15
    ],
    [
     "text",
     "Secondary on sidebar",
     4.5,
-    6.08
+    6.18
    ],
    [
     "text",
@@ -4565,25 +6219,25 @@
     "text",
     "AccentText on sidebar",
     4.5,
-    5.36
+    5.37
    ],
    [
     "text",
     "AccentText on chip (AccentSoft/sidebar)",
     4.5,
-    4.62
+    4.63
    ],
    [
     "text",
     "AccentText on tab strip",
     4.5,
-    5.18
+    5.11
    ],
    [
     "text",
     "SunText on SunFill/sidebar",
     4.5,
-    4.75
+    4.83
    ],
    [
     "text",
@@ -4613,43 +6267,43 @@
     "text",
     "Label on unfocused selection",
     4.5,
-    8.42
+    8.57
    ],
    [
     "text",
     "Badge Added",
     4.5,
-    4.65
+    4.67
    ],
    [
     "text",
     "Badge Deleted",
     4.5,
-    4.68
+    4.65
    ],
    [
     "text",
     "Badge Renamed",
     4.5,
-    5.75
+    5.81
    ],
    [
     "text",
     "Badge Copied",
     4.5,
-    4.68
+    4.66
    ],
    [
     "text",
     "Badge TypeChanged",
     4.5,
-    4.71
+    4.63
    ],
    [
     "text",
     "Badge Untracked",
     4.5,
-    4.69
+    4.6
    ],
    [
     "text",
@@ -4667,7 +6321,7 @@
     "nontext",
     "Accent on sidebar",
     3,
-    3.92
+    3.98
    ],
    [
     "nontext",
@@ -4685,7 +6339,7 @@
     "nontext",
     "Secondary on unfocused selection",
     3,
-    3.68
+    3.74
    ],
    [
     "selection",
@@ -4914,6 +6568,186 @@
     "ANSI brightWhite dim",
     0,
     2.28
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    4.5,
+    6.7
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    4.5,
+    6.32
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    4.5,
+    8.49
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    4.5,
+    6.31
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    4.5,
+    10.49
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    4.5,
+    6.31
+   ],
+   [
+    "editor",
+    "Label on editor",
+    4.5,
+    15.83
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    4.5,
+    6.92
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    4.5,
+    5.7
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    4.5,
+    5.38
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    4.5,
+    7.23
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    4.5,
+    5.37
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    4.5,
+    8.93
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    4.5,
+    5.37
+   ],
+   [
+    "editor",
+    "Label on current line",
+    4.5,
+    13.48
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    4.5,
+    5.89
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    4.5,
+    4.83
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    4.5,
+    4.55
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    4.5,
+    6.12
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    4.5,
+    4.55
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    4.5,
+    7.56
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    4.5,
+    4.55
+   ],
+   [
+    "editor",
+    "Label on selection",
+    4.5,
+    11.41
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    4.5,
+    4.99
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.51
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    4.46
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    3.79
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.18
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.12
+   ],
+   [
+    "separation",
+    "Terminal vs content",
+    1.03,
+    1.06
    ]
   ],
   "lightMin": {
@@ -4944,14 +6778,34 @@
    "dim": [
     "ANSI brightWhite dim",
     2.28
+   ],
+   "syntax": [
+    "SyntaxFunction on selection",
+    4.55
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    4.99
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.51
+   ],
+   "separation": [
+    "Terminal vs content",
+    1.06
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    10.7
    ]
   },
   "dark": {
    "SidebarTint": "#22161F",
    "ContentBackground": "#1F1620",
    "CardBackground": "#2A1E2B",
-   "TabStripBackground": "#1C131C",
-   "Separator": "#FFE8F2@0.08",
+   "TabStripBackground": "#281B28",
+   "Separator": "#FFE8F2@0.10",
    "Label": "#F4E7EF",
    "SecondaryLabel": "#C2A7B8",
    "AccentColor": "#F07AA8",
@@ -4966,10 +6820,9 @@
    "TerminalSelection": "#F07AA8@0.24",
    "SelectionFill": "#C64776",
    "PrimaryButtonFill": "#C64776",
-   "EditorComment": "#8AA0AA",
-   "AccentText": "#E181A4",
-   "SunText": "#F98816",
-   "SelectionUnfocused": "#5B374C",
+   "AccentText": "#E386A8",
+   "SunText": "#F98F24",
+   "SelectionUnfocused": "#5F394F",
    "TerminalCursor": "#D64F80",
    "ansi": [
     "#B29AA6",
@@ -5009,20 +6862,27 @@
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158"
    },
-   "_sidebarEffective": "#231C22"
+   "EditorSelection": "#F07AA8@0.26",
+   "SyntaxKeyword": "#FF7AB2",
+   "SyntaxString": "#FF8170",
+   "SyntaxType": "#5DD8FF",
+   "SyntaxFunction": "#78C2B3",
+   "SyntaxNumber": "#D9C97C",
+   "SyntaxComment": "#B3A1AE",
+   "_sidebarEffective": "#242125"
   },
   "darkPairs": [
    [
     "text",
     "Label on sidebar",
     4.5,
-    13.9
+    13.28
    ],
    [
     "text",
     "Secondary on sidebar",
     4.5,
-    7.55
+    7.21
    ],
    [
     "text",
@@ -5052,13 +6912,13 @@
     "text",
     "Label on tab strip",
     4.5,
-    15.12
+    13.72
    ],
    [
     "text",
     "Secondary on tab strip",
     4.5,
-    8.21
+    7.45
    ],
    [
     "text",
@@ -5124,25 +6984,25 @@
     "text",
     "AccentText on tab strip",
     4.5,
-    6.8
+    6.45
    ],
    [
     "text",
     "SunText on SunFill/sidebar",
     4.5,
-    4.6
+    4.61
    ],
    [
     "text",
     "SunText on SunFill/tab strip",
     4.5,
-    5.07
+    4.77
    ],
    [
     "text",
     "SunText on content",
     4.5,
-    7.17
+    7.52
    ],
    [
     "text",
@@ -5160,43 +7020,43 @@
     "text",
     "Label on unfocused selection",
     4.5,
-    8.36
+    8.02
    ],
    [
     "text",
     "Badge Added",
     4.5,
-    6.33
+    6.0
    ],
    [
     "text",
     "Badge Deleted",
     4.5,
-    4.96
+    4.79
    ],
    [
     "text",
     "Badge Renamed",
     4.5,
-    5.04
+    4.8
    ],
    [
     "text",
     "Badge Copied",
     4.5,
-    5.71
+    5.47
    ],
    [
     "text",
     "Badge TypeChanged",
     4.5,
-    7.45
+    7.07
    ],
    [
     "text",
     "Badge Untracked",
     4.5,
-    5.65
+    5.38
    ],
    [
     "text",
@@ -5214,25 +7074,25 @@
     "nontext",
     "Accent on sidebar",
     3,
-    6.39
+    6.11
    ],
    [
     "nontext",
     "Accent on tab strip",
     3,
-    6.95
+    6.3
    ],
    [
     "nontext",
     "Running dot on tab strip",
     3,
-    8.96
+    8.13
    ],
    [
     "nontext",
     "Secondary on unfocused selection",
     3,
-    4.54
+    4.35
    ],
    [
     "selection",
@@ -5461,16 +7321,196 @@
     "ANSI brightWhite dim",
     0,
     4.44
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    4.5,
+    7.27
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    4.5,
+    7.23
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    4.5,
+    10.66
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    4.5,
+    8.52
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    4.5,
+    10.55
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    4.5,
+    7.23
+   ],
+   [
+    "editor",
+    "Label on editor",
+    4.5,
+    14.68
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    4.5,
+    7.97
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    4.5,
+    5.37
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    4.5,
+    5.34
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    4.5,
+    7.88
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    4.5,
+    6.29
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    4.5,
+    7.8
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    4.5,
+    5.34
+   ],
+   [
+    "editor",
+    "Label on current line",
+    4.5,
+    10.85
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    4.5,
+    5.89
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    4.5,
+    4.59
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    4.5,
+    4.56
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    4.5,
+    6.74
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    4.5,
+    5.38
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    4.5,
+    6.66
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    4.5,
+    4.56
+   ],
+   [
+    "editor",
+    "Label on selection",
+    4.5,
+    9.27
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    4.5,
+    5.03
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.03
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    6.75
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    4.99
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.07
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.11
+   ],
+   [
+    "separation",
+    "Terminal vs content",
+    1.03,
+    1.04
    ]
   ],
   "darkMin": {
    "text": [
-    "SunText on SunFill/sidebar",
+    "White on SelectionFill / button",
     4.6
    ],
    "nontext": [
     "Secondary on unfocused selection",
-    4.54
+    4.35
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -5491,6 +7531,26 @@
    "dim": [
     "ANSI green dim",
     2.64
+   ],
+   "syntax": [
+    "SyntaxComment on selection",
+    4.56
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    5.03
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.03
+   ],
+   "separation": [
+    "Terminal vs content",
+    1.04
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    21.0
    ]
   }
  },
@@ -5518,10 +7578,9 @@
    "TerminalSelection": "#0047CC@0.20",
    "SelectionFill": "#004CD1",
    "PrimaryButtonFill": "#004CD1",
-   "EditorComment": "#484848",
-   "AccentText": "#003DA7",
+   "AccentText": "#003BA2",
    "SunText": "#6F3700",
-   "SelectionUnfocused": "#B1C5E8",
+   "SelectionUnfocused": "#ADC2E7",
    "TerminalCursor": "#146AFF",
    "ansi": [
     "#2B2B2B",
@@ -5543,17 +7602,17 @@
    ],
    "_shared": {
     "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#165B28",
+    "StatusAddedText": "#165926",
     "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#9F000F",
+    "StatusDeletedText": "#9A000F",
     "StatusRenamedBadge": "#007AFF@0.10",
-    "StatusRenamedText": "#003BCB",
+    "StatusRenamedText": "#0039C6",
     "StatusCopiedBadge": "#AF52DE@0.10",
-    "StatusCopiedText": "#6C3588",
+    "StatusCopiedText": "#693484",
     "StatusTypeChangedBadge": "#59ADC4@0.15",
-    "StatusTypeChangedText": "#005378",
+    "StatusTypeChangedText": "#005073",
     "StatusUntrackedBadge": "#8E8E93@0.12",
-    "StatusUntrackedText": "#4D4D50",
+    "StatusUntrackedText": "#4C4C4F",
     "StatusConflictedBadge": "#AA231B",
     "StatusConflictedText": "#FFFFFF",
     "StatusBadgeOnSelection": "#000000@0.20",
@@ -5561,20 +7620,27 @@
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D"
    },
-   "_sidebarEffective": "#FAF9FA"
+   "EditorSelection": "#0047CC@0.22",
+   "SyntaxKeyword": "#701A6A",
+   "SyntaxString": "#82120F",
+   "SyntaxType": "#0A4469",
+   "SyntaxFunction": "#20464A",
+   "SyntaxNumber": "#1C00CF",
+   "SyntaxComment": "#404040",
+   "_sidebarEffective": "#F5F5F7"
   },
   "lightPairs": [
    [
     "text",
     "Label on sidebar",
     7.0,
-    20.0
+    19.29
    ],
    [
     "text",
     "Secondary on sidebar",
     7.0,
-    12.03
+    11.6
    ],
    [
     "text",
@@ -5670,19 +7736,19 @@
     "text",
     "AccentText on chip (AccentSoft/sidebar)",
     7.0,
-    7.13
+    7.16
    ],
    [
     "text",
     "AccentText on tab strip",
     7.0,
-    8.21
+    8.51
    ],
    [
     "text",
     "SunText on SunFill/sidebar",
     7.0,
-    7.67
+    7.45
    ],
    [
     "text",
@@ -5712,43 +7778,43 @@
     "text",
     "Label on unfocused selection",
     7.0,
-    12.02
+    11.65
    ],
    [
     "text",
     "Badge Added",
     7.0,
-    7.13
+    7.06
    ],
    [
     "text",
     "Badge Deleted",
     7.0,
-    7.06
+    7.1
    ],
    [
     "text",
     "Badge Renamed",
     7.0,
-    7.07
+    7.1
    ],
    [
     "text",
     "Badge Copied",
     7.0,
-    7.06
+    7.07
    ],
    [
     "text",
     "Badge TypeChanged",
     7.0,
-    7.07
+    7.15
    ],
    [
     "text",
     "Badge Untracked",
     7.0,
-    7.15
+    7.06
    ],
    [
     "text",
@@ -5766,7 +7832,7 @@
     "nontext",
     "Accent on sidebar",
     3,
-    7.21
+    6.95
    ],
    [
     "nontext",
@@ -5784,7 +7850,7 @@
     "nontext",
     "Secondary on unfocused selection",
     3,
-    7.23
+    7.01
    ],
    [
     "selection",
@@ -6013,11 +8079,185 @@
     "ANSI brightWhite dim",
     0,
     2.39
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    7.0,
+    10.27
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    7.0,
+    10.28
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    7.0,
+    10.28
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    7.0,
+    10.31
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    7.0,
+    10.77
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    7.0,
+    10.37
+   ],
+   [
+    "editor",
+    "Label on editor",
+    7.0,
+    21.0
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    7.0,
+    12.63
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    7.0,
+    8.11
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    7.0,
+    8.11
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    7.0,
+    8.11
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    7.0,
+    8.14
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    7.0,
+    8.5
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    7.0,
+    8.18
+   ],
+   [
+    "editor",
+    "Label on current line",
+    7.0,
+    16.58
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    7.0,
+    9.97
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    7.0,
+    7.07
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    7.0,
+    7.08
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    7.0,
+    7.07
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    7.0,
+    7.1
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    7.0,
+    7.41
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    7.0,
+    7.14
+   ],
+   [
+    "editor",
+    "Label on selection",
+    7.0,
+    14.45
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    7.0,
+    8.7
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.03
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    7.57
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    5.98
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.15
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.09
    ]
   ],
   "lightMin": {
    "text": [
-    "Badge Copied",
+    "Badge Untracked",
     7.06
    ],
    "nontext": [
@@ -6043,13 +8283,33 @@
    "dim": [
     "ANSI brightWhite dim",
     2.39
+   ],
+   "syntax": [
+    "SyntaxKeyword on selection",
+    7.07
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    8.7
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.03
+   ],
+   "separation": [
+    "Effective sidebar vs content",
+    1.09
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    0.0
    ]
   },
   "dark": {
    "SidebarTint": "#000000",
    "ContentBackground": "#000000",
    "CardBackground": "#141414",
-   "TabStripBackground": "#0A0A0A",
+   "TabStripBackground": "#0C0C0C",
    "Separator": "#FFFFFF@0.45",
    "Label": "#FFFFFF",
    "SecondaryLabel": "#D6D6D6",
@@ -6065,10 +8325,9 @@
    "TerminalSelection": "#5CB0FF@0.34",
    "SelectionFill": "#1050C0",
    "PrimaryButtonFill": "#1050C0",
-   "EditorComment": "#B2B2B2",
-   "AccentText": "#9CC0FF",
-   "SunText": "#FFB66C",
-   "SelectionUnfocused": "#223A59",
+   "AccentText": "#AFCDFF",
+   "SunText": "#FFC890",
+   "SelectionUnfocused": "#264063",
    "TerminalCursor": "#166CFF",
    "ansi": [
     "#A0A0A0",
@@ -6090,17 +8349,17 @@
    ],
    "_shared": {
     "StatusAddedBadge": "#32D74B@0.18",
-    "StatusAddedText": "#30DB5B",
+    "StatusAddedText": "#4AE070",
     "StatusDeletedBadge": "#FF453A@0.18",
-    "StatusDeletedText": "#FF8D88",
+    "StatusDeletedText": "#FF9D98",
     "StatusRenamedBadge": "#0A84FF@0.20",
-    "StatusRenamedText": "#70B5FF",
+    "StatusRenamedText": "#83BFFF",
     "StatusCopiedBadge": "#BF5AF2@0.20",
-    "StatusCopiedText": "#DC96FF",
+    "StatusCopiedText": "#E2A6FF",
     "StatusTypeChangedBadge": "#6AC4DC@0.20",
     "StatusTypeChangedText": "#5DE6FF",
     "StatusUntrackedBadge": "#98989D@0.18",
-    "StatusUntrackedText": "#B4B4B7",
+    "StatusUntrackedText": "#BFBFC2",
     "StatusConflictedBadge": "#A82722",
     "StatusConflictedText": "#FFFFFF",
     "StatusBadgeOnSelection": "#000000@0.20",
@@ -6108,20 +8367,27 @@
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158"
    },
-   "_sidebarEffective": "#0F0F10"
+   "EditorSelection": "#5CB0FF@0.25",
+   "SyntaxKeyword": "#FF96C3",
+   "SyntaxString": "#FF9C8E",
+   "SyntaxType": "#5DD8FF",
+   "SyntaxFunction": "#7CC4B5",
+   "SyntaxNumber": "#D9C97C",
+   "SyntaxComment": "#B6B6B6",
+   "_sidebarEffective": "#1A1A1B"
   },
   "darkPairs": [
    [
     "text",
     "Label on sidebar",
     7.0,
-    19.16
+    17.39
    ],
    [
     "text",
     "Secondary on sidebar",
     7.0,
-    13.18
+    11.97
    ],
    [
     "text",
@@ -6151,13 +8417,13 @@
     "text",
     "Label on tab strip",
     7.0,
-    19.8
+    19.56
    ],
    [
     "text",
     "Secondary on tab strip",
     7.0,
-    13.62
+    13.46
    ],
    [
     "text",
@@ -6211,7 +8477,7 @@
     "text",
     "AccentText on sidebar",
     7.0,
-    10.4
+    10.77
    ],
    [
     "text",
@@ -6223,25 +8489,25 @@
     "text",
     "AccentText on tab strip",
     7.0,
-    10.75
+    12.11
    ],
    [
     "text",
     "SunText on SunFill/sidebar",
     7.0,
-    7.12
+    7.14
    ],
    [
     "text",
     "SunText on SunFill/tab strip",
     7.0,
-    7.47
+    8.4
    ],
    [
     "text",
     "SunText on content",
     7.0,
-    12.16
+    13.92
    ],
    [
     "text",
@@ -6259,13 +8525,13 @@
     "text",
     "Label on unfocused selection",
     7.0,
-    11.55
+    10.52
    ],
    [
     "text",
     "Badge Added",
     7.0,
-    7.5
+    7.06
    ],
    [
     "text",
@@ -6277,25 +8543,25 @@
     "text",
     "Badge Renamed",
     7.0,
-    7.11
+    7.06
    ],
    [
     "text",
     "Badge Copied",
     7.0,
-    7.09
+    7.12
    ],
    [
     "text",
     "Badge TypeChanged",
     7.0,
-    8.91
+    7.8
    ],
    [
     "text",
     "Badge Untracked",
     7.0,
-    7.12
+    7.08
    ],
    [
     "text",
@@ -6313,31 +8579,31 @@
     "nontext",
     "Accent on sidebar",
     3,
-    8.31
+    7.54
    ],
    [
     "nontext",
     "Accent on tab strip",
     3,
-    8.59
+    8.49
    ],
    [
     "nontext",
     "Running dot on tab strip",
     3,
-    9.79
+    9.68
    ],
    [
     "nontext",
     "Secondary on unfocused selection",
     3,
-    7.95
+    7.24
    ],
    [
     "selection",
     "Unfocused selection vs sidebar",
     1.6,
-    1.66
+    1.65
    ],
    [
     "term",
@@ -6560,6 +8826,180 @@
     "ANSI brightWhite dim",
     0,
     4.18
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on editor",
+    7.0,
+    10.4
+   ],
+   [
+    "syntax",
+    "SyntaxString on editor",
+    7.0,
+    10.4
+   ],
+   [
+    "syntax",
+    "SyntaxType on editor",
+    7.0,
+    12.73
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on editor",
+    7.0,
+    10.42
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on editor",
+    7.0,
+    12.6
+   ],
+   [
+    "syntax",
+    "SyntaxComment on editor",
+    7.0,
+    10.36
+   ],
+   [
+    "editor",
+    "Label on editor",
+    7.0,
+    21.0
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on editor",
+    7.0,
+    14.45
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on current line",
+    7.0,
+    7.55
+   ],
+   [
+    "syntax",
+    "SyntaxString on current line",
+    7.0,
+    7.55
+   ],
+   [
+    "syntax",
+    "SyntaxType on current line",
+    7.0,
+    9.25
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on current line",
+    7.0,
+    7.57
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on current line",
+    7.0,
+    9.15
+   ],
+   [
+    "syntax",
+    "SyntaxComment on current line",
+    7.0,
+    7.52
+   ],
+   [
+    "editor",
+    "Label on current line",
+    7.0,
+    15.25
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on current line",
+    7.0,
+    10.49
+   ],
+   [
+    "syntax",
+    "SyntaxKeyword on selection",
+    7.0,
+    7.07
+   ],
+   [
+    "syntax",
+    "SyntaxString on selection",
+    7.0,
+    7.07
+   ],
+   [
+    "syntax",
+    "SyntaxType on selection",
+    7.0,
+    8.66
+   ],
+   [
+    "syntax",
+    "SyntaxFunction on selection",
+    7.0,
+    7.09
+   ],
+   [
+    "syntax",
+    "SyntaxNumber on selection",
+    7.0,
+    8.56
+   ],
+   [
+    "syntax",
+    "SyntaxComment on selection",
+    7.0,
+    7.04
+   ],
+   [
+    "editor",
+    "Label on selection",
+    7.0,
+    14.28
+   ],
+   [
+    "editor",
+    "Secondary (line numbers) on selection",
+    7.0,
+    9.82
+   ],
+   [
+    "muted",
+    "Comment vs Label (muted)",
+    2.0,
+    2.03
+   ],
+   [
+    "nontext",
+    "Insertion point on editor",
+    3.0,
+    9.11
+   ],
+   [
+    "nontext",
+    "Insertion point on current line",
+    3.0,
+    6.61
+   ],
+   [
+    "separation",
+    "Tab strip vs content",
+    1.06,
+    1.07
+   ],
+   [
+    "separation",
+    "Effective sidebar vs content",
+    1.04,
+    1.21
    ]
   ],
   "darkMin": {
@@ -6568,12 +9008,12 @@
     7.05
    ],
    "nontext": [
-    "Secondary on unfocused selection",
-    7.95
+    "Insertion point on current line",
+    6.61
    ],
    "selection": [
     "Unfocused selection vs sidebar",
-    1.66
+    1.65
    ],
    "term": [
     "Cursor text (bg on cursor)",
@@ -6590,6 +9030,26 @@
    "dim": [
     "ANSI black dim",
     2.6
+   ],
+   "syntax": [
+    "SyntaxComment on selection",
+    7.04
+   ],
+   "editor": [
+    "Secondary (line numbers) on selection",
+    9.82
+   ],
+   "muted": [
+    "Comment vs Label (muted)",
+    2.03
+   ],
+   "separation": [
+    "Tab strip vs content",
+    1.07
+   ],
+   "hue": [
+    "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
+    0.0
    ]
   }
  }
