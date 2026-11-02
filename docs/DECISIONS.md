@@ -437,3 +437,16 @@ Format: date — decision — reason. Newest last.
   the real FS-event 1 s budget moved from `make test` to the opt-in `make perf-fs` with the same budget.
 - **Layout (charter a):** the main area takes only the height left and clips its bottom, so the tab strip and banners
   stay visible at the minimum window; no min size changed.
+
+## 2026-11-02 — Resume: Phase 2 scope chosen by the user
+- **Decision (user):** build the four ideas taken from OpenIDEA (Apache 2.0 — ideas only, no code copied):
+  1. Search Everywhere: one field for files, actions/commands and settings, opened by double-⇧ like IntelliJ.
+  2. JetBrains-style keymap.
+  3. Tool windows toggled with number shortcuts.
+  4. A public benchmark in the README.
+- **Decision (user):** shortcuts should map like JetBrains.
+- **Decision (user):** the Kite UI is still not good-looking enough, so the design gets another round.
+- **Supervisor choices:**
+  - Keymap presets "JetBrains (macOS)" (the new default) and "Kite classic" (current shortcuts), chosen in Settings → Keymap. All shortcuts still come from `ShortcutRegistry`.
+  - Under JetBrains, editor line actions that JetBrains users expect — toggle comment (⌘/), duplicate line (⌘D), delete line (⌘⌫ in the editor), move line (⌥⇧↑/↓) — are added.
+  - The design round produces critique and directions first, as offscreen renders and HTML mockups (pen.dev quota). The user picks before any code.
