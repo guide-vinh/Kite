@@ -456,3 +456,16 @@ Format: date — decision — reason. Newest last.
 - **Plan (Supervisor):**
   - Round 1 is tokens only (syntax palette and surface hierarchy across the 6 themes), so it does not conflict with step 25.
   - The structural rounds (sidebar header, breadcrumb, tab styles, Settings) start after step 25 (keymap and tool windows) is merged.
+
+## 2026-11-03 — CodeEdit design study
+- **Decision (Supervisor):** study CodeEdit (MIT) for UI ideas and metrics only — no code, custom symbols, colour values or assets copied. Study: `docs/design/research/codeedit-study.md`. It feeds step 27 round 2. Its "Kite now" facts were read at `b559da8` (before round 1 tokens), so round 2 re-checks them on main.
+
+## 2026-11-03 — User decisions: project rail (fast project switching)
+- **Problem (user):** with many projects open, switching with ⌘` is slow; wants a sidebar of projects to click.
+- **Design:** `docs/design/project-rail/` (pen file, 7 renders, `spec.md`).
+- **Decisions (user):**
+  1. Architecture: Option 2 in two steps — step A: rail UI on today's one-window-per-project model; step B: one host window that swaps workspaces in place, plus "Open in New Window".
+  2. Rail lists open projects only (no pinning); recents through the clock button and ⌃⌘P.
+  3. Default: collapsed (52 pt) and always visible, even with one project.
+  4. Claude waiting while Kite is in the background: bell badge on the tile only (no Dock bounce, no notification).
+- **Supervisor choices (from spec, not yet user-checked):** ⌥⌘1…9 go to project, ⌘`/⌘⇧` next/previous project, ⌃⌘P quick switcher. Must be checked against the step-25 JetBrains keymap table before coding.
