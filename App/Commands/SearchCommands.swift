@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// File > Open Quickly… (⌘P) and Edit > Find in Files… (⇧⌘F) for the key project window.
+/// File > Open Quickly… (Go to File: ⇧⌘O in JetBrains, ⌘P in Kite classic) and Edit > Find in Files… (⇧⌘F) for the key
+/// project window; the keys come from the current keymap.
 ///
 /// Placement: SwiftUI's File menu has Page Setup… and Print… (⌘P) in the `.printItem` group. Kite prints nothing, so
 /// that group is replaced by Open Quickly…, and exactly one ⌘P item exists (`SearchMenuTests`). Find in Files… goes
@@ -9,6 +10,9 @@ import SwiftUI
 /// equivalents they are handled by the main menu before the focused view's `keyDown`, so ⌘P / ⇧⌘F typed in the
 /// terminal never reach the shell (see `ShortcutRegistry`).
 struct SearchCommands: Commands {
+    /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
+    /// rebuilds the items' key equivalents).
+    let keymap: Keymap
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
 
     var body: some Commands {
@@ -18,7 +22,7 @@ struct SearchCommands: Commands {
             } label: {
                 Text("search.menu.openQuickly", tableName: "Search")
             }
-            .keyboardShortcut(ShortcutRegistry.shortcut(for: .quickOpen).keyboardShortcut)
+            .keyboardShortcut(keymap.shortcut(for: .quickOpen))
             .disabled(workspace == nil)
         }
         CommandGroup(after: .textEditing) {
@@ -27,7 +31,7 @@ struct SearchCommands: Commands {
             } label: {
                 Text("search.menu.findInFiles", tableName: "Search")
             }
-            .keyboardShortcut(ShortcutRegistry.shortcut(for: .findInFiles).keyboardShortcut)
+            .keyboardShortcut(keymap.shortcut(for: .findInFiles))
             .disabled(workspace == nil)
         }
     }

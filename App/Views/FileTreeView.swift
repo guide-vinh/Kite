@@ -4,9 +4,10 @@ import SwiftUI
 /// row, `SidebarHeaderView`). `List` owns the selection (keyboard, accessibility); each row's look comes from
 /// `RowSelectionStyle`: the Kite Sky fill behind it and the matching prominence for its text.
 ///
-/// Right-click opens the file context menu: on a row for that item, on the empty area for the project root. Return
-/// renames the selected row (handled here, only while the list has focus); ⌘⌫ is the File menu's Move to Trash,
-/// fed by `\.fileTreeActions`, which is published only while the list has focus.
+/// Right-click opens the file context menu: on a row for that item, on the empty area for the project root. The
+/// keymap's Rename key (Return or ⇧F6) and second Move to Trash key (⌫, JetBrains) act on the selected row (handled
+/// here, only while the list has focus, `FileTreeKeyAction`); ⌘⌫ is the File menu's Move to Trash, fed by
+/// `\.fileTreeActions`, which is published only while the list has focus.
 ///
 /// A single click selects the row (the file opens in the preview tab); a double click on a file row opens it in a
 /// permanent tab (`onOpenPermanently`). The double click is a pointer gesture (`TapGesture(count: 2)`), so Return
@@ -23,6 +24,7 @@ struct FileTreeView: View {
     @FocusState private var isListFocused: Bool
     @Environment(\.controlActiveState) private var controlActiveState
     @Environment(\.sidebarTypography) private var typography
+    @Environment(\.keymap) private var keymap
 
     var body: some View {
         VStack(spacing: 0) {
@@ -63,11 +65,15 @@ struct FileTreeView: View {
         .contextMenu(forSelectionType: URL.self) { urls in
             contextMenu(for: urls)
         }
-        .onKeyPress(keys: [renameShortcut.keyEquivalent]) { press in
-            guard press.modifiers == renameShortcut.eventModifiers, actions.hasSelection else {
+        .onKeyPress(keys: FileTreeKeyAction.keys(in: keymap)) { press in
+            let action = FileTreeKeyAction.action(key: press.key, modifiers: press.modifiers, keymap: keymap)
+            guard let action, actions.hasSelection else {
                 return .ignored
             }
-            actions.renameSelection()
+            switch action {
+            case .rename: actions.renameSelection()
+            case .moveToTrash: actions.trashSelection() // Asks first, like the menu item.
+            }
             return .handled
         }
         .focused($isListFocused)
@@ -76,10 +82,6 @@ struct FileTreeView: View {
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, typography.treeRowHeight)
         .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 24 pt.
-    }
-
-    private var renameShortcut: Shortcut {
-        ShortcutRegistry.shortcut(for: .renameItem)
     }
 
     private func contextMenu(for urls: Set<URL>) -> some View {

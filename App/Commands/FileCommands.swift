@@ -13,6 +13,9 @@ import SwiftUI
 /// item's key equivalent is not performed and AppKit passes ⌘⌫ on to the first responder (the editor deletes to the
 /// start of the line; `TrashShortcutRoutingTests`). The item only asks: the confirmation dialog does the trashing.
 struct FileCommands: Commands {
+    /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
+    /// rebuilds the items' key equivalents).
+    let keymap: Keymap
     @FocusedValue(\.fileTreeActions) private var actions: FileTreeActionsViewModel?
     @FocusedValue(\.terminalTabs) private var terminal: TerminalTabsViewModel?
 
@@ -26,7 +29,7 @@ struct FileCommands: Commands {
             } label: {
                 Text("contextMenu.moveToTrash", tableName: "Workspace")
             }
-            .keyboardShortcut(ShortcutRegistry.shortcut(for: .moveToTrash).keyboardShortcut)
+            .keyboardShortcut(keymap.shortcut(for: .moveToTrash))
             .disabled(!isEnabled)
         }
     }

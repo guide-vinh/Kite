@@ -13,6 +13,9 @@ import SwiftUI
 /// save shows in that window's banner. The find items send their text-finder action to the first responder
 /// (`TextFinderCommand`); they are disabled while the key window has no open document.
 struct EditorCommands: Commands {
+    /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
+    /// rebuilds the items' key equivalents).
+    let keymap: Keymap
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
 
     var body: some Commands {
@@ -25,7 +28,7 @@ struct EditorCommands: Commands {
             } label: {
                 Text("editor.menu.save", tableName: "Editor")
             }
-            .keyboardShortcut(ShortcutRegistry.shortcut(for: .save).keyboardShortcut)
+            .keyboardShortcut(keymap.shortcut(for: .save))
             .disabled(!(workspace?.editorTabs.activeEditor?.canSave ?? false))
         }
         CommandGroup(after: .textEditing) {
@@ -46,7 +49,7 @@ struct EditorCommands: Commands {
         } label: {
             Text(title, tableName: "Editor")
         }
-        .keyboardShortcut(ShortcutRegistry.shortcut(for: shortcut).keyboardShortcut)
+        .keyboardShortcut(keymap.shortcut(for: shortcut))
         .disabled(workspace?.editorTabs.activeEditor?.document == nil)
     }
 }

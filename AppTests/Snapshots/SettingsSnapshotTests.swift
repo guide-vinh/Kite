@@ -25,6 +25,7 @@ struct SettingsSnapshotTests {
             let view = SettingsView(
                 general: GeneralSettingsViewModel(store: store),
                 terminal: TerminalSettingsViewModel(appearance: settings, fontLister: FakeMonospacedFontLister()),
+                keymap: KeymapSettingsViewModel(store: store),
                 tab: tab
             )
             .appTheme(settings)
@@ -58,6 +59,12 @@ struct SettingsSnapshotTests {
             appearances: [("light", .aqua)],
             in: directory
         )
+    }
+
+    /// Step 25 round A1: Settings → Keymap with the default JetBrains (macOS) preset, English, light and dark.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func keymapTab() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        try await render("k-keymap", tab: .keymap, in: directory)
     }
 
     /// Not one of the requested renders: the General tab, in Vietnamese (its note is the longest string).

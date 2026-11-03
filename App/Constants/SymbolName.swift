@@ -64,6 +64,8 @@ enum SymbolName {
     static let settingsAppearance = "paintpalette"
     /// The Settings window's Terminal tab.
     static let settingsTerminal = "terminal"
+    /// The Settings window's Keymap tab.
+    static let settingsKeymap = "keyboard"
     /// The check mark on the selected theme card.
     static let selectedTheme = "checkmark.circle.fill"
     /// The Quick Open field and the Find in Files query field.

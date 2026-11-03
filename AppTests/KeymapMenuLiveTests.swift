@@ -1,0 +1,141 @@
+import AppKit
+@testable import Kite
+import Testing
+
+/// The hosted app's real main menu follows the keymap preset live: switching the app's one `KeymapSettingsViewModel`
+/// changes the key equivalents SwiftUI and the ⌘= alias give the items, a key press uses the new keys at once, and in
+/// each preset no two menu items share a key equivalent. Serialized: these tests switch the hosted app's preset and
+/// put it back.
+@MainActor
+@Suite(.serialized)
+struct KeymapMenuLiveTests {
+    /// The menu items named by the brief, found by title so they can be checked in both presets.
+    private struct Items {
+        let openQuickly: NSMenuItem
+        let useSelectionForFind: NSMenuItem
+        let bigger: NSMenuItem
+        let alias: NSMenuItem
+    }
+
+    private static func items(in all: [NSMenuItem]) throws -> Items {
+        func titled(_ title: String) throws -> NSMenuItem {
+            let matching = all.filter { $0.title == title && $0.identifier != CodeFontBiggerAlias.identifier }
+            try #require(matching.count == 1, "\(title): \(matching.count) items")
+            return try #require(matching.first)
+        }
+        return try Items(
+            openQuickly: titled(String(localized: "search.menu.openQuickly", table: "Search")),
+            useSelectionForFind: titled(String(localized: "editor.menu.useSelectionForFind", table: "Editor")),
+            bigger: titled(String(localized: "menu.view.bigger")),
+            alias: #require(all.first { $0.identifier == CodeFontBiggerAlias.identifier })
+        )
+    }
+
+    private func items() async throws -> Items {
+        try await Self.items(in: MainMenuProbe.allItems())
+    }
+
+    private static func hasKey(_ item: NSMenuItem, _ shortcut: Shortcut?) -> Bool {
+        guard let shortcut else {
+            return item.keyEquivalent.isEmpty
+        }
+        let mask = item.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask)
+        return item.keyEquivalent == shortcut.menuKeyEquivalent && mask == shortcut.modifierFlags
+    }
+
+    /// Sets the hosted app's preset and waits until the real menu shows it.
+    private func switchTo(_ preset: KeymapPreset) async throws -> Bool {
+        try await MainMenuProbe.appKeymapSettings().preset = preset
+        let keymap = ShortcutRegistry.keymap(for: preset)
+        return await waitUntil {
+            guard let items = try? await items() else {
+                return false // Not built yet: keep polling.
+            }
+            return Self.hasKey(items.openQuickly, keymap.shortcut(for: .quickOpen))
+                && Self.hasKey(items.alias, keymap.shortcut(for: .codeFontBiggerAlternate))
+        }
+    }
+
+    @Test func switchingThePresetChangesTheRealMenuKeys() async throws {
+        let original = try await MainMenuProbe.appKeymapSettings().preset
+        for preset in [KeymapPreset.kiteClassic, .jetBrains, .kiteClassic] {
+            #expect(try await switchTo(preset), "\(preset)")
+            let keymap = ShortcutRegistry.keymap(for: preset)
+            let items = try await items()
+            #expect(Self.hasKey(items.openQuickly, keymap.shortcut(for: .quickOpen)), "\(preset)")
+            #expect(Self.hasKey(items.useSelectionForFind, keymap.shortcut(for: .useSelectionForFind)), "\(preset)")
+            #expect(Self.hasKey(items.bigger, keymap.shortcut(for: .codeFontBigger)), "\(preset)")
+            #expect(Self.hasKey(items.alias, keymap.shortcut(for: .codeFontBiggerAlternate)), "\(preset)")
+        }
+        let classic = try await items()
+        #expect(classic.openQuickly.keyEquivalent == "p")
+        #expect(classic.useSelectionForFind.keyEquivalent == "e")
+        #expect(classic.bigger.keyEquivalent == "+")
+        #expect(classic.alias.keyEquivalent == "=")
+        #expect(try await switchTo(.jetBrains))
+        let jetBrains = try await items()
+        #expect(jetBrains.openQuickly.keyEquivalent == "o")
+        #expect(jetBrains.openQuickly.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask)
+            == [.command, .shift])
+        #expect(jetBrains.useSelectionForFind.keyEquivalent.isEmpty)
+        #expect(jetBrains.bigger.keyEquivalent == "=")
+        #expect(jetBrains.bigger.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask)
+            == [.control, .shift])
+        #expect(jetBrains.alias.keyEquivalent.isEmpty)
+        #expect(try await switchTo(original))
+    }
+
+    /// After a switch, a real key press of the new preset's Bigger key is matched and the old key is not. Without the
+    /// app's own refresh (`MainMenuKeymapRefresher`) SwiftUI keeps the old key equivalents on the items until a menu
+    /// is opened, and AppKit still matches the old key (measured before the refresher existed, round A1 report).
+    @Test func keyPressUsesTheNewPresetAtOnce() async throws {
+        let settings = try await MainMenuProbe.appKeymapSettings()
+        let original = settings.preset
+        #expect(try await switchTo(.jetBrains))
+        let mainMenu = try #require(NSApp.mainMenu)
+        settings.preset = .kiteClassic
+        let classicBigger = try #require(settings.keymap.shortcut(for: .codeFontBigger))
+        let jetBrainsBigger = try #require(ShortcutRegistry.keymap(for: .jetBrains).shortcut(for: .codeFontBigger))
+        func biggerItem() -> NSMenuItem? {
+            MainMenuProbe.items(in: mainMenu).first {
+                $0.title == String(localized: "menu.view.bigger") && $0.identifier != CodeFontBiggerAlias.identifier
+            }
+        }
+        #expect(await waitUntil { biggerItem().map { Self.hasKey($0, classicBigger) } ?? false })
+        let bigger = try #require(biggerItem())
+        let recorder = MenuActionRecorder()
+        let restore = recorder.swap(into: bigger)
+        defer { restore() }
+
+        #expect(try !mainMenu.performKeyEquivalent(with: RealKeyEvent.keyDown(for: jetBrainsBigger)))
+        #expect(try mainMenu.performKeyEquivalent(with: RealKeyEvent.keyDown(for: classicBigger)))
+        #expect(recorder.calls == 1)
+        restore()
+        #expect(try await switchTo(original))
+    }
+
+    /// In each preset, no two items of the real main menu (hidden alias items included) share a key equivalent. The
+    /// documented ⌘⌫ pair is not two menu items: Delete Line is an editor key command, so no exception is needed.
+    @Test(arguments: KeymapPreset.allCases)
+    func noTwoMenuItemsShareAKeyEquivalent(preset: KeymapPreset) async throws {
+        let original = try await MainMenuProbe.appKeymapSettings().preset
+        #expect(try await switchTo(preset))
+        // The Services menu lists other apps' services (machine state), not Kite's items.
+        let services = NSApp.servicesMenu.map(MainMenuProbe.items(in:)) ?? []
+        let keyed = try await MainMenuProbe.allItems().filter { item in
+            !item.keyEquivalent.isEmpty && !services.contains { $0 === item }
+        }
+        let groups = Dictionary(grouping: keyed) { item in
+            // An upper-case key equivalent means Shift (AppKit's convention).
+            var mask = item.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask)
+            if item.keyEquivalent != item.keyEquivalent.lowercased() {
+                mask.insert(.shift)
+            }
+            return "\(item.keyEquivalent.lowercased())|\(mask.rawValue)"
+        }
+        let shared = groups.filter { $0.value.count > 1 }.mapValues { $0.map(\.title) }
+        #expect(shared.isEmpty, "\(preset): \(shared)")
+        #expect(keyed.count > 20, "the menu is built: \(keyed.count) keyed items")
+        #expect(try await switchTo(original))
+    }
+}

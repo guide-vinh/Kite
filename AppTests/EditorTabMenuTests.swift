@@ -12,7 +12,7 @@ struct EditorTabMenuTests {
         (ShortcutAction.selectPreviousTab, "editor.menu.previousTab"),
     ])
     func tabSwitchingItemIsInTheWindowMenu(action: ShortcutAction, titleKey: String) async throws {
-        let shortcut = ShortcutRegistry.shortcut(for: action)
+        let shortcut = try #require(try await MainMenuProbe.appKeymap().shortcut(for: action))
         let matching = try await MainMenuProbe.items(key: String(shortcut.key), modifiers: shortcut.modifierFlags)
         print(
             "Menu items with \(shortcut.displayText()): \(matching.map(\.title)) in \(matching.map { $0.menu?.title })"
@@ -27,7 +27,7 @@ struct EditorTabMenuTests {
 
     @Test func controlTabIsNotAMenuKeyEquivalent() async throws {
         for action in [ShortcutAction.selectNextTabAlternate, .selectPreviousTabAlternate] {
-            let shortcut = ShortcutRegistry.shortcut(for: action)
+            let shortcut = try #require(try await MainMenuProbe.appKeymap().shortcut(for: action))
             let matching = try await MainMenuProbe.items(key: String(shortcut.key), modifiers: shortcut.modifierFlags)
             #expect(matching.isEmpty)
         }

@@ -1,0 +1,171 @@
+import AppKit
+import EditorKit
+@testable import Kite
+import SwiftTerm
+import SwiftUI
+import Testing
+
+/// Real key events (built from the keyboard layout, `RealKeyEvent`) against the keymap's keys:
+/// - every shifted shortcut of both presets matches an AppKit menu item set up from it (⌃⇧=, ⇧F6, ⌥⇧↑, ⇧⌘O, ...),
+///   and the editor's key commands match theirs (⌃⇧Tab);
+/// - with a terminal view as first responder of the key window, `NSApp.sendEvent` delivers the hosted app's menu
+///   keys to the main menu (the action runs) and the shell gets no bytes, while a plain letter reaches the shell;
+/// - ⌘⌫ matches exactly one main-menu item, Move to Trash, which is disabled without tree focus.
+@MainActor
+@Suite(.serialized)
+struct KeymapKeyDispatchTests {
+    /// Every binding with Shift in either preset, global ones as menu items, editor ones as key commands.
+    private static var shiftedBindings: [ShortcutBinding] {
+        KeymapPreset.allCases.flatMap { ShortcutRegistry.keymap(for: $0).bindings }
+            .filter { $0.shortcut.modifiers.contains(.shift) }
+    }
+
+    @Test func everyShiftedMenuShortcutMatchesItsRealKeyEvent() throws {
+        let global = Self.shiftedBindings.filter { $0.context != .editor }
+        #expect(global.count >= 10, "⇧⌘G ⇧⌘] ⇧⌘[ ⇧⌘O ⇧⌘F ⇧⌘A ⇧⌘P ⌃⇧= ⌃⇧- ⌃⇧0 ⇧F6 ⌥⇧↑ ⌥⇧↓")
+        try Self.expectMenuItemsMatch(global)
+    }
+
+    /// ⌥F12 (JetBrains Terminal tool window) and ⌃` (Kite classic): an AppKit menu item set up from the keymap (as
+    /// SwiftUI's `.keyboardShortcut` and the hidden alias items do) gets the key and matches the real key event.
+    @Test func terminalToolWindowKeysMatchTheirRealKeyEvents() throws {
+        let bindings = KeymapPreset.allCases.flatMap { ShortcutRegistry.keymap(for: $0).bindings }
+            .filter { $0.action == .showTerminalToolWindow }
+        #expect(bindings.map { $0.shortcut.displayText() } == ["⌥F12", "⌃`"])
+        let f12 = try #require(bindings.first)
+        #expect(f12.shortcut.menuKeyEquivalent.unicodeScalars.first?.value == UInt32(NSF12FunctionKey))
+        #expect(f12.shortcut.modifierFlags == .option)
+        try Self.expectMenuItemsMatch(bindings)
+    }
+
+    private static func expectMenuItemsMatch(_ bindings: [ShortcutBinding]) throws {
+        for binding in bindings {
+            let menu = NSMenu()
+            let recorder = MenuActionRecorder()
+            let item = NSMenuItem(
+                title: "item", action: #selector(MenuActionRecorder.record(_:)),
+                keyEquivalent: binding.shortcut.menuKeyEquivalent
+            )
+            item.keyEquivalentModifierMask = binding.shortcut.modifierFlags
+            item.target = recorder
+            menu.addItem(item)
+            let event = try RealKeyEvent.keyDown(for: binding.shortcut)
+            #expect(menu.performKeyEquivalent(with: event), "\(binding.action) \(binding.shortcut.displayText())")
+            #expect(recorder.calls == 1, "\(binding.action)")
+        }
+    }
+
+    /// The tree's ⇧F6 (JetBrains Rename) read the way SwiftUI's `onKeyPress` reports it: the key and its modifiers.
+    @Test func shiftF6IsTheTreeRenameKey() throws {
+        let keymap = ShortcutRegistry.keymap(for: .jetBrains)
+        let rename = try #require(keymap.shortcut(for: .renameItem))
+        let event = try RealKeyEvent.keyDown(for: rename)
+        let key = try #require(event.charactersIgnoringModifiers?.first)
+        var modifiers: EventModifiers = []
+        if event.modifierFlags.contains(.shift) {
+            modifiers.insert(.shift)
+        }
+        #expect(event.modifierFlags.intersection([.command, .option, .control]).isEmpty)
+        #expect(FileTreeKeyAction.action(key: KeyEquivalent(key), modifiers: modifiers, keymap: keymap) == .rename)
+    }
+
+    /// ⌃⇧Tab (both presets) reaches the editor's key command through the real text view.
+    @Test func shiftedEditorKeyCommandsMatchTheirRealKeyEvents() async throws {
+        let editorBindings = Self.shiftedBindings.filter { $0.context == .editor }
+        #expect(!editorBindings.isEmpty)
+        for binding in editorBindings {
+            let fired = CallRecorder<ShortcutAction>()
+            let command = EditorKeyCommand(key: binding.shortcut.key, modifiers: binding.shortcut.modifierFlags) {
+                fired.record(binding.action)
+            }
+            let hosted = try await HostedKeyEditor(commands: [command])
+            defer { hosted.window.close() }
+            #expect(try hosted.textView.performKeyEquivalent(with: RealKeyEvent.keyDown(for: binding.shortcut)))
+            #expect(fired.values == [binding.action], "\(binding.shortcut.displayText())")
+        }
+    }
+
+    /// ⌘⌫ matches one main-menu item only, Move to Trash; without tree focus it is disabled, so the main menu
+    /// declines the key and AppKit passes it to the focused view (`TrashShortcutRoutingTests`).
+    @Test func commandDeleteMatchesOnlyMoveToTrash() async throws {
+        let keymap = try await MainMenuProbe.appKeymap()
+        let shortcut = try #require(keymap.shortcut(for: .moveToTrash))
+        let matching = try await MainMenuProbe.items(for: shortcut)
+        #expect(matching.map(\.title) == [String(localized: "contextMenu.moveToTrash", table: "Workspace")])
+        let trash = try #require(matching.first)
+        trash.menu?.update()
+        #expect(!trash.isEnabled)
+        let mainMenu = try #require(NSApp.mainMenu)
+        #expect(try !mainMenu.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)))
+    }
+
+    /// The real application dispatch (`NSApp.sendEvent`) of the hosted app's menu keys, with a real terminal view as
+    /// its window's first responder: each key runs its menu item (its target swapped for a recorder), and the shell
+    /// gets no bytes. Limitation (round A1 report): the test host is not the active app, so it has no key window and
+    /// `NSApp.sendEvent` cannot deliver an unconsumed key to the terminal: the terminal half is the view's own
+    /// `performKeyEquivalent` declining each key (as in `TerminalMenuKeyEquivalentTests`), and a plain letter given
+    /// to its `keyDown` shows the recorder is live.
+    @Test func menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes() async throws {
+        let keymap = try await MainMenuProbe.appKeymap()
+        let terminal = TerminalWindow()
+        defer { terminal.window.close() }
+        for action in [ShortcutAction.codeFontBigger, .codeFontSmaller, .quickOpen, .openFolder, .newTerminalTab] {
+            let shortcut = try #require(keymap.shortcut(for: action))
+            let item = try #require(try await MainMenuProbe.items(for: shortcut).first, "\(action)")
+            let recorder = MenuActionRecorder()
+            let restore = recorder.swap(into: item)
+            try NSApp.sendEvent(RealKeyEvent.keyDown(for: shortcut))
+            restore()
+            #expect(recorder.calls == 1, "\(action) \(shortcut.displayText())")
+            #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)), "\(action)")
+        }
+        #expect(terminal.delegate.sentBytes.isEmpty, "bytes: \(terminal.delegate.sentBytes)")
+        let letter = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: terminal.window.windowNumber, context: nil, characters: "a", charactersIgnoringModifiers: "a",
+            isARepeat: false, keyCode: 0
+        ))
+        terminal.view.keyDown(with: letter)
+        #expect(terminal.delegate.sentBytes == Array("a".utf8), "the view records what reaches it: it is live")
+    }
+}
+
+/// A window whose first responder is a real SwiftTerm view; its bytes go to a recorder (no process runs).
+@MainActor
+private struct TerminalWindow {
+    let window: NSWindow
+    let view: TerminalView
+    let delegate = RecordingTerminalDelegate()
+
+    init() {
+        view = TerminalView(frame: NSRect(x: 0, y: 0, width: 480, height: 240))
+        view.terminalDelegate = delegate
+        window = NSWindow(contentRect: view.frame, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = view
+        #expect(window.makeFirstResponder(view))
+    }
+}
+
+/// A real EditorKit `CodeEditorView` with the given key commands, its text view first responder.
+@MainActor
+private struct HostedKeyEditor {
+    let window: NSWindow
+    let textView: NSTextView
+
+    init(commands: [EditorKeyCommand]) async throws {
+        let palette = EditorPaletteMapping.palette(theme: .kiteSky, colorScheme: .light)
+        let fixture = EditorFixture()
+        let document = try await fixture.openFile("line\n")
+        let view = CodeEditorView(
+            buffer: document.buffer,
+            configuration: fixture.editor.configuration(for: document, palette: palette),
+            keyCommands: commands
+        )
+        window = HostingWindowFactory.makeWindow(with: view, size: HostedEditor.size)
+        window.displayIfNeeded()
+        let contentView = try #require(window.contentView)
+        textView = try #require(HostedEditor.firstTextView(in: contentView))
+        #expect(window.makeFirstResponder(textView))
+    }
+}

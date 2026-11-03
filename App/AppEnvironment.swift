@@ -26,6 +26,8 @@ final class AppEnvironment {
     let appearanceSettings: AppearanceSettingsViewModel
     /// Settings > General: the file tree defaults for new windows.
     let generalSettings: GeneralSettingsViewModel
+    /// Settings > Keymap: the keymap preset every menu, window and key handler reads (one instance for the app).
+    let keymapSettings: KeymapSettingsViewModel
     /// Settings > Terminal: over `appearanceSettings`, plus the installed monospaced fonts.
     let terminalSettings: TerminalSettingsViewModel
     /// The login-shell environment, resolved once per app run (`start()`), shared by git and the terminal.
@@ -49,6 +51,7 @@ final class AppEnvironment {
         )
         appearanceSettings = appearance
         generalSettings = GeneralSettingsViewModel(store: store)
+        keymapSettings = KeymapSettingsViewModel(store: store)
         terminalSettings = TerminalSettingsViewModel(
             appearance: appearance, fontLister: FontManagerMonospacedFontLister()
         )

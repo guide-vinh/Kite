@@ -11,6 +11,7 @@ struct WorkspaceMainView: View {
     let viewModel: WorkspaceViewModel
 
     @Environment(\.palette) private var palette
+    @Environment(\.keymap) private var keymap
 
     var body: some View {
         if let tab = viewModel.editorTabs.activeTab {
@@ -27,7 +28,7 @@ struct WorkspaceMainView: View {
             EditorPaneView(
                 document: document,
                 editor: tab.editor,
-                keyCommands: EditorTabKeyCommands.commands(for: tabs)
+                keyCommands: EditorTabKeyCommands.commands(for: tabs, keymap: keymap)
             ) { isFocused in
                 tabs.updateEditorFocus(tabID: id, isFocused: isFocused)
             }

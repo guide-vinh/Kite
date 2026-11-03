@@ -131,6 +131,7 @@ struct FontSizeSnapshotTests {
                 let view = SettingsView(
                     general: GeneralSettingsViewModel(store: store),
                     terminal: TerminalSettingsViewModel(appearance: settings, fontLister: FakeMonospacedFontLister()),
+                    keymap: KeymapSettingsViewModel(store: store),
                     tab: .appearance
                 )
                 .appTheme(settings)

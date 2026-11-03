@@ -307,6 +307,822 @@
         }
       }
     },
+    "settings.keymap.action.closeTerminalTab" : {
+      "comment" : "Settings → Keymap: name of the closeTerminalTab action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Tab or Window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng tab hoặc cửa sổ"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.codeFontActualSize" : {
+      "comment" : "Settings → Keymap: name of the codeFontActualSize action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual Size (code font)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cỡ thực (phông mã)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.codeFontBigger" : {
+      "comment" : "Settings → Keymap: name of the codeFontBigger action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bigger (code font)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lớn hơn (phông mã)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.codeFontBiggerAlternate" : {
+      "comment" : "Settings → Keymap: name of the codeFontBiggerAlternate action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bigger, second key (code font)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lớn hơn, phím thứ hai (phông mã)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.codeFontSmaller" : {
+      "comment" : "Settings → Keymap: name of the codeFontSmaller action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller (code font)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhỏ hơn (phông mã)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.deleteLine" : {
+      "comment" : "Settings → Keymap: name of the deleteLine action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Line (editor)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa dòng (trình soạn thảo)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.duplicateLine" : {
+      "comment" : "Settings → Keymap: name of the duplicateLine action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate Line or Selection"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhân bản dòng hoặc vùng chọn"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.find" : {
+      "comment" : "Settings → Keymap: name of the find action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm…"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.findAction" : {
+      "comment" : "Settings → Keymap: name of the findAction action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Action"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm thao tác"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.findInFiles" : {
+      "comment" : "Settings → Keymap: name of the findInFiles action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in Files…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm trong các tệp…"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.findNext" : {
+      "comment" : "Settings → Keymap: name of the findNext action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Next"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm tiếp"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.findPrevious" : {
+      "comment" : "Settings → Keymap: name of the findPrevious action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Previous"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm trước"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.goToLine" : {
+      "comment" : "Settings → Keymap: name of the goToLine action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Line…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đi tới dòng…"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.moveLineDown" : {
+      "comment" : "Settings → Keymap: name of the moveLineDown action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Line Down"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển dòng xuống"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.moveLineUp" : {
+      "comment" : "Settings → Keymap: name of the moveLineUp action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Line Up"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển dòng lên"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.moveToTrash" : {
+      "comment" : "Settings → Keymap: name of the moveToTrash action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash (file tree)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển vào Thùng rác (cây tệp)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.moveToTrashAlternate" : {
+      "comment" : "Settings → Keymap: name of the moveToTrashAlternate action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash, second key (file tree)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển vào Thùng rác, phím thứ hai (cây tệp)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.newTerminalTab" : {
+      "comment" : "Settings → Keymap: name of the newTerminalTab action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Terminal Tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab terminal mới"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.openFolder" : {
+      "comment" : "Settings → Keymap: name of the openFolder action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Folder…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở thư mục…"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.quickOpen" : {
+      "comment" : "Settings → Keymap: name of the quickOpen action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to File"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đi tới tệp"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.recentFiles" : {
+      "comment" : "Settings → Keymap: name of the recentFiles action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp gần đây"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.renameItem" : {
+      "comment" : "Settings → Keymap: name of the renameItem action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename (file tree)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi tên (cây tệp)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.replace" : {
+      "comment" : "Settings → Keymap: name of the replace action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay thế…"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.save" : {
+      "comment" : "Settings → Keymap: name of the save action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.selectNextTab" : {
+      "comment" : "Settings → Keymap: name of the selectNextTab action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Editor Tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab soạn thảo kế tiếp"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.selectNextTabAlternate" : {
+      "comment" : "Settings → Keymap: name of the selectNextTabAlternate action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Editor Tab, second key (editor)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab soạn thảo kế tiếp, phím thứ hai (trình soạn thảo)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.selectPreviousTab" : {
+      "comment" : "Settings → Keymap: name of the selectPreviousTab action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Editor Tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab soạn thảo trước"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.selectPreviousTabAlternate" : {
+      "comment" : "Settings → Keymap: name of the selectPreviousTabAlternate action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Editor Tab, second key (editor)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab soạn thảo trước, phím thứ hai (trình soạn thảo)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.showChangesToolWindow" : {
+      "comment" : "Settings → Keymap: name of the showChangesToolWindow action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes Tool Window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ công cụ Thay đổi"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.showChangesToolWindowAlternate" : {
+      "comment" : "Settings → Keymap: name of the showChangesToolWindowAlternate action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes Tool Window, second key"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ công cụ Thay đổi, phím thứ hai"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.showFilesToolWindow" : {
+      "comment" : "Settings → Keymap: name of the showFilesToolWindow action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files Tool Window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ công cụ Tệp"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.showSearchToolWindow" : {
+      "comment" : "Settings → Keymap: name of the showSearchToolWindow action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Tool Window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ công cụ Tìm kiếm"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.showTerminalToolWindow" : {
+      "comment" : "Settings → Keymap: name of the showTerminalToolWindow action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal Tool Window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ công cụ Terminal"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.toggleLineComment" : {
+      "comment" : "Settings → Keymap: name of the toggleLineComment action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle Line Comment"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật/tắt chú thích dòng"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.useSelectionForFind" : {
+      "comment" : "Settings → Keymap: name of the useSelectionForFind action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Selection for Find"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng vùng chọn để tìm"
+          }
+        }
+      }
+    },
+    "settings.keymap.column.action" : {
+      "comment" : "Settings → Keymap: header of the action column.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thao tác"
+          }
+        }
+      }
+    },
+    "settings.keymap.column.shortcut" : {
+      "comment" : "Settings → Keymap: header of the shortcut column.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcut"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phím tắt"
+          }
+        }
+      }
+    },
+    "settings.keymap.fixed" : {
+      "comment" : "Settings → Keymap: badge of a system key Kite does not own and cannot change.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fixed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cố định"
+          }
+        }
+      }
+    },
+    "settings.keymap.fixed.settings" : {
+      "comment" : "Settings → Keymap: name of the Settings… command (fixed ⌘,).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt…"
+          }
+        }
+      }
+    },
+    "settings.keymap.noMatches" : {
+      "comment" : "Settings → Keymap: shown when no action matches the search.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching shortcuts"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có phím tắt phù hợp"
+          }
+        }
+      }
+    },
+    "settings.keymap.none" : {
+      "comment" : "Settings → Keymap: shortcut text of an action without a key in this preset.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có"
+          }
+        }
+      }
+    },
+    "settings.keymap.preset" : {
+      "comment" : "Settings → Keymap: label of the keymap preset picker.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keymap"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ phím tắt"
+          }
+        }
+      }
+    },
+    "settings.keymap.preset.jetBrains" : {
+      "comment" : "Keymap preset name: IntelliJ IDEA's macOS keymap.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains (macOS)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JetBrains (macOS)"
+          }
+        }
+      }
+    },
+    "settings.keymap.preset.kiteClassic" : {
+      "comment" : "Keymap preset name: Kite's original Xcode / VS Code style shortcuts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite classic"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite cổ điển"
+          }
+        }
+      }
+    },
+    "settings.keymap.preset.note" : {
+      "comment" : "Settings → Keymap: note under the preset picker.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every menu and key follows the chosen preset at once."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mọi menu và phím tắt đổi theo bộ đã chọn ngay lập tức."
+          }
+        }
+      }
+    },
+    "settings.keymap.search" : {
+      "comment" : "Settings → Keymap: accessibility label of the search field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search shortcuts"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm phím tắt"
+          }
+        }
+      }
+    },
+    "settings.keymap.search.prompt" : {
+      "comment" : "Settings → Keymap: placeholder of the search field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search actions or shortcuts"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm thao tác hoặc phím tắt"
+          }
+        }
+      }
+    },
+    "settings.keymap.shortcuts" : {
+      "comment" : "Settings → Keymap: label of the search field and shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danh sách phím tắt"
+          }
+        }
+      }
+    },
     "settings.tab.appearance" : {
       "comment" : "Settings tab with the theme and light/dark appearance.",
       "localizations" : {
@@ -337,6 +1153,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chung"
+          }
+        }
+      }
+    },
+    "settings.tab.keymap" : {
+      "comment" : "Settings window tab: the keyboard shortcut preset and the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keymap"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phím tắt"
           }
         }
       }

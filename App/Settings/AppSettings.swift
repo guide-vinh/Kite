@@ -60,4 +60,7 @@ enum AppSettings {
     static let appearance = SettingsKey<AppearancePreference>(name: "appearance.mode", defaultValue: .system)
     /// The terminal palette: the app theme's own, or a specific theme's.
     static let terminalTheme = SettingsKey<TerminalThemeChoice>(name: "terminal.theme", defaultValue: .matchAppTheme)
+    /// The keymap preset every menu and key handler reads (Settings → Keymap). The only place that names the default
+    /// preset.
+    static let keymapPreset = SettingsKey<KeymapPreset>(name: "keymap.preset", defaultValue: .jetBrains)
 }

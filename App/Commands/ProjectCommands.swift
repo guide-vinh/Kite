@@ -4,6 +4,9 @@ import SwiftUI
 /// window, or brings it to the front when it is already open (`ProjectWindowPresenter`). Open failures go to the key
 /// project window's banner, or to the Welcome window's banner when no project window is key.
 struct ProjectCommands: Commands {
+    /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
+    /// rebuilds the items' key equivalents).
+    let keymap: Keymap
     let viewModel: ProjectPickerViewModel
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
     @Environment(\.openWindow) private var openWindow
@@ -17,7 +20,7 @@ struct ProjectCommands: Commands {
                     await present(viewModel.openFolderFromPicker(reportingTo: errors))
                 }
             }
-            .keyboardShortcut(ShortcutRegistry.shortcut(for: .openFolder).keyboardShortcut)
+            .keyboardShortcut(keymap.shortcut(for: .openFolder))
             Menu("menu.openRecent") {
                 ForEach(viewModel.recentItems) { item in
                     Button(item.name) {
