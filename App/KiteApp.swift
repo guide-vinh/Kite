@@ -26,14 +26,18 @@ struct KiteApp: App {
             FileCommands()
             SearchCommands()
             ViewCommands(appearance: environment.appearanceSettings)
+            ProjectRailCommands(rail: environment.projectRail)
         }
 
         WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self) { $url in
-            ProjectWindowView(url: url, picker: environment.projectPicker, workspaces: environment.workspaces)
-                .appTheme(environment.appearanceSettings)
-                .task {
-                    await startEnvironment()
-                }
+            ProjectWindowView(
+                url: url, picker: environment.projectPicker, workspaces: environment.workspaces,
+                rail: environment.projectRail, windowSwitcher: environment.projectWindowSwitcher
+            )
+            .appTheme(environment.appearanceSettings)
+            .task {
+                await startEnvironment()
+            }
         }
         .windowChromeToolbarStyle()
         .defaultSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight)

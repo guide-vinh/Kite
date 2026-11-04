@@ -15,10 +15,17 @@ struct WorkspaceView<Banner: View>: View {
     @ViewBuilder let banner: Banner
     /// Read here and passed on: the main pane is hosted in its own `NSHostingView`, outside this environment.
     @Environment(\.titlebarGeometry) private var titlebarGeometry
+    /// The project rail, drawn on the sidebar column's leading side when the window has one (`ProjectRailSidebar`).
+    @Environment(\.projectRail) private var projectRail
 
     var body: some View {
-        WorkspaceSplitView(layout: viewModel.layout) {
-            SidebarView(viewModel: viewModel)
+        WorkspaceSplitView(
+            layout: viewModel.layout,
+            sidebarLeadingWidth: projectRail == nil ? 0 : Layout.projectRailColumnWidth
+        ) {
+            ProjectRailSidebar(workspace: viewModel) {
+                SidebarView(viewModel: viewModel)
+            }
         } main: {
             VStack(spacing: 0) {
                 topRow

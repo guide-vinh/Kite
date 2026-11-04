@@ -14,6 +14,10 @@ struct ProjectWindowView: View {
     let url: URL?
     let picker: ProjectPickerViewModel
     let workspaces: WorkspaceRegistry
+    /// The app-wide project rail drawn in this window (`nil`: no rail).
+    var rail: ProjectRailViewModel?
+    /// Learns this window for the rail's switching (`nil`: not registered).
+    var windowSwitcher: AppKitProjectWindowSwitcher?
     @State private var workspace: WorkspaceViewModel?
     /// This window's identity for `WorkspaceRegistry.claimWorkspace(for:window:)`.
     @State private var windowToken = UUID()
@@ -34,9 +38,11 @@ struct ProjectWindowView: View {
                     isDocumentEdited: workspace?.editorTabs.isDirty ?? false,
                     closesWindow: closesWindow,
                     shouldClose: shouldClose,
-                    installWindowActivator: installWindowActivator
+                    installWindowActivator: installWindowActivator,
+                    onWindowAttached: registerWindow
                 )
             }
+            .environment(\.projectRail, rail)
             .task {
                 await resolveWorkspace()
             }
@@ -93,9 +99,21 @@ struct ProjectWindowView: View {
         }
     }
 
+    /// Registers the window for its project with the rail's switcher, once the project is known.
+    private var registerWindow: (@MainActor (NSWindow) -> Void)? {
+        guard let workspace, let windowSwitcher else {
+            return nil
+        }
+        return { @MainActor window in
+            windowSwitcher.register(window, for: workspace.project.url)
+        }
+    }
+
     private func windowWillClose() {
         if let workspace {
+            windowSwitcher?.unregister(workspace.project.url)
             workspaces.close(workspace.project.url)
+            rail?.projectsDidChange()
         }
         if workspaces.showsWelcome {
             presenter.showWelcome()

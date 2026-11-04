@@ -32,6 +32,15 @@ final class ProjectWindowObserverView: NSView {
         }
     }
 
+    /// Called with the hosting window: at once when set while the view is in a window, and when it joins one.
+    var onWindowAttached: (@MainActor (NSWindow) -> Void)? {
+        didSet {
+            if let window {
+                onWindowAttached?(window)
+            }
+        }
+    }
+
     let closeGuard = WindowCloseGuard()
     private weak var observedWindow: NSWindow?
 
@@ -56,6 +65,7 @@ final class ProjectWindowObserverView: NSView {
         window.isDocumentEdited = isDocumentEdited
         closeGuard.install(on: window)
         observedWindow = window
+        onWindowAttached?(window)
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(windowWillClose(_:)),

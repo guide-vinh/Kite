@@ -34,6 +34,10 @@ final class AppEnvironment {
     let launchTimer: LaunchTimer
     /// Asks before quitting while a window has unsaved changes (handed to the app delegate).
     let terminationGuard: TerminationGuard
+    /// The project windows by project, for the project rail (each project window registers itself).
+    let projectWindowSwitcher: AppKitProjectWindowSwitcher
+    /// The project rail of every project window: one instance, so one terminal poll serves all windows.
+    let projectRail: ProjectRailViewModel
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -64,15 +68,22 @@ final class AppEnvironment {
             loggerFactory: loggerFactory, foregroundInspector: LibprocForegroundProcessInspector()
         )
         self.appName = appName
-        projectPicker = Self.projectPicker(
+        let picker = Self.projectPicker(
             store: store, appName: appName, services: services, restoresOpenProjects: !isUnderTest, logger: logger
         )
+        projectPicker = picker
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
             appearance: appearance, logger: logger
         )
         workspaces = registry
         terminationGuard = TerminationGuard { registry.openWorkspaces }
+        let switcher = AppKitProjectWindowSwitcher()
+        projectWindowSwitcher = switcher
+        projectRail = ProjectRailViewModel(
+            source: registry, switcher: switcher, revealer: WorkspaceFileRevealer(),
+            pasteboard: GeneralPasteboardWriter(), opener: picker, logger: logger
+        )
     }
 
     /// Resolves the login-shell environment once. Called from every window's `.task` (the loader is single-flight,

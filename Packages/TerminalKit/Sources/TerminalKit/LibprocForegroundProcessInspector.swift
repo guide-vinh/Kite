@@ -5,7 +5,9 @@ import Darwin
 ///
 /// The shell's own group (or no readable group, e.g. a descriptor that is not a terminal) is `.idle`. Another group is
 /// `.running` with the names of its processes (`proc_pidpath` last component, else `proc_name`), unique and in pid
-/// order. If the group's members cannot be listed, the group leader (pid = pgid) is named.
+/// order. If the group's members cannot be listed, the group leader (pid = pgid) is named. `includesClaude` is set
+/// when a member's resolved executable path (or, unreadable, its short name) passes `ClaudeExecutableRule`; the path
+/// is read once per process and never logged.
 ///
 /// Known limitations:
 /// - `exec program` in the shell replaces the shell in place (same pid and group), so it reads as idle.
@@ -30,14 +32,24 @@ public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
         guard group > 0, group != shellPID else {
             return .idle
         }
-        return .running(processNames: Self.processNames(inGroup: group))
+        let processes = Self.processes(inGroup: group)
+        return .running(processNames: processes.names, includesClaude: processes.includesClaude)
     }
 
-    /// Names of the processes in `group`, unique, in pid order; empty when none could be read.
-    static func processNames(inGroup group: pid_t) -> [String] {
+    /// Names of the processes in `group`, unique, in pid order (empty when none could be read), and whether one of
+    /// them is the Claude Code CLI (`ClaudeExecutableRule`).
+    static func processes(inGroup group: pid_t) -> (names: [String], includesClaude: Bool) {
         let members = processIDs(inGroup: group) ?? [group]
         var seen: Set<String> = []
-        return members.sorted().compactMap(processName(of:)).filter { seen.insert($0).inserted }
+        var names: [String] = []
+        var includesClaude = false
+        for executable in members.sorted().compactMap(executable(of:)) {
+            includesClaude = includesClaude || ClaudeExecutableRule.isClaude(executablePath: executable.path)
+            if seen.insert(executable.name).inserted {
+                names.append(executable.name)
+            }
+        }
+        return (names, includesClaude)
     }
 
     /// The pids in `group`, or `nil` when the list could not be read (or is empty).
@@ -59,19 +71,21 @@ public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
         return members.isEmpty ? nil : Array(members)
     }
 
-    /// The executable's file name, else the kernel's short process name; `nil` when neither can be read.
-    private static func processName(of pid: pid_t) -> String? {
-        var path = [CChar](repeating: 0, count: ForegroundProcessLimits.pathBufferSize)
-        let pathLength = proc_pidpath(pid, &path, UInt32(path.count))
-        if pathLength > 0, let name = string(from: path).split(separator: pathSeparator).last {
-            return String(name)
+    /// The executable's resolved path and file name, else the kernel's short process name as both; `nil` when
+    /// neither can be read.
+    private static func executable(of pid: pid_t) -> (name: String, path: String)? {
+        var pathBuffer = [CChar](repeating: 0, count: ForegroundProcessLimits.pathBufferSize)
+        let pathLength = proc_pidpath(pid, &pathBuffer, UInt32(pathBuffer.count))
+        let path = string(from: pathBuffer)
+        if pathLength > 0, let name = path.split(separator: pathSeparator).last {
+            return (String(name), path)
         }
         var shortName = [CChar](repeating: 0, count: ForegroundProcessLimits.nameBufferSize)
         guard proc_name(pid, &shortName, UInt32(shortName.count)) > 0 else {
             return nil
         }
         let name = string(from: shortName)
-        return name.isEmpty ? nil : name
+        return name.isEmpty ? nil : (name, name)
     }
 
     private static let pathSeparator: Character = "/"

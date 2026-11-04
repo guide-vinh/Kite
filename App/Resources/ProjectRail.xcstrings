@@ -1,0 +1,492 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "projectRail.accessibility.branch" : {
+      "comment" : "Part of a rail tile's accessibility value. %@: the branch (or \"Detached at 1a2b3c4\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "branch %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nhánh %@"
+          }
+        }
+      }
+    },
+    "projectRail.accessibility.claude" : {
+      "comment" : "Part of a rail tile's accessibility value: Claude Code runs in a terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude đang chạy"
+          }
+        }
+      }
+    },
+    "projectRail.accessibility.current" : {
+      "comment" : "Part of a rail tile's accessibility value: this window's own project.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "current project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dự án hiện tại"
+          }
+        }
+      }
+    },
+    "projectRail.accessibility.separator" : {
+      "comment" : "Separator between the parts of a rail tile's accessibility value.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", "
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", "
+          }
+        }
+      }
+    },
+    "projectRail.accessibility.terminal" : {
+      "comment" : "Part of a rail tile's accessibility value: a terminal job other than the shell runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal đang chạy"
+          }
+        }
+      }
+    },
+    "projectRail.action.closeProject" : {
+      "comment" : "Accessibility action of a rail tile: closes the project's window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng dự án"
+          }
+        }
+      }
+    },
+    "projectRail.command.emptySlot" : {
+      "comment" : "Window menu item for a rail position without a project. %lld: the position (1-9).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án %lld"
+          }
+        }
+      }
+    },
+    "projectRail.footer.openFolder" : {
+      "comment" : "Tooltip and accessibility label of the rail's \"+\" button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Folder…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở thư mục…"
+          }
+        }
+      }
+    },
+    "projectRail.footer.recent" : {
+      "comment" : "Tooltip and accessibility label of the rail's recent projects menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án gần đây"
+          }
+        }
+      }
+    },
+    "projectRail.label" : {
+      "comment" : "Accessibility label of the project rail (the column of open projects).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án"
+          }
+        }
+      }
+    },
+    "projectRail.menu.closeProject" : {
+      "comment" : "Rail tile context menu: closes the project's window (asks first if something runs or is unsaved).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Project…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng dự án…"
+          }
+        }
+      }
+    },
+    "projectRail.menu.copyPath" : {
+      "comment" : "Rail tile context menu: copies the project folder's path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Path"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép đường dẫn"
+          }
+        }
+      }
+    },
+    "projectRail.menu.moveDown" : {
+      "comment" : "Rail tile context menu and accessibility action: moves the project one place down.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Down"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển xuống"
+          }
+        }
+      }
+    },
+    "projectRail.menu.moveUp" : {
+      "comment" : "Rail tile context menu and accessibility action: moves the project one place up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Up"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển lên"
+          }
+        }
+      }
+    },
+    "projectRail.menu.revealInFinder" : {
+      "comment" : "Rail tile context menu and accessibility action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reveal in Finder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện trong Finder"
+          }
+        }
+      }
+    },
+    "projectRail.menu.switchTo" : {
+      "comment" : "Rail tile context menu. %@: the project name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển sang %@"
+          }
+        }
+      }
+    },
+    "projectRail.popover.claudeRunning" : {
+      "comment" : "Rail popover line: Claude Code runs in a terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude đang chạy"
+          }
+        }
+      }
+    },
+    "projectRail.popover.clickToSwitch" : {
+      "comment" : "Rail popover hint before the project's keyboard shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to switch"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bấm để chuyển"
+          }
+        }
+      }
+    },
+    "projectRail.popover.current" : {
+      "comment" : "Rail popover hint for this window's own project.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án hiện tại"
+          }
+        }
+      }
+    },
+    "projectRail.popover.noChanges" : {
+      "comment" : "Rail popover line: a repository with a clean working tree.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No uncommitted changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thay đổi chưa commit"
+          }
+        }
+      }
+    },
+    "projectRail.popover.noTerminal" : {
+      "comment" : "Rail popover line: no terminal job runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No terminal running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có terminal nào đang chạy"
+          }
+        }
+      }
+    },
+    "projectRail.popover.terminalRunning" : {
+      "comment" : "Rail popover line: a terminal job other than the shell runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal đang chạy"
+          }
+        }
+      }
+    },
+    "projectRail.recent.clear" : {
+      "comment" : "Rail recent projects menu: empties the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Menu"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa menu"
+          }
+        }
+      }
+    },
+    "projectRail.recent.empty" : {
+      "comment" : "Rail recent projects menu when every recent project is open or there is none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Recent Projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có dự án gần đây"
+          }
+        }
+      }
+    },
+    "projectRail.status.changes" : {
+      "comment" : "Rail popover line and accessibility value part. %lld: the number of files with uncommitted changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld uncommitted change"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld uncommitted changes"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld thay đổi chưa commit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "projectRail.tile.hint" : {
+      "comment" : "Accessibility hint of a project tile on the rail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switches to this project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển sang dự án này"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

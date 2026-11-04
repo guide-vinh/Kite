@@ -198,3 +198,26 @@ Known mock limits (not bugs): fonts and icons are stand-ins; the terminal output
 - Rail lists open projects only (no pinning); recents via clock button and ⌃⌘P.
 - Default: collapsed (52pt), always visible (even with 1 project).
 - Claude waiting while Kite in background: bell badge on tile only (no Dock bounce, no notification).
+
+## Implementation deviations (step A, 2026-11-04)
+- Kite Sky light `RailHover` #D8D8DE (spec #D1D1D8) and `ClaudeBadge` #B85A39 (spec #C15F3C): changed to pass the
+  contrast guard against this repo's `SecondaryLabel` / `RunningIndicator`.
+- High Contrast avatar variants (same hue and saturation, lightness only; one value for light and dark; white
+  initials ≥ 7:1). Every other theme keeps the §1 fills.
+
+  | Fill | Spec (other themes) | High Contrast | White initials |
+  |---|---|---|---|
+  | Sky | #1872CC | #13599F | 7.10:1 |
+  | Fern | #1F7A4B | #1A653E | 7.06:1 |
+  | Paper | #A8521F | #8C451A | 7.04:1 |
+  | Dusk | #B0386A | #9A315D | 7.07:1 |
+  | Violet | #6B4FBB | #6144B1 | 7.07:1 |
+  | Teal | #0F7280 | #0D616D | 7.12:1 |
+  | Graphite | #5A5F6B | #535863 | 7.13:1 |
+- Popover padding (fix round 3, 2026-11-04): one value, 12 pt, on all four sides (spec §1 says 12/14), as the
+  Supervisor asked; the key caps share the "Click to switch" text baseline.
+- Collapsed footer (fix round 3): step A has two buttons ("+" and Recent; no Expand). Hairline, 4 pt, then 32 × 32
+  buttons 2 pt apart (pitch 34, measured on renders 01/02), 10 pt bottom padding. Hover / pressed plates like the tiles,
+  radius 12 × 32 / 40 = 9.6 pt.
+- Badge rings (fix round 3): drawn as holes in the avatar plus bumps of the plate (when a plate shows), not as discs
+  painted in a matching colour. Same look as renders 01/02; the ring is always the real surface behind the tile.

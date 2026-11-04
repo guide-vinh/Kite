@@ -11,6 +11,9 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     let sidebar: Sidebar
     let main: Main
     let bottom: Bottom
+    /// Width of a column drawn before the sidebar inside the sidebar column (the project rail): added to the
+    /// column's limits and left out of the reported sidebar width, so the sidebar keeps its own size and minimum.
+    let sidebarLeadingWidth: Double
 
     /// Width the sidebar column opens with; read once so later reports do not feed back into the column.
     @State private var initialSidebarWidth: Double
@@ -18,6 +21,7 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
 
     init(
         layout: WorkspaceLayoutViewModel,
+        sidebarLeadingWidth: Double = 0,
         @ViewBuilder sidebar: () -> Sidebar,
         @ViewBuilder main: () -> Main,
         @ViewBuilder bottom: () -> Bottom
@@ -26,6 +30,7 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
         self.sidebar = sidebar()
         self.main = main()
         self.bottom = bottom()
+        self.sidebarLeadingWidth = sidebarLeadingWidth
         _initialSidebarWidth = State(initialValue: layout.sidebarWidth)
     }
 
@@ -33,15 +38,15 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             sidebar
                 .onGeometryChange(for: Double.self, of: { Double($0.size.width) }, action: { width in
-                    layout.sidebarDidResize(to: width)
+                    layout.sidebarDidResize(to: width - sidebarLeadingWidth)
                 })
                 // Split-view behavior, not title-bar styling: SwiftUI honours this only inside the sidebar column
                 // (applied in `WindowChromeModifier` the toggle still shows). The sidebar cannot be collapsed.
                 .toolbar(removing: .sidebarToggle)
                 .navigationSplitViewColumnWidth(
-                    min: Layout.sidebarMinWidth,
-                    ideal: initialSidebarWidth,
-                    max: Layout.sidebarMaxWidth
+                    min: Layout.sidebarMinWidth + sidebarLeadingWidth,
+                    ideal: initialSidebarWidth + sidebarLeadingWidth,
+                    max: Layout.sidebarMaxWidth + sidebarLeadingWidth
                 )
         } detail: {
             MainBottomSplitView(layout: layout, main: main, bottom: bottom)

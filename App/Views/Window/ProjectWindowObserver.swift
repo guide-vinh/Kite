@@ -16,6 +16,8 @@ struct ProjectWindowObserver: NSViewRepresentable {
     /// Receives the action that brings the hosting window forward (`ProjectWindowObserverView.bringWindowForward()`),
     /// e.g. to store it as the workspace's `windowActivator`.
     var installWindowActivator: (@MainActor (_ activate: @escaping @MainActor () -> Void) -> Void)?
+    /// Receives the hosting window (now, or when the view joins one), e.g. to register it for the project rail.
+    var onWindowAttached: (@MainActor (NSWindow) -> Void)?
 
     func makeNSView(context _: Context) -> ProjectWindowObserverView {
         let view = ProjectWindowObserverView()
@@ -38,6 +40,7 @@ struct ProjectWindowObserver: NSViewRepresentable {
             view?.bringWindowForward()
         }
         view.isDocumentEdited = isDocumentEdited
+        view.onWindowAttached = onWindowAttached
         if view.closesWindow != closesWindow {
             view.closesWindow = closesWindow
         }

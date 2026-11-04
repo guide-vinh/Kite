@@ -43,9 +43,11 @@ enum UIContrastPairs {
     /// not apply to it.
     static let selectedRowBadgeName = "Badge letter on a selected row"
 
-    /// High Contrast's design target (`themes.json` `text: 7.0`): every text pair except the selected-row badge.
+    /// High Contrast's design target (`themes.json` `text: 7.0`): every text pair except the selected-row badge, plus
+    /// the project rail's text pairs and the white initials on every avatar fill (no exemption, brief 28 F2).
     static var highContrastTextPairs: [ContrastPair] {
-        all.filter { $0.threshold == WCAGContrast.text && $0.name != selectedRowBadgeName }
+        let rail = ProjectRailContrastPairs.textPairs + ProjectRailContrastPairs.avatarPairs
+        return all.filter { $0.threshold == WCAGContrast.text && $0.name != selectedRowBadgeName } + rail
     }
 
     /// Decoration measured for the record but not asserted (WCAG sets no minimum for non-informative lines).
