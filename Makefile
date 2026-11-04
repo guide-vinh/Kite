@@ -151,6 +151,7 @@ run: build
 
 lint:
 	swiftformat --lint .
+	scripts/check-terminal-core-imports.sh
 
 # Dev-time only (the app itself makes no network calls). OSV does not index SwiftTerm by commit,
 # so check (1) the release tag still points at the pinned commit, (2) OSV advisories for that version.

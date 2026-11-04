@@ -488,3 +488,7 @@ Format: date — decision — reason. Newest last.
 ## 2026-11-04 — Project rail step A merged
 - Rail (52 pt, always visible) with avatar tiles, git-dirty / terminal / Claude-running badges, popover, context menu, "+" and recent-projects footer, ⌥⌘1…9 (to be added to both keymap presets when step 25 merges). Review: `docs/slp/reviews/28-project-rail-a.md`.
 - **Supervisor decisions:** High Contrast avatars darkened to ≥ 7:1 (no exemption); two Kite Sky values deviate from the spec for contrast (recorded in the spec); the dark active plate stays as designed (`RailActive` #29364A, matches design render 02). Claude detection by a `claude` path component of the resolved executable; npm installs (`node …/cli.js`) and the "waiting" bell are not done (bell comes with the own terminal).
+
+## 2026-11-05 — Own terminal T1–T3 merged; approved exception for the PTY open lock
+- T1 `TerminalCore` target + import lint; T3 UTF-8 decoder and VT500 parser (125+ fixtures, bounded fuzz 4,000 inputs); T2 round A PTY spawn via own C target. SwiftTerm stays the default; the app does not use the new code yet.
+- **Approved exception (user):** one process-wide, data-free `pthread_mutex` around `posix_openpt` (macOS kernel race, errno -6), despite CLAUDE.md §3 "no global mutable state". Recorded in ADR 0031 D2.

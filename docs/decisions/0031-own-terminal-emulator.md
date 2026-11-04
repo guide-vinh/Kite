@@ -65,6 +65,8 @@ must be renumbered when it merges (STATE "HANDOFF 2026-11-03").
   point); each needs its own review. [lựa chọn thiết kế]
 
 ### D2. PTY and process layer (TerminalKit)
+
+> **Update 2026-11-05 (T2 round A, Supervisor):** spawn method decided — our own small C target `PTYSpawnSupport` (`kite_pty_spawn`: fork; child does setsid, TIOCSCTTY, dup2 0/1/2, closes other fds, resets signals, chdir, execve; errors via a close-on-exec pipe). `posix_spawn` with SETSID did not give the child a controlling terminal on macOS 27 (`tcgetpgrp` 0, Ctrl-C ignored). Concurrent `posix_openpt` calls can fail with a kernel-internal errno (-6); `kite_pty_open_master` serialises them behind one process-wide `pthread_mutex` and maps non-positive errno to `EAGAIN`. **Approved exception (user, 2026-11-05)** to CLAUDE.md §3 "no global mutable state": this one data-free mutex. SwiftTerm's `forkpty` is outside the lock, so while both engines exist T10 must retry once on EAGAIN; the risk ends at T20.
 - **Open the PTY with Darwin:** `posix_openpt(O_RDWR | O_NOCTTY | O_CLOEXEC)`, `grantpt`, `unlockpt`, `ptsname_r`. [yêu cầu]
 - **Spawn the child with `posix_spawn`**, not `fork` from Swift: after `fork` in a multithreaded process only
   async-signal-safe calls are allowed, and Swift code may allocate or retain. [lựa chọn thiết kế]

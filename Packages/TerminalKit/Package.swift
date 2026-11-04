@@ -20,10 +20,18 @@ let package = Package(
     targets: [
         .target(
             name: "TerminalKit",
-            dependencies: ["CoreKit", .product(name: "SwiftTerm", package: "SwiftTerm")],
+            dependencies: [
+                "CoreKit",
+                "TerminalCore",
+                "PTYSpawnSupport",
+                .product(name: "SwiftTerm", package: "SwiftTerm"),
+            ],
             swiftSettings: strictSettings
         ),
+        .target(name: "PTYSpawnSupport"),
         .testTarget(name: "TerminalKitTests", dependencies: ["TerminalKit", "CoreKit"], swiftSettings: strictSettings),
+        .target(name: "TerminalCore", swiftSettings: strictSettings),
+        .testTarget(name: "TerminalCoreTests", dependencies: ["TerminalCore"], swiftSettings: strictSettings),
     ],
     swiftLanguageModes: [.v6]
 )
