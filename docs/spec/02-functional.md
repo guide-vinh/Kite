@@ -232,6 +232,34 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Verification hint:** `AppEnvironmentIsolationTests.swift::eachProjectWindowGetsItsOwnWorkspaceAndLayout`;
   `WorkspaceRegistryTests.swift::closeSavesThatWindowsLayout`.
 
+### FR-LAY-07 · Tool windows: shown or hidden, editor full size
+- **Statement:** Files, Changes and Search (the sidebar's three segments, one column sharing one width) and the
+  Terminal (the bottom panel) shall be tool windows that can each be shown or hidden (`ToolWindowsViewModel`). With the
+  sidebar hidden there is no sidebar column and no divider, and the editor tab strip starts after the traffic lights;
+  with the terminal hidden there is no bottom panel and no divider. With every tool window hidden the editor takes the
+  whole content area under the main column's top row. Hiding never stores a pane size; showing again restores the
+  stored sidebar width and terminal height. A tab the user opens (⌘T, Open Terminal Here) shows a hidden terminal; the
+  panel's own first tab does not. Segment clicks, Reveal in File Tree and Find in Files show their tool window.
+- **Rationale:** Brief 25 round B items 1, 4, 5, 7 (IntelliJ tool windows).
+- **Acceptance:** As stated; hosted layout tests at the default and the minimum window size.
+- **Source:** `App/ViewModels/ToolWindowsViewModel.swift`, `App/Views/WorkspaceSplitView.swift`,
+  `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/WorkspaceView.swift`; ADR 0033.
+- **Verification hint:** `ToolWindowsLayoutTests.swift` (all); `MinimumWindowLayoutTests.swift::
+  tabStripAndBannersStayInsideTheWindowWithToolWindowsHidden`; `WorkspaceSplitCoordinatorVisibilityTests.swift` (all);
+  `ToolWindowsWorkspaceTests.swift::choosingASegmentShowsItsToolWindowWithoutAFocusRequest`,
+  `::findInFilesShowsAHiddenSearchToolWindowAndFocusesIt`, `::revealInFileTreeShowsTheHiddenFilesToolWindow`,
+  `::aTabTheUserOpensShowsAndFocusesTheHiddenTerminal`; render `k-toolwindows-hidden-{light,dark}.png`. Live: pending.
+
+### FR-LAY-08 · Persisted tool window state
+- **Statement:** Kite shall persist whether the sidebar is shown, which sidebar tool window it shows, and whether the
+  terminal is shown (`toolWindows.sidebarVisible`, `toolWindows.sidebarTab`, `toolWindows.terminalVisible`), written at
+  every change and read when a project window opens (app-wide, like the pane sizes of FR-LAY-06).
+- **Rationale:** Brief 25 round B item 4.
+- **Acceptance:** A new window reads the state the last change stored.
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/ToolWindowsViewModel.swift`.
+- **Verification hint:** `ToolWindowsViewModelTests.swift::shownStateIsStoredAndReadByTheNextWindow`. Real relaunch:
+  pending.
+
 ---
 
 ## TREE — File tree
@@ -1786,8 +1814,9 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` as two prese
 (`J`, the default) and **Kite classic** (`C`, the shortcuts before presets). The user picks one in Settings → Keymap
 (FR-KEY-10). The table is the spec of both presets (step 25, brief `docs/slp/briefs/25-keymap-search-everywhere.md`);
 "—" = unbound in that preset. Context: `G` global menu item, `E` handled only by the focused editor, `T` only by the
-focused file tree (`ShortcutContext`). Actions marked *(B)*, *(C)* get their menu item and behaviour in that round of
-step 25; until then they exist in the keymap and the Keymap tab only. The round-A2 actions are FR-EDIT-22 to 28.
+focused file tree (`ShortcutContext`). Actions marked *(C)* get their menu item and behaviour in that round of
+step 25; until then they exist in the keymap and the Keymap tab only. The round-A2 actions are FR-EDIT-22 to 28; the
+round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 
 | Action (`ShortcutAction`) | J | C | Ctx | Note |
 |---|---|---|---|---|
@@ -1809,10 +1838,10 @@ step 25; until then they exist in the keymap and the Keymap tab only. The round-
 | Find in Files (`findInFiles`) | ⇧⌘F | ⇧⌘F | G | FR-SEARCH-08 |
 | Find Action (`findAction`) *(C)* | ⇧⌘A | ⇧⌘P | G | C: VS Code command palette [design choice] |
 | Search Everywhere *(C)* | ⇧⇧ | ⇧⇧ | fixed | not a key equivalent (round C monitor) |
-| Project tool window (Files, `showFilesToolWindow`) *(B)* | ⌘1 | ⌘1 | G | C: Xcode navigator keys [design choice] |
-| Changes tool window (`showChangesToolWindow`, `showChangesToolWindowAlternate`) *(B)* | ⌘0, alt ⌘9 | ⌘2 | G | J: Commit ⌘0 / Git ⌘9 both open Changes; ⌘9 is a hidden alias |
-| Search tool window (`showSearchToolWindow`) *(B)* | ⌘3 | ⌘3 | G | IntelliJ Find tool window |
-| Terminal tool window (`showTerminalToolWindow`) *(B)* | ⌥F12 | ⌃` | G | C: VS Code [design choice] |
+| Project tool window (Files, `showFilesToolWindow`) | ⌘1 | ⌘1 | G | C: Xcode navigator keys [design choice]. FR-KEY-13 |
+| Changes tool window (`showChangesToolWindow`, `showChangesToolWindowAlternate`) | ⌘0, alt ⌘9 | ⌘2 | G | J: Commit ⌘0 / Git ⌘9 both open Changes; ⌘9 is a hidden alias (`ChangesToolWindowAlias`). FR-KEY-13 |
+| Search tool window (`showSearchToolWindow`) | ⌘3 | ⌘3 | G | IntelliJ Find tool window. FR-KEY-13 |
+| Terminal tool window (`showTerminalToolWindow`) | ⌥F12 | ⌃` | G | C: VS Code [design choice]. FR-KEY-13 |
 | Bigger / alt / Smaller / Actual Size (`codeFontBigger`, `codeFontBiggerAlternate`, `codeFontSmaller`, `codeFontActualSize`) | ⌃⇧= / — / ⌃⇧- / ⌃⇧0 | ⌘+ / ⌘= / ⌘- / ⌘0 | G | [requirement] J moves zoom off ⌘0 (Changes); IntelliJ zooms with ⌃⇧= / ⌃⇧-. FR-VIEW-01 |
 | Delete Line (`deleteLine`) | ⌘⌫ | — | E | C: ⌘⌫ keeps the system "delete to line start" in the editor [design choice]. FR-EDIT-26 |
 | Toggle Line Comment (`toggleLineComment`) | ⌘/ | ⌘/ | G | FR-EDIT-24 |
@@ -1958,7 +1987,8 @@ disjoint (FR-KEY-11).
   the keyboard layout). Menu keys typed with the terminal focused reach the menu, never the shell.
 - **Rationale:** Brief 25 round A1 items 2, 4, 9.
 - **Acceptance:** As stated.
-- **Source:** `App/Commands/*Commands.swift`, `CodeFontBiggerAlias.swift`, `MainMenuKeymapRefresher.swift`,
+- **Source:** `App/Commands/*Commands.swift`, `HiddenMenuAlias.swift`, `CodeFontBiggerAlias.swift`,
+  `ChangesToolWindowAlias.swift`, `MainMenuKeymapRefresher.swift`,
   `EditorTabKeyCommands.swift`, `EditorLineKeyCommands.swift`, `EditorLineCommands.swift`; `App/Models/FileTreeKeyAction.swift`; `App/Shortcuts/KeymapEnvironmentModifier.swift`.
 - **Verification hint:** `KeymapMenuLiveTests.swift::switchingThePresetChangesTheRealMenuKeys`,
   `::keyPressUsesTheNewPresetAtOnce`; `MainMenuKeymapRefresherTests.swift` (both); `ViewMenuTests.swift` (all);
@@ -1966,8 +1996,39 @@ disjoint (FR-KEY-11).
   `::shiftedEditorKeyCommandsMatchTheirRealKeyEvents`, `::shiftF6IsTheTreeRenameKey`,
   `::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes`; `TerminalMenuKeyEquivalentTests.swift`,
   `TerminalZoomKeyEquivalentTests.swift`; `KeymapMenuLiveTests+EditorActions.swift` (⌘E and the round-A2 Edit items in
-  both presets). Not verified: ⌥F12 as a menu item (its item lands in round B); a key delivered by AppKit to the terminal when no menu item takes it (the test host is never the active app);
-  any key typed live.
+  both presets); `KeymapMenuLiveTests+ToolWindows.swift` (the tool window keys, ⌥F12 as a real menu item, round B).
+  Not verified: a key delivered by AppKit to the terminal when no menu item takes it (the test host is never the
+  active app); any key typed live.
+
+### FR-KEY-13 · Tool window keys: show and focus, focus, hide
+- **Statement:** View → Tool Windows shall list Files, Changes, Search and Terminal with the current preset's keys
+  (J ⌘1 / ⌘0 (+ hidden ⌘9 alias) / ⌘3 / ⌥F12; C ⌘1 / ⌘2 / ⌘3 / ⌃`) and a check mark while shown; the items act on the
+  key project window and are disabled otherwise. The key of a hidden tool window shows and focuses it (tree, Changes
+  list, Search query field, active terminal); of a shown but unfocused one only focuses it; of the focused one hides
+  it and focuses the editor. Find in Files (⇧⌘F) always shows Search with its query focused. The keys are menu key
+  equivalents, so the terminal never receives them.
+- **Rationale:** Brief 25 round B items 2, 6, 7.
+- **Acceptance:** As stated.
+- **Source:** `App/Commands/ToolWindowCommands.swift`, `ChangesToolWindowAlias.swift`, `HiddenMenuAlias.swift`,
+  `App/ViewModels/ToolWindowsViewModel.swift`; ADR 0033.
+- **Verification hint:** `ToolWindowsViewModelTests.swift` (toggle cases); `ToolWindowsFocusTests.swift` (all);
+  `KeymapMenuLiveTests+ToolWindows.swift` (all: keys live in both presets, ⌥F12 / ⌃` through `NSApp.sendEvent` with a
+  terminal first responder, 8 × ⌘9); `ChangesToolWindowAliasTests.swift` (all);
+  `KeymapMenuLiveTests.swift::noTwoMenuItemsShareAKeyEquivalent`. Live keys: pending.
+
+### FR-KEY-14 · Esc returns to the editor
+- **Statement:** Esc in Files, Changes or Search (tree, list, query field) shall give the editor keyboard focus,
+  unless an input method is composing text (Esc then cancels the composition). With no editor tab open Esc does
+  nothing. In the Terminal Esc goes to the shell (vim, Claude Code); the terminal is left with its tool window key.
+  Rename fields and sheets keep their own Esc.
+- **Rationale:** Brief 25 round B item 3 (IntelliJ's default).
+- **Acceptance:** As stated.
+- **Source:** `App/Views/ToolWindowFocusModifier.swift`, `App/Models/TextInputComposition.swift`.
+- **Verification hint:** `ToolWindowsFocusTests.swift::escapeInTheTreeReturnsFocusToTheEditor`,
+  `::changesKeyFocusesTheListAndEscapeReturnsToTheEditor`, `::searchKeyFocusesTheQueryFieldAndEscapeReturnsToTheEditor`,
+  `::hidingTheFocusedTerminalWithoutAnEditorLeavesNoFocusInIt`; `TextInputCompositionTests.swift` (both);
+  `ToolWindowsViewModelTests.swift::escapeFocusesTheEditorAndIsUnusedWithoutAnEditorTab`. Esc during a real IME
+  composition: pending (live).
 
 ---
 

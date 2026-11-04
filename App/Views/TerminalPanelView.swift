@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// The workspace's bottom panel: the fallback notice (if any) above the terminal tab strip, over the selected
@@ -6,10 +7,16 @@ import SwiftUI
 /// Every tab's content stays in a `ZStack` while the tab exists; only the selected one is visible. Session views are
 /// therefore never recreated when switching tabs (they are owned by the sessions anyway), nor when the theme, the
 /// appearance or the font changes (the view model re-applies those to the open sessions).
+///
+/// The Terminal tool window's key focuses the selected tab's terminal view (`focusRequest`, `takeFocusRequest`).
 struct TerminalPanelView: View {
     let viewModel: TerminalTabsViewModel
     /// The workspace's branch, shown at the end of the tab strip; `nil` hides it.
     let branch: BranchAccessory?
+    /// Grows with each focus request of the Terminal tool window (`ToolWindowsViewModel.focusRequest(for:)`).
+    var focusRequest = 0
+    /// `true` once per new focus request (`ToolWindowsViewModel.takeFocusRequest(for:)`).
+    var takeFocusRequest: @MainActor () -> Bool = { false }
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -33,6 +40,19 @@ struct TerminalPanelView: View {
         .task {
             await viewModel.activate()
         }
+        .task(id: focusRequest) {
+            if takeFocusRequest() {
+                focusSelectedTab()
+            }
+        }
+    }
+
+    /// Makes the selected tab's terminal view the window's first responder (nothing without a tab or a window).
+    private func focusSelectedTab() {
+        guard let view = viewModel.selectedTab?.hostedView, let window = view.window else {
+            return
+        }
+        window.makeFirstResponder(view)
     }
 
     @ViewBuilder private var content: some View {

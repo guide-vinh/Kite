@@ -1,11 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// The workspace of an open project: sidebar | main area over bottom panel. The main column starts at the window's
-/// top edge with its top row, as high as the traffic-light row and level with the sidebar's title row: the editor tab
-/// strip while tabs are open (its empty space drags the window), otherwise an empty window-drag strip. The error banner
-/// and the main area (`WorkspaceMainView`) follow directly under it; the main area gets only the height left and clips
-/// taller content at its bottom, so the top row and the banners stay in the window at its minimum size.
+/// The workspace of an open project: sidebar | main area over bottom panel, each tool window shown or hidden by
+/// `ToolWindowsViewModel` (with the sidebar hidden the main column takes the window's full width and the tab strip
+/// starts after the traffic lights; with the terminal hidden the main area takes the full height). The main column
+/// starts at the window's top edge with its top row, as high as the traffic-light row and level with the sidebar's
+/// title row: the editor tab strip while tabs are open (its empty space drags the window), otherwise an empty
+/// window-drag strip. The error banner and the main area (`WorkspaceMainView`) follow directly under it; the main area
+/// gets only the height left and clips taller content at its bottom, so the top row and the banners stay in the
+/// window at its minimum size.
 ///
 /// The top row is drawn above the content below it (`zIndex`): that content's backgrounds (`.background(_:)` ignores
 /// safe-area edges by default) reach up into the title-bar row, and as later stack children they would otherwise sit
@@ -17,8 +20,12 @@ struct WorkspaceView<Banner: View>: View {
     @Environment(\.titlebarGeometry) private var titlebarGeometry
 
     var body: some View {
-        WorkspaceSplitView(layout: viewModel.layout) {
-            SidebarView(viewModel: viewModel)
+        WorkspaceSplitView(layout: viewModel.layout, toolWindows: viewModel.toolWindows) {
+            if viewModel.toolWindows.isSidebarVisible {
+                SidebarView(viewModel: viewModel)
+            } else {
+                Color.clear // Hidden: no list keeps keyboard focus in the collapsed column.
+            }
         } main: {
             VStack(spacing: 0) {
                 topRow
@@ -36,7 +43,13 @@ struct WorkspaceView<Banner: View>: View {
             }
             .ignoresSafeArea(edges: .top)
         } bottom: {
-            TerminalPanelView(viewModel: viewModel.terminal, branch: viewModel.branchAccessory)
+            TerminalPanelView(
+                viewModel: viewModel.terminal, branch: viewModel.branchAccessory,
+                focusRequest: viewModel.toolWindows.focusRequest(for: .terminal),
+                takeFocusRequest: { [toolWindows = viewModel.toolWindows] in
+                    toolWindows.takeFocusRequest(for: .terminal)
+                }
+            )
         }
         .focusedSceneValue(\.terminalTabs, viewModel.terminal)
         .task {
@@ -57,7 +70,12 @@ struct WorkspaceView<Banner: View>: View {
             WindowDragStrip()
                 .frame(height: titlebarGeometry.rowHeight)
         } else {
-            EditorTabBarView(viewModel: viewModel, height: titlebarGeometry.rowHeight)
+            EditorTabBarView(viewModel: viewModel, height: titlebarGeometry.rowHeight, leadingInset: topRowInset)
         }
+    }
+
+    /// The traffic lights' width while the sidebar (whose top row holds them otherwise) is hidden.
+    private var topRowInset: CGFloat {
+        viewModel.toolWindows.isSidebarVisible ? 0 : titlebarGeometry.leadingInset
     }
 }

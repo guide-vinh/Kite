@@ -76,8 +76,6 @@ final class FindInFilesViewModel {
     private(set) var patternError: String?
     /// The query of the shown results (`nil` before the first search or after clearing).
     private(set) var searchedQuery: ContentSearchQuery?
-    /// Bumped by ⇧⌘F: the view focuses the query field.
-    private(set) var focusRequest = 0
 
     @ObservationIgnored let projectRoot: URL
     /// Matching lines kept per search (`Limits.findInFilesResultLimit`; "Showing first N results" beyond it).
@@ -134,11 +132,6 @@ final class FindInFilesViewModel {
             includeIgnored: !scope.respectsGitignore,
             includeHidden: scope.includeHidden
         )
-    }
-
-    /// ⇧⌘F: the view focuses the query field.
-    func requestFocus() {
-        focusRequest += 1
     }
 
     /// The tree's toggles changed: a shown search runs again with them.

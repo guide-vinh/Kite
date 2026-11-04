@@ -51,15 +51,16 @@ enum ShortcutAction: CaseIterable, Sendable {
     case findInFiles
     /// Find Action: Search Everywhere on its Actions tab (menu item and behaviour: round C).
     case findAction
-    /// The Project (Files) tool window (menu item and behaviour: round B).
+    /// View > Tool Windows > Files (`ToolWindowCommands`): shows and focuses the file tree, or hides it when focused.
     case showFilesToolWindow
-    /// The Changes tool window (menu item and behaviour: round B).
+    /// View > Tool Windows > Changes (`ToolWindowCommands`): shows and focuses the Changes list, or hides it.
     case showChangesToolWindow
-    /// The second Changes key (⌘9, IntelliJ's Git tool window): a hidden alias item (round B).
+    /// The second Changes key (⌘9, IntelliJ's Git tool window): a hidden AppKit item next to Changes
+    /// (`ChangesToolWindowAlias`).
     case showChangesToolWindowAlternate
-    /// The Search tool window (menu item and behaviour: round B).
+    /// View > Tool Windows > Search (`ToolWindowCommands`): shows Find in Files and focuses its query, or hides it.
     case showSearchToolWindow
-    /// The Terminal tool window (menu item and behaviour: round B).
+    /// View > Tool Windows > Terminal (`ToolWindowCommands`): shows and focuses the terminal panel, or hides it.
     case showTerminalToolWindow
     /// View > Bigger (`ViewCommands`): the editor and terminal code fonts one step larger.
     case codeFontBigger

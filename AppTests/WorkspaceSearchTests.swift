@@ -199,9 +199,9 @@ struct WorkspaceSearchTests {
 
     @Test func findInFilesCommandShowsTheSearchSegmentAndRequestsFocus() {
         let workspace = WorkspaceFixture().makeWorkspace(project: root)
-        let before = workspace.findInFiles.focusRequest
+        let before = workspace.toolWindows.focusRequest(for: .search)
         workspace.showFindInFiles()
         #expect(workspace.sidebarTab == .search)
-        #expect(workspace.findInFiles.focusRequest == before + 1)
+        #expect(workspace.toolWindows.focusRequest(for: .search) == before + 1)
     }
 }

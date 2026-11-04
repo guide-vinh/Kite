@@ -49,21 +49,40 @@ enum MainMenuProbe {
             }
         }
         let pending = try #require(current()?.menu, "no item for \(shortcut.displayText())")
-        pending.delegate?.menuNeedsUpdate?(pending)
+        update(pending)
         let item = try #require(current(), "no item for \(shortcut.displayText()) after the update")
-        let menu = try #require(item.menu)
-        menu.delegate?.menuNeedsUpdate?(menu)
+        try update(#require(item.menu))
         try #require(current() === item, "a second update replaced the item again: an update is still pending")
         return item
     }
 
+    /// Sends `menuNeedsUpdate` to `menu`'s top-level menu first, then down to `menu` (a submenu such as View > Tool
+    /// Windows is rebuilt when its parent menu updates, as AppKit's key search does with every menu on the way).
+    private static func update(_ menu: NSMenu) {
+        var chain: [NSMenu] = []
+        var current: NSMenu? = menu
+        while let candidate = current, candidate !== NSApp.mainMenu {
+            chain.insert(candidate, at: 0)
+            current = candidate.supermenu
+        }
+        for menu in chain {
+            menu.delegate?.menuNeedsUpdate?(menu)
+        }
+    }
+
     /// The hidden ⌘= alias item the app delegate installed (`CodeFontBiggerAlias`), once it is in the main menu.
     static func biggerAliasItem() async throws -> NSMenuItem {
+        try await aliasItem(CodeFontBiggerAlias.identifier)
+    }
+
+    /// The hidden alias item with `identifier` the app delegate installed (`HiddenMenuAlias`), once it is in the
+    /// main menu.
+    static func aliasItem(_ identifier: NSUserInterfaceItemIdentifier) async throws -> NSMenuItem {
         let installed = await waitUntil {
-            NSApp.mainMenu.map { items(in: $0).contains { $0.identifier == CodeFontBiggerAlias.identifier } } ?? false
+            NSApp.mainMenu.map { items(in: $0).contains { $0.identifier == identifier } } ?? false
         }
-        try #require(installed, "the app delegate has not installed the Bigger alias")
-        return try #require(try await allItems().first { $0.identifier == CodeFontBiggerAlias.identifier })
+        try #require(installed, "the app delegate has not installed the alias \(identifier.rawValue)")
+        return try #require(try await allItems().first { $0.identifier == identifier })
     }
 
     /// The hosted app's own keymap settings (the one `AppEnvironment` instance), reached through the alias item's

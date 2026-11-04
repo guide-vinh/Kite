@@ -18,10 +18,9 @@ extension WorkspaceViewModel {
         return services.search.folderSearch
     }
 
-    /// ⇧⌘F: shows the Search segment and focuses its query field.
+    /// ⇧⌘F: shows the Search tool window and focuses its query field (even when it already has focus: no toggle).
     func showFindInFiles() {
-        sidebarTab = .search
-        findInFiles.requestFocus()
+        toolWindows.showAndFocus(.search)
     }
 
     /// Called after the tree's first listing (`start()`): installs the index once git is known (its `ls-files`

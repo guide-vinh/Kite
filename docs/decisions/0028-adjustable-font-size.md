@@ -29,7 +29,8 @@
   reinstall (step 25 fix round A1-2: 5–6 of 8 ⌘= presses reached it). So the app delegate also observes
   `NSMenu.didAddItemNotification` synchronously: when SwiftUI inserts Bigger into a main-menu menu without the alias,
   the alias is appended to that menu at once, before AppKit compares its keys. Proven by hosted tests that send ⌘=
-  key events through `NSApp.mainMenu.performKeyEquivalent` and, 8 in a row, through `NSApp.sendEvent`.
+  key events through `NSApp.mainMenu.performKeyEquivalent` and, 8 in a row, through `NSApp.sendEvent`. Since step 25
+  round B the mechanism is the base class `HiddenMenuAlias` (ADR 0033), shared with the Changes tool window's ⌘9.
 - **Terminal pty size.** SwiftTerm's font setter already re-measures and calls `resize(cols:rows:)` →
   `sizeChanged` → `LocalProcessTerminalView` sets `TIOCSWINSZ`; kept as is and proven with `TIOCGWINSZ` on a real pty.
 - **Editor top line.** `EditorController` records the line at the top of the viewport (and the offset into it) before

@@ -18,6 +18,8 @@ struct FileTreeView: View {
     let selection: Binding<URL?>
     let icons: FileIconStore
     let actions: FileTreeActionsViewModel
+    /// The Files tool window's focus: its key focuses the list, Esc returns to the editor.
+    let focus: ToolWindowFocus
     /// A double click on a file row: open it in a permanent editor tab (a single click selects = preview tab).
     let onOpenPermanently: (URL) -> Void
 
@@ -77,6 +79,7 @@ struct FileTreeView: View {
             return .handled
         }
         .focused($isListFocused)
+        .toolWindowFocus(focus, isFocused: $isListFocused)
         .focusedValue(\.fileTreeActions, isListFocused ? actions : nil)
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)

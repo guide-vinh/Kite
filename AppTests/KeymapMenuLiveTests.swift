@@ -5,7 +5,8 @@ import Testing
 /// The hosted app's real main menu follows the keymap preset live: switching the app's one `KeymapSettingsViewModel`
 /// changes the key equivalents SwiftUI and the ⌘= alias give the items, a key press uses the new keys at once, and in
 /// each preset no two menu items share a key equivalent. Serialized: these tests switch the hosted app's preset and
-/// put it back (the round A2 editor actions' tests are in `KeymapMenuLiveTests+EditorActions`, same suite).
+/// put it back (the round A2 editor actions' tests are in `KeymapMenuLiveTests+EditorActions`, round B's tool windows
+/// in `KeymapMenuLiveTests+ToolWindows`, same suite).
 @MainActor
 @Suite(.serialized)
 struct KeymapMenuLiveTests {
@@ -150,11 +151,12 @@ struct KeymapMenuLiveTests {
         #expect(try await switchTo(original))
     }
 
-    /// ⌘= presses in `everyClassicCommandEqualsPressRunsTheAlias` (the A1-1 measurement used 8).
-    private static let aliasPressCount = 8
+    /// Alias key presses in `everyClassicCommandEqualsPressRunsTheAlias` and the ⌘9 test (the A1-1 measurement used
+    /// 8).
+    static let aliasPressCount = 8
 
     /// Lets the main queue run what it has queued once (no timed wait, no condition polled).
-    private static func oneMainQueueTurn() async {
+    static func oneMainQueueTurn() async {
         await withCheckedContinuation { continuation in
             DispatchQueue.main.async { continuation.resume() }
         }

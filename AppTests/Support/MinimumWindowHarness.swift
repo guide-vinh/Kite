@@ -25,8 +25,14 @@ struct MinimumWindowHarness {
     let workspace: WorkspaceViewModel
     let window: NSWindow
 
-    /// `bottomPanelHeight` is stored before the project opens (`nil`: nothing stored, the default height).
-    static func make(textSize: SidebarTextSize, bottomPanelHeight: Double?) async throws -> MinimumWindowHarness {
+    /// `bottomPanelHeight` is stored before the project opens (`nil`: nothing stored, the default height), and so are
+    /// the sidebar's and the terminal's shown state (tool windows).
+    static func make(
+        textSize: SidebarTextSize,
+        bottomPanelHeight: Double?,
+        sidebarVisible: Bool = true,
+        terminalVisible: Bool = true
+    ) async throws -> MinimumWindowHarness {
         let size = Int64(EditorSnapshotSample.swiftSource.utf8.count)
         let project = SnapshotProject(
             gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
@@ -35,6 +41,8 @@ struct MinimumWindowHarness {
         if let bottomPanelHeight {
             project.fixture.store.set(bottomPanelHeight, for: AppSettings.bottomPanelHeight) // Read at open.
         }
+        project.fixture.store.set(sidebarVisible, for: AppSettings.sidebarVisible)
+        project.fixture.store.set(terminalVisible, for: AppSettings.terminalVisible)
         let workspace = try #require(await project.open())
         let content = ProjectWindowContent(viewModel: workspace)
             .environment(\.sidebarTypography, SidebarTypography.tokens(for: textSize))

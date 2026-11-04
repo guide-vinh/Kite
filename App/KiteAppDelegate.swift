@@ -1,18 +1,18 @@
 import AppKit
 
 /// The app delegate SwiftUI creates (`NSApplicationDelegateAdaptor`): asks before quitting with unsaved changes,
-/// keeps the hidden View > Bigger alias item in the main menu (`CodeFontBiggerAlias`) and refreshes the main menu
-/// when the keymap preset changes (`MainMenuKeymapRefresher`). `KiteApp` hands it the termination guard, the alias
-/// and the refresher of its composition root once a window appears.
+/// keeps the hidden alias items (the second keys of View > Bigger and of the Changes tool window, `HiddenMenuAlias`)
+/// in the main menu and refreshes the main menu when the keymap preset changes (`MainMenuKeymapRefresher`). `KiteApp`
+/// hands it the termination guard, the aliases and the refresher of its composition root once a window appears.
 @MainActor
 final class KiteAppDelegate: NSObject, NSApplicationDelegate {
     /// `nil` until the first window started; without it nothing can be dirty, so the app quits at once.
     var terminationGuard: TerminationGuard?
-    /// `nil` until the first window started; installed into the main menu as soon as it is set, and again whenever
-    /// a menu changes (SwiftUI rebuilding the View menu drops it).
-    var codeFontBiggerAlias: CodeFontBiggerAlias? {
+    /// Empty until the first window started; installed into the main menu as soon as they are set, and again whenever
+    /// a menu changes (SwiftUI rebuilding a menu drops them).
+    var menuAliases: [HiddenMenuAlias] = [] {
         didSet {
-            codeFontBiggerAlias?.install(in: NSApp.mainMenu)
+            installAliases(in: NSApp.mainMenu)
             observeMenuChanges()
         }
     }
@@ -34,16 +34,23 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// After every event: puts the alias back if SwiftUI rebuilt the View menu (a no-op while it is in place).
+    /// After every event: puts the aliases back if SwiftUI rebuilt a menu (a no-op while they are in place).
     func applicationDidUpdate(_: Notification) {
-        codeFontBiggerAlias?.install(in: NSApp.mainMenu)
+        installAliases(in: NSApp.mainMenu)
+    }
+
+    /// Puts every alias after its primary item in `menu` (the main menu).
+    func installAliases(in menu: NSMenu?) {
+        for alias in menuAliases {
+            alias.install(in: menu)
+        }
     }
 
     /// A rebuild can also happen without a following event (a keymap refresh while the app is in the background),
     /// so any item added to, removed from or changed in a menu schedules one reinstall (coalesced; a no-op while the
-    /// alias is in place, so its own insertion does not loop).
+    /// aliases are in place, so their own insertion does not loop).
     private func observeMenuChanges() {
-        guard menuObservers.isEmpty else {
+        guard menuObservers.isEmpty, !menuAliases.isEmpty else {
             return
         }
         observeAddedItemsSynchronously()
@@ -57,10 +64,10 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// SwiftUI rebuilds the View menu during a key-equivalent search and drops the alias; a reinstall after the event
-    /// is too late for that key press. So every added item is offered to the alias at once, on the posting (main)
-    /// thread: a selector observer runs synchronously inside `insertItem`, so when SwiftUI adds Bigger the alias
-    /// follows it before AppKit compares the menu's key equivalents.
+    /// SwiftUI rebuilds a menu during a key-equivalent search and drops the aliases; a reinstall after the event is too
+    /// late for that key press. So every added item is offered to each alias at once, on the posting (main) thread: a
+    /// selector observer runs synchronously inside `insertItem`, so when SwiftUI adds a primary item its alias follows
+    /// it before AppKit compares the menu's key equivalents.
     private func observeAddedItemsSynchronously() {
         NotificationCenter.default.addObserver(
             self, selector: #selector(menuDidAddItem(_:)), name: NSMenu.didAddItemNotification, object: nil
@@ -73,7 +80,9 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         else {
             return
         }
-        codeFontBiggerAlias?.menu(menu, didAddItemAt: index, mainMenu: NSApp.mainMenu)
+        for alias in menuAliases {
+            alias.menu(menu, didAddItemAt: index, mainMenu: NSApp.mainMenu)
+        }
     }
 
     private func scheduleAliasReinstall() {
@@ -83,7 +92,7 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         isReinstallScheduled = true
         Task { @MainActor [weak self] in
             self?.isReinstallScheduled = false
-            self?.codeFontBiggerAlias?.install(in: NSApp.mainMenu)
+            self?.installAliases(in: NSApp.mainMenu)
         }
     }
 }

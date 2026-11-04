@@ -33,7 +33,8 @@ final class WorkspaceViewModel {
     let goToLine = GoToLineViewModel()
     /// Find in Files (⇧⌘F), the sidebar's Search segment.
     let findInFiles: FindInFilesViewModel
-    var sidebarTab: SidebarTab = .files
+    /// The Files, Changes, Search and Terminal tool windows: shown / hidden, focus, their keys.
+    let toolWindows: ToolWindowsViewModel
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
     private(set) var selection: URL?
 
@@ -79,6 +80,7 @@ final class WorkspaceViewModel {
             logger: services.logger
         )
         icons = FileIconStore(provider: services.fileIcons)
+        toolWindows = ToolWindowsViewModel(store: services.settings)
         actions = FileTreeActionsViewModel(
             projectRoot: project.url, tree: tree, terminal: terminal,
             services: services.fileActions, errors: errors, logger: services.logger
@@ -87,6 +89,7 @@ final class WorkspaceViewModel {
         connectEditorTabs()
         connectSearch()
         connectEditorActions()
+        connectToolWindows()
     }
 
     var projectName: String {

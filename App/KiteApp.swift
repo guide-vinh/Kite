@@ -29,6 +29,7 @@ struct KiteApp: App {
             SearchCommands(keymap: keymap)
             EditorLineCommands(keymap: keymap)
             ViewCommands(keymap: keymap, appearance: environment.appearanceSettings)
+            ToolWindowCommands(keymap: keymap)
         }
 
         WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self) { $url in
@@ -56,22 +57,24 @@ struct KiteApp: App {
     }
 
     /// Every window records the first-window launch time (recorded once) and resolves the login-shell environment
-    /// (single-flight: the shell runs once per app run). The app delegate gets the termination guard, the View > Bigger
-    /// alias and the keymap menu refresher once.
+    /// (single-flight: the shell runs once per app run). The app delegate gets the termination guard, the hidden alias
+    /// items (View > Bigger's ⌘=, the Changes tool window's ⌘9) and the keymap menu refresher once.
     private func startEnvironment() async {
         environment.launchTimer.recordFirstWindow()
         appDelegate.terminationGuard = environment.terminationGuard
-        if appDelegate.codeFontBiggerAlias == nil {
-            appDelegate.codeFontBiggerAlias = CodeFontBiggerAlias(
-                appearance: environment.appearanceSettings, keymapSettings: environment.keymapSettings
-            )
+        if appDelegate.menuAliases.isEmpty {
+            let keymapSettings = environment.keymapSettings
+            appDelegate.menuAliases = [
+                CodeFontBiggerAlias(appearance: environment.appearanceSettings, keymapSettings: keymapSettings),
+                ChangesToolWindowAlias(keymapSettings: keymapSettings, mainMenu: { NSApp.mainMenu }),
+            ]
         }
         if appDelegate.keymapMenuRefresher == nil {
             let delegate = appDelegate
             appDelegate.keymapMenuRefresher = MainMenuKeymapRefresher(
                 keymapSettings: environment.keymapSettings,
                 mainMenu: { NSApp.mainMenu },
-                didRefresh: { [weak delegate] menu in delegate?.codeFontBiggerAlias?.install(in: menu) }
+                didRefresh: { [weak delegate] menu in delegate?.installAliases(in: menu) }
             )
         }
         await environment.start()

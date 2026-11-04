@@ -22,6 +22,13 @@ enum AppSettings {
         name: "layout.bottomPanelHeight",
         defaultValue: Layout.bottomPanelDefaultHeight
     )
+    /// Whether the sidebar column (the Files, Changes and Search tool windows) is shown. Read when a window opens,
+    /// written on every show / hide (`ToolWindowsViewModel`).
+    static let sidebarVisible = SettingsKey<Bool>(name: "toolWindows.sidebarVisible", defaultValue: true)
+    /// The sidebar tool window shown in the sidebar column (its segment).
+    static let sidebarToolWindow = SettingsKey<SidebarTab>(name: "toolWindows.sidebarTab", defaultValue: .files)
+    /// Whether the Terminal tool window (the bottom panel) is shown.
+    static let terminalVisible = SettingsKey<Bool>(name: "toolWindows.terminalVisible", defaultValue: true)
     /// Whether the file tree shows hidden files.
     static let showHiddenFiles = SettingsKey<Bool>(name: "fileTree.showHiddenFiles", defaultValue: false)
     /// Whether the file tree hides files ignored by `.gitignore`.
