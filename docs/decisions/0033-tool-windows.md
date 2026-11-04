@@ -1,6 +1,7 @@
 # 0033 — Tool windows: Files, Changes, Search and Terminal, shown, hidden and focused by their keys
 - **Status:** Accepted (pending Supervisor review of step 25 round B)
 - **Date:** 2026-11-04
+- **Revised:** 2026-11-05, step 25 round C2: Search is no tool window any more (see "Revision: Search becomes a popup").
 
 ## Context
 - Phase 2 asks for IntelliJ-style tool windows (`../DECISIONS.md`, 2026-11-02 "Resume: Phase 2 scope chosen by the
@@ -41,6 +42,20 @@
 - **New terminal tab shows the terminal.** A tab the user opens (⌘T, Open Terminal Here) shows and focuses a hidden
   terminal; the first tab the panel opens by itself does not.
 
+## Revision: Search becomes a popup (step 25 round C2, 2026-11-05)
+- The user asked for search in its own popup. Find in Files is now the Find in Files popup (ADR 0034); the sidebar has
+  two segments, Files and Changes. `ToolWindow` is `files`, `changes`, `terminal`; `SidebarTab` is `files`, `changes`.
+  A `toolWindows.sidebarTab` of "search" stored by an earlier version cannot be decoded and reads as the key's
+  default, Files.
+- The `showSearchToolWindow` action keeps its key (⌘3 in both presets, no preset table changed). Its View → Tool
+  Windows entry stays in that submenu as a **plain item without a check mark** that opens the popup, like Edit → Find
+  in Files… (⇧⌘F). [design choice] It stays there rather than moving under Find because that is where IntelliJ lists
+  its ⌘3 Find tool window, so JetBrains users find the key where they look; and a second Find in Files item under Edit
+  would show the same title twice.
+- Esc in the popup does not focus the editor: it closes the popup and gives the keyboard back to the view that had it
+  (which may be the terminal). Files and Changes keep the Esc rule above. The text "Files, Changes and Search" above
+  reads "Files and Changes" since this revision.
+
 ## Alternatives considered
 - **Hide the sidebar by removing the `NavigationSplitView`.** Rebuilds the main column (editor, terminal hosts) on
   every toggle. Rejected.
@@ -50,6 +65,7 @@
 - **Esc in the terminal returns to the editor.** Breaks vim and Claude Code. Rejected (IntelliJ's default too).
 
 ## Consequences
-- Every new sidebar panel must be a `ToolWindow` case with a keymap action in both presets.
+- Every new sidebar panel must be a `ToolWindow` case with a keymap action in both presets. A keymap action may open
+  something that is not a tool window (⌘3 since round C2); its Tool Windows item then has no check mark.
 - The `HiddenMenuAlias` observer runs for every item SwiftUI adds anywhere in the main menu, now for two aliases.
 - Not verified live: real key presses, Esc during a real IME composition, macOS 14, VoiceOver of the hidden column.

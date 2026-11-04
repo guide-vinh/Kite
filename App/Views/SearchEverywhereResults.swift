@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Search Everywhere's rows: at most `Layout.quickOpenVisibleRows` rows high, scrolled to the selection; in the All tab
-/// each kind (files, actions, settings) under its header. A click runs a row.
+/// each kind (files, actions, settings) under its header, then the "Find in Files: <query>" row. A click runs a row.
 struct SearchEverywhereResults: View {
     let viewModel: SearchEverywhereViewModel
     let icons: FileIconStore
@@ -18,12 +18,15 @@ struct SearchEverywhereResults: View {
                             header(section.kind)
                         }
                         ForEach(section.items) { item in
-                            row(item, isSelected: item.id == selectedID)
-                                .id(item.id)
-                                .onTapGesture {
-                                    viewModel.confirm(item)
-                                }
+                            tappableRow(item, selectedID: selectedID)
                         }
+                    }
+                    if let textSearch = viewModel.textSearchItem {
+                        if !sections.isEmpty {
+                            Divider()
+                                .padding(.vertical, Layout.spacingXSmall)
+                        }
+                        tappableRow(textSearch, selectedID: selectedID)
                     }
                 }
                 .padding(.vertical, Layout.spacingXSmall)
@@ -48,6 +51,14 @@ struct SearchEverywhereResults: View {
             .accessibilityAddTraits(.isHeader)
     }
 
+    private func tappableRow(_ item: SearchEverywhereItem, selectedID: String?) -> some View {
+        row(item, isSelected: item.id == selectedID)
+            .id(item.id)
+            .onTapGesture {
+                viewModel.confirm(item)
+            }
+    }
+
     @ViewBuilder
     private func row(_ item: SearchEverywhereItem, isSelected: Bool) -> some View {
         switch item {
@@ -63,6 +74,11 @@ struct SearchEverywhereResults: View {
             SearchEverywhereRowView(
                 symbol: SymbolName.searchEverywhereSetting, title: title, highlights: highlights,
                 detail: tabTitle, shortcut: nil, isEnabled: true, isSelected: isSelected
+            )
+        case let .findInFiles(query):
+            SearchEverywhereRowView(
+                symbol: SymbolName.searchEverywhereFindInFiles, title: SearchText.findInFilesRow(query: query),
+                highlights: [], detail: "", shortcut: nil, isEnabled: true, isSelected: isSelected
             )
         }
     }

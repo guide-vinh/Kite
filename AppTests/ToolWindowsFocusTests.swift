@@ -1,12 +1,13 @@
 import AppKit
 @testable import Kite
+import SwiftUI
 import Testing
 
-/// Keyboard focus of the tool windows in the real project window (fakes only): the tree, the Changes list, the
-/// Search field and the terminal report focus; a tool window's key focuses it, hides it when it has focus (the
-/// editor gets focus), and Esc in the tree returns to the editor. Focus is moved with `makeFirstResponder` and keys
-/// go through the window (`NSWindow.sendEvent`): the hosted test app is never the active app, so `NSApp.sendEvent`
-/// cannot reach a key window here.
+/// Keyboard focus of the tool windows in the real project window (fakes only): the tree, the Changes list and the
+/// terminal report focus; the Find in Files popup gives the keyboard back on Esc; a tool window's key focuses it, hides
+/// it when it has focus (the editor gets focus), and Esc in the tree returns to the editor. Focus is moved with
+/// `makeFirstResponder` and keys go through the window (`NSWindow.sendEvent`): the hosted test app is never the active
+/// app, so `NSApp.sendEvent` cannot reach a key window here.
 @MainActor
 struct ToolWindowsFocusTests {
     /// `kVK_Escape` of `HIToolbox/Events.h`.
@@ -92,15 +93,28 @@ struct ToolWindowsFocusTests {
         await harness.close()
     }
 
-    @Test func searchKeyFocusesTheQueryFieldAndEscapeReturnsToTheEditor() async throws {
+    /// Search is a popup since step 25 round C2: Find in Files (⇧⌘F, and ⌘3's item) opens it over the window with its
+    /// query field focused; a real Escape key-down closes it and gives the keyboard back to the view that had it —
+    /// the editor, or the terminal (not the editor: Esc restores, it does not move focus to the editor).
+    @Test(arguments: [false, true])
+    func findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus(fromTerminal: Bool) async throws {
         let harness = try await make()
-        harness.workspace.toggleToolWindow(.search)
-        #expect(harness.workspace.sidebarTab == .search)
-        #expect(await Poll.until { harness.workspace.toolWindows.focusedToolWindow == .search }, "query focused")
-        let fieldEditor = try #require(harness.window.firstResponder as? NSTextView)
-        #expect(fieldEditor.isFieldEditor)
-        try harness.window.sendEvent(escape(in: harness.window))
-        #expect(await Poll.until { firstResponderIsEditor(harness) }, "Esc focuses the editor")
+        let contentView = try #require(harness.window.contentView)
+        let previous: NSView = try fromTerminal
+            ? #require(harness.workspace.terminal.selectedTab?.hostedView)
+            : #require(HostedEditor.firstTextView(in: contentView))
+        #expect(harness.window.makeFirstResponder(previous))
+        harness.workspace.showFindInFiles()
+        #expect(harness.workspace.findPopup.isPresented)
+        #expect(await Poll.until { (harness.window.firstResponder as? NSTextView)?.isFieldEditor == true }, "query")
+        #expect(harness.workspace.sidebarTab == .files, "no sidebar segment changes")
+
+        try harness.window.sendEvent(RealKeyEvent.keyDown(for: Shortcut(
+            key: KeyEquivalent.escape.character,
+            modifiers: []
+        )))
+        #expect(!harness.workspace.findPopup.isPresented, "Esc closes the popup")
+        #expect(await Poll.until { harness.window.firstResponder === previous }, "the keyboard is back")
         await harness.close()
     }
 

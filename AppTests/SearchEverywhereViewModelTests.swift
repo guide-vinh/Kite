@@ -59,6 +59,7 @@ struct SearchEverywhereViewModelTests {
             case let .file(row): row.relativePath
             case let .action(entry, _): entry.title
             case let .setting(_, title, _, _): title
+            case let .findInFiles(query): "Find in Files: " + query
             }
         }
     }
@@ -116,9 +117,11 @@ struct SearchEverywhereViewModelTests {
         harness.viewModel.select(.all)
         await harness.viewModel.files.searchTask?.value
         #expect(harness.viewModel.sections.map(\.kind) == [.files, .actions])
-        #expect(Self.titles(harness.viewModel.items) == ["src/Find.swift", "Find…"])
+        #expect(Self.titles(harness.viewModel.sectionItems) == ["src/Find.swift", "Find…"])
+        // All ends with the hand-off to Find in Files (step 25 round C2b).
+        #expect(Self.titles(harness.viewModel.items) == ["src/Find.swift", "Find…", "Find in Files: find"])
         harness.viewModel.moveSelection(by: 5)
-        #expect(harness.viewModel.selectedIndex == 1, "clamped to the last row")
+        #expect(harness.viewModel.selectedIndex == 2, "clamped to the last row")
         harness.viewModel.select(.settings)
         #expect(harness.viewModel.files.query.isEmpty)
         #expect(harness.viewModel.selectedIndex == 0)
@@ -186,6 +189,28 @@ struct SearchEverywhereViewModelTests {
         #expect(!harness.navigation.takeFocusRequest(for: .theme), "taken once")
     }
 
+    /// All's last row hands the field's text to Find in Files (step 25 round C2b): only in All, only for a query that
+    /// is not blank; Return on it closes the card (keyboard given back first), then opens the popup with the text.
+    @Test func findInFilesRowIsAllsLastRowAndRunsTheHandOff() async throws {
+        let harness = try await Harness()
+        harness.viewModel.onFindInFiles = { harness.events.record("find in files \($0)") }
+        harness.viewModel.present(.all)
+        await harness.type("   ")
+        #expect(harness.viewModel.textSearchItem == nil)
+        await harness.type("sa")
+        #expect(Self.titles(harness.viewModel.sectionItems).first == "Save")
+        #expect(harness.viewModel.items == harness.viewModel.sectionItems + [.findInFiles(query: "sa")])
+        harness.viewModel.select(.actions)
+        #expect(harness.viewModel.textSearchItem == nil, "not in Actions")
+        #expect(Self.titles(harness.viewModel.items) == ["Save"])
+        harness.viewModel.select(.all)
+        harness.viewModel.moveSelection(by: harness.viewModel.items.count)
+        #expect(harness.viewModel.selectedItem == .findInFiles(query: "sa"))
+        harness.viewModel.confirm()
+        #expect(!harness.viewModel.isPresented)
+        #expect(harness.events.values == ["restore focus", "find in files sa"])
+    }
+
     @Test func escapeClosesAndRestoresTheFocusOnce() async throws {
         let harness = try await Harness()
         harness.viewModel.present(.all)
@@ -200,8 +225,10 @@ struct SearchEverywhereViewModelTests {
         let harness = try await Harness()
         harness.viewModel.present(.all)
         #expect(harness.viewModel.statusText == String(localized: "searchEverywhere.hint", table: "Search"))
+        #expect(harness.viewModel.textSearchItem == nil, "no Find in Files row for an empty query")
         await harness.type("zzz")
         #expect(harness.viewModel.statusText == String(localized: "quickOpen.noMatches", table: "Search"))
+        #expect(harness.viewModel.items == [.findInFiles(query: "zzz")], "the Find in Files row under No matches")
         harness.viewModel.select(.actions)
         await harness.type("save")
         #expect(harness.viewModel.statusText == nil)

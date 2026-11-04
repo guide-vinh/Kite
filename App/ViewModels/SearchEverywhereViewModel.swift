@@ -11,6 +11,8 @@ import Observation
 ///   dimmed and does not run. Running one closes the card and performs the item on the window that was key.
 /// - Settings are the settings catalog (`SettingsControl`); choosing one opens Settings on that control.
 /// - `>` as the first character switches to Actions; `name:N` (`name:N:C`) goes to that line of the chosen file.
+/// - All ends with a "Find in Files: <query>" row for a non-blank query (`textSearchItem`); running it opens the Find
+///   in Files popup searching the field's text (`onFindInFiles`).
 /// - Ranking is fuzzy (`SearchEverywhereRanking`). An empty query lists recent items first: recent files and, in All,
 ///   only the actions run this app session.
 /// - Keys (`QuickOpenField`): ↑/↓ move, Return runs, Tab / ⇧Tab switch tabs [design choice: IntelliJ's keys], Esc
@@ -41,6 +43,8 @@ final class SearchEverywhereViewModel: QuickOpenFieldModel {
     @ObservationIgnored var runTask: Task<Void, Never>?
     /// Opens a file and moves its caret to a line (set by the workspace).
     @ObservationIgnored var onOpenFileAtLine: (@MainActor (URL, LineColumnQuery) -> Void)?
+    /// Opens the Find in Files popup searching a text (set by the workspace).
+    @ObservationIgnored var onFindInFiles: (@MainActor (String) -> Void)?
     /// Gives the keyboard back to the view that had it before the card took it (set by the card's field).
     @ObservationIgnored var restoreFocus: (@MainActor () -> Void)?
     /// Brings the Settings window forward (set by the card's view, which has SwiftUI's `openSettings`).
@@ -81,9 +85,22 @@ final class SearchEverywhereViewModel: QuickOpenFieldModel {
         )
     }
 
-    /// Every row in list order (the selection moves over these).
-    var items: [SearchEverywhereItem] {
+    /// The rows of the sections (files, actions, settings) in list order.
+    var sectionItems: [SearchEverywhereItem] {
         sections.flatMap(\.items)
+    }
+
+    /// The All tab's "Find in Files: <query>" row, after the sections: for a query that is not blank.
+    var textSearchItem: SearchEverywhereItem? {
+        guard tab == .all, !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return nil
+        }
+        return .findInFiles(query: query)
+    }
+
+    /// Every row in list order (the selection moves over these): the sections' rows, then the Find in Files row.
+    var items: [SearchEverywhereItem] {
+        sectionItems + (textSearchItem.map { [$0] } ?? [])
     }
 
     var selectedItem: SearchEverywhereItem? {

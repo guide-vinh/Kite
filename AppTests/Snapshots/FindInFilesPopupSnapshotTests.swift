@@ -5,10 +5,11 @@ import SwiftUI
 import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files `k-fif-popup-*`), English, the hosted app's JetBrains preset,
-/// Kite Sky light and dark: the Find in Files popup (not yet wired into the window, step 25 round C2a) over a project
-/// window of a real temporary project, searched by the real folder searcher, previewed through the real text file
-/// service. "viewModel" with Match Case on, the include / exclude globs shown and filled, the selection moved to the
-/// second file's second line, at a typical window size (1400 × 900) and at the minimum window size.
+/// Kite Sky light and dark: the Find in Files popup, opened the way ⇧⌘F opens it (`showFindInFiles`, shown by
+/// `ProjectWindowContent`, step 25 round C2b), over a project window of a real temporary project, searched by the real
+/// folder searcher, previewed by the workspace's preview through the real text file service. "viewModel" with Match
+/// Case on, the include / exclude globs shown and filled, the selection moved to the second file's second line, at a
+/// typical window size (1400 × 900) and at the minimum window size.
 @MainActor
 struct FindInFilesPopupSnapshotTests {
     private static let typicalSize = NSSize(width: 1400, height: 900)
@@ -33,21 +34,14 @@ struct FindInFilesPopupSnapshotTests {
             defer { project.remove() }
             let workspace = await project.makeWorkspace()
             let find = workspace.findInFiles
-            let preview = FindPreviewViewModel(
-                projectRoot: project.root, service: project.textFiles, logger: WorkspaceFixture.logger
-            )
-            let appearanceSettings = workspace.terminal.appearance
-            let style = FindPreviewTextStyle(
-                fontName: appearanceSettings.terminalFontName, fontSize: appearanceSettings.editorFontSize,
-                tabWidth: Layout.editorDefaultTabWidth
-            )
-            let content = ZStack {
-                ProjectWindowContent(viewModel: workspace)
-                FindInFilesPopup(viewModel: find, preview: preview, icons: workspace.icons, style: style) {}
-            }
+            let preview = workspace.findPopup.preview
+            #expect(workspace.findPreviewStyle.tabWidth == Layout.editorDefaultTabWidth)
             let window = SnapshotRenderer.window(
-                with: content.environment(\.palette, palette).tint(palette.accent), appearance: appearance, size: size
+                with: ProjectWindowContent(viewModel: workspace).environment(\.palette, palette).tint(palette.accent),
+                appearance: appearance, size: size
             )
+            workspace.showFindInFiles() // The ⇧⌘F / ⌘3 path.
+            #expect(workspace.findPopup.isPresented)
             try await search(find)
             #expect(await Poll.until { Self.previewsTheSelection(preview) }, "\(preview.state)")
             try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)

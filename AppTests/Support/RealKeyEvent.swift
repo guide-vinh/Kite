@@ -11,7 +11,7 @@ import Testing
 ///
 /// The key code of a character key is looked up on the current layout (the code whose unmodified key types the
 /// character), so the events do not assume a US layout; function keys, arrows, Tab, Return and Delete have fixed
-/// codes.
+/// codes, as does Escape.
 @MainActor
 enum RealKeyEvent {
     private static let fixedKeyCodes: [Character: Int] = [
@@ -20,6 +20,7 @@ enum RealKeyEvent {
         KeyEquivalent.tab.character: kVK_Tab,
         KeyEquivalent.return.character: kVK_Return,
         KeyEquivalent.delete.character: kVK_Delete,
+        KeyEquivalent.escape.character: kVK_Escape,
         ShortcutRegistry.functionKey6: kVK_F6,
         ShortcutRegistry.functionKey12: kVK_F12,
     ]

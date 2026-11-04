@@ -22,7 +22,7 @@ enum AppSettings {
         name: "layout.bottomPanelHeight",
         defaultValue: Layout.bottomPanelDefaultHeight
     )
-    /// Whether the sidebar column (the Files, Changes and Search tool windows) is shown. Read when a window opens,
+    /// Whether the sidebar column (the Files and Changes tool windows) is shown. Read when a window opens,
     /// written on every show / hide (`ToolWindowsViewModel`).
     static let sidebarVisible = SettingsKey<Bool>(name: "toolWindows.sidebarVisible", defaultValue: true)
     /// The sidebar tool window shown in the sidebar column (its segment).

@@ -1,6 +1,7 @@
-# 0034 — Search Everywhere: one card with tabs, double-⇧ through the app's one event monitor
+# 0034 — Search Everywhere: one card with tabs, double-⇧ through the app's one event monitor; the Find in Files popup
 - **Status:** Accepted (pending Supervisor review of step 25 round C)
 - **Date:** 2026-11-05
+- **Revised:** 2026-11-05, step 25 round C2: the Find in Files popup and Search Everywhere's hand-off to it.
 
 ## Context
 - Phase 2 asks for IntelliJ's Search Everywhere (`../DECISIONS.md`, 2026-11-02; brief
@@ -37,6 +38,29 @@
   the key window has a sheet. Installed once by `KiteApp` when the first window appears (building `AppEnvironment`
   installs nothing), removed in `applicationWillTerminate`. No other event monitor exists in the app.
 
+## Find in Files popup (step 25 round C2)
+- **Context.** The user found the sidebar's Search segment too cramped and asked for search in its own popup (brief
+  round C2).
+- **One popup per project window.** `FindInFilesPopupViewModel` (built by `WorkspaceViewModel` from the injected
+  `WorkspaceServices`, like every per-window model) holds whether it is shown, the window's `FindInFilesViewModel`
+  (unchanged in behaviour; selection state added) and a `FindPreviewViewModel` that reads through the editor's
+  `TextFileServicing` with the editor's limits and never reads a file the search would not read. Because the search
+  model lives as long as the window, the query, options and globs are there again at the next opening (in memory).
+- **Look.** `FindInFilesPopup` reuses Quick Open's card chrome (`QuickOpenCard` with a fixed size: scrim, card
+  background, hairline, shadow), centred at `Layout` fractions of the window with a minimum: query and toggles, globs,
+  grouped results, and a preview of whole lines in the theme's syntax colours. `ProjectWindowContent` shows it over
+  everything; it and the other cards close each other.
+- **Entry points.** Edit → Find in Files… (⇧⌘F), View → Tool Windows → Search (⌘3, ADR 0033 revision) and Search
+  Everywhere's last All row, "Find in Files: <query>", shown for a query that is not blank (also under "No matches").
+  Running that row closes Search Everywhere first (keyboard given back), then opens the popup with the query.
+- **Keyboard back on close.** The popup's field is a SwiftUI `TextField`; an invisible AppKit anchor behind the card
+  (`FocusRestoringAnchor`) remembers the window's first responder when it joins the window (a field editor is never
+  remembered) and makes it first responder again when the popup closes (Esc, a click outside, Return). Search
+  Everywhere's field does the same with `FocusOnAppearTextField`.
+- **Alternatives.** Keeping the sidebar segment beside the popup (two Find in Files UIs); a separate `NSPanel` (a
+  second window outside the project window's focus chain and appearance); building the preview in the view (no
+  injection, untestable).
+
 ## Alternatives considered
 - **A menu item with a key equivalent:** impossible for a double tap (see Context).
 - **A global monitor / event tap:** sees other apps' keys and needs Accessibility permission; a local monitor sees only
@@ -49,4 +73,5 @@
 ## Consequences
 - Every Shift and key-down passes through the detector (a few comparisons per event).
 - Disabled menu items are listed dimmed: the list shows what the menu would show for the key window at that moment.
-- Not verified live: real Shift presses, the Settings window opening on a control, actions on a real key window.
+- Not verified live: real Shift presses, the Settings window opening on a control, actions on a real key window, the
+  Find in Files popup's keys typed in a real window.

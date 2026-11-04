@@ -23,7 +23,8 @@ struct SearchLocalizationTests {
             english.count == 67,
             """
             32 + Recent Files' menu item, placeholder, empty text and label (step 25 A2) + Search Everywhere's 21 (C) \
-            + the Find in Files popup's title, summary, preview label, preview line and 6 preview notices (C2a)
+            + the Find in Files popup's title, summary, preview label, preview line and 6 preview notices (C2a) \
+            + Search Everywhere's "Find in Files: …" row - the sidebar Search segment's title (C2b)
             """
         )
         #expect(Set(english.keys) == Set(vietnamese.keys))
@@ -91,6 +92,16 @@ struct SearchLocalizationTests {
         ])
         #expect(Set(vietnamese).count == notices.count)
         #expect(zip(english, vietnamese).allSatisfy { $0 != $1 })
+    }
+
+    /// Search Everywhere's hand-off row to the Find in Files popup (step 25 round C2b).
+    @Test func findInFilesRowReadsInBothLanguages() throws {
+        let en = try LocalizationBundle.bundle(for: "en")
+        let vi = try LocalizationBundle.bundle(for: "vi")
+        #expect(SearchText.findInFilesRow(query: "viewModel", bundle: en, locale: Self.english)
+            == "Find in Files: viewModel")
+        #expect(SearchText.findInFilesRow(query: "viewModel", bundle: vi, locale: Self.vietnamese)
+            == "Tìm trong các tệp: viewModel")
     }
 
     @Test func accessibilityLabelsReadInBothLanguages() throws {

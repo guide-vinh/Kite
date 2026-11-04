@@ -1,8 +1,8 @@
 import CoreKit
 import Foundation
 
-/// Quick Open and Find in Files in a workspace: the index lifecycle, the searcher choice and the open / reveal
-/// actions of the results.
+/// Quick Open, Search Everywhere and Find in Files in a workspace: the index lifecycle, the searcher choice, the cards
+/// and the popup, and the open / reveal actions of the results.
 extension WorkspaceViewModel {
     /// The index's options: the tree's toggles, so what the tree can show is what Quick Open can find.
     var indexOptions: FileIndexOptions {
@@ -18,16 +18,31 @@ extension WorkspaceViewModel {
         return services.search.folderSearch
     }
 
-    /// Search Everywhere on `tab` (double-⇧: All; Go to File: Files; Find Action: Actions); closes Go to Line and
-    /// Recent Files.
+    /// Search Everywhere on `tab` (double-⇧: All; Go to File: Files; Find Action: Actions); closes Go to Line,
+    /// Recent Files and the Find in Files popup.
     func showSearchEverywhere(_ tab: SearchEverywhereTab) {
         goToLine.dismiss()
+        findPopup.dismiss()
         searchEverywhere.present(tab)
     }
 
-    /// ⇧⌘F: shows the Search tool window and focuses its query field (even when it already has focus: no toggle).
-    func showFindInFiles() {
-        toolWindows.showAndFocus(.search)
+    /// ⇧⌘F, ⌘3 (View > Tool Windows > Search) and Search Everywhere's "Find in Files: …" row: opens the Find in Files
+    /// popup with its query field focused (focused again when it is already open), keeping the last query, options
+    /// and globs unless `query` gives a new text. Closes Search Everywhere, Recent Files and Go to Line.
+    func showFindInFiles(query: String? = nil) {
+        goToLine.dismiss()
+        searchEverywhere.dismiss()
+        quickOpen.dismiss()
+        findPopup.present(query: query)
+    }
+
+    /// How the popup's preview sets code: the editor's font and size from Settings and its tab width.
+    var findPreviewStyle: FindPreviewTextStyle {
+        FindPreviewTextStyle(
+            fontName: terminal.appearance.terminalFontName,
+            fontSize: terminal.appearance.editorFontSize,
+            tabWidth: services.settings.value(for: AppSettings.editorTabWidth)
+        )
     }
 
     /// Called after the tree's first listing (`start()`): installs the index once git is known (its `ls-files`
@@ -55,6 +70,21 @@ extension WorkspaceViewModel {
         return (fileIndex, QuickOpenViewModel(projectRoot: project.url, index: fileIndex), findInFiles)
     }
 
+    /// The Find in Files popup over `find`, previewing through the editor's text file service (built once, in
+    /// `init`).
+    static func makeFindPopup(
+        find: FindInFilesViewModel,
+        project: Project,
+        services: WorkspaceServices
+    ) -> FindInFilesPopupViewModel {
+        let preview = FindPreviewViewModel(
+            projectRoot: project.url,
+            service: services.textFiles,
+            logger: services.logger
+        )
+        return FindInFilesPopupViewModel(find: find, preview: preview)
+    }
+
     /// Wires Quick Open and Find in Files to the workspace (called once from `init`).
     func connectSearch() {
         fileIndex.onChange = { [weak self] in
@@ -77,6 +107,9 @@ extension WorkspaceViewModel {
         }
         searchEverywhere.onOpenFileAtLine = { [weak self] url, target in
             self?.open(url: url, line: target.line, column: target.column)
+        }
+        searchEverywhere.onFindInFiles = { [weak self] query in
+            self?.showFindInFiles(query: query)
         }
         findInFiles.searcher = { [weak self] in
             self?.contentSearcher

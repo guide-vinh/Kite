@@ -1141,7 +1141,7 @@
       }
     },
     "toolWindow.search" : {
-      "comment" : "View > Tool Windows item: the Find in Files tool window.",
+      "comment" : "View > Tool Windows item (⌘3, no check mark): opens the Find in Files popup.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

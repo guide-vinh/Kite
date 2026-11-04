@@ -1,9 +1,9 @@
 @testable import Kite
 
 /// The pairs the search UI draws, read from the views. Quick Open (`QuickOpenOverlay`, `QuickOpenRowView`) is a card
-/// over the faint scrim over the main area; Find in Files (`FindInFilesView`, `FindResultsList`,
-/// `FindResultFileHeader`, `FindResultLineRow`, `FindOptionToggle`) sits in the sidebar. Part of
-/// `UIContrastPairs.all`, so they are asserted for every theme × appearance (and High Contrast's 7:1 for text).
+/// over the faint scrim over the main area; Find in Files (`FindInFilesPopup`, `FindResultsList`,
+/// `FindResultFileHeader`, `FindResultLineRow`, `FindOptionToggle`) sits on the same card since step 25 round C2. Part
+/// of `UIContrastPairs.all`, so they are asserted for every theme × appearance (and High Contrast's 7:1 for text).
 @MainActor
 enum SearchContrastPairs {
     typealias Surface = UIContrastBackdrops
@@ -41,26 +41,26 @@ enum SearchContrastPairs {
 
     static var findPairs: [ContrastPair] {
         [
-            UIContrastPairs.pair("Find file name, line text (label on sidebar)", WCAGContrast.text) {
-                try (Surface.label($0), [Surface.sidebar($0)])
+            UIContrastPairs.pair("Find file name, line text (label on card)", WCAGContrast.text) {
+                try (Surface.label($0), quickOpenCard($0))
             },
             UIContrastPairs.pair(
-                "Find line numbers, folder, counts, First N matches, Searching… (secondary on sidebar)",
+                "Find line numbers, folder, counts, First N matches, Searching… (secondary on card)",
                 WCAGContrast.text
             ) {
-                try (Surface.secondary($0), [Surface.sidebar($0)])
+                try (Surface.secondary($0), quickOpenCard($0))
             },
-            UIContrastPairs.pair("Find highlighted match (label on AccentSoft on sidebar)", WCAGContrast.text) {
-                try (Surface.label($0), [Surface.sidebar($0), Surface.asset(.accentSoft, $0)])
+            UIContrastPairs.pair("Find highlighted match (label on AccentSoft on card)", WCAGContrast.text) {
+                try (Surface.label($0), quickOpenCard($0) + [Surface.asset(.accentSoft, $0)])
             },
             UIContrastPairs.pair(
-                "Find Showing first N results, invalid regex error (SunText on sidebar)",
+                "Find Showing first N results, invalid regex error (SunText on card)",
                 WCAGContrast.text
             ) {
-                try (Surface.asset(.sunText, $0), [Surface.sidebar($0)])
+                try (Surface.asset(.sunText, $0), quickOpenCard($0))
             },
             UIContrastPairs.pair("Find selected line (white on SelectionFill)", WCAGContrast.text) {
-                try (Surface.onSelection($0), [Surface.sidebar($0), Surface.asset(.selectionFill, $0)])
+                try (Surface.onSelection($0), quickOpenCard($0) + [Surface.asset(.selectionFill, $0)])
             },
         ]
     }
@@ -69,10 +69,10 @@ enum SearchContrastPairs {
     static var findTogglePairs: [ContrastPair] {
         [
             UIContrastPairs.pair("Find option toggle on (white glyph on SelectionFill)", WCAGContrast.nonText) {
-                try (Surface.onSelection($0), [Surface.sidebar($0), Surface.asset(.selectionFill, $0)])
+                try (Surface.onSelection($0), quickOpenCard($0) + [Surface.asset(.selectionFill, $0)])
             },
-            UIContrastPairs.pair("Find option toggle off (secondary glyph on sidebar)", WCAGContrast.nonText) {
-                try (Surface.secondary($0), [Surface.sidebar($0)])
+            UIContrastPairs.pair("Find option toggle off (secondary glyph on card)", WCAGContrast.nonText) {
+                try (Surface.secondary($0), quickOpenCard($0))
             },
         ]
     }

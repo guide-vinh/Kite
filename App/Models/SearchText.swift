@@ -23,6 +23,14 @@ enum SearchText {
         )
     }
 
+    /// Search Everywhere's hand-off row: "Find in Files: viewModel".
+    static func findInFilesRow(query: String, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        String(
+            localized: "searchEverywhere.findInFiles", defaultValue: "Find in Files: \(query)",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+
     /// The Find in Files popup's summary: "Matches: 12 · Files: 3".
     static func popupSummary(
         matches: Int, files: Int, bundle: Bundle = .main, locale: Locale = .current

@@ -6,7 +6,7 @@ import Testing
 
 /// The Find in Files popup's keys in its query field, fed as real key-down events (`RealKeyEvent`, never posted)
 /// through the hosting window: ↑/↓ move over the result lines, Return opens the selected line and closes, ⌘↩ and ⇧↩
-/// open it and keep the popup open.
+/// open it and keep the popup open, Esc closes it.
 @MainActor
 struct FindInFilesPopupKeyTests {
     private static let root = URL(filePath: "/project", directoryHint: .isDirectory)
@@ -18,6 +18,7 @@ struct FindInFilesPopupKeyTests {
     @MainActor
     private struct Harness {
         let viewModel: FindInFilesViewModel
+        let popup: FindInFilesPopupViewModel
         let window: NSWindow
         let opened: CallRecorder<String>
         let dismissals: CallRecorder<Bool>
@@ -43,20 +44,25 @@ struct FindInFilesPopupKeyTests {
         let preview = FindPreviewViewModel(
             projectRoot: Self.root, service: FakeTextFileService(), logger: WorkspaceFixture.logger
         )
-        let dismissals = CallRecorder<Bool>()
+        let popupModel = FindInFilesPopupViewModel(find: viewModel, preview: preview)
+        popupModel.present()
         let popup = FindInFilesPopup(
-            viewModel: viewModel, preview: preview, icons: FileIconStore(provider: FakeFileIconProvider()),
+            popup: popupModel, icons: FileIconStore(provider: FakeFileIconProvider()),
             style: FindPreviewTextStyle(fontName: nil, fontSize: Layout.terminalDefaultFontSize, tabWidth: 4)
-        ) {
-            dismissals.record(true)
-        }
+        )
         let window = HostingWindowFactory.makeWindow(
             with: popup.environment(\.palette, Palette(theme: .kiteSky)), size: NSSize(width: 1000, height: 700),
             appearsKey: true
         )
         window.makeKeyAndOrderFront(nil)
         #expect(await Poll.until { window.firstResponder is NSTextView }, "the query field takes the keyboard")
-        return Harness(viewModel: viewModel, window: window, opened: opened, dismissals: dismissals)
+        let dismissals = CallRecorder<Bool>()
+        let restore = popupModel.restoreFocus
+        popupModel.restoreFocus = {
+            dismissals.record(true)
+            restore?()
+        }
+        return Harness(viewModel: viewModel, popup: popupModel, window: window, opened: opened, dismissals: dismissals)
     }
 
     @Test func arrowsMoveOverResultLinesAndReturnOpensAndCloses() async throws {
@@ -72,6 +78,7 @@ struct FindInFilesPopupKeyTests {
         try harness.press(KeyEquivalent.return.character)
         #expect(harness.opened.values == ["b.swift:5"])
         #expect(harness.dismissals.count == 1)
+        #expect(!harness.popup.isPresented)
     }
 
     @Test func commandOrShiftReturnOpensAndKeepsThePopupOpen() async throws {
@@ -82,5 +89,16 @@ struct FindInFilesPopupKeyTests {
         try harness.press(KeyEquivalent.return.character, [.shift])
         #expect(harness.opened.values == ["a.swift:2", "b.swift:5"])
         #expect(harness.dismissals.count == 0)
+        #expect(harness.popup.isPresented)
+    }
+
+    /// Esc in the query field closes the popup (once) without opening anything (step 25 round C2b).
+    @Test func escapeClosesThePopup() async throws {
+        let harness = try await makeHarness()
+        defer { harness.window.close() }
+        try harness.press(KeyEquivalent.escape.character)
+        #expect(!harness.popup.isPresented)
+        #expect(harness.dismissals.count == 1)
+        #expect(harness.opened.values.isEmpty)
     }
 }

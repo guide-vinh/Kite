@@ -2,8 +2,8 @@ import SwiftUI
 
 /// File > Open Quickly… (Go to File: ⇧⌘O in JetBrains, ⌘P in Kite classic) and File > Find Action… (⇧⌘A / ⇧⌘P), which
 /// open Search Everywhere on its Files / Actions tab, File > Recent Files… (⌘E in JetBrains, unbound in Kite classic)
-/// and Edit > Find in Files… (⇧⌘F) for the key project window; the keys come from the current keymap. Recent Files is
-/// enabled in any project window, so its key works from the terminal too.
+/// and Edit > Find in Files… (⇧⌘F, opens the Find in Files popup) for the key project window; the keys come from the
+/// current keymap. Recent Files is enabled in any project window, so its key works from the terminal too.
 ///
 /// Placement: SwiftUI's File menu has Page Setup… and Print… (⌘P) in the `.printItem` group. Kite prints nothing, so
 /// that group is replaced by Open Quickly…, and exactly one ⌘P item exists (`SearchMenuTests`). Find in Files… goes

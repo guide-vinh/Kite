@@ -4,7 +4,8 @@ import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files `k-*`), English, JetBrains preset, Kite Sky light and dark:
 /// the Go to Line card over an open editor (`k-goto-line`), Recent Files with four open tabs (`k-recent-files`), and
-/// every tool window hidden, the editor using the whole window (`k-toolwindows-hidden`). Fakes only.
+/// every tool window hidden, the editor using the whole window (`k-toolwindows-hidden`), and the sidebar's two
+/// segments without Search (`k-sidebar-no-search`). Fakes only.
 @MainActor
 struct ToolWindowsSnapshotTests {
     private static let files = ["AppEnvironment.swift", "WorkspaceViewModel.swift", "WordCounter.swift", "Sample.swift"]
@@ -29,6 +30,15 @@ struct ToolWindowsSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func everyToolWindowHidden() async throws {
         try await render("k-toolwindows-hidden", sidebarVisible: false, terminalVisible: false) { workspace in
             #expect(ToolWindow.allCases.allSatisfy { !workspace.toolWindows.isVisible($0) })
+        }
+    }
+
+    /// The sidebar with its two segments, Files and Changes, and no Search segment (step 25 round C2: Find in Files
+    /// is a popup): `k-sidebar-no-search`.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func sidebarWithoutTheSearchSegment() async throws {
+        try await render("k-sidebar-no-search") { workspace in
+            #expect(workspace.toolWindows.isVisible(.files))
+            #expect(SidebarTab.allCases == [.files, .changes])
         }
     }
 

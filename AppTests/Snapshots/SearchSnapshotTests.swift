@@ -6,8 +6,8 @@ import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files `s-quickopen-*` and `s-find-*`) from a real temporary project
 /// searched by the real index and folder searcher: Quick Open with "view" typed (files and folders, matched characters
-/// highlighted) and the Search segment with "View" and Match Case on (grouped results, a per-file cap notice and the
-/// "Showing first 8 results" notice).
+/// highlighted) and Find in Files with "View" and Match Case on (the popup since step 25 round C2: grouped results, a
+/// per-file cap notice and the "Showing first 8 results" notice).
 @MainActor
 struct SearchSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func quickOpenWithResults() async throws {
@@ -44,7 +44,7 @@ struct SearchSnapshotTests {
         }
     }
 
-    /// The Files / Changes / Search control at the narrowest sidebar with the longer Vietnamese label: nothing is
+    /// The Files / Changes control at the narrowest sidebar with the longer Vietnamese label: nothing is
     /// truncated (`s-sidebar-min-*`).
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func sidebarSegmentsAtTheNarrowestSidebar() async throws {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
@@ -53,7 +53,7 @@ struct SearchSnapshotTests {
         let palette = Palette(theme: .kiteSky)
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let picker = SidebarTabPicker(
-                selection: .constant(.search), filesTitle: "Tệp", changesTitle: "Thay đổi (99)", searchTitle: "Tìm kiếm"
+                selection: .constant(.changes), filesTitle: "Tệp", changesTitle: "Thay đổi (99)"
             )
             let window = SnapshotRenderer.window(
                 with: picker.environment(\.palette, palette).background(palette.contentBackground),

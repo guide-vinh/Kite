@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// Sizes of Quick Open (the overlay card) and Find in Files (the sidebar's Search segment).
+/// Sizes of Quick Open (the overlay card) and Find in Files (the popup's results).
 extension Layout {
     // MARK: Quick Open
 
@@ -38,9 +38,6 @@ extension Layout {
 
     // MARK: Find in Files
 
-    /// Width of the sidebar's Search segment (a magnifying glass): narrow, so Files and "Changes (n)" keep room for
-    /// their labels at the narrowest sidebar.
-    static let sidebarSearchSegmentWidth: CGFloat = 34
     /// Height of one result line row.
     static let findResultRowHeight: CGFloat = 22
     /// Height of one file header row.

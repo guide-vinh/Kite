@@ -8,21 +8,28 @@ import SwiftUI
 /// read-only preview of the selected line (`FindPreviewPane`, `Layout.findPopupPreviewFraction` of the card).
 ///
 /// Keys in the field (`FindPopupKeys`): ↑/↓ move over the result lines, Return opens the selected line and closes
-/// (⌘↩ / ⇧↩ keep the popup open), Esc closes (`dismiss`, which also gives the focus back). A double click on a line
-/// opens it and closes.
+/// (⌘↩ / ⇧↩ keep the popup open), Esc closes (`FindInFilesPopupViewModel.dismiss`, which gives the keyboard back to
+/// the view that had it, remembered by `FocusRestoringAnchor`). A double click on a line opens it and closes. The
+/// query field takes the keyboard when the popup appears and at each new opening (`focusRequest`).
 struct FindInFilesPopup: View {
-    @Bindable var viewModel: FindInFilesViewModel
-    let preview: FindPreviewViewModel
+    let popup: FindInFilesPopupViewModel
     let icons: FileIconStore
     let style: FindPreviewTextStyle
-    let dismiss: () -> Void
     @FocusState private var isQueryFocused: Bool
     @Environment(\.palette) private var palette
+
+    private var viewModel: FindInFilesViewModel {
+        popup.find
+    }
+
+    private var preview: FindPreviewViewModel {
+        popup.preview
+    }
 
     var body: some View {
         GeometryReader { proxy in
             let size = FindPopupGeometry.cardSize(in: proxy.size)
-            QuickOpenCard(accessibilityLabel: title, size: size, dismiss: dismiss) {
+            QuickOpenCard(accessibilityLabel: title, size: size, dismiss: popup.dismiss) {
                 FindPopupHeader(viewModel: viewModel)
                 query
                 Divider()
@@ -33,8 +40,16 @@ struct FindInFilesPopup: View {
             }
         }
         .ignoresSafeArea()
+        .background {
+            FocusRestoringAnchor { restore in
+                popup.restoreFocus = restore
+            }
+        }
         .onChange(of: viewModel.selectedMatch, initial: true) { _, match in
             preview.show(match)
+        }
+        .onChange(of: popup.focusRequest) {
+            isQueryFocused = true
         }
         .onAppear {
             isQueryFocused = true
@@ -95,13 +110,13 @@ struct FindInFilesPopup: View {
         FindPopupKeys(
             move: { viewModel.moveSelection(by: $0) },
             confirm: { open(keepOpen: $0) },
-            cancel: dismiss
+            cancel: popup.dismiss
         )
     }
 
     private func open(keepOpen: Bool) {
         if viewModel.confirmSelection(), !keepOpen {
-            dismiss()
+            popup.dismiss()
         }
     }
 }

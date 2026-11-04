@@ -3,7 +3,8 @@ import Foundation
 import Observation
 import os
 
-/// Find in Files (⇧⌘F), the sidebar's Search segment: the query, its options and the grouped results.
+/// Find in Files (⇧⌘F), shown by the Find in Files popup (`FindInFilesPopupViewModel`): the query, its options and
+/// the grouped results.
 ///
 /// Every change of the query, an option or a glob field schedules a search after `debounce` (`Timing
 /// .findInFilesDebounce`), cancelling the scheduled or running one; Return searches at once. The searcher is the

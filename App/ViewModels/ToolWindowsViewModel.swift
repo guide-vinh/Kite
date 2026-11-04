@@ -6,7 +6,7 @@ import Observation
 ///
 /// - A tool window's key (`toggle(_:)`) shows and focuses it; pressed while it has focus, it hides it and gives the
 ///   editor focus; pressed while it is shown but not focused, it only focuses it.
-/// - Esc in Files, Changes or Search (`returnFocusToEditor()`) focuses the editor; with no editor tab it does nothing.
+/// - Esc in Files or Changes (`returnFocusToEditor()`) focuses the editor; with no editor tab it does nothing.
 /// - The sidebar tool windows are segments of one column: showing one selects its segment and shows the column;
 ///   hiding the shown one hides the column. The terminal is the bottom panel.
 ///
@@ -88,7 +88,7 @@ final class ToolWindowsViewModel {
         setSidebarVisible(true)
     }
 
-    /// Shows the tool window and focuses it, whatever had focus (Find in Files, a new terminal tab).
+    /// Shows the tool window and focuses it, whatever had focus (a new terminal tab).
     func showAndFocus(_ toolWindow: ToolWindow) {
         show(toolWindow)
         requestFocus(toolWindow)
@@ -107,7 +107,7 @@ final class ToolWindowsViewModel {
         }
     }
 
-    /// Esc in Files, Changes or Search: focuses the editor. Returns `false` (the key is not used) without an editor
+    /// Esc in Files or Changes: focuses the editor. Returns `false` (the key is not used) without an editor
     /// tab.
     @discardableResult
     func returnFocusToEditor() -> Bool {

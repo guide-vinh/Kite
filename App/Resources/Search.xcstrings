@@ -776,7 +776,7 @@
       }
     },
     "search.menu.findInFiles" : {
-      "comment" : "Edit menu item (⇧⌘F): shows the sidebar's Search segment.",
+      "comment" : "Edit menu item (⇧⌘F): opens the Find in Files popup.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -829,24 +829,6 @@
         }
       }
     },
-    "search.tab" : {
-      "comment" : "Sidebar segment (magnifying glass) showing Find in Files; tooltip and VoiceOver label.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Search"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tìm kiếm"
-          }
-        }
-      }
-    },
     "searchEverywhere.accessibility.field" : {
       "comment" : "VoiceOver label of the Search Everywhere card and field.",
       "extractionState" : "manual",
@@ -861,6 +843,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tìm mọi nơi"
+          }
+        }
+      }
+    },
+    "searchEverywhere.findInFiles" : {
+      "comment" : "Search Everywhere, All tab: the last row, opening the Find in Files popup searching the typed text (%@).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in Files: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm trong các tệp: %@"
           }
         }
       }

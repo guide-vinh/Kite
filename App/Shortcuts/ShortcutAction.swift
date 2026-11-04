@@ -47,7 +47,7 @@ enum ShortcutAction: CaseIterable, Sendable {
     case selectPreviousTabAlternate
     /// Go to File: File > Open Quickly… (`SearchCommands`) shows the Quick Open card of the key project window.
     case quickOpen
-    /// Edit > Find in Files… (`SearchCommands`): shows the sidebar's Search segment and focuses its query field.
+    /// Edit > Find in Files… (`SearchCommands`): opens the Find in Files popup with its query field focused.
     case findInFiles
     /// Find Action: Search Everywhere on its Actions tab (menu item and behaviour: round C).
     case findAction
@@ -58,7 +58,8 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// The second Changes key (⌘9, IntelliJ's Git tool window): a hidden AppKit item next to Changes
     /// (`ChangesToolWindowAlias`).
     case showChangesToolWindowAlternate
-    /// View > Tool Windows > Search (`ToolWindowCommands`): shows Find in Files and focuses its query, or hides it.
+    /// View > Tool Windows > Search (`ToolWindowCommands`, a plain item since step 25 round C2): opens the Find in
+    /// Files popup with its query focused, like `findInFiles`.
     case showSearchToolWindow
     /// View > Tool Windows > Terminal (`ToolWindowCommands`): shows and focuses the terminal panel, or hides it.
     case showTerminalToolWindow

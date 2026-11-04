@@ -33,9 +33,11 @@ final class WorkspaceViewModel {
     let searchEverywhere: SearchEverywhereViewModel
     /// Go to Line's card.
     let goToLine = GoToLineViewModel()
-    /// Find in Files (⇧⌘F), the sidebar's Search segment.
+    /// Find in Files (⇧⌘F): the query, its options and the results the popup shows.
     let findInFiles: FindInFilesViewModel
-    /// The Files, Changes, Search and Terminal tool windows: shown / hidden, focus, their keys.
+    /// The Find in Files popup (⇧⌘F, ⌘3, Search Everywhere's "Find in Files: …" row) with its preview.
+    let findPopup: FindInFilesPopupViewModel
+    /// The Files, Changes and Terminal tool windows: shown / hidden, focus, their keys.
     let toolWindows: ToolWindowsViewModel
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
     private(set) var selection: URL?
@@ -78,6 +80,7 @@ final class WorkspaceViewModel {
         )
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
         (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
+        findPopup = Self.makeFindPopup(find: findInFiles, project: project, services: services)
         searchEverywhere = SearchEverywhereViewModel(files: quickOpen, context: context)
         detail = FileDetailViewModel(provider: services.fileInfo, errors: errors, logger: services.logger)
         unsavedChanges = UnsavedChangesPrompter()

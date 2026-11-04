@@ -101,23 +101,23 @@ struct ToolWindowsViewModelTests {
 
     @Test func hidingTheSidebarAndShowingItAgainKeepsItsSegment() {
         let toolWindows = Harness().toolWindows
-        toolWindows.show(.search)
+        toolWindows.show(.changes)
         toolWindows.hide(.files) // Not the shown segment: nothing changes.
-        #expect(toolWindows.isVisible(.search))
-        toolWindows.hide(.search)
+        #expect(toolWindows.isVisible(.changes))
+        toolWindows.hide(.changes)
         #expect(!toolWindows.isSidebarVisible)
-        #expect(toolWindows.sidebarTab == .search)
-        toolWindows.toggle(.search)
-        #expect(toolWindows.isVisible(.search))
+        #expect(toolWindows.sidebarTab == .changes)
+        toolWindows.toggle(.changes)
+        #expect(toolWindows.isVisible(.changes))
     }
 
     @Test func showAndFocusFocusesEvenWhenAlreadyFocused() {
         let harness = Harness()
-        harness.toolWindows.updateFocus(.search, isFocused: true)
-        harness.toolWindows.show(.search)
-        harness.toolWindows.showAndFocus(.search)
-        #expect(harness.toolWindows.isVisible(.search))
-        #expect(harness.toolWindows.focusRequest(for: .search) == 1)
+        harness.toolWindows.updateFocus(.changes, isFocused: true)
+        harness.toolWindows.show(.changes)
+        harness.toolWindows.showAndFocus(.changes)
+        #expect(harness.toolWindows.isVisible(.changes))
+        #expect(harness.toolWindows.focusRequest(for: .changes) == 1)
         #expect(harness.editorFocusCalls == 0)
     }
 
@@ -145,7 +145,7 @@ struct ToolWindowsViewModelTests {
     @Test func focusReportsOfOtherToolWindowsDoNotClearFocus() {
         let toolWindows = Harness().toolWindows
         toolWindows.updateFocus(.files, isFocused: true)
-        toolWindows.updateFocus(.search, isFocused: false)
+        toolWindows.updateFocus(.changes, isFocused: false)
         #expect(toolWindows.focusedSidebarToolWindow == .files)
         toolWindows.updateFocus(.files, isFocused: false)
         #expect(toolWindows.focusedSidebarToolWindow == nil)

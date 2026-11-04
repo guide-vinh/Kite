@@ -78,6 +78,8 @@ enum SymbolName {
     static let searchEverywhereAction = "filemenu.and.selection"
     /// A Search Everywhere Settings row.
     static let searchEverywhereSetting = "gearshape"
+    /// Search Everywhere's "Find in Files: <query>" row.
+    static let searchEverywhereFindInFiles = "doc.text.magnifyingglass"
     /// Find in Files option: match case.
     static let matchCase = "textformat"
     /// Find in Files option: whole word.

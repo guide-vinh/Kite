@@ -3,22 +3,29 @@ import AppKit
 import Testing
 
 /// Round B's View > Tool Windows items in the hosted app's real main menu, in both presets (same serialized suite as
-/// the other preset-switching tests): their keys follow the preset live (JetBrains ⌘1 / ⌘0 + the hidden ⌘9 alias /
-/// ⌘3 / ⌥F12, Kite classic ⌘1 / ⌘2 / ⌘3 / ⌃`), the Terminal key reaches its item through `NSApp.sendEvent` with a
-/// terminal view first responder (no bytes to the shell), and every ⌘9 press runs the alias.
+/// the other preset-switching tests): their keys follow the preset live (JetBrains ⌘1 / ⌘0 + the hidden ⌘9 alias / ⌘3 /
+/// ⌥F12, Kite classic ⌘1 / ⌘2 / ⌘3 / ⌃`; ⌘3 is the plain Search item that opens the Find in Files popup), the Terminal
+/// key reaches its item through `NSApp.sendEvent` with a terminal view first responder (no bytes to the shell), and
+/// every ⌘9 press runs the alias.
 extension KeymapMenuLiveTests {
-    /// The four Tool Windows items (by title, in the View menu's Tool Windows submenu) and the ⌘9 alias.
-    private func toolWindowItems() async throws -> (items: [ToolWindow: NSMenuItem], alias: NSMenuItem) {
+    /// The Tool Windows items (by title, in the View menu's Tool Windows submenu): the three tool windows, the Search
+    /// item (it opens the Find in Files popup since step 25 round C2) and the ⌘9 alias.
+    private func toolWindowItems() async throws -> (
+        items: [ToolWindow: NSMenuItem], search: NSMenuItem, alias: NSMenuItem
+    ) {
         let alias = try await MainMenuProbe.aliasItem(ChangesToolWindowAlias.identifier)
         let all = try await MainMenuProbe.allItems()
+        func item(titled title: String) throws -> NSMenuItem {
+            let matching = all.filter { $0.title == title && $0.identifier != alias.identifier }
+                .filter { $0.menu?.supermenu?.items.contains { $0.title == Self.toolWindowsTitle } ?? false }
+            try #require(matching.count == 1, "\(title): \(matching.count) items")
+            return try #require(matching.first)
+        }
         var items: [ToolWindow: NSMenuItem] = [:]
         for toolWindow in ToolWindow.allCases {
-            let matching = all.filter { $0.title == toolWindow.title() && $0.identifier != alias.identifier }
-                .filter { $0.menu?.supermenu?.items.contains { $0.title == Self.toolWindowsTitle } ?? false }
-            try #require(matching.count == 1, "\(toolWindow): \(matching.count) items")
-            items[toolWindow] = matching.first
+            items[toolWindow] = try item(titled: toolWindow.title())
         }
-        return (items, alias)
+        return try (items, item(titled: ToolWindowCommands.searchTitle()), alias)
     }
 
     private static var toolWindowsTitle: String {
@@ -30,17 +37,21 @@ extension KeymapMenuLiveTests {
         for preset in [KeymapPreset.kiteClassic, .jetBrains, .kiteClassic, .jetBrains] {
             #expect(try await switchTo(preset), "\(preset)")
             let keymap = ShortcutRegistry.keymap(for: preset)
-            let (items, alias) = try await toolWindowItems()
+            let (items, search, alias) = try await toolWindowItems()
             #expect(await waitUntil {
                 ToolWindow.allCases.allSatisfy { toolWindow in
                     items[toolWindow].map { Self.hasKey($0, keymap.shortcut(for: toolWindow.shortcutAction)) } ?? false
-                } && Self.hasKey(alias, keymap.shortcut(for: .showChangesToolWindowAlternate))
+                } && Self.hasKey(search, keymap.shortcut(for: .showSearchToolWindow))
+                    && Self.hasKey(alias, keymap.shortcut(for: .showChangesToolWindowAlternate))
             }, "\(preset)")
-            let texts = try await toolWindowItems().items.mapValues(Self.keyText)
+            let current = try await toolWindowItems()
+            let texts = current.items.mapValues(Self.keyText)
             let expected: [ToolWindow: String] = preset == .jetBrains
-                ? [.files: "1|⌘", .changes: "0|⌘", .search: "3|⌘", .terminal: "F12|⌥"]
-                : [.files: "1|⌘", .changes: "2|⌘", .search: "3|⌘", .terminal: "`|⌃"]
+                ? [.files: "1|⌘", .changes: "0|⌘", .terminal: "F12|⌥"]
+                : [.files: "1|⌘", .changes: "2|⌘", .terminal: "`|⌃"]
             #expect(texts == expected, "\(preset)")
+            #expect(Self.keyText(current.search) == "3|⌘", "\(preset): Search keeps ⌘3")
+            #expect(current.search.state == .off, "\(preset): Search is a plain item without a check mark")
             let aliasMenu = try #require(alias.menu)
             let changes = try #require(items[.changes])
             #expect(alias.isHidden && alias.allowsKeyEquivalentWhenHidden)

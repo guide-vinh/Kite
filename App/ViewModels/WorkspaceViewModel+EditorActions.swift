@@ -10,6 +10,7 @@ extension WorkspaceViewModel {
         }
         searchEverywhere.dismiss()
         quickOpen.dismiss()
+        findPopup.dismiss()
         goToLine.present(lineCount: buffer.lineCount)
     }
 
@@ -17,6 +18,7 @@ extension WorkspaceViewModel {
     func showRecentFiles() {
         goToLine.dismiss()
         searchEverywhere.dismiss()
+        findPopup.dismiss()
         quickOpen.present(.recentFiles)
     }
 

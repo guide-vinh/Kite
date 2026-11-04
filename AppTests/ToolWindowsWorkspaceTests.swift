@@ -2,9 +2,9 @@ import Foundation
 @testable import Kite
 import Testing
 
-/// The workspace's tool windows: the sidebar segment shows its tool window, Find in Files and Reveal in File Tree
-/// show theirs, a tab the user opens shows the terminal (the first tab the panel opens by itself does not), and the
-/// editor focus the tool windows hand over.
+/// The workspace's tool windows: the sidebar segment shows its tool window, Reveal in File Tree shows Files, Find in
+/// Files opens its popup (no tool window), a tab the user opens shows the terminal (the first tab the panel opens by
+/// itself does not), and the editor focus the tool windows hand over.
 @MainActor
 struct ToolWindowsWorkspaceTests {
     private let root = URL(filePath: "/tmp/kite-tool-windows", directoryHint: .isDirectory)
@@ -23,21 +23,23 @@ struct ToolWindowsWorkspaceTests {
         #expect(workspace.toolWindows.focusRequest(for: .changes) == 0)
     }
 
-    @Test func findInFilesShowsAHiddenSearchToolWindowAndFocusesIt() {
+    /// Find in Files is a popup since step 25 round C2: it opens over the window, focused, and a second press keeps
+    /// it open and focuses its field again (no toggle); the hidden sidebar stays hidden.
+    @Test func findInFilesOpensThePopupAndFocusesItWithoutShowingTheSidebar() {
         let workspace = makeWorkspace(sidebarVisible: false)
         workspace.showFindInFiles()
-        #expect(workspace.toolWindows.isVisible(.search))
-        #expect(workspace.toolWindows.focusRequest(for: .search) == 1)
-        workspace.toolWindows.updateFocus(.search, isFocused: true)
-        workspace.showFindInFiles() // Already focused: stays shown (no toggle).
-        #expect(workspace.toolWindows.isVisible(.search))
-        #expect(workspace.toolWindows.focusRequest(for: .search) == 2)
+        #expect(workspace.findPopup.isPresented)
+        #expect(workspace.findPopup.focusRequest == 1)
+        workspace.showFindInFiles() // Already open: stays open (no toggle), the field is asked to focus again.
+        #expect(workspace.findPopup.isPresented)
+        #expect(workspace.findPopup.focusRequest == 2)
+        #expect(!workspace.toolWindows.isSidebarVisible, "the popup shows no tool window")
     }
 
     @Test func revealInFileTreeShowsTheHiddenFilesToolWindow() async {
         let workspace = makeWorkspace(sidebarVisible: false)
-        workspace.toolWindows.show(.search)
-        workspace.toolWindows.hide(.search)
+        workspace.toolWindows.show(.changes)
+        workspace.toolWindows.hide(.changes)
         await workspace.revealInTree(root.appending(path: "a.swift"))
         #expect(workspace.toolWindows.isVisible(.files))
     }

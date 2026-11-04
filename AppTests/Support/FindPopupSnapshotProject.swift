@@ -117,12 +117,10 @@ struct FindPopupSnapshotProject {
         let search = SearchServices(folderSearch: FileManagerContentSearcher(loggerFactory: loggerFactory)) { _ in
             ProjectFileIndex(gitEnumerator: nil, walkEnumerator: walk, loggerFactory: loggerFactory)
         }
-        fixture = WorkspaceFixture(fileIcons: WorkspaceFileIconProvider(), search: search)
-    }
-
-    /// The real text file service the preview reads through.
-    var textFiles: any TextFileServicing {
-        FileManagerTextFileService(loggerFactory: Self.loggerFactory)
+        fixture = WorkspaceFixture(
+            fileIcons: WorkspaceFileIconProvider(), search: search,
+            textFileService: FileManagerTextFileService(loggerFactory: loggerFactory) // The preview reads real files.
+        )
     }
 
     /// Fills the fake tree with the folder's top level and returns a workspace over it.

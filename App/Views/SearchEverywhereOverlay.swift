@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Search Everywhere's card (double-⇧, Go to File, Find Action): Quick Open's card (`QuickOpenCard`: scrim, look,
 /// position) with the query field, the tab bar (All / Files / Actions / Settings) and the rows of the tab — in All
-/// grouped by kind under headers — or a status line. Colours come from the theme's palette.
+/// grouped by kind under headers, then the "Find in Files: <query>" row — or a status line (with that row under it in
+/// All). Colours come from the theme's palette.
 struct SearchEverywhereOverlay: View {
     let viewModel: SearchEverywhereViewModel
     let icons: FileIconStore
@@ -14,13 +15,16 @@ struct SearchEverywhereOverlay: View {
             field
             Divider()
             SearchEverywhereTabBar(selection: viewModel.tab, select: viewModel.select)
-            if let status = viewModel.statusText {
+            let status = viewModel.statusText
+            if let status {
                 Divider()
                 Text(status)
                     .font(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
                     .frame(maxWidth: .infinity, minHeight: Layout.quickOpenMessageHeight)
-            } else {
+            }
+            // The rows; under a status line ("No matches") only All's "Find in Files: …" row.
+            if status == nil || viewModel.textSearchItem != nil {
                 Divider()
                 SearchEverywhereResults(viewModel: viewModel, icons: icons)
             }

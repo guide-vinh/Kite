@@ -233,31 +233,35 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `WorkspaceRegistryTests.swift::closeSavesThatWindowsLayout`.
 
 ### FR-LAY-07 · Tool windows: shown or hidden, editor full size
-- **Statement:** Files, Changes and Search (the sidebar's three segments, one column sharing one width) and the
+- **Statement:** Files and Changes (the sidebar's two segments, one column sharing one width) and the
   Terminal (the bottom panel) shall be tool windows that can each be shown or hidden (`ToolWindowsViewModel`). With the
   sidebar hidden there is no sidebar column and no divider, and the editor tab strip starts after the traffic lights;
   with the terminal hidden there is no bottom panel and no divider. With every tool window hidden the editor takes the
   whole content area under the main column's top row. Hiding never stores a pane size; showing again restores the
   stored sidebar width and terminal height. A tab the user opens (⌘T, Open Terminal Here) shows a hidden terminal; the
-  panel's own first tab does not. Segment clicks, Reveal in File Tree and Find in Files show their tool window.
-- **Rationale:** Brief 25 round B items 1, 4, 5, 7 (IntelliJ tool windows).
+  panel's own first tab does not. Segment clicks and Reveal in File Tree show their tool window. Find in Files is not
+  a tool window since step 25 round C2: it opens a popup (FR-SEARCH-14) and shows no sidebar segment.
+- **Rationale:** Brief 25 round B items 1, 4, 5, 7 (IntelliJ tool windows); round C2 item 2 (Search segment removed).
 - **Acceptance:** As stated; hosted layout tests at the default and the minimum window size.
 - **Source:** `App/ViewModels/ToolWindowsViewModel.swift`, `App/Views/WorkspaceSplitView.swift`,
   `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/WorkspaceView.swift`; ADR 0033.
 - **Verification hint:** `ToolWindowsLayoutTests.swift` (all); `MinimumWindowLayoutTests.swift::
   tabStripAndBannersStayInsideTheWindowWithToolWindowsHidden`; `WorkspaceSplitCoordinatorVisibilityTests.swift` (all);
   `ToolWindowsWorkspaceTests.swift::choosingASegmentShowsItsToolWindowWithoutAFocusRequest`,
-  `::findInFilesShowsAHiddenSearchToolWindowAndFocusesIt`, `::revealInFileTreeShowsTheHiddenFilesToolWindow`,
-  `::aTabTheUserOpensShowsAndFocusesTheHiddenTerminal`; render `k-toolwindows-hidden-{light,dark}.png`. Live: pending.
+  `::findInFilesOpensThePopupAndFocusesItWithoutShowingTheSidebar`, `::revealInFileTreeShowsTheHiddenFilesToolWindow`,
+  `::aTabTheUserOpensShowsAndFocusesTheHiddenTerminal`; `SidebarTabPickerTests.swift` (two segments); renders
+  `k-toolwindows-hidden-{light,dark}.png`, `k-sidebar-no-search-{light,dark}.png`. Live: pending.
 
 ### FR-LAY-08 · Persisted tool window state
 - **Statement:** Kite shall persist whether the sidebar is shown, which sidebar tool window it shows, and whether the
   terminal is shown (`toolWindows.sidebarVisible`, `toolWindows.sidebarTab`, `toolWindows.terminalVisible`), written at
-  every change and read when a project window opens (app-wide, like the pane sizes of FR-LAY-06).
+  every change and read when a project window opens (app-wide, like the pane sizes of FR-LAY-06). A stored "search"
+  segment from before step 25 round C2 reads as Files.
 - **Rationale:** Brief 25 round B item 4.
 - **Acceptance:** A new window reads the state the last change stored.
 - **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/ToolWindowsViewModel.swift`.
-- **Verification hint:** `ToolWindowsViewModelTests.swift::shownStateIsStoredAndReadByTheNextWindow`. Real relaunch:
+- **Verification hint:** `ToolWindowsViewModelTests.swift::shownStateIsStoredAndReadByTheNextWindow`;
+  `UserDefaultsSettingsStoreTests.swift::aStoredSearchSidebarTabReadsAsFiles`. Real relaunch:
   pending.
 
 ---
@@ -1733,16 +1737,17 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `make perf-launch` (report 19 round B).
 
 ### FR-SEARCH-04 · Find in Files query and options
-- **Statement:** ⇧⌘F (Edit > Find in Files…) shall show the sidebar's Search segment and focus its query field. The
+- **Statement:** ⇧⌘F (Edit > Find in Files…) shall open the Find in Files popup (FR-SEARCH-14) and focus its query
+  field. The
   query is searched with Match Case, Match Whole Word and Use Regular Expression toggles and optional comma-separated
   include / exclude globs; typing is debounced (`Timing.findInFilesDebounce`), each change cancels the previous search,
   Return searches at once. Ignored and hidden files follow the tree's toggles.
 - **Rationale:** User scope 2026-10-30.
 - **Acceptance:** As stated.
-- **Source:** `App/ViewModels/FindInFilesViewModel.swift`, `App/Views/FindInFilesView.swift`, `FindQueryBar.swift`.
+- **Source:** `App/ViewModels/FindInFilesViewModel.swift`, `App/Views/FindInFilesPopup.swift`, `FindQueryBar.swift`.
 - **Verification hint:** `FindInFilesViewModelTests.swift::typingIsDebouncedIntoOneSearch`,
   `::aNewChangeCancelsTheRunningSearch`, `::optionsAndScopeAreMappedToTheQuery`, `::returnSearchesWithoutWaitingForTheDebounce`;
-  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandShowsTheSearchSegmentAndRequestsFocus`.
+  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandOpensThePopupAndRequestsFocus`.
 
 ### FR-SEARCH-05 · Find in Files searcher
 - **Statement:** Inside a git repository Find in Files shall use `git grep` (machine-readable flags, CLAUDE.md §5
@@ -1812,12 +1817,16 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   Actions, double-⇧ on All. Files is Quick Open (same index, async search, rows); an empty query lists the open tabs
   most recently used first. ↑/↓ move, Return runs, Tab / ⇧Tab switch tabs (wrapping) [design choice: IntelliJ's
   keys], Esc closes and gives the keyboard back to the view that had it. All groups the kinds under headers
-  (`Limits.searchEverywhereAllTabRowsPerKind` each).
-- **Rationale:** Brief 25 round C item 2; one card, not two [design choice].
+  (`Limits.searchEverywhereAllTabRowsPerKind` each) and, for a query that is not blank, ends with a "Find in Files:
+  <query>" row (also under "No matches"); running it closes the card and opens the Find in Files popup searching the
+  query (FR-SEARCH-14).
+- **Rationale:** Brief 25 round C item 2; one card, not two [design choice]; round C2b item 3 (text-search hand-off).
 - **Acceptance:** As stated; strings EN + VI.
 - **Source:** `App/ViewModels/SearchEverywhereViewModel*.swift`, `App/Views/SearchEverywhere*.swift`,
   `App/Commands/SearchCommands.swift`, `App/Views/QuickOpenField.swift`.
-- **Verification hint:** `SearchEverywhereViewModelTests.swift` (all); `KeymapMenuLiveTests+SearchEverywhere.swift::goToFileAndFindActionCarryThePresetKeys`;
+- **Verification hint:** `SearchEverywhereViewModelTests.swift` (all, incl. `findInFilesRowIsAllsLastRowAndRunsTheHandOff`);
+  `FindInFilesPopupWorkspaceTests.swift::searchEverywheresFindInFilesRowOpensThePopupWithTheQuery`;
+  `KeymapMenuLiveTests+SearchEverywhere.swift::goToFileAndFindActionCarryThePresetKeys`;
   `KeymapKeyDispatchTests.swift::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes` (⇧⌘A / ⇧⌘P);
   `QuickOpenScrimClickTests.swift`, `QuickOpenTopRowHitTests.swift` (card opened as Go to File); renders `k-se-all-*`.
 
@@ -1869,6 +1878,31 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 - **Verification hint:** `SearchEverywhereQueryTests.swift` (all); `SearchEverywhereRankingTests.swift` (all);
   `SearchEverywhereViewModelTests.swift::nameColonLineOpensTheFileAtThatLine`, `::aLeadingGreaterThanSwitchesToActionsAndIsConsumed`.
 
+### FR-SEARCH-14 · Find in Files popup
+- **Statement:** Find in Files shall be a JetBrains-style popup centred over the project window on the Quick Open card
+  chrome (scrim, theme tokens), `Layout` fractions of the window with a minimum: the query field with its three
+  toggles and the include / exclude globs on top, the results grouped by file in the middle, and a read-only preview
+  of the selected match with the theme's syntax colours at the bottom (whole lines filling the pane, the match line
+  centred; files the search would not read are never previewed; the editor's size limits apply; nothing is written).
+  ⇧⌘F, View → Tool Windows → Search (⌘3, a plain item without a check mark) and Search Everywhere's "Find in Files: …"
+  row open it on the key project window with the query focused (no editor-selection prefill: the previous Find in
+  Files had none). ↑/↓ move over the result lines, Return opens the selected line at its match and closes, ⌘↩ / ⇧↩
+  open it and keep the popup open, Esc or a click outside closes it and gives the keyboard back to the view that had
+  it. The query, options and globs stay across openings of the same window (in memory). The popup and the other cards
+  (Search Everywhere, Recent Files, Go to Line) close each other. The sidebar has no Search segment.
+- **Rationale:** User request 2026-11-05 (brief 25 round C2): search as its own popup.
+- **Acceptance:** As stated; strings EN + VI; light and dark.
+- **Source:** `App/Views/FindInFilesPopup.swift`, `FindPreview*.swift`, `FocusRestoringAnchor*.swift`,
+  `App/ViewModels/FindInFilesPopupViewModel.swift`, `FindPreviewViewModel.swift`, `FindInFilesViewModel+Selection.swift`,
+  `WorkspaceViewModel+Search.swift`, `App/Views/ProjectWindowContent.swift`, `App/Commands/ToolWindowCommands.swift`;
+  ADR 0034.
+- **Verification hint:** `FindInFilesPopupWorkspaceTests.swift` (all); `FindInFilesPopupKeyTests.swift` (all);
+  `ToolWindowsFocusTests.swift::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`;
+  `FindResultSelectionTests.swift`, `FindPreviewExcerptTests.swift`, `FindPreviewWindowTests.swift`,
+  `FindPreviewViewModelTests.swift`, `FindPopupGeometryTests.swift` (all); `KeymapMenuLiveTests+ToolWindows.swift::
+  toolWindowItemsCarryThePresetKeysAndSwitchLive` (⌘3 Search item); renders `k-fif-popup-{light,dark}.png`,
+  `k-fif-popup-min-{light,dark}.png`. Not live-checked: real keys, VoiceOver.
+
 ---
 
 ## KEY — Keyboard shortcuts
@@ -1877,7 +1911,8 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` as two prese
 (`J`, the default) and **Kite classic** (`C`, the shortcuts before presets). The user picks one in Settings → Keymap
 (FR-KEY-10). The table is the spec of both presets (step 25, brief `docs/slp/briefs/25-keymap-search-everywhere.md`);
 "—" = unbound in that preset. Context: `G` global menu item, `E` handled only by the focused editor, `T` only by the
-focused file tree (`ShortcutContext`). Search Everywhere (round C) is FR-SEARCH-09 to FR-SEARCH-13. The round-A2 actions are FR-EDIT-22 to 28; the
+focused file tree (`ShortcutContext`). Search Everywhere (round C) is FR-SEARCH-09 to FR-SEARCH-13; the Find in Files
+popup (round C2) is FR-SEARCH-14. The round-A2 actions are FR-EDIT-22 to 28; the
 round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 
 | Action (`ShortcutAction`) | J | C | Ctx | Note |
@@ -1897,12 +1932,12 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Next / Previous editor tab (`selectNextTab`, `selectPreviousTab`) | ⇧⌘] / ⇧⌘[ | same | G | FR-KEY-08 |
 | Next / Previous tab alternates (`selectNextTabAlternate`, `selectPreviousTabAlternate`) | ⌃⇥ / ⌃⇧⇥ | same | E | FR-KEY-08 |
 | Go to File (Quick Open, `quickOpen`) | ⇧⌘O | ⌘P | G | Search Everywhere's Files tab. FR-SEARCH-08, FR-SEARCH-09 |
-| Find in Files (`findInFiles`) | ⇧⌘F | ⇧⌘F | G | FR-SEARCH-08 |
+| Find in Files (`findInFiles`) | ⇧⌘F | ⇧⌘F | G | Opens the popup. FR-SEARCH-08, FR-SEARCH-14 |
 | Find Action (`findAction`) | ⇧⌘A | ⇧⌘P | G | C: VS Code command palette [design choice]. FR-SEARCH-09 |
 | Search Everywhere | ⇧⇧ | ⇧⇧ | fixed | not a key equivalent: the double-⇧ monitor (`FixedShortcut.searchEverywhere`). FR-SEARCH-10 |
 | Project tool window (Files, `showFilesToolWindow`) | ⌘1 | ⌘1 | G | C: Xcode navigator keys [design choice]. FR-KEY-13 |
 | Changes tool window (`showChangesToolWindow`, `showChangesToolWindowAlternate`) | ⌘0, alt ⌘9 | ⌘2 | G | J: Commit ⌘0 / Git ⌘9 both open Changes; ⌘9 is a hidden alias (`ChangesToolWindowAlias`). FR-KEY-13 |
-| Search tool window (`showSearchToolWindow`) | ⌘3 | ⌘3 | G | IntelliJ Find tool window. FR-KEY-13 |
+| Search tool window (`showSearchToolWindow`) | ⌘3 | ⌘3 | G | IntelliJ Find tool window; opens the Find in Files popup (round C2). FR-KEY-13, FR-SEARCH-14 |
 | Terminal tool window (`showTerminalToolWindow`) | ⌥F12 | ⌃` | G | C: VS Code [design choice]. FR-KEY-13 |
 | Bigger / alt / Smaller / Actual Size (`codeFontBigger`, `codeFontBiggerAlternate`, `codeFontSmaller`, `codeFontActualSize`) | ⌃⇧= / — / ⌃⇧- / ⌃⇧0 | ⌘+ / ⌘= / ⌘- / ⌘0 | G | [requirement] J moves zoom off ⌘0 (Changes); IntelliJ zooms with ⌃⇧= / ⌃⇧-. FR-VIEW-01 |
 | Delete Line (`deleteLine`) | ⌘⌫ | — | E | C: ⌘⌫ keeps the system "delete to line start" in the editor [design choice]. FR-EDIT-26 |
@@ -2064,10 +2099,11 @@ disjoint (FR-KEY-11).
 
 ### FR-KEY-13 · Tool window keys: show and focus, focus, hide
 - **Statement:** View → Tool Windows shall list Files, Changes, Search and Terminal with the current preset's keys
-  (J ⌘1 / ⌘0 (+ hidden ⌘9 alias) / ⌘3 / ⌥F12; C ⌘1 / ⌘2 / ⌘3 / ⌃`) and a check mark while shown; the items act on the
-  key project window and are disabled otherwise. The key of a hidden tool window shows and focuses it (tree, Changes
-  list, Search query field, active terminal); of a shown but unfocused one only focuses it; of the focused one hides
-  it and focuses the editor. Find in Files (⇧⌘F) always shows Search with its query focused. The keys are menu key
+  (J ⌘1 / ⌘0 (+ hidden ⌘9 alias) / ⌘3 / ⌥F12; C ⌘1 / ⌘2 / ⌘3 / ⌃`); Files, Changes and Terminal carry a check mark
+  while shown; the items act on the key project window and are disabled otherwise. The key of a hidden tool window
+  shows and focuses it (tree, Changes list, active terminal); of a shown but unfocused one only focuses it; of the
+  focused one hides it and focuses the editor. Search (⌘3) is a plain item without a check mark since round C2: like
+  Find in Files (⇧⌘F) it opens the Find in Files popup with its query focused (FR-SEARCH-14). The keys are menu key
   equivalents, so the terminal never receives them.
 - **Rationale:** Brief 25 round B items 2, 6, 7.
 - **Acceptance:** As stated.
@@ -2079,15 +2115,16 @@ disjoint (FR-KEY-11).
   `KeymapMenuLiveTests.swift::noTwoMenuItemsShareAKeyEquivalent`. Live keys: pending.
 
 ### FR-KEY-14 · Esc returns to the editor
-- **Statement:** Esc in Files, Changes or Search (tree, list, query field) shall give the editor keyboard focus,
+- **Statement:** Esc in Files or Changes (tree, list) shall give the editor keyboard focus,
   unless an input method is composing text (Esc then cancels the composition). With no editor tab open Esc does
   nothing. In the Terminal Esc goes to the shell (vim, Claude Code); the terminal is left with its tool window key.
-  Rename fields and sheets keep their own Esc.
-- **Rationale:** Brief 25 round B item 3 (IntelliJ's default).
+  Rename fields and sheets keep their own Esc. Esc in the Find in Files popup closes it and gives the keyboard back to
+  the view that had it before (FR-SEARCH-14), which may be the terminal.
+- **Rationale:** Brief 25 round B item 3 (IntelliJ's default); round C2.
 - **Acceptance:** As stated.
 - **Source:** `App/Views/ToolWindowFocusModifier.swift`, `App/Models/TextInputComposition.swift`.
 - **Verification hint:** `ToolWindowsFocusTests.swift::escapeInTheTreeReturnsFocusToTheEditor`,
-  `::changesKeyFocusesTheListAndEscapeReturnsToTheEditor`, `::searchKeyFocusesTheQueryFieldAndEscapeReturnsToTheEditor`,
+  `::changesKeyFocusesTheListAndEscapeReturnsToTheEditor`, `::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`,
   `::hidingTheFocusedTerminalWithoutAnEditorLeavesNoFocusInIt`; `TextInputCompositionTests.swift` (both);
   `ToolWindowsViewModelTests.swift::escapeFocusesTheEditorAndIsUnusedWithoutAnEditorTab`. Esc during a real IME
   composition: pending (live).
