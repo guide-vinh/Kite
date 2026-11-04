@@ -469,3 +469,8 @@ Format: date — decision — reason. Newest last.
   3. Default: collapsed (52 pt) and always visible, even with one project.
   4. Claude waiting while Kite is in the background: bell badge on the tile only (no Dock bounce, no notification).
 - **Supervisor choices (from spec, not yet user-checked):** ⌥⌘1…9 go to project, ⌘`/⌘⇧` next/previous project, ⌃⌘P quick switcher. Must be checked against the step-25 JetBrains keymap table before coding.
+
+## 2026-11-04 — User decision: replace SwiftTerm with Kite's own terminal
+- **Decision (user):** stop depending on an outside terminal library for security reasons. Write Kite's own terminal (PTY + VT/xterm emulator + AppKit renderer) inside TerminalKit, with no third-party code. Keep SwiftTerm behind a switch until the own terminal runs Claude Code, vim, htop, less and git well, then remove SwiftTerm and its pin.
+- **Why (user):** worry about supply-chain risk. Facts checked at pin `464df52`: SwiftTerm has ~41k lines in 77 files; its `Package.swift` also resolves swift-argument-parser, swift-docc-plugin and runs a build-time `SwiftTermBuildInfoGenerator` plugin; it has OSC 52 clipboard handling and opens links via `NSWorkspace.shared.open`. No network APIs found in its sources (grep for URLSession/Network).
+- **Plan (Supervisor):** first an architecture ADR + spec + test plan (no code), then implementation in steps. Security defaults: OSC 52 clipboard write off, links open only on ⌘-click, titles sanitized, bracketed paste.
