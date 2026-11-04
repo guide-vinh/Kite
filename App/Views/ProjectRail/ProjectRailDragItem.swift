@@ -1,26 +1,20 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// What a dragged rail tile carries: a private type named after the app's bundle identifier
-/// (`<bundle id>.project-rail-tile`, no Info.plist declaration) holding the project's canonical path, visible to this
-/// process only. The rail accepts drops of this type alone, so files or text dropped on it do nothing, and other apps
-/// never see the item.
+/// What a dragged rail tile carries: the project's canonical path as UTF-8 plain text, a system-declared type (so no
+/// Info.plist declaration is needed), visible to this process only (`.ownProcess`), so other apps never see the item.
+/// The type alone does not tell a rail drag from text dragged in from elsewhere: the rail's drop delegate accepts a
+/// drop only while a rail drag is in flight (`ProjectRailViewModel.draggedProject`), so files or text dropped on the
+/// rail while no tile is being dragged do nothing (brief 28b fix round 2).
 enum ProjectRailDragItem {
-    /// The type identifier's suffix after the bundle identifier.
-    private static let typeSuffix = "project-rail-tile"
-
-    /// The private drag type of `bundle`'s app (the process name when it has no identifier, e.g. a bare test host).
-    static func type(bundle: Bundle = .main) -> UTType {
-        let prefix = bundle.bundleIdentifier ?? ProcessInfo.processInfo.processName
-        return UTType(importedAs: "\(prefix).\(typeSuffix)")
-    }
+    /// The type the rail's drags carry and its drop target registers for.
+    static let type = UTType.utf8PlainText
 
     /// The item provider of a drag of the project at `url`.
-    static func provider(for url: URL, bundle: Bundle = .main) -> NSItemProvider {
+    static func provider(for url: URL) -> NSItemProvider {
         let data = Data(ProjectAvatarColor.pathKey(of: url).utf8)
         let provider = NSItemProvider()
-        let identifier = type(bundle: bundle).identifier
-        provider.registerDataRepresentation(forTypeIdentifier: identifier, visibility: .ownProcess) { completion in
+        provider.registerDataRepresentation(forTypeIdentifier: type.identifier, visibility: .ownProcess) { completion in
             completion(data, nil)
             return nil
         }

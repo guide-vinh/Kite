@@ -18,16 +18,14 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     /// Width the sidebar column opens with; read once so later reports do not feed back into the column.
     @State private var initialSidebarWidth: Double
     @State private var columnVisibility = NavigationSplitViewVisibility.all
-    /// The leading width the column last settled at. When `sidebarLeadingWidth` changes, the split view moves the
-    /// column back to its last user-set width within the new limits (it ignores a new ideal width, and no SwiftUI API
-    /// sets the width), so the sidebar's share changes. Until the column has settled no resize is reported: the stored
-    /// sidebar width stays the user's and comes back on the next launch (brief 28b fix round 1).
-    @State private var settledLeadingWidth: Double
-    /// The column's width after the last divider move (or the first layout), and its current width.
-    @State private var userColumnWidth: Double?
-    @State private var columnWidth: Double?
-    /// Width of the whole split view: the column cannot take more than this less the main area's minimum.
-    @State private var splitWidth: Double?
+    /// The column width asked of the split view after a `sidebarLeadingWidth` change (`SplitViewDividerPositioner`).
+    @State private var columnWidthRequest: Double?
+    /// A request that did not fit (the window was still too narrow, e.g. while it widens to its new minimum width):
+    /// asked once more at the split view's next width change (`isRetryingColumnWidth`), then dropped.
+    @State private var deferredColumnWidth: Double?
+    @State private var isRetryingColumnWidth = false
+    /// The project rail (when the window has one): its logger serves the divider positioner.
+    @Environment(\.projectRail) private var projectRail
 
     init(
         layout: WorkspaceLayoutViewModel,
@@ -42,13 +40,15 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
         self.bottom = bottom()
         self.sidebarLeadingWidth = sidebarLeadingWidth
         _initialSidebarWidth = State(initialValue: layout.sidebarWidth)
-        _settledLeadingWidth = State(initialValue: sidebarLeadingWidth)
     }
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             sidebar
-                .onGeometryChange(for: Double.self, of: { Double($0.size.width) }, action: sidebarColumnDidResize)
+                .onGeometryChange(for: Double.self, of: { Double($0.size.width) }, action: { width in
+                    layout.sidebarDidResize(to: width - sidebarLeadingWidth)
+                })
+                .background { dividerPositioner }
                 // Split-view behavior, not title-bar styling: SwiftUI honours this only inside the sidebar column
                 // (applied in `WindowChromeModifier` the toggle still shows). The sidebar cannot be collapsed.
                 .toolbar(removing: .sidebarToggle)
@@ -64,12 +64,14 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
                 .ignoresSafeArea(edges: .top)
                 .navigationSplitViewColumnWidth(min: Layout.mainAreaMinWidth, ideal: Layout.mainAreaMinWidth)
         }
-        .onGeometryChange(for: Double.self, of: { Double($0.size.width) }, action: { width in
-            splitWidth = width
-            settleLeadingWidthIfAdopted()
+        .onGeometryChange(for: Double.self, of: { Double($0.size.width) }, action: { _ in
+            retryDeferredColumnWidth()
         })
-        .onChange(of: sidebarLeadingWidth) {
-            settleLeadingWidthIfAdopted()
+        .onChange(of: sidebarLeadingWidth) { _, leadingWidth in
+            deferredColumnWidth = nil
+            isRetryingColumnWidth = false
+            // `sidebarWidth` is already within the sidebar's limits, so the sum is within the column's.
+            columnWidthRequest = layout.sidebarWidth + leadingWidth // The sidebar keeps the user's width.
         }
         .onChange(of: columnVisibility) { _, visibility in
             if visibility != .all {
@@ -78,43 +80,33 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
         }
     }
 
-    private func sidebarColumnDidResize(to width: Double) {
-        columnWidth = width
-        guard sidebarLeadingWidth == settledLeadingWidth else {
-            settleLeadingWidthIfAdopted() // A move caused by the leading width change: not the user's.
-            return
-        }
-        userColumnWidth = width
-        layout.sidebarDidResize(to: width - sidebarLeadingWidth)
-    }
-
-    /// Ends a leading width change once the column is where the split view puts it (`adoptedColumnWidth`), or at once
-    /// when that is not known yet.
-    private func settleLeadingWidthIfAdopted() {
-        guard sidebarLeadingWidth != settledLeadingWidth else {
-            return
-        }
-        if let adopted = adoptedColumnWidth, let columnWidth,
-           abs(columnWidth - adopted) >= Layout.paneSizeChangeThreshold
-        {
-            return // The column has not moved there yet.
-        }
-        settledLeadingWidth = sidebarLeadingWidth
-    }
-
-    /// The column's width after a leading width change: the last user-set width within the new limits and the room
-    /// the main area leaves.
-    private var adoptedColumnWidth: Double? {
-        guard let userColumnWidth else {
-            return nil
-        }
-        let limited = min(
-            max(userColumnWidth, Layout.sidebarMinWidth + sidebarLeadingWidth),
-            Layout.sidebarMaxWidth + sidebarLeadingWidth
+    /// The split view returns the column to its last user-set width when its limits change (it ignores a new ideal
+    /// width), which would change the sidebar's share; this moves the divider so the sidebar keeps its stored width
+    /// beside the new leading width (brief 28b fix round 2).
+    private var dividerPositioner: some View {
+        SplitViewDividerPositioner(
+            position: columnWidthRequest,
+            trailingMinimum: Layout.mainAreaMinWidth,
+            logger: projectRail?.logger,
+            onApplied: columnWidthRequestApplied
         )
-        guard let splitWidth else {
-            return limited
+        .frame(width: 0, height: 0)
+    }
+
+    private func columnWidthRequestApplied(fitted: Bool) {
+        if !fitted, !isRetryingColumnWidth {
+            deferredColumnWidth = columnWidthRequest
         }
-        return min(limited, splitWidth - Layout.mainAreaMinWidth)
+        isRetryingColumnWidth = false
+        columnWidthRequest = nil
+    }
+
+    private func retryDeferredColumnWidth() {
+        guard let deferredColumnWidth else {
+            return
+        }
+        self.deferredColumnWidth = nil
+        isRetryingColumnWidth = true
+        columnWidthRequest = deferredColumnWidth
     }
 }

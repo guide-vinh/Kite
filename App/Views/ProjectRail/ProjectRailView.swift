@@ -65,7 +65,7 @@ struct ProjectRailView: View {
             insertionLine(frames: frames)
         }
         .onDrop(
-            of: [ProjectRailDragItem.type()],
+            of: [ProjectRailDragItem.type],
             delegate: ProjectRailDropDelegate(
                 viewModel: viewModel, rowFrames: frames, slot: $dropSlot, reduceMotion: reduceMotion
             )

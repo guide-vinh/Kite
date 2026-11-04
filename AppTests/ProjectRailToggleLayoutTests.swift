@@ -4,11 +4,10 @@ import CoreKit
 import SwiftUI
 import Testing
 
-/// Expanding / collapsing the rail in a live (hosted) project window (brief 28b fix round 1).
+/// Expanding / collapsing the rail in a live (hosted) project window (brief 28b fix rounds 1 and 2).
 ///
-/// F2: `NavigationSplitView` cannot be driven to a new column width (it returns the column to its last user-set width
-/// within the new limits), so expanding at the default size leaves the column at its new minimum and the sidebar at
-/// its own minimum; the stored sidebar width is not touched, and collapsing gives the sidebar its width back.
+/// F3: the sidebar keeps its stored width beside the rail in both modes (`SplitViewDividerPositioner` moves the
+/// split view's divider after each toggle), the stored width is unchanged, and a divider move afterwards is stored.
 /// F1: expanding in a window at the minimum size widens the window to the expanded minimum, and the rail, the sidebar
 /// and the main area all keep their minimums.
 @MainActor
@@ -56,13 +55,14 @@ struct ProjectRailToggleLayoutTests {
             "collapsed: \(String(describing: sidebarColumnWidth(in: window)))"
         )
         rail.rail.setExpanded(true)
-        let expandedMinimumColumn = CGFloat(Layout.sidebarMinWidth + rail.rail.columnWidth)
+        let expandedColumn = sidebar + CGFloat(rail.rail.columnWidth)
         #expect(
-            await waitForColumn(expandedMinimumColumn, in: window),
+            await waitForColumn(expandedColumn, in: window),
             "expanded: \(String(describing: sidebarColumnWidth(in: window)))"
         )
         await workspace.layout.flushPendingSave()
         #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
+        #expect(project.fixture.store.value(for: AppSettings.sidebarWidth) == Layout.sidebarDefaultWidth)
         rail.rail.setExpanded(false)
         #expect(
             await waitForColumn(collapsedColumn, in: window),
@@ -146,6 +146,13 @@ struct ProjectRailToggleLayoutTests {
         window \(window.contentLayoutRect.width), column \(String(describing: sidebarColumnWidth(in: window))), \
         main \(String(describing: mainSplit(in: window).map { $0.convert($0.bounds, to: nil) }))
         """)
+        // The sidebar keeps its stored width beside the rail once the window has widened.
+        let expandedColumn = CGFloat(Layout.sidebarDefaultWidth + rail.rail.columnWidth)
+        #expect(
+            await waitForColumn(expandedColumn, in: window),
+            "expanded: \(String(describing: sidebarColumnWidth(in: window)))"
+        )
+        await workspace.layout.flushPendingSave()
         #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
         #expect(await dividerMovesAreStored(in: window, workspace: workspace, railColumn: rail.rail.columnWidth))
         rail.rail.setExpanded(false)
