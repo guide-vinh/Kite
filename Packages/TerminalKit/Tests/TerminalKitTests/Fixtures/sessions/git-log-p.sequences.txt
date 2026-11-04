@@ -1,0 +1,13 @@
+c0 CR
+c0 LF
+csi ? h 1
+csi ? l 1
+csi K
+csi m
+csi m 1
+csi m 32
+csi m 33
+csi m 36
+esc =
+esc >
+print

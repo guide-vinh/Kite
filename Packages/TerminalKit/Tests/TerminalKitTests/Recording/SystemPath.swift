@@ -1,0 +1,33 @@
+import Darwin
+import Foundation
+
+/// The system default PATH (`confstr(_CS_PATH)`) and executable lookup on it only. Programs are never searched for
+/// anywhere else (no Homebrew, no user PATH), so recordings depend on nothing the developer installed.
+enum SystemPath {
+    /// The system default PATH, or `nil` when `confstr` fails.
+    static var value: String? {
+        let length = confstr(_CS_PATH, nil, 0)
+        guard length > 0 else {
+            return nil
+        }
+        var buffer = [CChar](repeating: 0, count: length)
+        guard confstr(_CS_PATH, &buffer, length) > 0 else {
+            return nil
+        }
+        return String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+    }
+
+    /// The executable called `name` in the first system-PATH directory that has it.
+    static func executable(named name: String) -> URL? {
+        let directories = (value ?? "").split(separator: ":").map {
+            URL(filePath: String($0), directoryHint: .isDirectory)
+        }
+        return directories.lazy
+            .map { $0.appending(path: name) }
+            .first { FileManager.default.isExecutableFile(atPath: $0.path(percentEncoded: false)) }
+    }
+
+    static func hasExecutable(named name: String) -> Bool {
+        executable(named: name) != nil
+    }
+}
