@@ -4,9 +4,10 @@ import CoreKit
 /// them is Claude Code.
 ///
 /// Claude is detected by the foreground process's executable name (`proc_pidpath`'s last component) being `claude`,
-/// ignoring case: the Homebrew cask (`…/Caskroom/claude-code/<version>/claude`) and the native installer's `claude`
-/// link run under that name. Not detected: a copy named after its version (the native installer's versioned binary
-/// run directly) and an npm install (it runs as `node`), which show only as "terminal running".
+/// ignoring case. `proc_pidpath` returns the resolved executable path, so only an executable whose file name is itself
+/// `claude` is detected, e.g. the Homebrew cask (`…/Caskroom/claude-code/<version>/claude`). Not detected: the native
+/// installer (its `~/.local/bin/claude` symlink resolves to a file named after its version) and an npm install (it
+/// runs as `node`); both show only as "terminal running".
 struct ProjectTerminalStatus: Sendable, Equatable {
     /// The executable name of the Claude Code CLI.
     static let claudeProcessName = "claude"
