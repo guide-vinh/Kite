@@ -9,9 +9,13 @@ import os
 final class InMemorySettingsStore: SettingsStore {
     private let storage = OSAllocatedUnfairLock<[String: Data]>(initialState: [:])
     private let logger: Logger
+    private let onFailure: @Sendable (SettingsError) -> Void
 
-    init(logger: Logger) {
+    /// `onFailure` receives every read or save failure (in addition to the log line), as in
+    /// `UserDefaultsSettingsStore`.
+    init(logger: Logger, onFailure: @escaping @Sendable (SettingsError) -> Void = { _ in }) {
         self.logger = logger
+        self.onFailure = onFailure
     }
 
     func value<V: Codable & Sendable>(for key: SettingsKey<V>) -> V {
@@ -22,6 +26,7 @@ final class InMemorySettingsStore: SettingsStore {
             return try JSONDecoder().decode(V.self, from: data)
         } catch {
             logger.warning("In-memory setting \(key.name, privacy: .public) is unreadable; using its default")
+            onFailure(.unreadable(key: key.name))
             return key.defaultValue
         }
     }
@@ -32,6 +37,7 @@ final class InMemorySettingsStore: SettingsStore {
             storage.withLock { $0[key.name] = data }
         } catch {
             logger.error("Could not encode setting \(key.name, privacy: .public); value not saved")
+            onFailure(.notSaved(key: key.name))
         }
     }
 }

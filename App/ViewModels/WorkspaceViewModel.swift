@@ -25,6 +25,8 @@ final class WorkspaceViewModel {
     /// The context menu actions of the file tree and the Changes rows (name sheet, Trash confirmation).
     let actions: FileTreeActionsViewModel
     let errors: WorkspaceErrorReporter
+    /// App-wide settings errors, shown in this window's banner when `errors` has none.
+    let settingsErrors: SettingsErrorCenter
     /// The Quick Open index of this project (built after the tree's first listing).
     let fileIndex: ProjectIndexController
     /// Quick Open (⌘P).
@@ -54,9 +56,11 @@ final class WorkspaceViewModel {
         layout: WorkspaceLayoutViewModel,
         environmentLoader: ShellEnvironmentLoader,
         services: WorkspaceServices,
-        terminal: TerminalTabsViewModel
+        terminal: TerminalTabsViewModel,
+        settingsErrors: SettingsErrorCenter = SettingsErrorCenter()
     ) {
         self.project = project
+        self.settingsErrors = settingsErrors
         self.layout = layout
         self.environmentLoader = environmentLoader
         self.services = services
@@ -98,9 +102,10 @@ final class WorkspaceViewModel {
         return String(localized: "editor.window.title", defaultValue: "\(fileName) — \(projectName)", table: "Editor")
     }
 
-    /// The banner message: the latest error from the tree, git panel, file details or watcher.
+    /// The banner message: the latest error from the tree, git panel, file details or watcher; otherwise the latest
+    /// settings error.
     var errorMessage: String? {
-        errors.message
+        errors.message ?? settingsErrors.message
     }
 
     /// Title of the sidebar's "Changes" tab, with the number of changed files when there are any.
@@ -114,8 +119,13 @@ final class WorkspaceViewModel {
         BranchAccessory(state: git.state)
     }
 
+    /// Dismisses the message `errorMessage` currently shows.
     func dismissError() {
-        errors.dismiss()
+        if errors.message != nil {
+            errors.dismiss()
+        } else {
+            settingsErrors.dismiss()
+        }
     }
 
     /// Starts the workspace: watches the project, lists the root, restores the editor tabs (first run only) and
