@@ -102,7 +102,10 @@ struct KeymapMenuLiveTests {
             }
         }
         #expect(await waitUntil { biggerItem().map { Self.hasKey($0, classicBigger) } ?? false })
-        let bigger = try #require(biggerItem())
+        // The refresher has put the new key on the item. Read it once no further SwiftUI update is pending, so the
+        // search below cannot replace the swapped item (`MainMenuProbe.upToDateItem(for:)`).
+        let bigger = try MainMenuProbe.upToDateItem(for: classicBigger)
+        #expect(bigger.title == String(localized: "menu.view.bigger"))
         let recorder = MenuActionRecorder()
         let restore = recorder.swap(into: bigger)
         defer { restore() }

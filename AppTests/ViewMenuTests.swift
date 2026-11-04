@@ -79,15 +79,15 @@ struct ViewMenuTests {
 
     /// The hosted app's Bigger key, typed as on the keyboard (⌃⇧= in JetBrains, ⌘+ = Shift-= in Kite classic),
     /// reaches the SwiftUI Bigger item through the main menu (its target is swapped for a recorder during the event).
-    /// A rebuild of the View menu left pending by an earlier preset switch (`KeymapMenuLiveTests`) is first applied,
-    /// as AppKit does when it searches the menu (`menuNeedsUpdate`), so the swapped item is the one AppKit matches.
+    /// An update of the View menu left pending by earlier hosted tests (a preset switch, `NSApp.sendEvent`) would make
+    /// SwiftUI replace the items during the search, so the item is read once nothing is pending
+    /// (`MainMenuProbe.upToDateItem(for:)`): the swapped item is the one AppKit matches.
     @Test func biggerKeyReachesBiggerThroughTheMainMenu() async throws {
-        let shortcut = try #require(try await MainMenuProbe.appKeymap().shortcut(for: .codeFontBigger))
+        let shortcut = try await #require(MainMenuProbe.appKeymap().shortcut(for: .codeFontBigger))
+        #expect(try await MainMenuProbe.items(for: shortcut).count == 1)
         let mainMenu = try #require(NSApp.mainMenu)
-        let pending = try #require(try await MainMenuProbe.items(for: shortcut).first?.menu)
-        pending.delegate?.menuNeedsUpdate?(pending)
-        try await Task.sleep(for: SnapshotRenderer.settleTime)
-        let bigger = try #require(try await MainMenuProbe.items(for: shortcut).first)
+        let bigger = try MainMenuProbe.upToDateItem(for: shortcut)
+        #expect(bigger.title == String(localized: "menu.view.bigger"))
         let recorder = MenuActionRecorder()
         let restore = recorder.swap(into: bigger)
         defer { restore() }

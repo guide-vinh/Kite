@@ -30,6 +30,33 @@ enum MainMenuProbe {
         try await items(key: shortcut.menuKeyEquivalent, modifiers: shortcut.modifierFlags)
     }
 
+    /// The item of the main menu that AppKit will match for `shortcut`, after applying any update SwiftUI left pending
+    /// in the menu that holds it.
+    ///
+    /// SwiftUI applies a change of its commands to the `NSMenuItem`s only in `menuNeedsUpdate`, which AppKit also sends
+    /// during a key-equivalent search, and when it applies one it replaces the menu's items with new objects (and drops
+    /// foreign items such as the ⌘= alias). Earlier hosted tests leave such an update pending (measured after a preset
+    /// switch followed by a key search, and after every `NSApp.sendEvent` key event), so an item read before the search
+    /// can be detached by the search itself. This sends the update as AppKit would, reads the item again, and requires
+    /// that a second update keeps that same object: nothing is pending, so the search matches exactly the returned
+    /// item. Synchronous, so no run-loop turn can queue a new update before the caller sends its event.
+    static func upToDateItem(for shortcut: Shortcut) throws -> NSMenuItem {
+        let mainMenu = try #require(NSApp.mainMenu)
+        func current() -> NSMenuItem? {
+            items(in: mainMenu).first { item in
+                let mask = item.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask)
+                return item.keyEquivalent == shortcut.menuKeyEquivalent && mask == shortcut.modifierFlags
+            }
+        }
+        let pending = try #require(current()?.menu, "no item for \(shortcut.displayText())")
+        pending.delegate?.menuNeedsUpdate?(pending)
+        let item = try #require(current(), "no item for \(shortcut.displayText()) after the update")
+        let menu = try #require(item.menu)
+        menu.delegate?.menuNeedsUpdate?(menu)
+        try #require(current() === item, "a second update replaced the item again: an update is still pending")
+        return item
+    }
+
     /// The hidden ⌘= alias item the app delegate installed (`CodeFontBiggerAlias`), once it is in the main menu.
     static func biggerAliasItem() async throws -> NSMenuItem {
         let installed = await waitUntil {
