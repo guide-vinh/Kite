@@ -1,0 +1,82 @@
+import SwiftUI
+
+/// One project tile (project rail spec §2): the avatar with its badges; the plate when hovered (`RailHover`, 120 ms
+/// fade), pressed (`SelectionUnfocused`; the switch happens on mouse-up) or current (`RailActive` plus the accent bar
+/// at the rail's edge, 150 ms fade); no fades with Reduce Motion; a 2 pt accent ring on the plate with keyboard focus.
+/// Hovering for half a second opens the popover; right-click opens the context menu. One accessibility button per
+/// tile, its badges folded into the value (spec §5).
+struct ProjectRailTileView: View {
+    let viewModel: ProjectRailViewModel
+    let item: ProjectRailItem
+    let current: URL
+    @State private var isHovered = false
+    @State private var isPopoverShown = false
+    @State private var isPointerInPopover = false
+    @State private var popoverTask: Task<Void, Never>?
+    @FocusState private var isFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.palette) private var palette
+
+    private var isCurrent: Bool {
+        item.url == current
+    }
+
+    var body: some View {
+        Button {
+            viewModel.switchTo(item.url, from: current)
+        } label: {
+            EmptyView()
+        }
+        .buttonStyle(ProjectRailTileButtonStyle(
+            item: item, isCurrent: isCurrent, isHovered: isHovered, isFocused: isFocused
+        ))
+        .focused($isFocused)
+        .focusEffectDisabled()
+        .frame(width: Layout.projectRailWidth, height: Layout.projectRailTileHeight)
+        .onHover(perform: hoverChanged)
+        .animation(Motion.railHover(reduceMotion: reduceMotion), value: isHovered)
+        .animation(Motion.railSelection(reduceMotion: reduceMotion), value: isCurrent)
+        .popover(isPresented: $isPopoverShown, arrowEdge: .trailing) {
+            ProjectRailPopoverView(
+                item: item,
+                isCurrent: isCurrent,
+                shortcutSlot: viewModel.shortcutIndex(of: item.url)
+            )
+            .onHover { inside in
+                isPointerInPopover = inside
+                schedulePopover()
+            }
+        }
+        .contextMenu {
+            ProjectRailContextMenu(viewModel: viewModel, item: item, current: current)
+        }
+        .accessibilityLabel(Text(verbatim: item.name))
+        .accessibilityValue(Text(verbatim: ProjectRailAccessibility.value(for: item, isCurrent: isCurrent)))
+        .accessibilityHint(Text("projectRail.tile.hint", tableName: "ProjectRail"))
+        .modifier(ProjectRailAccessibilityActions(viewModel: viewModel, url: item.url))
+    }
+
+    private func hoverChanged(_ inside: Bool) {
+        isHovered = inside
+        schedulePopover()
+    }
+
+    /// Opens the popover after the hover delay while the pointer rests on the tile; closes it after a short grace once
+    /// the pointer is on neither the tile nor the popover.
+    private func schedulePopover() {
+        popoverTask?.cancel()
+        let wantsPopover = isHovered || isPointerInPopover
+        guard wantsPopover != isPopoverShown else {
+            return
+        }
+        let delay = wantsPopover ? Timing.projectRailPopoverDelay : Timing.projectRailPopoverHideGrace
+        popoverTask = Task { @MainActor in
+            do {
+                try await Task.sleep(for: delay)
+            } catch {
+                return // Superseded by a newer hover change.
+            }
+            isPopoverShown = wantsPopover
+        }
+    }
+}

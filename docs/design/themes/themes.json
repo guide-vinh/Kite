@@ -72,6 +72,18 @@
    "SyntaxFunction": "#2F676E",
    "SyntaxNumber": "#1C00CF",
    "SyntaxComment": "#54616D",
+   "RailBackground": "#E1E1E7",
+   "RailHover": "#D8D8DE",
+   "RailActive": "#D2DCEB",
+   "RailDirty": "#B25E00",
+   "ClaudeBadge": "#B85A39",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#EEF1F5"
   },
   "lightPairs": [
@@ -704,6 +716,138 @@
     "Terminal vs content",
     1.03,
     1.05
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    4.5,
+    4.94
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    3.5
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    3.38
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    3.59
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    3.54
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    4.5,
+    4.53
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    3.21
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    3.1
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    3.29
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    3.25
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    4.5,
+    4.65
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    3.29
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    3.18
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    3.38
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    3.33
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    4.5,
+    4.86
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    4.5,
+    5.32
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    4.5,
+    5.4
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    4.5,
+    5.8
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    4.5,
+    6.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    4.5,
+    5.62
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    4.5,
+    6.39
    ]
   ],
   "lightMin": {
@@ -712,8 +856,8 @@
     4.53
    ],
    "nontext": [
-    "Secondary on unfocused selection",
-    3.37
+    "Running dot on RailHover",
+    3.1
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -750,6 +894,10 @@
    "separation": [
     "Terminal vs content",
     1.05
+   ],
+   "avatar": [
+    "White initials on RailAvatarSky",
+    4.86
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -825,6 +973,18 @@
    "SyntaxFunction": "#78C2B3",
    "SyntaxNumber": "#D9C97C",
    "SyntaxComment": "#9EA7B1",
+   "RailBackground": "#232327",
+   "RailHover": "#313137",
+   "RailActive": "#29364A",
+   "RailDirty": "#E0A03A",
+   "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#20252B"
   },
   "darkPairs": [
@@ -1457,6 +1617,138 @@
     "Terminal vs content",
     1.03,
     1.08
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    4.5,
+    7.21
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    5.97
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    7.74
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    6.9
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    5.02
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    4.5,
+    5.95
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    4.93
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    6.39
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    5.7
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    4.14
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    4.5,
+    5.62
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    4.65
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    6.04
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    5.38
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    3.91
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    4.5,
+    4.86
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    4.5,
+    5.32
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    4.5,
+    5.4
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    4.5,
+    5.8
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    4.5,
+    6.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    4.5,
+    5.62
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    4.5,
+    6.39
    ]
   ],
   "darkMin": {
@@ -1465,8 +1757,8 @@
     4.52
    ],
    "nontext": [
-    "Secondary on unfocused selection",
-    4.15
+    "ClaudeBadge on RailActive",
+    3.91
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -1503,6 +1795,10 @@
    "separation": [
     "Effective sidebar vs content",
     1.05
+   ],
+   "avatar": [
+    "White initials on RailAvatarSky",
+    4.86
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -1583,6 +1879,18 @@
    "SyntaxFunction": "#2F676E",
    "SyntaxNumber": "#1C00CF",
    "SyntaxComment": "#54616D",
+   "RailBackground": "#E1E1E5",
+   "RailHover": "#D6D6DA",
+   "RailActive": "#D1DDEA",
+   "RailDirty": "#B25E00",
+   "ClaudeBadge": "#B75A39",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#F0EFF2"
   },
   "lightPairs": [
@@ -2215,6 +2523,138 @@
     "Terminal vs content",
     1.03,
     1.07
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    4.5,
+    5.17
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    3.58
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    3.37
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    3.58
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    3.55
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    4.5,
+    4.65
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    3.22
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    3.03
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    3.22
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    3.2
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    4.5,
+    4.89
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    3.39
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    3.19
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    3.39
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    3.36
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    4.5,
+    4.86
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    4.5,
+    5.32
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    4.5,
+    5.4
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    4.5,
+    5.8
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    4.5,
+    6.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    4.5,
+    5.62
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    4.5,
+    6.39
    ]
   ],
   "lightMin": {
@@ -2223,8 +2663,8 @@
     4.55
    ],
    "nontext": [
-    "Secondary on unfocused selection",
-    3.55
+    "Running dot on RailHover",
+    3.03
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -2261,6 +2701,10 @@
    "separation": [
     "Terminal vs content",
     1.07
+   ],
+   "avatar": [
+    "White initials on RailAvatarSky",
+    4.86
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -2336,6 +2780,18 @@
    "SyntaxFunction": "#78C2B3",
    "SyntaxNumber": "#D9C97C",
    "SyntaxComment": "#9FAAB1",
+   "RailBackground": "#242426",
+   "RailHover": "#333335",
+   "RailActive": "#29394A",
+   "RailDirty": "#E0A03A",
+   "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#252526"
   },
   "darkPairs": [
@@ -2968,6 +3424,138 @@
     "Terminal vs content",
     1.03,
     1.09
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    4.5,
+    6.63
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    5.03
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    7.66
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    6.83
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    4.96
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    4.5,
+    5.39
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    4.09
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    6.24
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    5.56
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    4.04
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    4.5,
+    5.05
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    3.83
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    5.84
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    5.21
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    3.78
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    4.5,
+    4.86
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    4.5,
+    5.32
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    4.5,
+    5.4
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    4.5,
+    5.8
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    4.5,
+    6.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    4.5,
+    5.62
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    4.5,
+    6.39
    ]
   ],
   "darkMin": {
@@ -2976,8 +3564,8 @@
     4.59
    ],
    "nontext": [
-    "Secondary on unfocused selection",
-    3.92
+    "ClaudeBadge on RailActive",
+    3.78
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -3014,6 +3602,10 @@
    "separation": [
     "Tab strip vs content",
     1.08
+   ],
+   "avatar": [
+    "White initials on RailAvatarSky",
+    4.86
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -3094,6 +3686,18 @@
    "SyntaxFunction": "#2F666D",
    "SyntaxNumber": "#1C00CF",
    "SyntaxComment": "#665D4E",
+   "RailBackground": "#EFE4D1",
+   "RailHover": "#E8D9BD",
+   "RailActive": "#E9D7CC",
+   "RailDirty": "#B25E00",
+   "ClaudeBadge": "#BF5E3C",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#F1EDEA"
   },
   "lightPairs": [
@@ -3726,6 +4330,138 @@
     "Terminal vs content",
     1.03,
     1.04
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    4.5,
+    5.57
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    3.37
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    3.49
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    3.71
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    3.42
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    4.5,
+    5.04
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    3.05
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    3.16
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    3.36
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    3.09
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    4.5,
+    5.03
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    3.04
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    3.15
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    3.35
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    3.08
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    4.5,
+    4.86
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    4.5,
+    5.32
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    4.5,
+    5.4
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    4.5,
+    5.8
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    4.5,
+    6.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    4.5,
+    5.62
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    4.5,
+    6.39
    ]
   ],
   "lightMin": {
@@ -3734,8 +4470,8 @@
     4.57
    ],
    "nontext": [
-    "Insertion point on current line",
-    3.39
+    "Accent bar on RailActive",
+    3.04
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -3772,6 +4508,10 @@
    "separation": [
     "Terminal vs content",
     1.04
+   ],
+   "avatar": [
+    "White initials on RailAvatarSky",
+    4.86
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -3847,6 +4587,18 @@
    "SyntaxFunction": "#78C2B3",
    "SyntaxNumber": "#D9C97C",
    "SyntaxComment": "#ABA196",
+   "RailBackground": "#2D2319",
+   "RailHover": "#403224",
+   "RailActive": "#473228",
+   "RailDirty": "#E0A03A",
+   "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#252322"
   },
   "darkPairs": [
@@ -4479,6 +5231,138 @@
     "Terminal vs content",
     1.03,
     1.04
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    4.5,
+    7.07
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    5.87
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    7.6
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    6.78
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    4.92
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    4.5,
+    5.68
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    4.72
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    6.11
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    5.45
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    3.96
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    4.5,
+    5.5
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    4.57
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    5.92
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    5.28
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    3.83
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    4.5,
+    4.86
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    4.5,
+    5.32
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    4.5,
+    5.4
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    4.5,
+    5.8
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    4.5,
+    6.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    4.5,
+    5.62
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    4.5,
+    6.39
    ]
   ],
   "darkMin": {
@@ -4487,8 +5371,8 @@
     4.58
    ],
    "nontext": [
-    "Secondary on unfocused selection",
-    4.35
+    "ClaudeBadge on RailActive",
+    3.83
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -4525,6 +5409,10 @@
    "separation": [
     "Terminal vs content",
     1.04
+   ],
+   "avatar": [
+    "White initials on RailAvatarSky",
+    4.86
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -4605,6 +5493,18 @@
    "SyntaxFunction": "#30686F",
    "SyntaxNumber": "#1C00CF",
    "SyntaxComment": "#4D6554",
+   "RailBackground": "#D9E9DD",
+   "RailHover": "#C5DECB",
+   "RailActive": "#CEE9DB",
+   "RailDirty": "#B25E00",
+   "ClaudeBadge": "#BE5D3B",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#EDF0EF"
   },
   "lightPairs": [
@@ -5237,6 +6137,138 @@
     "Terminal vs content",
     1.03,
     1.05
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    4.5,
+    5.33
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    3.44
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    3.48
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    3.7
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    3.46
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    4.5,
+    4.7
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    3.03
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    3.07
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    3.27
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    3.05
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    4.5,
+    5.22
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    3.36
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    3.41
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    3.63
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    3.38
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    4.5,
+    4.86
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    4.5,
+    5.32
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    4.5,
+    5.4
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    4.5,
+    5.8
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    4.5,
+    6.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    4.5,
+    5.62
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    4.5,
+    6.39
    ]
   ],
   "lightMin": {
@@ -5245,8 +6277,8 @@
     4.59
    ],
    "nontext": [
-    "Secondary on unfocused selection",
-    3.52
+    "Accent bar on RailHover",
+    3.03
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -5283,6 +6315,10 @@
    "separation": [
     "Terminal vs content",
     1.05
+   ],
+   "avatar": [
+    "White initials on RailAvatarSky",
+    4.86
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -5358,6 +6394,18 @@
    "SyntaxFunction": "#78C2B3",
    "SyntaxNumber": "#D9C97C",
    "SyntaxComment": "#97ACA3",
+   "RailBackground": "#182A22",
+   "RailHover": "#233D32",
+   "RailActive": "#264536",
+   "RailDirty": "#E0A03A",
+   "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#1F2423"
   },
   "darkPairs": [
@@ -5990,6 +7038,138 @@
     "Terminal vs content",
     1.03,
     1.08
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    4.5,
+    7.48
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    6.81
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    7.46
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    6.65
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    4.83
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    4.5,
+    5.84
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    5.31
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    5.82
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    5.19
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    3.77
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    4.5,
+    5.25
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    4.77
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    5.23
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    4.66
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    3.39
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    4.5,
+    4.86
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    4.5,
+    5.32
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    4.5,
+    5.4
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    4.5,
+    5.8
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    4.5,
+    6.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    4.5,
+    5.62
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    4.5,
+    6.39
    ]
   ],
   "darkMin": {
@@ -5998,8 +7178,8 @@
     4.58
    ],
    "nontext": [
-    "Secondary on unfocused selection",
-    4.7
+    "ClaudeBadge on RailActive",
+    3.39
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -6036,6 +7216,10 @@
    "separation": [
     "Effective sidebar vs content",
     1.05
+   ],
+   "avatar": [
+    "White initials on RailAvatarSky",
+    4.86
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -6116,6 +7300,18 @@
    "SyntaxFunction": "#2F666D",
    "SyntaxNumber": "#1C00CF",
    "SyntaxComment": "#715762",
+   "RailBackground": "#EED7E1",
+   "RailHover": "#EBCFDB",
+   "RailActive": "#EAD0DB",
+   "RailDirty": "#AB5A00",
+   "ClaudeBadge": "#AF5636",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#F2EEF1"
   },
   "lightPairs": [
@@ -6748,6 +7944,138 @@
     "Terminal vs content",
     1.03,
     1.06
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    4.5,
+    5.22
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    3.37
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    3.23
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    3.68
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    3.67
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    4.5,
+    4.9
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    3.16
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    3.03
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    3.45
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    3.44
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    4.5,
+    4.92
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    3.17
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    3.04
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    3.47
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    3.46
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    4.5,
+    4.86
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    4.5,
+    5.32
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    4.5,
+    5.4
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    4.5,
+    5.8
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    4.5,
+    6.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    4.5,
+    5.62
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    4.5,
+    6.39
    ]
   ],
   "lightMin": {
@@ -6756,8 +8084,8 @@
     4.58
    ],
    "nontext": [
-    "Running dot on tab strip",
-    3.64
+    "Running dot on RailHover",
+    3.03
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -6794,6 +8122,10 @@
    "separation": [
     "Terminal vs content",
     1.06
+   ],
+   "avatar": [
+    "White initials on RailAvatarSky",
+    4.86
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -6869,6 +8201,18 @@
    "SyntaxFunction": "#78C2B3",
    "SyntaxNumber": "#D9C97C",
    "SyntaxComment": "#B3A1AE",
+   "RailBackground": "#2A1B26",
+   "RailHover": "#3C2737",
+   "RailActive": "#472734",
+   "RailDirty": "#E0A03A",
+   "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#242125"
   },
   "darkPairs": [
@@ -7501,6 +8845,138 @@
     "Terminal vs content",
     1.03,
     1.04
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    4.5,
+    7.41
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    6.28
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    8.09
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    7.22
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    5.24
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    4.5,
+    6.19
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    5.24
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    6.76
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    6.02
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    4.38
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    4.5,
+    5.92
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    5.01
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    6.46
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    5.76
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    4.18
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    4.5,
+    4.86
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    4.5,
+    5.32
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    4.5,
+    5.4
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    4.5,
+    5.8
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    4.5,
+    6.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    4.5,
+    5.62
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    4.5,
+    6.39
    ]
   ],
   "darkMin": {
@@ -7509,8 +8985,8 @@
     4.6
    ],
    "nontext": [
-    "Secondary on unfocused selection",
-    4.35
+    "ClaudeBadge on RailActive",
+    4.18
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -7547,6 +9023,10 @@
    "separation": [
     "Terminal vs content",
     1.04
+   ],
+   "avatar": [
+    "White initials on RailAvatarSky",
+    4.86
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -7627,6 +9107,18 @@
    "SyntaxFunction": "#20464A",
    "SyntaxNumber": "#1C00CF",
    "SyntaxComment": "#404040",
+   "RailBackground": "#E8E8E8",
+   "RailHover": "#D9D9D9",
+   "RailActive": "#D8E0EE",
+   "RailDirty": "#B25E00",
+   "ClaudeBadge": "#BF5E3C",
+   "RailAvatarSky": "#13599F",
+   "RailAvatarFern": "#1A653E",
+   "RailAvatarPaper": "#8C451A",
+   "RailAvatarDusk": "#9A315D",
+   "RailAvatarViolet": "#6144B1",
+   "RailAvatarTeal": "#0D616D",
+   "RailAvatarGraphite": "#535863",
    "_sidebarEffective": "#F5F5F7"
   },
   "lightPairs": [
@@ -8253,6 +9745,138 @@
     "Effective sidebar vs content",
     1.04,
     1.09
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    7.0,
+    10.31
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    6.18
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    3.59
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    3.81
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    3.51
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    7.0,
+    8.95
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    5.36
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    3.11
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    3.31
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    3.05
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    7.0,
+    9.52
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    5.7
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    3.31
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    3.52
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    3.24
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    7.0,
+    7.1
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    7.0,
+    7.06
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    7.0,
+    7.04
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    7.0,
+    7.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    7.0,
+    7.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    7.0,
+    7.12
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    7.0,
+    7.13
    ]
   ],
   "lightMin": {
@@ -8261,8 +9885,8 @@
     7.06
    ],
    "nontext": [
-    "Running dot on tab strip",
-    3.82
+    "ClaudeBadge on RailHover",
+    3.05
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -8299,6 +9923,10 @@
    "separation": [
     "Effective sidebar vs content",
     1.09
+   ],
+   "avatar": [
+    "White initials on RailAvatarPaper",
+    7.04
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -8374,6 +10002,18 @@
    "SyntaxFunction": "#7CC4B5",
    "SyntaxNumber": "#D9C97C",
    "SyntaxComment": "#B6B6B6",
+   "RailBackground": "#1A1A1A",
+   "RailHover": "#292929",
+   "RailActive": "#212F3C",
+   "RailDirty": "#E0A03A",
+   "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#13599F",
+   "RailAvatarFern": "#1A653E",
+   "RailAvatarPaper": "#8C451A",
+   "RailAvatarDusk": "#9A315D",
+   "RailAvatarViolet": "#6144B1",
+   "RailAvatarTeal": "#0D616D",
+   "RailAvatarGraphite": "#535863",
    "_sidebarEffective": "#1A1A1B"
   },
   "darkPairs": [
@@ -9000,6 +10640,138 @@
     "Effective sidebar vs content",
     1.04,
     1.21
+   ],
+   [
+    "text",
+    "Secondary on RailBackground",
+    7.0,
+    11.97
+   ],
+   [
+    "nontext",
+    "Accent bar on RailBackground",
+    3.0,
+    7.55
+   ],
+   [
+    "nontext",
+    "Running dot on RailBackground",
+    3.0,
+    8.61
+   ],
+   [
+    "nontext",
+    "RailDirty on RailBackground",
+    3.0,
+    7.67
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailBackground",
+    3.0,
+    5.57
+   ],
+   [
+    "text",
+    "Secondary on RailHover",
+    7.0,
+    10.01
+   ],
+   [
+    "nontext",
+    "Accent bar on RailHover",
+    3.0,
+    6.31
+   ],
+   [
+    "nontext",
+    "Running dot on RailHover",
+    3.0,
+    7.2
+   ],
+   [
+    "nontext",
+    "RailDirty on RailHover",
+    3.0,
+    6.41
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailHover",
+    3.0,
+    4.66
+   ],
+   [
+    "text",
+    "Secondary on RailActive",
+    7.0,
+    9.4
+   ],
+   [
+    "nontext",
+    "Accent bar on RailActive",
+    3.0,
+    5.93
+   ],
+   [
+    "nontext",
+    "Running dot on RailActive",
+    3.0,
+    6.76
+   ],
+   [
+    "nontext",
+    "RailDirty on RailActive",
+    3.0,
+    6.03
+   ],
+   [
+    "nontext",
+    "ClaudeBadge on RailActive",
+    3.0,
+    4.38
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarSky",
+    7.0,
+    7.1
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarFern",
+    7.0,
+    7.06
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarPaper",
+    7.0,
+    7.04
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarDusk",
+    7.0,
+    7.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarViolet",
+    7.0,
+    7.07
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarTeal",
+    7.0,
+    7.12
+   ],
+   [
+    "avatar",
+    "White initials on RailAvatarGraphite",
+    7.0,
+    7.13
    ]
   ],
   "darkMin": {
@@ -9008,8 +10780,8 @@
     7.05
    ],
    "nontext": [
-    "Insertion point on current line",
-    6.61
+    "ClaudeBadge on RailActive",
+    4.38
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -9046,6 +10818,10 @@
    "separation": [
     "Tab strip vs content",
     1.07
+   ],
+   "avatar": [
+    "White initials on RailAvatarPaper",
+    7.04
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",

@@ -24,6 +24,8 @@ struct MinimumWindowHarness {
     let project: SnapshotProject
     let workspace: WorkspaceViewModel
     let window: NSWindow
+    /// The project rail drawn on the sidebar column's leading side (brief 28: the minimum window includes it).
+    let rail: ProjectRailFixture
 
     /// `bottomPanelHeight` is stored before the project opens (`nil`: nothing stored, the default height).
     static func make(textSize: SidebarTextSize, bottomPanelHeight: Double?) async throws -> MinimumWindowHarness {
@@ -36,13 +38,16 @@ struct MinimumWindowHarness {
             project.fixture.store.set(bottomPanelHeight, for: AppSettings.bottomPanelHeight) // Read at open.
         }
         let workspace = try #require(await project.open())
+        let rail = ProjectRailFixture()
         let content = ProjectWindowContent(viewModel: workspace)
             .environment(\.sidebarTypography, SidebarTypography.tokens(for: textSize))
+            .environment(\.projectRail, rail.rail)
         let window = SnapshotRenderer.window(with: content, appearance: .aqua, size: Self.size)
-        return MinimumWindowHarness(project: project, workspace: workspace, window: window)
+        return MinimumWindowHarness(project: project, workspace: workspace, window: window, rail: rail)
     }
 
     func close() async {
+        rail.stop()
         await project.close()
         window.close()
     }

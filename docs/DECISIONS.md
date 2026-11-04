@@ -484,3 +484,7 @@ Format: date — decision — reason. Newest last.
 ## 2026-11-04 — T-sec merged: SwiftTerm clipboard, links and titles hardened
 - OSC 52 writes blocked (no opt-in for SwiftTerm; the own terminal gets the opt-in), OSC 52 reads answer nothing, links open only on ⌘-click and only `http`/`https` (all `file:` links blocked: some file types run code), titles stripped of control/bidi characters and capped at 256. ADR: `docs/decisions/0032-terminal-clipboard-links-titles-hardening.md` (renumbered from 0031 at merge; 0031 is the own-terminal ADR, 0030 is reserved for step 25).
 - Not live-checked: whether `currentEvent` is the ⌘ mouse-up when SwiftTerm asks to open a link (fails safe: links would not open).
+
+## 2026-11-04 — Project rail step A merged
+- Rail (52 pt, always visible) with avatar tiles, git-dirty / terminal / Claude-running badges, popover, context menu, "+" and recent-projects footer, ⌥⌘1…9 (to be added to both keymap presets when step 25 merges). Review: `docs/slp/reviews/28-project-rail-a.md`.
+- **Supervisor decisions:** High Contrast avatars darkened to ≥ 7:1 (no exemption); two Kite Sky values deviate from the spec for contrast (recorded in the spec); the dark active plate stays as designed (`RailActive` #29364A, matches design render 02). Claude detection by a `claude` path component of the resolved executable; npm installs (`node …/cli.js`) and the "waiting" bell are not done (bell comes with the own terminal).
