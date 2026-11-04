@@ -34,7 +34,8 @@ enum PorcelainV2Framing {
         return parts
     }
 
-    /// Decodes bytes as UTF-8 without any lossy replacement or unescaping.
+    /// Decodes bytes as UTF-8 without any lossy replacement or unescaping. Used for headers, which must be valid
+    /// UTF-8; paths are not decoded here (see `StatusRecordParser`).
     static func string(_ bytes: Bytes) throws(GitError) -> String {
         guard let text = String(bytes: bytes, encoding: .utf8) else {
             throw .parseFailed(detail: "invalid UTF-8")

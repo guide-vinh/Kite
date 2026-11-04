@@ -13,6 +13,16 @@ enum PorcelainFixture {
         Data(entries.map { $0 + "\0" }.joined().utf8)
     }
 
+    /// Raw-byte variant of `data(_:)`, for entries that are not valid UTF-8.
+    static func data(bytes entries: [[UInt8]]) -> Data {
+        Data(entries.flatMap { $0 + [0] })
+    }
+
+    /// The UTF-8 bytes of `prefix` followed by the raw `path` bytes: one entry whose last field is the path.
+    static func entry(_ prefix: String, path: [UInt8]) -> [UInt8] {
+        Array(prefix.utf8) + path
+    }
+
     /// `1` record with regular-file modes and the given `XY` and `<sub>` fields.
     static func ordinary(_ xy: String, _ path: String, sub: String = "N...") -> String {
         "1 \(xy) \(sub) 100644 100644 100644 \(oid) \(otherOid) \(path)"

@@ -1,6 +1,6 @@
 import CoreKit
 
-/// Parses the change records (`1`, `2`, `u`, `?`, `!`) of porcelain v2 output.
+/// Parses the change records (`1`, `2`, `u`, `?`, `!`) of porcelain v2 output. Paths keep their raw bytes.
 enum StatusRecordParser {
     typealias Bytes = ArraySlice<UInt8>
 
@@ -14,8 +14,7 @@ enum StatusRecordParser {
     static func renamedOrCopied(_ entry: Bytes, originalPath: Bytes) throws(GitError) -> GitFileChange {
         let fields = try PorcelainV2Framing.fields(entry, count: PorcelainV2.renamedOrCopiedFieldCount)
         try StatusCodeParser.validateScore(fields[PorcelainV2.scoreFieldIndex])
-        let original = try PorcelainV2Framing.string(originalPath)
-        return try tracked(fields, kind: .renamedOrCopied, originalPath: original)
+        return try tracked(fields, kind: .renamedOrCopied, originalPath: Array(originalPath))
     }
 
     /// `u <XY> <sub> <m1> <m2> <m3> <mW> <h1> <h2> <h3> <path>`
@@ -28,8 +27,8 @@ enum StatusRecordParser {
     static func pathOnly(_ entry: Bytes, kind: GitChangeKind, status: GitFileStatus) throws(GitError) -> GitFileChange {
         let fields = try PorcelainV2Framing.fields(entry, count: PorcelainV2.pathOnlyFieldCount)
         return try GitFileChange(
-            path: path(fields),
-            originalPath: nil,
+            pathBytes: path(fields),
+            originalPathBytes: nil,
             indexStatus: status,
             worktreeStatus: status,
             kind: kind,
@@ -40,12 +39,12 @@ enum StatusRecordParser {
     private static func tracked(
         _ fields: [Bytes],
         kind: GitChangeKind,
-        originalPath: String?
+        originalPath: [UInt8]?
     ) throws(GitError) -> GitFileChange {
         let statuses = try StatusCodeParser.statuses(fields[PorcelainV2.statusFieldIndex])
         return try GitFileChange(
-            path: path(fields),
-            originalPath: originalPath,
+            pathBytes: path(fields),
+            originalPathBytes: originalPath,
             indexStatus: statuses.index,
             worktreeStatus: statuses.worktree,
             kind: kind,
@@ -53,9 +52,10 @@ enum StatusRecordParser {
         )
     }
 
-    /// The path is always the last field; `fields(_:count:)` guarantees it exists and is non-empty.
-    private static func path(_ fields: [Bytes]) throws(GitError) -> String {
+    /// The path is always the last field; `fields(_:count:)` guarantees it exists and is non-empty. Its raw bytes
+    /// are kept as reported (they need not be valid UTF-8); `GitFileChange` derives the display string.
+    private static func path(_ fields: [Bytes]) throws(GitError) -> [UInt8] {
         guard let last = fields.last else { throw .parseFailed(detail: "too few fields") }
-        return try PorcelainV2Framing.string(last)
+        return Array(last)
     }
 }
