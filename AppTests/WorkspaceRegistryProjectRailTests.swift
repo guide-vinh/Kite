@@ -63,7 +63,7 @@ struct WorkspaceRegistryProjectRailTests {
         #expect(fixture.store.value(for: AppSettings.openProjects) == [urls[1], urls[2], urls[0]])
         #expect(announcer.announcements.count == 2)
         rail.beginDrag(urls[0])
-        rail.dropDragged(atSlot: 0)
+        rail.dropDragged(atSlot: 0, payload: ProjectAvatarColor.pathKey(of: urls[0]))
         #expect(registry.openProjectURLs == [urls[0], urls[1], urls[2]])
         #expect(fixture.store.value(for: AppSettings.openProjects) == urls)
     }

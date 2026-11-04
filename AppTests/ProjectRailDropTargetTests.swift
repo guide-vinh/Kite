@@ -50,7 +50,66 @@ struct ProjectRailDropTargetTests {
     }
 
     @Test func dropPassesTheOffsetToTheSource() {
-        let urls = ["a", "b", "c"].map { URL(filePath: "/projects/\($0)", directoryHint: .isDirectory) }
+        let (viewModel, source) = makeViewModel()
+        viewModel.beginDrag(urls[2])
+        #expect(viewModel.dropDragged(atSlot: 0, payload: key(urls[2])))
+        #expect(source.moves.map(\.1) == [-2])
+        #expect(source.openProjectURLs == [urls[2], urls[0], urls[1]])
+        #expect(viewModel.draggedProject == nil)
+        viewModel.beginDrag(urls[0])
+        #expect(viewModel.dropDragged(atSlot: 1, payload: key(urls[0]))) // Its own place: accepted, nothing moves.
+        #expect(source.moves.count == 1)
+        viewModel.beginDrag(urls[2])
+        viewModel.dropDragged(atSlot: 3, payload: key(urls[2]))
+        #expect(source.moves.map(\.0) == [urls[2], urls[2]])
+        #expect(source.moves.map(\.1) == [-2, 2])
+        #expect(source.openProjectURLs == urls)
+    }
+
+    /// Brief 28b fix round 3: without a drag in flight a drop does nothing, even one carrying a tile's path key.
+    @Test func dropWithoutADragDoesNothing() {
+        let (viewModel, source) = makeViewModel()
+        #expect(!viewModel.dropDragged(atSlot: 0, payload: key(urls[2])))
+        #expect(!viewModel.dropDragged(atSlot: 0, payload: nil))
+        #expect(source.moves.isEmpty)
+        #expect(viewModel.draggedProject == nil)
+    }
+
+    /// A rail drag that ended off the rail leaves `draggedProject` stale; text from elsewhere dropped later (or an
+    /// unloadable payload) moves nothing and clears it, so a second foreign drop has nothing stale to move.
+    @Test func foreignPayloadDoesNothingAndClearsTheStaleDrag() {
+        let (viewModel, source) = makeViewModel()
+        viewModel.beginDrag(urls[2])
+        #expect(!viewModel.dropDragged(atSlot: 0, payload: "some text from another app"))
+        #expect(viewModel.draggedProject == nil)
+        #expect(!viewModel.dropDragged(atSlot: 0, payload: key(urls[2])))
+        viewModel.beginDrag(urls[2])
+        #expect(!viewModel.dropDragged(atSlot: 0, payload: nil))
+        #expect(viewModel.draggedProject == nil)
+        viewModel.beginDrag(urls[2])
+        #expect(!viewModel.dropDragged(atSlot: 0, payload: key(urls[1]))) // Another tile's key: not this drag.
+        #expect(source.moves.isEmpty)
+        #expect(source.openProjectURLs == urls)
+    }
+
+    /// A new drag replaces a stale one: only the new tile's payload moves, and it moves the new tile.
+    @Test func newDragReplacesAStaleOne() {
+        let (viewModel, source) = makeViewModel()
+        viewModel.beginDrag(urls[0])
+        viewModel.beginDrag(urls[2])
+        #expect(viewModel.draggedProject == urls[2])
+        #expect(viewModel.dropDragged(atSlot: 0, payload: key(urls[2])))
+        #expect(source.moves.map(\.0) == [urls[2]])
+        #expect(source.openProjectURLs == [urls[2], urls[0], urls[1]])
+    }
+
+    private let urls = ["a", "b", "c"].map { URL(filePath: "/projects/\($0)", directoryHint: .isDirectory) }
+
+    private func key(_ url: URL) -> String {
+        ProjectAvatarColor.pathKey(of: url)
+    }
+
+    private func makeViewModel() -> (ProjectRailViewModel, FakeProjectRailSource) {
         let source = FakeProjectRailSource(urls)
         let viewModel = ProjectRailViewModel(
             source: source, switcher: FakeProjectWindowSwitcher(), revealer: FakeFileRevealer(),
@@ -58,19 +117,6 @@ struct ProjectRailDropTargetTests {
             announcer: FakeProjectRailAnnouncer(),
             logger: Logger(subsystem: "kite.tests", category: "ProjectRailDropTargetTests")
         )
-        #expect(!viewModel.dropDragged(atSlot: 0)) // Nothing dragged: refused.
-        viewModel.beginDrag(urls[2])
-        #expect(viewModel.dropDragged(atSlot: 0))
-        #expect(source.moves.map(\.1) == [-2])
-        #expect(source.openProjectURLs == [urls[2], urls[0], urls[1]])
-        #expect(viewModel.draggedProject == nil)
-        viewModel.beginDrag(urls[0])
-        #expect(viewModel.dropDragged(atSlot: 1)) // Its own place: accepted, nothing moves.
-        #expect(source.moves.count == 1)
-        viewModel.beginDrag(urls[2])
-        viewModel.dropDragged(atSlot: 3)
-        #expect(source.moves.map(\.0) == [urls[2], urls[2]])
-        #expect(source.moves.map(\.1) == [-2, 2])
-        #expect(source.openProjectURLs == urls)
+        return (viewModel, source)
     }
 }

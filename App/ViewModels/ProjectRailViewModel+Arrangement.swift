@@ -29,19 +29,26 @@ extension ProjectRailViewModel {
 
     // MARK: Drag and drop
 
-    /// A tile's drag began.
+    /// A tile's drag began; replaces any earlier drag that never reached a rail drop.
     func beginDrag(_ url: URL) {
         draggedProject = url
     }
 
-    /// The dragged tile was dropped into `slot` (`ProjectRailDropTarget`): moves it there and persists the order.
-    /// Returns whether a rail tile was being dragged (a drop of anything else is refused).
+    /// Something carrying the plain-text `payload` (nil when it could not be loaded) was dropped into `slot`
+    /// (`ProjectRailDropTarget`). Moves the dragged tile there and persists the order only when the payload is that
+    /// tile's path key. `.onDrag` has no end callback, so after a rail drag that ended off the rail `draggedProject`
+    /// is stale: any other payload (text dropped from elsewhere) does nothing. Either way the drag is over.
+    /// Returns whether the payload was the dragged tile's (brief 28b fix round 3).
     @discardableResult
-    func dropDragged(atSlot slot: Int) -> Bool {
+    func dropDragged(atSlot slot: Int, payload: String?) -> Bool {
         guard let url = draggedProject else {
             return false
         }
         draggedProject = nil
+        guard payload == ProjectAvatarColor.pathKey(of: url) else {
+            logger.info("Project rail: dropped item is not the dragged tile; ignored")
+            return false
+        }
         move(url, toSlot: slot)
         return true
     }
