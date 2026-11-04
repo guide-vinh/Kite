@@ -150,6 +150,37 @@ else
     echo "INFO old-pipe-bug: not reproduced under $("$make_bin" --version | head -n 1) (make exited $old_status)"
 fi
 
+# 10–15. TerminalCore import lint (scripts/check-terminal-core-imports.sh) on temp directories only.
+import_lint="$script_dir/check-terminal-core-imports.sh"
+
+# lint_case <name> <swift source>: writes the source into a fresh temp dir, prints the lint's exit status.
+lint_case() {
+    local dir="$work/lint-$1"
+    mkdir -p "$dir"
+    printf '%s\n' "$2" > "$dir/Sample.swift"
+    "$import_lint" "$dir" > "$work/lint-$1.out" 2>&1
+    echo "$?"
+}
+
+status=$(lint_case clean "$(printf 'import Foundation\n\npublic enum Sample {}')")
+expect_zero "core-lint-clean" "$status" "$work/lint-clean.out"
+
+status=$(lint_case appkit "$(printf 'import Foundation\nimport AppKit')")
+expect_nonzero "core-lint-import-appkit" "$status"
+
+status=$(lint_case darwin "$(printf '@preconcurrency import Darwin')")
+expect_nonzero "core-lint-preconcurrency-darwin" "$status"
+
+status=$(lint_case network "$(printf 'import Network')")
+expect_nonzero "core-lint-import-network" "$status"
+
+status=$(lint_case urlsession "$(printf 'import Foundation\nlet s = URLSession.shared')")
+expect_nonzero "core-lint-urlsession" "$status"
+
+"$import_lint" "$work/lint-does-not-exist" > /dev/null 2>&1
+status=$?
+if [ "$status" -eq 2 ]; then pass "core-lint-missing-directory"; else fail "core-lint-missing-directory" "expected 2, got $status"; fi
+
 if [ "$failures" -ne 0 ]; then
     echo "test-make-gates: $failures case(s) failed"
     exit 1
