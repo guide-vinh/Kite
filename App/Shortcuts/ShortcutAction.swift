@@ -47,4 +47,15 @@ enum ShortcutAction: CaseIterable, Sendable {
     case codeFontSmaller
     /// View > Actual Size (`ViewCommands`): each code font back to its own default size.
     case codeFontActualSize
+    /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.
+    case goToProject1
+    case goToProject2
+    case goToProject3
+    case goToProject4
+    case goToProject5
+    case goToProject6
+    case goToProject7
+    case goToProject8
+    /// Window > Go to Project 9 (`ProjectRailCommands`): always the last project on the rail.
+    case goToProject9
 }

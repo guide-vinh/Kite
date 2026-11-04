@@ -81,6 +81,27 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     /// The editor's text selection: the theme accent at an alpha that keeps every editor text colour readable on it.
     case editorSelection = "EditorSelection"
 
+    // MARK: Project rail (brief 28; `docs/design/themes/rail.py`)
+
+    /// The rail's fill, one step off the sidebar.
+    case railBackground = "RailBackground"
+    /// A hovered tile's plate.
+    case railHover = "RailHover"
+    /// The current project's plate (with the accent bar).
+    case railActive = "RailActive"
+    /// The uncommitted-changes dot.
+    case railDirty = "RailDirty"
+    /// The Claude-running disc.
+    case claudeBadge = "ClaudeBadge"
+    /// The avatar fills: theme-independent, the same in light and dark.
+    case railAvatarSky = "RailAvatarSky"
+    case railAvatarFern = "RailAvatarFern"
+    case railAvatarPaper = "RailAvatarPaper"
+    case railAvatarDusk = "RailAvatarDusk"
+    case railAvatarViolet = "RailAvatarViolet"
+    case railAvatarTeal = "RailAvatarTeal"
+    case railAvatarGraphite = "RailAvatarGraphite"
+
     // MARK: Terminal theme (Kite Sky / Kite Night; read by `KiteTheme.terminalTheme(for:)`)
 
     case terminalForeground = "TerminalForeground"
@@ -114,6 +135,8 @@ enum ColorAssetName: String, Sendable, CaseIterable {
         .statusTypeChangedBadge, .statusTypeChangedText, .statusUntrackedBadge, .statusUntrackedText,
         .statusConflictedBadge, .statusConflictedText, .statusBadgeOnSelection,
         .errorBannerBackground, .errorBannerBorder, .noticeBackground, .runningIndicator,
+        .railAvatarSky, .railAvatarFern, .railAvatarPaper, .railAvatarDusk, .railAvatarViolet, .railAvatarTeal,
+        .railAvatarGraphite,
     ]
 
     /// Whether each theme has its own value (`Themes/<namespace>/`) rather than the shared root colorset.

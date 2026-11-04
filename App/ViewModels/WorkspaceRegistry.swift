@@ -98,6 +98,21 @@ final class WorkspaceRegistry {
         persist()
     }
 
+    /// Moves the open project `url` by `offset` places in `openProjectURLs` (the project rail's order, which ⌥⌘1…9
+    /// follow) and persists the new order. A URL that is not open, or a move past either end, does nothing.
+    func moveProject(_ url: URL, by offset: Int) {
+        guard let index = openProjectURLs.firstIndex(of: url) else {
+            return
+        }
+        let destination = index + offset
+        guard offset != 0, openProjectURLs.indices.contains(destination) else {
+            return
+        }
+        openProjectURLs.remove(at: index)
+        openProjectURLs.insert(url, at: destination)
+        persist()
+    }
+
     /// The app is quitting: closes every workspace and keeps the persisted list, so relaunch restores the windows.
     /// Later window closes do not change the list either. Calling it again does nothing.
     func prepareForTermination() {

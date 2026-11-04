@@ -27,6 +27,15 @@ enum ShortcutRegistry {
         case .codeFontBiggerAlternate: codeFontBiggerAlternate
         case .codeFontSmaller: codeFontSmaller
         case .codeFontActualSize: codeFontActualSize
+        case .goToProject1: goToProject(1)
+        case .goToProject2: goToProject(2)
+        case .goToProject3: goToProject(3)
+        case .goToProject4: goToProject(4)
+        case .goToProject5: goToProject(5)
+        case .goToProject6: goToProject(6)
+        case .goToProject7: goToProject(7)
+        case .goToProject8: goToProject(8)
+        case .goToProject9: goToProject(9)
         }
     }
 
@@ -85,4 +94,13 @@ enum ShortcutRegistry {
     private static let codeFontBiggerAlternate = Shortcut(key: "=", modifiers: [.command])
     private static let codeFontSmaller = Shortcut(key: "-", modifiers: [.command])
     private static let codeFontActualSize = Shortcut(key: "0", modifiers: [.command])
+
+    // MARK: Window menu (project rail)
+
+    /// ⌥⌘1…⌥⌘9 (project rail spec §4): ⌘1…9 are JetBrains tool windows and ⌃1…9 Mission Control's desktops; no
+    /// other Kite item uses ⌥⌘digit. Like ⌘P they reach the main menu before the terminal, which declines them
+    /// (`TerminalProjectKeyEquivalentTests`). ⌘` stays the system's window cycling.
+    private static func goToProject(_ slot: Int) -> Shortcut {
+        Shortcut(key: Character(String(slot)), modifiers: [.option, .command])
+    }
 }

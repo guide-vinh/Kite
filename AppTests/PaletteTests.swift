@@ -80,10 +80,10 @@ struct PaletteTests {
 
     @Test func tokenCountsMatchTheThemeData() {
         // themes.json: 30 tokens (incl. six Syntax* and EditorSelection, ADR 0029) + 16 ANSI per theme; 18 `_shared`
-        // tokens + ErrorBannerBorder (not themed data).
-        #expect(Self.themedTokens.count == 46)
-        #expect(Self.sharedTokens.count == 19)
-        #expect(ColorAssetName.allCases.count == 65)
+        // tokens + ErrorBannerBorder (not themed data). Brief 28 adds 5 themed rail tokens and 7 shared avatar fills.
+        #expect(Self.themedTokens.count == 51)
+        #expect(Self.sharedTokens.count == 26)
+        #expect(ColorAssetName.allCases.count == 77)
         #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
     }
 

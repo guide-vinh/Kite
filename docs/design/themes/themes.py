@@ -6,6 +6,7 @@ sys.dont_write_bytecode = True  # `import surfaces` must not leave __pycache__ i
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wcag import *
 import surfaces
+import rail  # project rail tokens (brief 28)
 
 WINDOW = {'light': '#ECECEC', 'dark': '#1E1E1E'}
 MATERIAL = {'light': '#F2F1F4@0.9', 'dark': '#262628@0.9'}
@@ -27,6 +28,7 @@ SHARED = {
    StatusConflictedBadge='#D0302A', StatusConflictedText='#FFFFFF', StatusBadgeOnSelection='#000000@0.20',
    ErrorBannerBackground='#FF453A@0.16', NoticeBackground='#FFD60A@0.12', RunningIndicator='#30D158'),
 }
+for _m in SHARED: SHARED[_m].update(rail.AVATARS)  # avatar fills: one value in every theme and mode
 SLOTS = ['black','red','green','yellow','blue','magenta','cyan','white']
 ANSI_NAMES = SLOTS + ['bright'+s.capitalize() for s in SLOTS]
 # ANSI (hue, sat) defaults from round 4 (r4tools/ansi.py); themes shift black/white hue and a few accents.
@@ -251,6 +253,7 @@ def pairs(t, m, txt):
     for n, c in zip(ANSI_NAMES, t['ansi']): P.append(('dim', f'ANSI {n} dim', 0, dimratio(c, term)))
     surfaces.editor_pairs(t, txt, p)
     surfaces.separation_pairs({'id': t['_id']}, t, sb, p)
+    rail.rail_pairs(t, txt, p)
     return P, sb
 
 def main():
@@ -261,8 +264,10 @@ def main():
         for m in ('light', 'dark'):
             t = solve_tokens(th, m); txt = th.get('text', 4.5); t['_shared'] = badge_set(th, m, t)
             surfaces.solve_editor(th, m, t); t['_id'] = th['id']
+            rail.solve_rail(th, m, t, sidebar)
             P, sb = pairs(t, m, txt); t['_sidebarEffective'] = sb; del t['_id']
             fails += [f"{th['name']} {m}: {f}" for f in surfaces.structure_fails(th, m, t)]
+            fails += [f"{th['name']} {m}: {f}" for f in rail.structure_fails(t, m)]
             out[th['id']][m] = t
             for g, n, thr, v in P:
                 if thr and v < thr - 1e-9: fails.append(f"{th['name']} {m}: {n} {v:.2f} < {thr}")
