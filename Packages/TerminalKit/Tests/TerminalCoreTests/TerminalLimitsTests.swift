@@ -23,6 +23,10 @@ struct TerminalLimitsTests {
         #expect(TerminalLimits.maxRows == 512)
     }
 
+    @Test func styleTableLimitHasDecidedValue() {
+        #expect(TerminalLimits.maxStyles == 65536)
+    }
+
     @Test func hyperlinkURIFitsInOSCPayload() {
         #expect(TerminalLimits.maxHyperlinkURIBytes < TerminalLimits.maxOSCPayloadBytes)
     }

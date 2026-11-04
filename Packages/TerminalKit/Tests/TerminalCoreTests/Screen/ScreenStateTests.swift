@@ -20,7 +20,7 @@ struct ScreenStateTests {
 
     @Test func risNeedsAFullRedrawAndKeepsTheCounters() {
         var emulator = TerminalEmulator(columns: 10, rows: 4)
-        emulator.feed([0x07] + Input.csi("1m") + Input.text("abc") + Input.csi("?1049h"))
+        emulator.feed([0x07] + Input.csi(">4;1m") + Input.text("abc") + Input.csi("?1049h"))
         _ = emulator.takeChanges()
         emulator.feed(Input.esc("c"))
         #expect(emulator.takeChanges().needsFullRedraw)

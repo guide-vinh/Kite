@@ -15,8 +15,12 @@ public struct TerminalScreen: Sendable {
     var savedCursor: TerminalSavedCursor?
     /// DECSC slot of the screen not shown.
     var inactiveSavedCursor: TerminalSavedCursor?
-    /// Style id of the characters printed next; always the default until T6 adds SGR.
+    /// Style id of the characters printed next (SGR).
     var currentStyleID = TerminalCell.defaultStyleID
+    /// The styles behind every `styleID` of both grids and the cursors (shared by both screens).
+    var styles: TerminalStyleTable
+    /// Lines that scrolled off the top of the normal screen (TE-SCR-09).
+    var scrollback: TerminalScrollback
 
     /// The cursor, 0-based, always inside the grid.
     public internal(set) var cursor = TerminalCursorPosition(row: 0, column: 0)
@@ -26,6 +30,14 @@ public struct TerminalScreen: Sendable {
     public internal(set) var bellCount = 0
     /// `esc`, `csi`, `osc` and `dcs` actions this model does not implement.
     public internal(set) var unhandledSequenceCount = 0
+    /// New styles that did not fit in the full style table, even after compaction, and were drawn with the
+    /// default style instead.
+    public internal(set) var droppedStyleCount = 0
+    /// Style table compactions run so far (tests and diagnostics).
+    var styleCompactionCount = 0
+    /// Cells written or blanked since the last style compaction; counting stops past the largest budget
+    /// (`TerminalScreen.maxStyleCompactionWrites`).
+    var cellWritesSinceStyleCompaction = 0
     public internal(set) var modes = TerminalModes()
     public internal(set) var charsets = TerminalCharsets()
     /// True while the alternate screen is shown.
@@ -50,9 +62,30 @@ public struct TerminalScreen: Sendable {
     var dirtyFlags: ContiguousArray<Bool>
     var scrolledUpLines = 0
     var needsFullRedraw = true
+    var scrollbackLinesAdded = 0
+    var scrollbackCleared = false
 
-    /// A blank screen of `columns` × `rows`, each clamped to `1 … TerminalLimits.maxColumns` / `maxRows`.
-    public init(columns: Int, rows: Int) {
+    /// A blank screen of `columns` × `rows`, each clamped to `1 … TerminalLimits.maxColumns` / `maxRows`, keeping up
+    /// to `scrollbackLines` lines of scrollback (clamped to `TerminalDefaults.minScrollbackLines …
+    /// maxScrollbackLines`) and at most `TerminalLimits.maxScrollbackBytes` bytes of it.
+    public init(columns: Int, rows: Int, scrollbackLines: Int = TerminalDefaults.scrollbackLines) {
+        let lineCap = min(
+            max(scrollbackLines, TerminalDefaults.minScrollbackLines),
+            TerminalDefaults.maxScrollbackLines
+        )
+        self.init(columns: columns, rows: rows, scrollbackLineCap: lineCap)
+    }
+
+    /// A blank screen with the scrollback and style table caps given as is (tests use small caps).
+    init(
+        columns: Int,
+        rows: Int,
+        scrollbackLineCap: Int,
+        maxScrollbackBytes: Int = TerminalLimits.maxScrollbackBytes,
+        maxStyles: Int = TerminalLimits.maxStyles
+    ) {
+        styles = TerminalStyleTable(maxCount: maxStyles)
+        scrollback = TerminalScrollback(lineCap: scrollbackLineCap, byteCap: maxScrollbackBytes)
         let columns = min(max(columns, 1), TerminalLimits.maxColumns)
         let rows = min(max(rows, 1), TerminalLimits.maxRows)
         self.columns = columns
@@ -101,11 +134,15 @@ public struct TerminalScreen: Sendable {
         let changes = TerminalScreenChanges(
             dirtyRows: dirtyRows,
             scrolledUp: scrolledUpLines,
-            needsFullRedraw: needsFullRedraw
+            needsFullRedraw: needsFullRedraw,
+            scrollbackLinesAdded: scrollbackLinesAdded,
+            scrollbackCleared: scrollbackCleared
         )
         dirtyFlags = ContiguousArray(repeating: false, count: rows)
         scrolledUpLines = 0
         needsFullRedraw = false
+        scrollbackLinesAdded = 0
+        scrollbackCleared = false
         return changes
     }
 

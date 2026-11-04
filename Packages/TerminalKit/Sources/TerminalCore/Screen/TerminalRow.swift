@@ -14,9 +14,9 @@ public struct TerminalRow: Sendable {
     /// True when the text continues on the next row because autowrap moved the cursor there.
     public internal(set) var isSoftWrapped = false
 
-    /// A blank row of `columns` cells.
-    init(columns: Int) {
-        cells = ContiguousArray(repeating: .blank, count: columns)
+    /// A row of `columns` copies of `blank` (by default a space with the default style).
+    init(columns: Int, blank: TerminalCell = .blank) {
+        cells = ContiguousArray(repeating: blank, count: columns)
     }
 
     /// The number of cells.

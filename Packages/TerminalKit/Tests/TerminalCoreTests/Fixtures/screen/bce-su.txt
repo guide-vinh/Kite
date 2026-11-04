@@ -1,0 +1,5 @@
+size 6x3 cursor 3,6 visible pending-wrap screen=normal scrollback=1 region=1-3 modes=DECAWM,DECTCEM charset=B,B,G0
+|ghijkl|  wrap
+|mnopqr|
+|      |
+styles r3: c1-6 bg=idx(1)

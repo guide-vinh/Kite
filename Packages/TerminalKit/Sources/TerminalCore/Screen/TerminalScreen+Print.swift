@@ -86,9 +86,12 @@ extension TerminalScreen {
             wrapToNextRow()
         }
         if modes.insert {
-            grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.narrow)
+            let blank = eraseCell()
+            grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.narrow, blank: blank)
+            noteCellWrites(UnicodeWidth.narrow)
         }
-        grid[cursor.row].writeNarrow(scalar, at: cursor.column)
+        grid[cursor.row].writeNarrow(scalar, at: cursor.column, styleID: currentStyleID)
+        noteCellWrites(UnicodeWidth.narrow)
         markDirty(cursor.row)
         lastGraphicColumn = cursor.column
         advance(by: UnicodeWidth.narrow)
@@ -110,9 +113,12 @@ extension TerminalScreen {
             wrapToNextRow()
         }
         if modes.insert {
-            grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.wide)
+            let blank = eraseCell()
+            grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.wide, blank: blank)
+            noteCellWrites(UnicodeWidth.wide)
         }
-        grid[cursor.row].writeWide(scalar, at: cursor.column)
+        grid[cursor.row].writeWide(scalar, at: cursor.column, styleID: currentStyleID)
+        noteCellWrites(UnicodeWidth.wide)
         markDirty(cursor.row)
         lastGraphicColumn = cursor.column
         advance(by: UnicodeWidth.wide)

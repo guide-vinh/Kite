@@ -46,14 +46,18 @@ struct ScreenModelTests {
         emulator.feed(Input.csi("4;1H"))
         _ = emulator.takeChanges()
         emulator.feed(Input.lf)
-        #expect(emulator.takeChanges() == TerminalScreenChanges(dirtyRows: [3], scrolledUp: 1))
+        #expect(emulator.takeChanges() == TerminalScreenChanges(dirtyRows: [3], scrolledUp: 1, scrollbackLinesAdded: 1))
     }
 
     @Test func scrollShiftsEarlierDirtyRowsUp() {
         var emulator = TerminalEmulator(columns: 10, rows: 4)
         _ = emulator.takeChanges()
         emulator.feed(Input.csi("2;1H") + Input.text("x") + Input.csi("4;1H") + Input.lf)
-        #expect(emulator.takeChanges() == TerminalScreenChanges(dirtyRows: [0, 3], scrolledUp: 1))
+        #expect(emulator.takeChanges() == TerminalScreenChanges(
+            dirtyRows: [0, 3],
+            scrolledUp: 1,
+            scrollbackLinesAdded: 1
+        ))
     }
 
     @Test func takeChangesClears() {
@@ -97,7 +101,7 @@ struct ScreenModelTests {
 
     @Test func unhandledSequencesAreCounted() {
         var emulator = TerminalEmulator(columns: 10, rows: 2)
-        emulator.feed(Input.csi("1m"))
+        emulator.feed(Input.csi(">4;1m"))
         emulator.feed(Input.esc("="))
         emulator.feed(FixtureBytes.osc + Input.text("0;t") + FixtureBytes.bel)
         emulator.feed(FixtureBytes.dcs + Input.text("q") + FixtureBytes.st)

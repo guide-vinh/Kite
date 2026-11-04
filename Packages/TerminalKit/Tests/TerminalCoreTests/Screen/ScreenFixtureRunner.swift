@@ -40,7 +40,10 @@ enum ScreenFixtureRunner {
     }
 
     static func snapshot(_ fixture: ScreenFixture, splits: [Int]) -> String {
-        TerminalScreenSnapshot.text(of: emulator(fixture, splits: splits).screen)
+        TerminalScreenSnapshot.text(
+            of: emulator(fixture, splits: splits).screen,
+            includeScrollback: fixture.includeScrollback
+        )
     }
 
     private static func splitOffsets(byteCount: Int) -> [Int] {

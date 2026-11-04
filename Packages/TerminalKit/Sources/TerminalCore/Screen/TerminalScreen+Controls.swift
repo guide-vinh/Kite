@@ -63,16 +63,21 @@ extension TerminalScreen {
     }
 
     /// Scrolls the region up by `count` lines (clamped to its height): its top rows are lost and blank rows appear
-    /// at its bottom. Only a full-screen scroll of the normal screen counts as `scrolledUp`; the alternate screen
-    /// never feeds scrollback (TE-SCR-08).
+    /// at its bottom. On the normal screen with the top margin at the first row, the lost rows go to the scrollback
+    /// (TE-SCR-09); the alternate screen never feeds it (TE-SCR-08). Only a full-screen scroll of the normal screen
+    /// counts as `scrolledUp`.
     mutating func scrollUp(_ count: Int) {
         let height = scrollBottom - scrollTop + 1
         let count = min(count, height)
         guard count > 0 else {
             return
         }
+        if scrollTop == 0, !isAlternateScreenActive {
+            appendToScrollback(grid[0 ..< count])
+        }
         grid.removeSubrange(scrollTop ..< scrollTop + count)
-        grid.insert(contentsOf: blankRows(count), at: scrollBottom - count + 1)
+        let blanks = blankRows(count)
+        grid.insert(contentsOf: blanks, at: scrollBottom - count + 1)
         if isFullScreenRegion, !isAlternateScreenActive {
             scrolledUpLines += count
             dirtyFlags.removeFirst(count)
@@ -91,11 +96,14 @@ extension TerminalScreen {
             return
         }
         grid.removeSubrange(scrollBottom - count + 1 ... scrollBottom)
-        grid.insert(contentsOf: blankRows(count), at: scrollTop)
+        let blanks = blankRows(count)
+        grid.insert(contentsOf: blanks, at: scrollTop)
         markDirty(scrollTop ... scrollBottom)
     }
 
-    func blankRows(_ count: Int) -> ContiguousArray<TerminalRow> {
-        ContiguousArray(repeating: TerminalRow(columns: columns), count: count)
+    /// `count` rows of the erase blank (only the current background, `eraseCell()`).
+    mutating func blankRows(_ count: Int) -> ContiguousArray<TerminalRow> {
+        noteCellWrites(count * columns)
+        return ContiguousArray(repeating: TerminalRow(columns: columns, blank: eraseCell()), count: count)
     }
 }

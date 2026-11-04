@@ -37,7 +37,7 @@ struct ScreenGoldenTests {
     @Test func fixtureNamesAreUnique() {
         let lists = [
             PrintFixtures.all, CursorFixtures.all, EditFixtures.all, RegionFixtures.all, StateFixtures.all,
-            ScreenSwitchFixtures.all,
+            ScreenSwitchFixtures.all, SGRFixtures.all, BCEFixtures.all, ScrollbackFixtures.all,
         ]
         let names = lists.joined().map(\.name)
         #expect(Set(names).count == names.count)

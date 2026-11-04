@@ -76,10 +76,11 @@ extension TerminalScreen {
         return true
     }
 
-    /// DECSTBM, SCOSC/SCORC (no parameters only: `CSI 1 u` is not SCORC), TBC and ANSI modes; `nil` when the final
-    /// byte is none of them.
+    /// SGR, DECSTBM, SCOSC/SCORC (no parameters only: `CSI 1 u` is not SCORC), TBC and ANSI modes; `nil` when the
+    /// final byte is none of them.
     private mutating func applyStateCSI(_ sequence: CSISequence) -> Bool? {
         switch sequence.final {
+        case ScreenByte.sgr: selectGraphicRendition(sequence.parameters)
         case ScreenByte.decstbm: setScrollRegion(sequence)
         case ScreenByte.scosc where sequence.parameters.isEmpty: saveCursor()
         case ScreenByte.scorc where sequence.parameters.isEmpty: restoreCursor()

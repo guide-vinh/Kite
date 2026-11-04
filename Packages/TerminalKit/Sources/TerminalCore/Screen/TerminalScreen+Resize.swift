@@ -8,6 +8,8 @@ extension TerminalScreen {
     /// - Columns are cropped or padded; a wide character cut at the new edge is blanked.
     /// - When rows shrink, rows are dropped from the top only as far as needed to keep the cursor on the screen,
     ///   the rest from the bottom (the same rows on both screens); when rows grow, blank rows are added at the bottom.
+    ///   The normal screen's rows dropped from the top go to the scrollback (with their old width), whichever screen
+    ///   is shown.
     /// - The cursor and the saved cursors are clamped. A pending wrap stays pending only when the column after the
     ///   cursor is still past the edge; otherwise the cursor moves to that column.
     /// - The scroll region becomes the whole screen; tab stops are kept, with default stops in new columns.
@@ -19,6 +21,7 @@ extension TerminalScreen {
             return
         }
         let droppedTop = max(cursor.row - (newRows - 1), 0)
+        appendToScrollback((isAlternateScreenActive ? inactiveGrid : grid).prefix(droppedTop))
         grid = Self.resized(grid, columns: newColumns, rows: newRows, droppingTop: droppedTop)
         inactiveGrid = Self.resized(inactiveGrid, columns: newColumns, rows: newRows, droppingTop: droppedTop)
         let oldColumns = self.columns

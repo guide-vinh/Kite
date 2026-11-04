@@ -8,7 +8,7 @@ enum ScreenFuzzInvariants {
     /// with the byte step that holds byte `splitOffset` (counted over all byte steps) fed in two parts, checks that
     /// screen, and compares the two runs: snapshot bytes and the screen not shown.
     static func check(_ steps: [ScreenFuzzStep], columns: Int, rows: Int, splitOffset: Int) -> String? {
-        var unsplit = TerminalEmulator(columns: columns, rows: rows)
+        var unsplit = ScreenFuzzConfiguration.emulator(columns: columns, rows: rows)
         var expectedSize = (columns: columns, rows: rows)
         for (index, step) in steps.enumerated() {
             apply(step, to: &unsplit, splitAt: nil)
@@ -22,24 +22,27 @@ enum ScreenFuzzInvariants {
                 return "step \(index) \(step): " + violation
             }
         }
-        var split = TerminalEmulator(columns: columns, rows: rows)
+        var split = ScreenFuzzConfiguration.emulator(columns: columns, rows: rows)
         var offset = splitOffset
         for step in steps {
             apply(step, to: &split, splitAt: offset)
             offset -= step.byteCount
         }
-        if let violation = violation(in: split.screen) {
+        if let violation = violation(in: split.screen) ?? cellStyleViolation(in: split.screen) {
             return "split: " + violation
         }
-        let unsplitText = TerminalScreenSnapshot.text(of: unsplit.screen)
-        let splitText = TerminalScreenSnapshot.text(of: split.screen)
+        if let violation = cellStyleViolation(in: unsplit.screen) {
+            return violation
+        }
+        let unsplitText = TerminalScreenSnapshot.text(of: unsplit.screen, includeScrollback: true)
+        let splitText = TerminalScreenSnapshot.text(of: split.screen, includeScrollback: true)
         if Array(unsplitText.utf8) != Array(splitText.utf8) {
             return "split snapshot differs:\n\(unsplitText)---\n\(splitText)"
         }
         guard unsplit.screen.inactiveGrid == split.screen.inactiveGrid else {
             return "split: the screen not shown differs"
         }
-        return nil
+        return compactionViolation(in: unsplit.screen)
     }
 
     /// Applies `step`; a byte step is fed in two parts when `splitAt` falls inside it (`0 ..< count`).
@@ -83,7 +86,7 @@ enum ScreenFuzzInvariants {
                 return "\(name) screen: " + violation
             }
         }
-        return nil
+        return ScreenFuzzInvariants.styleAndScrollbackViolation(in: screen)
     }
 
     private static func contains(_ position: TerminalCursorPosition, columns: Int, rows: Int) -> Bool {

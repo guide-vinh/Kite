@@ -24,6 +24,9 @@ public enum TerminalLimits {
     public static let maxScalarsPerCell: Int = 8
     /// Scrollback memory cap per session in bytes, 64 MiB (ADR 0031 D4, DECISIONS 2026-11-04 Q1).
     public static let maxScrollbackBytes: Int = 64 * bytesPerKiB * bytesPerKiB
+    /// Most distinct styles interned per emulator, including the default; when full, unused styles are compacted
+    /// away and a new style that still does not fit is drawn with the default style (brief T6, TE-SEC-06).
+    public static let maxStyles: Int = 65536
     /// Longest window title kept after sanitising, in characters (ADR 0031 D9).
     public static let maxTitleLength: Int = 256
     /// Most OSC 8 hyperlinks kept per session; the oldest unused are evicted (ADR 0031 D9).

@@ -8,6 +8,6 @@ enum EraseExtent: Int {
     case toStart = 1
     /// Everything.
     case all = 2
-    /// ED only: the scrollback (a no-op until T6 adds scrollback).
+    /// ED only: the scrollback (the screen is untouched).
     case scrollback = 3
 }

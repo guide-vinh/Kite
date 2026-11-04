@@ -9,7 +9,7 @@ import Foundation
 struct TerminalSavedCursor: Sendable, Equatable {
     /// Absolute position, 0-based (not relative to the scroll region).
     var position = TerminalCursorPosition(row: 0, column: 0)
-    /// Interned style id; always the default until T6 adds SGR.
+    /// Interned style id (remapped when the style table is compacted).
     var styleID = TerminalCell.defaultStyleID
     var charsets = TerminalCharsets()
     var isWrapPending = false

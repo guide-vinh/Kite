@@ -5,20 +5,29 @@ extension TerminalScreen {
     /// The character DECALN fills the screen with.
     static let alignmentCharacter: Unicode.Scalar = "E"
 
-    /// RIS (`ESC c`): both screens, modes, tab stops, charsets, region, saved cursors and the cursor go back to
-    /// power-on, with the normal screen shown. `bellCount`, `unhandledSequenceCount` and the pending `scrolledUp`
-    /// count are kept; `needsFullRedraw` is set.
+    /// RIS (`ESC c`): both screens, modes, tab stops, charsets, region, saved cursors, the cursor and the style go
+    /// back to power-on, with the normal screen shown; the style table and the scrollback are emptied (their caps
+    /// kept) and `scrollbackCleared` is reported. `bellCount`, `unhandledSequenceCount`, `droppedStyleCount` and the
+    /// pending `scrolledUp` count are kept; `needsFullRedraw` is set.
     mutating func fullReset() {
-        var reset = TerminalScreen(columns: columns, rows: rows)
+        var reset = TerminalScreen(
+            columns: columns,
+            rows: rows,
+            scrollbackLineCap: scrollback.lineCap,
+            maxScrollbackBytes: scrollback.byteCap,
+            maxStyles: styles.maxCount
+        )
         reset.bellCount = bellCount
         reset.unhandledSequenceCount = unhandledSequenceCount
+        reset.droppedStyleCount = droppedStyleCount
         reset.scrolledUpLines = scrolledUpLines
+        reset.scrollbackCleared = true
         self = reset
     }
 
     /// DECSTR (`CSI ! p`), per the VT510 manual's soft reset table: DECTCEM on, IRM off, DECOM off, DECAWM off,
     /// full margins, ASCII in G0 and G1 with G0 active, default style, and the current screen's saved cursor back
-    /// to its default (home). The text, the cursor position, LNM and tab stops are kept.
+    /// to its default (home). The text, the cursor position, LNM, tab stops and the scrollback are kept.
     mutating func softReset() {
         modes.cursorVisible = true
         modes.insert = false
@@ -41,6 +50,7 @@ extension TerminalScreen {
             row.cells[column] = TerminalCell(scalar: Self.alignmentCharacter, width: .narrow)
         }
         grid = ContiguousArray(repeating: row, count: rows)
+        noteCellWrites(rows * columns)
         markDirty(0 ... rows - 1)
     }
 }

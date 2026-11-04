@@ -48,6 +48,8 @@ enum ScreenByte {
     static let tbc = UInt8(ascii: "g")
     static let setMode = UInt8(ascii: "h")
     static let resetMode = UInt8(ascii: "l")
+    /// SGR, `CSI … m`.
+    static let sgr = UInt8(ascii: "m")
     /// DECSTBM, `CSI t ; b r`.
     static let decstbm = UInt8(ascii: "r")
     /// SCOSC, `CSI s`.

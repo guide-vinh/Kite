@@ -11,10 +11,24 @@ public struct TerminalScreenChanges: Sendable, Equatable {
     public var scrolledUp: Int
     /// The whole screen must be redrawn (resize, screen switch, reset; also a new screen).
     public var needsFullRedraw: Bool
+    /// Lines added to the scrollback since `scrollbackCleared` was last set (or since the last take). Lines the
+    /// caps dropped again are included; read `TerminalScreen.scrollbackCount` for the current count.
+    public var scrollbackLinesAdded: Int
+    /// The scrollback was cleared (ED 3, RIS). A renderer drops its scrollback first, then adds
+    /// `scrollbackLinesAdded` lines.
+    public var scrollbackCleared: Bool
 
-    public init(dirtyRows: IndexSet = IndexSet(), scrolledUp: Int = 0, needsFullRedraw: Bool = false) {
+    public init(
+        dirtyRows: IndexSet = IndexSet(),
+        scrolledUp: Int = 0,
+        needsFullRedraw: Bool = false,
+        scrollbackLinesAdded: Int = 0,
+        scrollbackCleared: Bool = false
+    ) {
         self.dirtyRows = dirtyRows
         self.scrolledUp = scrolledUp
         self.needsFullRedraw = needsFullRedraw
+        self.scrollbackLinesAdded = scrollbackLinesAdded
+        self.scrollbackCleared = scrollbackCleared
     }
 }

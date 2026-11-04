@@ -15,7 +15,7 @@ public struct TerminalCell: Sendable, Equatable {
 
     /// The scalar value, or the cluster index when `isCluster`.
     var content: UInt32
-    /// Interned style; always the default (0) until T6.
+    /// Interned style: an id of the emulator's style table (`TerminalScreen.style(of:)` gives the style).
     public internal(set) var styleID: UInt32
     /// Hyperlink; always none (0) until T7.
     public internal(set) var linkID: UInt16
@@ -32,10 +32,10 @@ public struct TerminalCell: Sendable, Equatable {
     /// A space with the default style.
     public static let blank = TerminalCell(scalar: blankScalar, width: .narrow)
 
-    /// A cell holding one scalar, default style, no link.
-    init(scalar: Unicode.Scalar, width: TerminalCellWidth) {
+    /// A cell holding one scalar with style `styleID`, no link.
+    init(scalar: Unicode.Scalar, width: TerminalCellWidth, styleID: UInt32 = defaultStyleID) {
         content = scalar.value
-        styleID = Self.defaultStyleID
+        self.styleID = styleID
         linkID = Self.noLinkID
         self.width = width
         flags = Flag.none
@@ -73,4 +73,30 @@ public struct TerminalCell: Sendable, Equatable {
 
     /// The tail half of a wide character.
     static let wideTail = TerminalCell(scalar: blankScalar, width: .wideTail)
+
+    /// A space with style `styleID` (the blank of an erase with a background colour).
+    static func blank(styleID: UInt32) -> TerminalCell {
+        TerminalCell(scalar: blankScalar, width: .narrow, styleID: styleID)
+    }
+
+    /// True for the right half of a wide character.
+    var isWideTail: Bool {
+        // `if case` instead of `==`: the Equatable witness is a dynamic call per cell in debug builds.
+        if case .wideTail = width {
+            return true
+        }
+        return false
+    }
+
+    /// True for a narrow space with the default style (what scrollback trims from a line's end).
+    var isDefaultBlank: Bool {
+        guard styleID == Self.defaultStyleID, flags == Flag.none, content == Self.blankScalar.value else {
+            return false
+        }
+        // `if case` instead of `==`: the Equatable witness is a dynamic call per cell in debug builds.
+        if case .narrow = width {
+            return true
+        }
+        return false
+    }
 }

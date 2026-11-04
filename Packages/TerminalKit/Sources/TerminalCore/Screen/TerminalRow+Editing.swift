@@ -2,18 +2,19 @@ import Foundation
 
 /// Cell edits that keep wide characters whole (TE-SCR-02) and the cluster table bounded (TE-SCR-03).
 extension TerminalRow {
-    /// Writes a one-column character at `column`; a wide character it partly covers is blanked.
-    mutating func writeNarrow(_ scalar: Unicode.Scalar, at column: Int) {
-        blankCutPairs(first: column, end: column + 1)
-        cells[column] = TerminalCell(scalar: scalar, width: .narrow)
+    /// Writes a one-column character with style `styleID` at `column`; a wide character it partly covers is
+    /// blanked (default style).
+    mutating func writeNarrow(_ scalar: Unicode.Scalar, at column: Int, styleID: UInt32) {
+        blankCutPairs(first: column, end: column + 1, blank: .blank)
+        cells[column] = TerminalCell(scalar: scalar, width: .narrow, styleID: styleID)
     }
 
-    /// Writes a wide character at `column` (head) and `column + 1` (tail); wide characters they partly cover are
-    /// blanked. `column + 1` must be inside the row.
-    mutating func writeWide(_ scalar: Unicode.Scalar, at column: Int) {
-        blankCutPairs(first: column, end: column + UnicodeWidth.wide)
-        cells[column] = TerminalCell(scalar: scalar, width: .wideHead)
-        cells[column + 1] = .wideTail
+    /// Writes a wide character with style `styleID` at `column` (head) and `column + 1` (tail, same style); wide
+    /// characters they partly cover are blanked (default style). `column + 1` must be inside the row.
+    mutating func writeWide(_ scalar: Unicode.Scalar, at column: Int, styleID: UInt32) {
+        blankCutPairs(first: column, end: column + UnicodeWidth.wide, blank: .blank)
+        cells[column] = TerminalCell(scalar: scalar, width: .wideHead, styleID: styleID)
+        cells[column + 1] = TerminalCell(scalar: TerminalCell.blankScalar, width: .wideTail, styleID: styleID)
     }
 
     /// Adds `scalar` to the characters of the cell at `column`; dropped when the cluster is full.
@@ -32,56 +33,56 @@ extension TerminalRow {
         cells[column].setClusterIndex(index)
     }
 
-    /// Blanks `range` (clamped to the row); a wide character the range cuts is blanked whole.
-    mutating func erase(_ range: Range<Int>) {
+    /// Sets `range` (clamped to the row) to `blank`; a wide character the range cuts is blanked whole.
+    mutating func erase(_ range: Range<Int>, blank: TerminalCell) {
         let clamped = range.clamped(to: 0 ..< cells.count)
         guard !clamped.isEmpty else {
             return
         }
-        blankCutPairs(first: clamped.lowerBound, end: clamped.upperBound)
+        blankCutPairs(first: clamped.lowerBound, end: clamped.upperBound, blank: blank)
         for column in clamped {
-            cells[column] = .blank
+            cells[column] = blank
         }
     }
 
-    /// Inserts `count` blank cells at `column`, shifting the rest right; cells pushed past the end are lost.
-    mutating func insertBlanks(at column: Int, count: Int) {
+    /// Inserts `count` copies of `blank` at `column`, shifting the rest right; cells pushed past the end are lost.
+    mutating func insertBlanks(at column: Int, count: Int, blank: TerminalCell) {
         let count = min(count, cells.count - column)
         guard count > 0 else {
             return
         }
-        blankCutPairs(first: column, end: column)
+        blankCutPairs(first: column, end: column, blank: blank)
         cells.removeLast(count)
-        cells.insert(contentsOf: repeatElement(TerminalCell.blank, count: count), at: column)
+        cells.insert(contentsOf: repeatElement(blank, count: count), at: column)
         if let last = cells.indices.last, cells[last].width == .wideHead {
-            cells[last] = .blank
+            cells[last] = blank
         }
     }
 
-    /// Deletes `count` cells at `column`, shifting the rest left and filling the end with blanks.
-    mutating func deleteCells(at column: Int, count: Int) {
+    /// Deletes `count` cells at `column`, shifting the rest left and filling the end with `blank`.
+    mutating func deleteCells(at column: Int, count: Int, blank: TerminalCell) {
         let count = min(count, cells.count - column)
         guard count > 0 else {
             return
         }
-        blankCutPairs(first: column, end: column + count)
+        blankCutPairs(first: column, end: column + count, blank: blank)
         cells.removeSubrange(column ..< column + count)
-        cells.append(contentsOf: repeatElement(TerminalCell.blank, count: count))
+        cells.append(contentsOf: repeatElement(blank, count: count))
     }
 
-    /// Blanks a wide pair that the columns `first ..< end` cut (one half inside, one outside), both halves. An
-    /// empty range (`first == end`) cuts a pair whose tail is at `first`. Plain bounds instead of a `Range`, whose
-    /// generic members are unspecialised calls on the print path in debug builds.
-    private mutating func blankCutPairs(first: Int, end: Int) {
+    /// Sets both halves of a wide pair that the columns `first ..< end` cut (one half inside, one outside) to
+    /// `blank`. An empty range (`first == end`) cuts a pair whose tail is at `first`. Plain bounds instead of a
+    /// `Range`, whose generic members are unspecialised calls on the print path in debug builds.
+    private mutating func blankCutPairs(first: Int, end: Int, blank: TerminalCell) {
         // `if case` instead of `==`: the Equatable witness is a dynamic call per character in debug builds.
         if first > 0, first < cells.count, case .wideTail = cells[first].width {
-            cells[first - 1] = .blank
-            cells[first] = .blank
+            cells[first - 1] = blank
+            cells[first] = blank
         }
         let last = end - 1
         if end > first, last + 1 < cells.count, case .wideHead = cells[last].width {
-            cells[last] = .blank
-            cells[last + 1] = .blank
+            cells[last] = blank
+            cells[last + 1] = blank
         }
     }
 
