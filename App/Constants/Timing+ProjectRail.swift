@@ -15,4 +15,8 @@ extension Timing {
     static let projectRailPopoverDelay: Duration = .milliseconds(500)
     /// How long the popover stays after the pointer left the tile, so it can move onto the popover.
     static let projectRailPopoverHideGrace: Duration = .milliseconds(200)
+    /// The rail expanding or collapsing (none with Reduce Motion).
+    static let projectRailExpand: TimeInterval = 0.2
+    /// Tiles sliding into their new order after a drop (spec §2: 180 ms; none with Reduce Motion).
+    static let projectRailReorder: TimeInterval = 0.18
 }

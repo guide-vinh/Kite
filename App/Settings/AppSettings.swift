@@ -60,4 +60,12 @@ enum AppSettings {
     static let appearance = SettingsKey<AppearancePreference>(name: "appearance.mode", defaultValue: .system)
     /// The terminal palette: the app theme's own, or a specific theme's.
     static let terminalTheme = SettingsKey<TerminalThemeChoice>(name: "terminal.theme", defaultValue: .matchAppTheme)
+    /// Whether the project rail is expanded (212 pt, names and status) instead of collapsed (52 pt avatars). App-wide:
+    /// every project window follows it. Default collapsed (user decision 2026-11-03).
+    static let projectRailIsExpanded = SettingsKey<Bool>(name: "projectRail.isExpanded", defaultValue: false)
+    /// The avatar colours picked in the rail's Color ▸ menu, by canonical project path (none: the hash colour).
+    static let projectRailAvatarColors = SettingsKey<ProjectRailColorOverrides>(
+        name: "projectRail.avatarColors",
+        defaultValue: ProjectRailColorOverrides()
+    )
 }

@@ -82,7 +82,8 @@ final class AppEnvironment {
         projectWindowSwitcher = switcher
         projectRail = ProjectRailViewModel(
             source: registry, switcher: switcher, revealer: WorkspaceFileRevealer(),
-            pasteboard: GeneralPasteboardWriter(), opener: picker, logger: logger
+            pasteboard: GeneralPasteboardWriter(), opener: picker, settings: store,
+            announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
         )
     }
 

@@ -3,7 +3,10 @@ import Foundation
 /// The fill of a project's rail avatar: one of seven fixed colours, chosen from the project's canonical path so it is
 /// the same on every launch (project rail spec §1). The same fill in light and dark mode; High Contrast draws a darker
 /// shade of the same hue (white initials 7:1).
-enum ProjectAvatarColor: Int, CaseIterable, Sendable, Equatable {
+///
+/// Stored (the per-project override, `AppSettings.projectRailAvatarColors`) by its stable `name`, never by its `Int`
+/// raw value: the raw value only indexes the hash and may change if the cases are reordered.
+enum ProjectAvatarColor: Int, CaseIterable, Sendable, Equatable, Codable {
     case sky
     case fern
     case paper
@@ -51,5 +54,42 @@ enum ProjectAvatarColor: Int, CaseIterable, Sendable, Equatable {
         case .teal: .railAvatarTeal
         case .graphite: .railAvatarGraphite
         }
+    }
+
+    /// The stable storage name ("sky", "fern", …). Never change one: stored overrides would no longer decode.
+    var name: String {
+        switch self {
+        case .sky: "sky"
+        case .fern: "fern"
+        case .paper: "paper"
+        case .dusk: "dusk"
+        case .violet: "violet"
+        case .teal: "teal"
+        case .graphite: "graphite"
+        }
+    }
+
+    /// The colour stored as `name`; `nil` for a name this build does not know.
+    init?(name: String) {
+        guard let color = Self.allCases.first(where: { $0.name == name }) else {
+            return nil
+        }
+        self = color
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let name = try container.decode(String.self)
+        guard let color = Self(name: name) else {
+            throw DecodingError.dataCorruptedError(
+                in: container, debugDescription: "Unknown project avatar colour name"
+            )
+        }
+        self = color
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(name)
     }
 }

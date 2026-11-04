@@ -21,7 +21,7 @@ struct WorkspaceView<Banner: View>: View {
     var body: some View {
         WorkspaceSplitView(
             layout: viewModel.layout,
-            sidebarLeadingWidth: projectRail == nil ? 0 : Layout.projectRailColumnWidth
+            sidebarLeadingWidth: projectRail?.columnWidth ?? 0
         ) {
             ProjectRailSidebar(workspace: viewModel) {
                 SidebarView(viewModel: viewModel)

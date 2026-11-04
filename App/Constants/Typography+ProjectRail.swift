@@ -20,4 +20,19 @@ extension Typography {
     static let railClaudeGlyph = Font.system(size: Layout.projectRailClaudeGlyphSize, weight: .bold)
     /// The footer's glyphs.
     static let railFooterGlyph = Font.system(size: Layout.projectRailFooterGlyphSize)
+
+    // MARK: Expanded rail (render 03)
+
+    /// "Projects" in the expanded header (11 semibold, secondary).
+    static let railHeaderTitle = Font.system(size: Layout.projectRailHeaderTextSize, weight: .semibold)
+    /// "6 open" in the expanded header (11 regular, secondary).
+    static let railHeaderCount = Font.system(size: Layout.projectRailHeaderTextSize)
+    /// An expanded row's name: 13 medium, semibold for the current project.
+    static let railRowName = Font.system(size: Layout.projectRailRowNameSize, weight: .medium)
+    static let railRowNameCurrent = Font.system(size: Layout.projectRailRowNameSize, weight: .semibold)
+    /// An expanded row's second line (11 regular, secondary).
+    static let railRowDetail = Font.system(size: Layout.projectRailRowDetailSize)
+    /// An expanded footer row's label (13) and its trailing key text / chevron (12, secondary).
+    static let railFooterLabel = Font.system(size: Layout.projectRailFooterLabelSize)
+    static let railFooterTrailing = Font.system(size: Layout.projectRailFooterTrailingSize)
 }

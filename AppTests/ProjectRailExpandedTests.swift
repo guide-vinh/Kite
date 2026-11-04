@@ -1,0 +1,58 @@
+import CoreKit
+import Foundation
+@testable import Kite
+import os
+import Testing
+
+/// The rail's expanded state (brief 28b): collapsed by default, persisted app-wide through the settings store, and the
+/// rail's column width follows it.
+@MainActor
+struct ProjectRailExpandedTests {
+    private static let kite = URL(filePath: "/projects/kite", directoryHint: .isDirectory)
+    private let settings = FakeSettingsStore()
+
+    private func makeViewModel() -> ProjectRailViewModel {
+        ProjectRailViewModel(
+            source: FakeProjectRailSource([Self.kite]), switcher: FakeProjectWindowSwitcher(),
+            revealer: FakeFileRevealer(), pasteboard: FakePasteboardWriter(), opener: FakeProjectOpener(),
+            settings: settings, announcer: FakeProjectRailAnnouncer(),
+            logger: Logger(subsystem: "kite.tests", category: "ProjectRailExpandedTests")
+        )
+    }
+
+    @Test func defaultIsCollapsed() {
+        #expect(AppSettings.projectRailIsExpanded.defaultValue == false)
+        #expect(AppSettings.projectRailIsExpanded.name == "projectRail.isExpanded")
+        let viewModel = makeViewModel()
+        #expect(!viewModel.isExpanded)
+        #expect(!settings.hasValue(for: AppSettings.projectRailIsExpanded))
+    }
+
+    @Test func toggleWritesTheSettingAndANewViewModelReadsIt() {
+        let viewModel = makeViewModel()
+        viewModel.toggleExpanded()
+        #expect(viewModel.isExpanded)
+        #expect(settings.value(for: AppSettings.projectRailIsExpanded) == true)
+        #expect(makeViewModel().isExpanded)
+        viewModel.toggleExpanded()
+        #expect(!viewModel.isExpanded)
+        #expect(settings.value(for: AppSettings.projectRailIsExpanded) == false)
+        #expect(!makeViewModel().isExpanded)
+    }
+
+    @Test func settingTheSameStateWritesNothing() {
+        let viewModel = makeViewModel()
+        viewModel.setExpanded(false)
+        #expect(!settings.hasValue(for: AppSettings.projectRailIsExpanded))
+    }
+
+    @Test func columnWidthFollowsTheState() {
+        let viewModel = makeViewModel()
+        #expect(viewModel.railWidth == 52)
+        #expect(viewModel.columnWidth == 53)
+        #expect(viewModel.columnWidth == Layout.projectRailColumnWidth)
+        viewModel.setExpanded(true)
+        #expect(viewModel.railWidth == 212)
+        #expect(viewModel.columnWidth == 213)
+    }
+}

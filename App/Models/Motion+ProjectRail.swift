@@ -13,4 +13,15 @@ extension Motion {
     static func railSelection(reduceMotion: Bool) -> Animation? {
         reduceMotion ? nil : .easeOut(duration: Timing.projectRailSelectionFade)
     }
+
+    /// The rail growing or shrinking between collapsed and expanded: ease-in-out over `Timing.projectRailExpand`;
+    /// `nil` (an instant change) with Reduce Motion.
+    static func railExpand(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .easeInOut(duration: Timing.projectRailExpand)
+    }
+
+    /// Tiles sliding into a new order after a drop (spec §2: 180 ms); `nil` with Reduce Motion (spec §5: no slide).
+    static func railReorder(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .easeOut(duration: Timing.projectRailReorder)
+    }
 }

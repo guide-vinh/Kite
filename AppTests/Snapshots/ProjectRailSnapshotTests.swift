@@ -7,10 +7,16 @@ import Testing
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files `rail-*`) for brief 28: the project window with the rail and six
 /// sample projects in mixed states (active + dirty + Claude, dirty + terminal, clean, terminal, no repository, dirty),
 /// light and dark; the same at the minimum window and in High Contrast; and the hover popover of the active and of
-/// another project.
+/// another project. Brief 28b adds the expanded rail (`rail-expanded-*`, also High Contrast and the minimum window), a
+/// colour override (`rail-color-override-*`) and the drag insertion line (`rail-dragging-*`).
 @MainActor
 struct ProjectRailSnapshotTests {
-    private func renderWindow(_ name: String, size: NSSize, theme: ThemeID = .kiteSky) async throws {
+    private func renderWindow(
+        _ name: String,
+        size: NSSize,
+        theme: ThemeID = .kiteSky,
+        settings: @escaping () -> FakeSettingsStore = { FakeSettingsStore() }
+    ) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let palette = Palette(theme: theme)
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
@@ -20,7 +26,7 @@ struct ProjectRailSnapshotTests {
             )
             project.fixture.store.set(theme, for: AppSettings.appTheme) // Read when the workspace is built.
             let workspace = try #require(await project.open())
-            let fixture = ProjectRailFixture()
+            let fixture = ProjectRailFixture(settings: settings())
             await fixture.pollOnce()
             let content = ProjectWindowContent(viewModel: workspace)
                 .environment(\.projectRail, fixture.rail)
@@ -51,6 +57,71 @@ struct ProjectRailSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func highContrastWindowWithRail() async throws {
         try await renderWindow("rail-window-hc", size: SnapshotRenderer.windowSize, theme: .highContrast)
     }
+
+    // MARK: Brief 28b
+
+    private static func expandedSettings() -> FakeSettingsStore {
+        let settings = FakeSettingsStore()
+        settings.set(true, for: AppSettings.projectRailIsExpanded)
+        return settings
+    }
+
+    /// The expanded rail (render 03): header, rows with second lines and trailing glyphs, expanded footer.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func expandedWindowWithRail() async throws {
+        try await renderWindow("rail-expanded", size: SnapshotRenderer.windowSize, settings: Self.expandedSettings)
+    }
+
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func expandedHighContrastWindowWithRail() async throws {
+        try await renderWindow(
+            "rail-expanded-hc", size: SnapshotRenderer.windowSize, theme: .highContrast, settings: Self.expandedSettings
+        )
+    }
+
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func expandedMinimumWindowWithRail() async throws {
+        try await renderWindow(
+            "rail-expanded-min",
+            size: NSSize(width: Layout.windowMinWidth, height: Layout.windowMinHeight),
+            settings: Self.expandedSettings
+        )
+    }
+
+    /// The current project overridden to Fern and maple-web to Graphite, collapsed and expanded side by side windows.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func colorOverride() async throws {
+        let overrides = {
+            let settings = FakeSettingsStore()
+            var colors = ProjectRailColorOverrides()
+            colors.setColor(.fern, for: SnapshotProject.root)
+            colors.setColor(.graphite, for: ProjectRailFixture.others[0])
+            settings.set(colors, for: AppSettings.projectRailAvatarColors)
+            return settings
+        }
+        try await renderWindow("rail-color-override", size: SnapshotRenderer.windowSize, settings: overrides)
+    }
+
+    /// The insertion line at slot 2 (between the second and third tile), collapsed and expanded.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func draggingInsertionLine() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        for (name, expanded) in [("rail-dragging", false), ("rail-dragging-expanded", true)] {
+            let fixture = ProjectRailFixture(settings: expanded ? Self.expandedSettings() : FakeSettingsStore())
+            await fixture.pollOnce()
+            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+                let rail = ProjectRailView(
+                    viewModel: fixture.rail, current: SnapshotProject.root, errors: nil, dropSlot: Self.dragSlot
+                )
+                .frame(width: fixture.rail.railWidth)
+                .background(Palette(theme: .kiteSky).railBackground)
+                let size = NSSize(width: Layout.projectRailExpandedWidth, height: Self.draggingHeight)
+                let window = SnapshotRenderer.window(with: rail, appearance: appearance, size: size)
+                try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
+                window.close()
+            }
+            fixture.stop()
+        }
+    }
+
+    private static let dragSlot = 2
+    /// Tall enough for the six tiles, the header and the footer without scrolling.
+    private static let draggingHeight: CGFloat = 460
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func popovers() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
