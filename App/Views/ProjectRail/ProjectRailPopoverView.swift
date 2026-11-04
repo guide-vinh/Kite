@@ -25,8 +25,7 @@ struct ProjectRailPopoverView: View {
             Divider()
             footer
         }
-        .padding(.vertical, Layout.projectRailPopoverVerticalPadding)
-        .padding(.horizontal, Layout.projectRailPopoverHorizontalPadding)
+        .padding(Layout.projectRailPopoverPadding)
         .frame(width: Layout.projectRailPopoverWidth, alignment: .leading)
     }
 
@@ -86,7 +85,7 @@ struct ProjectRailPopoverView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: Layout.projectRailKeyCapSpacing) {
+        HStack(alignment: .firstTextBaseline, spacing: Layout.projectRailKeyCapSpacing) {
             Text(hintKey, tableName: Self.table)
                 .font(Typography.railPopoverHint)
                 .foregroundStyle(palette.secondaryLabel)

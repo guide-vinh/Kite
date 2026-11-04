@@ -12,8 +12,10 @@ extension Layout {
     static let projectRailColumnWidth = Double(projectRailWidth + projectRailHairlineWidth)
     /// Space above the first tile.
     static let projectRailTopPadding: CGFloat = 8
-    /// Space below the last tile.
+    /// Space below the last tile, and below the footer's last button.
     static let projectRailBottomPadding: CGFloat = 10
+    /// How far the scrolling tiles fade out at the top and bottom edges (spec §2, overflow).
+    static let projectRailScrollFadeHeight: CGFloat = 8
 
     // MARK: Tile
 
@@ -63,17 +65,20 @@ extension Layout {
     static let projectRailFooterGlyphSize: CGFloat = 16
     /// Width of the hairline above the footer.
     static let projectRailFooterHairlineWidth: CGFloat = 24
-    /// Space between the footer's parts.
-    static let projectRailFooterSpacing: CGFloat = 6
+    /// Space between the hairline and the first button (render 01/02).
+    static let projectRailFooterHairlineGap: CGFloat = 4
+    /// Space between two footer buttons (pitch 34, render 01/02).
+    static let projectRailFooterSpacing: CGFloat = 2
+    /// A footer button's hover / pressed plate radius: the tiles' plate radius scaled to the 32 pt button.
+    static let projectRailFooterPlateRadius =
+        projectRailPlateRadius * projectRailFooterButtonSize / projectRailPlateSize
 
     // MARK: Popover
 
     /// Width of the hover popover.
     static let projectRailPopoverWidth: CGFloat = 290
-    /// Vertical padding inside the popover.
-    static let projectRailPopoverVerticalPadding: CGFloat = 12
-    /// Horizontal padding inside the popover.
-    static let projectRailPopoverHorizontalPadding: CGFloat = 14
+    /// Padding inside the popover, the same on all four sides (spec 12/14; Supervisor, brief 28 fix round 3).
+    static let projectRailPopoverPadding: CGFloat = 12
     /// The avatar in the popover's header.
     static let projectRailPopoverAvatarSize: CGFloat = 28
     /// Space between the popover's sections and rows.

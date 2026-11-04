@@ -214,3 +214,10 @@ Known mock limits (not bugs): fonts and icons are stand-ins; the terminal output
   | Violet | #6B4FBB | #6144B1 | 7.07:1 |
   | Teal | #0F7280 | #0D616D | 7.12:1 |
   | Graphite | #5A5F6B | #535863 | 7.13:1 |
+- Popover padding (fix round 3, 2026-11-04): one value, 12 pt, on all four sides (spec §1 says 12/14), as the
+  Supervisor asked; the key caps share the "Click to switch" text baseline.
+- Collapsed footer (fix round 3): step A has two buttons ("+" and Recent; no Expand). Hairline, 4 pt, then 32 × 32
+  buttons 2 pt apart (pitch 34, measured on renders 01/02), 10 pt bottom padding. Hover / pressed plates like the tiles,
+  radius 12 × 32 / 40 = 9.6 pt.
+- Badge rings (fix round 3): drawn as holes in the avatar plus bumps of the plate (when a plate shows), not as discs
+  painted in a matching colour. Same look as renders 01/02; the ring is always the real surface behind the tile.

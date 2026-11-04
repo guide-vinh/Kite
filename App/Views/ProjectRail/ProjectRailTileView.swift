@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// One project tile (project rail spec §2): the avatar with its badges; the plate when hovered (`RailHover`, fading in
-/// over 120 ms, none with Reduce Motion), pressed (`SelectionUnfocused`; the switch happens on mouse-up) or current
-/// (`RailActive` plus the accent bar at the rail's edge); a 2 pt accent ring on the plate with keyboard focus. Hovering
-/// for half a second opens the popover; right-click opens the context menu. One accessibility button per tile, its
-/// badges folded into the value (spec §5).
+/// One project tile (project rail spec §2): the avatar with its badges; the plate when hovered (`RailHover`, 120 ms
+/// fade), pressed (`SelectionUnfocused`; the switch happens on mouse-up) or current (`RailActive` plus the accent bar
+/// at the rail's edge, 150 ms fade); no fades with Reduce Motion; a 2 pt accent ring on the plate with keyboard focus.
+/// Hovering for half a second opens the popover; right-click opens the context menu. One accessibility button per
+/// tile, its badges folded into the value (spec §5).
 struct ProjectRailTileView: View {
     let viewModel: ProjectRailViewModel
     let item: ProjectRailItem
@@ -34,7 +34,8 @@ struct ProjectRailTileView: View {
         .focusEffectDisabled()
         .frame(width: Layout.projectRailWidth, height: Layout.projectRailTileHeight)
         .onHover(perform: hoverChanged)
-        .animation(reduceMotion ? nil : .easeOut(duration: Timing.projectRailHoverFade), value: isHovered)
+        .animation(Motion.railHover(reduceMotion: reduceMotion), value: isHovered)
+        .animation(Motion.railSelection(reduceMotion: reduceMotion), value: isCurrent)
         .popover(isPresented: $isPopoverShown, arrowEdge: .trailing) {
             ProjectRailPopoverView(
                 item: item,
