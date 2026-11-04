@@ -8,14 +8,14 @@ set only in [06-traceability.md](06-traceability.md).
 | Area | Code | Count |
 |---|---|---|
 | Performance | `PERF` | 8 |
-| Security and privacy | `SEC` | 10 |
+| Security and privacy | `SEC` | 11 |
 | Reliability | `REL` | 8 |
 | Accessibility | `A11Y` | 4 |
 | UI appearance | `UI` | 4 |
 | Compatibility and build | `COMP` | 5 |
 | Maintainability | `MAINT` | 12 |
 | Testing | `TEST` | 6 |
-| **Total** | | **57** |
+| **Total** | | **58** |
 
 ---
 
@@ -161,16 +161,19 @@ set only in [06-traceability.md](06-traceability.md).
   `::rootInsideASSHFolderFindsNothing`.
 
 ### NFR-SEC-04 · OSC 52 clipboard
-- **Statement:** Kite shall never let a program in the terminal read the clipboard through OSC 52, and shall deny
-  OSC 52 clipboard writes by default (`ClipboardWritePolicy.deny`).
+- **Statement:** Kite shall never let a program in the terminal read or write the system clipboard through OSC 52.
+  Writes are always blocked; there is no opt-in.
 - **Rationale:** SwiftTerm v1.19.0 allows OSC 52 reads and writes without a user action (DECISIONS 2026-10-29
-  "Step 6").
-- **Acceptance:** (1) A read request sends nothing back. (2) A write is rejected under `.deny`. (3) A write reaches
-  the injected writer only under `.allow`. Programs that copy through OSC 52 do not reach the clipboard (accepted
-  limitation).
-- **Source:** DECISIONS 2026-10-29 "Step 6 TerminalKit accepted".
-- **Verification hint:** `SwiftTermSessionViewTests.swift::oscFiftyTwoReadSendsNothingBack`, `::oscFiftyTwoWriteIsRejectedByDefault`,
-  `::oscFiftyTwoWriteReachesWriterOnlyWhenAllowed`, `::spyObservesTerminalResponses`.
+  "Step 6"); ADR 0032 removed the former `.allow` write path.
+- **Acceptance:** (1) A read request sends nothing back. (2) A write is never forwarded and never changes the system
+  pasteboard (`changeCount` unchanged). (3) Only a debug log line without content or length is written. Programs that
+  copy through OSC 52 do not reach the clipboard (accepted limitation).
+- **Source:** DECISIONS 2026-10-29 "Step 6 TerminalKit accepted"; DECISIONS 2026-11-04 (own terminal security
+  defaults); ADR 0032.
+- **Verification hint:** `SwiftTermSessionViewTests.swift::oscFiftyTwoReadSendsNothingBack`,
+  `::oscFiftyTwoWriteIsNeverForwarded`, `::spyObservesTerminalResponses`;
+  `TerminalPasteboardTests.swift::oscFiftyTwoLeavesTheSystemPasteboardUnchanged`. Criterion (3): code review of
+  `TerminalDelegateProxy.clipboardCopy`.
 
 ### NFR-SEC-05 · Title reports never echo the title (CVE-2022-23465)
 - **Statement:** Kite's terminal shall never send the window title back to the program (CSI 20t / 21t).
@@ -223,12 +226,32 @@ set only in [06-traceability.md](06-traceability.md).
   flag 1.0.7); `Makefile` targets `verify-pins` and `audit`.
 
 ### NFR-SEC-10 · Terminal link clicks
-- **Statement:** Kite shall open a link from the terminal only on an explicit user click.
-- **Rationale:** DECISIONS 2026-10-29 "Step 6": "link clicks open only on a user click; review them in step 8".
-- **Acceptance:** A review of SwiftTerm's `requestOpenLink` path (forwarded unchanged by `TerminalDelegateProxy`)
-  confirms that no link opens without a click, and records which URL schemes are opened.
-- **Source:** DECISIONS 2026-10-29 "Step 6 TerminalKit accepted", "Step 7c terminal UI accepted" (step 8 items).
-- **Verification hint:** **Pending**: the step 8 review has not been done.
+- **Statement:** Kite shall open a link from the terminal only on a ⌘-click, and only an `http` / `https` URL.
+- **Rationale:** DECISIONS 2026-10-29 "Step 6" (review link clicks in step 8); DECISIONS 2026-11-04 (links open only
+  on ⌘-click). SwiftTerm's own handler opens any scheme with `NSWorkspace`, and under some `linkHighlightMode`s an
+  explicit (OSC 8) link opens on a plain click.
+- **Acceptance:** (1) `TerminalDelegateProxy.requestOpenLink` never forwards to the view. (2) A link opens only when
+  the current event is a left mouse-up with ⌘ (a plain click, another event or no event opens nothing). (3) Only
+  `http` / `https` (case-insensitive) with a non-empty host, at most `TerminalKitLimits.maxLinkLength` UTF-8 bytes,
+  without whitespace or control characters; `file:`, bare paths, `javascript:`, `data:`, `x-apple…`, `ssh:`, `mailto:`
+  and app schemes are ignored. (4) Ignored links are logged by reason only, never by URL.
+- **Source:** DECISIONS 2026-10-29 "Step 6 TerminalKit accepted", "Step 7c terminal UI accepted"; DECISIONS
+  2026-11-04; ADR 0032.
+- **Verification hint:** `TerminalLinkPolicyTests.swift` (all); `TerminalDelegateProxyLinkTests.swift` (all).
+  Criterion (4): code review of `TerminalDelegateProxy.requestOpenLink`.
+
+### NFR-SEC-11 · Terminal titles sanitized
+- **Statement:** Kite shall remove control characters and bidirectional controls from terminal titles (OSC 0 / 2)
+  and cap their length before showing them.
+- **Rationale:** DECISIONS 2026-11-04 (titles sanitized). A title can otherwise carry escape bytes, right-to-left
+  overrides that disguise text, or unbounded length into the tab strip.
+- **Acceptance:** (1) Every scalar of general category Control (C0, DEL, C1) and U+061C, U+200E, U+200F,
+  U+202A–U+202E, U+2066–U+2069 is removed. (2) The result is capped at `TerminalKitLimits.maxTitleLength` characters
+  without splitting a grapheme cluster. (3) Printable Unicode (emoji, Vietnamese, CJK) is kept. (4) A title that is
+  empty after sanitizing leaves the current title unchanged.
+- **Source:** DECISIONS 2026-11-04; ADR 0032.
+- **Verification hint:** `TerminalTitleSanitizerTests.swift` (all); `TerminalDelegateProxyTitleTests.swift` (all);
+  `TerminalTitleSequenceTests.swift` (all).
 
 ---
 

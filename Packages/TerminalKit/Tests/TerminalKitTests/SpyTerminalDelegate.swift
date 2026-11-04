@@ -7,9 +7,15 @@ final class SpyTerminalDelegate: @preconcurrency TerminalViewDelegate {
     private(set) var sentBytes: [UInt8] = []
     private(set) var clipboardReadCalls = 0
     private(set) var clipboardCopyCalls = 0
+    private(set) var requestOpenLinkCalls = 0
+    private(set) var titles: [String] = []
 
     func sizeChanged(source _: TerminalView, newCols _: Int, newRows _: Int) {}
-    func setTerminalTitle(source _: TerminalView, title _: String) {}
+
+    func setTerminalTitle(source _: TerminalView, title: String) {
+        titles.append(title)
+    }
+
     func hostCurrentDirectoryUpdate(source _: TerminalView, directory _: String?) {}
 
     func send(source _: TerminalView, data: ArraySlice<UInt8>) {
@@ -17,7 +23,11 @@ final class SpyTerminalDelegate: @preconcurrency TerminalViewDelegate {
     }
 
     func scrolled(source _: TerminalView, position _: Double) {}
-    func requestOpenLink(source _: TerminalView, link _: String, params _: [String: String]) {}
+
+    func requestOpenLink(source _: TerminalView, link _: String, params _: [String: String]) {
+        requestOpenLinkCalls += 1
+    }
+
     func bell(source _: TerminalView) {}
 
     func clipboardCopy(source _: TerminalView, content _: Data) {

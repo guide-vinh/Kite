@@ -73,17 +73,16 @@ enum TerminalTestSupport {
         )
     }
 
+    /// Uses a spy link opener, so no test can open a URL with `NSWorkspace`.
     static func makeSession(
         _ configuration: TerminalConfiguration,
-        policy: ClipboardWritePolicy = .deny,
-        writer: SpyClipboardWriter = SpyClipboardWriter()
+        linkOpener: SpyLinkOpener = SpyLinkOpener()
     ) -> SwiftTermSession {
         SwiftTermSession(
             configuration: configuration,
             logger: logger,
             locale: Locale(identifier: "en_US"),
-            clipboardWritePolicy: policy,
-            clipboardWriter: writer
+            linkOpener: linkOpener
         )
     }
 
