@@ -49,7 +49,8 @@ struct KiteApp: App {
             SettingsView(
                 general: environment.generalSettings,
                 terminal: environment.terminalSettings,
-                keymap: environment.keymapSettings
+                keymap: environment.keymapSettings,
+                navigation: environment.settingsNavigation
             )
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
@@ -58,7 +59,8 @@ struct KiteApp: App {
 
     /// Every window records the first-window launch time (recorded once) and resolves the login-shell environment
     /// (single-flight: the shell runs once per app run). The app delegate gets the termination guard, the hidden alias
-    /// items (View > Bigger's ⌘=, the Changes tool window's ⌘9) and the keymap menu refresher once.
+    /// items (View > Bigger's ⌘=, the Changes tool window's ⌘9), the keymap menu refresher and the double-⇧ monitor
+    /// (installed then) once.
     private func startEnvironment() async {
         environment.launchTimer.recordFirstWindow()
         appDelegate.terminationGuard = environment.terminationGuard
@@ -76,6 +78,9 @@ struct KiteApp: App {
                 mainMenu: { NSApp.mainMenu },
                 didRefresh: { [weak delegate] menu in delegate?.installAliases(in: menu) }
             )
+        }
+        if appDelegate.doubleShiftMonitor == nil {
+            appDelegate.doubleShiftMonitor = environment.doubleShiftMonitor
         }
         await environment.start()
     }

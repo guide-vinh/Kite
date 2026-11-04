@@ -2,7 +2,9 @@ import CoreKit
 import Foundation
 import Observation
 
-/// Quick Open (Go to File) and Recent Files: the overlay card's query, results and selection.
+/// Quick Open (Go to File) and Recent Files: the query, results and selection. Go to File is shown as Search
+/// Everywhere's Files tab (`SearchEverywhereViewModel` drives this model's query and shows its rows; `isPresented` is
+/// `true` while that card is shown); Recent Files has its own card (`QuickOpenOverlay`).
 ///
 /// Recent Files (`QuickOpenMode.recentFiles`) lists the window's open tabs in recent order (`recentFiles`, the previous
 /// tab first) and filters them by typing with Quick Open's fuzzy matcher (`RecentFilesFilter`); it never searches the
@@ -10,9 +12,10 @@ import Observation
 ///
 /// Each query change cancels the previous search and searches the index again (no debounce: a keystroke costs a few
 /// milliseconds, `make perf-search-debug`); the selection goes back to the first row. An empty query lists the open
-/// editor tabs in strip order ([design choice] the tab model does not record activation order). ↑/↓ clamp at the
-/// first and last row ([design choice] Xcode's Open Quickly does not wrap either). Return or a click confirms: a file
-/// opens like a tree click (`onOpenFile`, the workspace's `select(_:)`), a folder is revealed and selected in the
+/// editor tabs as the workspace orders them (`openTabFiles`: most recently used first, the previous tab first).
+/// ↑/↓ clamp at the first and last row ([design choice] Xcode's Open Quickly does not wrap either). Return or a click
+/// confirms: a file opens like a tree click (`onOpenFile`, the workspace's `select(_:)`), a folder is revealed and
+/// selected in the
 /// tree on the Files tab (`onRevealFolder`). Esc or a click outside dismisses. When the index could not be built the
 /// card shows the error instead of "Indexing…" (`indexFailure`), and showing the card again rebuilds it ([design
 /// choice] retry on the next ⌘P rather than a Retry button: no extra control in the card, and the user's next
@@ -39,7 +42,7 @@ final class QuickOpenViewModel: QuickOpenFieldModel {
     @ObservationIgnored let index: ProjectIndexController
     @ObservationIgnored private let projectRoot: URL
     @ObservationIgnored private(set) var searchTask: Task<Void, Never>?
-    /// The open editor tabs' files, in strip order (set by the workspace).
+    /// The open editor tabs' files for an empty query, most recently used first (set by the workspace).
     @ObservationIgnored var openTabFiles: (@MainActor () -> [URL])?
     /// Opens a file result like a click in the tree (set by the workspace).
     @ObservationIgnored var onOpenFile: (@MainActor (URL) -> Void)?

@@ -953,6 +953,24 @@
         }
       }
     },
+    "settings.keymap.fixed.searchEverywhere" : {
+      "comment" : "Settings → Keymap: the fixed Search Everywhere key (Shift tapped twice).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Everywhere"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm mọi nơi"
+          }
+        }
+      }
+    },
     "settings.keymap.fixed.settings" : {
       "comment" : "Settings → Keymap: name of the Settings… command (fixed ⌘,).",
       "localizations" : {

@@ -19,6 +19,7 @@ struct KeymapSettingsView: View {
                     }
                     .labelsHidden()
                     .fixedSize()
+                    .settingsControl(.keymapPreset)
                     Text("settings.keymap.preset.note", tableName: "Settings")
                         .font(Typography.callout)
                         .foregroundStyle(palette.secondaryLabel)
@@ -36,6 +37,7 @@ struct KeymapSettingsView: View {
                         Text("settings.keymap.search", tableName: "Settings")
                     }
                     .textFieldStyle(.roundedBorder)
+                    .settingsControl(.keymapShortcuts)
                     .labelsHidden() // The row's "Shortcuts" label names it; the hidden label stays for VoiceOver.
                     KeymapTableView(rows: viewModel.rows)
                 }

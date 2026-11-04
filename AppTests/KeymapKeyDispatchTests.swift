@@ -109,7 +109,15 @@ struct KeymapKeyDispatchTests {
         let keymap = try await MainMenuProbe.appKeymap()
         let terminal = HostedTerminalWindow()
         defer { terminal.window.close() }
-        for action in [ShortcutAction.codeFontBigger, .codeFontSmaller, .quickOpen, .openFolder, .newTerminalTab] {
+        let actions: [ShortcutAction] = [
+            .codeFontBigger,
+            .codeFontSmaller,
+            .quickOpen,
+            .findAction,
+            .openFolder,
+            .newTerminalTab,
+        ]
+        for action in actions {
             let shortcut = try #require(keymap.shortcut(for: action))
             let item = try #require(try await MainMenuProbe.items(for: shortcut).first, "\(action)")
             let recorder = MenuActionRecorder()

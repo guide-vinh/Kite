@@ -1,15 +1,19 @@
 import AppKit
 import SwiftUI
 
-/// The Quick Open card's query field (Quick Open, Recent Files, Go to Line): a borderless `NSTextField` that takes
-/// keyboard focus when it appears and maps the field editor's commands to the card — ↑/↓ (`moveUp:`/`moveDown:`) move
-/// the selection, Return (`insertNewline:`) confirms, Esc (`cancelOperation:`) dismisses. AppKit delivers these as
+/// The Quick Open card's query field (Quick Open, Recent Files, Go to Line, Search Everywhere): a borderless
+/// `NSTextField` that takes keyboard focus when it appears and maps the field editor's commands to the card — ↑/↓
+/// (`moveUp:`/`moveDown:`) move the selection, Return (`insertNewline:`) confirms, Esc (`cancelOperation:`) dismisses,
+/// Tab / ⇧Tab (`insertTab:`/`insertBacktab:`) switch the card's tabs when it has some. AppKit delivers these as
 /// commands to the field's delegate, so the caret never moves and SwiftUI key handling is not involved.
+/// `installFocusRestorer`, when given, receives the action that gives the keyboard back to the view that had it before
+/// the field took it.
 struct QuickOpenField: NSViewRepresentable {
     let viewModel: any QuickOpenFieldModel
     let placeholder: String
     /// The field's VoiceOver label.
     let accessibilityLabel: String
+    var installFocusRestorer: ((@escaping @MainActor () -> Void) -> Void)?
 
     func makeCoordinator() -> Coordinator {
         Coordinator(viewModel: viewModel)
@@ -26,6 +30,9 @@ struct QuickOpenField: NSViewRepresentable {
         field.delegate = context.coordinator
         field.cell?.lineBreakMode = .byTruncatingTail
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        installFocusRestorer? { [weak field] in
+            field?.restorePreviousFocus()
+        }
         return field
     }
 
@@ -61,6 +68,10 @@ struct QuickOpenField: NSViewRepresentable {
                 viewModel.confirm()
             case #selector(NSResponder.cancelOperation(_:)):
                 viewModel.dismiss()
+            case #selector(NSResponder.insertTab(_:)):
+                return viewModel.switchTab(by: 1)
+            case #selector(NSResponder.insertBacktab(_:)):
+                return viewModel.switchTab(by: -1)
             default:
                 return false
             }

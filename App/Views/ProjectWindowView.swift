@@ -34,7 +34,8 @@ struct ProjectWindowView: View {
                     isDocumentEdited: workspace?.editorTabs.isDirty ?? false,
                     closesWindow: closesWindow,
                     shouldClose: shouldClose,
-                    installWindowActivator: installWindowActivator
+                    installWindowActivator: installWindowActivator,
+                    installWindowMatcher: installWindowMatcher
                 )
             }
             .task {
@@ -90,6 +91,18 @@ struct ProjectWindowView: View {
         }
         return { @MainActor activate in
             workspace.windowActivator = activate
+        }
+    }
+
+    /// Hands the window's identity test to its workspace (double-⇧ finds the key window's workspace with it).
+    private var installWindowMatcher: (@MainActor (_ matches: @escaping @MainActor (ObjectIdentifier) -> Bool)
+        -> Void)?
+    {
+        guard let workspace else {
+            return nil
+        }
+        return { @MainActor matches in
+            workspace.hostsWindow = matches
         }
     }
 

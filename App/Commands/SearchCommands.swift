@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// File > Open Quickly… (Go to File: ⇧⌘O in JetBrains, ⌘P in Kite classic), File > Recent Files… (⌘E in JetBrains,
-/// unbound in Kite classic) and Edit > Find in Files… (⇧⌘F) for the key project window; the keys come from the current
-/// keymap. Recent Files is enabled in any project window, so its key works from the terminal too.
+/// File > Open Quickly… (Go to File: ⇧⌘O in JetBrains, ⌘P in Kite classic) and File > Find Action… (⇧⌘A / ⇧⌘P), which
+/// open Search Everywhere on its Files / Actions tab, File > Recent Files… (⌘E in JetBrains, unbound in Kite classic)
+/// and Edit > Find in Files… (⇧⌘F) for the key project window; the keys come from the current keymap. Recent Files is
+/// enabled in any project window, so its key works from the terminal too.
 ///
 /// Placement: SwiftUI's File menu has Page Setup… and Print… (⌘P) in the `.printItem` group. Kite prints nothing, so
 /// that group is replaced by Open Quickly…, and exactly one ⌘P item exists (`SearchMenuTests`). Find in Files… goes
@@ -16,10 +17,19 @@ struct SearchCommands: Commands {
     let keymap: Keymap
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
 
+    /// The titles of the items that open Search Everywhere: its Actions tab does not list them
+    /// (`MainMenuActionProvider`). SwiftUI's menu items carry no identifier of ours, so they are known by title.
+    static func searchEverywhereItemTitles(bundle: Bundle = .main) -> Set<String> {
+        [
+            String(localized: "search.menu.openQuickly", table: "Search", bundle: bundle),
+            String(localized: "search.menu.findAction", table: "Search", bundle: bundle),
+        ]
+    }
+
     var body: some Commands {
         CommandGroup(replacing: .printItem) {
             Button {
-                workspace?.quickOpen.present()
+                workspace?.showSearchEverywhere(.files)
             } label: {
                 Text("search.menu.openQuickly", tableName: "Search")
             }
@@ -31,6 +41,13 @@ struct SearchCommands: Commands {
                 Text("search.menu.recentFiles", tableName: "Search")
             }
             .keyboardShortcut(keymap.shortcut(for: .recentFiles))
+            .disabled(workspace == nil)
+            Button {
+                workspace?.showSearchEverywhere(.actions)
+            } label: {
+                Text("search.menu.findAction", tableName: "Search")
+            }
+            .keyboardShortcut(keymap.shortcut(for: .findAction))
             .disabled(workspace == nil)
         }
         CommandGroup(after: .textEditing) {

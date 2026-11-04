@@ -80,11 +80,13 @@ struct WorkspaceFixture {
         }
     }
 
-    /// A workspace over `project`. `terminal` defaults to a terminal VM over fake sessions sharing the same loader.
+    /// A workspace over `project`. `terminal` defaults to a terminal VM over fake sessions sharing the same loader;
+    /// `searchEverywhere` to a context over a fake menu with no actions.
     func makeWorkspace(
         project: URL,
         loader: ShellEnvironmentLoader? = nil,
-        terminal: TerminalTabsViewModel? = nil
+        terminal: TerminalTabsViewModel? = nil,
+        searchEverywhere: SearchEverywhereContext? = nil
     ) -> WorkspaceViewModel {
         let loader = loader ?? ShellEnvironmentLoader(provider: provider)
         return WorkspaceViewModel(
@@ -96,6 +98,9 @@ struct WorkspaceFixture {
                 loader: loader, sessionProvider: sessionProvider,
                 appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
                 projectRoot: project, logger: Self.logger
+            ),
+            searchEverywhere: searchEverywhere ?? SearchEverywhereContext(
+                actions: FakeMenuActionProvider(), settingsNavigation: SettingsNavigationViewModel()
             )
         )
     }

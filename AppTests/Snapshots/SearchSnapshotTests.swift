@@ -12,8 +12,9 @@ import Testing
 struct SearchSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func quickOpenWithResults() async throws {
         try await render("s-quickopen") { workspace in
-            workspace.quickOpen.present()
-            workspace.quickOpen.query = "view"
+            workspace.showSearchEverywhere(.files) // Go to File (step 25 round C).
+            workspace.searchEverywhere.query = "view"
+            #expect(workspace.quickOpen.query == "view")
             await workspace.quickOpen.searchTask?.value
             #expect(workspace.quickOpen.rows.count >= 5)
             #expect(workspace.quickOpen.rows.contains { $0.isDirectory })

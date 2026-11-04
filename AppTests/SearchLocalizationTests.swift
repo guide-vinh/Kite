@@ -19,7 +19,10 @@ struct SearchLocalizationTests {
     @Test func everyEnglishKeyExistsInVietnameseWithText() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        #expect(english.count == 36, "32 + Recent Files' menu item, placeholder, empty text and label (step 25 A2)")
+        #expect(
+            english.count == 57,
+            "32 + Recent Files' menu item, placeholder, empty text and label (step 25 A2) + Search Everywhere's 21 (C)"
+        )
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
         for (key, value) in english {

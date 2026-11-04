@@ -18,6 +18,13 @@ extension WorkspaceViewModel {
         return services.search.folderSearch
     }
 
+    /// Search Everywhere on `tab` (double-⇧: All; Go to File: Files; Find Action: Actions); closes Go to Line and
+    /// Recent Files.
+    func showSearchEverywhere(_ tab: SearchEverywhereTab) {
+        goToLine.dismiss()
+        searchEverywhere.present(tab)
+    }
+
     /// ⇧⌘F: shows the Search tool window and focuses its query field (even when it already has focus: no toggle).
     func showFindInFiles() {
         toolWindows.showAndFocus(.search)
@@ -57,7 +64,7 @@ extension WorkspaceViewModel {
             self?.searchScopeChanged()
         }
         quickOpen.openTabFiles = { [weak self] in
-            self?.editorTabs.tabs.map(\.url) ?? []
+            self?.editorTabs.recentFiles ?? []
         }
         quickOpen.onOpenFile = { [weak self] url in
             self?.select(url)
@@ -67,6 +74,9 @@ extension WorkspaceViewModel {
             Task {
                 await self.revealInTree(url)
             }
+        }
+        searchEverywhere.onOpenFileAtLine = { [weak self] url, target in
+            self?.open(url: url, line: target.line, column: target.column)
         }
         findInFiles.searcher = { [weak self] in
             self?.contentSearcher

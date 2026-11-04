@@ -2,8 +2,10 @@ import AppKit
 
 /// The app delegate SwiftUI creates (`NSApplicationDelegateAdaptor`): asks before quitting with unsaved changes,
 /// keeps the hidden alias items (the second keys of View > Bigger and of the Changes tool window, `HiddenMenuAlias`)
-/// in the main menu and refreshes the main menu when the keymap preset changes (`MainMenuKeymapRefresher`). `KiteApp`
-/// hands it the termination guard, the aliases and the refresher of its composition root once a window appears.
+/// in the main menu, refreshes the main menu when the keymap preset changes (`MainMenuKeymapRefresher`) and keeps the
+/// double-⇧ event monitor installed while the app runs (`DoubleShiftMonitor`). `KiteApp` hands it the termination
+/// guard,
+/// the aliases, the refresher and the monitor of its composition root once a window appears.
 @MainActor
 final class KiteAppDelegate: NSObject, NSApplicationDelegate {
     /// `nil` until the first window started; without it nothing can be dirty, so the app quits at once.
@@ -19,6 +21,13 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
 
     /// `nil` until the first window started; observes the keymap from then on.
     var keymapMenuRefresher: MainMenuKeymapRefresher?
+    /// `nil` until the first window started; installed then, removed when the app terminates.
+    var doubleShiftMonitor: DoubleShiftMonitor? {
+        didSet {
+            oldValue?.remove()
+            doubleShiftMonitor?.install()
+        }
+    }
 
     private var menuObservers: [NSObjectProtocol] = []
     /// The `userInfo` key of `NSMenu.didAddItemNotification` holding the new item's index (documented by AppKit).
@@ -32,6 +41,11 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         return terminationGuard.shouldTerminate { [weak sender] shouldQuit in
             sender?.reply(toApplicationShouldTerminate: shouldQuit)
         }
+    }
+
+    /// Removes the double-⇧ event monitor.
+    func applicationWillTerminate(_: Notification) {
+        doubleShiftMonitor?.remove()
     }
 
     /// After every event: puts the aliases back if SwiftUI rebuilt a menu (a no-op while they are in place).

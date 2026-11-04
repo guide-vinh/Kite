@@ -8,6 +8,7 @@ extension WorkspaceViewModel {
         guard let buffer = editorTabs.activeEditor?.document?.buffer else {
             return
         }
+        searchEverywhere.dismiss()
         quickOpen.dismiss()
         goToLine.present(lineCount: buffer.lineCount)
     }
@@ -15,6 +16,7 @@ extension WorkspaceViewModel {
     /// Recent Files: the Quick Open card listing the open tabs, the previous tab first.
     func showRecentFiles() {
         goToLine.dismiss()
+        searchEverywhere.dismiss()
         quickOpen.present(.recentFiles)
     }
 

@@ -87,6 +87,11 @@ final class ProjectWindowObserverView: NSView {
         Self.orderFront(window)
     }
 
+    /// Whether this view's window is the window with `identity` (an `ObjectIdentifier` of an `NSWindow`).
+    func isHosted(in identity: ObjectIdentifier) -> Bool {
+        window.map(ObjectIdentifier.init) == identity
+    }
+
     /// Deminiaturizes `window` if it is in the Dock, then makes it key and orders it in front.
     static func orderFront(_ window: NSWindow) {
         if window.isMiniaturized {

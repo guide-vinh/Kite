@@ -74,6 +74,10 @@ enum SymbolName {
     static let recentFiles = "clock.arrow.circlepath"
     /// The Go to Line field.
     static let goToLine = "arrow.right.to.line"
+    /// A Search Everywhere action row (a main-menu item).
+    static let searchEverywhereAction = "filemenu.and.selection"
+    /// A Search Everywhere Settings row.
+    static let searchEverywhereSetting = "gearshape"
     /// Find in Files option: match case.
     static let matchCase = "textformat"
     /// Find in Files option: whole word.

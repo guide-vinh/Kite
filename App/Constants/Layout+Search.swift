@@ -27,6 +27,15 @@ extension Layout {
     /// Opacity of the dimming layer behind the card (click on it dismisses).
     static let quickOpenScrimOpacity: Double = 0.08
 
+    // MARK: Search Everywhere (the Quick Open card with tabs)
+
+    /// Height of the tab bar (All / Files / Actions / Settings) under the field.
+    static let searchEverywhereTabBarHeight: CGFloat = 30
+    /// Height of a kind's header row in the All tab.
+    static let searchEverywhereSectionHeaderHeight: CGFloat = 24
+    /// Opacity of a disabled action's row (dimmed; it cannot run).
+    static let searchEverywhereDisabledOpacity: Double = 0.45
+
     // MARK: Find in Files
 
     /// Width of the sidebar's Search segment (a magnifying glass): narrow, so Files and "Changes (n)" keep room for

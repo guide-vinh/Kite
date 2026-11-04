@@ -1806,6 +1806,69 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `TerminalMenuKeyEquivalentTests.swift::terminalViewDeclinesMenuKeyEquivalents`; `SearchLocalizationTests.swift` (all).
   Not live-checked: the keys typed in a real window.
 
+### FR-SEARCH-09 · Search Everywhere card, tabs and keys
+- **Statement:** Search Everywhere shall be one card (Quick Open's card, scrim and theme tokens) with one field and the
+  tabs All / Files / Actions / Settings. Go to File opens it on Files, Find Action (⇧⌘A J / ⇧⌘P C, File menu) on
+  Actions, double-⇧ on All. Files is Quick Open (same index, async search, rows); an empty query lists the open tabs
+  most recently used first. ↑/↓ move, Return runs, Tab / ⇧Tab switch tabs (wrapping) [design choice: IntelliJ's
+  keys], Esc closes and gives the keyboard back to the view that had it. All groups the kinds under headers
+  (`Limits.searchEverywhereAllTabRowsPerKind` each).
+- **Rationale:** Brief 25 round C item 2; one card, not two [design choice].
+- **Acceptance:** As stated; strings EN + VI.
+- **Source:** `App/ViewModels/SearchEverywhereViewModel*.swift`, `App/Views/SearchEverywhere*.swift`,
+  `App/Commands/SearchCommands.swift`, `App/Views/QuickOpenField.swift`.
+- **Verification hint:** `SearchEverywhereViewModelTests.swift` (all); `KeymapMenuLiveTests+SearchEverywhere.swift::goToFileAndFindActionCarryThePresetKeys`;
+  `KeymapKeyDispatchTests.swift::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes` (⇧⌘A / ⇧⌘P);
+  `QuickOpenScrimClickTests.swift`, `QuickOpenTopRowHitTests.swift` (card opened as Go to File); renders `k-se-all-*`.
+
+### FR-SEARCH-10 · Double-⇧
+- **Statement:** Two Shift taps (Shift down and up with no other key or modifier between, each shorter than
+  `Timing.doubleShiftInterval`, the second starting within it) shall open Search Everywhere on All in the key project
+  window, also with the terminal focused, and never while an app-modal window runs, the key window has a sheet, or the
+  key window is not a project window. Detection is the app's one event monitor, observe-only (ADR 0034).
+- **Rationale:** Brief 25 round C item 1.
+- **Acceptance:** As stated; the events reach the focused view unchanged (the shell gets no bytes from Shift).
+- **Source:** `App/Models/DoubleShiftDetector.swift`, `App/Services/DoubleShiftMonitor.swift`,
+  `App/Commands/SearchEverywhereOpener.swift`, `App/KiteApp.swift`, `App/KiteAppDelegate.swift`.
+- **Verification hint:** `DoubleShiftDetectorTests.swift` (all); `DoubleShiftMonitorTests.swift` (all).
+  Not live-checked: real Shift presses.
+
+### FR-SEARCH-11 · Actions from the main menu
+- **Statement:** The Actions tab shall list every main-menu action with its key, read when the card opens; skipped:
+  separators, submenu parents, hidden items and the hidden aliases (by identifier), items with a view, the Services
+  menu, the Window menu's window list and Search Everywhere's own items. A disabled action is dimmed and does not run.
+  Running one closes the card and performs the item, found again by its title path, on the window that was key; it is
+  remembered as recent for this app run.
+- **Rationale:** Brief 25 round C item 2; SwiftUI replaces menu items when it updates a menu.
+- **Acceptance:** As stated.
+- **Source:** `App/Services/MainMenuActionProvider.swift`, `App/ViewModels/SearchEverywhereContext.swift`.
+- **Verification hint:** `MainMenuActionProviderTests.swift` (all);
+  `KeymapMenuLiveTests+SearchEverywhere.swift::anActionRunsItsRealItemAfterSwiftUIReplacedIt`;
+  `SearchEverywhereViewModelTests.swift::runningAnActionClosesFirstThenRunsAndRemembersIt`, `::aDisabledActionDoesNotRun`;
+  render `k-se-actions-*`. Not live-checked: an action run on a real key project window.
+
+### FR-SEARCH-12 · Settings entries
+- **Statement:** The Settings tab shall list a catalog of Settings controls (`SettingsControl`: tab, EN/VI label,
+  keywords); choosing one opens the Settings window on that tab and asks the control to take focus
+  (`SettingsNavigationViewModel`, which `SettingsView` shows).
+- **Rationale:** Brief 25 round C item 2.
+- **Acceptance:** As stated.
+- **Source:** `App/Models/SettingsControl.swift`, `App/ViewModels/SettingsNavigationViewModel.swift`,
+  `App/Views/Settings/SettingsControlFocusModifier.swift`, `App/Views/Settings/SettingsView.swift`.
+- **Verification hint:** `SearchEverywhereViewModelTests.swift::aSettingsRowOpensSettingsOnTheControl`;
+  `SearchEverywhereRankingTests.swift::settingsMatchTheLabelFirstThenTheKeywords`. Not verified: the Settings window
+  opening and the control taking focus in a real window.
+
+### FR-SEARCH-13 · Query syntax and ranking
+- **Statement:** `>` as the first character shall switch to Actions (consumed); `name:N` / `name:N:C` on Files / All
+  shall open the chosen file at that line (column). Names are ranked fuzzily with Quick Open's matcher; an empty query
+  lists recent items first (recent files; actions run this app run).
+- **Rationale:** Brief 25 round C item 2.
+- **Acceptance:** As stated.
+- **Source:** `App/Models/SearchEverywhereQuery.swift`, `App/Models/SearchEverywhereRanking.swift`.
+- **Verification hint:** `SearchEverywhereQueryTests.swift` (all); `SearchEverywhereRankingTests.swift` (all);
+  `SearchEverywhereViewModelTests.swift::nameColonLineOpensTheFileAtThatLine`, `::aLeadingGreaterThanSwitchesToActionsAndIsConsumed`.
+
 ---
 
 ## KEY — Keyboard shortcuts
@@ -1814,8 +1877,7 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` as two prese
 (`J`, the default) and **Kite classic** (`C`, the shortcuts before presets). The user picks one in Settings → Keymap
 (FR-KEY-10). The table is the spec of both presets (step 25, brief `docs/slp/briefs/25-keymap-search-everywhere.md`);
 "—" = unbound in that preset. Context: `G` global menu item, `E` handled only by the focused editor, `T` only by the
-focused file tree (`ShortcutContext`). Actions marked *(C)* get their menu item and behaviour in that round of
-step 25; until then they exist in the keymap and the Keymap tab only. The round-A2 actions are FR-EDIT-22 to 28; the
+focused file tree (`ShortcutContext`). Search Everywhere (round C) is FR-SEARCH-09 to FR-SEARCH-13. The round-A2 actions are FR-EDIT-22 to 28; the
 round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 
 | Action (`ShortcutAction`) | J | C | Ctx | Note |
@@ -1834,10 +1896,10 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Go to Line… (`goToLine`) | ⌘L | ⌘L | G | FR-EDIT-23 |
 | Next / Previous editor tab (`selectNextTab`, `selectPreviousTab`) | ⇧⌘] / ⇧⌘[ | same | G | FR-KEY-08 |
 | Next / Previous tab alternates (`selectNextTabAlternate`, `selectPreviousTabAlternate`) | ⌃⇥ / ⌃⇧⇥ | same | E | FR-KEY-08 |
-| Go to File (Quick Open, `quickOpen`) | ⇧⌘O | ⌘P | G | FR-SEARCH-08 |
+| Go to File (Quick Open, `quickOpen`) | ⇧⌘O | ⌘P | G | Search Everywhere's Files tab. FR-SEARCH-08, FR-SEARCH-09 |
 | Find in Files (`findInFiles`) | ⇧⌘F | ⇧⌘F | G | FR-SEARCH-08 |
-| Find Action (`findAction`) *(C)* | ⇧⌘A | ⇧⌘P | G | C: VS Code command palette [design choice] |
-| Search Everywhere *(C)* | ⇧⇧ | ⇧⇧ | fixed | not a key equivalent (round C monitor) |
+| Find Action (`findAction`) | ⇧⌘A | ⇧⌘P | G | C: VS Code command palette [design choice]. FR-SEARCH-09 |
+| Search Everywhere | ⇧⇧ | ⇧⇧ | fixed | not a key equivalent: the double-⇧ monitor (`FixedShortcut.searchEverywhere`). FR-SEARCH-10 |
 | Project tool window (Files, `showFilesToolWindow`) | ⌘1 | ⌘1 | G | C: Xcode navigator keys [design choice]. FR-KEY-13 |
 | Changes tool window (`showChangesToolWindow`, `showChangesToolWindowAlternate`) | ⌘0, alt ⌘9 | ⌘2 | G | J: Commit ⌘0 / Git ⌘9 both open Changes; ⌘9 is a hidden alias (`ChangesToolWindowAlias`). FR-KEY-13 |
 | Search tool window (`showSearchToolWindow`) | ⌘3 | ⌘3 | G | IntelliJ Find tool window. FR-KEY-13 |

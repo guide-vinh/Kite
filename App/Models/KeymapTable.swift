@@ -18,7 +18,7 @@ enum KeymapTable {
             KeymapRow(
                 kind: .fixed(fixed),
                 title: fixed.title(bundle: bundle, locale: locale),
-                shortcutText: fixed.shortcut.displayText(bundle: bundle, locale: locale),
+                shortcutText: fixed.displayText(bundle: bundle, locale: locale),
                 isUnbound: false
             )
         }

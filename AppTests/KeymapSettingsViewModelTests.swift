@@ -42,16 +42,31 @@ struct KeymapSettingsViewModelTests {
         #expect(model.keymap.shortcut(for: .useSelectionForFind) == nil)
     }
 
-    /// Every action has a row in `ShortcutAction` order, then the fixed ⌘, Settings… row.
+    /// Every action has a row in `ShortcutAction` order, then the fixed ⌘, Settings… and ⇧⇧ Search Everywhere rows.
     @Test func rowsListEveryActionThenTheFixedKeys() throws {
         let rows = try viewModel().rows
         #expect(rows.count == ShortcutAction.allCases.count + FixedShortcut.allCases.count)
         #expect(rows.prefix(ShortcutAction.allCases.count).map(\.kind) == ShortcutAction.allCases.map { .action($0) })
-        let fixed = try #require(rows.last)
-        #expect(fixed.isFixed)
-        #expect(fixed.title == "Settings…")
-        #expect(fixed.shortcutText == "⌘,")
-        #expect(rows.dropLast().allSatisfy { !$0.isFixed })
+        let fixed = Array(rows.suffix(2))
+        #expect(fixed.map(\.kind) == [.fixed(.settings), .fixed(.searchEverywhere)])
+        let allFixed = fixed.allSatisfy(\.isFixed)
+        #expect(allFixed)
+        #expect(fixed.map(\.title) == ["Settings…", "Search Everywhere"])
+        #expect(fixed.map(\.shortcutText) == ["⌘,", "⇧⇧"])
+        #expect(rows.dropLast(2).allSatisfy { !$0.isFixed })
+    }
+
+    /// ⇧⇧ is listed in both presets and in Vietnamese ("Tìm mọi nơi").
+    @Test func searchEverywhereIsAFixedRowInBothPresets() throws {
+        let vi = try LocalizationBundle.bundle(for: "vi")
+        for preset in KeymapPreset.allCases {
+            let rows = KeymapTable.rows(for: ShortcutRegistry.keymap(for: preset), bundle: vi)
+            let row = try #require(rows.first { $0.kind == .fixed(.searchEverywhere) })
+            #expect(row.title == "Tìm mọi nơi", "\(preset)")
+            #expect(row.shortcutText == "⇧⇧", "\(preset)")
+            #expect(!row.isUnbound)
+        }
+        #expect(FixedShortcut.searchEverywhere.shortcut == nil)
     }
 
     @Test func unboundActionsReadNone() throws {

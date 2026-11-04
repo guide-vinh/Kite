@@ -41,6 +41,7 @@ struct TerminalSettingsView: View {
         } label: {
             Text("settings.terminal.theme", tableName: "Settings")
         }
+        .settingsControl(.terminalTheme)
     }
 
     private var fontPicker: some View {
@@ -55,6 +56,7 @@ struct TerminalSettingsView: View {
         } label: {
             Text("settings.terminal.font", tableName: "Settings")
         }
+        .settingsControl(.terminalFont)
     }
 
     private var sizeControl: some View {
@@ -72,6 +74,7 @@ struct TerminalSettingsView: View {
                     Text("settings.terminal.size", tableName: "Settings")
                 }
                 .labelsHidden()
+                .settingsControl(.terminalFontSize)
                 .accessibilityLabel(Text("settings.terminal.size", tableName: "Settings"))
                 .accessibilityValue(value)
             }

@@ -26,7 +26,7 @@ struct SettingsSnapshotTests {
                 general: GeneralSettingsViewModel(store: store),
                 terminal: TerminalSettingsViewModel(appearance: settings, fontLister: FakeMonospacedFontLister()),
                 keymap: KeymapSettingsViewModel(store: store),
-                tab: tab
+                navigation: SettingsNavigationViewModel(selectedTab: tab)
             )
             .appTheme(settings)
             .environment(\.locale, locale)
