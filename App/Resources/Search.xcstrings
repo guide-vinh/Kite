@@ -379,6 +379,186 @@
         }
       }
     },
+    "findPopup.preview.binary" : {
+      "comment" : "Find in Files preview of a file that is not text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No preview: the file is not text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không xem trước được: tệp không phải văn bản"
+          }
+        }
+      }
+    },
+    "findPopup.preview.failed" : {
+      "comment" : "Find in Files preview when reading the file failed. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read the file. %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được tệp. %@"
+          }
+        }
+      }
+    },
+    "findPopup.preview.label" : {
+      "comment" : "VoiceOver label of the read-only preview of the selected Find in Files result.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem trước"
+          }
+        }
+      }
+    },
+    "findPopup.preview.line" : {
+      "comment" : "Find in Files preview header, right side: the line of the selected match. %@ is the line number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dòng %@"
+          }
+        }
+      }
+    },
+    "findPopup.preview.lineGone" : {
+      "comment" : "Find in Files preview when the matching line is no longer in the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file changed since the search. Search again to update the results."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp đã thay đổi sau khi tìm. Hãy tìm lại để cập nhật kết quả."
+          }
+        }
+      }
+    },
+    "findPopup.preview.noSelection" : {
+      "comment" : "Find in Files preview when no result line is selected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a result to preview it"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn một kết quả để xem trước"
+          }
+        }
+      }
+    },
+    "findPopup.preview.tooLarge" : {
+      "comment" : "Find in Files preview of a file larger than the editor loads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No preview: the file is too large"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không xem trước được: tệp quá lớn"
+          }
+        }
+      }
+    },
+    "findPopup.preview.unavailable" : {
+      "comment" : "Find in Files preview of a file that may hold secrets (.env, SSH keys, keychains): never read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No preview for this file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không xem trước tệp này"
+          }
+        }
+      }
+    },
+    "findPopup.summary" : {
+      "comment" : "Find in Files popup, top right: %1$@ number of matching lines shown, %2$@ number of files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matches: %1$@ · Files: %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết quả: %1$@ · Tệp: %2$@"
+          }
+        }
+      }
+    },
+    "findPopup.title" : {
+      "comment" : "Title of the Find in Files popup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in Files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm trong các tệp"
+          }
+        }
+      }
+    },
     "quickOpen.accessibility.field" : {
       "comment" : "VoiceOver label of the Quick Open card and its field.",
       "extractionState" : "manual",

@@ -69,6 +69,10 @@ final class FindInFilesViewModel {
     /// The include / exclude fields are shown.
     var showsFilters = false
 
+    /// The selected result line (the popup's ↑/↓ and clicks, the sidebar's last clicked line): kept while a new search
+    /// still lists it, else the first line (`FindResultSelection`).
+    var selectedLine: FindLineID?
+
     private(set) var groups: [FindResultGroup] = []
     private(set) var isTruncated = false
     private(set) var isSearching = false
@@ -202,6 +206,7 @@ final class FindInFilesViewModel {
         isSearching = false
         patternError = nil
         groups = FindResultGroup.groups(from: result, root: projectRoot)
+        selectedLine = FindResultSelection.reconciled(selectedLine, in: groups)
         isTruncated = result.isTruncated
         searchedQuery = query
         logger.debug("Find in Files showed \(result.matches.count) lines")
@@ -213,6 +218,7 @@ final class FindInFilesViewModel {
         }
         isSearching = false
         groups = []
+        selectedLine = nil
         isTruncated = false
         searchedQuery = query
         if case .invalidPattern = error {
@@ -227,6 +233,7 @@ final class FindInFilesViewModel {
     private func clear() {
         isSearching = false
         groups = []
+        selectedLine = nil
         isTruncated = false
         patternError = nil
         searchedQuery = nil

@@ -64,4 +64,7 @@ enum Limits {
     static let findSnippetLeadingCharacters = 24
     /// Characters of a result line shown at most (the tail beyond it is cut).
     static let findSnippetMaxCharacters = 160
+    /// Lines read above and below the match for the Find in Files popup's preview, at most. The preview shows as many
+    /// whole lines of this excerpt as its height fits (`FindPreviewWindow`), so this only bounds a very tall pane.
+    static let findPreviewMaxContextLines = 40
 }

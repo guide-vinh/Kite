@@ -20,8 +20,11 @@ struct SearchLocalizationTests {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
         #expect(
-            english.count == 57,
-            "32 + Recent Files' menu item, placeholder, empty text and label (step 25 A2) + Search Everywhere's 21 (C)"
+            english.count == 67,
+            """
+            32 + Recent Files' menu item, placeholder, empty text and label (step 25 A2) + Search Everywhere's 21 (C) \
+            + the Find in Files popup's title, summary, preview label, preview line and 6 preview notices (C2a)
+            """
         )
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
@@ -62,6 +65,32 @@ struct SearchLocalizationTests {
             == "First 100 matches in this file")
         #expect(SearchText.cappedFileNotice(count: 100, bundle: vi, locale: Self.vietnamese)
             == "100 kết quả đầu tiên trong tệp này")
+    }
+
+    /// The Find in Files popup's summary, preview header and preview notices (step 25 C2a).
+    @Test func findPopupTextsReadInBothLanguages() throws {
+        let en = try LocalizationBundle.bundle(for: "en")
+        let vi = try LocalizationBundle.bundle(for: "vi")
+        #expect(SearchText.popupSummary(matches: 1200, files: 3, bundle: en, locale: Self.english)
+            == "Matches: 1,200 · Files: 3")
+        #expect(SearchText.popupSummary(matches: 1200, files: 3, bundle: vi, locale: Self.vietnamese)
+            == "Kết quả: 1.200 · Tệp: 3")
+        #expect(SearchText.previewLine(1234, bundle: en, locale: Self.english) == "Line 1234")
+        #expect(SearchText.previewLine(1234, bundle: vi, locale: Self.vietnamese) == "Dòng 1234")
+        #expect(FindPreviewNotice.failed(reason: "Denied.").text(bundle: en, locale: Self.english)
+            == "Couldn't read the file. Denied.")
+        #expect(FindPreviewNotice.failed(reason: "Denied.").text(bundle: vi, locale: Self.vietnamese)
+            == "Không đọc được tệp. Denied.")
+        let notices: [FindPreviewNotice] = [.noSelection, .unavailable, .binary, .tooLarge, .lineGone]
+        let english = notices.map { $0.text(bundle: en, locale: Self.english) }
+        let vietnamese = notices.map { $0.text(bundle: vi, locale: Self.vietnamese) }
+        #expect(english == [
+            "Select a result to preview it", "No preview for this file", "No preview: the file is not text",
+            "No preview: the file is too large",
+            "The file changed since the search. Search again to update the results.",
+        ])
+        #expect(Set(vietnamese).count == notices.count)
+        #expect(zip(english, vietnamese).allSatisfy { $0 != $1 })
     }
 
     @Test func accessibilityLabelsReadInBothLanguages() throws {

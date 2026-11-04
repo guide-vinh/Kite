@@ -23,6 +23,27 @@ enum SearchText {
         )
     }
 
+    /// The Find in Files popup's summary: "Matches: 12 · Files: 3".
+    static func popupSummary(
+        matches: Int, files: Int, bundle: Bundle = .main, locale: Locale = .current
+    ) -> String {
+        let matchCount = CountFormatting.text(matches, locale: locale)
+        let fileCount = CountFormatting.text(files, locale: locale)
+        return String(
+            localized: "findPopup.summary", defaultValue: "Matches: \(matchCount) · Files: \(fileCount)",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+
+    /// The Find in Files preview's header: "Line 12" (a line number: no grouping separators).
+    static func previewLine(_ line: Int, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        let number = String(line)
+        return String(
+            localized: "findPopup.preview.line", defaultValue: "Line \(number)",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+
     /// Tooltip of the regex toggle: its name, then that a case-insensitive regex is ASCII-only inside a repository
     /// (`git grep` runs under `LC_ALL=C`; FR-SEARCH-05).
     static func regexOptionHelp(bundle: Bundle = .main, locale: Locale = .current) -> String {
