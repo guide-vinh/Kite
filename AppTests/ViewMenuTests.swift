@@ -128,6 +128,33 @@ struct ViewMenuTests {
         #expect(!alias.install(in: NSMenu()), "no Bigger item: nothing to attach to")
     }
 
+    /// A SwiftUI-style rebuild during a key search: all items go (the alias too), then SwiftUI inserts its items at
+    /// its own indices. When Bigger is inserted the alias is appended at once, so SwiftUI's following inserts stay in
+    /// their order and the key matches before any app update; a menu outside the main menu does not take it.
+    @Test func aliasReturnsSynchronouslyWhenARebuildAddsBigger() throws {
+        let store = FakeSettingsStore()
+        store.set(KeymapPreset.kiteClassic, for: AppSettings.keymapPreset)
+        let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: KeymapSettingsViewModel(store: store))
+        let (mainMenu, view) = Self.menuWithBigger(key: "+", modifiers: .command)
+        #expect(alias.install(in: mainMenu))
+        view.removeAllItems()
+        for (index, (title, key)) in [("Bigger", "+"), ("Smaller", "-")].enumerated() {
+            let rebuilt = NSMenuItem(title: title, action: nil, keyEquivalent: key)
+            rebuilt.keyEquivalentModifierMask = .command
+            view.insertItem(rebuilt, at: index)
+            alias.menu(view, didAddItemAt: index, mainMenu: mainMenu)
+        }
+        #expect(view.items.map { $0 === alias.item ? "alias" : $0.title } == ["Bigger", "Smaller", "alias"])
+        let shortcut = try #require(ShortcutRegistry.keymap(for: .kiteClassic).shortcut(for: .codeFontBiggerAlternate))
+        #expect(try mainMenu.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)))
+        #expect(settings.terminalFontSize == Layout.terminalDefaultFontSize + Limits.codeFontZoomStep)
+
+        let (_, detached) = Self.menuWithBigger(key: "+", modifiers: .command)
+        alias.menu(detached, didAddItemAt: 0, mainMenu: mainMenu)
+        #expect(alias.item.menu === view, "a Bigger item outside the main menu leaves the alias where it is")
+    }
+
     /// The alias follows the preset: ⌘= in Kite classic, no key in JetBrains; switching re-reads it on install, and
     /// the Bigger item is then found by the new preset's key.
     @Test func aliasKeyFollowsThePreset() {

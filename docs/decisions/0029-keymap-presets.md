@@ -29,7 +29,8 @@
   `menuNeedsUpdate` (when a menu is opened); until then AppKit still matched the old preset's keys (measured in the
   hosted app). `MainMenuKeymapRefresher` therefore sends `menuNeedsUpdate` to each top-level menu after every preset
   change. Because that can rebuild the View menu while no event follows, the app delegate also re-installs the ⌘=
-  alias when any menu item is added, removed or changed (coalesced, a no-op while it is in place).
+  alias when any menu item is added, removed or changed (coalesced, a no-op while it is in place), and appends it at
+  once when SwiftUI inserts Bigger during a rebuild inside a key search (ADR 0028, step 25 fix round A1-2).
 - **Keys beyond characters.** `Shortcut.key` holds AppKit's function-key characters (`NSF12FunctionKey`, arrows);
   hints read "F12", "↑", "↓", "⇥" from the string catalog. Shifted keys (⌃⇧=, ⇧⌘O) are stored unshifted with Shift as a
   modifier, which is how AppKit matches real key events (through the keyboard layout); tests build real events with

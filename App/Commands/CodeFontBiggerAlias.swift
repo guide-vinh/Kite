@@ -69,6 +69,25 @@ final class CodeFontBiggerAlias: NSObject, NSMenuItemValidation {
         return true
     }
 
+    /// Called synchronously when `menu` got an item at `index` (`NSMenu.didAddItemNotification`). SwiftUI rebuilds
+    /// the View menu inside `menuNeedsUpdate`, which AppKit also sends during a key-equivalent search: it removes all
+    /// items (the alias too) and inserts its own at its own indices. When it inserts Bigger into a menu without the
+    /// alias, the alias is appended at once, so it is back before AppKit compares that menu's key equivalents and the
+    /// same key press finds it. It goes to the end: SwiftUI's following inserts land before it, so SwiftUI's items
+    /// keep their order and indices (measured in the hosted app: "Bigger, Smaller, Actual Size, —, alias", round A1-2
+    /// report); the next `install(in:)` (app update) moves it next to Bigger again. Only menus of `mainMenu` count (a
+    /// test's or a context menu's Bigger-keyed item does not take the alias).
+    func menu(_ menu: NSMenu, didAddItemAt index: Int, mainMenu: NSMenu?) {
+        guard item.menu !== menu, index >= 0, index < menu.numberOfItems, isBigger(menu.items[index]),
+              let mainMenu, Self.menu(menu, isIn: mainMenu)
+        else {
+            return
+        }
+        applyShortcut()
+        item.menu?.removeItem(item)
+        menu.addItem(item)
+    }
+
     /// Sets the item's key equivalent from the current keymap (none when unbound); a no-op when unchanged.
     private func applyShortcut() {
         let shortcut = keymapSettings.keymap.shortcut(for: .codeFontBiggerAlternate)
@@ -91,6 +110,11 @@ final class CodeFontBiggerAlias: NSObject, NSMenuItemValidation {
         guard index > 0, isBigger(menu.items[index - 1]) else {
             return false
         }
+        return Self.menu(menu, isIn: mainMenu)
+    }
+
+    /// `menu` is `mainMenu` or one of its submenus, at any depth.
+    private static func menu(_ menu: NSMenu, isIn mainMenu: NSMenu) -> Bool {
         var current: NSMenu? = menu
         while let candidate = current {
             if candidate === mainMenu {

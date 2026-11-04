@@ -21,6 +21,8 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
     var keymapMenuRefresher: MainMenuKeymapRefresher?
 
     private var menuObservers: [NSObjectProtocol] = []
+    /// The `userInfo` key of `NSMenu.didAddItemNotification` holding the new item's index (documented by AppKit).
+    private static let menuItemIndexKey = "NSMenuItemIndex"
     private var isReinstallScheduled = false
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -44,6 +46,7 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         guard menuObservers.isEmpty else {
             return
         }
+        observeAddedItemsSynchronously()
         let names = [NSMenu.didRemoveItemNotification, NSMenu.didAddItemNotification, NSMenu.didChangeItemNotification]
         menuObservers = names.map { name in
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -52,6 +55,25 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         }
+    }
+
+    /// SwiftUI rebuilds the View menu during a key-equivalent search and drops the alias; a reinstall after the event
+    /// is too late for that key press. So every added item is offered to the alias at once, on the posting (main)
+    /// thread: a selector observer runs synchronously inside `insertItem`, so when SwiftUI adds Bigger the alias
+    /// follows it before AppKit compares the menu's key equivalents.
+    private func observeAddedItemsSynchronously() {
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(menuDidAddItem(_:)), name: NSMenu.didAddItemNotification, object: nil
+        )
+    }
+
+    @objc private func menuDidAddItem(_ notification: Notification) {
+        guard let menu = notification.object as? NSMenu,
+              let index = notification.userInfo?[Self.menuItemIndexKey] as? Int
+        else {
+            return
+        }
+        codeFontBiggerAlias?.menu(menu, didAddItemAt: index, mainMenu: NSApp.mainMenu)
     }
 
     private func scheduleAliasReinstall() {

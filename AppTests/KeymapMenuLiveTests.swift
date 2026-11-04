@@ -117,6 +117,49 @@ struct KeymapMenuLiveTests {
         #expect(try await switchTo(original))
     }
 
+    /// Kite classic: every real ⌘= key-down through `NSApp.sendEvent` runs the alias, with no waiting for the alias
+    /// between presses (one main-queue turn, as between typed keys). SwiftUI rebuilds the View menu during the key
+    /// search when an update is pending (key events leave one) and drops foreign items; the alias must be back before
+    /// AppKit compares key equivalents, not after the event (fix round A1-2: 5 or 6 calls of 8 before the fix, in 11
+    /// of 11 runs). Bigger (⌘+) still works afterwards, and JetBrains gives no item the ⌘= key.
+    @Test func everyClassicCommandEqualsPressRunsTheAlias() async throws {
+        let original = try await MainMenuProbe.appKeymapSettings().preset
+        #expect(try await switchTo(.kiteClassic))
+        let classic = ShortcutRegistry.keymap(for: .kiteClassic)
+        let alternate = try #require(classic.shortcut(for: .codeFontBiggerAlternate))
+        let recorder = MenuActionRecorder()
+        let alias = try await MainMenuProbe.biggerAliasItem()
+        let restore = recorder.swap(into: alias)
+        for _ in 0 ..< Self.aliasPressCount {
+            try NSApp.sendEvent(RealKeyEvent.keyDown(for: alternate))
+            await Self.oneMainQueueTurn()
+        }
+        restore()
+        #expect(recorder.calls == Self.aliasPressCount)
+
+        let bigger = try MainMenuProbe.upToDateItem(for: #require(classic.shortcut(for: .codeFontBigger)))
+        let biggerRecorder = MenuActionRecorder()
+        let restoreBigger = biggerRecorder.swap(into: bigger)
+        try NSApp.sendEvent(RealKeyEvent.keyDown(for: #require(classic.shortcut(for: .codeFontBigger))))
+        restoreBigger()
+        #expect(biggerRecorder.calls == 1)
+
+        #expect(try await switchTo(.jetBrains))
+        #expect(ShortcutRegistry.keymap(for: .jetBrains).shortcut(for: .codeFontBiggerAlternate) == nil)
+        #expect(try await MainMenuProbe.items(for: alternate).isEmpty, "JetBrains: no ⌘= item")
+        #expect(try await switchTo(original))
+    }
+
+    /// ⌘= presses in `everyClassicCommandEqualsPressRunsTheAlias` (the A1-1 measurement used 8).
+    private static let aliasPressCount = 8
+
+    /// Lets the main queue run what it has queued once (no timed wait, no condition polled).
+    private static func oneMainQueueTurn() async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+    }
+
     /// In each preset, no two items of the real main menu (hidden alias items included) share a key equivalent. The
     /// documented ⌘⌫ pair is not two menu items: Delete Line is an editor key command, so no exception is needed.
     @Test(arguments: KeymapPreset.allCases)
