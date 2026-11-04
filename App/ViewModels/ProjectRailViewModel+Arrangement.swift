@@ -21,6 +21,12 @@ extension ProjectRailViewModel {
         Double(railWidth + Layout.projectRailHairlineWidth)
     }
 
+    /// A project window's minimum width: `Layout.windowMinWidth` (sized for the collapsed rail) plus what the expanded
+    /// rail takes beyond it, so the rail, the sidebar's and the main area's minimums all fit (brief 28b fix round 1).
+    var windowMinWidth: CGFloat {
+        Layout.windowMinWidth + CGFloat(columnWidth - Layout.projectRailColumnWidth)
+    }
+
     // MARK: Drag and drop
 
     /// A tile's drag began.

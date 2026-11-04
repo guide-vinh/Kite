@@ -77,10 +77,14 @@ struct ProjectRailSnapshotTests {
         )
     }
 
+    /// At the expanded rail's window minimum (fix round 1: `ProjectRailViewModel.windowMinWidth`, 800 pt).
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func expandedMinimumWindowWithRail() async throws {
+        let fixture = ProjectRailFixture(settings: Self.expandedSettings())
+        let minimumWidth = fixture.rail.windowMinWidth
+        fixture.stop()
         try await renderWindow(
             "rail-expanded-min",
-            size: NSSize(width: Layout.windowMinWidth, height: Layout.windowMinHeight),
+            size: NSSize(width: minimumWidth, height: Layout.windowMinHeight),
             settings: Self.expandedSettings
         )
     }

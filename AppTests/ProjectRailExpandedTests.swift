@@ -55,4 +55,17 @@ struct ProjectRailExpandedTests {
         #expect(viewModel.railWidth == 212)
         #expect(viewModel.columnWidth == 213)
     }
+
+    /// Fix round 1 (F1): the window minimum grows by what the expanded rail takes beyond the collapsed one (640 + 160),
+    /// enough for the rail, the sidebar's minimum and the main area's minimum; collapsing restores it.
+    @Test func windowMinimumWidthFollowsTheState() {
+        let viewModel = makeViewModel()
+        #expect(viewModel.windowMinWidth == Layout.windowMinWidth)
+        viewModel.setExpanded(true)
+        #expect(viewModel.windowMinWidth == 800)
+        let needed = viewModel.columnWidth + Layout.sidebarMinWidth + Layout.mainAreaMinWidth
+        #expect(Double(viewModel.windowMinWidth) >= needed)
+        viewModel.setExpanded(false)
+        #expect(viewModel.windowMinWidth == Layout.windowMinWidth)
+    }
 }

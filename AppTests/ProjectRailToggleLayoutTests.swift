@@ -4,27 +4,34 @@ import CoreKit
 import SwiftUI
 import Testing
 
-/// Expanding / collapsing the rail in a live (hosted) project window at the default size: the split view's sidebar
-/// column grows / shrinks by the rail's width change, and the sidebar keeps its own stored width (the rail is not
-/// counted in it).
+/// Expanding / collapsing the rail in a live (hosted) project window (brief 28b fix round 1).
+///
+/// F2: `NavigationSplitView` cannot be driven to a new column width (it returns the column to its last user-set width
+/// within the new limits), so expanding at the default size leaves the column at its new minimum and the sidebar at
+/// its own minimum; the stored sidebar width is not touched, and collapsing gives the sidebar its width back.
+/// F1: expanding in a window at the minimum size widens the window to the expanded minimum, and the rail, the sidebar
+/// and the main area all keep their minimums.
 @MainActor
 struct ProjectRailToggleLayoutTests {
     private static let tolerance: CGFloat = 1
-    /// The sidebar column's minimum with the expanded rail: sidebar minimum + rail + hairline.
-    private static let expandedMinimumColumn = CGFloat(Layout.sidebarMinWidth) + 213
 
-    /// The width of the window's leading split view column (rail column + sidebar).
-    private func sidebarColumnWidth(in window: NSWindow) -> CGFloat? {
+    /// The window's vertical split view (rail column + sidebar | main area).
+    private func columnSplit(in window: NSWindow) -> NSSplitView? {
         window.layoutIfNeeded()
         var pending = window.contentView.map { [$0] } ?? []
         while !pending.isEmpty {
             let view = pending.removeFirst()
-            if let split = view as? NSSplitView, split.isVertical, let first = split.arrangedSubviews.first {
-                return first.frame.width
+            if let split = view as? NSSplitView, split.isVertical, split.arrangedSubviews.count > 1 {
+                return split
             }
             pending += view.subviews
         }
         return nil
+    }
+
+    /// The width of the window's leading split view column (rail column + sidebar).
+    private func sidebarColumnWidth(in window: NSWindow) -> CGFloat? {
+        columnSplit(in: window)?.arrangedSubviews.first?.frame.width
     }
 
     private func waitForColumn(_ width: CGFloat, in window: NSWindow) async -> Bool {
@@ -36,35 +43,113 @@ struct ProjectRailToggleLayoutTests {
         }
     }
 
-    @Test func toggleResizesTheColumnAndKeepsTheSidebarWidth() async throws {
+    @Test func toggleKeepsTheStoredSidebarWidth() async throws {
         let project = SnapshotProject(gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)))
         let workspace = try #require(await project.open())
         let rail = ProjectRailFixture()
         let content = ProjectWindowContent(viewModel: workspace).environment(\.projectRail, rail.rail)
         let window = SnapshotRenderer.window(with: content, appearance: .aqua)
         let sidebar = CGFloat(Layout.sidebarDefaultWidth)
+        let collapsedColumn = sidebar + CGFloat(rail.rail.columnWidth)
         #expect(
-            await waitForColumn(sidebar + 53, in: window),
+            await waitForColumn(collapsedColumn, in: window),
             "collapsed: \(String(describing: sidebarColumnWidth(in: window)))"
         )
         rail.rail.setExpanded(true)
-        // Known issue (brief 28b report): the split view only raises the column to its new minimum (190 + 213 = 403),
-        // so the sidebar shrinks to 190 and that width is stored. Fixing it needs `WorkspaceSplitView` (not owned by
-        // brief 28b). When fixed, this block records no issue and Swift Testing flags the known issue as gone.
-        await withKnownIssue("Expanding at runtime shrinks the sidebar to its minimum") {
-            #expect(
-                await waitForColumn(sidebar + 213, in: window),
-                "expanded: \(String(describing: sidebarColumnWidth(in: window)))"
-            )
-            #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
-        }
-        #expect(await waitForColumn(Self.expandedMinimumColumn, in: window))
+        let expandedMinimumColumn = CGFloat(Layout.sidebarMinWidth + rail.rail.columnWidth)
+        #expect(
+            await waitForColumn(expandedMinimumColumn, in: window),
+            "expanded: \(String(describing: sidebarColumnWidth(in: window)))"
+        )
+        await workspace.layout.flushPendingSave()
+        #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
         rail.rail.setExpanded(false)
         #expect(
-            await waitForColumn(sidebar + 53, in: window),
+            await waitForColumn(collapsedColumn, in: window),
             "collapsed again: \(String(describing: sidebarColumnWidth(in: window)))"
         )
+        await workspace.layout.flushPendingSave()
         #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
+        #expect(project.fixture.store.value(for: AppSettings.sidebarWidth) == Layout.sidebarDefaultWidth)
+        #expect(await dividerMovesAreStored(in: window, workspace: workspace, railColumn: rail.rail.columnWidth))
+        rail.stop()
+        await project.close()
+        window.close()
+    }
+
+    /// Moves the sidebar divider as a drag does and waits for the new sidebar width to be stored: reports are not
+    /// left suppressed after a leading width change.
+    private func dividerMovesAreStored(
+        in window: NSWindow, workspace: WorkspaceViewModel, railColumn: Double
+    ) async -> Bool {
+        guard let split = columnSplit(in: window), let column = split.arrangedSubviews.first?.frame.width else {
+            return false
+        }
+        let target = column + Self.dividerMove
+        split.setPosition(target, ofDividerAt: 0)
+        return await Poll.until {
+            abs(workspace.layout.sidebarWidth - (Double(target) - railColumn)) <= Double(Self.tolerance)
+        }
+    }
+
+    /// How far `dividerMovesAreStored` moves the divider.
+    private static let dividerMove: CGFloat = 20
+
+    /// A window at the collapsed minimum whose hosting controller reports the content's minimum size to the window
+    /// (as the app's project windows do), unlike `HostingWindowFactory`'s fixed-size windows.
+    private func minimumSizeWindow(with content: some View) -> NSWindow {
+        let size = NSSize(width: Layout.windowMinWidth, height: Layout.windowMinHeight)
+        let window = HostingWindowFactory.makeWindow(with: content, size: size, appearance: .aqua)
+        (window.contentViewController as? NSHostingController<AnyView>)?.sizingOptions = [.minSize]
+        return window
+    }
+
+    /// The main area's split view (main over bottom panel).
+    private func mainSplit(in window: NSWindow) -> NSSplitView? {
+        var pending = window.contentView.map { [$0] } ?? []
+        while !pending.isEmpty {
+            let view = pending.removeFirst()
+            if let split = view as? LayoutNotifyingSplitView {
+                return split
+            }
+            pending += view.subviews
+        }
+        return nil
+    }
+
+    /// Nothing is cut: the sidebar beside `railColumn` keeps its minimum, and the main area (in window coordinates)
+    /// starts after the sidebar column, ends inside the window and keeps its minimum. (The split view's detail wrapper
+    /// spans the whole window under the sidebar column, so its frame says nothing.)
+    private func splitFits(in window: NSWindow, railColumn: CGFloat) -> Bool {
+        window.layoutIfNeeded()
+        guard let column = sidebarColumnWidth(in: window), let main = mainSplit(in: window) else {
+            return false
+        }
+        let frame = main.convert(main.bounds, to: nil)
+        return column - railColumn >= CGFloat(Layout.sidebarMinWidth) - Self.tolerance
+            && frame.minX >= column - Self.tolerance
+            && frame.maxX <= window.contentLayoutRect.width + Self.tolerance
+            && frame.width >= CGFloat(Layout.mainAreaMinWidth) - Self.tolerance
+    }
+
+    @Test func expandingAtTheMinimumWindowWidensItAndNothingClips() async throws {
+        let project = SnapshotProject(gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)))
+        let workspace = try #require(await project.open())
+        let rail = ProjectRailFixture()
+        let content = AnyView(ProjectWindowContent(viewModel: workspace).environment(\.projectRail, rail.rail))
+        let window = minimumSizeWindow(with: content)
+        #expect(await Poll.until { sidebarColumnWidth(in: window) != nil })
+        rail.rail.setExpanded(true)
+        let expandedMinimum = rail.rail.windowMinWidth
+        #expect(await Poll.until { window.contentLayoutRect.width >= expandedMinimum - Self.tolerance })
+        #expect(await Poll.until { splitFits(in: window, railColumn: CGFloat(rail.rail.columnWidth)) }, """
+        window \(window.contentLayoutRect.width), column \(String(describing: sidebarColumnWidth(in: window))), \
+        main \(String(describing: mainSplit(in: window).map { $0.convert($0.bounds, to: nil) }))
+        """)
+        #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
+        #expect(await dividerMovesAreStored(in: window, workspace: workspace, railColumn: rail.rail.columnWidth))
+        rail.rail.setExpanded(false)
+        #expect(await Poll.until { window.contentMinSize.width <= Layout.windowMinWidth + Self.tolerance })
         rail.stop()
         await project.close()
         window.close()
