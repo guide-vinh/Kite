@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// The editor is identified by its tab (`.id`), so switching tabs builds the editor for the new tab's buffer and the
 /// old one stores its selection and scroll position in its buffer (EditorKit's `EditorViewState`). The editor reports
-/// keyboard focus per tab (⌘W, Show Next / Previous Tab) and handles ⌃Tab / ⌃⇧Tab itself.
+/// keyboard focus per tab (⌘W, Show Next / Previous Tab) and handles ⌃Tab / ⌃⇧Tab and Delete Line's key itself.
 struct WorkspaceMainView: View {
     let viewModel: WorkspaceViewModel
 
@@ -29,6 +29,7 @@ struct WorkspaceMainView: View {
                 document: document,
                 editor: tab.editor,
                 keyCommands: EditorTabKeyCommands.commands(for: tabs, keymap: keymap)
+                    + EditorLineKeyCommands.commands(for: document.buffer, keymap: keymap)
             ) { isFocused in
                 tabs.updateEditorFocus(tabID: id, isFocused: isFocused)
             }

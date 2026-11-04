@@ -7,7 +7,7 @@ import Testing
 /// SwiftTerm (v1.19.0 `MacTerminalView`) nor `KiteTerminalView` overrides `performKeyEquivalent`, so the real session
 /// view declines them and writes nothing to the shell. The keys are those of both keymap presets (JetBrains (macOS)
 /// and Kite classic, App `ShortcutRegistry`): Go to File, Find in Files, Find Action, Recent Files / Use Selection,
-/// Go to Line and the tool windows.
+/// Go to Line, the tool windows and the editor's line actions.
 @MainActor
 struct TerminalMenuKeyEquivalentTests {
     private struct Key {
@@ -59,7 +59,23 @@ struct TerminalMenuKeyEquivalentTests {
         Key("⌘0", "0", .command, keyCode: 29),
         Key("⌥F12", functionKey12, [.option, .function], keyCode: 111),
         Key("⌃`", "`", .control, keyCode: 50),
+        // Round A2's editor actions: Replace (⌘R / ⌥⌘F), Toggle Line Comment ⌘/, Duplicate ⌘D, Move Line Up / Down
+        // (⌥⇧↑ ⌥⇧↓ / ⌥⌘[ ⌥⌘]), and ⌘⌫ (Move to Trash, and Delete Line in the editor).
+        Key("⌘R", "r", .command, keyCode: 15),
+        Key("⌥⌘F", "ƒ", ignoringModifiers: "f", [.option, .command], keyCode: 3),
+        Key("⌘/", "/", .command, keyCode: 44),
+        Key("⌘D", "d", .command, keyCode: 2),
+        Key("⌥⇧↑", upArrow, [.option, .shift, .function, .numericPad], keyCode: 126),
+        Key("⌥⇧↓", downArrow, [.option, .shift, .function, .numericPad], keyCode: 125),
+        Key("⌥⌘[", "“", ignoringModifiers: "[", [.option, .command], keyCode: 33),
+        Key("⌥⌘]", "‘", ignoringModifiers: "]", [.option, .command], keyCode: 30),
+        Key("⌘⌫", delete, .command, keyCode: 51),
     ]
+
+    /// `NSUpArrowFunctionKey` / `NSDownArrowFunctionKey` and `NSDeleteCharacter` (what the ⌫ key types).
+    private static let upArrow = "\u{F700}"
+    private static let downArrow = "\u{F701}"
+    private static let delete = "\u{7F}"
 
     @Test(arguments: [TerminalKeyboardMode.legacy, .kittyThirtyOne])
     func terminalViewDeclinesMenuKeyEquivalents(mode: TerminalKeyboardMode) throws {

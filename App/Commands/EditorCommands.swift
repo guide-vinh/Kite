@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// File > Save (⌘S) and the Edit menu's find items (Find… ⌘F, Find Next ⌘G, Find Previous ⇧⌘G, Use Selection for
-/// Find ⌘E) for the key project window's active editor tab.
+/// File > Save (⌘S) and the Edit menu's find items (Find…, Replace…, Find Next, Find Previous, Use Selection for
+/// Find; keys from the current keymap) for the key project window's active editor tab.
 ///
 /// Placement: `TerminalCommands` already replaces the system `.saveItem` group with the single routed ⌘W Close item,
 /// so a second `CommandGroup(replacing: .saveItem)` would compete for that slot. A group placed `after: .saveItem`
@@ -11,7 +11,9 @@ import SwiftUI
 /// New Terminal Tab, Save, Move to Trash (`FileCommands`), then Close. The item is disabled when the key window has
 /// no document with unsaved changes, or it is read-only or deleted on disk (`EditorViewModel.canSave`). A failed
 /// save shows in that window's banner. The find items send their text-finder action to the first responder
-/// (`TextFinderCommand`); they are disabled while the key window has no open document.
+/// (`TextFinderCommand`); they are disabled while the key window has no open document. Replace… shows the find bar in
+/// replace mode and is enabled only while the editor has keyboard focus and its document is writable
+/// (`EditorLineCommandRouter.canEdit`).
 struct EditorCommands: Commands {
     /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
     /// rebuilds the items' key equivalents).
@@ -33,10 +35,26 @@ struct EditorCommands: Commands {
         }
         CommandGroup(after: .textEditing) {
             findItem("editor.menu.find", .showFindInterface, shortcut: .find)
+            replaceItem
             findItem("editor.menu.findNext", .nextMatch, shortcut: .findNext)
             findItem("editor.menu.findPrevious", .previousMatch, shortcut: .findPrevious)
             findItem("editor.menu.useSelectionForFind", .setSearchString, shortcut: .useSelectionForFind)
         }
+    }
+
+    private var replaceItem: some View {
+        let tabs = workspace?.editorTabs
+        let isEnabled = EditorLineCommandRouter.canEdit(
+            editorFocused: tabs?.isEditorFocused ?? false, document: tabs?.activeEditor?.document
+        )
+        return Button {
+            guard isEnabled else { return }
+            TextFinderCommand.perform(.showReplaceInterface, in: NSApp.keyWindow)
+        } label: {
+            Text("editor.menu.replace", tableName: "Editor")
+        }
+        .keyboardShortcut(keymap.shortcut(for: .replace))
+        .disabled(!isEnabled)
     }
 
     private func findItem(

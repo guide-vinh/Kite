@@ -27,8 +27,10 @@ final class WorkspaceViewModel {
     let errors: WorkspaceErrorReporter
     /// The Quick Open index of this project (built after the tree's first listing).
     let fileIndex: ProjectIndexController
-    /// Quick Open (⌘P).
+    /// Quick Open (Go to File) and Recent Files.
     let quickOpen: QuickOpenViewModel
+    /// Go to Line's card.
+    let goToLine = GoToLineViewModel()
     /// Find in Files (⇧⌘F), the sidebar's Search segment.
     let findInFiles: FindInFilesViewModel
     var sidebarTab: SidebarTab = .files
@@ -84,6 +86,7 @@ final class WorkspaceViewModel {
         connectSelection()
         connectEditorTabs()
         connectSearch()
+        connectEditorActions()
     }
 
     var projectName: String {

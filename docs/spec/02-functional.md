@@ -842,6 +842,105 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `::openingAnOpenFileAtALineActivatesItsTabWithoutReloading`, `::openingARestoredTabNotLoadedYetLoadsItThenSelects`,
   `::positionsAreClampedToTheFile`; `TextPositionTests.swift` (all); `EditorRequestsTests.swift` (all).
 
+### FR-EDIT-22 · Replace…
+- **Statement:** Edit > Replace… (JetBrains ⌘R, Kite classic ⌥⌘F) shall show the focused editor's find bar in replace
+  mode (`NSTextFinder.Action.showReplaceInterface`, through `TextFinderCommand`). The item is enabled only while the
+  active tab's editor has keyboard focus and its document is writable (disabled for read-only files).
+- **Rationale:** Step 25 round A2 (IntelliJ's Replace; KEY table).
+- **Acceptance:** As stated; the real menu item carries the preset's key and a real key event of it runs the item.
+- **Source:** `App/Commands/EditorCommands.swift` (`replaceItem`), `EditorLineCommandRouter.swift`, `TextFinderCommand.swift`.
+- **Verification hint:** `EditorActionsWorkspaceTests.swift::editorItemsNeedAFocusedEditorAndAWritableDocument`;
+  `EditorLineMenuTests.swift::editorItemsAreInTheEditMenuInOrder`, `::withoutAProjectWindowEveryItemIsDisabled`;
+  `KeymapMenuLiveTests+EditorActions.swift::newEditItemsMatchTheirRealKeyEvents`. The find bar's replace field
+  itself is the system's (not tested by Kite).
+
+### FR-EDIT-23 · Go to Line…
+- **Statement:** Edit > Go to Line… (⌘L) shall show a small card (the Quick Open card's look) whose field accepts `N`
+  or `N:C` (1-based, positive). Return moves the active editor's caret there, scrolls the line into view and gives the
+  editor keyboard focus; a line past the end goes to the last line and a column past the line's end to its end. Other
+  text keeps the card open with a hint; Esc or a click outside closes it and returns focus to the editor. The card
+  shows the file's line range. Enabled only while the editor has keyboard focus.
+- **Rationale:** Step 25 round A2.
+- **Acceptance:** As stated. EditorKit API: `EditorBuffer.goTo(line:column:)`.
+- **Source:** `App/Models/LineColumnQuery.swift`, `App/ViewModels/GoToLineViewModel.swift`,
+  `WorkspaceViewModel+EditorActions.swift`, `App/Views/GoToLineOverlay.swift`, `QuickOpenCard.swift`,
+  `App/Commands/EditorLineCommands.swift`; `Packages/EditorKit/Sources/EditorKit/EditorBuffer+Requests.swift`.
+- **Verification hint:** `GoToLineTests.swift` (all); `EditorActionsWorkspaceTests.swift::goToLineMovesTheActiveEditorsCaret`,
+  `::goToLinePastTheEndGoesToTheLastLine`, `::goToLineNeedsAnOpenDocument`; `EditorLineActionTests.swift::goToLineMovesTheCaretScrollsAndFocuses`,
+  `::goToLineClampsToTheLastLineAndTheLineEnd`.
+
+### FR-EDIT-24 · Toggle Line Comment
+- **Statement:** Edit > Toggle Line Comment (⌘/) shall comment the lines the selection touches with the language's
+  line comment (`SyntaxLanguage.lineCommentPrefix`: `//` Swift / JavaScript / TypeScript, `#` Python / shell / YAML),
+  inserting the marker and a space at the smallest indentation of the non-blank lines (blank lines unchanged); when
+  every non-blank line is already commented it removes the marker (and one following space) instead. JSON, Markdown
+  and plain text have no line comment: the item is disabled. One undo step.
+- **Rationale:** Step 25 round A2.
+- **Acceptance:** As stated; a selection ending at the start of a line does not touch that line; CRLF files keep CRLF.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/LineEditing+Comment.swift`, `SyntaxLanguage+LineComment.swift`,
+  `LineBlock.swift`, `EditorTextView+LineEdit.swift`; `App/Commands/EditorLineCommands.swift`.
+- **Verification hint:** `LineEditingTests.swift::commentInsertsTheMarkerAtTheSmallestIndentation`,
+  `::uncommentWhenEveryNonBlankLineIsCommented`, `::aMixOfCommentedAndPlainLinesIsCommented`,
+  `::commentKeepsTheCaretOnItsText`, `::commentHandlesCRLFAndUnicode`, `::commentOfBlankLinesOrEmptyTextDoesNothing`,
+  `::lineCommentPrefixes`; `EditorLineActionTests.swift::eachLineActionIsOneUndoStep`, `::lineActionsReachTheHighlighter`;
+  `EditorActionsWorkspaceTests.swift::toggleCommentNeedsALineComment`.
+
+### FR-EDIT-25 · Duplicate Line or Selection
+- **Statement:** Edit > Duplicate Line or Selection (⌘D) shall insert a selection again right after itself and select
+  the copy; without a selection it shall insert the caret's line below it (the last line gets a line break first) and
+  move the caret into the copy. One undo step.
+- **Rationale:** Step 25 round A2.
+- **Acceptance:** As stated, including empty text, the last line without a break, CRLF and non-ASCII text.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/LineEditing.swift`; `App/Commands/EditorLineCommands.swift`.
+- **Verification hint:** `LineEditingTests.swift::duplicateCopiesTheCaretLineBelowAndMovesTheCaretIntoTheCopy`,
+  `::duplicateOfTheLastLineWithoutBreakAddsOne`, `::duplicateOfEmptyTextAddsAnEmptyLine`,
+  `::duplicateOfASelectionInsertsItAfterItselfAndSelectsTheCopy`; `EditorLineActionTests.swift::eachLineActionIsOneUndoStep`.
+
+### FR-EDIT-26 · Delete Line
+- **Statement:** Edit > Delete Line shall delete the lines the selection touches with their line break (the last line
+  takes the break before it) and put the caret at the start of the line that takes their place. Its key (JetBrains
+  ⌘⌫; unbound in Kite classic) is an editor key command (`EditorLineKeyCommands`), not a menu key equivalent: ⌘⌫ is
+  also File > Move to Trash, which acts only with tree focus. With editor focus ⌘⌫ deletes the line and never trashes;
+  with tree focus Move to Trash is the only item with ⌘⌫; the terminal declines it. In Kite classic ⌘⌫ in the editor
+  keeps the system's delete-to-line-start. One undo step.
+- **Rationale:** Step 25 round A2; KEY table (contexts E and T disjoint).
+- **Acceptance:** As stated.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/LineEditing.swift`, `EditorKeyCommand.swift` (⌫ matches the typed
+  delete character); `App/Commands/EditorLineKeyCommands.swift`, `EditorLineCommands.swift`, `App/Views/WorkspaceMainView.swift`.
+- **Verification hint:** `LineEditingTests.swift::deleteRemovesTheTouchedLinesWithTheirBreak`,
+  `::deleteOfTheLastLineTakesTheBreakBeforeIt`, `::deleteInEmptyTextDoesNothing`;
+  `EditorRequestsTests.swift::commandDeleteCommandMatchesTheTypedDeleteCharacter`; `DeleteLineKeyRoutingTests.swift` (all);
+  `EditorLineMenuTests.swift::deleteLineHasNoMenuKeyEquivalent`; `TerminalMenuKeyEquivalentTests.swift` (⌘⌫).
+
+### FR-EDIT-27 · Move Line Up / Down
+- **Statement:** Edit > Move Line Up / Move Line Down (JetBrains ⌥⇧↑ / ⌥⇧↓, Kite classic ⌥⌘[ / ⌥⌘]) shall swap the
+  lines the selection touches with the line above / below; the selection moves with them. Nothing happens on the first
+  / last line (the empty line after a final line break is the text's end, not a line to move). One undo step.
+- **Rationale:** Step 25 round A2.
+- **Acceptance:** As stated, including the last line without a break, CRLF, multi-line selections and non-ASCII text.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/LineEditing.swift`; `App/Commands/EditorLineCommands.swift`.
+- **Verification hint:** `LineEditingTests.swift::moveUpSwapsWithTheLineAboveAndTheSelectionFollows`,
+  `::moveUpOfTheLastLineWithoutBreak`, `::moveDownSwapsWithTheLineBelowAndTheSelectionFollows`, `::moveIsANoOpAtTheEdges`;
+  `EditorLineActionTests.swift::eachLineActionIsOneUndoStep`, `::actionsThatCannotActChangeNothing`,
+  `::aReadOnlyEditorIsNotEdited`; `KeymapMenuLiveTests+EditorActions.swift::newEditItemsMatchTheirRealKeyEvents`.
+
+### FR-EDIT-28 · Recent Files
+- **Statement:** File > Recent Files… (JetBrains ⌘E; unbound in Kite classic, where ⌘E is Use Selection for Find)
+  shall show the Quick Open card listing the project window's open tabs by activation (most recent first, tracked in
+  `EditorTabsViewModel` in memory), with the active tab second so the first row is the previous tab and ⌘E ↩
+  switches back. Typing filters the tabs with Quick Open's fuzzy matcher (highlights as in Quick Open). Return opens
+  the row's tab and focuses its editor. With no open tab the card says so. The item is enabled in any project window
+  (also with terminal focus, where the terminal declines ⌘E).
+- **Rationale:** Step 25 round A2 (IntelliJ's Recent Files).
+- **Acceptance:** As stated.
+- **Source:** `App/Models/RecentTabOrder.swift`, `RecentFilesFilter.swift`, `QuickOpenMode.swift`,
+  `App/ViewModels/EditorTabsViewModel+Recent.swift`, `QuickOpenViewModel.swift`, `WorkspaceViewModel+EditorActions.swift`,
+  `App/Views/QuickOpenOverlay.swift`, `App/Commands/SearchCommands.swift`.
+- **Verification hint:** `RecentTabOrderTests.swift` (all); `RecentFilesFilterTests.swift` (all);
+  `EditorActionsWorkspaceTests.swift::recentFilesOpensThePreviousTab`, `::recentFilesAndGoToLineReplaceEachOther`;
+  `EditorLineMenuTests.swift::recentFilesFollowsOpenQuicklyInTheFileMenu`;
+  `KeymapMenuLiveTests+EditorActions.swift::commandEWithTerminalFocusRunsItsMenuItemInEachPreset`.
+
 ---
 
 ## GIT — Git panel (read-only)
@@ -1687,8 +1786,8 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` as two prese
 (`J`, the default) and **Kite classic** (`C`, the shortcuts before presets). The user picks one in Settings → Keymap
 (FR-KEY-10). The table is the spec of both presets (step 25, brief `docs/slp/briefs/25-keymap-search-everywhere.md`);
 "—" = unbound in that preset. Context: `G` global menu item, `E` handled only by the focused editor, `T` only by the
-focused file tree (`ShortcutContext`). Actions marked *(A2)*, *(B)*, *(C)* get their menu item and behaviour in that
-round of step 25; until then they exist in the keymap and the Keymap tab only.
+focused file tree (`ShortcutContext`). Actions marked *(B)*, *(C)* get their menu item and behaviour in that round of
+step 25; until then they exist in the keymap and the Keymap tab only. The round-A2 actions are FR-EDIT-22 to 28.
 
 | Action (`ShortcutAction`) | J | C | Ctx | Note |
 |---|---|---|---|---|
@@ -1699,11 +1798,11 @@ round of step 25; until then they exist in the keymap and the Keymap tab only.
 | Move to Trash (tree, `moveToTrash`, `moveToTrashAlternate`) | ⌘⌫, alt ⌫ | ⌘⌫ | T | [requirement] IntelliJ Delete; ⌫ handled by the tree only (`onKeyPress`), never a menu key |
 | Save (`save`) | ⌘S | ⌘S | G | FR-KEY-06 |
 | Find… (`find`) | ⌘F | ⌘F | G | FR-KEY-07 |
-| Replace… (`replace`) *(A2)* | ⌘R | ⌥⌘F | G | C: Xcode's key [design choice] |
+| Replace… (`replace`) | ⌘R | ⌥⌘F | G | C: Xcode's key [design choice]. FR-EDIT-22 |
 | Find Next / Previous (`findNext`, `findPrevious`) | ⌘G / ⇧⌘G | ⌘G / ⇧⌘G | G | |
 | Use Selection for Find (`useSelectionForFind`) | — | ⌘E | G | J: ⌘E is Recent Files |
-| Recent Files (`recentFiles`) *(A2)* | ⌘E | — | G | C: ⌘E taken; reachable by menu and Search Everywhere [design choice] |
-| Go to Line… (`goToLine`) *(A2)* | ⌘L | ⌘L | G | |
+| Recent Files (`recentFiles`) | ⌘E | — | G | C: ⌘E taken; reachable by menu and Search Everywhere [design choice]. FR-EDIT-28 |
+| Go to Line… (`goToLine`) | ⌘L | ⌘L | G | FR-EDIT-23 |
 | Next / Previous editor tab (`selectNextTab`, `selectPreviousTab`) | ⇧⌘] / ⇧⌘[ | same | G | FR-KEY-08 |
 | Next / Previous tab alternates (`selectNextTabAlternate`, `selectPreviousTabAlternate`) | ⌃⇥ / ⌃⇧⇥ | same | E | FR-KEY-08 |
 | Go to File (Quick Open, `quickOpen`) | ⇧⌘O | ⌘P | G | FR-SEARCH-08 |
@@ -1715,10 +1814,10 @@ round of step 25; until then they exist in the keymap and the Keymap tab only.
 | Search tool window (`showSearchToolWindow`) *(B)* | ⌘3 | ⌘3 | G | IntelliJ Find tool window |
 | Terminal tool window (`showTerminalToolWindow`) *(B)* | ⌥F12 | ⌃` | G | C: VS Code [design choice] |
 | Bigger / alt / Smaller / Actual Size (`codeFontBigger`, `codeFontBiggerAlternate`, `codeFontSmaller`, `codeFontActualSize`) | ⌃⇧= / — / ⌃⇧- / ⌃⇧0 | ⌘+ / ⌘= / ⌘- / ⌘0 | G | [requirement] J moves zoom off ⌘0 (Changes); IntelliJ zooms with ⌃⇧= / ⌃⇧-. FR-VIEW-01 |
-| Delete Line (`deleteLine`) *(A2)* | ⌘⌫ | — | E | C: ⌘⌫ keeps the system "delete to line start" in the editor [design choice] |
-| Toggle Line Comment (`toggleLineComment`) *(A2)* | ⌘/ | ⌘/ | G | |
-| Duplicate Line or Selection (`duplicateLine`) *(A2)* | ⌘D | ⌘D | G | |
-| Move Line Up / Down (`moveLineUp`, `moveLineDown`) *(A2)* | ⌥⇧↑ / ⌥⇧↓ | ⌥⌘[ / ⌥⌘] | G | C: Xcode [design choice] |
+| Delete Line (`deleteLine`) | ⌘⌫ | — | E | C: ⌘⌫ keeps the system "delete to line start" in the editor [design choice]. FR-EDIT-26 |
+| Toggle Line Comment (`toggleLineComment`) | ⌘/ | ⌘/ | G | FR-EDIT-24 |
+| Duplicate Line or Selection (`duplicateLine`) | ⌘D | ⌘D | G | FR-EDIT-25 |
+| Move Line Up / Down (`moveLineUp`, `moveLineDown`) | ⌥⇧↑ / ⌥⇧↓ | ⌥⌘[ / ⌥⌘] | G | C: Xcode [design choice]. FR-EDIT-27 |
 | Settings… | ⌘, | ⌘, | fixed | SwiftUI's Settings scene (`FixedShortcut.settings`) |
 
 The ⌘⌫ pair under J (Move to Trash in the tree, Delete Line in the editor) is the only shared key; their contexts are
@@ -1860,14 +1959,14 @@ disjoint (FR-KEY-11).
 - **Rationale:** Brief 25 round A1 items 2, 4, 9.
 - **Acceptance:** As stated.
 - **Source:** `App/Commands/*Commands.swift`, `CodeFontBiggerAlias.swift`, `MainMenuKeymapRefresher.swift`,
-  `EditorTabKeyCommands.swift`; `App/Models/FileTreeKeyAction.swift`; `App/Shortcuts/KeymapEnvironmentModifier.swift`.
+  `EditorTabKeyCommands.swift`, `EditorLineKeyCommands.swift`, `EditorLineCommands.swift`; `App/Models/FileTreeKeyAction.swift`; `App/Shortcuts/KeymapEnvironmentModifier.swift`.
 - **Verification hint:** `KeymapMenuLiveTests.swift::switchingThePresetChangesTheRealMenuKeys`,
   `::keyPressUsesTheNewPresetAtOnce`; `MainMenuKeymapRefresherTests.swift` (both); `ViewMenuTests.swift` (all);
   `KeymapKeyDispatchTests.swift::everyShiftedMenuShortcutMatchesItsRealKeyEvent`,
   `::shiftedEditorKeyCommandsMatchTheirRealKeyEvents`, `::shiftF6IsTheTreeRenameKey`,
   `::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes`; `TerminalMenuKeyEquivalentTests.swift`,
-  `TerminalZoomKeyEquivalentTests.swift`. Not verified: ⌥F12 and ⌘E as menu items (their items land in rounds B and
-  A2); a key delivered by AppKit to the terminal when no menu item takes it (the test host is never the active app);
+  `TerminalZoomKeyEquivalentTests.swift`; `KeymapMenuLiveTests+EditorActions.swift` (⌘E and the round-A2 Edit items in
+  both presets). Not verified: ⌥F12 as a menu item (its item lands in round B); a key delivered by AppKit to the terminal when no menu item takes it (the test host is never the active app);
   any key typed live.
 
 ---

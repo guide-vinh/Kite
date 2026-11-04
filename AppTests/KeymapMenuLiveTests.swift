@@ -5,7 +5,7 @@ import Testing
 /// The hosted app's real main menu follows the keymap preset live: switching the app's one `KeymapSettingsViewModel`
 /// changes the key equivalents SwiftUI and the ⌘= alias give the items, a key press uses the new keys at once, and in
 /// each preset no two menu items share a key equivalent. Serialized: these tests switch the hosted app's preset and
-/// put it back.
+/// put it back (the round A2 editor actions' tests are in `KeymapMenuLiveTests+EditorActions`, same suite).
 @MainActor
 @Suite(.serialized)
 struct KeymapMenuLiveTests {
@@ -35,7 +35,7 @@ struct KeymapMenuLiveTests {
         try await Self.items(in: MainMenuProbe.allItems())
     }
 
-    private static func hasKey(_ item: NSMenuItem, _ shortcut: Shortcut?) -> Bool {
+    static func hasKey(_ item: NSMenuItem, _ shortcut: Shortcut?) -> Bool {
         guard let shortcut else {
             return item.keyEquivalent.isEmpty
         }
@@ -44,7 +44,7 @@ struct KeymapMenuLiveTests {
     }
 
     /// Sets the hosted app's preset and waits until the real menu shows it.
-    private func switchTo(_ preset: KeymapPreset) async throws -> Bool {
+    func switchTo(_ preset: KeymapPreset) async throws -> Bool {
         try await MainMenuProbe.appKeymapSettings().preset = preset
         let keymap = ShortcutRegistry.keymap(for: preset)
         return await waitUntil {

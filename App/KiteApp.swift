@@ -27,6 +27,7 @@ struct KiteApp: App {
             EditorTabCommands(keymap: keymap)
             FileCommands(keymap: keymap)
             SearchCommands(keymap: keymap)
+            EditorLineCommands(keymap: keymap)
             ViewCommands(keymap: keymap, appearance: environment.appearanceSettings)
         }
 

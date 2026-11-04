@@ -70,6 +70,10 @@ enum SymbolName {
     static let selectedTheme = "checkmark.circle.fill"
     /// The Quick Open field and the Find in Files query field.
     static let search = "magnifyingglass"
+    /// The Recent Files field.
+    static let recentFiles = "clock.arrow.circlepath"
+    /// The Go to Line field.
+    static let goToLine = "arrow.right.to.line"
     /// Find in Files option: match case.
     static let matchCase = "textformat"
     /// Find in Files option: whole word.

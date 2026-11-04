@@ -1,13 +1,15 @@
 import AppKit
 import SwiftUI
 
-/// The Quick Open query field: a borderless `NSTextField` that takes keyboard focus when it appears and maps the
-/// field editor's commands to the card — ↑/↓ (`moveUp:`/`moveDown:`) move the selection, Return (`insertNewline:`)
-/// confirms, Esc (`cancelOperation:`) dismisses. AppKit delivers these as commands to the field's delegate, so the
-/// caret never moves and SwiftUI key handling is not involved.
+/// The Quick Open card's query field (Quick Open, Recent Files, Go to Line): a borderless `NSTextField` that takes
+/// keyboard focus when it appears and maps the field editor's commands to the card — ↑/↓ (`moveUp:`/`moveDown:`) move
+/// the selection, Return (`insertNewline:`) confirms, Esc (`cancelOperation:`) dismisses. AppKit delivers these as
+/// commands to the field's delegate, so the caret never moves and SwiftUI key handling is not involved.
 struct QuickOpenField: NSViewRepresentable {
-    let viewModel: QuickOpenViewModel
+    let viewModel: any QuickOpenFieldModel
     let placeholder: String
+    /// The field's VoiceOver label.
+    let accessibilityLabel: String
 
     func makeCoordinator() -> Coordinator {
         Coordinator(viewModel: viewModel)
@@ -20,7 +22,7 @@ struct QuickOpenField: NSViewRepresentable {
         field.focusRingType = .none
         field.font = .systemFont(ofSize: Layout.quickOpenFieldFontSize)
         field.placeholderString = placeholder
-        field.setAccessibilityLabel(String(localized: "quickOpen.accessibility.field", table: "Search"))
+        field.setAccessibilityLabel(accessibilityLabel)
         field.delegate = context.coordinator
         field.cell?.lineBreakMode = .byTruncatingTail
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
@@ -29,6 +31,7 @@ struct QuickOpenField: NSViewRepresentable {
 
     func updateNSView(_ field: NSTextField, context: Context) {
         context.coordinator.viewModel = viewModel
+        field.placeholderString = placeholder
         if field.stringValue != viewModel.query {
             field.stringValue = viewModel.query
         }
@@ -36,9 +39,9 @@ struct QuickOpenField: NSViewRepresentable {
 
     @MainActor
     final class Coordinator: NSObject, NSTextFieldDelegate {
-        var viewModel: QuickOpenViewModel
+        var viewModel: any QuickOpenFieldModel
 
-        init(viewModel: QuickOpenViewModel) {
+        init(viewModel: any QuickOpenFieldModel) {
             self.viewModel = viewModel
         }
 

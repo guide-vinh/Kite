@@ -523,6 +523,60 @@
         }
       }
     },
+    "recentFiles.accessibility.field" : {
+      "comment" : "VoiceOver label of the Recent Files card and its field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp gần đây"
+          }
+        }
+      }
+    },
+    "recentFiles.empty" : {
+      "comment" : "Recent Files card: the window has no open file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có tệp nào đang mở"
+          }
+        }
+      }
+    },
+    "recentFiles.placeholder" : {
+      "comment" : "Placeholder of the Recent Files field (it filters the open files).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp gần đây"
+          }
+        }
+      }
+    },
     "search.menu.findInFiles" : {
       "comment" : "Edit menu item (⇧⌘F): shows the sidebar's Search segment.",
       "extractionState" : "manual",
@@ -555,6 +609,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở nhanh…"
+          }
+        }
+      }
+    },
+    "search.menu.recentFiles" : {
+      "comment" : "File menu: lists the window's open files, most recently used first.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Files…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp gần đây…"
           }
         }
       }

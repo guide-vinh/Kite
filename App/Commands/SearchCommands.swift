@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// File > Open Quickly… (Go to File: ⇧⌘O in JetBrains, ⌘P in Kite classic) and Edit > Find in Files… (⇧⌘F) for the key
-/// project window; the keys come from the current keymap.
+/// File > Open Quickly… (Go to File: ⇧⌘O in JetBrains, ⌘P in Kite classic), File > Recent Files… (⌘E in JetBrains,
+/// unbound in Kite classic) and Edit > Find in Files… (⇧⌘F) for the key project window; the keys come from the current
+/// keymap. Recent Files is enabled in any project window, so its key works from the terminal too.
 ///
 /// Placement: SwiftUI's File menu has Page Setup… and Print… (⌘P) in the `.printItem` group. Kite prints nothing, so
 /// that group is replaced by Open Quickly…, and exactly one ⌘P item exists (`SearchMenuTests`). Find in Files… goes
@@ -23,6 +24,13 @@ struct SearchCommands: Commands {
                 Text("search.menu.openQuickly", tableName: "Search")
             }
             .keyboardShortcut(keymap.shortcut(for: .quickOpen))
+            .disabled(workspace == nil)
+            Button {
+                workspace?.showRecentFiles()
+            } label: {
+                Text("search.menu.recentFiles", tableName: "Search")
+            }
+            .keyboardShortcut(keymap.shortcut(for: .recentFiles))
             .disabled(workspace == nil)
         }
         CommandGroup(after: .textEditing) {

@@ -22,7 +22,7 @@ enum ShortcutAction: CaseIterable, Sendable {
     case save
     /// Edit > Find… (`EditorCommands`): shows the find bar of the focused editor (`TextFinderCommand`).
     case find
-    /// Edit > Replace…: the focused editor's find bar in replace mode (menu item and behaviour: round A2).
+    /// Edit > Replace… (`EditorCommands`): the focused editor's find bar in replace mode; disabled for read-only files.
     case replace
     /// Edit > Find Next (`EditorCommands`): the next match of the focused editor's find string.
     case findNext
@@ -30,9 +30,10 @@ enum ShortcutAction: CaseIterable, Sendable {
     case findPrevious
     /// Edit > Use Selection for Find (`EditorCommands`): the focused editor's selection becomes the find string.
     case useSelectionForFind
-    /// File > Recent Files: the open editor tabs, most recently used first (menu item and behaviour: round A2).
+    /// File > Recent Files… (`SearchCommands`): the open editor tabs, most recently used first (the previous tab
+    /// first).
     case recentFiles
-    /// Edit > Go to Line… (menu item and behaviour: round A2).
+    /// Edit > Go to Line… (`EditorLineCommands`): moves the focused editor's caret to a typed `N` or `N:C`.
     case goToLine
     /// Window > Show Next Tab (`EditorTabCommands`): the next editor tab; enabled only while an editor has focus.
     case selectNextTab
@@ -69,14 +70,15 @@ enum ShortcutAction: CaseIterable, Sendable {
     case codeFontSmaller
     /// View > Actual Size (`ViewCommands`): each code font back to its own default size.
     case codeFontActualSize
-    /// Delete Line: handled by the focused editor only (round A2), so it can share ⌘⌫ with the tree's Move to Trash.
+    /// Edit > Delete Line (`EditorLineCommands`, no key equivalent): its key is an editor key command of the focused
+    /// editor (`EditorLineKeyCommands`), so it can share ⌘⌫ with the tree's Move to Trash.
     case deleteLine
-    /// Toggle Line Comment (menu item and behaviour: round A2).
+    /// Edit > Toggle Line Comment (`EditorLineCommands`).
     case toggleLineComment
-    /// Duplicate Line or Selection (menu item and behaviour: round A2).
+    /// Edit > Duplicate Line or Selection (`EditorLineCommands`).
     case duplicateLine
-    /// Move Line Up (menu item and behaviour: round A2).
+    /// Edit > Move Line Up (`EditorLineCommands`).
     case moveLineUp
-    /// Move Line Down (menu item and behaviour: round A2).
+    /// Edit > Move Line Down (`EditorLineCommands`).
     case moveLineDown
 }
