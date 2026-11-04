@@ -32,6 +32,8 @@ final class FileTreeViewModel {
     /// Folders whose newest listing has not finished (first listings included). An option or repository change
     /// lists them again, so a result read with the old option or filtered with the old context is never applied.
     @ObservationIgnored private var inFlight: [DirectoryKey: URL] = [:]
+    /// Superseded listings waiting for their folder's newest listing to settle.
+    @ObservationIgnored private let waiters = FolderListingWaiters()
     @ObservationIgnored private var repository: TreeRepositoryContext?
     @ObservationIgnored private let lister: any DirectoryListing
     @ObservationIgnored private let store: any SettingsStore
@@ -170,16 +172,24 @@ final class FileTreeViewModel {
         }
     }
 
+    /// Lists `directory`. A listing superseded by a newer one of the same folder returns only once the newest one has
+    /// settled, so a caller (e.g. an option toggle) never returns before the tree shows a listing made after its call.
     private func reload(_ directory: URL) async {
         let key = DirectoryKey(directory)
         let generation = (generations[key] ?? 0) + 1
         generations[key] = generation
         inFlight[key] = directory
-        defer {
-            if generations[key] == generation {
-                inFlight[key] = nil
-            }
+        await list(directory, key: key, generation: generation)
+        if generations[key] == generation {
+            inFlight[key] = nil
+            waiters.resumeAll(for: key)
+        } else if inFlight[key] != nil {
+            await waiters.wait(for: key)
         }
+    }
+
+    /// Applies the listing (or reports its failure) only if it is still the folder's newest one.
+    private func list(_ directory: URL, key: DirectoryKey, generation: Int) async {
         let started = ContinuousClock.now
         let options = ListingOptions(includeHidden: showHiddenFiles)
         do throws(FileSystemError) {
