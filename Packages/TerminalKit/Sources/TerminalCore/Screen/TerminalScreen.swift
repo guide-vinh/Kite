@@ -5,9 +5,18 @@ import Foundation
 /// Pure value type: no I/O, no logging. Every cursor movement and count is clamped to the grid (TE-SCR-13). Rows
 /// changed since the last `takeChanges()` are tracked for the renderer (TE-SCR-12).
 public struct TerminalScreen: Sendable {
-    public private(set) var columns: Int
-    public private(set) var rows: Int
+    public internal(set) var columns: Int
+    public internal(set) var rows: Int
+    /// The rows of the screen being shown (normal or alternate).
     var grid: ContiguousArray<TerminalRow>
+    /// The rows of the screen not shown; swapped with `grid` on a screen switch (TE-SCR-08).
+    var inactiveGrid: ContiguousArray<TerminalRow>
+    /// DECSC slot of the screen being shown; `nil` when nothing was saved.
+    var savedCursor: TerminalSavedCursor?
+    /// DECSC slot of the screen not shown.
+    var inactiveSavedCursor: TerminalSavedCursor?
+    /// Style id of the characters printed next; always the default until T6 adds SGR.
+    var currentStyleID = TerminalCell.defaultStyleID
 
     /// The cursor, 0-based, always inside the grid.
     public internal(set) var cursor = TerminalCursorPosition(row: 0, column: 0)
@@ -19,9 +28,9 @@ public struct TerminalScreen: Sendable {
     public internal(set) var unhandledSequenceCount = 0
     public internal(set) var modes = TerminalModes()
     public internal(set) var charsets = TerminalCharsets()
-    /// True while the alternate screen is shown (round B; always false in round A).
+    /// True while the alternate screen is shown.
     public internal(set) var isAlternateScreenActive = false
-    /// Top margin of the scroll region, 0-based inclusive (the full screen in round A).
+    /// Top margin of the scroll region (DECSTBM), 0-based inclusive.
     public internal(set) var scrollTop = 0
     /// Bottom margin of the scroll region, 0-based inclusive.
     public internal(set) var scrollBottom: Int
@@ -49,8 +58,9 @@ public struct TerminalScreen: Sendable {
         self.columns = columns
         self.rows = rows
         grid = ContiguousArray(repeating: TerminalRow(columns: columns), count: rows)
+        inactiveGrid = grid
         scrollBottom = rows - 1
-        tabStops = ContiguousArray((0 ..< columns).map { $0 > 0 && $0 % TerminalDefaults.tabStopInterval == 0 })
+        tabStops = Self.defaultTabStops(columns: 0 ..< columns)
         dirtyFlags = ContiguousArray(repeating: false, count: rows)
     }
 
@@ -74,7 +84,9 @@ public struct TerminalScreen: Sendable {
             execute(byte)
         case let .csi(sequence):
             dispatchCSI(sequence)
-        case .esc, .osc, .dcs:
+        case let .esc(sequence):
+            dispatchESC(sequence)
+        case .osc, .dcs:
             unhandledSequenceCount += 1
         }
         endPrintSequence()

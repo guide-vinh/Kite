@@ -4,7 +4,7 @@ import Foundation
 public struct TerminalModes: Sendable, Equatable {
     /// DECAWM (DEC private mode 7): autowrap at the last column.
     public var autowrap = true
-    /// DECOM (DEC private mode 6): cursor addressing relative to the scroll region (round B).
+    /// DECOM (DEC private mode 6): cursor addressing relative to and clamped to the scroll region.
     public var originMode = false
     /// DECTCEM (DEC private mode 25): the cursor is shown.
     public var cursorVisible = true

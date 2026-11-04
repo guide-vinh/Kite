@@ -99,7 +99,7 @@ extension TerminalRow {
     }
 
     /// Keeps only the clusters cells still use, renumbered in column order.
-    private mutating func compactClusters() {
+    mutating func compactClusters() {
         var kept: [[Unicode.Scalar]] = []
         for column in cells.indices {
             guard let index = cells[column].clusterIndex, index < clusters.count else {

@@ -1,23 +1,34 @@
 @testable import TerminalCore
 
-/// The invariants every screen fuzz input must keep (brief T4 round A item 12, TE-SCR-13). Each check returns a
-/// description of the first violation, or `nil`.
+/// The invariants every screen fuzz input must keep (brief T4 round A item 12 and round B item 9, TE-SCR-13). Each
+/// check returns a description of the first violation, or `nil`.
 enum ScreenFuzzInvariants {
-    /// Feeds `input` unsplit and split into two feeds at `splitOffset`, checks both screens, then compares their
-    /// snapshot bytes.
-    static func check(_ input: [UInt8], columns: Int, rows: Int, splitOffset: Int) -> String? {
+    /// Runs `steps` on a `columns` × `rows` emulator (sizes and resizes within the limits, so never clamped),
+    /// checking the size and the screen after every step; then runs them again
+    /// with the byte step that holds byte `splitOffset` (counted over all byte steps) fed in two parts, checks that
+    /// screen, and compares the two runs: snapshot bytes and the screen not shown.
+    static func check(_ steps: [ScreenFuzzStep], columns: Int, rows: Int, splitOffset: Int) -> String? {
         var unsplit = TerminalEmulator(columns: columns, rows: rows)
-        unsplit.feed(input)
-        if let violation = violation(in: unsplit.screen, columns: columns, rows: rows) {
-            return "unsplit: " + violation
+        var expectedSize = (columns: columns, rows: rows)
+        for (index, step) in steps.enumerated() {
+            apply(step, to: &unsplit, splitAt: nil)
+            if case let .resize(newColumns, newRows) = step {
+                expectedSize = (newColumns, newRows)
+            }
+            if unsplit.screen.columns != expectedSize.columns || unsplit.screen.rows != expectedSize.rows {
+                return "step \(index) \(step): size \(unsplit.screen.columns)x\(unsplit.screen.rows)"
+            }
+            if let violation = violation(in: unsplit.screen) {
+                return "step \(index) \(step): " + violation
+            }
         }
         var split = TerminalEmulator(columns: columns, rows: rows)
-        split.feed(input[..<splitOffset])
-        if let violation = violation(in: split.screen, columns: columns, rows: rows) {
-            return "first feed: " + violation
+        var offset = splitOffset
+        for step in steps {
+            apply(step, to: &split, splitAt: offset)
+            offset -= step.byteCount
         }
-        split.feed(input[splitOffset...])
-        if let violation = violation(in: split.screen, columns: columns, rows: rows) {
+        if let violation = violation(in: split.screen) {
             return "split: " + violation
         }
         let unsplitText = TerminalScreenSnapshot.text(of: unsplit.screen)
@@ -25,18 +36,65 @@ enum ScreenFuzzInvariants {
         if Array(unsplitText.utf8) != Array(splitText.utf8) {
             return "split snapshot differs:\n\(unsplitText)---\n\(splitText)"
         }
+        guard unsplit.screen.inactiveGrid == split.screen.inactiveGrid else {
+            return "split: the screen not shown differs"
+        }
         return nil
     }
 
-    static func violation(in screen: TerminalScreen, columns: Int, rows: Int) -> String? {
-        guard screen.columns == columns, screen.rows == rows, screen.grid.count == rows else {
-            return "grid is not \(columns)x\(rows)"
+    /// Applies `step`; a byte step is fed in two parts when `splitAt` falls inside it (`0 ..< count`).
+    private static func apply(_ step: ScreenFuzzStep, to emulator: inout TerminalEmulator, splitAt: Int?) {
+        switch step {
+        case let .bytes(bytes):
+            if let splitAt, splitAt >= 0, splitAt < bytes.count {
+                emulator.feed(bytes[..<splitAt])
+                emulator.feed(bytes[splitAt...])
+            } else {
+                emulator.feed(bytes)
+            }
+        case let .resize(columns, rows):
+            emulator.resize(columns: columns, rows: rows)
         }
-        let cursor = screen.cursor
-        guard cursor.row >= 0, cursor.row < rows, cursor.column >= 0, cursor.column < columns else {
-            return "cursor \(cursor) outside the grid"
+    }
+
+    static func violation(in screen: TerminalScreen) -> String? {
+        let columns = screen.columns
+        let rows = screen.rows
+        guard (1 ... TerminalLimits.maxColumns).contains(columns), (1 ... TerminalLimits.maxRows).contains(rows),
+              screen.tabStops.count == columns, screen.dirtyFlags.count == rows
+        else {
+            return "size \(columns)x\(rows) out of range or per-row/column state not resized"
         }
-        for (index, row) in screen.grid.enumerated() {
+        guard contains(screen.cursor, columns: columns, rows: rows) else {
+            return "cursor \(screen.cursor) outside the grid"
+        }
+        for saved in [screen.savedCursor, screen.inactiveSavedCursor].compactMap(\.self)
+            where !contains(saved.position, columns: columns, rows: rows)
+        {
+            return "saved cursor \(saved.position) outside the grid"
+        }
+        guard screen.scrollTop >= 0, screen.scrollBottom < rows,
+              screen.scrollTop < screen.scrollBottom || (rows == 1 && screen.scrollTop == 0 && screen.scrollBottom == 0)
+        else {
+            return "region \(screen.scrollTop)-\(screen.scrollBottom) invalid for \(rows) rows"
+        }
+        for (name, grid) in [("shown", screen.grid), ("not shown", screen.inactiveGrid)] {
+            if let violation = violation(in: grid, columns: columns, rows: rows) {
+                return "\(name) screen: " + violation
+            }
+        }
+        return nil
+    }
+
+    private static func contains(_ position: TerminalCursorPosition, columns: Int, rows: Int) -> Bool {
+        position.row >= 0 && position.row < rows && position.column >= 0 && position.column < columns
+    }
+
+    private static func violation(in grid: ContiguousArray<TerminalRow>, columns: Int, rows: Int) -> String? {
+        guard grid.count == rows else {
+            return "\(grid.count) rows, not \(rows)"
+        }
+        for (index, row) in grid.enumerated() {
             if let violation = violation(in: row, columns: columns) {
                 return "row \(index): " + violation
             }

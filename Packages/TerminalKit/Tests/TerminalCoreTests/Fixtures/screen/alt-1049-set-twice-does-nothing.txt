@@ -1,0 +1,4 @@
+size 5x3 cursor 1,5 visible screen=alternate scrollback=0 region=1-3 modes=DECAWM,DECTCEM charset=B,B,G0
+|  XY |
+|     |
+|     |

@@ -2,7 +2,7 @@ import Foundation
 
 /// C0 controls (TE-SEQ-01) and the index/scroll operations they share with CSI.
 extension TerminalScreen {
-    /// BS, HT, LF/VT/FF, CR and BEL; SO/SI come in round B; every other C0 is ignored.
+    /// BS, HT, LF/VT/FF, CR, BEL, SO and SI; every other C0 is ignored.
     mutating func execute(_ byte: UInt8) {
         switch byte {
         case ScreenByte.bel:
@@ -23,6 +23,10 @@ extension TerminalScreen {
         case ScreenByte.cr:
             isWrapPending = false
             cursor.column = 0
+        case ScreenByte.so:
+            charsets.isG1Active = true
+        case ScreenByte.si:
+            charsets.isG1Active = false
         default:
             break
         }
@@ -40,7 +44,7 @@ extension TerminalScreen {
         return columns - 1
     }
 
-    /// Down one row; at the bottom margin the region scrolls up instead.
+    /// Down one row; at the bottom margin the region scrolls up instead. Below the region it stops at the last row.
     mutating func index() {
         if cursor.row == scrollBottom {
             scrollUp(1)
@@ -49,8 +53,18 @@ extension TerminalScreen {
         }
     }
 
+    /// RI: up one row; at the top margin the region scrolls down instead. Above the region it stops at the first row.
+    mutating func reverseIndex() {
+        if cursor.row == scrollTop {
+            scrollDown(1)
+        } else if cursor.row > 0 {
+            cursor.row -= 1
+        }
+    }
+
     /// Scrolls the region up by `count` lines (clamped to its height): its top rows are lost and blank rows appear
-    /// at its bottom.
+    /// at its bottom. Only a full-screen scroll of the normal screen counts as `scrolledUp`; the alternate screen
+    /// never feeds scrollback (TE-SCR-08).
     mutating func scrollUp(_ count: Int) {
         let height = scrollBottom - scrollTop + 1
         let count = min(count, height)
@@ -59,7 +73,7 @@ extension TerminalScreen {
         }
         grid.removeSubrange(scrollTop ..< scrollTop + count)
         grid.insert(contentsOf: blankRows(count), at: scrollBottom - count + 1)
-        if isFullScreenRegion {
+        if isFullScreenRegion, !isAlternateScreenActive {
             scrolledUpLines += count
             dirtyFlags.removeFirst(count)
             dirtyFlags.append(contentsOf: repeatElement(true, count: count))

@@ -98,10 +98,10 @@ struct ScreenModelTests {
     @Test func unhandledSequencesAreCounted() {
         var emulator = TerminalEmulator(columns: 10, rows: 2)
         emulator.feed(Input.csi("1m"))
-        emulator.feed(FixtureBytes.esc + Input.text("7"))
+        emulator.feed(Input.esc("="))
         emulator.feed(FixtureBytes.osc + Input.text("0;t") + FixtureBytes.bel)
         emulator.feed(FixtureBytes.dcs + Input.text("q") + FixtureBytes.st)
-        emulator.feed(Input.csi("?1049h") + Input.csi("?7;1049h") + Input.csi("1;2;3;4;5T") + Input.csi("5J"))
+        emulator.feed(Input.csi("?1000h") + Input.csi("?7;1000h") + Input.csi("1;2;3;4;5T") + Input.csi("5J"))
         emulator.feed(Input.csi("3K") + Input.csi("2 q") + Input.csi(">c") + Input.csi("h"))
         #expect(emulator.screen.unhandledSequenceCount == 12)
     }

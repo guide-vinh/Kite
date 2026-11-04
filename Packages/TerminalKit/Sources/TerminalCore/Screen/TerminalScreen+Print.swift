@@ -4,8 +4,15 @@ import Foundation
 /// insert mode (TE-SCR-02, -03, -04).
 extension TerminalScreen {
     mutating func printRun(_ scalars: [Unicode.Scalar]) {
-        for scalar in scalars {
-            printScalar(scalar)
+        // SO/SI and designations are not print actions, so the active set is fixed for the whole run.
+        if charsets.isSpecialGraphicsActive {
+            for scalar in scalars {
+                printScalar(DECSpecialGraphics.map(scalar))
+            }
+        } else {
+            for scalar in scalars {
+                printScalar(scalar)
+            }
         }
         lastActionWasPrint = true
     }

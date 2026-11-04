@@ -18,9 +18,28 @@ struct ScreenGoldenTests {
         ScreenFixtureRunner.check(fixture)
     }
 
+    @Test(arguments: RegionFixtures.all)
+    func scrollRegionAndOriginMode(fixture: ScreenFixture) {
+        ScreenFixtureRunner.check(fixture)
+    }
+
+    @Test(arguments: StateFixtures.all)
+    func tabsSaveRestoreAndCharsets(fixture: ScreenFixture) {
+        ScreenFixtureRunner.check(fixture)
+    }
+
+    @Test(arguments: ScreenSwitchFixtures.all)
+    func alternateScreenAndResets(fixture: ScreenFixture) {
+        ScreenFixtureRunner.check(fixture)
+    }
+
     /// Every fixture name is a distinct golden file.
     @Test func fixtureNamesAreUnique() {
-        let names = (PrintFixtures.all + CursorFixtures.all + EditFixtures.all).map(\.name)
+        let lists = [
+            PrintFixtures.all, CursorFixtures.all, EditFixtures.all, RegionFixtures.all, StateFixtures.all,
+            ScreenSwitchFixtures.all,
+        ]
+        let names = lists.joined().map(\.name)
         #expect(Set(names).count == names.count)
     }
 }

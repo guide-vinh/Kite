@@ -1,0 +1,2 @@
+size 8x1 cursor 1,2 visible screen=normal scrollback=0 region=1-1 modes=DECAWM,DECTCEM charset=B,0,G0
+|q       |

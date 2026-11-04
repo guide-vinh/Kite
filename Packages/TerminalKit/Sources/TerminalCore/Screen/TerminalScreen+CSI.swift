@@ -1,15 +1,21 @@
 import Foundation
 
-/// CSI dispatch (TE-SEQ-08, -10, -13, -14 for round A). Anything not implemented here counts as unhandled.
+/// CSI dispatch (TE-SEQ-03, -04, -08, -10 … -14). Anything not implemented here counts as unhandled.
 extension TerminalScreen {
     mutating func dispatchCSI(_ sequence: CSISequence) {
+        if sequence.privateMarker == nil, sequence.final == ScreenByte.decstrFinal,
+           sequence.intermediates == [ScreenByte.decstrIntermediate]
+        {
+            softReset()
+            return
+        }
         guard sequence.intermediates.isEmpty else {
             unhandledSequenceCount += 1
             return
         }
         let handled = switch sequence.privateMarker {
         case nil:
-            applyCursorCSI(sequence) ?? applyEditCSI(sequence) ?? false
+            applyCursorCSI(sequence) ?? applyEditCSI(sequence) ?? applyStateCSI(sequence) ?? false
         case ScreenByte.decPrivateMarker:
             applyDECPrivateCSI(sequence)
         default:
@@ -20,7 +26,8 @@ extension TerminalScreen {
         }
     }
 
-    /// Cursor movement; `nil` when the final byte is not a cursor movement.
+    /// Cursor movement and CHT/CBT; `nil` when the final byte is none of them. CUP, HVP, VPA and VPR address rows
+    /// from the origin (DECOM).
     private mutating func applyCursorCSI(_ sequence: CSISequence) -> Bool? {
         let count = sequence.count(at: 0)
         switch sequence.final {
@@ -35,15 +42,17 @@ extension TerminalScreen {
             moveUp(count)
             cursor.column = 0
         case ScreenByte.cha, ScreenByte.hpa: moveTo(row: cursor.row, column: count - 1)
-        case ScreenByte.vpa: moveTo(row: count - 1, column: cursor.column)
-        case ScreenByte.vpr: moveTo(row: cursor.row + count, column: cursor.column)
-        case ScreenByte.cup, ScreenByte.hvp: moveTo(row: count - 1, column: sequence.count(at: 1) - 1)
+        case ScreenByte.vpa: moveTo(originRow: count - 1, column: cursor.column)
+        case ScreenByte.vpr: moveTo(originRow: cursor.row - originTop + count, column: cursor.column)
+        case ScreenByte.cup, ScreenByte.hvp: moveTo(originRow: count - 1, column: sequence.count(at: 1) - 1)
+        case ScreenByte.cht: forwardTab(count)
+        case ScreenByte.cbt: backwardTab(count)
         default: return nil
         }
         return true
     }
 
-    /// Erase, insert, delete, scroll, REP and ANSI modes; `nil` when the final byte is none of them.
+    /// Erase, insert, delete, scroll and REP; `nil` when the final byte is none of them.
     private mutating func applyEditCSI(_ sequence: CSISequence) -> Bool? {
         let count = sequence.count(at: 0)
         switch sequence.final {
@@ -62,6 +71,19 @@ extension TerminalScreen {
             }
             scrollDown(count)
         case ScreenByte.rep: repeatLastCharacter(count)
+        default: return nil
+        }
+        return true
+    }
+
+    /// DECSTBM, SCOSC/SCORC (no parameters only: `CSI 1 u` is not SCORC), TBC and ANSI modes; `nil` when the final
+    /// byte is none of them.
+    private mutating func applyStateCSI(_ sequence: CSISequence) -> Bool? {
+        switch sequence.final {
+        case ScreenByte.decstbm: setScrollRegion(sequence)
+        case ScreenByte.scosc where sequence.parameters.isEmpty: saveCursor()
+        case ScreenByte.scorc where sequence.parameters.isEmpty: restoreCursor()
+        case ScreenByte.tbc: return clearTabStops(sequence.selector)
         case ScreenByte.setMode: return setANSIModes(sequence, to: true)
         case ScreenByte.resetMode: return setANSIModes(sequence, to: false)
         default: return nil
@@ -90,37 +112,5 @@ extension TerminalScreen {
         for _ in 0 ..< min(count, rows * columns) {
             printGraphic(scalar, width: width)
         }
-    }
-
-    // MARK: Modes
-
-    /// SM/RM: IRM (4) and LNM (20). Returns false when any parameter names another mode.
-    private mutating func setANSIModes(_ sequence: CSISequence, to isSet: Bool) -> Bool {
-        var allHandled = !sequence.parameters.isEmpty
-        for parameter in sequence.parameters {
-            switch parameter.value {
-            case ScreenByte.insertMode: modes.insert = isSet
-            case ScreenByte.lineFeedNewLineMode: modes.lineFeedNewLine = isSet
-            default: allHandled = false
-            }
-        }
-        return allHandled
-    }
-
-    /// DECSET/DECRST: DECAWM (7) and DECTCEM (25). Returns false when any parameter names another mode.
-    private mutating func setDECModes(_ sequence: CSISequence, to isSet: Bool) -> Bool {
-        var allHandled = !sequence.parameters.isEmpty
-        for parameter in sequence.parameters {
-            switch parameter.value {
-            case ScreenByte.autowrapMode:
-                modes.autowrap = isSet
-                isWrapPending = false
-            case ScreenByte.cursorVisibleMode:
-                modes.cursorVisible = isSet
-            default:
-                allHandled = false
-            }
-        }
-        return allHandled
     }
 }
