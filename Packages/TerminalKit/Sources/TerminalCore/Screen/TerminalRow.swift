@@ -1,0 +1,67 @@
+import Foundation
+
+/// One row of the screen grid: its cells, a cluster table for cells holding more than one scalar (base + marks or a
+/// ZWJ sequence), and the soft-wrap mark (ADR 0031 D4).
+///
+/// The cluster table never holds more entries than the row has columns: when it is full, it is compacted to the
+/// clusters cells still use before a new one is added. Each cluster holds at most `TerminalLimits.maxScalarsPerCell`
+/// scalars.
+public struct TerminalRow: Sendable {
+    public internal(set) var cells: ContiguousArray<TerminalCell>
+    /// Scalars of cluster cells, indexed by `TerminalCell.clusterIndex`. Entries no cell uses any more are left in
+    /// place until the next compaction.
+    var clusters: [[Unicode.Scalar]] = []
+    /// True when the text continues on the next row because autowrap moved the cursor there.
+    public internal(set) var isSoftWrapped = false
+
+    /// A blank row of `columns` cells.
+    init(columns: Int) {
+        cells = ContiguousArray(repeating: .blank, count: columns)
+    }
+
+    /// The number of cells.
+    public var columns: Int {
+        cells.count
+    }
+
+    /// The scalars of `cell`, a cell of this row: its cluster, or its single scalar.
+    public func characters(of cell: TerminalCell) -> [Unicode.Scalar] {
+        if let index = cell.clusterIndex, index < clusters.count {
+            return clusters[index]
+        }
+        if let scalar = cell.scalar {
+            return [scalar]
+        }
+        return [TerminalCell.blankScalar]
+    }
+
+    /// The scalars of the cell at `column`.
+    public func characters(at column: Int) -> [Unicode.Scalar] {
+        characters(of: cells[column])
+    }
+
+    /// The text of `cell`, a cell of this row (a wide tail gives its blank).
+    public func text(of cell: TerminalCell) -> String {
+        var text = ""
+        text.unicodeScalars.append(contentsOf: characters(of: cell))
+        return text
+    }
+}
+
+extension TerminalRow: Equatable {
+    /// Rows are equal when they show the same thing: the same soft-wrap mark and, per cell, the same width, style,
+    /// link and scalars. Where a cluster lives in the table, and unused table entries, do not matter.
+    public static func == (lhs: TerminalRow, rhs: TerminalRow) -> Bool {
+        guard lhs.isSoftWrapped == rhs.isSoftWrapped, lhs.cells.count == rhs.cells.count else {
+            return false
+        }
+        for (left, right) in zip(lhs.cells, rhs.cells) {
+            guard left.width == right.width, left.styleID == right.styleID, left.linkID == right.linkID,
+                  lhs.characters(of: left) == rhs.characters(of: right)
+            else {
+                return false
+            }
+        }
+        return true
+    }
+}

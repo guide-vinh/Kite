@@ -16,6 +16,10 @@ public enum TerminalLimits {
     public static let maxHyperlinkURIBytes: Int = 2 * bytesPerKiB
     /// Largest DCS payload in bytes, 4 KiB; the rest is ignored to its end (ADR 0031 D3).
     public static let maxDCSPayloadBytes: Int = 4 * bytesPerKiB
+    /// Most columns a screen has; larger sizes are clamped (brief T4, bounds the grid's memory).
+    public static let maxColumns: Int = 1024
+    /// Most rows a screen has; larger sizes are clamped (brief T4, bounds the grid's memory).
+    public static let maxRows: Int = 512
     /// Most Unicode scalars stored in one cell cluster (ADR 0031 D4).
     public static let maxScalarsPerCell: Int = 8
     /// Scrollback memory cap per session in bytes, 64 MiB (ADR 0031 D4, DECISIONS 2026-11-04 Q1).

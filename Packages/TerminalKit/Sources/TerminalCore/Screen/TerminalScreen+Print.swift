@@ -1,0 +1,134 @@
+import Foundation
+
+/// The print path: widths, combining marks and ZWJ clusters, wide characters, autowrap with the pending-wrap flag,
+/// insert mode (TE-SCR-02, -03, -04).
+extension TerminalScreen {
+    mutating func printRun(_ scalars: [Unicode.Scalar]) {
+        for scalar in scalars {
+            printScalar(scalar)
+        }
+        lastActionWasPrint = true
+    }
+
+    private mutating func printScalar(_ scalar: Unicode.Scalar) {
+        if !joinsNextScalar, UnicodeWidth.isPrintableASCII(scalar.value) {
+            // Fast path: printable ASCII is one column wide and never a joiner.
+            printGraphic(scalar, width: UnicodeWidth.narrow)
+            return
+        }
+        let isJoiner = scalar == ScreenByte.zeroWidthJoiner
+        if joinsNextScalar {
+            // The scalar after a ZWJ joins that cluster, whatever its width.
+            joinsNextScalar = isJoiner
+            joinPrevious(scalar)
+            return
+        }
+        let width = UnicodeWidth.width(of: scalar)
+        if width == UnicodeWidth.zero, let column = joinColumn() {
+            grid[cursor.row].join(scalar, at: column)
+            markDirty(cursor.row)
+        } else {
+            // A width-0 scalar with no previous cell takes a cell of its own, one column wide (ADR 0031 D4).
+            printGraphic(scalar, width: max(width, UnicodeWidth.narrow))
+        }
+        joinsNextScalar = isJoiner
+    }
+
+    /// Joins `scalar` to the previous cell, or prints it in a cell of its own when there is none.
+    private mutating func joinPrevious(_ scalar: Unicode.Scalar) {
+        if let column = joinColumn() {
+            grid[cursor.row].join(scalar, at: column)
+            markDirty(cursor.row)
+        } else {
+            printGraphic(scalar, width: UnicodeWidth.narrow)
+        }
+    }
+
+    /// The cell a width-0 scalar joins: the cell of the last graphic character of this print sequence; else the
+    /// cell left of the cursor, or the cursor cell when a wrap is pending; a wide tail resolves to its head. `nil`
+    /// at column 1 without a pending wrap.
+    private func joinColumn() -> Int? {
+        if let column = lastGraphicColumn {
+            return column
+        }
+        var column = cursor.column
+        if !isWrapPending {
+            guard column > 0 else {
+                return nil
+            }
+            column -= 1
+        }
+        if column > 0, grid[cursor.row].cells[column].width == .wideTail {
+            column -= 1
+        }
+        return column
+    }
+
+    /// Prints a graphic character of width 1 or 2 at the cursor and advances it.
+    mutating func printGraphic(_ scalar: Unicode.Scalar, width: Int) {
+        lastPrintedScalar = scalar
+        if width == UnicodeWidth.wide {
+            printWide(scalar)
+        } else {
+            printNarrow(scalar)
+        }
+    }
+
+    private mutating func printNarrow(_ scalar: Unicode.Scalar) {
+        if isWrapPending {
+            wrapToNextRow()
+        }
+        if modes.insert {
+            grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.narrow)
+        }
+        grid[cursor.row].writeNarrow(scalar, at: cursor.column)
+        markDirty(cursor.row)
+        lastGraphicColumn = cursor.column
+        advance(by: UnicodeWidth.narrow)
+    }
+
+    /// A wide character that does not fit (1-column screen, or the last column with DECAWM off) is dropped and the
+    /// cursor stays; at the last column with DECAWM on it wraps first, leaving the last cell as it was.
+    private mutating func printWide(_ scalar: Unicode.Scalar) {
+        guard columns >= UnicodeWidth.wide else {
+            return
+        }
+        if isWrapPending {
+            wrapToNextRow()
+        }
+        if cursor.column + UnicodeWidth.wide > columns {
+            guard modes.autowrap else {
+                return
+            }
+            wrapToNextRow()
+        }
+        if modes.insert {
+            grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.wide)
+        }
+        grid[cursor.row].writeWide(scalar, at: cursor.column)
+        markDirty(cursor.row)
+        lastGraphicColumn = cursor.column
+        advance(by: UnicodeWidth.wide)
+    }
+
+    /// Moves the cursor right past a character of `width`; at the end of the row it stays on the last column and,
+    /// with DECAWM on, sets the pending-wrap flag.
+    private mutating func advance(by width: Int) {
+        let next = cursor.column + width
+        if next < columns {
+            cursor.column = next
+        } else {
+            cursor.column = columns - 1
+            isWrapPending = modes.autowrap
+        }
+    }
+
+    /// Autowrap: marks the row soft-wrapped, then CR + index (scrolling at the bottom margin).
+    private mutating func wrapToNextRow() {
+        grid[cursor.row].isSoftWrapped = true
+        markDirty(cursor.row)
+        isWrapPending = false
+        cursor.column = 0
+        index()
+    }
+}

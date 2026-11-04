@@ -1,0 +1,87 @@
+import Foundation
+
+/// C0 controls (TE-SEQ-01) and the index/scroll operations they share with CSI.
+extension TerminalScreen {
+    /// BS, HT, LF/VT/FF, CR and BEL; SO/SI come in round B; every other C0 is ignored.
+    mutating func execute(_ byte: UInt8) {
+        switch byte {
+        case ScreenByte.bel:
+            bellCount += 1
+        case ScreenByte.bs:
+            // From a pending wrap the cursor is on the last column, so this lands on columns − 1 (xterm).
+            isWrapPending = false
+            cursor.column = max(cursor.column - 1, 0)
+        case ScreenByte.ht:
+            isWrapPending = false
+            cursor.column = nextTabStop(after: cursor.column)
+        case ScreenByte.lf, ScreenByte.vt, ScreenByte.ff:
+            isWrapPending = false
+            index()
+            if modes.lineFeedNewLine {
+                cursor.column = 0
+            }
+        case ScreenByte.cr:
+            isWrapPending = false
+            cursor.column = 0
+        default:
+            break
+        }
+    }
+
+    /// The next tab stop right of `column`, or the last column when there is none.
+    func nextTabStop(after column: Int) -> Int {
+        var next = column + 1
+        while next < columns {
+            if tabStops[next] {
+                return next
+            }
+            next += 1
+        }
+        return columns - 1
+    }
+
+    /// Down one row; at the bottom margin the region scrolls up instead.
+    mutating func index() {
+        if cursor.row == scrollBottom {
+            scrollUp(1)
+        } else if cursor.row < rows - 1 {
+            cursor.row += 1
+        }
+    }
+
+    /// Scrolls the region up by `count` lines (clamped to its height): its top rows are lost and blank rows appear
+    /// at its bottom.
+    mutating func scrollUp(_ count: Int) {
+        let height = scrollBottom - scrollTop + 1
+        let count = min(count, height)
+        guard count > 0 else {
+            return
+        }
+        grid.removeSubrange(scrollTop ..< scrollTop + count)
+        grid.insert(contentsOf: blankRows(count), at: scrollBottom - count + 1)
+        if isFullScreenRegion {
+            scrolledUpLines += count
+            dirtyFlags.removeFirst(count)
+            dirtyFlags.append(contentsOf: repeatElement(true, count: count))
+        } else {
+            markDirty(scrollTop ... scrollBottom)
+        }
+    }
+
+    /// Scrolls the region down by `count` lines (clamped to its height): its bottom rows are lost and blank rows
+    /// appear at its top.
+    mutating func scrollDown(_ count: Int) {
+        let height = scrollBottom - scrollTop + 1
+        let count = min(count, height)
+        guard count > 0 else {
+            return
+        }
+        grid.removeSubrange(scrollBottom - count + 1 ... scrollBottom)
+        grid.insert(contentsOf: blankRows(count), at: scrollTop)
+        markDirty(scrollTop ... scrollBottom)
+    }
+
+    func blankRows(_ count: Int) -> ContiguousArray<TerminalRow> {
+        ContiguousArray(repeating: TerminalRow(columns: columns), count: count)
+    }
+}
