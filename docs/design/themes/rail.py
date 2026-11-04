@@ -1,5 +1,5 @@
 """Project rail tokens (docs/design/project-rail/spec.md §1, brief 28): RailBackground, RailHover, RailActive, RailDirty,
-ClaudeBadge per theme, and the seven avatar fills (theme-independent). Imported by themes.py.
+ClaudeBadge and the seven avatar fills, per theme. Imported by themes.py.
 
 Rule (documented in docs/slp/reports/28-project-rail-a.md):
 - Kite Sky seeds are the spec values. Every other theme's seeds keep Kite Sky's *lightness step* from the effective
@@ -9,6 +9,9 @@ Rule (documented in docs/slp/reports/28-project-rail-a.md):
 - Then lightness only (hue and saturation kept): the two badges move away from the plates until each reaches the
   non-text target on every plate seed; the plates move away from the glyphs on them (lighter in light, darker in dark)
   until SecondaryLabel reaches the text target and the accent bar, RunningIndicator and both badges reach 3:1.
+- Avatar fills: the spec values (one value in light and dark) in every theme whose text target is 4.5. A theme with a
+  stricter text target (High Contrast, 7:1) darkens each fill, lightness only (hue and saturation kept), until white
+  initials reach that target; again one value for light and dark (brief 28 fix round 2, F2).
 """
 from wcag import cr, lum
 from surfaces import hls, from_hls, STEP, TEXT_MARGIN
@@ -25,7 +28,7 @@ KITE_SKY_SPEC = {
 }
 # Kite Sky's effective sidebar the spec steps are measured from (themes.json `_sidebarEffective`).
 KITE_SKY_SIDEBAR = {'light': '#EEF1F5', 'dark': '#20252B'}
-# The avatar fills: the same in light and dark and in every theme (white initials >= 4.5:1 on each).
+# The avatar fills of the spec: the same in light and dark (white initials >= 4.5:1 on each); see `avatars`.
 AVATARS = {
     'RailAvatarSky': '#1872CC', 'RailAvatarFern': '#1F7A4B', 'RailAvatarPaper': '#A8521F',
     'RailAvatarDusk': '#B0386A', 'RailAvatarViolet': '#6B4FBB', 'RailAvatarTeal': '#0F7280',
@@ -52,6 +55,14 @@ def seeds(th, m, t, sidebar):
     return out
 
 
+def avatars(th):
+    """The avatar fills of theme `th`: the spec values, darkened for a text target above 4.5 (same in both modes)."""
+    target = th.get('text', 4.5)
+    if target <= 4.5:
+        return dict(AVATARS)
+    return {k: move(v, lambda c: cr(WHITE, c) >= target + TEXT_MARGIN, False) for k, v in AVATARS.items()}
+
+
 def move(color, ok, lighter):
     h, l, s = hls(color)
     for _ in range(1000):
@@ -72,6 +83,7 @@ def solve_rail(th, m, t, sidebar_of):
     for p in PLATES:  # Away from the glyphs: lighter in light, darker in dark.
         ok = lambda c: cr(t['SecondaryLabel'], c) >= txt and min(cr(g, c) for g in glyphs) >= nt
         r[p] = move(r[p], ok, not dark)
+    r.update(avatars(th))
     t.update(r)
 
 
@@ -84,8 +96,8 @@ def rail_pairs(t, txt, p):
         p('nontext', f'Running dot on {plate}', NON_TEXT, t['_shared']['RunningIndicator'], [bg])
         for b in BADGES:
             p('nontext', f'{b} on {plate}', NON_TEXT, t[b], [bg])
-    for name, fill in AVATARS.items():
-        p('avatar', f'White initials on {name}', 4.5, WHITE, [fill])
+    for name in AVATARS:
+        p('avatar', f'White initials on {name}', txt, WHITE, [t[name]])
 
 
 def structure_fails(t, m):

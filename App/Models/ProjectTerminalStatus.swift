@@ -3,11 +3,11 @@ import CoreKit
 /// What a project's terminals run, for its rail tile: any foreground job other than the idle shell, and whether one of
 /// them is Claude Code.
 ///
-/// Claude is detected by the foreground process's executable name (`proc_pidpath`'s last component) being `claude`,
-/// ignoring case. `proc_pidpath` returns the resolved executable path, so only an executable whose file name is itself
-/// `claude` is detected, e.g. the Homebrew cask (`…/Caskroom/claude-code/<version>/claude`). Not detected: the native
-/// installer (its `~/.local/bin/claude` symlink resolves to a file named after its version) and an npm install (it
-/// runs as `node`); both show only as "terminal running".
+/// Claude is detected when a foreground process's executable name is `claude` (ignoring case), or when TerminalKit
+/// flags the activity (`includesClaude`: a component of the resolved executable path, `proc_pidpath`, is `claude`).
+/// Detected: the Homebrew cask (`…/Caskroom/claude-code/<version>/claude`) and the native installer (its
+/// `~/.local/bin/claude` link resolves to `~/.local/share/claude/versions/<version>`). Not detected: an npm install (it
+/// runs as `node …/claude-code/cli.js`; Kite does not read process arguments); it shows only as "terminal running".
 struct ProjectTerminalStatus: Sendable, Equatable {
     /// The executable name of the Claude Code CLI.
     static let claudeProcessName = "claude"
@@ -24,16 +24,20 @@ struct ProjectTerminalStatus: Sendable, Equatable {
 
     /// The status of a project whose terminal sessions report `activities` (one per running session).
     init(activities: [TerminalForegroundActivity]) {
-        var names: [String] = []
         var running = false
+        var isClaude = false
         for activity in activities {
-            if case let .running(processNames) = activity {
+            if case let .running(processNames, includesClaude) = activity {
                 running = true
-                names += processNames
+                isClaude = isClaude || includesClaude || processNames.contains(where: Self.isClaudeName)
             }
         }
         isTerminalRunning = running
-        let isClaude = names.contains { $0.caseInsensitiveCompare(Self.claudeProcessName) == .orderedSame }
         claude = isClaude ? .running : .none
+    }
+
+    /// Whether `name` is the CLI's executable name, ignoring case.
+    private static func isClaudeName(_ name: String) -> Bool {
+        name.caseInsensitiveCompare(claudeProcessName) == .orderedSame
     }
 }

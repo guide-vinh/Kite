@@ -1,7 +1,8 @@
 import Foundation
 
 /// The fill of a project's rail avatar: one of seven fixed colours, chosen from the project's canonical path so it is
-/// the same on every launch (project rail spec §1). The same fill in light and dark mode and in every theme.
+/// the same on every launch (project rail spec §1). The same fill in light and dark mode; High Contrast draws a darker
+/// shade of the same hue (white initials 7:1).
 enum ProjectAvatarColor: Int, CaseIterable, Sendable, Equatable {
     case sky
     case fern

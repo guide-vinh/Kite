@@ -28,7 +28,6 @@ SHARED = {
    StatusConflictedBadge='#D0302A', StatusConflictedText='#FFFFFF', StatusBadgeOnSelection='#000000@0.20',
    ErrorBannerBackground='#FF453A@0.16', NoticeBackground='#FFD60A@0.12', RunningIndicator='#30D158'),
 }
-for _m in SHARED: SHARED[_m].update(rail.AVATARS)  # avatar fills: one value in every theme and mode
 SLOTS = ['black','red','green','yellow','blue','magenta','cyan','white']
 ANSI_NAMES = SLOTS + ['bright'+s.capitalize() for s in SLOTS]
 # ANSI (hue, sat) defaults from round 4 (r4tools/ansi.py); themes shift black/white hue and a few accents.

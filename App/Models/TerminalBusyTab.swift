@@ -8,13 +8,23 @@ struct TerminalBusyTab: Sendable, Equatable {
     let title: String
     /// The foreground processes' names (unique, in pid order); empty when none could be read.
     let processNames: [String]
+    /// Whether one of them is the Claude Code CLI by its executable path (`TerminalForegroundActivity.running`); read
+    /// by the project rail only, not shown in the question.
+    let includesClaude: Bool
     /// The project of the tab's window; set only for the quit question, which lists every window's tabs.
     var projectName: String?
 
-    init(tabID: UUID, title: String, processNames: [String], projectName: String? = nil) {
+    init(
+        tabID: UUID,
+        title: String,
+        processNames: [String],
+        includesClaude: Bool = false,
+        projectName: String? = nil
+    ) {
         self.tabID = tabID
         self.title = title
         self.processNames = processNames
+        self.includesClaude = includesClaude
         self.projectName = projectName
     }
 

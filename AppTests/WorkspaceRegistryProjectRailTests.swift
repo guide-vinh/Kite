@@ -81,4 +81,17 @@ struct WorkspaceRegistryProjectRailTests {
         #expect(await registry.terminalActivities(for: urls[1]).isEmpty)
         #expect(await registry.terminalActivities(for: URL(filePath: "/nope", directoryHint: .isDirectory)).isEmpty)
     }
+
+    /// The path-based Claude flag (native installer: named by its version) reaches the rail's status.
+    @Test func terminalActivitiesCarryTheClaudeFlag() async throws {
+        let registry = makeRegistry()
+        let workspace = try #require(registry.existingWorkspace(for: urls[0]))
+        await loader.load()
+        await workspace.terminal.activate()
+        let session = try #require(fixture.sessionProvider.sessions.first)
+        session.foregroundActivityResult = .running(processNames: ["2.1.3"], includesClaude: true)
+        let activities = await registry.terminalActivities(for: urls[0])
+        #expect(activities == [.running(processNames: ["2.1.3"], includesClaude: true)])
+        #expect(ProjectTerminalStatus(activities: activities).claude == .running)
+    }
 }

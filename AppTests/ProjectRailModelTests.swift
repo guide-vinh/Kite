@@ -57,6 +57,10 @@ struct ProjectRailModelTests {
         ([.running(processNames: [])], true, .none),
         ([.idle, .running(processNames: ["git", "less"]), .running(processNames: ["CLAUDE"])], true, .running),
         ([.running(processNames: ["claude-code"])], true, .none),
+        // Native installer: named by its version, flagged by TerminalKit from the executable path.
+        ([.running(processNames: ["2.1.3"], includesClaude: true)], true, .running),
+        ([.idle, .running(processNames: ["git"]), .running(processNames: ["2"], includesClaude: true)], true, .running),
+        ([.running(processNames: ["2.1.3"], includesClaude: false)], true, .none),
     ])
     func terminalStatus(activities: [TerminalForegroundActivity], running: Bool, claude: ProjectClaudeActivity) {
         let status = ProjectTerminalStatus(activities: activities)

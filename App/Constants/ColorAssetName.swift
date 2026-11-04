@@ -93,7 +93,8 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     case railDirty = "RailDirty"
     /// The Claude-running disc.
     case claudeBadge = "ClaudeBadge"
-    /// The avatar fills: theme-independent, the same in light and dark.
+    /// The avatar fills: the spec values in every theme, darker in High Contrast (white initials 7:1); one value for
+    /// light and dark.
     case railAvatarSky = "RailAvatarSky"
     case railAvatarFern = "RailAvatarFern"
     case railAvatarPaper = "RailAvatarPaper"
@@ -135,8 +136,6 @@ enum ColorAssetName: String, Sendable, CaseIterable {
         .statusTypeChangedBadge, .statusTypeChangedText, .statusUntrackedBadge, .statusUntrackedText,
         .statusConflictedBadge, .statusConflictedText, .statusBadgeOnSelection,
         .errorBannerBackground, .errorBannerBorder, .noticeBackground, .runningIndicator,
-        .railAvatarSky, .railAvatarFern, .railAvatarPaper, .railAvatarDusk, .railAvatarViolet, .railAvatarTeal,
-        .railAvatarGraphite,
     ]
 
     /// Whether each theme has its own value (`Themes/<namespace>/`) rather than the shared root colorset.

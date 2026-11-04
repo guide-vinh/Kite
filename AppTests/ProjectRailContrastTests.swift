@@ -3,8 +3,10 @@ import AppKit
 import Testing
 
 /// The rail's colours (`docs/design/themes/rail.py` → `make themes`) in every theme, light and dark: text 4.5:1,
-/// badges / accent bar 3:1 on the rail and both plates, white initials 4.5:1 on every avatar. A failure is fixed in
-/// the colours, never by lowering a threshold.
+/// badges / accent bar 3:1 on the rail and both plates, white initials 4.5:1 on every avatar. High Contrast's 7:1 for
+/// the rail text and the avatar initials is asserted with every other text pair in
+/// `UIContrastGuardTests.highContrastTextReachesSevenToOne`. A failure is fixed in the colours, never by lowering a
+/// threshold.
 @MainActor
 struct ProjectRailContrastTests {
     @Test(arguments: ContrastScope.all)
@@ -16,15 +18,12 @@ struct ProjectRailContrastTests {
         }
     }
 
-    /// High Contrast's text target (7:1) for the rail's text on its surfaces. The avatar initials are not held to it:
-    /// the fills are one fixed set in every theme (spec §1: a project keeps its colour), measured at 4.5 above.
-    @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
-    func highContrastRailTextReachesSevenToOne(appearance: NSAppearance.Name) throws {
-        let scope = ContrastScope(theme: .highContrast, appearance: appearance)
-        for pair in ProjectRailContrastPairs.textPairs {
-            let ratio = try pair.ratio(in: scope)
-            #expect(ratio >= WCAGContrast.highContrastText, "\(pair.name) [\(scope)]: \(ratio)")
-        }
+    /// High Contrast's 7:1 list carries the rail's text pairs and every avatar's initials.
+    @Test func highContrastListCoversTheRail() {
+        let names = Set(UIContrastPairs.highContrastTextPairs.map(\.name))
+        let rail = ProjectRailContrastPairs.textPairs + ProjectRailContrastPairs.avatarPairs
+        #expect(rail.count == 3 + ProjectAvatarColor.allCases.count)
+        #expect(rail.allSatisfy { names.contains($0.name) })
     }
 
     /// The hover plate reads as a plate: darker than the rail in light mode, lighter in dark.
@@ -35,13 +34,17 @@ struct ProjectRailContrastTests {
         #expect(scope.isDark ? hover > rail : hover < rail, "\(scope)")
     }
 
-    /// The avatar fills are one set: the same value in light and dark and in every theme.
-    @Test func avatarFillsAreThemeIndependent() throws {
+    /// Each avatar fill is one value in light and dark; every theme but High Contrast draws the same (spec) value, and
+    /// High Contrast draws a different (darker) one.
+    @Test func avatarFillsAreTheSpecValuesOutsideHighContrast() throws {
+        let reference = ContrastScope(theme: .kiteSky, appearance: .aqua)
         for avatar in ProjectAvatarColor.allCases {
-            #expect(!avatar.assetName.isThemed)
-            let reference = try UIContrastBackdrops.asset(avatar.assetName, ContrastScope.all[0])
+            let spec = try UIContrastBackdrops.asset(avatar.assetName, reference)
+            let highContrast = try UIContrastBackdrops.asset(avatar.assetName, reference.with(theme: .highContrast))
+            #expect(highContrast != spec, "\(avatar)")
             for scope in ContrastScope.all {
-                #expect(try UIContrastBackdrops.asset(avatar.assetName, scope) == reference, "\(avatar) \(scope)")
+                let fill = try UIContrastBackdrops.asset(avatar.assetName, scope)
+                #expect(fill == (scope.theme == .highContrast ? highContrast : spec), "\(avatar) \(scope)")
             }
         }
     }

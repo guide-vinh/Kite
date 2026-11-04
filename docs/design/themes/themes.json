@@ -63,14 +63,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#248A3D"
    },
    "EditorSelection": "#1877D2@0.24",
    "SyntaxKeyword": "#9B2393",
@@ -84,6 +77,13 @@
    "RailActive": "#D2DCEB",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#B85A39",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#EEF1F5"
   },
   "lightPairs": [
@@ -964,14 +964,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#30D158"
    },
    "EditorSelection": "#4AA6F0@0.22",
    "SyntaxKeyword": "#FF7AB2",
@@ -985,6 +978,13 @@
    "RailActive": "#29364A",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#20252B"
   },
   "darkPairs": [
@@ -1870,14 +1870,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#248A3D"
    },
    "EditorSelection": "#0A72E0@0.24",
    "SyntaxKeyword": "#9B2393",
@@ -1891,6 +1884,13 @@
    "RailActive": "#D1DDEA",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#B75A39",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#F0EFF2"
   },
   "lightPairs": [
@@ -2771,14 +2771,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#30D158"
    },
    "EditorSelection": "#3D95F5@0.28",
    "SyntaxKeyword": "#FF7DB4",
@@ -2792,6 +2785,13 @@
    "RailActive": "#29394A",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#252526"
   },
   "darkPairs": [
@@ -3677,14 +3677,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#248A3D"
    },
    "EditorSelection": "#C0602A@0.24",
    "SyntaxKeyword": "#9B2393",
@@ -3698,6 +3691,13 @@
    "RailActive": "#E9D7CC",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#BF5E3C",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#F1EDEA"
   },
   "lightPairs": [
@@ -4578,14 +4578,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#30D158"
    },
    "EditorSelection": "#E4895A@0.24",
    "SyntaxKeyword": "#FF7AB2",
@@ -4599,6 +4592,13 @@
    "RailActive": "#473228",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#252322"
   },
   "darkPairs": [
@@ -5484,14 +5484,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#248A3D"
    },
    "EditorSelection": "#258A55@0.24",
    "SyntaxKeyword": "#9B2393",
@@ -5505,6 +5498,13 @@
    "RailActive": "#CEE9DB",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#BE5D3B",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#EDF0EF"
   },
   "lightPairs": [
@@ -6385,14 +6385,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#30D158"
    },
    "EditorSelection": "#4CC38A@0.21",
    "SyntaxKeyword": "#FF7AB2",
@@ -6406,6 +6399,13 @@
    "RailActive": "#264536",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#1F2423"
   },
   "darkPairs": [
@@ -7291,14 +7291,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#248A3D"
    },
    "EditorSelection": "#C8457A@0.24",
    "SyntaxKeyword": "#9B2393",
@@ -7312,6 +7305,13 @@
    "RailActive": "#EAD0DB",
    "RailDirty": "#AB5A00",
    "ClaudeBadge": "#AF5636",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#F2EEF1"
   },
   "lightPairs": [
@@ -8192,14 +8192,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#30D158"
    },
    "EditorSelection": "#F07AA8@0.26",
    "SyntaxKeyword": "#FF7AB2",
@@ -8213,6 +8206,13 @@
    "RailActive": "#472734",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#1872CC",
+   "RailAvatarFern": "#1F7A4B",
+   "RailAvatarPaper": "#A8521F",
+   "RailAvatarDusk": "#B0386A",
+   "RailAvatarViolet": "#6B4FBB",
+   "RailAvatarTeal": "#0F7280",
+   "RailAvatarGraphite": "#5A5F6B",
    "_sidebarEffective": "#242125"
   },
   "darkPairs": [
@@ -9098,14 +9098,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#248A3D"
    },
    "EditorSelection": "#0047CC@0.22",
    "SyntaxKeyword": "#701A6A",
@@ -9119,6 +9112,13 @@
    "RailActive": "#D8E0EE",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#BF5E3C",
+   "RailAvatarSky": "#13599F",
+   "RailAvatarFern": "#1A653E",
+   "RailAvatarPaper": "#8C451A",
+   "RailAvatarDusk": "#9A315D",
+   "RailAvatarViolet": "#6144B1",
+   "RailAvatarTeal": "#0D616D",
+   "RailAvatarGraphite": "#535863",
    "_sidebarEffective": "#F5F5F7"
   },
   "lightPairs": [
@@ -9839,44 +9839,44 @@
    [
     "avatar",
     "White initials on RailAvatarSky",
-    4.5,
-    4.86
+    7.0,
+    7.1
    ],
    [
     "avatar",
     "White initials on RailAvatarFern",
-    4.5,
-    5.32
+    7.0,
+    7.06
    ],
    [
     "avatar",
     "White initials on RailAvatarPaper",
-    4.5,
-    5.4
+    7.0,
+    7.04
    ],
    [
     "avatar",
     "White initials on RailAvatarDusk",
-    4.5,
-    5.8
+    7.0,
+    7.07
    ],
    [
     "avatar",
     "White initials on RailAvatarViolet",
-    4.5,
-    6.07
+    7.0,
+    7.07
    ],
    [
     "avatar",
     "White initials on RailAvatarTeal",
-    4.5,
-    5.62
+    7.0,
+    7.12
    ],
    [
     "avatar",
     "White initials on RailAvatarGraphite",
-    4.5,
-    6.39
+    7.0,
+    7.13
    ]
   ],
   "lightMin": {
@@ -9925,8 +9925,8 @@
     1.09
    ],
    "avatar": [
-    "White initials on RailAvatarSky",
-    4.86
+    "White initials on RailAvatarPaper",
+    7.04
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",
@@ -9993,14 +9993,7 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158",
-    "RailAvatarSky": "#1872CC",
-    "RailAvatarFern": "#1F7A4B",
-    "RailAvatarPaper": "#A8521F",
-    "RailAvatarDusk": "#B0386A",
-    "RailAvatarViolet": "#6B4FBB",
-    "RailAvatarTeal": "#0F7280",
-    "RailAvatarGraphite": "#5A5F6B"
+    "RunningIndicator": "#30D158"
    },
    "EditorSelection": "#5CB0FF@0.25",
    "SyntaxKeyword": "#FF96C3",
@@ -10014,6 +10007,13 @@
    "RailActive": "#212F3C",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
+   "RailAvatarSky": "#13599F",
+   "RailAvatarFern": "#1A653E",
+   "RailAvatarPaper": "#8C451A",
+   "RailAvatarDusk": "#9A315D",
+   "RailAvatarViolet": "#6144B1",
+   "RailAvatarTeal": "#0D616D",
+   "RailAvatarGraphite": "#535863",
    "_sidebarEffective": "#1A1A1B"
   },
   "darkPairs": [
@@ -10734,44 +10734,44 @@
    [
     "avatar",
     "White initials on RailAvatarSky",
-    4.5,
-    4.86
+    7.0,
+    7.1
    ],
    [
     "avatar",
     "White initials on RailAvatarFern",
-    4.5,
-    5.32
+    7.0,
+    7.06
    ],
    [
     "avatar",
     "White initials on RailAvatarPaper",
-    4.5,
-    5.4
+    7.0,
+    7.04
    ],
    [
     "avatar",
     "White initials on RailAvatarDusk",
-    4.5,
-    5.8
+    7.0,
+    7.07
    ],
    [
     "avatar",
     "White initials on RailAvatarViolet",
-    4.5,
-    6.07
+    7.0,
+    7.07
    ],
    [
     "avatar",
     "White initials on RailAvatarTeal",
-    4.5,
-    5.62
+    7.0,
+    7.12
    ],
    [
     "avatar",
     "White initials on RailAvatarGraphite",
-    4.5,
-    6.39
+    7.0,
+    7.13
    ]
   ],
   "darkMin": {
@@ -10820,8 +10820,8 @@
     1.07
    ],
    "avatar": [
-    "White initials on RailAvatarSky",
-    4.86
+    "White initials on RailAvatarPaper",
+    7.04
    ],
    "hue": [
     "max hue distance to SidebarTint (comment: A under a near-neutral tint)",

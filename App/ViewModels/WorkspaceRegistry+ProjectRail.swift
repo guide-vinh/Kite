@@ -13,6 +13,8 @@ extension WorkspaceRegistry: ProjectRailSource {
         guard let workspace = existingWorkspace(for: url) else {
             return []
         }
-        return await workspace.terminal.busyTabs().map { .running(processNames: $0.processNames) }
+        return await workspace.terminal.busyTabs().map {
+            .running(processNames: $0.processNames, includesClaude: $0.includesClaude)
+        }
     }
 }

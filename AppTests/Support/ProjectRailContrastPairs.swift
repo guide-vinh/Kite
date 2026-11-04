@@ -42,7 +42,8 @@ enum ProjectRailContrastPairs {
         return onPlates + [sparkle]
     }
 
-    /// White initials on each avatar fill (the same fills in every theme and mode).
+    /// White initials on each avatar fill (4.5:1 in every theme; High Contrast's fills are held to 7:1 through
+    /// `UIContrastPairs.highContrastTextPairs`).
     static var avatarPairs: [ContrastPair] {
         ProjectAvatarColor.allCases.map { avatar in
             UIContrastPairs.pair("White initials on the \(avatar) avatar", WCAGContrast.text) {

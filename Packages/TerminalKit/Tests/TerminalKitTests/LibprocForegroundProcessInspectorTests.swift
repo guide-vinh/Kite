@@ -30,7 +30,7 @@ struct LibprocForegroundProcessInspectorTests {
     }
 
     @Test func ownProcessGroupIsNamedUniquely() {
-        let names = LibprocForegroundProcessInspector.processNames(inGroup: getpgrp())
+        let names = LibprocForegroundProcessInspector.processes(inGroup: getpgrp()).names
         #expect(!names.isEmpty)
         #expect(Set(names).count == names.count)
         #expect(names.allSatisfy { !$0.isEmpty && !$0.contains("/") })
@@ -38,6 +38,8 @@ struct LibprocForegroundProcessInspectorTests {
 
     @Test func missingProcessGroupHasNoNames() {
         // Process groups are named after a process id; pid_t's maximum is never in use.
-        #expect(LibprocForegroundProcessInspector.processNames(inGroup: pid_t.max).isEmpty)
+        let processes = LibprocForegroundProcessInspector.processes(inGroup: pid_t.max)
+        #expect(processes.names.isEmpty)
+        #expect(!processes.includesClaude)
     }
 }
