@@ -18,6 +18,7 @@ verified is still listed here. The traceability matrix then marks it *Pending* o
 | 4 | [04-architecture.md](04-architecture.md) | Modules, CoreKit protocols, composition root, sequence diagrams, concurrency, logging, constants |
 | 5 | [05-ui-states.md](05-ui-states.md) | Every screen and state, described by behaviour |
 | 6 | [06-traceability.md](06-traceability.md) | One row per requirement: ID → verification → status, plus known limitations and what is not met |
+| — | [terminal-emulator.md](terminal-emulator.md) | Kite's own terminal emulator (ADR 0031): requirements `TE-*` and test plan; design stage, all Pending |
 
 ## How to read it
 
