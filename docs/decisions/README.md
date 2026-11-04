@@ -62,3 +62,4 @@ Small, local design choices stay in the step's brief, report or review.
 | [0027](0027-search.md) | Search: Quick Open index, git grep vs walk, ⌘P over Print, overlay card, sidebar segment | Accepted (pending Supervisor review) | 2026-10-30 |
 | [0028](0028-adjustable-font-size.md) | Adjustable font size: code font zoom, separate editor size, sidebar text size | Accepted (pending Supervisor review) | 2026-10-30 |
 | [0029](0029-editor-syntax-tokens-and-surface-hierarchy.md) | Editor syntax tokens (decoupled from ANSI) and the direction-A surface hierarchy | Accepted (pending Supervisor review) | 2026-11-02 |
+| [0031](0031-terminal-clipboard-links-titles-hardening.md) | Terminal hardening: no OSC 52 clipboard, ⌘-click http(s) links, sanitized titles (amends 0013) | Accepted (pending Supervisor review) | 2026-11-04 |

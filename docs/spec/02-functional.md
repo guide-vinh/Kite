@@ -1139,11 +1139,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** Kite shall title each tab with the session title. It starts as the shell's name and follows
   OSC 0/2 title changes. A tab without a session shows a default title.
 - **Rationale:** Tabs need to be told apart.
-- **Acceptance:** (1) The initial title is the shell name. (2) An OSC 2 sequence changes it. (3) The tab title
-  follows the session.
+- **Acceptance:** (1) The initial title is the shell name. (2) An OSC 2 sequence changes it, sanitized and capped
+  (NFR-SEC-11). (3) The tab title follows the session.
 - **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`).
 - **Verification hint:** `SwiftTermSessionViewTests.swift::titleStartsAsShellNameAndFollowsOSCTwo`;
-  `TerminalTabsViewModelTests.swift::titleFollowsSessionTitle`.
+  `TerminalTitleSequenceTests.swift` (all); `TerminalTabsViewModelTests.swift::titleFollowsSessionTitle`.
 
 ### FR-TERM-09 · Exit status and Restart
 - **Statement:** When a tab's shell ends, Kite shall keep the tab and show how it ended: "Process exited with code

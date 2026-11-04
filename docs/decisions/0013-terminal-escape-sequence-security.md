@@ -1,5 +1,5 @@
 # 0013 — Terminal security: OSC 52 and title reports
-- **Status:** Accepted
+- **Status:** Accepted. Amended by [0031](0031-terminal-clipboard-links-titles-hardening.md)
 - **Date:** 2026-10-29
 
 ## Context

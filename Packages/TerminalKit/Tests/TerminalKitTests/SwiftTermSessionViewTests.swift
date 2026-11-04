@@ -13,17 +13,13 @@ struct SwiftTermSessionViewTests {
     private static let smallFrame = NSRect(x: 0, y: 0, width: 200, height: 100)
     private static let largeFrame = NSRect(x: 0, y: 0, width: 900, height: 600)
 
-    private func makeSession(
-        policy: ClipboardWritePolicy = .deny,
-        writer: SpyClipboardWriter = SpyClipboardWriter(),
-        fontName: String = TerminalTestSupport.missingFontName
-    ) throws -> SwiftTermSession {
+    private func makeSession(fontName: String = TerminalTestSupport.missingFontName) throws -> SwiftTermSession {
         let configuration = try TerminalTestSupport.isolatedConfiguration(
             directory: FileManager.default.temporaryDirectory,
             shell: TerminalTestSupport.systemShell(),
             fontName: fontName
         )
-        return TerminalTestSupport.makeSession(configuration, policy: policy, writer: writer)
+        return TerminalTestSupport.makeSession(configuration)
     }
 
     private func osc(_ body: String) -> [UInt8] {
@@ -63,26 +59,17 @@ struct SwiftTermSessionViewTests {
         #expect(session.title == "second-title")
     }
 
-    @Test func oscFiftyTwoWriteIsRejectedByDefault() throws {
-        let writer = SpyClipboardWriter()
-        let session = try makeSession(writer: writer)
+    @Test func oscFiftyTwoWriteIsNeverForwarded() throws {
+        let session = try makeSession()
         let spy = SpyTerminalDelegate()
         session.delegateProxy.target = spy
         feed(session, osc("52;c;" + Data("hello".utf8).base64EncodedString()))
-        #expect(writer.writes.isEmpty)
         #expect(spy.clipboardCopyCalls == 0)
         #expect(spy.sentBytes.isEmpty)
     }
 
-    @Test func oscFiftyTwoWriteReachesWriterOnlyWhenAllowed() throws {
-        let writer = SpyClipboardWriter()
-        let session = try makeSession(policy: .allow, writer: writer)
-        feed(session, osc("52;c;" + Data("hello".utf8).base64EncodedString()))
-        #expect(writer.writes == ["hello"])
-    }
-
     @Test func oscFiftyTwoReadSendsNothingBack() throws {
-        let session = try makeSession(policy: .allow)
+        let session = try makeSession()
         let spy = SpyTerminalDelegate()
         session.delegateProxy.target = spy
         feed(session, osc("52;c;?"))

@@ -42,14 +42,14 @@ public final class SwiftTermSession: TerminalSession {
 
     /// - Parameters:
     ///   - locale: used to derive `LANG` when the captured environment has none.
-    ///   - clipboardWritePolicy: OSC 52 writes; `.deny` by default. OSC 52 reads are always refused.
+    ///   - linkOpener: opens a link the user ⌘-clicked, once `TerminalLinkPolicy` allows it (`http` / `https` only).
+    ///     OSC 52 clipboard reads and writes are always refused; there is no opt-in.
     ///   - foregroundInspector: reads the pty's foreground process group for `foregroundActivity()`.
     public init(
         configuration: TerminalConfiguration,
         logger: Logger,
         locale: Locale,
-        clipboardWritePolicy: ClipboardWritePolicy = .deny,
-        clipboardWriter: any ClipboardWriting = SystemClipboardWriter(),
+        linkOpener: any TerminalLinkOpening = WorkspaceLinkOpener(),
         foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector()
     ) {
         self.configuration = configuration
@@ -64,12 +64,7 @@ public final class SwiftTermSession: TerminalSession {
             ?? configuration.workingDirectory.lastPathComponent
         let view = Self.makeView(configuration: configuration, logger: logger)
         terminalView = view
-        delegateProxy = TerminalDelegateProxy(
-            target: view,
-            clipboardWritePolicy: clipboardWritePolicy,
-            clipboardWriter: clipboardWriter,
-            logger: logger
-        )
+        delegateProxy = TerminalDelegateProxy(target: view, linkOpener: linkOpener, logger: logger)
         exitRelay = ProcessExitRelay()
         reaper = ChildProcessReaper(gracePeriod: TerminalKitTiming.terminationGracePeriod)
         view.terminalDelegate = delegateProxy
