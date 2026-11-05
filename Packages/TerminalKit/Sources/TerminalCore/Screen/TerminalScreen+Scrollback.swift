@@ -27,7 +27,7 @@ public extension TerminalScreen {
     /// Adds `rows` (top first) to the scrollback; the caps may drop older lines.
     internal mutating func appendToScrollback(_ rows: some Sequence<TerminalRow>) {
         for row in rows {
-            scrollback.append(TerminalScrollbackLine(row: row, styles: styles))
+            scrollback.append(TerminalScrollbackLine(row: row, styles: styles, links: hyperlinks))
             scrollbackLinesAdded += 1
         }
     }

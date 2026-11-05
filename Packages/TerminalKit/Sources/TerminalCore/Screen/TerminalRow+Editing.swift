@@ -2,19 +2,35 @@ import Foundation
 
 /// Cell edits that keep wide characters whole (TE-SCR-02) and the cluster table bounded (TE-SCR-03).
 extension TerminalRow {
-    /// Writes a one-column character with style `styleID` at `column`; a wide character it partly covers is
-    /// blanked (default style).
-    mutating func writeNarrow(_ scalar: Unicode.Scalar, at column: Int, styleID: UInt32) {
+    /// Writes a one-column character with style `styleID` and link `linkID` at `column`; a wide character it partly
+    /// covers is blanked (default style, no link).
+    mutating func writeNarrow(
+        _ scalar: Unicode.Scalar,
+        at column: Int,
+        styleID: UInt32,
+        linkID: UInt16 = TerminalCell.noLinkID
+    ) {
         blankCutPairs(first: column, end: column + 1, blank: .blank)
-        cells[column] = TerminalCell(scalar: scalar, width: .narrow, styleID: styleID)
+        cells[column] = TerminalCell(scalar: scalar, width: .narrow, styleID: styleID, linkID: linkID)
     }
 
-    /// Writes a wide character with style `styleID` at `column` (head) and `column + 1` (tail, same style); wide
-    /// characters they partly cover are blanked (default style). `column + 1` must be inside the row.
-    mutating func writeWide(_ scalar: Unicode.Scalar, at column: Int, styleID: UInt32) {
+    /// Writes a wide character with style `styleID` and link `linkID` at `column` (head) and `column + 1` (tail,
+    /// same style and link); wide characters they partly cover are blanked (default style, no link). `column + 1`
+    /// must be inside the row.
+    mutating func writeWide(
+        _ scalar: Unicode.Scalar,
+        at column: Int,
+        styleID: UInt32,
+        linkID: UInt16 = TerminalCell.noLinkID
+    ) {
         blankCutPairs(first: column, end: column + UnicodeWidth.wide, blank: .blank)
-        cells[column] = TerminalCell(scalar: scalar, width: .wideHead, styleID: styleID)
-        cells[column + 1] = TerminalCell(scalar: TerminalCell.blankScalar, width: .wideTail, styleID: styleID)
+        cells[column] = TerminalCell(scalar: scalar, width: .wideHead, styleID: styleID, linkID: linkID)
+        cells[column + 1] = TerminalCell(
+            scalar: TerminalCell.blankScalar,
+            width: .wideTail,
+            styleID: styleID,
+            linkID: linkID
+        )
     }
 
     /// Adds `scalar` to the characters of the cell at `column`; dropped when the cluster is full.

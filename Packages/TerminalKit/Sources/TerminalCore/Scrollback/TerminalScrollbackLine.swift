@@ -4,7 +4,8 @@ import Foundation
 ///
 /// It keeps the row's cells up to the last one that is not a blank with the default style (trailing default blanks
 /// are trimmed), each cell's characters (clusters kept whole) and width, the soft-wrap mark, and the styles as runs
-/// of `TerminalStyle` values. Columns past `columns` read as default blanks.
+/// of `TerminalStyle` values and the hyperlinks as runs of `TerminalHyperlink` values (`TerminalScrollbackLine+Links`).
+/// Columns past `columns` read as default blanks without a link.
 public struct TerminalScrollbackLine: Sendable, Equatable {
     /// Heap bytes the estimate adds per allocated array buffer (object header, count and capacity words).
     static let arrayBufferOverheadBytes = 32
@@ -16,13 +17,15 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     private var widths: ContiguousArray<TerminalCellWidth> = []
     /// Style runs in column order, the first starting at 0; empty when every stored cell has the default style.
     private var styleRuns: ContiguousArray<TerminalStyleRun> = []
+    /// Link runs in column order, the first starting at the first linked cell; empty when no stored cell has a link.
+    private(set) var linkRuns: ContiguousArray<TerminalLinkRun> = []
     public private(set) var isSoftWrapped = false
 
     /// An empty line.
     public init() {}
 
-    /// The stored form of `row`, its style ids resolved through `styles`.
-    init(row: TerminalRow, styles: TerminalStyleTable) {
+    /// The stored form of `row`, its style ids resolved through `styles` and its link ids through `links`.
+    init(row: TerminalRow, styles: TerminalStyleTable, links: TerminalHyperlinkTable = TerminalHyperlinkTable()) {
         isSoftWrapped = row.isSoftWrapped
         // Unsafe buffer reads: the generic `ContiguousArray` subscript dominates this per-cell loop in debug builds.
         row.cells.withUnsafeBufferPointer { cells in
@@ -30,7 +33,9 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
             while end > 0, cells[end - 1].isDefaultBlank {
                 end -= 1
             }
-            store(UnsafeBufferPointer(rebasing: cells[0 ..< end]), of: row, styles: styles)
+            let kept = UnsafeBufferPointer(rebasing: cells[0 ..< end])
+            store(kept, of: row, styles: styles)
+            linkRuns = Self.linkRuns(of: kept, links: links)
         }
     }
 
@@ -120,7 +125,7 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     /// line holds clusters) and allocator rounding are not counted.
     var byteEstimate: Int {
         Self.lineBytes + Self.bytes(of: scalars) + Self.bytes(of: scalarStarts) + Self.bytes(of: widths)
-            + Self.bytes(of: styleRuns)
+            + Self.bytes(of: styleRuns) + linkBytes
     }
 
     private static let lineBytes = MemoryLayout<TerminalScrollbackLine>.stride

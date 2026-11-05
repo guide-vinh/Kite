@@ -1,0 +1,26 @@
+size 80x24 cursor 24,6 visible screen=alternate scrollback=0 region=1-24 modes=DECAWM,DECTCEM charset=B,B,G0 keys=DECCKM,DECKPAM
+|line 178 of the generated text                                                  |
+|line 179 of the generated text                                                  |
+|line 180 of the generated text                                                  |
+|line 181 of the generated text                                                  |
+|line 182 of the generated text                                                  |
+|line 183 of the generated text                                                  |
+|line 184 of the generated text                                                  |
+|line 185 of the generated text                                                  |
+|line 186 of the generated text                                                  |
+|line 187 of the generated text                                                  |
+|line 188 of the generated text                                                  |
+|line 189 of the generated text                                                  |
+|line 190 of the generated text                                                  |
+|line 191 of the generated text                                                  |
+|line 192 of the generated text                                                  |
+|line 193 of the generated text                                                  |
+|line 194 of the generated text                                                  |
+|line 195 of the generated text                                                  |
+|line 196 of the generated text                                                  |
+|line 197 of the generated text                                                  |
+|line 198 of the generated text                                                  |
+|line 199 of the generated text                                                  |
+|line 200 of the generated text                                                  |
+|(END)                                                                           |
+styles r24: c1-5 inverse
