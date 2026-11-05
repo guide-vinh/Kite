@@ -41,6 +41,8 @@ extension Layout {
 
     /// Height of the tab bar (All / Files / Actions / Settings) under the field.
     static let searchEverywhereTabBarHeight: CGFloat = 30
+    /// Height of one scope chip in that bar (round 3: 22, radius `Layout.Radius.chip`).
+    static let searchEverywhereScopeHeight: CGFloat = 22
     /// Height of a kind's header row in the All tab.
     static let searchEverywhereSectionHeaderHeight: CGFloat = 24
     /// Opacity of a disabled action's row (dimmed; it cannot run).

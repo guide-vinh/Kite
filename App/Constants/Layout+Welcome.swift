@@ -58,6 +58,10 @@ extension Layout {
     static let recentAvatarSize: CGFloat = 28
     /// Space between the name and the path.
     static let recentRowLineGap: CGFloat = 1
+    /// Space between the branch glyph and the branch name, and before the branch (trailing) after the name column.
+    static let recentBranchGap: CGFloat = 4
+    /// The branch line's widest share of the row: a long name is truncated at its tail (Fable: "feature/pro…").
+    static let recentBranchMaxWidth: CGFloat = 110
     /// The menu glyph's hit area (24 × 24 icon button).
     static let welcomeRecentsMenuSize: CGFloat = 24
     /// Size of the warning badge on a missing project's avatar.

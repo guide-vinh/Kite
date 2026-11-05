@@ -14,6 +14,8 @@ final class ProjectPickerViewModel {
     private(set) var error: ProjectOpenError?
     /// App-wide settings errors, shown in the Welcome banner when there is no open failure.
     @ObservationIgnored let settingsErrors: SettingsErrorCenter
+    /// The recents rows' branch lines (round 3); `nil` shows none (tests that do not read git).
+    @ObservationIgnored let recentBranches: RecentBranchesViewModel?
 
     @ObservationIgnored private var recents: RecentProjectsList
     @ObservationIgnored private var didRestore = false
@@ -37,9 +39,11 @@ final class ProjectPickerViewModel {
         logger: Logger,
         restoresOpenProjects: Bool = true,
         settingsErrors: SettingsErrorCenter = SettingsErrorCenter(),
-        version: AppVersion? = nil
+        version: AppVersion? = nil,
+        recentBranches: RecentBranchesViewModel? = nil
     ) {
         self.version = version
+        self.recentBranches = recentBranches
         self.settingsErrors = settingsErrors
         self.store = store
         self.picker = picker

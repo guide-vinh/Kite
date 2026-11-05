@@ -37,12 +37,12 @@ struct SettingsSegmentedTrack<Value: Hashable>: View {
             .padding(.horizontal, Layout.segmentedItemPadding)
             .frame(maxHeight: .infinity)
             .background {
-                if isSelected {
+                if isSelected, let fill = SettingsControlStyle.segmentedChip.fill(on: .band) {
                     chip
-                        .fill(palette.chipFill)
+                        .fill(palette.asset(fill))
                         .overlay { chipEdge(chip) }
                         .shadow(
-                            color: palette.chipShadow,
+                            color: SettingsControlStyle.segmentedChip.castsShadow ? palette.chipShadow : palette.clear,
                             radius: Elevation.chip.layerRadius,
                             y: Elevation.chip.offsetY
                         )
@@ -55,7 +55,7 @@ struct SettingsSegmentedTrack<Value: Hashable>: View {
     }
 
     @ViewBuilder private func chipEdge(_ chip: RoundedRectangle) -> some View {
-        if let edge = ChipState.selected.edge(theme: palette.theme) {
+        if let edge = SettingsControlStyle.segmentedChip.edge(theme: palette.theme) {
             chip.strokeBorder(palette.asset(edge), lineWidth: Layout.chipEdgeWidth)
         }
     }

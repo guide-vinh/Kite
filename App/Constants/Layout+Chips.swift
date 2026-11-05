@@ -55,6 +55,8 @@ extension Layout {
     static let terminalPillInnerGap: CGFloat = 6
     /// Diameter of the running dot in a pill.
     static let terminalPillDotSize: CGFloat = 7
+    /// Point size of the Claude sparkle in a pill (spec §7: 11 pt, `ClaudeBadge`).
+    static let terminalPillClaudeGlyphSize: CGFloat = 11
     /// Point size of the New Tab glyph.
     static let terminalNewTabGlyphSize: CGFloat = 14
 

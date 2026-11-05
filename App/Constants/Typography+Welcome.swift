@@ -30,6 +30,8 @@ extension Typography {
     static let recentName = Font.system(size: TypeRamp.body, weight: .semibold)
     /// A recent project's path (11, middle-truncated).
     static let recentPath = Font.system(size: TypeRamp.secondary)
+    /// A recent project's branch, trailing (10.5, spec §2), with its `arrow.triangle.branch` glyph at the same size.
+    static let recentBranch = Font.system(size: TypeRamp.caption)
     /// A recent project's avatar initials (12 semibold: spec §6, 12 in a 26–28 pt avatar).
     static let recentInitials = Font.system(size: TypeRamp.small, weight: .semibold)
     /// The warning glyph of the badge on a missing project's avatar.

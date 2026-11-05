@@ -97,6 +97,23 @@ struct KiteSessionColorTests {
         #expect(session.gridView.renderer.colors == TerminalRenderColors(theme: theme))
     }
 
+    /// Round 3: the theme's find bar card colours reach the view (and so the bar); a theme without them clears them.
+    @Test func themeCarriesTheFindBarCardColours() throws {
+        let directory = try TerminalTestSupport.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
+        let session = try Self.unthemedSession(in: directory)
+        #expect(session.gridView.findBarColors == nil)
+        let base = try KiteSkyTheme.theme(.light)
+        let themed = TerminalTheme(
+            foreground: base.foreground, background: base.background, cursor: base.cursor,
+            selection: base.selection, ansi: base.ansi, findBar: FindBarCardTests.colors
+        )
+        session.apply(theme: themed)
+        #expect(session.gridView.findBarColors == FindBarCardTests.colors)
+        session.apply(theme: base)
+        #expect(session.gridView.findBarColors == nil)
+    }
+
     /// Without a theme the selection is the system's selected-text background, which differs from the text
     /// background in both the light and the dark appearance, so a selection is visible either way.
     @Test func unthemedSelectionDiffersFromTheBackgroundInBothAppearances() throws {

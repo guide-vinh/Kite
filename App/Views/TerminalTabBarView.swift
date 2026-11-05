@@ -48,6 +48,7 @@ struct TerminalTabBarView: View {
                 TerminalTabButton(
                     tab: tab,
                     isSelected: tab.id == viewModel.selectedTabID,
+                    isClaude: viewModel.isClaudeTab(tab.id),
                     chipNamespace: chipNamespace
                 ) {
                     viewModel.select(id: tab.id)

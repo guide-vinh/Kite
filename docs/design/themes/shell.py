@@ -146,6 +146,10 @@ def shell_pairs(tid, t, m, txt, p, material, tint_opacity):
       [t['CardBackground'], t['TabStripBackground']])
     p('nontext', 'Accent focus ring on Settings group box (CardBackground)', 3, t['AccentColor'],
       [t['CardBackground']])
+    # Round 3: Search Everywhere's selected scope (and the Find option toggles) is AccentText on AccentSoft over the
+    # level-3 popup card (opaque ContentBackground).
+    p('text', 'AccentText on AccentSoft over popup card (ContentBackground)', txt, t['AccentText'],
+      [t['ContentBackground'], t['AccentSoft']])
     for nm, fg, bg in (('SelectionFill vs shell', t['SelectionFill'], shell),
                        ('Editor panel vs shell', t['ContentBackground'], shell),
                        ('Terminal panel vs shell', t['TerminalBackground'], shell),

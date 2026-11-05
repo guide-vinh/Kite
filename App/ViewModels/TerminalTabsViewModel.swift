@@ -21,6 +21,8 @@ final class TerminalTabsViewModel {
     /// The tab whose terminal view (or a descendant) is the window's first responder.
     private(set) var focusedTabID: UUID?
     private(set) var isFallbackNoticeDismissed = false
+    /// The tabs whose foreground job is Claude Code as of the project rail's last probe round (`+Claude`).
+    var claudeTabIDs: Set<UUID> = []
     /// The window's "terminate running processes?" question (tab close, window close, quit).
     let terminationPrompter = TerminalTerminationPrompter()
     /// The shared appearance settings (one instance for every window); the workspace's editors read the code font

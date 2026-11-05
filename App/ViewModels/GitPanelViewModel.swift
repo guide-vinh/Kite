@@ -10,7 +10,17 @@ import os
 @MainActor
 @Observable
 final class GitPanelViewModel {
-    private(set) var state: GitPanelState = .waitingForEnvironment
+    private(set) var state: GitPanelState = .waitingForEnvironment {
+        didSet {
+            let letters = TreeStatusLetters(state: state)
+            if letters != treeStatusLetters {
+                treeStatusLetters = letters
+            }
+        }
+    }
+
+    /// The file tree's status letters, from the same status (round 3; rebuilt only when the status changes).
+    private(set) var treeStatusLetters = TreeStatusLetters.none
 
     /// Called after each refresh whose repository root differs from the previous one (`nil`: not a repository,
     /// or git is unavailable). The workspace forwards it to the file tree for `.gitignore` filtering.

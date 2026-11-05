@@ -18,7 +18,7 @@ struct SidebarView: View {
             case .files:
                 FileTreeView(
                     viewModel: viewModel.tree, selection: selection, actions: viewModel.actions,
-                    focus: viewModel.toolWindows.focus(for: .files)
+                    focus: viewModel.toolWindows.focus(for: .files), statusLetters: viewModel.git.treeStatusLetters
                 ) { url in
                     viewModel.openPermanently(url)
                 }

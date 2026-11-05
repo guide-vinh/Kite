@@ -19,6 +19,8 @@ struct FileTreeView: View {
     let actions: FileTreeActionsViewModel
     /// The Files tool window's focus: its key focuses the list, Esc returns to the editor.
     let focus: ToolWindowFocus
+    /// The trailing status letters of changed files (the Changes list's status; round 3).
+    var statusLetters = TreeStatusLetters.none
     /// A double click on a file row: open it in a permanent editor tab (a single click selects = preview tab).
     let onOpenPermanently: (URL) -> Void
 
@@ -50,7 +52,9 @@ struct FileTreeView: View {
         List(selection: selection) {
             ForEach(viewModel.rows) { row in
                 SidebarListRow(style: selectionStyle(of: row)) {
-                    FileTreeRowView(row: row) {
+                    FileTreeRowView(row: row, status: statusLetters.status(
+                        for: row.node.url, isDirectory: row.node.isDirectory
+                    )) {
                         Task { await viewModel.toggleExpansion(of: row.node) }
                     }
                 }

@@ -1,10 +1,12 @@
 import AppKit
+import CoreKit
 
 /// The terminal's find bar (brief T12 B3, TE-IN-12): a search field, the match label ("3 of 120", "No results",
 /// "… of 10,000+"), previous/next buttons, a case-sensitive toggle and a close button, shown at the top trailing edge
 /// of the grid view. Return finds the next match, ⇧Return the previous one, Escape closes. It holds no find state:
-/// every change goes out through the `on…` closures (the terminal view runs the search). Semantic system colours
-/// only, so it follows light and dark; sizes from `TerminalFindLayout`; strings from `TerminalFindStrings`.
+/// every change goes out through the `on…` closures (the terminal view runs the search). Drawn as the level-3 card in
+/// the app's theme colours when given (`colors`, round 3; `TerminalFindBar+Card`), else in the system's semantic
+/// colours, so it follows light and dark; sizes from `TerminalFindLayout`; strings from `TerminalFindStrings`.
 @MainActor
 final class TerminalFindBar: NSView, NSSearchFieldDelegate {
     let searchField = TerminalFindField()
@@ -19,6 +21,18 @@ final class TerminalFindBar: NSView, NSSearchFieldDelegate {
     var onPrevious: (() -> Void)?
     var onCaseSensitiveChange: ((Bool) -> Void)?
     var onClose: (() -> Void)?
+
+    /// The card's colours (`TerminalTheme.findBar`, from the app's theme); `nil` uses the system's semantic colours.
+    var colors: TerminalFindBarColors? {
+        didSet {
+            applyCardStyle()
+        }
+    }
+
+    /// The card's two shadows (`TerminalFindBar+Card`): shadow-only layers masked to the outside of the card, so they
+    /// never tint the fill that `draw(_:)` paints.
+    let contactShadowLayer = CALayer()
+    let ambientShadowLayer = CALayer()
 
     /// Where the find field's editor sends text-finder actions (the terminal view).
     var finderTarget: NSResponder? {
@@ -42,6 +56,7 @@ final class TerminalFindBar: NSView, NSSearchFieldDelegate {
         caseButton.isBordered = true
         closeButton = makeButton(TerminalFindLayout.closeSymbol, TerminalFindStrings.close, #selector(close))
         configureField()
+        installCard()
         layoutControls()
     }
 
@@ -54,18 +69,18 @@ final class TerminalFindBar: NSView, NSSearchFieldDelegate {
         true
     }
 
+    override func layout() {
+        super.layout()
+        applyCardStyle()
+    }
+
     override func draw(_: NSRect) {
-        let inset = TerminalFindLayout.barBorderWidth / 2
-        let path = NSBezierPath(
-            roundedRect: bounds.insetBy(dx: inset, dy: inset),
-            xRadius: TerminalFindLayout.barCornerRadius,
-            yRadius: TerminalFindLayout.barCornerRadius
-        )
-        NSColor.windowBackgroundColor.setFill()
-        path.fill()
-        NSColor.separatorColor.setStroke()
-        path.lineWidth = TerminalFindLayout.barBorderWidth
-        path.stroke()
+        drawCard()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyCardStyle()
     }
 
     /// Whether the case-sensitive toggle is on.
