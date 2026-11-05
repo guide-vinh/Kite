@@ -54,6 +54,7 @@ extension TerminalGridView {
         {
             self.selection = nil
             redrawAll = true
+            accessibilitySelectionDidChange()
         }
         if !viewport.isAtBottom || !wasAtBottom {
             reloadViewportRows()
@@ -79,6 +80,7 @@ extension TerminalGridView {
         invalidate([bounds])
         refreshLinkHover()
         revealOverlayScroller()
+        accessibilityValueDidChange()
     }
 
     /// Returns to the live screen (input with `scrollsToBottomOnInput`); redraws when the view was scrolled up.
@@ -90,6 +92,7 @@ extension TerminalGridView {
         invalidate([bounds])
         refreshLinkHover()
         revealOverlayScroller()
+        accessibilityValueDidChange()
     }
 
     /// Reads the rows of a scrolled-up view from a fresh snapshot (whose numbers the viewport takes first, so the

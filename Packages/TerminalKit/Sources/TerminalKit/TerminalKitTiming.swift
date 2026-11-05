@@ -12,4 +12,9 @@ enum TerminalKitTiming {
     /// Longest time the view holds frames while a program has synchronized output (mode 2026) set; then it publishes
     /// anyway (spec TE-SEQ-19 / TE-REN-06: at most 150 ms).
     static let synchronizedOutputTimeout: Duration = .milliseconds(150)
+    /// Shortest time between two accessibility notifications of one kind from a terminal view (`valueChanged`,
+    /// `selectedTextChanged`, an output announcement; ADR 0031 D8): the first change posts at once, later ones within
+    /// the interval are folded into one trailing post. Also how long after typed input a change on the cursor line
+    /// counts as the echo of that typing (not announced).
+    static let accessibilityNotifyInterval: Duration = .milliseconds(500)
 }

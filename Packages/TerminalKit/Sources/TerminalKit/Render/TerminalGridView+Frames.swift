@@ -16,6 +16,7 @@ extension TerminalGridView {
         }
         apply(frame)
         followOutput(frame, lines: lines)
+        accessibilityDidTake(frame, lines: lines)
     }
 
     /// Applies a non-empty frame (TE-REN-05): sets DECSCNM drawing, stores its rows, then invalidates each changed row

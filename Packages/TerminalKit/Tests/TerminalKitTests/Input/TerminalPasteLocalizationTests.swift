@@ -8,7 +8,7 @@ import Testing
 struct TerminalPasteLocalizationTests {
     private static let languages = ["en", "vi"]
     /// Every key the code uses.
-    static let allKeys = TerminalPasteStrings.keys + TerminalFindStrings.keys
+    static let allKeys = TerminalPasteStrings.keys + TerminalFindStrings.keys + TerminalAccessibilityStrings.keys
 
     /// `Sources/TerminalKit/Resources/Localizable.xcstrings`, located from this file.
     static var catalogURL: URL {

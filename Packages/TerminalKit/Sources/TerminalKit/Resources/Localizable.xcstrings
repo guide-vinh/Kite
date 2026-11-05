@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "terminal.accessibility.label" : {
+      "comment" : "Accessibility label of the terminal view, a text area VoiceOver reads (its role description is the system's).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ dòng lệnh"
+          }
+        }
+      }
+    },
     "terminal.find.caseSensitive" : {
       "comment" : "Accessibility label and tooltip of the find bar's case-sensitive toggle.",
       "extractionState" : "manual",

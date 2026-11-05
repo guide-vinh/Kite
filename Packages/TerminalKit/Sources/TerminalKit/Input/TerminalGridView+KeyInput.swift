@@ -73,6 +73,9 @@ extension TerminalGridView {
         if scrollsToBottom, scrollsToBottomOnInput {
             scrollViewportToBottom()
         }
+        if scrollsToBottom {
+            accessibilityNoteTypedInput() // typed input (not focus or mouse reports): its echo is not announced
+        }
         onInput?(bytes)
     }
 }

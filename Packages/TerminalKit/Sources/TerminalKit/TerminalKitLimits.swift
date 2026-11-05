@@ -22,4 +22,8 @@ public enum TerminalKitLimits {
     /// Most IOSurfaces a terminal view's layer cycles through (round B5): the one shown, the one drawn next, and one
     /// more while the window server still reads the previous one. At the limit the oldest is drawn into anyway.
     static let maxLayerSurfaces = 3
+    /// Longest announcement of new terminal output posted for VoiceOver, in characters (grapheme clusters); longer
+    /// output is cut at a cluster boundary (brief T15). About half a minute of speech: enough for a few lines of
+    /// output, short enough that a flood of output does not keep VoiceOver talking.
+    static let maxAccessibilityAnnouncementLength = 500
 }
