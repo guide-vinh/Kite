@@ -276,3 +276,23 @@ Still weak, not fixed: the mock glass is flat (no desktop shows through); the ra
 3. **Rail popover material.** Keep the rail hover popover on `.popover` vibrancy (rail spec) or move it to the opaque card used by Search Everywhere / Find in Files, so all level-3 surfaces look the same?
 4. **Selection edge in dark.** Add a 1 pt `PanelStroke` around the focused `SelectionFill` row in dark Kite Sky / HC (fill edge 2.91 / 2.93 vs the shell), or accept the measured white-text contrast as sufficient?
 5. **Status letter "M".** The mocks draw M in `RailDirty` amber (there is no `StatusModified*` shared token today). Add `StatusModifiedText` to `SHARED` in `themes.py`, or keep `RailDirty`?
+
+## 15. Decisions and implementation deviations (step 27, 2026-11-05)
+Answers to §14:
+1. **Q1, user:** no avatar in the sidebar header. It shows the name and the branch line only; the rail shows the
+   avatar.
+2. **Q2, user:** Kite gets its own "Transparency" toggle in Settings → Appearance, default on. When it is off, the
+   flat theme colours are used. The system's Reduce Transparency still forces flat.
+3. **Q3, user:** the rail hover popover becomes the opaque level-3 card, the same as Search Everywhere and Find in
+   Files. It drops `.popover` vibrancy.
+4. **Q4, Supervisor:** yes. A 1 pt `PanelStroke` goes around the focused `SelectionFill` row in Kite Sky dark and in
+   High Contrast.
+5. **Q5, Supervisor:** yes. A shared `StatusModifiedText` token in `themes.py` `SHARED` replaces `RailDirty` for the M
+   letter.
+
+Deviations:
+- **Sidebar | editor hairline (§3, handoff 2).** `NavigationSplitView` draws its divider as a private subview that no
+  public API can hide, so the hairline stays for now. Once step 25 (tool windows) has merged, our own split view
+  replaces it.
+- **Rail column.** The rail is a shell column outside the sidebar | main split, so it stays visible when the sidebar
+  is hidden (user decision "collapsed, always visible").
