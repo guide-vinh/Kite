@@ -1,0 +1,65 @@
+import Foundation
+
+/// Interns `TerminalStyle` values behind the 32-bit `TerminalCell.styleID` (ADR 0031 D4). One table per emulator,
+/// shared by the normal and alternate screens; id 0 is always `TerminalStyle.default`.
+///
+/// The table holds at most `maxCount` styles (`TerminalLimits.maxStyles`). It never evicts on its own: when it is
+/// full, the screen compacts it to the ids its cells and cursors still use (`compact(keeping:)`), and when that
+/// frees nothing a new style falls back to id 0 (see `TerminalScreen.internStyle(_:)`).
+struct TerminalStyleTable: Sendable {
+    private(set) var styles: ContiguousArray<TerminalStyle> = [.default]
+    private var ids: [TerminalStyle: UInt32] = [.default: TerminalCell.defaultStyleID]
+    /// Most styles held, including the default; at least 1.
+    let maxCount: Int
+
+    /// An empty table (the default style only) holding at most `maxCount` styles (clamped to at least 1).
+    init(maxCount: Int = TerminalLimits.maxStyles) {
+        self.maxCount = max(maxCount, 1)
+    }
+
+    /// The number of styles held, including the default.
+    var count: Int {
+        styles.count
+    }
+
+    /// The stable id of `style`, adding it when it is new; `nil` when it is new and the table is full.
+    mutating func id(for style: TerminalStyle) -> UInt32? {
+        if let id = ids[style] {
+            return id
+        }
+        guard styles.count < maxCount else {
+            return nil
+        }
+        let id = UInt32(styles.count)
+        styles.append(style)
+        ids[style] = id
+        return id
+    }
+
+    /// The style of `id`; an id the table does not hold gives the default style.
+    func style(for id: UInt32) -> TerminalStyle {
+        Int(id) < styles.count ? styles[Int(id)] : .default
+    }
+
+    /// True when the table holds `id`.
+    func contains(_ id: UInt32) -> Bool {
+        Int(id) < styles.count
+    }
+
+    /// Keeps the default style and the styles whose id is marked in `used` (indexed by id), renumbered in id order.
+    /// Returns the old-to-new id map (indexed by old id; unused ids map to 0).
+    mutating func compact(keeping used: [Bool]) -> [UInt32] {
+        var remap = [UInt32](repeating: TerminalCell.defaultStyleID, count: styles.count)
+        var kept: ContiguousArray<TerminalStyle> = [.default]
+        for id in 1 ..< styles.count where id < used.count && used[id] {
+            remap[id] = UInt32(kept.count)
+            kept.append(styles[id])
+        }
+        styles = kept
+        ids = [:]
+        for (id, style) in styles.enumerated() {
+            ids[style] = UInt32(id)
+        }
+        return remap
+    }
+}
