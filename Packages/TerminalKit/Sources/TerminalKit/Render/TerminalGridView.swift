@@ -36,18 +36,16 @@ final class TerminalGridView: NSView {
     var input = TerminalInputState()
     /// Where `paste(_:)` reads text and `copy(_:)` writes it.
     let pasteboard: NSPasteboard
-    /// T11: scrollback viewport, its rows while scrolled up, selection, mouse state, paste dialogs (`+Viewport`,
-    /// `+Selection`, `+Mouse`, `+Paste`). `scrollsToBottomOnInput` is set from
-    /// `KiteTerminalOptions.scrollsToBottomOnInput` (Settings key `terminal.scrollToBottomOnInput`).
+    /// T11: viewport, its rows while scrolled up, selection, mouse, paste (`+Viewport`, `+Selection`, `+Mouse`,
+    /// `+Paste`). `scrollsToBottomOnInput` comes from `KiteTerminalOptions` (`terminal.scrollToBottomOnInput`).
     var viewport = TerminalViewport()
     var viewportRows: [TerminalRenderRow] = []
     var selection: TerminalSelection?
     var mouse = TerminalMouseState()
     var scrollsToBottomOnInput = true
     let pasteConfirmer: any TerminalPasteConfirming
-    /// T12: ⌘-hover, ⌘-click and find (`+LinkHover`, `+LinkClick`, `+Find`). `KiteTerminalSession` sets
-    /// `linkHandler` and `projectRoot` (opens `file://` links inside it in the editor, Q5) (T12w);
-    /// `localHostNames` keeps its default.
+    /// T12: ⌘-hover, ⌘-click, find (`+LinkHover`, `+LinkClick`, `+Find`). `KiteTerminalSession` sets `linkHandler`
+    /// and `projectRoot` (its `file://` links open in the editor, Q5; T12w); `localHostNames` keeps its default.
     var linkHover = TerminalLinkHoverState()
     var linkHandler: any TerminalLinkHandling
     var projectRoot: String?
@@ -65,6 +63,7 @@ final class TerminalGridView: NSView {
     var backing = TerminalBackingState()
     var blink = TerminalCursorBlink()
     var blinkTimer: Timer?
+    let cursorOverlay = TerminalCursorOverlayView(frame: .zero) // shows the blinking cursor (B4, `+CursorOverlay`)
     let reduceMotion: @MainActor () -> Bool
     let logger: Logger
     private var fontName: String
@@ -131,6 +130,7 @@ final class TerminalGridView: NSView {
         blink.isStyleBlinking = cursorStyle.blinking
         blink.isReduceMotionOn = reduceMotion()
         startDisplayLink()
+        installCursorOverlay()
         observeReduceMotion(workspaceNotifications)
         let coalescer = wakeCoalescer
         engine.setOnChange { [weak self] in
@@ -155,14 +155,13 @@ final class TerminalGridView: NSView {
         true
     }
 
-    /// Copies `dirtyRect` from the backing store, brought up to date first; draws the rows directly only into a
-    /// context the store cannot serve (another scale or a transformed context, e.g. `cacheDisplay` into a bitmap).
+    /// Copies `dirtyRect` from the backing store when it can serve the context (`+Backing`), else draws it directly.
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext, !drawFromBackingStore(dirtyRect, in: context) else {
             return
         }
         renderer.draw(
-            rows: drawnRows, in: context, clip: dirtyRect, cursor: drawnCursor, markedText: drawnMarkedText,
+            rows: drawnRows, in: context, clip: dirtyRect, cursor: contentCursor, markedText: drawnMarkedText,
             selection: selectionDrawState, overlay: overlayDrawState
         )
     }
@@ -236,13 +235,14 @@ final class TerminalGridView: NSView {
         invalidateDisplay(rects)
     }
 
-    /// Marks `rects` for copying to the screen only (the backing store already knows what to draw) and remembers
-    /// them for tests.
+    /// Marks `rects` for copying to the screen only (the backing store already knows what to draw), remembers them
+    /// for tests and brings the blinking cursor's overlay up to date.
     func invalidateDisplay(_ rects: [CGRect]) {
         lastInvalidatedRects = rects
         for rect in rects {
             setNeedsDisplay(rect)
         }
+        updateCursorOverlay(invalidated: rects)
     }
 
     private func startDisplayLink() {

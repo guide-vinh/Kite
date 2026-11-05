@@ -128,7 +128,7 @@ extension TerminalGridView {
 
     /// The renderer's drawing of `rects`, as `draw(_:)` would draw them directly, into the store.
     private func render(_ rects: [CGRect], into store: TerminalBackingStore) {
-        let rows = drawnRows, cursor = drawnCursor, markedText = drawnMarkedText
+        let rows = drawnRows, cursor = contentCursor, markedText = drawnMarkedText
         let selection = selectionDrawState, overlay = overlayDrawState
         for rect in rects {
             renderer.draw(

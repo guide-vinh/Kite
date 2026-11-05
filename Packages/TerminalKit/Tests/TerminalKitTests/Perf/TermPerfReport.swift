@@ -16,6 +16,7 @@ enum TermPerfReport {
     private static let millisecondsPerSecond = 1000.0
     private static let attosecondsPerMillisecond = 1e15
     private static let percentile99 = 0.99
+    private static let percent = 100.0
 
     /// One run's line: `KITE-TERM-PERF <metric> run=<n> <name>=<value> …`.
     static func run(_ metric: String, run: Int, _ fields: [(String, Double)]) {
@@ -34,6 +35,22 @@ enum TermPerfReport {
             "\(prefix) \(metric) summary min=\(format(minimum)) median=\(format(median(sorted))) "
                 + "max=\(format(maximum)) unit=\(unit) (\(note))"
         )
+    }
+
+    /// One line per thread group of an idle window (round B4): `KITE-TERM-PERF <metric> run=<n> window=<window>
+    /// thread=<name> threads=<count> cpu-ms=<ms> pct=<%>`; groups below `minimumMilliseconds` are left out.
+    static func threads(
+        _ metric: String, run: Int, window: String, _ uses: [TermPerfThreadTimes.Use], wall: Double,
+        minimumMilliseconds: Double
+    ) {
+        for use in uses where use.seconds * millisecondsPerSecond >= minimumMilliseconds {
+            let name = use.name.replacingOccurrences(of: " ", with: "_")
+            let milliseconds = use.seconds * millisecondsPerSecond
+            print(
+                "\(prefix) \(metric) run=\(run) window=\(window) thread=\(name) threads=\(use.threads) "
+                    + "cpu-ms=\(format(milliseconds)) pct=\(format(use.seconds / wall * percent))"
+            )
+        }
     }
 
     /// A line for something that could not be measured, with the reason (no content).

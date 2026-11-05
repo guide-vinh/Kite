@@ -28,6 +28,18 @@ enum TermPerfCPUTime {
         return ticks * Double(timebase.numer) / Double(timebase.denom) / nanosecondsPerSecond
     }
 
+    /// Wake-ups of this process so far (idle-package plus interrupt wake-ups, `proc_pid_rusage` v4); nil when they
+    /// cannot be read (brief T17 round B4).
+    static func processWakeups() -> UInt64? {
+        var info = rusage_info_v4()
+        let status = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {
+                proc_pid_rusage(getpid(), RUSAGE_INFO_V4, $0)
+            }
+        }
+        return status == 0 ? info.ri_pkg_idle_wkups + info.ri_interrupt_wkups : nil
+    }
+
     private static func seconds(_ time: timeval) -> Double {
         Double(time.tv_sec) + Double(time.tv_usec) / microsecondsPerSecond
     }

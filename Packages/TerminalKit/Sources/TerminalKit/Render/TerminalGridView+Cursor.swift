@@ -82,10 +82,10 @@ extension TerminalGridView {
         blinkTimer = timer
     }
 
-    /// One blink step: only the cursor row is redrawn.
+    /// One blink step: the cursor's overlay is shown or hidden; nothing is drawn again (round B4, `+CursorOverlay`).
     func blinkTimerDidFire() {
         if blink.tick() {
-            invalidateCursorRow()
+            showCursorOverlayPhase()
         }
     }
 
