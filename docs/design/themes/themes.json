@@ -63,7 +63,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D"
+    "RunningIndicator": "#248A3D",
+    "StatusModifiedText": "#954F00"
    },
    "EditorSelection": "#1877D2@0.24",
    "SyntaxKeyword": "#9B2393",
@@ -85,7 +86,16 @@
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
    "ShellBackground": "#EEF1F5",
-   "PanelShadow": "#000000@0.12",
+   "ShellGlow": "#CFE4F8",
+   "PanelStroke": "#14243A@0.10",
+   "PanelShadow": "#14243A@0.10",
+   "ChipShadow": "#14243A@0.12",
+   "OverlayShadow": "#14243A@0.22",
+   "Scrim": "#14243A@0.20",
+   "ChipHighlight": "#FFFFFF@0.60",
+   "HoverFill": "#FFFFFF@0.55",
+   "PressedFill": "#FFFFFF@0.80",
+   "ChipFill": "#FBFDFF",
    "_sidebarEffective": "#EEF1F5"
   },
   "lightPairs": [
@@ -853,87 +863,375 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     4.5,
     13.8
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     4.5,
     5.68
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     4.5,
     5.33
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
     4.02
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
+    4.5,
+    5.46
+   ],
+   [
+    "text",
+    "Label on shell glow",
+    4.5,
+    11.99
+   ],
+   [
+    "text",
+    "Secondary on shell glow",
+    4.5,
+    4.94
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    4.5,
+    4.63
+   ],
+   [
+    "nontext",
+    "Accent on shell glow",
+    3,
+    3.5
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell glow",
+    4.5,
+    4.74
+   ],
+   [
+    "text",
+    "Label on shell+hover",
+    4.5,
+    14.81
+   ],
+   [
+    "text",
+    "Secondary on shell+hover",
+    4.5,
+    6.1
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    5.72
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    4.32
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    4.5,
+    5.86
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    4.5,
+    15.25
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    4.5,
+    6.28
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    5.89
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    4.44
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    4.5,
+    6.03
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    4.5,
+    13.92
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    4.5,
+    5.73
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    5.38
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    4.06
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    4.5,
+    5.5
+   ],
+   [
+    "text",
+    "Label on material over #FFFFFF",
     4.5,
     13.96
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Secondary on material over #FFFFFF",
     4.5,
     5.75
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "AccentText on material over #FFFFFF",
     4.5,
     5.39
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on material over #FFFFFF",
     3,
     4.07
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on material over #FFFFFF",
+    4.5,
+    5.52
+   ],
+   [
+    "text",
+    "Label on material over #000000",
     4.5,
     11.84
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Secondary on material over #000000",
     4.5,
     4.87
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "AccentText on material over #000000",
     4.5,
     4.57
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on material over #000000",
     3,
     3.45
    ],
    [
+    "text",
+    "M letter (StatusModifiedText) on material over #000000",
+    4.5,
+    4.68
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    4.5,
+    4.59
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    4.5,
+    15.33
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    4.5,
+    6.31
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    4.5,
+    5.93
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    4.47
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    4.52
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    4.5,
+    14.65
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    4.5,
+    15.48
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    4.5,
+    6.37
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    4.5,
+    6.08
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    4.5,
+    8.19
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    4.5,
+    4.81
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    4.47
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    4.27
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    4.12
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    4.31
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    4.32
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    4.07
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    4.1
+   ],
+   [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
+    0,
+    4.02
+   ],
+   [
+    "separation",
+    "Editor panel vs shell",
     0,
     1.11
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     0,
     1.06
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.12
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.05
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.11
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.07
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    1.22
    ]
   ],
   "lightMin": {
@@ -1050,7 +1348,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158"
+    "RunningIndicator": "#30D158",
+    "StatusModifiedText": "#E1A442"
    },
    "EditorSelection": "#4AA6F0@0.22",
    "SyntaxKeyword": "#FF7AB2",
@@ -1072,7 +1371,16 @@
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
    "ShellBackground": "#20252B",
-   "PanelShadow": "#000000@0.45",
+   "ShellGlow": "#1B3A5C",
+   "PanelStroke": "#FFFFFF@0.14",
+   "PanelShadow": "#000000@0.50",
+   "ChipShadow": "#000000@0.45",
+   "OverlayShadow": "#000000@0.65",
+   "Scrim": "#000000@0.45",
+   "ChipHighlight": "#FFFFFF@0.07",
+   "HoverFill": "#FFFFFF@0.05",
+   "PressedFill": "#FFFFFF@0.09",
+   "ChipFill": "#203853",
    "_sidebarEffective": "#20252B"
   },
   "darkPairs": [
@@ -1840,87 +2148,375 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     4.5,
     13.18
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     4.5,
     7.11
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     4.5,
     7.22
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
     5.88
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
+    4.5,
+    7.05
+   ],
+   [
+    "text",
+    "Label on shell glow",
+    4.5,
+    9.93
+   ],
+   [
+    "text",
+    "Secondary on shell glow",
+    4.5,
+    5.36
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    4.5,
+    5.44
+   ],
+   [
+    "nontext",
+    "Accent on shell glow",
+    3,
+    4.43
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell glow",
+    4.5,
+    5.31
+   ],
+   [
+    "text",
+    "Label on shell+hover",
+    4.5,
+    11.36
+   ],
+   [
+    "text",
+    "Secondary on shell+hover",
+    4.5,
+    6.13
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    6.22
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    5.07
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    4.5,
+    6.07
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    4.5,
+    9.96
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    4.5,
+    5.37
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    5.46
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    4.44
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    4.5,
+    5.33
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    4.5,
+    8.57
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    4.5,
+    4.62
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    4.69
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    3.82
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    4.5,
+    4.58
+   ],
+   [
+    "text",
+    "Label on material over #FFFFFF",
     4.5,
     10.69
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Secondary on material over #FFFFFF",
     4.5,
     5.77
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "AccentText on material over #FFFFFF",
     4.5,
     5.86
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on material over #FFFFFF",
     3,
     4.77
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on material over #FFFFFF",
+    4.5,
+    5.72
+   ],
+   [
+    "text",
+    "Label on material over #000000",
     4.5,
     13.64
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Secondary on material over #000000",
     4.5,
     7.36
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "AccentText on material over #000000",
     4.5,
     7.47
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on material over #000000",
     3,
     6.09
    ],
    [
+    "text",
+    "M letter (StatusModifiedText) on material over #000000",
+    4.5,
+    7.29
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    4.5,
+    5.32
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    4.5,
+    10.24
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    4.5,
+    5.52
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    4.5,
+    5.61
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    4.57
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    3.84
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    4.5,
+    14.96
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    4.5,
+    8.81
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    4.5,
+    4.75
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    4.5,
+    6.02
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    4.5,
+    7.69
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    4.5,
+    6.75
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    6.19
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    6.68
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    8.66
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    5.93
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    5.61
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    4.94
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    6.68
+   ],
+   [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
+    0,
+    2.91
+   ],
+   [
+    "separation",
+    "Editor panel vs shell",
     0,
     1.05
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     0,
     1.14
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.26
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.46
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.29
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.16
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    1.57
    ]
   ],
   "darkMin": {
@@ -1929,8 +2525,8 @@
     4.52
    ],
    "nontext": [
-    "ClaudeBadge on RailActive",
-    3.91
+    "Accent on glow+hover",
+    3.82
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -2042,7 +2638,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D"
+    "RunningIndicator": "#248A3D",
+    "StatusModifiedText": "#954F00"
    },
    "EditorSelection": "#0A72E0@0.24",
    "SyntaxKeyword": "#9B2393",
@@ -2064,7 +2661,16 @@
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
    "ShellBackground": "#F0EFF2",
-   "PanelShadow": "#000000@0.12",
+   "ShellGlow": "#E9E9EC",
+   "PanelStroke": "#000000@0.10",
+   "PanelShadow": "#1D1D1F@0.10",
+   "ChipShadow": "#1D1D1F@0.12",
+   "OverlayShadow": "#1D1D1F@0.22",
+   "Scrim": "#1D1D1F@0.20",
+   "ChipHighlight": "#FFFFFF@0.60",
+   "HoverFill": "#FFFFFF@0.55",
+   "PressedFill": "#FFFFFF@0.80",
+   "ChipFill": "#FFFFFF",
    "_sidebarEffective": "#F0EFF2"
   },
   "lightPairs": [
@@ -2832,87 +3438,375 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     4.5,
     14.69
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     4.5,
     5.89
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     4.5,
     5.4
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
     4.08
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
+    4.5,
+    5.4
+   ],
+   [
+    "text",
+    "Label on shell glow",
+    4.5,
+    13.89
+   ],
+   [
+    "text",
+    "Secondary on shell glow",
+    4.5,
+    5.57
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    4.5,
+    5.1
+   ],
+   [
+    "nontext",
+    "Accent on shell glow",
+    3,
+    3.85
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell glow",
+    4.5,
+    5.1
+   ],
+   [
+    "text",
+    "Label on shell+hover",
+    4.5,
+    15.86
+   ],
+   [
+    "text",
+    "Secondary on shell+hover",
+    4.5,
+    6.35
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    5.83
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    4.4
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    4.5,
+    5.83
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    4.5,
+    16.4
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    4.5,
+    6.57
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    6.03
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    4.55
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    4.5,
+    6.03
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    4.5,
+    15.45
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    4.5,
+    6.19
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    5.68
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    4.29
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    4.5,
+    5.68
+   ],
+   [
+    "text",
+    "Label on material over #FFFFFF",
     4.5,
     14.92
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Secondary on material over #FFFFFF",
     4.5,
     5.98
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "AccentText on material over #FFFFFF",
     4.5,
     5.48
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on material over #FFFFFF",
     3,
     4.14
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on material over #FFFFFF",
+    4.5,
+    5.48
+   ],
+   [
+    "text",
+    "Label on material over #000000",
     4.5,
     12.67
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Secondary on material over #000000",
     4.5,
     5.08
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "AccentText on material over #000000",
     4.5,
     4.66
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on material over #000000",
     3,
     3.52
    ],
    [
+    "text",
+    "M letter (StatusModifiedText) on material over #000000",
+    4.5,
+    4.66
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    4.5,
+    4.63
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    4.5,
+    16.83
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    4.5,
+    6.74
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    4.5,
+    6.18
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    4.67
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    4.63
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    4.5,
+    15.72
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    4.5,
+    16.83
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    4.5,
+    6.74
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    4.5,
+    6.3
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    4.5,
+    8.85
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    4.5,
+    4.72
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    4.67
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    4.36
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    4.11
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    4.4
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    4.33
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    4.04
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    4.03
+   ],
+   [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
+    0,
+    4.02
+   ],
+   [
+    "separation",
+    "Editor panel vs shell",
     0,
     1.15
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     0,
     1.07
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.16
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.07
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.15
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.08
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    1.25
    ]
   ],
   "lightMin": {
@@ -2957,7 +3851,7 @@
     2.65
    ],
    "separation": [
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     1.07
    ],
    "avatar": [
@@ -3029,7 +3923,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158"
+    "RunningIndicator": "#30D158",
+    "StatusModifiedText": "#E1A442"
    },
    "EditorSelection": "#3D95F5@0.28",
    "SyntaxKeyword": "#FF7DB4",
@@ -3051,7 +3946,16 @@
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
    "ShellBackground": "#252526",
-   "PanelShadow": "#000000@0.45",
+   "ShellGlow": "#2B2B30",
+   "PanelStroke": "#FFFFFF@0.14",
+   "PanelShadow": "#000000@0.50",
+   "ChipShadow": "#000000@0.45",
+   "OverlayShadow": "#000000@0.65",
+   "Scrim": "#000000@0.45",
+   "ChipHighlight": "#FFFFFF@0.07",
+   "HoverFill": "#FFFFFF@0.05",
+   "PressedFill": "#FFFFFF@0.09",
+   "ChipFill": "#343439",
    "_sidebarEffective": "#252526"
   },
   "darkPairs": [
@@ -3819,97 +4723,385 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     4.5,
     13.11
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     4.5,
     6.55
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     4.5,
     5.98
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
     4.97
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
+    4.5,
+    6.99
+   ],
+   [
+    "text",
+    "Label on shell glow",
+    4.5,
+    12.05
+   ],
+   [
+    "text",
+    "Secondary on shell glow",
+    4.5,
+    6.02
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    4.5,
+    5.5
+   ],
+   [
+    "nontext",
+    "Accent on shell glow",
+    3,
+    4.57
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell glow",
+    4.5,
+    6.43
+   ],
+   [
+    "text",
+    "Label on shell+hover",
+    4.5,
+    11.28
+   ],
+   [
+    "text",
+    "Secondary on shell+hover",
+    4.5,
+    5.64
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    5.15
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    4.28
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    4.5,
+    6.02
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    4.5,
+    9.87
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    4.5,
+    4.93
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    4.5
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    3.74
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    4.5,
+    5.27
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    4.5,
+    10.3
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    4.5,
+    5.15
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    4.7
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    3.9
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    4.5,
+    5.49
+   ],
+   [
+    "text",
+    "Label on material over #FFFFFF",
     4.5,
     10.63
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Secondary on material over #FFFFFF",
     4.5,
     5.31
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "AccentText on material over #FFFFFF",
     4.5,
     4.85
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on material over #FFFFFF",
     3,
     4.03
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on material over #FFFFFF",
+    4.5,
+    5.67
+   ],
+   [
+    "text",
+    "Label on material over #000000",
     4.5,
     13.59
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Secondary on material over #000000",
     4.5,
     6.79
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "AccentText on material over #000000",
     4.5,
     6.2
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on material over #000000",
     3,
     5.15
    ],
    [
+    "text",
+    "M letter (StatusModifiedText) on material over #000000",
+    4.5,
+    7.25
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    4.5,
+    4.6
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    4.5,
+    10.6
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    4.5,
+    5.29
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    4.5,
+    4.83
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    4.02
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    3.97
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    4.5,
+    15.47
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    4.5,
+    9.1
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    4.5,
+    4.55
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    4.5,
+    5.71
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    4.5,
+    7.85
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    4.5,
+    4.62
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    5.4
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    5.87
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    8.94
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    6.12
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    5.79
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    4.91
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    6.82
+   ],
+   [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
+    0,
+    3.3
+   ],
+   [
+    "separation",
+    "Editor panel vs shell",
     0,
     1.09
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     0,
     1.18
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.25
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.46
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.24
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.16
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    1.57
    ]
   ],
   "darkMin": {
    "text": [
-    "Secondary on hero glow",
-    4.59
+    "AccentText on shell+pressed",
+    4.5
    ],
    "nontext": [
-    "ClaudeBadge on RailActive",
-    3.78
+    "Accent on shell+pressed",
+    3.74
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -4021,7 +5213,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D"
+    "RunningIndicator": "#248A3D",
+    "StatusModifiedText": "#954F00"
    },
    "EditorSelection": "#C0602A@0.24",
    "SyntaxKeyword": "#9B2393",
@@ -4043,7 +5236,16 @@
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
    "ShellBackground": "#F1EDEA",
-   "PanelShadow": "#000000@0.12",
+   "ShellGlow": "#F3E3C8",
+   "PanelStroke": "#3A2A18@0.10",
+   "PanelShadow": "#2E2418@0.10",
+   "ChipShadow": "#2E2418@0.12",
+   "OverlayShadow": "#2E2418@0.22",
+   "Scrim": "#2E2418@0.20",
+   "ChipHighlight": "#FFFFFF@0.60",
+   "HoverFill": "#FFFFFF@0.55",
+   "PressedFill": "#FFFFFF@0.80",
+   "ChipFill": "#FCF8F0",
    "_sidebarEffective": "#F1EDEA"
   },
   "lightPairs": [
@@ -4811,92 +6013,380 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     4.5,
     13.06
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     4.5,
     6.02
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     4.5,
     5.44
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
     3.65
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
+    4.5,
+    5.31
+   ],
+   [
+    "text",
+    "Label on shell glow",
+    4.5,
+    12.04
+   ],
+   [
+    "text",
+    "Secondary on shell glow",
+    4.5,
+    5.55
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    4.5,
+    5.02
+   ],
+   [
+    "nontext",
+    "Accent on shell glow",
+    3,
+    3.36
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell glow",
+    4.5,
+    4.9
+   ],
+   [
+    "text",
+    "Label on shell+hover",
+    4.5,
+    14.23
+   ],
+   [
+    "text",
+    "Secondary on shell+hover",
+    4.5,
+    6.56
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    5.93
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    3.97
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    4.5,
+    5.79
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    4.5,
+    14.71
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    4.5,
+    6.79
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    6.14
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    4.11
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    4.5,
+    5.99
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    4.5,
+    13.68
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    4.5,
+    6.31
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    5.71
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    3.82
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    4.5,
+    5.57
+   ],
+   [
+    "text",
+    "Label on material over #FFFFFF",
     4.5,
     13.26
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Secondary on material over #FFFFFF",
     4.5,
     6.12
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "AccentText on material over #FFFFFF",
     4.5,
     5.53
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on material over #FFFFFF",
     3,
     3.7
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on material over #FFFFFF",
+    4.5,
+    5.39
+   ],
+   [
+    "text",
+    "Label on material over #000000",
     4.5,
     11.23
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Secondary on material over #000000",
     4.5,
     5.18
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "AccentText on material over #000000",
     4.5,
     4.68
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on material over #000000",
     3,
     3.14
    ],
    [
+    "text",
+    "M letter (StatusModifiedText) on material over #000000",
+    4.5,
+    4.57
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    4.5,
+    4.62
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    4.5,
+    14.35
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    4.5,
+    6.62
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    4.5,
+    5.98
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    4.01
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    4.06
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    4.5,
+    13.77
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    4.5,
+    14.83
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    4.5,
+    6.84
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    4.5,
+    6.35
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    4.5,
+    7.91
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    4.5,
+    4.92
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    4.01
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    3.85
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    3.98
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    4.15
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    3.9
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    3.7
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    3.74
+   ],
+   [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
+    0,
+    3.96
+   ],
+   [
+    "separation",
+    "Editor panel vs shell",
     0,
     1.1
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     0,
     1.05
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.18
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.04
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.1
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.09
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    1.19
    ]
   ],
   "lightMin": {
    "text": [
-    "Badge TypeChanged",
+    "M letter (StatusModifiedText) on material over #000000",
     4.57
    ],
    "nontext": [
@@ -5008,7 +6498,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158"
+    "RunningIndicator": "#30D158",
+    "StatusModifiedText": "#E1A442"
    },
    "EditorSelection": "#E4895A@0.24",
    "SyntaxKeyword": "#FF7AB2",
@@ -5030,7 +6521,16 @@
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
    "ShellBackground": "#252322",
-   "PanelShadow": "#000000@0.45",
+   "ShellGlow": "#3A2A1A",
+   "PanelStroke": "#FFF2DE@0.14",
+   "PanelShadow": "#000000@0.50",
+   "ChipShadow": "#000000@0.45",
+   "OverlayShadow": "#000000@0.65",
+   "Scrim": "#000000@0.45",
+   "ChipHighlight": "#FFFFFF@0.07",
+   "HoverFill": "#FFFFFF@0.05",
+   "PressedFill": "#FFFFFF@0.09",
+   "ChipFill": "#3B2E22",
    "_sidebarEffective": "#252322"
   },
   "darkPairs": [
@@ -5798,87 +7298,375 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     4.5,
     12.68
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     4.5,
     7.19
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     4.5,
     6.22
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
     5.98
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
+    4.5,
+    7.15
+   ],
+   [
+    "text",
+    "Label on shell glow",
+    4.5,
+    11.15
+   ],
+   [
+    "text",
+    "Secondary on shell glow",
+    4.5,
+    6.33
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    4.5,
+    5.47
+   ],
+   [
+    "nontext",
+    "Accent on shell glow",
+    3,
+    5.26
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell glow",
+    4.5,
+    6.28
+   ],
+   [
+    "text",
+    "Label on shell+hover",
+    4.5,
+    10.95
+   ],
+   [
+    "text",
+    "Secondary on shell+hover",
+    4.5,
+    6.21
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    5.37
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    5.16
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    4.5,
+    6.17
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    4.5,
+    9.6
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    4.5,
+    5.44
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    4.71
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    4.52
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    4.5,
+    5.41
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    4.5,
+    9.55
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    4.5,
+    5.42
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    4.69
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    4.5
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    4.5,
+    5.38
+   ],
+   [
+    "text",
+    "Label on material over #FFFFFF",
     4.5,
     10.3
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Secondary on material over #FFFFFF",
     4.5,
     5.84
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "AccentText on material over #FFFFFF",
     4.5,
     5.05
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on material over #FFFFFF",
     3,
     4.86
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on material over #FFFFFF",
+    4.5,
+    5.81
+   ],
+   [
+    "text",
+    "Label on material over #000000",
     4.5,
     13.0
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Secondary on material over #000000",
     4.5,
     7.38
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "AccentText on material over #000000",
     4.5,
     6.38
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on material over #000000",
     3,
     6.13
    ],
    [
+    "text",
+    "M letter (StatusModifiedText) on material over #000000",
+    4.5,
+    7.33
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    4.5,
+    4.6
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    4.5,
+    10.64
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    4.5,
+    6.03
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    4.5,
+    5.22
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    5.02
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    4.2
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    4.5,
+    14.81
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    4.5,
+    9.17
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    4.5,
+    5.2
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    4.5,
+    6.56
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    4.5,
+    7.67
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    4.5,
+    4.6
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    6.71
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    6.98
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    9.04
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    6.49
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    5.86
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    5.01
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    7.24
+   ],
+   [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
+    0,
+    3.38
+   ],
+   [
+    "separation",
+    "Editor panel vs shell",
     0,
     1.12
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     0,
     1.17
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.25
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.39
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.19
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.16
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    1.52
    ]
   ],
   "darkMin": {
@@ -6000,7 +7788,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D"
+    "RunningIndicator": "#248A3D",
+    "StatusModifiedText": "#954F00"
    },
    "EditorSelection": "#258A55@0.24",
    "SyntaxKeyword": "#9B2393",
@@ -6022,7 +7811,16 @@
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
    "ShellBackground": "#EDF0EF",
-   "PanelShadow": "#000000@0.12",
+   "ShellGlow": "#D9EDDF",
+   "PanelStroke": "#16291D@0.10",
+   "PanelShadow": "#15291D@0.10",
+   "ChipShadow": "#15291D@0.12",
+   "OverlayShadow": "#15291D@0.22",
+   "Scrim": "#15291D@0.20",
+   "ChipHighlight": "#FFFFFF@0.60",
+   "HoverFill": "#FFFFFF@0.55",
+   "PressedFill": "#FFFFFF@0.80",
+   "ChipFill": "#F9FDFA",
    "_sidebarEffective": "#EDF0EF"
   },
   "lightPairs": [
@@ -6790,87 +8588,375 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     4.5,
     13.4
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     4.5,
     5.86
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     4.5,
     5.38
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
     3.78
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
+    4.5,
+    5.39
+   ],
+   [
+    "text",
+    "Label on shell glow",
+    4.5,
+    12.53
+   ],
+   [
+    "text",
+    "Secondary on shell glow",
+    4.5,
+    5.49
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    4.5,
+    5.03
+   ],
+   [
+    "nontext",
+    "Accent on shell glow",
+    3,
+    3.54
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell glow",
+    4.5,
+    5.04
+   ],
+   [
+    "text",
+    "Label on shell+hover",
+    4.5,
+    14.44
+   ],
+   [
+    "text",
+    "Secondary on shell+hover",
+    4.5,
+    6.32
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    5.8
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    4.07
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    4.5,
+    5.81
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    4.5,
+    14.95
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    4.5,
+    6.54
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    6.0
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    4.22
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    4.5,
+    6.02
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    4.5,
+    14.05
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    4.5,
+    6.15
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    5.64
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    3.96
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    4.5,
+    5.66
+   ],
+   [
+    "text",
+    "Label on material over #FFFFFF",
     4.5,
     13.53
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Secondary on material over #FFFFFF",
     4.5,
     5.92
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "AccentText on material over #FFFFFF",
     4.5,
     5.43
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on material over #FFFFFF",
     3,
     3.82
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on material over #FFFFFF",
+    4.5,
+    5.44
+   ],
+   [
+    "text",
+    "Label on material over #000000",
     4.5,
     11.56
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Secondary on material over #000000",
     4.5,
     5.06
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "AccentText on material over #000000",
     4.5,
     4.64
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on material over #000000",
     3,
     3.26
    ],
    [
+    "text",
+    "M letter (StatusModifiedText) on material over #000000",
+    4.5,
+    4.65
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    4.5,
+    4.64
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    4.5,
+    14.97
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    4.5,
+    6.55
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    4.5,
+    6.01
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    4.22
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    4.25
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    4.5,
+    14.29
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    4.5,
+    15.17
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    4.5,
+    6.64
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    4.5,
+    6.26
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    4.5,
+    8.05
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    4.5,
+    4.7
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    4.22
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    4.03
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    4.09
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    4.28
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    4.05
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    3.8
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    4.0
+   ],
+   [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
+    0,
+    4.04
+   ],
+   [
+    "separation",
+    "Editor panel vs shell",
     0,
     1.12
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     0,
     1.07
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.14
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.05
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.12
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.08
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    1.21
    ]
   ],
   "lightMin": {
@@ -6987,7 +9073,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158"
+    "RunningIndicator": "#30D158",
+    "StatusModifiedText": "#E1A442"
    },
    "EditorSelection": "#4CC38A@0.21",
    "SyntaxKeyword": "#FF7AB2",
@@ -7009,7 +9096,16 @@
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
    "ShellBackground": "#1F2423",
-   "PanelShadow": "#000000@0.45",
+   "ShellGlow": "#183526",
+   "PanelStroke": "#E8FFF0@0.14",
+   "PanelShadow": "#000000@0.50",
+   "ChipShadow": "#000000@0.45",
+   "OverlayShadow": "#000000@0.65",
+   "Scrim": "#000000@0.45",
+   "ChipHighlight": "#FFFFFF@0.07",
+   "HoverFill": "#FFFFFF@0.05",
+   "PressedFill": "#FFFFFF@0.09",
+   "ChipFill": "#203A2D",
    "_sidebarEffective": "#1F2423"
   },
   "darkPairs": [
@@ -7777,87 +9873,375 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     4.5,
     13.28
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     4.5,
     7.81
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     4.5,
     6.54
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
     7.1
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
+    4.5,
+    7.18
+   ],
+   [
+    "text",
+    "Label on shell glow",
+    4.5,
+    11.25
+   ],
+   [
+    "text",
+    "Secondary on shell glow",
+    4.5,
+    6.61
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    4.5,
+    5.54
+   ],
+   [
+    "nontext",
+    "Accent on shell glow",
+    3,
+    6.02
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell glow",
+    4.5,
+    6.08
+   ],
+   [
+    "text",
+    "Label on shell+hover",
+    4.5,
+    11.47
+   ],
+   [
+    "text",
+    "Secondary on shell+hover",
+    4.5,
+    6.75
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    5.65
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    6.14
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    4.5,
+    6.21
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    4.5,
+    10.06
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    4.5,
+    5.92
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    4.96
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    5.38
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    4.5,
+    5.44
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    4.5,
+    9.68
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    4.5,
+    5.7
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    4.77
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    5.18
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    4.5,
+    5.24
+   ],
+   [
+    "text",
+    "Label on material over #FFFFFF",
     4.5,
     10.79
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Secondary on material over #FFFFFF",
     4.5,
     6.35
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "AccentText on material over #FFFFFF",
     4.5,
     5.32
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on material over #FFFFFF",
     3,
     5.77
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on material over #FFFFFF",
+    4.5,
+    5.84
+   ],
+   [
+    "text",
+    "Label on material over #000000",
     4.5,
     13.6
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Secondary on material over #000000",
     4.5,
     8.0
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "AccentText on material over #000000",
     4.5,
     6.7
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on material over #000000",
     3,
     7.28
    ],
    [
+    "text",
+    "M letter (StatusModifiedText) on material over #000000",
+    4.5,
+    7.36
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    4.5,
+    4.6
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    4.5,
+    10.4
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    4.5,
+    6.12
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    4.5,
+    5.12
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    5.56
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    3.95
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    4.5,
+    15.04
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    4.5,
+    8.92
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    4.5,
+    5.25
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    4.5,
+    6.62
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    4.5,
+    7.99
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    4.5,
+    4.68
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    7.48
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    8.05
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    8.82
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    6.09
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    5.71
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    5.04
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    6.82
+   ],
+   [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
+    0,
+    3.4
+   ],
+   [
+    "separation",
+    "Editor panel vs shell",
     0,
     1.05
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     0,
     1.13
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.26
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.45
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.28
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.16
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    1.55
    ]
   ],
   "darkMin": {
@@ -7979,7 +10363,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D"
+    "RunningIndicator": "#248A3D",
+    "StatusModifiedText": "#954F00"
    },
    "EditorSelection": "#C8457A@0.24",
    "SyntaxKeyword": "#9B2393",
@@ -8001,7 +10386,16 @@
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
    "ShellBackground": "#F2EEF1",
-   "PanelShadow": "#000000@0.12",
+   "ShellGlow": "#F6DCE7",
+   "PanelStroke": "#2E1A26@0.10",
+   "PanelShadow": "#2E1A26@0.10",
+   "ChipShadow": "#2E1A26@0.12",
+   "OverlayShadow": "#2E1A26@0.22",
+   "Scrim": "#2E1A26@0.20",
+   "ChipHighlight": "#FFFFFF@0.60",
+   "HoverFill": "#FFFFFF@0.55",
+   "PressedFill": "#FFFFFF@0.80",
+   "ChipFill": "#FFFBFC",
    "_sidebarEffective": "#F2EEF1"
   },
   "lightPairs": [
@@ -8769,87 +11163,375 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     4.5,
     14.15
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     4.5,
     6.18
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     4.5,
     5.37
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
     3.98
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
+    4.5,
+    5.38
+   ],
+   [
+    "text",
+    "Label on shell glow",
+    4.5,
+    12.62
+   ],
+   [
+    "text",
+    "Secondary on shell glow",
+    4.5,
+    5.51
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    4.5,
+    4.79
+   ],
+   [
+    "nontext",
+    "Accent on shell glow",
+    3,
+    3.55
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell glow",
+    4.5,
+    4.8
+   ],
+   [
+    "text",
+    "Label on shell+hover",
+    4.5,
+    15.25
+   ],
+   [
+    "text",
+    "Secondary on shell+hover",
+    4.5,
+    6.66
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    5.79
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    4.29
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    4.5,
+    5.8
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    4.5,
+    15.84
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    4.5,
+    6.92
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    6.02
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    4.46
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    4.5,
+    6.03
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    4.5,
+    14.52
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    4.5,
+    6.34
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    5.51
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    4.09
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    4.5,
+    5.52
+   ],
+   [
+    "text",
+    "Label on material over #FFFFFF",
     4.5,
     14.31
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Secondary on material over #FFFFFF",
     4.5,
     6.25
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "AccentText on material over #FFFFFF",
     4.5,
     5.43
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on material over #FFFFFF",
     3,
     4.03
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on material over #FFFFFF",
+    4.5,
+    5.44
+   ],
+   [
+    "text",
+    "Label on material over #000000",
     4.5,
     12.12
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Secondary on material over #000000",
     4.5,
     5.3
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "AccentText on material over #000000",
     4.5,
     4.6
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on material over #000000",
     3,
     3.41
    ],
    [
+    "text",
+    "M letter (StatusModifiedText) on material over #000000",
+    4.5,
+    4.61
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    4.5,
+    4.63
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    4.5,
+    15.83
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    4.5,
+    6.92
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    4.5,
+    6.01
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    4.46
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    4.86
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    4.5,
+    15.01
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    4.5,
+    16.05
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    4.5,
+    7.01
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    4.5,
+    6.54
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    4.5,
+    8.57
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    4.5,
+    4.83
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    4.46
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    4.23
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    4.06
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    4.28
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    4.61
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    4.34
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    4.14
+   ],
+   [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
+    0,
+    4.01
+   ],
+   [
+    "separation",
+    "Editor panel vs shell",
     0,
     1.12
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     0,
     1.06
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.18
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.06
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.12
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.08
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    1.21
    ]
   ],
   "lightMin": {
@@ -8966,7 +11648,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158"
+    "RunningIndicator": "#30D158",
+    "StatusModifiedText": "#E1A442"
    },
    "EditorSelection": "#F07AA8@0.26",
    "SyntaxKeyword": "#FF7AB2",
@@ -8988,7 +11671,16 @@
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
    "ShellBackground": "#242125",
-   "PanelShadow": "#000000@0.45",
+   "ShellGlow": "#3A1B30",
+   "PanelStroke": "#FFE8F2@0.14",
+   "PanelShadow": "#000000@0.50",
+   "ChipShadow": "#000000@0.45",
+   "OverlayShadow": "#000000@0.65",
+   "Scrim": "#000000@0.45",
+   "ChipHighlight": "#FFFFFF@0.07",
+   "HoverFill": "#FFFFFF@0.05",
+   "PressedFill": "#FFFFFF@0.09",
+   "ChipFill": "#3E2A3E",
    "_sidebarEffective": "#242125"
   },
   "darkPairs": [
@@ -9756,87 +12448,375 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     4.5,
     13.28
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     4.5,
     7.21
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     4.5,
     6.25
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
     6.11
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
+    4.5,
+    7.27
+   ],
+   [
+    "text",
+    "Label on shell glow",
+    4.5,
+    12.7
+   ],
+   [
+    "text",
+    "Secondary on shell glow",
+    4.5,
+    6.9
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    4.5,
+    5.97
+   ],
+   [
+    "nontext",
+    "Accent on shell glow",
+    3,
+    5.84
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell glow",
+    4.5,
+    6.95
+   ],
+   [
+    "text",
+    "Label on shell+hover",
+    4.5,
+    11.5
+   ],
+   [
+    "text",
+    "Secondary on shell+hover",
+    4.5,
+    6.24
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    5.41
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    5.29
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    4.5,
+    6.29
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    4.5,
+    10.09
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    4.5,
+    5.48
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    4.75
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    4.64
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    4.5,
+    5.52
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    4.5,
+    11.06
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    4.5,
+    6.01
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    5.2
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    5.08
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    4.5,
+    6.05
+   ],
+   [
+    "text",
+    "Label on material over #FFFFFF",
     4.5,
     10.83
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Secondary on material over #FFFFFF",
     4.5,
     5.88
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "AccentText on material over #FFFFFF",
     4.5,
     5.09
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on material over #FFFFFF",
     3,
     4.98
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on material over #FFFFFF",
+    4.5,
+    5.93
+   ],
+   [
+    "text",
+    "Label on material over #000000",
     4.5,
     13.61
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Secondary on material over #000000",
     4.5,
     7.39
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "AccentText on material over #000000",
     4.5,
     6.4
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on material over #000000",
     3,
     6.26
    ],
    [
+    "text",
+    "M letter (StatusModifiedText) on material over #000000",
+    4.5,
+    7.45
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    4.5,
+    4.6
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    4.5,
+    10.91
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    4.5,
+    5.93
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    4.5,
+    5.13
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    5.02
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    4.19
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    4.5,
+    15.31
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    4.5,
+    9.33
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    4.5,
+    5.06
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    4.5,
+    6.49
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    4.5,
+    8.02
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    4.5,
+    4.61
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    6.75
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    7.04
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    9.08
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    6.47
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    5.88
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    5.1
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    7.25
+   ],
+   [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
+    0,
+    3.46
+   ],
+   [
+    "separation",
+    "Editor panel vs shell",
     0,
     1.11
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Terminal panel vs shell",
     0,
     1.15
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.26
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.4
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.22
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.16
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    1.5
    ]
   ],
   "darkMin": {
@@ -9958,7 +12938,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
-    "RunningIndicator": "#248A3D"
+    "RunningIndicator": "#248A3D",
+    "StatusModifiedText": "#5F3200"
    },
    "EditorSelection": "#0047CC@0.22",
    "SyntaxKeyword": "#701A6A",
@@ -9979,8 +12960,17 @@
    "RailAvatarViolet": "#6144B1",
    "RailAvatarTeal": "#0D616D",
    "RailAvatarGraphite": "#535863",
-   "ShellBackground": "#F5F5F7",
-   "PanelShadow": "#000000@0.12",
+   "ShellBackground": "#FFFFFF",
+   "ShellGlow": "#FFFFFF",
+   "PanelStroke": "#000000@0.45",
+   "PanelShadow": "#000000@0.00",
+   "ChipShadow": "#000000@0.00",
+   "OverlayShadow": "#000000@0.00",
+   "Scrim": "#000000@0.30",
+   "ChipHighlight": "#FFFFFF@0.00",
+   "HoverFill": "#000000@0.12",
+   "PressedFill": "#000000@0.18",
+   "ChipFill": "#FFFFFF",
    "_sidebarEffective": "#F5F5F7"
   },
   "lightPairs": [
@@ -10742,93 +13732,321 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     7.0,
-    19.29
+    21.0
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     7.0,
-    11.6
+    12.63
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     7.0,
-    8.98
+    9.78
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
-    6.95
+    7.57
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
     7.0,
-    19.49
+    10.81
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Label on shell glow",
     7.0,
-    11.73
+    21.0
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "Secondary on shell glow",
     7.0,
-    9.08
+    12.63
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    7.0,
+    9.78
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on shell glow",
     3,
-    7.03
+    7.57
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on shell glow",
     7.0,
-    16.57
+    10.81
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Label on shell+hover",
     7.0,
-    9.97
+    15.91
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "Secondary on shell+hover",
+    7.0,
+    9.57
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    7.41
+   ],
+   [
+    "nontext",
+    "Accent on shell+hover",
+    3,
+    5.74
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    7.0,
+    8.19
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    7.0,
+    13.75
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    7.0,
+    8.27
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    6.4
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    4.96
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    7.0,
+    7.08
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    7.0,
+    15.91
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    7.0,
+    9.57
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    7.41
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    5.74
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    7.0,
+    8.19
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
     7.0,
     7.72
    ],
    [
+    "text",
+    "Label on chip (ChipFill)",
+    7.0,
+    21.0
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    7.0,
+    12.63
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    7.0,
+    9.78
+   ],
+   [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on chip (ChipFill)",
     3,
-    5.98
+    7.57
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    4.3
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    7.0,
+    21.0
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    7.0,
+    15.91
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    7.0,
+    9.57
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    7.0,
+    8.36
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    7.0,
+    11.65
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    7.0,
+    8.0
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    7.57
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    7.57
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    4.4
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    4.4
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    4.3
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    4.3
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    4.06
    ],
    [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
     0,
-    1.09
+    7.11
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Editor panel vs shell",
     0,
-    1.09
+    1.0
+   ],
+   [
+    "separation",
+    "Terminal panel vs shell",
+    0,
+    1.0
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.15
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.0
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.0
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.32
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    3.36
    ]
   ],
   "lightMin": {
    "text": [
-    "Badge Untracked",
-    7.06
+    "AccentText on shell+pressed",
+    6.4
    ],
    "nontext": [
     "ClaudeBadge on RailHover",
@@ -10867,8 +14085,8 @@
     2.03
    ],
    "separation": [
-    "Effective sidebar vs content",
-    1.09
+    "Editor panel vs shell",
+    1.0
    ],
    "avatar": [
     "White initials on RailAvatarPaper",
@@ -10939,7 +14157,8 @@
     "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
-    "RunningIndicator": "#30D158"
+    "RunningIndicator": "#30D158",
+    "StatusModifiedText": "#EECC95"
    },
    "EditorSelection": "#5CB0FF@0.25",
    "SyntaxKeyword": "#FF96C3",
@@ -10960,8 +14179,17 @@
    "RailAvatarViolet": "#6144B1",
    "RailAvatarTeal": "#0D616D",
    "RailAvatarGraphite": "#535863",
-   "ShellBackground": "#1A1A1B",
-   "PanelShadow": "#000000@0.45",
+   "ShellBackground": "#000000",
+   "ShellGlow": "#000000",
+   "PanelStroke": "#FFFFFF@0.45",
+   "PanelShadow": "#000000@0.00",
+   "ChipShadow": "#000000@0.00",
+   "OverlayShadow": "#000000@0.00",
+   "Scrim": "#000000@0.60",
+   "ChipHighlight": "#FFFFFF@0.00",
+   "HoverFill": "#FFFFFF@0.16",
+   "PressedFill": "#FFFFFF@0.24",
+   "ChipFill": "#000000",
    "_sidebarEffective": "#1A1A1B"
   },
   "darkPairs": [
@@ -11723,93 +14951,321 @@
    ],
    [
     "text",
-    "Label on shell (flat)",
+    "Label on shell",
     7.0,
-    17.39
+    21.0
    ],
    [
     "text",
-    "Secondary on shell (flat)",
+    "Secondary on shell",
     7.0,
-    11.97
+    14.45
    ],
    [
     "text",
-    "AccentText on shell (flat)",
+    "AccentText on shell",
     7.0,
-    10.77
+    13.0
    ],
    [
     "nontext",
-    "Accent on shell (flat)",
+    "Accent on shell",
     3,
-    7.54
+    9.11
    ],
    [
     "text",
-    "Label on shell material over #FFFFFF",
+    "M letter (StatusModifiedText) on shell",
     7.0,
-    14.34
+    13.71
    ],
    [
     "text",
-    "Secondary on shell material over #FFFFFF",
+    "Label on shell glow",
     7.0,
-    9.87
+    21.0
    ],
    [
     "text",
-    "AccentText on shell material over #FFFFFF",
+    "Secondary on shell glow",
     7.0,
-    8.88
+    14.45
+   ],
+   [
+    "text",
+    "AccentText on shell glow",
+    7.0,
+    13.0
    ],
    [
     "nontext",
-    "Accent on shell material over #FFFFFF",
+    "Accent on shell glow",
     3,
-    6.22
+    9.11
    ],
    [
     "text",
-    "Label on shell material over #000000",
+    "M letter (StatusModifiedText) on shell glow",
     7.0,
-    17.74
+    13.71
    ],
    [
     "text",
-    "Secondary on shell material over #000000",
+    "Label on shell+hover",
     7.0,
-    12.21
+    14.55
    ],
    [
     "text",
-    "AccentText on shell material over #000000",
+    "Secondary on shell+hover",
     7.0,
-    10.98
+    10.01
+   ],
+   [
+    "text",
+    "AccentText on shell+hover",
+    0,
+    9.01
    ],
    [
     "nontext",
-    "Accent on shell material over #000000",
+    "Accent on shell+hover",
     3,
-    7.7
+    6.31
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+hover",
+    7.0,
+    9.5
+   ],
+   [
+    "text",
+    "Label on shell+pressed",
+    7.0,
+    10.86
+   ],
+   [
+    "text",
+    "Secondary on shell+pressed",
+    7.0,
+    7.47
+   ],
+   [
+    "text",
+    "AccentText on shell+pressed",
+    0,
+    6.72
+   ],
+   [
+    "nontext",
+    "Accent on shell+pressed",
+    3,
+    4.71
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on shell+pressed",
+    7.0,
+    7.09
+   ],
+   [
+    "text",
+    "Label on glow+hover",
+    7.0,
+    14.55
+   ],
+   [
+    "text",
+    "Secondary on glow+hover",
+    7.0,
+    10.01
+   ],
+   [
+    "text",
+    "AccentText on glow+hover",
+    0,
+    9.01
+   ],
+   [
+    "nontext",
+    "Accent on glow+hover",
+    3,
+    6.31
+   ],
+   [
+    "text",
+    "M letter (StatusModifiedText) on glow+hover",
+    7.0,
+    9.5
+   ],
+   [
+    "text",
+    "AccentText on branch chip (AccentSoft over shell)",
+    7.0,
+    9.44
+   ],
+   [
+    "text",
+    "Label on chip (ChipFill)",
+    7.0,
+    21.0
+   ],
+   [
+    "text",
+    "Secondary on chip (ChipFill)",
+    7.0,
+    14.45
+   ],
+   [
+    "text",
+    "AccentText on chip (ChipFill)",
+    7.0,
+    13.0
+   ],
+   [
+    "nontext",
+    "Accent on chip (ChipFill)",
+    3,
+    9.11
+   ],
+   [
+    "nontext",
+    "Claude badge on chip (ChipFill)",
+    3,
+    6.73
+   ],
+   [
+    "text",
+    "Label on terminal panel",
+    7.0,
+    21.0
+   ],
+   [
+    "text",
+    "Label on chip+hover",
+    7.0,
+    14.55
+   ],
+   [
+    "text",
+    "Secondary on chip+hover",
+    7.0,
+    10.01
+   ],
+   [
+    "text",
+    "Secondary on tab band+hover",
+    7.0,
+    8.69
+   ],
+   [
+    "text",
+    "Label on SelectionUnfocused over shell",
+    7.0,
+    10.52
+   ],
+   [
+    "text",
+    "SunText on SunFill over shell",
+    7.0,
+    9.5
+   ],
+   [
+    "nontext",
+    "Accent focus ring on editor panel (ContentBackground)",
+    3,
+    9.11
+   ],
+   [
+    "nontext",
+    "Accent focus ring on terminal panel",
+    3,
+    9.11
+   ],
+   [
+    "nontext",
+    "Running dot on terminal panel",
+    3,
+    10.39
+   ],
+   [
+    "nontext",
+    "Running dot on chip",
+    3,
+    10.39
+   ],
+   [
+    "nontext",
+    "Claude badge on terminal panel",
+    3,
+    6.73
+   ],
+   [
+    "nontext",
+    "Claude badge on shell",
+    3,
+    6.73
+   ],
+   [
+    "nontext",
+    "Dirty dot (RailDirty) on tab band",
+    3,
+    8.62
    ],
    [
     "separation",
-    "Panel (content) vs shell (flat)",
+    "SelectionFill vs shell",
     0,
-    1.21
+    2.93
    ],
    [
     "separation",
-    "Panel (terminal) vs shell (flat)",
+    "Editor panel vs shell",
     0,
-    1.21
+    1.0
+   ],
+   [
+    "separation",
+    "Terminal panel vs shell",
+    0,
+    1.0
+   ],
+   [
+    "separation",
+    "Chip vs tab band",
+    0,
+    1.07
+   ],
+   [
+    "separation",
+    "Chip vs terminal panel",
+    0,
+    1.0
+   ],
+   [
+    "separation",
+    "Chip vs shell (nav chip)",
+    0,
+    1.0
+   ],
+   [
+    "separation",
+    "Hover plate vs shell",
+    0,
+    1.44
+   ],
+   [
+    "separation",
+    "Panel stroke vs shell",
+    0,
+    4.43
    ]
   ],
   "darkMin": {
    "text": [
-    "Badge Conflicted",
-    7.05
+    "AccentText on shell+pressed",
+    6.72
    ],
    "nontext": [
     "ClaudeBadge on RailActive",
@@ -11848,8 +15304,8 @@
     2.03
    ],
    "separation": [
-    "Tab strip vs content",
-    1.07
+    "Editor panel vs shell",
+    1.0
    ],
    "avatar": [
     "White initials on RailAvatarPaper",

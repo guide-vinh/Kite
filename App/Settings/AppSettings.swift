@@ -58,6 +58,9 @@ enum AppSettings {
     static let appTheme = SettingsKey<ThemeID>(name: "appearance.theme", defaultValue: .kiteSky)
     /// Light, dark or the system appearance, app-wide.
     static let appearance = SettingsKey<AppearancePreference>(name: "appearance.mode", defaultValue: .system)
+    /// Whether the window's shell is glass (on, the default) or the flat theme colours (off; Settings > Appearance >
+    /// Transparency, Floating Glass spec §15 Q2). The system's Reduce Transparency forces flat whatever this says.
+    static let usesTransparency = SettingsKey<Bool>(name: "appearance.usesTransparency", defaultValue: true)
     /// The terminal palette: the app theme's own, or a specific theme's.
     static let terminalTheme = SettingsKey<TerminalThemeChoice>(name: "terminal.theme", defaultValue: .matchAppTheme)
     /// Whether the project rail is expanded (212 pt, names and status) instead of collapsed (52 pt avatars). App-wide:

@@ -15,6 +15,8 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     case statusUntrackedText = "StatusUntrackedText"
     case statusConflictedBadge = "StatusConflictedBadge"
     case statusConflictedText = "StatusConflictedText"
+    /// The Modified (M) status letter on the glass (spec §15 Q5; no badge fill).
+    case statusModifiedText = "StatusModifiedText"
     /// Badge fill on a selected (accent-filled) row.
     case statusBadgeOnSelection = "StatusBadgeOnSelection"
     case errorBannerBackground = "ErrorBannerBackground"
@@ -67,13 +69,31 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     /// Bottom of the Welcome brand column gradient.
     case heroBottom = "HeroBottom"
 
-    // MARK: Floating Glass shell (brief 27 round 2; `docs/design/themes/shell.py`)
+    // MARK: Floating Glass (`docs/design/floating-glass/spec.md` §10; `docs/design/themes/shell.py`)
 
-    /// The shell's flat colour, drawn instead of the glass material under Reduce Transparency: the effective
-    /// (flattened) sidebar.
+    /// The shell's flat colour (Reduce Transparency, or the Transparency setting off): the effective (flattened)
+    /// sidebar; High Contrast: `SidebarTint`.
     case shellBackground = "ShellBackground"
-    /// The floating panels' shadow colour (alpha in the token; non-text decoration).
+    /// The sky at the top of the shell: a gradient from this colour to clear (High Contrast: `ShellBackground`).
+    case shellGlow = "ShellGlow"
+    /// The floating panels' 1 pt inner border (and a pressed chip's).
+    case panelStroke = "PanelStroke"
+    /// The floating panels' ambient shadow (alpha in the token; non-text decoration; 0 in High Contrast).
     case panelShadow = "PanelShadow"
+    /// The tight contact shadow of panels, chips and popovers.
+    case chipShadow = "ChipShadow"
+    /// A raised chip's 1 pt inner highlight.
+    case chipHighlight = "ChipHighlight"
+    /// The popovers' ambient shadow (level 3).
+    case overlayShadow = "OverlayShadow"
+    /// The hover plate on the glass.
+    case hoverFill = "HoverFill"
+    /// The pressed plate on the glass (also the unfocused selection chip and the active rail plate).
+    case pressedFill = "PressedFill"
+    /// The dimming behind the search popups.
+    case scrim = "Scrim"
+    /// A raised chip's fill.
+    case chipFill = "ChipFill"
 
     // MARK: Editor (ADR 0029; read by `EditorPaletteMapping`, decoupled from the terminal's ANSI slots)
 
@@ -142,7 +162,7 @@ enum ColorAssetName: String, Sendable, CaseIterable {
         .statusAddedBadge, .statusAddedText, .statusDeletedBadge, .statusDeletedText,
         .statusRenamedBadge, .statusRenamedText, .statusCopiedBadge, .statusCopiedText,
         .statusTypeChangedBadge, .statusTypeChangedText, .statusUntrackedBadge, .statusUntrackedText,
-        .statusConflictedBadge, .statusConflictedText, .statusBadgeOnSelection,
+        .statusConflictedBadge, .statusConflictedText, .statusModifiedText, .statusBadgeOnSelection,
         .errorBannerBackground, .errorBannerBorder, .noticeBackground, .runningIndicator,
     ]
 

@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wcag import *
 import surfaces
 import rail  # project rail tokens (brief 28)
-import shell  # Floating Glass shell tokens (brief 27 round 2)
+import shell  # Floating Glass tokens (brief 27 round 2, spec docs/design/floating-glass/)
 
 WINDOW = {'light': '#ECECEC', 'dark': '#1E1E1E'}
 MATERIAL = {'light': '#F2F1F4@0.9', 'dark': '#262628@0.9'}
@@ -21,13 +21,15 @@ SHARED = {
    StatusCopiedBadge='#AF52DE@0.10', StatusCopiedText='#8944AB', StatusTypeChangedBadge='#59ADC4@0.15',
    StatusTypeChangedText='#006C9C', StatusUntrackedBadge='#8E8E93@0.12', StatusUntrackedText='#646468',
    StatusConflictedBadge='#D92C22', StatusConflictedText='#FFFFFF', StatusBadgeOnSelection='#000000@0.20',
-   ErrorBannerBackground='#FF3B30@0.10', NoticeBackground='#FFCC00@0.16', RunningIndicator='#248A3D'),
+   ErrorBannerBackground='#FF3B30@0.10', NoticeBackground='#FFCC00@0.16', RunningIndicator='#248A3D',
+   StatusModifiedText='#B25E00'),
  'dark': dict(StatusAddedBadge='#32D74B@0.18', StatusAddedText='#30DB5B', StatusDeletedBadge='#FF453A@0.18',
    StatusDeletedText='#FF7069', StatusRenamedBadge='#0A84FF@0.20', StatusRenamedText='#4FA4FF',
    StatusCopiedBadge='#BF5AF2@0.20', StatusCopiedText='#DA8FFF', StatusTypeChangedBadge='#6AC4DC@0.20',
    StatusTypeChangedText='#5DE6FF', StatusUntrackedBadge='#98989D@0.18', StatusUntrackedText='#AEAEB2',
    StatusConflictedBadge='#D0302A', StatusConflictedText='#FFFFFF', StatusBadgeOnSelection='#000000@0.20',
-   ErrorBannerBackground='#FF453A@0.16', NoticeBackground='#FFD60A@0.12', RunningIndicator='#30D158'),
+   ErrorBannerBackground='#FF453A@0.16', NoticeBackground='#FFD60A@0.12', RunningIndicator='#30D158',
+   StatusModifiedText='#E0A03A'),
 }
 SLOTS = ['black','red','green','yellow','blue','magenta','cyan','white']
 ANSI_NAMES = SLOTS + ['bright'+s.capitalize() for s in SLOTS]
@@ -201,7 +203,23 @@ def retune_shared():
             k = f'Status{b}Text'; old = SHARED[m][k]
             SHARED[m][k] = solve_badge(old, SHARED[m][f'Status{b}Badge'], sbs, 4.55, m == 'dark')
             if SHARED[m][k] != old: RETUNED.append((m, k, old, SHARED[m][k]))
+        # The M letter (Floating Glass, spec §15 Q5) sits on the glass: every glass backdrop of every theme.
+        k = 'StatusModifiedText'; old = SHARED[m][k]
+        backdrops = [b for th in THEMES if th['id'] != 'contrast' for b in letter_backdrops(th, m)]
+        SHARED[m][k] = solve_on(old, backdrops, 4.55, m == 'dark')
+        if SHARED[m][k] != old: RETUNED.append((m, k, old, SHARED[m][k]))
 RETUNED = []
+
+def letter_backdrops(th, m):
+    return shell.modified_letter_backdrops(th['id'], m, th[m], sidebar, MATERIAL, TINT_OPACITY)
+
+def solve_on(text, backdrops, target, dark):
+    """Move `text`'s lightness (hue and saturation kept) until it reaches `target` on every backdrop."""
+    import colorsys
+    c, _ = rgb(text); h, l, s = colorsys.rgb_to_hls(*c)
+    while min(cr(hx(colorsys.hls_to_rgb(h, l, s)), b) for b in backdrops) < target:
+        l += 0.002 if dark else -0.002
+    return hx(colorsys.hls_to_rgb(h, l, s))
 
 def badge_set(th, m, t):
     sh = dict(SHARED[m])
@@ -213,6 +231,8 @@ def badge_set(th, m, t):
         c, _ = rgb(sh['StatusConflictedBadge']); h, l, s = colorsys.rgb_to_hls(*c)
         while cr(WHITE, hx(colorsys.hls_to_rgb(h, l, s))) < th['text'] + 0.05: l -= 0.002
         sh['StatusConflictedBadge'] = hx(colorsys.hls_to_rgb(h, l, s))
+        sh['StatusModifiedText'] = solve_on(sh['StatusModifiedText'], letter_backdrops(th, m), th['text'] + 0.05,
+                                            m == 'dark')
     return sh
 
 def pairs(t, m, txt):
@@ -254,7 +274,7 @@ def pairs(t, m, txt):
     surfaces.editor_pairs(t, txt, p)
     surfaces.separation_pairs({'id': t['_id']}, t, sb, p)
     rail.rail_pairs(t, txt, p)
-    shell.shell_pairs(t, m, txt, p, MATERIAL, TINT_OPACITY)
+    shell.shell_pairs(t['_id'], t, m, txt, p, MATERIAL, TINT_OPACITY)
     return P, sb
 
 def main():
@@ -266,11 +286,11 @@ def main():
             t = solve_tokens(th, m); txt = th.get('text', 4.5); t['_shared'] = badge_set(th, m, t)
             surfaces.solve_editor(th, m, t); t['_id'] = th['id']
             rail.solve_rail(th, m, t, sidebar)
-            shell.solve_shell(m, t, sidebar)
+            shell.solve_shell(th['id'], m, t, sidebar)
             P, sb = pairs(t, m, txt); t['_sidebarEffective'] = sb; del t['_id']
             fails += [f"{th['name']} {m}: {f}" for f in surfaces.structure_fails(th, m, t)]
             fails += [f"{th['name']} {m}: {f}" for f in rail.structure_fails(t, m)]
-            fails += [f"{th['name']} {m}: {f}" for f in shell.structure_fails(t, sb)]
+            fails += [f"{th['name']} {m}: {f}" for f in shell.structure_fails(th['id'], t, sb)]
             out[th['id']][m] = t
             for g, n, thr, v in P:
                 if thr and v < thr - 1e-9: fails.append(f"{th['name']} {m}: {n} {v:.2f} < {thr}")

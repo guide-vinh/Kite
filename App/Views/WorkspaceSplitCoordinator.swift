@@ -9,7 +9,7 @@ import SwiftUI
 /// view's own size is unchanged (since macOS 12 the notification's `userInfo` is set for window resizes too, so it
 /// cannot tell them apart). On window resizes only the main area changes size.
 ///
-/// Floating Glass: each pane is a `FloatingPanelView` (rounded, hairline, shadow, inset by the `Layout+Shell` gutters)
+/// Floating Glass: each pane is a `FloatingPanelView` (rounded, stroke, two shadows, inset by `Layout.panelGutter`)
 /// around its `NSHostingView`; the divider is drawn clear, so the gutter between the panels shows the shell's glass.
 /// Panel heights (stored, reported, clamped) are the panes' heights, gutters included.
 @MainActor
@@ -60,11 +60,12 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
         bottomHost.rootView = bottom
     }
 
-    /// Gives both panels `palette`'s border (`Separator`) and shadow (`PanelShadow`) colours.
+    /// Gives both panels `palette`'s stroke (`PanelStroke`) and shadow (`ChipShadow`, `PanelShadow`) colours.
     func update(palette: Palette) {
         for panel in [mainPanel, bottomPanel] {
-            panel.borderColor = KiteTheme.nsColor(.separator, theme: palette.theme)
-            panel.shadowColor = KiteTheme.nsColor(.panelShadow, theme: palette.theme)
+            panel.strokeColor = KiteTheme.nsColor(.panelStroke, theme: palette.theme)
+            panel.contactShadowColor = KiteTheme.nsColor(.chipShadow, theme: palette.theme)
+            panel.ambientShadowColor = KiteTheme.nsColor(.panelShadow, theme: palette.theme)
         }
     }
 

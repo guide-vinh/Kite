@@ -10,7 +10,7 @@ struct PaletteTests {
     /// The shared tokens High Contrast overrides inside its namespace (`scripts/generate-theme-assets.py` output:
     /// its stronger status letters and conflicted badge, `badge_set` in `themes.py`).
     private static let highContrastOverrides: Set<ColorAssetName> = [
-        .statusAddedText, .statusConflictedBadge, .statusCopiedText, .statusDeletedText,
+        .statusAddedText, .statusConflictedBadge, .statusCopiedText, .statusDeletedText, .statusModifiedText,
         .statusRenamedText, .statusTypeChangedText, .statusUntrackedText,
     ]
 
@@ -82,10 +82,11 @@ struct PaletteTests {
         // themes.json: 30 tokens (incl. six Syntax* and EditorSelection, ADR 0029) + 16 ANSI per theme; 18 `_shared`
         // tokens + ErrorBannerBorder (not themed data). Brief 28 adds 5 themed rail tokens and 7 themed avatar fills
         // (themed since fix round 2: High Contrast has darker fills). Brief 27 round 2 adds ShellBackground and
-        // PanelShadow (`shell.py`).
-        #expect(Self.themedTokens.count == 60)
-        #expect(Self.sharedTokens.count == 19)
-        #expect(ColorAssetName.allCases.count == 79)
+        // PanelShadow (`shell.py`); piece A the other nine Floating Glass tokens (spec §10) and the shared
+        // StatusModifiedText (spec §15 Q5).
+        #expect(Self.themedTokens.count == 69)
+        #expect(Self.sharedTokens.count == 20)
+        #expect(ColorAssetName.allCases.count == 89)
         #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
     }
 

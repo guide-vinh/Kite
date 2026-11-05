@@ -6,10 +6,9 @@ extension Layout {
 
     /// Width of the collapsed rail.
     static let projectRailWidth: CGFloat = 52
-    /// The hairline on the rail's right edge.
-    static let projectRailHairlineWidth: CGFloat = 1
-    /// Space the rail takes from the sidebar column: the rail plus its hairline.
-    static let projectRailColumnWidth = Double(projectRailWidth + projectRailHairlineWidth)
+    /// Space the collapsed rail takes before the sidebar column: the rail alone (Floating Glass: it sits on the glass
+    /// with no edge, spec §2).
+    static let projectRailColumnWidth = Double(projectRailWidth)
     /// Space above the first tile.
     static let projectRailTopPadding: CGFloat = 8
     /// Space below the last tile, and below the footer's last button.

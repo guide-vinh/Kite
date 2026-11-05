@@ -17,7 +17,7 @@ struct FloatingShellEdgesTests {
     private static let belowRowOffset: CGFloat = 20
     /// How far below the top row the main panel's surface is sampled (empty summary area at the panel's left).
     private static let surfaceProbeOffset = CGPoint(x: 20, y: 40)
-    private static let gutter = Layout.shellPanelGutter
+    private static let gutter = Layout.panelGutter
 
     // MARK: F4
 

@@ -6,8 +6,9 @@ import SwiftUI
 /// lights) to the bottom; the right column also starts at the top edge (no title band, see `WindowChromeModifier`).
 /// Its width starts at the stored width, is limited to the `Layout` min/max, and every divider move is reported to
 /// `layout`. The sidebar cannot be collapsed (as before). The right column is `MainBottomSplitView`, two floating
-/// panels on the shell's glass (`SidebarBackground`, drawn behind it). The project rail is not part of this view: it
-/// is the shell's own column before it (`ProjectRailSidebar`), so it stays when the sidebar column is hidden.
+/// panels on the shell's glass (`ShellGlassBackground`, drawn under the whole window). The project rail is not part of
+/// this view: it is the shell's own column before it (`ProjectRailSidebar`), so it stays when the sidebar column is
+/// hidden.
 struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     let layout: WorkspaceLayoutViewModel
     let sidebar: Sidebar
@@ -50,10 +51,6 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
                 // No title band: the right column starts at the window's top edge; the main content's top row sits
                 // there (`WorkspaceView`: the editor tab strip, or a window-drag strip while no tab is open).
                 .ignoresSafeArea(edges: .top)
-                .background {
-                    SidebarBackground() // The shell's glass around and between the floating panels.
-                        .ignoresSafeArea()
-                }
                 .navigationSplitViewColumnWidth(min: Layout.mainAreaMinWidth, ideal: Layout.mainAreaMinWidth)
         }
         .onChange(of: columnVisibility) { _, visibility in

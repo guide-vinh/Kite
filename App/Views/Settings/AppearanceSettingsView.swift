@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Settings > Appearance: System / Light / Dark for the whole app, the theme as a grid of preview cards, the editor
-/// font size (the terminal's is in Settings > Terminal) and the sidebar text size (Small / Medium / Large).
+/// Settings > Appearance: System / Light / Dark for the whole app, the theme as a grid of preview cards, the
+/// Transparency toggle (glass or flat shell), the editor font size (the terminal's is in Settings > Terminal) and the
+/// sidebar text size (Small / Medium / Large).
 struct AppearanceSettingsView: View {
     @Bindable var appearance: AppearanceSettingsViewModel
     @Environment(\.locale) private var locale
@@ -30,8 +31,17 @@ struct AppearanceSettingsView: View {
                     .fixedSize()
             }
             .padding(.bottom, Layout.settingsSectionSpacing)
+            transparencyToggle
+                .padding(.bottom, Layout.settingsSectionSpacing)
             editorSizeControl
             sidebarSizePicker
+        }
+    }
+
+    private var transparencyToggle: some View {
+        Toggle(isOn: $appearance.usesTransparency) {
+            Text("settings.appearance.transparency", tableName: "Settings")
+            Text("settings.appearance.transparency.hint", tableName: "Settings")
         }
     }
 

@@ -23,6 +23,10 @@ struct WorkspaceView<Banner: View>: View {
         ProjectRailSidebar(workspace: viewModel) {
             splitView
         }
+        .background {
+            ShellGlassBackground() // The one shell under the rail, the sidebar and the panels' gutters.
+                .ignoresSafeArea()
+        }
         .focusedSceneValue(\.terminalTabs, viewModel.terminal)
         .task {
             await viewModel.start()

@@ -188,6 +188,42 @@
         }
       }
     },
+    "settings.appearance.transparency" : {
+      "comment" : "Toggle label, Settings > Appearance: draw the window's glass (translucent shell) or flat theme colours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transparency"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiệu ứng trong suốt"
+          }
+        }
+      }
+    },
+    "settings.appearance.transparency.hint" : {
+      "comment" : "Hint under the Transparency toggle, Settings > Appearance.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When off, the window uses flat theme colours. The system's Reduce Transparency setting always uses them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi tắt, cửa sổ dùng màu phẳng của chủ đề. Cài đặt Giảm độ trong suốt của hệ thống luôn dùng màu phẳng."
+          }
+        }
+      }
+    },
     "settings.general.editor" : {
       "comment" : "Label of the editor options in Settings > General.",
       "localizations" : {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The sidebar on the sidebar material, from the window's top edge: the top row (traffic lights, project name,
+/// The sidebar on the shell's glass, from the window's top edge: the top row (traffic lights, project name,
 /// view options), then a segmented control switching between the file tree ("Files"), the git panel
 /// ("Changes (n)") and Find in Files (the magnifying glass).
 struct SidebarView: View {
@@ -34,7 +34,9 @@ struct SidebarView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea(edges: .top) // The top row sits in the title-bar area, level with the traffic lights.
         .background {
-            SidebarBackground()
+            // The same shell again, from the window's top edge so its glow lines up: `NavigationSplitView` draws its
+            // own sidebar surface above anything behind the column, so the window-level shell cannot show through.
+            ShellGlassBackground()
                 .ignoresSafeArea()
         }
     }

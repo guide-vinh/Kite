@@ -23,4 +23,7 @@ enum Timing {
     static let hoverIn: TimeInterval = 0.12
     /// Hover out (the close button fading away).
     static let hoverOut: TimeInterval = 0.15
+    /// A floating panel's shadow moving between its resting and focused elevation (Floating Glass spec §8; instant with
+    /// Reduce Motion).
+    static let panelFocus: TimeInterval = 0.15
 }

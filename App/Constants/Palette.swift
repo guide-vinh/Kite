@@ -100,21 +100,16 @@ struct Palette: Equatable {
 
     /// Toolbar-like bars (exit bar).
     static let barMaterial: Material = .bar
-    /// The glass material of the shell: the rail, the sidebar and the shell around the floating panels (SwiftUI has no
-    /// sidebar `Material`); `SidebarBackground` tints it. Provisional until `docs/design/floating-glass/spec.md`.
-    static let sidebarMaterial: NSVisualEffectView.Material = .sidebar
+    /// The glass material of the Floating Glass shell (spec §3), one view under the whole window content
+    /// (`ShellGlassBackground`); SwiftUI has no equivalent `Material`.
+    static let shellMaterial: NSVisualEffectView.Material = .underWindowBackground
     /// Opacity of `sidebarTint` over the material: a light tint (direction A, ADR 0029) that keeps the native
     /// vibrancy; `themes.py` `TINT_OPACITY` must match (the contrast guard measures the flattened sidebar).
     static let sidebarTintOpacity = 0.3
 
-    /// The tint drawn over the sidebar material (`SidebarBackground`).
+    /// The tint drawn over the shell material (`ShellGlassBackground`).
     var sidebarTint: Color {
         asset(.sidebarTint)
-    }
-
-    /// The shell's flat colour under Reduce Transparency (`SidebarBackground`).
-    var shellBackground: Color {
-        asset(.shellBackground)
     }
 
     // MARK: Selection
