@@ -503,3 +503,8 @@ Format: date — decision — reason. Newest last.
 - **User (Floating Glass open questions):** no avatar in the sidebar header (rail shows it); own "Transparency" toggle in Settings → Appearance (default on; system Reduce Transparency still forces flat); rail hover popover becomes the opaque level-3 card. **Supervisor:** 1 pt `PanelStroke` around a focused selection in dark Kite Sky / HC; shared `StatusModifiedText` token.
 - **Navigator (user):** Files and Changes only; search only through ⇧⌘F / ⌘3 popup and double-⇧.
 - **Open:** flaky `PseudoTerminalExitTests.naturalExitFiresOnExitOnceWithStatus` (failed once in a Peer run).
+
+## 2026-11-05 — Step 27 Floating Glass piece A (Supervisor)
+- Temporary: the shell material is drawn twice (NavigationSplitView's own sidebar surface + our shell) until Kite's own split view replaces NavigationSplitView after step 25 merges.
+- Minimum window stays 640×420 (800 wide with the rail expanded); Fable spec's 1040×640 not adopted.
+- Launch measured on a renamed copy (`com.kite.app.livecheck.fga`) by PID: 183 / 242 / 770 ms (min/median/max).
