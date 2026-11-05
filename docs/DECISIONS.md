@@ -640,3 +640,16 @@ Format: date — decision — reason. Newest last.
   - No mutation checks were run. The Supervisor requires them in T14's round for the T15 throttle and the announcement gating.
   - The selected text has a `\n` at soft wraps, which Copy does not; this is to be fixed in T14's round.
 - **Not verified live:** VoiceOver line navigation on a single element without children.
+
+## 2026-11-06 — T14 merged (with T15 follow-ups)
+- **Decision:** Merged T14 into main.
+  - Focus reporting (mode 1004) is now tested through real key and resign-key notifications.
+  - `CSI ? u` followed by DA1 gets only the DA1 reply, in core and in a real `sh` session.
+  - No product bug was found. The kitty keyboard protocol is not implemented; it waits on Q8.
+- **T15 follow-ups:**
+  - Mutation checks (a)–(d) each make tests fail.
+  - The accessibility selected text now goes through the Copy path.
+  - `TerminalGridView.swift` was split by a pure move to 242 lines.
+- **Supervisor clean gate:** exit 0. TerminalKit 664, TerminalCore 543, App 1410.
+- **Still not verified live:** focus reporting with vim or Claude Code, VoiceOver line navigation, one blank frame after occlusion, and IOSurface orientation, colours and resize.
+- **Next on the terminal track:** T16 needs approval of the Claude Code recordings (Q8), then T18–T20.
