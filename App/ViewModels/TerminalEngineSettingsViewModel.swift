@@ -1,0 +1,61 @@
+import CoreKit
+import Foundation
+import Observation
+import TerminalKit
+
+/// Settings > Terminal, Kite terminal section: the beta engine switch (`terminal.engine`), the Option-as-Meta choice
+/// (`terminal.optionAsMeta`) and the scrollback length (`terminal.scrollbackLines`). Each change is written to the
+/// store at once; the terminal provider reads the store at each new tab, so running tabs keep their settings.
+@MainActor
+@Observable
+final class TerminalEngineSettingsViewModel {
+    /// On: new tabs use Kite's own terminal; off: SwiftTerm (the default).
+    var usesKiteTerminal: Bool {
+        didSet { store.set(usesKiteTerminal ? .kite : .swiftTerm, for: AppSettings.terminalEngine) }
+    }
+
+    var optionAsMeta: KiteOptionAsMeta {
+        didSet { store.set(optionAsMeta, for: AppSettings.terminalOptionAsMeta) }
+    }
+
+    /// Lines of scrollback, kept within `scrollbackRange` (a value outside it is clamped before it is stored).
+    var scrollbackLines: Int {
+        didSet {
+            let clamped = Self.clamped(scrollbackLines)
+            guard clamped == scrollbackLines else {
+                scrollbackLines = clamped
+                return
+            }
+            store.set(scrollbackLines, for: AppSettings.terminalScrollbackLines)
+        }
+    }
+
+    @ObservationIgnored private let store: any SettingsStore
+
+    init(store: any SettingsStore) {
+        self.store = store
+        usesKiteTerminal = store.value(for: AppSettings.terminalEngine) == .kite
+        optionAsMeta = store.value(for: AppSettings.terminalOptionAsMeta)
+        scrollbackLines = Self.clamped(store.value(for: AppSettings.terminalScrollbackLines))
+    }
+
+    /// The choices of the Option-as-Meta picker, in menu order.
+    var optionAsMetaChoices: [KiteOptionAsMeta] {
+        KiteOptionAsMeta.allCases
+    }
+
+    /// The range of the scrollback stepper.
+    var scrollbackRange: ClosedRange<Int> {
+        KiteTerminalOptions.scrollbackLineRange
+    }
+
+    /// The scrollback as shown next to its stepper, grouped in `locale` (e.g. "10,000", "10.000").
+    func scrollbackText(locale: Locale) -> String {
+        scrollbackLines.formatted(.number.locale(locale))
+    }
+
+    /// `lines` within `KiteTerminalOptions.scrollbackLineRange` (TerminalKit's own clamping).
+    private static func clamped(_ lines: Int) -> Int {
+        KiteTerminalOptions(scrollbackLines: lines).scrollbackLines
+    }
+}

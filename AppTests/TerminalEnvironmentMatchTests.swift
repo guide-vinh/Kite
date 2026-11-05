@@ -8,7 +8,8 @@ import TerminalKit
 import Testing
 
 /// Acceptance evidence: a REAL terminal session started the way the app starts it resolves executables exactly like
-/// the login shell, and starts in the project folder.
+/// the login shell, and starts in the project folder. Runs once per engine through the app's engine switch
+/// (TE-MIG-03): SwiftTerm and Kite's own terminal must give the same answers.
 ///
 /// Machine-independent: the shell (`zsh`, else `sh`) is located on the system default search path, HOME is a temp
 /// folder whose rc files (`.zshrc` and `.profile`) prepend a marker folder holding `kite-marker-tool` to PATH, and
@@ -18,10 +19,14 @@ import Testing
 @MainActor
 struct TerminalEnvironmentMatchTests {
     private enum Constants {
-        /// Longest wait for the shell's first output.
+        /// Longest wait for the shell to run the readiness line.
         static let promptTimeout: Duration = .seconds(30)
-        /// Pause after the first output so the line editor is set up before input arrives.
+        /// How long one readiness line may take before it is typed again (input typed before the shell runs may be
+        /// dropped: Kite's session drops input until its spawn has returned).
+        static let readyRetryInterval: Duration = .milliseconds(500)
+        /// Pause after the shell answered so the line editor is set up before the probe arrives.
         static let settleDelay: Duration = .milliseconds(500)
+        static let readyFile = "ready"
         /// Longest wait for the in-app shell to run the probe and exit.
         static let exitTimeout: Duration = .seconds(60)
         /// Bound for the `$SHELL -l -i -c` reference run.
@@ -41,7 +46,8 @@ struct TerminalEnvironmentMatchTests {
     /// The marker tool's path | the physical working directory, separated by a `--` line.
     private static let probe = #"{ command -v \#(Constants.markerTool); echo "--"; pwd -P; }"#
 
-    @Test func inAppTerminalMatchesLoginShell() async throws {
+    @Test(arguments: TerminalEngineChoice.allCases)
+    func inAppTerminalMatchesLoginShell(engine: TerminalEngineChoice) async throws {
         let sandbox = try Sandbox()
         defer {
             // Best-effort cleanup of this test's temp folder; a failure must not mask the result.
@@ -65,9 +71,9 @@ struct TerminalEnvironmentMatchTests {
         #expect(reference[0] == sandbox.markerToolPath)
 
         try sandbox.emptyRCFiles()
-        try await runInAppTerminal(environment: environment, directory: sandbox.project, output: sandbox.inAppOutput)
+        try await runInAppTerminal(engine: engine, environment: environment, sandbox: sandbox)
         let inApp = try sections(of: sandbox.inAppOutput)
-        print("reference marker=\(reference[0]) | in-app marker=\(inApp[0]) | in-app pwd=\(inApp[1])")
+        print("\(engine): reference marker=\(reference[0]) | in-app marker=\(inApp[0]) | in-app pwd=\(inApp[1])")
         #expect(inApp[0] == reference[0], "the in-app shell resolves the marker tool differently")
         #expect(try inApp[1] == physicalPath(of: sandbox.project))
     }
@@ -85,29 +91,59 @@ struct TerminalEnvironmentMatchTests {
         return try sections(of: sandbox.referenceOutput)
     }
 
-    /// Starts a real session like the app does, types the probe, and waits until the shell has exited.
-    private func runInAppTerminal(environment: ShellEnvironment, directory: URL, output: URL) async throws {
+    /// Starts a real session like the app does (the app's engine switch over both real providers), waits until the
+    /// shell runs typed input, types the probe, and waits until the shell has exited.
+    private func runInAppTerminal(
+        engine: TerminalEngineChoice, environment: ShellEnvironment, sandbox: Sandbox
+    ) async throws {
         let configuration = TerminalConfiguration(
-            workingDirectory: directory,
+            workingDirectory: sandbox.project,
             shellEnvironment: environment,
             fontName: TerminalConfigurationFactory.systemMonospacedFontName(size: Constants.fontSize),
             fontSize: Constants.fontSize
         )
-        let session = SwiftTermSessionProvider(loggerFactory: LoggerFactory(subsystem: "kite.tests"))
-            .makeSession(configuration: configuration)
+        let session = Self.provider(engine: engine).makeSession(configuration: configuration)
         defer { session.terminate() }
         let view = try #require(session.view as? NSView)
         view.frame = Constants.viewFrame
         let input = try #require(session.view as? NSTextInputClient)
         try session.start()
 
-        _ = await waitUntil(timeout: Constants.promptTimeout) { input.selectedRange().location > 0 }
+        try await waitUntilShellRunsInput(input, readyFile: sandbox.root.appending(path: Constants.readyFile))
         try await Task.sleep(for: Constants.settleDelay)
-        let line = "\(Self.probe) > \(quoted(output)) 2>&1; exit\r"
+        let line = "\(Self.probe) > \(quoted(sandbox.inAppOutput)) 2>&1; exit\r"
         input.insertText(line, replacementRange: NSRange(location: NSNotFound, length: 0))
 
         let exited = await waitUntil(timeout: Constants.exitTimeout) { session.exitStatus != nil }
         try #require(exited, "the in-app shell did not exit within \(Constants.exitTimeout)")
+    }
+
+    /// The app's switching provider fixed to `engine`, over the real SwiftTerm and Kite providers.
+    private static func provider(engine: TerminalEngineChoice) -> EngineSwitchingTerminalSessionProvider {
+        let loggerFactory = LoggerFactory(subsystem: "kite.tests")
+        return EngineSwitchingTerminalSessionProvider(
+            swiftTerm: SwiftTermSessionProvider(loggerFactory: loggerFactory),
+            kite: KiteTerminalSessionProvider(loggerFactory: loggerFactory),
+            engine: { engine }
+        )
+    }
+
+    /// Types a line that creates `readyFile` until the shell has run it (engine-independent: no screen reading).
+    /// Repeats are harmless: each one only truncates the same empty file.
+    private func waitUntilShellRunsInput(_ input: NSTextInputClient, readyFile: URL) async throws {
+        let line = ": > \(quoted(readyFile))\r"
+        let path = readyFile.path(percentEncoded: false)
+        let deadline = ContinuousClock.now.advanced(by: Constants.promptTimeout)
+        while ContinuousClock.now < deadline {
+            input.insertText(line, replacementRange: NSRange(location: NSNotFound, length: 0))
+            let ran = await waitUntil(timeout: Constants.readyRetryInterval) {
+                FileManager.default.fileExists(atPath: path)
+            }
+            if ran {
+                return
+            }
+        }
+        Issue.record("the in-app shell did not run typed input within \(Constants.promptTimeout)")
     }
 
     /// `zsh`, else `sh`, from the system default search path (`confstr(_CS_PATH)`), never a literal path.
