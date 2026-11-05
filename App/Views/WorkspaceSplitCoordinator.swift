@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Owns the workspace's `main / bottom` `NSSplitView` and bridges its delegate callbacks to
-/// `WorkspaceLayoutViewModel`. (The sidebar column is a `NavigationSplitView` column, see `WorkspaceSplitView`.)
+/// `WorkspaceLayoutViewModel`. (The sidebar is the other split view's leading pane, `WorkspaceColumnsCoordinator`.)
 ///
 /// The initial divider position comes from the view model, applied after the first layout pass in a window.
 /// Afterwards only divider moves are reported: a resize notification counts as a divider move only when the split

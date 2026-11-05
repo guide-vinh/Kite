@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The workspace of an open project, a Floating Glass shell: the project rail column (when the window has one,
 /// `ProjectRailSidebar`, outside the split view so it never hides with the sidebar), then sidebar | main area over
-/// bottom panel, the last two as floating panels (`MainBottomSplitView`). Each tool window is shown or hidden by
+/// bottom panel, the last two as floating panels (`WorkspaceSplitView`). Each tool window is shown or hidden by
 /// `ToolWindowsViewModel`: with the sidebar hidden the main column takes the split view's full width (the rail stays)
 /// and the tab band starts after the traffic lights; with the terminal hidden the main panel takes the full height.
 /// The editor panel starts with its 40 pt tab band (Floating Glass spec §2): the editor tab chips while tabs are open

@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// The Floating Glass shell (spec §3), drawn under the whole window content (`WorkspaceView`): the rail and the
-/// gutters around the floating panels have no background of their own, so this one surface shows through them. The
-/// sidebar column is the one exception: `NavigationSplitView` draws its own sidebar surface above the window content,
-/// so `SidebarView` draws this shell again (window-aligned, so the glow and the colour continue with no edge).
+/// sidebar and the gutters around the floating panels have no background of their own (Kite's own split view draws no
+/// sidebar surface and no divider, `WorkspaceColumnsView`), so this one surface shows through them with no seam.
 ///
 /// - Glass: the `underWindowBackground` material (behind-window blending, following the window's active state) with
 ///   the theme's `SidebarTint` at `Palette.sidebarTintOpacity`, then the `ShellGlow` sky at the top.

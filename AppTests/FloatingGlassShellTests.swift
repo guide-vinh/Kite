@@ -209,7 +209,7 @@ struct FloatingGlassShellTests {
 
     // MARK: Rail column
 
-    /// The rail is its own column before the split view: with the sidebar column hidden (`.detailOnly`) the rail is
+    /// The rail is its own column before the split view: with the sidebar hidden (its tool windows hidden) the rail is
     /// still drawn and the detail starts right after it; with it shown, the sidebar starts there. Both with the rail
     /// collapsed and expanded: the content starts after the rail's current column width.
     @Test(arguments: [true, false], [false, true])
@@ -218,11 +218,19 @@ struct FloatingGlassShellTests {
         let workspace = try #require(await project.open())
         let rail = ProjectRailFixture()
         rail.rail.setExpanded(railExpanded)
+        let toolWindows = ToolWindowsViewModel(store: FakeSettingsStore())
+        if !sidebarShown {
+            toolWindows.hide(.files)
+        }
+        toolWindows.hide(.terminal) // The main panel alone: the probe point is inside it.
+        let layout = WorkspaceLayoutViewModel(store: FakeSettingsStore(), saveDebounce: .zero)
         let content = ProjectRailSidebar(workspace: workspace) {
-            NavigationSplitView(columnVisibility: .constant(sidebarShown ? .all : .detailOnly)) {
+            WorkspaceSplitView(layout: layout, toolWindows: toolWindows) {
                 Color.red
-            } detail: {
+            } main: {
                 Color.blue
+            } bottom: {
+                Color.clear
             }
         }
         .background { ShellGlassBackground() }

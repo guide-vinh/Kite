@@ -72,7 +72,7 @@ struct FloatingShellEdgesTests {
         let window = harness.window
         let panel = try harness.mainPanelFrame()
         let divider = try Self.dividerFrame(of: Self.columnSplit(in: harness))
-        // Leading: from the column divider (the detail column starts at it; the glass covers it).
+        // Leading: from the column divider (zero thick; the main column starts at it, the gutter is the shell).
         #expect(abs(panel.minX - divider.minX - Self.gutter) <= Self.tolerance, "\(panel) after \(divider)")
         #expect(abs(window.frame.width - panel.maxX - Self.gutter) <= Self.tolerance)
         #expect(abs(window.frame.height - panel.maxY - Self.gutter) <= Self.tolerance)
@@ -114,7 +114,7 @@ struct FloatingShellEdgesTests {
 
     // MARK: Helpers
 
-    /// The vertical split view of the `NavigationSplitView` columns (an ancestor of the floating panels).
+    /// The vertical `sidebar | main area` split view (an ancestor of the floating panels).
     private static func columnSplit(in harness: TopRowHarness) throws -> NSSplitView {
         var current = try #require(harness.views(of: FloatingPanelView.self).first?.view).superview
         while let view = current {

@@ -33,12 +33,8 @@ struct SidebarView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea(edges: .top) // The top row sits in the title-bar area, level with the traffic lights.
-        .background {
-            // The same shell again, from the window's top edge so its glow lines up: `NavigationSplitView` draws its
-            // own sidebar surface above anything behind the column, so the window-level shell cannot show through.
-            ShellGlassBackground()
-                .ignoresSafeArea()
-        }
+        // No background: the window's one shell (`ShellGlassBackground`, `WorkspaceView`) shows through the sidebar's
+        // clear pane (`WorkspaceColumnsView`).
     }
 
     private var selection: Binding<URL?> {

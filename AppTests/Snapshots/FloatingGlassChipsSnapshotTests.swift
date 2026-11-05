@@ -7,7 +7,8 @@ import Testing
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`), Floating Glass piece B: the window of Fable's PNGs 01 / 02 (1440 × 900, rail,
 /// three editor tab chips, the breadcrumb, two terminal pills, the sidebar header with the branch line and the
 /// navigator with the Changes badge) as `fgB-window-<theme><variant>-<light|dark>.png`, glass, Reduce Transparency,
-/// Transparency off, the path bar off; and the sidebar header in every git state as `fgB-headers-<light|dark>.png`.
+/// Transparency off, the path bar off, the sidebar hidden, the terminal hidden (piece E1); and the sidebar header in
+/// every git state as `fgB-headers-<light|dark>.png`.
 /// Fakes only.
 @MainActor
 struct FloatingGlassChipsSnapshotTests {
@@ -26,6 +27,8 @@ struct FloatingGlassChipsSnapshotTests {
         var reducesTransparency = false
         var usesTransparency = true
         var showsPathBar = true
+        /// Tool windows hidden before the render (piece E1: the sidebar hidden, the terminal hidden).
+        var hidden: [ToolWindow] = []
     }
 
     private static let variants = [
@@ -33,6 +36,8 @@ struct FloatingGlassChipsSnapshotTests {
         Variant(suffix: "-reduce-transparency", reducesTransparency: true),
         Variant(suffix: "-transparency-off", usesTransparency: false),
         Variant(suffix: "-no-path-bar", showsPathBar: false),
+        Variant(suffix: "-sidebar-hidden", hidden: [.files]),
+        Variant(suffix: "-terminal-hidden", hidden: [.terminal]),
     ]
 
     private static var status: GitRepositoryStatus {
@@ -95,6 +100,12 @@ struct FloatingGlassChipsSnapshotTests {
             _ = await Poll.until { workspace.branchLine != nil }
             try await Task.sleep(for: SnapshotRenderer.settleTime)
             output.feedSample(ClaudeCodeSampleOutput.sessionText)
+            for toolWindow in variant.hidden {
+                workspace.toolWindows.hide(toolWindow)
+            }
+            if !variant.hidden.isEmpty {
+                try await Task.sleep(for: SnapshotRenderer.settleTime)
+            }
             try await SnapshotRenderer.render(
                 window, name: "fgB-window-\(theme.rawValue)\(variant.suffix)", appearance: appearanceName,
                 in: directory,
