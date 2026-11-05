@@ -31,11 +31,13 @@ extension Layout {
     /// Height of the breadcrumb row under the tab band.
     static let breadcrumbHeight: CGFloat = 24
     /// Space before the first crumb and after the last.
-    static let breadcrumbHorizontalInset: CGFloat = 12
+    static let breadcrumbHorizontalInset: CGFloat = 14
     /// Gap between a crumb and the separator chevron.
-    static let breadcrumbGap: CGFloat = 6
+    static let breadcrumbGap: CGFloat = 5
     /// Point size of the separator chevron.
     static let breadcrumbSeparatorSize: CGFloat = 9
+    /// The breadcrumb separators' opacity (Fable review of piece B).
+    static let crumbSeparatorOpacity: Double = 0.6
 
     // MARK: Terminal header (top of the terminal panel)
 

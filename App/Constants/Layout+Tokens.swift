@@ -57,8 +57,8 @@ extension Layout {
     static let smallIconSize: CGFloat = 12
     /// Row icons (tree, changes).
     static let mediumIconSize: CGFloat = 16
-    /// Glyph of an empty state.
-    static let emptyStateIconSize: CGFloat = 28
+    /// A file-type SF Symbol in the tree and Changes rows (Floating Glass spec §7: 15 pt), centred in `mediumIconSize`.
+    static let fileSymbolPointSize: CGFloat = 15
     /// Width and height of a git status badge.
     static let statusBadgeSize: CGFloat = 16
 

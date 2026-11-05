@@ -1,12 +1,11 @@
 import SwiftUI
 
 /// One row of the file tree (24 pt at the Medium sidebar text size, `SidebarTypography`): 1 pt indent guides under each
-/// ancestor's chevron, 16 pt indent per level, a
-/// 12 pt secondary chevron for expandable folders, the 16 pt real icon (the system folder icon for folders, the
-/// type icon for files) and the name (primary). On a selected row the chevron and the name turn white.
+/// ancestor's chevron, 14 pt indent per level (Floating Glass spec §2), a 12 pt secondary chevron for expandable
+/// folders, the 15 pt file-type SF Symbol (`FileTypeSymbol`: accent `folder.fill`, code-tinted `swift`, …) and the
+/// name (primary). On a focused selection the chevron, the symbol and the name turn white.
 struct FileTreeRowView: View {
     let row: FileTreeRow
-    let icons: FileIconStore
     let onToggle: () -> Void
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
@@ -18,7 +17,12 @@ struct FileTreeRowView: View {
             disclosure
                 .frame(width: Layout.treeDisclosureWidth)
             HStack(spacing: Layout.rowInnerSpacing) {
-                FileIconView(source: iconSource, size: Layout.mediumIconSize, store: icons, isOnSelection: isSelected)
+                FileSymbolView(
+                    symbol: symbol,
+                    pointSize: Layout.fileSymbolPointSize,
+                    frameSize: Layout.mediumIconSize,
+                    isOnSelection: isSelected
+                )
                 Text(verbatim: row.node.name)
                     .font(typography.body)
                     .foregroundStyle(isSelected ? palette.onSelection : palette.label)
@@ -56,9 +60,9 @@ struct FileTreeRowView: View {
         backgroundProminence == .increased
     }
 
-    private var iconSource: FileIconSource {
-        .treeItem(
-            url: row.node.url,
+    private var symbol: FileTypeSymbol {
+        .item(
+            named: row.node.name,
             isDirectory: row.node.isDirectory,
             isPackage: row.node.isPackage,
             isSymlink: row.node.isSymlink

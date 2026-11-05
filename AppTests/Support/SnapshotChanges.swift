@@ -38,15 +38,14 @@ enum SnapshotChanges {
     /// Renders change rows with one row in the selected state, light and dark. The offscreen renderer cannot draw
     /// the native sidebar selection (it comes out black), so the accent fill is drawn here and the row gets the
     /// same `backgroundProminence` / white foreground that `List` gives a selected row: this shows the row's own
-    /// selected styling (white glyphs, `StatusBadgeOnSelection` badge), not AppKit's selection.
+    /// selected styling (white glyphs and letters), not AppKit's selection.
     static func renderSelectedRow(status: GitRepositoryStatus, in directory: URL) async throws {
         let rows = Array(GitStatusPresentation(status: status).sections.flatMap(\.rows).prefix(6))
         let selectedID = rows.first { $0.status == .modified && $0.directory.hasPrefix("Packages") }?.id
-        let icons = FileIconStore(provider: WorkspaceFileIconProvider())
         for (name, appearance) in SnapshotRenderer.appearances {
             let content = VStack(spacing: 0) {
                 ForEach(rows) { row in
-                    selectableRow(row, isSelected: row.id == selectedID, icons: icons)
+                    selectableRow(row, isSelected: row.id == selectedID)
                 }
                 Spacer(minLength: 0)
             }
@@ -60,11 +59,10 @@ enum SnapshotChanges {
 
     @ViewBuilder private static func selectableRow(
         _ row: GitChangeRow,
-        isSelected: Bool,
-        icons: FileIconStore
+        isSelected: Bool
     ) -> some View {
         if isSelected {
-            GitChangeRowView(row: row, icons: icons)
+            GitChangeRowView(row: row)
                 .padding(.horizontal, Layout.spacingMedium)
                 .foregroundStyle(Palette(theme: AppSettings.appTheme.defaultValue).onSelection)
                 .background(
@@ -73,7 +71,7 @@ enum SnapshotChanges {
                 )
                 .environment(\.backgroundProminence, .increased)
         } else {
-            GitChangeRowView(row: row, icons: icons)
+            GitChangeRowView(row: row)
                 .padding(.horizontal, Layout.spacingMedium)
         }
     }

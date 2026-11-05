@@ -16,6 +16,7 @@ struct EditorBreadcrumbView: View {
                     Image(systemName: SymbolName.crumbSeparator)
                         .font(Typography.crumbSeparator)
                         .foregroundStyle(palette.secondaryLabel)
+                        .opacity(Layout.crumbSeparatorOpacity)
                         .accessibilityHidden(true)
                 }
                 Text(verbatim: segment.title)

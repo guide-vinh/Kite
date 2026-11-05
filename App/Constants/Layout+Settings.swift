@@ -11,6 +11,23 @@ extension Layout {
     /// Vertical gap between the groups of a Settings tab.
     static let settingsSectionSpacing: CGFloat = 20
 
+    // MARK: Tab bar (Fable M3, interim until piece D's chips) and switch rows
+
+    /// Width of one Settings tab (glyph over label).
+    static let settingsTabWidth: CGFloat = 76
+    /// Height of one Settings tab (spec §2: 44 pt).
+    static let settingsTabHeight: CGFloat = 44
+    /// Space between the glyph and the label of a tab.
+    static let settingsTabInnerSpacing: CGFloat = 2
+    /// Space between two tabs.
+    static let settingsTabSpacing: CGFloat = 4
+    /// Height of the tab bar's area (spec §2: the 52 pt title area).
+    static let settingsTabBarHeight: CGFloat = 52
+    /// A switch row with a hint (spec §2: rows 48 pt).
+    static let settingsSwitchRowHeight: CGFloat = 48
+    /// Space between a switch row's title and its hint.
+    static let settingsSwitchRowTextSpacing: CGFloat = 2
+
     // MARK: Theme cards
 
     /// Where the "Theme" label's baseline sits below the top of the card grid.

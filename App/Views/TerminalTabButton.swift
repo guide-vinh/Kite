@@ -3,7 +3,8 @@ import SwiftUI
 /// One terminal tab as a Floating Glass pill (spec §9, handoff 5), 24 pt high on the terminal panel's header: a 7 pt
 /// `RunningIndicator` dot while the shell runs (or a `stop.circle` marker once it ended), the title (follows the
 /// shell's title), then the close button (shown on hover and on the selected pill). Selected = the raised chip with
-/// `Label` text at medium weight; hover = `HoverFill`; pressed = sunk (`ChipState`).
+/// `Label` text at medium weight; hover = `TabStripBackground` (one step down on the panel); pressed = sunk
+/// (`ChipState`).
 struct TerminalTabButton: View {
     let tab: TerminalTab
     let isSelected: Bool
@@ -31,7 +32,7 @@ struct TerminalTabButton: View {
         .padding(.horizontal, Layout.terminalPillHorizontalPadding)
         .frame(height: Layout.terminalPillHeight)
         .background {
-            ChipPlate(state: chipState, isSelected: isSelected, namespace: chipNamespace)
+            ChipPlate(state: chipState, isSelected: isSelected, namespace: chipNamespace, surface: .terminalPanel)
         }
         .contentShape(RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous))
         .onTapGesture(perform: onSelect)

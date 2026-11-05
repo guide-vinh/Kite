@@ -41,11 +41,13 @@ struct AppearanceSettingsView: View {
         }
     }
 
+    /// A 48 pt switch row (spec §2): the title over its hint, the switch at the trailing edge.
     private var transparencyToggle: some View {
-        Toggle(isOn: $appearance.usesTransparency) {
-            Text("settings.appearance.transparency", tableName: "Settings")
-            Text("settings.appearance.transparency.hint", tableName: "Settings")
-        }
+        SettingsSwitchRow(
+            isOn: $appearance.usesTransparency,
+            title: Text("settings.appearance.transparency", tableName: "Settings"),
+            hint: Text("settings.appearance.transparency.hint", tableName: "Settings")
+        )
     }
 
     private var pathBarToggle: some View {

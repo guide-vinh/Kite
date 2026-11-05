@@ -37,6 +37,8 @@ struct TerminalPanelView: View {
         if viewModel.isLoading {
             TerminalLoadingView()
         } else if viewModel.tabs.isEmpty {
+            // The empty terminal keeps its header with "+" (spec §2 empty states).
+            TerminalTabBarView(viewModel: viewModel)
             TerminalEmptyStateView(canCreateTab: viewModel.canCreateTab) {
                 viewModel.newTab()
             }

@@ -44,48 +44,15 @@ struct ColourSnapshotTests {
         }
     }
 
-    private func loadedStore(for rows: [FileTreeRow], extra: [FileIconKey] = []) async -> FileIconStore {
-        let store = FileIconStore(provider: WorkspaceFileIconProvider())
-        for row in rows {
-            let source = FileIconSource.treeItem(
-                url: row.node.url, isDirectory: row.node.isDirectory,
-                isPackage: row.node.isPackage, isSymlink: row.node.isSymlink
-            )
-            if case let .icon(key) = source {
-                await store.load(key)
-            }
-        }
-        for key in extra {
-            await store.load(key)
-        }
-        return store
-    }
-
-    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func folderIconOptions() async throws {
-        let directory = try #require(try SnapshotRenderer.outputDirectory())
-        let realFolder = FileIconKey.path(FileManager.default.temporaryDirectory.path(percentEncoded: false))
-        let rows = Self.sampleRows
-        let store = await loadedStore(for: rows, extra: [realFolder])
-        try await render("r3-folder-icons", size: Self.panelSize, in: directory) {
-            HStack(alignment: .top, spacing: Layout.spacingXXLarge) {
-                FolderIconColumn(caption: "A — accent symbol (chosen)", rows: rows, store: store, realFolder: nil)
-                FolderIconColumn(caption: "B — real folder icon", rows: rows, store: store, realFolder: realFolder)
-            }
-            .padding(Layout.spacingLarge)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-    }
-
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func treeSelectedRow() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let rows = Self.sampleRows
         let selectedID = rows[2].id
-        let store = await loadedStore(for: rows)
         try await render("r3-tree-selected-row", size: NSSize(width: 260, height: 190), in: directory) {
             VStack(spacing: 0) {
                 ForEach(rows) { row in
                     if row.id == selectedID {
-                        FileTreeRowView(row: row, icons: store) {}
+                        FileTreeRowView(row: row) {}
                             .padding(.horizontal, Layout.spacingMedium)
                             .background(
                                 Color(nsColor: .selectedContentBackgroundColor),
@@ -93,7 +60,7 @@ struct ColourSnapshotTests {
                             )
                             .environment(\.backgroundProminence, .increased)
                     } else {
-                        FileTreeRowView(row: row, icons: store) {}
+                        FileTreeRowView(row: row) {}
                             .padding(.horizontal, Layout.spacingMedium)
                     }
                 }

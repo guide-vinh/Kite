@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// The Settings window (opened with ⌘, by the system Settings scene): General, Appearance and Terminal as native
-/// toolbar tabs. Every control writes its setting at once (no OK / Apply); the shared settings model carries the
-/// change to every open window and terminal.
+/// The Settings window (opened with ⌘, by the system Settings scene): General, Appearance and Terminal, chosen in
+/// Kite's own tab bar (`SettingsTabBar`; the native toolbar tabs drew the selected label invisible, Fable M3). Every
+/// control writes its setting at once (no OK / Apply); the shared settings model carries the change to every open
+/// window and terminal.
 struct SettingsView: View {
     let general: GeneralSettingsViewModel
     let terminal: TerminalSettingsViewModel
     @State private var tab: SettingsTab
+    @Environment(\.palette) private var palette
 
     init(general: GeneralSettingsViewModel, terminal: TerminalSettingsViewModel, tab: SettingsTab = .general) {
         self.general = general
@@ -15,34 +17,23 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        TabView(selection: $tab) {
+        VStack(spacing: 0) {
+            SettingsTabBar(selection: $tab)
+            palette.separator
+                .frame(height: Layout.hairlineWidth)
+            content
+        }
+        .background(palette.contentBackground.ignoresSafeArea())
+    }
+
+    @ViewBuilder private var content: some View {
+        switch tab {
+        case .general:
             GeneralSettingsView(viewModel: general)
-                .tabItem {
-                    Label {
-                        Text("settings.tab.general", tableName: "Settings")
-                    } icon: {
-                        Image(systemName: SymbolName.settingsGeneral)
-                    }
-                }
-                .tag(SettingsTab.general)
+        case .appearance:
             AppearanceSettingsView(appearance: terminal.appearance)
-                .tabItem {
-                    Label {
-                        Text("settings.tab.appearance", tableName: "Settings")
-                    } icon: {
-                        Image(systemName: SymbolName.settingsAppearance)
-                    }
-                }
-                .tag(SettingsTab.appearance)
+        case .terminal:
             TerminalSettingsView(viewModel: terminal)
-                .tabItem {
-                    Label {
-                        Text("settings.tab.terminal", tableName: "Settings")
-                    } icon: {
-                        Image(systemName: SymbolName.settingsTerminal)
-                    }
-                }
-                .tag(SettingsTab.terminal)
         }
     }
 }

@@ -12,6 +12,8 @@ struct ChipPlate: View {
     let isSelected: Bool
     /// Shared by the strip's chips; `nil` draws the plate in place (the navigator).
     var namespace: Namespace.ID?
+    /// What the chip sits on (picks the hover plate).
+    var surface: ChipSurface = .glass
 
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -20,7 +22,7 @@ struct ChipPlate: View {
     static let matchedID = "selectedChip"
 
     var body: some View {
-        if let fill = state.fill {
+        if let fill = state.fill(on: surface) {
             let plate = shape
                 .fill(palette.asset(fill))
                 .overlay { edge }

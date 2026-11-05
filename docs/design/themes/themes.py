@@ -203,12 +203,16 @@ def retune_shared():
             k = f'Status{b}Text'; old = SHARED[m][k]
             SHARED[m][k] = solve_badge(old, SHARED[m][f'Status{b}Badge'], sbs, 4.55, m == 'dark')
             if SHARED[m][k] != old: RETUNED.append((m, k, old, SHARED[m][k]))
-        # The M letter (Floating Glass, spec §15 Q5) sits on the glass: every glass backdrop of every theme.
-        k = 'StatusModifiedText'; old = SHARED[m][k]
+        # The status letters sit bare on the glass (Floating Glass spec §9; the M letter is spec §15 Q5): every glass
+        # backdrop of every theme, every row state (rest, hover, unfocused selection = pressed plate).
         backdrops = [b for th in THEMES if th['id'] != 'contrast' for b in letter_backdrops(th, m)]
-        SHARED[m][k] = solve_on(old, backdrops, 4.55, m == 'dark')
-        if SHARED[m][k] != old: RETUNED.append((m, k, old, SHARED[m][k]))
+        for k in LETTERS:
+            old = SHARED[m][k]
+            SHARED[m][k] = solve_on(old, backdrops, 4.55, m == 'dark')
+            if SHARED[m][k] != old: RETUNED.append((m, k, old, SHARED[m][k]))
 RETUNED = []
+# The status letters drawn without a badge plate (the conflict letter keeps its StatusConflictedBadge).
+LETTERS = [f'Status{b}Text' for b in BADGES[:-1]] + ['StatusModifiedText']
 
 def letter_backdrops(th, m):
     return shell.modified_letter_backdrops(th['id'], m, th[m], sidebar, MATERIAL, TINT_OPACITY)
@@ -231,8 +235,10 @@ def badge_set(th, m, t):
         c, _ = rgb(sh['StatusConflictedBadge']); h, l, s = colorsys.rgb_to_hls(*c)
         while cr(WHITE, hx(colorsys.hls_to_rgb(h, l, s))) < th['text'] + 0.05: l -= 0.002
         sh['StatusConflictedBadge'] = hx(colorsys.hls_to_rgb(h, l, s))
-        sh['StatusModifiedText'] = solve_on(sh['StatusModifiedText'], letter_backdrops(th, m), th['text'] + 0.05,
-                                            m == 'dark')
+        for k in LETTERS:
+            sh[k] = solve_on(sh[k], letter_backdrops(th, m), th['text'] + 0.05, m == 'dark')
+        # The running dot on the rail's pressed / current plate (High Contrast's ink plate in light, piece C).
+        sh['RunningIndicator'] = solve_on(sh['RunningIndicator'], letter_backdrops(th, m), 3.05, m == 'dark')
     return sh
 
 def pairs(t, m, txt):
@@ -285,11 +291,10 @@ def main():
         for m in ('light', 'dark'):
             t = solve_tokens(th, m); txt = th.get('text', 4.5); t['_shared'] = badge_set(th, m, t)
             surfaces.solve_editor(th, m, t); t['_id'] = th['id']
-            rail.solve_rail(th, m, t, sidebar)
             shell.solve_shell(th['id'], m, t, sidebar)
+            rail.solve_rail(th, m, t)  # The rail sits on the glass: after the glass tokens.
             P, sb = pairs(t, m, txt); t['_sidebarEffective'] = sb; del t['_id']
             fails += [f"{th['name']} {m}: {f}" for f in surfaces.structure_fails(th, m, t)]
-            fails += [f"{th['name']} {m}: {f}" for f in rail.structure_fails(t, m)]
             fails += [f"{th['name']} {m}: {f}" for f in shell.structure_fails(th['id'], t, sb)]
             out[th['id']][m] = t
             for g, n, thr, v in P:

@@ -10,9 +10,9 @@ extension SymbolName {
     static let railDirtyDot = "circle.fill"
     /// The popover's terminal line, and the expanded row's terminal glyph.
     static let railTerminal = "apple.terminal"
-    /// The footer's Expand Rail button (collapsed) and Collapse Rail row (expanded): the system's sidebar-toggle glyph,
-    /// a window with its left panel marked (render 03 draws Lucide's `panel-left-close` in its place).
-    static let railToggle = "sidebar.left"
+    /// The footer's Expand Rail button (collapsed) and Collapse Rail row (expanded): `sidebar.leading` (Floating Glass
+    /// spec §2, §7), a window with its leading panel marked.
+    static let railToggle = "sidebar.leading"
     /// The trailing chevron of the expanded footer's Recent Projects row (it opens a menu).
     static let railMenuChevron = "chevron.right"
 }

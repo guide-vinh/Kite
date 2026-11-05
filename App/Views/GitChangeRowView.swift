@@ -1,12 +1,12 @@
+import Foundation
 import SwiftUI
 
-/// One changed file (28 pt at the Medium sidebar text size, `SidebarTypography`), as the Kite Sky design: the leading
-/// coloured status badge, the file type's real icon,
+/// One changed file (28 pt at the Medium sidebar text size, `SidebarTypography`): the leading coloured status letter
+/// (`StatusBadgeView`), the file type's SF Symbol (`FileTypeSymbol`),
 /// the file name (primary; renames "old → new") and the folder (secondary, head-truncated). The name tail-truncates;
 /// the full path is the tooltip. VoiceOver still reads name, folder, then status (the badge sorts last).
 struct GitChangeRowView: View {
     let row: GitChangeRow
-    let icons: FileIconStore
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
 
@@ -16,10 +16,10 @@ struct GitChangeRowView: View {
         HStack(spacing: Layout.rowInnerSpacing) {
             StatusBadgeView(status: row.status)
                 .accessibilitySortPriority(Layout.trailingAccessibilitySortPriority)
-            FileIconView(
-                source: .icon(FileIconSource.fileType(ofName: row.path)),
-                size: Layout.mediumIconSize,
-                store: icons,
+            FileSymbolView(
+                symbol: .file(named: (row.path as NSString).lastPathComponent),
+                pointSize: Layout.fileSymbolPointSize,
+                frameSize: Layout.mediumIconSize,
                 isOnSelection: isSelected
             )
             Text(verbatim: row.fileName)

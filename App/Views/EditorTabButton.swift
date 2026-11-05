@@ -40,7 +40,7 @@ struct EditorTabButton: View {
         .padding(.trailing, Layout.editorTabChipTrailingPadding)
         .frame(height: Layout.editorTabChipHeight)
         .background {
-            ChipPlate(state: chipState, isSelected: isActive, namespace: chipNamespace)
+            ChipPlate(state: chipState, isSelected: isActive, namespace: chipNamespace, surface: .band)
         }
         .contentShape(RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous))
         .onTapGesture(perform: onSelect)
@@ -66,10 +66,11 @@ struct EditorTabButton: View {
     }
 
     private var glyph: some View {
-        let glyph = EditorTabGlyph(fileURL: tab.url)
-        return Image(systemName: glyph.symbolName)
+        // The file-type table shared with the tree and Changes; only the selected chip shows the type's tint (spec §7).
+        let symbol = FileTypeSymbol.file(named: tab.url.lastPathComponent)
+        return Image(systemName: symbol.symbolName)
             .font(Typography.editorTabIcon)
-            .foregroundStyle(isActive && glyph.hasCodeTint ? palette.asset(.syntaxString) : palette.secondaryLabel)
+            .foregroundStyle(palette.asset(isActive ? symbol.tint.asset : FileSymbolTint.neutral.asset))
             .accessibilityHidden(true)
     }
 

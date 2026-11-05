@@ -3,34 +3,54 @@
   "strings" : {
     "terminal.empty.message" : {
       "comment" : "Explanation under the empty terminal panel title.",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open a new tab to start your shell in this project."
+            "value" : "Open a shell in this project."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở tab mới để chạy shell trong dự án này."
+            "value" : "Mở một shell trong dự án này."
+          }
+        }
+      }
+    },
+    "terminal.empty.newTerminal" : {
+      "comment" : "Primary button of the empty terminal panel: opens a new terminal tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal mới"
           }
         }
       }
     },
     "terminal.empty.title" : {
       "comment" : "Bottom panel after every terminal tab was closed.",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Terminal Tabs"
+            "value" : "No terminal"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không có tab terminal"
+            "value" : "Chưa có terminal"
           }
         }
       }

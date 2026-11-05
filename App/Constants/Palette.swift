@@ -190,16 +190,6 @@ struct Palette: Equatable {
 
     // MARK: Status badges
 
-    /// Badge fill on a selected row (the letter then uses `onSelection`).
-    var statusBadgeOnSelection: Color {
-        asset(.statusBadgeOnSelection)
-    }
-
-    /// Badge fill for `status`.
-    func statusBadgeBackground(_ status: GitChangeStatus) -> Color {
-        asset(status.badgeBackgroundAsset)
-    }
-
     /// Badge letter color for `status`.
     func statusBadgeText(_ status: GitChangeStatus) -> Color {
         asset(status.badgeTextAsset)

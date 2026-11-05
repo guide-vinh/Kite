@@ -29,7 +29,7 @@ enum SymbolName {
     /// The file tree's view options menu.
     static let viewOptions = "line.3.horizontal.decrease.circle"
     /// Empty state of the git panel when the folder is not a repository.
-    static let notARepository = "folder.badge.questionmark"
+    static let notARepository = "arrow.triangle.branch"
     /// Empty state of the git panel when git status is not available.
     static let gitUnavailable = "exclamationmark.triangle"
     /// The branch name in the git panel header.
@@ -78,6 +78,8 @@ enum SymbolName {
     static let filtersCollapsed = "chevron.right"
     /// Find in Files: the include / exclude fields' disclosure (expanded).
     static let filtersExpanded = "chevron.down"
+    /// The editor panel's empty state (no file open; Floating Glass spec §7).
+    static let editorEmpty = "doc.text"
     /// Find in Files: the empty state before a search.
     static let findInFilesEmpty = "doc.text.magnifyingglass"
 }

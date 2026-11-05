@@ -8,10 +8,11 @@ import Testing
 @MainActor
 struct PaletteTests {
     /// The shared tokens High Contrast overrides inside its namespace (`scripts/generate-theme-assets.py` output:
-    /// its stronger status letters and conflicted badge, `badge_set` in `themes.py`).
+    /// its stronger status letters and conflicted badge, `badge_set` in `themes.py`; piece C: the running dot, which
+    /// reaches 3:1 on High Contrast's ink pressed plate).
     private static let highContrastOverrides: Set<ColorAssetName> = [
         .statusAddedText, .statusConflictedBadge, .statusCopiedText, .statusDeletedText, .statusModifiedText,
-        .statusRenamedText, .statusTypeChangedText, .statusUntrackedText,
+        .statusRenamedText, .statusTypeChangedText, .statusUntrackedText, .runningIndicator,
     ]
 
     private static let themedTokens = ColorAssetName.allCases.filter(\.isThemed)
@@ -83,10 +84,11 @@ struct PaletteTests {
         // tokens + ErrorBannerBorder (not themed data). Brief 28 adds 5 themed rail tokens and 7 themed avatar fills
         // (themed since fix round 2: High Contrast has darker fills). Brief 27 round 2 adds ShellBackground and
         // PanelShadow (`shell.py`); piece A the other nine Floating Glass tokens (spec §10) and the shared
-        // StatusModifiedText (spec §15 Q5).
-        #expect(Self.themedTokens.count == 69)
+        // StatusModifiedText (spec §15 Q5). Piece C removes RailBackground / RailHover / RailActive (the rail sits on
+        // the glass) and adds ClaudeSparkle.
+        #expect(Self.themedTokens.count == 67)
         #expect(Self.sharedTokens.count == 20)
-        #expect(ColorAssetName.allCases.count == 89)
+        #expect(ColorAssetName.allCases.count == 87)
         #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
     }
 

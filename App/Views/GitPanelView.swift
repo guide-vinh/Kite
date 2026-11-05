@@ -6,7 +6,6 @@ import SwiftUI
 /// workspace selection as the file tree, drawn with the tree's Kite Sky selection style.
 struct GitPanelView: View {
     let viewModel: GitPanelViewModel
-    let icons: FileIconStore
     let actions: FileTreeActionsViewModel
     let selection: Binding<URL?>
     /// A double click on a row: open its file in a permanent editor tab (a single click selects = preview tab).
@@ -25,7 +24,8 @@ struct GitPanelView: View {
                 style: .compact,
                 systemImage: SymbolName.notARepository,
                 title: Text("git.notARepository.title", tableName: "Workspace"),
-                message: Text("git.notARepository.message", tableName: "Workspace")
+                message: Text("git.notARepository.message", tableName: "Workspace"),
+                link: openInTerminal
             )
         case .unavailable:
             EmptyStateView(
@@ -56,18 +56,16 @@ struct GitPanelView: View {
                     Section {
                         ForEach(section.rows) { row in
                             let url = row.url(in: presentation.repositoryRoot)
-                            let style = selectionStyle(of: url)
-                            GitChangeRowView(row: row, icons: icons)
-                                .environment(\.backgroundProminence, style.prominence)
-                                .tag(url)
-                                .simultaneousGesture(TapGesture(count: 2).onEnded {
-                                    onOpenPermanently(url)
-                                })
-                                .listRowInsets(Layout.sidebarRowInsets)
-                                .listRowBackground(SelectionBackgroundView(style: style))
-                                .contextMenu {
-                                    contextMenu(for: row, repositoryRoot: presentation.repositoryRoot)
-                                }
+                            SidebarListRow(style: selectionStyle(of: url)) {
+                                GitChangeRowView(row: row)
+                            }
+                            .tag(url)
+                            .simultaneousGesture(TapGesture(count: 2).onEnded {
+                                onOpenPermanently(url)
+                            })
+                            .contextMenu {
+                                contextMenu(for: row, repositoryRoot: presentation.repositoryRoot)
+                            }
                         }
                     } header: {
                         SectionHeaderView(title: section.title, count: section.rows.count)
@@ -79,6 +77,17 @@ struct GitPanelView: View {
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, typography.changeRowHeight)
             .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 26 pt.
+        }
+    }
+
+    /// The not-a-repository link: a new terminal tab in the project folder (the tree background's Open Terminal Here).
+    private var openInTerminal: LabeledAction {
+        let menu = actions.menu(for: .treeBackground)
+        return LabeledAction(
+            title: Text("git.notARepository.openInTerminal", tableName: "Workspace"),
+            isEnabled: menu.isEnabled(.openTerminalHere)
+        ) {
+            actions.perform(.openTerminalHere, from: menu)
         }
     }
 

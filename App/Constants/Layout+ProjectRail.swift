@@ -68,9 +68,6 @@ extension Layout {
     static let projectRailFooterHairlineGap: CGFloat = 4
     /// Space between two footer buttons (pitch 34, render 01/02).
     static let projectRailFooterSpacing: CGFloat = 2
-    /// A footer button's hover / pressed plate radius: the tiles' plate radius scaled to the 32 pt button.
-    static let projectRailFooterPlateRadius =
-        projectRailPlateRadius * projectRailFooterButtonSize / projectRailPlateSize
 
     // MARK: Popover
 
@@ -148,7 +145,4 @@ extension Layout {
     static let projectRailFooterRowGlyphGap: CGFloat = 10
     /// Space between the full-width hairline and the first expanded row (render 03).
     static let projectRailFooterExpandedHairlineGap: CGFloat = 6
-    /// The expanded footer rows' plate radius (the tiles' plate radius scaled to the 30 pt row).
-    static let projectRailFooterRowPlateRadius = projectRailPlateRadius * projectRailFooterRowHeight /
-        projectRailPlateSize
 }

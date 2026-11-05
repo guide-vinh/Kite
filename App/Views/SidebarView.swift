@@ -14,15 +14,11 @@ struct SidebarView: View {
             SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changedFileCount)
             switch viewModel.sidebarTab {
             case .files:
-                FileTreeView(
-                    viewModel: viewModel.tree, selection: selection, icons: viewModel.icons, actions: viewModel.actions
-                ) { url in
+                FileTreeView(viewModel: viewModel.tree, selection: selection, actions: viewModel.actions) { url in
                     viewModel.openPermanently(url)
                 }
             case .changes:
-                GitPanelView(
-                    viewModel: viewModel.git, icons: viewModel.icons, actions: viewModel.actions, selection: selection
-                ) { url in
+                GitPanelView(viewModel: viewModel.git, actions: viewModel.actions, selection: selection) { url in
                     viewModel.openPermanently(url)
                 }
             case .search:

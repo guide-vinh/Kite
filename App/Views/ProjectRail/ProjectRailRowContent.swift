@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// An expanded row's drawing (212 × 40, render 03): the 3 × 20 accent bar flush with the rail's left edge when current;
-/// the 200 × 40 plate at x 6 in the tile's states (pressed, current, hovered; focus ring); the 32 pt avatar; the name
-/// (13 medium, semibold when current) over the second line (`ProjectRailRowDetail`, 11 secondary), both truncating at
+/// the 200 × 40 plate (radius 9) at x 6 in the tile's states (pressed, current, hovered; focus ring); the 32 pt avatar;
+/// the name (13 medium, semibold when current) over the second line (`ProjectRailRowDetail`, 11 secondary; `Label` on
+/// the pressed / current plate), both truncating at
 /// the tail before the trailing glyphs; then the status glyphs 6 pt apart: dirty dot, terminal, Claude sparkle. No
 /// corner badges on the avatar here.
 struct ProjectRailRowContent: View {
@@ -25,7 +26,9 @@ struct ProjectRailRowContent: View {
                 .padding(.trailing, Layout.projectRailRowTrailingPadding)
         }
         .frame(width: Layout.projectRailRowPlateWidth, height: Layout.projectRailTileHeight)
-        .background(plate ?? palette.clear, in: plateShape)
+        .background {
+            ProjectRailPlateView(plate: plate, shape: plateShape)
+        }
         .overlay {
             if isFocused {
                 plateShape.strokeBorder(palette.accent, lineWidth: Layout.projectRailFocusRingWidth)
@@ -47,24 +50,18 @@ struct ProjectRailRowContent: View {
                 .foregroundStyle(palette.label)
             Text(verbatim: ProjectRailRowDetail.text(for: item))
                 .font(Typography.railRowDetail)
-                .foregroundStyle(palette.secondaryLabel)
+                .foregroundStyle(plate.usesLabelForSecondaryText ? palette.label : palette.secondaryLabel)
         }
         .lineLimit(1)
         .truncationMode(.tail)
     }
 
-    /// The plate's fill, or `nil` for none: pressed, then current, then hovered (as the collapsed tile).
-    private var plate: Color? {
-        if isPressed {
-            return palette.selectionUnfocused
-        }
-        if isCurrent {
-            return palette.railActive
-        }
-        return isHovered ? palette.railHover : nil
+    /// Pressed, then current, then hovered (as the collapsed tile).
+    private var plate: ProjectRailPlate {
+        .resolve(isCurrent: isCurrent, isHovered: isHovered, isPressed: isPressed)
     }
 
     private var plateShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Layout.projectRailPlateRadius, style: .continuous)
+        RoundedRectangle(cornerRadius: Layout.Radius.railButton, style: .continuous)
     }
 }

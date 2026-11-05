@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// A centered empty state: a 28 pt secondary glyph, a short title, an optional callout description and at most one
-/// bordered action.
+/// A centred Floating Glass empty state (spec §2, handoff item 10): the glyph on a `CardBackground` plate with a
+/// `Separator` edge (56 pt r14 with a 24 pt glyph for the editor, 48 pt r12 with 22 pt for the terminal and sidebar),
+/// the title (15 / 14 semibold), one 12.5 pt sentence, then key cap hints, or a primary button (with its shortcut), a
+/// secondary chip button (`action`) and an `AccentText` link.
 struct EmptyStateView: View {
     let style: EmptyStateStyle
     let systemImage: String
@@ -9,31 +11,55 @@ struct EmptyStateView: View {
     var message: Text?
     /// Lets the user select and copy the message (error details).
     var isMessageSelectable = false
+    var hints: [EmptyStateHint] = []
+    var primary: LabeledAction?
+    /// The primary button's shortcut, shown after its title.
+    var primaryShortcut: ShortcutAction?
+    /// The secondary chip button.
     var action: LabeledAction?
+    var link: LabeledAction?
     @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(spacing: Layout.spacingMedium) {
-            Image(systemName: systemImage)
-                .font(Typography.emptyStateIcon)
-                .foregroundStyle(palette.secondaryLabel)
-                .accessibilityHidden(true)
+        VStack(spacing: 0) {
+            plate
+                .padding(.bottom, Layout.emptyStatePlateGap)
             title
                 .font(style.titleFont)
                 .foregroundStyle(palette.label)
             if let message {
                 messageText(message)
-                    .font(Typography.callout)
+                    .font(Typography.emptyStateMessage)
                     .foregroundStyle(palette.secondaryLabel)
+                    .padding(.top, Layout.emptyStateTextGap)
             }
-            if let action {
-                actionButton(action)
-                    .padding(.top, Layout.spacingXSmall)
+            if !hints.isEmpty {
+                EmptyStateHintsView(hints: hints)
+                    .padding(.top, Layout.emptyStateActionsGap)
+            }
+            if primary != nil || action != nil {
+                buttons
+                    .padding(.top, Layout.emptyStateActionsGap)
+            }
+            if let link {
+                linkButton(link)
+                    .padding(.top, Layout.emptyStateTextGap)
             }
         }
         .multilineTextAlignment(.center)
-        .padding(.horizontal, Layout.spacingXXLarge)
+        .padding(.horizontal, Layout.emptyStateSidePadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var plate: some View {
+        let shape = RoundedRectangle(cornerRadius: style.plateRadius, style: .continuous)
+        return Image(systemName: systemImage)
+            .font(Typography.emptyStateGlyph(pointSize: style.glyphSize))
+            .foregroundStyle(palette.secondaryLabel)
+            .frame(width: style.plateSize, height: style.plateSize)
+            .background(palette.cardBackground, in: shape)
+            .overlay { shape.strokeBorder(palette.separator, lineWidth: Layout.emptyStatePlateStrokeWidth) }
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder private func messageText(_ message: Text) -> some View {
@@ -44,21 +70,48 @@ struct EmptyStateView: View {
         }
     }
 
-    private func actionButton(_ action: LabeledAction) -> some View {
-        Button {
-            action.perform()
-        } label: {
-            if let systemImage = action.systemImage {
-                Label {
-                    action.title
-                } icon: {
-                    Image(systemName: systemImage)
+    private var buttons: some View {
+        HStack(spacing: Layout.emptyStateItemGap) {
+            if let primary {
+                Button(action: primary.perform) {
+                    buttonLabel(primary, shortcut: primaryShortcut)
                 }
-            } else {
-                action.title
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!primary.isEnabled)
+            }
+            if let action {
+                Button(action: action.perform) {
+                    buttonLabel(action, shortcut: nil)
+                }
+                .buttonStyle(SecondaryChipButtonStyle())
+                .disabled(!action.isEnabled)
             }
         }
-        .buttonStyle(.bordered)
-        .disabled(!action.isEnabled)
+    }
+
+    private func buttonLabel(_ action: LabeledAction, shortcut: ShortcutAction?) -> some View {
+        HStack(spacing: Layout.emptyStateButtonInnerGap) {
+            if let systemImage = action.systemImage {
+                Image(systemName: systemImage)
+                    .accessibilityHidden(true)
+            }
+            action.title
+            if let shortcut {
+                Text(verbatim: ShortcutRegistry.shortcut(for: shortcut).displayText())
+                    .font(Typography.keyCapHint)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func linkButton(_ link: LabeledAction) -> some View {
+        Button(action: link.perform) {
+            link.title
+                .font(Typography.emptyStateMessage)
+                .foregroundStyle(palette.accentText)
+        }
+        .buttonStyle(.plain)
+        .disabled(!link.isEnabled)
+        .opacity(link.isEnabled ? Layout.fullOpacity : Layout.secondaryButtonDisabledOpacity)
     }
 }

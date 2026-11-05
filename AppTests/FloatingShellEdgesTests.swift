@@ -5,7 +5,7 @@ import Testing
 /// Floating Glass shell edges in a hosted project window (brief 27 round 2, piece 1 fix round 1):
 /// - F4: the gutter around the main panel's top row (above it and beside the row) moves the window
 ///   (`WindowDragView`), below the row it does not;
-/// - F5: without tabs the main panel's top row is the panel's surface, not the glass;
+/// - F5: without tabs the main panel's top row is its tab band (piece C), not the glass;
 /// - F6: the gutter is the same on every side of the main panel, and both dividers keep their resize hit area.
 @MainActor
 struct FloatingShellEdgesTests {
@@ -15,8 +15,6 @@ struct FloatingShellEdgesTests {
     private static let moveDistance: CGFloat = 40
     /// How far below the top row the "not a drag area" probe sits.
     private static let belowRowOffset: CGFloat = 20
-    /// How far below the top row the main panel's surface is sampled (empty summary area at the panel's left).
-    private static let surfaceProbeOffset = CGPoint(x: 20, y: 40)
     private static let gutter = Layout.panelGutter
 
     // MARK: F4
@@ -46,25 +44,24 @@ struct FloatingShellEdgesTests {
 
     // MARK: F5
 
-    @Test func withoutTabsTheTopRowIsThePanelSurface() async throws {
+    /// Floating Glass piece C (spec §2 empty states): with no tab open the editor keeps its tab band, so the top row is
+    /// the band (`TabStripBackground`), not the glass and not the panel surface under it.
+    @Test func withoutTabsTheTopRowIsTheTabBand() async throws {
         let harness = try await TopRowHarness.make(opensFile: false)
         let window = harness.window
         let geometry = try #require(TitlebarGeometry(window: window))
         let panel = try harness.mainPanelFrame()
         let panelTop = window.frame.height - panel.maxY // From the content view's top-left corner.
         let row = CGPoint(x: panel.midX, y: panelTop + geometry.rowHeight / 2)
-        let surface = CGPoint(
-            x: panel.minX + Self.surfaceProbeOffset.x,
-            y: panelTop + geometry.rowHeight + Self.surfaceProbeOffset.y
+        let reference = HostingWindowFactory.makeWindow(
+            with: Palette(theme: .kiteSky).tabStripBackground, size: NSSize(width: 40, height: 40), appearance: .aqua
         )
-        let same = await Poll.until {
-            guard let below = PixelProbe.color(in: window, at: surface) else {
-                return false
-            }
-            return PixelProbe.matches(PixelProbe.color(in: window, at: row), below)
-        }
-        let rowColour = String(describing: PixelProbe.color(in: window, at: row))
-        #expect(same, "row \(rowColour) vs surface \(String(describing: PixelProbe.color(in: window, at: surface)))")
+        defer { reference.close() }
+        let probe = CGPoint(x: 20, y: 20)
+        _ = await Poll.until { PixelProbe.color(in: reference, at: probe) != nil }
+        let band = try #require(PixelProbe.color(in: reference, at: probe))
+        let same = await Poll.until { PixelProbe.matches(PixelProbe.color(in: window, at: row), band) }
+        #expect(same, "row \(String(describing: PixelProbe.color(in: window, at: row))) vs band \(band)")
         await harness.close()
     }
 

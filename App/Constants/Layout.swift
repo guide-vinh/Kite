@@ -97,7 +97,7 @@ enum Layout {
     // MARK: Sidebar
 
     /// Horizontal indent of one tree level (the chevron plus the gap to the icon).
-    static let treeIndentPerLevel: CGFloat = 16
+    static let treeIndentPerLevel: CGFloat = 14
     /// Insets of a sidebar list row (tree and changes): no vertical inset, so a row is exactly its 24 / 26 pt
     /// height (the sidebar list's default vertical insets made rows ≈32 pt).
     static let sidebarRowInsets = EdgeInsets()

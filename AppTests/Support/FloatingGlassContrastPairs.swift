@@ -64,13 +64,20 @@ enum FloatingGlassContrastPairs {
         glassPairs + fixedPairs
     }
 
-    /// Label, Secondary, AccentText (not on plates), Accent and the M letter on every glass surface.
+    /// The status letters drawn bare on the glass (piece C; the conflict letter keeps its plate).
+    static var bareLetters: [GitChangeStatus] {
+        GitChangeStatus.allCases.filter { $0.letterPlateAsset == nil }
+    }
+
+    /// Label, Secondary, AccentText (not on plates), Accent, every bare status letter and the code file tint on every
+    /// glass surface.
     static var glassPairs: [Pair] {
-        let foregrounds: [(name: String, asset: ColorAssetName, isText: Bool, onPlates: Bool)] = [
+        var foregrounds: [(name: String, asset: ColorAssetName, isText: Bool, onPlates: Bool)] = [
             ("Label", .label, true, true), ("Secondary", .secondaryLabel, true, true),
             ("AccentText", .accentText, true, false), ("Accent", .accentColor, false, true),
-            ("M letter", .statusModifiedText, true, true),
+            ("Code file tint", FileSymbolTint.code.asset, false, true),
         ]
+        foregrounds += bareLetters.map { ("\($0.badgeLetter) letter", $0.badgeTextAsset, true, true) }
         return surfaces.flatMap { surface in
             foregrounds.filter { !surface.isPlate || $0.onPlates }.map { foreground in
                 Pair(name: "\(foreground.name) on \(surface.name)", isText: foreground.isText) { scope in
@@ -95,6 +102,11 @@ enum FloatingGlassContrastPairs {
             pair("AccentText on chip", text: true, .accentText, .chipFill),
             pair("Accent on chip", text: false, .accentColor, .chipFill),
             pair("Claude badge on chip", text: false, .claudeBadge, .chipFill),
+            pair("Code file tint on chip", text: false, FileSymbolTint.code.asset, .chipFill),
+            pair(
+                "Secondary on terminal pill hover (TabStripBackground)", text: true,
+                .secondaryLabel, .terminalBackground, .tabStripBackground
+            ),
             pair("Label on terminal panel", text: true, .label, .terminalBackground),
             pair("Label on chip+hover", text: true, .label, .chipFill, .hoverFill),
             pair("Secondary on chip+hover", text: true, .secondaryLabel, .chipFill, .hoverFill),

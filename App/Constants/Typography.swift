@@ -22,10 +22,6 @@ enum Typography {
     static let infoKeySize: CGFloat = 12
     /// Get Info path (SF Mono 11.5).
     static let monoPath = Font.system(size: Layout.monoPathFontSize, design: .monospaced)
-    /// Pane-level empty-state title, e.g. the terminal (title2, bold).
-    static let paneEmptyStateTitle = Font.title2.bold()
-    /// Compact (sidebar) empty-state title (title3, semibold).
-    static let compactEmptyStateTitle = Font.title3.weight(.semibold)
     /// Branch name, recent project name (headline, semibold).
     static let headline = Font.headline.weight(.semibold)
     /// Tree rows, change rows, detail values.
@@ -54,8 +50,6 @@ enum Typography {
     static let disclosureChevron = Font.system(size: Layout.smallIconSize, weight: .semibold)
     /// The warning glyph of the badge on a missing recent project's folder icon.
     static let missingBadge = Font.system(size: Layout.missingBadgeGlyphSize, weight: .bold)
-    /// The 28 pt empty-state glyph.
-    static let emptyStateIcon = Font.system(size: Layout.emptyStateIconSize)
     /// The check mark on the selected theme card in Settings.
     static let themeCheckmark = Font.system(size: Layout.themeCheckmarkSize)
     /// An SF Symbol standing in for a real file icon of `size` points (a symbol's glyph fills less of its box).

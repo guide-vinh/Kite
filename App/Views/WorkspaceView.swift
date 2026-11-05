@@ -69,13 +69,10 @@ struct WorkspaceView<Banner: View>: View {
         }
     }
 
-    @ViewBuilder private var topRow: some View {
-        if viewModel.editorTabs.tabs.isEmpty {
-            WindowDragStrip()
-                .frame(height: Layout.editorTabBandHeight)
-        } else {
-            EditorTabBarView(viewModel: viewModel, height: Layout.editorTabBandHeight)
-        }
+    /// The tab band, kept with no tab open too (Floating Glass spec §2: the empty editor keeps its band); its empty
+    /// space is the window's drag area.
+    private var topRow: some View {
+        EditorTabBarView(viewModel: viewModel, height: Layout.editorTabBandHeight)
     }
 
     /// The active tab's breadcrumb under the tab band, unless Settings > Appearance > Show path bar is off.

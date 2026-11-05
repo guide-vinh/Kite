@@ -21,7 +21,7 @@ extension Layout {
     // MARK: Sidebar top row
 
     /// Width and height of the view-options button in the sidebar's top row.
-    static let viewOptionsButtonSize: CGFloat = 22
+    static let viewOptionsButtonSize: CGFloat = 24
     /// Space between the view-options button and the sidebar's trailing edge.
     static let sidebarHeaderTrailingInset: CGFloat = 10
 }

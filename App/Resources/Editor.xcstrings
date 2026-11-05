@@ -235,6 +235,78 @@
         }
       }
     },
+    "editor.empty.hint.openFile" : {
+      "comment" : "Editor empty state key cap hint: the Open Quickly shortcut opens a file by name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở tệp"
+          }
+        }
+      }
+    },
+    "editor.empty.hint.openFolder" : {
+      "comment" : "Editor empty state key cap hint: the Open Folder shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở thư mục"
+          }
+        }
+      }
+    },
+    "editor.empty.message" : {
+      "comment" : "Editor panel empty state sentence under the title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a file in the sidebar, or open one by name."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn một tệp ở thanh bên, hoặc mở tệp theo tên."
+          }
+        }
+      }
+    },
+    "editor.empty.title" : {
+      "comment" : "Editor panel empty state title: no file is open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No file open"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa mở tệp nào"
+          }
+        }
+      }
+    },
     "editor.header.info" : {
       "comment" : "Button at the trailing end of the editor tab strip (tooltip and accessibility label) that shows the active file's Get Info.",
       "extractionState" : "manual",

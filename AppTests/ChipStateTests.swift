@@ -19,26 +19,38 @@ struct ChipStateTests {
     }
 
     @Test func restDrawsNothing() {
-        #expect(ChipState.rest.fill == nil)
+        #expect(ChipState.rest.fill(on: .glass) == nil)
         #expect(ChipState.rest.edge(theme: .kiteSky) == nil)
         #expect(!ChipState.rest.castsShadow)
     }
 
     @Test func hoverIsTheGlassPlateWithoutEdgeOrShadow() {
-        #expect(ChipState.hover.fill == .hoverFill)
+        #expect(ChipState.hover.fill(on: .glass) == .hoverFill)
         #expect(ChipState.hover.edge(theme: .kiteSky) == nil)
         #expect(!ChipState.hover.castsShadow)
     }
 
     @Test func selectedIsTheRaisedChip() {
-        #expect(ChipState.selected.fill == .chipFill)
+        #expect(ChipState.selected.fill(on: .glass) == .chipFill)
         #expect(ChipState.selected.edge(theme: .kiteSky) == .chipHighlight)
         #expect(ChipState.selected.castsShadow)
     }
 
+    /// The hover plate follows the surface: `HoverFill` on the glass and the tab band, one step down
+    /// (`TabStripBackground`) on the terminal panel; the raised and sunk chips do not change.
+    @Test func hoverPlateFollowsTheSurface() {
+        #expect(ChipState.hover.fill(on: .band) == .hoverFill)
+        #expect(ChipState.hover.fill(on: .terminalPanel) == .tabStripBackground)
+        for surface in [ChipSurface.glass, .band, .terminalPanel] {
+            #expect(ChipState.selected.fill(on: surface) == .chipFill)
+            #expect(ChipState.pressed.fill(on: surface) == .chipFill)
+            #expect(ChipState.rest.fill(on: surface) == nil)
+        }
+    }
+
     /// Pressed sinks: the same fill, a `PanelStroke` edge instead of the highlight, and no shadow.
     @Test func pressedSinks() {
-        #expect(ChipState.pressed.fill == .chipFill)
+        #expect(ChipState.pressed.fill(on: .glass) == .chipFill)
         #expect(ChipState.pressed.edge(theme: .kiteSky) == .panelStroke)
         #expect(!ChipState.pressed.castsShadow)
     }
