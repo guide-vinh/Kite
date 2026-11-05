@@ -19,4 +19,8 @@ public enum TerminalDefaults {
     public static let reportBackground = TerminalRGB(red: 255, green: 255, blue: 255)
     /// OSC 12 answer until the host passes its theme: the default foreground.
     public static let reportCursor = reportForeground
+    /// Characters that count as part of a word for double-click selection, besides Unicode letters and digits
+    /// (brief T11 A6, ADR 0031 D7): `_ - . ~ / : @ + %`, so a path (`~/src/kite-app`), a file name with an extension,
+    /// a `host:port`, an e-mail address, a version (`1.2.3+4`) or a percent-encoded URL part selects whole.
+    public static let wordCharacters = "_-.~/:@+%"
 }

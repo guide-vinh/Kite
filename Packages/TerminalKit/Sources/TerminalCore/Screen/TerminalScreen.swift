@@ -21,6 +21,8 @@ public struct TerminalScreen: Sendable {
     var styles: TerminalStyleTable
     /// Lines that scrolled off the top of the normal screen (TE-SCR-09).
     var scrollback: TerminalScrollback
+    /// The absolute number of the oldest scrollback line (brief T11 A1); see `TerminalScreen+Scrollback`.
+    public internal(set) var firstLineNumber = 0
     /// The OSC 8 links behind every `linkID` of both grids (shared by both screens).
     var hyperlinks: TerminalHyperlinkTable
     /// Link id of the characters printed next (OSC 8); `TerminalCell.noLinkID` outside a link.
