@@ -94,6 +94,12 @@ enum SearchContrastPairs {
             UIContrastPairs.pair("Find option toggle off (secondary glyph on card)", WCAGContrast.nonText) {
                 try (Surface.secondary($0), quickOpenCard($0))
             },
+            UIContrastPairs.pair("Search Everywhere selected scope (AccentText on AccentSoft)", WCAGContrast.text) {
+                try (Surface.asset(.accentText, $0), quickOpenCard($0) + [Surface.asset(.accentSoft, $0)])
+            },
+            UIContrastPairs.pair("Search Everywhere scope (secondary on card)", WCAGContrast.text) {
+                try (Surface.secondary($0), quickOpenCard($0))
+            },
         ]
     }
 }

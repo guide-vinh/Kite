@@ -131,6 +131,7 @@ public final class KiteTerminalSession: TerminalSession {
         view.optionAsMeta = options.optionAsMeta.coreValue
         view.scrollsToBottomOnInput = options.scrollsToBottomOnInput
         view.projectRoot = configuration.projectRoot?.path(percentEncoded: false)
+        view.findBarColors = configuration.theme?.findBar
         return view
     }
 

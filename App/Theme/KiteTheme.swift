@@ -114,6 +114,12 @@ enum KiteTheme {
                 blue: ansi[4], magenta: ansi[5], cyan: ansi[6], white: ansi[7],
                 brightBlack: ansi[8], brightRed: ansi[9], brightGreen: ansi[10], brightYellow: ansi[11],
                 brightBlue: ansi[12], brightMagenta: ansi[13], brightCyan: ansi[14], brightWhite: ansi[15]
+            ),
+            // The find bar of Kite's own engine is the level-3 card (round 3), as the popups.
+            findBar: TerminalFindBarColors(
+                fill: terminalColor(.contentBackground), stroke: terminalColor(.panelStroke),
+                contactShadow: terminalColor(.chipShadow), ambientShadow: terminalColor(.overlayShadow),
+                secondaryText: terminalColor(.secondaryLabel)
             )
         )
     }

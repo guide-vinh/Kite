@@ -10,6 +10,9 @@ enum SettingsControlStyle {
     static let segmentedTrack: ColorAssetName = .tabStripBackground
     /// The edge of a segmented control's track.
     static let segmentedTrackEdge: ColorAssetName = .separator
+    /// The selected segment: the editor tab's raised chip (`ChipFill`, a 1 pt `ChipHighlight` inner edge — `Separator`
+    /// in High Contrast — and the `Elevation.chip` shadow in `ChipShadow`), one source for both (round 3 item 2).
+    static let segmentedChip: ChipState = .selected
 
     /// A segmented item's text: `Label` when selected, `SecondaryLabel` otherwise.
     static func segmentedItem(isSelected: Bool) -> ColorAssetName {

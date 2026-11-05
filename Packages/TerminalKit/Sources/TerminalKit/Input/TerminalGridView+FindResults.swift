@@ -8,6 +8,7 @@ extension TerminalGridView {
     func makeFindController() -> TerminalFindController {
         let controller = TerminalFindController()
         let bar = controller.bar
+        bar.colors = findBarColors
         bar.finderTarget = self
         bar.onQueryChange = { [weak self] query in
             self?.findQueryDidChange(query)

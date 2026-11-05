@@ -1,4 +1,5 @@
 import AppKit
+import CoreKit
 import Foundation
 import TerminalCore
 @testable import TerminalKit
@@ -84,6 +85,33 @@ struct TerminalLinkFindSnapshotTests {
         #expect(corner(row: 3, column: 0) == background, "\(variant)")
         let png = try #require(rep.representation(using: .png, properties: [:]))
         try Self.write(png, name: "t12-find-highlights-\(variant.rawValue)@\(Int(Self.scale))x.png")
+    }
+
+    /// Round 3: the find bar as the level-3 card in Kite Sky's card colours (`themes.json` ContentBackground,
+    /// PanelStroke, ChipShadow, OverlayShadow, SecondaryLabel), written as `fgR3-terminal-find-card-<variant>@2x.png`.
+    /// The capture shows the fill and edge; shadows are layer effects it does not draw. The fill is checked.
+    @Test(arguments: KiteSkyTheme.Variant.allCases)
+    func findCard(variant: KiteSkyTheme.Variant) async throws {
+        let harness = try GridMouseHarness(variant: variant, frame: NSRect(origin: .zero, size: Self.findSize))
+        harness.feed(Self.findText)
+        let isLight = variant == .light
+        let colors = TerminalFindBarColors(
+            fill: TerminalColor(rgb: isLight ? 0xFBFDFF : 0x18212C),
+            stroke: isLight ? TerminalColor(rgb: 0x14243A, alpha: 0.10) : TerminalColor(rgb: 0xFFFFFF, alpha: 0.14),
+            contactShadow: TerminalColor(rgb: isLight ? 0x14243A : 0x000000, alpha: isLight ? 0.12 : 0.45),
+            ambientShadow: TerminalColor(rgb: isLight ? 0x14243A : 0x000000, alpha: isLight ? 0.22 : 0.65),
+            secondaryText: TerminalColor(rgb: isLight ? 0x4E6077 : 0x9FB2C8)
+        )
+        harness.view.findBarColors = colors
+        let driver = FindTestDriver(harness: harness)
+        driver.perform(.showFindInterface)
+        try await driver.search("kite")
+        let rep = try Self.cacheDisplay(harness.view)
+        let bar = try driver.bar()
+        let inside = Self.pixel(in: rep, at: CGPoint(x: bar.frame.midX, y: bar.frame.minY + 2))
+        #expect(inside == TerminalRenderColors.rgb(colors.fill), "\(variant)")
+        let png = try #require(rep.representation(using: .png, properties: [:]))
+        try Self.write(png, name: "fgR3-terminal-find-card-\(variant.rawValue)@\(Int(Self.scale))x.png")
     }
 
     /// The view and its subviews (the find bar) drawn offscreen at `scale`, as the window would show them.

@@ -12,16 +12,18 @@ struct FindOptionToggle: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        Button {
+        let state = PopupScopeChipStyle.state(isSelected: isOn)
+        return Button {
             isOn.toggle()
         } label: {
             Image(systemName: symbol)
                 .font(Typography.callout)
-                .foregroundStyle(isOn ? palette.accentText : palette.secondaryLabel)
+                .foregroundStyle(palette.asset(state.glyph))
                 .frame(width: Layout.findOptionToggleSize, height: Layout.findOptionToggleSize)
                 .background {
-                    RoundedRectangle(cornerRadius: Layout.statusBadgeCornerRadius)
-                        .fill(isOn ? palette.accentSoft : palette.clear)
+                    if let fill = state.fill(on: .panel) {
+                        RoundedRectangle(cornerRadius: Layout.statusBadgeCornerRadius).fill(palette.asset(fill))
+                    }
                 }
                 .contentShape(Rectangle())
         }

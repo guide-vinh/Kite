@@ -1,11 +1,15 @@
 import SwiftUI
 
 /// One 48 pt recent project (Floating Glass spec §2): the project's rail avatar (28 pt, radius 7, initials 12), the
-/// name (13 semibold) and the path (11, `SecondaryLabel`, middle-truncated). A missing folder is not a button: its
+/// name (13 semibold) and the path (11, `SecondaryLabel`, middle-truncated); trailing, the branch (10.5
+/// `SecondaryLabel`
+/// after `arrow.triangle.branch`, tail-truncated; round 3) when it is known. A missing folder is not a button: its
 /// avatar and name are dimmed, the avatar carries a warning badge, and "Folder not found" (`SunText`, full strength)
 /// replaces the path line.
 struct RecentProjectRowView: View {
     let item: RecentProjectItem
+    /// The trailing branch line (`RecentBranchesViewModel`), or `nil` for none.
+    var branch: RecentBranch?
     let onOpen: () -> Void
     @Environment(\.palette) private var palette
 
@@ -36,6 +40,9 @@ struct RecentProjectRowView: View {
                 detail
             }
             Spacer(minLength: 0)
+            if let branch, item.isAvailable {
+                branchLine(branch)
+            }
         }
         .padding(.horizontal, Layout.recentRowPadding)
         .frame(maxWidth: .infinity, minHeight: Layout.recentRowHeight, alignment: .leading)
@@ -55,6 +62,21 @@ struct RecentProjectRowView: View {
                 .foregroundStyle(palette.sunText)
                 .lineLimit(1)
         }
+    }
+
+    private func branchLine(_ branch: RecentBranch) -> some View {
+        HStack(spacing: Layout.recentBranchGap) {
+            Image(systemName: SymbolName.branch)
+                .accessibilityHidden(true)
+            Text(verbatim: branch.label)
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+        .font(Typography.recentBranch)
+        .foregroundStyle(palette.secondaryLabel)
+        .frame(maxWidth: Layout.recentBranchMaxWidth, alignment: .trailing)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.leading, Layout.recentBranchGap)
     }
 
     private var avatar: some View {

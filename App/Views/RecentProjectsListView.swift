@@ -5,6 +5,8 @@ import SwiftUI
 /// (`RecentRowHighlight`). Each row has a "Remove from Recent Projects" context menu.
 struct RecentProjectsListView: View {
     let items: [RecentProjectItem]
+    /// The trailing branch line of a row (round 3), or `nil` for none.
+    var branch: (RecentProjectItem) -> RecentBranch? = { _ in nil }
     let onOpen: (RecentProjectItem) -> Void
     let onRemove: (RecentProjectItem) -> Void
     @Environment(\.palette) private var palette
@@ -32,7 +34,7 @@ struct RecentProjectsListView: View {
         let highlighted = RecentRowHighlight.highlightedID(in: items, hovered: hoveredID)
         return LazyVStack(spacing: 0) {
             ForEach(items) { item in
-                RecentProjectRowView(item: item) {
+                RecentProjectRowView(item: item, branch: branch(item)) {
                     onOpen(item)
                 }
                 .background(rowBackground(isHighlighted: item.id == highlighted))

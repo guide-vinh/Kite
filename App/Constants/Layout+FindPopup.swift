@@ -2,17 +2,18 @@ import CoreGraphics
 
 /// Sizes of the Find in Files popup (the centred card with the query, the grouped results and the preview).
 extension Layout {
-    /// The card's width as a fraction of the window's content width (JetBrains' Find in Files is about this wide).
-    static let findPopupWidthFraction: CGFloat = 0.6
+    /// The card's width (round 3, Fable): 840 pt, or less when the window leaves under `findPopupWindowMargin` on a
+    /// side.
+    static let findPopupWidth: CGFloat = 840
+    /// Space kept between the card and the window's left and right edges.
+    static let findPopupWindowMargin: CGFloat = 80
     /// The card's height as a fraction of the window's content height.
     static let findPopupHeightFraction: CGFloat = 0.7
-    /// The card is never narrower than this (unless the window is): room for the field, its three toggles and the two
-    /// glob fields side by side.
-    static let findPopupMinWidth: CGFloat = 560
     /// The card is never lower than this (unless the window is): the query rows, a few result lines and the preview.
     static let findPopupMinHeight: CGFloat = 372
-    /// Space kept between the card and each window edge when the window is too small for the minimum size.
-    static let findPopupWindowMargin: CGFloat = 16
+    /// Space kept between the card and the window's top and bottom edges when the window is too low for the minimum
+    /// height.
+    static let findPopupVerticalWindowMargin: CGFloat = 16
     /// Height of the filter line under the query row (the globs and the match summary).
     static let findPopupTitleRowHeight: CGFloat = 36
     /// The preview's share of the card's height; the results list takes the rest.

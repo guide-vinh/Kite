@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Search Everywhere's tabs under the field: All, Files, Actions, Settings; the selected one on the selection fill.
-/// Tab / ⇧Tab in the field switch them too (`QuickOpenField`).
+/// Search Everywhere's scope chips under the field: All, Files, Actions, Settings. The selected one is the Find option
+/// toggles' "on" chip (`PopupScopeChipStyle`: `AccentSoft` plate, `AccentText` 12 pt semibold, radius 7, 22 pt high);
+/// the others are `SecondaryLabel`. Tab / ⇧Tab in the field switch them too (`QuickOpenField`).
 struct SearchEverywhereTabBar: View {
     let selection: SearchEverywhereTab
     let select: (SearchEverywhereTab) -> Void
@@ -21,21 +22,21 @@ struct SearchEverywhereTabBar: View {
 
     private func tabButton(_ tab: SearchEverywhereTab) -> some View {
         let isSelected = tab == selection
+        let shape = RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous)
         return Button {
             select(tab)
         } label: {
             Text(verbatim: tab.title())
-                .font(Typography.callout)
-                .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
+                .font(isSelected ? Typography.popupScopeSelected : Typography.popupScope)
+                .foregroundStyle(palette.asset(PopupScopeChipStyle.label(isSelected: isSelected)))
                 .padding(.horizontal, Layout.spacingMedium)
-                .padding(.vertical, Layout.spacingXXSmall)
+                .frame(height: Layout.searchEverywhereScopeHeight)
                 .background {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
-                            .fill(palette.selectionFill)
+                    if let fill = PopupScopeChipStyle.fill(isSelected: isSelected) {
+                        shape.fill(palette.asset(fill))
                     }
                 }
-                .contentShape(Rectangle())
+                .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])

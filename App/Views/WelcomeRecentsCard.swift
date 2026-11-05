@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The Welcome window's recent projects as a floating card (Floating Glass spec §2, §4: level 1, focused shadow):
 /// the 38 pt header ("Recent Projects" 11 semibold and the `ellipsis` menu with Clear Recent Projects) over the rows
-/// (`RecentProjectsListView`).
+/// (`RecentProjectsListView`), whose branch lines load once per appearance (`RecentBranchesViewModel`).
 struct WelcomeRecentsCard: View {
     let viewModel: ProjectPickerViewModel
     let onOpen: (RecentProjectItem) -> Void
@@ -11,9 +11,17 @@ struct WelcomeRecentsCard: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            RecentProjectsListView(items: viewModel.recentItems, onOpen: onOpen) { item in
+            RecentProjectsListView(
+                items: viewModel.recentItems,
+                branch: { viewModel.recentBranches?.branch(for: $0.url) },
+                onOpen: onOpen
+            ) { item in
                 viewModel.removeRecent(item.url)
             }
+        }
+        .task {
+            // Once per Welcome appearance (round 3): the available recents' branches, through `GitService`.
+            await viewModel.recentBranches?.load(viewModel.recentItems.filter(\.isAvailable).map(\.url))
         }
         .background { FloatingCardBackground(isFocused: true) }
         .clipShape(RoundedRectangle(cornerRadius: Layout.Radius.panel, style: .continuous))
