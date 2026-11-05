@@ -534,3 +534,7 @@ Format: date — decision — reason. Newest last.
 ## 2026-11-05 — Floating Glass piece D (Supervisor accepts)
 - Rail expand animates with the spec §8 spring (response 0.3, damping 0.9) instead of easeInOut 0.2 (Reduce Motion still cross-fades). Theme picker is one row of 6. Claude sparkle white in every theme (token removed). Selection edge (1 pt `PanelStroke`) in every dark theme and High Contrast. Sidebar empty states top-anchored.
 - Deviations accepted: Welcome recents without branch (would cost one git call per project), no Fonts group (existing Text size group kept), Appearance/Terminal panes scroll at 520 pt.
+
+## 2026-11-05 — T12w merged (terminal wired into App)
+- ⌘F/⌘G/⇧⌘G/⌘E work with the Kite terminal focused (`FindMenuRouter`; editor behaviour unchanged). ⌘-click `file://` inside the project opens Kite's editor at the line (`#L12`, `#12`, `#12:3`, `#L12C3`); `projectRoot` added to CoreKit `TerminalConfiguration` (additive). Setting `terminal.scrollToBottomOnInput` (default on). Accepted Peer change: the terminal find field passes menu find validation to the view.
+- Supervisor gate on main: exit 0 (App 1272, TerminalKit 505). Open: ⌘-click does not bring the project window to front; `path:12` text links not parsed; not checked live.
