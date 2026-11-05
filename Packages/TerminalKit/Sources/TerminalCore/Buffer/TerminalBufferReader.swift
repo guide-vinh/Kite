@@ -51,7 +51,7 @@ public struct TerminalBufferReader: Sendable {
         }
         let row = number - screenFirstLine
         if row >= 0 {
-            return TerminalBufferLine(row: screen.row(at: row))
+            return TerminalBufferLine(row: screen.row(at: row), links: screen.hyperlinks)
         }
         let index = number - firstLineNumber
         return TerminalBufferLine(scrollbackLine: screen.scrollbackLine(at: index), columns: columns)

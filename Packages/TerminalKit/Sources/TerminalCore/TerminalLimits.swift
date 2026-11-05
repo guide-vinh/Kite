@@ -57,4 +57,11 @@ public enum TerminalLimits {
     /// Most cells a double-click word grows by in each direction (brief T11 A6): 64 rows of the widest screen. Bounds
     /// the time a double-click takes in a soft-wrapped run of millions of blanks or letters.
     public static let maxWordSelectionCells: Int = 64 * maxColumns
+    /// Most rows one URL detection scans around a hit (brief T12 A2): the logical line is cut to this window, half
+    /// above the hit row at most. 128 rows hold a `maxHyperlinkURIBytes` URL on a screen 16 columns wide, and bound
+    /// the work of one hover in a soft-wrapped run of millions of cells.
+    public static let maxLinkDetectionRows: Int = 128
+    /// Most matches one find collects (brief T12 A4, TE-IN-12); one more match sets `isTruncated` and stops the
+    /// search, so the match list and the highlight work stay bounded.
+    public static let maxFindMatches: Int = 10000
 }

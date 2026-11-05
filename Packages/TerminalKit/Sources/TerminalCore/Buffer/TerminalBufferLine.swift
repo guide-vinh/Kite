@@ -6,7 +6,7 @@ import Foundation
 /// A wide character is a `.wideHead` cell followed by a `.wideTail` cell; the tail reads as a blank.
 public struct TerminalBufferLine: Sendable, Equatable {
     private enum Source: Sendable, Equatable {
-        case screen(TerminalRow)
+        case screen(TerminalRow, links: TerminalHyperlinkTable)
         case scrollback(TerminalScrollbackLine)
     }
 
@@ -14,9 +14,9 @@ public struct TerminalBufferLine: Sendable, Equatable {
     /// The number of cells (the screen's width).
     public let columns: Int
 
-    /// A screen row (its width is the screen's).
-    init(row: TerminalRow) {
-        source = .screen(row)
+    /// A screen row (its width is the screen's); `links` resolves its cells' link ids.
+    init(row: TerminalRow, links: TerminalHyperlinkTable) {
+        source = .screen(row, links: links)
         columns = row.columns
     }
 
@@ -29,7 +29,7 @@ public struct TerminalBufferLine: Sendable, Equatable {
     /// True when the text continues on the next line because autowrap moved the cursor there.
     public var isSoftWrapped: Bool {
         switch source {
-        case let .screen(row): row.isSoftWrapped
+        case let .screen(row, _): row.isSoftWrapped
         case let .scrollback(line): line.isSoftWrapped
         }
     }
@@ -38,7 +38,7 @@ public struct TerminalBufferLine: Sendable, Equatable {
     /// the next line. It is not part of the text (copy and word selection skip it).
     public var endsWithWrapPadding: Bool {
         switch source {
-        case let .screen(row): row.isSoftWrapped && row.hasWrapPadding
+        case let .screen(row, _): row.isSoftWrapped && row.hasWrapPadding
         case let .scrollback(line): line.endsWithWrapPadding
         }
     }
@@ -55,7 +55,7 @@ public struct TerminalBufferLine: Sendable, Equatable {
             return [TerminalCell.blankScalar]
         }
         switch source {
-        case let .screen(row): return row.characters(at: column)
+        case let .screen(row, _): return row.characters(at: column)
         case let .scrollback(line): return line.characters(at: column)
         }
     }
@@ -66,8 +66,22 @@ public struct TerminalBufferLine: Sendable, Equatable {
             return .narrow
         }
         switch source {
-        case let .screen(row): return row.cells[column].width
+        case let .screen(row, _): return row.cells[column].width
         case let .scrollback(line): return line.width(at: column)
+        }
+    }
+
+    /// The OSC 8 link of the character that covers `column` (brief T12 A1): resolved through the screen's link table
+    /// for a screen row, from the line's link runs for a scrollback line; `nil` without one or outside
+    /// `0 ..< columns`. A wide tail reads its head's link.
+    public func hyperlink(at column: Int) -> TerminalHyperlink? {
+        guard column >= 0, column < columns else {
+            return nil
+        }
+        let head = headColumn(of: column)
+        switch source {
+        case let .screen(row, links): return links.link(for: row.cells[head].linkID)
+        case let .scrollback(line): return line.hyperlink(at: head)
         }
     }
 
