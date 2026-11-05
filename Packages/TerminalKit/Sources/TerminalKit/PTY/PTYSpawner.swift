@@ -12,7 +12,7 @@ import PTYSpawnSupport
 /// `chdir`, `execve`. No `fork` from Swift. Every C buffer is prepared here before that call.
 struct PTYSpawner: Sendable {
     /// Opens a new master, sets `windowSize` on it and spawns `request` on its slave.
-    func launch(_ request: PTYSpawnRequest, windowSize: PTYWindowSize) throws -> PTYChildProcess {
+    func launch(_ request: PTYSpawnRequest, windowSize: PTYWindowSize) throws(PTYError) -> PTYChildProcess {
         try launch(request, windowSize: windowSize, master: PTYMasterDevice())
     }
 
@@ -22,7 +22,7 @@ struct PTYSpawner: Sendable {
         _ request: PTYSpawnRequest,
         windowSize: PTYWindowSize,
         master: PTYMasterDevice
-    ) throws -> PTYChildProcess {
+    ) throws(PTYError) -> PTYChildProcess {
         do {
             let pid = try spawn(request, windowSize: windowSize, master: master)
             return PTYChildProcess(master: master, pid: pid)
@@ -32,20 +32,26 @@ struct PTYSpawner: Sendable {
         }
     }
 
-    /// Prepares every C buffer, opens the slave for the duration of the spawn, sets the size, then spawns.
+    /// Prepares every C buffer, opens the slave for the duration of the spawn, applies the default terminal settings
+    /// (`PTYTerminalSettings`, TE-PTY-05) and the size, then spawns.
     ///
     /// Kite's own slave descriptor is opened with `O_NOCTTY` and `O_CLOEXEC`, so Kite never acquires the terminal;
     /// Darwin also rejects `TIOCSWINSZ` on a master whose slave was never opened (`ENOTTY`).
-    private func spawn(_ request: PTYSpawnRequest, windowSize: PTYWindowSize, master: PTYMasterDevice) throws -> pid_t {
+    private func spawn(
+        _ request: PTYSpawnRequest,
+        windowSize: PTYWindowSize,
+        master: PTYMasterDevice
+    ) throws(PTYError) -> pid_t {
         let executablePath = request.executable.path(percentEncoded: false)
         let workingDirectory = request.workingDirectory.path(percentEncoded: false)
         guard ![executablePath, workingDirectory].contains(where: { $0.utf8.contains(0) }) else {
-            throw PTYError.embeddedNUL
+            throw .embeddedNUL
         }
         let arguments = try CStringArray(request.arguments)
         let environment = try CStringArray(request.environmentEntries)
         let slave = try master.openSlaveWithoutControllingTerminal()
         defer { close(slave) }
+        try PTYTerminalSettings.applyDefaults(to: slave)
         try windowSize.apply(to: master.descriptor)
         var failure = KitePTYSpawnFailure()
         let pid = arguments.withPointer { argv in
@@ -54,7 +60,7 @@ struct PTYSpawner: Sendable {
             }
         }
         guard pid > 0 else {
-            throw PTYError.callFailed(call: Self.callName(of: failure.stage), code: failure.error)
+            throw .callFailed(call: Self.callName(of: failure.stage), code: failure.error)
         }
         return pid
     }

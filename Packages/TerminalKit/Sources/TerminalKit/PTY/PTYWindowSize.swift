@@ -18,10 +18,10 @@ struct PTYWindowSize: Equatable, Sendable {
     }
 
     /// Sends this size to the terminal behind `descriptor` (normally the master).
-    func apply(to descriptor: Int32) throws {
+    func apply(to descriptor: Int32) throws(PTYError) {
         var size = winsize(ws_row: rows, ws_col: columns, ws_xpixel: pixelWidth, ws_ypixel: pixelHeight)
         guard ioctl(descriptor, TIOCSWINSZ, &size) == 0 else {
-            throw PTYError.callFailed(call: "ioctl(TIOCSWINSZ)", code: errno)
+            throw .callFailed(call: "ioctl(TIOCSWINSZ)", code: errno)
         }
     }
 }

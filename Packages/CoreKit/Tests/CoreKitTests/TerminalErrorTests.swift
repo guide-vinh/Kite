@@ -15,6 +15,8 @@ struct TerminalErrorTests {
         .noUsableShell,
         .workingDirectoryMissing(folder),
         .startFailed(shell: shell),
+        .terminalDeviceUnavailable,
+        .pendingInputLimitReached,
     ]
 
     @Test(arguments: allCases)
@@ -40,6 +42,8 @@ struct TerminalErrorTests {
         "No usable shell was found. Check the login shell set for your user account.",
         "The folder “%@” does not exist or is not a folder.",
         "Could not start the shell “%@”.",
+        "No terminal device is available. Close some terminal tabs or other terminal apps and try again.",
+        "Too much input is waiting for the program in this terminal. The paste was not sent.",
     ])
     func vietnameseTranslationExistsAndDiffersFromEnglish(key: String) throws {
         let english = try Self.localized(key, language: "en")
@@ -48,6 +52,20 @@ struct TerminalErrorTests {
         #expect(vietnamese != key)
         #expect(vietnamese != english)
         #expect(!vietnamese.isEmpty)
+    }
+
+    @Test func newCasesHaveVietnameseDescriptions() throws {
+        let vietnamese = try Self.localized(
+            "No terminal device is available. Close some terminal tabs or other terminal apps and try again.",
+            language: "vi"
+        )
+        #expect(vietnamese.contains("terminal"))
+        let pending = try Self.localized(
+            "Too much input is waiting for the program in this terminal. The paste was not sent.",
+            language: "vi"
+        )
+        #expect(pending.contains("dán"))
+        #expect(TerminalError.terminalDeviceUnavailable != .pendingInputLimitReached)
     }
 
     @Test func equatableComparesAssociatedValues() {
