@@ -53,6 +53,10 @@ final class TerminalGridView: NSView {
     var projectRoot: String?
     var localHostNames = KiteLocalHostNames.current()
     var find: TerminalFindController?
+    /// The find bar's card colours (`TerminalTheme.findBar`): given to the bar when it is made and on every change.
+    var findBarColors: TerminalFindBarColors? {
+        didSet { find?.bar.colors = findBarColors }
+    }
 
     /// The rows as last taken from the engine, one per screen row.
     private(set) var rows: [TerminalRenderRow] = []
@@ -262,22 +266,6 @@ final class TerminalGridView: NSView {
 
     func pauseDisplayLink() {
         displayLink?.isPaused = true
-    }
-
-    /// Takes one frame, applies it and invalidates what it changed; pauses the link when it was empty. While
-    /// synchronized output holds frames the link keeps running, so the frame is published when the program resets
-    /// mode 2026 or the hold times out.
-    func renderNextFrame() {
-        if synchronizedOutputHold.holds(isSynchronized: engine.modes.synchronizedOutput, now: currentTime()) {
-            return
-        }
-        let (frame, lines) = engine.takeFrameAndLines()
-        guard !frame.isEmpty else {
-            pauseDisplayLink()
-            return
-        }
-        apply(frame)
-        followOutput(frame, lines: lines)
     }
 
     /// Stores the frame's rows and cursor; returns the rows whose drawing changed (before neighbours are added).

@@ -8,12 +8,15 @@ extension WorkspaceRegistry: ProjectRailSource {
         existingWorkspace(for: url).map { ProjectRailSnapshot(gitState: $0.git.state) }
     }
 
-    /// The running tabs' foreground activity (`busyTabs()`: only tabs whose foreground is not the idle shell).
+    /// The running tabs' foreground activity (`busyTabs()`: only tabs whose foreground is not the idle shell). The same
+    /// round also tells the workspace's terminal which pills run Claude (round 3: no second probe loop).
     func terminalActivities(for url: URL) async -> [TerminalForegroundActivity] {
         guard let workspace = existingWorkspace(for: url) else {
             return []
         }
-        return await workspace.terminal.busyTabs().map {
+        let busy = await workspace.terminal.busyTabs()
+        workspace.terminal.noteForegroundActivity(busy)
+        return busy.map {
             .running(processNames: $0.processNames, includesClaude: $0.includesClaude)
         }
     }

@@ -48,6 +48,27 @@ struct TerminalThemeTests {
         #expect(theme != otherCursor)
     }
 
+    /// Round 3: the find bar's card colours are optional (nil by default) and part of the theme's equality.
+    @Test func findBarColoursDefaultToNilAndCompare() {
+        let white = TerminalColor(rgb: 0xFFFFFF)
+        let black = TerminalColor(rgb: 0x000000)
+        let plain = TerminalTheme(
+            foreground: black, background: white, cursor: black, selection: black, ansi: Self.indexedPalette()
+        )
+        #expect(plain.findBar == nil)
+        let card = TerminalFindBarColors(
+            fill: white, stroke: TerminalColor(rgb: 0x000000, alpha: 0.1),
+            contactShadow: TerminalColor(rgb: 0x000000, alpha: 0.08),
+            ambientShadow: TerminalColor(rgb: 0x000000, alpha: 0.2), secondaryText: black
+        )
+        let carded = TerminalTheme(
+            foreground: black, background: white, cursor: black, selection: black, ansi: Self.indexedPalette(),
+            findBar: card
+        )
+        #expect(carded.findBar == card)
+        #expect(carded != plain)
+    }
+
     @Test func configurationThemeDefaultsToNil() {
         let configuration = TerminalConfiguration(
             workingDirectory: FileManager.default.temporaryDirectory,

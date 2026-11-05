@@ -16,4 +16,8 @@ extension Typography {
     static let popupMatchLine = Font.system(size: TypeRamp.small, design: .monospaced)
     /// A search hit inside a match line (SF Mono 12 semibold, spec §9 "Search hit").
     static let popupMatchHit = Font.system(size: TypeRamp.small, weight: .semibold, design: .monospaced)
+    /// Search Everywhere's selected scope chip (12 semibold, round 3).
+    static let popupScopeSelected = Font.system(size: TypeRamp.small, weight: .semibold)
+    /// An unselected scope chip (12 regular).
+    static let popupScope = Font.system(size: TypeRamp.small)
 }

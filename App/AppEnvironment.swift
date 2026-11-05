@@ -93,9 +93,10 @@ final class AppEnvironment {
         settingsNavigation = navigation
         let searchContext = Self.searchEverywhereContext(settingsNavigation: navigation)
         searchEverywhere = searchContext
+        let branches = Self.recentBranches(loader: loader, services: services, logger: logger)
         let picker = Self.projectPicker(
-            store: store, appName: appName, services: services, restoresOpenProjects: !isUnderTest, logger: logger,
-            settingsErrors: settingsErrors
+            store: store, appName: appName, recentBranches: branches, restoresOpenProjects: !isUnderTest,
+            logger: logger, settingsErrors: settingsErrors
         )
         projectPicker = picker
         let registry = Self.workspaceRegistry(
@@ -124,7 +125,7 @@ final class AppEnvironment {
     private static func projectPicker(
         store: any SettingsStore,
         appName: String,
-        services _: WorkspaceServices,
+        recentBranches: RecentBranchesViewModel,
         restoresOpenProjects: Bool,
         logger: Logger,
         settingsErrors: SettingsErrorCenter
@@ -137,7 +138,8 @@ final class AppEnvironment {
             logger: logger,
             restoresOpenProjects: restoresOpenProjects,
             settingsErrors: settingsErrors,
-            version: AppVersion(bundle: .main)
+            version: AppVersion(bundle: .main),
+            recentBranches: recentBranches
         )
     }
 
@@ -260,29 +262,6 @@ final class AppEnvironment {
             makeFileIndex: { gitEnumerator in
                 ProjectFileIndex(gitEnumerator: gitEnumerator, walkEnumerator: walk, loggerFactory: loggerFactory)
             }
-        )
-    }
-
-    /// `nonisolated`: called from the `@Sendable` factory once the shell environment is ready.
-    private nonisolated static func gitServices(
-        runner: FoundationProcessRunner,
-        locator: PathExecutableLocator,
-        environment: ShellEnvironment,
-        loggerFactory: LoggerFactory
-    ) -> GitServices {
-        GitServices(
-            status: CLIGitService(
-                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
-            ),
-            ignore: CLIIgnoreChecker(
-                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
-            ),
-            contentSearch: GitGrepContentSearcher(
-                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
-            ),
-            fileEnumerator: GitLsFilesEnumerator(
-                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
-            )
         )
     }
 

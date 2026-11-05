@@ -3,9 +3,12 @@ import SwiftUI
 /// One row of the file tree (24 pt at the Medium sidebar text size, `SidebarTypography`): 1 pt indent guides under each
 /// ancestor's chevron, 14 pt indent per level (Floating Glass spec §2), a 12 pt secondary chevron for expandable
 /// folders, the 15 pt file-type SF Symbol (`FileTypeSymbol`: accent `folder.fill`, code-tinted `swift`, …) and the
-/// name (primary). On a focused selection the chevron, the symbol and the name turn white.
+/// name (primary); trailing, a changed file's status letter (`StatusBadgeView`, the Changes list's tokens; round 3).
+/// On a focused selection the chevron, the symbol, the name and the letter turn white.
 struct FileTreeRowView: View {
     let row: FileTreeRow
+    /// The file's git status letter, or `nil` (folders, unchanged files).
+    var status: GitChangeStatus?
     let onToggle: () -> Void
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
@@ -28,6 +31,10 @@ struct FileTreeRowView: View {
                     .foregroundStyle(isSelected ? palette.onSelection : palette.label)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                Spacer(minLength: Layout.spacingXSmall)
+                if let status {
+                    StatusBadgeView(status: status)
+                }
             }
         }
         .help(Text(verbatim: row.node.name))

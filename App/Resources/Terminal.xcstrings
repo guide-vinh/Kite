@@ -310,6 +310,23 @@
         }
       }
     },
+    "terminal.tab.claude" : {
+      "comment" : "Accessibility label of the sparkle on a terminal tab whose foreground job is Claude Code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude đang chạy"
+          }
+        }
+      }
+    },
     "terminal.tab.defaultTitle" : {
       "comment" : "Title of a terminal tab that has no running shell.",
       "localizations" : {

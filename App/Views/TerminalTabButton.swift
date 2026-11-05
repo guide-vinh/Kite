@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// One terminal tab as a Floating Glass pill (spec §9, handoff 5), 24 pt high on the terminal panel's header: a 7 pt
-/// `RunningIndicator` dot while the shell runs (or a `stop.circle` marker once it ended), the title (follows the
-/// shell's title), then the close button (shown on hover and on the selected pill). Selected = the raised chip with
+/// One terminal tab as a Floating Glass pill (spec §9, handoff 5), 24 pt high on the terminal panel's header: its mark
+/// (`TerminalPillMark`: a 7 pt `RunningIndicator` dot while the shell runs, the 11 pt `ClaudeBadge` sparkle while
+/// Claude Code runs, a `stop.circle` once the shell ended), the title (follows the shell's title), then the close
+/// button (shown on hover and on the selected pill). Selected = the raised chip with
 /// `Label` text at medium weight; hover = `TabStripBackground` (one step down on the panel); pressed = sunk
 /// (`ChipState`).
 struct TerminalTabButton: View {
     let tab: TerminalTab
     let isSelected: Bool
+    /// Claude Code was the tab's foreground job at the rail's last probe round (`TerminalTabsViewModel+Claude`).
+    var isClaude = false
     /// Shared by the header's pills so the raised plate moves from pill to pill.
     let chipNamespace: Namespace.ID
     let onSelect: () -> Void
@@ -51,21 +54,33 @@ struct TerminalTabButton: View {
 
     private var title: some View {
         HStack(spacing: Layout.terminalPillInnerGap) {
-            if tab.hasExited {
-                Image(systemName: SymbolName.exited)
-                    .accessibilityLabel(Text("terminal.tab.exited", tableName: "Terminal"))
-            } else if tab.isRunning {
-                Circle()
-                    .fill(palette.runningIndicator)
-                    .frame(width: Layout.terminalPillDotSize, height: Layout.terminalPillDotSize)
-                    .accessibilityLabel(Text("terminal.tab.running", tableName: "Terminal"))
-            }
+            mark
             Text(verbatim: tab.title)
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
         .font(typography.pillTitle(selected: isSelected))
         .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
+    }
+
+    @ViewBuilder private var mark: some View {
+        switch TerminalPillMark.resolve(hasExited: tab.hasExited, isRunning: tab.isRunning, isClaude: isClaude) {
+        case .exited:
+            Image(systemName: SymbolName.exited)
+                .accessibilityLabel(Text("terminal.tab.exited", tableName: "Terminal"))
+        case .claude:
+            Image(systemName: SymbolName.claudeSparkle)
+                .font(Typography.terminalPillClaude)
+                .foregroundStyle(palette.claudeBadge)
+                .accessibilityLabel(Text("terminal.tab.claude", tableName: "Terminal"))
+        case .running:
+            Circle()
+                .fill(palette.runningIndicator)
+                .frame(width: Layout.terminalPillDotSize, height: Layout.terminalPillDotSize)
+                .accessibilityLabel(Text("terminal.tab.running", tableName: "Terminal"))
+        case .none:
+            EmptyView()
+        }
     }
 
     /// Always present for accessibility (also the pill's named action); visible on hover and on the selected pill.

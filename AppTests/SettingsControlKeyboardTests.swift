@@ -98,6 +98,77 @@ struct SettingsControlKeyboardTests {
         #expect(zip(unfocused, unfocusedAgain).allSatisfy { PixelProbe.matches($1, $0) }, "the ring stayed")
     }
 
+    /// Fix round 1 (F2): the switch's ring is a whole capsule outside the track, as the Settings window draws it when
+    /// Search Everywhere focuses the switch. Two identical windows, one focusing the second switch and one the first:
+    /// the pixels that are (at least half) accent only in the second are the first switch's ring. They span the track
+    /// plus the gap and the ring on every side, and every one lies inside the capsule they span: the round-3 ring,
+    /// stroked as SwiftUI's capsule primitive, came out of the capture with flat bars at its ends, outside that capsule
+    /// (`SettingsFocusRingShape`).
+    @Test func switchRingIsAWholeCapsuleOutsideTheTrack() async throws {
+        let accent = try UIContrastBackdrops.asset(.accentColor, ContrastScope(theme: .kiteSky, appearance: .aqua))
+        let before = try await Self.settingsCapture(focusing: .respectGitignore)
+        let after = try await Self.settingsCapture(focusing: .showHiddenFiles)
+        let ring = zip(before.pixels, after.pixels).enumerated().filter { _, pair in
+            !PixelProbe.matches(pair.1, pair.0) && Self.distance(pair.1, accent) <= Self.halfCoverageDistance
+        }.map { CGPoint(x: $0.offset % after.columns, y: $0.offset / after.columns) }
+        let minX = try #require(ring.map(\.x).min()), maxX = try #require(ring.map(\.x).max())
+        let minY = try #require(ring.map(\.y).min()), maxY = try #require(ring.map(\.y).max())
+        let bounds = CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
+        let outset = 2 * (Layout.settingsFocusRingGap + Layout.settingsFocusRingWidth)
+        let expected = CGSize(
+            width: (Layout.switchWidth + outset) * after.scale, height: (Layout.switchHeight + outset) * after.scale
+        )
+        #expect(abs(bounds.height - expected.height) <= Self.ringSizeTolerance, "ring \(bounds.height) px high")
+        #expect(abs(bounds.width - expected.width) <= Self.ringSizeTolerance, "ring \(bounds.width) px wide")
+        let outside = ring.filter { Self.capsuleDistance(of: $0, in: bounds) > bounds.height / 2 + Self.edgeTolerance }
+        #expect(outside.isEmpty, "\(outside.count) ring pixels outside the capsule, e.g. \(outside.prefix(3))")
+    }
+
+    /// The distance from the centre of pixel `point` to the nearest point of the centre line of the capsule that fills
+    /// `bounds` (a horizontal segment): within half the height, the pixel is inside the capsule.
+    private static func capsuleDistance(of point: CGPoint, in bounds: CGRect) -> CGFloat {
+        let radius = bounds.height / 2
+        let center = CGPoint(x: point.x + 0.5, y: point.y + 0.5)
+        let nearestX = min(max(center.x, bounds.minX + radius), bounds.maxX - radius)
+        return hypot(center.x - nearestX, center.y - bounds.midY)
+    }
+
+    /// A Settings window (as the app builds it: tab bar, General pane, app theme) captured as the snapshots are
+    /// (`SnapshotRenderer.capture`, the whole frame) once Search Everywhere's navigation has focused `control`.
+    private static func settingsCapture(focusing control: SettingsControl) async throws -> SettingsCapture {
+        let store = FakeSettingsStore()
+        let appearance = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        let navigation = SettingsNavigationViewModel(selectedTab: .general)
+        let view = SettingsView(
+            general: GeneralSettingsViewModel(store: store),
+            terminal: TerminalSettingsViewModel(appearance: appearance, fontLister: FakeMonospacedFontLister()),
+            keymap: KeymapSettingsViewModel(store: store),
+            navigation: navigation
+        )
+        .appTheme(appearance)
+        .environment(TerminalEngineSettingsViewModel(store: store))
+        let size = NSSize(
+            width: Layout.settingsWindowWidth,
+            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight)
+        )
+        let window = SnapshotRenderer.window(with: view, appearance: .aqua, size: size)
+        defer { window.close() }
+        navigation.show(control)
+        #expect(await Poll.until { navigation.pendingFocus == nil })
+        try await Task.sleep(for: SnapshotRenderer.settleTime) // The focus lands on the next update.
+        let bitmap = try #require(try await SnapshotRenderer.capture(window))
+        let frameWidth = try #require(window.contentView?.superview?.bounds.width)
+        return SettingsCapture(bitmap: bitmap, scale: CGFloat(bitmap.pixelsWide) / frameWidth)
+    }
+
+    /// A ring pixel at least half covered: its largest channel difference from the accent is at most half the
+    /// difference between the accent and the light group box behind it.
+    private static let halfCoverageDistance = 0.45
+    /// Pixels a ring's measured outer size may differ from the drawn shape's: anti-aliasing on each edge.
+    private static let ringSizeTolerance: CGFloat = 2
+    /// Pixels a half-covered ring pixel's centre may lie past the capsule's edge (its anti-aliased outer row).
+    private static let edgeTolerance: CGFloat = 1
+
     /// The largest channel difference between the ring's most saturated pixel and the accent: the 2 pt ring at 2× is
     /// anti-aliased on both edges, so its core is lighter than the token (measured #478AD5 for #1877D2, 0.18).
     private static let accentDistance = 0.2

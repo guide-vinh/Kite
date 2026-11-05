@@ -42,4 +42,6 @@ extension Typography {
     static let editorTabClose = Font.system(size: Layout.editorTabCloseGlyphSize, weight: .semibold)
     /// The terminal header's New Tab glyph.
     static let terminalNewTab = Font.system(size: Layout.terminalNewTabGlyphSize)
+    /// A terminal pill's Claude sparkle (11 pt).
+    static let terminalPillClaude = Font.system(size: Layout.terminalPillClaudeGlyphSize)
 }

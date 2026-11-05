@@ -128,9 +128,9 @@ struct ToolWindowsRailLayoutTests {
         rail.rail.setExpanded(true)
         let window = CGSize(width: rail.rail.windowMinWidth, height: Layout.windowMinHeight)
         let card = FindPopupGeometry.cardSize(in: window)
-        #expect(card.width >= Layout.findPopupMinWidth && card.height >= Layout.findPopupMinHeight)
-        #expect(card.width <= window.width - 2 * Layout.findPopupWindowMargin)
-        #expect(card.height <= window.height - 2 * Layout.findPopupWindowMargin)
+        #expect(card.width == min(Layout.findPopupWidth, window.width - 2 * Layout.findPopupWindowMargin))
+        #expect(card.width > 0 && card.height >= Layout.findPopupMinHeight)
+        #expect(card.height <= window.height - 2 * Layout.findPopupVerticalWindowMargin)
         rail.stop()
     }
 }

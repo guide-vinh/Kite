@@ -13,9 +13,10 @@ public extension KiteTerminalSession {
         return await terminal.foregroundActivity(using: foregroundInspector)
     }
 
-    /// The view redraws in the new colours; OSC 10/11/12 report them from now on.
+    /// The view redraws in the new colours, the find bar's card included; OSC 10/11/12 report them from now on.
     func apply(theme: TerminalTheme) {
         self.theme = theme
+        gridView.findBarColors = theme.findBar
         apply(colors: TerminalRenderColors(theme: theme))
     }
 
