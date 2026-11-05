@@ -526,3 +526,7 @@ Format: date — decision — reason. Newest last.
 - Product races fixed on the way: ⌘= alias dropped during key search (A1-2), divider move clamped at minimum width (M2-1), hidden sidebar column briefly un-collapsed (M2-2).
 - Supervisor gate on merged main: exit 0 — 2,639 tests (App 1255, TerminalKit 369, TerminalCore 387, EditorKit 162).
 - Open: no live checks; ⌘3 still titled "Search Tool Window" in Keymap; popup close does not restore text-field focus; rail hides with the sidebar (owned by step 27).
+
+## 2026-11-05 — T11 + T12 merged (terminal mouse, selection, paste, links, find)
+- Supervisor gate on main: exit 0 (TerminalKit 490, TerminalCore 503, App 1255). Lead decisions accepted as in `docs/slp/reviews/T11-mouse-selection-paste.md` and `T12-links-find.md`: paste over 512 KiB refused (not truncated); without bracketed paste any line break asks first (Q11); `file://` resolves symlinks then opens in editor inside the project, reveals outside, never launches; find capped at 10,000 matches.
+- Not yet wired in App: ⌘F/⌘G for a focused terminal (EditorCommands disables Find without an editor document), `linkHandler`/`projectRoot`, `scrollsToBottomOnInput` setting. Next: wiring step.
