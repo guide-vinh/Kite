@@ -46,7 +46,7 @@ final class GridFileLinkTests {
     @Test func fileInsideTheProjectOpensInTheEditor() throws {
         let file = project.appending(path: "src/main file.swift")
         let calls = try commandClick(file.absoluteString, projectRoot: project.path(percentEncoded: false))
-        #expect(calls == [.openInEditor(resolved(file))])
+        #expect(calls == [.openInEditor(resolved(file), nil)])
     }
 
     @Test func fileOutsideTheProjectIsRevealed() throws {
@@ -79,6 +79,27 @@ final class GridFileLinkTests {
         try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: project)
         let file = alias.appending(path: "src/main file.swift")
         let calls = try commandClick(file.absoluteString, projectRoot: project.path(percentEncoded: false))
-        #expect(calls == [.openInEditor(resolved(project.appending(path: "src/main file.swift")))])
+        #expect(calls == [.openInEditor(resolved(project.appending(path: "src/main file.swift")), nil)])
+    }
+
+    /// T12w B2: the URI fragment's line target travels with the editor decision.
+    @Test func fileInsideTheProjectKeepsTheFragmentLine() throws {
+        let file = project.appending(path: "src/main file.swift")
+        let calls = try commandClick(file.absoluteString + "#L12:3", projectRoot: project.path(percentEncoded: false))
+        #expect(calls == [.openInEditor(resolved(file), TerminalFileLine(line: 12, column: 3))])
+    }
+
+    /// T12w B2: a fragment that is not a line target still opens the file, at no line.
+    @Test func fileWithAnUnknownFragmentOpensAtNoLine() throws {
+        let file = project.appending(path: "src/main file.swift")
+        let calls = try commandClick(file.absoluteString + "#intro", projectRoot: project.path(percentEncoded: false))
+        #expect(calls == [.openInEditor(resolved(file), nil)])
+    }
+
+    /// T12w B2: a line fragment on a file outside the project does not change the decision.
+    @Test func fileOutsideTheProjectWithALineIsStillRevealed() throws {
+        let file = outside.appending(path: "notes.txt")
+        let calls = try commandClick(file.absoluteString + "#L5", projectRoot: project.path(percentEncoded: false))
+        #expect(calls == [.revealInFinder(resolved(file))])
     }
 }

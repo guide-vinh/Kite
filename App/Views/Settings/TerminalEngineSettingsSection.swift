@@ -2,8 +2,8 @@ import SwiftUI
 import TerminalKit
 
 /// Settings > Terminal, Kite terminal section: the "Kite terminal (beta)" switch for new tabs, the Option-as-Meta
-/// picker and the scrollback stepper (both Kite terminal only). The view model comes from the environment (set by the
-/// Settings scene); without one the section shows nothing.
+/// picker, the scrollback stepper and the scroll-to-bottom-on-input switch (all three Kite terminal only). The view
+/// model comes from the environment (set by the Settings scene); without one the section shows nothing.
 struct TerminalEngineSettingsSection: View {
     @Environment(TerminalEngineSettingsViewModel.self) private var viewModel: TerminalEngineSettingsViewModel?
     @Environment(\.palette) private var palette
@@ -15,6 +15,7 @@ struct TerminalEngineSettingsSection: View {
                 .padding(.top, Layout.settingsSectionSpacing)
             optionAsMetaPicker(viewModel)
             scrollbackControl(viewModel)
+            scrollToBottomToggle(viewModel)
         }
     }
 
@@ -72,6 +73,19 @@ struct TerminalEngineSettingsSection: View {
             }
         } label: {
             Text("settings.terminal.engine.scrollback", tableName: "Settings")
+        }
+    }
+
+    private func scrollToBottomToggle(_ viewModel: TerminalEngineSettingsViewModel) -> some View {
+        LabeledContent {
+            VStack(alignment: .leading, spacing: Layout.spacingMedium) {
+                Toggle(isOn: Bindable(viewModel).scrollsToBottomOnInput) {
+                    Text("settings.terminal.engine.scrollToBottomOnInput", tableName: "Settings")
+                }
+                note("settings.terminal.engine.kiteOnly")
+            }
+        } label: {
+            Text("settings.terminal.engine.scrollToBottomOnInput", tableName: "Settings")
         }
     }
 

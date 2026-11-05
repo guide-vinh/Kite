@@ -37,15 +37,17 @@ final class TerminalGridView: NSView {
     /// Where `paste(_:)` reads text and `copy(_:)` writes it.
     let pasteboard: NSPasteboard
     /// T11: scrollback viewport, its rows while scrolled up, selection, mouse state, paste dialogs (`+Viewport`,
-    /// `+Selection`, `+Mouse`, `+Paste`). `scrollsToBottomOnInput` is an App hook (T10 wires a Settings key).
+    /// `+Selection`, `+Mouse`, `+Paste`). `scrollsToBottomOnInput` is set from
+    /// `KiteTerminalOptions.scrollsToBottomOnInput` (Settings key `terminal.scrollToBottomOnInput`).
     var viewport = TerminalViewport()
     var viewportRows: [TerminalRenderRow] = []
     var selection: TerminalSelection?
     var mouse = TerminalMouseState()
     var scrollsToBottomOnInput = true
     let pasteConfirmer: any TerminalPasteConfirming
-    /// T12: ⌘-hover, ⌘-click and find (`+LinkHover`, `+LinkClick`, `+Find`). App hooks: `linkHandler`, `projectRoot`
-    /// (opens `file://` links inside it in the editor, Q5) and `localHostNames`.
+    /// T12: ⌘-hover, ⌘-click and find (`+LinkHover`, `+LinkClick`, `+Find`). `KiteTerminalSession` sets
+    /// `linkHandler` and `projectRoot` (opens `file://` links inside it in the editor, Q5) (T12w);
+    /// `localHostNames` keeps its default.
     var linkHover = TerminalLinkHoverState()
     var linkHandler: any TerminalLinkHandling
     var projectRoot: String?

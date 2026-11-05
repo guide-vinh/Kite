@@ -36,7 +36,7 @@ struct WorkspaceTerminalLinkHandlerTests {
     @Test func openInEditorWithoutTheAppClosureReveals() {
         let workspace = FakeWorkspace()
         let handler = WorkspaceTerminalLinkHandler(workspace: workspace, logger: TerminalTestSupport.logger)
-        handler.openInEditor(Self.file)
+        handler.openInEditor(Self.file, line: TerminalFileLine(line: 3))
         #expect(workspace.revealed == [[Self.file]])
         #expect(workspace.opened.isEmpty)
     }
@@ -44,18 +44,22 @@ struct WorkspaceTerminalLinkHandlerTests {
     @Test func openInEditorUsesTheAppClosure() {
         let workspace = FakeWorkspace()
         var edited: [URL] = []
+        var lines: [TerminalFileLine?] = []
         let handler = WorkspaceTerminalLinkHandler(workspace: workspace, logger: TerminalTestSupport.logger) {
             edited.append($0)
+            lines.append($1)
         }
-        handler.openInEditor(Self.file)
-        #expect(edited == [Self.file])
+        handler.openInEditor(Self.file, line: TerminalFileLine(line: 7, column: 2))
+        handler.openInEditor(Self.file, line: nil)
+        #expect(edited == [Self.file, Self.file])
+        #expect(lines == [TerminalFileLine(line: 7, column: 2), nil])
         #expect(workspace.revealed.isEmpty)
         #expect(workspace.opened.isEmpty)
     }
 
     @Test func routingLabelsNeverHoldTheLink() {
         let actions: [TerminalLinkAction] = [
-            .openWeb(Self.file), .openInEditor(Self.file), .revealInFinder(Self.file), .ignore(.scheme),
+            .openWeb(Self.file), .openInEditor(Self.file, nil), .revealInFinder(Self.file), .ignore(.scheme),
         ]
         for action in actions {
             #expect(!action.logLabel.contains("/"))

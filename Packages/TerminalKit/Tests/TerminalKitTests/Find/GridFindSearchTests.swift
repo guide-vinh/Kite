@@ -70,6 +70,26 @@ struct GridFindSearchTests {
         #expect(try driver.currentIndex() == 1)
     }
 
+    /// T12w A: the focused field's editor validates text-finder actions as the view does (an `NSTextView` would
+    /// refuse them), so the App's find items stay usable while the user types.
+    @Test func focusedFieldValidatesFindActionsLikeTheView() async throws {
+        let driver = try Self.driver()
+        driver.perform(.showFindInterface)
+        let editor = try #require(driver.harness.window.firstResponder as? NSTextView)
+        func enabled(_ action: NSTextFinder.Action) -> Bool {
+            let item = NSMenuItem(
+                title: "", action: #selector(NSResponder.performTextFinderAction(_:)), keyEquivalent: ""
+            )
+            item.tag = action.rawValue
+            return editor.validateUserInterfaceItem(item)
+        }
+        #expect(enabled(.showFindInterface))
+        #expect(!enabled(.nextMatch))
+        try await driver.search("needle")
+        #expect(enabled(.nextMatch))
+        #expect(enabled(.previousMatch))
+    }
+
     @Test func menuValidationFollowsTheState() async throws {
         let driver = try Self.driver()
         let view = driver.view
