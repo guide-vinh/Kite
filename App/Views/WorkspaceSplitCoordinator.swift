@@ -68,6 +68,14 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
         }
     }
 
+    /// The title-bar row height (`TitlebarGeometry.rowHeight`): the gutter beside and above the main panel's top row
+    /// moves the window like the row (`FloatingPanelView.dragBandHeight`).
+    func update(titleRowHeight: CGFloat) {
+        if mainPanel.dragBandHeight != titleRowHeight {
+            mainPanel.dragBandHeight = titleRowHeight
+        }
+    }
+
     // MARK: NSSplitViewDelegate
 
     func splitView(

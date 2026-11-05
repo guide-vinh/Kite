@@ -11,10 +11,9 @@ extension Layout {
     static let shellPanelsHaveGutter = true
     /// Whether the panels cast a shadow on the shell.
     static let shellPanelsHaveShadow = true
-    /// Space between a panel and the window edge (top, trailing, bottom) when `shellPanelsHaveGutter`.
+    /// Space between a panel and what is around it on every side (the sidebar column on the leading side, the window
+    /// edges on the others) when `shellPanelsHaveGutter`. Between the two panels: `shellPanelSpacing`.
     static let shellPanelGutter: CGFloat = 8
-    /// Space between a panel and the sidebar column on its leading side when `shellPanelsHaveGutter`.
-    static let shellPanelLeadingGutter: CGFloat = 0
     /// Space between the editor panel and the terminal panel when `shellPanelsHaveGutter` (half on each side of the
     /// split view's divider, which is drawn clear).
     static let shellPanelSpacing: CGFloat = 8
@@ -44,6 +43,6 @@ extension Layout {
         guard shellPanelsHaveGutter else {
             return NSEdgeInsetsZero
         }
-        return NSEdgeInsets(top: top, left: shellPanelLeadingGutter, bottom: bottom, right: shellPanelGutter)
+        return NSEdgeInsets(top: top, left: shellPanelGutter, bottom: bottom, right: shellPanelGutter)
     }
 }

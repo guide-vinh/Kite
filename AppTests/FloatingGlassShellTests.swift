@@ -43,6 +43,20 @@ struct FloatingGlassShellTests {
         #expect(content.layer?.shadowOpacity ?? 0 == 0)
     }
 
+    /// The drag band is behind the panel (first subview), full width, from the top edge to `dragBandHeight` below the
+    /// panel's top; without a band height there is no drag view.
+    @Test func dragBandCoversTheTopGutterAndTheRowBehindThePanel() throws {
+        let panel = FloatingPanelView(content: NSView(), insets: Self.insets)
+        panel.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
+        #expect(!panel.subviews.contains { $0 is WindowDragView })
+        panel.dragBandHeight = 30
+        panel.layoutSubtreeIfNeeded()
+        let band = try #require(panel.subviews.first as? WindowDragView)
+        #expect(band.frame == NSRect(x: 0, y: 162, width: 300, height: 38)) // Top inset 8 + 30, not flipped.
+        panel.dragBandHeight = 0
+        #expect(!panel.subviews.contains { $0 is WindowDragView })
+    }
+
     @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
     func panelColoursResolveInItsAppearance(_ appearanceName: NSAppearance.Name) throws {
         let panel = FloatingPanelView(content: NSView(), insets: Self.insets)

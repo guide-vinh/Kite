@@ -17,6 +17,7 @@ struct WorkspaceView<Banner: View>: View {
     @ViewBuilder let banner: Banner
     /// Read here and passed on: the main pane is hosted in its own `NSHostingView`, outside this environment.
     @Environment(\.titlebarGeometry) private var titlebarGeometry
+    @Environment(\.palette) private var palette
 
     var body: some View {
         ProjectRailSidebar(workspace: viewModel) {
@@ -55,6 +56,9 @@ struct WorkspaceView<Banner: View>: View {
                     .mask { Rectangle().ignoresSafeArea() }
             }
             .ignoresSafeArea(edges: .top)
+            // Floating Glass: the main panel is one surface. The drag row (no tab open) is clear, so without this
+            // the shell's glass showed through the panel's top row.
+            .background(palette.contentBackground.ignoresSafeArea())
         } bottom: {
             TerminalPanelView(viewModel: viewModel.terminal, branch: viewModel.branchAccessory)
         }

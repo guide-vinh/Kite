@@ -27,6 +27,10 @@ struct MinimumWindowLayoutTests {
     /// The stored bottom panel heights checked: none stored (the default) and the maximum.
     private nonisolated static let panelHeights: [Double?] = [nil, Layout.bottomPanelMaxHeight]
     private static let error = FileSystemError.watchFailed(SnapshotProject.root)
+    /// The leading part of the main column whose rows are sampled: the banners' icon and message, not their trailing
+    /// buttons. At the minimum width the "changed on disk" banner's Reload and Keep Mine fills cover as many samples of
+    /// a full-width row as its background (an exact tie, so the run split at random; Floating Glass fix round 1).
+    private static let sampledWidthFraction: CGFloat = 0.5
 
     @Test(arguments: SidebarTextSize.allCases, panelHeights)
     func tabStripAndBannersStayInsideTheWindow(textSize: SidebarTextSize, panelHeight: Double?) async throws {
@@ -55,7 +59,8 @@ struct MinimumWindowLayoutTests {
         #expect(isInside(errorText, bounds), "\(context): error message \(errorText) outside \(bounds)")
 
         let stripBottom = bounds.maxY - strip.minY // From the window's top edge.
-        let runs = harness.rowRuns(columnX: strip.minX ... strip.maxX, from: stripBottom)
+        let sampled = strip.minX ... strip.minX + strip.width * Self.sampledWidthFraction
+        let runs = harness.rowRuns(columnX: sampled, from: stripBottom)
             .filter { $0.height > Layout.hairlineWidth + Self.tolerance } // Not the hairlines and rounding rows.
         #expect(runs.count >= 2, "\(context): runs under the tab strip \(runs)")
         guard runs.count >= 2 else { return }
