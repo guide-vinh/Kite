@@ -1,0 +1,23 @@
+size 40x10 cursor 10,3 visible screen=normal scrollback=12 region=1-10 modes=DECAWM,DECTCEM charset=B,B,G0
+~|$ ls -la|
+~|word1 word2 word3 word4 word5 word6 word|  wrap
+~|7 word8 word9 word10 word11 word12 word1|  wrap
+~|3 word14 word15 word16 word17 word18 wor|  wrap
+~|d19 word20 word21 word22 word23 word24 w|  wrap
+~|ord25 word26 word27 word28 word29 word30|  wrap
+~| word1 word2 word3 word4 word5 word6 wor|  wrap
+~|d7 word8 word9 word10 word11 word12 word|  wrap
+~|13 word14 word15 word16 word17 word18 wo|  wrap
+~|rd19 word20 word21 word22 word23 word24|  wrap
+~|word25 word26 word27 word28 word29 word3|  wrap
+~|0|
+|0123456789012345678901234567890123456789|  wrap
+|01234567890123456789                    |
+|                                        |
+|                                        |
+|word1 word2 word3 word4 word5 word6 word|  wrap
+|7 word8 word9 word10 word11 word12 word1|  wrap
+|3 word14 word15 word16 word17 word18 wor|  wrap
+|d19 word20 word21 word22 word23 word24 w|  wrap
+|ord25 word26 word27 word28 word29 word30|
+|$                                       |

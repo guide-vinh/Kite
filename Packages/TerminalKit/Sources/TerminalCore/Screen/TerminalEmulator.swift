@@ -105,7 +105,8 @@ public struct TerminalEmulator: Sendable {
         parser = activeParser
     }
 
-    /// Resizes the screen without reflow (see `TerminalScreen.resize(columns:rows:)`); the parser state is kept.
+    /// Resizes the screen, reflowing the normal screen and the scrollback when the width changes (see
+    /// `TerminalScreen.resize(columns:rows:)`); the parser state is kept.
     public mutating func resize(columns: Int, rows: Int) {
         screen.resize(columns: columns, rows: rows)
     }

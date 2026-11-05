@@ -11,15 +11,21 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     static let arrayBufferOverheadBytes = 32
 
     /// The scalars of the stored cells, cell after cell (a wide tail has none).
-    private var scalars: ContiguousArray<Unicode.Scalar> = []
+    private(set) var scalars: ContiguousArray<Unicode.Scalar> = []
     /// Per stored cell, the offset of its first scalar in `scalars` (at most `maxColumns` × `maxScalarsPerCell`).
-    private var scalarStarts: ContiguousArray<UInt16> = []
-    private var widths: ContiguousArray<TerminalCellWidth> = []
+    private(set) var scalarStarts: ContiguousArray<UInt16> = []
+    private(set) var widths: ContiguousArray<TerminalCellWidth> = []
     /// Style runs in column order, the first starting at 0; empty when every stored cell has the default style.
-    private var styleRuns: ContiguousArray<TerminalStyleRun> = []
+    private(set) var styleRuns: ContiguousArray<TerminalStyleRun> = []
     /// Link runs in column order, the first starting at the first linked cell; empty when no stored cell has a link.
     private(set) var linkRuns: ContiguousArray<TerminalLinkRun> = []
     public private(set) var isSoftWrapped = false
+    /// The row's last cell was wrap padding (`TerminalRow.hasWrapPadding`, brief T13); only on a soft-wrapped line.
+    /// The padding cell itself is a default blank, so it is trimmed like one.
+    private(set) var endsWithWrapPadding = false
+    /// The row's width when the line is soft-wrapped (0 otherwise), so reflow knows how many trimmed default blanks
+    /// sat between the stored cells and the next row (brief T13).
+    private(set) var wrapColumns: UInt16 = 0
 
     /// An empty line.
     public init() {}
@@ -27,6 +33,8 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     /// The stored form of `row`, its style ids resolved through `styles` and its link ids through `links`.
     init(row: TerminalRow, styles: TerminalStyleTable, links: TerminalHyperlinkTable = TerminalHyperlinkTable()) {
         isSoftWrapped = row.isSoftWrapped
+        endsWithWrapPadding = row.isSoftWrapped && row.hasWrapPadding
+        wrapColumns = row.isSoftWrapped ? UInt16(truncatingIfNeeded: row.columns) : 0
         // Unsafe buffer reads: the generic `ContiguousArray` subscript dominates this per-cell loop in debug builds.
         row.cells.withUnsafeBufferPointer { cells in
             var end = cells.count
@@ -37,6 +45,26 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
             store(kept, of: row, styles: styles)
             linkRuns = Self.linkRuns(of: kept, links: links)
         }
+    }
+
+    /// A line from parts already in stored form (reflow builds them, `TerminalScrollbackLine+Reflow`).
+    init(
+        scalars: ContiguousArray<Unicode.Scalar>,
+        scalarStarts: ContiguousArray<UInt16>,
+        widths: ContiguousArray<TerminalCellWidth>,
+        styleRuns: ContiguousArray<TerminalStyleRun>,
+        linkRuns: ContiguousArray<TerminalLinkRun>,
+        wrapColumns: Int?,
+        endsWithWrapPadding: Bool
+    ) {
+        self.scalars = scalars
+        self.scalarStarts = scalarStarts
+        self.widths = widths
+        self.styleRuns = styleRuns
+        self.linkRuns = linkRuns
+        isSoftWrapped = wrapColumns != nil
+        self.wrapColumns = UInt16(truncatingIfNeeded: wrapColumns ?? 0)
+        self.endsWithWrapPadding = wrapColumns != nil && endsWithWrapPadding
     }
 
     /// Stores `cells` (the row's cells up to the last kept one): characters, widths and style runs, one run per
@@ -80,6 +108,14 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
         scalarStarts = starts
         widths = cellWidths
         styleRuns = hasStyle ? runs : []
+    }
+
+    /// Drops the soft-wrap and wrap-padding marks: the row this line continued into was erased whole (brief T13 fix
+    /// round 3). The stored cells are unchanged.
+    mutating func clearSoftWrap() {
+        isSoftWrapped = false
+        endsWithWrapPadding = false
+        wrapColumns = 0
     }
 
     /// The number of stored cells (the row's width with trailing default blanks trimmed).

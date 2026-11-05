@@ -127,6 +127,10 @@ enum ScreenFuzzInvariants {
         if row.clusters.contains(where: { $0.count > TerminalLimits.maxScalarsPerCell }) {
             return "cluster over \(TerminalLimits.maxScalarsPerCell) scalars"
         }
+        // Wrap padding (brief T13) only on a soft-wrapped row whose last cell is still a default blank.
+        if row.hasWrapPadding, !row.isSoftWrapped || row.cells.last?.isDefaultBlank != true {
+            return "wrap padding on a row that is not soft-wrapped or whose last cell is not a default blank"
+        }
         let cells = row.cells
         for column in cells.indices {
             switch cells[column].width {

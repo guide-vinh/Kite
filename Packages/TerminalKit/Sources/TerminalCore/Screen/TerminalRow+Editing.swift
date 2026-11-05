@@ -12,6 +12,7 @@ extension TerminalRow {
     ) {
         blankCutPairs(first: column, end: column + 1, blank: .blank)
         cells[column] = TerminalCell(scalar: scalar, width: .narrow, styleID: styleID, linkID: linkID)
+        clearWrapPadding(ifReaching: column + 1)
     }
 
     /// Writes a wide character with style `styleID` and link `linkID` at `column` (head) and `column + 1` (tail,
@@ -31,6 +32,7 @@ extension TerminalRow {
             styleID: styleID,
             linkID: linkID
         )
+        clearWrapPadding(ifReaching: column + UnicodeWidth.wide)
     }
 
     /// Adds `scalar` to the characters of the cell at `column`; dropped when the cluster is full.
@@ -42,6 +44,7 @@ extension TerminalRow {
             }
             return
         }
+        clearWrapPadding(ifReaching: column + 1)
         guard TerminalLimits.maxScalarsPerCell > 1, let base = cell.scalar, let index = addCluster([base, scalar])
         else {
             return
@@ -59,6 +62,7 @@ extension TerminalRow {
         for column in clamped {
             cells[column] = blank
         }
+        clearWrapPadding(ifReaching: clamped.upperBound)
     }
 
     /// Inserts `count` copies of `blank` at `column`, shifting the rest right; cells pushed past the end are lost.
@@ -68,6 +72,7 @@ extension TerminalRow {
             return
         }
         blankCutPairs(first: column, end: column, blank: blank)
+        hasWrapPadding = false
         cells.removeLast(count)
         cells.insert(contentsOf: repeatElement(blank, count: count), at: column)
         if let last = cells.indices.last, cells[last].width == .wideHead {
@@ -82,6 +87,7 @@ extension TerminalRow {
             return
         }
         blankCutPairs(first: column, end: column + count, blank: blank)
+        hasWrapPadding = false
         cells.removeSubrange(column ..< column + count)
         cells.append(contentsOf: repeatElement(blank, count: count))
     }
@@ -99,6 +105,14 @@ extension TerminalRow {
         if end > first, last + 1 < cells.count, case .wideHead = cells[last].width {
             cells[last] = blank
             cells[last + 1] = blank
+        }
+    }
+
+    /// Clears the wrap-padding mark when an edit reaches the last column (`end` is one past the last column edited):
+    /// the last cell is no longer the blank the wrap left.
+    private mutating func clearWrapPadding(ifReaching end: Int) {
+        if end >= cells.count {
+            hasWrapPadding = false
         }
     }
 
