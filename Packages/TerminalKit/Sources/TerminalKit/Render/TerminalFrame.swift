@@ -8,7 +8,9 @@ struct TerminalFrame: Sendable, Equatable {
     let cursor: TerminalCursorPosition
     /// DECTCEM: the program shows the cursor.
     let isCursorVisible: Bool
-    /// The cursor position or visibility differs from the previous frame.
+    /// DECSCUSR shape and blinking (`TerminalEmulator.cursorStyle`).
+    let cursorStyle: ScreenCursorStyle
+    /// The cursor position, visibility or style differs from the previous frame.
     let cursorChanged: Bool
     let changes: TerminalScreenChanges
     /// The rows to redraw, in screen order: every row when `redrawsEverything`, else the dirty rows.

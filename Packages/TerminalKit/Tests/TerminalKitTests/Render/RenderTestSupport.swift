@@ -10,6 +10,11 @@ import Testing
 enum RenderTestSupport {
     nonisolated static let fontSize: Double = 13
     nonisolated static let scales: [CGFloat] = [1, 2]
+    /// DECSCUSR (`CSI Ps SP q`) parameters.
+    nonisolated static let blinkingBlock = 1
+    nonisolated static let steadyBlock = 2
+    nonisolated static let steadyUnderline = 4
+    nonisolated static let blinkingBar = 5
 
     static func fonts(size: Double = fontSize) -> TerminalFontSet {
         TerminalFontResolver.fontSet(

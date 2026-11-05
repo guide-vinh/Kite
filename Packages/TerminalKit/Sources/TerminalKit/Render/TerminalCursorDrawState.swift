@@ -4,7 +4,7 @@ import TerminalCore
 /// its "off" half.
 struct TerminalCursorDrawState: Sendable, Equatable {
     let position: TerminalCursorPosition
-    let shape: RendererCursorShape
+    let shape: ScreenCursorShape
     /// The window is not key: an outline of the cell instead of the shape.
     let isHollow: Bool
 }

@@ -115,11 +115,14 @@ enum RenderSnapshotSample: String, CaseIterable, Sendable {
         let screenRows = RenderSnapshotScreens.cursorScreenRows
         let rows = RenderTestSupport.renderRows(RenderSnapshotScreens.cursor, columns: columns, rows: screenRows)
         let canvas = try RenderTestSupport.draw(rows, columns: columns, renderer: renderer)
-        for (index, shape) in shapes.enumerated() {
+        for (index, sample) in shapes.enumerated() {
             let row = RenderSnapshotScreens.cursorRow(index)
+            let engine = TerminalEngine(columns: columns, rows: screenRows)
+            let moveTo = "\u{1B}[\(row + 1);\(RenderSnapshotScreens.cursorColumn + 1)H"
+            engine.feed(Array("\u{1B}[\(sample.decscusr) q\(moveTo)".utf8))
+            let frame = engine.takeFrame()
             let cursor = TerminalCursorDrawState(
-                position: TerminalCursorPosition(row: row, column: RenderSnapshotScreens.cursorColumn),
-                shape: shape.shape, isHollow: shape.isHollow
+                position: frame.cursor, shape: frame.cursorStyle.shape, isHollow: sample.isHollow
             )
             renderer.draw(rows: rows, in: canvas.context, clip: renderer.rowRect(row, columns: columns), cursor: cursor)
         }

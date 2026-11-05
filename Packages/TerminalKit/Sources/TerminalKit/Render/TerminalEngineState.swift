@@ -9,6 +9,7 @@ struct TerminalEngineState: Sendable {
     /// The cursor as of the last frame (or the start): a feed that moves it is a change.
     var lastCursor: TerminalCursorPosition
     var lastCursorVisible: Bool
+    var lastCursorStyle: ScreenCursorStyle
     var onChange: (@Sendable () -> Void)?
 
     /// The first frame redraws everything; the emulator's own "new screen" changes are taken now so the first feed
@@ -19,19 +20,22 @@ struct TerminalEngineState: Sendable {
         pending.needsFullRedraw = true
         lastCursor = emulator.screen.cursor
         lastCursorVisible = emulator.screen.modes.cursorVisible
+        lastCursorStyle = emulator.cursorStyle
         self.emulator = emulator
     }
 
     /// Runs `body` on the emulator and moves its changes into `pending`; true when `body` changed something (rows,
-    /// cursor position or visibility).
+    /// cursor position, visibility or style).
     mutating func update(_ body: (inout TerminalEmulator) -> Void) -> Bool {
         let cursorBefore = emulator.screen.cursor
         let visibleBefore = emulator.screen.modes.cursorVisible
+        let styleBefore = emulator.cursorStyle
         body(&emulator)
         let changes = emulator.takeChanges()
         pending.merge(changes)
         let screen = emulator.screen
         return !changes.isEmpty || screen.cursor != cursorBefore || screen.modes.cursorVisible != visibleBefore
+            || emulator.cursorStyle != styleBefore
     }
 
     /// The frame for everything since the previous one; clears `pending`.
@@ -39,9 +43,12 @@ struct TerminalEngineState: Sendable {
         let changes = pending
         pending = TerminalScreenChanges()
         let screen = emulator.screen
+        let cursorStyle = emulator.cursorStyle
         let cursorChanged = screen.cursor != lastCursor || screen.modes.cursorVisible != lastCursorVisible
+            || cursorStyle != lastCursorStyle
         lastCursor = screen.cursor
         lastCursorVisible = screen.modes.cursorVisible
+        lastCursorStyle = cursorStyle
         let indices: [Int] = changes.needsFullRedraw || changes.scrolledUp > 0
             ? Array(0 ..< screen.rows)
             : changes.dirtyRows.filter { $0 < screen.rows }
@@ -50,6 +57,7 @@ struct TerminalEngineState: Sendable {
             rows: screen.rows,
             cursor: screen.cursor,
             isCursorVisible: screen.modes.cursorVisible,
+            cursorStyle: cursorStyle,
             cursorChanged: cursorChanged,
             changes: changes,
             renderRows: indices.map(renderRow(at:))

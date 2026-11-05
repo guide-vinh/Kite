@@ -47,12 +47,6 @@ extension TerminalGridView {
         invalidateCursorRow()
     }
 
-    func cursorStyleDidChange() {
-        blink.isStyleBlinking = cursorStyle.isBlinking
-        restartBlinkTimer()
-        invalidateCursorRow()
-    }
-
     /// Stops the blink timer and, when blinking should run, starts a new period.
     func restartBlinkTimer() {
         blinkTimer?.invalidate()

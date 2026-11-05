@@ -3,7 +3,8 @@ import TerminalCore
 @testable import TerminalKit
 import Testing
 
-/// Cursor shapes drawn at the cursor cell, probed in an offscreen render (TE-REN-09).
+/// Cursor shapes drawn at the cursor cell, probed in an offscreen render (TE-REN-09). The shape is set with DECSCUSR
+/// (`CSI Ps SP q`) fed through the engine and read from its frame.
 @MainActor
 struct TerminalCursorDrawTests {
     private static let columns = 5
@@ -25,13 +26,16 @@ struct TerminalCursorDrawTests {
         }
     }
 
+    /// Renders after `CSI decscusr SP q`, the cursor moved to `position` and `text` written there.
     private static func render(
-        _ shape: RendererCursorShape, hollow: Bool = false, text: String = "", scale: CGFloat
+        decscusr: Int, hollow: Bool = false, text: String = "", scale: CGFloat
     ) throws -> Render {
         let renderer = try RenderTestSupport.renderer(scale: scale, variant: .dark)
-        let rows = RenderTestSupport.renderRows("\u{1B}[2;3H" + text, columns: columns, rows: Self.rows)
-        let state = TerminalCursorDrawState(position: position, shape: shape, isHollow: hollow)
-        let canvas = try RenderTestSupport.draw(rows, columns: columns, renderer: renderer, cursor: state)
+        let engine = TerminalEngine(columns: columns, rows: Self.rows)
+        engine.feed(Array("\u{1B}[\(decscusr) q\u{1B}[2;3H\(text)\u{1B}[2;3H".utf8))
+        let frame = engine.takeFrame()
+        let state = TerminalCursorDrawState(position: frame.cursor, shape: frame.cursorStyle.shape, isHollow: hollow)
+        let canvas = try RenderTestSupport.draw(frame.renderRows, columns: columns, renderer: renderer, cursor: state)
         return Render(
             canvas: canvas,
             cell: renderer.cellRect(row: position.row, column: position.column),
@@ -43,7 +47,7 @@ struct TerminalCursorDrawTests {
 
     @Test(arguments: RenderTestSupport.scales)
     func blockFillsTheCellAndRedrawsTheGlyphInTheBackground(scale: CGFloat) throws {
-        let render = try Self.render(.block, text: "M", scale: scale)
+        let render = try Self.render(decscusr: RenderTestSupport.steadyBlock, text: "M", scale: scale)
         #expect(render.pixel(dx: 0, dy: 0) == render.cursor)
         #expect(render.pixel(dx: -1, dy: -1) == render.cursor)
         let inCell = render.canvas.inkPixels(in: render.cell, background: render.cursor)
@@ -55,7 +59,7 @@ struct TerminalCursorDrawTests {
 
     @Test(arguments: RenderTestSupport.scales)
     func barIsAThinLineAtTheCellsLeft(scale: CGFloat) throws {
-        let render = try Self.render(.bar, scale: scale)
+        let render = try Self.render(decscusr: RenderTestSupport.blinkingBar, scale: scale)
         #expect(render.pixel(dx: 0, dy: 0) == render.cursor)
         #expect(render.pixel(dx: 0, dy: -1) == render.cursor)
         #expect(render.pixel(dx: -1, dy: 0) == render.background)
@@ -63,15 +67,15 @@ struct TerminalCursorDrawTests {
 
     @Test(arguments: RenderTestSupport.scales)
     func underlineIsAThinLineAtTheCellsBottom(scale: CGFloat) throws {
-        let render = try Self.render(.underline, scale: scale)
+        let render = try Self.render(decscusr: RenderTestSupport.steadyUnderline, scale: scale)
         #expect(render.pixel(dx: 0, dy: -1) == render.cursor)
         #expect(render.pixel(dx: -1, dy: -1) == render.cursor)
         #expect(render.pixel(dx: 0, dy: 0) == render.background)
     }
 
-    @Test(arguments: RendererCursorShape.allCases)
-    func hollowOutlinesTheCellForEveryShape(shape: RendererCursorShape) throws {
-        let render = try Self.render(shape, hollow: true, scale: 2)
+    @Test(arguments: [RenderTestSupport.steadyBlock, RenderTestSupport.steadyUnderline, RenderTestSupport.blinkingBar])
+    func hollowOutlinesTheCellForEveryShape(decscusr: Int) throws {
+        let render = try Self.render(decscusr: decscusr, hollow: true, scale: 2)
         #expect(render.pixel(dx: 0, dy: 0) == render.cursor)
         #expect(render.pixel(dx: -1, dy: -1) == render.cursor)
         let centre = CGPoint(x: render.cell.midX, y: render.cell.midY)

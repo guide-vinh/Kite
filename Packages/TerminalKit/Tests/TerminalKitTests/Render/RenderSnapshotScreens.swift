@@ -81,8 +81,10 @@ enum RenderSnapshotScreens {
     static let cursorColumns = 16
     /// Column of the cursor in each cursor row.
     static let cursorColumn = 11
-    static let cursorRows: [(label: String, shape: RendererCursorShape, isHollow: Bool)] = [
-        ("block", .block, false), ("bar", .bar, false), ("underline", .underline, false), ("hollow", .block, true),
+    /// Each sample's label, DECSCUSR parameter and whether it is drawn hollow (window not key).
+    static let cursorRows: [(label: String, decscusr: Int, isHollow: Bool)] = [
+        ("block", RenderTestSupport.steadyBlock, false), ("bar", RenderTestSupport.blinkingBar, false),
+        ("underline", RenderTestSupport.steadyUnderline, false), ("hollow", RenderTestSupport.steadyBlock, true),
     ]
 
     static var cursor: String {

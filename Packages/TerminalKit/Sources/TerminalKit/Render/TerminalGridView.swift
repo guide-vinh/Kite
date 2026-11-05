@@ -13,13 +13,12 @@ final class TerminalGridView: NSView {
     let renderer: TerminalGridRenderer
     /// Called with the new grid size whenever it changes (T10 forwards it to the PTY's `TIOCSWINSZ`).
     var onGridSizeChange: ((_ columns: Int, _ rows: Int) -> Void)?
-    var cursorStyle = RendererCursorStyle.blinkingBlock {
-        didSet { cursorStyleDidChange() }
-    }
 
     /// The rows as last taken from the engine, one per screen row.
     private(set) var rows: [TerminalRenderRow] = []
     private(set) var cursor = TerminalCursorPosition(row: 0, column: 0)
+    /// The DECSCUSR style as of the last frame; the engine's emulator starts with the default until the first frame.
+    private(set) var cursorStyle = TerminalDefaults.cursorStyle
     /// The rects invalidated by the last frame, theme or font change (read by tests).
     private(set) var lastInvalidatedRects: [CGRect] = []
     var blink = TerminalCursorBlink()
@@ -56,7 +55,7 @@ final class TerminalGridView: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         layerContentsRedrawPolicy = .onSetNeedsDisplay
-        blink.isStyleBlinking = cursorStyle.isBlinking
+        blink.isStyleBlinking = cursorStyle.blinking
         blink.isReduceMotionOn = reduceMotion()
         startDisplayLink()
         observeReduceMotion(workspaceNotifications)
@@ -190,6 +189,8 @@ final class TerminalGridView: NSView {
             }
         }
         cursor = frame.cursor
+        cursorStyle = frame.cursorStyle
+        blink.isStyleBlinking = frame.cursorStyle.blinking
         return changed
     }
 }
