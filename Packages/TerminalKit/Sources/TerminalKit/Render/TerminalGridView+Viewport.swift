@@ -64,9 +64,11 @@ extension TerminalGridView {
         }
         refreshLinkHover()
         findOutputDidChange()
+        updateOverlayScroller()
     }
 
-    /// Scrolls the viewport `count` lines (positive = toward older lines) and redraws when it moved.
+    /// Scrolls the viewport `count` lines (positive = toward older lines) and redraws when it moved (revealing the
+    /// overlay scroller, brief TS).
     func scrollViewport(by count: Int) {
         guard viewport.scroll(by: count) else {
             return
@@ -74,6 +76,7 @@ extension TerminalGridView {
         reloadViewportRows()
         invalidate([bounds])
         refreshLinkHover()
+        revealOverlayScroller()
     }
 
     /// Returns to the live screen (input with `scrollsToBottomOnInput`); redraws when the view was scrolled up.
@@ -84,6 +87,7 @@ extension TerminalGridView {
         reloadViewportRows()
         invalidate([bounds])
         refreshLinkHover()
+        revealOverlayScroller()
     }
 
     /// Reads the rows of a scrolled-up view from a fresh snapshot (whose numbers the viewport takes first, so the
