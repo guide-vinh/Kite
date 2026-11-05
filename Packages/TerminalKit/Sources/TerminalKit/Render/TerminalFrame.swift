@@ -1,0 +1,26 @@
+import TerminalCore
+
+/// What the view needs to draw after a batch of output (ADR 0031 D6): taken from `TerminalEngine.takeFrame()` on
+/// the display link, then drawn without the engine lock.
+struct TerminalFrame: Sendable, Equatable {
+    let columns: Int
+    let rows: Int
+    let cursor: TerminalCursorPosition
+    /// DECTCEM: the program shows the cursor.
+    let isCursorVisible: Bool
+    /// The cursor position or visibility differs from the previous frame.
+    let cursorChanged: Bool
+    let changes: TerminalScreenChanges
+    /// The rows to redraw, in screen order: every row when `redrawsEverything`, else the dirty rows.
+    let renderRows: [TerminalRenderRow]
+
+    /// The whole grid must be redrawn: a full redraw, or a scroll (shifting drawn rows is a later optimisation).
+    var redrawsEverything: Bool {
+        changes.needsFullRedraw || changes.scrolledUp > 0
+    }
+
+    /// Nothing to draw: no row changed and the cursor did not move.
+    var isEmpty: Bool {
+        renderRows.isEmpty && !redrawsEverything && !cursorChanged
+    }
+}
