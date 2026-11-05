@@ -49,6 +49,8 @@ final class GridMouseHarness {
         window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: variant == .dark ? .darkAqua : .aqua)
         window.isReleasedWhenClosed = false
+        // Stands for a window on screen: `cacheDisplay` snapshots go through `updateLayer()` (brief T17-mem).
+        view.isWindowVisible = { _ in true }
         window.contentView = view
         window.makeFirstResponder(view)
         view.onInput = { [weak self] sent in

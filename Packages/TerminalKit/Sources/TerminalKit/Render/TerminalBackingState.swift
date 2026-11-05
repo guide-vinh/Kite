@@ -11,11 +11,16 @@ struct TerminalBackingState {
     /// for a scroll), draws the marked rows there and shows it, so a surface the window server is reading is never
     /// written. At most `TerminalKitLimits.maxLayerSurfaces - 1`.
     var spares: [TerminalBackingStore] = []
+    /// The rows the layer's recent updates drew, so an update copies only what its surface lacks (brief T17-mem).
+    var copyHistory = TerminalLayerCopyHistory(capacity: TerminalKitLimits.maxLayerSurfaces)
     /// `TerminalGridRenderer.drawingGeneration` when the store was last drawn: a renderer change not announced by an
     /// invalidation (fonts, colours, DECSCNM) redraws everything.
     var rendererGeneration: Int?
     /// The rows drawn into the store by its last update (every row for a full one); read by tests.
     var lastDrawnRows = IndexSet()
+    /// The rows of the shown surface the last layer update copied (brief T17-mem); nil when it copied the whole
+    /// surface or drew every row. Read by tests.
+    var lastCopiedRows: IndexSet?
     /// How the view's pixels last reached the screen or a snapshot; read by tests.
     var lastPath: TerminalDrawPath?
     /// The store for the layer could not be made: the view falls back to AppKit drawing it through `draw(_:)`.

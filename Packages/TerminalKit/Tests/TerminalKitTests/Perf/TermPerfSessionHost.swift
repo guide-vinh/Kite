@@ -35,6 +35,8 @@ final class TermPerfSessionHost {
             styleMask: [.titled], backing: .buffered, defer: false
         )
         window.isReleasedWhenClosed = false
+        // As on screen, so AppKit's display of the window still updates the layer as in T17's runs (brief T17-mem).
+        session.gridView.isWindowVisible = { _ in true }
         window.contentView = session.gridView
         let metrics = session.gridView.renderer.metrics
         let size = NSSize(width: CGFloat(columns) * metrics.cellWidth, height: CGFloat(rows) * metrics.cellHeight)

@@ -12,6 +12,8 @@ final class TerminalBackingStore {
     let context: CGContext
     /// The layer's surface over the same pixels as `context`; nil for a plain bitmap.
     let surface: IOSurfaceRef?
+    /// For a layer surface: the `TerminalLayerCopyHistory` generation whose pixels it holds; nil while blank.
+    var generation: Int?
     /// Bytes per pixel of the 32-bit formats the store is made in.
     static let bytesPerPixel = 4
     static let bitsPerComponent = 8
@@ -88,6 +90,24 @@ final class TerminalBackingStore {
         }
         let bytesPerRow = context.bytesPerRow
         memcpy(data, sourceData + pixels * bytesPerRow, (format.pixelHeight - pixels) * bytesPerRow)
+    }
+
+    /// Takes `source`'s pixel rows in `ranges` (a store of the same format), in place, each range clamped to the
+    /// bitmap; the other rows keep this store's pixels. Does nothing unless the formats match.
+    func copy(from source: TerminalBackingStore, pixelRows ranges: [Range<Int>]) {
+        guard source.format == format, source.context.bytesPerRow == context.bytesPerRow,
+              let data = context.data, let sourceData = source.context.data
+        else {
+            return
+        }
+        let bytesPerRow = context.bytesPerRow
+        for range in ranges {
+            let rows = range.clamped(to: 0 ..< format.pixelHeight)
+            if !rows.isEmpty {
+                let offset = rows.lowerBound * bytesPerRow
+                memcpy(data + offset, sourceData + offset, rows.count * bytesPerRow)
+            }
+        }
     }
 
     /// An image of the store's current pixels that reads the bitmap in place (no copy). Valid only until the store

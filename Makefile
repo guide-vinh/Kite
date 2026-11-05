@@ -122,14 +122,15 @@ perf-terminal-render:
 
 # Opt-in own-terminal baselines (not part of `make test`; ADR 0031 D10, spec §8 TE-PERF-01…06, brief T17): headless
 # core throughput vs SwiftTerm on 50 MB fixtures, `cat` of 50 MB in a real session, keystroke to glyph, the renderer's
-# full redraw / scroll (`perf-terminal-render`'s suite), reflow, scrollback memory, idle CPU (30 s x 3), find, new tab.
+# full redraw / scroll (`perf-terminal-render`'s suite), reflow, scrollback memory, idle CPU (30 s x 3), find, new tab,
+# the layer's surface memory (brief T17-mem).
 # Built optimized like `perf-search`; one `swift test` per suite, in sequence, so no two measurements overlap. 3 runs
 # each, min/median/max (`KITE-TERM-PERF` / `KITE-RENDER-PERF` lines, printed again at the end). No budget asserted
 # yet. Numbers in docs/slp/reports/T17-performance.md.
 PERF_TERMINAL_SUITES := TerminalThroughputPerformanceTests TerminalCatPerformanceTests \
 	TerminalKeystrokePerformanceTests TerminalRenderPerformanceTests TerminalReflowPerformanceTests \
 	TerminalScrollbackMemoryTests TerminalIdlePerformanceTests TerminalFindPerformanceTests \
-	TerminalNewTabPerformanceTests
+	TerminalNewTabPerformanceTests TerminalLayerMemoryPerformanceTests
 
 perf-terminal:
 	@for suite in $(PERF_TERMINAL_SUITES); do \

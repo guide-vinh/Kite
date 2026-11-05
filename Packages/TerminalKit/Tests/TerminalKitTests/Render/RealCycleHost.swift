@@ -34,6 +34,7 @@ final class RealCycleHost {
         if let scale {
             view.backingScale = { _ in scale }
         }
+        view.isWindowVisible = { _ in true } // stands for a window on screen (brief T17-mem)
         window.contentView = view
         view.viewDidChangeBackingProperties()
         let metrics = view.renderer.metrics
@@ -66,7 +67,19 @@ final class RealCycleHost {
 
     /// What the layer shows after the cycle (`CALayer.render(in:)`), in the colour space the store uses.
     func snapshot() throws -> ColorSpaceCanvas {
-        let canvas = try ColorSpaceCanvas(size: view.bounds.size, scale: scale, space: view.backingColorSpace)
+        try Self.snapshot(of: view)
+    }
+
+    /// The renderer's full redraw of what the view draws now, cursor included, in the same colour space.
+    func fullRedraw() throws -> ColorSpaceCanvas {
+        try Self.fullRedraw(of: view)
+    }
+
+    /// What `view`'s layer shows (`CALayer.render(in:)`), in the colour space its store uses.
+    static func snapshot(of view: TerminalGridView) throws -> ColorSpaceCanvas {
+        let canvas = try ColorSpaceCanvas(
+            size: view.bounds.size, scale: view.renderer.metrics.scale, space: view.backingColorSpace
+        )
         guard let layer = view.layer else {
             Issue.record("the grid view has no layer")
             return canvas
@@ -75,9 +88,11 @@ final class RealCycleHost {
         return canvas
     }
 
-    /// The renderer's full redraw of what the view draws now, cursor included, in the same colour space.
-    func fullRedraw() throws -> ColorSpaceCanvas {
-        let canvas = try ColorSpaceCanvas(size: view.bounds.size, scale: scale, space: view.backingColorSpace)
+    /// The renderer's full redraw of what `view` draws now, cursor included, in the same colour space.
+    static func fullRedraw(of view: TerminalGridView) throws -> ColorSpaceCanvas {
+        let canvas = try ColorSpaceCanvas(
+            size: view.bounds.size, scale: view.renderer.metrics.scale, space: view.backingColorSpace
+        )
         view.renderer.draw(
             rows: view.drawnRows, in: canvas.context, clip: view.bounds, cursor: view.drawnCursor,
             markedText: view.drawnMarkedText, selection: view.selectionDrawState, overlay: view.overlayDrawState
