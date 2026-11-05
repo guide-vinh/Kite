@@ -15,16 +15,28 @@ enum Timing {
     /// Shift held for a capital letter takes longer.
     static let doubleShiftInterval: Duration = .milliseconds(400)
 
-    // MARK: Motion (design round 2 motion table; hover-in 120 ms from round 3)
+    // MARK: Motion (Floating Glass spec §8; curves in `Motion`)
 
-    /// Active terminal tab indicator moving to the newly selected tab (spring response).
-    static let tabIndicator: TimeInterval = 0.25
-    /// Damping of the tab indicator spring: no overshoot.
-    static let tabIndicatorDamping: Double = 0.9
-    /// With Reduce Motion: the indicator cross-fades in place instead of moving.
-    static let tabIndicatorReducedMotion: TimeInterval = 0.15
     /// Hover in (a terminal tab's close button appearing).
     static let hoverIn: TimeInterval = 0.12
     /// Hover out (the close button fading away).
     static let hoverOut: TimeInterval = 0.15
+    /// A floating panel's shadow moving between its resting and focused elevation (Floating Glass spec §8; instant with
+    /// Reduce Motion).
+    static let panelFocus: TimeInterval = 0.15
+    /// The raised chip moving to the newly selected editor tab or terminal pill (`matchedGeometryEffect`, easeOut).
+    static let chipMove: TimeInterval = 0.18
+    /// With Reduce Motion: the cross-fade that replaces a move or a scale (the chip, the popups).
+    static let crossFade: TimeInterval = 0.12
+    /// A chip sinking while pressed (easeOut; instant with Reduce Motion).
+    static let chipPress: TimeInterval = 0.08
+    /// A popup (Search Everywhere, Find in Files) appearing: scale 0.98 → 1 and fade, and its scrim fading in
+    /// (easeOut; `crossFade` with Reduce Motion). Read by the popups (piece E).
+    static let popupAppear: TimeInterval = 0.16
+    /// A popup fading away (easeIn, also with Reduce Motion). Read by the popups (piece E).
+    static let popupDismiss: TimeInterval = 0.12
+    /// The rail expanding or collapsing (52 ↔ 212): a spring with this response… (instant with Reduce Motion).
+    static let railExpandSpringResponse: Double = 0.3
+    /// …and this damping fraction.
+    static let railExpandSpringDamping: Double = 0.9
 }

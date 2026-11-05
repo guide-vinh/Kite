@@ -18,6 +18,40 @@
         }
       }
     },
+    "settings.appearance.group.text" : {
+      "comment" : "Settings > Appearance: title of the group with the editor font size and the sidebar text size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text size"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cỡ chữ"
+          }
+        }
+      }
+    },
+    "settings.appearance.group.window" : {
+      "comment" : "Settings > Appearance: title of the group with the appearance mode, Transparency and Show path bar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ"
+          }
+        }
+      }
+    },
     "settings.appearance.mode" : {
       "comment" : "Picker label: follow the system, or force light or dark.",
       "localizations" : {
@@ -52,6 +86,23 @@
         }
       }
     },
+    "settings.appearance.mode.hint" : {
+      "comment" : "Settings > Appearance: hint under the System / Light / Dark control.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow the system, or always use light or dark."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theo hệ thống, hoặc luôn dùng chế độ sáng hay tối."
+          }
+        }
+      }
+    },
     "settings.appearance.mode.light" : {
       "comment" : "Appearance option: always light.",
       "localizations" : {
@@ -82,6 +133,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Theo hệ thống"
+          }
+        }
+      }
+    },
+    "settings.appearance.pathBar" : {
+      "comment" : "Toggle in Settings > Appearance: the editor's path bar (breadcrumb) under its tabs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show path bar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện thanh đường dẫn"
+          }
+        }
+      }
+    },
+    "settings.appearance.pathBar.hint" : {
+      "comment" : "Hint under the Show path bar toggle, Settings > Appearance.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the open file's folders under the editor tabs."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện các thư mục của tệp đang mở bên dưới các tab trình soạn thảo."
           }
         }
       }
@@ -184,6 +271,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chủ đề %@"
+          }
+        }
+      }
+    },
+    "settings.appearance.transparency" : {
+      "comment" : "Toggle label, Settings > Appearance: draw the window's glass (translucent shell) or flat theme colours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transparency"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiệu ứng trong suốt"
+          }
+        }
+      }
+    },
+    "settings.appearance.transparency.hint" : {
+      "comment" : "Hint under the Transparency toggle, Settings > Appearance.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When off, the window uses flat theme colours. The system's Reduce Transparency setting always uses them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi tắt, cửa sổ dùng màu phẳng của chủ đề. Cài đặt Giảm độ trong suốt của hệ thống luôn dùng màu phẳng."
           }
         }
       }
@@ -1515,6 +1638,23 @@
         }
       }
     },
+    "settings.terminal.engine.scrollToBottomOnInput" : {
+      "comment" : "Label and switch of the Kite terminal setting: typing scrolls a scrolled-up terminal back to the bottom.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll to bottom on input"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn xuống cuối khi gõ"
+          }
+        }
+      }
+    },
     "settings.terminal.engine.scrollback" : {
       "comment" : "Label of the Kite terminal scrollback length stepper.",
       "localizations" : {
@@ -1579,6 +1719,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đơn cách hệ thống"
+          }
+        }
+      }
+    },
+    "settings.terminal.group.font" : {
+      "comment" : "Settings > Terminal: title of the group with the terminal theme, font and size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme and font"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chủ đề và phông chữ"
           }
         }
       }

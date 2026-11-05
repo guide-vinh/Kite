@@ -1,22 +1,16 @@
 /// Names of the colors in `Assets.xcassets` (identifiers, not user-facing text). The one place that spells them;
 /// views use `Palette`, never these names.
 enum ColorAssetName: String, Sendable, CaseIterable {
-    case statusAddedBadge = "StatusAddedBadge"
     case statusAddedText = "StatusAddedText"
-    case statusDeletedBadge = "StatusDeletedBadge"
     case statusDeletedText = "StatusDeletedText"
-    case statusRenamedBadge = "StatusRenamedBadge"
     case statusRenamedText = "StatusRenamedText"
-    case statusCopiedBadge = "StatusCopiedBadge"
     case statusCopiedText = "StatusCopiedText"
-    case statusTypeChangedBadge = "StatusTypeChangedBadge"
     case statusTypeChangedText = "StatusTypeChangedText"
-    case statusUntrackedBadge = "StatusUntrackedBadge"
     case statusUntrackedText = "StatusUntrackedText"
     case statusConflictedBadge = "StatusConflictedBadge"
     case statusConflictedText = "StatusConflictedText"
-    /// Badge fill on a selected (accent-filled) row.
-    case statusBadgeOnSelection = "StatusBadgeOnSelection"
+    /// The Modified (M) status letter on the glass (spec §15 Q5; no badge fill).
+    case statusModifiedText = "StatusModifiedText"
     case errorBannerBackground = "ErrorBannerBackground"
     case errorBannerBorder = "ErrorBannerBorder"
     /// The terminal's fallback-environment notice.
@@ -67,6 +61,32 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     /// Bottom of the Welcome brand column gradient.
     case heroBottom = "HeroBottom"
 
+    // MARK: Floating Glass (`docs/design/floating-glass/spec.md` §10; `docs/design/themes/shell.py`)
+
+    /// The shell's flat colour (Reduce Transparency, or the Transparency setting off): the effective (flattened)
+    /// sidebar; High Contrast: `SidebarTint`.
+    case shellBackground = "ShellBackground"
+    /// The sky at the top of the shell: a gradient from this colour to clear (High Contrast: `ShellBackground`).
+    case shellGlow = "ShellGlow"
+    /// The floating panels' 1 pt inner border (and a pressed chip's).
+    case panelStroke = "PanelStroke"
+    /// The floating panels' ambient shadow (alpha in the token; non-text decoration; 0 in High Contrast).
+    case panelShadow = "PanelShadow"
+    /// The tight contact shadow of panels, chips and popovers.
+    case chipShadow = "ChipShadow"
+    /// A raised chip's 1 pt inner highlight.
+    case chipHighlight = "ChipHighlight"
+    /// The popovers' ambient shadow (level 3).
+    case overlayShadow = "OverlayShadow"
+    /// The hover plate on the glass.
+    case hoverFill = "HoverFill"
+    /// The pressed plate on the glass (also the unfocused selection chip and the active rail plate).
+    case pressedFill = "PressedFill"
+    /// The dimming behind the search popups.
+    case scrim = "Scrim"
+    /// A raised chip's fill.
+    case chipFill = "ChipFill"
+
     // MARK: Editor (ADR 0029; read by `EditorPaletteMapping`, decoupled from the terminal's ANSI slots)
 
     /// Editor syntax roles: each ≥ 4.5:1 (High Contrast 7:1) on the editor background, the current-line band and the
@@ -81,14 +101,10 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     /// The editor's text selection: the theme accent at an alpha that keeps every editor text colour readable on it.
     case editorSelection = "EditorSelection"
 
-    // MARK: Project rail (brief 28; `docs/design/themes/rail.py`)
+    // MARK: Project rail (brief 28; `docs/design/themes/rail.py`). The rail sits on the glass: its plates are
 
-    /// The rail's fill, one step off the sidebar.
-    case railBackground = "RailBackground"
-    /// A hovered tile's plate.
-    case railHover = "RailHover"
-    /// The current project's plate (with the accent bar).
-    case railActive = "RailActive"
+    // `HoverFill` / `PressedFill` (Floating Glass piece C).
+
     /// The uncommitted-changes dot.
     case railDirty = "RailDirty"
     /// The Claude-running disc.
@@ -131,10 +147,8 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     /// namespace, ADR 0024). Every other case is themed: it exists only as `"<ThemeID.assetNamespace>/<rawValue>"`
     /// (plus the root `AccentColor`, the app's global accent).
     static let themeIndependent: Set<ColorAssetName> = [
-        .statusAddedBadge, .statusAddedText, .statusDeletedBadge, .statusDeletedText,
-        .statusRenamedBadge, .statusRenamedText, .statusCopiedBadge, .statusCopiedText,
-        .statusTypeChangedBadge, .statusTypeChangedText, .statusUntrackedBadge, .statusUntrackedText,
-        .statusConflictedBadge, .statusConflictedText, .statusBadgeOnSelection,
+        .statusAddedText, .statusDeletedText, .statusRenamedText, .statusCopiedText, .statusTypeChangedText,
+        .statusUntrackedText, .statusConflictedBadge, .statusConflictedText, .statusModifiedText,
         .errorBannerBackground, .errorBannerBorder, .noticeBackground, .runningIndicator,
     ]
 

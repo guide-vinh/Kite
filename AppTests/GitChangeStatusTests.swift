@@ -19,18 +19,20 @@ struct GitChangeStatusTests {
         #expect(status.badgeLetter == letter)
     }
 
+    /// Floating Glass spec §9 / §15 Q5: the letters are bare (M in `StatusModifiedText`); only a conflict keeps a
+    /// plate.
     @Test(arguments: [
-        (GitChangeStatus.modified, ColorAssetName.sunFill, ColorAssetName.sunText),
-        (.added, .statusAddedBadge, .statusAddedText),
-        (.deleted, .statusDeletedBadge, .statusDeletedText),
-        (.renamed, .statusRenamedBadge, .statusRenamedText),
-        (.copied, .statusCopiedBadge, .statusCopiedText),
-        (.typeChanged, .statusTypeChangedBadge, .statusTypeChangedText),
-        (.untracked, .statusUntrackedBadge, .statusUntrackedText),
+        (GitChangeStatus.modified, ColorAssetName?.none, ColorAssetName.statusModifiedText),
+        (.added, nil, .statusAddedText),
+        (.deleted, nil, .statusDeletedText),
+        (.renamed, nil, .statusRenamedText),
+        (.copied, nil, .statusCopiedText),
+        (.typeChanged, nil, .statusTypeChangedText),
+        (.untracked, nil, .statusUntrackedText),
         (.conflicted, .statusConflictedBadge, .statusConflictedText),
     ])
-    func badgeColors(status: GitChangeStatus, background: ColorAssetName, text: ColorAssetName) {
-        #expect(status.badgeBackgroundAsset == background)
+    func letterColors(status: GitChangeStatus, plate: ColorAssetName?, text: ColorAssetName) {
+        #expect(status.letterPlateAsset == plate)
         #expect(status.badgeTextAsset == text)
     }
 
@@ -38,7 +40,6 @@ struct GitChangeStatusTests {
         let all = GitChangeStatus.allCases
         #expect(all.count == 8)
         #expect(Set(all.map(\.badgeLetter)).count == all.count)
-        #expect(Set(all.map(\.badgeBackgroundAsset)).count == all.count)
         #expect(Set(all.map(\.badgeTextAsset)).count == all.count)
         #expect(Set(all.map(\.label)).count == all.count)
         #expect(all.allSatisfy { !$0.label.hasPrefix("git.status.") })

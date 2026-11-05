@@ -11,16 +11,20 @@ struct TerminalTabStripLayout: Equatable {
     let tabMaximumWidth: CGFloat
 
     /// - Parameters:
-    ///   - available: the width for the tabs plus the "+" (the strip minus the branch accessory).
+    ///   - available: the width for the tabs plus the "+" (the header minus its insets).
     ///   - count: the number of tabs.
+    ///   - newTabWidth: the room the "+" takes (with its gap), or 0 (the editor band).
+    ///   - spacing: the gap between two tabs (chips and pills stand apart; it comes out of the tabs' share).
     init(
         available: CGFloat,
         count: Int,
         minimumTabWidth: CGFloat = Layout.terminalTabMinWidth,
         maximumTabWidth: CGFloat = Layout.terminalTabMaxWidth,
-        newTabWidth: CGFloat = Layout.terminalNewTabButtonWidth
+        newTabWidth: CGFloat = Layout.iconButtonSize + Layout.terminalPillSpacing,
+        spacing: CGFloat = 0
     ) {
-        let tabsWidth = max(0, available - newTabWidth)
+        let gaps = spacing * CGFloat(max(0, count - 1))
+        let tabsWidth = max(0, available - newTabWidth - gaps)
         let overflows = count > 0 && CGFloat(count) * minimumTabWidth > tabsWidth
         tabsOverflow = overflows
         tabMaximumWidth = overflows

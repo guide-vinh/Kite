@@ -1,0 +1,38 @@
+import SwiftUI
+
+/// The query row at the top of a popup card (Floating Glass spec §2 "Popups"): 50 pt high, a 17 pt `symbol` glyph in
+/// `SecondaryLabel`, the field (17 pt text), then `trailing` (Find's option toggles) and the "esc" key cap, which
+/// closes the card. A hairline separates it from what follows.
+struct PopupFieldRow<Field: View, Trailing: View>: View {
+    let symbol: String
+    @ViewBuilder let field: Field
+    @ViewBuilder var trailing: Trailing
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: Layout.spacingMedium) {
+                Image(systemName: symbol)
+                    .font(Typography.popupFieldGlyph)
+                    .foregroundStyle(palette.secondaryLabel)
+                    .accessibilityHidden(true)
+                field
+                trailing
+                KeyCapView(text: Shortcut(key: KeyEquivalent.escape.character, modifiers: []).displayText())
+            }
+            .padding(.horizontal, Layout.spacingXLarge)
+            .frame(height: Layout.quickOpenFieldHeight)
+            Rectangle()
+                .fill(palette.separator)
+                .frame(height: Layout.hairlineWidth)
+        }
+    }
+}
+
+extension PopupFieldRow where Trailing == EmptyView {
+    init(symbol: String, @ViewBuilder field: () -> Field) {
+        self.symbol = symbol
+        self.field = field()
+        trailing = EmptyView()
+    }
+}

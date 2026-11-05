@@ -11,12 +11,15 @@ import Testing
 ///
 /// The key code of a character key is looked up on the current layout (the code whose unmodified key types the
 /// character), so the events do not assume a US layout; function keys, arrows, Tab, Return and Delete have fixed
-/// codes, as does Escape.
+/// codes, as do Escape and Space.
 @MainActor
 enum RealKeyEvent {
     private static let fixedKeyCodes: [Character: Int] = [
         KeyEquivalent.upArrow.character: kVK_UpArrow,
         KeyEquivalent.downArrow.character: kVK_DownArrow,
+        KeyEquivalent.leftArrow.character: kVK_LeftArrow,
+        KeyEquivalent.rightArrow.character: kVK_RightArrow,
+        KeyEquivalent.space.character: kVK_Space,
         KeyEquivalent.tab.character: kVK_Tab,
         KeyEquivalent.return.character: kVK_Return,
         KeyEquivalent.delete.character: kVK_Delete,
@@ -78,7 +81,8 @@ enum RealKeyEvent {
         if Shortcut.functionKeyNumber(of: shortcut.key) != nil {
             flags.insert(.maskSecondaryFn)
         }
-        if [KeyEquivalent.upArrow.character, KeyEquivalent.downArrow.character].contains(shortcut.key) {
+        let arrows: [KeyEquivalent] = [.upArrow, .downArrow, .leftArrow, .rightArrow]
+        if arrows.map(\.character).contains(shortcut.key) {
             flags.formUnion([.maskSecondaryFn, .maskNumericPad])
         }
         return flags

@@ -65,8 +65,7 @@ extension EditorController {
             forBoundingRect: NSRect(x: 0, y: 0, width: container.size.width, height: y + clipView.bounds.height),
             in: container
         )
-        clipView.scroll(to: NSPoint(x: clipView.bounds.origin.x, y: y))
-        scrollView.reflectScrolledClipView(clipView)
+        clipView.scroll(toLeadingOrigin: NSPoint(x: clipView.leadingOrigin.x, y: y))
     }
 
     /// The top of `line` (clamped to the last line) in the text view's coordinates, laid out down to it first.

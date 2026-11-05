@@ -2,7 +2,8 @@ import AppKit
 import CoreKit
 import Foundation
 
-/// Builds the configuration of a new terminal session from the appearance settings and the project root.
+/// Builds the configuration of a new terminal session from the appearance settings and the project root (also
+/// passed as `projectRoot`, so Kite's terminal opens ⌘-clicked project files in the editor).
 ///
 /// The font is read from the shared settings model for every new session, so a new tab always starts with the font
 /// the open tabs were just given (`TerminalTabsViewModel` applies a change to them).
@@ -24,7 +25,8 @@ struct TerminalConfigurationFactory {
             shellEnvironment: environment,
             fontName: appearance.resolvedTerminalFontName,
             fontSize: appearance.terminalFontSize,
-            theme: theme
+            theme: theme,
+            projectRoot: projectRoot
         )
     }
 

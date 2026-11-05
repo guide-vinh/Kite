@@ -10,7 +10,11 @@ struct RootView: View {
 
     var body: some View {
         WelcomeView(viewModel: viewModel)
-            .frame(minWidth: Layout.windowMinWidth, minHeight: Layout.windowMinHeight)
+            .ignoresSafeArea() // Under the transparent title bar (full-size content).
+            .frame(
+                width: Layout.welcomeWindowWidth,
+                height: Layout.contentFrameHeight(windowHeight: Layout.welcomeWindowHeight)
+            )
             .windowChrome(.welcome, title: viewModel.windowTitle)
             .task {
                 let urls = await viewModel.projectsToRestore()

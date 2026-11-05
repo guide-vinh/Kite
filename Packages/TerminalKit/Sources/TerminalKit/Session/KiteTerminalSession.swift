@@ -47,29 +47,35 @@ public final class KiteTerminalSession: TerminalSession {
     @ObservationIgnored var theme: TerminalTheme?
 
     /// - Parameters:
-    ///   - options: Option-as-Meta and scrollback length, read once here.
+    ///   - options: Option-as-Meta, scrollback length and scroll-to-bottom-on-input, read once here.
     ///   - locale: used to derive `LANG` when the captured environment has none.
     ///   - foregroundInspector: reads the PTY's foreground process group for `foregroundActivity()`.
+    ///   - openFileInEditor: opens a ⌘-clicked `file://` link inside `configuration.projectRoot` in the App's editor.
+    ///     `nil`, or no project root: such files are revealed in Finder.
     public convenience init(
         configuration: TerminalConfiguration,
         options: KiteTerminalOptions,
         logger: Logger,
         locale: Locale,
-        foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector()
+        foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector(),
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil
     ) {
         self.init(
             configuration: configuration, options: options, logger: logger, locale: locale,
-            foregroundInspector: foregroundInspector, seams: KiteTerminalSeams()
+            foregroundInspector: foregroundInspector, seams: KiteTerminalSeams(), openFileInEditor: openFileInEditor
         )
     }
 
+    /// - Parameter linkWorkspace: where web links open and files are revealed (a seam: tests pass a fake).
     init(
         configuration: TerminalConfiguration,
         options: KiteTerminalOptions,
         logger: Logger,
         locale: Locale,
         foregroundInspector: any ForegroundProcessInspecting,
-        seams: KiteTerminalSeams
+        seams: KiteTerminalSeams,
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
+        linkWorkspace: any TerminalWorkspace = NSWorkspace.shared
     ) {
         self.configuration = configuration
         self.foregroundInspector = foregroundInspector
@@ -86,8 +92,13 @@ public final class KiteTerminalSession: TerminalSession {
         theme = configuration.theme
         engine = Self.makeEngine(options: options)
         pump = KiteOutputPump(engine: engine, logger: logger)
+        let linkHandler = Self.makeLinkHandler(
+            projectRoot: configuration.projectRoot, workspace: linkWorkspace, logger: logger,
+            openFileInEditor: openFileInEditor
+        )
         gridView = Self.makeView(
-            engine: engine, configuration: configuration, options: options, logger: logger, seams: seams
+            engine: engine, configuration: configuration, options: options, logger: logger, seams: seams,
+            linkHandler: linkHandler
         )
         engine.setReportColors(gridView.renderer.colors.reportColors)
         wireView()
@@ -108,16 +119,35 @@ public final class KiteTerminalSession: TerminalSession {
         configuration: TerminalConfiguration,
         options: KiteTerminalOptions,
         logger: Logger,
-        seams: KiteTerminalSeams
+        seams: KiteTerminalSeams,
+        linkHandler: any TerminalLinkHandling
     ) -> TerminalGridView {
         let colors = configuration.theme.map(TerminalRenderColors.init(theme:))
             ?? KiteSystemTerminalColors.renderColors(for: NSAppearance.currentDrawing())
         let view = TerminalGridView(
             engine: engine, fontName: configuration.fontName, fontSize: configuration.fontSize, colors: colors,
-            logger: logger, wakeScheduler: seams.wakeScheduler
+            logger: logger, linkHandler: linkHandler, wakeScheduler: seams.wakeScheduler
         )
         view.optionAsMeta = options.optionAsMeta.coreValue
+        view.scrollsToBottomOnInput = options.scrollsToBottomOnInput
+        view.projectRoot = configuration.projectRoot?.path(percentEncoded: false)
         return view
+    }
+
+    /// The production link handler; project files go to `openFileInEditor` with this session's project root. With no
+    /// opener or no project root its editor hook stays nil, so files are revealed in Finder.
+    private static func makeLinkHandler(
+        projectRoot: URL?,
+        workspace: any TerminalWorkspace,
+        logger: Logger,
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?
+    ) -> WorkspaceTerminalLinkHandler {
+        guard let projectRoot, let openFileInEditor else {
+            return WorkspaceTerminalLinkHandler(workspace: workspace, logger: logger)
+        }
+        return WorkspaceTerminalLinkHandler(workspace: workspace, logger: logger) { fileURL, line in
+            openFileInEditor(TerminalEditorLink(fileURL: fileURL, line: line, projectRoot: projectRoot))
+        }
     }
 
     /// Ends the session once: records the status and calls `onExit`. Later calls do nothing.

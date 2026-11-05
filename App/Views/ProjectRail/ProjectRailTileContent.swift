@@ -2,8 +2,10 @@ import SwiftUI
 
 /// A tile's drawing (52 × 40): the 3 × 20 accent bar flush with the rail's left edge when current, the 40 pt plate at
 /// x 6, and the 32 pt avatar centred on it with its badges. Each badge's 2 pt ring is a hole in the avatar, and a bump
-/// of the plate when a plate is shown, so the badge sits fully on the plate (or, without a plate, on the rail) and the
-/// ring is always exactly that surface. No plate by default; the avatar is always in full colour.
+/// of the plate when a plate is shown, so the badge sits fully on the plate (or, without a plate, on the glass) and the
+/// ring is always exactly that surface. No plate by default (`ProjectRailPlate`: hover, pressed, current); the avatar
+/// is
+/// always in full colour.
 struct ProjectRailTileContent: View {
     let item: ProjectRailItem
     let isCurrent: Bool
@@ -12,27 +14,24 @@ struct ProjectRailTileContent: View {
     let isFocused: Bool
     @Environment(\.palette) private var palette
 
-    /// The plate's fill, or `nil` for none: pressed, then current, then hovered.
-    private var plate: Color? {
-        if isPressed {
-            return palette.selectionUnfocused
-        }
-        if isCurrent {
-            return palette.railActive
-        }
-        return isHovered ? palette.railHover : nil
+    private var plate: ProjectRailPlate {
+        .resolve(isCurrent: isCurrent, isHovered: isHovered, isPressed: isPressed)
     }
 
     var body: some View {
         ZStack {
-            ProjectRailPlateShape(bumps: cutouts.map { $0.offsetBy(dx: Self.avatarInset, dy: Self.avatarInset) })
-                .fill(plate ?? palette.clear)
-                .frame(width: Layout.projectRailPlateSize, height: Layout.projectRailPlateSize)
-                .overlay {
-                    if isFocused {
-                        plateShape.strokeBorder(palette.accent, lineWidth: Layout.projectRailFocusRingWidth)
-                    }
+            ProjectRailPlateView(
+                plate: plate,
+                shape: ProjectRailPlateShape(
+                    bumps: cutouts.map { $0.offsetBy(dx: Self.avatarInset, dy: Self.avatarInset) }
+                )
+            )
+            .frame(width: Layout.projectRailPlateSize, height: Layout.projectRailPlateSize)
+            .overlay {
+                if isFocused {
+                    plateShape.strokeBorder(palette.accent, lineWidth: Layout.projectRailFocusRingWidth)
                 }
+            }
             ProjectRailAvatarView(
                 initials: item.initials,
                 avatar: item.avatar,
@@ -61,6 +60,6 @@ struct ProjectRailTileContent: View {
     }
 
     private var plateShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Layout.projectRailPlateRadius, style: .continuous)
+        RoundedRectangle(cornerRadius: Layout.Radius.popover, style: .continuous)
     }
 }

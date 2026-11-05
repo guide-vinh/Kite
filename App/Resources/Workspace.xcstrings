@@ -579,6 +579,24 @@
         }
       }
     },
+    "git.notARepository.openInTerminal" : {
+      "comment" : "Link under the not-a-repository empty state: opens a terminal tab in the project folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở trong Terminal"
+          }
+        }
+      }
+    },
     "git.notARepository.title" : {
       "comment" : "Git panel empty state title when the folder is not a git repository.",
       "localizations" : {
@@ -1034,6 +1052,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đổi tên “%@”"
+          }
+        }
+      }
+    },
+    "sidebar.branchLine.accessibility.withOperation" : {
+      "comment" : "VoiceOver label and tooltip of the sidebar header's branch line during a merge or rebase. %1$@: the branch description (e.g. \"Branch main, 2 ahead, 1 behind\"); %2$@: \"Merge in progress\" or \"Rebase in progress\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
           }
         }
       }

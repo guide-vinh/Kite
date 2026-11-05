@@ -1,20 +1,23 @@
 import SwiftUI
 
-/// The frame of one Settings tab: a form at the Settings width, drawn on the window theme's content background with
-/// its text colour.
+/// The body of one Settings tab (Floating Glass spec §2): one floating panel (`FloatingCardBackground`, radius 10,
+/// padding 18 / 20) whose groups (`SettingsGroup`) scroll when they do not fit the fixed window.
 struct SettingsPane<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(\.palette) private var palette
 
     var body: some View {
-        Form {
-            content
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: Layout.settingsSectionSpacing) {
+                content
+            }
+            .padding(.horizontal, Layout.settingsBodyHorizontalPadding)
+            .padding(.vertical, Layout.settingsBodyVerticalPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .formStyle(.columns)
+        .scrollIndicators(.automatic)
         .foregroundStyle(palette.label)
-        .padding(Layout.settingsContentPadding)
-        .frame(width: Layout.settingsContentWidth)
-        .fixedSize(horizontal: false, vertical: true)
-        .background(palette.contentBackground.ignoresSafeArea())
+        .background { FloatingCardBackground() }
+        .clipShape(RoundedRectangle(cornerRadius: Layout.Radius.panel, style: .continuous))
     }
 }

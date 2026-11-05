@@ -2,7 +2,8 @@ import CoreKit
 import SwiftUI
 
 /// One matching line in the Find in Files results: the line number, then the line's snippet (`SearchSnippet`: long
-/// lines cut around the first match) with every match highlighted on the accent-soft fill. The selected (last
+/// lines cut around the first match) in SF Mono, with every match a search hit (Floating Glass spec §9: `SunText`
+/// semibold on `SunFill`; plain white on the selected row). The selected (last
 /// clicked) line has the selection fill. VoiceOver reads "Line n: <text>" as a button.
 struct FindResultLineRow: View {
     let match: ContentSearchMatch
@@ -18,7 +19,7 @@ struct FindResultLineRow: View {
                 .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                 .frame(width: Layout.findLineNumberWidth, alignment: .trailing)
             Text(HighlightedText.attributed(snippet.text, utf16Ranges: snippet.ranges, highlight: highlight))
-                .font(typography.secondary)
+                .font(typography.secondary.monospaced())
                 .foregroundStyle(isSelected ? palette.onSelection : palette.label)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -42,8 +43,11 @@ struct FindResultLineRow: View {
 
     private var highlight: AttributeContainer {
         var container = AttributeContainer()
-        container.backgroundColor = isSelected ? palette.clear : palette.accentSoft
-        container.font = typography.secondary.bold()
+        container.backgroundColor = isSelected ? palette.clear : palette.sunFill
+        if !isSelected {
+            container.foregroundColor = palette.sunText
+        }
+        container.font = typography.secondary.monospaced().weight(.semibold)
         return container
     }
 }

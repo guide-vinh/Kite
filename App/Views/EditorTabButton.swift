@@ -1,18 +1,18 @@
 import SwiftUI
 
-/// One editor tab in the strip, styled like a terminal tab (`TerminalTabButton`): the file name (italic for the
-/// preview tab), then a trailing control: the close button (on hover and on the active tab), or the unsaved-changes
-/// dot, which turns into the close button on hover (as in VS Code and Xcode). The active tab has primary text and the
-/// accent line on its bottom edge. Click activates, double-click keeps a preview tab open, middle-click closes,
-/// right-click opens the tab menu; the tooltip is the project-relative path.
+/// One editor tab as a Floating Glass chip (spec §9, handoff 4), 28 pt high on the tab band: the file glyph (tinted in
+/// the code colour on the selected chip), the file name (italic for the preview tab), then the close button (on hover
+/// and on the selected chip) or the unsaved-changes dot, which turns into the close button on hover (as in VS Code and
+/// Xcode). Selected = the raised chip with `Label` text at medium weight; hover = `HoverFill`; pressed = sunk
+/// (`ChipState`). Click activates, double-click keeps a preview tab open, middle-click closes, right-click opens the
+/// tab
+/// menu; the tooltip is the project-relative path.
 struct EditorTabButton: View {
     let tab: EditorTab
     let isActive: Bool
-    /// Draws the separator on the leading edge (every tab but the first).
-    let showsLeadingSeparator: Bool
     let help: String
-    /// Shared by the strip's tabs so the accent indicator moves from tab to tab.
-    let indicatorNamespace: Namespace.ID
+    /// Shared by the strip's chips so the raised plate moves from tab to tab.
+    let chipNamespace: Namespace.ID
     let menu: EditorTabContextMenu
     let onSelect: () -> Void
     let onKeepOpen: () -> Void
@@ -20,31 +20,33 @@ struct EditorTabButton: View {
     let perform: (EditorTabContextAction) -> Void
 
     @State private var isHovered = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isPressed = false
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
 
+    /// What the chip's plate shows.
+    var chipState: ChipState {
+        ChipState.resolve(isSelected: isActive, isHovered: isHovered, isPressed: isPressed)
+    }
+
     var body: some View {
-        HStack(spacing: Layout.spacingMedium) {
+        HStack(spacing: Layout.editorTabChipInnerGap) {
+            glyph
             title
             Spacer(minLength: 0)
             trailingControl
         }
-        .padding(.horizontal, Layout.editorTabHorizontalPadding)
-        .frame(maxHeight: .infinity)
-        .overlay(alignment: .leading) {
-            if showsLeadingSeparator {
-                palette.separator.frame(width: Layout.hairlineWidth)
-            }
+        .padding(.leading, Layout.editorTabChipLeadingPadding)
+        .padding(.trailing, Layout.editorTabChipTrailingPadding)
+        .frame(height: Layout.editorTabChipHeight)
+        .dimmedWhenInactive(.tab(isSelected: isActive))
+        .background {
+            ChipPlate(state: chipState, isSelected: isActive, namespace: chipNamespace, surface: .band)
         }
-        .overlay(alignment: .bottom) {
-            if isActive {
-                indicator
-            }
-        }
-        .contentShape(Rectangle())
+        .contentShape(RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous))
         .onTapGesture(perform: onSelect)
         .simultaneousGesture(TapGesture(count: 2).onEnded(onKeepOpen))
+        .chipPressTracking($isPressed)
         .overlay {
             MiddleClickArea(action: onClose)
         }
@@ -64,9 +66,18 @@ struct EditorTabButton: View {
         .accessibilityAction(named: Text("editor.tab.menu.close", tableName: "Editor"), onClose)
     }
 
+    private var glyph: some View {
+        // The file-type table shared with the tree and Changes; only the selected chip shows the type's tint (spec §7).
+        let symbol = FileTypeSymbol.file(named: tab.url.lastPathComponent)
+        return Image(systemName: symbol.symbolName)
+            .font(Typography.editorTabIcon)
+            .foregroundStyle(palette.asset(isActive ? symbol.tint.asset : FileSymbolTint.neutral.asset))
+            .accessibilityHidden(true)
+    }
+
     private var title: some View {
         Text(verbatim: tab.fileName)
-            .font(tab.isPreview ? typography.previewTabTitle : typography.secondary)
+            .font(typography.tabTitle(selected: isActive, isPreview: tab.isPreview))
             .foregroundStyle(isActive ? palette.label : palette.secondaryLabel)
             .lineLimit(1)
             .truncationMode(.middle)
@@ -77,7 +88,7 @@ struct EditorTabButton: View {
         ZStack {
             if showsDirtyDot {
                 Circle()
-                    .fill(palette.secondaryLabel)
+                    .fill(palette.railDirty)
                     .frame(width: Layout.editorDirtyDotSize, height: Layout.editorDirtyDotSize)
                     .accessibilityHidden(true)
             }
@@ -89,7 +100,7 @@ struct EditorTabButton: View {
     private var closeButton: some View {
         Button(action: onClose) {
             Image(systemName: SymbolName.dismiss)
-                .font(Typography.terminalTabClose)
+                .font(Typography.editorTabClose)
                 .foregroundStyle(palette.secondaryLabel)
         }
         .buttonStyle(.borderless)
@@ -110,18 +121,4 @@ struct EditorTabButton: View {
     private var accessibilityLabel: String {
         EditorTabLabel.accessibilityLabel(fileName: tab.fileName, isPreview: tab.isPreview, isDirty: tab.isDirty)
     }
-
-    /// The 2 pt accent line on the active tab's bottom edge; it slides between tabs (cross-fades with Reduce Motion).
-    @ViewBuilder private var indicator: some View {
-        let line = palette.accent
-            .frame(height: Layout.terminalTabIndicatorHeight)
-            .accessibilityHidden(true)
-        if Motion.tabIndicatorMoves(reduceMotion: reduceMotion) {
-            line.matchedGeometryEffect(id: Self.indicatorID, in: indicatorNamespace)
-        } else {
-            line.transition(.opacity)
-        }
-    }
-
-    private static let indicatorID = "activeEditorTabIndicator"
 }

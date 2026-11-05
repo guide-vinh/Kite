@@ -530,3 +530,31 @@ Format: date — decision — reason. Newest last.
 ## 2026-11-05 — T11 + T12 merged (terminal mouse, selection, paste, links, find)
 - Supervisor gate on main: exit 0 (TerminalKit 490, TerminalCore 503, App 1255). Lead decisions accepted as in `docs/slp/reviews/T11-mouse-selection-paste.md` and `T12-links-find.md`: paste over 512 KiB refused (not truncated); without bracketed paste any line break asks first (Q11); `file://` resolves symlinks then opens in editor inside the project, reveals outside, never launches; find capped at 10,000 matches.
 - Not yet wired in App: ⌘F/⌘G for a focused terminal (EditorCommands disables Find without an editor document), `linkHandler`/`projectRoot`, `scrollsToBottomOnInput` setting. Next: wiring step.
+
+## 2026-11-05 — Floating Glass piece D (Supervisor accepts)
+- Rail expand animates with the spec §8 spring (response 0.3, damping 0.9) instead of easeInOut 0.2 (Reduce Motion still cross-fades). Theme picker is one row of 6. Claude sparkle white in every theme (token removed). Selection edge (1 pt `PanelStroke`) in every dark theme and High Contrast. Sidebar empty states top-anchored.
+- Deviations accepted: Welcome recents without branch (would cost one git call per project), no Fonts group (existing Text size group kept), Appearance/Terminal panes scroll at 520 pt.
+
+## 2026-11-05 — T12w merged (terminal wired into App)
+- ⌘F/⌘G/⇧⌘G/⌘E work with the Kite terminal focused (`FindMenuRouter`; editor behaviour unchanged). ⌘-click `file://` inside the project opens Kite's editor at the line (`#L12`, `#12`, `#12:3`, `#L12C3`); `projectRoot` added to CoreKit `TerminalConfiguration` (additive). Setting `terminal.scrollToBottomOnInput` (default on). Accepted Peer change: the terminal find field passes menu find validation to the view.
+- Supervisor gate on main: exit 0 (App 1272, TerminalKit 505). Open: ⌘-click does not bring the project window to front; `path:12` text links not parsed; not checked live.
+
+## 2026-11-05 — Terminal scrollbar hidden at rest (user request)
+- Both engines: SwiftTerm's built-in scroller hidden from Kite's subclass (no patch, pin unchanged), grid uses full width; one shared knob-only scroller (`.legacy` style with track drawing off — an `.overlay` scroller outside `NSScrollView` draws an opaque track), shown on scroll / pointer near edge, fades, follows the system "Show scroll bars" setting live. Supervisor gate on main: exit 0 (TerminalKit 532, App 1272). Not checked live.
+
+## 2026-11-05 — Step 27 Floating Glass round 2 merged
+- **Decision:** Merged round 2 (pieces A–E, our own split view, ADR 0035) into main.
+- **Supervisor clean gate:** exit 0. App: 1384 tests in 248 suites passed.
+- **Deleted step-25 split-view helper suites:** replaced by `WorkspaceColumnsCoordinatorTests`.
+  - Mutation proofs: removing retry-until-widened, hold-while-hidden, or the stored width each makes a test fail.
+  - Rail scenarios: 20 of 20 runs pass in the full hosted App suite.
+- **Fable review:** every screen passes offscreen.
+  - Must-do: a live check of vibrancy and shadows. Screen Recording is unavailable, so this is not verified live.
+  - Round-3 polish:
+    1. the scope pill uses AccentSoft;
+    2. the Settings segmented track in light mode;
+    3. a constant for the Find popup width, with an 80 pt margin;
+    4. the terminal find bar on a card;
+    5. the Claude sparkle and the Recents branch;
+    6. status letters in the tree;
+    7. re-render the expanded rail and the focus ring.

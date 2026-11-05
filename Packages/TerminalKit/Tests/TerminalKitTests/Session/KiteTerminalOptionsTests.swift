@@ -19,6 +19,18 @@ struct KiteTerminalOptionsTests {
         #expect(KiteTerminalOptions() == .default)
         #expect(Self.range == TerminalDefaults.minScrollbackLines ... TerminalDefaults.maxScrollbackLines)
         #expect(Self.range.contains(TerminalDefaults.scrollbackLines))
+        #expect(KiteTerminalOptions.default.scrollsToBottomOnInput)
+    }
+
+    /// T12w C: the session applies the scroll-to-bottom-on-input option to its view.
+    @Test(arguments: [true, false])
+    func viewUsesTheScrollToBottomOnInputSetting(setting: Bool) throws {
+        let directory = try TerminalTestSupport.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
+        let session = try KiteSessionTestSupport.shellSession(
+            in: directory, options: KiteTerminalOptions(scrollsToBottomOnInput: setting)
+        )
+        #expect(session.gridView.scrollsToBottomOnInput == setting)
     }
 
     @Test(arguments: [

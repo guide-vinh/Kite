@@ -8,10 +8,11 @@ import Testing
 @MainActor
 struct PaletteTests {
     /// The shared tokens High Contrast overrides inside its namespace (`scripts/generate-theme-assets.py` output:
-    /// its stronger status letters and conflicted badge, `badge_set` in `themes.py`).
+    /// its stronger status letters and conflicted badge, `badge_set` in `themes.py`; piece C: the running dot, which
+    /// reaches 3:1 on High Contrast's ink pressed plate).
     private static let highContrastOverrides: Set<ColorAssetName> = [
-        .statusAddedText, .statusConflictedBadge, .statusCopiedText, .statusDeletedText,
-        .statusRenamedText, .statusTypeChangedText, .statusUntrackedText,
+        .statusAddedText, .statusConflictedBadge, .statusCopiedText, .statusDeletedText, .statusModifiedText,
+        .statusRenamedText, .statusTypeChangedText, .statusUntrackedText, .runningIndicator,
     ]
 
     private static let themedTokens = ColorAssetName.allCases.filter(\.isThemed)
@@ -81,10 +82,15 @@ struct PaletteTests {
     @Test func tokenCountsMatchTheThemeData() {
         // themes.json: 30 tokens (incl. six Syntax* and EditorSelection, ADR 0029) + 16 ANSI per theme; 18 `_shared`
         // tokens + ErrorBannerBorder (not themed data). Brief 28 adds 5 themed rail tokens and 7 themed avatar fills
-        // (themed since fix round 2: High Contrast has darker fills).
-        #expect(Self.themedTokens.count == 58)
-        #expect(Self.sharedTokens.count == 19)
-        #expect(ColorAssetName.allCases.count == 77)
+        // (themed since fix round 2: High Contrast has darker fills). Brief 27 round 2 adds ShellBackground and
+        // PanelShadow (`shell.py`); piece A the other nine Floating Glass tokens (spec §10) and the shared
+        // StatusModifiedText (spec §15 Q5). Piece C removes RailBackground / RailHover / RailActive (the rail sits on
+        // the glass) and adds ClaudeSparkle. Piece C fix round 1 removes the six status badge fills and
+        // StatusBadgeOnSelection (the letters sit bare on the glass): 12 `_shared` + ErrorBannerBorder. Piece D removes
+        // ClaudeSparkle (the sparkle is white in every theme).
+        #expect(Self.themedTokens.count == 66)
+        #expect(Self.sharedTokens.count == 13)
+        #expect(ColorAssetName.allCases.count == 79)
         #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
     }
 

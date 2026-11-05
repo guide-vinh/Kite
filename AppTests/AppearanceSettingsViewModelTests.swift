@@ -19,6 +19,36 @@ struct AppearanceSettingsViewModelTests {
         #expect(model.terminalTheme == .matchAppTheme)
         #expect(model.terminalFontName == nil)
         #expect(model.terminalFontSize == AppSettings.terminalFontSize.defaultValue)
+        #expect(model.usesTransparency)
+        #expect(AppSettings.usesTransparency.defaultValue)
+    }
+
+    /// Settings > Appearance > Transparency (spec §15 Q2): default on; off is stored and read back by the next launch.
+    @Test func transparencySettingPersists() throws {
+        let suite = try TemporaryDefaultsSuite()
+        defer { suite.remove() }
+        let store = UserDefaultsSettingsStore(defaults: suite.defaults, logger: Self.logger)
+        let model = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        #expect(model.usesTransparency)
+        model.usesTransparency = false
+        #expect(store.value(for: AppSettings.usesTransparency) == false)
+        let reopened = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        #expect(!reopened.usesTransparency)
+    }
+
+    /// Settings > Appearance > Show path bar (the editor breadcrumb): default on; off is stored and read back.
+    @Test func pathBarSettingPersists() throws {
+        #expect(AppSettings.showsPathBar.defaultValue)
+        #expect(AppSettings.showsPathBar.name == "editor.showsPathBar")
+        let suite = try TemporaryDefaultsSuite()
+        defer { suite.remove() }
+        let store = UserDefaultsSettingsStore(defaults: suite.defaults, logger: Self.logger)
+        let model = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        #expect(model.showsPathBar)
+        model.showsPathBar = false
+        #expect(store.value(for: AppSettings.showsPathBar) == false)
+        let reopened = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        #expect(!reopened.showsPathBar)
     }
 
     @Test func readsTheStoredValuesAtInit() {

@@ -113,7 +113,7 @@ struct ProjectRailSnapshotTests {
                     viewModel: fixture.rail, current: SnapshotProject.root, errors: nil, dropSlot: Self.dragSlot
                 )
                 .frame(width: fixture.rail.railWidth)
-                .background(Palette(theme: .kiteSky).railBackground)
+                .background(Palette(theme: .kiteSky).shellBackground)
                 let size = NSSize(width: Layout.projectRailExpandedWidth, height: Self.draggingHeight)
                 let window = SnapshotRenderer.window(with: rail, appearance: appearance, size: size)
                 try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
@@ -156,7 +156,7 @@ struct ProjectRailSnapshotTests {
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let rail = ProjectRailView(viewModel: fixture.rail, current: SnapshotProject.root, errors: nil)
                 .frame(width: Layout.projectRailWidth)
-                .background(Palette(theme: .kiteSky).railBackground)
+                .background(Palette(theme: .kiteSky).shellBackground)
             let window = SnapshotRenderer.window(
                 with: rail, appearance: appearance, size: NSSize(width: Self.overflowWidth, height: Self.overflowHeight)
             )
@@ -195,7 +195,7 @@ struct ProjectRailSnapshotTests {
                 }
             }
             .padding(Self.stateSpacing)
-            .background(palette.railBackground)
+            .background(palette.shellBackground)
             .environment(\.palette, palette)
             let window = SnapshotRenderer.window(
                 with: content, appearance: appearance, size: NSSize(width: Self.statesWidth, height: Self.statesHeight)

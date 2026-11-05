@@ -17,6 +17,22 @@ struct TerminalEngineSettingsViewModelTests {
         #expect(viewModel.scrollbackLines == KiteTerminalOptions.default.scrollbackLines)
         #expect(viewModel.scrollbackRange == KiteTerminalOptions.scrollbackLineRange)
         #expect(viewModel.optionAsMetaChoices == [.off, .left, .right, .both])
+        #expect(viewModel.scrollsToBottomOnInput == true)
+    }
+
+    /// T12w C: the scroll-to-bottom switch starts from the store and writes only its key.
+    @Test func scrollToBottomSwitchWritesItsKeyOnly() {
+        store.set(false, for: AppSettings.terminalScrollToBottomOnInput)
+        let viewModel = TerminalEngineSettingsViewModel(store: store)
+        #expect(viewModel.scrollsToBottomOnInput == false)
+        viewModel.scrollsToBottomOnInput = true
+        #expect(store.value(for: AppSettings.terminalScrollToBottomOnInput) == true)
+        viewModel.scrollsToBottomOnInput = false
+        #expect(store.value(for: AppSettings.terminalScrollToBottomOnInput) == false)
+        #expect(KiteTerminalOptions(store: store).scrollsToBottomOnInput == false)
+        #expect(!store.hasValue(for: AppSettings.terminalEngine))
+        #expect(!store.hasValue(for: AppSettings.terminalOptionAsMeta))
+        #expect(!store.hasValue(for: AppSettings.terminalScrollbackLines))
     }
 
     @Test func startsFromTheStoredValues() {

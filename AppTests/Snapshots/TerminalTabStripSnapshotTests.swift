@@ -4,9 +4,9 @@ import CoreKit
 import SwiftUI
 import Testing
 
-/// Opt-in step 11 evidence (`KITE_SNAPSHOT_DIR`, file `p-tabs-*.png`), light and dark: the terminal tab strip at the
-/// default window width with a branch accessory ("main", "↑2 ↓1") for 1 tab, 3 tabs and 12 tabs (overflowing). The
-/// New Tab "+" trails the last tab while the tabs fit, and is pinned before the branch accessory once they scroll.
+/// Opt-in evidence (`KITE_SNAPSHOT_DIR`, file `p-tabs-*.png`), light and dark: the terminal header's pills at the
+/// default window width for 1 tab, 3 tabs and 12 tabs (overflowing). The New Tab "+" trails the last pill while the
+/// pills fit, and is pinned at the header's trailing edge once they scroll.
 /// Fake sessions only (no shell is started).
 @MainActor
 struct TerminalTabStripSnapshotTests {
@@ -14,17 +14,8 @@ struct TerminalTabStripSnapshotTests {
     private static let rowGap: CGFloat = 12
     private static let size = NSSize(
         width: Layout.windowDefaultWidth,
-        height: CGFloat(tabCounts.count) * (Layout.terminalTabBarHeight + rowGap) + rowGap
+        height: CGFloat(tabCounts.count) * (Layout.terminalHeaderHeight + rowGap) + rowGap
     )
-
-    private static var branch: BranchAccessory? {
-        BranchAccessory(state: .ready(GitStatusPresentation(
-            status: GitStatusFactory.status(
-                aheadBehind: GitAheadBehind(ahead: 2, behind: 1),
-                root: SnapshotProject.root
-            )
-        )))
-    }
 
     private func makeStrip(tabs count: Int) async -> TerminalTabsViewModel {
         let fixture = TerminalTestFixture()
@@ -48,7 +39,7 @@ struct TerminalTabStripSnapshotTests {
             #expect(strips.map(\.tabs.count) == Self.tabCounts)
             let content = VStack(spacing: Self.rowGap) {
                 ForEach(Array(strips.enumerated()), id: \.offset) { _, strip in
-                    TerminalTabBarView(viewModel: strip, branch: Self.branch)
+                    TerminalTabBarView(viewModel: strip)
                 }
             }
             .padding(.vertical, Self.rowGap)

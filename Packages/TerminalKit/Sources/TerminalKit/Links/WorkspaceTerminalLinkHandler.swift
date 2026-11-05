@@ -7,8 +7,9 @@ import os
 /// Only failures are logged, without the URL or the path.
 @MainActor
 final class WorkspaceTerminalLinkHandler: TerminalLinkHandling {
-    /// Opens a project file in Kite's editor (App hook). Nil: the file is revealed in Finder.
-    var onOpenFileInEditor: (@MainActor (URL) -> Void)?
+    /// Opens a project file in Kite's editor, at the link's line if it names one (App hook, set per session by
+    /// `KiteTerminalSession`). Nil: the file is revealed in Finder.
+    var onOpenFileInEditor: (@MainActor (URL, TerminalFileLine?) -> Void)?
     private let workspace: any TerminalWorkspace
     private let logger: Logger
     private static let webSchemes: Set<String> = ["http", "https"]
@@ -16,7 +17,7 @@ final class WorkspaceTerminalLinkHandler: TerminalLinkHandling {
     init(
         workspace: any TerminalWorkspace = NSWorkspace.shared,
         logger: Logger,
-        onOpenFileInEditor: (@MainActor (URL) -> Void)? = nil
+        onOpenFileInEditor: (@MainActor (URL, TerminalFileLine?) -> Void)? = nil
     ) {
         self.workspace = workspace
         self.logger = logger
@@ -35,12 +36,12 @@ final class WorkspaceTerminalLinkHandler: TerminalLinkHandling {
         }
     }
 
-    func openInEditor(_ fileURL: URL) {
+    func openInEditor(_ fileURL: URL, line: TerminalFileLine?) {
         guard let onOpenFileInEditor else {
             revealInFinder(fileURL)
             return
         }
-        onOpenFileInEditor(fileURL)
+        onOpenFileInEditor(fileURL, line)
     }
 
     func revealInFinder(_ fileURL: URL) {

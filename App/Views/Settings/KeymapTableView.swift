@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The read-only shortcut table of Settings > Keymap: a header (Action, Shortcut), then one row per action in a
-/// scrolling list of fixed height, on the theme's card background.
+/// scrolling list of fixed height. It sits inside a `SettingsGroup`, whose card box draws its background and edge.
 struct KeymapTableView: View {
     let rows: [KeymapRow]
     @Environment(\.palette) private var palette
@@ -9,12 +9,12 @@ struct KeymapTableView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            palette.separator.frame(height: Layout.hairlineWidth)
+            SettingsRowDivider()
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(rows) { row in
                         KeymapRowView(row: row)
-                        palette.separator.frame(height: Layout.hairlineWidth)
+                        SettingsRowDivider()
                     }
                 }
             }
@@ -22,17 +22,12 @@ struct KeymapTableView: View {
             .overlay {
                 if rows.isEmpty {
                     Text("settings.keymap.noMatches", tableName: "Settings")
-                        .font(Typography.callout)
+                        .font(Typography.settingsHint)
                         .foregroundStyle(palette.secondaryLabel)
                 }
             }
         }
-        .background(palette.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: Layout.insetCornerRadius))
-        .overlay {
-            RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
-                .strokeBorder(palette.separator, lineWidth: Layout.hairlineWidth)
-        }
+        .clipShape(RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous))
     }
 
     private var header: some View {
@@ -41,9 +36,9 @@ struct KeymapTableView: View {
             Spacer()
             Text("settings.keymap.column.shortcut", tableName: "Settings")
         }
-        .font(Typography.callout.weight(.semibold))
+        .font(Typography.settingsGroupTitle)
         .foregroundStyle(palette.secondaryLabel)
-        .padding(.horizontal, Layout.spacingLarge)
+        .padding(.horizontal, Layout.settingsRowHorizontalPadding)
         .padding(.vertical, Layout.spacingXSmall)
     }
 }

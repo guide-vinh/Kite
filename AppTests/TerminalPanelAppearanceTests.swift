@@ -17,7 +17,7 @@ struct TerminalPanelAppearanceTests {
         let viewModel = await fixture.makeActivatedViewModel()
         viewModel.newTab()
         let window = HostingWindowFactory.makeWindow(
-            with: TerminalPanelView(viewModel: viewModel, branch: nil), size: Self.size, appearance: .aqua
+            with: TerminalPanelView(viewModel: viewModel), size: Self.size, appearance: .aqua
         )
         defer { window.close() }
         let sessions = fixture.sessionProvider.sessions

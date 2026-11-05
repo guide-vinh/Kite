@@ -8,7 +8,7 @@ struct ProjectRailPlateShape: Shape {
     var bumps: [CGRect] = []
 
     func path(in rect: CGRect) -> Path {
-        let plate = RoundedRectangle(cornerRadius: Layout.projectRailPlateRadius, style: .continuous).path(in: rect)
+        let plate = RoundedRectangle(cornerRadius: Layout.Radius.popover, style: .continuous).path(in: rect)
         guard !bumps.isEmpty else {
             return plate
         }

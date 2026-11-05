@@ -2,7 +2,8 @@ import AppKit
 import SwiftUI
 
 /// File > Save (⌘S) and the Edit menu's find items (Find…, Replace…, Find Next, Find Previous, Use Selection for
-/// Find; keys from the current keymap) for the key project window's active editor tab.
+/// Find; keys from the current keymap) for the key project window's active editor tab, and the find items also for its
+/// focused Kite terminal.
 ///
 /// Placement: `TerminalCommands` already replaces the system `.saveItem` group with the single routed ⌘W Close item,
 /// so a second `CommandGroup(replacing: .saveItem)` would compete for that slot. A group placed `after: .saveItem`
@@ -11,9 +12,12 @@ import SwiftUI
 /// New Terminal Tab, Save, Move to Trash (`FileCommands`), then Close. The item is disabled when the key window has
 /// no document with unsaved changes, or it is read-only or deleted on disk (`EditorViewModel.canSave`). A failed
 /// save shows in that window's banner. The find items send their text-finder action to the first responder
-/// (`TextFinderCommand`); they are disabled while the key window has no open document. Replace… shows the find bar in
-/// replace mode and is enabled only while the editor has keyboard focus and its document is writable
-/// (`EditorLineCommandRouter.canEdit`).
+/// (`TextFinderCommand`). `FindMenuRouter` decides when they are enabled: while the key window has an open document
+/// (as before), or while its terminal has keyboard focus and the responder chain has a text-finder target (for Find…
+/// one that validates it; Find Next, Find Previous and Use Selection for Find need only the target, and with the
+/// terminal focused every item validates again when it fires and does nothing if that fails). Replace… shows the find
+/// bar in replace mode and is enabled only while the editor has keyboard focus and its document is writable
+/// (`EditorLineCommandRouter.canEdit`); it never applies to the terminal.
 struct EditorCommands: Commands {
     /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
     /// rebuilds the items' key equivalents).
@@ -62,12 +66,21 @@ struct EditorCommands: Commands {
         _ action: NSTextFinder.Action,
         shortcut: ShortcutAction
     ) -> some View {
-        Button {
-            TextFinderCommand.perform(action, in: NSApp.keyWindow)
+        let terminalFocused = workspace?.terminal.isTerminalFocused ?? false
+        let isEnabled = FindMenuRouter.isEnabled(
+            action,
+            hasEditorDocument: workspace?.editorTabs.activeEditor?.document != nil,
+            terminalFocused: terminalFocused,
+            window: NSApp.keyWindow
+        )
+        return Button {
+            FindMenuRouter.perform(
+                action, terminalFocused: workspace?.terminal.isTerminalFocused ?? false, window: NSApp.keyWindow
+            )
         } label: {
             Text(title, tableName: "Editor")
         }
         .keyboardShortcut(keymap.shortcut(for: shortcut))
-        .disabled(workspace?.editorTabs.activeEditor?.document == nil)
+        .disabled(!isEnabled)
     }
 }

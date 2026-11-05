@@ -1,24 +1,32 @@
 import SwiftUI
 
-/// The Find in Files popup's title row: "Find in Files" on the left; on the right the search's state — "Searching…",
-/// "Showing first N results" (SunText, as in the sidebar) or "Matches: n · Files: m".
+/// The Find in Files popup's filter line (Floating Glass spec §2 "Popups"), under the query row: the
+/// `line.3.horizontal.decrease` glyph, the include / exclude globs behind their disclosure (`FindFiltersView`), and on
+/// the right the search's state — "Searching…", "Showing first N results" (SunText, as in the sidebar) or
+/// "Matches: n · Files: m". The card's "Find in Files" title is its accessibility label.
 struct FindPopupHeader: View {
     let viewModel: FindInFilesViewModel
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: Layout.spacingMedium) {
-            Text("findPopup.title", tableName: "Search")
-                .font(Typography.headline)
-                .foregroundStyle(palette.label)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: Layout.spacingMedium)
-            status
-                .font(Typography.callout)
-                .lineLimit(1)
+        VStack(spacing: 0) {
+            HStack(spacing: Layout.spacingMedium) {
+                Image(systemName: SymbolName.findFilterLine)
+                    .font(Typography.callout)
+                    .foregroundStyle(palette.secondaryLabel)
+                    .accessibilityHidden(true)
+                FindFiltersView(viewModel: viewModel, fieldsInRow: true)
+                Spacer(minLength: Layout.spacingMedium)
+                status
+                    .font(Typography.callout)
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, Layout.spacingXLarge)
+            .frame(minHeight: Layout.findPopupTitleRowHeight)
+            Rectangle()
+                .fill(palette.separator)
+                .frame(height: Layout.hairlineWidth)
         }
-        .padding(.horizontal, Layout.spacingXLarge)
-        .frame(height: Layout.findPopupTitleRowHeight)
     }
 
     @ViewBuilder private var status: some View {

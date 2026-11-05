@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// One Find in Files option (Match Case, Match Whole Word, Use Regular Expression): an SF Symbol button that shows its
-/// state with the accent fill (white glyph) when on. The title is the VoiceOver label and, without `help`, the tooltip;
-/// VoiceOver reads it as a toggle.
+/// state with the `AccentSoft` plate and an `AccentText` glyph when on (Floating Glass spec §9 "Icon button on"). The
+/// title is the VoiceOver label and, without `help`, the tooltip; VoiceOver reads it as a toggle.
 struct FindOptionToggle: View {
     @Binding var isOn: Bool
     let symbol: String
@@ -17,11 +17,11 @@ struct FindOptionToggle: View {
         } label: {
             Image(systemName: symbol)
                 .font(Typography.callout)
-                .foregroundStyle(isOn ? palette.onSelection : palette.secondaryLabel)
+                .foregroundStyle(isOn ? palette.accentText : palette.secondaryLabel)
                 .frame(width: Layout.findOptionToggleSize, height: Layout.findOptionToggleSize)
                 .background {
                     RoundedRectangle(cornerRadius: Layout.statusBadgeCornerRadius)
-                        .fill(isOn ? palette.selectionFill : palette.clear)
+                        .fill(isOn ? palette.accentSoft : palette.clear)
                 }
                 .contentShape(Rectangle())
         }

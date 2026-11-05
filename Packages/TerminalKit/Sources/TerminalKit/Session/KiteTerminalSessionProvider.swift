@@ -1,22 +1,45 @@
+import AppKit
 import CoreKit
 import Foundation
 
 /// Creates `KiteTerminalSession`s (Kite's own terminal, ADR 0031 D11). `options` is read for every new session, so a
-/// Settings change applies to the next tab; running sessions keep theirs.
+/// Settings change applies to the next tab; running sessions keep theirs. Each session gets its configuration's
+/// `projectRoot` and `openFileInEditor` for ⌘-clicked project files (brief T12w B2).
 @MainActor
 public struct KiteTerminalSessionProvider: TerminalSessionProvider {
     private let loggerFactory: LoggerFactory
     private let foregroundInspector: any ForegroundProcessInspecting
     private let options: @MainActor () -> KiteTerminalOptions
+    private let openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?
+    private let linkWorkspace: any TerminalWorkspace
 
+    /// - Parameter openFileInEditor: opens a ⌘-clicked `file://` link inside a session's project root in the App's
+    ///   editor; `nil` (default): such files are revealed in Finder.
     public init(
         loggerFactory: LoggerFactory,
         foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector(),
-        options: @escaping @MainActor () -> KiteTerminalOptions = { .default }
+        options: @escaping @MainActor () -> KiteTerminalOptions = { .default },
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil
+    ) {
+        self.init(
+            loggerFactory: loggerFactory, foregroundInspector: foregroundInspector, options: options,
+            openFileInEditor: openFileInEditor, linkWorkspace: NSWorkspace.shared
+        )
+    }
+
+    /// - Parameter linkWorkspace: where web links open and files are revealed (a seam: tests pass a fake).
+    init(
+        loggerFactory: LoggerFactory,
+        foregroundInspector: any ForegroundProcessInspecting,
+        options: @escaping @MainActor () -> KiteTerminalOptions,
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?,
+        linkWorkspace: any TerminalWorkspace
     ) {
         self.loggerFactory = loggerFactory
         self.foregroundInspector = foregroundInspector
         self.options = options
+        self.openFileInEditor = openFileInEditor
+        self.linkWorkspace = linkWorkspace
     }
 
     public func makeSession(configuration: TerminalConfiguration) -> any TerminalSession {
@@ -25,7 +48,10 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
             options: options(),
             logger: loggerFactory.logger(for: .terminalKit),
             locale: .current,
-            foregroundInspector: foregroundInspector
+            foregroundInspector: foregroundInspector,
+            seams: KiteTerminalSeams(),
+            openFileInEditor: openFileInEditor,
+            linkWorkspace: linkWorkspace
         )
     }
 }

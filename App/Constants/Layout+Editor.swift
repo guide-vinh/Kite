@@ -16,16 +16,12 @@ extension Layout {
 
     // MARK: Editor tab strip (styled like the terminal strip)
 
-    // The strip shares the terminal strip's tokens below; only its height differs: it is the main column's top row,
-    // as high as the window's traffic-light row (`TitlebarGeometry.rowHeight`, `Layout.titlebarRowHeight` until the
-    // window reports its own), not `terminalTabBarHeight`.
+    // The band's chip metrics are in `Layout+Chips.swift` (Floating Glass spec §2 "Tabs").
 
-    /// Narrowest an editor tab may become; with more tabs than fit, the strip scrolls.
-    static let editorTabMinWidth: CGFloat = terminalTabMinWidth
-    /// Widest an editor tab may become (tabs are natural-width and left-aligned up to this).
-    static let editorTabMaxWidth: CGFloat = terminalTabMaxWidth
-    /// Horizontal padding inside an editor tab.
-    static let editorTabHorizontalPadding: CGFloat = terminalTabHorizontalPadding
+    /// Narrowest an editor tab chip may become; with more tabs than fit, the band scrolls.
+    static let editorTabMinWidth: CGFloat = 100
+    /// Widest an editor tab chip may become (chips are content-sized and left-aligned up to this).
+    static let editorTabMaxWidth: CGFloat = 220
     /// The square that holds a tab's close button or its unsaved-changes dot (the title does not move between them).
     static let editorTabTrailingControlSize: CGFloat = 14
     /// The editor strip has no New Tab button: no width is kept for one (`TerminalTabStripLayout`).

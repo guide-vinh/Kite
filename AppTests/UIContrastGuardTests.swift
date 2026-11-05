@@ -36,7 +36,7 @@ struct UIContrastGuardTests {
     @Test func pairListCoversTheSearchUI() {
         let names = Set(UIContrastPairs.all.map(\.name))
         let searchNames = SearchContrastPairs.all.map(\.name)
-        #expect(searchNames.count == 11)
+        #expect(searchNames.count == 15) // + the popup card parts (piece E3)
         #expect(searchNames.allSatisfy(names.contains))
     }
 

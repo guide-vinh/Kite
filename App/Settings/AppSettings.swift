@@ -66,6 +66,12 @@ enum AppSettings {
     static let appTheme = SettingsKey<ThemeID>(name: "appearance.theme", defaultValue: .kiteSky)
     /// Light, dark or the system appearance, app-wide.
     static let appearance = SettingsKey<AppearancePreference>(name: "appearance.mode", defaultValue: .system)
+    /// Whether the window's shell is glass (on, the default) or the flat theme colours (off; Settings > Appearance >
+    /// Transparency, Floating Glass spec §15 Q2). The system's Reduce Transparency forces flat whatever this says.
+    static let usesTransparency = SettingsKey<Bool>(name: "appearance.usesTransparency", defaultValue: true)
+    /// Whether the editor shows the active file's path bar (breadcrumb) under its tab band (Settings > Appearance >
+    /// Show path bar; Floating Glass spec §2).
+    static let showsPathBar = SettingsKey<Bool>(name: "editor.showsPathBar", defaultValue: true)
     /// The terminal palette: the app theme's own, or a specific theme's.
     static let terminalTheme = SettingsKey<TerminalThemeChoice>(name: "terminal.theme", defaultValue: .matchAppTheme)
     /// The keymap preset every menu and key handler reads (Settings → Keymap). The only place that names the default
@@ -81,6 +87,12 @@ enum AppSettings {
     static let terminalScrollbackLines = SettingsKey<Int>(
         name: "terminal.scrollbackLines",
         defaultValue: KiteTerminalOptions.default.scrollbackLines
+    )
+    /// Whether typing in a Kite terminal scrolls it back to the bottom while scrolled up (on by default). Read for each
+    /// new tab. Kite terminal only.
+    static let terminalScrollToBottomOnInput = SettingsKey<Bool>(
+        name: "terminal.scrollToBottomOnInput",
+        defaultValue: true
     )
     /// Whether the project rail is expanded (212 pt, names and status) instead of collapsed (52 pt avatars). App-wide:
     /// every project window follows it. Default collapsed (user decision 2026-11-03).

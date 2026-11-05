@@ -6,15 +6,15 @@ import Testing
 
 /// Expanding / collapsing the rail in a live (hosted) project window (brief 28b fix rounds 1 and 2).
 ///
-/// F3: the sidebar keeps its stored width beside the rail in both modes (`SplitViewDividerPositioner` moves the
-/// split view's divider after each toggle), the stored width is unchanged, and a divider move afterwards is stored.
+/// F3: the rail is its own shell column before the split view (`ProjectRailSidebar`), so the split view's sidebar
+/// column keeps its stored width in both modes, the stored width is unchanged, and a divider move afterwards is stored.
 /// F1: expanding in a window at the minimum size widens the window to the expanded minimum, and the rail, the sidebar
 /// and the main area all keep their minimums.
 @MainActor
 struct ProjectRailToggleLayoutTests {
     private static let tolerance: CGFloat = 1
 
-    /// The window's vertical split view (rail column + sidebar | main area).
+    /// The window's vertical split view (sidebar | main area; the rail column is before it).
     private func columnSplit(in window: NSWindow) -> NSSplitView? {
         window.layoutIfNeeded()
         var pending = window.contentView.map { [$0] } ?? []
@@ -28,7 +28,7 @@ struct ProjectRailToggleLayoutTests {
         return nil
     }
 
-    /// The width of the window's leading split view column (rail column + sidebar).
+    /// The width of the window's leading split view column (the sidebar alone).
     private func sidebarColumnWidth(in window: NSWindow) -> CGFloat? {
         columnSplit(in: window)?.arrangedSubviews.first?.frame.width
     }
@@ -49,13 +49,13 @@ struct ProjectRailToggleLayoutTests {
         let content = ProjectWindowContent(viewModel: workspace).environment(\.projectRail, rail.rail)
         let window = SnapshotRenderer.window(with: content, appearance: .aqua)
         let sidebar = CGFloat(Layout.sidebarDefaultWidth)
-        let collapsedColumn = sidebar + CGFloat(rail.rail.columnWidth)
+        let collapsedColumn = sidebar
         #expect(
             await waitForColumn(collapsedColumn, in: window),
             "collapsed: \(String(describing: sidebarColumnWidth(in: window)))"
         )
         rail.rail.setExpanded(true)
-        let expandedColumn = sidebar + CGFloat(rail.rail.columnWidth)
+        let expandedColumn = sidebar
         #expect(
             await waitForColumn(expandedColumn, in: window),
             "expanded: \(String(describing: sidebarColumnWidth(in: window)))"
@@ -71,7 +71,7 @@ struct ProjectRailToggleLayoutTests {
         await workspace.layout.flushPendingSave()
         #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
         #expect(project.fixture.store.value(for: AppSettings.sidebarWidth) == Layout.sidebarDefaultWidth)
-        #expect(await dividerMovesAreStored(in: window, workspace: workspace, railColumn: rail.rail.columnWidth))
+        #expect(await dividerMovesAreStored(in: window, workspace: workspace))
         rail.stop()
         await project.close()
         window.close()
@@ -80,7 +80,7 @@ struct ProjectRailToggleLayoutTests {
     /// Moves the sidebar divider as a drag does and waits for the new sidebar width to be stored: reports are not
     /// left suppressed after a leading width change.
     private func dividerMovesAreStored(
-        in window: NSWindow, workspace: WorkspaceViewModel, railColumn: Double
+        in window: NSWindow, workspace: WorkspaceViewModel
     ) async -> Bool {
         guard let split = columnSplit(in: window), let column = split.arrangedSubviews.first?.frame.width else {
             return false
@@ -88,7 +88,7 @@ struct ProjectRailToggleLayoutTests {
         let target = column + Self.dividerMove
         split.setPosition(target, ofDividerAt: 0)
         return await Poll.until {
-            abs(workspace.layout.sidebarWidth - (Double(target) - railColumn)) <= Double(Self.tolerance)
+            abs(workspace.layout.sidebarWidth - Double(target)) <= Double(Self.tolerance)
         }
     }
 
@@ -117,17 +117,17 @@ struct ProjectRailToggleLayoutTests {
         return nil
     }
 
-    /// Nothing is cut: the sidebar beside `railColumn` keeps its minimum, and the main area (in window coordinates)
-    /// starts after the sidebar column, ends inside the window and keeps its minimum. (The split view's detail wrapper
-    /// spans the whole window under the sidebar column, so its frame says nothing.)
+    /// Nothing is cut: the sidebar after `railColumn` keeps its minimum, and the main area (in window coordinates)
+    /// starts after the rail and sidebar columns, ends inside the window and keeps its minimum. (The split view's
+    /// detail wrapper spans the whole window under the sidebar column, so its frame says nothing.)
     private func splitFits(in window: NSWindow, railColumn: CGFloat) -> Bool {
         window.layoutIfNeeded()
         guard let column = sidebarColumnWidth(in: window), let main = mainSplit(in: window) else {
             return false
         }
         let frame = main.convert(main.bounds, to: nil)
-        return column - railColumn >= CGFloat(Layout.sidebarMinWidth) - Self.tolerance
-            && frame.minX >= column - Self.tolerance
+        return column >= CGFloat(Layout.sidebarMinWidth) - Self.tolerance
+            && frame.minX >= railColumn + column - Self.tolerance
             && frame.maxX <= window.contentLayoutRect.width + Self.tolerance
             && frame.width >= CGFloat(Layout.mainAreaMinWidth) - Self.tolerance
     }
@@ -147,14 +147,14 @@ struct ProjectRailToggleLayoutTests {
         main \(String(describing: mainSplit(in: window).map { $0.convert($0.bounds, to: nil) }))
         """)
         // The sidebar keeps its stored width beside the rail once the window has widened.
-        let expandedColumn = CGFloat(Layout.sidebarDefaultWidth + rail.rail.columnWidth)
+        let expandedColumn = CGFloat(Layout.sidebarDefaultWidth)
         #expect(
             await waitForColumn(expandedColumn, in: window),
             "expanded: \(String(describing: sidebarColumnWidth(in: window)))"
         )
         await workspace.layout.flushPendingSave()
         #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
-        #expect(await dividerMovesAreStored(in: window, workspace: workspace, railColumn: rail.rail.columnWidth))
+        #expect(await dividerMovesAreStored(in: window, workspace: workspace))
         rail.rail.setExpanded(false)
         #expect(await Poll.until { window.contentMinSize.width <= Layout.windowMinWidth + Self.tolerance })
         rail.stop()

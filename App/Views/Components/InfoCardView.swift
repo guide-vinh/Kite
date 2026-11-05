@@ -24,6 +24,6 @@ struct InfoCardView: View {
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Layout.cardCornerRadius)
+        RoundedRectangle(cornerRadius: Layout.Radius.panel)
     }
 }

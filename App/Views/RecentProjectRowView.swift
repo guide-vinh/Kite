@@ -1,13 +1,11 @@
 import SwiftUI
 
-/// One 52 pt recent project: the real 32 pt folder icon, the name (headline) and the path (SF Mono, secondary).
-/// A missing folder is not a button: its icon and name are dimmed, the icon carries a warning badge, and
-/// "Folder not found" (SunText, full strength) replaces the path line. The highlighted row (decided by
-/// `RecentRowHighlight`) shows a trailing secondary chevron, hidden from accessibility.
+/// One 48 pt recent project (Floating Glass spec §2): the project's rail avatar (28 pt, radius 7, initials 12), the
+/// name (13 semibold) and the path (11, `SecondaryLabel`, middle-truncated). A missing folder is not a button: its
+/// avatar and name are dimmed, the avatar carries a warning badge, and "Folder not found" (`SunText`, full strength)
+/// replaces the path line.
 struct RecentProjectRowView: View {
     let item: RecentProjectItem
-    let icons: FileIconStore
-    let isHighlighted: Bool
     let onOpen: () -> Void
     @Environment(\.palette) private var palette
 
@@ -27,25 +25,19 @@ struct RecentProjectRowView: View {
     }
 
     private var content: some View {
-        HStack(spacing: Layout.spacingMedium) {
-            icon
-            VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
+        HStack(spacing: Layout.recentRowAvatarGap) {
+            avatar
+            VStack(alignment: .leading, spacing: Layout.recentRowLineGap) {
                 Text(verbatim: item.name)
-                    .font(Typography.headline)
+                    .font(Typography.recentName)
                     .foregroundStyle(palette.label)
                     .lineLimit(1)
                     .opacity(item.isAvailable ? Layout.fullOpacity : Layout.missingProjectOpacity)
                 detail
             }
-            Spacer(minLength: Layout.spacingMedium)
-            if isHighlighted {
-                Image(systemName: SymbolName.recentRowChevron)
-                    .font(Typography.recentChevron)
-                    .foregroundStyle(palette.secondaryLabel)
-                    .padding(.trailing, Layout.spacingMedium)
-                    .accessibilityHidden(true)
-            }
+            Spacer(minLength: 0)
         }
+        .padding(.horizontal, Layout.recentRowPadding)
         .frame(maxWidth: .infinity, minHeight: Layout.recentRowHeight, alignment: .leading)
         .contentShape(Rectangle())
     }
@@ -53,29 +45,35 @@ struct RecentProjectRowView: View {
     @ViewBuilder private var detail: some View {
         if item.isAvailable {
             Text(verbatim: item.displayPath)
-                .font(Typography.monoSmall)
+                .font(Typography.recentPath)
                 .foregroundStyle(palette.secondaryLabel)
                 .lineLimit(1)
                 .truncationMode(.middle)
         } else {
             Text("recents.missing")
-                .font(Typography.callout)
+                .font(Typography.recentPath)
                 .foregroundStyle(palette.sunText)
                 .lineLimit(1)
         }
     }
 
-    private var icon: some View {
-        FileIconView(source: .icon(.folder), size: Layout.recentIconSize, store: icons)
-            .opacity(item.isAvailable ? Layout.fullOpacity : Layout.missingProjectOpacity)
-            .overlay(alignment: .bottomTrailing) {
-                if !item.isAvailable {
-                    missingBadge
-                }
+    private var avatar: some View {
+        ProjectRailAvatarView(
+            initials: item.initials,
+            avatar: item.avatar,
+            size: Layout.recentAvatarSize,
+            cornerRadius: Layout.Radius.smallAvatar,
+            initialsFont: Typography.recentInitials
+        )
+        .opacity(item.isAvailable ? Layout.fullOpacity : Layout.missingProjectOpacity)
+        .overlay(alignment: .bottomTrailing) {
+            if !item.isAvailable {
+                missingBadge
             }
+        }
     }
 
-    /// The warning badge on a missing folder's icon (SunText glyph on a content-coloured disc).
+    /// The warning badge on a missing folder's avatar (`SunText` glyph on a content-coloured disc).
     private var missingBadge: some View {
         Image(systemName: SymbolName.missingMarker)
             .font(Typography.missingBadge)

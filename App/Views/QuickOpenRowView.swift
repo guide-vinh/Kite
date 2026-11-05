@@ -11,22 +11,24 @@ struct QuickOpenRowView: View {
 
     var body: some View {
         HStack(spacing: Layout.rowInnerSpacing) {
-            FileIconView(
-                source: .icon(row.isDirectory ? .folder : FileIconSource.fileType(ofName: row.name)),
-                size: Layout.mediumIconSize,
-                store: icons,
-                isOnSelection: isSelected
-            )
+            PopupIconPlate(isSelected: isSelected) {
+                FileIconView(
+                    source: .icon(row.isDirectory ? .folder : FileIconSource.fileType(ofName: row.name)),
+                    size: Layout.mediumIconSize,
+                    store: icons,
+                    isOnSelection: isSelected
+                )
+            }
             nameText
             if !row.folder.isEmpty {
                 folderText
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, Layout.spacingLarge)
+        .padding(.horizontal, Layout.popupRowContentInset)
         .frame(height: Layout.quickOpenRowHeight)
         .background {
-            selectionBackground
+            PopupSelectionPlate(isSelected: isSelected)
         }
         .contentShape(Rectangle())
         .help(Text(verbatim: row.relativePath))
@@ -39,9 +41,9 @@ struct QuickOpenRowView: View {
         Text(HighlightedText.attributed(
             row.name,
             utf16Ranges: row.nameHighlights,
-            highlight: highlight(Typography.body)
+            highlight: highlight(Typography.popupRowTitle)
         ))
-        .font(Typography.body)
+        .font(Typography.popupRowTitle)
         .foregroundStyle(isSelected ? palette.onSelection : palette.label)
         .lineLimit(1)
         .truncationMode(.tail)
@@ -50,20 +52,12 @@ struct QuickOpenRowView: View {
 
     private var folderText: some View {
         Text(HighlightedText.attributed(
-            row.folder, utf16Ranges: row.folderHighlights, highlight: highlight(Typography.callout)
+            row.folder, utf16Ranges: row.folderHighlights, highlight: highlight(Typography.popupRowDetail)
         ))
-        .font(Typography.callout)
+        .font(Typography.popupRowDetail)
         .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
         .lineLimit(1)
         .truncationMode(.head)
-    }
-
-    @ViewBuilder private var selectionBackground: some View {
-        if isSelected {
-            RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
-                .fill(palette.selectionFill)
-                .padding(.horizontal, Layout.spacingXSmall)
-        }
     }
 
     private func highlight(_ font: Font) -> AttributeContainer {

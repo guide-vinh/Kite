@@ -19,9 +19,10 @@ struct MotionProjectRailTests {
         #expect(Motion.railReorder(reduceMotion: true) == nil)
     }
 
-    /// Brief 28b: expand / collapse over 200 ms; tiles slide into a new order over 180 ms (spec §2).
+    /// Floating Glass spec §8 (piece D): expand / collapse is a spring (response 0.3, damping 0.9); tiles slide into a
+    /// new order over 180 ms (rail spec §2).
     @Test func railExpandAndReorderDurations() {
-        #expect(Motion.railExpand(reduceMotion: false) == .easeInOut(duration: 0.2))
+        #expect(Motion.railExpand(reduceMotion: false) == .spring(response: 0.3, dampingFraction: 0.9))
         #expect(Motion.railReorder(reduceMotion: false) == .easeOut(duration: 0.18))
     }
 }

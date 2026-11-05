@@ -38,19 +38,13 @@ struct TerminalPolishSnapshotTests {
     }
 
     private func capturePanel(_ name: String, text: String, in directory: URL) async throws {
-        let branch = BranchAccessory(state: .ready(GitStatusPresentation(
-            status: GitStatusFactory.status(
-                aheadBehind: GitAheadBehind(ahead: 2, behind: 1),
-                root: SnapshotProject.root
-            )
-        )))
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let output = SampleTerminalOutput()
             let fixture = TerminalTestFixture()
             fixture.sessionProvider.queued = output.sessions(titles: Self.tabTitles)
             await fixture.loader.load()
             let terminal = fixture.makeViewModel()
-            let panel = TerminalPanelView(viewModel: terminal, branch: branch)
+            let panel = TerminalPanelView(viewModel: terminal)
             let window = SnapshotRenderer.window(with: panel, appearance: appearance, size: Self.panelSize)
             await SnapshotSessions.openTabs(Self.tabTitles.count, in: terminal)
             try await Task.sleep(for: SnapshotRenderer.settleTime)

@@ -22,7 +22,6 @@ struct ProjectRestoreTests {
             validator: validator,
             appName: "KiteTest",
             logger: Logger(subsystem: "kite.tests", category: "ProjectRestoreTests"),
-            icons: FileIconStore(provider: FakeFileIconProvider()),
             restoresOpenProjects: restoresOpenProjects
         )
     }

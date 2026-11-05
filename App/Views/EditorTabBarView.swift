@@ -1,24 +1,25 @@
 import SwiftUI
 
-/// The editor tab strip: the main column's top row, level with the traffic lights and the sidebar's title row (its
-/// `height` is the window's `titlebarGeometry.rowHeight`). Styled like the terminal strip (`TabStripBackground`, the
-/// bottom hairline inside the row, separators between tabs, the active tab's accent line) but without a New Tab
-/// button. Tabs are natural-width up to a maximum and shrink equally when space runs out; at their minimum width the
-/// strip scrolls (`TerminalTabStripLayout` with no "+" width), and the active tab is scrolled into view when it
-/// changes. The Info button (Get Info popover) sits at the trailing end while the active tab shows a text file.
+/// The editor panel's tab band (Floating Glass spec §2, handoff 4): 40 pt of `TabStripBackground` at the top of the
+/// editor panel with a `Separator` hairline at its bottom, holding the tabs as chips (`EditorTabButton`, 28 pt, the
+/// first at x 8, 2 pt apart). Chips are content-sized between `Layout.editorTabMinWidth` and `editorTabMaxWidth`; they
+/// shrink equally when space runs out and, at their minimum width, the band scrolls (`TerminalTabStripLayout` with no
+/// "+" width); the active chip is scrolled into view when it changes. The selected chip's raised plate moves to the new
+/// tab over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. The Info button (Get Info popover)
+/// sits at the trailing end while the active tab shows a text file.
 ///
-/// Empty strip space acts as the title bar: while the tabs do not overflow, the scroll view is only as wide as its
-/// tabs and a `WindowDragStrip` fills the rest of the row up to the Info button; dragging it moves the window and a
-/// double-click runs the system's title-bar double-click action (zoom by default). Tabs keep their own clicks.
+/// Empty band space acts as the title bar: while the tabs do not overflow, the scroll view is only as wide as its
+/// chips and a `WindowDragStrip` fills the rest of the band up to the Info button; dragging it moves the window and a
+/// double-click runs the system's title-bar double-click action (zoom by default). Chips keep their own clicks.
 struct EditorTabBarView: View {
     let viewModel: WorkspaceViewModel
-    /// The strip's height: the window's traffic-light row.
+    /// The band's height (`Layout.editorTabBandHeight`).
     let height: CGFloat
     /// Window-drag space before the first tab: the traffic lights' width while the sidebar column is hidden (the
     /// strip then starts at the window's leading edge), otherwise 0.
     var leadingInset: CGFloat = 0
 
-    @Namespace private var indicatorNamespace
+    @Namespace private var chipNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
 
@@ -34,20 +35,20 @@ struct EditorTabBarView: View {
             }
             GeometryReader { proxy in
                 HStack(spacing: 0) {
-                    scroller(available: proxy.size.width)
+                    scroller(available: proxy.size.width - Layout.editorTabBandLeadingInset)
                         .layoutPriority(1) // Overflowing tabs take the whole width.
                     WindowDragStrip() // The empty space right of the tabs (none while they overflow).
                 }
+                .padding(.leading, Layout.editorTabBandLeadingInset)
                 .frame(width: proxy.size.width, height: proxy.size.height)
             }
             if tabs.activeTab?.editor.document != nil {
                 EditorInfoButton(detail: viewModel.detail.content, icons: viewModel.icons)
-                    .padding(.horizontal, Layout.spacingLarge)
+                    .padding(.horizontal, Layout.editorTabBandTrailingInset)
             }
         }
         .frame(height: height)
         .background(alignment: .bottom) {
-            // The strip's bottom hairline, inside the row; the active tab's accent line covers it.
             palette.separator.frame(height: Layout.hairlineWidth)
         }
         .background(palette.tabStripBackground)
@@ -61,14 +62,15 @@ struct EditorTabBarView: View {
             count: tabs.tabs.count,
             minimumTabWidth: Layout.editorTabMinWidth,
             maximumTabWidth: Layout.editorTabMaxWidth,
-            newTabWidth: Layout.editorTabStripNewTabWidth
+            newTabWidth: Layout.editorTabStripNewTabWidth,
+            spacing: Layout.editorTabChipSpacing
         )
         return ScrollViewReader { scroller in
             ScrollView(.horizontal, showsIndicators: false) {
                 tabRow(maxWidth: layout.tabMaximumWidth)
             }
             .scrollDisabled(!layout.tabsOverflow)
-            // Without overflow the scroll view hugs its tabs, leaving the rest of the row to the drag strip.
+            // Without overflow the scroll view hugs its tabs, leaving the rest of the band to the drag strip.
             .fixedSize(horizontal: !layout.tabsOverflow, vertical: false)
             .onChange(of: tabs.activeTabID, initial: true) { _, id in
                 if let id {
@@ -79,26 +81,24 @@ struct EditorTabBarView: View {
     }
 
     private func tabRow(maxWidth: CGFloat) -> some View {
-        HStack(spacing: 0) {
-            ForEach(Array(tabs.tabs.enumerated()), id: \.element.id) { index, tab in
-                button(for: tab, showsLeadingSeparator: index > 0)
-                    .frame(minWidth: Layout.editorTabMinWidth, maxWidth: maxWidth)
-                    .fixedSize(horizontal: true, vertical: false)
+        HStack(spacing: Layout.editorTabChipSpacing) {
+            ForEach(tabs.tabs) { tab in
+                button(for: tab)
+                    .chipWidth(minimum: Layout.editorTabMinWidth, maximum: maxWidth)
                     .id(tab.id)
             }
         }
         .frame(height: height)
-        .animation(Motion.tabIndicator(reduceMotion: reduceMotion), value: tabs.activeTabID)
+        .animation(Motion.chipMove(reduceMotion: reduceMotion), value: tabs.activeTabID)
     }
 
-    private func button(for tab: EditorTab, showsLeadingSeparator: Bool) -> some View {
+    private func button(for tab: EditorTab) -> some View {
         let id = tab.id
         return EditorTabButton(
             tab: tab,
             isActive: id == tabs.activeTabID,
-            showsLeadingSeparator: showsLeadingSeparator,
             help: EditorTabLabel.help(for: tab.url, projectRoot: viewModel.project.url),
-            indicatorNamespace: indicatorNamespace,
+            chipNamespace: chipNamespace,
             menu: viewModel.editorTabMenu(for: tab)
         ) {
             Task { await tabs.selectFromStrip(id) }

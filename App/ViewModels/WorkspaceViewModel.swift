@@ -124,15 +124,10 @@ final class WorkspaceViewModel {
         errors.message ?? settingsErrors.message
     }
 
-    /// Title of the sidebar's "Changes" tab, with the number of changed files when there are any.
-    var changesTabTitle: String {
-        ChangesTabTitle.text(count: git.changedFileCount)
-    }
-
-    /// The terminal strip's branch accessory: branch and ahead/behind, detached or unborn HEAD; `nil` (hidden)
-    /// without a repository status.
-    var branchAccessory: BranchAccessory? {
-        BranchAccessory(state: git.state)
+    /// The sidebar header's branch line: branch and ahead/behind, detached or unborn HEAD, a merge or rebase in
+    /// progress, or "Not a git repository"; `nil` (an empty line) while the status is not known.
+    var branchLine: SidebarBranchLine? {
+        SidebarBranchLine(state: git.state)
     }
 
     /// Dismisses the message `errorMessage` currently shows.

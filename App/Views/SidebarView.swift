@@ -1,31 +1,30 @@
 import SwiftUI
 
-/// The sidebar on the sidebar material, from the window's top edge: the top row (traffic lights, project name,
-/// view options), then a segmented control switching between the file tree ("Files") and the git panel
-/// ("Changes (n)"): the two sidebar tool windows. Each gets its focus handle from `ToolWindowsViewModel` (its key
-/// focuses it, Esc returns to the editor). Find in Files is a popup over the window (`FindInFilesPopup`).
+/// The sidebar on the shell's glass, from the window's top edge: the header (the traffic lights' row, then the project
+/// name over the branch line, and the view options), then the navigator switching between the file tree ("Files") and
+/// the git panel ("Changes" with its count badge): the two sidebar tool windows. Each gets its focus handle from
+/// `ToolWindowsViewModel` (its key focuses it, Esc returns to the editor). Find in Files is a popup over the window
+/// (`FindInFilesPopup`).
 struct SidebarView: View {
     @Bindable var viewModel: WorkspaceViewModel
 
     var body: some View {
         VStack(spacing: 0) {
-            SidebarHeaderView(projectName: viewModel.projectName, tree: viewModel.tree)
-            SidebarTabPicker(
-                selection: $viewModel.sidebarTab,
-                filesTitle: String(localized: "sidebar.tab.files", table: "Workspace"),
-                changesTitle: viewModel.changesTabTitle
+            SidebarHeaderView(
+                projectName: viewModel.projectName, branchLine: viewModel.branchLine, tree: viewModel.tree
             )
+            SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changedFileCount)
             switch viewModel.sidebarTab {
             case .files:
                 FileTreeView(
-                    viewModel: viewModel.tree, selection: selection, icons: viewModel.icons, actions: viewModel.actions,
+                    viewModel: viewModel.tree, selection: selection, actions: viewModel.actions,
                     focus: viewModel.toolWindows.focus(for: .files)
                 ) { url in
                     viewModel.openPermanently(url)
                 }
             case .changes:
                 GitPanelView(
-                    viewModel: viewModel.git, icons: viewModel.icons, actions: viewModel.actions, selection: selection,
+                    viewModel: viewModel.git, actions: viewModel.actions, selection: selection,
                     focus: viewModel.toolWindows.focus(for: .changes)
                 ) { url in
                     viewModel.openPermanently(url)
@@ -34,10 +33,8 @@ struct SidebarView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea(edges: .top) // The top row sits in the title-bar area, level with the traffic lights.
-        .background {
-            SidebarBackground()
-                .ignoresSafeArea()
-        }
+        // No background: the window's one shell (`ShellGlassBackground`, `WorkspaceView`) shows through the sidebar's
+        // clear pane (`WorkspaceColumnsView`).
     }
 
     private var selection: Binding<URL?> {

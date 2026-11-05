@@ -13,7 +13,7 @@ extension Layout {
     static let findPopupMinHeight: CGFloat = 372
     /// Space kept between the card and each window edge when the window is too small for the minimum size.
     static let findPopupWindowMargin: CGFloat = 16
-    /// Height of the title row ("Find in Files" and the match summary).
+    /// Height of the filter line under the query row (the globs and the match summary).
     static let findPopupTitleRowHeight: CGFloat = 36
     /// The preview's share of the card's height; the results list takes the rest.
     static let findPopupPreviewFraction: CGFloat = 0.4

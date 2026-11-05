@@ -5,9 +5,9 @@ import SwiftUI
 import Testing
 
 /// The tool windows (step 25 round B) with the project rail extras (expanded rail, its 800 pt minimum window): every
-/// tool window hidden still gives the editor the whole window, a rail toggled while the sidebar is hidden does not
-/// change the stored sidebar width once the sidebar is shown again, and the Find in Files popup fits the expanded
-/// rail's minimum window.
+/// tool window hidden still gives the editor the whole window after the rail (which stays visible), a rail toggled
+/// while the sidebar is hidden does not change the stored sidebar width once the sidebar is shown again, and the Find
+/// in Files popup fits the expanded rail's minimum window.
 @MainActor
 struct ToolWindowsRailLayoutTests {
     private static let tolerance: CGFloat = 1
@@ -29,7 +29,7 @@ struct ToolWindowsRailLayoutTests {
         return scrollView.convert(scrollView.bounds, to: nil)
     }
 
-    /// The window's vertical split view (rail column + sidebar | main area).
+    /// The window's vertical split view (sidebar | main area).
     private func columnSplit(in window: NSWindow) -> NSSplitView? {
         window.layoutIfNeeded()
         var pending = window.contentView.map { [$0] } ?? []
@@ -43,8 +43,8 @@ struct ToolWindowsRailLayoutTests {
         return nil
     }
 
-    /// The width of the window's leading split view column (rail column + sidebar); `nil` while it is collapsed (a
-    /// collapsed column keeps its frame).
+    /// The width of the window's leading split view column (the sidebar; the rail is the shell's own column before
+    /// the split view since step 27); `nil` while it is collapsed (a collapsed column keeps its frame).
     private func sidebarColumnWidth(in window: NSWindow) -> CGFloat? {
         guard let split = columnSplit(in: window), let column = split.arrangedSubviews.first,
               !split.isSubviewCollapsed(column)
@@ -69,7 +69,11 @@ struct ToolWindowsRailLayoutTests {
         #expect(isClose(bounds.width, harness.rail.rail.windowMinWidth), "window \(bounds)")
         let filled = await Poll.until {
             guard let frame = editorFrame(in: harness.window) else { return false }
-            return isClose(frame.minX, bounds.minX) && isClose(frame.maxX, bounds.maxX) && isClose(frame.minY, 0)
+            // The rail stays visible with the sidebar hidden (its own shell column, user decision "collapsed, always
+            // visible"); the main panel starts after it, inside the shell gutters.
+            let leading = bounds.minX + harness.rail.rail.columnWidth + Layout.panelGutter
+            return isClose(frame.minX, leading) && isClose(frame.maxX, bounds.maxX - Layout.panelGutter)
+                && isClose(frame.minY, Layout.panelGutter)
         }
         #expect(filled, "editor \(String(describing: editorFrame(in: harness.window))), window \(bounds)")
         await harness.close()
@@ -84,8 +88,8 @@ struct ToolWindowsRailLayoutTests {
         let content = ProjectWindowContent(viewModel: workspace).environment(\.projectRail, rail.rail)
         let window = SnapshotRenderer.window(with: content, appearance: .aqua)
         let dragged = Layout.sidebarDefaultWidth + Self.dividerMove
-        #expect(await waitForColumn(Layout.sidebarDefaultWidth + rail.rail.columnWidth, in: window))
-        columnSplit(in: window)?.setPosition(CGFloat(dragged + rail.rail.columnWidth), ofDividerAt: 0)
+        #expect(await waitForColumn(Layout.sidebarDefaultWidth, in: window))
+        columnSplit(in: window)?.setPosition(CGFloat(dragged), ofDividerAt: 0)
         #expect(await Poll.until { abs(workspace.layout.sidebarWidth - dragged) <= Double(Self.tolerance) })
         workspace.toolWindows.hide(.files)
         #expect(!workspace.toolWindows.isSidebarVisible)
@@ -96,7 +100,7 @@ struct ToolWindowsRailLayoutTests {
         }
         #expect(!reopened, "the hidden column opened: \(String(describing: sidebarColumnWidth(in: window)))")
         workspace.toolWindows.show(.files)
-        let expected = dragged + rail.rail.columnWidth
+        let expected = dragged // The rail is its own shell column, outside the split view (step 27).
         #expect(
             await waitForColumn(expected, in: window),
             "column \(String(describing: sidebarColumnWidth(in: window))), expected \(expected)"

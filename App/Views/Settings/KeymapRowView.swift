@@ -26,7 +26,8 @@ struct KeymapRowView: View {
                 .foregroundStyle(row.isUnbound ? palette.secondaryLabel : palette.label)
                 .frame(minWidth: Layout.keymapShortcutColumnWidth, alignment: .trailing)
         }
-        .padding(.horizontal, Layout.spacingLarge)
+        .font(Typography.settingsRowTitle)
+        .padding(.horizontal, Layout.settingsRowHorizontalPadding)
         .frame(minHeight: Layout.keymapRowHeight)
         .accessibilityElement(children: .combine)
     }

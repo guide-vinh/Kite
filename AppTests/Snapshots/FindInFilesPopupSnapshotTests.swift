@@ -28,7 +28,15 @@ struct FindInFilesPopupSnapshotTests {
             return // Opt-in only.
         }
         #expect(try await MainMenuProbe.appKeymap().preset == .jetBrains)
-        let palette = Palette(theme: .kiteSky)
+        for theme in [ThemeID.kiteSky, .highContrast] {
+            try await render(name, size: size, theme: theme, in: directory)
+        }
+    }
+
+    /// Kite Sky renders as `<name>-<light|dark>`; another theme (piece E3: High Contrast) as `<name>-<theme>-…`.
+    private func render(_ name: String, size: NSSize, theme: ThemeID, in directory: URL) async throws {
+        let palette = Palette(theme: theme)
+        let file = theme == .kiteSky ? name : "\(name)-\(theme.rawValue)"
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let project = try FindPopupSnapshotProject()
             defer { project.remove() }
@@ -44,7 +52,7 @@ struct FindInFilesPopupSnapshotTests {
             #expect(workspace.findPopup.isPresented)
             try await search(find)
             #expect(await Poll.until { Self.previewsTheSelection(preview) }, "\(preview.state)")
-            try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
+            try await SnapshotRenderer.render(window, name: file, appearance: appearanceName, in: directory)
             workspace.close()
             window.close()
         }
