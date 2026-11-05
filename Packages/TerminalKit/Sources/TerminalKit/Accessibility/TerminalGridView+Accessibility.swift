@@ -73,6 +73,11 @@ extension TerminalGridView {
     }
 
     /// The selection's visible part; else the cursor as an empty range (the end of the text when it is hidden).
+    ///
+    /// A range in the value (`accessibilityValue()`), not in `accessibilitySelectedText()`: they differ at a soft
+    /// wrap, where the value has a `\n` between the rows and the selected text (what Copy gives) joins them. So
+    /// across each soft wrap the range is one longer than the selected text (more when Copy also keeps blanks at the
+    /// end of the wrapped row that the value drops).
     override func accessibilitySelectedTextRange() -> NSRange {
         let text = accessibilityText
         let range = accessibilitySelectionRange ?? {
@@ -82,8 +87,14 @@ extension TerminalGridView {
         return NSRange(location: range.lowerBound, length: range.count)
     }
 
+    /// Exactly what Copy puts on the pasteboard (`copiedText(of:lines:)`) for the selection's part on the visible
+    /// rows: soft wraps joined, trailing blanks as Copy trims them; `""` when nothing selected is in view.
     override func accessibilitySelectedText() -> String? {
-        accessibilitySelectionRange.flatMap { accessibilityText.substring($0) } ?? ""
+        guard let selection, accessibilitySelectionRange != nil else {
+            return ""
+        }
+        let top = viewport.topLine
+        return copiedText(of: selection, lines: top ..< top + accessibilityText.lines.count)
     }
 
     override func accessibilityLine(for index: Int) -> Int {

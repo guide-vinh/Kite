@@ -12,12 +12,19 @@ public enum TerminalSelectionText {
     private static let blank = TerminalCell.blankScalar
     private static let newline: Unicode.Scalar = "\n"
 
-    /// The text of `selection` in `reader`; `""` when it is empty. Lines outside `reader.lineRange` are skipped.
-    public static func text(of selection: TerminalSelection, in reader: TerminalBufferReader) -> String {
+    /// The text of `selection` in `reader`; `""` when it is empty. Lines outside `reader.lineRange` are skipped, and
+    /// so are lines outside `lines` when it is given (the part of the selection a scrolled view shows, T15): the
+    /// clipped part is joined by the same rules, as if the selection began and ended at the clip.
+    public static func text(
+        of selection: TerminalSelection,
+        in reader: TerminalBufferReader,
+        lines: Range<Int>? = nil
+    ) -> String {
         guard !selection.isEmpty else {
             return ""
         }
-        let numbers = selection.lineRange.clamped(to: reader.lineRange)
+        let available = lines.map { reader.lineRange.clamped(to: $0) } ?? reader.lineRange
+        let numbers = selection.lineRange.clamped(to: available)
         var text = String.UnicodeScalarView()
         for number in numbers {
             guard let line = reader.line(number) else {

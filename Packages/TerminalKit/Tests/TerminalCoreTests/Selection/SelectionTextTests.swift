@@ -123,4 +123,19 @@ struct SelectionTextTests {
         emulator.feed(Input.crlf + Input.text("5") + Input.crlf + Input.text("6"))
         #expect(TerminalSelectionText.text(of: selection, in: Probe.reader(emulator)) == "3\n4")
     }
+
+    /// `lines` clips to the lines a view shows (T14 Part 2): the clipped part is joined by the same rules, and a
+    /// soft wrap cut by the clip ends the text there (no newline after the last line).
+    @Test func linesClipTheSelectionToTheGivenLines() {
+        // 4 columns: "one" | "two" | "abcd" (soft) | "ef" | "end".
+        let bytes = Input.text("one") + Input.crlf + Input.text("two") + Input.crlf + Input.text("abcdef")
+            + Input.crlf + Input.text("end")
+        let reader = Self.reader(columns: 4, rows: 5, bytes)
+        var selection = TerminalSelection.begin(at: Self.position(0, 1), granularity: .character, in: reader)
+        selection.extend(to: Self.position(4, 2), in: reader)
+        #expect(TerminalSelectionText.text(of: selection, in: reader) == "ne\ntwo\nabcdef\nen")
+        #expect(TerminalSelectionText.text(of: selection, in: reader, lines: 1 ..< 3) == "two\nabcd")
+        #expect(TerminalSelectionText.text(of: selection, in: reader, lines: 2 ..< 4) == "abcdef")
+        #expect(TerminalSelectionText.text(of: selection, in: reader, lines: 5 ..< 9) == "")
+    }
 }
