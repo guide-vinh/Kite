@@ -517,3 +517,6 @@ Format: date — decision — reason. Newest last.
 ## 2026-11-05 — T10 merged: Kite terminal selectable as beta
 - Settings → Terminal → "Kite terminal (beta)" (default off = SwiftTerm), Option-as-Meta (default left), scrollback lines (default 10,000). New tabs only. Supervisor gate on main: exit 0 (TerminalKit 367, TerminalCore 387, App 1002).
 - Not checked live by agents (screen locked / no Screen Recording). The user is the first live check.
+
+## 2026-11-05 — Editor scroll origin semantics (step 27 C-F1)
+- `EditorViewState.scrollOrigin` now stores the offset from the clip view's leading origin (the gutter ruler makes that origin −39 pt), and restores with x constrained. Fixes a race (2–7 of 30 windows, any theme) where a tab left before its first layout restored (0,0) and hid ~4 characters under the gutter. Stored x in old saved state is reinterpreted as an offset; no migration needed (restores to the leading edge).
