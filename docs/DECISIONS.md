@@ -497,3 +497,9 @@ Format: date — decision — reason. Newest last.
 - Supervisor clean gate on merged main `b49ef5a`: exit 0 — CoreKit 84, ProcessKit 72, GitKit 150, FileSystemKit 160, TerminalKit 202, TerminalCore 209, EditorKit 135, App 981.
 - **Accepted Lead decisions:** T9A Ctrl wins over a composing Option; T5 recording format `.termrec` (line text) under `TerminalKitTests/Fixtures/sessions` (spec said `.ktrec` JSON); T4/T6 screen rules listed in their reviews (pending wrap, soft hyphen width 0, scrollback only from the normal screen with region at row 1, RIS clears / DECSTR keeps scrollback); F10b keeps raw path bytes, file URL from invalid bytes not possible on SDK 27 (index-only rows keep Open/Reveal disabled); rail expanded raises the window minimum to 800 pt.
 - **Open:** worst-case scrollback 45.5 MiB > 40 MiB target (measure in T17, Release); low screen-fuzz counts (raise in T18); `git ls-files`/`git grep` parsers still strict UTF-8; htop/fzf recordings skipped (not installed).
+
+## 2026-11-05 — T7 merged; Floating Glass decisions (user)
+- T7 (modes, replies, OSC 0/2/7/8/10–12, OSC 52 denied by default, `HyperlinkOpenPolicy`, replays) merged. Supervisor gate: exit 0; TerminalKit 208, TerminalCore 354, App 981. Lead decisions accepted as in `docs/slp/reviews/T7-modes-replies-osc.md`.
+- **User (Floating Glass open questions):** no avatar in the sidebar header (rail shows it); own "Transparency" toggle in Settings → Appearance (default on; system Reduce Transparency still forces flat); rail hover popover becomes the opaque level-3 card. **Supervisor:** 1 pt `PanelStroke` around a focused selection in dark Kite Sky / HC; shared `StatusModifiedText` token.
+- **Navigator (user):** Files and Changes only; search only through ⇧⌘F / ⌘3 popup and double-⇧.
+- **Open:** flaky `PseudoTerminalExitTests.naturalExitFiresOnExitOnceWithStatus` (failed once in a Peer run).
