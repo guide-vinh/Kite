@@ -31,10 +31,6 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     @State private var columnVisibility: NavigationSplitViewVisibility
     /// The column width asked of the split view after a `sidebarLeadingWidth` change (`SplitViewDividerPositioner`).
     @State private var columnWidthRequest: Double?
-    /// A request that did not fit (the window was still too narrow, e.g. while it widens to its new minimum width):
-    /// asked once more at the split view's next width change (`isRetryingColumnWidth`), then dropped.
-    @State private var deferredColumnWidth: Double?
-    @State private var isRetryingColumnWidth = false
     /// The project rail (when the window has one): its logger serves the divider positioner.
     @Environment(\.projectRail) private var projectRail
 
@@ -76,12 +72,7 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
         } detail: {
             detailColumn
         }
-        .onGeometryChange(for: Double.self, of: { Double($0.size.width) }, action: { _ in
-            retryDeferredColumnWidth()
-        })
         .onChange(of: sidebarLeadingWidth) { _, leadingWidth in
-            deferredColumnWidth = nil
-            isRetryingColumnWidth = false
             // `sidebarWidth` is already within the sidebar's limits, so the sum is within the column's.
             columnWidthRequest = layout.sidebarWidth + leadingWidth // The sidebar keeps the user's width.
         }
@@ -135,20 +126,8 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
         .frame(width: 0, height: 0)
     }
 
-    private func columnWidthRequestApplied(fitted: Bool) {
-        if !fitted, !isRetryingColumnWidth {
-            deferredColumnWidth = columnWidthRequest
-        }
-        isRetryingColumnWidth = false
+    /// The positioner took the request (it retries a request that did not fit on its own).
+    private func columnWidthRequestApplied() {
         columnWidthRequest = nil
-    }
-
-    private func retryDeferredColumnWidth() {
-        guard let deferredColumnWidth else {
-            return
-        }
-        self.deferredColumnWidth = nil
-        isRetryingColumnWidth = true
-        columnWidthRequest = deferredColumnWidth
     }
 }
