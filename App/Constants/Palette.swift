@@ -83,11 +83,6 @@ struct Palette: Equatable {
         )
     }
 
-    /// The Welcome brand column: the theme's hero gradient.
-    var heroGradient: LinearGradient {
-        LinearGradient(colors: [asset(.heroTop), asset(.heroBottom)], startPoint: .top, endPoint: .bottom)
-    }
-
     /// The tree's indent guide lines (non-text decoration).
     var treeIndentGuide: Color {
         asset(.treeIndentGuide)

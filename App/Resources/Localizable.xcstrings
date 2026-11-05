@@ -324,6 +324,23 @@
         }
       }
     },
+    "welcome.dropHint" : {
+      "comment" : "Welcome window: after the ⌘O key cap under Open Folder….",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "or drop a folder on this window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hoặc thả một thư mục vào cửa sổ này"
+          }
+        }
+      }
+    },
     "welcome.openFolder" : {
       "comment" : "Welcome screen button that shows the folder picker.",
       "localizations" : {
@@ -354,6 +371,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chưa có dự án gần đây"
+          }
+        }
+      }
+    },
+    "welcome.recents.more" : {
+      "comment" : "Accessibility label and tooltip of the Welcome recents card menu (Clear Recent Projects).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm"
           }
         }
       }
@@ -392,19 +426,36 @@
         }
       }
     },
-    "welcome.title" : {
-      "comment" : "Welcome screen headline. %@ is the app name from the bundle.",
+    "welcome.version %@ %@" : {
+      "comment" : "Welcome window version line. First %@ is the version, second the build number.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Welcome to %@"
+            "value" : "Version %1$@ (Build %2$@)"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chào mừng bạn đến với %@"
+            "value" : "Phiên bản %1$@ (bản dựng %2$@)"
+          }
+        }
+      }
+    },
+    "welcome.version.short %@" : {
+      "comment" : "Welcome window version line without a build number. %@ is the version.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên bản %@"
           }
         }
       }

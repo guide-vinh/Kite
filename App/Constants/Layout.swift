@@ -60,12 +60,6 @@ enum Layout {
 
     // MARK: Welcome screen
 
-    /// Size of the app icon on the welcome screen.
-    static let welcomeIconSize: CGFloat = 128
-    /// Width of the soft glow ellipse behind the Welcome icon.
-    static let welcomeGlowWidth: CGFloat = 420
-    /// Height of the soft glow ellipse behind the Welcome icon.
-    static let welcomeGlowHeight: CGFloat = 380
     /// Opacity of the accent in the glow's centre in light mode (it fades to clear at the ellipse's edge).
     static let welcomeGlowOpacity: Double = 0.16
     /// Opacity of the accent in the glow's centre in dark mode: stronger, so the blue glow reads on navy. The
@@ -75,22 +69,10 @@ enum Layout {
     static let welcomeGlowShoulderLocation: Double = 0.45
     /// The glow's opacity at the shoulder stop, as a fraction of its centre opacity.
     static let welcomeGlowShoulderLevel: Double = 0.85
-    /// Horizontal padding of the recent projects group inside its column.
-    static let recentsHorizontalPadding: CGFloat = 40
-    /// Size of a recent project's real folder icon.
-    static let recentIconSize: CGFloat = 32
-    /// Size of the warning badge on a missing recent project's folder icon.
-    static let missingBadgeSize: CGFloat = 14
-    /// Point size of the warning glyph inside that badge.
-    static let missingBadgeGlyphSize: CGFloat = 8
-    /// Opacity of a missing recent project's icon and name (the row is dimmed; "Folder not found" stays full).
-    static let missingProjectOpacity: Double = 0.5
-    /// Gap between "Open Folder…" and its ⌘O key cap.
-    static let keyCapSpacing: CGFloat = 10
-    /// Horizontal padding of the ⌘O key cap.
-    static let keyCapHorizontalPadding: CGFloat = 7
-    /// Vertical padding of the ⌘O key cap.
-    static let keyCapVerticalPadding: CGFloat = 3
+    /// Horizontal padding inside a key cap (spec §9).
+    static let keyCapHorizontalPadding: CGFloat = 5
+    /// Vertical padding inside a key cap.
+    static let keyCapVerticalPadding: CGFloat = 2
     /// Opacity of normal, fully visible content.
     static let fullOpacity: Double = 1
 
@@ -116,8 +98,6 @@ enum Layout {
     static let fileDetailIconTitleGap: CGFloat = 16
     /// Gap between the Get Info header (icon, name, path) and its card.
     static let fileDetailCardGap: CGFloat = 24
-    /// Corner radius of the Get Info card.
-    static let cardCornerRadius: CGFloat = 10
     /// Height of one Get Info card row.
     static let cardRowHeight: CGFloat = 34
     /// Inset of the hairlines between card rows from the card's edges.

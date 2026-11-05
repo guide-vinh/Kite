@@ -48,11 +48,11 @@ struct BannerView: View {
                 }
             }
         case .inset:
-            RoundedRectangle(cornerRadius: Layout.insetBannerCornerRadius)
+            RoundedRectangle(cornerRadius: Layout.Radius.group)
                 .fill(style.background)
                 .overlay {
                     if let border = style.border {
-                        RoundedRectangle(cornerRadius: Layout.insetBannerCornerRadius)
+                        RoundedRectangle(cornerRadius: Layout.Radius.group)
                             .strokeBorder(border, lineWidth: Layout.hairlineWidth)
                     }
                 }

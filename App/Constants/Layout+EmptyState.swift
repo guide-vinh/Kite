@@ -20,8 +20,12 @@ extension Layout {
     static let emptyStateItemGap: CGFloat = 16
     /// Space between a hint's key cap and its label.
     static let emptyStateHintGap: CGFloat = 6
-    /// Side padding around the whole stack.
+    /// Side padding around the editor's (pane) stack.
     static let emptyStateSidePadding: CGFloat = 24
+    /// Side padding around a compact stack (terminal and sidebar; Fable's review of piece C).
+    static let compactEmptyStateSidePadding: CGFloat = 16
+    /// Space between the navigator and a sidebar empty state, which sits at the top (`EmptyStatePlacement.sidebarTop`).
+    static let emptyStateSidebarTopPadding: CGFloat = 48
     /// Height of an empty state button (spec §5: buttons 28 pt, radius `Radius.chip`).
     static let emptyStateButtonHeight: CGFloat = 28
     /// Side padding inside an empty state button.

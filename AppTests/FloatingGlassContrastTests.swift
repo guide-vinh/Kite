@@ -23,10 +23,11 @@ struct FloatingGlassContrastTests {
             #expect(ratio >= threshold, "\(pair.name) [\(scope)]: \(WCAGContrast.format(ratio)) < \(threshold)")
         }
         // 5 glass surfaces (+ 2 material ones outside High Contrast) × 12 foregrounds (Label, Secondary, AccentText,
-        // Accent, the code tint and the 7 bare status letters), minus AccentText on the 3 plates, plus 21 fixed pairs.
+        // Accent, the code tint and the 7 bare status letters), minus AccentText on the 3 plates, plus 22 fixed pairs
+        // (piece D adds Secondary on the Settings segmented track).
         let surfaces = scope.theme == .highContrast ? 5 : 7
         #expect(FloatingGlassContrastPairs.bareLetters.count == 7)
-        #expect(measured == surfaces * 12 - 3 + 21)
+        #expect(measured == surfaces * 12 - 3 + 22)
     }
 
     /// `ShellBackground` is the flattened sidebar of `themes.py` (its fixed WINDOW colour + the material + the tint at

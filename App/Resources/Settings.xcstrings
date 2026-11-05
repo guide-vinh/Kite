@@ -18,6 +18,40 @@
         }
       }
     },
+    "settings.appearance.group.text" : {
+      "comment" : "Settings > Appearance: title of the group with the editor font size and the sidebar text size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text size"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cỡ chữ"
+          }
+        }
+      }
+    },
+    "settings.appearance.group.window" : {
+      "comment" : "Settings > Appearance: title of the group with the appearance mode, Transparency and Show path bar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ"
+          }
+        }
+      }
+    },
     "settings.appearance.mode" : {
       "comment" : "Picker label: follow the system, or force light or dark.",
       "localizations" : {
@@ -48,6 +82,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tối"
+          }
+        }
+      }
+    },
+    "settings.appearance.mode.hint" : {
+      "comment" : "Settings > Appearance: hint under the System / Light / Dark control.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow the system, or always use light or dark."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theo hệ thống, hoặc luôn dùng chế độ sáng hay tối."
           }
         }
       }
@@ -647,6 +698,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đơn cách hệ thống"
+          }
+        }
+      }
+    },
+    "settings.terminal.group.font" : {
+      "comment" : "Settings > Terminal: title of the group with the terminal theme, font and size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme and font"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chủ đề và phông chữ"
           }
         }
       }

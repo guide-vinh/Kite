@@ -5,7 +5,7 @@ enum Motion {
     /// The raised chip of the selected editor tab or terminal pill: it moves to the new selection over 180 ms
     /// (easeOut), or cross-fades in place over 120 ms with Reduce Motion (Floating Glass spec §8).
     static func chipMove(reduceMotion: Bool) -> Animation {
-        .easeOut(duration: reduceMotion ? Timing.chipCrossFade : Timing.chipMove)
+        .easeOut(duration: reduceMotion ? Timing.crossFade : Timing.chipMove)
     }
 
     /// Whether the chip moves between tabs (`matchedGeometryEffect`) rather than cross-fading in place.

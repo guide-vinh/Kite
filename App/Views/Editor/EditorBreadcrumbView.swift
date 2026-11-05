@@ -28,6 +28,7 @@ struct EditorBreadcrumbView: View {
             }
             Spacer(minLength: 0)
         }
+        .dimmedWhenInactive(.breadcrumb)
         .padding(.horizontal, Layout.breadcrumbHorizontalInset)
         .frame(height: Layout.breadcrumbHeight)
         .background(alignment: .bottom) {

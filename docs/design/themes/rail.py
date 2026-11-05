@@ -1,5 +1,5 @@
 """Project rail tokens (docs/design/project-rail/spec.md §1, brief 28): RailDirty, ClaudeBadge and the seven avatar
-fills, and ClaudeSparkle, per theme. Imported by themes.py.
+fills, per theme. Imported by themes.py.
 
 Rule (documented in docs/slp/reports/28-project-rail-a.md; Floating Glass piece C, brief 27):
 - The rail sits on the glass (docs/design/floating-glass/spec.md §9) and has no fill of its own. Its plates are the
@@ -8,9 +8,8 @@ Rule (documented in docs/slp/reports/28-project-rail-a.md; Floating Glass piece 
 - RailDirty / ClaudeBadge seeds are the spec values in every theme (status colours, like RunningIndicator). Then
   lightness only (hue and saturation kept): each badge moves away from the rail surfaces until it reaches the non-text
   target on every one of them.
-- ClaudeSparkle: the glyph in the Claude disc. White while white reaches the non-text target on the disc (the spec
-  value), otherwise black: Kite Sky dark's disc must be light enough to stand off the glow + PressedFill plate, and
-  white cannot reach 3:1 on such a disc (piece C).
+- The sparkle in the Claude disc is white in every theme (Supervisor, piece D): the disc carries the 3:1 non-text
+  contrast against the rail plates; the glyph is decorative, so it has no token and no pair (ClaudeSparkle removed).
 - Avatar fills: the spec values (one value in light and dark) in every theme whose text target is 4.5. A theme with a
   stricter text target (High Contrast, 7:1) darkens each fill, lightness only (hue and saturation kept), until white
   initials reach that target; again one value for light and dark (brief 28 fix round 2, F2).
@@ -32,7 +31,6 @@ AVATARS = {
     'RailAvatarGraphite': '#5A5F6B',
 }
 WHITE = '#FFFFFF'
-BLACK = '#000000'
 
 
 def surfaces(t):
@@ -69,7 +67,6 @@ def solve_rail(th, m, t):
     r = {k: KITE_SKY_SPEC[m][k] for k in BADGES}
     for b in BADGES:  # Away from the rail surfaces: darker in light, lighter in dark.
         r[b] = move(r[b], lambda c: min(cr(c, bg) for bg in backdrops) >= nt, dark)
-    r['ClaudeSparkle'] = WHITE if cr(WHITE, r['ClaudeBadge']) >= nt else BLACK
     r.update(avatars(th))
     t.update(r)
 
@@ -86,6 +83,5 @@ def rail_pairs(t, txt, p):
         p('nontext', f'Running dot on rail {nm}', NON_TEXT, t['_shared']['RunningIndicator'], bg)
         for b in BADGES:
             p('nontext', f'{b} on rail {nm}', NON_TEXT, t[b], bg)
-    p('nontext', 'Sparkle (ClaudeSparkle) on the Claude disc', NON_TEXT, t['ClaudeSparkle'], [t['ClaudeBadge']])
     for name in AVATARS:
         p('avatar', f'White initials on {name}', txt, WHITE, [t[name]])

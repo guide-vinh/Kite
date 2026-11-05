@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The borderless view-options button of the sidebar's top row (a 15 pt `SecondaryLabel` glyph in a 24×24 frame; the
-/// system tint no longer colours the menu label): "Show Hidden Files" and "Respect .gitignore" for the file tree.
+/// The view-options button of the sidebar's top row (a glass `IconButtonStyle`: 15 pt `SecondaryLabel` glyph, 24 × 24;
+/// the system tint does not colour the menu label): "Show Hidden Files" and "Respect .gitignore" for the file tree.
 /// Shown on both sidebar tabs.
 struct ViewOptionsMenu: View {
     let viewModel: FileTreeViewModel
@@ -18,16 +18,12 @@ struct ViewOptionsMenu: View {
             .disabled(!viewModel.isGitignoreAvailable)
         } label: {
             Image(systemName: SymbolName.viewOptions)
-                .font(Typography.viewOptionsGlyph)
-                .foregroundStyle(palette.secondaryLabel)
-                .frame(width: Layout.viewOptionsButtonSize, height: Layout.viewOptionsButtonSize)
-                .contentShape(Rectangle())
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(IconButtonStyle(surface: .glass))
         .menuIndicator(.hidden)
         .tint(palette.secondaryLabel)
-        .frame(width: Layout.viewOptionsButtonSize, height: Layout.viewOptionsButtonSize)
+        .frame(width: Layout.iconButtonSize, height: Layout.iconButtonSize)
         .accessibilityLabel(Text("tree.options", tableName: "Workspace"))
         .help(Text("tree.options", tableName: "Workspace"))
     }

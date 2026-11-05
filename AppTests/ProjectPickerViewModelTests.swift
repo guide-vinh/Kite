@@ -19,8 +19,7 @@ struct ProjectPickerViewModelTests {
             picker: picker,
             validator: FakeFolderValidator(directories: [projectA, projectB], files: [file]),
             appName: "KiteTest",
-            logger: Logger(subsystem: "kite.tests", category: "ProjectPickerViewModelTests"),
-            icons: FileIconStore(provider: FakeFileIconProvider())
+            logger: Logger(subsystem: "kite.tests", category: "ProjectPickerViewModelTests")
         )
     }
 
@@ -45,8 +44,7 @@ struct ProjectPickerViewModelTests {
             picker: picker,
             validator: CanonicalizingFolderValidator(canonical: [projectA: canonical]),
             appName: "KiteTest",
-            logger: Logger(subsystem: "kite.tests", category: "ProjectPickerViewModelTests"),
-            icons: FileIconStore(provider: FakeFileIconProvider())
+            logger: Logger(subsystem: "kite.tests", category: "ProjectPickerViewModelTests")
         )
         let project = await viewModel.open(projectA, reportingTo: nil)
         #expect(project == Project(url: canonical))
@@ -153,10 +151,6 @@ struct ProjectPickerViewModelTests {
         #expect(viewModel.recentItems.isEmpty)
         #expect(!viewModel.hasRecentProjects)
         #expect(store.value(for: AppSettings.recentProjects) == [])
-    }
-
-    @Test func welcomeTitleContainsAppName() {
-        #expect(makeViewModel().welcomeTitle.contains("KiteTest"))
     }
 
     @Test func bannerShowsTheOpenFailureAndDismissesIt() async {

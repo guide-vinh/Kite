@@ -24,6 +24,7 @@ struct ProjectRailFooterButtonContent<Label: View>: View {
             label
                 .font(Typography.railFooterGlyph)
                 .foregroundStyle(palette.secondaryLabel)
+                .dimmedWhenInactive(.chromeGlyph)
                 .frame(width: Layout.projectRailFooterButtonSize, height: Layout.projectRailFooterButtonSize)
                 .background { ProjectRailPlateView(plate: plate, shape: plateShape) }
                 .contentShape(Rectangle())

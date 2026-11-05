@@ -55,8 +55,6 @@ extension Layout {
     static let terminalPillInnerGap: CGFloat = 6
     /// Diameter of the running dot in a pill.
     static let terminalPillDotSize: CGFloat = 7
-    /// Width and height of the header's New Tab ("+") button.
-    static let terminalNewTabButtonSize: CGFloat = 24
     /// Point size of the New Tab glyph.
     static let terminalNewTabGlyphSize: CGFloat = 14
 

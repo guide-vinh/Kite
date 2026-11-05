@@ -109,8 +109,6 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     case railDirty = "RailDirty"
     /// The Claude-running disc.
     case claudeBadge = "ClaudeBadge"
-    /// The sparkle in the Claude disc: white, or black where white cannot reach 3:1 on the disc (Kite Sky dark).
-    case claudeSparkle = "ClaudeSparkle"
     /// The avatar fills: the spec values in every theme, darker in High Contrast (white initials 7:1); one value for
     /// light and dark.
     case railAvatarSky = "RailAvatarSky"

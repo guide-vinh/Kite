@@ -60,18 +60,15 @@ struct TerminalTabBarView: View {
         .animation(Motion.chipMove(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
     }
 
-    /// The New Tab button (24 × 24, no separator).
+    /// The New Tab button (a 24 × 24 icon button with a 14 pt glyph, no separator).
     private var newTabButton: some View {
         Button {
             viewModel.newTab()
         } label: {
             Image(systemName: SymbolName.newTab)
                 .font(Typography.terminalNewTab)
-                .foregroundStyle(palette.secondaryLabel)
-                .frame(width: Layout.terminalNewTabButtonSize, height: Layout.terminalNewTabButtonSize)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(IconButtonStyle(surface: .panel))
         .disabled(!viewModel.canCreateTab)
         .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
         .help(NewTabHelpText.text())

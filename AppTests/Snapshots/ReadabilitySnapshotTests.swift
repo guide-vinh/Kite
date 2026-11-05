@@ -123,7 +123,6 @@ struct ReadabilitySnapshotTests {
                 validator: FakeFolderValidator(directories: Set(recents.dropLast())),
                 appName: "Kite",
                 logger: WorkspaceFixture.logger,
-                icons: FileIconStore(provider: WorkspaceFileIconProvider()),
                 restoresOpenProjects: false
             )
             await picker.refreshAvailability()

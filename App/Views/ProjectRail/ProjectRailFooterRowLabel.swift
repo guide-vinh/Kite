@@ -19,6 +19,7 @@ struct ProjectRailFooterRowLabel: View {
             Image(systemName: symbol)
                 .font(Typography.railFooterGlyph)
                 .foregroundStyle(palette.secondaryLabel)
+                .dimmedWhenInactive(.chromeGlyph)
                 .frame(width: Layout.projectRailFooterGlyphSize)
             title
                 .font(Typography.railFooterLabel)

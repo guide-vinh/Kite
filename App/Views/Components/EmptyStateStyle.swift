@@ -29,6 +29,14 @@ enum EmptyStateStyle: Sendable, Equatable {
         }
     }
 
+    /// Side padding around the whole stack.
+    var sidePadding: CGFloat {
+        switch self {
+        case .compact: Layout.compactEmptyStateSidePadding
+        case .pane: Layout.emptyStateSidePadding
+        }
+    }
+
     var glyphSize: CGFloat {
         switch self {
         case .compact: Layout.compactEmptyStateGlyphSize

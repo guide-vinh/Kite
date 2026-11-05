@@ -15,7 +15,7 @@ struct EditorInfoButton: View {
         } label: {
             Image(systemName: SymbolName.editorInfo)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(IconButtonStyle(surface: .panel, isOn: showsInfo))
         .accessibilityLabel(Text("editor.header.info", tableName: "Editor"))
         .help(Text("editor.header.info", tableName: "Editor"))
         .disabled(fileDetail == nil)

@@ -39,6 +39,7 @@ struct EditorTabButton: View {
         .padding(.leading, Layout.editorTabChipLeadingPadding)
         .padding(.trailing, Layout.editorTabChipTrailingPadding)
         .frame(height: Layout.editorTabChipHeight)
+        .dimmedWhenInactive(.tab(isSelected: isActive))
         .background {
             ChipPlate(state: chipState, isSelected: isActive, namespace: chipNamespace, surface: .band)
         }

@@ -12,11 +12,6 @@ extension Palette {
         asset(.claudeBadge)
     }
 
-    /// The sparkle in the Claude disc.
-    var claudeSparkle: Color {
-        asset(.claudeSparkle)
-    }
-
     /// A project's avatar fill.
     func avatar(_ color: ProjectAvatarColor) -> Color {
         asset(color.assetName)

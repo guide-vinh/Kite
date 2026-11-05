@@ -40,12 +40,12 @@ enum RowSelectionStyle: Equatable {
         }
     }
 
-    /// The plate's 1 pt inner edge, or `nil`: the unfocused chip always; the focused fill where it sits under 3:1
-    /// from the shell (Kite Sky dark 2.91, High Contrast dark 2.93; spec §11, Q4: Kite Sky dark and High Contrast).
+    /// The plate's 1 pt inner edge, or `nil`: the unfocused chip always; the focused fill in every dark theme and in
+    /// High Contrast light and dark (spec §11 Q4, user decision; Fable's piece C review widened it from Kite Sky dark).
     func edge(theme: ThemeID, isDark: Bool) -> ColorAssetName? {
         switch self {
         case .none: nil
-        case .focused: theme == .highContrast || (theme == .kiteSky && isDark) ? .panelStroke : nil
+        case .focused: isDark || theme == .highContrast ? .panelStroke : nil
         case .unfocused: .panelStroke
         }
     }

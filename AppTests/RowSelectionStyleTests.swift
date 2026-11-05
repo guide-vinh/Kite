@@ -43,10 +43,10 @@ struct RowSelectionStyleTests {
     }
 
     /// Q4: the focused fill gets a 1 pt `PanelStroke` only in Kite Sky dark and in High Contrast.
-    @Test func focusedEdgeOnlyInKiteSkyDarkAndHighContrast() {
+    @Test func focusedEdgeInEveryDarkThemeAndHighContrast() {
         for theme in ThemeID.allCases {
             for isDark in [false, true] {
-                let expected = theme == .highContrast || (theme == .kiteSky && isDark)
+                let expected = isDark || theme == .highContrast
                 let edge = RowSelectionStyle.focused.edge(theme: theme, isDark: isDark)
                 #expect(edge == (expected ? .panelStroke : nil), "\(theme) dark: \(isDark)")
             }

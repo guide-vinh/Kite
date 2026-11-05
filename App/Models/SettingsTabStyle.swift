@@ -1,6 +1,8 @@
-/// The colours of a Settings tab (Fable review of piece A, M3): the native toolbar drew the selected tab's label
-/// invisible (white on a white segment). Until piece D's chips, the selected tab is `Label` text and glyph on an
-/// `AccentSoft` plate; the others are `SecondaryLabel` with no plate. Pure (`SettingsTabStyleTests`).
+/// The colours of a Settings tab chip (Floating Glass spec §2, §9; piece D): the tabs sit on the shell in the 52 pt
+/// title area. The selected tab is a raised chip (`ChipFill`, `ChipHighlight`, chip shadow) with an `AccentColor` glyph
+/// and a semibold `Label` label; the others are `SecondaryLabel` with no plate (hover `HoverFill`). This replaces the
+/// native toolbar whose selected label was invisible (Fable M3) and piece C's interim `AccentSoft` plate. Pure
+/// (`SettingsTabBarTests`).
 enum SettingsTabStyle: Sendable, Equatable {
     case selected
     case unselected
@@ -9,16 +11,21 @@ enum SettingsTabStyle: Sendable, Equatable {
         self = isSelected ? .selected : .unselected
     }
 
-    /// The label's and glyph's colour.
+    /// The label's colour.
     var foreground: ColorAssetName {
         self == .selected ? .label : .secondaryLabel
     }
 
-    /// The plate behind the tab, or `nil` for none.
-    var plate: ColorAssetName? {
-        self == .selected ? .accentSoft : nil
+    /// The glyph's colour (spec §7: `AccentColor` only when "on").
+    var glyph: ColorAssetName {
+        self == .selected ? .accentColor : .secondaryLabel
     }
 
-    /// The surface the tab bar sits on (the Settings content background, `SettingsPane`).
-    static let surface: ColorAssetName = .contentBackground
+    /// The chip's plate when hovered or not, and pressed or not.
+    func chipState(isHovered: Bool, isPressed: Bool) -> ChipState {
+        ChipState.resolve(isSelected: self == .selected, isHovered: isHovered, isPressed: isPressed)
+    }
+
+    /// The surface the tabs sit on: the shell (measured flat; the selected chip itself is opaque `ChipFill`).
+    static let surface: ColorAssetName = .shellBackground
 }

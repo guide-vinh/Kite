@@ -12,8 +12,6 @@ final class ProjectPickerViewModel {
     private(set) var recentItems: [RecentProjectItem] = []
     /// The last open failure shown in the Welcome window's banner until dismissed.
     private(set) var error: ProjectOpenError?
-    /// Real folder icons of the Welcome screen's recent projects (cached, looked up off the main actor).
-    @ObservationIgnored let icons: FileIconStore
     /// App-wide settings errors, shown in the Welcome banner when there is no open failure.
     @ObservationIgnored let settingsErrors: SettingsErrorCenter
 
@@ -26,6 +24,7 @@ final class ProjectPickerViewModel {
     @ObservationIgnored private let picker: any FolderPicking
     @ObservationIgnored private let validator: any FolderValidating
     @ObservationIgnored private let appName: String
+    @ObservationIgnored private let version: AppVersion?
     @ObservationIgnored private let logger: Logger
     /// `false` when running under tests: launch never reopens projects.
     @ObservationIgnored private let restoresOpenProjects: Bool
@@ -36,11 +35,11 @@ final class ProjectPickerViewModel {
         validator: any FolderValidating,
         appName: String,
         logger: Logger,
-        icons: FileIconStore,
         restoresOpenProjects: Bool = true,
-        settingsErrors: SettingsErrorCenter = SettingsErrorCenter()
+        settingsErrors: SettingsErrorCenter = SettingsErrorCenter(),
+        version: AppVersion? = nil
     ) {
-        self.icons = icons
+        self.version = version
         self.settingsErrors = settingsErrors
         self.store = store
         self.picker = picker
@@ -50,7 +49,7 @@ final class ProjectPickerViewModel {
         self.restoresOpenProjects = restoresOpenProjects
         launchOpenProjects = store.value(for: AppSettings.openProjects)
         recents = RecentProjectsList(urls: store.value(for: AppSettings.recentProjects))
-        recentItems = recents.urls.map { RecentProjectItem(url: $0, isAvailable: true) }
+        recentItems = recents.urls.map { item($0, isAvailable: true) }
     }
 
     /// The Welcome window's title: the app name.
@@ -58,8 +57,9 @@ final class ProjectPickerViewModel {
         appName
     }
 
-    var welcomeTitle: String {
-        String(localized: "welcome.title", defaultValue: "Welcome to \(appName)")
+    /// The Welcome brand column's version line ("Version 0.1.0 (Build 1)"), or `nil` without a bundle version.
+    var versionText: String? {
+        version?.displayText
     }
 
     var errorMessage: String? {
@@ -192,7 +192,7 @@ final class ProjectPickerViewModel {
         var items: [RecentProjectItem] = []
         for url in urls {
             let isAvailable = await validator.isExistingDirectory(url)
-            items.append(RecentProjectItem(url: url, isAvailable: isAvailable))
+            items.append(item(url, isAvailable: isAvailable))
         }
         guard recents.urls == urls else {
             return // The list changed while checking; the newer change triggers its own refresh.
@@ -223,7 +223,13 @@ final class ProjectPickerViewModel {
         store.set(newRecents.urls, for: AppSettings.recentProjects)
         let known = Dictionary(recentItems.map { ($0.url, $0.isAvailable) }, uniquingKeysWith: { first, _ in first })
         recentItems = newRecents.urls.map { url in
-            RecentProjectItem(url: url, isAvailable: url == opened || (known[url] ?? true))
+            item(url, isAvailable: url == opened || (known[url] ?? true))
         }
+    }
+
+    /// A recent project row with the project's rail avatar (the stored colour override, else the path's colour).
+    private func item(_ url: URL, isAvailable: Bool) -> RecentProjectItem {
+        let overrides = store.value(for: AppSettings.projectRailAvatarColors)
+        return RecentProjectItem(url: url, isAvailable: isAvailable, avatar: overrides.color(for: url))
     }
 }

@@ -20,7 +20,7 @@ struct TerminalTabStripLayout: Equatable {
         count: Int,
         minimumTabWidth: CGFloat = Layout.terminalTabMinWidth,
         maximumTabWidth: CGFloat = Layout.terminalTabMaxWidth,
-        newTabWidth: CGFloat = Layout.terminalNewTabButtonSize + Layout.terminalPillSpacing,
+        newTabWidth: CGFloat = Layout.iconButtonSize + Layout.terminalPillSpacing,
         spacing: CGFloat = 0
     ) {
         let gaps = spacing * CGFloat(max(0, count - 1))

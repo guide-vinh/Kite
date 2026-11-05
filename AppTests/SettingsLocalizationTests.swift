@@ -13,6 +13,8 @@ struct SettingsLocalizationTests {
         "settings.appearance.mode.dark", "settings.appearance.theme", "settings.appearance.theme.card %@",
         "settings.appearance.editorSize", "settings.appearance.transparency", "settings.appearance.transparency.hint",
         "settings.appearance.pathBar", "settings.appearance.pathBar.hint",
+        "settings.appearance.group.window", "settings.appearance.group.text", "settings.appearance.mode.hint",
+        "settings.terminal.group.font",
         "settings.appearance.sidebarSize", "settings.appearance.sidebarSize.small",
         "settings.appearance.sidebarSize.medium", "settings.appearance.sidebarSize.large",
         "settings.terminal.theme", "settings.terminal.theme.matchApp", "settings.terminal.font",

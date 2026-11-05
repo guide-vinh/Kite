@@ -24,16 +24,12 @@ extension Layout {
     static let projectRailTileGap: CGFloat = 4
     /// The avatar's side.
     static let projectRailAvatarSize: CGFloat = 32
-    /// The avatar's corner radius (continuous).
-    static let projectRailAvatarRadius: CGFloat = 8
     /// The initials' point size (semibold, white).
     static let projectRailInitialsSize: CGFloat = 13
     /// How far wide initials (e.g. "WW", emoji) may shrink to stay inside a smaller avatar.
     static let projectRailInitialsMinimumScale: CGFloat = 0.7
     /// The hover / active plate's side.
     static let projectRailPlateSize: CGFloat = 40
-    /// The plate's corner radius (concentric with the avatar: 8 + 4 inset).
-    static let projectRailPlateRadius: CGFloat = 12
     /// Width of the focus ring drawn on the plate.
     static let projectRailFocusRingWidth: CGFloat = 2
     /// The active indicator bar flush with the rail's left edge.
@@ -83,10 +79,6 @@ extension Layout {
     static let projectRailPopoverGlyphBox: CGFloat = 13
     /// The dirty dot in the popover.
     static let projectRailPopoverDotSize: CGFloat = 8
-    /// A key cap's padding (horizontal, vertical) and corner radius (`KeyCapView` draws every one-glyph cap with
-    /// this radius, brief 28b).
-    static let projectRailKeyCapPadding = CGSize(width: 5, height: 1)
-    static let projectRailKeyCapRadius: CGFloat = 4
     /// Space between two key caps.
     static let projectRailKeyCapSpacing: CGFloat = 3
 

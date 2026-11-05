@@ -7,11 +7,11 @@ extension Typography {
     /// The project name in the sidebar header (13 semibold).
     static let sidebarProjectName = Font.system(size: sidebarProjectNameSize, weight: .semibold)
     /// Point size of the sidebar header's project name.
-    static let sidebarProjectNameSize: CGFloat = 13
+    static let sidebarProjectNameSize: CGFloat = TypeRamp.body
     /// The sidebar header's branch line (11 medium).
     static let sidebarBranchLine = Font.system(size: sidebarBranchLineSize, weight: .medium)
     /// Point size of the branch line.
-    static let sidebarBranchLineSize: CGFloat = 11
+    static let sidebarBranchLineSize: CGFloat = TypeRamp.secondary
     /// The branch line's glyph.
     static let sidebarBranchGlyph = Font.system(size: Layout.sidebarBranchGlyphSize)
     /// A navigator chip's label: 12.5, semibold when selected, medium otherwise.
@@ -20,20 +20,20 @@ extension Typography {
     }
 
     /// Point size of a navigator chip's label.
-    static let navigatorLabelSize: CGFloat = 12.5
+    static let navigatorLabelSize: CGFloat = TypeRamp.tab
     /// A navigator chip's glyph.
     static let navigatorGlyph = Font.system(size: Layout.navigatorGlyphSize)
     /// The count badge's number (10.5 semibold).
     static let countBadge = Font.system(size: countBadgeSize, weight: .semibold)
     /// Point size of the count badge's number.
-    static let countBadgeSize: CGFloat = 10.5
+    static let countBadgeSize: CGFloat = TypeRamp.caption
     /// A crumb: 11.5, medium for the last one (the file).
     static func crumb(isLast: Bool) -> Font {
         Font.system(size: crumbSize, weight: isLast ? .medium : .regular)
     }
 
     /// Point size of a crumb.
-    static let crumbSize: CGFloat = 11.5
+    static let crumbSize: CGFloat = TypeRamp.hint
     /// The breadcrumb's separator chevron (medium).
     static let crumbSeparator = Font.system(size: Layout.breadcrumbSeparatorSize, weight: .medium)
     /// An editor tab chip's file glyph.

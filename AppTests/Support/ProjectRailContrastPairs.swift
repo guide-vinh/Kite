@@ -52,23 +52,19 @@ enum ProjectRailContrastPairs {
         }
     }
 
-    /// Badges, the accent bar / focus ring, and the sparkle in the Claude disc (non-text, 3:1).
+    /// Badges and the accent bar / focus ring (non-text, 3:1). The sparkle in the Claude disc is white and decorative.
     static var glyphPairs: [ContrastPair] {
         let glyphs: [(name: String, asset: ColorAssetName)] = [
             ("Accent bar / focus ring", .accentColor), ("Terminal dot", .runningIndicator),
             ("Dirty dot", .railDirty), ("Claude disc", .claudeBadge),
         ]
-        let onSurfaces = surfaces.flatMap { surface in
+        return surfaces.flatMap { surface in
             glyphs.map { glyph in
                 UIContrastPairs.pair("\(glyph.name) on the rail \(surface.name)", WCAGContrast.nonText) {
                     try (Surface.asset(glyph.asset, $0), layers(surface, $0))
                 }
             }
         }
-        let sparkle = UIContrastPairs.pair("Sparkle (ClaudeSparkle) on the Claude disc", WCAGContrast.nonText) {
-            try (Surface.asset(.claudeSparkle, $0), [Surface.asset(.claudeBadge, $0)])
-        }
-        return onSurfaces + [sparkle]
     }
 
     /// White initials on each avatar fill (4.5:1 in every theme; High Contrast's fills are held to 7:1 through

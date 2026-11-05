@@ -17,7 +17,8 @@ struct KiteApp: App {
                 }
         }
         .windowChromeToolbarStyle()
-        .defaultSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight)
+        .windowResizability(.contentSize)
+        .defaultSize(width: Layout.welcomeWindowWidth, height: Layout.welcomeWindowHeight)
         .commands {
             ProjectCommands(viewModel: environment.projectPicker)
             TerminalCommands()

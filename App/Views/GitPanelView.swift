@@ -25,14 +25,16 @@ struct GitPanelView: View {
                 systemImage: SymbolName.notARepository,
                 title: Text("git.notARepository.title", tableName: "Workspace"),
                 message: Text("git.notARepository.message", tableName: "Workspace"),
-                link: openInTerminal
+                link: openInTerminal,
+                placement: .sidebarTop
             )
         case .unavailable:
             EmptyStateView(
                 style: .compact,
                 systemImage: SymbolName.gitUnavailable,
                 title: Text("git.unavailable.title", tableName: "Workspace"),
-                message: Text("git.unavailable.message", tableName: "Workspace")
+                message: Text("git.unavailable.message", tableName: "Workspace"),
+                placement: .sidebarTop
             )
         case let .ready(presentation):
             VStack(spacing: 0) {
@@ -48,7 +50,8 @@ struct GitPanelView: View {
                 style: .compact,
                 systemImage: SymbolName.clean,
                 title: Text("git.clean.title", tableName: "Workspace"),
-                message: Text("git.clean.message", tableName: "Workspace")
+                message: Text("git.clean.message", tableName: "Workspace"),
+                placement: .sidebarTop
             )
         } else {
             List(selection: selection) {

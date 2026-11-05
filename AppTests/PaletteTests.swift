@@ -86,10 +86,11 @@ struct PaletteTests {
         // PanelShadow (`shell.py`); piece A the other nine Floating Glass tokens (spec §10) and the shared
         // StatusModifiedText (spec §15 Q5). Piece C removes RailBackground / RailHover / RailActive (the rail sits on
         // the glass) and adds ClaudeSparkle. Piece C fix round 1 removes the six status badge fills and
-        // StatusBadgeOnSelection (the letters sit bare on the glass): 12 `_shared` + ErrorBannerBorder.
-        #expect(Self.themedTokens.count == 67)
+        // StatusBadgeOnSelection (the letters sit bare on the glass): 12 `_shared` + ErrorBannerBorder. Piece D removes
+        // ClaudeSparkle (the sparkle is white in every theme).
+        #expect(Self.themedTokens.count == 66)
         #expect(Self.sharedTokens.count == 13)
-        #expect(ColorAssetName.allCases.count == 80)
+        #expect(ColorAssetName.allCases.count == 79)
         #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
     }
 

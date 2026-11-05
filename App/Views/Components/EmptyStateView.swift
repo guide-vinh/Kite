@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A centred Floating Glass empty state (spec §2, handoff item 10): the glyph on a `CardBackground` plate with a
+/// A Floating Glass empty state (centred, or at the top of the sidebar: `EmptyStatePlacement`) (spec §2, handoff item
+/// 10): the glyph on a `CardBackground` plate with a
 /// `Separator` edge (56 pt r14 with a 24 pt glyph for the editor, 48 pt r12 with 22 pt for the terminal and sidebar),
 /// the title (15 / 14 semibold), one 12.5 pt sentence, then key cap hints, or a primary button (with its shortcut), a
 /// secondary chip button (`action`) and an `AccentText` link.
@@ -18,6 +19,8 @@ struct EmptyStateView: View {
     /// The secondary chip button.
     var action: LabeledAction?
     var link: LabeledAction?
+    /// Centred, or at the top of the sidebar.
+    var placement: EmptyStatePlacement = .centred
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -47,8 +50,9 @@ struct EmptyStateView: View {
             }
         }
         .multilineTextAlignment(.center)
-        .padding(.horizontal, Layout.emptyStateSidePadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, style.sidePadding)
+        .padding(.top, placement.topPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: placement.alignment)
     }
 
     private var plate: some View {

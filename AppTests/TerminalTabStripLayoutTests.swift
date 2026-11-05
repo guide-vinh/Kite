@@ -59,7 +59,7 @@ struct TerminalTabStripLayoutTests {
     }
 
     @Test func defaultsAreTheLayoutTokens() {
-        let available = Layout.terminalNewTabButtonSize + Layout.terminalPillSpacing + 3 * Layout.terminalTabMinWidth
+        let available = Layout.iconButtonSize + Layout.terminalPillSpacing + 3 * Layout.terminalTabMinWidth
         #expect(!TerminalTabStripLayout(available: available, count: 3).tabsOverflow)
         #expect(TerminalTabStripLayout(available: available, count: 4).tabsOverflow)
         #expect(TerminalTabStripLayout(available: 10000, count: 1).tabMaximumWidth == Layout.terminalTabMaxWidth)

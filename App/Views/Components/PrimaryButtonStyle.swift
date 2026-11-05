@@ -1,8 +1,11 @@
 import SwiftUI
 
 /// The Floating Glass primary button (spec §9): `PrimaryButtonFill`, white 12.5 semibold title, the chip shadow;
-/// pressed = `SelectionFill` without the shadow; disabled at 0.4. 28 pt tall, radius `Layout.Radius.chip`.
+/// pressed = `SelectionFill` without the shadow; disabled at 0.4. 28 pt tall with radius `Layout.Radius.chip` unless
+/// given (the Welcome button: 36 pt, radius `Layout.Radius.group`).
 struct PrimaryButtonStyle: ButtonStyle {
+    var height: CGFloat = Layout.emptyStateButtonHeight
+    var cornerRadius: CGFloat = Layout.Radius.chip
     @Environment(\.palette) private var palette
     @Environment(\.isEnabled) private var isEnabled
 
@@ -11,7 +14,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .font(Typography.primaryButton)
             .foregroundStyle(palette.onSelection)
             .padding(.horizontal, Layout.emptyStateButtonPadding)
-            .frame(height: Layout.emptyStateButtonHeight)
+            .frame(height: height)
             .background {
                 shape
                     .fill(configuration.isPressed ? palette.selectionFill : palette.primaryButtonFill)
@@ -26,6 +29,6 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous)
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
     }
 }

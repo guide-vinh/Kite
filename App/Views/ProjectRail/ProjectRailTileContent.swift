@@ -60,6 +60,6 @@ struct ProjectRailTileContent: View {
     }
 
     private var plateShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: Layout.projectRailPlateRadius, style: .continuous)
+        RoundedRectangle(cornerRadius: Layout.Radius.popover, style: .continuous)
     }
 }

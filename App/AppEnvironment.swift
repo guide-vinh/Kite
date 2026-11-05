@@ -106,7 +106,7 @@ final class AppEnvironment {
     private static func projectPicker(
         store: any SettingsStore,
         appName: String,
-        services: WorkspaceServices,
+        services _: WorkspaceServices,
         restoresOpenProjects: Bool,
         logger: Logger,
         settingsErrors: SettingsErrorCenter
@@ -117,9 +117,9 @@ final class AppEnvironment {
             validator: FileManagerFolderValidator(),
             appName: appName,
             logger: logger,
-            icons: FileIconStore(provider: services.fileIcons),
             restoresOpenProjects: restoresOpenProjects,
-            settingsErrors: settingsErrors
+            settingsErrors: settingsErrors,
+            version: AppVersion(bundle: .main)
         )
     }
 

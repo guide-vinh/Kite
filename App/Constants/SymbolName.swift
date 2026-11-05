@@ -42,8 +42,8 @@ enum SymbolName {
     static let merging = "arrow.triangle.merge"
     /// Rebase in progress (git panel operation banner).
     static let rebasing = "arrow.triangle.2.circlepath"
-    /// The trailing chevron on the highlighted recent project row.
-    static let recentRowChevron = "chevron.right"
+    /// The Welcome recents card's menu (Clear Recent Projects).
+    static let recentsMenu = "ellipsis"
     /// The glyph before the Welcome screen's "Open Folder…" title.
     static let openFolder = "folder"
     /// The warning badge on a missing recent project's folder icon.
@@ -59,13 +59,11 @@ enum SymbolName {
     /// The notice of a file the editor does not show (binary, too large, not found).
     static let editorUnavailable = "doc.text.magnifyingglass"
     /// The Settings window's General tab.
-    static let settingsGeneral = "gearshape"
+    static let settingsGeneral = "slider.horizontal.3"
     /// The Settings window's Appearance tab.
     static let settingsAppearance = "paintpalette"
     /// The Settings window's Terminal tab.
     static let settingsTerminal = "terminal"
-    /// The check mark on the selected theme card.
-    static let selectedTheme = "checkmark.circle.fill"
     /// The Quick Open field and the Find in Files query field.
     static let search = "magnifyingglass"
     /// Find in Files option: match case.

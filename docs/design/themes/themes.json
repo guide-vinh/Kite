@@ -79,7 +79,6 @@
    "ChipFill": "#FBFDFF",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#C15F3C",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#1872CC",
    "RailAvatarFern": "#1F7A4B",
    "RailAvatarPaper": "#A8521F",
@@ -919,12 +918,6 @@
     4.02
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    4.23
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     4.5,
@@ -1597,6 +1590,12 @@
     4.1
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    4.5,
+    6.26
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -1643,6 +1642,12 @@
     "Panel stroke vs shell",
     0,
     1.22
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    4.52
    ]
   ],
   "lightMin": {
@@ -1775,7 +1780,6 @@
    "ChipFill": "#203853",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#DB7F61",
-   "ClaudeSparkle": "#000000",
    "RailAvatarSky": "#1872CC",
    "RailAvatarFern": "#1F7A4B",
    "RailAvatarPaper": "#A8521F",
@@ -2615,12 +2619,6 @@
     3.04
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    7.22
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     4.5,
@@ -3293,6 +3291,12 @@
     6.68
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    4.5,
+    5.84
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -3339,6 +3343,12 @@
     "Panel stroke vs shell",
     0,
     1.57
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    3.81
    ]
   ],
   "darkMin": {
@@ -3476,7 +3486,6 @@
    "ChipFill": "#FFFFFF",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#C15F3C",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#1872CC",
    "RailAvatarFern": "#1F7A4B",
    "RailAvatarPaper": "#A8521F",
@@ -4316,12 +4325,6 @@
     4.08
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    4.23
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     4.5,
@@ -4994,6 +4997,12 @@
     4.03
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    4.5,
+    6.52
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -5040,6 +5049,12 @@
     "Panel stroke vs shell",
     0,
     1.25
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    4.76
    ]
   ],
   "lightMin": {
@@ -5172,7 +5187,6 @@
    "ChipFill": "#343439",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#1872CC",
    "RailAvatarFern": "#1F7A4B",
    "RailAvatarPaper": "#A8521F",
@@ -6012,12 +6026,6 @@
     3.41
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    3.12
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     4.5,
@@ -6690,6 +6698,12 @@
     6.82
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    4.5,
+    5.39
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -6736,6 +6750,12 @@
     "Panel stroke vs shell",
     0,
     1.57
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    4.16
    ]
   ],
   "darkMin": {
@@ -6744,8 +6764,8 @@
     4.5
    ],
    "nontext": [
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.12
+    "ClaudeBadge on rail glow+pressed",
+    3.41
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -6873,7 +6893,6 @@
    "ChipFill": "#FCF8F0",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#C15F3C",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#1872CC",
    "RailAvatarFern": "#1F7A4B",
    "RailAvatarPaper": "#A8521F",
@@ -7713,12 +7732,6 @@
     4.03
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    4.23
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     4.5,
@@ -8391,6 +8404,12 @@
     3.74
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    4.5,
+    6.61
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -8437,6 +8456,12 @@
     "Panel stroke vs shell",
     0,
     1.19
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    4.43
    ]
   ],
   "lightMin": {
@@ -8569,7 +8594,6 @@
    "ChipFill": "#3B2E22",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#1872CC",
    "RailAvatarFern": "#1F7A4B",
    "RailAvatarPaper": "#A8521F",
@@ -9409,12 +9433,6 @@
     3.34
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    3.12
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     4.5,
@@ -10087,6 +10105,12 @@
     7.24
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    4.5,
+    6.21
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -10133,6 +10157,12 @@
     "Panel stroke vs shell",
     0,
     1.52
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    4.23
    ]
   ],
   "darkMin": {
@@ -10141,8 +10171,8 @@
     4.58
    ],
    "nontext": [
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.12
+    "ClaudeBadge on rail glow+pressed",
+    3.34
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -10270,7 +10300,6 @@
    "ChipFill": "#F9FDFA",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#C15F3C",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#1872CC",
    "RailAvatarFern": "#1F7A4B",
    "RailAvatarPaper": "#A8521F",
@@ -11110,12 +11139,6 @@
     4.05
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    4.23
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     4.5,
@@ -11788,6 +11811,12 @@
     4.0
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    4.5,
+    6.44
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -11834,6 +11863,12 @@
     "Panel stroke vs shell",
     0,
     1.21
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    4.53
    ]
   ],
   "lightMin": {
@@ -11966,7 +12001,6 @@
    "ChipFill": "#203A2D",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#1872CC",
    "RailAvatarFern": "#1F7A4B",
    "RailAvatarPaper": "#A8521F",
@@ -12806,12 +12840,6 @@
     3.24
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    3.12
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     4.5,
@@ -13484,6 +13512,12 @@
     6.82
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    4.5,
+    6.3
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -13530,6 +13564,12 @@
     "Panel stroke vs shell",
     0,
     1.55
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    4.32
    ]
   ],
   "darkMin": {
@@ -13538,8 +13578,8 @@
     4.58
    ],
    "nontext": [
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.12
+    "ClaudeBadge on rail glow+pressed",
+    3.24
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -13667,7 +13707,6 @@
    "ChipFill": "#FFFBFC",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#C15F3C",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#1872CC",
    "RailAvatarFern": "#1F7A4B",
    "RailAvatarPaper": "#A8521F",
@@ -14507,12 +14546,6 @@
     4.02
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    4.23
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     4.5,
@@ -15185,6 +15218,12 @@
     3.87
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    4.5,
+    6.76
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -15231,6 +15270,12 @@
     "Panel stroke vs shell",
     0,
     1.21
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    4.54
    ]
   ],
   "lightMin": {
@@ -15363,7 +15408,6 @@
    "ChipFill": "#3E2A3E",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#1872CC",
    "RailAvatarFern": "#1F7A4B",
    "RailAvatarPaper": "#A8521F",
@@ -16203,12 +16247,6 @@
     3.71
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    3.12
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     4.5,
@@ -16881,6 +16919,12 @@
     7.25
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    4.5,
+    6.25
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -16927,6 +16971,12 @@
     "Panel stroke vs shell",
     0,
     1.5
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    4.23
    ]
   ],
   "darkMin": {
@@ -16935,8 +16985,8 @@
     4.6
    ],
    "nontext": [
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.12
+    "ClaudeBadge on rail glow+pressed",
+    3.71
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -17064,7 +17114,6 @@
    "ChipFill": "#FFFFFF",
    "RailDirty": "#B25E00",
    "ClaudeBadge": "#B75A39",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#13599F",
    "RailAvatarFern": "#1A653E",
    "RailAvatarPaper": "#8C451A",
@@ -17898,12 +17947,6 @@
     3.03
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    4.63
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     7.0,
@@ -18432,6 +18475,12 @@
     4.06
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    7.0,
+    8.61
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -18478,6 +18527,12 @@
     "Panel stroke vs shell",
     0,
     3.36
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    13.3
    ]
   ],
   "lightMin": {
@@ -18610,7 +18665,6 @@
    "ChipFill": "#000000",
    "RailDirty": "#E0A03A",
    "ClaudeBadge": "#D97757",
-   "ClaudeSparkle": "#FFFFFF",
    "RailAvatarSky": "#13599F",
    "RailAvatarFern": "#1A653E",
    "RailAvatarPaper": "#8C451A",
@@ -19444,12 +19498,6 @@
     3.48
    ],
    [
-    "nontext",
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.0,
-    3.12
-   ],
-   [
     "avatar",
     "White initials on RailAvatarSky",
     7.0,
@@ -19978,6 +20026,12 @@
     8.62
    ],
    [
+    "text",
+    "Secondary on segmented track (HoverFill over card)",
+    7.0,
+    7.83
+   ],
+   [
     "separation",
     "SelectionFill vs shell",
     0,
@@ -20024,6 +20078,12 @@
     "Panel stroke vs shell",
     0,
     4.43
+   ],
+   [
+    "separation",
+    "SelectionFill+PanelStroke vs shell",
+    0,
+    7.85
    ]
   ],
   "darkMin": {
@@ -20032,8 +20092,8 @@
     6.72
    ],
    "nontext": [
-    "Sparkle (ClaudeSparkle) on the Claude disc",
-    3.12
+    "ClaudeBadge on rail shell+pressed",
+    3.48
    ],
    "selection": [
     "Unfocused selection vs sidebar",

@@ -15,6 +15,7 @@ struct SidebarNavigatorChipLabel: View {
             Image(systemName: item.symbolName(selected: isSelected))
                 .font(Typography.navigatorGlyph)
                 .foregroundStyle(isSelected ? palette.accent : palette.secondaryLabel)
+                .dimmedWhenInactive(.chromeGlyph)
             Text(verbatim: title)
                 .font(Typography.navigatorLabel(selected: isSelected))
                 .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)

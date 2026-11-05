@@ -11,7 +11,7 @@ enum Timing {
     /// per pause in typing, not per keystroke.
     static let findInFilesDebounce: Duration = .milliseconds(300)
 
-    // MARK: Motion (design round 2 motion table; hover-in 120 ms from round 3)
+    // MARK: Motion (Floating Glass spec §8; curves in `Motion`)
 
     /// Hover in (a terminal tab's close button appearing).
     static let hoverIn: TimeInterval = 0.12
@@ -22,8 +22,17 @@ enum Timing {
     static let panelFocus: TimeInterval = 0.15
     /// The raised chip moving to the newly selected editor tab or terminal pill (`matchedGeometryEffect`, easeOut).
     static let chipMove: TimeInterval = 0.18
-    /// With Reduce Motion: the chip cross-fades in place instead of moving.
-    static let chipCrossFade: TimeInterval = 0.12
+    /// With Reduce Motion: the cross-fade that replaces a move or a scale (the chip, the popups).
+    static let crossFade: TimeInterval = 0.12
     /// A chip sinking while pressed (easeOut; instant with Reduce Motion).
     static let chipPress: TimeInterval = 0.08
+    /// A popup (Search Everywhere, Find in Files) appearing: scale 0.98 → 1 and fade, and its scrim fading in
+    /// (easeOut; `crossFade` with Reduce Motion). Read by the popups (piece E).
+    static let popupAppear: TimeInterval = 0.16
+    /// A popup fading away (easeIn, also with Reduce Motion). Read by the popups (piece E).
+    static let popupDismiss: TimeInterval = 0.12
+    /// The rail expanding or collapsing (52 ↔ 212): a spring with this response… (instant with Reduce Motion).
+    static let railExpandSpringResponse: Double = 0.3
+    /// …and this damping fraction.
+    static let railExpandSpringDamping: Double = 0.9
 }

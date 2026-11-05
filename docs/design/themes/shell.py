@@ -140,6 +140,9 @@ def shell_pairs(tid, t, m, txt, p, material, tint_opacity):
     p('nontext', 'Claude badge on terminal panel', 3, t['ClaudeBadge'], [t['TerminalBackground']])
     p('nontext', 'Claude badge on shell', 3, t['ClaudeBadge'], [shell])
     p('nontext', 'Dirty dot (RailDirty) on tab band', 3, t['RailDirty'], [t['TabStripBackground']])
+    # Settings (piece D): a segmented control's track is HoverFill over the CardBackground group box.
+    p('text', 'Secondary on segmented track (HoverFill over card)', txt, t['SecondaryLabel'],
+      [t['CardBackground'], t['HoverFill']])
     for nm, fg, bg in (('SelectionFill vs shell', t['SelectionFill'], shell),
                        ('Editor panel vs shell', t['ContentBackground'], shell),
                        ('Terminal panel vs shell', t['TerminalBackground'], shell),
@@ -147,7 +150,9 @@ def shell_pairs(tid, t, m, txt, p, material, tint_opacity):
                        ('Chip vs terminal panel', chip, t['TerminalBackground']),
                        ('Chip vs shell (nav chip)', chip, shell),
                        ('Hover plate vs shell', flatten([shell, t['HoverFill']]), shell),
-                       ('Panel stroke vs shell', flatten([shell, t['PanelStroke']]), shell)):
+                       ('Panel stroke vs shell', flatten([shell, t['PanelStroke']]), shell),
+                       # Q4 (piece D): every dark theme and High Contrast edge the focused selection in PanelStroke.
+                       ('SelectionFill+PanelStroke vs shell', flatten([t['SelectionFill'], t['PanelStroke']]), shell)):
         p('separation', nm, 0, fg, [bg])
 
 

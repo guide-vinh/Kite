@@ -37,7 +37,6 @@ struct SettingsErrorSurfacingTests {
             validator: FakeFolderValidator(directories: [projectURL], files: []),
             appName: "KiteTest",
             logger: Self.logger,
-            icons: FileIconStore(provider: FakeFileIconProvider()),
             settingsErrors: center
         )
     }

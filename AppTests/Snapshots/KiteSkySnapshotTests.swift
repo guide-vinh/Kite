@@ -125,12 +125,14 @@ struct KiteSkySnapshotTests {
                 validator: FakeFolderValidator(directories: Set(recents.dropLast())),
                 appName: "Kite",
                 logger: WorkspaceFixture.logger,
-                icons: FileIconStore(provider: WorkspaceFileIconProvider()),
                 restoresOpenProjects: false
             )
             await picker.refreshAvailability()
-            await picker.icons.load(.folder) // The real folder icon, loaded before the capture.
-            let window = SnapshotRenderer.window(with: RootView(viewModel: picker), appearance: appearance)
+            let window = SnapshotRenderer.window(
+                with: RootView(viewModel: picker),
+                appearance: appearance,
+                size: NSSize(width: Layout.welcomeWindowWidth, height: Layout.welcomeWindowHeight)
+            )
             try await SnapshotRenderer.render(
                 window,
                 name: "\(Self.renderPrefix)-welcome",

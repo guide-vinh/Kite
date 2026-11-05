@@ -12,6 +12,17 @@ struct EmptyStateTests {
         #expect(EmptyStateStyle.compact.plateSize == 48)
         #expect(EmptyStateStyle.compact.plateRadius == 12)
         #expect(EmptyStateStyle.compact.glyphSize == 22)
+        #expect(EmptyStateStyle.pane.sidePadding == 24)
+        #expect(EmptyStateStyle.compact.sidePadding == 16)
+    }
+
+    /// Fable's review of piece C: the sidebar's empty states sit at the top, 48 pt below the navigator; the editor and
+    /// terminal states stay centred.
+    @Test func sidebarStatesSitAtTheTop() {
+        #expect(EmptyStatePlacement.sidebarTop.alignment == .top)
+        #expect(EmptyStatePlacement.sidebarTop.topPadding == 48)
+        #expect(EmptyStatePlacement.centred.alignment == .center)
+        #expect(EmptyStatePlacement.centred.topPadding == 0)
     }
 
     /// ⌘P Open file and ⌘O Open folder, the key caps as the menus show them. (The mock's ⇧⇧ Search Everywhere has no

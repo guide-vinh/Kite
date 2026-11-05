@@ -5,9 +5,11 @@ import SwiftUI
 struct ProjectRailAvatarShape: Shape {
     /// Circles to cut out, in the shape's own coordinates (origin top-left).
     var cutouts: [CGRect] = []
+    /// The rounded square's corner radius (`Layout.Radius.avatar` for the rail's 32 pt avatar).
+    var cornerRadius: CGFloat = Layout.Radius.avatar
 
     func path(in rect: CGRect) -> Path {
-        let outline = RoundedRectangle(cornerRadius: Layout.projectRailAvatarRadius, style: .continuous).path(in: rect)
+        let outline = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).path(in: rect)
         guard !cutouts.isEmpty else {
             return outline
         }

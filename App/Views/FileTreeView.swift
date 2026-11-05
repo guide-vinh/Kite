@@ -29,7 +29,8 @@ struct FileTreeView: View {
                 EmptyStateView(
                     style: .compact,
                     systemImage: SymbolName.folder,
-                    title: Text("tree.empty", tableName: "Workspace")
+                    title: Text("tree.empty", tableName: "Workspace"),
+                    placement: .sidebarTop
                 )
                 .contextMenu {
                     contextMenu(for: [])

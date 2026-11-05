@@ -4,71 +4,91 @@ import CoreKit
 import SwiftUI
 import Testing
 
-/// Opt-in evidence (`KITE_SNAPSHOT_DIR`): the Settings window's Appearance and Terminal tabs in light and dark, and the
-/// Appearance tab in Vietnamese. The real `SettingsView` in a hosted window sized to its content, like the Settings
-/// scene sizes it; fakes only (in-memory settings, a fixed font list).
+/// Opt-in evidence (`KITE_SNAPSHOT_DIR`), Floating Glass piece D: the Settings window (680 × 520, the real
+/// `SettingsView`) for every tab, in English and Vietnamese, light and dark, as
+/// `fgD-settings-<tab>-<theme><variant>-<locale>-<light|dark>.png`: Kite Sky on glass, Kite Sky with Reduce
+/// Transparency, and High Contrast. Fakes only (in-memory settings, a fixed font list, the engine view model).
 @MainActor
 struct SettingsSnapshotTests {
-    /// The starting window size; the window is then fitted to the tab's content.
-    private static let startSize = NSSize(width: Layout.settingsContentWidth, height: 400)
+    private struct Variant {
+        let theme: ThemeID
+        let suffix: String
+        var reducesTransparency = false
+    }
+
+    private static let variants = [
+        Variant(theme: .kiteSky, suffix: ""),
+        Variant(theme: .kiteSky, suffix: "-reduce-transparency", reducesTransparency: true),
+        Variant(theme: .highContrast, suffix: ""),
+    ]
+
+    /// The hosting content size: the window minus its title bar (as `SettingsView` sizes it; the frame is 680 × 520).
+    private static let contentSize = NSSize(
+        width: Layout.settingsWindowWidth,
+        height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight)
+    )
 
     private func render(
-        _ name: String,
-        tab: SettingsTab,
-        locale: Locale = Locale(identifier: "en"),
-        appearances: [(name: String, appearance: NSAppearance.Name)] = SnapshotRenderer.appearances,
+        _ tab: SettingsTab,
+        language: String,
         in directory: URL
     ) async throws {
-        for (appearanceName, appearance) in appearances {
+        for variant in Self.variants {
+            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+                let store = FakeSettingsStore()
+                store.set(variant.theme, for: AppSettings.appTheme)
+                let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+                let view = SettingsView(
+                    general: GeneralSettingsViewModel(store: store),
+                    terminal: TerminalSettingsViewModel(appearance: settings, fontLister: FakeMonospacedFontLister()),
+                    tab: tab
+                )
+                .environment(\.reducesTransparency, variant.reducesTransparency)
+                .appTheme(settings)
+                .environment(TerminalEngineSettingsViewModel(store: store))
+                .environment(\.locale, Locale(identifier: language))
+                let window = SnapshotRenderer.window(with: view, appearance: appearance, size: Self.contentSize)
+                let name = "fgD-settings-\(tab.rawValue)-\(variant.theme.rawValue)\(variant.suffix)-\(language)"
+                try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
+                window.close()
+            }
+        }
+    }
+
+    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: SettingsTab.allCases, ["en", "vi"])
+    func settingsTab(tab: SettingsTab, language: String) async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        try await render(tab, language: language, in: directory)
+    }
+
+    /// Not the app's size: one pane's whole body (the panel and its groups, on the shell) in a 900 pt tall host, so the
+    /// rows below the fold (Terminal's Option as Meta and scrollback) are in a render too. Kite Sky, light and dark.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: SettingsTab.allCases, ["en", "vi"])
+    func wholePane(tab: SettingsTab, language: String) async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let store = FakeSettingsStore()
             let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
-            let view = SettingsView(
-                general: GeneralSettingsViewModel(store: store),
-                terminal: TerminalSettingsViewModel(appearance: settings, fontLister: FakeMonospacedFontLister()),
-                tab: tab
-            )
-            .appTheme(settings)
-            .environment(\.locale, locale)
-            let window = SnapshotRenderer.window(with: view, appearance: appearance, size: Self.startSize)
-            try await Task.sleep(for: SnapshotRenderer.settleTime)
-            if let fitting = window.contentView?.fittingSize, fitting.width > 0, fitting.height > 0 {
-                window.setContentSize(fitting)
+            let terminal = TerminalSettingsViewModel(appearance: settings, fontLister: FakeMonospacedFontLister())
+            let view = Group {
+                switch tab {
+                case .general: GeneralSettingsView(viewModel: GeneralSettingsViewModel(store: store))
+                case .appearance: AppearanceSettingsView(appearance: settings)
+                case .terminal: TerminalSettingsView(viewModel: terminal)
+                }
             }
+            .padding(Layout.panelGutter)
+            .background { ShellGlassBackground() }
+            .appTheme(settings)
+            .environment(TerminalEngineSettingsViewModel(store: store))
+            .environment(\.locale, Locale(identifier: language))
+            let window = SnapshotRenderer.window(with: view, appearance: appearance, size: Self.fullPaneSize)
+            let name = "fgD-settings-\(tab.rawValue)-full-\(language)"
             try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
             window.close()
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func appearanceTab() async throws {
-        let directory = try #require(try SnapshotRenderer.outputDirectory())
-        try await render("settings", tab: .appearance, in: directory)
-    }
-
-    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func terminalTab() async throws {
-        let directory = try #require(try SnapshotRenderer.outputDirectory())
-        try await render("settings-terminal", tab: .terminal, in: directory)
-    }
-
-    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func appearanceTabInVietnamese() async throws {
-        let directory = try #require(try SnapshotRenderer.outputDirectory())
-        try await render(
-            "settings-appearance-vi",
-            tab: .appearance,
-            locale: Locale(identifier: "vi"),
-            appearances: [("light", .aqua)],
-            in: directory
-        )
-    }
-
-    /// Not one of the requested renders: the General tab, in Vietnamese (its note is the longest string).
-    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func generalTabInVietnamese() async throws {
-        let directory = try #require(try SnapshotRenderer.outputDirectory())
-        try await render(
-            "settings-general-vi",
-            tab: .general,
-            locale: Locale(identifier: "vi"),
-            appearances: [("light", .aqua)],
-            in: directory
-        )
-    }
+    /// The host of the `-full` renders: the Settings width, tall enough for the longest pane.
+    private static let fullPaneSize = NSSize(width: Layout.settingsWindowWidth, height: 900)
 }

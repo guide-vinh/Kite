@@ -31,6 +31,7 @@ struct TerminalTabButton: View {
         }
         .padding(.horizontal, Layout.terminalPillHorizontalPadding)
         .frame(height: Layout.terminalPillHeight)
+        .dimmedWhenInactive(.tab(isSelected: isSelected))
         .background {
             ChipPlate(state: chipState, isSelected: isSelected, namespace: chipNamespace, surface: .terminalPanel)
         }
