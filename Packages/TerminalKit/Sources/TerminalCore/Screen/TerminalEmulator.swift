@@ -99,8 +99,15 @@ public struct TerminalEmulator: Sendable {
         // `self`; a new `VTParser()` holds no buffers, so the swap copies nothing.
         var activeParser = parser
         parser = VTParser()
-        activeParser.feed(bytes) { action in
-            screen.apply(action)
+        // Contiguous input (arrays, slices, Data) takes the buffer path, which prints runs of printable ASCII in
+        // one call each (`VTParser+ASCII`); other sequences go action by action.
+        let handledContiguously: Void? = bytes.withContiguousStorageIfAvailable { buffer in
+            activeParser.feed(buffer, into: &screen)
+        }
+        if handledContiguously == nil {
+            activeParser.feed(bytes) { action in
+                screen.apply(action)
+            }
         }
         parser = activeParser
     }

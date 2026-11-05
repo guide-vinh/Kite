@@ -21,6 +21,9 @@ public struct VTParser: Sendable {
     /// Printable scalars not yet handed to the sink; always empty between `feed` calls.
     var pendingPrintRun: [Unicode.Scalar] = []
 
+    /// Scalars of print-run storage kept between runs (round B1 of brief T17); larger buffers are freed.
+    static let retainedPrintRunCapacity = 1024
+
     public init() {}
 
     /// True when no sequence, string or partial UTF-8 character is in progress.
@@ -150,6 +153,8 @@ public struct VTParser: Sendable {
             return
         }
         sink(.printRun(pendingPrintRun))
-        pendingPrintRun = []
+        // The action is gone once the sink returns, so the buffer is unique again: a small one is kept for the next
+        // run (no allocation per run), a large one is freed.
+        pendingPrintRun.removeAll(keepingCapacity: pendingPrintRun.capacity <= Self.retainedPrintRunCapacity)
     }
 }

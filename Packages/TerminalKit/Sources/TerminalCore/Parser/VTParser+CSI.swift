@@ -24,17 +24,19 @@ extension VTParser {
 
     private mutating func dispatchCSI(final: UInt8, _ sink: ActionSink) {
         collector.finishParameters()
-        let sequence = collector
-        enterGround()
-        guard !sequence.isOverLimit else {
+        guard !collector.isOverLimit else {
+            enterGround()
             return
         }
         let csi = CSISequence(
-            privateMarker: sequence.privateMarker,
-            parameters: sequence.parameters,
-            intermediates: sequence.intermediates,
+            privateMarker: collector.privateMarker,
+            parameters: collector.parameters,
+            intermediates: collector.intermediates,
             final: final
         )
+        // Emitted before the collector is cleared: once the action is gone the collector's buffers are unique again
+        // and `clear()` keeps them for the next sequence. The sink never sees the parser's state.
         emit(.csi(csi), sink)
+        enterGround()
     }
 }

@@ -10,8 +10,9 @@ extension TerminalScrollbackLine {
         var linkRun = 0
         var style = TerminalStyle.default
         var linkKey = ReflowLinkKeys.none
+        let count = columns
         var column = 0
-        while column < widths.count {
+        while column < count {
             while styleRun < styleRuns.count, Int(styleRuns[styleRun].start) <= column {
                 style = styleRuns[styleRun].style
                 styleRun += 1
@@ -25,11 +26,11 @@ extension TerminalScrollbackLine {
             cell.linkKey = linkKey
             let characters = storedScalars(at: column)
             column += 1
-            switch widths[column - 1] {
+            switch width(at: column - 1) {
             case .wideTail:
                 line.append(cell)
                 continue
-            case .wideHead where column < widths.count && widths[column] == .wideTail:
+            case .wideHead where column < count && width(at: column) == .wideTail:
                 cell.isWide = true
                 column += 1
             case .wideHead, .narrow:
@@ -58,6 +59,10 @@ extension TerminalScrollbackLine {
 
     /// The scalars stored for the cell at `column` (empty for a wide tail).
     private func storedScalars(at column: Int) -> ArraySlice<Unicode.Scalar> {
+        if widths.isEmpty {
+            // A simple line: one scalar per cell.
+            return scalars[column ... column]
+        }
         let start = Int(scalarStarts[column])
         let end = column + 1 < scalarStarts.count ? Int(scalarStarts[column + 1]) : scalars.count
         return scalars[start ..< max(start, end)]

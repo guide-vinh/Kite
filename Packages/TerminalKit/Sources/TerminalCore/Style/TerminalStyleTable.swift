@@ -8,7 +8,7 @@ import Foundation
 /// frees nothing a new style falls back to id 0 (see `TerminalScreen.internStyle(_:)`).
 struct TerminalStyleTable: Sendable {
     private(set) var styles: ContiguousArray<TerminalStyle> = [.default]
-    private var ids: [TerminalStyle: UInt32] = [.default: TerminalCell.defaultStyleID]
+    private(set) var ids: [TerminalStyle: UInt32] = [.default: TerminalCell.defaultStyleID]
     /// Most styles held, including the default; at least 1.
     let maxCount: Int
 
@@ -24,16 +24,24 @@ struct TerminalStyleTable: Sendable {
 
     /// The stable id of `style`, adding it when it is new; `nil` when it is new and the table is full.
     mutating func id(for style: TerminalStyle) -> UInt32? {
-        if let id = ids[style] {
+        // One hash lookup for both a known and a new style (round B1 of brief T17): the `default:` subscript inserts
+        // the next id when the style is new. Known ids are below `styles.count`, so getting that id back means new.
+        let nextID = UInt32(styles.count)
+        let id = Self.value(of: &ids[style, default: nextID])
+        guard id == nextID else {
             return id
         }
         guard styles.count < maxCount else {
+            ids[style] = nil
             return nil
         }
-        let id = UInt32(styles.count)
         styles.append(style)
-        ids[style] = id
         return id
+    }
+
+    /// The value behind an `inout` access (used to insert through the `default:` subscript and read the result).
+    private static func value(of slot: inout UInt32) -> UInt32 {
+        slot
     }
 
     /// The style of `id`; an id the table does not hold gives the default style.

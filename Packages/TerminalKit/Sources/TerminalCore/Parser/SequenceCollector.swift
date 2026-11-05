@@ -23,8 +23,17 @@ struct SequenceCollector: Sendable, Equatable {
         (privateMarker == nil ? 0 : 1) + numberCount + intermediates.count
     }
 
+    /// Back to the empty collector; the parameter and intermediate storage is kept (it is bounded by
+    /// `TerminalLimits.maxParameters` and `maxIntermediates`), so a sequence allocates nothing once one was seen.
     mutating func clear() {
-        self = SequenceCollector()
+        privateMarker = nil
+        parameters.removeAll(keepingCapacity: true)
+        intermediates.removeAll(keepingCapacity: true)
+        isOverLimit = false
+        numberCount = 0
+        currentValue = nil
+        currentIsSubParameter = false
+        hasParameterBytes = false
     }
 
     mutating func setPrivateMarker(_ byte: UInt8) {

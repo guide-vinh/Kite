@@ -23,6 +23,17 @@ public struct TerminalRow: Sendable {
         cells = ContiguousArray(repeating: blank, count: columns)
     }
 
+    /// Makes this row equal to `TerminalRow(columns: columns, blank: blank)` while keeping its cell storage: every
+    /// cell becomes `blank`, the cluster table is emptied and the wrap marks are cleared.
+    mutating func reset(blank: TerminalCell) {
+        cells.withUnsafeMutableBufferPointer { buffer in
+            buffer.update(repeating: blank)
+        }
+        clusters.removeAll()
+        isSoftWrapped = false
+        hasWrapPadding = false
+    }
+
     /// The number of cells.
     public var columns: Int {
         cells.count
