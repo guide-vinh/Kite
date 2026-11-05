@@ -73,7 +73,8 @@ extension TerminalGridView {
         }
     }
 
+    /// The row the cursor is drawn in (moved down while scrolled up, T11); nothing when it is below the view.
     func invalidateCursorRow() {
-        invalidate(rowRects(IndexSet(integer: cursor.row)))
+        invalidate(rowRects(drawnRow(ofScreenRow: cursor.row).map { IndexSet(integer: $0) } ?? IndexSet()))
     }
 }

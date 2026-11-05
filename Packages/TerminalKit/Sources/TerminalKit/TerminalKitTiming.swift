@@ -4,4 +4,6 @@ enum TerminalKitTiming {
     static let terminationGracePeriod: Duration = .seconds(2)
     /// Half a blink period of the terminal cursor: how long it stays on, then off (ADR 0031 D6).
     static let cursorBlinkInterval: Duration = .milliseconds(530)
+    /// How often a selection drag outside the view scrolls the viewport and extends the selection (brief T11 B).
+    static let selectionAutoScrollInterval: Duration = .milliseconds(50)
 }

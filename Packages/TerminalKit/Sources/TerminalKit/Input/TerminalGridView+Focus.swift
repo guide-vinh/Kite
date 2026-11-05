@@ -30,6 +30,7 @@ extension TerminalGridView {
             return
         }
         input.isFocused = focused
-        send(FocusEncoder.encode(focused: focused, reportingEnabled: engine.modes.focusReporting))
+        let report = FocusEncoder.encode(focused: focused, reportingEnabled: engine.modes.focusReporting)
+        send(report, scrollsToBottom: false)
     }
 }

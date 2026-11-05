@@ -4,7 +4,7 @@ import TerminalCore
 /// The lock-guarded terminal state of the own renderer (ADR 0031 D1/D6): a `TerminalEmulator` fed from any thread,
 /// and frames taken by the view on the display link. The lock is held only to parse and to copy rows, never to draw.
 final class TerminalEngine: Sendable {
-    private let state: OSAllocatedUnfairLock<TerminalEngineState>
+    let state: OSAllocatedUnfairLock<TerminalEngineState>
 
     init(columns: Int, rows: Int, scrollbackLines: Int = TerminalDefaults.scrollbackLines) {
         let emulator = TerminalEmulator(columns: columns, rows: rows, scrollbackLines: scrollbackLines)

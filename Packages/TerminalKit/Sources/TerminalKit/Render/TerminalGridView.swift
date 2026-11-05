@@ -22,8 +22,16 @@ final class TerminalGridView: NSView {
     var isWindowKey: @MainActor (NSWindow?) -> Bool = { $0?.isKeyWindow ?? false }
     /// Marked text, insertion point, the key being interpreted and the reported focus state.
     var input = TerminalInputState()
-    /// Where `paste(_:)` reads text.
+    /// Where `paste(_:)` reads text and `copy(_:)` writes it.
     let pasteboard: NSPasteboard
+    /// T11: scrollback viewport, its rows while scrolled up, selection, mouse state, paste dialogs (`+Viewport`,
+    /// `+Selection`, `+Mouse`, `+Paste`). `scrollsToBottomOnInput` is an App hook (T10 wires a Settings key).
+    var viewport = TerminalViewport()
+    var viewportRows: [TerminalRenderRow] = []
+    var selection: TerminalSelection?
+    var mouse = TerminalMouseState()
+    var scrollsToBottomOnInput = true
+    let pasteConfirmer: any TerminalPasteConfirming
 
     /// The rows as last taken from the engine, one per screen row.
     private(set) var rows: [TerminalRenderRow] = []
@@ -45,7 +53,8 @@ final class TerminalGridView: NSView {
     /// - Parameters:
     ///   - reduceMotion: whether Reduce Motion is on; re-read when `workspaceNotifications` posts
     ///     `accessibilityDisplayOptionsDidChangeNotification`.
-    ///   - pasteboard: where `paste(_:)` reads text.
+    ///   - pasteboard: where `paste(_:)` reads text and `copy(_:)` writes it.
+    ///   - pasteConfirmer: asks before a multi-line paste and reports one over the size cap.
     init(
         engine: TerminalEngine,
         fontName: String,
@@ -54,10 +63,12 @@ final class TerminalGridView: NSView {
         logger: Logger,
         reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion },
         workspaceNotifications: NotificationCenter = NSWorkspace.shared.notificationCenter,
-        pasteboard: NSPasteboard = .general
+        pasteboard: NSPasteboard = .general,
+        pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer()
     ) {
         self.engine = engine
         self.pasteboard = pasteboard
+        self.pasteConfirmer = pasteConfirmer
         self.fontName = fontName
         self.fontSize = fontSize
         self.reduceMotion = reduceMotion
@@ -100,7 +111,8 @@ final class TerminalGridView: NSView {
             return
         }
         renderer.draw(
-            rows: rows, in: context, clip: dirtyRect, cursor: cursorDrawState, markedText: markedTextDrawState
+            rows: drawnRows, in: context, clip: dirtyRect, cursor: drawnCursor, markedText: drawnMarkedText,
+            selection: selectionDrawState
         )
     }
 
@@ -192,12 +204,13 @@ final class TerminalGridView: NSView {
 
     /// Takes one frame, applies it and invalidates what it changed; pauses the link when it was empty.
     func renderNextFrame() {
-        let frame = engine.takeFrame()
+        let (frame, lines) = engine.takeFrameAndLines()
         guard !frame.isEmpty else {
             pauseDisplayLink()
             return
         }
         apply(frame)
+        followOutput(frame, lines: lines)
     }
 
     /// Stores the frame's rows and cursor; returns the rows whose drawing changed (before neighbours are added).
