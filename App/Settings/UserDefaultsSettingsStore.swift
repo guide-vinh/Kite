@@ -13,10 +13,14 @@ import os
 final class UserDefaultsSettingsStore: SettingsStore, @unchecked Sendable {
     private let defaults: UserDefaults
     private let logger: Logger
+    private let onFailure: @Sendable (SettingsError) -> Void
 
-    init(defaults: UserDefaults, logger: Logger) {
+    /// `onFailure` receives every read or save failure (in addition to the log line); the app forwards it to
+    /// `SettingsErrorCenter.deliver(_:)`. Omitted by tests that do not check failures.
+    init(defaults: UserDefaults, logger: Logger, onFailure: @escaping @Sendable (SettingsError) -> Void = { _ in }) {
         self.defaults = defaults
         self.logger = logger
+        self.onFailure = onFailure
     }
 
     func value<V: Codable & Sendable>(for key: SettingsKey<V>) -> V {
@@ -27,6 +31,7 @@ final class UserDefaultsSettingsStore: SettingsStore, @unchecked Sendable {
             return try JSONDecoder().decode(V.self, from: data)
         } catch {
             logger.warning("Stored setting \(key.name, privacy: .public) is unreadable; using its default")
+            onFailure(.unreadable(key: key.name))
             return key.defaultValue
         }
     }
@@ -37,6 +42,7 @@ final class UserDefaultsSettingsStore: SettingsStore, @unchecked Sendable {
             defaults.set(data, forKey: key.name)
         } catch {
             logger.error("Could not encode setting \(key.name, privacy: .public); value not saved")
+            onFailure(.notSaved(key: key.name))
         }
     }
 }

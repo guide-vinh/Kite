@@ -14,6 +14,8 @@ final class ProjectPickerViewModel {
     private(set) var error: ProjectOpenError?
     /// Real folder icons of the Welcome screen's recent projects (cached, looked up off the main actor).
     @ObservationIgnored let icons: FileIconStore
+    /// App-wide settings errors, shown in the Welcome banner when there is no open failure.
+    @ObservationIgnored let settingsErrors: SettingsErrorCenter
 
     @ObservationIgnored private var recents: RecentProjectsList
     @ObservationIgnored private var didRestore = false
@@ -35,9 +37,11 @@ final class ProjectPickerViewModel {
         appName: String,
         logger: Logger,
         icons: FileIconStore,
-        restoresOpenProjects: Bool = true
+        restoresOpenProjects: Bool = true,
+        settingsErrors: SettingsErrorCenter = SettingsErrorCenter()
     ) {
         self.icons = icons
+        self.settingsErrors = settingsErrors
         self.store = store
         self.picker = picker
         self.validator = validator
@@ -62,14 +66,18 @@ final class ProjectPickerViewModel {
         error?.errorDescription
     }
 
-    /// The Welcome window's banner: the last open failure.
+    /// The Welcome window's banner: the last open failure, otherwise the latest settings error.
     var bannerMessage: String? {
-        errorMessage
+        errorMessage ?? settingsErrors.message
     }
 
     /// Dismisses the message `bannerMessage` currently shows.
     func dismissBanner() {
-        dismissError()
+        if error != nil {
+            dismissError()
+        } else {
+            settingsErrors.dismiss()
+        }
     }
 
     var hasRecentProjects: Bool {

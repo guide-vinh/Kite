@@ -13,11 +13,11 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 99 | 55 | 0 | 1 | 155 |
+| Functional (FR) | 100 | 54 | 0 | 1 | 155 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 137 | 68 | 5 | 3 | 213 |
+| **All** | 138 | 67 | 5 | 3 | 213 |
 
-Rows: 207. Requirement IDs defined in 02 and 03: 207 (150 FR, 57 NFR); every defined ID has exactly one row. No ID is retired.
+Rows: 213. Requirement IDs defined in 02 and 03: 213 (155 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
 
 ## How the evidence was checked
 
