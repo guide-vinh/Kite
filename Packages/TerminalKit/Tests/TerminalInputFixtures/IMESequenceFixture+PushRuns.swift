@@ -1,7 +1,7 @@
 /// The 8 `git push` runs (4 restore forms × FixRecommendBrowser off/on), transcribed from step 10
 /// (`OpenKeyPushSequences.steps`, report 10 "Reproduction matrix"). Physical keys carry their ANSI virtual key codes;
 /// "s" is swallowed by OpenKey (Telex turns "pus" into "pú"). Bytes are written out literally.
-extension IMESequenceFixture {
+public extension IMESequenceFixture {
     private static let typed: [IMEStep] = [
         .physical("g", keyCode: 5), .physical("i", keyCode: 34), .physical("t", keyCode: 17),
         .physical(" ", keyCode: 49), .physical("p", keyCode: 35), .physical("u", keyCode: 32),

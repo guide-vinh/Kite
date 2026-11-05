@@ -1,7 +1,7 @@
 /// Step 10 "Brief sequences" rows (report 10; `TerminalTextInputSequenceTests`) whose bytes do not depend on the
 /// keyboard mode, transcribed with literal bytes. Key codes are the ones step 10 used: `OpenKeyPushSequences.physical`
 /// gives 0 for letters missing from its table ("a", "e"); `keyDown(_:)` without a key code is key 0 (synthetic here).
-extension IMESequenceFixture {
+public extension IMESequenceFixture {
     static let briefSequences: [IMEBriefSequence] = [
         IMEBriefSequence(
             "brief.asciiAB",

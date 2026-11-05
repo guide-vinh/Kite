@@ -1,4 +1,5 @@
 import TerminalCore
+import TerminalInputFixtures
 import Testing
 
 /// TE-IN-02 fixture checks: the 48 step-10 runs are all present, their literal bytes match their steps, and

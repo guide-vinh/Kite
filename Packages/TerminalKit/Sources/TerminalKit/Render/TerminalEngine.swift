@@ -38,6 +38,11 @@ final class TerminalEngine: Sendable {
         state.withLock { $0.takeFrame() }
     }
 
+    /// A copy of the emulator's modes (input encoding reads DECCKM, keypad, LNM, 1004 and 2004 per keystroke).
+    var modes: TerminalModes {
+        state.withLock { $0.emulator.screen.modes }
+    }
+
     /// The current grid size.
     var gridSize: (columns: Int, rows: Int) {
         state.withLock { ($0.emulator.screen.columns, $0.emulator.screen.rows) }

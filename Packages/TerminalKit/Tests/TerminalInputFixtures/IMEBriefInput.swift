@@ -1,5 +1,5 @@
 /// The kind of input round B must drive for a step-10 "Brief sequences" row.
-enum IMEBriefInput: Equatable, Sendable {
+public enum IMEBriefInput: Equatable, Sendable {
     /// Key events through `keyDown` / `interpretKeyEvents`, OpenKey-style.
     case steps([IMEStep])
     /// One `keyDown` with Shift held whose characters are `text`.

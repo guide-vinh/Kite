@@ -63,8 +63,11 @@ final class TerminalGridRenderer {
         return first < last ? first ..< last : 0 ..< 0
     }
 
-    /// Draws `rows` (one per screen row, in order) inside `clip`.
-    func draw(rows: [TerminalRenderRow], in context: CGContext, clip: CGRect, cursor: TerminalCursorDrawState?) {
+    /// Draws `rows` (one per screen row, in order) inside `clip`, then IME marked text, then the cursor.
+    func draw(
+        rows: [TerminalRenderRow], in context: CGContext, clip: CGRect, cursor: TerminalCursorDrawState?,
+        markedText: TerminalMarkedTextDrawState? = nil
+    ) {
         context.saveGState()
         defer {
             context.restoreGState()
@@ -86,6 +89,9 @@ final class TerminalGridRenderer {
         }
         for index in visible {
             drawDecorations(of: rows[index], in: context)
+        }
+        if let markedText, visible.contains(markedText.position.row) {
+            drawMarkedText(markedText, columns: rows[markedText.position.row].row.columns, in: context)
         }
         if let cursor, visible.contains(cursor.position.row) {
             drawCursor(cursor, rows: rows, in: context)

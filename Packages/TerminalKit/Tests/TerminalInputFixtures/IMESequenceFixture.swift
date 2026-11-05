@@ -9,8 +9,8 @@
 ///
 /// `briefSequences` are the mode-independent rows of step 10's "Brief sequences" table, each with the input kind
 /// round B must drive.
-enum IMESequenceFixture {
-    static let entries: [IMEFixtureEntry] = [
+public enum IMESequenceFixture {
+    public static let entries: [IMEFixtureEntry] = [
         IMEFixtureEntry(
             "push.oneBackspaceThenPhysicalH.plain.legacy.appKit", .legacy, .appKit, physicalHPlain
         ),
