@@ -100,6 +100,18 @@ struct TerminalRenderPerformanceTests {
         }
     }
 
+    /// One changed row through the real display cycle (brief T17-mem): a middle row is rewritten with a new line,
+    /// then the window displays what is invalid and Core Animation commits.
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
+    func editOneRowRealCycle() throws {
+        var (host, content) = try Self.makeRealCycleHost()
+        defer { host.close() }
+        try Self.measure("edit-real") {
+            host.feed("\u{1B}[\(Self.rows / 2);1H" + content.nextLine())
+            host.displayCycle()
+        }
+    }
+
     /// M4-real (round B5): every row invalidated, then the real display cycle.
     @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
     func fullScreenRedrawRealCycle() throws {

@@ -37,6 +37,13 @@ final class TerminalGridView: NSView {
         $0?.backingScaleFactor ?? TerminalRenderLayout.defaultBackingScale
     }
 
+    /// Whether the window is on screen and not fully covered; the miniaturised state (`+Visibility`). Test seams: a
+    /// test cannot show or miniaturise a window.
+    var isWindowVisible: @MainActor (NSWindow) -> Bool = { $0.occlusionState.contains(.visible) }
+    var isWindowMiniaturized: @MainActor (NSWindow) -> Bool = { $0.isMiniaturized }
+    /// Whether the window server may still read a layer surface (`+Layer`). A test seam: tests pick the rotation.
+    var isLayerStoreInUse: @MainActor (TerminalBackingStore) -> Bool = { $0.isInUse }
+
     /// Marked text, insertion point, the key being interpreted and the reported focus state.
     var input = TerminalInputState()
     /// Where `paste(_:)` reads text and `copy(_:)` writes it.

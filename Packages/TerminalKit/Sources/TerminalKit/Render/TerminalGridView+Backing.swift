@@ -130,9 +130,13 @@ extension TerminalGridView {
     }
 
     /// Draws `work` into `target`: everything, or the shift then the marked rows. The shift moves `source`'s pixels
-    /// into `target` (a store of the same format), or `target`'s own pixels in place when `source` is nil.
+    /// into `target` (a store of the same format), or `target`'s own pixels in place when `source` is nil. With
+    /// `copiedPixelRows` (no shift) only those pixel rows of `source` are copied: `target` already holds the others.
     func draw(
-        _ work: TerminalBackingState.Work, into target: TerminalBackingStore, shiftingFrom source: TerminalBackingStore?
+        _ work: TerminalBackingState.Work,
+        into target: TerminalBackingStore,
+        shiftingFrom source: TerminalBackingStore?,
+        copiedPixelRows: [Range<Int>]? = nil
     ) {
         let rowCount = drawnRows.count
         let shiftPixels = CGFloat(work.shift) * renderer.metrics.cellHeight * target.format.scale
@@ -141,7 +145,9 @@ extension TerminalGridView {
             backing.lastDrawnRows = IndexSet(integersIn: 0 ..< rowCount)
             return
         }
-        if let source {
+        if let source, let copiedPixelRows, work.shift == 0 {
+            target.copy(from: source, pixelRows: copiedPixelRows)
+        } else if let source {
             target.copy(from: source, shiftedUpByPixels: Int(shiftPixels))
         } else {
             target.shiftUp(byPixels: Int(shiftPixels))

@@ -20,6 +20,7 @@ extension TerminalGridView {
         let center = NotificationCenter.default
         center.removeObserver(self, name: NSWindow.didBecomeKeyNotification, object: window)
         center.removeObserver(self, name: NSWindow.didResignKeyNotification, object: window)
+        observeWindowVisibility(from: window, to: newWindow)
         if let newWindow {
             let selector = #selector(windowKeyStateDidChange(_:))
             center.addObserver(self, selector: selector, name: NSWindow.didBecomeKeyNotification, object: newWindow)
