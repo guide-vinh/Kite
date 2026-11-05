@@ -37,7 +37,8 @@ extension TerminalGridView: NSUserInterfaceValidations {
         }
     }
 
-    /// Paste needs text on the pasteboard, Copy a non-empty selection; Select All is always enabled.
+    /// Paste needs text on the pasteboard, Copy a non-empty selection; Select All is always enabled; the find actions
+    /// as `validateFindAction(tag:)` says (T12).
     func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
         switch item.action {
         case #selector(paste(_:)):
@@ -46,6 +47,8 @@ extension TerminalGridView: NSUserInterfaceValidations {
             hasSelection
         case #selector(selectAll(_:)):
             true
+        case #selector(performTextFinderAction(_:)):
+            validateFindAction(tag: item.tag)
         default:
             false
         }

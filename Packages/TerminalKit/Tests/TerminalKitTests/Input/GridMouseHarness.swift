@@ -6,7 +6,8 @@ import Testing
 /// Drives the REAL own-terminal view (`TerminalGridView`, Kite Sky theme) with mouse, wheel, copy and paste (brief
 /// T11 B), like `GridInputHarness`: the view is the content view and first responder of a window that is never shown,
 /// events are built with `NSEvent.mouseEvent` and handed to the view's overrides, and nothing is posted to the system.
-/// Each harness uses its own pasteboard (never the general one) and a `FakePasteConfirmer`.
+/// Each harness uses its own pasteboard (never the general one), a `FakePasteConfirmer` and a `SpyLinkHandler` (T12:
+/// no test ever opens a link).
 @MainActor
 final class GridMouseHarness {
     static let frame = NSRect(x: 0, y: 0, width: 640, height: 240)
@@ -18,9 +19,16 @@ final class GridMouseHarness {
     let window: NSWindow
     let pasteboard: NSPasteboard
     let confirmer: FakePasteConfirmer
+    let links = SpyLinkHandler()
     private(set) var bytes: [UInt8] = []
 
-    init(scrollbackLines: Int = TerminalDefaults.scrollbackLines, confirmer: FakePasteConfirmer = .init()) throws {
+    /// - Parameters:
+    ///   - variant, frame: the Kite Sky variant and the window's content size (T12 renders use the dark variant and a
+    ///     smaller window; the window's appearance follows the variant).
+    init(
+        scrollbackLines: Int = TerminalDefaults.scrollbackLines, confirmer: FakePasteConfirmer = .init(),
+        variant: KiteSkyTheme.Variant = .light, frame: NSRect = GridMouseHarness.frame
+    ) throws {
         _ = NSApplication.shared
         engine = TerminalEngine(columns: Self.columns, rows: Self.rows, scrollbackLines: scrollbackLines)
         pasteboard = NSPasteboard(name: NSPasteboard.Name("kite.test.\(UUID().uuidString)"))
@@ -30,14 +38,16 @@ final class GridMouseHarness {
             engine: engine,
             fontName: TerminalTestSupport.missingFontName,
             fontSize: RenderTestSupport.fontSize,
-            theme: KiteSkyTheme.theme(.light),
+            theme: KiteSkyTheme.theme(variant),
             logger: TerminalTestSupport.logger,
             reduceMotion: { false },
             workspaceNotifications: NotificationCenter(),
             pasteboard: pasteboard,
-            pasteConfirmer: confirmer
+            pasteConfirmer: confirmer,
+            linkHandler: links
         )
-        window = NSWindow(contentRect: Self.frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: variant == .dark ? .darkAqua : .aqua)
         window.isReleasedWhenClosed = false
         window.contentView = view
         window.makeFirstResponder(view)

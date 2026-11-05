@@ -1,0 +1,49 @@
+import AppKit
+import os
+
+/// The production `TerminalLinkHandling` (brief T12 B2): web links open in the browser (`NSWorkspace.open`), files
+/// are revealed in Finder (`activateFileViewerSelecting`) and files inside the project go to
+/// `onOpenFileInEditor`, which the App sets; while it is nil they are revealed instead. **No file is ever launched.**
+/// Only failures are logged, without the URL or the path.
+@MainActor
+final class WorkspaceTerminalLinkHandler: TerminalLinkHandling {
+    /// Opens a project file in Kite's editor (App hook). Nil: the file is revealed in Finder.
+    var onOpenFileInEditor: (@MainActor (URL) -> Void)?
+    private let workspace: any TerminalWorkspace
+    private let logger: Logger
+    private static let webSchemes: Set<String> = ["http", "https"]
+
+    init(
+        workspace: any TerminalWorkspace = NSWorkspace.shared,
+        logger: Logger,
+        onOpenFileInEditor: (@MainActor (URL) -> Void)? = nil
+    ) {
+        self.workspace = workspace
+        self.logger = logger
+        self.onOpenFileInEditor = onOpenFileInEditor
+    }
+
+    /// Opens only `http` / `https` URLs. The policy allows nothing else; this is checked again so that a file URL can
+    /// never reach `open`, which would launch it.
+    func openWeb(_ url: URL) {
+        guard let scheme = url.scheme?.lowercased(), Self.webSchemes.contains(scheme) else {
+            logger.error("Terminal link refused: not a web URL")
+            return
+        }
+        if !workspace.open(url) {
+            logger.error("Terminal link could not be opened in the browser")
+        }
+    }
+
+    func openInEditor(_ fileURL: URL) {
+        guard let onOpenFileInEditor else {
+            revealInFinder(fileURL)
+            return
+        }
+        onOpenFileInEditor(fileURL)
+    }
+
+    func revealInFinder(_ fileURL: URL) {
+        workspace.activateFileViewerSelecting([fileURL])
+    }
+}

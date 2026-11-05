@@ -40,7 +40,8 @@ extension TerminalGridView {
     }
 
     /// After a frame (with the line numbers of the same state): the viewport follows or keeps its top line, a
-    /// selection the frame touched is dropped, and a scrolled-up view re-reads and redraws its rows.
+    /// selection the frame touched is dropped, and a scrolled-up view re-reads and redraws its rows. Then the ⌘-hover
+    /// link is looked up again and an open find bar searches again (debounced; T12).
     func followOutput(_ frame: TerminalFrame, lines: TerminalLineNumbers) {
         let wasAtBottom = viewport.isAtBottom
         let switchedScreen = lines.isAlternateScreen != viewport.lines.isAlternateScreen
@@ -61,6 +62,8 @@ extension TerminalGridView {
         if redrawAll {
             invalidate([bounds])
         }
+        refreshLinkHover()
+        findOutputDidChange()
     }
 
     /// Scrolls the viewport `count` lines (positive = toward older lines) and redraws when it moved.
@@ -70,6 +73,7 @@ extension TerminalGridView {
         }
         reloadViewportRows()
         invalidate([bounds])
+        refreshLinkHover()
     }
 
     /// Returns to the live screen (input with `scrollsToBottomOnInput`); redraws when the view was scrolled up.
@@ -79,6 +83,7 @@ extension TerminalGridView {
         }
         reloadViewportRows()
         invalidate([bounds])
+        refreshLinkHover()
     }
 
     /// Reads the rows of a scrolled-up view from a fresh snapshot (whose numbers the viewport takes first, so the

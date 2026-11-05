@@ -2,10 +2,13 @@ import Foundation
 @testable import TerminalKit
 import Testing
 
-/// TerminalKit's string catalog (brief T11 B test 8): every key has English and Vietnamese, the catalog holds exactly
-/// the keys the code uses, and the built bundle resolves them in both languages (plural-aware line count).
+/// TerminalKit's string catalog (brief T11 B test 8, T12 B test 5): every key has English and Vietnamese, the
+/// catalog holds exactly the keys the code uses (paste dialogs and find bar), and the built bundle resolves them in
+/// both languages (plural-aware line count, the find bar's match label).
 struct TerminalPasteLocalizationTests {
     private static let languages = ["en", "vi"]
+    /// Every key the code uses.
+    static let allKeys = TerminalPasteStrings.keys + TerminalFindStrings.keys
 
     /// `Sources/TerminalKit/Resources/Localizable.xcstrings`, located from this file.
     static var catalogURL: URL {
@@ -39,10 +42,11 @@ struct TerminalPasteLocalizationTests {
     }
 
     @Test func catalogHoldsExactlyTheKeysTheCodeUses() throws {
-        #expect(try Set(Self.catalogStrings().keys) == Set(TerminalPasteStrings.keys))
+        #expect(try Set(Self.catalogStrings().keys) == Set(Self.allKeys))
+        #expect(Set(Self.allKeys).count == Self.allKeys.count)
     }
 
-    @Test(arguments: TerminalPasteStrings.keys)
+    @Test(arguments: allKeys)
     func everyKeyHasEnglishAndVietnamese(key: String) throws {
         let entry = try #require(try Self.catalogStrings()[key] as? [String: Any])
         let localizations = try #require(entry["localizations"] as? [String: Any])
@@ -54,7 +58,7 @@ struct TerminalPasteLocalizationTests {
         }
     }
 
-    @Test(arguments: TerminalPasteStrings.keys)
+    @Test(arguments: allKeys)
     func builtBundleResolvesBothLanguages(key: String) throws {
         for language in Self.languages {
             let text = try Self.bundle(language).localizedString(forKey: key, value: nil, table: "Localizable")
@@ -79,5 +83,26 @@ struct TerminalPasteLocalizationTests {
         #expect(!tooLarge.contains("%"))
         #expect(!TerminalPasteStrings.confirmTitle.isEmpty)
         #expect(!TerminalPasteStrings.tooLargeTitle.isEmpty)
+    }
+
+    @Test func findPositionLabelFormatsBothLanguages() throws {
+        let key = "terminal.find.position"
+        let english = try Self.bundle("en").localizedString(forKey: key, value: nil, table: "Localizable")
+        let vietnamese = try Self.bundle("vi").localizedString(forKey: key, value: nil, table: "Localizable")
+        #expect(String(format: english, "3", "120") == "3 of 120")
+        #expect(String(format: vietnamese, "3", "120") == "3 / 120")
+        let truncated = try Self.bundle("en")
+            .localizedString(forKey: "terminal.find.truncatedTotal", value: nil, table: "Localizable")
+        #expect(String(format: truncated, "10,000") == "10,000+")
+    }
+
+    @Test func findPositionUsesTheLocaleGroupingAndMarksTheCap() {
+        let english = Locale(identifier: "en_US")
+        let capped = TerminalFindStrings.position(current: 3, total: 10000, isTruncated: true, locale: english)
+        #expect(capped.contains("3"))
+        #expect(capped.contains("10,000+"))
+        let plain = TerminalFindStrings.position(current: 1, total: 2, isTruncated: false, locale: english)
+        #expect(!plain.contains("+"))
+        #expect(!TerminalFindStrings.noResults.isEmpty)
     }
 }

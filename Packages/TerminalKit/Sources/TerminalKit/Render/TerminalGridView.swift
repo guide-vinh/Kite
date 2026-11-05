@@ -44,6 +44,13 @@ final class TerminalGridView: NSView {
     var mouse = TerminalMouseState()
     var scrollsToBottomOnInput = true
     let pasteConfirmer: any TerminalPasteConfirming
+    /// T12: ⌘-hover, ⌘-click and find (`+LinkHover`, `+LinkClick`, `+Find`). App hooks: `linkHandler`, `projectRoot`
+    /// (opens `file://` links inside it in the editor, Q5) and `localHostNames`.
+    var linkHover = TerminalLinkHoverState()
+    var linkHandler: any TerminalLinkHandling
+    var projectRoot: String?
+    var localHostNames = KiteLocalHostNames.current()
+    var find: TerminalFindController?
 
     /// The rows as last taken from the engine, one per screen row.
     private(set) var rows: [TerminalRenderRow] = []
@@ -67,6 +74,7 @@ final class TerminalGridView: NSView {
     ///     `accessibilityDisplayOptionsDidChangeNotification`.
     ///   - pasteboard: where `paste(_:)` reads text and `copy(_:)` writes it.
     ///   - pasteConfirmer: asks before a multi-line paste and reports one over the size cap.
+    ///   - linkHandler: opens ⌘-clicked links; nil: a `WorkspaceTerminalLinkHandler` (never launches a file).
     convenience init(
         engine: TerminalEngine,
         fontName: String,
@@ -76,12 +84,13 @@ final class TerminalGridView: NSView {
         reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion },
         workspaceNotifications: NotificationCenter = NSWorkspace.shared.notificationCenter,
         pasteboard: NSPasteboard = .general,
-        pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer()
+        pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer(),
+        linkHandler: (any TerminalLinkHandling)? = nil
     ) {
         self.init(
             engine: engine, fontName: fontName, fontSize: fontSize, colors: TerminalRenderColors(theme: theme),
             logger: logger, reduceMotion: reduceMotion, workspaceNotifications: workspaceNotifications,
-            pasteboard: pasteboard, pasteConfirmer: pasteConfirmer
+            pasteboard: pasteboard, pasteConfirmer: pasteConfirmer, linkHandler: linkHandler
         )
     }
 
@@ -96,12 +105,14 @@ final class TerminalGridView: NSView {
         workspaceNotifications: NotificationCenter = NSWorkspace.shared.notificationCenter,
         pasteboard: NSPasteboard = .general,
         pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer(),
+        linkHandler: (any TerminalLinkHandling)? = nil,
         wakeScheduler: @escaping TerminalWakeCoalescer.Scheduler = TerminalWakeCoalescer.mainActorTask
     ) {
         self.engine = engine
         wakeCoalescer = TerminalWakeCoalescer(schedule: wakeScheduler)
         self.pasteboard = pasteboard
         self.pasteConfirmer = pasteConfirmer
+        self.linkHandler = linkHandler ?? WorkspaceTerminalLinkHandler(logger: logger)
         self.fontName = fontName
         self.fontSize = fontSize
         self.reduceMotion = reduceMotion
@@ -146,7 +157,7 @@ final class TerminalGridView: NSView {
         }
         renderer.draw(
             rows: drawnRows, in: context, clip: dirtyRect, cursor: drawnCursor, markedText: drawnMarkedText,
-            selection: selectionDrawState
+            selection: selectionDrawState, overlay: overlayDrawState
         )
     }
 
