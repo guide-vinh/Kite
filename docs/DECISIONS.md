@@ -612,3 +612,18 @@ Format: date — decision — reason. Newest last.
 - **Follow-up required before T15:** IOSurface memory (up to 3 surfaces, about 76 MB per view at 200×60 @2×).
   - Hidden or background tabs must release their surfaces.
   - Measure with `make perf-memory`.
+
+## 2026-11-06 — T17-mem merged
+- **Decision:** Merged T17-mem into main. Terminal views that are hidden, in a background tab, minimised or occluded now release their IOSurfaces. An edit copies only the dirty rows.
+- **Memory (Lead, Release, 3 runs, medians):**
+
+  | Case | Before | After |
+  |---|---|---|
+  | 10 tabs, 1 visible: `phys_footprint` | 486 MiB | 24 MiB |
+  | Occluded or minimised window | 49 MiB | 0 |
+  | edit-real | 0.85 ms | 0.49 ms |
+
+- **D10 targets** still met.
+- **Supervisor clean gate:** exit 0 (TerminalKit 619, App 1410).
+- **Open:** a live check of whether one blank frame shows when a window comes back from occlusion or minimise, plus T17's live checks. A visible view still holds up to 3 surfaces, about 73 MiB: dropping the idle spares measured worse.
+- The worktree is kept because the same Lead continues with T15 → T14 on the branch.
