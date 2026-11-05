@@ -27,6 +27,16 @@ enum TerminalRenderLayout {
     static let ligaturesOff = 0
     /// A wide character spans this many cells.
     static let wideCellSpan = 2
+    /// A double underline is this many lines of the line thickness…
+    static let doubleUnderlineLines: CGFloat = 2
+    /// …with this gap between them, in line thicknesses.
+    static let doubleUnderlineGapLines: CGFloat = 1
+    /// Peak height of a curly underline above and below its centre, in line thicknesses.
+    static let curlyUnderlineAmplitudeLines: CGFloat = 1.5
+    /// A dotted underline repeats every this many line thicknesses (one dot, then a gap).
+    static let dottedUnderlinePeriodLines: CGFloat = 2
+    /// The gap between dashes of a dashed underline, as a fraction of the cell width (at least one device pixel).
+    static let dashedUnderlineGapFraction: CGFloat = 0.3
     /// Rows above and below a dirty row that are redrawn with it (overflowing diacritics, ADR 0031 D6).
     static let neighbourRows = 1
 }

@@ -18,10 +18,10 @@ enum RenderTestSupport {
     }
 
     static func renderer(
-        scale: CGFloat, variant: KiteSkyTheme.Variant = .light
+        scale: CGFloat, variant: KiteSkyTheme.Variant = .light, size: Double = fontSize
     ) throws -> TerminalGridRenderer {
         try TerminalGridRenderer(
-            fonts: fonts(), scale: scale, colors: TerminalRenderColors(theme: KiteSkyTheme.theme(variant))
+            fonts: fonts(size: size), scale: scale, colors: TerminalRenderColors(theme: KiteSkyTheme.theme(variant))
         )
     }
 

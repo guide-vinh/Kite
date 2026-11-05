@@ -16,6 +16,11 @@ final class TerminalGlyphCache {
         self.fonts = fonts
     }
 
+    /// How many (scalar, face) lookups are cached (read by tests).
+    var cachedGlyphCount: Int {
+        glyphs.count
+    }
+
     /// The glyph for `scalar` in `face`, nil when no font draws it.
     func glyph(for scalar: Unicode.Scalar, face: TerminalFontFace) -> TerminalGlyph? {
         let key = UInt64(scalar.value) << Self.faceKeyBits | UInt64(face.rawValue)

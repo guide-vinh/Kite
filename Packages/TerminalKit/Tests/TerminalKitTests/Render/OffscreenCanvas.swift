@@ -1,7 +1,9 @@
 import CoreGraphics
 import Foundation
+import ImageIO
 import TerminalCore
 import Testing
+import UniformTypeIdentifiers
 
 /// An sRGB RGBA bitmap whose user space is flipped and in points (like `TerminalGridView`), for pixel probes.
 final class OffscreenCanvas {
@@ -61,5 +63,42 @@ final class OffscreenCanvas {
     /// Whether every pixel of `rect` (points) equals `color`.
     func isFilled(_ rect: CGRect, with color: TerminalRGB) -> Bool {
         inkPixels(in: rect, background: color).isEmpty
+    }
+
+    /// How many device pixels differ from `other` (a canvas of the same size); every pixel when the sizes differ.
+    func differingPixelCount(from other: OffscreenCanvas) -> Int {
+        guard pixelWidth == other.pixelWidth, pixelHeight == other.pixelHeight else {
+            return max(pixelWidth * pixelHeight, other.pixelWidth * other.pixelHeight)
+        }
+        var count = 0
+        for y in 0 ..< pixelHeight {
+            for x in 0 ..< pixelWidth where pixel(x: x, y: y) != other.pixel(x: x, y: y) {
+                count += 1
+            }
+        }
+        return count
+    }
+
+    /// The distinct colours of every device pixel.
+    func colors() -> Set<TerminalRGB> {
+        var colors = Set<TerminalRGB>()
+        for y in 0 ..< pixelHeight {
+            for x in 0 ..< pixelWidth {
+                colors.insert(pixel(x: x, y: y))
+            }
+        }
+        return colors
+    }
+
+    /// The bitmap as PNG data.
+    func pngData() throws -> Data {
+        let image = try #require(context.makeImage())
+        let data = NSMutableData()
+        let destination = try #require(
+            CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil)
+        )
+        CGImageDestinationAddImage(destination, image, nil)
+        try #require(CGImageDestinationFinalize(destination))
+        return data as Data
     }
 }

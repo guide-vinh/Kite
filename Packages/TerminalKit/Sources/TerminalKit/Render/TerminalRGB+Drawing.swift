@@ -7,11 +7,16 @@ extension TerminalRGB {
 
     /// This colour as an opaque sRGB `CGColor`.
     var cgColor: CGColor {
+        cgColor(alpha: 1)
+    }
+
+    /// This colour in sRGB at `alpha` (0…1).
+    func cgColor(alpha: Double) -> CGColor {
         CGColor(
             srgbRed: CGFloat(Double(red) / Self.channelMax),
             green: CGFloat(Double(green) / Self.channelMax),
             blue: CGFloat(Double(blue) / Self.channelMax),
-            alpha: 1
+            alpha: CGFloat(alpha)
         )
     }
 
