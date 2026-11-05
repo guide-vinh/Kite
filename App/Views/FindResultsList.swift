@@ -2,40 +2,77 @@ import CoreKit
 import SwiftUI
 
 /// Find in Files' results: per file a header (icon, name, folder, number of lines; "First N matches in this file"
-/// when the searcher's per-file cap was reached), then its matching lines. A click on a line opens the file there and
-/// marks the line.
+/// when the searcher's per-file cap was reached), then its matching lines.
+///
+/// In the sidebar (`opensOnClick`) a click on a line opens the file there and marks the line (as before the popup).
+/// In the popup the view model's selected line (`selectedLine`, moved by ↑/↓) has the selection fill and is scrolled
+/// into view when it changes; a click only selects it (the preview follows) and a double click opens (`onOpen`, which
+/// also closes the popup).
 struct FindResultsList: View {
     let viewModel: FindInFilesViewModel
     let icons: FileIconStore
-    @State private var selectedLine: FindLineID?
+    var opensOnClick = true
+    /// A double click on a line in the popup (`opensOnClick` false): the line is selected first.
+    var onOpen: (() -> Void)?
+    /// The sidebar's last clicked line.
+    @State private var clickedLine: FindLineID?
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(viewModel.groups) { group in
-                    FindResultFileHeader(group: group, icons: icons)
-                    // Identity includes the path: line numbers repeat across files in the one lazy stack.
-                    ForEach(group.matches, id: \.self) { match in
-                        let id = FindLineID(path: group.relativePath, line: match.line)
-                        FindResultLineRow(match: match, isSelected: selectedLine == id)
-                            .onTapGesture {
-                                selectedLine = id
-                                viewModel.open(match)
-                            }
-                    }
-                    if group.isCapped {
-                        Text(verbatim: SearchText.cappedFileNotice(count: group.matches.count))
-                            .font(typography.secondary)
-                            .foregroundStyle(palette.secondaryLabel)
-                            .padding(.leading, Layout.spacingLarge + Layout.findResultIndent)
-                            .frame(height: typography.findResultRowHeight)
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(viewModel.groups) { group in
+                        FindResultFileHeader(group: group, icons: icons)
+                        lines(of: group)
                     }
                 }
+                .padding(.bottom, Layout.spacingMedium)
             }
-            .padding(.bottom, Layout.spacingMedium)
+            .scrollContentBackground(.hidden)
+            .onChange(of: viewModel.selectedLine) { _, id in
+                if !opensOnClick, let id {
+                    proxy.scrollTo(id)
+                }
+            }
         }
-        .scrollContentBackground(.hidden)
+    }
+
+    @ViewBuilder
+    private func lines(of group: FindResultGroup) -> some View {
+        // Identity includes the path: line numbers repeat across files in the one lazy stack.
+        ForEach(group.matches, id: \.self) { match in
+            let id = FindLineID(path: group.relativePath, line: match.line)
+            row(match, id: id)
+        }
+        if group.isCapped {
+            Text(verbatim: SearchText.cappedFileNotice(count: group.matches.count))
+                .font(typography.secondary)
+                .foregroundStyle(palette.secondaryLabel)
+                .padding(.leading, Layout.spacingLarge + Layout.findResultIndent)
+                .frame(height: typography.findResultRowHeight)
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ match: ContentSearchMatch, id: FindLineID) -> some View {
+        let isSelected = opensOnClick ? clickedLine == id : viewModel.selectedLine == id
+        let line = FindResultLineRow(match: match, isSelected: isSelected).id(id)
+        if opensOnClick {
+            line.onTapGesture {
+                clickedLine = id
+                viewModel.open(match)
+            }
+        } else {
+            line
+                .onTapGesture(count: 2) {
+                    viewModel.select(id)
+                    onOpen?()
+                }
+                .simultaneousGesture(TapGesture().onEnded {
+                    viewModel.select(id)
+                })
+        }
     }
 }

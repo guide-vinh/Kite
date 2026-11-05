@@ -2,15 +2,17 @@ import Foundation
 @testable import Kite
 import Testing
 
-/// The New Tab button's tooltip names the ⌘T shortcut from `ShortcutRegistry`, in both languages.
+/// The New Tab button's tooltip names the New Terminal Tab shortcut of the current keymap, in both languages.
 struct NewTabHelpTextTests {
     private let english = Locale(identifier: "en_US")
     private let vietnamese = Locale(identifier: "vi_VN")
 
-    @Test func englishTooltipContainsTheRegisteredShortcut() throws {
+    @Test(arguments: KeymapPreset.allCases)
+    func englishTooltipContainsTheKeymapShortcut(preset: KeymapPreset) throws {
         let bundle = try LocalizationBundle.bundle(for: "en")
-        let shortcut = ShortcutRegistry.shortcut(for: .newTerminalTab).displayText(bundle: bundle, locale: english)
-        let text = NewTabHelpText.text(bundle: bundle, locale: english)
+        let keymap = ShortcutRegistry.keymap(for: preset)
+        let shortcut = try #require(keymap.shortcut(for: .newTerminalTab)).displayText(bundle: bundle, locale: english)
+        let text = NewTabHelpText.text(keymap: keymap, bundle: bundle, locale: english)
         #expect(text.contains(shortcut))
         #expect(text == "New Tab (\(shortcut))")
         #expect(text == "New Tab (⌘T)")
@@ -18,8 +20,17 @@ struct NewTabHelpTextTests {
 
     @Test func vietnameseTooltipIsTranslated() throws {
         let bundle = try LocalizationBundle.bundle(for: "vi")
-        let shortcut = ShortcutRegistry.shortcut(for: .newTerminalTab).displayText(bundle: bundle, locale: vietnamese)
-        #expect(NewTabHelpText.text(bundle: bundle, locale: vietnamese) == "Tab mới (\(shortcut))")
+        let keymap = ShortcutRegistry.keymap(for: .jetBrains)
+        let shortcut = try #require(keymap.shortcut(for: .newTerminalTab))
+            .displayText(bundle: bundle, locale: vietnamese)
+        #expect(NewTabHelpText.text(keymap: keymap, bundle: bundle, locale: vietnamese) == "Tab mới (\(shortcut))")
+    }
+
+    /// An unbound New Terminal Tab (no preset does that today) reads just "New Tab".
+    @Test func unboundShortcutReadsTheTitleOnly() throws {
+        let bundle = try LocalizationBundle.bundle(for: "en")
+        let keymap = Keymap(preset: .jetBrains, bindings: [])
+        #expect(NewTabHelpText.text(keymap: keymap, bundle: bundle, locale: english) == "New Tab")
     }
 
     @Test func catalogHasBothLanguagesWithTheArgument() throws {

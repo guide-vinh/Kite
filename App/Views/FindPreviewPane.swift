@@ -1,0 +1,71 @@
+import EditorKit
+import SwiftUI
+
+/// The Find in Files popup's bottom pane: a header with the selected match's file (real icon, name, folder) and line,
+/// then the read-only lines around the match on the editor's background (`FindPreviewCode`), or a notice (no
+/// selection, not text, too large, not previewed, changed, unreadable). Colours are the app theme's editor palette
+/// (`EditorPaletteMapping`), so the preview looks like the editor.
+struct FindPreviewPane: View {
+    let preview: FindPreviewViewModel
+    let icons: FileIconStore
+    let style: FindPreviewTextStyle
+    @Environment(\.palette) private var palette
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let syntax = EditorPaletteMapping.palette(theme: palette.theme, colorScheme: colorScheme)
+        VStack(spacing: 0) {
+            switch preview.state {
+            case let .excerpt(excerpt):
+                header(excerpt)
+                Divider()
+                FindPreviewCode(excerpt: excerpt, syntax: syntax, style: style)
+            case let .notice(notice):
+                Text(verbatim: notice.text())
+                    .font(Typography.callout)
+                    .foregroundStyle(palette.secondaryLabel)
+                    .multilineTextAlignment(.center)
+                    .padding(Layout.spacingXLarge)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(palette.cardBackground)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("findPopup.preview.label", tableName: "Search"))
+    }
+
+    private func header(_ excerpt: FindPreviewExcerpt) -> some View {
+        let group = FindPreviewPane.pathParts(excerpt.relativePath)
+        return HStack(spacing: Layout.rowInnerSpacing) {
+            FileIconView(
+                source: .icon(FileIconSource.fileType(ofName: group.name)), size: Layout.mediumIconSize, store: icons
+            )
+            Text(verbatim: group.name)
+                .font(Typography.callout.weight(.medium))
+                .foregroundStyle(palette.label)
+                .lineLimit(1)
+                .layoutPriority(1)
+            Text(verbatim: group.folder)
+                .font(Typography.callout)
+                .foregroundStyle(palette.secondaryLabel)
+                .lineLimit(1)
+                .truncationMode(.head)
+            Spacer(minLength: Layout.spacingMedium)
+            Text(verbatim: SearchText.previewLine(excerpt.matchLine))
+                .font(Typography.callout)
+                .foregroundStyle(palette.secondaryLabel)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .padding(.horizontal, Layout.spacingXLarge)
+        .frame(height: Layout.findPopupPreviewHeaderHeight)
+        .background(palette.cardBackground)
+        .help(Text(verbatim: excerpt.relativePath))
+    }
+
+    /// The file name and its folder (empty at the project root) of a relative path.
+    private static func pathParts(_ relativePath: String) -> (name: String, folder: String) {
+        let path = relativePath as NSString
+        return (path.lastPathComponent, path.deletingLastPathComponent)
+    }
+}

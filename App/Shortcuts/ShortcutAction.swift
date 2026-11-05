@@ -1,4 +1,5 @@
-/// Every user action that has a keyboard shortcut.
+/// Every user action that has a keyboard shortcut in at least one keymap preset (`ShortcutRegistry`). The order is
+/// the order of Settings → Keymap.
 enum ShortcutAction: CaseIterable, Sendable {
     /// File > Open Folder…
     case openFolder
@@ -7,23 +8,33 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// The single ⌘W item: closes the current terminal tab while the terminal has keyboard focus, the active editor
     /// tab while an editor has keyboard focus, otherwise the window (see `CloseCommandRouter` and `TerminalCommands`).
     case closeTerminalTab
-    /// Rename… of the selected file tree row: Return, handled ONLY by the tree list while it has focus (never a menu
-    /// key equivalent, which would take Return from the terminal). See `FileTreeView`.
+    /// Rename… of the selected file tree row, handled ONLY by the tree list while it has focus (never a menu key
+    /// equivalent, which would take the key from the terminal). See `FileTreeView`.
     case renameItem
     /// File > Move to Trash (`FileCommands`): enabled only while the file tree has focus and a row is selected
     /// (`TrashCommandRouter`); always asks for confirmation.
     case moveToTrash
+    /// The second Move to Trash key (⌫ alone, JetBrains): handled only by the focused tree list (`onKeyPress`),
+    /// never a menu key equivalent (it would take ⌫ from the editor and the terminal).
+    case moveToTrashAlternate
     /// File > Save (`EditorCommands`): writes the editor's open document; disabled unless it has unsaved changes and
     /// is writable.
     case save
     /// Edit > Find… (`EditorCommands`): shows the find bar of the focused editor (`TextFinderCommand`).
     case find
+    /// Edit > Replace… (`EditorCommands`): the focused editor's find bar in replace mode; disabled for read-only files.
+    case replace
     /// Edit > Find Next (`EditorCommands`): the next match of the focused editor's find string.
     case findNext
     /// Edit > Find Previous (`EditorCommands`): the previous match of the focused editor's find string.
     case findPrevious
     /// Edit > Use Selection for Find (`EditorCommands`): the focused editor's selection becomes the find string.
     case useSelectionForFind
+    /// File > Recent Files… (`SearchCommands`): the open editor tabs, most recently used first (the previous tab
+    /// first).
+    case recentFiles
+    /// Edit > Go to Line… (`EditorLineCommands`): moves the focused editor's caret to a typed `N` or `N:C`.
+    case goToLine
     /// Window > Show Next Tab (`EditorTabCommands`): the next editor tab; enabled only while an editor has focus.
     case selectNextTab
     /// Window > Show Previous Tab (`EditorTabCommands`): the previous editor tab; enabled only while an editor has
@@ -34,19 +45,44 @@ enum ShortcutAction: CaseIterable, Sendable {
     case selectNextTabAlternate
     /// ⌃⇧Tab, the second Show Previous Tab key, handled by the focused editor like `selectNextTabAlternate`.
     case selectPreviousTabAlternate
-    /// File > Open Quickly… (`SearchCommands`): shows the Quick Open card of the key project window.
+    /// Go to File: File > Open Quickly… (`SearchCommands`) shows the Quick Open card of the key project window.
     case quickOpen
-    /// Edit > Find in Files… (`SearchCommands`): shows the sidebar's Search segment and focuses its query field.
+    /// Edit > Find in Files… (`SearchCommands`): opens the Find in Files popup with its query field focused.
     case findInFiles
+    /// Find Action: Search Everywhere on its Actions tab (menu item and behaviour: round C).
+    case findAction
+    /// View > Tool Windows > Files (`ToolWindowCommands`): shows and focuses the file tree, or hides it when focused.
+    case showFilesToolWindow
+    /// View > Tool Windows > Changes (`ToolWindowCommands`): shows and focuses the Changes list, or hides it.
+    case showChangesToolWindow
+    /// The second Changes key (⌘9, IntelliJ's Git tool window): a hidden AppKit item next to Changes
+    /// (`ChangesToolWindowAlias`).
+    case showChangesToolWindowAlternate
+    /// View > Tool Windows > Search (`ToolWindowCommands`, a plain item since step 25 round C2): opens the Find in
+    /// Files popup with its query focused, like `findInFiles`.
+    case showSearchToolWindow
+    /// View > Tool Windows > Terminal (`ToolWindowCommands`): shows and focuses the terminal panel, or hides it.
+    case showTerminalToolWindow
     /// View > Bigger (`ViewCommands`): the editor and terminal code fonts one step larger.
     case codeFontBigger
-    /// ⌘=, the second Bigger key (no Shift needed on layouts where + is Shift-=): a menu item has one key
-    /// equivalent, so a hidden AppKit item next to Bigger carries it (`CodeFontBiggerAlias`).
+    /// The second Bigger key (⌘= in Kite classic, no Shift needed on layouts where + is Shift-=): a menu item has one
+    /// key equivalent, so a hidden AppKit item next to Bigger carries it (`CodeFontBiggerAlias`).
     case codeFontBiggerAlternate
     /// View > Smaller (`ViewCommands`): the editor and terminal code fonts one step smaller.
     case codeFontSmaller
     /// View > Actual Size (`ViewCommands`): each code font back to its own default size.
     case codeFontActualSize
+    /// Edit > Delete Line (`EditorLineCommands`, no key equivalent): its key is an editor key command of the focused
+    /// editor (`EditorLineKeyCommands`), so it can share ⌘⌫ with the tree's Move to Trash.
+    case deleteLine
+    /// Edit > Toggle Line Comment (`EditorLineCommands`).
+    case toggleLineComment
+    /// Edit > Duplicate Line or Selection (`EditorLineCommands`).
+    case duplicateLine
+    /// Edit > Move Line Up (`EditorLineCommands`).
+    case moveLineUp
+    /// Edit > Move Line Down (`EditorLineCommands`).
+    case moveLineDown
     /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.
     case goToProject1
     case goToProject2

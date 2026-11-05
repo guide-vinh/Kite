@@ -5,6 +5,7 @@ import SwiftUI
 struct FileContextMenuContent: View {
     let menu: FileContextMenu
     let perform: (FileContextAction) -> Void
+    @Environment(\.keymap) private var keymap
 
     var body: some View {
         ForEach(Array(menu.sections.enumerated()), id: \.offset) { index, section in
@@ -24,8 +25,8 @@ struct FileContextMenuContent: View {
             Text(item.action.title, tableName: "Workspace")
         }
         .disabled(!item.isEnabled)
-        if let shortcut = item.action.shortcutAction {
-            button.keyboardShortcut(ShortcutRegistry.shortcut(for: shortcut).keyboardShortcut)
+        if let shortcut = item.action.shortcutAction.flatMap(keymap.shortcut(for:)) {
+            button.keyboardShortcut(shortcut.keyboardShortcut)
         } else {
             button
         }

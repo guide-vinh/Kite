@@ -2,134 +2,105 @@ import AppKit
 @testable import Kite
 import Testing
 
-/// View > Bigger (⌘+, and ⌘= through the hidden alias), Smaller (⌘−) and Actual Size (⌘0): unique in
-/// `ShortcutRegistry` and in the hosted app's real main menu (no SwiftUI default item uses ⌘0), all in one menu, and
-/// a ⌘= key event reaches the alias's action through `NSApp.mainMenu.performKeyEquivalent`.
+/// View > Bigger, Smaller and Actual Size, and Bigger's second key through the hidden alias: unique in each preset
+/// and in the hosted app's real main menu (with the hosted app's current keymap), all in one menu, and real key events
+/// of the current keys reach the items through `NSApp.mainMenu.performKeyEquivalent`.
 @MainActor
 struct ViewMenuTests {
-    /// Records that the alias's action was sent (stands in for its real target during the key-event test).
-    private final class ActionRecorder: NSObject, NSMenuItemValidation {
-        private(set) var calls = 0
+    private static let zoomActions: [ShortcutAction] = [
+        .codeFontBigger, .codeFontBiggerAlternate, .codeFontSmaller, .codeFontActualSize,
+    ]
 
-        @objc func record(_: Any?) {
-            calls += 1
-        }
-
-        func validateMenuItem(_: NSMenuItem) -> Bool {
-            true
+    /// Each zoom key (where bound) is used by exactly one action of its preset.
+    @Test(arguments: KeymapPreset.allCases)
+    func zoomShortcutsAreUniqueInEachPreset(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
+        for action in Self.zoomActions {
+            guard let shortcut = keymap.shortcut(for: action) else {
+                #expect(preset == .jetBrains && action == .codeFontBiggerAlternate, "\(action) unbound")
+                continue
+            }
+            #expect(keymap.bindings.filter { $0.shortcut == shortcut }.map(\.action) == [action])
         }
     }
 
-    @Test(arguments: [
-        (ShortcutAction.codeFontBigger, Shortcut(key: "+", modifiers: [.command])),
-        (ShortcutAction.codeFontBiggerAlternate, Shortcut(key: "=", modifiers: [.command])),
-        (ShortcutAction.codeFontSmaller, Shortcut(key: "-", modifiers: [.command])),
-        (ShortcutAction.codeFontActualSize, Shortcut(key: "0", modifiers: [.command])),
-    ])
-    func zoomShortcutsAreUniqueInTheRegistry(action: ShortcutAction, expected: Shortcut) {
-        #expect(ShortcutRegistry.shortcut(for: action) == expected)
-        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == expected } == [action])
-    }
-
-    /// Exactly one item per zoom key in the real main menu, titled from the string catalog, in one menu.
+    /// Exactly one item per zoom key of the hosted app's keymap in the real main menu, titled from the string catalog,
+    /// in one menu.
     @Test func eachZoomKeyHasExactlyOneMenuItem() async throws {
-        let bigger = try await MainMenuProbe.items(key: "+", modifiers: .command)
-        let smaller = try await MainMenuProbe.items(key: "-", modifiers: .command)
-        let actualSize = try await MainMenuProbe.items(key: "0", modifiers: .command)
-        let alias = try await MainMenuProbe.items(key: "=", modifiers: .command)
+        let keymap = try await MainMenuProbe.appKeymap()
+        let bigger = try await MainMenuProbe.items(for: #require(keymap.shortcut(for: .codeFontBigger)))
+        let smaller = try await MainMenuProbe.items(for: #require(keymap.shortcut(for: .codeFontSmaller)))
+        let actualSize = try await MainMenuProbe.items(for: #require(keymap.shortcut(for: .codeFontActualSize)))
         #expect(bigger.count == 1)
         #expect(smaller.count == 1)
-        #expect(actualSize.count == 1, "⌘0 items: \(actualSize.map(\.title))")
-        #expect(alias.count == 1)
+        #expect(actualSize.count == 1, "Actual Size items: \(actualSize.map(\.title))")
         #expect(bigger.first?.title == String(localized: "menu.view.bigger"))
         #expect(smaller.first?.title == String(localized: "menu.view.smaller"))
         #expect(actualSize.first?.title == String(localized: "menu.view.actualSize"))
         let menu = try #require(bigger.first?.menu)
         #expect(smaller.first?.menu === menu)
         #expect(actualSize.first?.menu === menu)
-        #expect(alias.first?.menu === menu)
+        let alias = try await MainMenuProbe.biggerAliasItem()
+        #expect(alias.menu === menu)
+        if let alternate = keymap.shortcut(for: .codeFontBiggerAlternate) {
+            #expect(try await MainMenuProbe.items(for: alternate) == [alias])
+        } else {
+            #expect(alias.keyEquivalent.isEmpty, "unbound in \(keymap.preset): no key equivalent")
+        }
     }
 
-    /// The ⌘= item is the hidden alias right after Bigger, still matched as a key equivalent while hidden.
+    /// The alias is hidden right after Bigger, still matched as a key equivalent while hidden.
     @Test func aliasIsHiddenAfterBigger() async throws {
-        let alias = try #require(try await MainMenuProbe.items(key: "=", modifiers: .command).first)
-        #expect(alias.identifier == CodeFontBiggerAlias.identifier)
+        let keymap = try await MainMenuProbe.appKeymap()
+        let alias = try await MainMenuProbe.biggerAliasItem()
         #expect(alias.isHidden)
         #expect(alias.allowsKeyEquivalentWhenHidden)
         let menu = try #require(alias.menu)
         let index = menu.index(of: alias)
         #expect(index > 0)
-        #expect(menu.items[index - 1].keyEquivalent == "+")
+        let bigger = try #require(keymap.shortcut(for: .codeFontBigger))
+        #expect(menu.items[index - 1].keyEquivalent == bigger.menuKeyEquivalent)
     }
 
-    /// A ⌘= key-down offered to the main menu (as AppKit does before the focused view sees it) is handled by the
-    /// alias item: its action is sent. The real target is swapped for a recorder during the event, so the hosted
-    /// app's settings are not changed.
-    @Test func commandEqualsReachesTheAliasThroughTheMainMenu() async throws {
-        let alias = try #require(try await MainMenuProbe.items(key: "=", modifiers: .command).first)
-        let mainMenu = try #require(NSApp.mainMenu)
-        let recorder = ActionRecorder()
-        let (target, action) = (alias.target, alias.action)
-        alias.target = recorder
-        alias.action = #selector(ActionRecorder.record(_:))
-        defer {
-            alias.target = target
-            alias.action = action
-        }
-        let event = try #require(NSEvent.keyEvent(
-            with: .keyDown,
-            location: .zero,
-            modifierFlags: .command,
-            timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: 0,
-            context: nil,
-            characters: "=",
-            charactersIgnoringModifiers: "=",
-            isARepeat: false,
-            keyCode: 24
-        ))
+    /// Kite classic's ⌘= key-down offered to a main menu (as AppKit does before the focused view sees it) is handled
+    /// by the alias item installed after a Bigger item: the code font gets bigger.
+    @Test func classicCommandEqualsReachesTheAliasThroughAMainMenu() throws {
+        let store = FakeSettingsStore()
+        store.set(KeymapPreset.kiteClassic, for: AppSettings.keymapPreset)
+        let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: KeymapSettingsViewModel(store: store))
+        let (mainMenu, _) = Self.menuWithBigger(key: "+", modifiers: .command)
+        #expect(alias.install(in: mainMenu))
+        let shortcut = try #require(ShortcutRegistry.keymap(for: .kiteClassic).shortcut(for: .codeFontBiggerAlternate))
 
-        #expect(mainMenu.performKeyEquivalent(with: event))
-        #expect(recorder.calls == 1)
+        #expect(try mainMenu.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)))
+        #expect(settings.terminalFontSize == Layout.terminalDefaultFontSize + Limits.codeFontZoomStep)
     }
 
-    /// ⌘+ typed as on a US layout (Shift-=, characters "+") reaches the SwiftUI Bigger item through the main menu
-    /// (its target is swapped for a recorder during the event, as above).
-    @Test func commandPlusReachesBiggerThroughTheMainMenu() async throws {
-        let bigger = try #require(try await MainMenuProbe.items(key: "+", modifiers: .command).first)
+    /// The hosted app's Bigger key, typed as on the keyboard (⌃⇧= in JetBrains, ⌘+ = Shift-= in Kite classic),
+    /// reaches the SwiftUI Bigger item through the main menu (its target is swapped for a recorder during the event).
+    /// An update of the View menu left pending by earlier hosted tests (a preset switch, `NSApp.sendEvent`) would make
+    /// SwiftUI replace the items during the search, so the item is read once nothing is pending
+    /// (`MainMenuProbe.upToDateItem(for:)`): the swapped item is the one AppKit matches.
+    @Test func biggerKeyReachesBiggerThroughTheMainMenu() async throws {
+        let shortcut = try await #require(MainMenuProbe.appKeymap().shortcut(for: .codeFontBigger))
+        #expect(try await MainMenuProbe.items(for: shortcut).count == 1)
         let mainMenu = try #require(NSApp.mainMenu)
-        let recorder = ActionRecorder()
-        let (target, action) = (bigger.target, bigger.action)
-        bigger.target = recorder
-        bigger.action = #selector(ActionRecorder.record(_:))
-        defer {
-            bigger.target = target
-            bigger.action = action
-        }
-        let event = try #require(NSEvent.keyEvent(
-            with: .keyDown,
-            location: .zero,
-            modifierFlags: [.command, .shift],
-            timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: 0,
-            context: nil,
-            characters: "+",
-            charactersIgnoringModifiers: "+",
-            isARepeat: false,
-            keyCode: 24
-        ))
+        let bigger = try MainMenuProbe.upToDateItem(for: shortcut)
+        #expect(bigger.title == String(localized: "menu.view.bigger"))
+        let recorder = MenuActionRecorder()
+        let restore = recorder.swap(into: bigger)
+        defer { restore() }
 
-        #expect(mainMenu.performKeyEquivalent(with: event))
+        #expect(try mainMenu.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)))
         #expect(recorder.calls == 1)
     }
 
     /// The alias's own action makes the code font bigger, and it validates like Bigger (disabled at the max).
     @Test func aliasActionMakesTheCodeFontBigger() {
-        let settings = AppearanceSettingsViewModel(
-            store: FakeSettingsStore(),
-            appearanceApplier: FakeAppearanceApplier()
-        )
-        let alias = CodeFontBiggerAlias(appearance: settings)
+        let store = FakeSettingsStore()
+        let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: KeymapSettingsViewModel(store: store))
         #expect(alias.validateMenuItem(alias.item))
         alias.makeCodeFontBigger(nil)
         #expect(settings.terminalFontSize == Layout.terminalDefaultFontSize + Limits.codeFontZoomStep)
@@ -139,31 +110,77 @@ struct ViewMenuTests {
     }
 
     /// Installing puts the alias right after Bigger once; installing again (every app update) changes nothing, and a
-    /// rebuilt menu gets it back.
+    /// rebuilt menu gets it back. Bigger is found by the current preset's key (JetBrains: ⌃⇧=).
     @Test func installIsIdempotentAndSurvivesARebuiltMenu() {
-        let settings = AppearanceSettingsViewModel(
-            store: FakeSettingsStore(),
-            appearanceApplier: FakeAppearanceApplier()
-        )
-        let alias = CodeFontBiggerAlias(appearance: settings)
-        let (mainMenu, view) = Self.menuWithBigger()
+        let store = FakeSettingsStore()
+        let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: KeymapSettingsViewModel(store: store))
+        let (mainMenu, view) = Self.menuWithBigger(key: "=", modifiers: [.control, .shift])
         #expect(alias.install(in: mainMenu))
         #expect(alias.install(in: mainMenu))
         #expect(view.items.count == 3)
         #expect(view.index(of: alias.item) == 1)
 
-        let (rebuilt, rebuiltView) = Self.menuWithBigger()
+        let (rebuilt, rebuiltView) = Self.menuWithBigger(key: "=", modifiers: [.control, .shift])
         #expect(alias.install(in: rebuilt))
         #expect(rebuiltView.index(of: alias.item) == 1)
         #expect(!view.items.contains(alias.item))
         #expect(!alias.install(in: NSMenu()), "no Bigger item: nothing to attach to")
     }
 
-    /// A main menu with a View submenu holding Bigger (⌘+) and Smaller (⌘−).
-    private static func menuWithBigger() -> (NSMenu, NSMenu) {
+    /// A SwiftUI-style rebuild during a key search: all items go (the alias too), then SwiftUI inserts its items at
+    /// its own indices. When Bigger is inserted the alias is appended at once, so SwiftUI's following inserts stay in
+    /// their order and the key matches before any app update; a menu outside the main menu does not take it.
+    @Test func aliasReturnsSynchronouslyWhenARebuildAddsBigger() throws {
+        let store = FakeSettingsStore()
+        store.set(KeymapPreset.kiteClassic, for: AppSettings.keymapPreset)
+        let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: KeymapSettingsViewModel(store: store))
+        let (mainMenu, view) = Self.menuWithBigger(key: "+", modifiers: .command)
+        #expect(alias.install(in: mainMenu))
+        view.removeAllItems()
+        for (index, (title, key)) in [("Bigger", "+"), ("Smaller", "-")].enumerated() {
+            let rebuilt = NSMenuItem(title: title, action: nil, keyEquivalent: key)
+            rebuilt.keyEquivalentModifierMask = .command
+            view.insertItem(rebuilt, at: index)
+            alias.menu(view, didAddItemAt: index, mainMenu: mainMenu)
+        }
+        #expect(view.items.map { $0 === alias.item ? "alias" : $0.title } == ["Bigger", "Smaller", "alias"])
+        let shortcut = try #require(ShortcutRegistry.keymap(for: .kiteClassic).shortcut(for: .codeFontBiggerAlternate))
+        #expect(try mainMenu.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)))
+        #expect(settings.terminalFontSize == Layout.terminalDefaultFontSize + Limits.codeFontZoomStep)
+
+        let (_, detached) = Self.menuWithBigger(key: "+", modifiers: .command)
+        alias.menu(detached, didAddItemAt: 0, mainMenu: mainMenu)
+        #expect(alias.item.menu === view, "a Bigger item outside the main menu leaves the alias where it is")
+    }
+
+    /// The alias follows the preset: ⌘= in Kite classic, no key in JetBrains; switching re-reads it on install, and
+    /// the Bigger item is then found by the new preset's key.
+    @Test func aliasKeyFollowsThePreset() {
+        let store = FakeSettingsStore()
+        let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        let keymap = KeymapSettingsViewModel(store: store)
+        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: keymap)
+        #expect(alias.item.keyEquivalent.isEmpty)
+        keymap.preset = .kiteClassic
+        let (mainMenu, view) = Self.menuWithBigger(key: "+", modifiers: .command)
+        #expect(alias.install(in: mainMenu))
+        #expect(alias.item.keyEquivalent == "=")
+        #expect(alias.item.keyEquivalentModifierMask == .command)
+        #expect(view.index(of: alias.item) == 1)
+        keymap.preset = .jetBrains
+        alias.install(in: mainMenu)
+        #expect(alias.item.keyEquivalent.isEmpty)
+    }
+
+    /// A main menu with a View submenu holding Bigger (with the given key) and Smaller.
+    private static func menuWithBigger(key: String, modifiers: NSEvent.ModifierFlags) -> (NSMenu, NSMenu) {
         let mainMenu = NSMenu()
         let view = NSMenu()
-        view.addItem(NSMenuItem(title: "Bigger", action: nil, keyEquivalent: "+"))
+        let bigger = NSMenuItem(title: "Bigger", action: nil, keyEquivalent: key)
+        bigger.keyEquivalentModifierMask = modifiers
+        view.addItem(bigger)
         view.addItem(NSMenuItem(title: "Smaller", action: nil, keyEquivalent: "-"))
         let viewItem = NSMenuItem(title: "View", action: nil, keyEquivalent: "")
         viewItem.submenu = view

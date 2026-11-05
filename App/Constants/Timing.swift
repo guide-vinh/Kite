@@ -10,6 +10,10 @@ enum Timing {
     /// Idle time after the last change of the Find in Files query or options before the search runs: one `git grep`
     /// per pause in typing, not per keystroke.
     static let findInFilesDebounce: Duration = .milliseconds(300)
+    /// Search Everywhere's double-⇧ (`DoubleShiftDetector`): each Shift tap must be shorter than this, and the second
+    /// tap must start within this after the first one ended. IntelliJ's double-modifier window is about as long; a
+    /// Shift held for a capital letter takes longer.
+    static let doubleShiftInterval: Duration = .milliseconds(400)
 
     // MARK: Motion (design round 2 motion table; hover-in 120 ms from round 3)
 

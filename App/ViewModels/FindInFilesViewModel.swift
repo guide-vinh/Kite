@@ -3,7 +3,8 @@ import Foundation
 import Observation
 import os
 
-/// Find in Files (⇧⌘F), the sidebar's Search segment: the query, its options and the grouped results.
+/// Find in Files (⇧⌘F), shown by the Find in Files popup (`FindInFilesPopupViewModel`): the query, its options and
+/// the grouped results.
 ///
 /// Every change of the query, an option or a glob field schedules a search after `debounce` (`Timing
 /// .findInFilesDebounce`), cancelling the scheduled or running one; Return searches at once. The searcher is the
@@ -69,6 +70,10 @@ final class FindInFilesViewModel {
     /// The include / exclude fields are shown.
     var showsFilters = false
 
+    /// The selected result line (the popup's ↑/↓ and clicks, the sidebar's last clicked line): kept while a new search
+    /// still lists it, else the first line (`FindResultSelection`).
+    var selectedLine: FindLineID?
+
     private(set) var groups: [FindResultGroup] = []
     private(set) var isTruncated = false
     private(set) var isSearching = false
@@ -76,8 +81,6 @@ final class FindInFilesViewModel {
     private(set) var patternError: String?
     /// The query of the shown results (`nil` before the first search or after clearing).
     private(set) var searchedQuery: ContentSearchQuery?
-    /// Bumped by ⇧⌘F: the view focuses the query field.
-    private(set) var focusRequest = 0
 
     @ObservationIgnored let projectRoot: URL
     /// Matching lines kept per search (`Limits.findInFilesResultLimit`; "Showing first N results" beyond it).
@@ -134,11 +137,6 @@ final class FindInFilesViewModel {
             includeIgnored: !scope.respectsGitignore,
             includeHidden: scope.includeHidden
         )
-    }
-
-    /// ⇧⌘F: the view focuses the query field.
-    func requestFocus() {
-        focusRequest += 1
     }
 
     /// The tree's toggles changed: a shown search runs again with them.
@@ -209,6 +207,7 @@ final class FindInFilesViewModel {
         isSearching = false
         patternError = nil
         groups = FindResultGroup.groups(from: result, root: projectRoot)
+        selectedLine = FindResultSelection.reconciled(selectedLine, in: groups)
         isTruncated = result.isTruncated
         searchedQuery = query
         logger.debug("Find in Files showed \(result.matches.count) lines")
@@ -220,6 +219,7 @@ final class FindInFilesViewModel {
         }
         isSearching = false
         groups = []
+        selectedLine = nil
         isTruncated = false
         searchedQuery = query
         if case .invalidPattern = error {
@@ -234,6 +234,7 @@ final class FindInFilesViewModel {
     private func clear() {
         isSearching = false
         groups = []
+        selectedLine = nil
         isTruncated = false
         patternError = nil
         searchedQuery = nil

@@ -34,6 +34,15 @@ final class UserDefaultsSettingsStoreTests {
         #expect(store.value(for: AppSettings.terminalFontSize) == Layout.terminalDefaultFontSize)
     }
 
+    /// The sidebar's Search segment is gone (step 25 round C2): a "search" stored by an earlier version reads as the
+    /// default, Files, and a window opens with the sidebar's Files segment.
+    @Test func aStoredSearchSidebarTabReadsAsFiles() throws {
+        try defaults.set(JSONEncoder().encode("search"), forKey: AppSettings.sidebarToolWindow.name)
+        #expect(store.value(for: AppSettings.sidebarToolWindow) == .files)
+        store.set(SidebarTab.changes, for: AppSettings.sidebarToolWindow)
+        #expect(store.value(for: AppSettings.sidebarToolWindow) == .changes)
+    }
+
     @Test func roundTripsURLList() {
         let urls = [URL(filePath: "/tmp/a b/", directoryHint: .isDirectory), URL(filePath: "/tmp/ü")]
         store.set(urls, for: AppSettings.recentProjects)

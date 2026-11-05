@@ -174,7 +174,7 @@ struct WorkspaceSearchTests {
         #expect(await Poll.until { workspace.editorTabs.activeTab?.url == readme })
         #expect(workspace.selection == readme)
 
-        workspace.sidebarTab = .search
+        workspace.sidebarTab = .changes
         let deep = src.appending(path: "deep", directoryHint: .isDirectory)
         workspace.quickOpen.onRevealFolder?(deep)
         #expect(await Poll.until { workspace.selection == deep })
@@ -197,11 +197,12 @@ struct WorkspaceSearchTests {
         #expect(workspace.quickOpen.rows.flatMap(\.nameHighlights).isEmpty)
     }
 
-    @Test func findInFilesCommandShowsTheSearchSegmentAndRequestsFocus() {
+    @Test func findInFilesCommandOpensThePopupAndRequestsFocus() {
         let workspace = WorkspaceFixture().makeWorkspace(project: root)
-        let before = workspace.findInFiles.focusRequest
+        let before = workspace.findPopup.focusRequest
         workspace.showFindInFiles()
-        #expect(workspace.sidebarTab == .search)
-        #expect(workspace.findInFiles.focusRequest == before + 1)
+        #expect(workspace.findPopup.isPresented)
+        #expect(workspace.findPopup.focusRequest == before + 1)
+        #expect(workspace.findPopup.find === workspace.findInFiles, "the popup edits the window's search")
     }
 }

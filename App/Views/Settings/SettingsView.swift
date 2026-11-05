@@ -1,21 +1,17 @@
 import SwiftUI
 
-/// The Settings window (opened with ⌘, by the system Settings scene): General, Appearance and Terminal as native
-/// toolbar tabs. Every control writes its setting at once (no OK / Apply); the shared settings model carries the
-/// change to every open window and terminal.
+/// The Settings window (opened with ⌘, by the system Settings scene): General, Appearance, Terminal and Keymap as
+/// native toolbar tabs. Every control writes its setting at once (no OK / Apply); the shared settings model carries the
+/// change to every open window and terminal. The shown tab is the app's Settings navigation (`navigation`), so Search
+/// Everywhere can open Settings on a tab and focus a control (`.settingsControl(_:)`).
 struct SettingsView: View {
     let general: GeneralSettingsViewModel
     let terminal: TerminalSettingsViewModel
-    @State private var tab: SettingsTab
-
-    init(general: GeneralSettingsViewModel, terminal: TerminalSettingsViewModel, tab: SettingsTab = .general) {
-        self.general = general
-        self.terminal = terminal
-        _tab = State(initialValue: tab)
-    }
+    let keymap: KeymapSettingsViewModel
+    @Bindable var navigation: SettingsNavigationViewModel
 
     var body: some View {
-        TabView(selection: $tab) {
+        TabView(selection: $navigation.selectedTab) {
             GeneralSettingsView(viewModel: general)
                 .tabItem {
                     Label {
@@ -43,6 +39,16 @@ struct SettingsView: View {
                     }
                 }
                 .tag(SettingsTab.terminal)
+            KeymapSettingsView(viewModel: keymap)
+                .tabItem {
+                    Label {
+                        Text("settings.tab.keymap", tableName: "Settings")
+                    } icon: {
+                        Image(systemName: SymbolName.settingsKeymap)
+                    }
+                }
+                .tag(SettingsTab.keymap)
         }
+        .environment(navigation)
     }
 }

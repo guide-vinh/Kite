@@ -33,6 +33,8 @@ final class TerminalTabsViewModel {
     @ObservationIgnored private let appearanceSync: TerminalAppearanceSync
     @ObservationIgnored private let logger: Logger
     @ObservationIgnored private var didOpenFirstTab = false
+    /// Called after the user opened a tab (`newTab`), not for the first tab `activate()` opens.
+    @ObservationIgnored var onUserOpenedTab: (@MainActor () -> Void)?
     @ObservationIgnored private var isClosed = false
 
     init(
@@ -108,19 +110,29 @@ final class TerminalTabsViewModel {
             return
         }
         didOpenFirstTab = true
-        newTab()
+        openTab(workingDirectory: nil)
     }
 
     /// ⌘T: opens a tab at the end, selects it and starts its shell in `workingDirectory` (default: the project root;
-    /// Open Terminal Here passes a folder).
+    /// Open Terminal Here passes a folder). Then calls `onUserOpenedTab` (the workspace shows the Terminal tool
+    /// window).
     func newTab(workingDirectory: URL? = nil) {
+        if openTab(workingDirectory: workingDirectory) {
+            onUserOpenedTab?()
+        }
+    }
+
+    /// Opens and selects a tab; `false` while the environment is loading or the workspace is closed.
+    @discardableResult
+    private func openTab(workingDirectory: URL?) -> Bool {
         guard let environment, !isClosed else {
-            return
+            return false
         }
         let tab = TerminalTab(workingDirectory: workingDirectory)
         tabs.append(tab)
         selectedTabID = tab.id
         launch(in: tab, environment: environment)
+        return true
     }
 
     func select(id: UUID) {

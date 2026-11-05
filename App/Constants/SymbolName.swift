@@ -64,10 +64,22 @@ enum SymbolName {
     static let settingsAppearance = "paintpalette"
     /// The Settings window's Terminal tab.
     static let settingsTerminal = "terminal"
+    /// The Settings window's Keymap tab.
+    static let settingsKeymap = "keyboard"
     /// The check mark on the selected theme card.
     static let selectedTheme = "checkmark.circle.fill"
     /// The Quick Open field and the Find in Files query field.
     static let search = "magnifyingglass"
+    /// The Recent Files field.
+    static let recentFiles = "clock.arrow.circlepath"
+    /// The Go to Line field.
+    static let goToLine = "arrow.right.to.line"
+    /// A Search Everywhere action row (a main-menu item).
+    static let searchEverywhereAction = "filemenu.and.selection"
+    /// A Search Everywhere Settings row.
+    static let searchEverywhereSetting = "gearshape"
+    /// Search Everywhere's "Find in Files: <query>" row.
+    static let searchEverywhereFindInFiles = "doc.text.magnifyingglass"
     /// Find in Files option: match case.
     static let matchCase = "textformat"
     /// Find in Files option: whole word.

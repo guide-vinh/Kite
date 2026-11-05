@@ -29,11 +29,18 @@ final class WorkspaceViewModel {
     let settingsErrors: SettingsErrorCenter
     /// The Quick Open index of this project (built after the tree's first listing).
     let fileIndex: ProjectIndexController
-    /// Quick Open (⌘P).
+    /// Quick Open: Search Everywhere's Files tab (Go to File) and the Recent Files card.
     let quickOpen: QuickOpenViewModel
-    /// Find in Files (⇧⌘F), the sidebar's Search segment.
+    /// Search Everywhere's card (double-⇧, Go to File, Find Action).
+    let searchEverywhere: SearchEverywhereViewModel
+    /// Go to Line's card.
+    let goToLine = GoToLineViewModel()
+    /// Find in Files (⇧⌘F): the query, its options and the results the popup shows.
     let findInFiles: FindInFilesViewModel
-    var sidebarTab: SidebarTab = .files
+    /// The Find in Files popup (⇧⌘F, ⌘3, Search Everywhere's "Find in Files: …" row) with its preview.
+    let findPopup: FindInFilesPopupViewModel
+    /// The Files, Changes and Terminal tool windows: shown / hidden, focus, their keys.
+    let toolWindows: ToolWindowsViewModel
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
     private(set) var selection: URL?
 
@@ -50,6 +57,9 @@ final class WorkspaceViewModel {
     /// Brings this workspace's window forward (deminiaturized, key and in front), set by the window's view
     /// (`ProjectWindowObserver`); `nil` without a window. Keeps AppKit out of the view model.
     @ObservationIgnored var windowActivator: (@MainActor () -> Void)?
+    /// Whether this workspace's window is the window with this identity (`ObjectIdentifier` of its `NSWindow`), set by
+    /// the window's view; `nil` without a window. Double-⇧ finds the key window's workspace with it.
+    @ObservationIgnored var hostsWindow: (@MainActor (ObjectIdentifier) -> Bool)?
 
     init(
         project: Project,
@@ -57,6 +67,7 @@ final class WorkspaceViewModel {
         environmentLoader: ShellEnvironmentLoader,
         services: WorkspaceServices,
         terminal: TerminalTabsViewModel,
+        searchEverywhere context: SearchEverywhereContext,
         settingsErrors: SettingsErrorCenter = SettingsErrorCenter()
     ) {
         self.project = project
@@ -73,6 +84,8 @@ final class WorkspaceViewModel {
         )
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
         (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
+        findPopup = Self.makeFindPopup(find: findInFiles, project: project, services: services)
+        searchEverywhere = SearchEverywhereViewModel(files: quickOpen, context: context)
         detail = FileDetailViewModel(provider: services.fileInfo, errors: errors, logger: services.logger)
         unsavedChanges = UnsavedChangesPrompter()
         editorTabs = EditorTabsViewModel(
@@ -81,6 +94,7 @@ final class WorkspaceViewModel {
             logger: services.logger
         )
         icons = FileIconStore(provider: services.fileIcons)
+        toolWindows = ToolWindowsViewModel(store: services.settings)
         actions = FileTreeActionsViewModel(
             projectRoot: project.url, tree: tree, terminal: terminal,
             services: services.fileActions, errors: errors, logger: services.logger
@@ -88,6 +102,8 @@ final class WorkspaceViewModel {
         connectSelection()
         connectEditorTabs()
         connectSearch()
+        connectEditorActions()
+        connectToolWindows()
     }
 
     var projectName: String {

@@ -27,8 +27,16 @@ final class EditorTabsViewModel {
 
     /// The open tabs, in strip order.
     private(set) var tabs: [EditorTab] = []
-    /// The tab shown in the main area; `nil` while a folder's Get Info (or the project summary) is shown.
-    private(set) var activeTabID: UUID?
+    /// The tab shown in the main area; `nil` while a folder's Get Info (or the project summary) is shown. Every new
+    /// active tab is noted in `activationOrder` (Recent Files).
+    private(set) var activeTabID: UUID? {
+        didSet {
+            if let activeTabID, activeTabID != oldValue {
+                noteActivation(of: activeTabID)
+            }
+        }
+    }
+
     /// The tab whose editor last reported keyboard focus (`updateEditorFocus(tabID:isFocused:)`, from EditorKit's
     /// focus callback); `nil` once it reported losing it.
     var focusedEditorTabID: UUID?
@@ -51,6 +59,8 @@ final class EditorTabsViewModel {
     @ObservationIgnored private var generation = 0
     /// `restore()` ran (it runs once per workspace, not on every window reappearance).
     @ObservationIgnored var hasRestored = false
+    /// The open tabs' IDs, most recently activated first (`EditorTabsViewModel+Recent`); in memory only.
+    @ObservationIgnored var activationOrder: [UUID] = []
 
     init(
         project: URL,

@@ -14,6 +14,9 @@ struct EditorTabBarView: View {
     let viewModel: WorkspaceViewModel
     /// The strip's height: the window's traffic-light row.
     let height: CGFloat
+    /// Window-drag space before the first tab: the traffic lights' width while the sidebar column is hidden (the
+    /// strip then starts at the window's leading edge), otherwise 0.
+    var leadingInset: CGFloat = 0
 
     @Namespace private var indicatorNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -25,6 +28,10 @@ struct EditorTabBarView: View {
 
     var body: some View {
         HStack(spacing: 0) {
+            if leadingInset > 0 {
+                WindowDragStrip() // Under the traffic lights while the sidebar is hidden.
+                    .frame(width: leadingInset)
+            }
             GeometryReader { proxy in
                 HStack(spacing: 0) {
                     scroller(available: proxy.size.width)

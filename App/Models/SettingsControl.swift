@@ -1,0 +1,74 @@
+import Foundation
+
+/// The Settings controls Search Everywhere's Settings tab can find (the settings catalog): each names its tab, its
+/// title (the control's own label in that tab, from the Settings table) and search keywords (EN / VI, Search table).
+/// Choosing one opens Settings on its tab with the control focused (`SettingsNavigationViewModel`).
+enum SettingsControl: CaseIterable, Hashable, Sendable {
+    case showHiddenFiles
+    case respectGitignore
+    case usesPreviewTab
+    case appearanceMode
+    case theme
+    case editorFontSize
+    case sidebarTextSize
+    case terminalTheme
+    case terminalFont
+    case terminalFontSize
+    case keymapPreset
+    case keymapShortcuts
+
+    var tab: SettingsTab {
+        switch self {
+        case .showHiddenFiles, .respectGitignore, .usesPreviewTab: .general
+        case .appearanceMode, .theme, .editorFontSize, .sidebarTextSize: .appearance
+        case .terminalTheme, .terminalFont, .terminalFontSize: .terminal
+        case .keymapPreset, .keymapShortcuts: .keymap
+        }
+    }
+
+    /// The control's label, as its Settings tab shows it.
+    func title(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        String(localized: titleKey, table: "Settings", bundle: bundle, locale: locale)
+    }
+
+    /// Words that also find the control (synonyms, the setting's values), plus its tab's name.
+    func keywords(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        let own = String(localized: keywordsKey, table: "Search", bundle: bundle, locale: locale)
+        return tab.title(bundle: bundle, locale: locale) + " " + own
+    }
+
+    /// One literal per control, so the compiler extracts each.
+    private var titleKey: String.LocalizationValue {
+        switch self {
+        case .showHiddenFiles: "settings.general.showHidden"
+        case .respectGitignore: "settings.general.respectGitignore"
+        case .usesPreviewTab: "settings.general.usesPreviewTab"
+        case .appearanceMode: "settings.appearance.mode"
+        case .theme: "settings.appearance.theme"
+        case .editorFontSize: "settings.appearance.editorSize"
+        case .sidebarTextSize: "settings.appearance.sidebarSize"
+        case .terminalTheme: "settings.terminal.theme"
+        case .terminalFont: "settings.terminal.font"
+        case .terminalFontSize: "settings.terminal.size"
+        case .keymapPreset: "settings.keymap.preset"
+        case .keymapShortcuts: "settings.keymap.shortcuts"
+        }
+    }
+
+    private var keywordsKey: String.LocalizationValue {
+        switch self {
+        case .showHiddenFiles: "searchEverywhere.settings.keywords.showHiddenFiles"
+        case .respectGitignore: "searchEverywhere.settings.keywords.respectGitignore"
+        case .usesPreviewTab: "searchEverywhere.settings.keywords.usesPreviewTab"
+        case .appearanceMode: "searchEverywhere.settings.keywords.appearanceMode"
+        case .theme: "searchEverywhere.settings.keywords.theme"
+        case .editorFontSize: "searchEverywhere.settings.keywords.editorFontSize"
+        case .sidebarTextSize: "searchEverywhere.settings.keywords.sidebarTextSize"
+        case .terminalTheme: "searchEverywhere.settings.keywords.terminalTheme"
+        case .terminalFont: "searchEverywhere.settings.keywords.terminalFont"
+        case .terminalFontSize: "searchEverywhere.settings.keywords.terminalFontSize"
+        case .keymapPreset: "searchEverywhere.settings.keywords.keymapPreset"
+        case .keymapShortcuts: "searchEverywhere.settings.keywords.keymapShortcuts"
+        }
+    }
+}

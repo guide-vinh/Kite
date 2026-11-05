@@ -128,7 +128,7 @@ struct SidebarLargeTextLayoutTests {
         #expect(Layout.editorTabTrailingControlSize <= room)
     }
 
-    /// The Files / Changes / Search control is not scaled: with Large in the environment its Vietnamese labels keep
+    /// The Files / Changes control is not scaled: with Large in the environment its Vietnamese labels keep
     /// their room at the narrowest sidebar.
     @Test func segmentedControlKeepsRoomForItsVietnameseLabels() throws {
         let files = try vietnamese("sidebar.tab.files", table: "Workspace")
@@ -145,7 +145,7 @@ struct SidebarLargeTextLayoutTests {
         let font = try #require(control.font)
         let labels = [files, changes].map { ($0 as NSString).size(withAttributes: [.font: font]).width }
         let segments = (0 ..< 2).map { control.width(forSegment: $0) }
-        let room = control.frame.width - Layout.sidebarSearchSegmentWidth
+        let room = control.frame.width
         #expect(labels.reduce(0, +) + 2 * Layout.spacingMedium <= room, "\(labels) in \(room), segments \(segments)")
     }
 

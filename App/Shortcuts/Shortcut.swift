@@ -1,7 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// A key combination: one key character plus a set of modifier keys.
+/// A key combination: one key character plus a set of modifier keys. The key is a character as AppKit reports it
+/// without modifiers: a printable character, or one of AppKit's function-key characters (`NSF12FunctionKey`,
+/// `NSUpArrowFunctionKey`, ...), which SwiftUI's `KeyEquivalent` and `NSMenuItem.keyEquivalent` take as they are.
 struct Shortcut: Hashable, Sendable {
     let key: Character
     let modifiers: Set<ShortcutModifier>
@@ -30,9 +32,25 @@ struct Shortcut: Hashable, Sendable {
         }
     }
 
-    /// The shortcut as menus show it, e.g. "⌘O", "⇧⌘T" or "⌘⌫" (modifier glyphs in the system order ⌃⌥⇧⌘, then the
-    /// key: ↩ for Return, ⌫ for Delete, otherwise the character in upper case). Used where `.keyboardShortcut` draws
-    /// no hint (the Welcome screen, tooltips).
+    /// The modifiers a shortcut compares; others (Caps Lock, Fn and the numeric-pad flag AppKit sets on arrow and
+    /// function keys) are ignored.
+    private static let comparedModifiers: EventModifiers = [.command, .shift, .option, .control]
+
+    /// Whether a SwiftUI key press (`onKeyPress`) of `key` with `modifiers` is this shortcut.
+    func matches(key pressed: KeyEquivalent, modifiers pressedModifiers: EventModifiers) -> Bool {
+        let compared = Self.comparedModifiers
+        return pressed == keyEquivalent
+            && pressedModifiers.intersection(compared) == eventModifiers.intersection(compared)
+    }
+
+    /// The key as an `NSMenuItem.keyEquivalent` (for the hidden AppKit alias items).
+    var menuKeyEquivalent: String {
+        String(key)
+    }
+
+    /// The shortcut as menus show it, e.g. "⌘O", "⇧⌘T", "⌘⌫", "⌥F12" or "⌥⇧↑" (modifier glyphs in the system order
+    /// ⌃⌥⇧⌘, then the key: ↩ Return, ⌫ Delete, ⇥ Tab, ↑ / ↓ arrows, F1-F35 function keys, otherwise the character in
+    /// upper case). Used where `.keyboardShortcut` draws no hint (the Welcome screen, tooltips, Settings → Keymap).
     func displayText(bundle: Bundle = .main, locale: Locale = .current) -> String {
         let glyphs = ShortcutModifier.displayOrder
             .filter(modifiers.contains)
@@ -46,8 +64,34 @@ struct Shortcut: Hashable, Sendable {
             String(localized: "shortcut.key.return", bundle: bundle, locale: locale)
         case KeyEquivalent.delete.character:
             String(localized: "shortcut.key.delete", bundle: bundle, locale: locale)
+        case KeyEquivalent.tab.character:
+            String(localized: "shortcut.key.tab", bundle: bundle, locale: locale)
+        case KeyEquivalent.upArrow.character:
+            String(localized: "shortcut.key.upArrow", bundle: bundle, locale: locale)
+        case KeyEquivalent.downArrow.character:
+            String(localized: "shortcut.key.downArrow", bundle: bundle, locale: locale)
         default:
-            String(key).uppercased(with: locale)
+            functionKeyText(bundle: bundle, locale: locale) ?? String(key).uppercased(with: locale)
         }
+    }
+
+    /// "F12" for AppKit's `NSF12FunctionKey` character (F1-F35), `nil` for any other key.
+    private func functionKeyText(bundle: Bundle, locale: Locale) -> String? {
+        guard let number = Self.functionKeyNumber(of: key) else {
+            return nil
+        }
+        return String(localized: "shortcut.key.function \(number)", bundle: bundle, locale: locale)
+    }
+
+    /// The number of a function-key character (1 for `NSF1FunctionKey` ... 35 for `NSF35FunctionKey`), else `nil`.
+    static func functionKeyNumber(of key: Character) -> Int? {
+        guard key.unicodeScalars.count == 1, let scalar = key.unicodeScalars.first else {
+            return nil
+        }
+        let value = Int(scalar.value)
+        guard (NSF1FunctionKey ... NSF35FunctionKey).contains(value) else {
+            return nil
+        }
+        return value - NSF1FunctionKey + 1
     }
 }

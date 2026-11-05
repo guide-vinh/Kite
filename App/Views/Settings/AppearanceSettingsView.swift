@@ -17,9 +17,11 @@ struct AppearanceSettingsView: View {
             }
             .pickerStyle(.segmented)
             .fixedSize()
+            .settingsControl(.appearanceMode)
             .padding(.bottom, Layout.settingsSectionSpacing)
             LabeledContent {
                 ThemeGridView(selection: $appearance.appTheme)
+                    .settingsControl(.theme)
                     // The form aligns a label with its content's first baseline; the grid's would be its last card
                     // name, so "Theme" is aligned with the top of the first row instead.
                     .alignmentGuide(.firstTextBaseline) { $0[.top] + Layout.themeGridLabelBaselineOffset }
@@ -50,6 +52,7 @@ struct AppearanceSettingsView: View {
                     Text("settings.appearance.editorSize", tableName: "Settings")
                 }
                 .labelsHidden()
+                .settingsControl(.editorFontSize)
                 .accessibilityLabel(Text("settings.appearance.editorSize", tableName: "Settings"))
                 .accessibilityValue(value)
             }
@@ -68,5 +71,6 @@ struct AppearanceSettingsView: View {
         }
         .pickerStyle(.segmented)
         .fixedSize()
+        .settingsControl(.sidebarTextSize)
     }
 }

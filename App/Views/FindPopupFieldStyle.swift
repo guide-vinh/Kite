@@ -1,0 +1,37 @@
+import SwiftUI
+
+/// The Find in Files popup's text fields (the query and the two globs) drawn on the card's own tokens, as Search
+/// Everywhere / Quick Open draw their field on the card: the card background inside a rounded hairline border in the
+/// separator colour, no system bezel. The system rounded-border style draws a control-background well, which in dark
+/// mode is a near-black block heavier than the card. Placeholder and text keep the system field colours (placeholder
+/// and label), which read on the card in both appearances.
+struct FindPopupFieldStyle: ViewModifier {
+    @Environment(\.palette) private var palette
+
+    func body(content: Content) -> some View {
+        content
+            .textFieldStyle(.plain)
+            .padding(.horizontal, Layout.findPopupFieldHorizontalPadding)
+            .frame(height: Layout.findPopupFieldHeight)
+            .background(
+                palette.cardBackground, in: RoundedRectangle(cornerRadius: Layout.findPopupFieldCornerRadius)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: Layout.findPopupFieldCornerRadius)
+                    .strokeBorder(palette.separator, lineWidth: Layout.hairlineWidth)
+            }
+    }
+}
+
+extension View {
+    /// The popup's card-token field look (`FindPopupFieldStyle`) when `inPopup`, else the system rounded border (the
+    /// sidebar, unchanged).
+    @ViewBuilder
+    func findFieldStyle(inPopup: Bool) -> some View {
+        if inPopup {
+            modifier(FindPopupFieldStyle())
+        } else {
+            textFieldStyle(.roundedBorder)
+        }
+    }
+}

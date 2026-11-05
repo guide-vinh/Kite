@@ -239,6 +239,40 @@
         }
       }
     },
+    "shortcut.key.downArrow" : {
+      "comment" : "Menu glyph of the Down Arrow key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↓"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↓"
+          }
+        }
+      }
+    },
+    "shortcut.key.function %lld" : {
+      "comment" : "Name of a function key in keyboard shortcut hints; %lld is its number (F12).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "F%lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "F%lld"
+          }
+        }
+      }
+    },
     "shortcut.key.return" : {
       "comment" : "Menu glyph of the Return key, shown in keyboard shortcut hints.",
       "localizations" : {
@@ -252,6 +286,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "↩"
+          }
+        }
+      }
+    },
+    "shortcut.key.tab" : {
+      "comment" : "Menu glyph of the Tab key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇥"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇥"
+          }
+        }
+      }
+    },
+    "shortcut.key.upArrow" : {
+      "comment" : "Menu glyph of the Up Arrow key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑"
           }
         }
       }

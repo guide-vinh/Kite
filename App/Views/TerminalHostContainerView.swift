@@ -54,13 +54,17 @@ final class TerminalHostContainerView: NSView {
         return true
     }
 
-    /// Makes the hosted view first responder now, or as soon as this container is in a window.
+    /// Makes the hosted view first responder now, or as soon as this container is in a window. Not while the
+    /// container is hidden by an ancestor (the Terminal tool window hidden): keys would go to an invisible terminal.
     private func requestFocus() {
         guard let window, let hostedView else {
             wantsFocus = true
             return
         }
         wantsFocus = false
+        guard !isHiddenOrHasHiddenAncestor else {
+            return
+        }
         window.makeFirstResponder(hostedView)
     }
 
