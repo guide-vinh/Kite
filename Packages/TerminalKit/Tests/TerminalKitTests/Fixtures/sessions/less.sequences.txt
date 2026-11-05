@@ -1,0 +1,18 @@
+c0 BS
+c0 CR
+c0 LF
+csi ? h 1
+csi ? h 1049
+csi ? l 1
+csi ? l 1049
+csi H
+csi J
+csi K
+csi m 0
+csi m 1
+csi m 27
+csi m 7
+esc =
+esc >
+esc M
+print
