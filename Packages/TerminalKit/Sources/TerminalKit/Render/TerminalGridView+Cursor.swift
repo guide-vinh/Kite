@@ -42,9 +42,10 @@ extension TerminalGridView {
 
     /// Key state changed: the cursor turns hollow (or solid again) and the blink timer starts or stops.
     func updateWindowKeyState() {
-        blink.isWindowKey = window?.isKeyWindow ?? false
+        blink.isWindowKey = isWindowKey(window)
         restartBlinkTimer()
         invalidateCursorRow()
+        updateFocus()
     }
 
     /// Stops the blink timer and, when blinking should run, starts a new period.

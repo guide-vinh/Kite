@@ -1,5 +1,5 @@
 /// One input event of an OpenKey-style typing run, model-neutral (transcribed from step 10's `OpenKeyStep`).
-enum IMEStep: Equatable, Sendable {
+public enum IMEStep: Equatable, Sendable {
     /// A key the user pressed that reaches the app unchanged, with its real virtual key code.
     case physical(String, keyCode: UInt16)
     /// OpenKey's synthetic Unicode-string event (virtual key 0).

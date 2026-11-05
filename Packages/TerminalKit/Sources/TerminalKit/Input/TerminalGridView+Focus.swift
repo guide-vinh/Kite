@@ -1,0 +1,35 @@
+import AppKit
+import TerminalCore
+
+/// Focus reports (TE-IN-13): the view is focused while it is its window's first responder and the window is key.
+/// Each change sends `CSI I` / `CSI O` when the program set mode 1004; the same state is never sent twice in a row.
+/// Hooks: becoming/resigning first responder and the window key-state observer (`updateWindowKeyState`).
+extension TerminalGridView {
+    override func becomeFirstResponder() -> Bool {
+        let accepted = super.becomeFirstResponder()
+        if accepted {
+            updateFocus(isFirstResponder: true)
+        }
+        return accepted
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let accepted = super.resignFirstResponder()
+        if accepted {
+            updateFocus(isFirstResponder: false)
+        }
+        return accepted
+    }
+
+    /// Recomputes focus and reports a change. `isFirstResponder` is given while AppKit is still switching
+    /// responders (the window's `firstResponder` is updated only after these calls return).
+    func updateFocus(isFirstResponder: Bool? = nil) {
+        let firstResponder = isFirstResponder ?? (window?.firstResponder === self)
+        let focused = firstResponder && isWindowKey(window)
+        guard focused != input.isFocused else {
+            return
+        }
+        input.isFocused = focused
+        send(FocusEncoder.encode(focused: focused, reportingEnabled: engine.modes.focusReporting))
+    }
+}

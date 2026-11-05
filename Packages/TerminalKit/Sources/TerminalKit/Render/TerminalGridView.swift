@@ -13,6 +13,17 @@ final class TerminalGridView: NSView {
     let renderer: TerminalGridRenderer
     /// Called with the new grid size whenever it changes (T10 forwards it to the PTY's `TIOCSWINSZ`).
     var onGridSizeChange: ((_ columns: Int, _ rows: Int) -> Void)?
+    /// The only way input bytes leave the view (keys, IME text, paste, focus reports); T10 connects it to the
+    /// PTY writer. Typed text and bytes are never logged.
+    var onInput: ((_ bytes: [UInt8]) -> Void)?
+    /// Which Option key acts as Meta (DECISIONS 2026-11-04 Q3: left by default; T10/Settings set it).
+    var optionAsMeta: OptionAsMeta = .left
+    /// Whether the view's window is key. A test seam: a test host cannot make a real window key.
+    var isWindowKey: @MainActor (NSWindow?) -> Bool = { $0?.isKeyWindow ?? false }
+    /// Marked text, insertion point, the key being interpreted and the reported focus state.
+    var input = TerminalInputState()
+    /// Where `paste(_:)` reads text.
+    let pasteboard: NSPasteboard
 
     /// The rows as last taken from the engine, one per screen row.
     private(set) var rows: [TerminalRenderRow] = []
@@ -34,6 +45,7 @@ final class TerminalGridView: NSView {
     /// - Parameters:
     ///   - reduceMotion: whether Reduce Motion is on; re-read when `workspaceNotifications` posts
     ///     `accessibilityDisplayOptionsDidChangeNotification`.
+    ///   - pasteboard: where `paste(_:)` reads text.
     init(
         engine: TerminalEngine,
         fontName: String,
@@ -41,9 +53,11 @@ final class TerminalGridView: NSView {
         theme: TerminalTheme,
         logger: Logger,
         reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion },
-        workspaceNotifications: NotificationCenter = NSWorkspace.shared.notificationCenter
+        workspaceNotifications: NotificationCenter = NSWorkspace.shared.notificationCenter,
+        pasteboard: NSPasteboard = .general
     ) {
         self.engine = engine
+        self.pasteboard = pasteboard
         self.fontName = fontName
         self.fontSize = fontSize
         self.reduceMotion = reduceMotion
@@ -77,11 +91,17 @@ final class TerminalGridView: NSView {
         true
     }
 
+    override var acceptsFirstResponder: Bool {
+        true
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else {
             return
         }
-        renderer.draw(rows: rows, in: context, clip: dirtyRect, cursor: cursorDrawState)
+        renderer.draw(
+            rows: rows, in: context, clip: dirtyRect, cursor: cursorDrawState, markedText: markedTextDrawState
+        )
     }
 
     override func setFrameSize(_ newSize: NSSize) {
@@ -94,12 +114,16 @@ final class TerminalGridView: NSView {
         applyFonts()
     }
 
-    /// The drawn cursor now, or nil when hidden (DECTCEM off, or the "off" half of a blink).
+    /// The drawn cursor now, or nil when hidden (DECTCEM off, or the "off" half of a blink). With marked text it is
+    /// drawn after the marked text [design choice] (the renderer clamps it to the last column).
     var cursorDrawState: TerminalCursorDrawState? {
         guard blink.isCursorDrawn else {
             return nil
         }
-        return TerminalCursorDrawState(position: cursor, shape: cursorStyle.shape, isHollow: !blink.isWindowKey)
+        let position = TerminalCursorPosition(
+            row: cursor.row, column: cursor.column + TerminalTextColumns.columns(of: input.markedText)
+        )
+        return TerminalCursorDrawState(position: position, shape: cursorStyle.shape, isHollow: !blink.isWindowKey)
     }
 
     /// The display link is paused (nothing to draw). Read by tests.

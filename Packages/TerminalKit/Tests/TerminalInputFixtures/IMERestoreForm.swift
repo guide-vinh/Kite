@@ -1,5 +1,5 @@
 /// How OpenKey restores "pú" to "push" (transcribed from step 10's `OpenKeyPushSequences.Restore`).
-enum IMERestoreForm: String, CaseIterable, Sendable {
+public enum IMERestoreForm: String, CaseIterable, Sendable {
     /// Backspace "ú", send "us", let the physical "h" through.
     case oneBackspaceThenPhysicalH
     /// Backspace "ú", send "ush" in one event.
