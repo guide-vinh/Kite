@@ -32,6 +32,11 @@ final class TerminalGridView: NSView {
     var optionAsMeta: OptionAsMeta = .left
     /// Whether the view's window is key. A test seam: a test host cannot make a real window key.
     var isWindowKey: @MainActor (NSWindow?) -> Bool = { $0?.isKeyWindow ?? false }
+    /// The window's backing scale (fonts, backing store). A test seam: a test cannot move a window to another screen.
+    var backingScale: @MainActor (NSWindow?) -> CGFloat = {
+        $0?.backingScaleFactor ?? TerminalRenderLayout.defaultBackingScale
+    }
+
     /// Marked text, insertion point, the key being interpreted and the reported focus state.
     var input = TerminalInputState()
     /// Where `paste(_:)` reads text and `copy(_:)` writes it.
@@ -59,8 +64,10 @@ final class TerminalGridView: NSView {
     private(set) var cursorStyle = TerminalDefaults.cursorStyle
     /// The rects invalidated by the last frame, theme or font change (read by tests).
     private(set) var lastInvalidatedRects: [CGRect] = []
-    /// The view's own copy of its pixels and what it still has to draw (round B2, `+Backing`).
+    /// The view's own copy of its pixels and what it still has to draw: for `draw(_:)` (round B2, `+Backing`) and
+    /// for the layer's surfaces (round B5, `+Layer`); every invalidation marks both.
     var backing = TerminalBackingState()
+    var layerBacking = TerminalBackingState()
     var blink = TerminalCursorBlink()
     var blinkTimer: Timer?
     let cursorOverlay = TerminalCursorOverlayView(frame: .zero) // shows the blinking cursor (B4, `+CursorOverlay`)
@@ -156,10 +163,12 @@ final class TerminalGridView: NSView {
     }
 
     /// Copies `dirtyRect` from the backing store when it can serve the context (`+Backing`), else draws it directly.
+    /// AppKit's display cycle does not come here: it calls `updateLayer()` (`+Layer`).
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext, !drawFromBackingStore(dirtyRect, in: context) else {
             return
         }
+        backing.lastPath = .direct(rows: renderer.rowRange(intersecting: dirtyRect, rowCount: drawnRows.count))
         renderer.draw(
             rows: drawnRows, in: context, clip: dirtyRect, cursor: contentCursor, markedText: drawnMarkedText,
             selection: selectionDrawState, overlay: overlayDrawState
@@ -186,17 +195,6 @@ final class TerminalGridView: NSView {
         displayLink?.isPaused ?? true
     }
 
-    /// New theme colours: every row is repainted.
-    func apply(theme: TerminalTheme) {
-        apply(colors: TerminalRenderColors(theme: theme))
-    }
-
-    /// New colours (a theme, or the system colours when there is none): every row is repainted.
-    func apply(colors: TerminalRenderColors) {
-        renderer.apply(colors: colors)
-        invalidate([bounds])
-    }
-
     /// New font or size (zoom): re-measures cells, recomputes the grid (reporting it through `onGridSizeChange` and
     /// resizing the engine) and repaints everything.
     func apply(fontName: String, size: Double) {
@@ -207,7 +205,7 @@ final class TerminalGridView: NSView {
 
     private func applyFonts() {
         let fonts = TerminalFontResolver.fontSet(name: fontName, size: fontSize, logger: logger)
-        renderer.apply(fonts: fonts, scale: window?.backingScaleFactor ?? TerminalRenderLayout.defaultBackingScale)
+        renderer.apply(fonts: fonts, scale: backingScale(window))
         recomputeGrid()
         invalidate([bounds])
     }

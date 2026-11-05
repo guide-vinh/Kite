@@ -10,4 +10,6 @@ struct TerminalBackingFormat: Equatable {
     let scale: CGFloat
     let colorSpace: CGColorSpace
     let bitmapInfo: UInt32
+    /// The store is an IOSurface shown as the layer's contents (round B5), not a bitmap copied in `draw(_:)`.
+    var isLayerSurface = false
 }

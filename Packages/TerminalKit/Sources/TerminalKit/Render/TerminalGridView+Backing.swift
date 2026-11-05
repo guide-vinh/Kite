@@ -11,10 +11,16 @@ extension TerminalGridView {
         backing.lastDrawnRows
     }
 
-    /// Drops the store and its memory; the next `draw(_:)` makes a new one and draws it in full.
+    /// The colour space of the window's backing (and so of the layer AppKit draws into); sRGB without a window.
+    var backingColorSpace: CGColorSpace {
+        window?.colorSpace?.cgColorSpace ?? CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+    }
+
+    /// Drops the store, the layer's surfaces and their memory; the next update makes new ones and draws them in full.
     func releaseBackingStore() {
-        backing.store = nil
-        backing.markAll()
+        backing = TerminalBackingState()
+        layerBacking = TerminalBackingState()
+        layer?.contents = nil
     }
 
     /// Marks the rows `rects` cross; a rect covering the view marks everything.
@@ -23,10 +29,17 @@ extension TerminalGridView {
         for rect in rects {
             if rect.contains(bounds) {
                 backing.markAll()
+                layerBacking.markAll()
                 return
             }
-            backing.mark(IndexSet(integersIn: renderer.rowRange(intersecting: rect, rowCount: rowCount)))
+            markBacking(rows: IndexSet(integersIn: renderer.rowRange(intersecting: rect, rowCount: rowCount)))
         }
+    }
+
+    /// Marks `rows` in both stores.
+    func markBacking(rows: IndexSet) {
+        backing.mark(rows)
+        layerBacking.mark(rows)
     }
 
     /// The drawn content moved up `lines` lines (a scroll of the live screen): the store shifts its pixels before
@@ -35,24 +48,18 @@ extension TerminalGridView {
     func shiftBacking(by lines: Int) {
         let rowCount = drawnRows.count
         backing.shift(by: lines, rowCount: rowCount)
-        backing.mark(IndexSet(integersIn: 0 ..< min(TerminalRenderLayout.neighbourRows, rowCount)))
+        layerBacking.shift(by: lines, rowCount: rowCount)
+        markBacking(rows: IndexSet(integersIn: 0 ..< min(TerminalRenderLayout.neighbourRows, rowCount)))
     }
 
     /// Brings the store up to date and copies `dirtyRect` of it into `context`; false (nothing drawn) when the
     /// store cannot serve `context`, which is then drawn directly.
     func drawFromBackingStore(_ dirtyRect: CGRect, in context: CGContext) -> Bool {
-        guard let format = backingFormat(for: context) else {
-            return false
-        }
-        if backing.store?.format != format {
-            backing.store = TerminalBackingStore(format: format)
-            backing.markAll()
-        }
-        guard let store = backing.store else {
-            return false
-        }
-        updateBackingStore(store)
-        guard let image = store.image() else {
+        // After the layer's store failed, `draw(_:)` also serves AppKit's display-list context: never read its
+        // bitmap properties.
+        guard !backing.layerStoreFailed, let format = backingFormat(for: context),
+              let store = backingStore(for: format), let image = store.image()
+        else {
             return false
         }
         context.saveGState()
@@ -67,6 +74,7 @@ extension TerminalGridView {
         context.translateBy(x: 0, y: size.height)
         context.scaleBy(x: 1, y: -1)
         context.draw(image, in: CGRect(origin: .zero, size: size))
+        backing.lastPath = .backingStore
         return true
     }
 
@@ -92,26 +100,54 @@ extension TerminalGridView {
         )
     }
 
-    /// Draws what the store still has to draw: everything, or the shift and then the marked rows.
-    private func updateBackingStore(_ store: TerminalBackingStore) {
-        if backing.rendererGeneration != renderer.drawingGeneration {
-            backing.rendererGeneration = renderer.drawingGeneration
-            backing.markAll()
+    /// The store in `format` (a new one, drawn in full, when the format changed), brought up to date; nil when
+    /// CoreGraphics cannot make it.
+    func backingStore(for format: TerminalBackingFormat) -> TerminalBackingStore? {
+        guard let store = currentStore(for: format, in: &backing) else {
+            return nil
         }
-        guard !backing.isClean else {
-            return
+        if !backing.isClean {
+            draw(backing.take(), into: store, shiftingFrom: nil)
         }
-        let work = backing.take()
+        return store
+    }
+
+    /// `state`'s store in `format`: the current one, or a new one (its spares dropped) marked to be drawn in full. A
+    /// renderer change not announced by an invalidation (fonts, colours, DECSCNM) also marks everything.
+    func currentStore(
+        for format: TerminalBackingFormat, in state: inout TerminalBackingState
+    ) -> TerminalBackingStore? {
+        if state.store?.format != format {
+            state.store = TerminalBackingStore(format: format)
+            state.spares = []
+            state.markAll()
+        }
+        if state.rendererGeneration != renderer.drawingGeneration {
+            state.rendererGeneration = renderer.drawingGeneration
+            state.markAll()
+        }
+        return state.store
+    }
+
+    /// Draws `work` into `target`: everything, or the shift then the marked rows. The shift moves `source`'s pixels
+    /// into `target` (a store of the same format), or `target`'s own pixels in place when `source` is nil.
+    func draw(
+        _ work: TerminalBackingState.Work, into target: TerminalBackingStore, shiftingFrom source: TerminalBackingStore?
+    ) {
         let rowCount = drawnRows.count
-        let shiftPixels = CGFloat(work.shift) * renderer.metrics.cellHeight * store.format.scale
+        let shiftPixels = CGFloat(work.shift) * renderer.metrics.cellHeight * target.format.scale
         guard !work.full, shiftPixels == shiftPixels.rounded() else {
-            render([bounds], into: store)
+            render([bounds], into: target)
             backing.lastDrawnRows = IndexSet(integersIn: 0 ..< rowCount)
             return
         }
-        store.shiftUp(byPixels: Int(shiftPixels))
+        if let source {
+            target.copy(from: source, shiftedUpByPixels: Int(shiftPixels))
+        } else {
+            target.shiftUp(byPixels: Int(shiftPixels))
+        }
         let rows = work.rows.filteredIndexSet { $0 < rowCount }
-        render(backingRects(rows, rowCount: rowCount), into: store)
+        render(backingRects(rows, rowCount: rowCount), into: target)
         backing.lastDrawnRows = rows
     }
 

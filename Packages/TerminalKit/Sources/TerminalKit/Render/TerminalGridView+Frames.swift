@@ -38,7 +38,7 @@ extension TerminalGridView {
             invalidate([bounds])
         } else if shift > 0 {
             shiftBacking(by: shift)
-            backing.mark(redraw.filteredIndexSet { $0 >= 0 && $0 < rows.count })
+            markBacking(rows: redraw.filteredIndexSet { $0 >= 0 && $0 < rows.count })
             invalidateDisplay([bounds])
         } else {
             invalidate(rowRects(redraw))

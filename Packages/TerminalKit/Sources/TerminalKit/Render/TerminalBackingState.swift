@@ -4,13 +4,22 @@ import Foundation
 /// followed by a set of rows. Rows are view rows. Marks accumulate until `draw(_:)` brings the store up to date, so
 /// frames that come faster than the screen is drawn are folded into one update.
 struct TerminalBackingState {
-    /// The store, made on the first `draw(_:)` into a context it can serve; dropped when the view leaves its window.
+    /// The store, made on the first `updateLayer()` (the surface shown) or `draw(_:)` into a context it can serve;
+    /// dropped when the view leaves its window.
     var store: TerminalBackingStore?
+    /// The layer's other surfaces (round B5), oldest shown first: an update copies `store` into one of them (shifted
+    /// for a scroll), draws the marked rows there and shows it, so a surface the window server is reading is never
+    /// written. At most `TerminalKitLimits.maxLayerSurfaces - 1`.
+    var spares: [TerminalBackingStore] = []
     /// `TerminalGridRenderer.drawingGeneration` when the store was last drawn: a renderer change not announced by an
     /// invalidation (fonts, colours, DECSCNM) redraws everything.
     var rendererGeneration: Int?
     /// The rows drawn into the store by its last update (every row for a full one); read by tests.
     var lastDrawnRows = IndexSet()
+    /// How the view's pixels last reached the screen or a snapshot; read by tests.
+    var lastPath: TerminalDrawPath?
+    /// The store for the layer could not be made: the view falls back to AppKit drawing it through `draw(_:)`.
+    var layerStoreFailed = false
     /// Every row must be drawn (a new store, a theme or font change, a full frame).
     private(set) var needsFull = true
     /// Lines the drawn pixels must move up before `dirtyRows` are drawn.
@@ -53,8 +62,11 @@ struct TerminalBackingState {
         dirtyRows = shifted
     }
 
+    /// What a store update has to draw: everything, or a shift up by `shift` lines followed by `rows`.
+    typealias Work = (full: Bool, shift: Int, rows: IndexSet)
+
     /// The work to do now; resets to clean.
-    mutating func take() -> (full: Bool, shift: Int, rows: IndexSet) {
+    mutating func take() -> Work {
         defer {
             needsFull = false
             pendingShift = 0

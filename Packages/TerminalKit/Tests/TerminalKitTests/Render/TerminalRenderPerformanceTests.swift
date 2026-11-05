@@ -88,6 +88,54 @@ struct TerminalRenderPerformanceTests {
         }
     }
 
+    /// M5-real (round B5): the same one-line scroll through AppKit's real display cycle on a window that is never
+    /// shown: the frame is taken, the window displays what is invalid, Core Animation commits.
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
+    func scrollingOneLinePerFrameRealCycle() throws {
+        var (host, content) = try Self.makeRealCycleHost()
+        defer { host.close() }
+        try Self.measure("scroll-real") {
+            host.feed("\r\n" + content.nextLine())
+            host.displayCycle()
+        }
+    }
+
+    /// M4-real (round B5): every row invalidated, then the real display cycle.
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
+    func fullScreenRedrawRealCycle() throws {
+        let (host, _) = try Self.makeRealCycleHost()
+        defer { host.close() }
+        try Self.measure("full-redraw-real") {
+            host.view.invalidate([host.view.bounds])
+            host.displayCycle()
+        }
+    }
+
+    /// M4-real with pixels that change every frame (the theme alternates between dark and light): AppKit skips
+    /// replaying a display list equal to the last one, so `full-redraw-real` of unchanged rows under-states a real
+    /// full redraw on the `draw(_:)` path.
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
+    func fullScreenRedrawRealCycleChangingPixels() throws {
+        let (host, _) = try Self.makeRealCycleHost()
+        defer { host.close() }
+        let themes = try KiteSkyTheme.Variant.allCases.map(KiteSkyTheme.theme)
+        var frame = 0
+        try Self.measure("full-redraw-real-changing") {
+            frame += 1
+            host.view.apply(theme: themes[frame % themes.count])
+            host.displayCycle()
+        }
+    }
+
+    /// A 200 × 60 view at 2× in a window that is never shown, its screen full of generated lines, displayed once.
+    private static func makeRealCycleHost() throws -> (RealCycleHost, RenderPerfContent) {
+        let host = try RealCycleHost(columns: columns, rows: rows, scale: scale, variant: .dark)
+        var content = RenderPerfContent(seed: seed, columns: columns)
+        host.feed((0 ..< rows).map { _ in content.nextLine() }.joined(separator: "\r\n"))
+        host.displayCycle()
+        return (host, content)
+    }
+
     /// The view's `draw(_:)` for `rect` into `canvas`, with the canvas as the current graphics context.
     private static func present(_ view: TerminalGridView, rect: CGRect, into canvas: OffscreenCanvas) {
         guard !rect.isNull, !rect.isEmpty else {
