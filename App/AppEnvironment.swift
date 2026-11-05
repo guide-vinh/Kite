@@ -1,3 +1,4 @@
+import AppKit
 import CoreKit
 import FileSystemKit
 import Foundation
@@ -28,6 +29,8 @@ final class AppEnvironment {
     let appearanceSettings: AppearanceSettingsViewModel
     /// Settings > General: the file tree defaults for new windows.
     let generalSettings: GeneralSettingsViewModel
+    /// Settings > Keymap: the keymap preset every menu, window and key handler reads (one instance for the app).
+    let keymapSettings: KeymapSettingsViewModel
     /// Settings > Terminal: over `appearanceSettings`, plus the installed monospaced fonts.
     let terminalSettings: TerminalSettingsViewModel
     /// Settings > Terminal, Kite terminal section: the engine of new tabs, Option as Meta, scrollback.
@@ -41,6 +44,13 @@ final class AppEnvironment {
     let launchTimer: LaunchTimer
     /// Asks before quitting while a window has unsaved changes (handed to the app delegate).
     let terminationGuard: TerminationGuard
+    /// Which Settings tab is shown and which control takes focus (Search Everywhere's Settings rows).
+    let settingsNavigation: SettingsNavigationViewModel
+    /// What every window's Search Everywhere shares: the main menu's actions, Settings navigation, recent actions.
+    let searchEverywhere: SearchEverywhereContext
+    /// Double-⇧ (the app's one event monitor, ADR 0034); installed by `KiteApp` once a window appears, not here, so
+    /// building an environment (e.g. in tests) installs nothing.
+    let doubleShiftMonitor: DoubleShiftMonitor
     /// The project windows by project, for the project rail (each project window registers itself).
     let projectWindowSwitcher: AppKitProjectWindowSwitcher
     /// The project rail of every project window: one instance, so one terminal poll serves all windows.
@@ -62,6 +72,7 @@ final class AppEnvironment {
         )
         appearanceSettings = appearance
         generalSettings = GeneralSettingsViewModel(store: store)
+        keymapSettings = KeymapSettingsViewModel(store: store)
         terminalSettings = TerminalSettingsViewModel(
             appearance: appearance, fontLister: FontManagerMonospacedFontLister()
         )
@@ -77,6 +88,10 @@ final class AppEnvironment {
         let sessionProvider = Self.terminalSessionProvider(store: store, loggerFactory: loggerFactory)
         terminalSessionProvider = sessionProvider
         self.appName = appName
+        let navigation = SettingsNavigationViewModel()
+        settingsNavigation = navigation
+        let searchContext = Self.searchEverywhereContext(settingsNavigation: navigation)
+        searchEverywhere = searchContext
         let picker = Self.projectPicker(
             store: store, appName: appName, services: services, restoresOpenProjects: !isUnderTest, logger: logger,
             settingsErrors: settingsErrors
@@ -84,10 +99,11 @@ final class AppEnvironment {
         projectPicker = picker
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
-            appearance: appearance, logger: logger, settingsErrors: settingsErrors
+            appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors
         )
         workspaces = registry
         terminationGuard = TerminationGuard { registry.openWorkspaces }
+        doubleShiftMonitor = Self.doubleShiftMonitor(workspaces: registry)
         let switcher = AppKitProjectWindowSwitcher()
         projectWindowSwitcher = switcher
         projectRail = ProjectRailViewModel(
@@ -131,6 +147,7 @@ final class AppEnvironment {
         services: WorkspaceServices,
         sessionProvider: any TerminalSessionProvider,
         appearance: AppearanceSettingsViewModel,
+        searchEverywhere: SearchEverywhereContext,
         logger: Logger,
         settingsErrors: SettingsErrorCenter
     ) -> WorkspaceRegistry {
@@ -144,6 +161,7 @@ final class AppEnvironment {
                     loader: loader, sessionProvider: sessionProvider, appearance: appearance,
                     projectRoot: project.url, logger: logger
                 ),
+                searchEverywhere: searchEverywhere,
                 settingsErrors: settingsErrors
             )
         }

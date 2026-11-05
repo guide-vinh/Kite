@@ -17,6 +17,9 @@ import SwiftUI
 /// Both items act on the key window: `\.terminalTabs` is published per project window. Closing a project window
 /// ends that window's terminal sessions only (`WorkspaceRegistry.close(_:)`).
 struct TerminalCommands: Commands {
+    /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
+    /// rebuilds the items' key equivalents).
+    let keymap: Keymap
     @FocusedValue(\.terminalTabs) private var terminal: TerminalTabsViewModel?
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
 
@@ -27,7 +30,7 @@ struct TerminalCommands: Commands {
             } label: {
                 Text("terminal.menu.newTab", tableName: "Terminal")
             }
-            .keyboardShortcut(ShortcutRegistry.shortcut(for: .newTerminalTab).keyboardShortcut)
+            .keyboardShortcut(keymap.shortcut(for: .newTerminalTab))
             .disabled(!(terminal?.canCreateTab ?? false))
         }
         CommandGroup(replacing: .saveItem) {
@@ -36,7 +39,7 @@ struct TerminalCommands: Commands {
             } label: {
                 closeLabel
             }
-            .keyboardShortcut(ShortcutRegistry.shortcut(for: .closeTerminalTab).keyboardShortcut)
+            .keyboardShortcut(keymap.shortcut(for: .closeTerminalTab))
             .disabled(route == CloseCommandRouter.Route.none)
         }
     }

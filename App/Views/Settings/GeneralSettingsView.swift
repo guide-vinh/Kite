@@ -12,9 +12,11 @@ struct GeneralSettingsView: View {
                     Toggle(isOn: $viewModel.showHiddenFiles) {
                         Text("settings.general.showHidden", tableName: "Settings")
                     }
+                    .settingsControl(.showHiddenFiles)
                     Toggle(isOn: $viewModel.respectGitignore) {
                         Text("settings.general.respectGitignore", tableName: "Settings")
                     }
+                    .settingsControl(.respectGitignore)
                     Text("settings.general.fileTree.note", tableName: "Settings")
                         .font(Typography.callout)
                         .foregroundStyle(palette.secondaryLabel)
@@ -28,6 +30,7 @@ struct GeneralSettingsView: View {
                     Toggle(isOn: $viewModel.usesPreviewTab) {
                         Text("settings.general.usesPreviewTab", tableName: "Settings")
                     }
+                    .settingsControl(.usesPreviewTab)
                     Text("settings.general.usesPreviewTab.note", tableName: "Settings")
                         .font(Typography.callout)
                         .foregroundStyle(palette.secondaryLabel)

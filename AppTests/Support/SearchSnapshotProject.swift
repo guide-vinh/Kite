@@ -64,15 +64,16 @@ struct SearchSnapshotProject {
         fixture = WorkspaceFixture(fileIcons: WorkspaceFileIconProvider(), search: search)
     }
 
-    /// Fills the fake tree with the folder's top level and returns a workspace over it.
-    func makeWorkspace() async -> WorkspaceViewModel {
+    /// Fills the fake tree with the folder's top level and returns a workspace over it (`searchEverywhere`: the
+    /// fixture's fake menu unless given).
+    func makeWorkspace(searchEverywhere: SearchEverywhereContext? = nil) async -> WorkspaceViewModel {
         await fixture.lister.setChildren([
             FileNodeFactory.folder("App", in: root),
             FileNodeFactory.folder("docs", in: root),
             FileNodeFactory.folder("Packages", in: root),
             FileNodeFactory.file("README.md", in: root),
         ], of: root)
-        return fixture.makeWorkspace(project: root)
+        return fixture.makeWorkspace(project: root, searchEverywhere: searchEverywhere)
     }
 
     func remove() {

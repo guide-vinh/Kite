@@ -1,72 +1,25 @@
 import AppKit
 
-/// The second View > Bigger key, ⌘= (Bigger itself is ⌘+, which needs Shift on most layouts): SwiftUI gives a menu
-/// item one key equivalent, so a hidden AppKit item with `allowsKeyEquivalentWhenHidden` is put right after the
-/// SwiftUI Bigger item. AppKit matches menu key equivalents of hidden items like visible ones, so ⌘= reaches
-/// `makeCodeFontBigger()` through the main menu (before the focused view, which never sees it) while the menu shows
-/// only "Bigger ⌘+".
-///
-/// SwiftUI may rebuild the View menu (e.g. when commands re-render), dropping foreign items, so the app delegate
-/// calls `install(in:)` again on every app update; it does nothing while the item is still in place.
+/// The second View > Bigger key (Kite classic: ⌘=, as Bigger itself is ⌘+, which needs Shift on most layouts): a
+/// hidden AppKit item right after the SwiftUI Bigger item (`HiddenMenuAlias`, which also keeps it in place when
+/// SwiftUI rebuilds the View menu). Its key comes from the keymap (`codeFontBiggerAlternate`; unbound in JetBrains).
 @MainActor
-final class CodeFontBiggerAlias: NSObject, NSMenuItemValidation {
+final class CodeFontBiggerAlias: HiddenMenuAlias {
     /// Identifies the alias item in the main menu (tests find it by it).
     static let identifier = NSUserInterfaceItemIdentifier("kite.view.codeFontBiggerAlias")
 
-    let item: NSMenuItem
     private let appearance: AppearanceSettingsViewModel
 
-    init(appearance: AppearanceSettingsViewModel) {
+    init(appearance: AppearanceSettingsViewModel, keymapSettings: KeymapSettingsViewModel) {
         self.appearance = appearance
-        let shortcut = ShortcutRegistry.shortcut(for: .codeFontBiggerAlternate)
-        item = NSMenuItem(
+        super.init(
+            identifier: Self.identifier,
             title: String(localized: "menu.view.bigger"),
-            action: #selector(makeCodeFontBigger(_:)),
-            keyEquivalent: String(shortcut.key)
+            primary: .codeFontBigger,
+            alternate: .codeFontBiggerAlternate,
+            action: #selector(CodeFontBiggerAlias.makeCodeFontBigger(_:)),
+            keymapSettings: keymapSettings
         )
-        super.init()
-        item.keyEquivalentModifierMask = shortcut.modifierFlags
-        item.isHidden = true
-        item.allowsKeyEquivalentWhenHidden = true
-        item.identifier = Self.identifier
-        item.target = self
-    }
-
-    /// Puts the alias right after the Bigger item of `mainMenu`. Returns whether it is in place (`false` while
-    /// SwiftUI has not built the View menu yet).
-    @discardableResult
-    func install(in mainMenu: NSMenu?) -> Bool {
-        guard let mainMenu else {
-            return false
-        }
-        if isInPlace(in: mainMenu) {
-            return true // The cheap check that runs on every app update.
-        }
-        guard let bigger = Self.biggerItem(in: mainMenu), let menu = bigger.menu else {
-            return false
-        }
-        item.menu?.removeItem(item)
-        menu.insertItem(item, at: menu.index(of: bigger) + 1)
-        return true
-    }
-
-    /// The alias still follows a Bigger item in a menu that is attached to `mainMenu`.
-    private func isInPlace(in mainMenu: NSMenu) -> Bool {
-        guard let menu = item.menu else {
-            return false
-        }
-        let index = menu.index(of: item)
-        guard index > 0, Self.isBigger(menu.items[index - 1]) else {
-            return false
-        }
-        var current: NSMenu? = menu
-        while let candidate = current {
-            if candidate === mainMenu {
-                return true
-            }
-            current = candidate.supermenu
-        }
-        return false
     }
 
     @objc func makeCodeFontBigger(_: Any?) {
@@ -74,26 +27,7 @@ final class CodeFontBiggerAlias: NSObject, NSMenuItemValidation {
     }
 
     /// Enabled exactly when Bigger is (disabled at the max size).
-    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        menuItem === item ? appearance.canMakeCodeFontBigger : true
-    }
-
-    /// The SwiftUI Bigger item: the one with Bigger's key equivalent.
-    private static func biggerItem(in menu: NSMenu) -> NSMenuItem? {
-        for candidate in menu.items {
-            if isBigger(candidate) {
-                return candidate
-            }
-            if let submenu = candidate.submenu, let found = biggerItem(in: submenu) {
-                return found
-            }
-        }
-        return nil
-    }
-
-    private static func isBigger(_ candidate: NSMenuItem) -> Bool {
-        let shortcut = ShortcutRegistry.shortcut(for: .codeFontBigger)
-        let mask = candidate.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask)
-        return candidate.keyEquivalent == String(shortcut.key) && mask == shortcut.modifierFlags
+    override func isAliasEnabled() -> Bool {
+        appearance.canMakeCodeFontBigger
     }
 }

@@ -1,14 +1,16 @@
 import SwiftUI
 
-/// Window menu: Go to Project 1…9 (⌥⌘1…⌥⌘9 from `ShortcutRegistry`), in rail order, 9 being the last project. Each
-/// item is titled with its project's name, or "Project N" (disabled) when there is no such project; all are disabled
-/// outside a project window. ⌘` stays the system's window cycling.
+/// Window menu: Go to Project 1…9 (⌥⌘1…⌥⌘9 in both presets, read from the current keymap), in rail order, 9 being
+/// the last project. Each item is titled with its project's name, or "Project N" (disabled) when there is no such
+/// project; all are disabled outside a project window. ⌘` stays the system's window cycling.
 ///
 /// View menu: "Expand Project Rail" / "Collapse Project Rail" (title follows the state; no keyboard shortcut, spec §4),
 /// disabled outside a project window.
 struct ProjectRailCommands: Commands {
     private static let table = "ProjectRail"
 
+    /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset rebuilds the items).
+    let keymap: Keymap
     let rail: ProjectRailViewModel
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
 
@@ -43,7 +45,7 @@ struct ProjectRailCommands: Commands {
             } label: {
                 title(slot: slot, target: target)
             }
-            .keyboardShortcut(ShortcutRegistry.shortcut(for: action).keyboardShortcut)
+            .keyboardShortcut(keymap.shortcut(for: action))
             .disabled(target == nil || workspace == nil)
         }
     }

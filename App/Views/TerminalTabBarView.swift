@@ -12,6 +12,7 @@ struct TerminalTabBarView: View {
     @Namespace private var indicatorNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
+    @Environment(\.keymap) private var keymap
 
     var body: some View {
         HStack(spacing: 0) {
@@ -84,6 +85,6 @@ struct TerminalTabBarView: View {
             palette.separator.frame(width: Layout.hairlineWidth)
         }
         .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
-        .help(NewTabHelpText.text())
+        .help(NewTabHelpText.text(keymap: keymap))
     }
 }

@@ -28,6 +28,9 @@ struct LiveWorkspace {
                 loader: loader, sessionProvider: FakeTerminalSessionProvider(),
                 appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
                 projectRoot: repository.root, logger: loggerFactory.logger(for: .app)
+            ),
+            searchEverywhere: SearchEverywhereContext(
+                actions: FakeMenuActionProvider(), settingsNavigation: SettingsNavigationViewModel()
             )
         )
     }

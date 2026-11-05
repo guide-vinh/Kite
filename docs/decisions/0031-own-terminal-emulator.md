@@ -6,8 +6,8 @@ Labels used in this ADR: **[yêu cầu]** = a requirement from the user, CLAUDE.
 **[lựa chọn thiết kế]** = a design choice made here, with its reason; **[chưa rõ]** = not decided, listed as a
 question in [`../slp/briefs/T0-own-terminal-plan.md`](../slp/briefs/T0-own-terminal-plan.md) ("Questions for the user").
 
-Numbering: 0030 is left free for the step-25 keymap ADR, which is still `0029-keymap-presets.md` on its branch and
-must be renumbered when it merges (STATE "HANDOFF 2026-11-03").
+Numbering: 0030 is the step-25 keymap ADR ([`0030-keymap-presets.md`](0030-keymap-presets.md), `0029-keymap-presets.md`
+on its branch until main was merged into step 25).
 
 ## Context
 - **User decision 2026-11-04** ([DECISIONS](../DECISIONS.md#2026-11-04--user-decision-replace-swiftterm-with-kites-own-terminal)):

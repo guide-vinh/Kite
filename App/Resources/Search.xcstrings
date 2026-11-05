@@ -379,6 +379,186 @@
         }
       }
     },
+    "findPopup.preview.binary" : {
+      "comment" : "Find in Files preview of a file that is not text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No preview: the file is not text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không xem trước được: tệp không phải văn bản"
+          }
+        }
+      }
+    },
+    "findPopup.preview.failed" : {
+      "comment" : "Find in Files preview when reading the file failed. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read the file. %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được tệp. %@"
+          }
+        }
+      }
+    },
+    "findPopup.preview.label" : {
+      "comment" : "VoiceOver label of the read-only preview of the selected Find in Files result.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem trước"
+          }
+        }
+      }
+    },
+    "findPopup.preview.line" : {
+      "comment" : "Find in Files preview header, right side: the line of the selected match. %@ is the line number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dòng %@"
+          }
+        }
+      }
+    },
+    "findPopup.preview.lineGone" : {
+      "comment" : "Find in Files preview when the matching line is no longer in the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file changed since the search. Search again to update the results."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp đã thay đổi sau khi tìm. Hãy tìm lại để cập nhật kết quả."
+          }
+        }
+      }
+    },
+    "findPopup.preview.noSelection" : {
+      "comment" : "Find in Files preview when no result line is selected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a result to preview it"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn một kết quả để xem trước"
+          }
+        }
+      }
+    },
+    "findPopup.preview.tooLarge" : {
+      "comment" : "Find in Files preview of a file larger than the editor loads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No preview: the file is too large"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không xem trước được: tệp quá lớn"
+          }
+        }
+      }
+    },
+    "findPopup.preview.unavailable" : {
+      "comment" : "Find in Files preview of a file that may hold secrets (.env, SSH keys, keychains): never read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No preview for this file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không xem trước tệp này"
+          }
+        }
+      }
+    },
+    "findPopup.summary" : {
+      "comment" : "Find in Files popup, top right: %1$@ number of matching lines shown, %2$@ number of files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matches: %1$@ · Files: %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết quả: %1$@ · Tệp: %2$@"
+          }
+        }
+      }
+    },
+    "findPopup.title" : {
+      "comment" : "Title of the Find in Files popup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in Files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm trong các tệp"
+          }
+        }
+      }
+    },
     "quickOpen.accessibility.field" : {
       "comment" : "VoiceOver label of the Quick Open card and its field.",
       "extractionState" : "manual",
@@ -523,8 +703,80 @@
         }
       }
     },
+    "recentFiles.accessibility.field" : {
+      "comment" : "VoiceOver label of the Recent Files card and its field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp gần đây"
+          }
+        }
+      }
+    },
+    "recentFiles.empty" : {
+      "comment" : "Recent Files card: the window has no open file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có tệp nào đang mở"
+          }
+        }
+      }
+    },
+    "recentFiles.placeholder" : {
+      "comment" : "Placeholder of the Recent Files field (it filters the open files).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp gần đây"
+          }
+        }
+      }
+    },
+    "search.menu.findAction" : {
+      "comment" : "File menu: opens Search Everywhere on its Actions tab (IntelliJ's Find Action).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Action…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm hành động…"
+          }
+        }
+      }
+    },
     "search.menu.findInFiles" : {
-      "comment" : "Edit menu item (⇧⌘F): shows the sidebar's Search segment.",
+      "comment" : "Edit menu item (⇧⌘F): opens the Find in Files popup.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -559,20 +811,398 @@
         }
       }
     },
-    "search.tab" : {
-      "comment" : "Sidebar segment (magnifying glass) showing Find in Files; tooltip and VoiceOver label.",
+    "search.menu.recentFiles" : {
+      "comment" : "File menu: lists the window's open files, most recently used first.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search"
+            "value" : "Recent Files…"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tìm kiếm"
+            "value" : "Tệp gần đây…"
+          }
+        }
+      }
+    },
+    "searchEverywhere.accessibility.field" : {
+      "comment" : "VoiceOver label of the Search Everywhere card and field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Everywhere"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm mọi nơi"
+          }
+        }
+      }
+    },
+    "searchEverywhere.findInFiles" : {
+      "comment" : "Search Everywhere, All tab: the last row, opening the Find in Files popup searching the typed text (%@).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in Files: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm trong các tệp: %@"
+          }
+        }
+      }
+    },
+    "searchEverywhere.hint" : {
+      "comment" : "Search Everywhere with an empty field and nothing recent to list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type to search. Tab switches tabs; > searches actions."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gõ để tìm. Tab chuyển thẻ; > tìm hành động."
+          }
+        }
+      }
+    },
+    "searchEverywhere.placeholder" : {
+      "comment" : "Placeholder of the Search Everywhere field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search files, actions and settings"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm tệp, hành động và cài đặt"
+          }
+        }
+      }
+    },
+    "searchEverywhere.row.label %@ %@" : {
+      "comment" : "VoiceOver label of an action or Settings row: its title, then the menu or Settings tab it is in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, in %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, trong %2$@"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.appearanceMode" : {
+      "comment" : "Search Everywhere: words that also find the appearanceMode Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "light dark system mode"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sáng tối hệ thống chế độ"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.editorFontSize" : {
+      "comment" : "Search Everywhere: words that also find the editorFontSize Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "editor font size zoom"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cỡ chữ phông trình soạn thảo phóng to"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.keymapPreset" : {
+      "comment" : "Search Everywhere: words that also find the keymapPreset Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keymap preset JetBrains IntelliJ Kite classic"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bộ phím JetBrains IntelliJ Kite cổ điển"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.keymapShortcuts" : {
+      "comment" : "Search Everywhere: words that also find the keymapShortcuts Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keyboard shortcuts keys search"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "phím tắt bàn phím tìm kiếm"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.respectGitignore" : {
+      "comment" : "Search Everywhere: words that also find the respectGitignore Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gitignore ignored files tree"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gitignore tệp bị bỏ qua cây thư mục"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.showHiddenFiles" : {
+      "comment" : "Search Everywhere: words that also find the showHiddenFiles Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hidden files dotfiles tree"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tệp ẩn dotfiles cây thư mục"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.sidebarTextSize" : {
+      "comment" : "Search Everywhere: words that also find the sidebarTextSize Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sidebar text size small medium large"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "thanh bên cỡ chữ nhỏ vừa lớn"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.terminalFont" : {
+      "comment" : "Search Everywhere: words that also find the terminalFont Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal font monospaced family"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "phông chữ terminal đơn cách"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.terminalFontSize" : {
+      "comment" : "Search Everywhere: words that also find the terminalFontSize Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal font size zoom"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cỡ chữ terminal phóng to"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.terminalTheme" : {
+      "comment" : "Search Everywhere: words that also find the terminalTheme Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal colors theme"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "màu sắc chủ đề terminal"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.theme" : {
+      "comment" : "Search Everywhere: words that also find the theme Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "theme colors colours"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chủ đề màu sắc giao diện"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.usesPreviewTab" : {
+      "comment" : "Search Everywhere: words that also find the usesPreviewTab Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "preview tab single click editor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "thẻ xem trước nhấp một lần trình soạn thảo"
+          }
+        }
+      }
+    },
+    "searchEverywhere.tab.actions" : {
+      "comment" : "Search Everywhere tab and the All tab's header: the main menu's actions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hành động"
+          }
+        }
+      }
+    },
+    "searchEverywhere.tab.all" : {
+      "comment" : "Search Everywhere tab: files, actions and settings together.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tất cả"
+          }
+        }
+      }
+    },
+    "searchEverywhere.tab.files" : {
+      "comment" : "Search Everywhere tab and the All tab's header: the project's files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp"
+          }
+        }
+      }
+    },
+    "searchEverywhere.tab.settings" : {
+      "comment" : "Search Everywhere tab and the All tab's header: Settings entries.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt"
           }
         }
       }

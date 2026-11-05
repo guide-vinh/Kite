@@ -26,6 +26,9 @@ struct SettingsErrorSurfacingTests {
                 loader: loader, sessionProvider: fixture.sessionProvider, appearance: appearance,
                 projectRoot: projectURL, logger: Self.logger
             ),
+            searchEverywhere: SearchEverywhereContext(
+                actions: FakeMenuActionProvider(), settingsNavigation: SettingsNavigationViewModel()
+            ),
             settingsErrors: center
         )
     }

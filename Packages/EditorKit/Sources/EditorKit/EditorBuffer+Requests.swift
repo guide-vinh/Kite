@@ -16,6 +16,21 @@ public extension EditorBuffer {
         observer?.bufferDidRequestViewChange(self)
     }
 
+    /// Go to Line: puts the caret at the 1-based `line` and `column` (characters; a line past the last is the last
+    /// line, a column past the line's end is its end), scrolls it into view and gives the editor keyboard focus.
+    func goTo(line: Int, column: Int = 1) {
+        requestSelection(range(line: line, column: column))
+        requestFocus()
+    }
+
+    /// Applies a line action to the selection of the editor showing this buffer, as one undo step. Returns `false`
+    /// when nothing changed: no editor shows the buffer, the action does nothing there (first or last line, a
+    /// language without line comments), or the editor is read-only.
+    @discardableResult
+    func perform(_ action: EditorLineAction) -> Bool {
+        observer?.buffer(self, perform: action) ?? false
+    }
+
     /// The UTF-16 range for a 1-based `line` and `column` and a `length`, the column and length counted in
     /// characters (grapheme clusters); clamped to the text and to the line (see `TextPosition`).
     func range(line: Int, column: Int, length: Int = 0) -> NSRange {

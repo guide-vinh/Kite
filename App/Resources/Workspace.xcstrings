@@ -885,6 +885,23 @@
         }
       }
     },
+    "menu.view.toolWindows" : {
+      "comment" : "View menu submenu listing the tool windows (Files, Changes, Search, Terminal).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tool Windows"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ công cụ"
+          }
+        }
+      }
+    },
     "nameSheet.cancel" : {
       "comment" : "Cancel button of the name sheet.",
       "localizations" : {
@@ -1085,6 +1102,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thanh bên"
+          }
+        }
+      }
+    },
+    "toolWindow.changes" : {
+      "comment" : "View > Tool Windows item: the Changes (git) tool window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay đổi"
+          }
+        }
+      }
+    },
+    "toolWindow.files" : {
+      "comment" : "View > Tool Windows item: the file tree tool window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp"
+          }
+        }
+      }
+    },
+    "toolWindow.search" : {
+      "comment" : "View > Tool Windows item (⌘3, no check mark): opens the Find in Files popup.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm kiếm"
+          }
+        }
+      }
+    },
+    "toolWindow.terminal" : {
+      "comment" : "View > Tool Windows item: the terminal panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
           }
         }
       }

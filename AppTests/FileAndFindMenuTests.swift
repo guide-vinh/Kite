@@ -31,28 +31,24 @@ struct FileAndFindMenuTests {
         #expect(fileMenu.index(of: trash) < fileMenu.index(of: close))
     }
 
-    /// Find Next ⌘G, Find Previous ⇧⌘G and Use Selection for Find ⌘E sit in the Edit menu with Find… (⌘F).
+    /// Find Next ⌘G, Find Previous ⇧⌘G and Use Selection for Find (⌘E in Kite classic, unbound in JetBrains) sit
+    /// in the Edit menu with Find… (⌘F), with the hosted app's current keys.
     @Test(arguments: [
         (ShortcutAction.findNext, "editor.menu.findNext"),
         (ShortcutAction.findPrevious, "editor.menu.findPrevious"),
         (ShortcutAction.useSelectionForFind, "editor.menu.useSelectionForFind"),
     ])
     func findItemIsInTheEditMenu(action: ShortcutAction, titleKey: String) async throws {
-        let shortcut = ShortcutRegistry.shortcut(for: action)
-        let item = try await onlyItem(key: String(shortcut.key), modifiers: Self.flags(shortcut))
-        #expect(item.title == String(localized: String.LocalizationValue(titleKey), table: "Editor"))
+        let title = String(localized: String.LocalizationValue(titleKey), table: "Editor")
+        let titled = try await MainMenuProbe.allItems().filter { $0.title == title }
+        #expect(titled.count == 1)
+        let item = try #require(titled.first)
+        if let shortcut = try await MainMenuProbe.appKeymap().shortcut(for: action) {
+            #expect(try await onlyItem(key: shortcut.menuKeyEquivalent, modifiers: shortcut.modifierFlags) === item)
+        } else {
+            #expect(item.keyEquivalent.isEmpty, "unbound: the item stays, without a key")
+        }
         let find = try await onlyItem(key: "f", modifiers: .command)
         #expect(item.menu === find.menu)
-    }
-
-    private static func flags(_ shortcut: Shortcut) -> NSEvent.ModifierFlags {
-        shortcut.modifiers.reduce(into: NSEvent.ModifierFlags()) { result, modifier in
-            switch modifier {
-            case .command: result.insert(.command)
-            case .shift: result.insert(.shift)
-            case .option: result.insert(.option)
-            case .control: result.insert(.control)
-            }
-        }
     }
 }

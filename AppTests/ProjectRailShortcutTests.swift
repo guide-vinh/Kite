@@ -2,42 +2,45 @@ import AppKit
 @testable import Kite
 import Testing
 
-/// ⌥⌘1…⌥⌘9 "Go to Project N": in `ShortcutRegistry`, unique among every Kite shortcut, and one Window menu item each in
-/// the hosted app's real main menu (so AppKit offers them to the menu before the terminal, which declines them:
-/// `TerminalProjectKeyEquivalentTests` in TerminalKit). ⌘` is not a Kite shortcut (the system's window cycling).
+/// ⌥⌘1…⌥⌘9 "Go to Project N": the same keys in both keymap presets (context global), unique among every binding of
+/// the preset, and one Window menu item each in the hosted app's real main menu (so AppKit offers them to the menu
+/// before the terminal, which declines them: `TerminalProjectKeyEquivalentTests` in TerminalKit). ⌘` is not a Kite
+/// shortcut (the system's window cycling).
 @MainActor
 struct ProjectRailShortcutTests {
-    @Test func goToProjectShortcutsAreOptionCommandDigits() {
+    @Test(arguments: KeymapPreset.allCases)
+    func goToProjectShortcutsAreOptionCommandDigits(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
         #expect(ShortcutAction.goToProjectActions.count == 9)
         for (offset, action) in ShortcutAction.goToProjectActions.enumerated() {
             let slot = offset + 1
             #expect(ShortcutAction.goToProject(slot: slot) == action)
-            #expect(ShortcutRegistry.shortcut(for: action)
-                == Shortcut(key: Character(String(slot)), modifiers: [.option, .command]))
+            let expected = Shortcut(key: Character(String(slot)), modifiers: [.option, .command])
+            #expect(keymap.shortcut(for: action) == expected, "\(preset) \(slot)")
+            #expect(ShortcutRegistry.context(of: action) == .global)
         }
         #expect(ShortcutAction.goToProject(slot: 0) == nil)
         #expect(ShortcutAction.goToProject(slot: 10) == nil)
     }
 
-    @Test func goToProjectShortcutsAreUniqueAmongAllShortcuts() {
-        let all = ShortcutAction.allCases.map(ShortcutRegistry.shortcut(for:))
-        #expect(Set(all).count == all.count)
+    @Test(arguments: KeymapPreset.allCases)
+    func goToProjectShortcutsAreUniqueInThePreset(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
         for action in ShortcutAction.goToProjectActions {
-            let shortcut = ShortcutRegistry.shortcut(for: action)
-            #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == shortcut } == [action])
+            let shortcut = keymap.shortcut(for: action)
+            #expect(keymap.bindings.filter { $0.shortcut == shortcut }.map(\.action) == [action], "\(preset)")
         }
     }
 
-    @Test func commandBacktickStaysTheSystems() {
+    @Test(arguments: KeymapPreset.allCases)
+    func commandBacktickStaysTheSystems(preset: KeymapPreset) {
         let backtick = Shortcut(key: "`", modifiers: [.command])
-        #expect(!ShortcutAction.allCases.contains { ShortcutRegistry.shortcut(for: $0) == backtick })
+        #expect(!ShortcutRegistry.keymap(for: preset).bindings.contains { $0.shortcut == backtick })
     }
 
-    @Test func popoverKeyCapsComeFromTheRegistry() {
-        let text = ShortcutRegistry.shortcut(for: .goToProject2).displayText(
-            bundle: Bundle.main, locale: Locale(identifier: "en")
-        )
-        #expect(text == "⌥⌘2")
+    @Test func popoverKeyCapsComeFromTheKeymap() throws {
+        let shortcut = try #require(ShortcutRegistry.keymap(for: .jetBrains).shortcut(for: .goToProject2))
+        #expect(shortcut.displayText(bundle: Bundle.main, locale: Locale(identifier: "en")) == "⌥⌘2")
     }
 
     /// One item per ⌥⌘digit in the real main menu, all in one menu, disabled without a project window.

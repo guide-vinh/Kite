@@ -10,6 +10,7 @@ struct WelcomeView: View {
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.palette) private var palette
+    @Environment(\.keymap) private var keymap
 
     private var presenter: ProjectWindowPresenter {
         ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow)
@@ -98,7 +99,9 @@ struct WelcomeView: View {
             .controlSize(.large)
             .buttonStyle(.borderedProminent)
             .tint(palette.primaryButtonFill)
-            KeyCapView(text: ShortcutRegistry.shortcut(for: .openFolder).displayText())
+            if let shortcut = keymap.shortcut(for: .openFolder) {
+                KeyCapView(text: shortcut.displayText())
+            }
         }
     }
 }

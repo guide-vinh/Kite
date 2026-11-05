@@ -33,6 +33,9 @@ struct WorkspaceFixture {
     let indexFactoryCalls = OSAllocatedUnfairLock<[String]>(initialState: [])
     /// Real search services (snapshot evidence); `nil` uses the fakes above.
     private let search: SearchServices?
+    /// A real text file service (snapshot evidence: the Find in Files preview reads real files); `nil` uses
+    /// `textFiles`.
+    private let textFileService: (any TextFileServicing)?
 
     init(
         gitResult: Result<GitRepositoryStatus, GitError> = .failure(.notARepository),
@@ -40,7 +43,8 @@ struct WorkspaceFixture {
         fileInfo: FakeFileInfoProvider = FakeFileInfoProvider(),
         fileIcons: any FileIconProviding = FakeFileIconProvider(),
         search: SearchServices? = nil,
-        gitSearcher: any ContentSearching = FakeContentSearcher()
+        gitSearcher: any ContentSearching = FakeContentSearcher(),
+        textFileService: (any TextFileServicing)? = nil
     ) {
         self.fileIcons = fileIcons
         git = FakeGitService(result: gitResult)
@@ -48,6 +52,7 @@ struct WorkspaceFixture {
         self.fileInfo = fileInfo
         self.search = search
         self.gitSearcher = gitSearcher
+        self.textFileService = textFileService
     }
 
     var services: WorkspaceServices {
@@ -58,7 +63,7 @@ struct WorkspaceFixture {
             lister: lister,
             watcher: watcher,
             fileInfo: fileInfo,
-            textFiles: textFiles,
+            textFiles: textFileService ?? textFiles,
             fileIcons: fileIcons,
             settings: store,
             fileActions: FileActionServices(
@@ -80,11 +85,13 @@ struct WorkspaceFixture {
         }
     }
 
-    /// A workspace over `project`. `terminal` defaults to a terminal VM over fake sessions sharing the same loader.
+    /// A workspace over `project`. `terminal` defaults to a terminal VM over fake sessions sharing the same loader;
+    /// `searchEverywhere` to a context over a fake menu with no actions.
     func makeWorkspace(
         project: URL,
         loader: ShellEnvironmentLoader? = nil,
-        terminal: TerminalTabsViewModel? = nil
+        terminal: TerminalTabsViewModel? = nil,
+        searchEverywhere: SearchEverywhereContext? = nil
     ) -> WorkspaceViewModel {
         let loader = loader ?? ShellEnvironmentLoader(provider: provider)
         return WorkspaceViewModel(
@@ -96,6 +103,9 @@ struct WorkspaceFixture {
                 loader: loader, sessionProvider: sessionProvider,
                 appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
                 projectRoot: project, logger: Self.logger
+            ),
+            searchEverywhere: searchEverywhere ?? SearchEverywhereContext(
+                actions: FakeMenuActionProvider(), settingsNavigation: SettingsNavigationViewModel()
             )
         )
     }

@@ -20,8 +20,9 @@ struct GridZoomKeyEquivalentTests {
         Key(characters: "0", modifiers: .command, keyCode: 29),
     ]
 
-    @Test func gridViewDeclinesZoomKeyEquivalents() throws {
-        let harness = try GridInputHarness()
+    @Test(arguments: [TerminalKeyboardMode.legacy, .kittyThirtyOne])
+    func gridViewDeclinesZoomKeyEquivalents(mode: TerminalKeyboardMode) throws {
+        let harness = try GridInputHarness.make(mode)
         for key in Self.keys {
             let event = try harness.appKitEvent(key.characters, keyCode: key.keyCode, modifiers: key.modifiers)
             #expect(harness.view.performKeyEquivalent(with: event) == false, "\(key.characters)")

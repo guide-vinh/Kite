@@ -34,7 +34,10 @@ struct WorkspaceWindowLayoutTests {
         store.removeAll() // So `hasValue(for:)` later reveals any write made by the split view.
         let sidebar = NSView()
         let main = NSView()
-        let content = WorkspaceSplitView(layout: layout) {
+        let content = WorkspaceSplitView(
+            layout: layout,
+            toolWindows: ToolWindowsViewModel(store: FakeSettingsStore())
+        ) {
             FrameProbe(view: sidebar).ignoresSafeArea()
         } main: {
             FrameProbe(view: main).ignoresSafeArea(edges: .top) // As `WorkspaceView` (drag strip at the top).

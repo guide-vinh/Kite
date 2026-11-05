@@ -87,8 +87,9 @@ struct GridMenuKeyEquivalentTests {
         #expect(Self.otherKeys.count == 10)
     }
 
-    @Test func viewDeclinesEveryCommandKeyAndKeyDownSendsNothing() throws {
-        let harness = try GridInputHarness()
+    @Test(arguments: [TerminalKeyboardMode.legacy, .kittyThirtyOne])
+    func viewDeclinesEveryCommandKeyAndKeyDownSendsNothing(mode: TerminalKeyboardMode) throws {
+        let harness = try GridInputHarness.make(mode)
         for key in Self.commandKeys + Self.projectKeys {
             let event = try Self.event(key, window: harness.window)
             #expect(harness.view.performKeyEquivalent(with: event) == false, "\(key.label)")
@@ -99,8 +100,9 @@ struct GridMenuKeyEquivalentTests {
         #expect(harness.bytes.isEmpty)
     }
 
-    @Test func viewDeclinesMenuKeysWithoutCommand() throws {
-        let harness = try GridInputHarness()
+    @Test(arguments: [TerminalKeyboardMode.legacy, .kittyThirtyOne])
+    func viewDeclinesMenuKeysWithoutCommand(mode: TerminalKeyboardMode) throws {
+        let harness = try GridInputHarness.make(mode)
         for key in Self.otherKeys {
             let event = try Self.event(key, window: harness.window)
             #expect(harness.view.performKeyEquivalent(with: event) == false, "\(key.label)")

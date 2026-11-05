@@ -3,4 +3,5 @@ enum SettingsTab: String, CaseIterable, Hashable, Sendable {
     case general
     case appearance
     case terminal
+    case keymap
 }

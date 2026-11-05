@@ -217,6 +217,78 @@
         }
       }
     },
+    "editor.goToLine.accessibility" : {
+      "comment" : "VoiceOver label of the Go to Line card and its field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Line"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đi tới dòng"
+          }
+        }
+      }
+    },
+    "editor.goToLine.invalid" : {
+      "comment" : "Go to Line card: the typed text is not a line number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a line number, or line:column."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy nhập số dòng, hoặc dòng:cột."
+          }
+        }
+      }
+    },
+    "editor.goToLine.placeholder" : {
+      "comment" : "Placeholder of the Go to Line field: a line number, or a line and a column separated by a colon.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line number, or line:column"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số dòng, hoặc dòng:cột"
+          }
+        }
+      }
+    },
+    "editor.goToLine.range" : {
+      "comment" : "Go to Line card: the lines of the open file. %@ is the number of lines, formatted (e.g. 1,250).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lines 1 to %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dòng 1 đến %@"
+          }
+        }
+      }
+    },
     "editor.header.info" : {
       "comment" : "Button at the trailing end of the editor tab strip (tooltip and accessibility label) that shows the active file's Get Info.",
       "extractionState" : "manual",
@@ -231,6 +303,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xem thông tin"
+          }
+        }
+      }
+    },
+    "editor.menu.deleteLine" : {
+      "comment" : "Edit menu: deletes the lines of the editor's selection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Line"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa dòng"
+          }
+        }
+      }
+    },
+    "editor.menu.duplicateLine" : {
+      "comment" : "Edit menu: duplicates the selection, or the caret's line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate Line or Selection"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhân bản dòng hoặc vùng chọn"
           }
         }
       }
@@ -289,6 +397,60 @@
         }
       }
     },
+    "editor.menu.goToLine" : {
+      "comment" : "Edit menu: asks for a line number and moves the editor's caret there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Line…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đi tới dòng…"
+          }
+        }
+      }
+    },
+    "editor.menu.moveLineDown" : {
+      "comment" : "Edit menu: moves the lines of the editor's selection one line down.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Line Down"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển dòng xuống"
+          }
+        }
+      }
+    },
+    "editor.menu.moveLineUp" : {
+      "comment" : "Edit menu: moves the lines of the editor's selection one line up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Line Up"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển dòng lên"
+          }
+        }
+      }
+    },
     "editor.menu.nextTab" : {
       "comment" : "Window menu item: activates the next editor tab.",
       "extractionState" : "manual",
@@ -325,6 +487,24 @@
         }
       }
     },
+    "editor.menu.replace" : {
+      "comment" : "Edit menu: shows the editor's find bar in replace mode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay thế…"
+          }
+        }
+      }
+    },
     "editor.menu.save" : {
       "comment" : "File menu item that saves the file open in the editor.",
       "extractionState" : "manual",
@@ -339,6 +519,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lưu"
+          }
+        }
+      }
+    },
+    "editor.menu.toggleLineComment" : {
+      "comment" : "Edit menu: comments or uncomments the lines of the editor's selection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle Line Comment"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật/tắt chú thích dòng"
           }
         }
       }

@@ -517,3 +517,12 @@ Format: date — decision — reason. Newest last.
 ## 2026-11-05 — T10 merged: Kite terminal selectable as beta
 - Settings → Terminal → "Kite terminal (beta)" (default off = SwiftTerm), Option-as-Meta (default left), scrollback lines (default 10,000). New tabs only. Supervisor gate on main: exit 0 (TerminalKit 367, TerminalCore 387, App 1002).
 - Not checked live by agents (screen locked / no Screen Recording). The user is the first live check.
+
+## 2026-11-05 — Editor scroll origin semantics (step 27 C-F1)
+- `EditorViewState.scrollOrigin` now stores the offset from the clip view's leading origin (the gutter ruler makes that origin −39 pt), and restores with x constrained. Fixes a race (2–7 of 30 windows, any theme) where a tab left before its first layout restored (0,0) and hid ~4 characters under the gutter. Stored x in old saved state is reinterpreted as an offset; no migration needed (restores to the leading edge).
+
+## 2026-11-05 — Step 25 merged: JetBrains keymap, tool windows, Search Everywhere, Find in Files popup
+- Presets JetBrains (macOS, default) and Kite classic (Settings → Keymap); ⌥⌘1…9 go to project in both. Line actions, Replace, Go to Line, Recent Files; tool windows (⌘1 Files, ⌘9 Changes, ⌥F12 terminal); Search Everywhere (double-⇧); Find in Files as a popup (⇧⌘F / ⌘3); sidebar Search segment removed (user). ADRs 0030, 0033, 0034.
+- Product races fixed on the way: ⌘= alias dropped during key search (A1-2), divider move clamped at minimum width (M2-1), hidden sidebar column briefly un-collapsed (M2-2).
+- Supervisor gate on merged main: exit 0 — 2,639 tests (App 1255, TerminalKit 369, TerminalCore 387, EditorKit 162).
+- Open: no live checks; ⌘3 still titled "Search Tool Window" in Keymap; popup close does not restore text-field focus; rail hides with the sidebar (owned by step 27).
