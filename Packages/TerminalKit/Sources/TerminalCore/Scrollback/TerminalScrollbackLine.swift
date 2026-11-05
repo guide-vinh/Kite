@@ -5,22 +5,18 @@ import Foundation
 /// It keeps the row's cells up to the last one that is not a blank with the default style (trailing default blanks
 /// are trimmed), each cell's characters (clusters kept whole) and width, the soft-wrap mark, and the styles as runs
 /// of `TerminalStyle` values and the hyperlinks as runs of `TerminalHyperlink` values (`TerminalScrollbackLine+Links`).
-/// Columns past `columns` read as default blanks without a link.
+/// Columns past `columns` read as default blanks without a link. Characters, widths and style runs live in one
+/// allocation (`TerminalScrollbackLineData`, round B3 of brief T17).
 public struct TerminalScrollbackLine: Sendable, Equatable {
     /// Heap bytes the estimate adds per allocated array buffer (object header, count and capacity words).
     static let arrayBufferOverheadBytes = 32
 
-    /// The scalars of the stored cells, cell after cell (a wide tail has none).
-    private(set) var scalars: ContiguousArray<Unicode.Scalar> = []
-    /// Per stored cell, the offset of its first scalar in `scalars` (at most `maxColumns` × `maxScalarsPerCell`).
-    /// Empty, like `widths`, on a simple line.
-    private(set) var scalarStarts: ContiguousArray<UInt16> = []
-    /// Per stored cell, its width. Empty on a simple line (round B1 of brief T17): one where every stored cell is
-    /// narrow and holds one scalar, so cell `i` is `scalars[i]`. Every line that is simple is stored that way (the
-    /// initializers normalise), so equal lines have equal arrays.
-    private(set) var widths: ContiguousArray<TerminalCellWidth> = []
-    /// Style runs in column order, the first starting at 0; empty when every stored cell has the default style.
-    private(set) var styleRuns: ContiguousArray<TerminalStyleRun> = []
+    /// The scalars (cell after cell, a wide tail has none), the per-cell scalar offsets and widths, and the style
+    /// runs. The per-cell parts are empty on a simple line (round B1 of brief T17): one where every stored cell is
+    /// narrow and holds one scalar, so cell `i` is scalar `i`. Every line that is simple is stored that way (the
+    /// initializers normalise), so equal lines have equal data. Style runs are in column order, the first starting at
+    /// 0; none when every stored cell has the default style.
+    private(set) var data = TerminalScrollbackLineData()
     /// Link runs in column order, the first starting at the first linked cell; empty when no stored cell has a link.
     private(set) var linkRuns: ContiguousArray<TerminalLinkRun> = []
     public private(set) var isSoftWrapped = false
@@ -62,12 +58,13 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
         wrapColumns: Int?,
         endsWithWrapPadding: Bool
     ) {
-        self.scalars = scalars
-        if !Self.isSimple(scalarCount: scalars.count, scalarStarts: scalarStarts, widths: widths) {
-            self.scalarStarts = scalarStarts
-            self.widths = widths
-        }
-        self.styleRuns = styleRuns
+        let isSimple = Self.isSimple(scalarCount: scalars.count, scalarStarts: scalarStarts, widths: widths)
+        data = TerminalScrollbackLineData(
+            scalars: scalars,
+            starts: isSimple ? [] : scalarStarts,
+            widths: isSimple ? [] : widths,
+            runs: styleRuns
+        )
         self.linkRuns = linkRuns
         isSoftWrapped = wrapColumns != nil
         self.wrapColumns = UInt16(truncatingIfNeeded: wrapColumns ?? 0)
@@ -75,8 +72,8 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     }
 
     /// Stores `cells` (the row's cells up to the last kept one): characters, widths and style runs. A simple line
-    /// (see `widths`) stores only its scalars: the leading cells that are narrow with one scalar are copied into the
-    /// scalar array in one pass, and the per-cell arrays are filled in only when a cell after them is not. A `while`
+    /// (see `data`) stores only its scalars: the leading cells that are narrow with one scalar are copied into
+    /// temporary storage in one pass, and the per-cell parts are made only when a cell after them is not. A `while`
     /// loop over locals: range iteration and member access are unspecialised calls in debug builds. Returns false
     /// when the line is simple and every cell has the default style and no link (then no style or link run exists,
     /// and neither is looked for).
@@ -86,30 +83,40 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
         styles: TerminalStyleTable
     ) -> Bool {
         let count = cells.count
+        return withUnsafeTemporaryAllocation(of: Unicode.Scalar.self, capacity: count) { buffer in
+            let prefix = Self.copySimplePrefix(of: cells, into: buffer)
+            let copied = UnsafeBufferPointer(rebasing: buffer[0 ..< prefix.count])
+            guard prefix.count == count else {
+                storeCells(cells, of: row, styles: styles, simplePrefix: copied)
+                return true
+            }
+            data = TerminalScrollbackLineData(
+                scalars: copied,
+                valueBits: prefix.valueBits,
+                starts: [],
+                widths: [],
+                runs: prefix.hasStyleOrLink ? Self.styleRuns(of: cells, styles: styles) : []
+            )
+            return prefix.hasStyleOrLink
+        }
+    }
+
+    /// Stores a line that is not simple: its cells from the first one that is not narrow with one scalar on, after
+    /// the `simplePrefix` scalars of the cells before it.
+    private mutating func storeCells(
+        _ cells: UnsafeBufferPointer<TerminalCell>,
+        of row: TerminalRow,
+        styles: TerminalStyleTable,
+        simplePrefix: UnsafeBufferPointer<Unicode.Scalar>
+    ) {
+        let count = cells.count
         var characters = ContiguousArray<Unicode.Scalar>()
         characters.reserveCapacity(count)
-        // The simple prefix is gathered in temporary (stack) storage and appended in one copy: cheaper than an append
-        // per cell, and than `init(unsafeUninitializedCapacity:)`, whose unspecialised path looks up the array's
-        // type metadata on every call.
-        let prefix = withUnsafeTemporaryAllocation(of: Unicode.Scalar.self, capacity: count) { buffer in
-            let prefix = Self.copySimplePrefix(of: cells, into: buffer)
-            characters.append(contentsOf: UnsafeBufferPointer(rebasing: buffer[0 ..< prefix.count]))
-            return prefix
-        }
-        let simpleCount = prefix.count
-        if simpleCount == count, !prefix.hasStyleOrLink {
-            scalars = characters
-            return false
-        }
-        styleRuns = Self.styleRuns(of: cells, styles: styles)
-        guard simpleCount < count else {
-            scalars = characters
-            return true
-        }
+        characters.append(contentsOf: simplePrefix)
         var starts = ContiguousArray<UInt16>()
         var cellWidths = ContiguousArray<TerminalCellWidth>()
-        Self.expand(simpleCount: simpleCount, starts: &starts, widths: &cellWidths, capacity: count)
-        var column = simpleCount
+        Self.expand(simpleCount: simplePrefix.count, starts: &starts, widths: &cellWidths, capacity: count)
+        var column = simplePrefix.count
         while column < count {
             let cell = cells[column]
             starts.append(UInt16(characters.count))
@@ -123,31 +130,36 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
             }
             column += 1
         }
-        scalars = characters
-        scalarStarts = starts
-        widths = cellWidths
-        return true
+        data = TerminalScrollbackLineData(
+            scalars: characters,
+            starts: starts,
+            widths: cellWidths,
+            runs: Self.styleRuns(of: cells, styles: styles)
+        )
     }
 
     /// Copies the scalars of the leading cells that are narrow with one scalar into `buffer` (uninitialized). Returns
-    /// how many it copied (at most `buffer.count`) and whether any of them has a style or a link.
+    /// how many it copied (at most `buffer.count`), whether any of them has a style or a link, and the bitwise OR of
+    /// their scalar values (it picks the scalar width of `TerminalScrollbackLineData`).
     private static func copySimplePrefix(
         of cells: UnsafeBufferPointer<TerminalCell>,
         into buffer: UnsafeMutableBufferPointer<Unicode.Scalar>
-    ) -> (count: Int, hasStyleOrLink: Bool) {
+    ) -> (count: Int, hasStyleOrLink: Bool, valueBits: UInt32) {
         let limit = min(cells.count, buffer.count)
         // OR-ing the ids works because the default style id and "no link" are both 0: the result is 0 only when
         // every id is.
         var styleIDs = TerminalCell.defaultStyleID
         var linkIDs = TerminalCell.noLinkID
+        var valueBits: UInt32 = 0
         var column = 0
         while column < limit, case .narrow = cells[column].width, let scalar = cells[column].scalar {
             buffer.initializeElement(at: column, to: scalar)
+            valueBits |= scalar.value
             styleIDs |= cells[column].styleID
             linkIDs |= cells[column].linkID
             column += 1
         }
-        return (column, styleIDs != TerminalCell.defaultStyleID || linkIDs != TerminalCell.noLinkID)
+        return (column, styleIDs != TerminalCell.defaultStyleID || linkIDs != TerminalCell.noLinkID, valueBits)
     }
 
     /// One style run per change of style id (interned ids are unique per style), the first at column 0; none when
@@ -158,6 +170,8 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
         styles: TerminalStyleTable
     ) -> ContiguousArray<TerminalStyleRun> {
         var runs = ContiguousArray<TerminalStyleRun>()
+        // Exact capacity (round B3 of brief T17): growing by appends left up to half the buffer unused.
+        runs.reserveCapacity(styleRunCount(of: cells))
         var previousID = TerminalCell.defaultStyleID
         var column = 0
         while column < cells.count {
@@ -172,6 +186,23 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
             column += 1
         }
         return runs
+    }
+
+    /// How many runs `styleRuns(of:styles:)` makes for `cells`: one per change of style id, plus the default run at
+    /// column 0 when the first styled cell is not the first cell.
+    private static func styleRunCount(of cells: UnsafeBufferPointer<TerminalCell>) -> Int {
+        var count = 0
+        var previousID = TerminalCell.defaultStyleID
+        var column = 0
+        while column < cells.count {
+            let id = cells[column].styleID
+            if id != previousID {
+                count += count == 0 && column > 0 ? 2 : 1
+                previousID = id
+            }
+            column += 1
+        }
+        return count
     }
 
     /// Fills the per-cell arrays for the first `simpleCount` cells of a line that turned out not to be simple.
@@ -191,7 +222,7 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
         widths.append(contentsOf: repeatElement(.narrow, count: simpleCount))
     }
 
-    /// True when the arrays describe a simple line (see `widths`): one scalar per cell, every cell narrow.
+    /// True when the arrays describe a simple line (see `data`): one scalar per cell, every cell narrow.
     private static func isSimple(
         scalarCount: Int,
         scalarStarts: ContiguousArray<UInt16>,
@@ -216,60 +247,5 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
         isSoftWrapped = false
         endsWithWrapPadding = false
         wrapColumns = 0
-    }
-
-    /// The number of stored cells (the row's width with trailing default blanks trimmed).
-    public var columns: Int {
-        widths.isEmpty ? scalars.count : widths.count
-    }
-
-    /// The scalars of the cell at `column`: its character or cluster; a blank for a wide tail or past `columns`.
-    public func characters(at column: Int) -> [Unicode.Scalar] {
-        guard column >= 0, column < columns else {
-            return [TerminalCell.blankScalar]
-        }
-        if widths.isEmpty {
-            return [scalars[column]]
-        }
-        let start = Int(scalarStarts[column])
-        let end = column + 1 < scalarStarts.count ? Int(scalarStarts[column + 1]) : scalars.count
-        return start < end ? Array(scalars[start ..< end]) : [TerminalCell.blankScalar]
-    }
-
-    /// The width of the cell at `column`; narrow past `columns`.
-    public func width(at column: Int) -> TerminalCellWidth {
-        column >= 0 && column < widths.count ? widths[column] : .narrow
-    }
-
-    /// The style of the cell at `column`; the default past `columns`.
-    public func style(at column: Int) -> TerminalStyle {
-        guard column >= 0, column < columns else {
-            return .default
-        }
-        var low = 0
-        var high = styleRuns.count
-        while low < high {
-            let middle = (low + high) / 2
-            if Int(styleRuns[middle].start) <= column {
-                low = middle + 1
-            } else {
-                high = middle
-            }
-        }
-        return low > 0 ? styleRuns[low - 1].style : .default
-    }
-
-    /// Bytes this line holds, for the scrollback byte cap: the line value itself, plus for each array that holds
-    /// elements `arrayBufferOverheadBytes` and its element count × `MemoryLayout.stride`. Spare capacity (only when a
-    /// line holds clusters) and allocator rounding are not counted.
-    var byteEstimate: Int {
-        Self.lineBytes + Self.bytes(of: scalars) + Self.bytes(of: scalarStarts) + Self.bytes(of: widths)
-            + Self.bytes(of: styleRuns) + linkBytes
-    }
-
-    private static let lineBytes = MemoryLayout<TerminalScrollbackLine>.stride
-
-    private static func bytes<Element>(of array: ContiguousArray<Element>) -> Int {
-        array.isEmpty ? 0 : arrayBufferOverheadBytes + array.count * MemoryLayout<Element>.stride
     }
 }

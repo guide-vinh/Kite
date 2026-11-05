@@ -13,8 +13,8 @@ extension TerminalScrollbackLine {
         let count = columns
         var column = 0
         while column < count {
-            while styleRun < styleRuns.count, Int(styleRuns[styleRun].start) <= column {
-                style = styleRuns[styleRun].style
+            while styleRun < data.styleRunCount, data.styleRunStart(at: styleRun) <= column {
+                style = data.style(ofRun: styleRun) ?? .default
                 styleRun += 1
             }
             while linkRun < linkRuns.count, Int(linkRuns[linkRun].start) <= column {
@@ -24,7 +24,7 @@ extension TerminalScrollbackLine {
             var cell = ReflowCell.blank
             cell.style = style
             cell.linkKey = linkKey
-            let characters = storedScalars(at: column)
+            let range = scalarRange(at: column)
             column += 1
             switch width(at: column - 1) {
             case .wideTail:
@@ -36,8 +36,8 @@ extension TerminalScrollbackLine {
             case .wideHead, .narrow:
                 break
             }
-            cell.scalar = characters.first ?? TerminalCell.blankScalar
-            cell.cluster = characters.count > 1 ? Array(characters) : nil
+            cell.scalar = range.isEmpty ? TerminalCell.blankScalar : data.scalar(at: range.lowerBound)
+            cell.cluster = range.count > 1 ? storedScalars(in: range) : nil
             line.append(cell)
         }
     }
@@ -55,17 +55,6 @@ extension TerminalScrollbackLine {
             return previous.linkKey
         }
         return keys.key(forRun: run.link)
-    }
-
-    /// The scalars stored for the cell at `column` (empty for a wide tail).
-    private func storedScalars(at column: Int) -> ArraySlice<Unicode.Scalar> {
-        if widths.isEmpty {
-            // A simple line: one scalar per cell.
-            return scalars[column ... column]
-        }
-        let start = Int(scalarStarts[column])
-        let end = column + 1 < scalarStarts.count ? Int(scalarStarts[column + 1]) : scalars.count
-        return scalars[start ..< max(start, end)]
     }
 
     /// The stored form of `row`, a reflowed row of a screen `columns` wide: trailing default blanks trimmed, styles
