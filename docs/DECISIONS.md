@@ -530,3 +530,7 @@ Format: date — decision — reason. Newest last.
 ## 2026-11-05 — T11 + T12 merged (terminal mouse, selection, paste, links, find)
 - Supervisor gate on main: exit 0 (TerminalKit 490, TerminalCore 503, App 1255). Lead decisions accepted as in `docs/slp/reviews/T11-mouse-selection-paste.md` and `T12-links-find.md`: paste over 512 KiB refused (not truncated); without bracketed paste any line break asks first (Q11); `file://` resolves symlinks then opens in editor inside the project, reveals outside, never launches; find capped at 10,000 matches.
 - Not yet wired in App: ⌘F/⌘G for a focused terminal (EditorCommands disables Find without an editor document), `linkHandler`/`projectRoot`, `scrollsToBottomOnInput` setting. Next: wiring step.
+
+## 2026-11-05 — Floating Glass piece D (Supervisor accepts)
+- Rail expand animates with the spec §8 spring (response 0.3, damping 0.9) instead of easeInOut 0.2 (Reduce Motion still cross-fades). Theme picker is one row of 6. Claude sparkle white in every theme (token removed). Selection edge (1 pt `PanelStroke`) in every dark theme and High Contrast. Sidebar empty states top-anchored.
+- Deviations accepted: Welcome recents without branch (would cost one git call per project), no Fonts group (existing Text size group kept), Appearance/Terminal panes scroll at 520 pt.
