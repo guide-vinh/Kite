@@ -52,6 +52,21 @@ struct TerminalScrollback: Sendable {
         }
     }
 
+    /// Clears the soft-wrap and wrap-padding marks of the newest line, if any (brief T13 fix round 3). The byte count
+    /// is re-summed for that line.
+    mutating func clearNewestSoftWrap() {
+        guard count > 0 else {
+            return
+        }
+        let index = (start + count - 1) % storage.count
+        guard storage[index].isSoftWrapped else {
+            return
+        }
+        byteCount -= storage[index].byteEstimate
+        storage[index].clearSoftWrap()
+        byteCount += storage[index].byteEstimate
+    }
+
     /// Removes every line (ED 3, RIS) and frees the storage.
     mutating func removeAll() {
         storage = []

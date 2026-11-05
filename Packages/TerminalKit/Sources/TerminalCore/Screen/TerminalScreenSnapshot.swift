@@ -22,9 +22,10 @@ import Foundation
 ///   `report=` the set ones of `1004,2004,2026,no-1007,DECSCNM` (`no-1007`: alternate scroll is off); and
 ///   `cursor-style=<block|underline|bar>-<blink|steady>` when it differs from the configured default.
 /// - Only with `includeScrollback`: one line per scrollback line, oldest first: `~|`, its stored cells (trailing
-///   default blanks trimmed), `|`, then `  wrap` when soft-wrapped.
+///   default blanks trimmed), `|`, then `  wrap` (or `  wrap pad`) when soft-wrapped.
 /// - One line per row: `|`, the cells, `|`. A narrow cell writes its scalar or whole cluster; a wide head writes its
-///   character and its tail writes nothing; a blank writes a space. A soft-wrapped row is followed by `  wrap`.
+///   character and its tail writes nothing; a blank writes a space. A soft-wrapped row is followed by `  wrap`, or
+///   by `  wrap pad` when its last cell is wrap padding (brief T13; the same for scrollback lines).
 ///   A C0, C1 or DEL scalar in a cell (which should never happen) is written as `\u{XXXX}`.
 /// - Then style lines, only for lines with a cell whose style is not the default: first the scrollback lines
 ///   (`styles ~<n>: `, n 1-based from the oldest, only with `includeScrollback`), then the rows
@@ -46,6 +47,9 @@ public enum TerminalScreenSnapshot {
         static let hexRadix = 16
         static let minimumHexDigits = 4
     }
+
+    private static let wrap = "  wrap"
+    private static let wrapWithPadding = "  wrap pad"
 
     public static func text(of screen: TerminalScreen, includeScrollback: Bool = false) -> String {
         var text = header(of: screen) + "\n"
@@ -112,7 +116,7 @@ public enum TerminalScreenSnapshot {
         }
         text += "|"
         if row.isSoftWrapped {
-            text += "  wrap"
+            text += row.hasWrapPadding ? wrapWithPadding : wrap
         }
         return text
     }
@@ -126,7 +130,7 @@ public enum TerminalScreenSnapshot {
         }
         text += "|"
         if line.isSoftWrapped {
-            text += "  wrap"
+            text += line.endsWithWrapPadding ? wrapWithPadding : wrap
         }
         return text
     }

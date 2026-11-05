@@ -57,7 +57,7 @@ extension TerminalScreen {
     }
 
     /// The id of `link`: a shared one, a new one, or `noLinkID` (counted) when the table stays full.
-    private mutating func storeHyperlink(_ link: TerminalHyperlink) -> UInt16 {
+    mutating func storeHyperlink(_ link: TerminalHyperlink) -> UInt16 {
         if let shared = hyperlinks.sharedID(for: link) {
             return shared
         }
@@ -76,9 +76,13 @@ extension TerminalScreen {
             hyperlinks.cellWritesSinceCompaction >= Self.styleCompactionScreensPerRun * columns * rows
     }
 
-    /// Frees the link ids no cell of either grid uses.
+    /// Frees the link ids no cell of either grid uses, keeping the open link (reflow can compact while one is open,
+    /// brief T13).
     mutating func compactHyperlinks() {
         var used = [Bool](repeating: false, count: hyperlinks.maxCount + 1)
+        if Int(currentLinkID) < used.count {
+            used[Int(currentLinkID)] = true
+        }
         for grid in [grid, inactiveGrid] {
             for row in grid {
                 for cell in row.cells where Int(cell.linkID) < used.count {

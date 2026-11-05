@@ -1,0 +1,13 @@
+size 8x3 cursor 3,2 visible screen=normal scrollback=2 region=1-3 modes=DECAWM,DECTCEM charset=B,B,G0
+~|hello wo|  wrap
+~|rld clic|  wrap
+|k here p|  wrap
+|lease en|  wrap
+|d       |
+styles ~1: c1-8 fg=idx(1) bold
+styles ~2: c1-3 fg=idx(1) bold
+links ~2: c5-8 -> https://example.test/a
+links r1: c1-8 -> 1
+links r2: c1-5 -> 1
+hyperlinks:
+  1 https://example.test/a

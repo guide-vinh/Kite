@@ -1,13 +1,15 @@
 @testable import TerminalCore
 import Testing
 
-/// Resize without reflow (brief T4 round B item 8): golden snapshots after feed, resize, feed; plus the state the
-/// snapshot does not show (saved cursors, tab stops, the other screen).
+/// Resize (brief T4 round B item 8, reflow since brief T13): golden snapshots after feed, resize, feed; plus the state
+/// the snapshot does not show (saved cursors, tab stops, the other screen). Reflow itself is tested in `ReflowTests`.
 struct ResizeTests {
     private typealias Input = ScreenInput
 
     @Test func smallerDropsTopRowsToKeepCursorAndCutsWidePair() {
-        // Rows 1–3, then `abc中` with 中 in columns 4–5 and the cursor in column 6 of row 4.
+        // Rows 1–3, then `abc中` with 中 in columns 4–5 and the cursor in column 6 of row 4. Since T13 the width
+        // change reflows: 中 no longer fits after `abc` in 4 columns, so it moves to the next row and column 4 is wrap
+        // padding (nothing is cut); the cursor stays on the blank after 中; rows 1–3 go to the scrollback.
         let before = Input.numberedRows(3) + Input.crlf + Input.text("abc中") + Input.csi("2;3r") + Input.csi("4;6H")
         check("resize-smaller-cursor-clamped-wide-cut", columns: 6, rows: 4, before, to: (4, 2), after: [])
     }
@@ -27,6 +29,7 @@ struct ResizeTests {
         check("resize-larger-pads", columns: 3, rows: 2, Input.text("abc"), to: (6, 3), after: Input.text("d"))
     }
 
+    /// Since T13 `abcdef` is reflowed to `abc` / `def` (pending wrap after `f`), so `x` wraps below `def`.
     @Test func smallerKeepsPendingWrapOnTheNewLastColumn() {
         check(
             "resize-smaller-keeps-pending-wrap",
@@ -50,7 +53,9 @@ struct ResizeTests {
         var emulator = TerminalEmulator(columns: 6, rows: 2)
         emulator.feed(before)
         emulator.resize(columns: 3, rows: 2)
-        #expect(emulator.screen.inactiveSavedCursor?.position == TerminalCursorPosition(row: 0, column: 2))
+        // Since T13 the normal screen is reflowed under the alternate one: `abcdef` becomes `abc` / `def` and the
+        // saved cursor (pending wrap after `f`) is mapped to the end of `def`, still pending.
+        #expect(emulator.screen.inactiveSavedCursor?.position == TerminalCursorPosition(row: 1, column: 2))
         #expect(emulator.screen.inactiveSavedCursor?.isWrapPending == true)
         // The alternate screen had `X` in column 6 (clearing it ended the pending wrap) and `YZ` on row 2; the
         // crop to 3 columns drops `X` and keeps the row's soft-wrap mark.
@@ -59,9 +64,10 @@ struct ResizeTests {
         #expect(emulator.screen.characters(atRow: 1, column: 1) == ["Z"])
     }
 
+    /// The alternate screen is cropped, not reflowed (T13), so its rows still compact their cluster tables.
     @Test func narrowingCompactsTheClusterTable() {
         var emulator = TerminalEmulator(columns: 10, rows: 1)
-        emulator.feed(Input.text(String(repeating: "e\u{301}", count: 10)))
+        emulator.feed(Input.csi("?1049h") + Input.text(String(repeating: "e\u{301}", count: 10)))
         #expect(emulator.screen.row(at: 0).clusters.count == 10)
         emulator.resize(columns: 3, rows: 1)
         let row = emulator.screen.row(at: 0)
