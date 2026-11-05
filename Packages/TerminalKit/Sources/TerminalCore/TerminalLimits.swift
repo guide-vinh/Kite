@@ -47,4 +47,21 @@ public enum TerminalLimits {
     public static let maxHyperlinkIDBytes: Int = 256
     /// Longest OSC 7 working directory in bytes after percent-decoding: 1024, macOS `PATH_MAX` (brief T7 round B).
     public static let maxWorkingDirectoryBytes: Int = 1024
+    /// Largest paste in bytes after encoding, 512 KiB (brief T11 A8, TE-IN-11). Below the PTY writer's pending input
+    /// cap (`PTYLimits.maxPendingInput`, 1 MiB) so a paste is never cut by the writer. A larger paste is refused
+    /// whole, never truncated: a cut paste can run half a command.
+    public static let maxPasteBytes: Int = 512 * bytesPerKiB
+    /// Most cursor-key presses one alternate-scroll call sends (brief T11 A5, TE-IN-08): a fast trackpad fling can
+    /// report many lines in one event; 64 presses (at most 192 bytes) still scroll a pager by more than a screen.
+    public static let maxAlternateScrollLines: Int = 64
+    /// Most cells a double-click word grows by in each direction (brief T11 A6): 64 rows of the widest screen. Bounds
+    /// the time a double-click takes in a soft-wrapped run of millions of blanks or letters.
+    public static let maxWordSelectionCells: Int = 64 * maxColumns
+    /// Most rows one URL detection scans around a hit (brief T12 A2): the logical line is cut to this window, half
+    /// above the hit row at most. 128 rows hold a `maxHyperlinkURIBytes` URL on a screen 16 columns wide, and bound
+    /// the work of one hover in a soft-wrapped run of millions of cells.
+    public static let maxLinkDetectionRows: Int = 128
+    /// Most matches one find collects (brief T12 A4, TE-IN-12); one more match sets `isTruncated` and stops the
+    /// search, so the match list and the highlight work stay bounded.
+    public static let maxFindMatches: Int = 10000
 }

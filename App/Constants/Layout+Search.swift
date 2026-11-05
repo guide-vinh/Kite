@@ -1,6 +1,6 @@
 import CoreGraphics
 
-/// Sizes of Quick Open (the overlay card) and Find in Files (the sidebar's Search segment).
+/// Sizes of Quick Open (the overlay card) and Find in Files (the popup's results).
 extension Layout {
     // MARK: Quick Open
 
@@ -26,6 +26,15 @@ extension Layout {
     static let quickOpenShadowOpacity: Double = 0.25
     /// Opacity of the dimming layer behind the card (click on it dismisses).
     static let quickOpenScrimOpacity: Double = 0.08
+
+    // MARK: Search Everywhere (the Quick Open card with tabs)
+
+    /// Height of the tab bar (All / Files / Actions / Settings) under the field.
+    static let searchEverywhereTabBarHeight: CGFloat = 30
+    /// Height of a kind's header row in the All tab.
+    static let searchEverywhereSectionHeaderHeight: CGFloat = 24
+    /// Opacity of a disabled action's row (dimmed; it cannot run).
+    static let searchEverywhereDisabledOpacity: Double = 0.45
 
     // MARK: Find in Files
 

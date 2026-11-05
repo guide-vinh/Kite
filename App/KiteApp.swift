@@ -12,6 +12,7 @@ struct KiteApp: App {
         Window(environment.appName, id: AppEnvironment.welcomeWindowID) {
             RootView(viewModel: environment.projectPicker)
                 .appTheme(environment.appearanceSettings)
+                .keymap(environment.keymapSettings)
                 .task {
                     await startEnvironment()
                 }
@@ -20,14 +21,17 @@ struct KiteApp: App {
         .windowResizability(.contentSize)
         .defaultSize(width: Layout.welcomeWindowWidth, height: Layout.welcomeWindowHeight)
         .commands {
-            ProjectCommands(viewModel: environment.projectPicker)
-            TerminalCommands()
-            EditorCommands()
-            EditorTabCommands()
-            FileCommands()
-            SearchCommands()
-            ViewCommands(appearance: environment.appearanceSettings)
-            ProjectRailCommands(rail: environment.projectRail)
+            let keymap = environment.keymapSettings.keymap // Observed: a new preset rebuilds the commands.
+            ProjectCommands(keymap: keymap, viewModel: environment.projectPicker)
+            TerminalCommands(keymap: keymap)
+            EditorCommands(keymap: keymap)
+            EditorTabCommands(keymap: keymap)
+            FileCommands(keymap: keymap)
+            SearchCommands(keymap: keymap)
+            EditorLineCommands(keymap: keymap)
+            ViewCommands(keymap: keymap, appearance: environment.appearanceSettings)
+            ToolWindowCommands(keymap: keymap)
+            ProjectRailCommands(keymap: keymap, rail: environment.projectRail)
         }
 
         WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self) { $url in
@@ -36,6 +40,7 @@ struct KiteApp: App {
                 rail: environment.projectRail, windowSwitcher: environment.projectWindowSwitcher
             )
             .appTheme(environment.appearanceSettings)
+            .keymap(environment.keymapSettings)
             .task {
                 await startEnvironment()
             }
@@ -43,22 +48,45 @@ struct KiteApp: App {
         .windowChromeToolbarStyle()
         .defaultSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight)
 
-        // The system Settings scene: its menu item and ⌘, come from SwiftUI (no `ShortcutRegistry` entry).
+        // The system Settings scene: its menu item and ⌘, come from SwiftUI (listed as fixed in Settings → Keymap,
+        // `FixedShortcut`).
         Settings {
-            SettingsView(general: environment.generalSettings, terminal: environment.terminalSettings)
-                .appTheme(environment.appearanceSettings)
-                .environment(environment.terminalEngineSettings)
+            SettingsView(
+                general: environment.generalSettings,
+                terminal: environment.terminalSettings,
+                keymap: environment.keymapSettings,
+                navigation: environment.settingsNavigation
+            )
+            .appTheme(environment.appearanceSettings)
+            .keymap(environment.keymapSettings)
+            .environment(environment.terminalEngineSettings)
         }
     }
 
     /// Every window records the first-window launch time (recorded once) and resolves the login-shell environment
-    /// (single-flight: the shell runs once per app run). The app delegate gets the termination guard and the ⌘= alias
-    /// of View > Bigger once.
+    /// (single-flight: the shell runs once per app run). The app delegate gets the termination guard, the hidden alias
+    /// items (View > Bigger's ⌘=, the Changes tool window's ⌘9), the keymap menu refresher and the double-⇧ monitor
+    /// (installed then) once.
     private func startEnvironment() async {
         environment.launchTimer.recordFirstWindow()
         appDelegate.terminationGuard = environment.terminationGuard
-        if appDelegate.codeFontBiggerAlias == nil {
-            appDelegate.codeFontBiggerAlias = CodeFontBiggerAlias(appearance: environment.appearanceSettings)
+        if appDelegate.menuAliases.isEmpty {
+            let keymapSettings = environment.keymapSettings
+            appDelegate.menuAliases = [
+                CodeFontBiggerAlias(appearance: environment.appearanceSettings, keymapSettings: keymapSettings),
+                ChangesToolWindowAlias(keymapSettings: keymapSettings, mainMenu: { NSApp.mainMenu }),
+            ]
+        }
+        if appDelegate.keymapMenuRefresher == nil {
+            let delegate = appDelegate
+            appDelegate.keymapMenuRefresher = MainMenuKeymapRefresher(
+                keymapSettings: environment.keymapSettings,
+                mainMenu: { NSApp.mainMenu },
+                didRefresh: { [weak delegate] menu in delegate?.installAliases(in: menu) }
+            )
+        }
+        if appDelegate.doubleShiftMonitor == nil {
+            appDelegate.doubleShiftMonitor = environment.doubleShiftMonitor
         }
         await environment.start()
     }

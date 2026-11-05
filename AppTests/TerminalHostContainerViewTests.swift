@@ -109,4 +109,17 @@ struct TerminalHostContainerViewTests {
         #expect(viewB.superview === containerB)
         #expect(window.firstResponder === viewA)
     }
+
+    /// A tab shown while the Terminal tool window is hidden (an ancestor hidden) does not take focus: keys would go
+    /// to an invisible terminal.
+    @Test func selectedTabInAHiddenPanelDoesNotTakeFocus() {
+        let panel = NSView(frame: Constants.windowFrame)
+        panel.isHidden = true
+        window.contentView?.addSubview(panel)
+        #expect(window.makeFirstResponder(other))
+        let container = TerminalHostContainerView(frame: Constants.windowFrame)
+        panel.addSubview(container)
+        container.update(hostedView: FocusableView(), isSelected: true)
+        #expect(window.firstResponder === other)
+    }
 }

@@ -1,6 +1,6 @@
-/// The sidebar navigator's chips (Floating Glass spec §2): Files and Changes, nothing else. Find in Files is keyboard
-/// only (⇧⌘F and the other search shortcuts): it still shows in the sidebar (`SidebarTab.search`), with neither chip
-/// selected, but it has no navigator item and no search button (user decision 2026-11-05).
+/// The sidebar navigator's chips (Floating Glass spec §2): Files and Changes, nothing else (one per `SidebarTab`).
+/// Find in Files is a popup over the window (step 25), so it has no navigator item and no search button (user
+/// decision 2026-11-05).
 enum SidebarNavigatorItem: Sendable, Equatable, CaseIterable {
     case files
     case changes
@@ -21,7 +21,7 @@ enum SidebarNavigatorItem: Sendable, Equatable, CaseIterable {
         }
     }
 
-    /// The chip selected for `tab`, or `nil` (Find in Files).
+    /// The chip selected for `tab`.
     static func item(for tab: SidebarTab) -> SidebarNavigatorItem? {
         allCases.first { $0.tab == tab }
     }

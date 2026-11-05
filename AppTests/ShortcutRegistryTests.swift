@@ -1,66 +1,95 @@
+import AppKit
 @testable import Kite
 import SwiftUI
 import Testing
 
+/// The registry's keys per preset (the step-2 to step-22 checks, now run for each preset where the key is the same in
+/// both, and for Kite classic where it differs) and the conversions to SwiftUI and AppKit. Conflicts:
+/// `KeymapConflictTests`; the full preset tables: `KeymapPresetTableTests`.
 struct ShortcutRegistryTests {
-    @Test func noTwoActionsShareAKeyCombination() {
-        let shortcuts = ShortcutAction.allCases.map(ShortcutRegistry.shortcut(for:))
-        #expect(Set(shortcuts).count == ShortcutAction.allCases.count)
+    private static let classic = ShortcutRegistry.keymap(for: .kiteClassic)
+    private static let jetBrains = ShortcutRegistry.keymap(for: .jetBrains)
+
+    /// The actions bound to `shortcut` in `keymap`.
+    private static func actions(_ keymap: Keymap, _ shortcut: Shortcut) -> [ShortcutAction] {
+        keymap.bindings.filter { $0.shortcut == shortcut }.map(\.action)
     }
 
-    @Test func commandOOpensFolder() {
+    /// Unique per preset, except JetBrains' documented ⌘⌫ pair (Move to Trash in the tree, Delete Line in the
+    /// editor; disjoint contexts).
+    @Test(arguments: KeymapPreset.allCases)
+    func noTwoActionsShareAKeyCombination(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
+        let documentedPairs = preset == .jetBrains ? 1 : 0
+        #expect(Set(keymap.bindings.map(\.shortcut)).count == keymap.bindings.count - documentedPairs)
+    }
+
+    @Test(arguments: KeymapPreset.allCases)
+    func commandOOpensFolder(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
         let commandO = Shortcut(key: "o", modifiers: [.command])
-        #expect(ShortcutRegistry.shortcut(for: .openFolder) == commandO)
-        let actions = ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == commandO }
-        #expect(actions == [.openFolder])
+        #expect(keymap.shortcut(for: .openFolder) == commandO)
+        #expect(Self.actions(keymap, commandO) == [.openFolder])
     }
 
-    @Test func commandTOpensTerminalTab() {
+    @Test(arguments: KeymapPreset.allCases)
+    func commandTOpensTerminalTab(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
         let commandT = Shortcut(key: "t", modifiers: [.command])
-        #expect(ShortcutRegistry.shortcut(for: .newTerminalTab) == commandT)
-        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == commandT } == [.newTerminalTab])
+        #expect(keymap.shortcut(for: .newTerminalTab) == commandT)
+        #expect(Self.actions(keymap, commandT) == [.newTerminalTab])
     }
 
-    @Test func commandWClosesTerminalTab() {
+    @Test(arguments: KeymapPreset.allCases)
+    func commandWClosesTerminalTab(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
         let commandW = Shortcut(key: "w", modifiers: [.command])
-        #expect(ShortcutRegistry.shortcut(for: .closeTerminalTab) == commandW)
-        #expect(ShortcutAction.allCases
-            .filter { ShortcutRegistry.shortcut(for: $0) == commandW } == [.closeTerminalTab])
+        #expect(keymap.shortcut(for: .closeTerminalTab) == commandW)
+        #expect(Self.actions(keymap, commandW) == [.closeTerminalTab])
     }
 
-    @Test func returnRenamesAndCommandDeleteTrashes() {
-        let rename = ShortcutRegistry.shortcut(for: .renameItem)
+    /// Kite classic: Return renames; both presets: ⌘⌫ moves to the Trash (JetBrains: ⇧F6 renames, see
+    /// `KeymapPresetTableTests`).
+    @Test func returnRenamesAndCommandDeleteTrashes() throws {
+        let rename = try #require(Self.classic.shortcut(for: .renameItem))
         #expect(rename.keyEquivalent == .return)
         #expect(rename.modifiers.isEmpty)
-        let trash = ShortcutRegistry.shortcut(for: .moveToTrash)
-        #expect(trash.keyboardShortcut.key == .delete)
-        #expect(trash.keyboardShortcut.modifiers == .command)
+        for keymap in [Self.classic, Self.jetBrains] {
+            let trash = try #require(keymap.shortcut(for: .moveToTrash))
+            #expect(trash.keyboardShortcut.key == .delete)
+            #expect(trash.keyboardShortcut.modifiers == .command)
+        }
     }
 
-    @Test func commandSSavesAndIsUnique() {
+    @Test(arguments: KeymapPreset.allCases)
+    func commandSSavesAndIsUnique(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
         let commandS = Shortcut(key: "s", modifiers: [.command])
-        #expect(ShortcutRegistry.shortcut(for: .save) == commandS)
-        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == commandS } == [.save])
+        #expect(keymap.shortcut(for: .save) == commandS)
+        #expect(Self.actions(keymap, commandS) == [.save])
     }
 
-    @Test func commandFFindsAndIsUnique() {
+    @Test(arguments: KeymapPreset.allCases)
+    func commandFFindsAndIsUnique(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
         let commandF = Shortcut(key: "f", modifiers: [.command])
-        #expect(ShortcutRegistry.shortcut(for: .find) == commandF)
-        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == commandF } == [.find])
+        #expect(keymap.shortcut(for: .find) == commandF)
+        #expect(Self.actions(keymap, commandF) == [.find])
     }
 
-    /// Find Next ⌘G, Find Previous ⇧⌘G and Use Selection for Find ⌘E, each used by exactly one action.
+    /// Kite classic: Find Next ⌘G, Find Previous ⇧⌘G and Use Selection for Find ⌘E, each used by exactly one action.
     @Test(arguments: [
         (ShortcutAction.findNext, Shortcut(key: "g", modifiers: [.command])),
         (ShortcutAction.findPrevious, Shortcut(key: "g", modifiers: [.command, .shift])),
         (ShortcutAction.useSelectionForFind, Shortcut(key: "e", modifiers: [.command])),
     ])
     func findShortcutsAreTheSystemOnesAndUnique(action: ShortcutAction, expected: Shortcut) {
-        #expect(ShortcutRegistry.shortcut(for: action) == expected)
-        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == expected } == [action])
+        #expect(Self.classic.shortcut(for: action) == expected)
+        #expect(Self.actions(Self.classic, expected) == [action])
     }
 
-    /// Show Next / Previous Tab: ⇧⌘] / ⇧⌘[ (menu) and ⌃Tab / ⌃⇧Tab (handled by the focused editor), each unique.
+    /// Show Next / Previous Tab: ⇧⌘] / ⇧⌘[ (menu) and ⌃Tab / ⌃⇧Tab (handled by the focused editor), the same and
+    /// unique in both presets.
     @Test(arguments: [
         (ShortcutAction.selectNextTab, Shortcut(key: "]", modifiers: [.command, .shift])),
         (ShortcutAction.selectPreviousTab, Shortcut(key: "[", modifiers: [.command, .shift])),
@@ -68,29 +97,49 @@ struct ShortcutRegistryTests {
         (ShortcutAction.selectPreviousTabAlternate, Shortcut(key: "\t", modifiers: [.control, .shift])),
     ])
     func tabSwitchingShortcutsAreUnique(action: ShortcutAction, expected: Shortcut) {
-        #expect(ShortcutRegistry.shortcut(for: action) == expected)
-        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == expected } == [action])
+        for keymap in [Self.classic, Self.jetBrains] {
+            #expect(keymap.shortcut(for: action) == expected)
+            #expect(Self.actions(keymap, expected) == [action])
+        }
     }
 
-    /// Open Quickly ⌘P and Find in Files ⇧⌘F, each used by exactly one action.
+    /// Go to File (Kite classic ⌘P, JetBrains ⇧⌘O) and Find in Files ⇧⌘F, each used by exactly one action.
     @Test(arguments: [
-        (ShortcutAction.quickOpen, Shortcut(key: "p", modifiers: [.command])),
-        (ShortcutAction.findInFiles, Shortcut(key: "f", modifiers: [.command, .shift])),
+        (KeymapPreset.kiteClassic, ShortcutAction.quickOpen, Shortcut(key: "p", modifiers: [.command])),
+        (.kiteClassic, .findInFiles, Shortcut(key: "f", modifiers: [.command, .shift])),
+        (.jetBrains, .quickOpen, Shortcut(key: "o", modifiers: [.command, .shift])),
+        (.jetBrains, .findInFiles, Shortcut(key: "f", modifiers: [.command, .shift])),
     ])
-    func searchShortcutsAreUnique(action: ShortcutAction, expected: Shortcut) {
-        #expect(ShortcutRegistry.shortcut(for: action) == expected)
-        #expect(ShortcutAction.allCases.filter { ShortcutRegistry.shortcut(for: $0) == expected } == [action])
+    func searchShortcutsAreUnique(preset: KeymapPreset, action: ShortcutAction, expected: Shortcut) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
+        #expect(keymap.shortcut(for: action) == expected)
+        #expect(Self.actions(keymap, expected) == [action])
     }
 
-    @Test func appKitModifierFlagsMatchTheModifiers() {
-        let previous = ShortcutRegistry.shortcut(for: .selectPreviousTabAlternate)
+    @Test func appKitModifierFlagsMatchTheModifiers() throws {
+        let previous = try #require(Self.classic.shortcut(for: .selectPreviousTabAlternate))
         #expect(previous.modifierFlags == [.control, .shift])
-        #expect(ShortcutRegistry.shortcut(for: .openFolder).modifierFlags == .command)
+        #expect(Self.classic.shortcut(for: .openFolder)?.modifierFlags == .command)
+        #expect(Self.jetBrains.shortcut(for: .codeFontBigger)?.modifierFlags == [.control, .shift])
     }
 
-    @Test func convertsToSwiftUIKeyboardShortcut() {
-        let shortcut = ShortcutRegistry.shortcut(for: .openFolder).keyboardShortcut
+    @Test func convertsToSwiftUIKeyboardShortcut() throws {
+        let shortcut = try #require(Self.classic.shortcut(for: .openFolder)).keyboardShortcut
         #expect(shortcut.key.character == "o")
         #expect(shortcut.modifiers == .command)
+        let terminal = try #require(Self.jetBrains.shortcut(for: .showTerminalToolWindow)).keyboardShortcut
+        #expect(terminal.key.character == ShortcutRegistry.functionKey12)
+        #expect(terminal.modifiers == .option)
+    }
+
+    /// `matches` compares the key and ⌘⇧⌥⌃ only (Caps Lock and the numeric-pad flag of arrows are ignored).
+    @Test func keyPressMatchingIgnoresCapsLockAndNumericPadFlags() throws {
+        let rename = try #require(Self.jetBrains.shortcut(for: .renameItem))
+        let f6 = KeyEquivalent(ShortcutRegistry.functionKey6)
+        #expect(rename.matches(key: f6, modifiers: [.shift, .capsLock]))
+        #expect(!rename.matches(key: f6, modifiers: []))
+        #expect(!rename.matches(key: f6, modifiers: [.shift, .command]))
+        let moveUp = try #require(Self.jetBrains.shortcut(for: .moveLineUp))
+        #expect(moveUp.matches(key: .upArrow, modifiers: [.option, .shift, .numericPad]))
     }
 }

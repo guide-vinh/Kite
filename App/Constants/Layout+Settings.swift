@@ -41,6 +41,15 @@ extension Layout {
     /// Side inset of a group's title and footnote (lined up with the rows' text).
     static let settingsGroupTitleInset: CGFloat = 2
 
+    // MARK: Keymap table
+
+    /// Height of the Keymap tab's scrolling shortcut table (about 14 rows).
+    static let keymapTableHeight: CGFloat = 392
+    /// Minimum height of one row of the shortcut table.
+    static let keymapRowHeight: CGFloat = 28
+    /// Minimum width of the shortcut column (the longest key text, e.g. "⌃⇧⇥", right-aligned).
+    static let keymapShortcutColumnWidth: CGFloat = 72
+
     // MARK: Rows
 
     /// A row with one line (title and control).

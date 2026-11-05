@@ -50,10 +50,21 @@ enum Limits {
     /// Quick Open rows shown (and results asked from the index) per query: Xcode's Open Quickly shows a similar
     /// screenful; more would only scroll past results the next keystroke reorders anyway.
     static let quickOpenMaxRows = 50
+    /// Search Everywhere: rows listed per kind (actions, settings) for a query, and per kind in the All tab, where the
+    /// kinds share one list (the Files tab keeps `quickOpenMaxRows`).
+    static let searchEverywhereMaxRowsPerKind = 50
+    /// Search Everywhere's All tab: rows of each kind before the next kind's header, so all three kinds fit in the
+    /// card's visible rows (the kind's own tab lists more).
+    static let searchEverywhereAllTabRowsPerKind = 4
+    /// Actions run this app session that Search Everywhere lists first for an empty query (most recent first).
+    static let searchEverywhereRecentActions = 10
     /// Matching lines Find in Files keeps per search; beyond it the sidebar shows "Showing first N results".
     static let findInFilesResultLimit = 2000
     /// Characters of a long result line kept before its first match (the rest of the head is replaced by "…").
     static let findSnippetLeadingCharacters = 24
     /// Characters of a result line shown at most (the tail beyond it is cut).
     static let findSnippetMaxCharacters = 160
+    /// Lines read above and below the match for the Find in Files popup's preview, at most. The preview shows as many
+    /// whole lines of this excerpt as its height fits (`FindPreviewWindow`), so this only bounds a very tall pane.
+    static let findPreviewMaxContextLines = 40
 }

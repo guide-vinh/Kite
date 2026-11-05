@@ -1,0 +1,108 @@
+import AppKit
+import TerminalCore
+
+/// The scrollback viewport of the own terminal view (brief T11 B, TE-IN-08): at the bottom the view draws the live
+/// rows taken from frames (the existing path); scrolled up it draws rows read from an engine snapshot, re-read on
+/// every frame. The cursor and IME marked text move down with the screen and are not drawn below the view.
+extension TerminalGridView {
+    /// The rows `draw(_:)` draws.
+    var drawnRows: [TerminalRenderRow] {
+        viewport.isAtBottom ? rows : viewportRows
+    }
+
+    /// The cursor where it is drawn, or nil when it is hidden or below a scrolled-up view.
+    var drawnCursor: TerminalCursorDrawState? {
+        guard let state = cursorDrawState, let row = viewport.viewRow(ofScreenRow: state.position.row) else {
+            return nil
+        }
+        let position = TerminalCursorPosition(row: row, column: state.position.column)
+        return TerminalCursorDrawState(position: position, shape: state.shape, isHollow: state.isHollow)
+    }
+
+    /// The marked text where it is drawn, or nil when there is none or it is below a scrolled-up view.
+    var drawnMarkedText: TerminalMarkedTextDrawState? {
+        guard let state = markedTextDrawState, let row = viewport.viewRow(ofScreenRow: state.position.row) else {
+            return nil
+        }
+        return TerminalMarkedTextDrawState(
+            text: state.text, position: TerminalCursorPosition(row: row, column: state.position.column)
+        )
+    }
+
+    /// The selection to draw, with the absolute line of the view's first row.
+    var selectionDrawState: TerminalSelectionDrawState? {
+        selection.map { TerminalSelectionDrawState(selection: $0, firstLine: viewport.topLine) }
+    }
+
+    /// The view row where screen row `row` is drawn, or nil below the view.
+    func drawnRow(ofScreenRow row: Int) -> Int? {
+        viewport.viewRow(ofScreenRow: row)
+    }
+
+    /// After a frame (with the line numbers of the same state): the viewport follows or keeps its top line, a
+    /// selection the frame touched is dropped, and a scrolled-up view re-reads and redraws its rows. Then the ⌘-hover
+    /// link is looked up again and an open find bar searches again (debounced; T12).
+    func followOutput(_ frame: TerminalFrame, lines: TerminalLineNumbers) {
+        let wasAtBottom = viewport.isAtBottom
+        let switchedScreen = lines.isAlternateScreen != viewport.lines.isAlternateScreen
+        viewport.update(lines)
+        var redrawAll = false
+        if let selection,
+           switchedScreen || selection.isAffected(
+               by: frame.changes, screenFirstLine: lines.screenFirstLine, firstLineNumber: lines.firstLineNumber
+           )
+        {
+            self.selection = nil
+            redrawAll = true
+        }
+        if !viewport.isAtBottom || !wasAtBottom {
+            reloadViewportRows()
+            redrawAll = true
+        }
+        if redrawAll {
+            invalidate([bounds])
+        }
+        refreshLinkHover()
+        findOutputDidChange()
+    }
+
+    /// Scrolls the viewport `count` lines (positive = toward older lines) and redraws when it moved.
+    func scrollViewport(by count: Int) {
+        guard viewport.scroll(by: count) else {
+            return
+        }
+        reloadViewportRows()
+        invalidate([bounds])
+        refreshLinkHover()
+    }
+
+    /// Returns to the live screen (input with `scrollsToBottomOnInput`); redraws when the view was scrolled up.
+    func scrollViewportToBottom() {
+        guard viewport.scrollToBottom() else {
+            return
+        }
+        reloadViewportRows()
+        invalidate([bounds])
+        refreshLinkHover()
+    }
+
+    /// Reads the rows of a scrolled-up view from a fresh snapshot (whose numbers the viewport takes first, so the
+    /// top line stays put); empties them at the bottom.
+    func reloadViewportRows() {
+        guard !viewport.isAtBottom else {
+            viewportRows = []
+            return
+        }
+        let screen = engine.snapshot()
+        viewport.update(TerminalLineNumbers(screen: screen))
+        guard !viewport.isAtBottom else {
+            viewportRows = []
+            return
+        }
+        let reader = TerminalBufferReader(screen: screen)
+        let top = viewport.topLine
+        viewportRows = (0 ..< viewport.lines.rows).compactMap { index in
+            reader.displayRow(top + index).map { TerminalRenderRow(index: index, row: $0.row, styles: $0.styles) }
+        }
+    }
+}

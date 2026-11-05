@@ -96,4 +96,14 @@ struct KiteSessionColorTests {
         session.gridView.appearance = dark
         #expect(session.gridView.renderer.colors == TerminalRenderColors(theme: theme))
     }
+
+    /// Without a theme the selection is the system's selected-text background, which differs from the text
+    /// background in both the light and the dark appearance, so a selection is visible either way.
+    @Test func unthemedSelectionDiffersFromTheBackgroundInBothAppearances() throws {
+        for name in [NSAppearance.Name.aqua, .darkAqua] {
+            let appearance = try #require(NSAppearance(named: name))
+            let colors = KiteSystemTerminalColors.renderColors(for: appearance)
+            #expect(colors.selection != colors.palette.background, "appearance \(name.rawValue)")
+        }
+    }
 }

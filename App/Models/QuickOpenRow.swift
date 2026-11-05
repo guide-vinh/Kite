@@ -26,6 +26,15 @@ struct QuickOpenRow: Identifiable, Equatable, Sendable {
     /// A row for an index match: the match's UTF-16 offsets into `relativePath` are split between folder and name
     /// (the `/` between them is never highlighted).
     init(match: FuzzyMatch, root: URL) {
+        let url = root.appending(
+            path: match.entry.relativePath, directoryHint: match.entry.isDirectory ? .isDirectory : .notDirectory
+        )
+        self.init(match: match, url: url)
+    }
+
+    /// A row for a match whose item is `url` (Recent Files: an open tab's file, possibly outside the project, matched
+    /// by its project-relative or absolute path).
+    init(match: FuzzyMatch, url: URL) {
         let path = match.entry.relativePath
         let slash = path.lastIndex(of: Self.separator)
         let folder = slash.map { String(path[..<$0]) } ?? ""
@@ -34,7 +43,7 @@ struct QuickOpenRow: Identifiable, Equatable, Sendable {
         let folderOffsets = match.matchedOffsets.filter { $0 < nameStart - 1 }
         let nameOffsets = match.matchedOffsets.filter { $0 >= nameStart }.map { $0 - nameStart }
         self.init(
-            relativePath: path, isDirectory: match.entry.isDirectory, root: root, name: name, folder: folder,
+            relativePath: path, isDirectory: match.entry.isDirectory, url: url, name: name, folder: folder,
             nameHighlights: HighlightedText.ranges(fromOffsets: nameOffsets),
             folderHighlights: HighlightedText.ranges(fromOffsets: folderOffsets)
         )
@@ -50,22 +59,6 @@ struct QuickOpenRow: Identifiable, Equatable, Sendable {
         self.init(
             relativePath: path, isDirectory: false, url: url, name: url.lastPathComponent, folder: folder,
             nameHighlights: [], folderHighlights: []
-        )
-    }
-
-    private init(
-        relativePath: String,
-        isDirectory: Bool,
-        root: URL,
-        name: String,
-        folder: String,
-        nameHighlights: [Range<Int>],
-        folderHighlights: [Range<Int>]
-    ) {
-        let url = root.appending(path: relativePath, directoryHint: isDirectory ? .isDirectory : .notDirectory)
-        self.init(
-            relativePath: relativePath, isDirectory: isDirectory, url: url, name: name, folder: folder,
-            nameHighlights: nameHighlights, folderHighlights: folderHighlights
         )
     }
 

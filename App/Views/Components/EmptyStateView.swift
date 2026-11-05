@@ -22,6 +22,7 @@ struct EmptyStateView: View {
     /// Centred, or at the top of the sidebar.
     var placement: EmptyStatePlacement = .centred
     @Environment(\.palette) private var palette
+    @Environment(\.keymap) private var keymap
 
     var body: some View {
         VStack(spacing: 0) {
@@ -100,8 +101,8 @@ struct EmptyStateView: View {
                     .accessibilityHidden(true)
             }
             action.title
-            if let shortcut {
-                Text(verbatim: ShortcutRegistry.shortcut(for: shortcut).displayText())
+            if let shortcut, let key = keymap.shortcut(for: shortcut) {
+                Text(verbatim: key.displayText())
                     .font(Typography.keyCapHint)
                     .accessibilityHidden(true)
             }

@@ -2,7 +2,9 @@ import SwiftUI
 
 /// The sidebar on the shell's glass, from the window's top edge: the header (the traffic lights' row, then the project
 /// name over the branch line, and the view options), then the navigator switching between the file tree ("Files") and
-/// the git panel ("Changes" with its count badge). Find in Files (⇧⌘F) shows here too, with no navigator item.
+/// the git panel ("Changes" with its count badge): the two sidebar tool windows. Each gets its focus handle from
+/// `ToolWindowsViewModel` (its key focuses it, Esc returns to the editor). Find in Files is a popup over the window
+/// (`FindInFilesPopup`).
 struct SidebarView: View {
     @Bindable var viewModel: WorkspaceViewModel
 
@@ -14,15 +16,19 @@ struct SidebarView: View {
             SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changedFileCount)
             switch viewModel.sidebarTab {
             case .files:
-                FileTreeView(viewModel: viewModel.tree, selection: selection, actions: viewModel.actions) { url in
+                FileTreeView(
+                    viewModel: viewModel.tree, selection: selection, actions: viewModel.actions,
+                    focus: viewModel.toolWindows.focus(for: .files)
+                ) { url in
                     viewModel.openPermanently(url)
                 }
             case .changes:
-                GitPanelView(viewModel: viewModel.git, actions: viewModel.actions, selection: selection) { url in
+                GitPanelView(
+                    viewModel: viewModel.git, actions: viewModel.actions, selection: selection,
+                    focus: viewModel.toolWindows.focus(for: .changes)
+                ) { url in
                     viewModel.openPermanently(url)
                 }
-            case .search:
-                FindInFilesView(viewModel: viewModel.findInFiles, icons: viewModel.icons)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

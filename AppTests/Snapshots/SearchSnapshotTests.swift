@@ -6,14 +6,15 @@ import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`, files `s-quickopen-*` and `s-find-*`) from a real temporary project
 /// searched by the real index and folder searcher: Quick Open with "view" typed (files and folders, matched characters
-/// highlighted) and the Search segment with "View" and Match Case on (grouped results, a per-file cap notice and the
-/// "Showing first 8 results" notice).
+/// highlighted) and Find in Files with "View" and Match Case on (the popup since step 25 round C2: grouped results, a
+/// per-file cap notice and the "Showing first 8 results" notice).
 @MainActor
 struct SearchSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func quickOpenWithResults() async throws {
         try await render("s-quickopen") { workspace in
-            workspace.quickOpen.present()
-            workspace.quickOpen.query = "view"
+            workspace.showSearchEverywhere(.files) // Go to File (step 25 round C).
+            workspace.searchEverywhere.query = "view"
+            #expect(workspace.quickOpen.query == "view")
             await workspace.quickOpen.searchTask?.value
             #expect(workspace.quickOpen.rows.count >= 5)
             #expect(workspace.quickOpen.rows.contains { $0.isDirectory })
@@ -43,15 +44,15 @@ struct SearchSnapshotTests {
         }
     }
 
-    /// The navigator (Files, Changes and its badge) at the narrowest sidebar while Find in Files shows (neither chip
-    /// raised), with Vietnamese labels: nothing is truncated (`s-sidebar-min-*`).
+    /// The navigator (Files, Changes and its badge) at the narrowest sidebar with Changes selected and Vietnamese
+    /// labels: nothing is truncated (`s-sidebar-min-*`).
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func sidebarSegmentsAtTheNarrowestSidebar() async throws {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
             return // Opt-in only.
         }
         let palette = Palette(theme: .kiteSky)
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
-            let picker = SidebarNavigatorView(selection: .constant(.search), changedFileCount: 99)
+            let picker = SidebarNavigatorView(selection: .constant(.changes), changedFileCount: 99)
                 .environment(\.locale, Locale(identifier: "vi"))
             let window = SnapshotRenderer.window(
                 with: picker.environment(\.palette, palette).background(palette.contentBackground),

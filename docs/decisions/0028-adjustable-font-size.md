@@ -24,8 +24,13 @@
 - **Menu.** `ViewCommands` adds the three items before SwiftUI's View-menu toolbar group. SwiftUI allows one key
   equivalent per item, so ⌘= is a hidden AppKit `NSMenuItem` with `allowsKeyEquivalentWhenHidden`
   (`CodeFontBiggerAlias`) inserted right after Bigger by the app delegate; `applicationDidUpdate` re-inserts it if
-  SwiftUI rebuilt the menu (a constant-time check while it is in place). Proven by a hosted test that sends a ⌘= key
-  event through `NSApp.mainMenu.performKeyEquivalent`.
+  SwiftUI rebuilt the menu (a constant-time check while it is in place). SwiftUI also rebuilds the View menu inside
+  the key-equivalent search itself (`menuNeedsUpdate`) and drops the alias, which is too early for any after-event
+  reinstall (step 25 fix round A1-2: 5–6 of 8 ⌘= presses reached it). So the app delegate also observes
+  `NSMenu.didAddItemNotification` synchronously: when SwiftUI inserts Bigger into a main-menu menu without the alias,
+  the alias is appended to that menu at once, before AppKit compares its keys. Proven by hosted tests that send ⌘=
+  key events through `NSApp.mainMenu.performKeyEquivalent` and, 8 in a row, through `NSApp.sendEvent`. Since step 25
+  round B the mechanism is the base class `HiddenMenuAlias` (ADR 0033), shared with the Changes tool window's ⌘9.
 - **Terminal pty size.** SwiftTerm's font setter already re-measures and calls `resize(cols:rows:)` →
   `sizeChanged` → `LocalProcessTerminalView` sets `TIOCSWINSZ`; kept as is and proven with `TIOCGWINSZ` on a real pty.
 - **Editor top line.** `EditorController` records the line at the top of the viewport (and the offset into it) before

@@ -101,13 +101,15 @@ struct EditorTabsFocusTests {
         #expect(EditorTabSwitchRouter.isEnabled(editorFocused: focused, tabCount: count) == expected)
     }
 
-    /// ⌃Tab / ⌃⇧Tab handled by the focused editor: the keys come from the registry and switch tabs.
-    @Test func editorKeyCommandsUseTheRegistryAndSwitchTabs() async {
+    /// ⌃Tab / ⌃⇧Tab handled by the focused editor: the keys come from the keymap and switch tabs.
+    @Test(arguments: KeymapPreset.allCases)
+    func editorKeyCommandsUseTheKeymapAndSwitchTabs(preset: KeymapPreset) async throws {
         let fixture = Fixture()
         await fixture.open(["a.swift", "b.swift", "c.swift"])
-        let commands = EditorTabKeyCommands.commands(for: fixture.tabs)
-        let next = ShortcutRegistry.shortcut(for: .selectNextTabAlternate)
-        let previous = ShortcutRegistry.shortcut(for: .selectPreviousTabAlternate)
+        let keymap = ShortcutRegistry.keymap(for: preset)
+        let commands = EditorTabKeyCommands.commands(for: fixture.tabs, keymap: keymap)
+        let next = try #require(keymap.shortcut(for: .selectNextTabAlternate))
+        let previous = try #require(keymap.shortcut(for: .selectPreviousTabAlternate))
         #expect(commands.map(\.key) == [next.key, previous.key])
         #expect(commands.map(\.modifiers) == [[.control], [.control, .shift]])
 

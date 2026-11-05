@@ -80,9 +80,12 @@ struct TopRowHarness {
         return nil
     }
 
-    /// Presents Quick Open (⌘P) and waits until its field is in the window and laid out.
+    /// Presents Quick Open as the user gets it (Go to File: Search Everywhere on its Files tab, step 25 round C) and
+    /// waits until its field is in the window and laid out.
     func presentQuickOpen() async throws {
-        workspace.quickOpen.present()
+        workspace.showSearchEverywhere(.files)
+        #expect(workspace.searchEverywhere.isPresented)
+        #expect(workspace.quickOpen.isPresented)
         let window = window
         #expect(await Poll.until { Self.firstView(of: FocusOnAppearTextField.self, in: window) != nil })
         try await Task.sleep(for: SnapshotRenderer.settleTime)

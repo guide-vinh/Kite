@@ -44,6 +44,42 @@ struct MinimumWindowLayoutTests {
         }
     }
 
+    /// The same checks with tool windows hidden (round B): the sidebar, the terminal, or both.
+    @Test(arguments: [(false, true), (true, false), (false, false)])
+    func tabStripAndBannersStayInsideTheWindowWithToolWindowsHidden(sidebarVisible: Bool, terminalVisible: Bool)
+        async throws
+    {
+        for banner in TabBanner.allCases {
+            let harness = try await MinimumWindowHarness.make(
+                textSize: .medium, bottomPanelHeight: nil,
+                sidebarVisible: sidebarVisible, terminalVisible: terminalVisible
+            )
+            #expect(harness.workspace.toolWindows.isSidebarVisible == sidebarVisible)
+            #expect(harness.workspace.toolWindows.isTerminalVisible == terminalVisible)
+            let context = "sidebar \(sidebarVisible), terminal \(terminalVisible), \(banner)"
+            try await check(banner, in: harness, context: context)
+            await harness.close()
+        }
+    }
+
+    /// The same checks with the rail expanded at its own minimum window (800 pt, rail extras), with every tool window
+    /// shown, the sidebar hidden, and every tool window hidden.
+    @Test(arguments: [(true, true), (false, true), (false, false)])
+    func tabStripAndBannersStayInsideTheExpandedRailMinimumWindow(sidebarVisible: Bool, terminalVisible: Bool)
+        async throws
+    {
+        for banner in TabBanner.allCases {
+            let harness = try await MinimumWindowHarness.make(
+                textSize: .medium, bottomPanelHeight: nil,
+                sidebarVisible: sidebarVisible, terminalVisible: terminalVisible, railExpanded: true
+            )
+            #expect(harness.rail.rail.isExpanded)
+            let context = "expanded rail, sidebar \(sidebarVisible), terminal \(terminalVisible), \(banner)"
+            try await check(banner, in: harness, context: context)
+            await harness.close()
+        }
+    }
+
     private func check(_ banner: TabBanner, in harness: MinimumWindowHarness, context: String) async throws {
         try await show(banner, in: harness)
         harness.workspace.errors.report(Self.error)

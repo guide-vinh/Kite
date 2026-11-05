@@ -1,21 +1,24 @@
-import Foundation
+import AppKit
 @testable import Kite
+import SwiftUI
 import Testing
 
-/// The shortcut hint text (Welcome "⌘O"), read from an explicit language table and locale.
+/// The shortcut hint text (Welcome "⌘O", Settings → Keymap), read from an explicit language table and locale.
 struct ShortcutDisplayTextTests {
     private let english = Locale(identifier: "en_US")
+    private let classic = ShortcutRegistry.keymap(for: .kiteClassic)
+    private let jetBrains = ShortcutRegistry.keymap(for: .jetBrains)
 
     @Test func openFolderReadsCommandO() throws {
         let bundle = try LocalizationBundle.bundle(for: "en")
-        let text = ShortcutRegistry.shortcut(for: .openFolder).displayText(bundle: bundle, locale: english)
+        let text = classic.shortcut(for: .openFolder)?.displayText(bundle: bundle, locale: english)
         #expect(text == "⌘O")
     }
 
     @Test func moveToTrashReadsCommandDelete() throws {
         for language in ["en", "vi"] {
             let bundle = try LocalizationBundle.bundle(for: language)
-            let text = ShortcutRegistry.shortcut(for: .moveToTrash).displayText(bundle: bundle, locale: english)
+            let text = classic.shortcut(for: .moveToTrash)?.displayText(bundle: bundle, locale: english)
             #expect(text == "⌘⌫")
         }
     }
@@ -23,9 +26,32 @@ struct ShortcutDisplayTextTests {
     @Test func renameReadsReturnGlyph() throws {
         for language in ["en", "vi"] {
             let bundle = try LocalizationBundle.bundle(for: language)
-            let text = ShortcutRegistry.shortcut(for: .renameItem).displayText(bundle: bundle, locale: english)
+            let text = classic.shortcut(for: .renameItem)?.displayText(bundle: bundle, locale: english)
             #expect(text == "↩")
         }
+    }
+
+    /// Function keys, arrows and Tab read as menus show them, in both languages.
+    @Test(arguments: [
+        (ShortcutAction.showTerminalToolWindow, "⌥F12"),
+        (.renameItem, "⇧F6"),
+        (.moveLineUp, "⌥⇧↑"),
+        (.moveLineDown, "⌥⇧↓"),
+        (.selectPreviousTabAlternate, "⌃⇧⇥"),
+        (.codeFontBigger, "⌃⇧="),
+        (.moveToTrashAlternate, "⌫"),
+        (.quickOpen, "⇧⌘O"),
+    ])
+    func jetBrainsKeysRead(action: ShortcutAction, expected: String) throws {
+        for language in ["en", "vi"] {
+            let bundle = try LocalizationBundle.bundle(for: language)
+            #expect(jetBrains.shortcut(for: action)?.displayText(bundle: bundle, locale: english) == expected)
+        }
+    }
+
+    @Test func classicTerminalToolWindowReadsControlBacktick() throws {
+        let bundle = try LocalizationBundle.bundle(for: "en")
+        #expect(classic.shortcut(for: .showTerminalToolWindow)?.displayText(bundle: bundle, locale: english) == "⌃`")
     }
 
     @Test func modifiersFollowTheMenuOrder() throws {
@@ -46,5 +72,11 @@ struct ShortcutDisplayTextTests {
     @Test func displayOrderListsEveryModifierOnce() {
         #expect(Set(ShortcutModifier.displayOrder) == Set(ShortcutModifier.allCases))
         #expect(ShortcutModifier.displayOrder.count == ShortcutModifier.allCases.count)
+    }
+
+    @Test func menuKeyEquivalentIsTheKeyCharacter() {
+        let f12 = Shortcut(key: ShortcutRegistry.functionKey12, modifiers: [.option])
+        #expect(f12.menuKeyEquivalent.unicodeScalars.first?.value == UInt32(NSF12FunctionKey))
+        #expect(Shortcut(key: "o", modifiers: [.command]).menuKeyEquivalent == "o")
     }
 }

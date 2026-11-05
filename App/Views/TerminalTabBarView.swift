@@ -12,6 +12,7 @@ struct TerminalTabBarView: View {
     @Namespace private var chipNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
+    @Environment(\.keymap) private var keymap
 
     var body: some View {
         GeometryReader { proxy in
@@ -71,6 +72,6 @@ struct TerminalTabBarView: View {
         .buttonStyle(IconButtonStyle(surface: .panel))
         .disabled(!viewModel.canCreateTab)
         .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
-        .help(NewTabHelpText.text())
+        .help(NewTabHelpText.text(keymap: keymap))
     }
 }

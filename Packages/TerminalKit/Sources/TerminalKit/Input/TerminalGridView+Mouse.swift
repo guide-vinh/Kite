@@ -1,0 +1,120 @@
+import AppKit
+import TerminalCore
+
+/// Mouse buttons on the own terminal view (brief T11 B, TE-IN-07/09, ADR 0031 D7). Each press decides once what its
+/// gesture does until the release: report to the program (`TerminalMouseRouter.reports`) or, for the left button,
+/// select text. A ⌘-press over a link (T12, `+LinkClick`) is decided before both. The view shows the I-beam cursor
+/// (the pointing hand over a ⌘-hovered link); a tracking area delivers `mouseMoved` for any-event tracking (1003) and
+/// the ⌘-hover (`+LinkHover`), and `mouseExited`.
+extension TerminalGridView {
+    override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        let point = convert(event.locationInWindow, from: nil)
+        if beginLinkClick(with: event, at: point) {
+            return
+        }
+        if beginReporting(.left, with: event, at: point) {
+            return
+        }
+        beginSelection(with: event, at: point)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        switch mouse.gesture {
+        case let .reporting(button):
+            reportMotion(button, with: event, at: point)
+        case .selecting:
+            extendSelection(to: point)
+            updateAutoScroll()
+        case .link, nil:
+            break
+        }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        let gesture = mouse.gesture
+        mouse.gesture = nil
+        stopAutoScroll()
+        switch gesture {
+        case let .link(target, pressed):
+            finishLinkClick(target, pressed: pressed, at: convert(event.locationInWindow, from: nil))
+            refreshLinkHover()
+        case let .reporting(button):
+            reportRelease(button, with: event, at: convert(event.locationInWindow, from: nil))
+        case .selecting, nil:
+            // A click without a drag left an empty selection (cleared highlight, anchor for Shift-click).
+            break
+        }
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        if !beginReporting(.right, with: event, at: convert(event.locationInWindow, from: nil)) {
+            super.rightMouseDown(with: event)
+        }
+    }
+
+    override func rightMouseDragged(with event: NSEvent) {
+        if !continueReporting(.right, with: event) {
+            super.rightMouseDragged(with: event)
+        }
+    }
+
+    override func rightMouseUp(with event: NSEvent) {
+        if !finishReporting(.right, with: event) {
+            super.rightMouseUp(with: event)
+        }
+    }
+
+    override func otherMouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        guard let button = TerminalMouseRouter.otherButton(number: event.buttonNumber),
+              beginReporting(button, with: event, at: point)
+        else {
+            super.otherMouseDown(with: event)
+            return
+        }
+    }
+
+    override func otherMouseDragged(with event: NSEvent) {
+        guard let button = TerminalMouseRouter.otherButton(number: event.buttonNumber),
+              continueReporting(button, with: event)
+        else {
+            super.otherMouseDragged(with: event)
+            return
+        }
+    }
+
+    override func otherMouseUp(with event: NSEvent) {
+        guard let button = TerminalMouseRouter.otherButton(number: event.buttonNumber),
+              finishReporting(button, with: event)
+        else {
+            super.otherMouseUp(with: event)
+            return
+        }
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        trackLinkHover(with: event)
+        guard mouse.gesture == nil, engine.modes.mouseTracking == .anyEvent else {
+            return
+        }
+        reportMotion(.none, with: event, at: convert(event.locationInWindow, from: nil))
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        for area in trackingAreas where area.owner === self {
+            removeTrackingArea(area)
+        }
+        let options: NSTrackingArea.Options = [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect]
+        addTrackingArea(NSTrackingArea(rect: .zero, options: options, owner: self, userInfo: nil))
+    }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .iBeam)
+        for rect in linkCursorRects {
+            addCursorRect(rect, cursor: .pointingHand)
+        }
+    }
+}

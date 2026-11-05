@@ -50,6 +50,7 @@ struct TerminalSettingsView: View {
             Text("settings.terminal.theme", tableName: "Settings")
         }
         .labelsHidden()
+        .settingsControl(.terminalTheme)
     }
 
     private var fontPicker: some View {
@@ -65,6 +66,7 @@ struct TerminalSettingsView: View {
             Text("settings.terminal.font", tableName: "Settings")
         }
         .labelsHidden()
+        .settingsControl(.terminalFont)
     }
 
     private var sizeRow: some View {
@@ -80,6 +82,7 @@ struct TerminalSettingsView: View {
                     title
                 }
                 .labelsHidden()
+                .settingsControl(.terminalFontSize)
                 .accessibilityLabel(title)
                 .accessibilityValue(value)
             }

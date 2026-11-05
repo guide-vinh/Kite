@@ -128,7 +128,7 @@ struct FloatingGlassChipsSnapshotTests {
             (.ready(GitStatusPresentation(status: GitStatusFactory.status(
                 aheadBehind: GitAheadBehind(ahead: 0, behind: 3), operation: .merging
             ))), .changes, 2),
-            (.ready(GitStatusPresentation(status: GitStatusFactory.status(operation: .rebasing))), .search, 1),
+            (.ready(GitStatusPresentation(status: GitStatusFactory.status(operation: .rebasing))), .files, 1),
             (.notARepository, .files, 0),
             (.loading, .files, 0),
         ]

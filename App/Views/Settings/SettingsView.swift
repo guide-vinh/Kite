@@ -1,24 +1,21 @@
 import SwiftUI
 
 /// The Settings window (opened with ⌘, by the system Settings scene; Floating Glass spec §2, handoff item 12):
-/// 680 × 520 on the glass shell, the tab chips (`SettingsTabBar`) in the 52 pt title area beside the traffic lights,
-/// and the tab's body as one floating panel (`SettingsPane`) inside the 8 pt gutters. The title bar is transparent
-/// with the content under it (`WindowChromeConfigurator`, the Welcome look: no toolbar). Every control writes its
-/// setting at once (no OK / Apply); the shared settings model carries the change to every open window and terminal.
+/// 680 × 520 on the glass shell, the tab chips (`SettingsTabBar`: General, Appearance, Terminal, Keymap) in the 52 pt
+/// title area beside the traffic lights, and the tab's body as one floating panel (`SettingsPane`) inside the 8 pt
+/// gutters. The title bar is transparent with the content under it (`WindowChromeConfigurator`, the Welcome look: no
+/// toolbar). Every control writes its setting at once (no OK / Apply); the shared settings model carries the change to
+/// every open window and terminal. The shown tab is the app's Settings navigation (`navigation`), so Search Everywhere
+/// can open Settings on a tab and focus a control (`.settingsControl(_:)`).
 struct SettingsView: View {
     let general: GeneralSettingsViewModel
     let terminal: TerminalSettingsViewModel
-    @State private var tab: SettingsTab
-
-    init(general: GeneralSettingsViewModel, terminal: TerminalSettingsViewModel, tab: SettingsTab = .general) {
-        self.general = general
-        self.terminal = terminal
-        _tab = State(initialValue: tab)
-    }
+    let keymap: KeymapSettingsViewModel
+    @Bindable var navigation: SettingsNavigationViewModel
 
     var body: some View {
         VStack(spacing: 0) {
-            SettingsTabBar(selection: $tab)
+            SettingsTabBar(selection: $navigation.selectedTab)
             content
                 .padding([.horizontal, .bottom], Layout.panelGutter)
         }
@@ -35,16 +32,19 @@ struct SettingsView: View {
             width: Layout.settingsWindowWidth,
             height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight)
         )
+        .environment(navigation)
     }
 
     @ViewBuilder private var content: some View {
-        switch tab {
+        switch navigation.selectedTab {
         case .general:
             GeneralSettingsView(viewModel: general)
         case .appearance:
             AppearanceSettingsView(appearance: terminal.appearance)
         case .terminal:
             TerminalSettingsView(viewModel: terminal)
+        case .keymap:
+            KeymapSettingsView(viewModel: keymap)
         }
     }
 }

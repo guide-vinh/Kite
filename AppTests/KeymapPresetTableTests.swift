@@ -1,0 +1,128 @@
+@testable import Kite
+import SwiftUI
+import Testing
+
+/// Both presets against literal tables: Kite classic returns exactly the shortcuts Kite had before presets for every
+/// existing action (regression), and JetBrains (macOS) matches the spec table (FR-KEY-09).
+struct KeymapPresetTableTests {
+    private static let delete = KeyEquivalent.delete.character
+    private static let tab = KeyEquivalent.tab.character
+
+    /// Every action that existed before presets, with its shortcut at base commit b559da8.
+    private static let shortcutsBeforePresets: [(ShortcutAction, Shortcut)] = [
+        (.openFolder, Shortcut(key: "o", modifiers: [.command])),
+        (.newTerminalTab, Shortcut(key: "t", modifiers: [.command])),
+        (.closeTerminalTab, Shortcut(key: "w", modifiers: [.command])),
+        (.renameItem, Shortcut(key: KeyEquivalent.return.character, modifiers: [])),
+        (.moveToTrash, Shortcut(key: delete, modifiers: [.command])),
+        (.save, Shortcut(key: "s", modifiers: [.command])),
+        (.find, Shortcut(key: "f", modifiers: [.command])),
+        (.findNext, Shortcut(key: "g", modifiers: [.command])),
+        (.findPrevious, Shortcut(key: "g", modifiers: [.command, .shift])),
+        (.useSelectionForFind, Shortcut(key: "e", modifiers: [.command])),
+        (.selectNextTab, Shortcut(key: "]", modifiers: [.command, .shift])),
+        (.selectPreviousTab, Shortcut(key: "[", modifiers: [.command, .shift])),
+        (.selectNextTabAlternate, Shortcut(key: tab, modifiers: [.control])),
+        (.selectPreviousTabAlternate, Shortcut(key: tab, modifiers: [.control, .shift])),
+        (.quickOpen, Shortcut(key: "p", modifiers: [.command])),
+        (.findInFiles, Shortcut(key: "f", modifiers: [.command, .shift])),
+        (.codeFontBigger, Shortcut(key: "+", modifiers: [.command])),
+        (.codeFontBiggerAlternate, Shortcut(key: "=", modifiers: [.command])),
+        (.codeFontSmaller, Shortcut(key: "-", modifiers: [.command])),
+        (.codeFontActualSize, Shortcut(key: "0", modifiers: [.command])),
+    ] + goToProjectShortcuts
+
+    /// ⌥⌘1…⌥⌘9 (Window > Go to Project N): main's pre-preset `ShortcutRegistry` at b8967c8 (project rail step A),
+    /// the same in both presets.
+    private static let goToProjectShortcuts: [(ShortcutAction, Shortcut)] = (1 ... 9).compactMap { slot in
+        ShortcutAction.goToProject(slot: slot).map {
+            ($0, Shortcut(key: Character(String(slot)), modifiers: [.option, .command]))
+        }
+    }
+
+    @Test func kiteClassicKeepsEveryShortcutFromBeforePresets() {
+        let classic = ShortcutRegistry.keymap(for: .kiteClassic)
+        for (action, expected) in Self.shortcutsBeforePresets {
+            #expect(classic.shortcut(for: action) == expected, "\(action)")
+        }
+    }
+
+    /// The classic keys of the actions new in this step (spec table column C).
+    @Test func kiteClassicNewActions() {
+        let classic = ShortcutRegistry.keymap(for: .kiteClassic)
+        let expected: [(ShortcutAction, Shortcut?)] = [
+            (.moveToTrashAlternate, nil),
+            (.replace, Shortcut(key: "f", modifiers: [.option, .command])),
+            (.recentFiles, nil),
+            (.goToLine, Shortcut(key: "l", modifiers: [.command])),
+            (.findAction, Shortcut(key: "p", modifiers: [.command, .shift])),
+            (.showFilesToolWindow, Shortcut(key: "1", modifiers: [.command])),
+            (.showChangesToolWindow, Shortcut(key: "2", modifiers: [.command])),
+            (.showChangesToolWindowAlternate, nil),
+            (.showSearchToolWindow, Shortcut(key: "3", modifiers: [.command])),
+            (.showTerminalToolWindow, Shortcut(key: "`", modifiers: [.control])),
+            (.deleteLine, nil),
+            (.toggleLineComment, Shortcut(key: "/", modifiers: [.command])),
+            (.duplicateLine, Shortcut(key: "d", modifiers: [.command])),
+            (.moveLineUp, Shortcut(key: "[", modifiers: [.option, .command])),
+            (.moveLineDown, Shortcut(key: "]", modifiers: [.option, .command])),
+        ]
+        for (action, shortcut) in expected {
+            #expect(classic.shortcut(for: action) == shortcut, "\(action)")
+        }
+        let covered = Set(Self.shortcutsBeforePresets.map(\.0) + expected.map(\.0))
+        #expect(covered == Set(ShortcutAction.allCases), "every action is checked")
+    }
+
+    /// The JetBrains (macOS) column of the spec table, for every action.
+    @Test func jetBrainsMatchesTheSpecTable() {
+        let jetBrains = ShortcutRegistry.keymap(for: .jetBrains)
+        let f6 = ShortcutRegistry.functionKey6
+        let f12 = ShortcutRegistry.functionKey12
+        let expected: [(ShortcutAction, Shortcut?)] = [
+            (.openFolder, Shortcut(key: "o", modifiers: [.command])),
+            (.newTerminalTab, Shortcut(key: "t", modifiers: [.command])),
+            (.closeTerminalTab, Shortcut(key: "w", modifiers: [.command])),
+            (.renameItem, Shortcut(key: f6, modifiers: [.shift])),
+            (.moveToTrash, Shortcut(key: Self.delete, modifiers: [.command])),
+            (.moveToTrashAlternate, Shortcut(key: Self.delete, modifiers: [])),
+            (.save, Shortcut(key: "s", modifiers: [.command])),
+            (.find, Shortcut(key: "f", modifiers: [.command])),
+            (.replace, Shortcut(key: "r", modifiers: [.command])),
+            (.findNext, Shortcut(key: "g", modifiers: [.command])),
+            (.findPrevious, Shortcut(key: "g", modifiers: [.command, .shift])),
+            (.useSelectionForFind, nil),
+            (.recentFiles, Shortcut(key: "e", modifiers: [.command])),
+            (.goToLine, Shortcut(key: "l", modifiers: [.command])),
+            (.selectNextTab, Shortcut(key: "]", modifiers: [.command, .shift])),
+            (.selectPreviousTab, Shortcut(key: "[", modifiers: [.command, .shift])),
+            (.selectNextTabAlternate, Shortcut(key: Self.tab, modifiers: [.control])),
+            (.selectPreviousTabAlternate, Shortcut(key: Self.tab, modifiers: [.control, .shift])),
+            (.quickOpen, Shortcut(key: "o", modifiers: [.command, .shift])),
+            (.findInFiles, Shortcut(key: "f", modifiers: [.command, .shift])),
+            (.findAction, Shortcut(key: "a", modifiers: [.command, .shift])),
+            (.showFilesToolWindow, Shortcut(key: "1", modifiers: [.command])),
+            (.showChangesToolWindow, Shortcut(key: "0", modifiers: [.command])),
+            (.showChangesToolWindowAlternate, Shortcut(key: "9", modifiers: [.command])),
+            (.showSearchToolWindow, Shortcut(key: "3", modifiers: [.command])),
+            (.showTerminalToolWindow, Shortcut(key: f12, modifiers: [.option])),
+            (.codeFontBigger, Shortcut(key: "=", modifiers: [.control, .shift])),
+            (.codeFontBiggerAlternate, nil),
+            (.codeFontSmaller, Shortcut(key: "-", modifiers: [.control, .shift])),
+            (.codeFontActualSize, Shortcut(key: "0", modifiers: [.control, .shift])),
+            (.deleteLine, Shortcut(key: Self.delete, modifiers: [.command])),
+            (.toggleLineComment, Shortcut(key: "/", modifiers: [.command])),
+            (.duplicateLine, Shortcut(key: "d", modifiers: [.command])),
+            (.moveLineUp, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .shift])),
+            (.moveLineDown, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .shift])),
+        ] + Self.goToProjectShortcuts.map { ($0.0, Optional($0.1)) }
+        for (action, shortcut) in expected {
+            #expect(jetBrains.shortcut(for: action) == shortcut, "\(action)")
+        }
+        #expect(Set(expected.map(\.0)) == Set(ShortcutAction.allCases), "every action is checked")
+    }
+
+    @Test func settingsIsTheFixedCommandComma() {
+        #expect(FixedShortcut.settings.shortcut == Shortcut(key: ",", modifiers: [.command]))
+    }
+}

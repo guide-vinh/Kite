@@ -250,4 +250,8 @@ extension EditorController: EditorBufferObserver {
     func bufferDidRequestViewChange(_: EditorBuffer) {
         applyBufferRequests()
     }
+
+    func buffer(_: EditorBuffer, perform action: EditorLineAction) -> Bool {
+        perform(action)
+    }
 }

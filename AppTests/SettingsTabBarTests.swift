@@ -24,6 +24,7 @@ struct SettingsTabBarTests {
         #expect(SettingsTabStyle.unselected.chipState(isHovered: true, isPressed: false) == .hover)
         #expect(SettingsTab.allCases.map(\.symbolName) == [
             SymbolName.settingsGeneral, SymbolName.settingsAppearance, SymbolName.settingsTerminal,
+            SymbolName.settingsKeymap,
         ])
         #expect(SymbolName.settingsGeneral == "slider.horizontal.3")
     }

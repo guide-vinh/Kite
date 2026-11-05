@@ -20,6 +20,11 @@ extension Layout {
         shellPanelInsets(top: panelGutter, bottom: panelGutter / 2)
     }
 
+    /// Where the editor (main) panel sits while the Terminal tool window is hidden: a full gutter at the bottom too.
+    static var shellMainPanelAloneInsets: NSEdgeInsets {
+        shellPanelInsets(top: panelGutter, bottom: panelGutter)
+    }
+
     /// Where the terminal (bottom) panel sits inside its split-view pane.
     static var shellBottomPanelInsets: NSEdgeInsets {
         shellPanelInsets(top: panelGutter / 2, bottom: panelGutter)

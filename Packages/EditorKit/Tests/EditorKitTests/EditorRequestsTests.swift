@@ -156,4 +156,20 @@ struct EditorRequestsTests {
         #expect(try !harness.textView.performKeyCommand(for: #require(keyDown("\t", modifiers: [.control, .option]))))
         #expect(ran == ["next", "previous"])
     }
+
+    /// A ⌘⌫ command named with the backspace character (`KeyEquivalent.delete`) runs for the delete character the ⌫ key
+    /// really types, and its Delete Line action edits the text as one key press.
+    @Test func commandDeleteCommandMatchesTheTypedDeleteCharacter() throws {
+        let harness = EditorHarness(text: "one\ntwo\n")
+        defer { harness.close() }
+        let backspace = Character(UnicodeScalar(UInt8(NSBackspaceCharacter)))
+        let buffer = harness.buffer
+        harness.textView.keyCommands = [
+            EditorKeyCommand(key: backspace, modifiers: [.command]) { buffer.perform(.deleteLine) },
+        ]
+        let typed = String(utf16CodeUnits: [unichar(NSDeleteCharacter)], count: 1)
+        #expect(try !harness.textView.performKeyCommand(for: #require(keyDown(typed, modifiers: []))), "⌫ alone")
+        try harness.textView.keyDown(with: #require(keyDown(typed, modifiers: [.command])))
+        #expect(harness.buffer.text == "two\n")
+    }
 }

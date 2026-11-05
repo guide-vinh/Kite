@@ -5,6 +5,7 @@ enum SettingsTab: String, CaseIterable, Hashable, Sendable {
     case general
     case appearance
     case terminal
+    case keymap
 
     /// The tab's label (Settings table).
     var titleKey: LocalizedStringKey {
@@ -12,6 +13,7 @@ enum SettingsTab: String, CaseIterable, Hashable, Sendable {
         case .general: "settings.tab.general"
         case .appearance: "settings.tab.appearance"
         case .terminal: "settings.tab.terminal"
+        case .keymap: "settings.tab.keymap"
         }
     }
 
@@ -21,6 +23,7 @@ enum SettingsTab: String, CaseIterable, Hashable, Sendable {
         case .general: SymbolName.settingsGeneral
         case .appearance: SymbolName.settingsAppearance
         case .terminal: SymbolName.settingsTerminal
+        case .keymap: SymbolName.settingsKeymap
         }
     }
 }

@@ -5,6 +5,9 @@ import SwiftUI
 /// (`EditorTabSwitchRouter`), so the keys reach the terminal everywhere else. ⌃Tab / ⌃⇧Tab are the same commands,
 /// handled by the focused editor (`EditorTabKeyCommands`).
 struct EditorTabCommands: Commands {
+    /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
+    /// rebuilds the items' key equivalents).
+    let keymap: Keymap
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
 
     var body: some Commands {
@@ -39,7 +42,7 @@ struct EditorTabCommands: Commands {
         } label: {
             Text(title, tableName: "Editor")
         }
-        .keyboardShortcut(ShortcutRegistry.shortcut(for: shortcut).keyboardShortcut)
+        .keyboardShortcut(keymap.shortcut(for: shortcut))
         .disabled(!isEnabled)
     }
 }

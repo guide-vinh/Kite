@@ -1,0 +1,85 @@
+import SwiftUI
+
+/// Search Everywhere's rows: at most `Layout.quickOpenVisibleRows` rows high, scrolled to the selection; in the All tab
+/// each kind (files, actions, settings) under its header, then the "Find in Files: <query>" row. A click runs a row.
+struct SearchEverywhereResults: View {
+    let viewModel: SearchEverywhereViewModel
+    let icons: FileIconStore
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        let sections = viewModel.sections
+        let selectedID = viewModel.selectedItem?.id
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(sections) { section in
+                        if viewModel.tab == .all {
+                            header(section.kind)
+                        }
+                        ForEach(section.items) { item in
+                            tappableRow(item, selectedID: selectedID)
+                        }
+                    }
+                    if let textSearch = viewModel.textSearchItem {
+                        if !sections.isEmpty {
+                            Divider()
+                                .padding(.vertical, Layout.spacingXSmall)
+                        }
+                        tappableRow(textSearch, selectedID: selectedID)
+                    }
+                }
+                .padding(.vertical, Layout.spacingXSmall)
+            }
+            .frame(maxHeight: Layout.quickOpenRowHeight * Layout.quickOpenVisibleRows)
+            .fixedSize(horizontal: false, vertical: true)
+            .onChange(of: selectedID) { _, id in
+                if let id {
+                    proxy.scrollTo(id)
+                }
+            }
+        }
+    }
+
+    private func header(_ kind: SearchEverywhereTab) -> some View {
+        Text(verbatim: kind.title())
+            .font(Typography.sectionHeader)
+            .foregroundStyle(palette.secondaryLabel)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Layout.spacingLarge)
+            .frame(height: Layout.searchEverywhereSectionHeaderHeight)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func tappableRow(_ item: SearchEverywhereItem, selectedID: String?) -> some View {
+        row(item, isSelected: item.id == selectedID)
+            .id(item.id)
+            .onTapGesture {
+                viewModel.confirm(item)
+            }
+    }
+
+    @ViewBuilder
+    private func row(_ item: SearchEverywhereItem, isSelected: Bool) -> some View {
+        switch item {
+        case let .file(row):
+            QuickOpenRowView(row: row, isSelected: isSelected, icons: icons)
+        case let .action(entry, highlights):
+            SearchEverywhereRowView(
+                symbol: SymbolName.searchEverywhereAction, title: entry.title, highlights: highlights,
+                detail: entry.menuTitle, shortcut: entry.shortcutText, isEnabled: entry.isEnabled,
+                isSelected: isSelected
+            )
+        case let .setting(_, title, tabTitle, highlights):
+            SearchEverywhereRowView(
+                symbol: SymbolName.searchEverywhereSetting, title: title, highlights: highlights,
+                detail: tabTitle, shortcut: nil, isEnabled: true, isSelected: isSelected
+            )
+        case let .findInFiles(query):
+            SearchEverywhereRowView(
+                symbol: SymbolName.searchEverywhereFindInFiles, title: SearchText.findInFilesRow(query: query),
+                highlights: [], detail: "", shortcut: nil, isEnabled: true, isSelected: isSelected
+            )
+        }
+    }
+}

@@ -25,16 +25,19 @@ struct EmptyStateTests {
         #expect(EmptyStatePlacement.centred.topPadding == 0)
     }
 
-    /// ⌘P Open file and ⌘O Open folder, the key caps as the menus show them. (The mock's ⇧⇧ Search Everywhere has no
-    /// `ShortcutRegistry` entry yet; it is not shown.)
+    /// Open file and Open folder, the key caps as the menus show them in each keymap preset (step 25): ⌘P in Kite
+    /// classic, ⇧⌘O in JetBrains. (The mock's ⇧⇧ Search Everywhere is not a menu shortcut; it is not shown.)
     @MainActor
-    @Test func editorHintsComeFromTheShortcutRegistry() {
+    @Test(arguments: KeymapPreset.allCases)
+    func editorHintsComeFromTheKeymap(preset: KeymapPreset) {
+        let keymap = ShortcutRegistry.keymap(for: preset)
         let hints = EditorEmptyStateView.hints
         #expect(hints.map(\.action) == [.quickOpen, .openFolder])
         for hint in hints {
-            #expect(hint.keyCapText == ShortcutRegistry.shortcut(for: hint.action).displayText())
+            #expect(hint.keyCapText(in: keymap) == keymap.shortcut(for: hint.action)?.displayText())
         }
-        #expect(hints.first?.keyCapText == "⌘P")
+        let expected = preset == .kiteClassic ? "⌘P" : "⇧⌘O"
+        #expect(hints.first?.keyCapText(in: keymap) == expected)
     }
 
     @Test(arguments: [

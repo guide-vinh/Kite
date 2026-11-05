@@ -63,10 +63,15 @@ extension TerminalGridView {
         send(bytes)
     }
 
-    /// The only exit for input bytes; an empty encoding is not sent.
-    func send(_ bytes: [UInt8]) {
+    /// The only exit for input bytes; an empty encoding is not sent. Typed input (keys, IME text, paste) first
+    /// returns a scrolled-up view to the live screen when `scrollsToBottomOnInput` is on (T11); focus and mouse
+    /// reports pass `scrollsToBottom: false`.
+    func send(_ bytes: [UInt8], scrollsToBottom: Bool = true) {
         guard !bytes.isEmpty else {
             return
+        }
+        if scrollsToBottom, scrollsToBottomOnInput {
+            scrollViewportToBottom()
         }
         onInput?(bytes)
     }

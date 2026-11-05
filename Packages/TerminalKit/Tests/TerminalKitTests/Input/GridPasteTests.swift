@@ -18,14 +18,14 @@ struct GridPasteTests {
         title: "", action: #selector(TerminalGridView.paste(_:)), keyEquivalent: ""
     )
 
-    @Test func plainPasteTurnsNewlineIntoCR() throws {
-        try Self.withPasteboard { pasteboard in
-            pasteboard.setString("a\nb", forType: .string)
-            let harness = try GridInputHarness(pasteboard: pasteboard)
-            #expect(harness.view.validateUserInterfaceItem(Self.pasteItem))
-            harness.view.paste(nil)
-            #expect(harness.bytes == [0x61, 0x0D, 0x62])
-        }
+    /// Since T11 a multi-line paste without bracketed paste is confirmed first (Q11): a fake confirmer says yes.
+    @Test func plainPasteTurnsNewlineIntoCR() async throws {
+        let harness = try GridMouseHarness(confirmer: FakePasteConfirmer(answer: true))
+        harness.pasteboard.setString("a\nb", forType: .string)
+        #expect(harness.view.validateUserInterfaceItem(Self.pasteItem))
+        let task = try #require(harness.view.paste(text: "a\nb"))
+        await task.value
+        #expect(harness.bytes == [0x61, 0x0D, 0x62])
     }
 
     @Test func bracketedPasteRemovesEmbeddedEscape() throws {

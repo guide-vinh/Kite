@@ -1,0 +1,69 @@
+import SwiftUI
+
+/// The "JetBrains (macOS)" preset (the default): IntelliJ IDEA's macOS keymap where Kite has the action, adapted where
+/// Kite differs (no symbols: ⌘O stays Open Folder). The spec table is `docs/spec/02-functional.md` (FR-KEY-09).
+extension ShortcutRegistry {
+    static func jetBrainsShortcut(for action: ShortcutAction) -> Shortcut? {
+        switch action {
+        // ⌘O stays Open Folder (IntelliJ: Go to Class; Kite has no symbols) [design choice].
+        case .openFolder: openFolder
+        case .newTerminalTab: newTerminalTab
+        case .closeTerminalTab: closeTerminalTab
+        // ⇧F6, IntelliJ's Rename; Return does nothing new in the tree.
+        case .renameItem: Shortcut(key: functionKey6, modifiers: [.shift])
+        case .moveToTrash: moveToTrash
+        // ⌫ alone, IntelliJ's Delete in the Project view; only the focused tree list handles it.
+        case .moveToTrashAlternate: Shortcut(key: KeyEquivalent.delete.character, modifiers: [])
+        case .save: save
+        case .find: find
+        // ⌘R, IntelliJ's Replace.
+        case .replace: Shortcut(key: "r", modifiers: [.command])
+        case .findNext: findNext
+        case .findPrevious: findPrevious
+        // Unbound: ⌘E is Recent Files.
+        case .useSelectionForFind: nil
+        // ⌘E, IntelliJ's Recent Files.
+        case .recentFiles: Shortcut(key: "e", modifiers: [.command])
+        case .goToLine: goToLine
+        case .selectNextTab: selectNextTab
+        case .selectPreviousTab: selectPreviousTab
+        case .selectNextTabAlternate: selectNextTabAlternate
+        case .selectPreviousTabAlternate: selectPreviousTabAlternate
+        // ⇧⌘O, IntelliJ's Go to File.
+        case .quickOpen: Shortcut(key: "o", modifiers: [.command, .shift])
+        case .findInFiles: findInFiles
+        // ⇧⌘A, IntelliJ's Find Action.
+        case .findAction: Shortcut(key: "a", modifiers: [.command, .shift])
+        case .showFilesToolWindow: showFilesToolWindow
+        // ⌘0, IntelliJ's Commit tool window; ⌘9 (its Git tool window) is the second key, a hidden alias.
+        case .showChangesToolWindow: Shortcut(key: "0", modifiers: [.command])
+        case .showChangesToolWindowAlternate: Shortcut(key: "9", modifiers: [.command])
+        case .showSearchToolWindow: showSearchToolWindow
+        // ⌥F12, IntelliJ's Terminal tool window.
+        case .showTerminalToolWindow: Shortcut(key: functionKey12, modifiers: [.option])
+        // ⌃⇧= / ⌃⇧- / ⌃⇧0, IntelliJ's editor zoom keys [requirement]: ⌘0 is the Changes tool window here.
+        case .codeFontBigger: Shortcut(key: "=", modifiers: [.control, .shift])
+        case .codeFontBiggerAlternate: nil
+        case .codeFontSmaller: Shortcut(key: "-", modifiers: [.control, .shift])
+        case .codeFontActualSize: Shortcut(key: "0", modifiers: [.control, .shift])
+        // ⌘⌫, IntelliJ's Delete Line, in the editor only: the same key as the tree's Move to Trash, which acts only
+        // with tree focus (contexts disjoint).
+        case .deleteLine: moveToTrash
+        case .toggleLineComment: toggleLineComment
+        case .duplicateLine: duplicateLine
+        // ⌥⇧↑ / ⌥⇧↓, IntelliJ's Move Line Up / Down.
+        case .moveLineUp: Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .shift])
+        case .moveLineDown: Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .shift])
+        // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.
+        case .goToProject1: goToProject(1)
+        case .goToProject2: goToProject(2)
+        case .goToProject3: goToProject(3)
+        case .goToProject4: goToProject(4)
+        case .goToProject5: goToProject(5)
+        case .goToProject6: goToProject(6)
+        case .goToProject7: goToProject(7)
+        case .goToProject8: goToProject(8)
+        case .goToProject9: goToProject(9)
+        }
+    }
+}

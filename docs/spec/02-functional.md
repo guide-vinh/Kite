@@ -232,6 +232,38 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Verification hint:** `AppEnvironmentIsolationTests.swift::eachProjectWindowGetsItsOwnWorkspaceAndLayout`;
   `WorkspaceRegistryTests.swift::closeSavesThatWindowsLayout`.
 
+### FR-LAY-07 · Tool windows: shown or hidden, editor full size
+- **Statement:** Files and Changes (the sidebar's two segments, one column sharing one width) and the
+  Terminal (the bottom panel) shall be tool windows that can each be shown or hidden (`ToolWindowsViewModel`). With the
+  sidebar hidden there is no sidebar column and no divider, and the editor tab strip starts after the traffic lights;
+  with the terminal hidden there is no bottom panel and no divider. With every tool window hidden the editor takes the
+  whole content area under the main column's top row. Hiding never stores a pane size; showing again restores the
+  stored sidebar width and terminal height. A tab the user opens (⌘T, Open Terminal Here) shows a hidden terminal; the
+  panel's own first tab does not. Segment clicks and Reveal in File Tree show their tool window. Find in Files is not
+  a tool window since step 25 round C2: it opens a popup (FR-SEARCH-14) and shows no sidebar segment.
+- **Rationale:** Brief 25 round B items 1, 4, 5, 7 (IntelliJ tool windows); round C2 item 2 (Search segment removed).
+- **Acceptance:** As stated; hosted layout tests at the default and the minimum window size.
+- **Source:** `App/ViewModels/ToolWindowsViewModel.swift`, `App/Views/WorkspaceSplitView.swift`,
+  `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/WorkspaceView.swift`; ADR 0033.
+- **Verification hint:** `ToolWindowsLayoutTests.swift` (all); `MinimumWindowLayoutTests.swift::
+  tabStripAndBannersStayInsideTheWindowWithToolWindowsHidden`; `WorkspaceSplitCoordinatorVisibilityTests.swift` (all);
+  `ToolWindowsWorkspaceTests.swift::choosingASegmentShowsItsToolWindowWithoutAFocusRequest`,
+  `::findInFilesOpensThePopupAndFocusesItWithoutShowingTheSidebar`, `::revealInFileTreeShowsTheHiddenFilesToolWindow`,
+  `::aTabTheUserOpensShowsAndFocusesTheHiddenTerminal`; `SidebarTabPickerTests.swift` (two segments); renders
+  `k-toolwindows-hidden-{light,dark}.png`, `k-sidebar-no-search-{light,dark}.png`. Live: pending.
+
+### FR-LAY-08 · Persisted tool window state
+- **Statement:** Kite shall persist whether the sidebar is shown, which sidebar tool window it shows, and whether the
+  terminal is shown (`toolWindows.sidebarVisible`, `toolWindows.sidebarTab`, `toolWindows.terminalVisible`), written at
+  every change and read when a project window opens (app-wide, like the pane sizes of FR-LAY-06). A stored "search"
+  segment from before step 25 round C2 reads as Files.
+- **Rationale:** Brief 25 round B item 4.
+- **Acceptance:** A new window reads the state the last change stored.
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/ToolWindowsViewModel.swift`.
+- **Verification hint:** `ToolWindowsViewModelTests.swift::shownStateIsStoredAndReadByTheNextWindow`;
+  `UserDefaultsSettingsStoreTests.swift::aStoredSearchSidebarTabReadsAsFiles`. Real relaunch:
+  pending.
+
 ---
 
 ## TREE — File tree
@@ -845,6 +877,105 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Verification hint:** `EditorTabsWorkspaceActionsTests.swift::openingAnUnopenedFileAtALineSelectsTheRangeInANewTab`,
   `::openingAnOpenFileAtALineActivatesItsTabWithoutReloading`, `::openingARestoredTabNotLoadedYetLoadsItThenSelects`,
   `::positionsAreClampedToTheFile`; `TextPositionTests.swift` (all); `EditorRequestsTests.swift` (all).
+
+### FR-EDIT-22 · Replace…
+- **Statement:** Edit > Replace… (JetBrains ⌘R, Kite classic ⌥⌘F) shall show the focused editor's find bar in replace
+  mode (`NSTextFinder.Action.showReplaceInterface`, through `TextFinderCommand`). The item is enabled only while the
+  active tab's editor has keyboard focus and its document is writable (disabled for read-only files).
+- **Rationale:** Step 25 round A2 (IntelliJ's Replace; KEY table).
+- **Acceptance:** As stated; the real menu item carries the preset's key and a real key event of it runs the item.
+- **Source:** `App/Commands/EditorCommands.swift` (`replaceItem`), `EditorLineCommandRouter.swift`, `TextFinderCommand.swift`.
+- **Verification hint:** `EditorActionsWorkspaceTests.swift::editorItemsNeedAFocusedEditorAndAWritableDocument`;
+  `EditorLineMenuTests.swift::editorItemsAreInTheEditMenuInOrder`, `::withoutAProjectWindowEveryItemIsDisabled`;
+  `KeymapMenuLiveTests+EditorActions.swift::newEditItemsMatchTheirRealKeyEvents`. The find bar's replace field
+  itself is the system's (not tested by Kite).
+
+### FR-EDIT-23 · Go to Line…
+- **Statement:** Edit > Go to Line… (⌘L) shall show a small card (the Quick Open card's look) whose field accepts `N`
+  or `N:C` (1-based, positive). Return moves the active editor's caret there, scrolls the line into view and gives the
+  editor keyboard focus; a line past the end goes to the last line and a column past the line's end to its end. Other
+  text keeps the card open with a hint; Esc or a click outside closes it and returns focus to the editor. The card
+  shows the file's line range. Enabled only while the editor has keyboard focus.
+- **Rationale:** Step 25 round A2.
+- **Acceptance:** As stated. EditorKit API: `EditorBuffer.goTo(line:column:)`.
+- **Source:** `App/Models/LineColumnQuery.swift`, `App/ViewModels/GoToLineViewModel.swift`,
+  `WorkspaceViewModel+EditorActions.swift`, `App/Views/GoToLineOverlay.swift`, `QuickOpenCard.swift`,
+  `App/Commands/EditorLineCommands.swift`; `Packages/EditorKit/Sources/EditorKit/EditorBuffer+Requests.swift`.
+- **Verification hint:** `GoToLineTests.swift` (all); `EditorActionsWorkspaceTests.swift::goToLineMovesTheActiveEditorsCaret`,
+  `::goToLinePastTheEndGoesToTheLastLine`, `::goToLineNeedsAnOpenDocument`; `EditorLineActionTests.swift::goToLineMovesTheCaretScrollsAndFocuses`,
+  `::goToLineClampsToTheLastLineAndTheLineEnd`.
+
+### FR-EDIT-24 · Toggle Line Comment
+- **Statement:** Edit > Toggle Line Comment (⌘/) shall comment the lines the selection touches with the language's
+  line comment (`SyntaxLanguage.lineCommentPrefix`: `//` Swift / JavaScript / TypeScript, `#` Python / shell / YAML),
+  inserting the marker and a space at the smallest indentation of the non-blank lines (blank lines unchanged); when
+  every non-blank line is already commented it removes the marker (and one following space) instead. JSON, Markdown
+  and plain text have no line comment: the item is disabled. One undo step.
+- **Rationale:** Step 25 round A2.
+- **Acceptance:** As stated; a selection ending at the start of a line does not touch that line; CRLF files keep CRLF.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/LineEditing+Comment.swift`, `SyntaxLanguage+LineComment.swift`,
+  `LineBlock.swift`, `EditorTextView+LineEdit.swift`; `App/Commands/EditorLineCommands.swift`.
+- **Verification hint:** `LineEditingTests.swift::commentInsertsTheMarkerAtTheSmallestIndentation`,
+  `::uncommentWhenEveryNonBlankLineIsCommented`, `::aMixOfCommentedAndPlainLinesIsCommented`,
+  `::commentKeepsTheCaretOnItsText`, `::commentHandlesCRLFAndUnicode`, `::commentOfBlankLinesOrEmptyTextDoesNothing`,
+  `::lineCommentPrefixes`; `EditorLineActionTests.swift::eachLineActionIsOneUndoStep`, `::lineActionsReachTheHighlighter`;
+  `EditorActionsWorkspaceTests.swift::toggleCommentNeedsALineComment`.
+
+### FR-EDIT-25 · Duplicate Line or Selection
+- **Statement:** Edit > Duplicate Line or Selection (⌘D) shall insert a selection again right after itself and select
+  the copy; without a selection it shall insert the caret's line below it (the last line gets a line break first) and
+  move the caret into the copy. One undo step.
+- **Rationale:** Step 25 round A2.
+- **Acceptance:** As stated, including empty text, the last line without a break, CRLF and non-ASCII text.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/LineEditing.swift`; `App/Commands/EditorLineCommands.swift`.
+- **Verification hint:** `LineEditingTests.swift::duplicateCopiesTheCaretLineBelowAndMovesTheCaretIntoTheCopy`,
+  `::duplicateOfTheLastLineWithoutBreakAddsOne`, `::duplicateOfEmptyTextAddsAnEmptyLine`,
+  `::duplicateOfASelectionInsertsItAfterItselfAndSelectsTheCopy`; `EditorLineActionTests.swift::eachLineActionIsOneUndoStep`.
+
+### FR-EDIT-26 · Delete Line
+- **Statement:** Edit > Delete Line shall delete the lines the selection touches with their line break (the last line
+  takes the break before it) and put the caret at the start of the line that takes their place. Its key (JetBrains
+  ⌘⌫; unbound in Kite classic) is an editor key command (`EditorLineKeyCommands`), not a menu key equivalent: ⌘⌫ is
+  also File > Move to Trash, which acts only with tree focus. With editor focus ⌘⌫ deletes the line and never trashes;
+  with tree focus Move to Trash is the only item with ⌘⌫; the terminal declines it. In Kite classic ⌘⌫ in the editor
+  keeps the system's delete-to-line-start. One undo step.
+- **Rationale:** Step 25 round A2; KEY table (contexts E and T disjoint).
+- **Acceptance:** As stated.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/LineEditing.swift`, `EditorKeyCommand.swift` (⌫ matches the typed
+  delete character); `App/Commands/EditorLineKeyCommands.swift`, `EditorLineCommands.swift`, `App/Views/WorkspaceMainView.swift`.
+- **Verification hint:** `LineEditingTests.swift::deleteRemovesTheTouchedLinesWithTheirBreak`,
+  `::deleteOfTheLastLineTakesTheBreakBeforeIt`, `::deleteInEmptyTextDoesNothing`;
+  `EditorRequestsTests.swift::commandDeleteCommandMatchesTheTypedDeleteCharacter`; `DeleteLineKeyRoutingTests.swift` (all);
+  `EditorLineMenuTests.swift::deleteLineHasNoMenuKeyEquivalent`; `TerminalMenuKeyEquivalentTests.swift` (⌘⌫).
+
+### FR-EDIT-27 · Move Line Up / Down
+- **Statement:** Edit > Move Line Up / Move Line Down (JetBrains ⌥⇧↑ / ⌥⇧↓, Kite classic ⌥⌘[ / ⌥⌘]) shall swap the
+  lines the selection touches with the line above / below; the selection moves with them. Nothing happens on the first
+  / last line (the empty line after a final line break is the text's end, not a line to move). One undo step.
+- **Rationale:** Step 25 round A2.
+- **Acceptance:** As stated, including the last line without a break, CRLF, multi-line selections and non-ASCII text.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/LineEditing.swift`; `App/Commands/EditorLineCommands.swift`.
+- **Verification hint:** `LineEditingTests.swift::moveUpSwapsWithTheLineAboveAndTheSelectionFollows`,
+  `::moveUpOfTheLastLineWithoutBreak`, `::moveDownSwapsWithTheLineBelowAndTheSelectionFollows`, `::moveIsANoOpAtTheEdges`;
+  `EditorLineActionTests.swift::eachLineActionIsOneUndoStep`, `::actionsThatCannotActChangeNothing`,
+  `::aReadOnlyEditorIsNotEdited`; `KeymapMenuLiveTests+EditorActions.swift::newEditItemsMatchTheirRealKeyEvents`.
+
+### FR-EDIT-28 · Recent Files
+- **Statement:** File > Recent Files… (JetBrains ⌘E; unbound in Kite classic, where ⌘E is Use Selection for Find)
+  shall show the Quick Open card listing the project window's open tabs by activation (most recent first, tracked in
+  `EditorTabsViewModel` in memory), with the active tab second so the first row is the previous tab and ⌘E ↩
+  switches back. Typing filters the tabs with Quick Open's fuzzy matcher (highlights as in Quick Open). Return opens
+  the row's tab and focuses its editor. With no open tab the card says so. The item is enabled in any project window
+  (also with terminal focus, where the terminal declines ⌘E).
+- **Rationale:** Step 25 round A2 (IntelliJ's Recent Files).
+- **Acceptance:** As stated.
+- **Source:** `App/Models/RecentTabOrder.swift`, `RecentFilesFilter.swift`, `QuickOpenMode.swift`,
+  `App/ViewModels/EditorTabsViewModel+Recent.swift`, `QuickOpenViewModel.swift`, `WorkspaceViewModel+EditorActions.swift`,
+  `App/Views/QuickOpenOverlay.swift`, `App/Commands/SearchCommands.swift`.
+- **Verification hint:** `RecentTabOrderTests.swift` (all); `RecentFilesFilterTests.swift` (all);
+  `EditorActionsWorkspaceTests.swift::recentFilesOpensThePreviousTab`, `::recentFilesAndGoToLineReplaceEachOther`;
+  `EditorLineMenuTests.swift::recentFilesFollowsOpenQuicklyInTheFileMenu`;
+  `KeymapMenuLiveTests+EditorActions.swift::commandEWithTerminalFocusRunsItsMenuItemInEachPreset`.
 
 ---
 
@@ -1610,16 +1741,17 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `make perf-launch` (report 19 round B).
 
 ### FR-SEARCH-04 · Find in Files query and options
-- **Statement:** ⇧⌘F (Edit > Find in Files…) shall show the sidebar's Search segment and focus its query field. The
+- **Statement:** ⇧⌘F (Edit > Find in Files…) shall open the Find in Files popup (FR-SEARCH-14) and focus its query
+  field. The
   query is searched with Match Case, Match Whole Word and Use Regular Expression toggles and optional comma-separated
   include / exclude globs; typing is debounced (`Timing.findInFilesDebounce`), each change cancels the previous search,
   Return searches at once. Ignored and hidden files follow the tree's toggles.
 - **Rationale:** User scope 2026-10-30.
 - **Acceptance:** As stated.
-- **Source:** `App/ViewModels/FindInFilesViewModel.swift`, `App/Views/FindInFilesView.swift`, `FindQueryBar.swift`.
+- **Source:** `App/ViewModels/FindInFilesViewModel.swift`, `App/Views/FindInFilesPopup.swift`, `FindQueryBar.swift`.
 - **Verification hint:** `FindInFilesViewModelTests.swift::typingIsDebouncedIntoOneSearch`,
   `::aNewChangeCancelsTheRunningSearch`, `::optionsAndScopeAreMappedToTheQuery`, `::returnSearchesWithoutWaitingForTheDebounce`;
-  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandShowsTheSearchSegmentAndRequestsFocus`.
+  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandOpensThePopupAndRequestsFocus`.
 
 ### FR-SEARCH-05 · Find in Files searcher
 - **Statement:** Inside a git repository Find in Files shall use `git grep` (machine-readable flags, CLAUDE.md §5
@@ -1673,8 +1805,9 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `WorkspaceSearchTests.swift::findClickOpensTheFileAtTheConvertedLocation`.
 
 ### FR-SEARCH-08 · ⌘P and ⇧⌘F
-- **Statement:** ⌘P (Open Quickly…, replacing SwiftUI's Print… so one ⌘P exists, File menu) and ⇧⌘F (Find in Files…,
-  Edit menu) are in `ShortcutRegistry`, enabled only in a project window, and never reach the terminal's shell.
+- **Statement:** Go to File (Open Quickly…: ⌘P in Kite classic, ⇧⌘O in JetBrains; SwiftUI's Print… on ⌘P is
+  replaced, so one Go to File item exists, File menu) and ⇧⌘F (Find in Files…, Edit menu) are in `ShortcutRegistry`,
+  enabled only in a project window, and never reach the terminal's shell.
 - **Rationale:** Brief 19.
 - **Acceptance:** As stated; strings EN + VI.
 - **Source:** `App/Commands/SearchCommands.swift`, `App/Shortcuts/ShortcutRegistry.swift`, `App/Resources/Search.xcstrings`.
@@ -1682,34 +1815,153 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `TerminalMenuKeyEquivalentTests.swift::terminalViewDeclinesMenuKeyEquivalents`; `SearchLocalizationTests.swift` (all).
   Not live-checked: the keys typed in a real window.
 
+### FR-SEARCH-09 · Search Everywhere card, tabs and keys
+- **Statement:** Search Everywhere shall be one card (Quick Open's card, scrim and theme tokens) with one field and the
+  tabs All / Files / Actions / Settings. Go to File opens it on Files, Find Action (⇧⌘A J / ⇧⌘P C, File menu) on
+  Actions, double-⇧ on All. Files is Quick Open (same index, async search, rows); an empty query lists the open tabs
+  most recently used first. ↑/↓ move, Return runs, Tab / ⇧Tab switch tabs (wrapping) [design choice: IntelliJ's
+  keys], Esc closes and gives the keyboard back to the view that had it. All groups the kinds under headers
+  (`Limits.searchEverywhereAllTabRowsPerKind` each) and, for a query that is not blank, ends with a "Find in Files:
+  <query>" row (also under "No matches"); running it closes the card and opens the Find in Files popup searching the
+  query (FR-SEARCH-14).
+- **Rationale:** Brief 25 round C item 2; one card, not two [design choice]; round C2b item 3 (text-search hand-off).
+- **Acceptance:** As stated; strings EN + VI.
+- **Source:** `App/ViewModels/SearchEverywhereViewModel*.swift`, `App/Views/SearchEverywhere*.swift`,
+  `App/Commands/SearchCommands.swift`, `App/Views/QuickOpenField.swift`.
+- **Verification hint:** `SearchEverywhereViewModelTests.swift` (all, incl. `findInFilesRowIsAllsLastRowAndRunsTheHandOff`);
+  `FindInFilesPopupWorkspaceTests.swift::searchEverywheresFindInFilesRowOpensThePopupWithTheQuery`;
+  `KeymapMenuLiveTests+SearchEverywhere.swift::goToFileAndFindActionCarryThePresetKeys`;
+  `KeymapKeyDispatchTests.swift::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes` (⇧⌘A / ⇧⌘P);
+  `QuickOpenScrimClickTests.swift`, `QuickOpenTopRowHitTests.swift` (card opened as Go to File); renders `k-se-all-*`.
+
+### FR-SEARCH-10 · Double-⇧
+- **Statement:** Two Shift taps (Shift down and up with no other key or modifier between, each shorter than
+  `Timing.doubleShiftInterval`, the second starting within it) shall open Search Everywhere on All in the key project
+  window, also with the terminal focused, and never while an app-modal window runs, the key window has a sheet, or the
+  key window is not a project window. Detection is the app's one event monitor, observe-only (ADR 0034).
+- **Rationale:** Brief 25 round C item 1.
+- **Acceptance:** As stated; the events reach the focused view unchanged (the shell gets no bytes from Shift).
+- **Source:** `App/Models/DoubleShiftDetector.swift`, `App/Services/DoubleShiftMonitor.swift`,
+  `App/Commands/SearchEverywhereOpener.swift`, `App/KiteApp.swift`, `App/KiteAppDelegate.swift`.
+- **Verification hint:** `DoubleShiftDetectorTests.swift` (all); `DoubleShiftMonitorTests.swift` (all).
+  Not live-checked: real Shift presses.
+
+### FR-SEARCH-11 · Actions from the main menu
+- **Statement:** The Actions tab shall list every main-menu action with its key, read when the card opens; skipped:
+  separators, submenu parents, hidden items and the hidden aliases (by identifier), items with a view, the Services
+  menu, the Window menu's window list and Search Everywhere's own items. A disabled action is dimmed and does not run.
+  Running one closes the card and performs the item, found again by its title path, on the window that was key; it is
+  remembered as recent for this app run.
+- **Rationale:** Brief 25 round C item 2; SwiftUI replaces menu items when it updates a menu.
+- **Acceptance:** As stated.
+- **Source:** `App/Services/MainMenuActionProvider.swift`, `App/ViewModels/SearchEverywhereContext.swift`.
+- **Verification hint:** `MainMenuActionProviderTests.swift` (all);
+  `KeymapMenuLiveTests+SearchEverywhere.swift::anActionRunsItsRealItemAfterSwiftUIReplacedIt`;
+  `SearchEverywhereViewModelTests.swift::runningAnActionClosesFirstThenRunsAndRemembersIt`, `::aDisabledActionDoesNotRun`;
+  render `k-se-actions-*`. Not live-checked: an action run on a real key project window.
+
+### FR-SEARCH-12 · Settings entries
+- **Statement:** The Settings tab shall list a catalog of Settings controls (`SettingsControl`: tab, EN/VI label,
+  keywords); choosing one opens the Settings window on that tab and asks the control to take focus
+  (`SettingsNavigationViewModel`, which `SettingsView` shows).
+- **Rationale:** Brief 25 round C item 2.
+- **Acceptance:** As stated.
+- **Source:** `App/Models/SettingsControl.swift`, `App/ViewModels/SettingsNavigationViewModel.swift`,
+  `App/Views/Settings/SettingsControlFocusModifier.swift`, `App/Views/Settings/SettingsView.swift`.
+- **Verification hint:** `SearchEverywhereViewModelTests.swift::aSettingsRowOpensSettingsOnTheControl`;
+  `SearchEverywhereRankingTests.swift::settingsMatchTheLabelFirstThenTheKeywords`. Not verified: the Settings window
+  opening and the control taking focus in a real window.
+
+### FR-SEARCH-13 · Query syntax and ranking
+- **Statement:** `>` as the first character shall switch to Actions (consumed); `name:N` / `name:N:C` on Files / All
+  shall open the chosen file at that line (column). Names are ranked fuzzily with Quick Open's matcher; an empty query
+  lists recent items first (recent files; actions run this app run).
+- **Rationale:** Brief 25 round C item 2.
+- **Acceptance:** As stated.
+- **Source:** `App/Models/SearchEverywhereQuery.swift`, `App/Models/SearchEverywhereRanking.swift`.
+- **Verification hint:** `SearchEverywhereQueryTests.swift` (all); `SearchEverywhereRankingTests.swift` (all);
+  `SearchEverywhereViewModelTests.swift::nameColonLineOpensTheFileAtThatLine`, `::aLeadingGreaterThanSwitchesToActionsAndIsConsumed`.
+
+### FR-SEARCH-14 · Find in Files popup
+- **Statement:** Find in Files shall be a JetBrains-style popup centred over the project window on the Quick Open card
+  chrome (scrim, theme tokens), `Layout` fractions of the window with a minimum: the query field with its three
+  toggles and the include / exclude globs on top, the results grouped by file in the middle, and a read-only preview
+  of the selected match with the theme's syntax colours at the bottom (whole lines filling the pane, the match line
+  centred; files the search would not read are never previewed; the editor's size limits apply; nothing is written).
+  ⇧⌘F, View → Tool Windows → Search (⌘3, a plain item without a check mark) and Search Everywhere's "Find in Files: …"
+  row open it on the key project window with the query focused (no editor-selection prefill: the previous Find in
+  Files had none). ↑/↓ move over the result lines, Return opens the selected line at its match and closes, ⌘↩ / ⇧↩
+  open it and keep the popup open, Esc or a click outside closes it and gives the keyboard back to the view that had
+  it. The query, options and globs stay across openings of the same window (in memory). The popup and the other cards
+  (Search Everywhere, Recent Files, Go to Line) close each other. The sidebar has no Search segment.
+- **Rationale:** User request 2026-11-05 (brief 25 round C2): search as its own popup.
+- **Acceptance:** As stated; strings EN + VI; light and dark.
+- **Source:** `App/Views/FindInFilesPopup.swift`, `FindPreview*.swift`, `FocusRestoringAnchor*.swift`,
+  `App/ViewModels/FindInFilesPopupViewModel.swift`, `FindPreviewViewModel.swift`, `FindInFilesViewModel+Selection.swift`,
+  `WorkspaceViewModel+Search.swift`, `App/Views/ProjectWindowContent.swift`, `App/Commands/ToolWindowCommands.swift`;
+  ADR 0034.
+- **Verification hint:** `FindInFilesPopupWorkspaceTests.swift` (all); `FindInFilesPopupKeyTests.swift` (all);
+  `ToolWindowsFocusTests.swift::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`;
+  `FindResultSelectionTests.swift`, `FindPreviewExcerptTests.swift`, `FindPreviewWindowTests.swift`,
+  `FindPreviewViewModelTests.swift`, `FindPopupGeometryTests.swift` (all); `KeymapMenuLiveTests+ToolWindows.swift::
+  toolWindowItemsCarryThePresetKeysAndSwitchLive` (⌘3 Search item); renders `k-fif-popup-{light,dark}.png`,
+  `k-fif-popup-min-{light,dark}.png`. Not live-checked: real keys, VoiceOver.
+
 ---
 
 ## KEY — Keyboard shortcuts
 
-All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from code):
+All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` as two presets (FR-KEY-09): **JetBrains (macOS)**
+(`J`, the default) and **Kite classic** (`C`, the shortcuts before presets). The user picks one in Settings → Keymap
+(FR-KEY-10). The table is the spec of both presets (step 25, brief `docs/slp/briefs/25-keymap-search-everywhere.md`);
+"—" = unbound in that preset. Context: `G` global menu item, `E` handled only by the focused editor, `T` only by the
+focused file tree (`ShortcutContext`). Search Everywhere (round C) is FR-SEARCH-09 to FR-SEARCH-13; the Find in Files
+popup (round C2) is FR-SEARCH-14. The round-A2 actions are FR-EDIT-22 to 28; the
+round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 
-| `ShortcutAction` | Key | Modifiers | Menu item | Behaviour |
+| Action (`ShortcutAction`) | J | C | Ctx | Note |
 |---|---|---|---|---|
-| `openFolder` | `o` | command | File > Open Folder… | FR-PRJ-01 |
-| `newTerminalTab` | `t` | command | File > New Terminal Tab (after New items) | FR-TERM-04 |
-| `closeTerminalTab` | `w` | command | File > Close Tab / Close (replaces the system Close item) | FR-TERM-06 |
-| `renameItem` | Return | — | none (handled by the focused file tree list only) | FR-TREE-23 |
-| `moveToTrash` | Delete (⌫) | command | File > Move to Trash (enabled only with tree focus) | FR-TREE-18, FR-TREE-23 |
-| `save` | `s` | command | File > Save (after New Terminal Tab, before Close) | FR-EDIT-05, FR-KEY-06 |
-| `find` | `f` | command | Edit > Find… (after Select All) | FR-EDIT-10, FR-KEY-07 |
-| `selectNextTab` | `]` | command, shift | Window > Show Next Tab (enabled only with editor focus and 2+ tabs) | FR-KEY-08 |
-| `selectPreviousTab` | `[` | command, shift | Window > Show Previous Tab (same enablement) | FR-KEY-08 |
-| `selectNextTabAlternate` | Tab | control | none (handled by the focused editor only) | FR-KEY-08 |
-| `selectPreviousTabAlternate` | Tab | control, shift | none (handled by the focused editor only) | FR-KEY-08 |
-| `quickOpen` | `p` | command | File > Open Quickly… (replaces Page Setup… / Print…) | FR-SEARCH-08 |
-| `findInFiles` | `f` | command, shift | Edit > Find in Files… | FR-SEARCH-08 |
+| Open Folder… (`openFolder`) | ⌘O | ⌘O | G | [design choice] IntelliJ's ⌘O is Go to Class; Kite has no symbols, so ⌘O stays Open Folder. FR-PRJ-01 |
+| New Terminal Tab (`newTerminalTab`) | ⌘T | ⌘T | G | FR-TERM-04 |
+| Close tab (focus-routed ⌘W, `closeTerminalTab`) | ⌘W | ⌘W | G | routing as before (`CloseCommandRouter`), FR-TERM-06 |
+| Rename (tree, `renameItem`) | ⇧F6 | ↩ | T | [design choice] IntelliJ Rename is ⇧F6; under J Return does nothing new in the tree. FR-TREE-23 |
+| Move to Trash (tree, `moveToTrash`, `moveToTrashAlternate`) | ⌘⌫, alt ⌫ | ⌘⌫ | T | [requirement] IntelliJ Delete; ⌫ handled by the tree only (`onKeyPress`), never a menu key |
+| Save (`save`) | ⌘S | ⌘S | G | FR-KEY-06 |
+| Find… (`find`) | ⌘F | ⌘F | G | FR-KEY-07 |
+| Replace… (`replace`) | ⌘R | ⌥⌘F | G | C: Xcode's key [design choice]. FR-EDIT-22 |
+| Find Next / Previous (`findNext`, `findPrevious`) | ⌘G / ⇧⌘G | ⌘G / ⇧⌘G | G | |
+| Use Selection for Find (`useSelectionForFind`) | — | ⌘E | G | J: ⌘E is Recent Files |
+| Recent Files (`recentFiles`) | ⌘E | — | G | C: ⌘E taken; reachable by menu and Search Everywhere [design choice]. FR-EDIT-28 |
+| Go to Line… (`goToLine`) | ⌘L | ⌘L | G | FR-EDIT-23 |
+| Next / Previous editor tab (`selectNextTab`, `selectPreviousTab`) | ⇧⌘] / ⇧⌘[ | same | G | FR-KEY-08 |
+| Next / Previous tab alternates (`selectNextTabAlternate`, `selectPreviousTabAlternate`) | ⌃⇥ / ⌃⇧⇥ | same | E | FR-KEY-08 |
+| Go to File (Quick Open, `quickOpen`) | ⇧⌘O | ⌘P | G | Search Everywhere's Files tab. FR-SEARCH-08, FR-SEARCH-09 |
+| Find in Files (`findInFiles`) | ⇧⌘F | ⇧⌘F | G | Opens the popup. FR-SEARCH-08, FR-SEARCH-14 |
+| Find Action (`findAction`) | ⇧⌘A | ⇧⌘P | G | C: VS Code command palette [design choice]. FR-SEARCH-09 |
+| Search Everywhere | ⇧⇧ | ⇧⇧ | fixed | not a key equivalent: the double-⇧ monitor (`FixedShortcut.searchEverywhere`). FR-SEARCH-10 |
+| Project tool window (Files, `showFilesToolWindow`) | ⌘1 | ⌘1 | G | C: Xcode navigator keys [design choice]. FR-KEY-13 |
+| Changes tool window (`showChangesToolWindow`, `showChangesToolWindowAlternate`) | ⌘0, alt ⌘9 | ⌘2 | G | J: Commit ⌘0 / Git ⌘9 both open Changes; ⌘9 is a hidden alias (`ChangesToolWindowAlias`). FR-KEY-13 |
+| Search tool window (`showSearchToolWindow`) | ⌘3 | ⌘3 | G | IntelliJ Find tool window; opens the Find in Files popup (round C2). FR-KEY-13, FR-SEARCH-14 |
+| Terminal tool window (`showTerminalToolWindow`) | ⌥F12 | ⌃` | G | C: VS Code [design choice]. FR-KEY-13 |
+| Bigger / alt / Smaller / Actual Size (`codeFontBigger`, `codeFontBiggerAlternate`, `codeFontSmaller`, `codeFontActualSize`) | ⌃⇧= / — / ⌃⇧- / ⌃⇧0 | ⌘+ / ⌘= / ⌘- / ⌘0 | G | [requirement] J moves zoom off ⌘0 (Changes); IntelliJ zooms with ⌃⇧= / ⌃⇧-. FR-VIEW-01 |
+| Delete Line (`deleteLine`) | ⌘⌫ | — | E | C: ⌘⌫ keeps the system "delete to line start" in the editor [design choice]. FR-EDIT-26 |
+| Toggle Line Comment (`toggleLineComment`) | ⌘/ | ⌘/ | G | FR-EDIT-24 |
+| Duplicate Line or Selection (`duplicateLine`) | ⌘D | ⌘D | G | FR-EDIT-25 |
+| Move Line Up / Down (`moveLineUp`, `moveLineDown`) | ⌥⇧↑ / ⌥⇧↓ | ⌥⌘[ / ⌥⌘] | G | C: Xcode [design choice]. FR-EDIT-27 |
+| Go to Project 1…9 (Window menu, `goToProject1` … `goToProject9`) | ⌥⌘1 … ⌥⌘9 | ⌥⌘1 … ⌥⌘9 | G | Project rail (`docs/design/project-rail/spec.md` §4): the rail position, ⌥⌘9 the last project; added to both presets when main was merged into step 25 |
+| Settings… | ⌘, | ⌘, | fixed | SwiftUI's Settings scene (`FixedShortcut.settings`) |
+
+The ⌘⌫ pair under J (Move to Trash in the tree, Delete Line in the editor) is the only shared key; their contexts are
+disjoint (FR-KEY-11).
 
 ### FR-KEY-01 · One registry, no conflicts
-- **Statement:** Kite shall define every keyboard shortcut only in `ShortcutRegistry`. Menus and views read them
-  from there, and no two actions share a key combination.
+- **Statement:** Kite shall define every keyboard shortcut only in `ShortcutRegistry` (both presets). Menus and views
+  read them from the current `Keymap`, and within a preset no two actions share a key combination in overlapping
+  contexts (FR-KEY-11).
 - **Rationale:** `CLAUDE.md §4`: "Keyboard shortcuts: defined in one `ShortcutRegistry`, not sprinkled across views".
-- **Acceptance:** (1) Every `.keyboardShortcut(` call in `App/` uses `ShortcutRegistry.shortcut(for:)`. (2) The
-  combinations are unique. (3) Each converts to the matching SwiftUI `KeyboardShortcut`.
+- **Acceptance:** (1) Every `.keyboardShortcut(` call in `App/` takes a shortcut from the current `Keymap`. (2) The
+  combinations are unique per preset except the documented ⌘⌫ pair. (3) Each converts to the matching SwiftUI
+  `KeyboardShortcut`.
 - **Source:** `CLAUDE.md §4`.
 - **Verification hint:** `ShortcutRegistryTests.swift::noTwoActionsShareAKeyCombination`, `::convertsToSwiftUIKeyboardShortcut`;
   code review (grep `keyboardShortcut(` in `App/`).
@@ -1786,8 +2038,101 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` (copied from
 - **Verification hint:** `ShortcutRegistryTests.swift::tabSwitchingShortcutsAreUnique`, `::appKitModifierFlagsMatchTheModifiers`;
   `EditorTabMenuTests.swift::controlTabIsNotAMenuKeyEquivalent`; `EditorTabsOpenTests.swift::nextAndPreviousWrapAround`,
   `::nextAndPreviousWithNoOrOneTab`; `EditorTabsFocusTests.swift::switchingTabsByKeyboardFocusesTheShownEditor`,
-  `::editorKeyCommandsUseTheRegistryAndSwitchTabs`; `EditorRequestsTests.swift::keyCommandsRunForTheirKeysOnly`. The
+  `::editorKeyCommandsUseTheKeymapAndSwitchTabs`; `EditorRequestsTests.swift::keyCommandsRunForTheirKeysOnly`. The
   keys in a real window: not live-checked.
+
+### FR-KEY-09 · Keymap presets
+- **Statement:** Kite shall offer two keymap presets, JetBrains (macOS) (the default) and Kite classic, with exactly
+  the keys of the KEY table. Kite classic shall keep every shortcut Kite had before presets. The preset is one typed
+  setting (`AppSettings.keymapPreset`, default `.jetBrains`, defined once); one `KeymapSettingsViewModel` in
+  `AppEnvironment` holds the current `Keymap`. F-keys and arrows are keys of their own (`NSF12FunctionKey`,
+  `KeyEquivalent.upArrow`) and read "F12", "↑", "↓" in hints (EN + VI).
+- **Rationale:** User scope 2026-11-02 (`docs/DECISIONS.md` "Resume: Phase 2 scope chosen by the user"); ADR 0030.
+- **Acceptance:** As stated; both presets match the table literally; the default is J.
+- **Source:** `App/Shortcuts/` (`ShortcutRegistry*.swift`, `Keymap.swift`, `KeymapPreset.swift`, `ShortcutBinding.swift`,
+  `ShortcutContext.swift`), `App/Settings/AppSettings.swift`, `App/ViewModels/KeymapSettingsViewModel.swift`.
+- **Verification hint:** `KeymapPresetTableTests.swift` (all); `KeymapConflictTests.swift::defaultPresetIsJetBrains`;
+  `KeymapSettingsViewModelTests.swift::defaultsToJetBrains`, `::changingThePresetPersistsAndUpdatesTheKeymap`;
+  `ShortcutDisplayTextTests.swift::jetBrainsKeysRead`.
+
+### FR-KEY-10 · Settings → Keymap
+- **Statement:** Settings shall have a Keymap tab with a preset picker and a read-only table of every action with its
+  shortcut in the chosen preset ("None" when unbound) and the fixed system keys Kite does not own (⌘, Settings…;
+  ⇧⇧ Search Everywhere from round C), marked "fixed". A search field filters by action name (in the app's language,
+  case- and diacritic-insensitive) and by shortcut text. EN + VI; theme tokens; light and dark.
+- **Rationale:** Brief 25 round A1 item 5.
+- **Acceptance:** As stated.
+- **Source:** `App/Views/Settings/KeymapSettingsView.swift`, `KeymapTableView.swift`, `KeymapRowView.swift`;
+  `App/Models/KeymapTable.swift`, `KeymapRow.swift`; `App/Shortcuts/FixedShortcut.swift`.
+- **Verification hint:** `KeymapSettingsViewModelTests.swift` (rows, search, names in both languages);
+  renders `k-keymap-light.png`, `k-keymap-dark.png` (`SettingsSnapshotTests.swift::keymapTab`).
+
+### FR-KEY-11 · Conflict rule
+- **Statement:** Two bindings conflict when their shortcuts are equal and their contexts overlap; `global` overlaps
+  every context, `editor` and `fileTree` overlap only themselves. No preset may have a conflict or bind a reserved
+  system key (⌘Q ⌘H ⌥⌘H ⌘M ⌘C ⌘V ⌘X ⌘Z ⇧⌘Z ⌘A ⌘N ⌘, ⌘` ⇧⌘` ⌘⇥ ⇧⌘⇥, one list:
+  `ShortcutRegistry.reservedSystemShortcuts`). In the real main menu no two items share a key equivalent in either
+  preset. ⌘⌫ under J: Move to Trash is the one routed menu item (enabled only with tree focus, `TrashCommandRouter`);
+  Delete Line is an editor key command (`EditorKeyCommand`, round A2), which the focused editor runs before the menu.
+- **Rationale:** Brief 25 round A1 item 7.
+- **Acceptance:** As stated; a planted duplicate is reported by `Keymap.conflicts()`.
+- **Source:** `App/Shortcuts/Keymap.swift`, `ShortcutContext.swift`, `ShortcutRegistry.swift`.
+- **Verification hint:** `KeymapConflictTests.swift` (all); `KeymapMenuLiveTests.swift::noTwoMenuItemsShareAKeyEquivalent`;
+  `KeymapKeyDispatchTests.swift::commandDeleteMatchesOnlyMoveToTrash`.
+
+### FR-KEY-12 · Menus and key handlers follow the preset live
+- **Statement:** Every menu command, the hidden Bigger alias, the editor's and the tree's own key handlers and the
+  shortcut hints shall read the current keymap; choosing a preset changes every window at once. An unbound action's
+  menu item stays, without a key equivalent. After a change Kite asks every top-level menu to update
+  (`MainMenuKeymapRefresher`): SwiftUI applies new commands to its menu items only then, and AppKit would otherwise
+  still match the old keys. Shifted keys (⌃⇧=, ⇧F6, ⌥⇧↑, ⇧⌘O) match real key events (AppKit matches them through
+  the keyboard layout). Menu keys typed with the terminal focused reach the menu, never the shell.
+- **Rationale:** Brief 25 round A1 items 2, 4, 9.
+- **Acceptance:** As stated.
+- **Source:** `App/Commands/*Commands.swift`, `HiddenMenuAlias.swift`, `CodeFontBiggerAlias.swift`,
+  `ChangesToolWindowAlias.swift`, `MainMenuKeymapRefresher.swift`,
+  `EditorTabKeyCommands.swift`, `EditorLineKeyCommands.swift`, `EditorLineCommands.swift`; `App/Models/FileTreeKeyAction.swift`; `App/Shortcuts/KeymapEnvironmentModifier.swift`.
+- **Verification hint:** `KeymapMenuLiveTests.swift::switchingThePresetChangesTheRealMenuKeys`,
+  `::keyPressUsesTheNewPresetAtOnce`; `MainMenuKeymapRefresherTests.swift` (both); `ViewMenuTests.swift` (all);
+  `KeymapKeyDispatchTests.swift::everyShiftedMenuShortcutMatchesItsRealKeyEvent`,
+  `::shiftedEditorKeyCommandsMatchTheirRealKeyEvents`, `::shiftF6IsTheTreeRenameKey`,
+  `::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes`; `TerminalMenuKeyEquivalentTests.swift`,
+  `TerminalZoomKeyEquivalentTests.swift`; `KeymapMenuLiveTests+EditorActions.swift` (⌘E and the round-A2 Edit items in
+  both presets); `KeymapMenuLiveTests+ToolWindows.swift` (the tool window keys, ⌥F12 as a real menu item, round B).
+  Not verified: a key delivered by AppKit to the terminal when no menu item takes it (the test host is never the
+  active app); any key typed live.
+
+### FR-KEY-13 · Tool window keys: show and focus, focus, hide
+- **Statement:** View → Tool Windows shall list Files, Changes, Search and Terminal with the current preset's keys
+  (J ⌘1 / ⌘0 (+ hidden ⌘9 alias) / ⌘3 / ⌥F12; C ⌘1 / ⌘2 / ⌘3 / ⌃`); Files, Changes and Terminal carry a check mark
+  while shown; the items act on the key project window and are disabled otherwise. The key of a hidden tool window
+  shows and focuses it (tree, Changes list, active terminal); of a shown but unfocused one only focuses it; of the
+  focused one hides it and focuses the editor. Search (⌘3) is a plain item without a check mark since round C2: like
+  Find in Files (⇧⌘F) it opens the Find in Files popup with its query focused (FR-SEARCH-14). The keys are menu key
+  equivalents, so the terminal never receives them.
+- **Rationale:** Brief 25 round B items 2, 6, 7.
+- **Acceptance:** As stated.
+- **Source:** `App/Commands/ToolWindowCommands.swift`, `ChangesToolWindowAlias.swift`, `HiddenMenuAlias.swift`,
+  `App/ViewModels/ToolWindowsViewModel.swift`; ADR 0033.
+- **Verification hint:** `ToolWindowsViewModelTests.swift` (toggle cases); `ToolWindowsFocusTests.swift` (all);
+  `KeymapMenuLiveTests+ToolWindows.swift` (all: keys live in both presets, ⌥F12 / ⌃` through `NSApp.sendEvent` with a
+  terminal first responder, 8 × ⌘9); `ChangesToolWindowAliasTests.swift` (all);
+  `KeymapMenuLiveTests.swift::noTwoMenuItemsShareAKeyEquivalent`. Live keys: pending.
+
+### FR-KEY-14 · Esc returns to the editor
+- **Statement:** Esc in Files or Changes (tree, list) shall give the editor keyboard focus,
+  unless an input method is composing text (Esc then cancels the composition). With no editor tab open Esc does
+  nothing. In the Terminal Esc goes to the shell (vim, Claude Code); the terminal is left with its tool window key.
+  Rename fields and sheets keep their own Esc. Esc in the Find in Files popup closes it and gives the keyboard back to
+  the view that had it before (FR-SEARCH-14), which may be the terminal.
+- **Rationale:** Brief 25 round B item 3 (IntelliJ's default); round C2.
+- **Acceptance:** As stated.
+- **Source:** `App/Views/ToolWindowFocusModifier.swift`, `App/Models/TextInputComposition.swift`.
+- **Verification hint:** `ToolWindowsFocusTests.swift::escapeInTheTreeReturnsFocusToTheEditor`,
+  `::changesKeyFocusesTheListAndEscapeReturnsToTheEditor`, `::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`,
+  `::hidingTheFocusedTerminalWithoutAnEditorLeavesNoFocusInIt`; `TextInputCompositionTests.swift` (both);
+  `ToolWindowsViewModelTests.swift::escapeFocusesTheEditorAndIsUnusedWithoutAnEditorTab`. Esc during a real IME
+  composition: pending (live).
 
 ---
 

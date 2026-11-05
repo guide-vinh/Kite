@@ -9,6 +9,7 @@ struct WelcomeBrandColumn: View {
     let viewModel: ProjectPickerViewModel
     let openFolder: () -> Void
     @Environment(\.palette) private var palette
+    @Environment(\.keymap) private var keymap
 
     var body: some View {
         VStack(spacing: 0) {
@@ -67,7 +68,9 @@ struct WelcomeBrandColumn: View {
 
     private var hint: some View {
         HStack(spacing: Layout.welcomeHintGap) {
-            KeyCapView(text: ShortcutRegistry.shortcut(for: .openFolder).displayText())
+            if let shortcut = keymap.shortcut(for: .openFolder) {
+                KeyCapView(text: shortcut.displayText())
+            }
             Text("welcome.dropHint")
                 .font(Typography.welcomeTagline)
                 .foregroundStyle(palette.secondaryLabel)

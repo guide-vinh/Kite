@@ -26,6 +26,7 @@ let package = Package(
                 "PTYSpawnSupport",
                 .product(name: "SwiftTerm", package: "SwiftTerm"),
             ],
+            resources: [.process("Resources")],
             swiftSettings: strictSettings
         ),
         .target(name: "PTYSpawnSupport"),

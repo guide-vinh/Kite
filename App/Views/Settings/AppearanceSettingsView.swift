@@ -11,6 +11,7 @@ struct AppearanceSettingsView: View {
         SettingsPane {
             SettingsGroup(title: Text("settings.appearance.theme", tableName: "Settings")) {
                 ThemeGridView(selection: $appearance.appTheme)
+                    .settingsControl(.theme)
                     .padding(Layout.themeSwatchBoxPadding)
                     .frame(maxWidth: .infinity)
             }
@@ -46,6 +47,7 @@ struct AppearanceSettingsView: View {
                 title: { Text($0.titleKey, tableName: "Settings") },
                 label: title
             )
+            .settingsControl(.appearanceMode)
         }
     }
 
@@ -66,6 +68,7 @@ struct AppearanceSettingsView: View {
                     title
                 }
                 .labelsHidden()
+                .settingsControl(.editorFontSize)
                 .accessibilityLabel(title)
                 .accessibilityValue(value)
             }
@@ -81,6 +84,7 @@ struct AppearanceSettingsView: View {
                 title: { Text($0.titleKey, tableName: "Settings") },
                 label: title
             )
+            .settingsControl(.sidebarTextSize)
         }
     }
 }

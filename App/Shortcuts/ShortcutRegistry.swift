@@ -1,106 +1,123 @@
 import SwiftUI
 
-/// The one place where keyboard shortcuts are defined. Views and commands read shortcuts only from here.
+/// The one place where keyboard shortcuts are defined. Menus and views read them only from the current `Keymap`
+/// (`KeymapSettingsViewModel.keymap`), which this registry builds for each preset.
 ///
-/// `shortcut(for:)` is an exhaustive switch (a new action does not compile without a shortcut); the shortcuts
-/// themselves are the private constants below, grouped by menu, each with the reason it was chosen.
+/// Each preset is an exhaustive switch over `ShortcutAction` (`jetBrainsShortcut(for:)`,
+/// `kiteClassicShortcut(for:)`), so a new action does not compile until both presets decide its key (or `nil`). The
+/// keys are immutable constants with the reason each was chosen; keys both presets share are defined once, below.
+/// Where a key acts (`ShortcutContext`) is a property of the action, the same in every preset.
 enum ShortcutRegistry {
-    static func shortcut(for action: ShortcutAction) -> Shortcut {
-        switch action {
-        case .openFolder: openFolder
-        case .newTerminalTab: newTerminalTab
-        case .closeTerminalTab: closeTerminalTab
-        case .renameItem: renameItem
-        case .moveToTrash: moveToTrash
-        case .save: save
-        case .find: find
-        case .findNext: findNext
-        case .findPrevious: findPrevious
-        case .useSelectionForFind: useSelectionForFind
-        case .selectNextTab: selectNextTab
-        case .selectPreviousTab: selectPreviousTab
-        case .selectNextTabAlternate: selectNextTabAlternate
-        case .selectPreviousTabAlternate: selectPreviousTabAlternate
-        case .quickOpen: quickOpen
-        case .findInFiles: findInFiles
-        case .codeFontBigger: codeFontBigger
-        case .codeFontBiggerAlternate: codeFontBiggerAlternate
-        case .codeFontSmaller: codeFontSmaller
-        case .codeFontActualSize: codeFontActualSize
-        case .goToProject1: goToProject(1)
-        case .goToProject2: goToProject(2)
-        case .goToProject3: goToProject(3)
-        case .goToProject4: goToProject(4)
-        case .goToProject5: goToProject(5)
-        case .goToProject6: goToProject(6)
-        case .goToProject7: goToProject(7)
-        case .goToProject8: goToProject(8)
-        case .goToProject9: goToProject(9)
+    /// The keymap of `preset`, built once.
+    static func keymap(for preset: KeymapPreset) -> Keymap {
+        switch preset {
+        case .jetBrains: jetBrainsKeymap
+        case .kiteClassic: kiteClassicKeymap
         }
     }
 
-    // MARK: File menu and file tree
-
-    private static let openFolder = Shortcut(key: "o", modifiers: [.command])
-    // ⌘T: free in Kite (project windows disallow window tabbing). See `TerminalCommands`.
-    private static let newTerminalTab = Shortcut(key: "t", modifiers: [.command])
-    // ⌘W: also the system Close shortcut. The system item is replaced by one routed item, so only one ⌘W
-    // menu item exists (see `TerminalCommands`, `CloseCommandRouter`).
-    private static let closeTerminalTab = Shortcut(key: "w", modifiers: [.command])
-    /// Return, as in Finder; local to the focused tree list (`onKeyPress`), never a menu key equivalent.
-    private static let renameItem = Shortcut(key: KeyEquivalent.return.character, modifiers: [])
-    /// ⌘⌫, as in Finder. The menu item is disabled unless the tree has focus (`TrashCommandRouter`).
-    private static let moveToTrash = Shortcut(key: KeyEquivalent.delete.character, modifiers: [.command])
-    /// ⌘S, the system Save shortcut; the system Save item is gone (`TerminalCommands` replaces `.saveItem`).
-    private static let save = Shortcut(key: "s", modifiers: [.command])
-    /// ⌘P, as in Xcode / VS Code. SwiftUI's File menu has Print… on ⌘P; Kite prints nothing, so
-    /// `SearchCommands` replaces that group and only one ⌘P item exists. A menu key equivalent is offered to
-    /// the main menu (`NSApp.mainMenu.performKeyEquivalent`) before the focused view's `keyDown`, and the
-    /// terminal view does not claim ⌘P in `performKeyEquivalent` (`TerminalMenuKeyEquivalentTests`), so ⌘P
-    /// never reaches the shell. Enabled only in a project window.
-    private static let quickOpen = Shortcut(key: "p", modifiers: [.command])
-
-    // MARK: Edit menu (find)
-
-    /// ⌘F, the system Find shortcut. SwiftUI's Edit menu has no Find item, so `EditorCommands` adds one.
-    private static let find = Shortcut(key: "f", modifiers: [.command])
-    // ⌘G, ⇧⌘G and ⌘E: the system Find Next / Find Previous / Use Selection for Find shortcuts, which
-    // SwiftUI's Edit menu does not provide either (`EditorCommands` adds them next to Find…).
-    private static let findNext = Shortcut(key: "g", modifiers: [.command])
-    private static let findPrevious = Shortcut(key: "g", modifiers: [.command, .shift])
-    private static let useSelectionForFind = Shortcut(key: "e", modifiers: [.command])
-    // ⇧⌘F, VS Code's Find in Files; no other Kite item uses it (Find… is ⌘F). A menu item in the Edit menu,
-    // so like ⌘P it reaches the menu before the terminal. Enabled only in a project window.
-    private static let findInFiles = Shortcut(key: "f", modifiers: [.command, .shift])
-
-    // MARK: Window menu (editor tabs)
-
-    // ⇧⌘] / ⇧⌘[, Safari's and Xcode's tab keys; no other Kite item uses them. Disabled unless an editor has
-    // focus, so the terminal receives them otherwise.
-    private static let selectNextTab = Shortcut(key: "]", modifiers: [.command, .shift])
-    private static let selectPreviousTab = Shortcut(key: "[", modifiers: [.command, .shift])
-    // ⌃Tab / ⌃⇧Tab: handled only by the focused editor (never a menu key equivalent).
-    private static let selectNextTabAlternate = Shortcut(key: KeyEquivalent.tab.character, modifiers: [.control])
-    private static let selectPreviousTabAlternate = Shortcut(
-        key: KeyEquivalent.tab.character, modifiers: [.control, .shift]
+    private static let jetBrainsKeymap = Keymap(preset: .jetBrains, bindings: bindings(jetBrainsShortcut(for:)))
+    private static let kiteClassicKeymap = Keymap(
+        preset: .kiteClassic, bindings: bindings(kiteClassicShortcut(for:))
     )
 
-    // MARK: View menu (code font size)
+    /// One binding per bound action, in `ShortcutAction` order.
+    private static func bindings(_ shortcut: (ShortcutAction) -> Shortcut?) -> [ShortcutBinding] {
+        ShortcutAction.allCases.compactMap { action in
+            shortcut(action).map { ShortcutBinding(action: action, shortcut: $0, context: context(of: action)) }
+        }
+    }
 
-    // ⌘+ / ⌘− / ⌘0, the zoom keys of Xcode, Terminal.app and browsers; no other Kite or SwiftUI default item
-    // uses them (`ViewMenuTests`). Like ⌘P they reach the main menu before the terminal, which declines them
-    // (`TerminalZoomKeyEquivalentTests`), so they never reach the shell.
-    private static let codeFontBigger = Shortcut(key: "+", modifiers: [.command])
-    private static let codeFontBiggerAlternate = Shortcut(key: "=", modifiers: [.command])
-    private static let codeFontSmaller = Shortcut(key: "-", modifiers: [.command])
-    private static let codeFontActualSize = Shortcut(key: "0", modifiers: [.command])
+    /// Where the action's key acts, in every preset.
+    static func context(of action: ShortcutAction) -> ShortcutContext {
+        switch action {
+        case .renameItem, .moveToTrash, .moveToTrashAlternate:
+            // The tree list's own keys; Move to Trash's menu item is enabled only with tree focus
+            // (`TrashCommandRouter`), so its ⌘⌫ never acts elsewhere.
+            .fileTree
+        case .selectNextTabAlternate, .selectPreviousTabAlternate, .deleteLine:
+            .editor // `EditorKeyCommand`s of the focused editor.
+        default:
+            .global
+        }
+    }
 
-    // MARK: Window menu (project rail)
+    // MARK: Fixed and reserved keys
 
-    /// ⌥⌘1…⌥⌘9 (project rail spec §4): ⌘1…9 are JetBrains tool windows and ⌃1…9 Mission Control's desktops; no
-    /// other Kite item uses ⌥⌘digit. Like ⌘P they reach the main menu before the terminal, which declines them
-    /// (`TerminalProjectKeyEquivalentTests`). ⌘` stays the system's window cycling.
-    private static func goToProject(_ slot: Int) -> Shortcut {
+    /// Settings… (⌘,): SwiftUI's Settings scene owns the item and its key; listed in Settings → Keymap as fixed.
+    static let settings = Shortcut(key: ",", modifiers: [.command])
+
+    /// Keys the system or the standard menus own; no preset may bind them (`Keymap.conflicts()`): Quit, Hide, Hide
+    /// Others, Minimize, Copy, Paste, Cut, Undo, Redo, Select All, New, Settings, and window / app switching.
+    static let reservedSystemShortcuts: Set<Shortcut> = [
+        Shortcut(key: "q", modifiers: [.command]),
+        Shortcut(key: "h", modifiers: [.command]),
+        Shortcut(key: "h", modifiers: [.option, .command]),
+        Shortcut(key: "m", modifiers: [.command]),
+        Shortcut(key: "c", modifiers: [.command]),
+        Shortcut(key: "v", modifiers: [.command]),
+        Shortcut(key: "x", modifiers: [.command]),
+        Shortcut(key: "z", modifiers: [.command]),
+        Shortcut(key: "z", modifiers: [.shift, .command]),
+        Shortcut(key: "a", modifiers: [.command]),
+        Shortcut(key: "n", modifiers: [.command]),
+        settings,
+        Shortcut(key: "`", modifiers: [.command]),
+        Shortcut(key: "`", modifiers: [.shift, .command]),
+        Shortcut(key: KeyEquivalent.tab.character, modifiers: [.command]),
+        Shortcut(key: KeyEquivalent.tab.character, modifiers: [.shift, .command]),
+    ]
+
+    // MARK: Keys both presets share
+
+    static let openFolder = Shortcut(key: "o", modifiers: [.command])
+    // ⌘T: free in Kite (project windows disallow window tabbing). See `TerminalCommands`.
+    static let newTerminalTab = Shortcut(key: "t", modifiers: [.command])
+    // ⌘W: also the system Close shortcut. The system item is replaced by one routed item, so only one ⌘W
+    // menu item exists (see `TerminalCommands`, `CloseCommandRouter`).
+    static let closeTerminalTab = Shortcut(key: "w", modifiers: [.command])
+    /// ⌘⌫, as in Finder (and IntelliJ's Delete). The menu item is disabled unless the tree has focus
+    /// (`TrashCommandRouter`).
+    static let moveToTrash = Shortcut(key: KeyEquivalent.delete.character, modifiers: [.command])
+    /// ⌘S, the system Save shortcut; the system Save item is gone (`TerminalCommands` replaces `.saveItem`).
+    static let save = Shortcut(key: "s", modifiers: [.command])
+    /// ⌘F, the system Find shortcut. SwiftUI's Edit menu has no Find item, so `EditorCommands` adds one.
+    static let find = Shortcut(key: "f", modifiers: [.command])
+    // ⌘G / ⇧⌘G: the system Find Next / Find Previous shortcuts, which SwiftUI's Edit menu does not provide
+    // (`EditorCommands` adds them next to Find…).
+    static let findNext = Shortcut(key: "g", modifiers: [.command])
+    static let findPrevious = Shortcut(key: "g", modifiers: [.command, .shift])
+    /// ⌘L: Xcode's and IntelliJ's Go to Line.
+    static let goToLine = Shortcut(key: "l", modifiers: [.command])
+    // ⇧⌘] / ⇧⌘[, Safari's and Xcode's tab keys (IntelliJ: Select Next / Previous Tab). Disabled unless an editor
+    // has focus, so the terminal receives them otherwise.
+    static let selectNextTab = Shortcut(key: "]", modifiers: [.command, .shift])
+    static let selectPreviousTab = Shortcut(key: "[", modifiers: [.command, .shift])
+    // ⌃Tab / ⌃⇧Tab: handled only by the focused editor (never a menu key equivalent).
+    static let selectNextTabAlternate = Shortcut(key: KeyEquivalent.tab.character, modifiers: [.control])
+    static let selectPreviousTabAlternate = Shortcut(key: KeyEquivalent.tab.character, modifiers: [.control, .shift])
+    // ⇧⌘F, VS Code's and IntelliJ's Find in Files; a menu item in the Edit menu, so it reaches the menu before the
+    // terminal. Enabled only in a project window.
+    static let findInFiles = Shortcut(key: "f", modifiers: [.command, .shift])
+    /// ⌘1, IntelliJ's Project tool window and Xcode's first navigator.
+    static let showFilesToolWindow = Shortcut(key: "1", modifiers: [.command])
+    /// ⌘3, IntelliJ's Find tool window and Xcode's Find navigator.
+    static let showSearchToolWindow = Shortcut(key: "3", modifiers: [.command])
+    /// ⌘/, the line-comment key of Xcode, VS Code and IntelliJ.
+    static let toggleLineComment = Shortcut(key: "/", modifiers: [.command])
+    /// ⌘D, IntelliJ's Duplicate Line or Selection (Xcode's Duplicate).
+    static let duplicateLine = Shortcut(key: "d", modifiers: [.command])
+    /// ⌥⌘1…⌥⌘9, Window > Go to Project N (project rail spec §4), the same in every preset: ⌘1…9 are tool windows and
+    /// ⌃1…9 Mission Control's desktops; no other Kite item uses ⌥⌘digit. Like ⌘P they reach the main menu before the
+    /// terminal, which declines them (`TerminalProjectKeyEquivalentTests`). ⌘` stays the system's window cycling.
+    static func goToProject(_ slot: Int) -> Shortcut {
         Shortcut(key: Character(String(slot)), modifiers: [.option, .command])
     }
+
+    // MARK: Non-character keys (AppKit's function-key characters)
+
+    /// `NSF6FunctionKey` (U+F709).
+    static let functionKey6: Character = "\u{F709}"
+    /// `NSF12FunctionKey` (U+F70F).
+    static let functionKey12: Character = "\u{F70F}"
 }

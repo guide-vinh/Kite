@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A tile's hover popover (project rail spec §3, render 04): avatar, name and `~`-abbreviated path; the branch; one
 /// line per status ("12 uncommitted changes", "Terminal running" / "No terminal running", "Claude running"); then
-/// "Click to switch" (or "Current project") with the ⌥⌘N key caps from `ShortcutRegistry`.
+/// "Click to switch" (or "Current project") with the ⌥⌘N key caps from the current keymap (`\.keymap`).
 struct ProjectRailPopoverView: View {
     private static let table = "ProjectRail"
 
@@ -11,6 +11,7 @@ struct ProjectRailPopoverView: View {
     /// The ⌥⌘ slot that reaches this project, if any.
     let shortcutSlot: Int?
     @Environment(\.palette) private var palette
+    @Environment(\.keymap) private var keymap
 
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.projectRailPopoverSpacing) {
@@ -100,11 +101,11 @@ struct ProjectRailPopoverView: View {
         isCurrent ? "projectRail.popover.current" : "projectRail.popover.clickToSwitch"
     }
 
-    /// The slot's shortcut as separate key caps ("⌥", "⌘", "2"), read from `ShortcutRegistry`.
+    /// The slot's shortcut as separate key caps ("⌥", "⌘", "2"), read from the current keymap; none when unbound.
     private var keyCaps: [String] {
         guard let shortcutSlot, let action = ShortcutAction.goToProject(slot: shortcutSlot) else {
             return []
         }
-        return ShortcutRegistry.shortcut(for: action).displayText().map(String.init)
+        return keymap.shortcut(for: action)?.displayText().map(String.init) ?? []
     }
 }

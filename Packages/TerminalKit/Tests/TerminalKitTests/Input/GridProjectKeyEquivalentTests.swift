@@ -25,8 +25,9 @@ struct GridProjectKeyEquivalentTests {
         Key(digit: "9", optionCharacter: "ª", keyCode: 25),
     ]
 
-    @Test func gridViewDeclinesOptionCommandDigits() throws {
-        let harness = try GridInputHarness()
+    @Test(arguments: [TerminalKeyboardMode.legacy, .kittyThirtyOne])
+    func gridViewDeclinesOptionCommandDigits(mode: TerminalKeyboardMode) throws {
+        let harness = try GridInputHarness.make(mode)
         for key in Self.keys {
             for characters in [key.digit, key.optionCharacter] {
                 let event = try harness.appKitEvent(

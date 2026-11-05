@@ -22,8 +22,9 @@ struct EditorLocalizationTests {
         // 22 (brief 16) + several-files title and Save All (brief 18 round A) + tab menu, Window menu items, tab
         // and strip accessibility labels (round B) + the two move-to-Trash messages (fix round 1) − the editor
         // header's unsaved-dot label (brief 21: the header is gone; the dot is in the tab) + the path bar's label
-        // (Floating Glass piece B) + the empty editor's title, sentence and two key cap hints (piece C).
-        #expect(english.count == 40)
+        // (Floating Glass piece B) + the empty editor's title, sentence and two key cap hints (piece C) + 7 Edit menu
+        // items and 4 Go to Line card texts (step 25 round A2).
+        #expect(english.count == 51)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }

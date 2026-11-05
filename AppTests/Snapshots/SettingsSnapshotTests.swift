@@ -5,7 +5,7 @@ import SwiftUI
 import Testing
 
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`), Floating Glass piece D: the Settings window (680 × 520, the real
-/// `SettingsView`) for every tab, in English and Vietnamese, light and dark, as
+/// `SettingsView`) for every tab (Keymap included), in English and Vietnamese, light and dark, as
 /// `fgD-settings-<tab>-<theme><variant>-<locale>-<light|dark>.png`: Kite Sky on glass, Kite Sky with Reduce
 /// Transparency, and High Contrast. Fakes only (in-memory settings, a fixed font list, the engine view model).
 @MainActor
@@ -41,7 +41,8 @@ struct SettingsSnapshotTests {
                 let view = SettingsView(
                     general: GeneralSettingsViewModel(store: store),
                     terminal: TerminalSettingsViewModel(appearance: settings, fontLister: FakeMonospacedFontLister()),
-                    tab: tab
+                    keymap: KeymapSettingsViewModel(store: store),
+                    navigation: SettingsNavigationViewModel(selectedTab: tab)
                 )
                 .environment(\.reducesTransparency, variant.reducesTransparency)
                 .appTheme(settings)
@@ -75,6 +76,7 @@ struct SettingsSnapshotTests {
                 case .general: GeneralSettingsView(viewModel: GeneralSettingsViewModel(store: store))
                 case .appearance: AppearanceSettingsView(appearance: settings)
                 case .terminal: TerminalSettingsView(viewModel: terminal)
+                case .keymap: KeymapSettingsView(viewModel: KeymapSettingsViewModel(store: store))
                 }
             }
             .padding(Layout.panelGutter)

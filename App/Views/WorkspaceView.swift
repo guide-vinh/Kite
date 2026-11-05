@@ -3,11 +3,14 @@ import SwiftUI
 
 /// The workspace of an open project, a Floating Glass shell: the project rail column (when the window has one,
 /// `ProjectRailSidebar`, outside the split view so it never hides with the sidebar), then sidebar | main area over
-/// bottom panel, the last two as floating panels (`MainBottomSplitView`). The editor panel starts with its 40 pt tab
-/// band (Floating Glass spec §2): the editor tab chips while tabs are open (empty band space drags the window),
-/// otherwise an empty window-drag strip; then the active tab's breadcrumb (path bar). The error banner and the main
-/// area (`WorkspaceMainView`) follow directly under it; the main area gets only the height left and clips taller
-/// content at its bottom, so the top row and the banners stay in the window at its minimum size.
+/// bottom panel, the last two as floating panels (`MainBottomSplitView`). Each tool window is shown or hidden by
+/// `ToolWindowsViewModel`: with the sidebar hidden the main column takes the split view's full width (the rail stays)
+/// and the tab band starts after the traffic lights; with the terminal hidden the main panel takes the full height.
+/// The editor panel starts with its 40 pt tab band (Floating Glass spec §2): the editor tab chips while tabs are open
+/// (empty band space drags the window), otherwise an empty window-drag strip; then the active tab's breadcrumb (path
+/// bar). The error banner and the main area (`WorkspaceMainView`) follow directly under it; the main area gets only
+/// the height left and clips taller content at its bottom, so the top row and the banners stay in the window at its
+/// minimum size.
 ///
 /// The top row is drawn above the content below it (`zIndex`): that content's backgrounds (`.background(_:)` ignores
 /// safe-area edges by default) reach up into the title-bar row, and as later stack children they would otherwise sit
@@ -18,6 +21,8 @@ struct WorkspaceView<Banner: View>: View {
     @Environment(\.palette) private var palette
     /// Read here and passed on: the main pane is hosted in its own `NSHostingView`.
     @Environment(\.showsPathBar) private var showsPathBar
+    /// The traffic lights' row, as seen from the content after the rail column (`ProjectRailSidebar`).
+    @Environment(\.titlebarGeometry) private var titlebarGeometry
 
     var body: some View {
         ProjectRailSidebar(workspace: viewModel) {
@@ -42,8 +47,12 @@ struct WorkspaceView<Banner: View>: View {
     }
 
     private var splitView: some View {
-        WorkspaceSplitView(layout: viewModel.layout) {
-            SidebarView(viewModel: viewModel)
+        WorkspaceSplitView(layout: viewModel.layout, toolWindows: viewModel.toolWindows) {
+            if viewModel.toolWindows.isSidebarVisible {
+                SidebarView(viewModel: viewModel)
+            } else {
+                Color.clear // Hidden: no list keeps keyboard focus in the collapsed column.
+            }
         } main: {
             VStack(spacing: 0) {
                 topRow
@@ -65,14 +74,20 @@ struct WorkspaceView<Banner: View>: View {
             // the shell's glass showed through the panel's top row.
             .background(palette.contentBackground.ignoresSafeArea())
         } bottom: {
-            TerminalPanelView(viewModel: viewModel.terminal)
+            TerminalPanelView(
+                viewModel: viewModel.terminal,
+                focusRequest: viewModel.toolWindows.focusRequest(for: .terminal),
+                takeFocusRequest: { [toolWindows = viewModel.toolWindows] in
+                    toolWindows.takeFocusRequest(for: .terminal)
+                }
+            )
         }
     }
 
     /// The tab band, kept with no tab open too (Floating Glass spec §2: the empty editor keeps its band); its empty
     /// space is the window's drag area.
     private var topRow: some View {
-        EditorTabBarView(viewModel: viewModel, height: Layout.editorTabBandHeight)
+        EditorTabBarView(viewModel: viewModel, height: Layout.editorTabBandHeight, leadingInset: topRowInset)
     }
 
     /// The active tab's breadcrumb under the tab band, unless Settings > Appearance > Show path bar is off.
@@ -82,5 +97,10 @@ struct WorkspaceView<Banner: View>: View {
                 for: tab.url, projectRoot: viewModel.project.url, projectName: viewModel.projectName
             ))
         }
+    }
+
+    /// The traffic lights' width while the sidebar (whose top row holds them otherwise) is hidden.
+    private var topRowInset: CGFloat {
+        viewModel.toolWindows.isSidebarVisible ? 0 : titlebarGeometry.leadingInset
     }
 }

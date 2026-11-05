@@ -1,0 +1,96 @@
+import AppKit
+import TerminalCore
+
+/// ⌘-hover over links (brief T12 B1, ADR 0031 D9): while ⌘ is held and the pointer is over an OSC 8 link or a
+/// detected URL, the link's cells are underlined, the cursor is the pointing hand and the tooltip shows the target
+/// (cut to `TerminalKitLimits.maxLinkToolTipLength`; never logged). Without ⌘ nothing is shown [design choice: a
+/// plain click never opens a link]. Re-checked on `mouseMoved`, `flagsChanged`, scrolling and new output; only the
+/// rows of the old and new link are redrawn.
+extension TerminalGridView {
+    override func flagsChanged(with event: NSEvent) {
+        linkHover.isCommandHeld = event.modifierFlags.contains(.command)
+        refreshLinkHover()
+        super.flagsChanged(with: event)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        linkHover.pointer = nil
+        refreshLinkHover()
+        super.mouseExited(with: event)
+    }
+
+    /// Takes the pointer and ⌘ state of a mouse-moved event and re-checks the link under it.
+    func trackLinkHover(with event: NSEvent) {
+        linkHover.pointer = convert(event.locationInWindow, from: nil)
+        linkHover.isCommandHeld = event.modifierFlags.contains(.command)
+        refreshLinkHover()
+    }
+
+    /// Looks up the link under the pointer again; when it changed, redraws the rows of both, and updates the tooltip
+    /// and the cursor.
+    func refreshLinkHover() {
+        let target = hoveredLinkTarget()
+        if target != nil {
+            NSCursor.pointingHand.set()
+        }
+        guard target != linkHover.target else {
+            return
+        }
+        let rows = linkViewRows(linkHover.target).union(linkViewRows(target))
+        linkHover.target = target
+        toolTip = target.map { Self.linkToolTip(for: $0.uri) }
+        if target == nil, linkHover.pointer != nil {
+            NSCursor.iBeam.set()
+        }
+        window?.invalidateCursorRects(for: self)
+        invalidate(rowRects(rows))
+    }
+
+    /// The link under the pointer while ⌘ is held and no button is pressed; nil otherwise.
+    func hoveredLinkTarget() -> TerminalLinkTarget? {
+        guard linkHover.isCommandHeld, mouse.gesture == nil, let point = linkHover.pointer, bounds.contains(point),
+              !drawnRows.isEmpty
+        else {
+            return nil
+        }
+        return TerminalLinkHit.link(at: textPosition(at: point, granularity: .word), in: engine.reader())
+    }
+
+    /// The rects (view coordinates) of the hovered link's visible cells, where the cursor is the pointing hand.
+    var linkCursorRects: [CGRect] {
+        visibleCellRects(of: linkHover.target?.cellRanges ?? [])
+    }
+
+    /// The view rects of the visible parts of `ranges` (absolute lines, one range per line).
+    func visibleCellRects(of ranges: [Range<TerminalTextPosition>]) -> [CGRect] {
+        let top = viewport.topLine
+        return ranges.compactMap { range in
+            let row = range.lowerBound.line - top
+            let count = range.upperBound.column - range.lowerBound.column
+            guard row >= 0, row < drawnRows.count, count > 0 else {
+                return nil
+            }
+            return renderer.cellRect(row: row, column: range.lowerBound.column, span: count)
+        }
+    }
+
+    /// The view rows `target`'s cells are drawn on (rows outside the view included; `rowRects` drops them).
+    private func linkViewRows(_ target: TerminalLinkTarget?) -> IndexSet {
+        var rows = IndexSet()
+        for range in target?.cellRanges ?? [] {
+            let row = range.lowerBound.line - viewport.topLine
+            if row >= 0 {
+                rows.insert(row)
+            }
+        }
+        return rows
+    }
+
+    /// The tooltip for a link target: the URI as given, cut to `TerminalKitLimits.maxLinkToolTipLength` characters.
+    static func linkToolTip(for uri: String) -> String {
+        guard uri.count > TerminalKitLimits.maxLinkToolTipLength else {
+            return uri
+        }
+        return String(uri.prefix(TerminalKitLimits.maxLinkToolTipLength)) + TerminalKitLimits.linkToolTipEllipsis
+    }
+}

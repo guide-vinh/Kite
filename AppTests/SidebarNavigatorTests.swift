@@ -8,9 +8,10 @@ struct SidebarNavigatorTests {
         #expect(SidebarNavigatorItem.allCases.map(\.tab) == [.files, .changes])
     }
 
-    @Test func noItemShowsFindInFiles() {
-        #expect(!SidebarNavigatorItem.allCases.map(\.tab).contains(.search))
-        #expect(SidebarNavigatorItem.item(for: .search) == nil)
+    /// Find in Files is a popup since step 25 (no `SidebarTab.search`): every sidebar view has exactly one chip.
+    @Test func everySidebarViewHasAChipAndNoneIsSearch() {
+        #expect(SidebarTab.allCases == [.files, .changes])
+        #expect(SidebarTab.allCases.allSatisfy { SidebarNavigatorItem.item(for: $0) != nil })
     }
 
     @Test func eachSidebarViewSelectsItsChip() {

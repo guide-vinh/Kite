@@ -8,6 +8,8 @@ struct GitPanelView: View {
     let viewModel: GitPanelViewModel
     let actions: FileTreeActionsViewModel
     let selection: Binding<URL?>
+    /// The Changes tool window's focus: its key focuses the list, Esc returns to the editor.
+    let focus: ToolWindowFocus
     /// A double click on a row: open its file in a permanent editor tab (a single click selects = preview tab).
     let onOpenPermanently: (URL) -> Void
 
@@ -76,6 +78,7 @@ struct GitPanelView: View {
                 }
             }
             .focused($isListFocused)
+            .toolWindowFocus(focus, isFocused: $isListFocused)
             .listStyle(.sidebar)
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, typography.changeRowHeight)

@@ -8,7 +8,8 @@ import TerminalCore
 ///
 /// Drawing order inside a clip: the default background, then the backgrounds of every row the clip intersects, then
 /// the glyphs of those rows and one more row above and below (stacked diacritics overflow their row and are never
-/// clipped to it), then underline/strike/overline, then the cursor.
+/// clipped to it), then underline/strike/overline, then the cursor. The selection and find highlights (T11, T12) sit
+/// between the backgrounds and the glyphs; the ⌘-hover link underline (T12) after the decorations.
 @MainActor
 final class TerminalGridRenderer {
     private(set) var metrics: TerminalCellMetrics
@@ -75,10 +76,12 @@ final class TerminalGridRenderer {
         return first < last ? first ..< last : 0 ..< 0
     }
 
-    /// Draws `rows` (one per screen row, in order) inside `clip`, then IME marked text, then the cursor.
+    /// Draws `rows` (one per screen row, in order) inside `clip`: backgrounds, the selection, find highlights,
+    /// glyphs, decorations, the link underline, IME marked text, then the cursor.
     func draw(
         rows: [TerminalRenderRow], in context: CGContext, clip: CGRect, cursor: TerminalCursorDrawState?,
-        markedText: TerminalMarkedTextDrawState? = nil
+        markedText: TerminalMarkedTextDrawState? = nil, selection: TerminalSelectionDrawState? = nil,
+        overlay: TerminalOverlayDrawState? = nil
     ) {
         context.saveGState()
         defer {
@@ -92,21 +95,49 @@ final class TerminalGridRenderer {
         guard !visible.isEmpty else {
             return
         }
-        for index in visible {
-            drawBackgrounds(of: rows[index], in: context)
-        }
-        let neighbours = TerminalRenderLayout.neighbourRows
-        for index in max(0, visible.lowerBound - neighbours) ..< min(rows.count, visible.upperBound + neighbours) {
-            drawGlyphs(of: rows[index], columns: 0 ..< rows[index].row.columns, override: nil, in: context)
-        }
-        for index in visible {
-            drawDecorations(of: rows[index], in: context)
-        }
+        drawUnderGlyphs(rows: rows, visible: visible, selection: selection, overlay: overlay, in: context)
+        drawText(rows: rows, visible: visible, overlay: overlay, in: context)
         if let markedText, visible.contains(markedText.position.row) {
             drawMarkedText(markedText, columns: rows[markedText.position.row].row.columns, in: context)
         }
         if let cursor, visible.contains(cursor.position.row) {
             drawCursor(cursor, rows: rows, in: context)
+        }
+    }
+
+    /// Backgrounds of the visible rows, then the selection and the find highlights over them.
+    private func drawUnderGlyphs(
+        rows: [TerminalRenderRow], visible: Range<Int>, selection: TerminalSelectionDrawState?,
+        overlay: TerminalOverlayDrawState?, in context: CGContext
+    ) {
+        for index in visible {
+            drawBackgrounds(of: rows[index], in: context)
+        }
+        if let selection {
+            drawSelection(selection, rows: rows, visible: visible, in: context)
+        }
+        if let overlay {
+            drawFindHighlights(overlay, visible: visible, in: context)
+        }
+    }
+
+    /// Glyphs of the visible rows and their neighbours, the current find match's text in a contrasting colour,
+    /// decorations, then the ⌘-hover link underline.
+    private func drawText(
+        rows: [TerminalRenderRow], visible: Range<Int>, overlay: TerminalOverlayDrawState?, in context: CGContext
+    ) {
+        let neighbours = TerminalRenderLayout.neighbourRows
+        for index in max(0, visible.lowerBound - neighbours) ..< min(rows.count, visible.upperBound + neighbours) {
+            drawGlyphs(of: rows[index], columns: 0 ..< rows[index].row.columns, override: nil, in: context)
+        }
+        if let overlay {
+            drawCurrentMatchText(overlay, rows: rows, visible: visible, in: context)
+        }
+        for index in visible {
+            drawDecorations(of: rows[index], in: context)
+        }
+        if let overlay {
+            drawLinkUnderline(overlay, visible: visible, in: context)
         }
     }
 

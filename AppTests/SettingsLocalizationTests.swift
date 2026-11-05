@@ -20,6 +20,34 @@ struct SettingsLocalizationTests {
         "settings.terminal.theme", "settings.terminal.theme.matchApp", "settings.terminal.font",
         "settings.terminal.font.system", "settings.terminal.size", "settings.terminal.size.value %@",
         "settings.terminal.preview", "settings.terminal.preview.accessibility",
+        // Settings → Keymap (step 25 round A1).
+        "settings.keymap.action.closeTerminalTab", "settings.keymap.action.codeFontActualSize",
+        "settings.keymap.action.codeFontBigger", "settings.keymap.action.codeFontBiggerAlternate",
+        "settings.keymap.action.codeFontSmaller", "settings.keymap.action.deleteLine",
+        "settings.keymap.action.duplicateLine", "settings.keymap.action.find", "settings.keymap.action.findAction",
+        "settings.keymap.action.findInFiles", "settings.keymap.action.findNext",
+        "settings.keymap.action.findPrevious", "settings.keymap.action.goToLine",
+        "settings.keymap.action.goToProject1", "settings.keymap.action.goToProject2",
+        "settings.keymap.action.goToProject3", "settings.keymap.action.goToProject4",
+        "settings.keymap.action.goToProject5", "settings.keymap.action.goToProject6",
+        "settings.keymap.action.goToProject7", "settings.keymap.action.goToProject8",
+        "settings.keymap.action.goToProject9",
+        "settings.keymap.action.moveLineDown", "settings.keymap.action.moveLineUp",
+        "settings.keymap.action.moveToTrash", "settings.keymap.action.moveToTrashAlternate",
+        "settings.keymap.action.newTerminalTab", "settings.keymap.action.openFolder",
+        "settings.keymap.action.quickOpen", "settings.keymap.action.recentFiles", "settings.keymap.action.renameItem",
+        "settings.keymap.action.replace", "settings.keymap.action.save", "settings.keymap.action.selectNextTab",
+        "settings.keymap.action.selectNextTabAlternate", "settings.keymap.action.selectPreviousTab",
+        "settings.keymap.action.selectPreviousTabAlternate", "settings.keymap.action.showChangesToolWindow",
+        "settings.keymap.action.showChangesToolWindowAlternate", "settings.keymap.action.showFilesToolWindow",
+        "settings.keymap.action.showSearchToolWindow", "settings.keymap.action.showTerminalToolWindow",
+        "settings.keymap.action.toggleLineComment", "settings.keymap.action.useSelectionForFind",
+        "settings.keymap.column.action", "settings.keymap.column.shortcut", "settings.keymap.fixed",
+        "settings.keymap.fixed.searchEverywhere", "settings.keymap.fixed.settings", "settings.keymap.noMatches",
+        "settings.keymap.none",
+        "settings.keymap.preset", "settings.keymap.preset.jetBrains", "settings.keymap.preset.kiteClassic",
+        "settings.keymap.preset.note", "settings.keymap.search", "settings.keymap.search.prompt",
+        "settings.keymap.shortcuts", "settings.tab.keymap",
     ]
 
     private func table(for language: String) throws -> [String: String] {
@@ -53,8 +81,10 @@ struct SettingsLocalizationTests {
     @Test func vietnameseLabelsAreTranslated() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        // Identical by design: the loanword "Terminal" and the unit "%@ pt".
-        let sameInBoth: Set = ["settings.tab.terminal", "settings.terminal.size.value %@"]
+        // Identical by design: the loanword "Terminal", the unit "%@ pt" and the product name "JetBrains (macOS)".
+        let sameInBoth: Set = [
+            "settings.tab.terminal", "settings.terminal.size.value %@", "settings.keymap.preset.jetBrains",
+        ]
         for key in Self.keys.subtracting(sameInBoth) {
             #expect(english[key] != vietnamese[key], "\(key)")
         }
