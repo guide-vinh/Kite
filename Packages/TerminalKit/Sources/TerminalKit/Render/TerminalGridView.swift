@@ -6,13 +6,25 @@ import TerminalCore
 /// The own terminal's view (ADR 0031 D6): thin glue around `TerminalGridRenderer` — a layer-backed, flipped
 /// `NSView` that takes frames from a `TerminalEngine` on the display link, keeps its own copy of the rows (so
 /// `draw(_:)` never takes the engine lock), invalidates only dirty rows and their neighbours, blinks the cursor and
-/// re-measures the grid on zoom, theme and size changes. Not wired into a session yet (T10).
+/// re-measures the grid on zoom, theme and size changes. `KiteTerminalSession` (T10) wires it to a PTY.
 @MainActor
 final class TerminalGridView: NSView {
     let engine: TerminalEngine
     let renderer: TerminalGridRenderer
-    /// Called with the new grid size whenever it changes (T10 forwards it to the PTY's `TIOCSWINSZ`).
+    /// Called with the new grid size whenever it changes (T10 forwards it to the PTY's `TIOCSWINSZ`). Never called
+    /// for an empty frame: the grid is only computed from a non-empty one.
     var onGridSizeChange: ((_ columns: Int, _ rows: Int) -> Void)?
+    /// Called on the main actor at each coalesced wake after output, before the display link takes the frame (T10
+    /// reads the host changes: title, working directory).
+    var onWake: (() -> Void)?
+    /// Called when the effective appearance changes (light/dark), so colours resolved from the system can follow.
+    var onEffectiveAppearanceChange: (() -> Void)?
+    /// The clock the synchronized-output hold reads. A test seam.
+    var currentTime: @MainActor () -> ContinuousClock.Instant = { ContinuousClock.now }
+    /// Mode 2026: frames are held while a program draws, at most `TerminalKitTiming.synchronizedOutputTimeout`.
+    var synchronizedOutputHold = TerminalSynchronizedOutputHold()
+    /// Keeps at most one main-actor wake pending, however many feeds happen.
+    let wakeCoalescer: TerminalWakeCoalescer
     /// The only way input bytes leave the view (keys, IME text, paste, focus reports); T10 connects it to the
     /// PTY writer. Typed text and bytes are never logged.
     var onInput: ((_ bytes: [UInt8]) -> Void)?
@@ -55,7 +67,7 @@ final class TerminalGridView: NSView {
     ///     `accessibilityDisplayOptionsDidChangeNotification`.
     ///   - pasteboard: where `paste(_:)` reads text and `copy(_:)` writes it.
     ///   - pasteConfirmer: asks before a multi-line paste and reports one over the size cap.
-    init(
+    convenience init(
         engine: TerminalEngine,
         fontName: String,
         fontSize: Double,
@@ -66,7 +78,28 @@ final class TerminalGridView: NSView {
         pasteboard: NSPasteboard = .general,
         pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer()
     ) {
+        self.init(
+            engine: engine, fontName: fontName, fontSize: fontSize, colors: TerminalRenderColors(theme: theme),
+            logger: logger, reduceMotion: reduceMotion, workspaceNotifications: workspaceNotifications,
+            pasteboard: pasteboard, pasteConfirmer: pasteConfirmer
+        )
+    }
+
+    /// - Parameter wakeScheduler: how the coalesced wake reaches the main actor (a seam for tests).
+    init(
+        engine: TerminalEngine,
+        fontName: String,
+        fontSize: Double,
+        colors: TerminalRenderColors,
+        logger: Logger,
+        reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion },
+        workspaceNotifications: NotificationCenter = NSWorkspace.shared.notificationCenter,
+        pasteboard: NSPasteboard = .general,
+        pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer(),
+        wakeScheduler: @escaping TerminalWakeCoalescer.Scheduler = TerminalWakeCoalescer.mainActorTask
+    ) {
         self.engine = engine
+        wakeCoalescer = TerminalWakeCoalescer(schedule: wakeScheduler)
         self.pasteboard = pasteboard
         self.pasteConfirmer = pasteConfirmer
         self.fontName = fontName
@@ -75,7 +108,7 @@ final class TerminalGridView: NSView {
         self.logger = logger
         let fonts = TerminalFontResolver.fontSet(name: fontName, size: fontSize, logger: logger)
         renderer = TerminalGridRenderer(
-            fonts: fonts, scale: TerminalRenderLayout.defaultBackingScale, colors: TerminalRenderColors(theme: theme)
+            fonts: fonts, scale: TerminalRenderLayout.defaultBackingScale, colors: colors
         )
         super.init(frame: .zero)
         wantsLayer = true
@@ -84,8 +117,9 @@ final class TerminalGridView: NSView {
         blink.isReduceMotionOn = reduceMotion()
         startDisplayLink()
         observeReduceMotion(workspaceNotifications)
+        let coalescer = wakeCoalescer
         engine.setOnChange { [weak self] in
-            Task { @MainActor in self?.outputDidArrive() }
+            coalescer.request { [weak self] in self?.outputDidArrive() }
         }
     }
 
@@ -126,6 +160,11 @@ final class TerminalGridView: NSView {
         applyFonts()
     }
 
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        onEffectiveAppearanceChange?()
+    }
+
     /// The drawn cursor now, or nil when hidden (DECTCEM off, or the "off" half of a blink). With marked text it is
     /// drawn after the marked text [design choice] (the renderer clamps it to the last column).
     var cursorDrawState: TerminalCursorDrawState? {
@@ -145,7 +184,12 @@ final class TerminalGridView: NSView {
 
     /// New theme colours: every row is repainted.
     func apply(theme: TerminalTheme) {
-        renderer.apply(colors: TerminalRenderColors(theme: theme))
+        apply(colors: TerminalRenderColors(theme: theme))
+    }
+
+    /// New colours (a theme, or the system colours when there is none): every row is repainted.
+    func apply(colors: TerminalRenderColors) {
+        renderer.apply(colors: colors)
         invalidate([bounds])
     }
 
@@ -164,8 +208,12 @@ final class TerminalGridView: NSView {
         invalidate([bounds])
     }
 
-    /// Columns × rows that fit the bounds; reports and applies a change.
+    /// Columns × rows that fit the bounds; reports and applies a change. An empty frame (not laid out yet) has no
+    /// grid: nothing is reported and the engine keeps its size, so a zero frame never reaches the PTY.
     private func recomputeGrid() {
+        guard !bounds.isEmpty else {
+            return
+        }
         let metrics = renderer.metrics
         let columns = max(TerminalRenderLayout.minimumColumns, Int(bounds.width / metrics.cellWidth))
         let rows = max(TerminalRenderLayout.minimumRows, Int(bounds.height / metrics.cellHeight))
@@ -193,17 +241,23 @@ final class TerminalGridView: NSView {
         displayLink = link
     }
 
-    /// The engine has output: wake the display link.
+    /// The engine has output (one coalesced wake): wake the display link, then let the owner read host changes.
     func outputDidArrive() {
         displayLink?.isPaused = false
+        onWake?()
     }
 
     func pauseDisplayLink() {
         displayLink?.isPaused = true
     }
 
-    /// Takes one frame, applies it and invalidates what it changed; pauses the link when it was empty.
+    /// Takes one frame, applies it and invalidates what it changed; pauses the link when it was empty. While
+    /// synchronized output holds frames the link keeps running, so the frame is published when the program resets
+    /// mode 2026 or the hold times out.
     func renderNextFrame() {
+        if synchronizedOutputHold.holds(isSynchronized: engine.modes.synchronizedOutput, now: currentTime()) {
+            return
+        }
         let (frame, lines) = engine.takeFrameAndLines()
         guard !frame.isEmpty else {
             pauseDisplayLink()

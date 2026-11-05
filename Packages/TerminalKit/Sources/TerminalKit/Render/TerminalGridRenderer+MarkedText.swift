@@ -19,10 +19,10 @@ extension TerminalGridRenderer {
         // Clip only at the left and right: vertical overflow of diacritics stays visible.
         let overflow = CGFloat(TerminalRenderLayout.neighbourRows) * metrics.cellHeight
         context.clip(to: rect.insetBy(dx: 0, dy: -overflow))
-        context.setFillColor(colors.palette.background.cgColor)
+        context.setFillColor(palette.background.cgColor)
         context.fill(rect)
         drawMarkedGlyphs(marked, in: context)
-        fillLine(in: rect, top: metrics.underlineTop, color: colors.palette.foreground, context)
+        fillLine(in: rect, top: metrics.underlineTop, color: palette.foreground, context)
     }
 
     /// Each character of the marked text as a shaped line at its cell, in the default foreground.
@@ -33,7 +33,7 @@ extension TerminalGridRenderer {
         context.translateBy(x: 0, y: CGFloat(marked.position.row) * metrics.cellHeight + metrics.baseline)
         context.scaleBy(x: 1, y: -1)
         context.textMatrix = .identity
-        context.setFillColor(colors.palette.foreground.cgColor)
+        context.setFillColor(palette.foreground.cgColor)
         var column = marked.position.column
         for character in marked.text {
             let span = TerminalTextColumns.columns(of: character)

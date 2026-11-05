@@ -1,0 +1,101 @@
+import AppKit
+import CoreKit
+import Foundation
+import TerminalCore
+@testable import TerminalKit
+import Testing
+
+/// Builds `KiteTerminalSession`s for tests: the system `sh` (found on the system default PATH) in a fresh temp HOME,
+/// no rc files (`TerminalTestSupport.isolatedConfiguration`), and reads the screen through the real view.
+@MainActor
+enum KiteSessionTestSupport {
+    /// A view frame large enough for 80 × 24 cells at the test font, so the grid is computed from a real frame.
+    static let viewSize = NSSize(width: 900, height: 420)
+
+    static func makeSession(
+        _ configuration: TerminalConfiguration,
+        options: KiteTerminalOptions = .default,
+        seams: KiteTerminalSeams = KiteTerminalSeams()
+    ) -> KiteTerminalSession {
+        KiteTerminalSession(
+            configuration: configuration,
+            options: options,
+            logger: TerminalTestSupport.logger,
+            locale: Locale(identifier: "en_US"),
+            foregroundInspector: LibprocForegroundProcessInspector(),
+            seams: seams
+        )
+    }
+
+    /// A session on the system `sh` in `directory` (not started).
+    static func shellSession(
+        in directory: URL,
+        options: KiteTerminalOptions = .default,
+        seams: KiteTerminalSeams = KiteTerminalSeams()
+    ) throws -> KiteTerminalSession {
+        let configuration = try TerminalTestSupport.isolatedConfiguration(
+            directory: directory, shell: TerminalTestSupport.systemShell()
+        )
+        return makeSession(configuration, options: options, seams: seams)
+    }
+
+    /// Starts `session` and waits until the spawn returned.
+    static func startAndWait(_ session: KiteTerminalSession) async throws {
+        try session.start()
+        let running = try await TerminalTestSupport.waitUntil { session.state == .running }
+        try #require(running, "state: \(session.state)")
+    }
+
+    /// Types `line` + Return through the view's only input exit (`TerminalGridView.send` → `onInput` → PTY).
+    static func type(_ line: String, into session: KiteTerminalSession) {
+        session.gridView.send(Array((line + "\r").utf8))
+    }
+
+    /// The screen as the view holds it after taking the pending frame, one string per row.
+    static func screenLines(of view: TerminalGridView) -> [String] {
+        view.renderNextFrame()
+        return view.rows.map { renderRow in
+            renderRow.row.cells.map { renderRow.row.text(of: $0) }.joined()
+        }
+    }
+
+    static func screenText(of session: KiteTerminalSession) -> String {
+        screenLines(of: session.gridView).joined(separator: "\n")
+    }
+
+    /// Waits until the screen shows `marker`.
+    static func waitForScreen(_ marker: String, in session: KiteTerminalSession) async throws -> Bool {
+        try await TerminalTestSupport.waitUntil { screenText(of: session).contains(marker) }
+    }
+
+    /// Polls `foregroundActivity()` until `matches` accepts it.
+    static func waitForActivity(
+        of session: KiteTerminalSession,
+        _ matches: (TerminalForegroundActivity) -> Bool
+    ) async throws -> Bool {
+        let clock = ContinuousClock()
+        let deadline = clock.now + TerminalTestSupport.processTimeout
+        while await !matches(session.foregroundActivity()) {
+            if clock.now >= deadline {
+                return false
+            }
+            try await Task.sleep(for: TerminalTestSupport.pollInterval)
+        }
+        return true
+    }
+
+    /// Waits until `sleep` is the foreground process of the session's terminal.
+    static func waitForSleep(in session: KiteTerminalSession) async throws -> Bool {
+        try await waitForActivity(of: session) { activity in
+            guard case let .running(names, _) = activity else {
+                return false
+            }
+            return names.contains("sleep")
+        }
+    }
+
+    /// The PID of the session's shell once the spawn returned.
+    static func pid(of session: KiteTerminalSession) throws -> pid_t {
+        try #require(session.terminal?.pid)
+    }
+}
