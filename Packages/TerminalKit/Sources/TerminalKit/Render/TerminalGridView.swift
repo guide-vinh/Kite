@@ -59,6 +59,8 @@ final class TerminalGridView: NSView {
     private(set) var cursorStyle = TerminalDefaults.cursorStyle
     /// The rects invalidated by the last frame, theme or font change (read by tests).
     private(set) var lastInvalidatedRects: [CGRect] = []
+    /// The view's own copy of its pixels and what it still has to draw (round B2, `+Backing`).
+    var backing = TerminalBackingState()
     var blink = TerminalCursorBlink()
     var blinkTimer: Timer?
     let reduceMotion: @MainActor () -> Bool
@@ -151,8 +153,10 @@ final class TerminalGridView: NSView {
         true
     }
 
+    /// Copies `dirtyRect` from the backing store, brought up to date first; draws the rows directly only into a
+    /// context the store cannot serve (another scale or a transformed context, e.g. `cacheDisplay` into a bitmap).
     override func draw(_ dirtyRect: NSRect) {
-        guard let context = NSGraphicsContext.current?.cgContext else {
+        guard let context = NSGraphicsContext.current?.cgContext, !drawFromBackingStore(dirtyRect, in: context) else {
             return
         }
         renderer.draw(
@@ -174,18 +178,6 @@ final class TerminalGridView: NSView {
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         onEffectiveAppearanceChange?()
-    }
-
-    /// The drawn cursor now, or nil when hidden (DECTCEM off, or the "off" half of a blink). With marked text it is
-    /// drawn after the marked text [design choice] (the renderer clamps it to the last column).
-    var cursorDrawState: TerminalCursorDrawState? {
-        guard blink.isCursorDrawn else {
-            return nil
-        }
-        let position = TerminalCursorPosition(
-            row: cursor.row, column: cursor.column + TerminalTextColumns.columns(of: input.markedText)
-        )
-        return TerminalCursorDrawState(position: position, shape: cursorStyle.shape, isHollow: !blink.isWindowKey)
     }
 
     /// The display link is paused (nothing to draw). Read by tests.
@@ -236,8 +228,15 @@ final class TerminalGridView: NSView {
         engine.resize(columns: columns, rows: rows)
     }
 
-    /// Marks `rects` for redraw and remembers them for tests.
+    /// Marks `rects` for redraw, in the backing store and on screen, and remembers them for tests.
     func invalidate(_ rects: [CGRect]) {
+        markBacking(rects)
+        invalidateDisplay(rects)
+    }
+
+    /// Marks `rects` for copying to the screen only (the backing store already knows what to draw) and remembers
+    /// them for tests.
+    func invalidateDisplay(_ rects: [CGRect]) {
         lastInvalidatedRects = rects
         for rect in rects {
             setNeedsDisplay(rect)
@@ -285,6 +284,7 @@ final class TerminalGridView: NSView {
             rows = frame.renderRows
             changed.insert(integersIn: 0 ..< frame.rows)
         } else {
+            rows = Self.rows(rows, shiftedUpBy: frame.shiftedLines)
             for renderRow in frame.renderRows where rows.indices.contains(renderRow.index) {
                 rows[renderRow.index] = renderRow
                 changed.insert(renderRow.index)

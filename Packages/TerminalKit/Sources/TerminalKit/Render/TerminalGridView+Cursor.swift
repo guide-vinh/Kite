@@ -1,6 +1,20 @@
 import AppKit
+import TerminalCore
 
 extension TerminalGridView {
+    /// The drawn cursor now, or nil when hidden (DECTCEM off, or the "off" half of a blink). With marked text it is
+    /// drawn after the marked text [design choice] (the renderer clamps it to the last column).
+    var cursorDrawState: TerminalCursorDrawState? {
+        guard blink.isCursorDrawn else {
+            return nil
+        }
+        let position = TerminalCursorPosition(
+            row: cursor.row, column: cursor.column + TerminalTextColumns.columns(of: input.markedText)
+        )
+        return TerminalCursorDrawState(position: position, shape: cursorStyle.shape, isHollow: !blink.isWindowKey)
+    }
+
+    /// Leaving the window also drops the backing store (its memory); the next window draws a new one in full.
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         super.viewWillMove(toWindow: newWindow)
         let center = NotificationCenter.default
@@ -10,6 +24,8 @@ extension TerminalGridView {
             let selector = #selector(windowKeyStateDidChange(_:))
             center.addObserver(self, selector: selector, name: NSWindow.didBecomeKeyNotification, object: newWindow)
             center.addObserver(self, selector: selector, name: NSWindow.didResignKeyNotification, object: newWindow)
+        } else {
+            releaseBackingStore()
         }
     }
 

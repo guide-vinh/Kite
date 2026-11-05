@@ -16,4 +16,7 @@ public enum TerminalKitLimits {
     static let maxCachedGlyphs = 4096
     /// Most shaped clusters (base + marks, ZWJ sequences) the renderer keeps, emptied like `maxCachedGlyphs`.
     static let maxCachedClusters = 1024
+    /// Most (colour, alpha) → `CGColor` entries the renderer keeps, emptied like `maxCachedGlyphs`. A screen of
+    /// 256-colour and truecolor output uses a few hundred at most.
+    static let maxCachedColors = 1024
 }

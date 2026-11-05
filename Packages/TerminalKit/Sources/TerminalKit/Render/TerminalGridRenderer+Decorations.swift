@@ -7,16 +7,16 @@ extension TerminalGridRenderer {
     /// none. Blink (SGR 5/6) is drawn steady.
     func drawDecorations(of renderRow: TerminalRenderRow, in context: CGContext) {
         let row = renderRow.row
+        var memo = TerminalStyleMemo()
         for column in row.cells.indices {
             let cell = row.cells[column]
             if case .wideTail = cell.width {
                 continue
             }
-            let style = renderRow.style(of: cell)
+            let (style, cellColors) = resolve(cell, of: renderRow, memo: &memo)
             guard Self.hasDecoration(style) else {
                 continue
             }
-            let cellColors = cellColors(style)
             let rect = cellRect(row: renderRow.index, column: column, span: Self.span(of: cell))
             drawUnderline(style.underline, in: rect, color: cellColors.underline, context)
             if style.attributes.contains(.strikethrough) {
@@ -36,7 +36,7 @@ extension TerminalGridRenderer {
     }
 
     func fillLine(in cell: CGRect, top: CGFloat, color: TerminalRGB, _ context: CGContext) {
-        context.setFillColor(color.cgColor)
+        context.setFillColor(cgColor(color))
         context.fill(CGRect(x: cell.minX, y: cell.minY + top, width: cell.width, height: metrics.lineThickness))
     }
 }

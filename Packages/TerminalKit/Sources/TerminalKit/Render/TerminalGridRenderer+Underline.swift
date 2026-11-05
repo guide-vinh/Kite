@@ -50,7 +50,7 @@ extension TerminalGridRenderer {
             )
             x += period
         }
-        context.setStrokeColor(color.cgColor)
+        context.setStrokeColor(cgColor(color))
         context.setLineWidth(line)
         context.setLineCap(.butt)
         context.addPath(path)
@@ -72,7 +72,7 @@ extension TerminalGridRenderer {
             ))
             x += period
         }
-        context.setFillColor(color.cgColor)
+        context.setFillColor(cgColor(color))
         context.fill(dots)
     }
 
@@ -86,7 +86,7 @@ extension TerminalGridRenderer {
             TerminalCellMetrics.minimumLine(scale)
         )
         let halfGap = TerminalCellMetrics.roundToPixel(gap / 2, scale: scale)
-        context.setFillColor(color.cgColor)
+        context.setFillColor(cgColor(color))
         var x = cell.minX
         while x < cell.maxX {
             let dash = CGRect(

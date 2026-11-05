@@ -65,7 +65,9 @@ struct TerminalEngineState: Sendable {
         lastCursor = screen.cursor
         lastCursorVisible = screen.modes.cursorVisible
         lastCursorStyle = cursorStyle
-        let indices: [Int] = changes.needsFullRedraw || changes.scrolledUp > 0
+        // A scroll of fewer lines than the screen sends only the dirty rows (they include the rows it exposed): the
+        // view shifts the rows it has (round B2).
+        let indices: [Int] = changes.needsFullRedraw || changes.scrolledUp >= screen.rows
             ? Array(0 ..< screen.rows)
             : changes.dirtyRows.filter { $0 < screen.rows }
         return TerminalFrame(

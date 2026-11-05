@@ -21,6 +21,11 @@ final class TerminalGridRenderer {
     private(set) var glyphs: TerminalGlyphCache
     /// Drawn colours of the styles seen during one `draw` call.
     var styleColors: [TerminalStyle: TerminalCellColors] = [:]
+    /// The `CGColor` of every colour drawn, kept across draws.
+    let colorCache = TerminalColorCache()
+    /// Changes whenever fonts, scale, colours or DECSCNM change, so pixels drawn before (the view's backing store)
+    /// are known to be stale.
+    private(set) var drawingGeneration = 0
 
     init(fonts: TerminalFontSet, scale: CGFloat, colors: TerminalRenderColors) {
         metrics = TerminalCellMetrics(font: fonts.regular, scale: scale)
@@ -33,17 +38,20 @@ final class TerminalGridRenderer {
     func apply(fonts: TerminalFontSet, scale: CGFloat) {
         metrics = TerminalCellMetrics(font: fonts.regular, scale: scale)
         glyphs = TerminalGlyphCache(fonts: fonts)
+        drawingGeneration += 1
     }
 
     func apply(colors: TerminalRenderColors) {
         self.colors = colors
         palette = isReverseVideo ? colors.reverseVideoPalette : colors.palette
+        drawingGeneration += 1
     }
 
     /// Turns DECSCNM drawing on or off.
     func apply(reverseVideo: Bool) {
         isReverseVideo = reverseVideo
         palette = reverseVideo ? colors.reverseVideoPalette : colors.palette
+        drawingGeneration += 1
     }
 
     /// The rect of row `index` across `columns` cells.
@@ -89,7 +97,7 @@ final class TerminalGridRenderer {
             styleColors.removeAll(keepingCapacity: true)
         }
         context.clip(to: clip)
-        context.setFillColor(palette.background.cgColor)
+        context.setFillColor(cgColor(palette.background))
         context.fill(clip)
         let visible = rowRange(intersecting: clip, rowCount: rows.count)
         guard !visible.isEmpty else {
@@ -149,6 +157,24 @@ final class TerminalGridRenderer {
         let resolved = TerminalCellColors(style: style, palette: palette)
         styleColors[style] = resolved
         return resolved
+    }
+
+    /// The style and drawn colours of `cell`, a cell of `renderRow`, through `memo` (one per row pass).
+    func resolve(
+        _ cell: TerminalCell, of renderRow: TerminalRenderRow, memo: inout TerminalStyleMemo
+    ) -> (style: TerminalStyle, colors: TerminalCellColors) {
+        if memo.styleID == cell.styleID, let colors = memo.colors {
+            return (memo.style, colors)
+        }
+        let style = renderRow.style(of: cell)
+        let colors = cellColors(style)
+        memo.store(cell.styleID, style: style, colors: colors)
+        return (style, colors)
+    }
+
+    /// `rgb` at `alpha` as a (cached) sRGB `CGColor`.
+    func cgColor(_ rgb: TerminalRGB, alpha: Double = 1) -> CGColor {
+        colorCache.color(rgb, alpha: alpha)
     }
 
     /// How many cells `cell` covers (2 for a wide head).

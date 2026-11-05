@@ -26,21 +26,24 @@ struct TerminalBoxPainter: Sendable {
         )
     }
 
-    func draw(_ shape: TerminalBoxShape, in cell: CGRect, color: TerminalRGB, context: CGContext) {
+    func draw(
+        _ shape: TerminalBoxShape, in cell: CGRect, color: TerminalRGB, colors: TerminalColorCache, context: CGContext
+    ) {
         let geometry = TerminalBoxLineGeometry(x: axis(cell.width), y: axis(cell.height))
-        context.setFillColor(color.cgColor)
+        let fill = colors.color(color)
+        context.setFillColor(fill)
         switch shape {
         case let .lines(arms, dashes):
             let rects = dashes > 0 ? dashedRects(arms, dashes: dashes, geometry) : geometry.rects(for: arms)
             context.fill(rects.map { points($0, in: cell) })
         case let .arc(corner):
-            strokeArc(corner, in: cell, geometry, color: color, context)
+            strokeArc(corner, in: cell, geometry, color: fill, context)
         case let .diagonals(rising, falling):
-            strokeDiagonals(rising: rising, falling: falling, in: cell, color: color, context)
+            strokeDiagonals(rising: rising, falling: falling, in: cell, color: fill, context)
         case let .blocks(blocks):
             context.fill(blocks.map { points(pixels($0, geometry), in: cell) })
         case let .shade(opacity):
-            context.setFillColor(color.cgColor(alpha: opacity))
+            context.setFillColor(colors.color(color, alpha: opacity))
             context.fill(cell)
         }
     }

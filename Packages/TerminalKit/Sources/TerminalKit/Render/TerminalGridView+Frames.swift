@@ -4,19 +4,28 @@ import TerminalCore
 extension TerminalGridView {
     /// Applies a non-empty frame (TE-REN-05): sets DECSCNM drawing, stores its rows, then invalidates each changed row
     /// with its neighbour rows (overflowing diacritics), the old and new cursor rows, or the whole view for a full
-    /// redraw or a scroll.
+    /// redraw. A scroll of the live screen shifts the drawn pixels (round B2): only the rows it exposed, the changed
+    /// rows and their neighbours, the top rows and the cursor rows are drawn again, then the whole view is copied.
     func apply(_ frame: TerminalFrame) {
         let oldCursorRow = cursor.row
         if frame.isReverseVideo != renderer.isReverseVideo {
             renderer.apply(reverseVideo: frame.isReverseVideo) // DECSCNM; the engine made this a full redraw
         }
+        // Scrolled up, the view draws scrollback rows that `followOutput` re-reads and redraws in full.
+        let shift = viewport.isAtBottom ? frame.shiftedLines : 0
         let changed = store(frame)
         var redraw = IndexSet()
         let neighbours = TerminalRenderLayout.neighbourRows
         for row in changed {
             redraw.insert(integersIn: max(0, row - neighbours) ... row + neighbours)
         }
-        if frame.cursorChanged {
+        if shift > 0 {
+            // The cursor's pixels moved up with the text, wherever the cursor is now.
+            if oldCursorRow >= shift {
+                redraw.insert(oldCursorRow - shift)
+            }
+            redraw.insert(cursor.row)
+        } else if frame.cursorChanged {
             redraw.insert(oldCursorRow)
             redraw.insert(cursor.row)
         }
@@ -25,7 +34,15 @@ extension TerminalGridView {
             redraw.insert(cursor.row)
         }
         restartBlinkTimer()
-        invalidate(frame.redrawsEverything ? [bounds] : rowRects(redraw))
+        if frame.redrawsEverything {
+            invalidate([bounds])
+        } else if shift > 0 {
+            shiftBacking(by: shift)
+            backing.mark(redraw.filteredIndexSet { $0 >= 0 && $0 < rows.count })
+            invalidateDisplay([bounds])
+        } else {
+            invalidate(rowRects(redraw))
+        }
     }
 
     /// One rect across the view's width per run of consecutive rows in `rowIndices` (rows outside the grid dropped).
@@ -39,6 +56,19 @@ extension TerminalGridView {
                 width: bounds.width,
                 height: CGFloat(range.count) * height
             )
+        }
+    }
+
+    /// `rows` after the screen scrolled up `lines` lines, re-indexed: row `i` holds what row `i + lines` held. The
+    /// bottom `lines` rows hold the rows that left the top until the frame's dirty rows replace them (a scroll marks
+    /// every row it exposes dirty, and the engine sends every dirty row).
+    static func rows(_ rows: [TerminalRenderRow], shiftedUpBy lines: Int) -> [TerminalRenderRow] {
+        guard lines > 0, lines < rows.count else {
+            return rows
+        }
+        return rows.indices.map { index in
+            let source = rows[(index + lines) % rows.count]
+            return TerminalRenderRow(index: index, row: source.row, styles: source.styles)
         }
     }
 }
