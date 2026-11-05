@@ -76,9 +76,7 @@ extension TerminalScreen {
         if scrollTop == 0, !isAlternateScreenActive {
             appendToScrollback(grid[0 ..< count])
         }
-        grid.removeSubrange(scrollTop ..< scrollTop + count)
-        let blanks = blankRows(count)
-        grid.insert(contentsOf: blanks, at: scrollBottom - count + 1)
+        recycleRowsUp(count)
         if isFullScreenRegion, !isAlternateScreenActive {
             scrolledUpLines += count
             dirtyFlags.removeFirst(count)
@@ -100,6 +98,26 @@ extension TerminalScreen {
         let blanks = blankRows(count)
         grid.insert(contentsOf: blanks, at: scrollTop)
         markDirty(scrollTop ... scrollBottom)
+    }
+
+    /// Moves the region's top `count` rows to its bottom, blanked with the erase blank: the same rows as removing them
+    /// and inserting `blankRows(count)` there, but each row keeps its cell storage, so a scroll allocates nothing.
+    /// The rows are blanked with the default blank before `eraseCell()` runs, so a style compaction it may trigger
+    /// sees what it would see with the rows removed.
+    private mutating func recycleRowsUp(_ count: Int) {
+        for _ in 0 ..< count {
+            var row = grid.remove(at: scrollTop)
+            row.reset(blank: .blank)
+            grid.insert(row, at: scrollBottom)
+        }
+        noteCellWrites(count * columns)
+        let blank = eraseCell()
+        guard blank != .blank else {
+            return
+        }
+        for index in scrollBottom - count + 1 ... scrollBottom {
+            grid[index].reset(blank: blank)
+        }
     }
 
     /// `count` rows of the erase blank (only the current background, `eraseCell()`).

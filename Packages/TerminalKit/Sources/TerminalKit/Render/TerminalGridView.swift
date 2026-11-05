@@ -32,22 +32,25 @@ final class TerminalGridView: NSView {
     var optionAsMeta: OptionAsMeta = .left
     /// Whether the view's window is key. A test seam: a test host cannot make a real window key.
     var isWindowKey: @MainActor (NSWindow?) -> Bool = { $0?.isKeyWindow ?? false }
+    /// The window's backing scale (fonts, backing store). A test seam: a test cannot move a window to another screen.
+    var backingScale: @MainActor (NSWindow?) -> CGFloat = {
+        $0?.backingScaleFactor ?? TerminalRenderLayout.defaultBackingScale
+    }
+
     /// Marked text, insertion point, the key being interpreted and the reported focus state.
     var input = TerminalInputState()
     /// Where `paste(_:)` reads text and `copy(_:)` writes it.
     let pasteboard: NSPasteboard
-    /// T11: scrollback viewport, its rows while scrolled up, selection, mouse state, paste dialogs (`+Viewport`,
-    /// `+Selection`, `+Mouse`, `+Paste`). `scrollsToBottomOnInput` is set from
-    /// `KiteTerminalOptions.scrollsToBottomOnInput` (Settings key `terminal.scrollToBottomOnInput`).
+    /// T11: viewport, its rows while scrolled up, selection, mouse, paste (`+Viewport`, `+Selection`, `+Mouse`,
+    /// `+Paste`). `scrollsToBottomOnInput` comes from `KiteTerminalOptions` (`terminal.scrollToBottomOnInput`).
     var viewport = TerminalViewport()
     var viewportRows: [TerminalRenderRow] = []
     var selection: TerminalSelection?
     var mouse = TerminalMouseState()
     var scrollsToBottomOnInput = true
     let pasteConfirmer: any TerminalPasteConfirming
-    /// T12: ⌘-hover, ⌘-click and find (`+LinkHover`, `+LinkClick`, `+Find`). `KiteTerminalSession` sets
-    /// `linkHandler` and `projectRoot` (opens `file://` links inside it in the editor, Q5) (T12w);
-    /// `localHostNames` keeps its default.
+    /// T12: ⌘-hover, ⌘-click, find (`+LinkHover`, `+LinkClick`, `+Find`). `KiteTerminalSession` sets `linkHandler`
+    /// and `projectRoot` (its `file://` links open in the editor, Q5; T12w); `localHostNames` keeps its default.
     var linkHover = TerminalLinkHoverState()
     var linkHandler: any TerminalLinkHandling
     var projectRoot: String?
@@ -65,8 +68,13 @@ final class TerminalGridView: NSView {
     private(set) var cursorStyle = TerminalDefaults.cursorStyle
     /// The rects invalidated by the last frame, theme or font change (read by tests).
     private(set) var lastInvalidatedRects: [CGRect] = []
+    /// The view's own copy of its pixels and what it still has to draw: for `draw(_:)` (round B2, `+Backing`) and
+    /// for the layer's surfaces (round B5, `+Layer`); every invalidation marks both.
+    var backing = TerminalBackingState()
+    var layerBacking = TerminalBackingState()
     var blink = TerminalCursorBlink()
     var blinkTimer: Timer?
+    let cursorOverlay = TerminalCursorOverlayView(frame: .zero) // shows the blinking cursor (B4, `+CursorOverlay`)
     let reduceMotion: @MainActor () -> Bool
     let logger: Logger
     private var fontName: String
@@ -133,6 +141,7 @@ final class TerminalGridView: NSView {
         blink.isStyleBlinking = cursorStyle.blinking
         blink.isReduceMotionOn = reduceMotion()
         startDisplayLink()
+        installCursorOverlay()
         observeReduceMotion(workspaceNotifications)
         let coalescer = wakeCoalescer
         engine.setOnChange { [weak self] in
@@ -157,12 +166,15 @@ final class TerminalGridView: NSView {
         true
     }
 
+    /// Copies `dirtyRect` from the backing store when it can serve the context (`+Backing`), else draws it directly.
+    /// AppKit's display cycle does not come here: it calls `updateLayer()` (`+Layer`).
     override func draw(_ dirtyRect: NSRect) {
-        guard let context = NSGraphicsContext.current?.cgContext else {
+        guard let context = NSGraphicsContext.current?.cgContext, !drawFromBackingStore(dirtyRect, in: context) else {
             return
         }
+        backing.lastPath = .direct(rows: renderer.rowRange(intersecting: dirtyRect, rowCount: drawnRows.count))
         renderer.draw(
-            rows: drawnRows, in: context, clip: dirtyRect, cursor: drawnCursor, markedText: drawnMarkedText,
+            rows: drawnRows, in: context, clip: dirtyRect, cursor: contentCursor, markedText: drawnMarkedText,
             selection: selectionDrawState, overlay: overlayDrawState
         )
     }
@@ -182,32 +194,9 @@ final class TerminalGridView: NSView {
         onEffectiveAppearanceChange?()
     }
 
-    /// The drawn cursor now, or nil when hidden (DECTCEM off, or the "off" half of a blink). With marked text it is
-    /// drawn after the marked text [design choice] (the renderer clamps it to the last column).
-    var cursorDrawState: TerminalCursorDrawState? {
-        guard blink.isCursorDrawn else {
-            return nil
-        }
-        let position = TerminalCursorPosition(
-            row: cursor.row, column: cursor.column + TerminalTextColumns.columns(of: input.markedText)
-        )
-        return TerminalCursorDrawState(position: position, shape: cursorStyle.shape, isHollow: !blink.isWindowKey)
-    }
-
     /// The display link is paused (nothing to draw). Read by tests.
     var isDisplayLinkPaused: Bool {
         displayLink?.isPaused ?? true
-    }
-
-    /// New theme colours: every row is repainted.
-    func apply(theme: TerminalTheme) {
-        apply(colors: TerminalRenderColors(theme: theme))
-    }
-
-    /// New colours (a theme, or the system colours when there is none): every row is repainted.
-    func apply(colors: TerminalRenderColors) {
-        renderer.apply(colors: colors)
-        invalidate([bounds])
     }
 
     /// New font or size (zoom): re-measures cells, recomputes the grid (reporting it through `onGridSizeChange` and
@@ -220,7 +209,7 @@ final class TerminalGridView: NSView {
 
     private func applyFonts() {
         let fonts = TerminalFontResolver.fontSet(name: fontName, size: fontSize, logger: logger)
-        renderer.apply(fonts: fonts, scale: window?.backingScaleFactor ?? TerminalRenderLayout.defaultBackingScale)
+        renderer.apply(fonts: fonts, scale: backingScale(window))
         recomputeGrid()
         invalidate([bounds])
     }
@@ -242,12 +231,20 @@ final class TerminalGridView: NSView {
         engine.resize(columns: columns, rows: rows)
     }
 
-    /// Marks `rects` for redraw and remembers them for tests.
+    /// Marks `rects` for redraw, in the backing store and on screen, and remembers them for tests.
     func invalidate(_ rects: [CGRect]) {
+        markBacking(rects)
+        invalidateDisplay(rects)
+    }
+
+    /// Marks `rects` for copying to the screen only (the backing store already knows what to draw), remembers them
+    /// for tests and brings the blinking cursor's overlay up to date.
+    func invalidateDisplay(_ rects: [CGRect]) {
         lastInvalidatedRects = rects
         for rect in rects {
             setNeedsDisplay(rect)
         }
+        updateCursorOverlay(invalidated: rects)
     }
 
     private func startDisplayLink() {
@@ -275,6 +272,7 @@ final class TerminalGridView: NSView {
             rows = frame.renderRows
             changed.insert(integersIn: 0 ..< frame.rows)
         } else {
+            rows = Self.rows(rows, shiftedUpBy: frame.shiftedLines)
             for renderRow in frame.renderRows where rows.indices.contains(renderRow.index) {
                 rows[renderRow.index] = renderRow
                 changed.insert(renderRow.index)

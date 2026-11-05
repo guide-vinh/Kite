@@ -65,6 +65,8 @@ extension TerminalGridView {
         refreshLinkHover()
         findOutputDidChange()
         updateOverlayScroller()
+        // The frame's invalidation ran before the viewport took this frame's lines (the first frame sets them).
+        updateCursorOverlay(invalidated: lastInvalidatedRects)
     }
 
     /// Scrolls the viewport `count` lines (positive = toward older lines) and redraws when it moved (revealing the

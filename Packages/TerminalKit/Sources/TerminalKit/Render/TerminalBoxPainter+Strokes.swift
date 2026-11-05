@@ -5,7 +5,7 @@ extension TerminalBoxPainter {
     /// A rounded corner (`╭ ╮ ╯ ╰`): a quarter circle stroked on the light line's centre, meeting the two cell edges
     /// exactly where the straight light lines of the neighbouring cells lie.
     func strokeArc(
-        _ corner: TerminalBoxCorner, in cell: CGRect, _ geometry: TerminalBoxLineGeometry, color: TerminalRGB,
+        _ corner: TerminalBoxCorner, in cell: CGRect, _ geometry: TerminalBoxLineGeometry, color: CGColor,
         _ context: CGContext
     ) {
         let centre = CGPoint(
@@ -26,7 +26,7 @@ extension TerminalBoxPainter {
     /// `╱`, `╲` and `╳`: corner-to-corner strokes, extended past the corners and clipped to the cell so the line
     /// reaches the corner the next diagonal continues from.
     func strokeDiagonals(
-        rising: Bool, falling: Bool, in cell: CGRect, color: TerminalRGB, _ context: CGContext
+        rising: Bool, falling: Bool, in cell: CGRect, color: CGColor, _ context: CGContext
     ) {
         context.saveGState()
         defer { context.restoreGState() }
@@ -51,8 +51,8 @@ extension TerminalBoxPainter {
         return CGFloat(band.lower + band.upper) / 2 / scale
     }
 
-    private func stroke(_ path: CGPath, color: TerminalRGB, _ context: CGContext) {
-        context.setStrokeColor(color.cgColor)
+    private func stroke(_ path: CGPath, color: CGColor, _ context: CGContext) {
+        context.setStrokeColor(color)
         context.setLineWidth(CGFloat(lightPixels) / scale)
         context.setLineCap(.butt)
         context.addPath(path)

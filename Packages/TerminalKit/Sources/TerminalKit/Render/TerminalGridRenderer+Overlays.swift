@@ -6,11 +6,11 @@ extension TerminalGridRenderer {
     /// `TerminalFindLayout.otherMatchOpacity`, the current match at full opacity; drawn like the selection, after the
     /// backgrounds and before the glyphs, so the text keeps its colours.
     func drawFindHighlights(_ overlay: TerminalOverlayDrawState, visible: Range<Int>, in context: CGContext) {
-        context.setFillColor(overlay.findColor.cgColor(alpha: TerminalFindLayout.otherMatchOpacity))
+        context.setFillColor(cgColor(overlay.findColor, alpha: TerminalFindLayout.otherMatchOpacity))
         for rect in overlayRects(overlay.findMatches, firstLine: overlay.firstLine, visible: visible) {
             context.fill(rect)
         }
-        context.setFillColor(overlay.findColor.cgColor)
+        context.setFillColor(cgColor(overlay.findColor))
         for rect in overlayRects(overlay.currentMatch, firstLine: overlay.firstLine, visible: visible) {
             context.fill(rect)
         }
@@ -33,7 +33,7 @@ extension TerminalGridRenderer {
             guard visible.contains(row), rows.indices.contains(row), !columns.isEmpty else {
                 continue
             }
-            context.setFillColor(overlay.findColor.cgColor)
+            context.setFillColor(cgColor(overlay.findColor))
             context.fill(cellRect(row: row, column: columns.lowerBound, span: columns.count))
             let clamped = columns.clamped(to: 0 ..< rows[row].row.columns)
             drawGlyphs(of: rows[row], columns: clamped, override: text, in: context)

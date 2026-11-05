@@ -35,6 +35,29 @@ extension TerminalRow {
         clearWrapPadding(ifReaching: column + UnicodeWidth.wide)
     }
 
+    /// Writes `bytes` (printable ASCII) as one-column characters from `column` on, like `writeNarrow` once per byte:
+    /// only the two ends can cut a wide character (the cells between are all overwritten). Bytes past the row's end
+    /// are not written; the caller passes at most `columns - column` of them.
+    mutating func writeASCII(
+        _ bytes: UnsafeBufferPointer<UInt8>,
+        at column: Int,
+        styleID: UInt32,
+        linkID: UInt16
+    ) {
+        let end = column + bytes.count
+        blankCutPairs(first: column, end: end, blank: .blank)
+        cells.withUnsafeMutableBufferPointer { buffer in
+            var index = max(column, 0)
+            let last = min(end, buffer.count)
+            while index < last {
+                let scalar = Unicode.Scalar(bytes[index - column])
+                buffer[index] = TerminalCell(scalar: scalar, width: .narrow, styleID: styleID, linkID: linkID)
+                index += 1
+            }
+        }
+        clearWrapPadding(ifReaching: end)
+    }
+
     /// Adds `scalar` to the characters of the cell at `column`; dropped when the cluster is full.
     mutating func join(_ scalar: Unicode.Scalar, at column: Int) {
         let cell = cells[column]
@@ -95,7 +118,7 @@ extension TerminalRow {
     /// Sets both halves of a wide pair that the columns `first ..< end` cut (one half inside, one outside) to
     /// `blank`. An empty range (`first == end`) cuts a pair whose tail is at `first`. Plain bounds instead of a
     /// `Range`, whose generic members are unspecialised calls on the print path in debug builds.
-    private mutating func blankCutPairs(first: Int, end: Int, blank: TerminalCell) {
+    mutating func blankCutPairs(first: Int, end: Int, blank: TerminalCell) {
         // `if case` instead of `==`: the Equatable witness is a dynamic call per character in debug builds.
         if first > 0, first < cells.count, case .wideTail = cells[first].width {
             cells[first - 1] = blank
@@ -110,7 +133,7 @@ extension TerminalRow {
 
     /// Clears the wrap-padding mark when an edit reaches the last column (`end` is one past the last column edited):
     /// the last cell is no longer the blank the wrap left.
-    private mutating func clearWrapPadding(ifReaching end: Int) {
+    mutating func clearWrapPadding(ifReaching end: Int) {
         if end >= cells.count {
             hasWrapPadding = false
         }

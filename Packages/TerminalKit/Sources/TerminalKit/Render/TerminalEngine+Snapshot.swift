@@ -6,7 +6,7 @@ import TerminalCore
 extension TerminalEngine {
     /// A copy of the screen as it is now.
     func snapshot() -> TerminalScreen {
-        state.withLock { $0.emulator.screen }
+        withState { $0.emulator.screen }
     }
 
     /// A reader over a copy of the screen as it is now.
@@ -16,12 +16,12 @@ extension TerminalEngine {
 
     /// The screen's line numbers now.
     func lineNumbers() -> TerminalLineNumbers {
-        state.withLock { TerminalLineNumbers(screen: $0.emulator.screen) }
+        withState { TerminalLineNumbers(screen: $0.emulator.screen) }
     }
 
     /// `takeFrame()` and the line numbers of the same state, under one lock.
     func takeFrameAndLines() -> (frame: TerminalFrame, lines: TerminalLineNumbers) {
-        state.withLock { state in
+        withState { state in
             let frame = state.takeFrame()
             return (frame, TerminalLineNumbers(screen: state.emulator.screen))
         }

@@ -8,7 +8,7 @@ extension TerminalGridRenderer {
     func drawSelection(
         _ state: TerminalSelectionDrawState, rows: [TerminalRenderRow], visible: Range<Int>, in context: CGContext
     ) {
-        context.setFillColor(colors.selection.cgColor)
+        context.setFillColor(cgColor(colors.selection))
         for index in visible where rows.indices.contains(index) {
             let renderRow = rows[index]
             guard let range = Self.selectedColumns(of: renderRow, in: state) else {

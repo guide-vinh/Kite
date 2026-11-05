@@ -17,7 +17,7 @@ extension TerminalScreen {
         lastActionWasPrint = true
     }
 
-    private mutating func printScalar(_ scalar: Unicode.Scalar) {
+    mutating func printScalar(_ scalar: Unicode.Scalar) {
         if !joinsNextScalar, UnicodeWidth.isPrintableASCII(scalar.value) {
             // Fast path: printable ASCII is one column wide and never a joiner.
             printGraphic(scalar, width: UnicodeWidth.narrow)
@@ -127,7 +127,7 @@ extension TerminalScreen {
 
     /// Moves the cursor right past a character of `width`; at the end of the row it stays on the last column and,
     /// with DECAWM on, sets the pending-wrap flag.
-    private mutating func advance(by width: Int) {
+    mutating func advance(by width: Int) {
         let next = cursor.column + width
         if next < columns {
             cursor.column = next
@@ -139,7 +139,7 @@ extension TerminalScreen {
 
     /// Autowrap: marks the row soft-wrapped (with wrap padding when `leavingPadding`), then CR + index (scrolling at
     /// the bottom margin).
-    private mutating func wrapToNextRow(leavingPadding: Bool = false) {
+    mutating func wrapToNextRow(leavingPadding: Bool = false) {
         grid[cursor.row].isSoftWrapped = true
         grid[cursor.row].hasWrapPadding = leavingPadding
         markDirty(cursor.row)

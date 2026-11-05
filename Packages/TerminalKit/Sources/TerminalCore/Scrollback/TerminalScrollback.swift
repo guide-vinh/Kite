@@ -38,6 +38,14 @@ struct TerminalScrollback: Sendable {
         guard lineCap > 0 else {
             return
         }
+        if count == lineCap, count == storage.count {
+            // Full: the new line takes the oldest line's slot directly (one write instead of an empty line first).
+            byteCount += line.byteEstimate - storage[start].byteEstimate
+            storage[start] = line
+            start = (start + 1) % storage.count
+            dropOverByteCap()
+            return
+        }
         if count == lineCap {
             removeOldest()
         }
@@ -47,6 +55,10 @@ struct TerminalScrollback: Sendable {
         storage[(start + count) % storage.count] = line
         count += 1
         byteCount += line.byteEstimate
+        dropOverByteCap()
+    }
+
+    private mutating func dropOverByteCap() {
         while byteCount > byteCap, count > 0 {
             removeOldest()
         }

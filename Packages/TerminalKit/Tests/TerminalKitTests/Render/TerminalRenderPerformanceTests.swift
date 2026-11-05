@@ -6,8 +6,10 @@ import Testing
 /// Opt-in frame times of the own renderer (ADR 0031 D10; `make perf-terminal-render`, `KITE_PERF_TESTS=1`): a
 /// 200 × 60 grid at 2× into an offscreen bitmap, mixed styled content from a seed, through the same view and renderer
 /// code the app runs. (1) full redraw: invalidate everything, draw; (2) scrolling: feed one new line at the bottom,
-/// take the frame, draw what it invalidates. 3 runs × 120 frames each; no target yet, so the numbers are printed
-/// (`KITE-RENDER-PERF` lines) and only checked to be finite and positive.
+/// take the frame, then the view's own `draw(_:)` for what it invalidated, as AppKit calls it (round B2; the earlier
+/// method, the renderer drawing the invalidated rects straight from the rows, is kept as `scroll-old-method`).
+/// 3 runs × 120 frames each; no target yet, so the numbers are printed (`KITE-RENDER-PERF` lines) and only checked
+/// to be finite and positive.
 @MainActor
 struct TerminalRenderPerformanceTests {
     nonisolated static let isEnabled = ProcessInfo.processInfo.environment["KITE_PERF_TESTS"] != nil
@@ -58,17 +60,94 @@ struct TerminalRenderPerformanceTests {
         }
     }
 
+    /// M5: one line fed at the bottom, the frame the engine reports for it, then exactly the drawing the view does
+    /// for it: its `draw(_:)` for the rects it invalidated, into the bitmap as the current graphics context.
     @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
     func scrollingOneLinePerFrame() throws {
         var (view, engine, content) = try Self.makeView()
         let canvas = try OffscreenCanvas(size: view.bounds.size, scale: Self.scale)
-        Self.drawInvalidated(view, into: canvas)
+        Self.present(view, rect: view.bounds, into: canvas)
         try Self.measure("scroll") {
+            engine.feed(Array(("\r\n" + content.nextLine()).utf8))
+            view.renderNextFrame()
+            Self.present(view, rect: view.lastInvalidatedRects.reduce(CGRect.null) { $0.union($1) }, into: canvas)
+        }
+    }
+
+    /// M5 as measured in rounds A and B1, kept so the change of method is visible: the renderer draws each
+    /// invalidated rect straight from the view's rows.
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
+    func scrollingOneLinePerFrameOldMethod() throws {
+        var (view, engine, content) = try Self.makeView()
+        let canvas = try OffscreenCanvas(size: view.bounds.size, scale: Self.scale)
+        Self.drawInvalidated(view, into: canvas)
+        try Self.measure("scroll-old-method") {
             engine.feed(Array(("\r\n" + content.nextLine()).utf8))
             view.renderNextFrame()
             Self.drawInvalidated(view, into: canvas)
         }
-        #expect(view.lastInvalidatedRects == [view.bounds], "each scroll redraws the whole view in T8")
+    }
+
+    /// M5-real (round B5): the same one-line scroll through AppKit's real display cycle on a window that is never
+    /// shown: the frame is taken, the window displays what is invalid, Core Animation commits.
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
+    func scrollingOneLinePerFrameRealCycle() throws {
+        var (host, content) = try Self.makeRealCycleHost()
+        defer { host.close() }
+        try Self.measure("scroll-real") {
+            host.feed("\r\n" + content.nextLine())
+            host.displayCycle()
+        }
+    }
+
+    /// M4-real (round B5): every row invalidated, then the real display cycle.
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
+    func fullScreenRedrawRealCycle() throws {
+        let (host, _) = try Self.makeRealCycleHost()
+        defer { host.close() }
+        try Self.measure("full-redraw-real") {
+            host.view.invalidate([host.view.bounds])
+            host.displayCycle()
+        }
+    }
+
+    /// M4-real with pixels that change every frame (the theme alternates between dark and light): AppKit skips
+    /// replaying a display list equal to the last one, so `full-redraw-real` of unchanged rows under-states a real
+    /// full redraw on the `draw(_:)` path.
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"))
+    func fullScreenRedrawRealCycleChangingPixels() throws {
+        let (host, _) = try Self.makeRealCycleHost()
+        defer { host.close() }
+        let themes = try KiteSkyTheme.Variant.allCases.map(KiteSkyTheme.theme)
+        var frame = 0
+        try Self.measure("full-redraw-real-changing") {
+            frame += 1
+            host.view.apply(theme: themes[frame % themes.count])
+            host.displayCycle()
+        }
+    }
+
+    /// A 200 × 60 view at 2× in a window that is never shown, its screen full of generated lines, displayed once.
+    private static func makeRealCycleHost() throws -> (RealCycleHost, RenderPerfContent) {
+        let host = try RealCycleHost(columns: columns, rows: rows, scale: scale, variant: .dark)
+        var content = RenderPerfContent(seed: seed, columns: columns)
+        host.feed((0 ..< rows).map { _ in content.nextLine() }.joined(separator: "\r\n"))
+        host.displayCycle()
+        return (host, content)
+    }
+
+    /// The view's `draw(_:)` for `rect` into `canvas`, with the canvas as the current graphics context.
+    private static func present(_ view: TerminalGridView, rect: CGRect, into canvas: OffscreenCanvas) {
+        guard !rect.isNull, !rect.isEmpty else {
+            return
+        }
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: canvas.context, flipped: true)
+        canvas.context.saveGState()
+        canvas.context.clip(to: rect)
+        view.draw(rect)
+        canvas.context.restoreGState()
     }
 
     /// Runs `frame` `framesPerRun` times per run; prints each run's median and max and the summary over runs.

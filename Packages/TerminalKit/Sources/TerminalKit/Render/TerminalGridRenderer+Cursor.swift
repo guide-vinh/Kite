@@ -16,7 +16,7 @@ extension TerminalGridRenderer {
         let column = min(max(cursor.position.column, 0), renderRow.row.columns - 1)
         let span = Self.span(of: renderRow.row.cells[column])
         let rect = cellRect(row: cursor.position.row, column: column, span: span)
-        context.setFillColor(colors.cursor.cgColor)
+        context.setFillColor(cgColor(colors.cursor))
         if cursor.isHollow {
             // Four pixel-aligned edges as rects (no anti-aliased stroke).
             let line = metrics.lineThickness

@@ -13,15 +13,16 @@ extension TerminalGridRenderer {
             guard let color = runColor, end > runStart else {
                 return
             }
-            context.setFillColor(color.cgColor)
+            context.setFillColor(cgColor(color))
             context.fill(cellRect(row: renderRow.index, column: runStart, span: end - runStart))
         }
+        var memo = TerminalStyleMemo()
         for column in cells.indices {
             let cell = cells[column]
             if case .wideTail = cell.width, column > 0 {
                 continue // painted with its head
             }
-            let background = cellColors(renderRow.style(of: cell)).background
+            let background = resolve(cell, of: renderRow, memo: &memo).colors.background
             let color: TerminalRGB? = background == defaultBackground ? nil : background
             if color != runColor {
                 flush(upTo: column)
@@ -45,7 +46,7 @@ extension TerminalGridRenderer {
         let painter = TerminalBoxPainter(metrics: metrics)
         for box in boxes {
             let cell = cellRect(row: renderRow.index, column: box.column, span: box.span)
-            painter.draw(box.shape, in: cell, color: box.color, context: context)
+            painter.draw(box.shape, in: cell, color: box.color, colors: colorCache, context: context)
         }
     }
 
@@ -61,19 +62,24 @@ extension TerminalGridRenderer {
         context.textMatrix = .identity
         var batch = TerminalGlyphBatch()
         var boxes: [TerminalBoxCell] = []
+        var memo = TerminalStyleMemo()
         let row = renderRow.row
         for column in columns where column < row.columns {
             let cell = row.cells[column]
-            let style = renderRow.style(of: cell)
-            guard cell.width != .wideTail, !style.attributes.contains(.hidden) else {
+            // Tails are drawn with their head; a blank draws nothing in any style.
+            guard cell.width != .wideTail, cell.scalar != TerminalCell.blankScalar else {
                 continue
             }
-            let color = override ?? cellColors(style).foreground
+            let (style, colors) = resolve(cell, of: renderRow, memo: &memo)
+            guard !style.attributes.contains(.hidden) else {
+                continue
+            }
+            let color = override ?? colors.foreground
             let face = glyphs.fonts.face(for: style.attributes)
             let span = Self.span(of: cell)
             let originX = CGFloat(column) * metrics.cellWidth
             guard let scalar = cell.scalar else {
-                batch.flush(in: context)
+                batch.flush(in: context, colors: colorCache)
                 let width = CGFloat(span) * metrics.cellWidth
                 drawCluster(row.text(of: cell), face: face, originX: originX, width: width, color: color, context)
                 continue
@@ -82,10 +88,10 @@ extension TerminalGridRenderer {
                 boxes.append(TerminalBoxCell(column: column, span: span, shape: shape, color: color))
             } else if scalar != TerminalCell.blankScalar, let glyph = glyphs.glyph(for: scalar, face: face) {
                 let x = span > 1 ? originX + (CGFloat(span) * metrics.cellWidth - glyph.advance) / 2 : originX
-                batch.add(glyph, at: CGPoint(x: x, y: 0), color: color, in: context)
+                batch.add(glyph, at: CGPoint(x: x, y: 0), color: color, in: context, colors: colorCache)
             }
         }
-        batch.flush(in: context)
+        batch.flush(in: context, colors: colorCache)
         return boxes
     }
 
@@ -97,7 +103,7 @@ extension TerminalGridRenderer {
         let line = glyphs.line(for: text, face: face)
         let lineWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
         let x = width > metrics.cellWidth ? originX + (width - lineWidth) / 2 : originX
-        context.setFillColor(color.cgColor)
+        context.setFillColor(cgColor(color))
         context.textPosition = CGPoint(x: x, y: 0)
         CTLineDraw(line, context)
         // `CTFontDrawGlyphs` positions are in text space: put the text origin back for the glyphs that follow.

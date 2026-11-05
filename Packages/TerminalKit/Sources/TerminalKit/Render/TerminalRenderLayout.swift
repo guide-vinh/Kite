@@ -39,4 +39,11 @@ enum TerminalRenderLayout {
     static let dashedUnderlineGapFraction: CGFloat = 0.3
     /// Rows above and below a dirty row that are redrawn with it (overflowing diacritics, ADR 0031 D6).
     static let neighbourRows = 1
+    /// Columns left and right of the cursor's cells that the blinking cursor's overlay also covers (glyphs that
+    /// overflow their cell, brief T17 round B4).
+    static let cursorOverlayMarginColumns = 1
+    /// Pixel layout of the view's backing store when the context it is copied into does not say (32-bit BGRA,
+    /// premultiplied alpha: the usual layer backing layout).
+    static let backingBitmapInfo: UInt32 =
+        CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
 }
