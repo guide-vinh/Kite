@@ -1,6 +1,6 @@
 import Foundation
 
-/// ESC dispatch (TE-SEQ-02, -03, -04, -06, -07): IND, NEL, RI, HTS, DECSC, DECRC, RIS, DECALN and the G0/G1
+/// ESC dispatch (TE-SEQ-02 … -07): IND, NEL, RI, HTS, DECSC, DECRC, RIS, DECKPAM/DECKPNM, DECALN and the G0/G1
 /// designations. Anything else counts as unhandled.
 extension TerminalScreen {
     mutating func dispatchESC(_ sequence: EscSequence) {
@@ -43,6 +43,8 @@ extension TerminalScreen {
             restoreCursor()
         case ScreenByte.ris:
             fullReset()
+        case ScreenByte.deckpam, ScreenByte.deckpnm:
+            modes.applicationKeypad = final == ScreenByte.deckpam
         default:
             return false
         }

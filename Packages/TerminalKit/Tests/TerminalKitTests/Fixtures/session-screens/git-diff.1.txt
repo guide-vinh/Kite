@@ -1,0 +1,94 @@
+size 80x24 cursor 24,1 visible screen=normal scrollback=23 region=1-24 modes=DECAWM,DECTCEM charset=B,B,G0
+~|diff --git a/file1.txt b/file1.txt|
+~|index c99d6eb..ac78b77 100644|
+~|--- a/file1.txt|
+~|+++ b/file1.txt|
+~|@@ -1,30 +1,30 @@|
+~|-file 1 line 1 first revision|
+~|-file 1 line 2 first revision|
+~|-file 1 line 3 first revision|
+~|-file 1 line 4 first revision|
+~|-file 1 line 5 first revision|
+~|-file 1 line 6 first revision|
+~|-file 1 line 7 first revision|
+~|-file 1 line 8 first revision|
+~|-file 1 line 9 first revision|
+~|-file 1 line 10 first revision|
+~|-file 1 line 11 first revision|
+~|-file 1 line 12 first revision|
+~|-file 1 line 13 first revision|
+~|-file 1 line 14 first revision|
+~|-file 1 line 15 first revision|
+~|-file 1 line 16 first revision|
+~|-file 1 line 17 first revision|
+~|-file 1 line 18 first revision|
+|-file 1 line 19 first revision                                                  |
+|-file 1 line 20 first revision                                                  |
+|-file 1 line 21 first revision                                                  |
+|-file 1 line 22 first revision                                                  |
+|-file 1 line 23 first revision                                                  |
+|-file 1 line 24 first revision                                                  |
+|-file 1 line 25 first revision                                                  |
+|-file 1 line 26 first revision                                                  |
+|-file 1 line 27 first revision                                                  |
+|-file 1 line 28 first revision                                                  |
+|-file 1 line 29 first revision                                                  |
+|-file 1 line 30 first revision                                                  |
+|+file 1 line 1 changed revision                                                 |
+|+file 1 line 2 changed revision                                                 |
+|+file 1 line 3 changed revision                                                 |
+|+file 1 line 4 changed revision                                                 |
+|+file 1 line 5 changed revision                                                 |
+|+file 1 line 6 changed revision                                                 |
+|+file 1 line 7 changed revision                                                 |
+|+file 1 line 8 changed revision                                                 |
+|+file 1 line 9 changed revision                                                 |
+|+file 1 line 10 changed revision                                                |
+|+file 1 line 11 changed revision                                                |
+|                                                                                |
+styles ~1: c1-34 bold
+styles ~2: c1-29 bold
+styles ~3: c1-15 bold
+styles ~4: c1-15 bold
+styles ~5: c1-17 fg=idx(6)
+styles ~6: c1-29 fg=idx(1)
+styles ~7: c1-29 fg=idx(1)
+styles ~8: c1-29 fg=idx(1)
+styles ~9: c1-29 fg=idx(1)
+styles ~10: c1-29 fg=idx(1)
+styles ~11: c1-29 fg=idx(1)
+styles ~12: c1-29 fg=idx(1)
+styles ~13: c1-29 fg=idx(1)
+styles ~14: c1-29 fg=idx(1)
+styles ~15: c1-30 fg=idx(1)
+styles ~16: c1-30 fg=idx(1)
+styles ~17: c1-30 fg=idx(1)
+styles ~18: c1-30 fg=idx(1)
+styles ~19: c1-30 fg=idx(1)
+styles ~20: c1-30 fg=idx(1)
+styles ~21: c1-30 fg=idx(1)
+styles ~22: c1-30 fg=idx(1)
+styles ~23: c1-30 fg=idx(1)
+styles r1: c1-30 fg=idx(1)
+styles r2: c1-30 fg=idx(1)
+styles r3: c1-30 fg=idx(1)
+styles r4: c1-30 fg=idx(1)
+styles r5: c1-30 fg=idx(1)
+styles r6: c1-30 fg=idx(1)
+styles r7: c1-30 fg=idx(1)
+styles r8: c1-30 fg=idx(1)
+styles r9: c1-30 fg=idx(1)
+styles r10: c1-30 fg=idx(1)
+styles r11: c1-30 fg=idx(1)
+styles r12: c1-30 fg=idx(1)
+styles r13: c1-31 fg=idx(2)
+styles r14: c1-31 fg=idx(2)
+styles r15: c1-31 fg=idx(2)
+styles r16: c1-31 fg=idx(2)
+styles r17: c1-31 fg=idx(2)
+styles r18: c1-31 fg=idx(2)
+styles r19: c1-31 fg=idx(2)
+styles r20: c1-31 fg=idx(2)
+styles r21: c1-31 fg=idx(2)
+styles r22: c1-32 fg=idx(2)
+styles r23: c1-32 fg=idx(2)

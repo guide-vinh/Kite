@@ -1,29 +1,28 @@
 import Foundation
 
-/// CSI dispatch (TE-SEQ-03, -04, -08, -10 … -14). Anything not implemented here counts as unhandled.
+/// CSI dispatch (TE-SEQ-03, -04, -08, -10 … -14, -20 … -27). Sequences with intermediates, with the `>` `<` `=`
+/// markers and the reports are in `TerminalScreen+CSIReports`. Anything not recognised counts as unhandled.
 extension TerminalScreen {
     mutating func dispatchCSI(_ sequence: CSISequence) {
-        if sequence.privateMarker == nil, sequence.final == ScreenByte.decstrFinal,
-           sequence.intermediates == [ScreenByte.decstrIntermediate]
-        {
-            softReset()
-            return
+        let outcome: SequenceOutcome = if !sequence.intermediates.isEmpty {
+            applyIntermediateCSI(sequence)
+        } else {
+            switch sequence.privateMarker {
+            case nil: applyPlainCSI(sequence)
+            case ScreenByte.decPrivateMarker: applyDECPrivateCSI(sequence)
+            default: applyMarkedCSI(sequence)
+            }
         }
-        guard sequence.intermediates.isEmpty else {
-            unhandledSequenceCount += 1
-            return
+        record(outcome)
+    }
+
+    /// CSI without a marker or intermediates: reports and ignored XTWINOPS first, then the screen operations.
+    private mutating func applyPlainCSI(_ sequence: CSISequence) -> SequenceOutcome {
+        if let outcome = applyReportCSI(sequence) {
+            return outcome
         }
-        let handled = switch sequence.privateMarker {
-        case nil:
-            applyCursorCSI(sequence) ?? applyEditCSI(sequence) ?? applyStateCSI(sequence) ?? false
-        case ScreenByte.decPrivateMarker:
-            applyDECPrivateCSI(sequence)
-        default:
-            false
-        }
-        if !handled {
-            unhandledSequenceCount += 1
-        }
+        let handled = applyCursorCSI(sequence) ?? applyEditCSI(sequence) ?? applyStateCSI(sequence) ?? false
+        return SequenceOutcome(handled: handled)
     }
 
     /// Cursor movement and CHT/CBT; `nil` when the final byte is none of them. CUP, HVP, VPA and VPR address rows
@@ -92,14 +91,17 @@ extension TerminalScreen {
         return true
     }
 
-    /// `CSI ? … h/l` (DECSET/DECRST) and `CSI ? J/K` (DECSED/DECSEL, treated as ED/EL: no protected cells).
-    private mutating func applyDECPrivateCSI(_ sequence: CSISequence) -> Bool {
+    /// `CSI ? … h/l` (DECSET/DECRST), `CSI ? J/K` (DECSED/DECSEL, treated as ED/EL: no protected cells), `CSI ? 6 n`
+    /// (DECXCPR), and the ignored `CSI ? Ps m` (XTQMODKEYS) and `CSI ? u` (kitty keyboard query, Q4).
+    private mutating func applyDECPrivateCSI(_ sequence: CSISequence) -> SequenceOutcome {
         switch sequence.final {
-        case ScreenByte.ed: eraseInDisplay(sequence.selector)
-        case ScreenByte.el: eraseInLine(sequence.selector)
+        case ScreenByte.ed: SequenceOutcome(handled: eraseInDisplay(sequence.selector))
+        case ScreenByte.el: SequenceOutcome(handled: eraseInLine(sequence.selector))
         case ScreenByte.setMode: setDECModes(sequence, to: true)
         case ScreenByte.resetMode: setDECModes(sequence, to: false)
-        default: false
+        case ScreenByte.dsr: reportDECStatus(sequence)
+        case ScreenByte.sgr, ScreenByte.kittyKeyboardFinal: .ignored
+        default: .unhandled
         }
     }
 

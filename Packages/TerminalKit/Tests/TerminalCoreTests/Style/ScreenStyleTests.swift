@@ -46,7 +46,9 @@ struct ScreenStyleTests {
         emulator.feed(Input.csi("m") + Input.csi("1;;3m") + Input.csi("38;5m") + Input.csi("99m") + Input.csi("4:7m"))
         #expect(emulator.screen.unhandledSequenceCount == 0)
         emulator.feed(Input.csi(">4;2m") + Input.csi("?1m") + Input.csi("1$m"))
-        #expect(emulator.screen.unhandledSequenceCount == 3)
+        // `CSI > 4;2 m` (XTMODKEYS) and `CSI ? 1 m` (XTQMODKEYS) are recognised and ignored (brief T7).
+        #expect(emulator.screen.unhandledSequenceCount == 1)
+        #expect(emulator.screen.ignoredSequenceCount == 2)
         // Only `1;;3m` left a mark: bold, then reset by the empty parameter, then italic.
         #expect(emulator.screen.currentStyle == TerminalStyle(attributes: .italic))
     }
