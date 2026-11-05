@@ -6,18 +6,23 @@ import Testing
 /// one traffic-light row below the window's top edge (no empty band, no header row; the strip's bottom hairline is
 /// drawn inside the row), the empty space right of the tabs is the window-drag view (AppKit runs the title-bar drag
 /// and double-click there) while a tab keeps its clicks, the traffic lights stay left of the strip, and without tabs
-/// the row is a plain drag row.
+/// the row is a plain drag row. Floating Glass (brief 27 round 2): the main column is a floating panel, so "the
+/// window's top" is the panel's top, `Layout.shellMainPanelInsets.top` below it (and its right edge as far in).
 @MainActor
 struct EditorTopRowTests {
+    private static let panelTop = Layout.shellMainPanelInsets.top
+    private static let panelRight = Layout.shellMainPanelInsets.right
+
     @Test func editorTextStartsOneTitlebarRowBelowTheWindowTop() async throws {
         let harness = try await TopRowHarness.make(opensFile: true)
         let geometry = try #require(TitlebarGeometry(window: harness.window))
         #expect(harness.workspace.editorTabs.activeEditor?.document?.headerNotice == nil) // No notice banner.
         // Exact: the strip is `rowHeight` tall with its hairline inside, and nothing sits between it and the editor.
-        #expect(EditorTopProbe.textAreaTop(in: harness.window) == geometry.rowHeight)
+        #expect(EditorTopProbe.textAreaTop(in: harness.window) == Self.panelTop + geometry.rowHeight)
         let firstLine = try #require(EditorTopProbe.firstLineTop(in: harness.window))
-        #expect(firstLine > geometry.rowHeight)
-        #expect(firstLine < geometry.rowHeight + Layout.barMinHeight) // Only the text container inset above it.
+        #expect(firstLine > Self.panelTop + geometry.rowHeight)
+        // Only the text container inset above it.
+        #expect(firstLine < Self.panelTop + geometry.rowHeight + Layout.barMinHeight)
         await harness.close()
     }
 
@@ -28,7 +33,7 @@ struct EditorTopRowTests {
         let editor = try harness.editorFrame()
         let drag = try #require(harness.dragViews().first)
         #expect(harness.dragViews().count == 1)
-        #expect(drag.frame.maxY == window.frame.height)
+        #expect(drag.frame.maxY == window.frame.height - Self.panelTop)
         #expect(drag.frame.height == geometry.rowHeight)
         // Right of the tab (at least its minimum width), left of the Info button, and not empty.
         #expect(drag.frame.minX >= editor.minX + Layout.editorTabMinWidth)
@@ -81,9 +86,9 @@ struct EditorTopRowTests {
         #expect(harness.workspace.editorTabs.tabs.isEmpty)
         #expect(EditorTopProbe.textView(in: window) == nil)
         let drag = try #require(harness.dragViews().first)
-        #expect(drag.frame.maxY == window.frame.height)
+        #expect(drag.frame.maxY == window.frame.height - Self.panelTop)
         #expect(drag.frame.height == geometry.rowHeight)
-        #expect(drag.frame.maxX == window.frame.width) // The whole main column's row.
+        #expect(drag.frame.maxX == window.frame.width - Self.panelRight) // The whole main panel's row.
         let zoomButton = try #require(window.standardWindowButton(.zoomButton))
         #expect(zoomButton.convert(zoomButton.bounds, to: nil).maxX < drag.frame.minX)
         // The project summary's background reaches up into the row, but the row is on top: the drag view is hit.

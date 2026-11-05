@@ -1,7 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// The workspace of an open project: sidebar | main area over bottom panel. The main column starts at the window's
+/// The workspace of an open project, a Floating Glass shell: the project rail column (when the window has one,
+/// `ProjectRailSidebar`, outside the split view so it never hides with the sidebar), then sidebar | main area over
+/// bottom panel, the last two as floating panels (`MainBottomSplitView`). The main column starts at the window's
 /// top edge with its top row, as high as the traffic-light row and level with the sidebar's title row: the editor tab
 /// strip while tabs are open (its empty space drags the window), otherwise an empty window-drag strip. The error banner
 /// and the main area (`WorkspaceMainView`) follow directly under it; the main area gets only the height left and clips
@@ -15,17 +17,28 @@ struct WorkspaceView<Banner: View>: View {
     @ViewBuilder let banner: Banner
     /// Read here and passed on: the main pane is hosted in its own `NSHostingView`, outside this environment.
     @Environment(\.titlebarGeometry) private var titlebarGeometry
-    /// The project rail, drawn on the sidebar column's leading side when the window has one (`ProjectRailSidebar`).
-    @Environment(\.projectRail) private var projectRail
 
     var body: some View {
-        WorkspaceSplitView(
-            layout: viewModel.layout,
-            sidebarLeadingWidth: projectRail == nil ? 0 : Layout.projectRailColumnWidth
-        ) {
-            ProjectRailSidebar(workspace: viewModel) {
-                SidebarView(viewModel: viewModel)
-            }
+        ProjectRailSidebar(workspace: viewModel) {
+            splitView
+        }
+        .focusedSceneValue(\.terminalTabs, viewModel.terminal)
+        .task {
+            await viewModel.start()
+        }
+        .onDisappear {
+            viewModel.saveLayout()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            viewModel.applicationDidBecomeActive()
+        }
+        // Teardown (terminal sessions, layout) runs when the window closes or the app quits: `ProjectWindowView`
+        // through `WorkspaceRegistry`.
+    }
+
+    private var splitView: some View {
+        WorkspaceSplitView(layout: viewModel.layout) {
+            SidebarView(viewModel: viewModel)
         } main: {
             VStack(spacing: 0) {
                 topRow
@@ -45,18 +58,6 @@ struct WorkspaceView<Banner: View>: View {
         } bottom: {
             TerminalPanelView(viewModel: viewModel.terminal, branch: viewModel.branchAccessory)
         }
-        .focusedSceneValue(\.terminalTabs, viewModel.terminal)
-        .task {
-            await viewModel.start()
-        }
-        .onDisappear {
-            viewModel.saveLayout()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            viewModel.applicationDidBecomeActive()
-        }
-        // Teardown (terminal sessions, layout) runs when the window closes or the app quits: `ProjectWindowView`
-        // through `WorkspaceRegistry`.
     }
 
     @ViewBuilder private var topRow: some View {

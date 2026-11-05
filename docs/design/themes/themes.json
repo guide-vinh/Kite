@@ -84,6 +84,8 @@
    "RailAvatarViolet": "#6B4FBB",
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
+   "ShellBackground": "#EEF1F5",
+   "PanelShadow": "#000000@0.12",
    "_sidebarEffective": "#EEF1F5"
   },
   "lightPairs": [
@@ -848,6 +850,90 @@
     "White initials on RailAvatarGraphite",
     4.5,
     6.39
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    4.5,
+    13.8
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    4.5,
+    5.68
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    4.5,
+    5.33
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    4.02
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    4.5,
+    13.96
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    4.5,
+    5.75
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    4.5,
+    5.39
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    4.07
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    4.5,
+    11.84
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    4.5,
+    4.87
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    4.5,
+    4.57
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    3.45
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.11
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.06
    ]
   ],
   "lightMin": {
@@ -985,6 +1071,8 @@
    "RailAvatarViolet": "#6B4FBB",
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
+   "ShellBackground": "#20252B",
+   "PanelShadow": "#000000@0.45",
    "_sidebarEffective": "#20252B"
   },
   "darkPairs": [
@@ -1749,6 +1837,90 @@
     "White initials on RailAvatarGraphite",
     4.5,
     6.39
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    4.5,
+    13.18
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    4.5,
+    7.11
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    4.5,
+    7.22
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    5.88
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    4.5,
+    10.69
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    4.5,
+    5.77
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    4.5,
+    5.86
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    4.77
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    4.5,
+    13.64
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    4.5,
+    7.36
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    4.5,
+    7.47
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    6.09
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.05
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.14
    ]
   ],
   "darkMin": {
@@ -1891,6 +2063,8 @@
    "RailAvatarViolet": "#6B4FBB",
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
+   "ShellBackground": "#F0EFF2",
+   "PanelShadow": "#000000@0.12",
    "_sidebarEffective": "#F0EFF2"
   },
   "lightPairs": [
@@ -2655,6 +2829,90 @@
     "White initials on RailAvatarGraphite",
     4.5,
     6.39
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    4.5,
+    14.69
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    4.5,
+    5.89
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    4.5,
+    5.4
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    4.08
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    4.5,
+    14.92
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    4.5,
+    5.98
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    4.5,
+    5.48
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    4.14
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    4.5,
+    12.67
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    4.5,
+    5.08
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    4.5,
+    4.66
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    3.52
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.15
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.07
    ]
   ],
   "lightMin": {
@@ -2699,7 +2957,7 @@
     2.65
    ],
    "separation": [
-    "Terminal vs content",
+    "Panel (terminal) vs shell (flat)",
     1.07
    ],
    "avatar": [
@@ -2792,6 +3050,8 @@
    "RailAvatarViolet": "#6B4FBB",
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
+   "ShellBackground": "#252526",
+   "PanelShadow": "#000000@0.45",
    "_sidebarEffective": "#252526"
   },
   "darkPairs": [
@@ -3556,6 +3816,90 @@
     "White initials on RailAvatarGraphite",
     4.5,
     6.39
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    4.5,
+    13.11
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    4.5,
+    6.55
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    4.5,
+    5.98
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    4.97
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    4.5,
+    10.63
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    4.5,
+    5.31
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    4.5,
+    4.85
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    4.03
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    4.5,
+    13.59
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    4.5,
+    6.79
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    4.5,
+    6.2
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    5.15
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.09
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.18
    ]
   ],
   "darkMin": {
@@ -3698,6 +4042,8 @@
    "RailAvatarViolet": "#6B4FBB",
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
+   "ShellBackground": "#F1EDEA",
+   "PanelShadow": "#000000@0.12",
    "_sidebarEffective": "#F1EDEA"
   },
   "lightPairs": [
@@ -4462,6 +4808,90 @@
     "White initials on RailAvatarGraphite",
     4.5,
     6.39
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    4.5,
+    13.06
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    4.5,
+    6.02
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    4.5,
+    5.44
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    3.65
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    4.5,
+    13.26
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    4.5,
+    6.12
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    4.5,
+    5.53
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    3.7
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    4.5,
+    11.23
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    4.5,
+    5.18
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    4.5,
+    4.68
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    3.14
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.1
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.05
    ]
   ],
   "lightMin": {
@@ -4599,6 +5029,8 @@
    "RailAvatarViolet": "#6B4FBB",
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
+   "ShellBackground": "#252322",
+   "PanelShadow": "#000000@0.45",
    "_sidebarEffective": "#252322"
   },
   "darkPairs": [
@@ -5363,6 +5795,90 @@
     "White initials on RailAvatarGraphite",
     4.5,
     6.39
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    4.5,
+    12.68
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    4.5,
+    7.19
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    4.5,
+    6.22
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    5.98
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    4.5,
+    10.3
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    4.5,
+    5.84
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    4.5,
+    5.05
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    4.86
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    4.5,
+    13.0
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    4.5,
+    7.38
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    4.5,
+    6.38
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    6.13
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.12
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.17
    ]
   ],
   "darkMin": {
@@ -5505,6 +6021,8 @@
    "RailAvatarViolet": "#6B4FBB",
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
+   "ShellBackground": "#EDF0EF",
+   "PanelShadow": "#000000@0.12",
    "_sidebarEffective": "#EDF0EF"
   },
   "lightPairs": [
@@ -6269,6 +6787,90 @@
     "White initials on RailAvatarGraphite",
     4.5,
     6.39
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    4.5,
+    13.4
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    4.5,
+    5.86
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    4.5,
+    5.38
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    3.78
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    4.5,
+    13.53
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    4.5,
+    5.92
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    4.5,
+    5.43
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    3.82
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    4.5,
+    11.56
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    4.5,
+    5.06
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    4.5,
+    4.64
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    3.26
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.12
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.07
    ]
   ],
   "lightMin": {
@@ -6406,6 +7008,8 @@
    "RailAvatarViolet": "#6B4FBB",
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
+   "ShellBackground": "#1F2423",
+   "PanelShadow": "#000000@0.45",
    "_sidebarEffective": "#1F2423"
   },
   "darkPairs": [
@@ -7170,6 +7774,90 @@
     "White initials on RailAvatarGraphite",
     4.5,
     6.39
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    4.5,
+    13.28
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    4.5,
+    7.81
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    4.5,
+    6.54
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    7.1
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    4.5,
+    10.79
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    4.5,
+    6.35
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    4.5,
+    5.32
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    5.77
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    4.5,
+    13.6
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    4.5,
+    8.0
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    4.5,
+    6.7
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    7.28
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.05
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.13
    ]
   ],
   "darkMin": {
@@ -7312,6 +8000,8 @@
    "RailAvatarViolet": "#6B4FBB",
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
+   "ShellBackground": "#F2EEF1",
+   "PanelShadow": "#000000@0.12",
    "_sidebarEffective": "#F2EEF1"
   },
   "lightPairs": [
@@ -8076,6 +8766,90 @@
     "White initials on RailAvatarGraphite",
     4.5,
     6.39
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    4.5,
+    14.15
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    4.5,
+    6.18
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    4.5,
+    5.37
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    3.98
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    4.5,
+    14.31
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    4.5,
+    6.25
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    4.5,
+    5.43
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    4.03
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    4.5,
+    12.12
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    4.5,
+    5.3
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    4.5,
+    4.6
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    3.41
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.12
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.06
    ]
   ],
   "lightMin": {
@@ -8213,6 +8987,8 @@
    "RailAvatarViolet": "#6B4FBB",
    "RailAvatarTeal": "#0F7280",
    "RailAvatarGraphite": "#5A5F6B",
+   "ShellBackground": "#242125",
+   "PanelShadow": "#000000@0.45",
    "_sidebarEffective": "#242125"
   },
   "darkPairs": [
@@ -8977,6 +9753,90 @@
     "White initials on RailAvatarGraphite",
     4.5,
     6.39
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    4.5,
+    13.28
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    4.5,
+    7.21
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    4.5,
+    6.25
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    6.11
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    4.5,
+    10.83
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    4.5,
+    5.88
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    4.5,
+    5.09
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    4.98
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    4.5,
+    13.61
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    4.5,
+    7.39
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    4.5,
+    6.4
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    6.26
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.11
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.15
    ]
   ],
   "darkMin": {
@@ -9119,6 +9979,8 @@
    "RailAvatarViolet": "#6144B1",
    "RailAvatarTeal": "#0D616D",
    "RailAvatarGraphite": "#535863",
+   "ShellBackground": "#F5F5F7",
+   "PanelShadow": "#000000@0.12",
    "_sidebarEffective": "#F5F5F7"
   },
   "lightPairs": [
@@ -9877,6 +10739,90 @@
     "White initials on RailAvatarGraphite",
     7.0,
     7.13
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    7.0,
+    19.29
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    7.0,
+    11.6
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    7.0,
+    8.98
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    6.95
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    7.0,
+    19.49
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    7.0,
+    11.73
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    7.0,
+    9.08
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    7.03
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    7.0,
+    16.57
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    7.0,
+    9.97
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    7.0,
+    7.72
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    5.98
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.09
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.09
    ]
   ],
   "lightMin": {
@@ -10014,6 +10960,8 @@
    "RailAvatarViolet": "#6144B1",
    "RailAvatarTeal": "#0D616D",
    "RailAvatarGraphite": "#535863",
+   "ShellBackground": "#1A1A1B",
+   "PanelShadow": "#000000@0.45",
    "_sidebarEffective": "#1A1A1B"
   },
   "darkPairs": [
@@ -10772,6 +11720,90 @@
     "White initials on RailAvatarGraphite",
     7.0,
     7.13
+   ],
+   [
+    "text",
+    "Label on shell (flat)",
+    7.0,
+    17.39
+   ],
+   [
+    "text",
+    "Secondary on shell (flat)",
+    7.0,
+    11.97
+   ],
+   [
+    "text",
+    "AccentText on shell (flat)",
+    7.0,
+    10.77
+   ],
+   [
+    "nontext",
+    "Accent on shell (flat)",
+    3,
+    7.54
+   ],
+   [
+    "text",
+    "Label on shell material over #FFFFFF",
+    7.0,
+    14.34
+   ],
+   [
+    "text",
+    "Secondary on shell material over #FFFFFF",
+    7.0,
+    9.87
+   ],
+   [
+    "text",
+    "AccentText on shell material over #FFFFFF",
+    7.0,
+    8.88
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #FFFFFF",
+    3,
+    6.22
+   ],
+   [
+    "text",
+    "Label on shell material over #000000",
+    7.0,
+    17.74
+   ],
+   [
+    "text",
+    "Secondary on shell material over #000000",
+    7.0,
+    12.21
+   ],
+   [
+    "text",
+    "AccentText on shell material over #000000",
+    7.0,
+    10.98
+   ],
+   [
+    "nontext",
+    "Accent on shell material over #000000",
+    3,
+    7.7
+   ],
+   [
+    "separation",
+    "Panel (content) vs shell (flat)",
+    0,
+    1.21
+   ],
+   [
+    "separation",
+    "Panel (terminal) vs shell (flat)",
+    0,
+    1.21
    ]
   ],
   "darkMin": {

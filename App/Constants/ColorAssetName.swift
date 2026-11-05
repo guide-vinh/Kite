@@ -67,6 +67,14 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     /// Bottom of the Welcome brand column gradient.
     case heroBottom = "HeroBottom"
 
+    // MARK: Floating Glass shell (brief 27 round 2; `docs/design/themes/shell.py`)
+
+    /// The shell's flat colour, drawn instead of the glass material under Reduce Transparency: the effective
+    /// (flattened) sidebar.
+    case shellBackground = "ShellBackground"
+    /// The floating panels' shadow colour (alpha in the token; non-text decoration).
+    case panelShadow = "PanelShadow"
+
     // MARK: Editor (ADR 0029; read by `EditorPaletteMapping`, decoupled from the terminal's ANSI slots)
 
     /// Editor syntax roles: each ≥ 4.5:1 (High Contrast 7:1) on the editor background, the current-line band and the

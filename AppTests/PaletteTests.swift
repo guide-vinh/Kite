@@ -81,10 +81,11 @@ struct PaletteTests {
     @Test func tokenCountsMatchTheThemeData() {
         // themes.json: 30 tokens (incl. six Syntax* and EditorSelection, ADR 0029) + 16 ANSI per theme; 18 `_shared`
         // tokens + ErrorBannerBorder (not themed data). Brief 28 adds 5 themed rail tokens and 7 themed avatar fills
-        // (themed since fix round 2: High Contrast has darker fills).
-        #expect(Self.themedTokens.count == 58)
+        // (themed since fix round 2: High Contrast has darker fills). Brief 27 round 2 adds ShellBackground and
+        // PanelShadow (`shell.py`).
+        #expect(Self.themedTokens.count == 60)
         #expect(Self.sharedTokens.count == 19)
-        #expect(ColorAssetName.allCases.count == 77)
+        #expect(ColorAssetName.allCases.count == 79)
         #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
     }
 

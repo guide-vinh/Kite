@@ -77,7 +77,8 @@ struct WorkspaceWindowLayoutTests {
         let mainFrame = frameInWindow(harness.main)
         #expect(mainFrame.minX >= sidebarFrame.maxX)
         #expect(window.contentLayoutRect.maxY < window.frame.height)
-        #expect(abs(mainFrame.maxY - window.frame.height) <= tolerance) // Option A: no band above the main column.
+        // Option A: no band above the main column; Floating Glass: only the panel's top gutter.
+        #expect(abs(mainFrame.maxY - (window.frame.height - Layout.shellMainPanelInsets.top)) <= tolerance)
         #expect(harness.layout.sidebarWidth == storedWidth)
         await harness.layout.flushPendingSave()
         #expect(!store.hasValue(for: AppSettings.sidebarWidth))

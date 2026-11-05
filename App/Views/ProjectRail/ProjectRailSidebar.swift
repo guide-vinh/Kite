@@ -1,13 +1,14 @@
 import SwiftUI
 
-/// The sidebar column's content with the project rail on its leading side (when the window has a rail,
-/// `\.projectRail`): the rail starts under the title row (the traffic lights stay where they are, over the sidebar
-/// surface) and runs to the bottom, with a hairline on its right edge; the sidebar follows unchanged. The sidebar's top
-/// row learns that it starts `Layout.projectRailColumnWidth` further right (`\.titlebarGeometry`), so the project name
-/// stays after the zoom button. Without a rail it is the sidebar alone.
-struct ProjectRailSidebar<Sidebar: View>: View {
+/// The Floating Glass shell's rail column (when the window has a rail, `\.projectRail`) before `content` (the sidebar |
+/// main split view): the rail is its own column of the shell, outside the split view, so it stays visible whether the
+/// sidebar column is shown or hidden. It starts under the title row (the traffic lights stay where they are, over the
+/// shell's glass) and runs to the bottom, with a hairline on its right edge. The content's top rows learn that they
+/// start `Layout.projectRailColumnWidth` further right (`\.titlebarGeometry`), so the project name stays after the
+/// zoom button. Without a rail it is the content alone.
+struct ProjectRailSidebar<Content: View>: View {
     let workspace: WorkspaceViewModel
-    @ViewBuilder let sidebar: Sidebar
+    @ViewBuilder let content: Content
     @Environment(\.projectRail) private var rail
     @Environment(\.titlebarGeometry) private var titlebarGeometry
     @Environment(\.palette) private var palette
@@ -16,11 +17,11 @@ struct ProjectRailSidebar<Sidebar: View>: View {
         if let rail {
             HStack(spacing: 0) {
                 railColumn(rail)
-                sidebar
-                    .environment(\.titlebarGeometry, sidebarGeometry)
+                content
+                    .environment(\.titlebarGeometry, contentGeometry)
             }
         } else {
-            sidebar
+            content
         }
     }
 
@@ -45,8 +46,8 @@ struct ProjectRailSidebar<Sidebar: View>: View {
         .ignoresSafeArea(edges: .top)
     }
 
-    /// The window geometry as seen from the sidebar, which starts after the rail column.
-    private var sidebarGeometry: TitlebarGeometry {
+    /// The window geometry as seen from the content, which starts after the rail column.
+    private var contentGeometry: TitlebarGeometry {
         TitlebarGeometry(
             rowHeight: titlebarGeometry.rowHeight,
             leadingInset: max(0, titlebarGeometry.leadingInset - Layout.projectRailColumnWidth)
