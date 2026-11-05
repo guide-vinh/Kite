@@ -16,7 +16,15 @@ struct ProjectRailFixture {
     let sleeper = FakeSleeper()
     let rail: ProjectRailViewModel
 
-    init(current: URL = SnapshotProject.root, projectCount: Int = 6) {
+    /// The rail's settings (expanded state, colour overrides).
+    let settings: FakeSettingsStore
+
+    /// `settings`: pre-filled to start expanded or with colour overrides (read when the rail is built).
+    init(
+        current: URL = SnapshotProject.root,
+        projectCount: Int = 6,
+        settings: FakeSettingsStore = FakeSettingsStore()
+    ) {
         let urls = Array(([current] + Self.others).prefix(projectCount))
         let source = FakeProjectRailSource(urls)
         source.snapshots = [
@@ -32,10 +40,12 @@ struct ProjectRailFixture {
             Self.others[2]: [.idle, .running(processNames: ["npm", "node"])],
         ]
         self.source = source
+        self.settings = settings
         let sleeper = sleeper
         rail = ProjectRailViewModel(
             source: source, switcher: FakeProjectWindowSwitcher(), revealer: FakeFileRevealer(),
-            pasteboard: FakePasteboardWriter(), opener: FakeProjectOpener(),
+            pasteboard: FakePasteboardWriter(), opener: FakeProjectOpener(), settings: settings,
+            announcer: FakeProjectRailAnnouncer(),
             logger: Logger(subsystem: "kite.tests", category: "ProjectRailFixture"),
             sleep: { try await sleeper.sleep($0) }
         )

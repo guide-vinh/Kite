@@ -46,12 +46,7 @@ struct ProjectRailTileContent: View {
         .frame(width: Layout.projectRailWidth, height: Layout.projectRailTileHeight)
         .overlay(alignment: .leading) {
             if isCurrent {
-                UnevenRoundedRectangle(
-                    bottomTrailingRadius: Layout.projectRailActiveBarRadius,
-                    topTrailingRadius: Layout.projectRailActiveBarRadius
-                )
-                .fill(palette.accent)
-                .frame(width: Layout.projectRailActiveBarSize.width, height: Layout.projectRailActiveBarSize.height)
+                ProjectRailActiveBar()
             }
         }
         .contentShape(Rectangle())

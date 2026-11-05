@@ -4,7 +4,8 @@ import SwiftUI
 /// fade), pressed (`SelectionUnfocused`; the switch happens on mouse-up) or current (`RailActive` plus the accent bar
 /// at the rail's edge, 150 ms fade); no fades with Reduce Motion; a 2 pt accent ring on the plate with keyboard focus.
 /// Hovering for half a second opens the popover; right-click opens the context menu. One accessibility button per
-/// tile, its badges folded into the value (spec §5).
+/// tile, its badges folded into the value (spec §5). Expanded, the same button draws the row (`ProjectRailRowContent`)
+/// with the same states, popover, menu and accessibility. Dragging it reorders the rail (`ProjectRailDropDelegate`).
 struct ProjectRailTileView: View {
     let viewModel: ProjectRailViewModel
     let item: ProjectRailItem
@@ -28,11 +29,16 @@ struct ProjectRailTileView: View {
             EmptyView()
         }
         .buttonStyle(ProjectRailTileButtonStyle(
-            item: item, isCurrent: isCurrent, isHovered: isHovered, isFocused: isFocused
+            item: item, isCurrent: isCurrent, isHovered: isHovered, isFocused: isFocused,
+            isExpanded: viewModel.isExpanded
         ))
         .focused($isFocused)
         .focusEffectDisabled()
-        .frame(width: Layout.projectRailWidth, height: Layout.projectRailTileHeight)
+        .frame(width: viewModel.railWidth, height: Layout.projectRailTileHeight)
+        .onDrag {
+            viewModel.beginDrag(item.url)
+            return ProjectRailDragItem.provider(for: item.url)
+        }
         .onHover(perform: hoverChanged)
         .animation(Motion.railHover(reduceMotion: reduceMotion), value: isHovered)
         .animation(Motion.railSelection(reduceMotion: reduceMotion), value: isCurrent)

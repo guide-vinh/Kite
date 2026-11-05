@@ -109,6 +109,186 @@
         }
       }
     },
+    "projectRail.announcement.moved" : {
+      "comment" : "VoiceOver announcement after Move Up / Move Down on a rail tile. %1$@: the project name; %2$lld: its new position, from 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved %1$@ to position %2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã chuyển %1$@ đến vị trí %2$lld"
+          }
+        }
+      }
+    },
+    "projectRail.color.automatic" : {
+      "comment" : "Rail Color submenu: the colour chosen from the project's path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động"
+          }
+        }
+      }
+    },
+    "projectRail.color.dusk" : {
+      "comment" : "Rail Color submenu: an avatar colour.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dusk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hồng sẫm"
+          }
+        }
+      }
+    },
+    "projectRail.color.fern" : {
+      "comment" : "Rail Color submenu: an avatar colour.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fern"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xanh lá"
+          }
+        }
+      }
+    },
+    "projectRail.color.graphite" : {
+      "comment" : "Rail Color submenu: an avatar colour.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xám chì"
+          }
+        }
+      }
+    },
+    "projectRail.color.paper" : {
+      "comment" : "Rail Color submenu: an avatar colour.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paper"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nâu cam"
+          }
+        }
+      }
+    },
+    "projectRail.color.sky" : {
+      "comment" : "Rail Color submenu: an avatar colour.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sky"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xanh trời"
+          }
+        }
+      }
+    },
+    "projectRail.color.teal" : {
+      "comment" : "Rail Color submenu: an avatar colour.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xanh mòng két"
+          }
+        }
+      }
+    },
+    "projectRail.color.violet" : {
+      "comment" : "Rail Color submenu: an avatar colour.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Violet"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tím"
+          }
+        }
+      }
+    },
+    "projectRail.command.collapse" : {
+      "comment" : "View menu item while the project rail is expanded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse Project Rail"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn thanh dự án"
+          }
+        }
+      }
+    },
     "projectRail.command.emptySlot" : {
       "comment" : "Window menu item for a rail position without a project. %lld: the position (1-9).",
       "extractionState" : "manual",
@@ -123,6 +303,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dự án %lld"
+          }
+        }
+      }
+    },
+    "projectRail.command.expand" : {
+      "comment" : "View menu item while the project rail is collapsed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand Project Rail"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng thanh dự án"
+          }
+        }
+      }
+    },
+    "projectRail.footer.collapse" : {
+      "comment" : "Rail footer row (expanded rail): back to avatars only.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse Rail"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn thanh dự án"
+          }
+        }
+      }
+    },
+    "projectRail.footer.expand" : {
+      "comment" : "Rail footer button (collapsed rail): show project names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand Rail"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng thanh dự án"
           }
         }
       }
@@ -163,6 +397,60 @@
         }
       }
     },
+    "projectRail.header.openCount" : {
+      "comment" : "Expanded rail header, right. %lld: the number of open projects.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld open"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld đang mở"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "projectRail.header.title" : {
+      "comment" : "Expanded rail header, left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án"
+          }
+        }
+      }
+    },
     "projectRail.label" : {
       "comment" : "Accessibility label of the project rail (the column of open projects).",
       "extractionState" : "manual",
@@ -195,6 +483,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đóng dự án…"
+          }
+        }
+      }
+    },
+    "projectRail.menu.color" : {
+      "comment" : "Rail tile context menu: submenu of avatar colours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Màu"
           }
         }
       }
@@ -429,6 +735,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không có dự án gần đây"
+          }
+        }
+      }
+    },
+    "projectRail.row.changed" : {
+      "comment" : "Expanded rail row, second line after the branch. %lld: the number of files with uncommitted changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changed"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld thay đổi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "projectRail.row.separator" : {
+      "comment" : "Expanded rail row, second line: between the branch and the changes or the terminal job.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · "
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · "
           }
         }
       }
