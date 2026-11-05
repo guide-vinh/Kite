@@ -1,32 +1,37 @@
-import Foundation
+import AppKit
 import os
 import SwiftTerm
 
 /// Installed as `TerminalView.terminalDelegate` in place of the `LocalProcessTerminalView` itself.
 ///
-/// Forwards every delegate call to `target` (the view, so input, resize and links keep working) except:
-/// - `clipboardRead` (OSC 52 query): always `nil`, never forwarded — a program cannot read the clipboard;
-/// - `clipboardCopy` (OSC 52 write): only through `ClipboardWritePolicy` + `ClipboardWriting`, denied by default;
-/// - `setTerminalTitle`: also reported to `onTitleChange` (the title is never sent back to the process).
+/// Forwards every delegate call to `target` (the view, so input and resize keep working) except:
+/// - `clipboardCopy` (OSC 52 write): dropped — a program can never write the clipboard;
+/// - `clipboardRead` (OSC 52 query): always `nil`, never forwarded — a program can never read the clipboard;
+/// - `requestOpenLink`: never forwarded; `TerminalLinkPolicy` decides, and only `.open` reaches `linkOpener`;
+/// - `setTerminalTitle`: sanitized by `TerminalTitleSanitizer`, also reported to `onTitleChange` (never sent back to
+///   the process); a title that sanitizes to nothing is dropped, so the tab keeps its current title.
 @MainActor
 final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
     /// The view's own delegate implementation. Weak: the session owns the view.
     weak var target: (any TerminalViewDelegate)?
     var onTitleChange: ((String) -> Void)?
-    private let clipboardWritePolicy: ClipboardWritePolicy
-    private let clipboardWriter: any ClipboardWriting
+    private let linkPolicy = TerminalLinkPolicy()
+    private let linkOpener: any TerminalLinkOpening
+    private let currentEvent: @MainActor () -> NSEvent?
     private let logger: Logger
 
+    /// - Parameter currentEvent: the event being handled when SwiftTerm asks to open a link (production:
+    ///   `NSApplication.shared.currentEvent`). Only a left mouse-up with ⌘ counts as a ⌘-click.
     init(
         target: any TerminalViewDelegate,
-        clipboardWritePolicy: ClipboardWritePolicy,
-        clipboardWriter: any ClipboardWriting,
-        logger: Logger
+        linkOpener: any TerminalLinkOpening,
+        logger: Logger,
+        currentEvent: @escaping @MainActor () -> NSEvent? = { NSApplication.shared.currentEvent }
     ) {
         self.target = target
-        self.clipboardWritePolicy = clipboardWritePolicy
-        self.clipboardWriter = clipboardWriter
+        self.linkOpener = linkOpener
         self.logger = logger
+        self.currentEvent = currentEvent
     }
 
     func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
@@ -34,8 +39,13 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
     }
 
     func setTerminalTitle(source: TerminalView, title: String) {
-        onTitleChange?(title)
-        target?.setTerminalTitle(source: source, title: title)
+        let sanitized = TerminalTitleSanitizer.sanitize(title)
+        guard !sanitized.isEmpty else {
+            logger.debug("Ignored a terminal title with no printable characters")
+            return
+        }
+        onTitleChange?(sanitized)
+        target?.setTerminalTitle(source: source, title: sanitized)
     }
 
     func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {
@@ -50,28 +60,27 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
         target?.scrolled(source: source, position: position)
     }
 
-    func requestOpenLink(source: TerminalView, link: String, params: [String: String]) {
-        target?.requestOpenLink(source: source, link: link, params: params)
+    /// Never forwarded: the view's own implementation opens any scheme via `NSWorkspace`.
+    func requestOpenLink(source _: TerminalView, link: String, params _: [String: String]) {
+        switch linkPolicy.decide(link: link, isCommandClick: isCommandClick(currentEvent())) {
+        case let .open(url):
+            logger.debug("Opening a terminal link on a command-click")
+            linkOpener.open(url)
+        case let .ignore(reason):
+            logger.debug("Ignored a terminal link: \(String(describing: reason), privacy: .public)")
+        }
     }
 
     func bell(source: TerminalView) {
         target?.bell(source: source)
     }
 
-    func clipboardCopy(source _: TerminalView, content: Data) {
-        guard clipboardWritePolicy == .allow else {
-            logger.info("Rejected an OSC 52 clipboard write of \(content.count, privacy: .public) bytes")
-            return
-        }
-        guard let text = String(data: content, encoding: .utf8) else {
-            logger.info("Ignored an OSC 52 clipboard write that is not UTF-8")
-            return
-        }
-        clipboardWriter.write(text)
+    func clipboardCopy(source _: TerminalView, content _: Data) {
+        logger.debug("Blocked an OSC 52 clipboard write")
     }
 
     func clipboardRead(source _: TerminalView) -> Data? {
-        logger.info("Rejected an OSC 52 clipboard read request")
+        logger.debug("Blocked an OSC 52 clipboard read")
         return nil
     }
 
@@ -81,5 +90,12 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
 
     func rangeChanged(source: TerminalView, startY: Int, endY: Int) {
         target?.rangeChanged(source: source, startY: startY, endY: endY)
+    }
+
+    private func isCommandClick(_ event: NSEvent?) -> Bool {
+        guard let event, event.type == .leftMouseUp else {
+            return false
+        }
+        return event.modifierFlags.contains(.command)
     }
 }

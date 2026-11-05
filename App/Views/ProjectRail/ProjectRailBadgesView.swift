@@ -1,0 +1,47 @@
+import SwiftUI
+
+/// A tile's status badges over its avatar (project rail spec §1), told apart by position, size and glyph: Claude
+/// running top-right (14 pt `ClaudeBadge` disc with a white sparkle), terminal running bottom-right (9 pt
+/// `RunningIndicator` dot), uncommitted changes bottom-left (8 pt `RailDirty` dot). Only the discs: their 2 pt rings
+/// are holes in the avatar (`ProjectRailAvatarView.cutouts`). Not accessibility elements: the tile's value says the
+/// same.
+struct ProjectRailBadgesView: View {
+    let item: ProjectRailItem
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        let side = Layout.projectRailAvatarSize
+        ZStack(alignment: .topLeading) {
+            ForEach(ProjectRailBadge.badges(for: item), id: \.self) { badge in
+                disc(badge)
+                    .position(badge.centre(inAvatarOf: side))
+            }
+        }
+        .frame(width: side, height: side)
+        .accessibilityHidden(true)
+    }
+
+    private func disc(_ badge: ProjectRailBadge) -> some View {
+        Circle()
+            .fill(fill(badge.kind))
+            .frame(width: badge.diameter, height: badge.diameter)
+            .overlay {
+                if badge.kind == .claude {
+                    Image(systemName: SymbolName.claudeSparkle)
+                        .font(Typography.railClaudeGlyph)
+                        .foregroundStyle(palette.onSelection)
+                }
+            }
+    }
+
+    private func fill(_ kind: ProjectRailBadge.Kind) -> Color {
+        switch kind {
+        case .claude:
+            palette.claudeBadge
+        case .terminal:
+            palette.runningIndicator
+        case .dirty:
+            palette.railDirty
+        }
+    }
+}

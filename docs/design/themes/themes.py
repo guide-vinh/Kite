@@ -1,12 +1,16 @@
-"""Round 5 built-in themes: UI + terminal palettes (light/dark), solved and measured with WCAG 2.x.
-Run: python3 -I themes.py  -> themes.json + contrast.md (in this directory)."""
+"""Built-in themes: UI + terminal + editor palettes (light/dark), solved and measured with WCAG 2.x.
+Round 5 tokens; round 6 (ADR 0029) adds the direction-A surface hierarchy, Syntax* tokens and EditorSelection
+(`surfaces.py`). Run: python3 -I themes.py  -> themes.json (in this directory); then `make themes`."""
 import sys, os, json
+sys.dont_write_bytecode = True  # `import surfaces` must not leave __pycache__ in docs/
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wcag import *
+import surfaces
+import rail  # project rail tokens (brief 28)
 
 WINDOW = {'light': '#ECECEC', 'dark': '#1E1E1E'}
 MATERIAL = {'light': '#F2F1F4@0.9', 'dark': '#262628@0.9'}
-TINT_OPACITY = 0.6
+TINT_OPACITY = 0.3  # direction A: sidebar material with the theme tint at ~30 % (round 4: 60 %)
 GLOW = {'light': 0.16, 'dark': 0.19}
 WHITE = '#FFFFFF'
 # Theme-independent tokens (shared by every theme, verified on each theme's surfaces).
@@ -42,7 +46,7 @@ def tone(h, s=None): return h  # readability helper for spec tables
 THEMES = [
  dict(id='kiteSky', name='Kite Sky', vi='Kite Sky', shipped=True,
    personality='Brand default: sky-tinted surfaces, ink-navy text, Kite blue + sun amber.',
-   light=dict(SidebarTint='#E7F1FA', ContentBackground='#FFFDF9', CardBackground='#F3F8FD', TabStripBackground='#E9F1F9',
+   light=dict(SidebarTint='#E7F1FA', ContentBackground='#FBFDFF', CardBackground='#F3F8FD', TabStripBackground='#E9F1F9',
      Separator='#14243A@0.10', Label='#14243A', SecondaryLabel='#4E6077', AccentColor='#1877D2', AccentText='#1563B4',
      AccentSoft='#1877D2@0.12', SelectionFill='#1877D2', SelectionUnfocused='#9DBFE3', SunFill='#F59E0B@0.15',
      SunText='#A14A06', SunStroke='#F59E0B@0.45', HeroTop='#DFEFFC', HeroBottom='#F3F8FE', TreeIndentGuide='#000000@0.06',
@@ -81,7 +85,7 @@ THEMES = [
  dict(id='fern', name='Fern', vi='Dương xỉ',
    personality='Forest calm: sage-tinted surfaces, pine text, fern-green accent, deep moss at night.',
    accentHue=(150,.62), sunHue=(36,.95), ansiHue=150,
-   light=dict(SidebarTint='#E3EFE6', ContentBackground='#FBFDF9', CardBackground='#EEF6F0', TabStripBackground='#E5F0E8',
+   light=dict(SidebarTint='#E3EFE6', ContentBackground='#F9FDFA', CardBackground='#EEF6F0', TabStripBackground='#E5F0E8',
      Separator='#16291D@0.10', Label='#15291D', SecondaryLabel='#4A6152', AccentColor='#258A55', AccentSoft='#258A55@0.13',
      SunFill='#F59E0B@0.15', SunStroke='#F59E0B@0.45', HeroTop='#D9EDDF', HeroBottom='#F4FAF5', TreeIndentGuide='#16291D@0.07',
      TerminalBackground='#F3F8F3', TerminalForeground='#16291D', TerminalSelection='#258A55@0.16', unf=(148,.32)),
@@ -125,7 +129,8 @@ def fix_secondary(t, m, txt):
     c, _ = rgb(t['SecondaryLabel']); h, l, s = colorsys.rgb_to_hls(*c); dark = m == 'dark'
     sb = sidebar(m, t); glow = t['AccentColor'].split('@')[0] + '@%.2f' % GLOW[m]
     bgs = [[sb], [t['ContentBackground']], [t['CardBackground']], [t['TabStripBackground']], [t['HeroTop']],
-           [t['HeroBottom']], [t['HeroTop'], glow], [t['TerminalBackground']]]
+           [t['HeroBottom']], [t['HeroTop'], glow], [t['TerminalBackground']],
+           [t['ContentBackground'], t['AccentSoft']]]  # line numbers on the editor's current-line band
     while min(cr(hx(colorsys.hls_to_rgb(h, l, s)), b) for b in bgs) < txt + 0.05:
         l += 0.002 if dark else -0.002
     t['SecondaryLabel'] = hx(colorsys.hls_to_rgb(h, l, s))
@@ -134,6 +139,7 @@ def sidebar(m, t): return flatten([WINDOW[m], MATERIAL[m], t['SidebarTint'].spli
 
 def solve_tokens(th, m):
     t = dict(th[m]); dark = m == 'dark'
+    surfaces.solve_surfaces(th, m, t, sidebar)
     if th.get('shipped'):
         t['PrimaryButtonFill'] = t['SelectionFill']; return t
     sb = sidebar(m, t); tabs = t['TabStripBackground']; txt = th.get('text', 4.5) + 0.1
@@ -244,6 +250,9 @@ def pairs(t, m, txt):
     P.append(('dimfg', 'Dim default fg (SwiftTerm 50 % blend)', 3.0 if m == 'light' else 4.5, dimratio(fg, term)))
     for n, c in zip(ANSI_NAMES, t['ansi']): p('ansi', f'ANSI {n}', 7, c, [term])
     for n, c in zip(ANSI_NAMES, t['ansi']): P.append(('dim', f'ANSI {n} dim', 0, dimratio(c, term)))
+    surfaces.editor_pairs(t, txt, p)
+    surfaces.separation_pairs({'id': t['_id']}, t, sb, p)
+    rail.rail_pairs(t, txt, p)
     return P, sb
 
 def main():
@@ -253,7 +262,11 @@ def main():
         out[th['id']] = dict(name=th['name'], vi=th['vi'], personality=th['personality'])
         for m in ('light', 'dark'):
             t = solve_tokens(th, m); txt = th.get('text', 4.5); t['_shared'] = badge_set(th, m, t)
-            P, sb = pairs(t, m, txt); t['_sidebarEffective'] = sb
+            surfaces.solve_editor(th, m, t); t['_id'] = th['id']
+            rail.solve_rail(th, m, t, sidebar)
+            P, sb = pairs(t, m, txt); t['_sidebarEffective'] = sb; del t['_id']
+            fails += [f"{th['name']} {m}: {f}" for f in surfaces.structure_fails(th, m, t)]
+            fails += [f"{th['name']} {m}: {f}" for f in rail.structure_fails(t, m)]
             out[th['id']][m] = t
             for g, n, thr, v in P:
                 if thr and v < thr - 1e-9: fails.append(f"{th['name']} {m}: {n} {v:.2f} < {thr}")
@@ -262,6 +275,7 @@ def main():
                 if g not in mins or v < mins[g][1]: mins[g] = (n, v)
             out[th['id']][m + 'Pairs'] = [(g, n, thr, round(v, 2)) for g, n, thr, v in P]
             out[th['id']][m + 'Min'] = {g: (n, round(v, 2)) for g, (n, v) in mins.items()}
+            out[th['id']][m + 'Min']['hue'] = ('max hue distance to SidebarTint (comment: A under a near-neutral tint)', round(surfaces.max_hue_distance(t, m), 1))
     json.dump(out, open(os.path.join(here, 'themes.json'), 'w'), indent=1, ensure_ascii=False)
     out['_retunedShared'] = RETUNED; print('RETUNED', RETUNED)
     print('FAILS:', len(fails)); [print(' ', f) for f in fails]

@@ -4,27 +4,26 @@ import EditorKit
 import SwiftUI
 
 /// The one mapping from an app theme to the editor's colors. The editor follows the **app theme** (the window's
-/// `\.palette`, `AppSettings.appTheme`), not the terminal-theme choice: its inputs are that theme's CoreKit
-/// `TerminalTheme` (every theme provides one) and three of its asset colors, all resolved under one appearance, so the
-/// editor follows any theme without changes here.
+/// `\.palette`, `AppSettings.appTheme`), not the terminal-theme choice, and reads only that theme's editor and UI asset
+/// colors, all resolved under one appearance: it never reads the terminal theme or its ANSI slots (ADR 0029).
 ///
-/// | Editor | Source (of the app theme) |
+/// | Editor | Source (asset of the app theme) |
 /// |---|---|
-/// | background, gutter background | terminal background |
-/// | foreground, punctuation, current line number | terminal foreground |
-/// | selection | terminal selection |
-/// | insertion point | terminal cursor |
-/// | keyword | ANSI magenta |
-/// | string | ANSI green |
-/// | number | ANSI yellow |
-/// | type | ANSI cyan |
-/// | function | ANSI blue |
-/// | comment | `EditorComment` asset (muted, tinted away from the foreground's hue) |
-/// | line numbers | `SecondaryLabel` asset |
-/// | current line band | `AccentSoft` asset (translucent accent) |
+/// | background, gutter background | `ContentBackground` |
+/// | foreground, punctuation, current line number | `Label` |
+/// | line numbers | `SecondaryLabel` |
+/// | current line band | `AccentSoft` (translucent accent) |
+/// | selection | `EditorSelection` (translucent accent) |
+/// | insertion point | `AccentColor` |
+/// | keyword | `SyntaxKeyword` |
+/// | string | `SyntaxString` |
+/// | type | `SyntaxType` |
+/// | function | `SyntaxFunction` |
+/// | number | `SyntaxNumber` |
+/// | comment | `SyntaxComment` (muted, in the theme tint's hue) |
 ///
-/// The contrast guard (`EditorContrastPairs`) asserts every role ≥ 4.5:1 on the background AND on the current-line
-/// band, in every theme, light and dark.
+/// The contrast guard (`EditorContrastPairs`) asserts every text role ≥ 4.5:1 on the background, the current-line
+/// band and the selection, and the insertion point ≥ 3:1, in every theme, light and dark.
 enum EditorPaletteMapping {
     /// The palette of `theme` for `colorScheme`.
     static func palette(theme: ThemeID, colorScheme: ColorScheme) -> SyntaxPalette {
@@ -35,58 +34,33 @@ enum EditorPaletteMapping {
 
     /// The palette of `theme` with every color resolved under `appearance`.
     static func palette(theme: ThemeID, appearance: NSAppearance) -> SyntaxPalette {
-        palette(
-            terminal: KiteTheme.terminalTheme(for: theme, appearance: appearance),
-            theme: theme,
-            appearance: appearance
-        )
-    }
-
-    /// The palette from the terminal colors `terminal`, with `theme`'s asset colors resolved under `appearance`.
-    static func palette(terminal: TerminalTheme, theme: ThemeID, appearance: NSAppearance) -> SyntaxPalette {
-        let resolve = { (name: ColorAssetName, fallback: TerminalColor) in
-            Self.resolve(name, theme: theme, in: appearance, fallback: fallback)
-        }
-        let ansi = terminal.ansi
-        return SyntaxPalette(
-            background: terminal.background,
-            foreground: terminal.foreground,
-            selection: terminal.selection,
-            currentLine: resolve(.accentSoft, terminal.selection),
-            lineNumber: resolve(.secondaryLabel, terminal.foreground),
-            lineNumberCurrent: terminal.foreground,
-            gutterBackground: terminal.background,
-            insertionPoint: terminal.cursor,
-            keyword: ansi.magenta,
-            string: ansi.green,
-            comment: resolve(.editorComment, terminal.foreground),
-            number: ansi.yellow,
-            type: ansi.cyan,
-            function: ansi.blue,
-            punctuation: terminal.foreground
-        )
-    }
-
-    /// The asset `name` of `theme` resolved under `appearance`, in sRGB.
-    private static func resolve(
-        _ name: ColorAssetName,
-        theme: ThemeID,
-        in appearance: NSAppearance,
-        fallback: TerminalColor
-    ) -> TerminalColor {
-        var resolved: TerminalColor?
+        var palette: SyntaxPalette?
         appearance.performAsCurrentDrawingAppearance {
-            guard let srgb = KiteTheme.nsColor(name, theme: theme).usingColorSpace(.sRGB) else {
-                return
-            }
-            resolved = TerminalColor(
-                red: Double(srgb.redComponent),
-                green: Double(srgb.greenComponent),
-                blue: Double(srgb.blueComponent),
-                alpha: Double(srgb.alphaComponent)
-            )
+            palette = makePalette(theme: theme)
         }
-        // Catalog colors are sRGB, so `resolved` is always set; the fallback only guards the conversion.
-        return resolved ?? fallback
+        // `performAsCurrentDrawingAppearance` runs its block synchronously, so `palette` is always set here.
+        return palette ?? makePalette(theme: theme)
+    }
+
+    /// `theme`'s editor palette in the current drawing appearance.
+    private static func makePalette(theme: ThemeID) -> SyntaxPalette {
+        let color = { (name: ColorAssetName) in KiteTheme.terminalColor(name, theme: theme) }
+        return SyntaxPalette(
+            background: color(.contentBackground),
+            foreground: color(.label),
+            selection: color(.editorSelection),
+            currentLine: color(.accentSoft),
+            lineNumber: color(.secondaryLabel),
+            lineNumberCurrent: color(.label),
+            gutterBackground: color(.contentBackground),
+            insertionPoint: color(.accentColor),
+            keyword: color(.syntaxKeyword),
+            string: color(.syntaxString),
+            comment: color(.syntaxComment),
+            number: color(.syntaxNumber),
+            type: color(.syntaxType),
+            function: color(.syntaxFunction),
+            punctuation: color(.label)
+        )
     }
 }

@@ -1,0 +1,54 @@
+import Foundation
+@testable import Kite
+import Testing
+
+/// The `ProjectRail` string table ships complete English and Vietnamese tables (plain strings and the plural
+/// variations, compiled to `.stringsdict`).
+struct ProjectRailLocalizationTests {
+    private static let tableName = "ProjectRail"
+    /// Every key the rail uses.
+    private static let keys: Set<String> = [
+        "projectRail.label", "projectRail.tile.hint", "projectRail.accessibility.current",
+        "projectRail.accessibility.branch", "projectRail.accessibility.terminal", "projectRail.accessibility.claude",
+        "projectRail.accessibility.separator", "projectRail.status.changes", "projectRail.popover.noChanges",
+        "projectRail.popover.terminalRunning", "projectRail.popover.noTerminal", "projectRail.popover.claudeRunning",
+        "projectRail.popover.clickToSwitch", "projectRail.popover.current", "projectRail.menu.switchTo",
+        "projectRail.menu.revealInFinder", "projectRail.menu.copyPath", "projectRail.menu.moveUp",
+        "projectRail.menu.moveDown", "projectRail.menu.closeProject", "projectRail.action.closeProject",
+        "projectRail.footer.openFolder", "projectRail.footer.recent", "projectRail.recent.empty",
+        "projectRail.recent.clear", "projectRail.command.emptySlot",
+    ]
+
+    private func table(_ type: String, for language: String) throws -> [String: Any] {
+        let path = try #require(Bundle.main.path(
+            forResource: Self.tableName, ofType: type, inDirectory: nil, forLocalization: language
+        ), "no \(Self.tableName).\(type) for \(language)")
+        return try #require(NSDictionary(contentsOfFile: path) as? [String: Any])
+    }
+
+    private func keys(for language: String) throws -> Set<String> {
+        try Set(table("strings", for: language).keys).union(table("stringsdict", for: language).keys)
+    }
+
+    @Test(arguments: ["en", "vi"])
+    func everyKeyIsTranslated(language: String) throws {
+        #expect(try keys(for: language) == Self.keys)
+        let strings = try table("strings", for: language)
+        for (key, value) in strings {
+            let text = try #require(value as? String)
+            #expect(!text.isEmpty, "\(language) \(key)")
+            #expect(text != key, "\(language) \(key) has no text")
+        }
+    }
+
+    @Test func pluralVariations() throws {
+        let english = try LocalizationBundle.bundle(for: "en")
+        let vietnamese = try LocalizationBundle.bundle(for: "vi")
+        let en = Locale(identifier: "en")
+        let vi = Locale(identifier: "vi")
+        #expect(ProjectRailAccessibility.changes(1, bundle: english, locale: en) == "1 uncommitted change")
+        #expect(ProjectRailAccessibility.changes(2, bundle: english, locale: en) == "2 uncommitted changes")
+        #expect(ProjectRailAccessibility.changes(1, bundle: vietnamese, locale: vi) == "1 thay đổi chưa commit")
+        #expect(ProjectRailAccessibility.changes(5, bundle: vietnamese, locale: vi) == "5 thay đổi chưa commit")
+    }
+}

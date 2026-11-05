@@ -19,6 +19,8 @@ struct ProjectWindowObserver: NSViewRepresentable {
     /// Receives the test "is this the hosting window?" (`ProjectWindowObserverView.isHosted(in:)`), e.g. to store it as
     /// the workspace's `hostsWindow`.
     var installWindowMatcher: (@MainActor (_ matches: @escaping @MainActor (ObjectIdentifier) -> Bool) -> Void)?
+    /// Receives the hosting window (now, or when the view joins one), e.g. to register it for the project rail.
+    var onWindowAttached: (@MainActor (NSWindow) -> Void)?
 
     func makeNSView(context _: Context) -> ProjectWindowObserverView {
         let view = ProjectWindowObserverView()
@@ -44,6 +46,7 @@ struct ProjectWindowObserver: NSViewRepresentable {
             view?.isHosted(in: identity) ?? false
         }
         view.isDocumentEdited = isDocumentEdited
+        view.onWindowAttached = onWindowAttached
         if view.closesWindow != closesWindow {
             view.closesWindow = closesWindow
         }

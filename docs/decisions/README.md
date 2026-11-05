@@ -61,6 +61,9 @@ Small, local design choices stay in the step's brief, report or review.
 | [0026](0026-editor-tabs.md) | Editor tabs: one `EditorViewModel` per tab, preview model, per-project restore | Accepted (pending Supervisor review) | 2026-10-30 |
 | [0027](0027-search.md) | Search: Quick Open index, git grep vs walk, ⌘P over Print, overlay card, sidebar segment | Accepted (pending Supervisor review) | 2026-10-30 |
 | [0028](0028-adjustable-font-size.md) | Adjustable font size: code font zoom, separate editor size, sidebar text size | Accepted (pending Supervisor review) | 2026-10-30 |
-| [0029](0029-keymap-presets.md) | Keymap presets: JetBrains (macOS) default, Kite classic, one registry | Accepted (pending Supervisor review) | 2026-11-02 |
+| [0029](0029-editor-syntax-tokens-and-surface-hierarchy.md) | Editor syntax tokens (decoupled from ANSI) and the direction-A surface hierarchy | Accepted (pending Supervisor review) | 2026-11-02 |
+| [0030](0030-keymap-presets.md) | Keymap presets: JetBrains (macOS) default, Kite classic, one registry | Accepted (pending Supervisor review) | 2026-11-02 |
+| [0031](0031-own-terminal-emulator.md) | Own terminal emulator (PTY, VT parser, screen, AppKit renderer) replacing SwiftTerm | Proposed | 2026-11-04 |
+| [0032](0032-terminal-clipboard-links-titles-hardening.md) | Terminal hardening: no OSC 52 clipboard, ⌘-click http(s) links, sanitized titles (amends 0013) | Accepted (pending Supervisor review) | 2026-11-04 |
 | [0033](0033-tool-windows.md) | Tool windows: shown, hidden and focused by their keys; Esc to the editor; one hidden-alias mechanism (revised C2: Search is a popup) | Accepted (pending Supervisor review) | 2026-11-04 |
 | [0034](0034-search-everywhere.md) | Search Everywhere: one card with tabs; double-⇧ through the app's one (observe-only) event monitor; Find in Files popup (C2) | Accepted (pending Supervisor review) | 2026-11-05 |

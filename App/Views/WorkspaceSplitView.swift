@@ -10,13 +10,17 @@ import SwiftUI
 /// The sidebar column is shown exactly while `toolWindows` shows a sidebar tool window (Files, Changes, Search):
 /// hidden, it is collapsed (`.detailOnly`, no column and no divider) and the right column takes the window's width.
 /// It changes only with the tool windows (a drag that would collapse it is undone, as before), without animation,
-/// and widths are reported only while it is shown, so collapsing never stores a width.
+/// and widths are reported only while it is shown, so collapsing never stores a width. A leading column drawn inside
+/// the sidebar column (the project rail, `sidebarLeadingWidth`) is collapsed with it.
 struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     let layout: WorkspaceLayoutViewModel
     let toolWindows: ToolWindowsViewModel
     let sidebar: Sidebar
     let main: Main
     let bottom: Bottom
+    /// Width of a column drawn before the sidebar inside the sidebar column (the project rail): added to the
+    /// column's limits and left out of the reported sidebar width, so the sidebar keeps its own size and minimum.
+    let sidebarLeadingWidth: Double
 
     /// Width the sidebar column opens with; read when built and again before it is shown after being hidden, so
     /// later reports do not feed back into the column.
@@ -26,6 +30,7 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     init(
         layout: WorkspaceLayoutViewModel,
         toolWindows: ToolWindowsViewModel,
+        sidebarLeadingWidth: Double = 0,
         @ViewBuilder sidebar: () -> Sidebar,
         @ViewBuilder main: () -> Main,
         @ViewBuilder bottom: () -> Bottom
@@ -35,6 +40,7 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
         self.sidebar = sidebar()
         self.main = main()
         self.bottom = bottom()
+        self.sidebarLeadingWidth = sidebarLeadingWidth
         _initialSidebarWidth = State(initialValue: layout.sidebarWidth)
         _columnVisibility = State(initialValue: Self.visibility(sidebarShown: toolWindows.isSidebarVisible))
     }
@@ -44,16 +50,16 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
             sidebar
                 .onGeometryChange(for: Double.self, of: { Double($0.size.width) }, action: { width in
                     if toolWindows.isSidebarVisible {
-                        layout.sidebarDidResize(to: width)
+                        layout.sidebarDidResize(to: width - sidebarLeadingWidth)
                     }
                 })
                 // Split-view behavior, not title-bar styling: SwiftUI honours this only inside the sidebar column
                 // (applied in `WindowChromeModifier` the toggle still shows).
                 .toolbar(removing: .sidebarToggle)
                 .navigationSplitViewColumnWidth(
-                    min: Layout.sidebarMinWidth,
-                    ideal: initialSidebarWidth,
-                    max: Layout.sidebarMaxWidth
+                    min: Layout.sidebarMinWidth + sidebarLeadingWidth,
+                    ideal: initialSidebarWidth + sidebarLeadingWidth,
+                    max: Layout.sidebarMaxWidth + sidebarLeadingWidth
                 )
         } detail: {
             MainBottomSplitView(

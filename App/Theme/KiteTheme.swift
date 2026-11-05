@@ -118,8 +118,9 @@ enum KiteTheme {
         )
     }
 
-    /// The asset `name` of `theme` in the current drawing appearance, in sRGB.
-    private static func terminalColor(_ name: ColorAssetName, theme: ThemeID) -> TerminalColor {
+    /// The asset `name` of `theme` in the current drawing appearance, in sRGB (also the editor's colours,
+    /// `EditorPaletteMapping`).
+    static func terminalColor(_ name: ColorAssetName, theme: ThemeID) -> TerminalColor {
         let resolved = nsColor(name, theme: theme).usingColorSpace(.sRGB) ?? NSColor.textColor.usingColorSpace(.sRGB)
         guard let srgb = resolved else {
             // Unreachable: catalog colours are sRGB and `textColor` converts to sRGB.

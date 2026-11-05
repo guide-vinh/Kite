@@ -44,6 +44,10 @@ final class AppEnvironment {
     /// Double-⇧ (the app's one event monitor, ADR 0034); installed by `KiteApp` once a window appears, not here, so
     /// building an environment (e.g. in tests) installs nothing.
     let doubleShiftMonitor: DoubleShiftMonitor
+    /// The project windows by project, for the project rail (each project window registers itself).
+    let projectWindowSwitcher: AppKitProjectWindowSwitcher
+    /// The project rail of every project window: one instance, so one terminal poll serves all windows.
+    let projectRail: ProjectRailViewModel
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -79,9 +83,10 @@ final class AppEnvironment {
         settingsNavigation = navigation
         let searchContext = Self.searchEverywhereContext(settingsNavigation: navigation)
         searchEverywhere = searchContext
-        projectPicker = Self.projectPicker(
+        let picker = Self.projectPicker(
             store: store, appName: appName, services: services, restoresOpenProjects: !isUnderTest, logger: logger
         )
+        projectPicker = picker
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
             appearance: appearance, searchEverywhere: searchContext, logger: logger
@@ -89,6 +94,12 @@ final class AppEnvironment {
         workspaces = registry
         terminationGuard = TerminationGuard { registry.openWorkspaces }
         doubleShiftMonitor = Self.doubleShiftMonitor(workspaces: registry)
+        let switcher = AppKitProjectWindowSwitcher()
+        projectWindowSwitcher = switcher
+        projectRail = ProjectRailViewModel(
+            source: registry, switcher: switcher, revealer: WorkspaceFileRevealer(),
+            pasteboard: GeneralPasteboardWriter(), opener: picker, logger: logger
+        )
     }
 
     /// Resolves the login-shell environment once. Called from every window's `.task` (the loader is single-flight,

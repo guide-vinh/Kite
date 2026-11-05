@@ -163,7 +163,8 @@ struct KeymapMenuLiveTests {
     }
 
     /// In each preset, no two items of the real main menu (hidden alias items included) share a key equivalent. The
-    /// documented ⌘⌫ pair is not two menu items: Delete Line is an editor key command, so no exception is needed.
+    /// documented ⌘⌫ pair is not two menu items: Delete Line is an editor key command, so no exception is needed. The
+    /// nine Go to Project items (⌥⌘1…⌥⌘9, project rail) are checked to be in the menu with the preset's keys.
     @Test(arguments: KeymapPreset.allCases)
     func noTwoMenuItemsShareAKeyEquivalent(preset: KeymapPreset) async throws {
         let original = try await MainMenuProbe.appKeymapSettings().preset
@@ -184,6 +185,11 @@ struct KeymapMenuLiveTests {
         let shared = groups.filter { $0.value.count > 1 }.mapValues { $0.map(\.title) }
         #expect(shared.isEmpty, "\(preset): \(shared)")
         #expect(keyed.count > 20, "the menu is built: \(keyed.count) keyed items")
+        // The project rail's Window > Go to Project 1…9 items are among them, with this preset's ⌥⌘1…⌥⌘9.
+        let keymap = ShortcutRegistry.keymap(for: preset)
+        for action in ShortcutAction.goToProjectActions {
+            #expect(keyed.contains { Self.hasKey($0, keymap.shortcut(for: action)) }, "\(preset): \(action)")
+        }
         #expect(try await switchTo(original))
     }
 }

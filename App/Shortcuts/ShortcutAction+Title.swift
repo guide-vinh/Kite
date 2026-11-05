@@ -44,6 +44,15 @@ extension ShortcutAction {
         case .duplicateLine: "settings.keymap.action.duplicateLine"
         case .moveLineUp: "settings.keymap.action.moveLineUp"
         case .moveLineDown: "settings.keymap.action.moveLineDown"
+        case .goToProject1: "settings.keymap.action.goToProject1"
+        case .goToProject2: "settings.keymap.action.goToProject2"
+        case .goToProject3: "settings.keymap.action.goToProject3"
+        case .goToProject4: "settings.keymap.action.goToProject4"
+        case .goToProject5: "settings.keymap.action.goToProject5"
+        case .goToProject6: "settings.keymap.action.goToProject6"
+        case .goToProject7: "settings.keymap.action.goToProject7"
+        case .goToProject8: "settings.keymap.action.goToProject8"
+        case .goToProject9: "settings.keymap.action.goToProject9"
         }
     }
 }

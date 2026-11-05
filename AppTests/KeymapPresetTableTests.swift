@@ -30,7 +30,15 @@ struct KeymapPresetTableTests {
         (.codeFontBiggerAlternate, Shortcut(key: "=", modifiers: [.command])),
         (.codeFontSmaller, Shortcut(key: "-", modifiers: [.command])),
         (.codeFontActualSize, Shortcut(key: "0", modifiers: [.command])),
-    ]
+    ] + goToProjectShortcuts
+
+    /// ⌥⌘1…⌥⌘9 (Window > Go to Project N): main's pre-preset `ShortcutRegistry` at b8967c8 (project rail step A),
+    /// the same in both presets.
+    private static let goToProjectShortcuts: [(ShortcutAction, Shortcut)] = (1 ... 9).compactMap { slot in
+        ShortcutAction.goToProject(slot: slot).map {
+            ($0, Shortcut(key: Character(String(slot)), modifiers: [.option, .command]))
+        }
+    }
 
     @Test func kiteClassicKeepsEveryShortcutFromBeforePresets() {
         let classic = ShortcutRegistry.keymap(for: .kiteClassic)
@@ -107,7 +115,7 @@ struct KeymapPresetTableTests {
             (.duplicateLine, Shortcut(key: "d", modifiers: [.command])),
             (.moveLineUp, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .shift])),
             (.moveLineDown, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .shift])),
-        ]
+        ] + Self.goToProjectShortcuts.map { ($0.0, Optional($0.1)) }
         for (action, shortcut) in expected {
             #expect(jetBrains.shortcut(for: action) == shortcut, "\(action)")
         }

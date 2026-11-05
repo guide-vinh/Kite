@@ -136,6 +136,21 @@ struct KeymapKeyDispatchTests {
         terminal.view.keyDown(with: letter)
         #expect(terminal.delegate.sentBytes == Array("a".utf8), "the view records what reaches it: it is live")
     }
+
+    /// Window > Go to Project 1…9 (⌥⌘1…⌥⌘9, the project rail) from the hosted app's keymap: each real key event has
+    /// exactly one main-menu item, and the real terminal view declines it with no bytes to the shell. (The items are
+    /// disabled without a project window in the test host, so the menu half is the match, not a run.)
+    @Test func goToProjectKeysReachTheMenuNotTheTerminal() async throws {
+        let keymap = try await MainMenuProbe.appKeymap()
+        let terminal = HostedTerminalWindow()
+        defer { terminal.window.close() }
+        for action in ShortcutAction.goToProjectActions {
+            let shortcut = try #require(keymap.shortcut(for: action), "\(action)")
+            #expect(try await MainMenuProbe.items(for: shortcut).count == 1, "\(action)")
+            #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)), "\(action)")
+        }
+        #expect(terminal.delegate.sentBytes.isEmpty, "bytes: \(terminal.delegate.sentBytes)")
+    }
 }
 
 /// A real EditorKit `CodeEditorView` with the given key commands, its text view first responder.

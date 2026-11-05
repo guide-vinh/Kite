@@ -66,9 +66,42 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     case heroTop = "HeroTop"
     /// Bottom of the Welcome brand column gradient.
     case heroBottom = "HeroBottom"
-    /// Editor comments: a muted, tinted ink distinct from the code text (≥ 4.5:1 on the editor background and the
-    /// current-line band, `EditorContrastPairs`).
-    case editorComment = "EditorComment"
+
+    // MARK: Editor (ADR 0029; read by `EditorPaletteMapping`, decoupled from the terminal's ANSI slots)
+
+    /// Editor syntax roles: each ≥ 4.5:1 (High Contrast 7:1) on the editor background, the current-line band and the
+    /// editor selection (`EditorContrastPairs`).
+    case syntaxKeyword = "SyntaxKeyword"
+    case syntaxString = "SyntaxString"
+    case syntaxType = "SyntaxType"
+    case syntaxFunction = "SyntaxFunction"
+    case syntaxNumber = "SyntaxNumber"
+    /// Comments: a muted ink in the theme tint's hue, distinct from the code text.
+    case syntaxComment = "SyntaxComment"
+    /// The editor's text selection: the theme accent at an alpha that keeps every editor text colour readable on it.
+    case editorSelection = "EditorSelection"
+
+    // MARK: Project rail (brief 28; `docs/design/themes/rail.py`)
+
+    /// The rail's fill, one step off the sidebar.
+    case railBackground = "RailBackground"
+    /// A hovered tile's plate.
+    case railHover = "RailHover"
+    /// The current project's plate (with the accent bar).
+    case railActive = "RailActive"
+    /// The uncommitted-changes dot.
+    case railDirty = "RailDirty"
+    /// The Claude-running disc.
+    case claudeBadge = "ClaudeBadge"
+    /// The avatar fills: the spec values in every theme, darker in High Contrast (white initials 7:1); one value for
+    /// light and dark.
+    case railAvatarSky = "RailAvatarSky"
+    case railAvatarFern = "RailAvatarFern"
+    case railAvatarPaper = "RailAvatarPaper"
+    case railAvatarDusk = "RailAvatarDusk"
+    case railAvatarViolet = "RailAvatarViolet"
+    case railAvatarTeal = "RailAvatarTeal"
+    case railAvatarGraphite = "RailAvatarGraphite"
 
     // MARK: Terminal theme (Kite Sky / Kite Night; read by `KiteTheme.terminalTheme(for:)`)
 

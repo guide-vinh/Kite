@@ -18,13 +18,23 @@ struct WorkspaceView<Banner: View>: View {
     @ViewBuilder let banner: Banner
     /// Read here and passed on: the main pane is hosted in its own `NSHostingView`, outside this environment.
     @Environment(\.titlebarGeometry) private var titlebarGeometry
+    /// The project rail, drawn on the sidebar column's leading side when the window has one (`ProjectRailSidebar`).
+    @Environment(\.projectRail) private var projectRail
 
     var body: some View {
-        WorkspaceSplitView(layout: viewModel.layout, toolWindows: viewModel.toolWindows) {
+        WorkspaceSplitView(
+            layout: viewModel.layout,
+            toolWindows: viewModel.toolWindows,
+            sidebarLeadingWidth: projectRail == nil ? 0 : Layout.projectRailColumnWidth
+        ) {
             if viewModel.toolWindows.isSidebarVisible {
-                SidebarView(viewModel: viewModel)
+                ProjectRailSidebar(workspace: viewModel) {
+                    SidebarView(viewModel: viewModel)
+                }
             } else {
-                Color.clear // Hidden: no list keeps keyboard focus in the collapsed column.
+                // Hidden: no list keeps keyboard focus in the collapsed column; the rail is collapsed with it (its
+                // ⌥⌘1…9 menu items still work).
+                Color.clear
             }
         } main: {
             VStack(spacing: 0) {

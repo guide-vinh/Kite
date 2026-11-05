@@ -5,8 +5,8 @@
 
 ## Context
 - Phase 2 asks for IntelliJ-style tool windows (`../DECISIONS.md`, 2026-11-02 "Resume: Phase 2 scope chosen by the
-  user"; brief `../slp/briefs/25-keymap-search-everywhere.md`, round B). The keymap presets (ADR 0029, to be numbered
-  0030 on main) already bind ⌘1 / ⌘0 (+ ⌘9) / ⌘3 / ⌥F12 (JetBrains) and ⌘1 / ⌘2 / ⌘3 / ⌃` (Kite classic).
+  user"; brief `../slp/briefs/25-keymap-search-everywhere.md`, round B). The keymap presets (ADR 0030, numbered 0029 on
+  the step-25 branch before main was merged) already bind ⌘1 / ⌘0 (+ ⌘9) / ⌘3 / ⌥F12 (JetBrains) and ⌘1 / ⌘2 / ⌘3 / ⌃` (Kite classic).
 - Before this round the sidebar (a `NavigationSplitView` column with three segments) and the bottom terminal panel
   (an `NSSplitView` pane) were always shown; only their sizes were stored.
 

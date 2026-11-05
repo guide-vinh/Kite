@@ -54,6 +54,16 @@ extension ShortcutRegistry {
         // ⌥⇧↑ / ⌥⇧↓, IntelliJ's Move Line Up / Down.
         case .moveLineUp: Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .shift])
         case .moveLineDown: Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .shift])
+        // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.
+        case .goToProject1: goToProject(1)
+        case .goToProject2: goToProject(2)
+        case .goToProject3: goToProject(3)
+        case .goToProject4: goToProject(4)
+        case .goToProject5: goToProject(5)
+        case .goToProject6: goToProject(6)
+        case .goToProject7: goToProject(7)
+        case .goToProject8: goToProject(8)
+        case .goToProject9: goToProject(9)
         }
     }
 }

@@ -713,16 +713,20 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-EDIT-12 · Editor colours follow the app theme
 - **Statement:** The editor's colours shall come from the window's app theme (`AppSettings.appTheme`, not the
-  terminal theme) in the current appearance: background, foreground, selection, cursor and syntax roles from that
-  theme's terminal tokens, comments from its `EditorComment` token (muted and tinted away from the code text), line
-  numbers from `SecondaryLabel`, the current line from `AccentSoft` (`EditorPaletteMapping`).
-- **Rationale:** One look per window; `CLAUDE.md §4` (asset colours only, light and dark); ADR 0024.
-- **Acceptance:** Every role maps to the named token of the app theme in all 6 themes × light / dark; comments differ
-  from the foreground by a luminance ratio ≥ 2.0; contrast per NFR-UI-04.
-- **Source:** `App/Models/EditorPaletteMapping.swift`; `docs/design/themes/themes.json` (`EditorComment`).
-- **Verification hint:** `EditorPaletteTests.swift::rolesComeFromTheAppThemesTerminalSlots`,
-  `::commentsUseTheEditorCommentTokenAndStandApartFromCode`, `::followsTheAppThemeNotTheDefault`, `::lightAndDarkDiffer`;
-  renders `ed-swift-*` (report 15 round D).
+  terminal theme) in the current appearance, never from the terminal theme or its ANSI slots (ADR 0029): background
+  and gutter from `ContentBackground`, foreground / punctuation / current line number from `Label`, line numbers from
+  `SecondaryLabel`, the current line from `AccentSoft`, the selection from `EditorSelection`, the insertion point
+  from `AccentColor`, and keyword / string / type / function / number / comment from the theme's `SyntaxKeyword`,
+  `SyntaxString`, `SyntaxType`, `SyntaxFunction`, `SyntaxNumber`, `SyntaxComment` tokens (`EditorPaletteMapping`).
+- **Rationale:** One look per window; readable syntax colours at the text target instead of the terminal's 7:1 ANSI
+  rule; `CLAUDE.md §4` (asset colours only, light and dark); ADR 0024, ADR 0029.
+- **Acceptance:** Every role maps to the named token of the app theme in all 6 themes × light / dark; no syntax role
+  equals an ANSI slot; comments differ from the foreground by a luminance ratio ≥ 2.0; contrast per NFR-UI-04.
+- **Source:** `App/Models/EditorPaletteMapping.swift`; `docs/design/themes/themes.py` + `surfaces.py` → `themes.json`
+  (`Syntax*`, `EditorSelection`).
+- **Verification hint:** `EditorPaletteTests.swift::rolesComeFromTheAppThemesEditorTokens`,
+  `::editorPaletteIsDecoupledFromTheTerminal`, `::commentsUseTheSyntaxCommentTokenAndStandApartFromCode`,
+  `::followsTheAppThemeNotTheDefault`, `::lightAndDarkDiffer`; renders `r6ws-*` (report 27).
 
 ### FR-EDIT-13 · Editor tabs and the preview tab
 - **Statement:** Files shall open as tabs in the main column's top row (level with the traffic lights), one
@@ -1266,11 +1270,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** Kite shall title each tab with the session title. It starts as the shell's name and follows
   OSC 0/2 title changes. A tab without a session shows a default title.
 - **Rationale:** Tabs need to be told apart.
-- **Acceptance:** (1) The initial title is the shell name. (2) An OSC 2 sequence changes it. (3) The tab title
-  follows the session.
+- **Acceptance:** (1) The initial title is the shell name. (2) An OSC 2 sequence changes it, sanitized and capped
+  (NFR-SEC-11). (3) The tab title follows the session.
 - **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`).
 - **Verification hint:** `SwiftTermSessionViewTests.swift::titleStartsAsShellNameAndFollowsOSCTwo`;
-  `TerminalTabsViewModelTests.swift::titleFollowsSessionTitle`.
+  `TerminalTitleSequenceTests.swift` (all); `TerminalTabsViewModelTests.swift::titleFollowsSessionTitle`.
 
 ### FR-TERM-09 · Exit status and Restart
 - **Statement:** When a tab's shell ends, Kite shall keep the tab and show how it ended: "Process exited with code
@@ -1944,6 +1948,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Toggle Line Comment (`toggleLineComment`) | ⌘/ | ⌘/ | G | FR-EDIT-24 |
 | Duplicate Line or Selection (`duplicateLine`) | ⌘D | ⌘D | G | FR-EDIT-25 |
 | Move Line Up / Down (`moveLineUp`, `moveLineDown`) | ⌥⇧↑ / ⌥⇧↓ | ⌥⌘[ / ⌥⌘] | G | C: Xcode [design choice]. FR-EDIT-27 |
+| Go to Project 1…9 (Window menu, `goToProject1` … `goToProject9`) | ⌥⌘1 … ⌥⌘9 | ⌥⌘1 … ⌥⌘9 | G | Project rail (`docs/design/project-rail/spec.md` §4): the rail position, ⌥⌘9 the last project; added to both presets when main was merged into step 25 |
 | Settings… | ⌘, | ⌘, | fixed | SwiftUI's Settings scene (`FixedShortcut.settings`) |
 
 The ⌘⌫ pair under J (Move to Trash in the tree, Delete Line in the editor) is the only shared key; their contexts are
@@ -2042,7 +2047,7 @@ disjoint (FR-KEY-11).
   setting (`AppSettings.keymapPreset`, default `.jetBrains`, defined once); one `KeymapSettingsViewModel` in
   `AppEnvironment` holds the current `Keymap`. F-keys and arrows are keys of their own (`NSF12FunctionKey`,
   `KeyEquivalent.upArrow`) and read "F12", "↑", "↓" in hints (EN + VI).
-- **Rationale:** User scope 2026-11-02 (`docs/DECISIONS.md` "Resume: Phase 2 scope chosen by the user"); ADR 0029.
+- **Rationale:** User scope 2026-11-02 (`docs/DECISIONS.md` "Resume: Phase 2 scope chosen by the user"); ADR 0030.
 - **Acceptance:** As stated; both presets match the table literally; the default is J.
 - **Source:** `App/Shortcuts/` (`ShortcutRegistry*.swift`, `Keymap.swift`, `KeymapPreset.swift`, `ShortcutBinding.swift`,
   `ShortcutContext.swift`), `App/Settings/AppSettings.swift`, `App/ViewModels/KeymapSettingsViewModel.swift`.

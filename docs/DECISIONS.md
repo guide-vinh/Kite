@@ -450,3 +450,45 @@ Format: date — decision — reason. Newest last.
   - Keymap presets "JetBrains (macOS)" (the new default) and "Kite classic" (current shortcuts), chosen in Settings → Keymap. All shortcuts still come from `ShortcutRegistry`.
   - Under JetBrains, editor line actions that JetBrains users expect — toggle comment (⌘/), duplicate line (⌘D), delete line (⌘⌫ in the editor), move line (⌥⇧↑/↓) — are added.
   - The design round produces critique and directions first, as offscreen renders and HTML mockups (pen.dev quota). The user picks before any code.
+
+## 2026-11-02 — User decision: UI round 6 direction
+- **Decision (user):** direction A "Native Pro" plus two details from B: a project avatar with the branch in the sidebar header, and pill-style terminal tabs. Syntax colours get their own token set, separate from the terminal ANSI palette. See `docs/slp/reviews/design-ui-r6.md`.
+- **Plan (Supervisor):**
+  - Round 1 is tokens only (syntax palette and surface hierarchy across the 6 themes), so it does not conflict with step 25.
+  - The structural rounds (sidebar header, breadcrumb, tab styles, Settings) start after step 25 (keymap and tool windows) is merged.
+
+## 2026-11-03 — CodeEdit design study
+- **Decision (Supervisor):** study CodeEdit (MIT) for UI ideas and metrics only — no code, custom symbols, colour values or assets copied. Study: `docs/design/research/codeedit-study.md`. It feeds step 27 round 2. Its "Kite now" facts were read at `b559da8` (before round 1 tokens), so round 2 re-checks them on main.
+
+## 2026-11-03 — User decisions: project rail (fast project switching)
+- **Problem (user):** with many projects open, switching with ⌘` is slow; wants a sidebar of projects to click.
+- **Design:** `docs/design/project-rail/` (pen file, 7 renders, `spec.md`).
+- **Decisions (user):**
+  1. Architecture: Option 2 in two steps — step A: rail UI on today's one-window-per-project model; step B: one host window that swaps workspaces in place, plus "Open in New Window".
+  2. Rail lists open projects only (no pinning); recents through the clock button and ⌃⌘P.
+  3. Default: collapsed (52 pt) and always visible, even with one project.
+  4. Claude waiting while Kite is in the background: bell badge on the tile only (no Dock bounce, no notification).
+- **Supervisor choices (from spec, not yet user-checked):** ⌥⌘1…9 go to project, ⌘`/⌘⇧` next/previous project, ⌃⌘P quick switcher. Must be checked against the step-25 JetBrains keymap table before coding.
+
+## 2026-11-04 — User decision: replace SwiftTerm with Kite's own terminal
+- **Decision (user):** stop depending on an outside terminal library for security reasons. Write Kite's own terminal (PTY + VT/xterm emulator + AppKit renderer) inside TerminalKit, with no third-party code. Keep SwiftTerm behind a switch until the own terminal runs Claude Code, vim, htop, less and git well, then remove SwiftTerm and its pin.
+- **Why (user):** worry about supply-chain risk. Facts checked at pin `464df52`: SwiftTerm has ~41k lines in 77 files; its `Package.swift` also resolves swift-argument-parser, swift-docc-plugin and runs a build-time `SwiftTermBuildInfoGenerator` plugin; it has OSC 52 clipboard handling and opens links via `NSWorkspace.shared.open`. No network APIs found in its sources (grep for URLSession/Network).
+- **Plan (Supervisor):** first an architecture ADR + spec + test plan (no code), then implementation in steps. Security defaults: OSC 52 clipboard write off, links open only on ⌘-click, titles sanitized, bracketed paste.
+- **ADR:** [0031](decisions/0031-own-terminal-emulator.md) (Proposed). Spec: [`spec/terminal-emulator.md`](spec/terminal-emulator.md). Plan T1–T20 and questions Q1–Q15: [`slp/briefs/T0-own-terminal-plan.md`](slp/briefs/T0-own-terminal-plan.md).
+
+## 2026-11-04 — Own terminal: answers to plan questions (T0)
+- **User:** Q6 Unicode width data — download `EastAsianWidth.txt` and `emoji-data.txt` once from unicode.org (dev time, data only) and commit them with their licence; the app never fetches anything. Q2 OSC 52 write — off by default, opt-in in Settings; clipboard read never.
+- **Supervisor (delegated, plan recommendations):** Q1 scrollback 10,000 lines, setting, 64 MiB cap per tab; Q3 left Option = Meta, right Option composes; Q4 decide kitty keyboard after T16; Q5 `file://` ⌘-click opens in editor inside project, else reveal in Finder, never launch; Q7 spawn fallback = own small C target; Q9 engine switch visible in Settings as beta; Q10 visual bell; Q11 ask before multi-line paste when bracketed paste is off; Q12 reflow required; Q13 performance targets accepted as stated in ADR 0031; Q15 sixel, kitty graphics, bidi, 132-column dropped.
+- **Still open (user):** Q8 Claude Code recordings (asked again in plain words; needed only at T16); Q14 CLAUDE.md §2 wording at T20.
+
+## 2026-11-04 — T-sec merged: SwiftTerm clipboard, links and titles hardened
+- OSC 52 writes blocked (no opt-in for SwiftTerm; the own terminal gets the opt-in), OSC 52 reads answer nothing, links open only on ⌘-click and only `http`/`https` (all `file:` links blocked: some file types run code), titles stripped of control/bidi characters and capped at 256. ADR: `docs/decisions/0032-terminal-clipboard-links-titles-hardening.md` (renumbered from 0031 at merge; 0031 is the own-terminal ADR, 0030 is reserved for step 25).
+- Not live-checked: whether `currentEvent` is the ⌘ mouse-up when SwiftTerm asks to open a link (fails safe: links would not open).
+
+## 2026-11-04 — Project rail step A merged
+- Rail (52 pt, always visible) with avatar tiles, git-dirty / terminal / Claude-running badges, popover, context menu, "+" and recent-projects footer, ⌥⌘1…9 (to be added to both keymap presets when step 25 merges). Review: `docs/slp/reviews/28-project-rail-a.md`.
+- **Supervisor decisions:** High Contrast avatars darkened to ≥ 7:1 (no exemption); two Kite Sky values deviate from the spec for contrast (recorded in the spec); the dark active plate stays as designed (`RailActive` #29364A, matches design render 02). Claude detection by a `claude` path component of the resolved executable; npm installs (`node …/cli.js`) and the "waiting" bell are not done (bell comes with the own terminal).
+
+## 2026-11-05 — Own terminal T1–T3 merged; approved exception for the PTY open lock
+- T1 `TerminalCore` target + import lint; T3 UTF-8 decoder and VT500 parser (125+ fixtures, bounded fuzz 4,000 inputs); T2 round A PTY spawn via own C target. SwiftTerm stays the default; the app does not use the new code yet.
+- **Approved exception (user):** one process-wide, data-free `pthread_mutex` around `posix_openpt` (macOS kernel race, errno -6), despite CLAUDE.md §3 "no global mutable state". Recorded in ADR 0031 D2.
