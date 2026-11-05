@@ -9,7 +9,55 @@ import SwiftTerm
 ///   the cursor now sends that many Backspaces first, through SwiftTerm's own Backspace encoding for the current
 ///   keyboard mode (see `TextInputReplacement`).
 /// Typed text is never logged.
+///
+/// Brief TS: SwiftTerm's own scroller (a bare `NSScroller` that never fades and makes SwiftTerm reserve its width)
+/// is hidden right after SwiftTerm's setup, so the grid uses the full width; Kite's `TerminalOverlayScroller` sits
+/// over the trailing edge instead (`KiteTerminalView+OverlayScroller`).
 final class KiteTerminalView: LocalProcessTerminalView {
+    let overlayScroller = TerminalOverlayScroller()
+    /// Set while SwiftTerm reports an output-driven scroll, which does not reveal the scroller.
+    var isOutputScroll = false
+    /// The overlay scroller is attached (SwiftTerm's setup ran); before that there is no terminal to read.
+    var isOverlayScrollerReady = false
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        installOverlayScroller()
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        nil
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        updateOverlayScroller()
+    }
+
+    override func bufferActivated(source: Terminal) {
+        super.bufferActivated(source: source)
+        updateOverlayScroller()
+    }
+
+    /// Output moved the display (SwiftTerm then reports `scrolled(source:position:)` through its delegate).
+    override func scrolled(source terminal: Terminal, yDisp: Int) {
+        isOutputScroll = true
+        super.scrolled(source: terminal, yDisp: yDisp)
+        isOutputScroll = false
+        updateOverlayScroller()
+    }
+
+    /// Every change of the displayed position: from output (above), or from `scrollTo(row:)` (wheel, keys, the knob,
+    /// input returning to the bottom), which reveals the scroller.
+    override func scrolled(source: TerminalView, position: Double) {
+        super.scrolled(source: source, position: position)
+        updateOverlayScroller()
+        if !isOutputScroll {
+            overlayScroller.noteScrollActivity()
+        }
+    }
+
     override func insertText(_ string: Any, replacementRange: NSRange) {
         let text: Any = (string as? NSAttributedString)?.string ?? string
         let deletions = TextInputReplacement.backspaceCount(
