@@ -7,8 +7,8 @@ import Foundation
 protocol TerminalLinkHandling: AnyObject {
     /// An `http` / `https` URL with a host.
     func openWeb(_ url: URL)
-    /// A local file inside the project (symlinks resolved).
-    func openInEditor(_ fileURL: URL)
+    /// A local file inside the project (symlinks resolved), at `line` when the link names one.
+    func openInEditor(_ fileURL: URL, line: TerminalFileLine?)
     /// A local file outside the project, or with no project (symlinks resolved).
     func revealInFinder(_ fileURL: URL)
 }

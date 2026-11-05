@@ -6,7 +6,7 @@ import Foundation
 final class SpyLinkHandler: TerminalLinkHandling {
     enum Call: Equatable {
         case openWeb(URL)
-        case openInEditor(URL)
+        case openInEditor(URL, TerminalFileLine?)
         case revealInFinder(URL)
     }
 
@@ -16,8 +16,8 @@ final class SpyLinkHandler: TerminalLinkHandling {
         calls.append(.openWeb(url))
     }
 
-    func openInEditor(_ fileURL: URL) {
-        calls.append(.openInEditor(fileURL))
+    func openInEditor(_ fileURL: URL, line: TerminalFileLine?) {
+        calls.append(.openInEditor(fileURL, line))
     }
 
     func revealInFinder(_ fileURL: URL) {

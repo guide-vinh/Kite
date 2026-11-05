@@ -35,8 +35,8 @@ extension TerminalGridView {
         switch action {
         case let .openWeb(url):
             linkHandler.openWeb(url)
-        case let .openInEditor(fileURL):
-            linkHandler.openInEditor(fileURL)
+        case let .openInEditor(fileURL, line):
+            linkHandler.openInEditor(fileURL, line: line)
         case let .revealInFinder(fileURL):
             linkHandler.revealInFinder(fileURL)
         case .ignore:

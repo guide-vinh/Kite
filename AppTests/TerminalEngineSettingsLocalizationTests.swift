@@ -12,6 +12,7 @@ struct TerminalEngineSettingsLocalizationTests {
         "settings.terminal.engine.optionAsMeta.off", "settings.terminal.engine.optionAsMeta.left",
         "settings.terminal.engine.optionAsMeta.right", "settings.terminal.engine.optionAsMeta.both",
         "settings.terminal.engine.scrollback", "settings.terminal.engine.scrollback.value %@",
+        "settings.terminal.engine.scrollToBottomOnInput",
     ]
 
     private func string(_ key: String, language: String) throws -> String {
@@ -43,5 +44,12 @@ struct TerminalEngineSettingsLocalizationTests {
             try string("settings.terminal.engine.kite.note", language: "en")
                 == "Applies to new terminal tabs. Running tabs keep their engine."
         )
+    }
+
+    /// T12w C: the scroll-to-bottom switch in both languages.
+    @Test func scrollToBottomSwitchReadsAsInTheBrief() throws {
+        let key = "settings.terminal.engine.scrollToBottomOnInput"
+        #expect(try string(key, language: "en") == "Scroll to bottom on input")
+        #expect(try string(key, language: "vi") == "Cuộn xuống cuối khi gõ")
     }
 }

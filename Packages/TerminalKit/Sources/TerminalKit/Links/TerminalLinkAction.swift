@@ -4,8 +4,8 @@ import TerminalCore
 /// What a ⌘-click on a terminal link does after `TerminalLinkRouting` decided and resolved symlinks (brief T12 B2).
 enum TerminalLinkAction: Sendable, Equatable {
     case openWeb(URL)
-    /// A file inside the project (symlinks resolved).
-    case openInEditor(URL)
+    /// A file inside the project (symlinks resolved), at the line from the URI fragment if it names one.
+    case openInEditor(URL, TerminalFileLine?)
     /// A file outside the project, or with no project (symlinks resolved).
     case revealInFinder(URL)
     case ignore(HyperlinkIgnoreReason)
