@@ -81,7 +81,7 @@ public final class EditorBuffer {
     public func replaceAll(with newText: String) {
         let views = attachedTextViews
         let selections = views.map { $0.selectedRanges.map(\.rangeValue) }
-        let origins = views.map { $0.enclosingScrollView?.contentView.bounds.origin }
+        let origins = views.map { $0.enclosingScrollView?.contentView.leadingOrigin }
         isReplacingAll = true
         storage.beginEditing()
         storage.replaceCharacters(in: NSRange(location: 0, length: storage.length), with: newText)
@@ -156,7 +156,6 @@ public final class EditorBuffer {
         guard let origin, let scrollView = view.enclosingScrollView else {
             return
         }
-        scrollView.contentView.scroll(to: origin)
-        scrollView.reflectScrolledClipView(scrollView.contentView)
+        scrollView.contentView.scroll(toLeadingOrigin: origin)
     }
 }

@@ -1,24 +1,16 @@
 /// Names of the colors in `Assets.xcassets` (identifiers, not user-facing text). The one place that spells them;
 /// views use `Palette`, never these names.
 enum ColorAssetName: String, Sendable, CaseIterable {
-    case statusAddedBadge = "StatusAddedBadge"
     case statusAddedText = "StatusAddedText"
-    case statusDeletedBadge = "StatusDeletedBadge"
     case statusDeletedText = "StatusDeletedText"
-    case statusRenamedBadge = "StatusRenamedBadge"
     case statusRenamedText = "StatusRenamedText"
-    case statusCopiedBadge = "StatusCopiedBadge"
     case statusCopiedText = "StatusCopiedText"
-    case statusTypeChangedBadge = "StatusTypeChangedBadge"
     case statusTypeChangedText = "StatusTypeChangedText"
-    case statusUntrackedBadge = "StatusUntrackedBadge"
     case statusUntrackedText = "StatusUntrackedText"
     case statusConflictedBadge = "StatusConflictedBadge"
     case statusConflictedText = "StatusConflictedText"
     /// The Modified (M) status letter on the glass (spec §15 Q5; no badge fill).
     case statusModifiedText = "StatusModifiedText"
-    /// Badge fill on a selected (accent-filled) row.
-    case statusBadgeOnSelection = "StatusBadgeOnSelection"
     case errorBannerBackground = "ErrorBannerBackground"
     case errorBannerBorder = "ErrorBannerBorder"
     /// The terminal's fallback-environment notice.
@@ -157,10 +149,8 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     /// namespace, ADR 0024). Every other case is themed: it exists only as `"<ThemeID.assetNamespace>/<rawValue>"`
     /// (plus the root `AccentColor`, the app's global accent).
     static let themeIndependent: Set<ColorAssetName> = [
-        .statusAddedBadge, .statusAddedText, .statusDeletedBadge, .statusDeletedText,
-        .statusRenamedBadge, .statusRenamedText, .statusCopiedBadge, .statusCopiedText,
-        .statusTypeChangedBadge, .statusTypeChangedText, .statusUntrackedBadge, .statusUntrackedText,
-        .statusConflictedBadge, .statusConflictedText, .statusModifiedText, .statusBadgeOnSelection,
+        .statusAddedText, .statusDeletedText, .statusRenamedText, .statusCopiedText, .statusTypeChangedText,
+        .statusUntrackedText, .statusConflictedBadge, .statusConflictedText, .statusModifiedText,
         .errorBannerBackground, .errorBannerBorder, .noticeBackground, .runningIndicator,
     ]
 

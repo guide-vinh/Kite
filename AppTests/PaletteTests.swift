@@ -85,10 +85,11 @@ struct PaletteTests {
         // (themed since fix round 2: High Contrast has darker fills). Brief 27 round 2 adds ShellBackground and
         // PanelShadow (`shell.py`); piece A the other nine Floating Glass tokens (spec §10) and the shared
         // StatusModifiedText (spec §15 Q5). Piece C removes RailBackground / RailHover / RailActive (the rail sits on
-        // the glass) and adds ClaudeSparkle.
+        // the glass) and adds ClaudeSparkle. Piece C fix round 1 removes the six status badge fills and
+        // StatusBadgeOnSelection (the letters sit bare on the glass): 12 `_shared` + ErrorBannerBorder.
         #expect(Self.themedTokens.count == 67)
-        #expect(Self.sharedTokens.count == 20)
-        #expect(ColorAssetName.allCases.count == 87)
+        #expect(Self.sharedTokens.count == 13)
+        #expect(ColorAssetName.allCases.count == 80)
         #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
     }
 

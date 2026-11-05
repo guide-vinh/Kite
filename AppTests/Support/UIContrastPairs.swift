@@ -38,9 +38,9 @@ enum UIContrastPairs {
             + SettingsContrastPairs.all + SearchContrastPairs.all
     }
 
-    /// The badge on a selected row: white on the selection fill darkened by `StatusBadgeOnSelection`. Its design
-    /// target is 4.5 in every theme (`themes.json` "Badge on selected row"), so High Contrast's 7:1 text target does
-    /// not apply to it.
+    /// The letter on a focused selected row: white on the selection fill (`themes.json` "White on SelectionFill /
+    /// button"). This guard asserts it at 4.5 in every theme; High Contrast's 7:1 list leaves it out (as before the
+    /// badge fills were removed).
     static let selectedRowBadgeName = "Badge letter on a selected row"
 
     /// High Contrast's design target (`themes.json` `text: 7.0`): every text pair except the selected-row badge, plus

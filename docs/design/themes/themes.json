@@ -46,21 +46,14 @@
    ],
    "PrimaryButtonFill": "#1877D2",
    "_shared": {
-    "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#1C6F30",
-    "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#C50014",
-    "StatusRenamedBadge": "#007AFF@0.10",
+    "StatusAddedText": "#1B6F30",
+    "StatusDeletedText": "#C50013",
     "StatusRenamedText": "#0040DD",
-    "StatusCopiedBadge": "#AF52DE@0.10",
     "StatusCopiedText": "#8743A9",
-    "StatusTypeChangedBadge": "#59ADC4@0.15",
     "StatusTypeChangedText": "#006795",
-    "StatusUntrackedBadge": "#8E8E93@0.12",
     "StatusUntrackedText": "#616165",
     "StatusConflictedBadge": "#D92C22",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D",
@@ -249,51 +242,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     4.5,
-    5.06
+    5.51
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     4.5,
-    4.83
+    5.48
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     4.5,
-    5.9
+    6.67
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     4.5,
-    4.84
+    5.44
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     4.5,
-    4.92
+    5.49
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     4.5,
-    4.88
+    5.44
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     4.5,
     4.85
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    6.5
    ],
    [
     "nontext",
@@ -1151,7 +1138,7 @@
     "text",
     "StatusAddedText letter on shell+hover",
     4.5,
-    5.91
+    5.92
    ],
    [
     "text",
@@ -1295,7 +1282,7 @@
     "text",
     "StatusAddedText letter on glow+hover",
     4.5,
-    5.55
+    5.56
    ],
    [
     "text",
@@ -1439,7 +1426,7 @@
     "text",
     "StatusAddedText letter on material over #000000",
     4.5,
-    4.72
+    4.73
    ],
    [
     "text",
@@ -1755,21 +1742,14 @@
    ],
    "PrimaryButtonFill": "#1F6CC0",
    "_shared": {
-    "StatusAddedBadge": "#32D74B@0.18",
     "StatusAddedText": "#30DB5B",
-    "StatusDeletedBadge": "#FF453A@0.18",
     "StatusDeletedText": "#FF8F8A",
-    "StatusRenamedBadge": "#0A84FF@0.20",
     "StatusRenamedText": "#6CB3FF",
-    "StatusCopiedBadge": "#BF5AF2@0.20",
     "StatusCopiedText": "#DB92FF",
-    "StatusTypeChangedBadge": "#6AC4DC@0.20",
     "StatusTypeChangedText": "#5DE6FF",
-    "StatusUntrackedBadge": "#98989D@0.18",
     "StatusUntrackedText": "#AFAFB2",
     "StatusConflictedBadge": "#D0302A",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158",
@@ -1958,51 +1938,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     4.5,
-    5.8
+    8.38
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     4.5,
-    5.75
+    7.02
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     4.5,
-    5.46
+    7.0
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     4.5,
-    5.42
+    7.03
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     4.5,
-    6.83
+    10.45
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     4.5,
-    5.23
+    7.05
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     4.5,
     5.07
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    7.4
    ],
    [
     "nontext",
@@ -3469,21 +3443,14 @@
     "#545454"
    ],
    "_shared": {
-    "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#1C6F30",
-    "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#C50014",
-    "StatusRenamedBadge": "#007AFF@0.10",
+    "StatusAddedText": "#1B6F30",
+    "StatusDeletedText": "#C50013",
     "StatusRenamedText": "#0040DD",
-    "StatusCopiedBadge": "#AF52DE@0.10",
     "StatusCopiedText": "#8743A9",
-    "StatusTypeChangedBadge": "#59ADC4@0.15",
     "StatusTypeChangedText": "#006795",
-    "StatusUntrackedBadge": "#8E8E93@0.12",
     "StatusUntrackedText": "#616165",
     "StatusConflictedBadge": "#D92C22",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D",
@@ -3672,51 +3639,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     4.5,
-    5.01
+    5.45
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     4.5,
-    4.78
+    5.42
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     4.5,
-    5.83
+    6.6
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     4.5,
-    4.79
+    5.38
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
+    4.5,
+    5.43
+   ],
+   [
+    "text",
+    "Letter Untracked on sidebar",
+    4.5,
+    5.38
+   ],
+   [
+    "text",
+    "Letter Conflicted on its plate",
     4.5,
     4.85
-   ],
-   [
-    "text",
-    "Badge Untracked",
-    4.5,
-    4.83
-   ],
-   [
-    "text",
-    "Badge Conflicted",
-    4.5,
-    4.85
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    6.57
    ],
    [
     "nontext",
@@ -4646,7 +4607,7 @@
     "text",
     "StatusAddedText letter on shell+pressed",
     4.5,
-    6.08
+    6.09
    ],
    [
     "text",
@@ -4790,7 +4751,7 @@
     "text",
     "StatusAddedText letter on material over #FFFFFF",
     4.5,
-    5.53
+    5.54
    ],
    [
     "text",
@@ -5178,21 +5139,14 @@
     "#E7E7E7"
    ],
    "_shared": {
-    "StatusAddedBadge": "#32D74B@0.18",
     "StatusAddedText": "#30DB5B",
-    "StatusDeletedBadge": "#FF453A@0.18",
     "StatusDeletedText": "#FF8F8A",
-    "StatusRenamedBadge": "#0A84FF@0.20",
     "StatusRenamedText": "#6CB3FF",
-    "StatusCopiedBadge": "#BF5AF2@0.20",
     "StatusCopiedText": "#DB92FF",
-    "StatusTypeChangedBadge": "#6AC4DC@0.20",
     "StatusTypeChangedText": "#5DE6FF",
-    "StatusUntrackedBadge": "#98989D@0.18",
     "StatusUntrackedText": "#AFAFB2",
     "StatusConflictedBadge": "#D0302A",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158",
@@ -5381,51 +5335,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     4.5,
-    5.78
+    8.32
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     4.5,
-    5.66
+    6.96
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     4.5,
-    5.46
+    6.95
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     4.5,
-    5.37
+    6.98
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     4.5,
-    6.8
+    10.38
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     4.5,
-    5.19
+    7.0
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     4.5,
     5.07
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    6.57
    ],
    [
     "nontext",
@@ -6892,21 +6840,14 @@
     "#57524A"
    ],
    "_shared": {
-    "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#1C6F30",
-    "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#C50014",
-    "StatusRenamedBadge": "#007AFF@0.10",
+    "StatusAddedText": "#1B6F30",
+    "StatusDeletedText": "#C50013",
     "StatusRenamedText": "#0040DD",
-    "StatusCopiedBadge": "#AF52DE@0.10",
     "StatusCopiedText": "#8743A9",
-    "StatusTypeChangedBadge": "#59ADC4@0.15",
     "StatusTypeChangedText": "#006795",
-    "StatusUntrackedBadge": "#8E8E93@0.12",
     "StatusUntrackedText": "#616165",
     "StatusConflictedBadge": "#D92C22",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D",
@@ -7095,51 +7036,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     4.5,
-    4.93
+    5.36
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     4.5,
-    4.7
+    5.33
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     4.5,
-    5.78
+    6.5
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     4.5,
-    4.73
+    5.3
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     4.5,
-    4.77
+    5.35
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     4.5,
-    4.78
+    5.3
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     4.5,
     4.85
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    6.54
    ],
    [
     "nontext",
@@ -7925,7 +7860,7 @@
     "text",
     "StatusAddedText letter on shell glow",
     4.5,
-    4.94
+    4.95
    ],
    [
     "text",
@@ -7937,7 +7872,7 @@
     "text",
     "StatusDeletedText letter on shell glow",
     4.5,
-    4.91
+    4.92
    ],
    [
     "text",
@@ -7997,7 +7932,7 @@
     "text",
     "StatusAddedText letter on shell+hover",
     4.5,
-    5.84
+    5.85
    ],
    [
     "text",
@@ -8069,7 +8004,7 @@
     "text",
     "StatusAddedText letter on shell+pressed",
     4.5,
-    6.04
+    6.05
    ],
    [
     "text",
@@ -8213,7 +8148,7 @@
     "text",
     "StatusAddedText letter on material over #FFFFFF",
     4.5,
-    5.44
+    5.45
    ],
    [
     "text",
@@ -8225,7 +8160,7 @@
     "text",
     "StatusDeletedText letter on material over #FFFFFF",
     4.5,
-    5.41
+    5.42
    ],
    [
     "text",
@@ -8297,7 +8232,7 @@
     "text",
     "StatusDeletedText letter on material over #000000",
     4.5,
-    4.58
+    4.59
    ],
    [
     "text",
@@ -8601,21 +8536,14 @@
     "#E7E5E1"
    ],
    "_shared": {
-    "StatusAddedBadge": "#32D74B@0.18",
     "StatusAddedText": "#30DB5B",
-    "StatusDeletedBadge": "#FF453A@0.18",
     "StatusDeletedText": "#FF8F8A",
-    "StatusRenamedBadge": "#0A84FF@0.20",
     "StatusRenamedText": "#6CB3FF",
-    "StatusCopiedBadge": "#BF5AF2@0.20",
     "StatusCopiedText": "#DB92FF",
-    "StatusTypeChangedBadge": "#6AC4DC@0.20",
     "StatusTypeChangedText": "#5DE6FF",
-    "StatusUntrackedBadge": "#98989D@0.18",
     "StatusUntrackedText": "#AFAFB2",
     "StatusConflictedBadge": "#D0302A",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158",
@@ -8804,51 +8732,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     4.5,
-    5.94
+    8.5
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     4.5,
-    5.78
+    7.11
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     4.5,
-    5.61
+    7.1
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     4.5,
-    5.5
+    7.13
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     4.5,
-    6.99
+    10.6
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     4.5,
-    5.32
+    7.15
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     4.5,
     5.07
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    6.54
    ],
    [
     "nontext",
@@ -10315,21 +10237,14 @@
     "#4A5751"
    ],
    "_shared": {
-    "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#1C6F30",
-    "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#C50014",
-    "StatusRenamedBadge": "#007AFF@0.10",
+    "StatusAddedText": "#1B6F30",
+    "StatusDeletedText": "#C50013",
     "StatusRenamedText": "#0040DD",
-    "StatusCopiedBadge": "#AF52DE@0.10",
     "StatusCopiedText": "#8743A9",
-    "StatusTypeChangedBadge": "#59ADC4@0.15",
     "StatusTypeChangedText": "#006795",
-    "StatusUntrackedBadge": "#8E8E93@0.12",
     "StatusUntrackedText": "#616165",
     "StatusConflictedBadge": "#D92C22",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D",
@@ -10518,51 +10433,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     4.5,
-    5.0
+    5.44
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     4.5,
-    4.77
+    5.41
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     4.5,
-    5.83
+    6.59
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     4.5,
-    4.78
+    5.38
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     4.5,
-    4.86
+    5.43
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     4.5,
-    4.83
+    5.38
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     4.5,
     4.85
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    6.6
    ],
    [
     "nontext",
@@ -11420,7 +11329,7 @@
     "text",
     "StatusAddedText letter on shell+hover",
     4.5,
-    5.86
+    5.87
    ],
    [
     "text",
@@ -11492,7 +11401,7 @@
     "text",
     "StatusAddedText letter on shell+pressed",
     4.5,
-    6.07
+    6.08
    ],
    [
     "text",
@@ -11636,7 +11545,7 @@
     "text",
     "StatusAddedText letter on material over #FFFFFF",
     4.5,
-    5.49
+    5.5
    ],
    [
     "text",
@@ -11708,7 +11617,7 @@
     "text",
     "StatusAddedText letter on material over #000000",
     4.5,
-    4.69
+    4.7
    ],
    [
     "text",
@@ -12024,21 +11933,14 @@
     "#E4E9E6"
    ],
    "_shared": {
-    "StatusAddedBadge": "#32D74B@0.18",
     "StatusAddedText": "#30DB5B",
-    "StatusDeletedBadge": "#FF453A@0.18",
     "StatusDeletedText": "#FF8F8A",
-    "StatusRenamedBadge": "#0A84FF@0.20",
     "StatusRenamedText": "#6CB3FF",
-    "StatusCopiedBadge": "#BF5AF2@0.20",
     "StatusCopiedText": "#DB92FF",
-    "StatusTypeChangedBadge": "#6AC4DC@0.20",
     "StatusTypeChangedText": "#5DE6FF",
-    "StatusUntrackedBadge": "#98989D@0.18",
     "StatusUntrackedText": "#AFAFB2",
     "StatusConflictedBadge": "#D0302A",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158",
@@ -12227,51 +12129,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     4.5,
-    5.92
+    8.55
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     4.5,
-    5.86
+    7.15
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     4.5,
-    5.59
+    7.14
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     4.5,
-    5.56
+    7.17
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     4.5,
-    6.99
+    10.66
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     4.5,
-    5.34
+    7.19
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     4.5,
     5.07
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    6.53
    ],
    [
     "nontext",
@@ -13738,21 +13634,14 @@
     "#5E5057"
    ],
    "_shared": {
-    "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#1C6F30",
-    "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#C50014",
-    "StatusRenamedBadge": "#007AFF@0.10",
+    "StatusAddedText": "#1B6F30",
+    "StatusDeletedText": "#C50013",
     "StatusRenamedText": "#0040DD",
-    "StatusCopiedBadge": "#AF52DE@0.10",
     "StatusCopiedText": "#8743A9",
-    "StatusTypeChangedBadge": "#59ADC4@0.15",
     "StatusTypeChangedText": "#006795",
-    "StatusUntrackedBadge": "#8E8E93@0.12",
     "StatusUntrackedText": "#616165",
     "StatusConflictedBadge": "#D92C22",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#248A3D",
@@ -13941,51 +13830,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     4.5,
-    4.99
+    5.43
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     4.5,
-    4.76
+    5.4
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     4.5,
-    5.81
+    6.58
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     4.5,
-    4.76
+    5.37
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     4.5,
-    4.83
+    5.42
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     4.5,
-    4.81
+    5.37
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     4.5,
     4.85
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    6.59
    ],
    [
     "nontext",
@@ -14843,7 +14726,7 @@
     "text",
     "StatusAddedText letter on shell+hover",
     4.5,
-    5.85
+    5.86
    ],
    [
     "text",
@@ -14915,7 +14798,7 @@
     "text",
     "StatusAddedText letter on shell+pressed",
     4.5,
-    6.08
+    6.09
    ],
    [
     "text",
@@ -14987,7 +14870,7 @@
     "text",
     "StatusAddedText letter on glow+hover",
     4.5,
-    5.57
+    5.58
    ],
    [
     "text",
@@ -15059,7 +14942,7 @@
     "text",
     "StatusAddedText letter on material over #FFFFFF",
     4.5,
-    5.49
+    5.5
    ],
    [
     "text",
@@ -15131,7 +15014,7 @@
     "text",
     "StatusAddedText letter on material over #000000",
     4.5,
-    4.65
+    4.66
    ],
    [
     "text",
@@ -15447,21 +15330,14 @@
     "#E9E4E6"
    ],
    "_shared": {
-    "StatusAddedBadge": "#32D74B@0.18",
     "StatusAddedText": "#30DB5B",
-    "StatusDeletedBadge": "#FF453A@0.18",
     "StatusDeletedText": "#FF8F8A",
-    "StatusRenamedBadge": "#0A84FF@0.20",
     "StatusRenamedText": "#6CB3FF",
-    "StatusCopiedBadge": "#BF5AF2@0.20",
     "StatusCopiedText": "#DB92FF",
-    "StatusTypeChangedBadge": "#6AC4DC@0.20",
     "StatusTypeChangedText": "#5DE6FF",
-    "StatusUntrackedBadge": "#98989D@0.18",
     "StatusUntrackedText": "#AFAFB2",
     "StatusConflictedBadge": "#D0302A",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158",
@@ -15650,51 +15526,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     4.5,
-    6.0
+    8.65
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     4.5,
-    5.89
+    7.24
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     4.5,
-    5.65
+    7.22
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     4.5,
-    5.6
+    7.25
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     4.5,
-    7.07
+    10.78
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     4.5,
-    5.44
+    7.27
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     4.5,
     5.07
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    6.56
    ],
    [
     "nontext",
@@ -17161,21 +17031,14 @@
     "#505050"
    ],
    "_shared": {
-    "StatusAddedBadge": "#28CD41@0.12",
-    "StatusAddedText": "#12471E",
-    "StatusDeletedBadge": "#FF3B30@0.10",
-    "StatusDeletedText": "#80000D",
-    "StatusRenamedBadge": "#007AFF@0.10",
+    "StatusAddedText": "#11471F",
+    "StatusDeletedText": "#81000C",
     "StatusRenamedText": "#002FA4",
-    "StatusCopiedBadge": "#AF52DE@0.10",
-    "StatusCopiedText": "#562A6C",
-    "StatusTypeChangedBadge": "#59ADC4@0.15",
+    "StatusCopiedText": "#552A6B",
     "StatusTypeChangedText": "#004260",
-    "StatusUntrackedBadge": "#8E8E93@0.12",
     "StatusUntrackedText": "#3D3D40",
     "StatusConflictedBadge": "#AA231B",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF3B30@0.10",
     "NoticeBackground": "#FFCC00@0.16",
     "RunningIndicator": "#23853B",
@@ -17364,51 +17227,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     7.0,
-    9.04
+    9.92
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     7.0,
-    8.79
+    9.95
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     7.0,
-    8.78
+    9.93
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     7.0,
-    8.82
+    9.99
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     7.0,
-    8.79
+    9.9
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     7.0,
-    8.93
+    9.94
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     7.0,
     7.08
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    9.44
    ],
    [
     "nontext",
@@ -18116,7 +17973,7 @@
     "text",
     "StatusAddedText letter on shell",
     7.0,
-    10.79
+    10.8
    ],
    [
     "text",
@@ -18128,7 +17985,7 @@
     "text",
     "StatusDeletedText letter on shell",
     7.0,
-    10.92
+    10.83
    ],
    [
     "text",
@@ -18140,7 +17997,7 @@
     "text",
     "StatusCopiedText letter on shell",
     7.0,
-    10.81
+    10.88
    ],
    [
     "text",
@@ -18188,7 +18045,7 @@
     "text",
     "StatusAddedText letter on shell glow",
     7.0,
-    10.79
+    10.8
    ],
    [
     "text",
@@ -18200,7 +18057,7 @@
     "text",
     "StatusDeletedText letter on shell glow",
     7.0,
-    10.92
+    10.83
    ],
    [
     "text",
@@ -18212,7 +18069,7 @@
     "text",
     "StatusCopiedText letter on shell glow",
     7.0,
-    10.81
+    10.88
    ],
    [
     "text",
@@ -18272,7 +18129,7 @@
     "text",
     "StatusDeletedText letter on shell+hover",
     7.0,
-    8.27
+    8.21
    ],
    [
     "text",
@@ -18284,7 +18141,7 @@
     "text",
     "StatusCopiedText letter on shell+hover",
     7.0,
-    8.19
+    8.24
    ],
    [
     "text",
@@ -18344,7 +18201,7 @@
     "text",
     "StatusDeletedText letter on shell+pressed",
     7.0,
-    7.15
+    7.09
    ],
    [
     "text",
@@ -18356,7 +18213,7 @@
     "text",
     "StatusCopiedText letter on shell+pressed",
     7.0,
-    7.08
+    7.13
    ],
    [
     "text",
@@ -18416,7 +18273,7 @@
     "text",
     "StatusDeletedText letter on glow+hover",
     7.0,
-    8.27
+    8.21
    ],
    [
     "text",
@@ -18428,7 +18285,7 @@
     "text",
     "StatusCopiedText letter on glow+hover",
     7.0,
-    8.19
+    8.24
    ],
    [
     "text",
@@ -18720,21 +18577,14 @@
     "#DEDEDE"
    ],
    "_shared": {
-    "StatusAddedBadge": "#32D74B@0.18",
-    "StatusAddedText": "#76E893",
-    "StatusDeletedBadge": "#FF453A@0.18",
+    "StatusAddedText": "#77E793",
     "StatusDeletedText": "#FFC2BF",
-    "StatusRenamedBadge": "#0A84FF@0.20",
     "StatusRenamedText": "#ADD5FF",
-    "StatusCopiedBadge": "#BF5AF2@0.20",
     "StatusCopiedText": "#EBC2FF",
-    "StatusTypeChangedBadge": "#6AC4DC@0.20",
     "StatusTypeChangedText": "#5DE6FF",
-    "StatusUntrackedBadge": "#98989D@0.18",
     "StatusUntrackedText": "#D0D0D2",
     "StatusConflictedBadge": "#A82722",
     "StatusConflictedText": "#FFFFFF",
-    "StatusBadgeOnSelection": "#000000@0.20",
     "ErrorBannerBackground": "#FF453A@0.16",
     "NoticeBackground": "#FFD60A@0.12",
     "RunningIndicator": "#30D158",
@@ -18923,51 +18773,45 @@
    ],
    [
     "text",
-    "Badge Added",
+    "Letter Added on sidebar",
     7.0,
-    7.95
+    11.29
    ],
    [
     "text",
-    "Badge Deleted",
+    "Letter Deleted on sidebar",
     7.0,
-    9.21
+    11.36
    ],
    [
     "text",
-    "Badge Renamed",
+    "Letter Renamed on sidebar",
     7.0,
-    8.93
+    11.38
    ],
    [
     "text",
-    "Badge Copied",
+    "Letter Copied on sidebar",
     7.0,
-    8.75
+    11.34
    ],
    [
     "text",
-    "Badge TypeChanged",
+    "Letter TypeChanged on sidebar",
     7.0,
-    7.8
+    11.78
    ],
    [
     "text",
-    "Badge Untracked",
+    "Letter Untracked on sidebar",
     7.0,
-    8.44
+    11.29
    ],
    [
     "text",
-    "Badge Conflicted",
+    "Letter Conflicted on its plate",
     7.0,
     7.05
-   ],
-   [
-    "text",
-    "Badge on selected row",
-    4.5,
-    9.47
    ],
    [
     "nontext",
@@ -19675,7 +19519,7 @@
     "text",
     "StatusAddedText letter on shell",
     7.0,
-    13.73
+    13.64
    ],
    [
     "text",
@@ -19747,7 +19591,7 @@
     "text",
     "StatusAddedText letter on shell glow",
     7.0,
-    13.73
+    13.64
    ],
    [
     "text",
@@ -19819,7 +19663,7 @@
     "text",
     "StatusAddedText letter on shell+hover",
     7.0,
-    9.51
+    9.45
    ],
    [
     "text",
@@ -19891,7 +19735,7 @@
     "text",
     "StatusAddedText letter on shell+pressed",
     7.0,
-    7.1
+    7.05
    ],
    [
     "text",
@@ -19963,7 +19807,7 @@
     "text",
     "StatusAddedText letter on glow+hover",
     7.0,
-    9.51
+    9.45
    ],
    [
     "text",

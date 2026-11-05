@@ -16,18 +16,14 @@ GLOW = {'light': 0.16, 'dark': 0.19}
 WHITE = '#FFFFFF'
 # Theme-independent tokens (shared by every theme, verified on each theme's surfaces).
 SHARED = {
- 'light': dict(StatusAddedBadge='#28CD41@0.12', StatusAddedText='#1D7633', StatusDeletedBadge='#FF3B30@0.10',
-   StatusDeletedText='#CA0014', StatusRenamedBadge='#007AFF@0.10', StatusRenamedText='#0040DD',
-   StatusCopiedBadge='#AF52DE@0.10', StatusCopiedText='#8944AB', StatusTypeChangedBadge='#59ADC4@0.15',
-   StatusTypeChangedText='#006C9C', StatusUntrackedBadge='#8E8E93@0.12', StatusUntrackedText='#646468',
-   StatusConflictedBadge='#D92C22', StatusConflictedText='#FFFFFF', StatusBadgeOnSelection='#000000@0.20',
+ 'light': dict(StatusAddedText='#1D7633', StatusDeletedText='#CA0014', StatusRenamedText='#0040DD',
+   StatusCopiedText='#8944AB', StatusTypeChangedText='#006C9C', StatusUntrackedText='#646468',
+   StatusConflictedBadge='#D92C22', StatusConflictedText='#FFFFFF',
    ErrorBannerBackground='#FF3B30@0.10', NoticeBackground='#FFCC00@0.16', RunningIndicator='#248A3D',
    StatusModifiedText='#B25E00'),
- 'dark': dict(StatusAddedBadge='#32D74B@0.18', StatusAddedText='#30DB5B', StatusDeletedBadge='#FF453A@0.18',
-   StatusDeletedText='#FF7069', StatusRenamedBadge='#0A84FF@0.20', StatusRenamedText='#4FA4FF',
-   StatusCopiedBadge='#BF5AF2@0.20', StatusCopiedText='#DA8FFF', StatusTypeChangedBadge='#6AC4DC@0.20',
-   StatusTypeChangedText='#5DE6FF', StatusUntrackedBadge='#98989D@0.18', StatusUntrackedText='#AEAEB2',
-   StatusConflictedBadge='#D0302A', StatusConflictedText='#FFFFFF', StatusBadgeOnSelection='#000000@0.20',
+ 'dark': dict(StatusAddedText='#30DB5B', StatusDeletedText='#FF7069', StatusRenamedText='#4FA4FF',
+   StatusCopiedText='#DA8FFF', StatusTypeChangedText='#5DE6FF', StatusUntrackedText='#AEAEB2',
+   StatusConflictedBadge='#D0302A', StatusConflictedText='#FFFFFF',
    ErrorBannerBackground='#FF453A@0.16', NoticeBackground='#FFD60A@0.12', RunningIndicator='#30D158',
    StatusModifiedText='#E0A03A'),
 }
@@ -188,21 +184,9 @@ def solve_ansi(th, m, bg):
 
 BADGES = ['Added', 'Deleted', 'Renamed', 'Copied', 'TypeChanged', 'Untracked', 'Conflicted']
 
-def solve_badge(text, badge, sidebars, target, dark):
-    import colorsys
-    c, _ = rgb(text); h, l, s = colorsys.rgb_to_hls(*c)
-    while min(cr(hx(colorsys.hls_to_rgb(h, l, s)), [sb, badge]) for sb in sidebars) < target:
-        l += 0.002 if dark else -0.002
-    return hx(colorsys.hls_to_rgb(h, l, s))
-
 def retune_shared():
-    """Shared badge letters: darken (light) / lighten (dark) only as far as the worst theme sidebar needs."""
+    """Shared status letters: darken (light) / lighten (dark) only as far as the worst glass backdrop needs."""
     for m in ('light', 'dark'):
-        sbs = [sidebar(m, th[m]) for th in THEMES if th['id'] != 'contrast']
-        for b in BADGES[:-1]:
-            k = f'Status{b}Text'; old = SHARED[m][k]
-            SHARED[m][k] = solve_badge(old, SHARED[m][f'Status{b}Badge'], sbs, 4.55, m == 'dark')
-            if SHARED[m][k] != old: RETUNED.append((m, k, old, SHARED[m][k]))
         # The status letters sit bare on the glass (Floating Glass spec §9; the M letter is spec §15 Q5): every glass
         # backdrop of every theme, every row state (rest, hover, unfocused selection = pressed plate).
         backdrops = [b for th in THEMES if th['id'] != 'contrast' for b in letter_backdrops(th, m)]
@@ -228,9 +212,6 @@ def solve_on(text, backdrops, target, dark):
 def badge_set(th, m, t):
     sh = dict(SHARED[m])
     if th.get('text', 4.5) > 4.5:
-        for b in BADGES[:-1]:
-            k = f'Status{b}Text'
-            sh[k] = solve_badge(sh[k], sh[f'Status{b}Badge'], [sidebar(m, t)], th['text'] + 0.05, m == 'dark')
         import colorsys
         c, _ = rgb(sh['StatusConflictedBadge']); h, l, s = colorsys.rgb_to_hls(*c)
         while cr(WHITE, hx(colorsys.hls_to_rgb(h, l, s))) < th['text'] + 0.05: l -= 0.002
@@ -261,9 +242,10 @@ def pairs(t, m, txt):
     p('text', 'Label on error banner', txt, L, [main, sh['ErrorBannerBackground']])
     p('text', 'Label on notice', txt, L, [term, sh['NoticeBackground']])
     p('text', 'Label on unfocused selection', txt, L, [sb, t['SelectionUnfocused']])
-    for st in ['Added', 'Deleted', 'Renamed', 'Copied', 'TypeChanged', 'Untracked', 'Conflicted']:
-        p('text', f'Badge {st}', txt, sh[f'Status{st}Text'], [sb, sh[f'Status{st}Badge']])
-    p('text', 'Badge on selected row', 4.5, WHITE, [t['SelectionFill'], sh['StatusBadgeOnSelection']])
+    # The letters sit bare on the glass (shell.py measures every glass surface); only the conflict letter has a plate.
+    for st in BADGES[:-1]:
+        p('text', f'Letter {st} on sidebar', txt, sh[f'Status{st}Text'], [sb])
+    p('text', 'Letter Conflicted on its plate', txt, sh['StatusConflictedText'], [sb, sh['StatusConflictedBadge']])
     p('nontext', 'Accent on sidebar', 3, t['AccentColor'], [sb])
     p('nontext', 'Accent on tab strip', 3, t['AccentColor'], [tabs])
     p('nontext', 'Running dot on tab strip', 3, sh['RunningIndicator'], [tabs])
