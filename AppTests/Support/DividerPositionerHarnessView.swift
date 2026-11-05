@@ -2,17 +2,18 @@
 import SwiftUI
 
 /// The split view `DividerPositionerHarness` shows: its sidebar column holds a `SplitViewDividerPositioner` that reads
-/// the harness's request.
+/// the harness's request, and its visibility follows the harness.
 struct DividerPositionerHarnessView: View {
-    let harness: DividerPositionerHarness
+    @Bindable var harness: DividerPositionerHarness
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $harness.columnVisibility) {
             Color.clear
                 .background {
                     SplitViewDividerPositioner(
                         position: harness.position, trailingMinimum: DividerPositionerHarness.trailingMinimum,
-                        logger: nil, onApplied: harness.requestApplied
+                        isColumnShown: harness.columnVisibility != .detailOnly, logger: nil,
+                        onApplied: harness.requestApplied
                     )
                     .frame(width: 0, height: 0)
                 }

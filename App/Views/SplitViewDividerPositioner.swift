@@ -14,18 +14,25 @@ import SwiftUI
 /// replaces it. The retry follows the split view's own frame, not a SwiftUI width: SwiftUI lays the content out at
 /// the new minimum width (and reports it) before AppKit has raised the window's minimum and widened it, and the split
 /// view can widen in steps (fix round M2-1).
+///
+/// While the column is hidden (`isColumnShown` false) the divider is not moved: AppKit's `setPosition` would open the
+/// collapsed column until SwiftUI collapses it again. The request is held (`SplitViewDividerRequests`) and applied
+/// when the column is shown (fix round M2-2).
 struct SplitViewDividerPositioner: NSViewRepresentable {
     /// The requested leading column width; `nil` asks for nothing. Applied after the current update (once the split
     /// view has taken the column's new limits), limited to the room `trailingMinimum` leaves.
     let position: Double?
     /// The trailing column's minimum width.
     let trailingMinimum: Double
+    /// Whether the column is shown; a request made while it is hidden is applied when it is shown again.
+    let isColumnShown: Bool
     let logger: Logger?
-    /// Called once the request was taken (applied, or left to the retry), so the caller can clear it.
+    /// Called once the request was taken (applied, left to the retry, or held while the column is hidden), so the
+    /// caller can clear it.
     let onApplied: () -> Void
 
-    func makeCoordinator() -> SplitViewWidthRetry {
-        SplitViewWidthRetry()
+    func makeCoordinator() -> SplitViewDividerRequests {
+        SplitViewDividerRequests()
     }
 
     func makeNSView(context _: Context) -> NSView {
@@ -33,18 +40,30 @@ struct SplitViewDividerPositioner: NSViewRepresentable {
     }
 
     func updateNSView(_ view: NSView, context: Context) {
-        guard let position else {
+        let requests = context.coordinator
+        guard isColumnShown else {
+            requests.hold(position)
+            if position != nil {
+                Task { @MainActor in onApplied() } // Taken (held): the caller clears it after this update.
+            }
             return
         }
-        let retry = context.coordinator
+        let held = requests.takeHeld()
+        guard let request = position ?? held else {
+            return
+        }
+        let isNewRequest = position != nil
         Task { @MainActor in
-            retry.cancel()
-            if let shortfall = move(from: view, to: position) {
-                retry.retry(shortfall.split, from: shortfall.width) {
-                    retryIsDone(from: view, to: position)
+            requests.retry.cancel()
+            requests.moved = request
+            if let shortfall = move(from: view, to: request) {
+                requests.retry.retry(shortfall.split, from: shortfall.width) {
+                    retryIsDone(from: view, to: request)
                 }
             }
-            onApplied()
+            if isNewRequest {
+                onApplied()
+            }
         }
     }
 
@@ -65,7 +84,7 @@ struct SplitViewDividerPositioner: NSViewRepresentable {
         return true
     }
 
-    static func dismantleNSView(_: NSView, coordinator: SplitViewWidthRetry) {
+    static func dismantleNSView(_: NSView, coordinator: SplitViewDividerRequests) {
         coordinator.cancel()
     }
 

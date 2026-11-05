@@ -13,8 +13,8 @@ import SwiftUI
 /// and widths are reported only while it is shown, so collapsing never stores a width. A leading column drawn inside
 /// the sidebar column (the project rail, `sidebarLeadingWidth`) is collapsed with it. When that leading width changes
 /// (rail expanded / collapsed), the divider is moved so the sidebar keeps its stored width
-/// (`SplitViewDividerPositioner`); moving it while the column is collapsed does not open the column, and the column
-/// opens at that width when shown.
+/// (`SplitViewDividerPositioner`); while the column is collapsed the move is held, so it does not open the column, and
+/// is made when the column is shown (fix round M2-2).
 struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     let layout: WorkspaceLayoutViewModel
     let toolWindows: ToolWindowsViewModel
@@ -120,6 +120,7 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
         SplitViewDividerPositioner(
             position: columnWidthRequest,
             trailingMinimum: Layout.mainAreaMinWidth,
+            isColumnShown: toolWindows.isSidebarVisible,
             logger: projectRail?.logger,
             onApplied: columnWidthRequestApplied
         )

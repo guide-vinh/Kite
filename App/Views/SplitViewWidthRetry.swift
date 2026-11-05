@@ -11,6 +11,11 @@ final class SplitViewWidthRetry: NSObject {
     private var width: CGFloat = 0
     private var attempt: (() -> Bool)?
 
+    /// Whether an attempt is still retried.
+    var isPending: Bool {
+        attempt != nil
+    }
+
     /// Calls `attempt` each time `split`'s width differs from the last width seen, starting from `width` (the width
     /// the caller measured; when it already differs, e.g. it changed during the caller's divider move, `attempt` runs
     /// at once), until `attempt` returns `true` (done) or `cancel()`. Replaces a pending retry.
