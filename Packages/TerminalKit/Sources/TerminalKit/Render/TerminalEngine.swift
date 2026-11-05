@@ -1,0 +1,89 @@
+import os
+import TerminalCore
+
+/// The lock-guarded terminal state of the own renderer (ADR 0031 D1/D6): a `TerminalEmulator` fed from any thread,
+/// and frames taken by the view on the display link. The lock is held only to parse and to copy rows, never to draw.
+final class TerminalEngine: Sendable {
+    private let state: OSAllocatedUnfairLock<TerminalEngineState>
+
+    init(
+        columns: Int,
+        rows: Int,
+        scrollbackLines: Int = TerminalDefaults.scrollbackLines,
+        configuration: TerminalEmulatorConfiguration = TerminalEmulatorConfiguration()
+    ) {
+        let emulator = TerminalEmulator(
+            columns: columns, rows: rows, scrollbackLines: scrollbackLines, configuration: configuration
+        )
+        state = OSAllocatedUnfairLock(initialState: TerminalEngineState(emulator: emulator))
+    }
+
+    /// Sets the hook called (on the feeding thread, outside the lock) after a feed or resize that changed something:
+    /// the screen, the cursor, DECSCNM, or what the host shows (title, working directory, bell). Set it once, before
+    /// output starts.
+    func setOnChange(_ handler: @escaping @Sendable () -> Void) {
+        state.withLock { $0.onChange = handler }
+    }
+
+    /// Parses `bytes` into the screen. Callable from any thread.
+    func feed(_ bytes: [UInt8]) {
+        let hook: (@Sendable () -> Void)? = state.withLock { state in
+            state.update { $0.feed(bytes) } ? state.onChange : nil
+        }
+        hook?()
+    }
+
+    /// Resizes the screen (no reflow, see `TerminalEmulator.resize`).
+    func resize(columns: Int, rows: Int) {
+        let hook: (@Sendable () -> Void)? = state.withLock { state in
+            state.update { $0.resize(columns: columns, rows: rows) } ? state.onChange : nil
+        }
+        hook?()
+    }
+
+    /// Everything that changed since the previous frame, with copies of the rows to redraw.
+    func takeFrame() -> TerminalFrame {
+        state.withLock { $0.takeFrame() }
+    }
+
+    /// The answers to queries (DA, DSR, DECRQM, OSC colour reports …) to write to the PTY, in order; empties them.
+    func takeReplies() -> [UInt8] {
+        state.withLock { $0.emulator.takeReplies() }
+    }
+
+    /// What changed for the host (title, OSC 7 directory, bells, an allowed clipboard write) since the last take,
+    /// merged over every feed in between; resets it.
+    func takeHostChanges() -> TerminalHostChanges {
+        state.withLock { $0.takeHostChanges() }
+    }
+
+    /// The window title (sanitized by TerminalCore); empty when no program set one.
+    var title: String {
+        state.withLock { $0.emulator.title }
+    }
+
+    /// The OSC 7 working directory (an absolute path, never opened here), or `nil`.
+    var workingDirectory: String? {
+        state.withLock { $0.emulator.workingDirectory }
+    }
+
+    /// Sets the colours OSC 10/11/12 queries are answered with (they follow the theme).
+    func setReportColors(_ colors: TerminalReportColors) {
+        state.withLock { $0.emulator.configuration.reportColors = colors }
+    }
+
+    /// A copy of the emulator's modes (input encoding reads DECCKM, keypad, LNM, 1004 and 2004 per keystroke).
+    var modes: TerminalModes {
+        state.withLock { $0.emulator.screen.modes }
+    }
+
+    /// The current grid size.
+    var gridSize: (columns: Int, rows: Int) {
+        state.withLock { ($0.emulator.screen.columns, $0.emulator.screen.rows) }
+    }
+
+    /// Lines in the scrollback.
+    var scrollbackCount: Int {
+        state.withLock { $0.emulator.scrollbackCount }
+    }
+}

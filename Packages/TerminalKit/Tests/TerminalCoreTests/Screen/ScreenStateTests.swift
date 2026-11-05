@@ -20,12 +20,13 @@ struct ScreenStateTests {
 
     @Test func risNeedsAFullRedrawAndKeepsTheCounters() {
         var emulator = TerminalEmulator(columns: 10, rows: 4)
-        emulator.feed([0x07] + Input.csi(">4;1m") + Input.text("abc") + Input.csi("?1049h"))
+        emulator.feed([0x07] + Input.csi("1$m") + Input.csi(">4;1m") + Input.text("abc") + Input.csi("?1049h"))
         _ = emulator.takeChanges()
         emulator.feed(Input.esc("c"))
         #expect(emulator.takeChanges().needsFullRedraw)
         #expect(emulator.screen.bellCount == 1)
         #expect(emulator.screen.unhandledSequenceCount == 1)
+        #expect(emulator.screen.ignoredSequenceCount == 1)
         #expect(!emulator.screen.isAlternateScreenActive)
         #expect(emulator.screen.inactiveGrid.allSatisfy { $0 == TerminalRow(columns: 10) })
     }
@@ -60,7 +61,9 @@ struct ScreenStateTests {
         var emulator = TerminalEmulator(columns: 10, rows: 4)
         emulator.feed(Input.csi("1u") + Input.csi(">1u") + Input.csi("1s") + Input.csi("2g") + Input.csi("?r"))
         emulator.feed(Input.esc("(A") + Input.esc("#3") + Input.esc("*0") + Input.esc("(%5"))
-        #expect(emulator.screen.unhandledSequenceCount == 9)
+        // `CSI > 1 u` is the kitty keyboard push: recognised and ignored until Q4 (brief T7).
+        #expect(emulator.screen.unhandledSequenceCount == 8)
+        #expect(emulator.screen.ignoredSequenceCount == 1)
     }
 
     @Test func eachScreenHasItsOwnSavedCursor() {

@@ -32,7 +32,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-launch build-bench perf-launch-release perf-memory run lint audit clean
+.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-launch build-bench perf-launch-release perf-memory run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -108,6 +108,17 @@ perf-search-debug:
 	KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-search-debug.log -- \
 		swift test --package-path Packages/FileSystemKit --filter SearchPerformanceTests
 	$(CHECK_WARNINGS) $(LOG_DIR)/perf-search-debug.log $(ALLOWED_WARNINGS)
+
+# Opt-in frame times of the own terminal renderer (not part of `make test`; ADR 0031 D10, brief T8): a 200x60 grid at
+# 2x into an offscreen bitmap with mixed styled content; full redraw and one-line scrolling, 3 runs x 120 frames each,
+# per-run median/max and min/median/max of the run medians (`KITE-RENDER-PERF` lines). No budget asserted yet.
+# Built optimized like `perf-search`. Numbers in docs/slp/reports/T8-renderer.md.
+perf-terminal-render:
+	KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-terminal-render.log -- \
+		swift test -c release -Xswiftc -enable-testing --package-path Packages/TerminalKit \
+		--filter TerminalRenderPerformanceTests
+	$(CHECK_WARNINGS) $(LOG_DIR)/perf-terminal-render.log $(ALLOWED_WARNINGS)
+	@grep 'KITE-RENDER-PERF' $(LOG_DIR)/perf-terminal-render.log
 
 # Opt-in file-event latency check (not part of `make test`): real FSEvents watcher, lister and git CLI in a temp repo;
 # create / rename / delete, 3 runs each, must reach the tree and the git panel within 1 s (CLAUDE.md §7); prints

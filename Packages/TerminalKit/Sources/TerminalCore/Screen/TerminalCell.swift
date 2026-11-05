@@ -17,7 +17,7 @@ public struct TerminalCell: Sendable, Equatable {
     var content: UInt32
     /// Interned style: an id of the emulator's style table (`TerminalScreen.style(of:)` gives the style).
     public internal(set) var styleID: UInt32
-    /// Hyperlink; always none (0) until T7.
+    /// Hyperlink: an id of the emulator's link table (`TerminalScreen.hyperlink(for:)`), or `noLinkID`.
     public internal(set) var linkID: UInt16
     public internal(set) var width: TerminalCellWidth
     private var flags: UInt8
@@ -32,11 +32,16 @@ public struct TerminalCell: Sendable, Equatable {
     /// A space with the default style.
     public static let blank = TerminalCell(scalar: blankScalar, width: .narrow)
 
-    /// A cell holding one scalar with style `styleID`, no link.
-    init(scalar: Unicode.Scalar, width: TerminalCellWidth, styleID: UInt32 = defaultStyleID) {
+    /// A cell holding one scalar with style `styleID` and link `linkID`.
+    init(
+        scalar: Unicode.Scalar,
+        width: TerminalCellWidth,
+        styleID: UInt32 = defaultStyleID,
+        linkID: UInt16 = noLinkID
+    ) {
         content = scalar.value
         self.styleID = styleID
-        linkID = Self.noLinkID
+        self.linkID = linkID
         self.width = width
         flags = Flag.none
     }
@@ -88,9 +93,11 @@ public struct TerminalCell: Sendable, Equatable {
         return false
     }
 
-    /// True for a narrow space with the default style (what scrollback trims from a line's end).
+    /// True for a narrow space with the default style and no link (what scrollback trims from a line's end).
     var isDefaultBlank: Bool {
-        guard styleID == Self.defaultStyleID, flags == Flag.none, content == Self.blankScalar.value else {
+        guard styleID == Self.defaultStyleID, linkID == Self.noLinkID, flags == Flag.none,
+              content == Self.blankScalar.value
+        else {
             return false
         }
         // `if case` instead of `==`: the Equatable witness is a dynamic call per cell in debug builds.

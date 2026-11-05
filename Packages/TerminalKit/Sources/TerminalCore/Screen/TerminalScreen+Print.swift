@@ -90,7 +90,7 @@ extension TerminalScreen {
             grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.narrow, blank: blank)
             noteCellWrites(UnicodeWidth.narrow)
         }
-        grid[cursor.row].writeNarrow(scalar, at: cursor.column, styleID: currentStyleID)
+        grid[cursor.row].writeNarrow(scalar, at: cursor.column, styleID: currentStyleID, linkID: currentLinkID)
         noteCellWrites(UnicodeWidth.narrow)
         markDirty(cursor.row)
         lastGraphicColumn = cursor.column
@@ -98,7 +98,8 @@ extension TerminalScreen {
     }
 
     /// A wide character that does not fit (1-column screen, or the last column with DECAWM off) is dropped and the
-    /// cursor stays; at the last column with DECAWM on it wraps first, leaving the last cell as it was.
+    /// cursor stays; at the last column with DECAWM on it wraps first, leaving the last cell as it was. When that cell
+    /// is a default blank it is marked as wrap padding (brief T13 item 6), so a later join drops it.
     private mutating func printWide(_ scalar: Unicode.Scalar) {
         guard columns >= UnicodeWidth.wide else {
             return
@@ -110,14 +111,14 @@ extension TerminalScreen {
             guard modes.autowrap else {
                 return
             }
-            wrapToNextRow()
+            wrapToNextRow(leavingPadding: grid[cursor.row].cells[cursor.column].isDefaultBlank)
         }
         if modes.insert {
             let blank = eraseCell()
             grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.wide, blank: blank)
             noteCellWrites(UnicodeWidth.wide)
         }
-        grid[cursor.row].writeWide(scalar, at: cursor.column, styleID: currentStyleID)
+        grid[cursor.row].writeWide(scalar, at: cursor.column, styleID: currentStyleID, linkID: currentLinkID)
         noteCellWrites(UnicodeWidth.wide)
         markDirty(cursor.row)
         lastGraphicColumn = cursor.column
@@ -136,9 +137,11 @@ extension TerminalScreen {
         }
     }
 
-    /// Autowrap: marks the row soft-wrapped, then CR + index (scrolling at the bottom margin).
-    private mutating func wrapToNextRow() {
+    /// Autowrap: marks the row soft-wrapped (with wrap padding when `leavingPadding`), then CR + index (scrolling at
+    /// the bottom margin).
+    private mutating func wrapToNextRow(leavingPadding: Bool = false) {
         grid[cursor.row].isSoftWrapped = true
+        grid[cursor.row].hasWrapPadding = leavingPadding
         markDirty(cursor.row)
         isWrapPending = false
         cursor.column = 0

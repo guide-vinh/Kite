@@ -1,0 +1,21 @@
+import TerminalCore
+
+extension TerminalHostChanges {
+    /// Folds `later` (taken after `self`) into `self`, keeping TerminalCore's rules for one take: the last title
+    /// change wins (a new title undoes an earlier clear, a clear undoes an earlier title), directory changes and
+    /// bells add up, and the last allowed clipboard write wins.
+    mutating func merge(_ later: TerminalHostChanges) {
+        if let title = later.title {
+            self.title = title
+            titleCleared = false
+        } else if later.titleCleared {
+            title = nil
+            titleCleared = true
+        }
+        workingDirectoryChanged = workingDirectoryChanged || later.workingDirectoryChanged
+        bellCount += later.bellCount
+        if let write = later.clipboardWrite {
+            clipboardWrite = write
+        }
+    }
+}

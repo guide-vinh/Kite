@@ -24,6 +24,8 @@ enum ScreenFuzzConfiguration {
     static let scrollbackLineCap = 40
     static let scrollbackByteCap = 6000
     static let maxStyles = 8
+    /// A small link table so the fuzz reaches its compaction and drop (brief T7 round B item 6).
+    static let maxHyperlinks = 2
 
     /// A `columns` × `rows` emulator with the small fuzz caps.
     static func emulator(columns: Int, rows: Int) -> TerminalEmulator {
@@ -32,7 +34,8 @@ enum ScreenFuzzConfiguration {
             rows: rows,
             scrollbackLineCap: scrollbackLineCap,
             maxScrollbackBytes: scrollbackByteCap,
-            maxStyles: maxStyles
+            maxStyles: maxStyles,
+            maxHyperlinks: maxHyperlinks
         )
     }
 

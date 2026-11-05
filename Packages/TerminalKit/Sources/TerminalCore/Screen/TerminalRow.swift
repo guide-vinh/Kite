@@ -13,6 +13,10 @@ public struct TerminalRow: Sendable {
     var clusters: [[Unicode.Scalar]] = []
     /// True when the text continues on the next row because autowrap moved the cursor there.
     public internal(set) var isSoftWrapped = false
+    /// Wrap padding (brief T13 item 6): the last cell is a default blank left empty because a wide character did not
+    /// fit there and went to the next row. Set only together with `isSoftWrapped` (print and reflow); any edit that
+    /// reaches the last column clears it. Reflow and the scrollback drop that cell when they join the rows.
+    var hasWrapPadding = false
 
     /// A row of `columns` copies of `blank` (by default a space with the default style).
     init(columns: Int, blank: TerminalCell = .blank) {
@@ -49,10 +53,13 @@ public struct TerminalRow: Sendable {
 }
 
 extension TerminalRow: Equatable {
-    /// Rows are equal when they show the same thing: the same soft-wrap mark and, per cell, the same width, style,
-    /// link and scalars. Where a cluster lives in the table, and unused table entries, do not matter.
+    /// Rows are equal when they show the same thing: the same soft-wrap and wrap-padding marks and, per cell, the
+    /// same width, style, link and scalars. Where a cluster lives in the table, and unused table entries, do not
+    /// matter. The padding mark counts because it changes how the row joins the next one (reflow, brief T13).
     public static func == (lhs: TerminalRow, rhs: TerminalRow) -> Bool {
-        guard lhs.isSoftWrapped == rhs.isSoftWrapped, lhs.cells.count == rhs.cells.count else {
+        guard lhs.isSoftWrapped == rhs.isSoftWrapped, lhs.hasWrapPadding == rhs.hasWrapPadding,
+              lhs.cells.count == rhs.cells.count
+        else {
             return false
         }
         for (left, right) in zip(lhs.cells, rhs.cells) {

@@ -1,0 +1,8 @@
+size 5x3 cursor 1,5 visible screen=normal scrollback=4 region=1-3 modes=DECAWM,DECTCEM charset=B,B,G0
+~|h1|
+~|h2|
+~|01234|  wrap
+~|56789|
+|$ ls |
+|     |
+|     |

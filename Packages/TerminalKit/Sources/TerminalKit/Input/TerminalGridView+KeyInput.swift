@@ -1,0 +1,73 @@
+import AppKit
+import TerminalCore
+
+/// Keyboard input of the own terminal view (ADR 0031 D7, TE-IN-01/05/06): ⌘ keys are never sent and are left to the
+/// main menu; keys the input method never composes are encoded at once; everything else goes through
+/// `interpretKeyEvents` so IMEs (OpenKey, Telex, dead keys, Press-and-Hold) work as in an AppKit text view. Every byte
+/// leaves through `onInput`; typed text is never logged.
+extension TerminalGridView {
+    override func keyDown(with event: NSEvent) {
+        // TE-IN-05: a ⌘ combination is a menu key or nothing; it never reaches the program.
+        if event.modifierFlags.contains(.command) {
+            return
+        }
+        // While composing, the input method owns every key (Backspace, Escape and arrows edit the composition).
+        if input.hasMarkedText {
+            interpret(event)
+            return
+        }
+        let options = keyEncodingOptions()
+        if let key = TerminalKeyEventMapper.keyEvent(from: event),
+           TerminalKeyRouting.sendsDirectly(key, options: options)
+        {
+            sendKey(key, options: options)
+            return
+        }
+        interpret(event)
+    }
+
+    /// Every key equivalent is declined, like the SwiftTerm view (which does not override this), so each menu key of
+    /// both keymap presets reaches the main menu; ⌘ keys that reach `keyDown` are dropped there.
+    override func performKeyEquivalent(with _: NSEvent) -> Bool {
+        false
+    }
+
+    /// Hands `event` to the input context, remembering it for `doCommand(by:)` until it is handled.
+    private func interpret(_ event: NSEvent) {
+        input.currentKeyEvent = event
+        defer { input.currentKeyEvent = nil }
+        interpretKeyEvents([event])
+    }
+
+    /// The encoding options for one keystroke: the emulator's modes now, plus the Option-as-Meta setting. Backspace and
+    /// forward Delete keep their defaults (DEL, `CSI 3 ~`).
+    func keyEncodingOptions() -> KeyEncodingOptions {
+        let modes = engine.modes
+        return KeyEncodingOptions(
+            applicationCursorKeys: modes.applicationCursorKeys,
+            applicationKeypad: modes.applicationKeypad,
+            newLineMode: modes.lineFeedNewLine,
+            optionAsMeta: optionAsMeta
+        )
+    }
+
+    /// Encodes and sends one key; a Backspace that sent bytes moves the insertion point back one unit.
+    func sendKey(_ key: KeyEvent, options: KeyEncodingOptions? = nil) {
+        let bytes = KeyEncoder.encode(key, options: options ?? keyEncodingOptions())
+        guard !bytes.isEmpty else {
+            return
+        }
+        if key.key == .backspace {
+            input.noteBackspace()
+        }
+        send(bytes)
+    }
+
+    /// The only exit for input bytes; an empty encoding is not sent.
+    func send(_ bytes: [UInt8]) {
+        guard !bytes.isEmpty else {
+            return
+        }
+        onInput?(bytes)
+    }
+}

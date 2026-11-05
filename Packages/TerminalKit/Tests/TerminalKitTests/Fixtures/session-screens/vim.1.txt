@@ -1,0 +1,49 @@
+size 80x24 cursor 2,5 visible screen=alternate scrollback=0 region=1-24 modes=DECAWM,DECTCEM charset=B,B,G0 keys=DECCKM,DECKPAM mouse=1002,sgr report=1004,2004 cursor-style=block-steady
+|  1 alpha line for the Kite vim session                                         |
+|  2 beta line with a wavy word                                                  |
+|  3 gamma line                                                                  |
+|  4 delta line                                                                  |
+|  5 epsilon line                                                                |
+|  6 inserted wavy text                                                          |
+|~                                                                               |
+|~                                                                               |
+|~                                                                               |
+|~                                                                               |
+|~                                                                               |
+|notes.txt [+]                                                                   |
+|  1 alpha line for the Kite vim session                                         |
+|  2 beta line with a wavy word                                                  |
+|  3 gamma line                                                                  |
+|  4 delta line                                                                  |
+|  5 epsilon line                                                                |
+|  6 inserted wavy text                                                          |
+|~                                                                               |
+|~                                                                               |
+|~                                                                               |
+|~                                                                               |
+|notes.txt [+]                                                                   |
+|:split                                                                          |
+styles r1: c1-4 fg=idx(130)
+styles r2: c1-4 fg=idx(130); c22-30 ul-color=idx(1)
+styles r3: c1-4 fg=idx(130) ul-color=idx(1)
+styles r4: c1-4 fg=idx(130)
+styles r5: c1-4 fg=idx(130)
+styles r6: c1-4 fg=idx(130); c14-22 ul-color=idx(1)
+styles r7: c1-80 fg=idx(12)
+styles r8: c1-80 fg=idx(12)
+styles r9: c1-80 fg=idx(12)
+styles r10: c1-80 fg=idx(12)
+styles r11: c1-80 fg=idx(12)
+styles r12: c1-80 ul-color=idx(1) bold inverse
+styles r13: c1-4 fg=idx(130)
+styles r14: c1-4 fg=idx(130); c22-25 ul=curly ul-color=idx(1); c26-30 ul-color=idx(1)
+styles r15: c1-4 fg=idx(130) ul-color=idx(1)
+styles r16: c1-4 fg=idx(130)
+styles r17: c1-4 fg=idx(130)
+styles r18: c1-4 fg=idx(130); c14-17 ul=curly ul-color=idx(1); c18-22 ul-color=idx(1)
+styles r19: c1-80 fg=idx(12)
+styles r20: c1-80 fg=idx(12)
+styles r21: c1-80 fg=idx(12)
+styles r22: c1-80 fg=idx(12)
+styles r23: c1-13 ul-color=idx(1) inverse; c14-80 inverse
+styles r24: c1-6 ul-color=idx(1)

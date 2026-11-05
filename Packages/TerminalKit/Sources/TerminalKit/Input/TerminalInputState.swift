@@ -1,0 +1,27 @@
+import AppKit
+
+/// The view-local text input state of `TerminalGridView` (ADR 0031 D7). Main-thread only (held by the view).
+struct TerminalInputState {
+    /// The input method's uncommitted text; empty when there is none. Never sent until committed.
+    var markedText = ""
+    /// The selection inside `markedText`, in UTF-16 units, as the input method gave it.
+    var markedSelection = NSRange(location: 0, length: 0)
+    /// A view-local insertion point in UTF-16 units [design choice, Lead]: + the length of each committed text,
+    /// − 1 per Backspace the view sends, never below 0. `selectedRange()` and `markedRange()` count from it, so a
+    /// Press-and-Hold `replacementRange` ends exactly at the reported selection before the shell's echo arrives.
+    var insertionOffset = 0
+    /// The key event `keyDown` is handing to `interpretKeyEvents`, so `doCommand(by:)` encodes the real key with
+    /// its modifiers. nil outside `keyDown`.
+    var currentKeyEvent: NSEvent?
+    /// The focus state last reported (TE-IN-13); the view starts unfocused.
+    var isFocused = false
+
+    var hasMarkedText: Bool {
+        !markedText.isEmpty
+    }
+
+    /// Moves the insertion point back one Backspace, never below 0.
+    mutating func noteBackspace() {
+        insertionOffset = max(0, insertionOffset - 1)
+    }
+}

@@ -1,0 +1,85 @@
+import AppKit
+import CoreKit
+
+/// The view side of a `KiteTerminalSession`: input to the PTY, grid size to `TIOCSWINSZ`, host changes after each
+/// wake, theme and font, and the foreground activity for the rail and close-confirm (TE-PTY-11).
+public extension KiteTerminalSession {
+    /// `.idle` before the spawn returned, after `terminate()` and after the exit; otherwise the injected inspector
+    /// reads the PTY's foreground group (Claude detection is the inspector's, as with SwiftTerm).
+    func foregroundActivity() async -> TerminalForegroundActivity {
+        guard state == .running, let terminal else {
+            return .idle
+        }
+        return await terminal.foregroundActivity(using: foregroundInspector)
+    }
+
+    /// The view redraws in the new colours; OSC 10/11/12 report them from now on.
+    func apply(theme: TerminalTheme) {
+        self.theme = theme
+        apply(colors: TerminalRenderColors(theme: theme))
+    }
+
+    /// The view's zoom path: cells re-measured, grid recomputed, the PTY resized.
+    func apply(fontName: String, size: Double) {
+        gridView.apply(fontName: fontName, size: size)
+    }
+}
+
+extension KiteTerminalSession {
+    /// Connects the view's callbacks; each holds the session weakly.
+    func wireView() {
+        gridView.onInput = { [weak self] bytes in
+            self?.sendInput(bytes)
+        }
+        gridView.onGridSizeChange = { [weak self] columns, rows in
+            self?.gridDidChange(columns: columns, rows: rows)
+        }
+        gridView.onWake = { [weak self] in
+            self?.applyHostChanges()
+        }
+        gridView.onEffectiveAppearanceChange = { [weak self] in
+            self?.followAppearance()
+        }
+    }
+
+    /// Writes input to the PTY. Input before the spawn returned is dropped (logged); a refused write
+    /// (`pendingInputLimitReached`) is logged as an error. Bytes are never logged.
+    func sendInput(_ bytes: [UInt8]) {
+        guard let terminal else {
+            logger.debug("Terminal input dropped: the shell has not started yet")
+            return
+        }
+        do {
+            try terminal.write(bytes)
+        } catch {
+            // The only failure is `.pendingInputLimitReached` (the bytes were not sent); never log the bytes.
+            logger.error("Terminal input was not sent: too much input is waiting for the program")
+        }
+    }
+
+    /// Sends a new grid to the PTY (`TIOCSWINSZ`; the shell gets SIGWINCH). Never a grid from an empty frame.
+    func gridDidChange(columns: Int, rows: Int) {
+        guard !gridView.bounds.isEmpty, let terminal else {
+            return
+        }
+        do {
+            try terminal.resize(PTYWindowSize(rows: UInt16(clamping: rows), columns: UInt16(clamping: columns)))
+        } catch {
+            // `PseudoTerminal.resize` already logged the call and errno; the next grid change tries again.
+            logger.error("Terminal window size was not applied")
+        }
+    }
+
+    private func apply(colors: TerminalRenderColors) {
+        gridView.apply(colors: colors)
+        engine.setReportColors(colors.reportColors)
+    }
+
+    /// Without a theme, the system colours are resolved again for the view's new appearance.
+    private func followAppearance() {
+        guard theme == nil else {
+            return
+        }
+        apply(colors: KiteSystemTerminalColors.renderColors(for: gridView.effectiveAppearance))
+    }
+}

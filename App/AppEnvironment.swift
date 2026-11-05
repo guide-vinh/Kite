@@ -30,6 +30,11 @@ final class AppEnvironment {
     let generalSettings: GeneralSettingsViewModel
     /// Settings > Terminal: over `appearanceSettings`, plus the installed monospaced fonts.
     let terminalSettings: TerminalSettingsViewModel
+    /// Settings > Terminal, Kite terminal section: the engine of new tabs, Option as Meta, scrollback.
+    let terminalEngineSettings: TerminalEngineSettingsViewModel
+    /// Creates every terminal session: SwiftTerm or Kite's own, per `terminal.engine` at each new tab.
+    /// Exposed for tests.
+    let terminalSessionProvider: EngineSwitchingTerminalSessionProvider
     /// The login-shell environment, resolved once per app run (`start()`), shared by git and the terminal.
     let shellEnvironmentLoader: ShellEnvironmentLoader
     /// Logs the cold-launch time once, when the first window appears.
@@ -68,9 +73,9 @@ final class AppEnvironment {
         let services = Self.workspaceServices(
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
         )
-        let sessionProvider = SwiftTermSessionProvider(
-            loggerFactory: loggerFactory, foregroundInspector: LibprocForegroundProcessInspector()
-        )
+        terminalEngineSettings = TerminalEngineSettingsViewModel(store: store)
+        let sessionProvider = Self.terminalSessionProvider(store: store, loggerFactory: loggerFactory)
+        terminalSessionProvider = sessionProvider
         self.appName = appName
         let picker = Self.projectPicker(
             store: store, appName: appName, services: services, restoresOpenProjects: !isUnderTest, logger: logger,
@@ -124,7 +129,7 @@ final class AppEnvironment {
         store: any SettingsStore,
         loader: ShellEnvironmentLoader,
         services: WorkspaceServices,
-        sessionProvider: SwiftTermSessionProvider,
+        sessionProvider: any TerminalSessionProvider,
         appearance: AppearanceSettingsViewModel,
         logger: Logger,
         settingsErrors: SettingsErrorCenter
@@ -142,6 +147,21 @@ final class AppEnvironment {
                 settingsErrors: settingsErrors
             )
         }
+    }
+
+    /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
+    /// the engine, and for Kite the Option-as-Meta and scrollback settings. One foreground inspector serves both.
+    private static func terminalSessionProvider(
+        store: any SettingsStore, loggerFactory: LoggerFactory
+    ) -> EngineSwitchingTerminalSessionProvider {
+        let inspector = LibprocForegroundProcessInspector()
+        return EngineSwitchingTerminalSessionProvider(
+            swiftTerm: SwiftTermSessionProvider(loggerFactory: loggerFactory, foregroundInspector: inspector),
+            kite: KiteTerminalSessionProvider(loggerFactory: loggerFactory, foregroundInspector: inspector) {
+                KiteTerminalOptions(store: store)
+            },
+            engine: { store.value(for: AppSettings.terminalEngine) }
+        )
     }
 
     /// In-memory settings under tests (nothing is persisted), the user's defaults otherwise.

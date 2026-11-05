@@ -1,0 +1,7 @@
+size 8x2 cursor 1,7 visible screen=normal scrollback=0 region=1-2 modes=DECAWM,DECTCEM charset=B,B,G0
+|xaby中  |
+|        |
+links r1: c2-3 -> 1; c5-6 -> 2
+hyperlinks:
+  1 https://a/ id=n
+  2 https://b/

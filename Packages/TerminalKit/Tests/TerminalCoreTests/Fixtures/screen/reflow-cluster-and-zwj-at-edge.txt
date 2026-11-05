@@ -1,0 +1,5 @@
+size 5x3 cursor 3,4 visible screen=normal scrollback=1 region=1-3 modes=DECAWM,DECTCEM charset=B,B,G0
+~|xyzab|  wrap
+|ếc   |
+|abcd |  wrap pad
+|👨‍👩‍👧!  |
