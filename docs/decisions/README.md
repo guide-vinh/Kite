@@ -67,3 +67,4 @@ Small, local design choices stay in the step's brief, report or review.
 | [0032](0032-terminal-clipboard-links-titles-hardening.md) | Terminal hardening: no OSC 52 clipboard, ⌘-click http(s) links, sanitized titles (amends 0013) | Accepted (pending Supervisor review) | 2026-11-04 |
 | [0033](0033-tool-windows.md) | Tool windows: shown, hidden and focused by their keys; Esc to the editor; one hidden-alias mechanism (revised C2: Search is a popup) | Accepted (pending Supervisor review) | 2026-11-04 |
 | [0034](0034-search-everywhere.md) | Search Everywhere: one card with tabs; double-⇧ through the app's one (observe-only) event monitor; Find in Files popup (C2) | Accepted (pending Supervisor review) | 2026-11-05 |
+| [0035](0035-floating-glass-shell-and-own-split-view.md) | Floating Glass: one glass shell, floating panels, chips and cards; Kite's own workspace split view replaces NavigationSplitView | Accepted (pending Supervisor review) | 2026-11-05 |
