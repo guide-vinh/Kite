@@ -6,4 +6,9 @@ public enum TerminalKitLimits {
     /// Longest link opened on ⌘-click, in **UTF-8 bytes**. Longer links are ignored, never truncated. 2048 is the
     /// common practical URL limit; nothing a user means to click is longer.
     public static let maxLinkLength = 2048
+    /// Most (scalar, face) → glyph entries the renderer keeps; the cache is emptied when it would grow past this.
+    /// A screenful of distinct characters is far below it, so a full cache only means unusual churn.
+    static let maxCachedGlyphs = 4096
+    /// Most shaped clusters (base + marks, ZWJ sequences) the renderer keeps, emptied like `maxCachedGlyphs`.
+    static let maxCachedClusters = 1024
 }

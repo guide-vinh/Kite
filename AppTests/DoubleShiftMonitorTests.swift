@@ -3,15 +3,16 @@ import AppKit
 import Testing
 
 /// The double-⇧ monitor (the app's one event monitor): installed once, removed on teardown, observe-only (every event
-/// is returned unchanged), and — fed real `flagsChanged` events through the installed handler with a real SwiftTerm
-/// view first responder — it opens Search Everywhere (All) in the key project window and the shell gets no bytes;
-/// not while a sheet is attached, a modal runs or the key window is not a project window.
+/// is returned unchanged), and — fed real `flagsChanged` events through the installed handler with a real terminal
+/// view (SwiftTerm's, or Kite's `TerminalGridView`) first responder — it opens Search Everywhere (All) in the key
+/// project window and the shell gets no bytes; not while a sheet is attached, a modal runs or the key window is not a
+/// project window.
 @MainActor
 struct DoubleShiftMonitorTests {
     /// A workspace whose window is a hosted terminal window, the opener over it and the monitor on a fake installer.
     @MainActor
     private struct Harness {
-        let terminal = HostedTerminalWindow()
+        let terminal: HostedEngineTerminal
         let workspace = WorkspaceFixture().makeWorkspace(project: URL(
             filePath: "/project",
             directoryHint: .isDirectory
@@ -19,7 +20,10 @@ struct DoubleShiftMonitorTests {
         let installer = FakeEventMonitorInstaller()
         let monitor: DoubleShiftMonitor
 
-        init(keyWindow: NSWindow? = nil, modalWindow: NSWindow? = nil) {
+        init(
+            engine: TerminalEngineChoice = .swiftTerm, keyWindow: NSWindow? = nil, modalWindow: NSWindow? = nil
+        ) throws {
+            terminal = try HostedEngineTerminal(engine: engine)
             let window = terminal.window
             workspace.hostsWindow = { $0 == ObjectIdentifier(window) }
             let workspaces = [workspace]
@@ -69,7 +73,7 @@ struct DoubleShiftMonitorTests {
     }
 
     @Test func aKeyDownIsReturnedUnchanged() throws {
-        let harness = Harness()
+        let harness = try Harness()
         defer { harness.terminal.window.close() }
         let handler = try #require(harness.installer.handler)
         let key = try RealKeyEvent.keyDown(for: Shortcut(key: "a", modifiers: []))
@@ -77,18 +81,20 @@ struct DoubleShiftMonitorTests {
         #expect(!harness.workspace.searchEverywhere.isPresented)
     }
 
-    @Test func doubleShiftWithTerminalFocusOpensAllAndSendsNoBytes() throws {
-        let harness = Harness()
+    /// With either engine's terminal view focused (Kite's `TerminalGridView` too): the monitor only observes.
+    @Test(arguments: TerminalEngineChoice.allCases)
+    func doubleShiftWithTerminalFocusOpensAllAndSendsNoBytes(engine: TerminalEngineChoice) throws {
+        let harness = try Harness(engine: engine)
         defer { harness.terminal.window.close() }
         #expect(harness.terminal.window.firstResponder === harness.terminal.view)
         try harness.doubleShift()
         #expect(harness.workspace.searchEverywhere.isPresented)
         #expect(harness.workspace.searchEverywhere.tab == .all)
-        #expect(harness.terminal.delegate.sentBytes.isEmpty, "bytes: \(harness.terminal.delegate.sentBytes)")
+        #expect(harness.terminal.sentBytes.isEmpty, "\(engine) bytes: \(harness.terminal.sentBytes)")
     }
 
     @Test func notWhileASheetIsAttached() async throws {
-        let harness = Harness()
+        let harness = try Harness()
         defer { harness.terminal.window.close() }
         let sheet = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 200, height: 100), styleMask: [.titled], backing: .buffered,
@@ -112,18 +118,18 @@ struct DoubleShiftMonitorTests {
         )
         other.isReleasedWhenClosed = false
         defer { other.close() }
-        let modal = Harness(modalWindow: other)
+        let modal = try Harness(modalWindow: other)
         defer { modal.terminal.window.close() }
         try modal.doubleShift()
         #expect(!modal.workspace.searchEverywhere.isPresented)
-        let welcome = Harness(keyWindow: other)
+        let welcome = try Harness(keyWindow: other)
         defer { welcome.terminal.window.close() }
         try welcome.doubleShift()
         #expect(!welcome.workspace.searchEverywhere.isPresented)
     }
 
     @Test func shiftWithCommandBetweenDoesNotOpen() throws {
-        let harness = Harness()
+        let harness = try Harness()
         defer { harness.terminal.window.close() }
         let handler = try #require(harness.installer.handler)
         let events = try [

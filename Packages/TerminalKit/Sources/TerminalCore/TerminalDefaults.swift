@@ -10,4 +10,13 @@ public enum TerminalDefaults {
     public static let maxScrollbackLines: Int = 100_000
     /// Columns between default tab stops (ADR 0031 D4).
     public static let tabStopInterval: Int = 8
+    /// Cursor style at power-on and for DECSCUSR 0 unless the host configures another: a blinking block, xterm's
+    /// power-on cursor (xterm `ctlseqs` DECSCUSR: 0 and 1 are both a blinking block).
+    public static let cursorStyle = ScreenCursorStyle(shape: .block, blinking: true)
+    /// OSC 10 answer until the host passes its theme: black, xterm's default foreground.
+    public static let reportForeground = TerminalRGB(red: 0, green: 0, blue: 0)
+    /// OSC 11 answer until the host passes its theme: white, xterm's default background.
+    public static let reportBackground = TerminalRGB(red: 255, green: 255, blue: 255)
+    /// OSC 12 answer until the host passes its theme: the default foreground.
+    public static let reportCursor = reportForeground
 }

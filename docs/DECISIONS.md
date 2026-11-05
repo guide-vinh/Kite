@@ -497,3 +497,23 @@ Format: date — decision — reason. Newest last.
 - Supervisor clean gate on merged main `b49ef5a`: exit 0 — CoreKit 84, ProcessKit 72, GitKit 150, FileSystemKit 160, TerminalKit 202, TerminalCore 209, EditorKit 135, App 981.
 - **Accepted Lead decisions:** T9A Ctrl wins over a composing Option; T5 recording format `.termrec` (line text) under `TerminalKitTests/Fixtures/sessions` (spec said `.ktrec` JSON); T4/T6 screen rules listed in their reviews (pending wrap, soft hyphen width 0, scrollback only from the normal screen with region at row 1, RIS clears / DECSTR keeps scrollback); F10b keeps raw path bytes, file URL from invalid bytes not possible on SDK 27 (index-only rows keep Open/Reveal disabled); rail expanded raises the window minimum to 800 pt.
 - **Open:** worst-case scrollback 45.5 MiB > 40 MiB target (measure in T17, Release); low screen-fuzz counts (raise in T18); `git ls-files`/`git grep` parsers still strict UTF-8; htop/fzf recordings skipped (not installed).
+
+## 2026-11-05 — T7 merged; Floating Glass decisions (user)
+- T7 (modes, replies, OSC 0/2/7/8/10–12, OSC 52 denied by default, `HyperlinkOpenPolicy`, replays) merged. Supervisor gate: exit 0; TerminalKit 208, TerminalCore 354, App 981. Lead decisions accepted as in `docs/slp/reviews/T7-modes-replies-osc.md`.
+- **User (Floating Glass open questions):** no avatar in the sidebar header (rail shows it); own "Transparency" toggle in Settings → Appearance (default on; system Reduce Transparency still forces flat); rail hover popover becomes the opaque level-3 card. **Supervisor:** 1 pt `PanelStroke` around a focused selection in dark Kite Sky / HC; shared `StatusModifiedText` token.
+- **Navigator (user):** Files and Changes only; search only through ⇧⌘F / ⌘3 popup and double-⇧.
+- **Open:** flaky `PseudoTerminalExitTests.naturalExitFiresOnExitOnceWithStatus` (failed once in a Peer run).
+
+## 2026-11-05 — Step 27 Floating Glass piece A (Supervisor)
+- Temporary: the shell material is drawn twice (NavigationSplitView's own sidebar surface + our shell) until Kite's own split view replaces NavigationSplitView after step 25 merges.
+- Minimum window stays 640×420 (800 wide with the rail expanded); Fable spec's 1040×640 not adopted.
+- Launch measured on a renamed copy (`com.kite.app.livecheck.fga`) by PID: 183 / 242 / 770 ms (min/median/max).
+
+## 2026-11-05 — T13 reflow merged; PTY exit flake fixed (test-only)
+- Supervisor gate on main: exit 0 (TerminalCore 387, TerminalKit 327, App 981); `PseudoTerminalExitTests` looped 30/30 green by the Supervisor.
+- Accepted Lead decisions (`docs/slp/reviews/T13-reflow.md`): full-screen grids anchor at the bottom and pull rows back from scrollback on widening, otherwise top-anchored; a whole-row erase ends the continuation above; a wrap-padding mark (4 T4 goldens changed, replay goldens unchanged); exact round-trip fuzz only for full-screen inputs; content more than rows−1 below the anchor is dropped on reflow. Reflow of 10k×120 ≈ 0.35 s debug — measure in T17.
+- Step 27 piece B: `sidebarMinWidth` 220 (Vietnamese navigator), `mainAreaMinHeight` 144; NavigationSplitView divider hidden by alpha 0 on its AppKit subview (temporary until Kite's own split view); doubled-shell seam not verified live (no Screen Recording permission in the agent environment) — user to look when it ships.
+
+## 2026-11-05 — T10 merged: Kite terminal selectable as beta
+- Settings → Terminal → "Kite terminal (beta)" (default off = SwiftTerm), Option-as-Meta (default left), scrollback lines (default 10,000). New tabs only. Supervisor gate on main: exit 0 (TerminalKit 367, TerminalCore 387, App 1002).
+- Not checked live by agents (screen locked / no Screen Recording). The user is the first live check.

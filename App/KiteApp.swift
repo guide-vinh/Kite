@@ -58,6 +58,7 @@ struct KiteApp: App {
             )
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
+            .environment(environment.terminalEngineSettings)
         }
     }
 

@@ -1,15 +1,15 @@
 import AppKit
 import EditorKit
 @testable import Kite
-import SwiftTerm
 import SwiftUI
 import Testing
 
 /// Real key events (built from the keyboard layout, `RealKeyEvent`) against the keymap's keys:
 /// - every shifted shortcut of both presets matches an AppKit menu item set up from it (⌃⇧=, ⇧F6, ⌥⇧↑, ⇧⌘O, ...),
 ///   and the editor's key commands match theirs (⌃⇧Tab);
-/// - with a terminal view as first responder of the key window, `NSApp.sendEvent` delivers the hosted app's menu
-///   keys to the main menu (the action runs) and the shell gets no bytes, while a plain letter reaches the shell;
+/// - with a terminal view (either engine) as first responder of the key window, `NSApp.sendEvent` delivers the hosted
+///   app's menu keys to the main menu (the action runs) and the shell gets no bytes, while a plain letter reaches the
+///   shell;
 /// - ⌘⌫ matches exactly one main-menu item, Move to Trash, which is disabled without tree focus.
 @MainActor
 @Suite(.serialized)
@@ -99,15 +99,17 @@ struct KeymapKeyDispatchTests {
         #expect(try !mainMenu.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)))
     }
 
-    /// The real application dispatch (`NSApp.sendEvent`) of the hosted app's menu keys, with a real terminal view as
-    /// its window's first responder: each key runs its menu item (its target swapped for a recorder), and the shell
-    /// gets no bytes. Limitation (round A1 report): the test host is not the active app, so it has no key window and
-    /// `NSApp.sendEvent` cannot deliver an unconsumed key to the terminal: the terminal half is the view's own
-    /// `performKeyEquivalent` declining each key (as in `TerminalMenuKeyEquivalentTests`), and a plain letter given
-    /// to its `keyDown` shows the recorder is live.
-    @Test func menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes() async throws {
+    /// The real application dispatch (`NSApp.sendEvent`) of the hosted app's menu keys, with each engine's real
+    /// terminal view (SwiftTerm's, Kite's `TerminalGridView`) as its window's first responder: each key runs its menu
+    /// item (its target swapped for a recorder), and the shell gets no bytes. Limitation (round A1 report): the test
+    /// host is not the active app, so it has no key window and `NSApp.sendEvent` cannot deliver an unconsumed key to
+    /// the terminal: the terminal half is the view's own `performKeyEquivalent` declining each key (as in
+    /// `TerminalMenuKeyEquivalentTests` / `GridMenuKeyEquivalentTests`), and a plain letter given to its `keyDown`
+    /// shows the recorder is live.
+    @Test(arguments: TerminalEngineChoice.allCases)
+    func menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes(engine: TerminalEngineChoice) async throws {
         let keymap = try await MainMenuProbe.appKeymap()
-        let terminal = HostedTerminalWindow()
+        let terminal = try HostedEngineTerminal(engine: engine)
         defer { terminal.window.close() }
         let actions: [ShortcutAction] = [
             .codeFontBigger,
@@ -127,29 +129,36 @@ struct KeymapKeyDispatchTests {
             #expect(recorder.calls == 1, "\(action) \(shortcut.displayText())")
             #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)), "\(action)")
         }
-        #expect(terminal.delegate.sentBytes.isEmpty, "bytes: \(terminal.delegate.sentBytes)")
+        #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
         let letter = try #require(NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
             windowNumber: terminal.window.windowNumber, context: nil, characters: "a", charactersIgnoringModifiers: "a",
             isARepeat: false, keyCode: 0
         ))
         terminal.view.keyDown(with: letter)
-        #expect(terminal.delegate.sentBytes == Array("a".utf8), "the view records what reaches it: it is live")
+        #expect(terminal.sentBytes == Array("a".utf8), "\(engine): the view records what reaches it: it is live")
     }
 
-    /// Window > Go to Project 1…9 (⌥⌘1…⌥⌘9, the project rail) from the hosted app's keymap: each real key event has
-    /// exactly one main-menu item, and the real terminal view declines it with no bytes to the shell. (The items are
-    /// disabled without a project window in the test host, so the menu half is the match, not a run.)
-    @Test func goToProjectKeysReachTheMenuNotTheTerminal() async throws {
+    /// Window > Go to Project 1…9 (⌥⌘1…⌥⌘9, the project rail) from the hosted app's keymap, with each engine's real
+    /// terminal view first responder: each real key event has exactly one main-menu item, `NSApp.sendEvent` runs it
+    /// (target swapped for a recorder, which also enables it: the test host has no project window), and the view
+    /// declines the key with no bytes to the shell.
+    @Test(arguments: TerminalEngineChoice.allCases)
+    func goToProjectKeysReachTheMenuNotTheTerminal(engine: TerminalEngineChoice) async throws {
         let keymap = try await MainMenuProbe.appKeymap()
-        let terminal = HostedTerminalWindow()
+        let terminal = try HostedEngineTerminal(engine: engine)
         defer { terminal.window.close() }
         for action in ShortcutAction.goToProjectActions {
             let shortcut = try #require(keymap.shortcut(for: action), "\(action)")
             #expect(try await MainMenuProbe.items(for: shortcut).count == 1, "\(action)")
+            let recorder = MenuActionRecorder()
+            let restore = try recorder.swap(into: MainMenuProbe.upToDateItem(for: shortcut))
+            try NSApp.sendEvent(RealKeyEvent.keyDown(for: shortcut))
+            restore()
+            #expect(recorder.calls == 1, "\(engine) \(action)")
             #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)), "\(action)")
         }
-        #expect(terminal.delegate.sentBytes.isEmpty, "bytes: \(terminal.delegate.sentBytes)")
+        #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
     }
 }
 

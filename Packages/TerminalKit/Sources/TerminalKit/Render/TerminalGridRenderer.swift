@@ -1,0 +1,130 @@
+import CoreGraphics
+import CoreText
+import TerminalCore
+
+/// Draws terminal rows into any `CGContext` whose user space is flipped (y down, origin at the grid's top left,
+/// units in points), for a clip rect (ADR 0031 D6, TE-REN-01/04/07/09/11). `TerminalGridView` runs exactly this code;
+/// offscreen tests and performance measurements use it directly.
+///
+/// Drawing order inside a clip: the default background, then the backgrounds of every row the clip intersects, then
+/// the glyphs of those rows and one more row above and below (stacked diacritics overflow their row and are never
+/// clipped to it), then underline/strike/overline, then the cursor.
+@MainActor
+final class TerminalGridRenderer {
+    private(set) var metrics: TerminalCellMetrics
+    private(set) var colors: TerminalRenderColors
+    /// DECSCNM is set: the default foreground and background are drawn swapped.
+    private(set) var isReverseVideo = false
+    /// The palette everything is drawn with: `colors.palette`, or its reverse-video form.
+    private(set) var palette: TerminalPalette
+    private(set) var glyphs: TerminalGlyphCache
+    /// Drawn colours of the styles seen during one `draw` call.
+    var styleColors: [TerminalStyle: TerminalCellColors] = [:]
+
+    init(fonts: TerminalFontSet, scale: CGFloat, colors: TerminalRenderColors) {
+        metrics = TerminalCellMetrics(font: fonts.regular, scale: scale)
+        self.colors = colors
+        palette = colors.palette
+        glyphs = TerminalGlyphCache(fonts: fonts)
+    }
+
+    /// New fonts or backing scale: re-measures the cells and starts a new glyph cache.
+    func apply(fonts: TerminalFontSet, scale: CGFloat) {
+        metrics = TerminalCellMetrics(font: fonts.regular, scale: scale)
+        glyphs = TerminalGlyphCache(fonts: fonts)
+    }
+
+    func apply(colors: TerminalRenderColors) {
+        self.colors = colors
+        palette = isReverseVideo ? colors.reverseVideoPalette : colors.palette
+    }
+
+    /// Turns DECSCNM drawing on or off.
+    func apply(reverseVideo: Bool) {
+        isReverseVideo = reverseVideo
+        palette = reverseVideo ? colors.reverseVideoPalette : colors.palette
+    }
+
+    /// The rect of row `index` across `columns` cells.
+    func rowRect(_ index: Int, columns: Int) -> CGRect {
+        CGRect(
+            x: 0,
+            y: CGFloat(index) * metrics.cellHeight,
+            width: CGFloat(columns) * metrics.cellWidth,
+            height: metrics.cellHeight
+        )
+    }
+
+    /// The rect of `span` cells starting at `column` of row `row`.
+    func cellRect(row: Int, column: Int, span: Int = 1) -> CGRect {
+        CGRect(
+            x: CGFloat(column) * metrics.cellWidth,
+            y: CGFloat(row) * metrics.cellHeight,
+            width: CGFloat(span) * metrics.cellWidth,
+            height: metrics.cellHeight
+        )
+    }
+
+    /// The rows of a `rowCount`-row grid that `rect` intersects.
+    func rowRange(intersecting rect: CGRect, rowCount: Int) -> Range<Int> {
+        guard rowCount > 0, !rect.isEmpty else {
+            return 0 ..< 0
+        }
+        let first = max(0, Int((rect.minY / metrics.cellHeight).rounded(.down)))
+        let last = min(rowCount, Int((rect.maxY / metrics.cellHeight).rounded(.up)))
+        return first < last ? first ..< last : 0 ..< 0
+    }
+
+    /// Draws `rows` (one per screen row, in order) inside `clip`, then IME marked text, then the cursor.
+    func draw(
+        rows: [TerminalRenderRow], in context: CGContext, clip: CGRect, cursor: TerminalCursorDrawState?,
+        markedText: TerminalMarkedTextDrawState? = nil
+    ) {
+        context.saveGState()
+        defer {
+            context.restoreGState()
+            styleColors.removeAll(keepingCapacity: true)
+        }
+        context.clip(to: clip)
+        context.setFillColor(palette.background.cgColor)
+        context.fill(clip)
+        let visible = rowRange(intersecting: clip, rowCount: rows.count)
+        guard !visible.isEmpty else {
+            return
+        }
+        for index in visible {
+            drawBackgrounds(of: rows[index], in: context)
+        }
+        let neighbours = TerminalRenderLayout.neighbourRows
+        for index in max(0, visible.lowerBound - neighbours) ..< min(rows.count, visible.upperBound + neighbours) {
+            drawGlyphs(of: rows[index], columns: 0 ..< rows[index].row.columns, override: nil, in: context)
+        }
+        for index in visible {
+            drawDecorations(of: rows[index], in: context)
+        }
+        if let markedText, visible.contains(markedText.position.row) {
+            drawMarkedText(markedText, columns: rows[markedText.position.row].row.columns, in: context)
+        }
+        if let cursor, visible.contains(cursor.position.row) {
+            drawCursor(cursor, rows: rows, in: context)
+        }
+    }
+
+    /// The drawn colours of `style` (cached for the current draw).
+    func cellColors(_ style: TerminalStyle) -> TerminalCellColors {
+        if let cached = styleColors[style] {
+            return cached
+        }
+        let resolved = TerminalCellColors(style: style, palette: palette)
+        styleColors[style] = resolved
+        return resolved
+    }
+
+    /// How many cells `cell` covers (2 for a wide head).
+    static func span(of cell: TerminalCell) -> Int {
+        if case .wideHead = cell.width {
+            return TerminalRenderLayout.wideCellSpan
+        }
+        return 1
+    }
+}

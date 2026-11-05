@@ -1,0 +1,86 @@
+size 80x24 cursor 24,1 visible screen=normal scrollback=23 region=1-24 modes=DECAWM,DECTCEM charset=B,B,G0
+~|commit 71bcc05c275de09829f719438b5d8cbf80536fb6 (HEAD -> main)|
+~|Author: Kite Test <kite@example.invalid>|
+~|Date:   Thu Jan 1 12:00:00 2026 +0000|
+~||
+~|    Add generated file 4|
+~||
+~|diff --git a/file4.txt b/file4.txt|
+~|new file mode 100644|
+~|index 0000000..73f0e45|
+~|--- /dev/null|
+~|+++ b/file4.txt|
+~|@@ -0,0 +1,30 @@|
+~|+file 4 line 1 first revision|
+~|+file 4 line 2 first revision|
+~|+file 4 line 3 first revision|
+~|+file 4 line 4 first revision|
+~|+file 4 line 5 first revision|
+~|+file 4 line 6 first revision|
+~|+file 4 line 7 first revision|
+~|+file 4 line 8 first revision|
+~|+file 4 line 9 first revision|
+~|+file 4 line 10 first revision|
+~|+file 4 line 11 first revision|
+|+file 4 line 12 first revision                                                  |
+|+file 4 line 13 first revision                                                  |
+|+file 4 line 14 first revision                                                  |
+|+file 4 line 15 first revision                                                  |
+|+file 4 line 16 first revision                                                  |
+|+file 4 line 17 first revision                                                  |
+|+file 4 line 18 first revision                                                  |
+|+file 4 line 19 first revision                                                  |
+|+file 4 line 20 first revision                                                  |
+|+file 4 line 21 first revision                                                  |
+|+file 4 line 22 first revision                                                  |
+|+file 4 line 23 first revision                                                  |
+|+file 4 line 24 first revision                                                  |
+|+file 4 line 25 first revision                                                  |
+|+file 4 line 26 first revision                                                  |
+|+file 4 line 27 first revision                                                  |
+|+file 4 line 28 first revision                                                  |
+|+file 4 line 29 first revision                                                  |
+|+file 4 line 30 first revision                                                  |
+|                                                                                |
+|commit 992e70c216b46071795aa69c96e772af4507e108                                 |
+|Author: Kite Test <kite@example.invalid>                                        |
+|Date:   Thu Jan 1 12:00:00 2026 +0000                                           |
+|                                                                                |
+styles ~1: c1-49 fg=idx(3); c50-53 fg=idx(6) bold; c54-57 fg=idx(3); c58-61 fg=idx(2) bold; c62-62 fg=idx(3)
+styles ~7: c1-34 bold
+styles ~8: c1-20 bold
+styles ~9: c1-22 bold
+styles ~10: c1-13 bold
+styles ~11: c1-15 bold
+styles ~12: c1-16 fg=idx(6)
+styles ~13: c1-29 fg=idx(2)
+styles ~14: c1-29 fg=idx(2)
+styles ~15: c1-29 fg=idx(2)
+styles ~16: c1-29 fg=idx(2)
+styles ~17: c1-29 fg=idx(2)
+styles ~18: c1-29 fg=idx(2)
+styles ~19: c1-29 fg=idx(2)
+styles ~20: c1-29 fg=idx(2)
+styles ~21: c1-29 fg=idx(2)
+styles ~22: c1-30 fg=idx(2)
+styles ~23: c1-30 fg=idx(2)
+styles r1: c1-30 fg=idx(2)
+styles r2: c1-30 fg=idx(2)
+styles r3: c1-30 fg=idx(2)
+styles r4: c1-30 fg=idx(2)
+styles r5: c1-30 fg=idx(2)
+styles r6: c1-30 fg=idx(2)
+styles r7: c1-30 fg=idx(2)
+styles r8: c1-30 fg=idx(2)
+styles r9: c1-30 fg=idx(2)
+styles r10: c1-30 fg=idx(2)
+styles r11: c1-30 fg=idx(2)
+styles r12: c1-30 fg=idx(2)
+styles r13: c1-30 fg=idx(2)
+styles r14: c1-30 fg=idx(2)
+styles r15: c1-30 fg=idx(2)
+styles r16: c1-30 fg=idx(2)
+styles r17: c1-30 fg=idx(2)
+styles r18: c1-30 fg=idx(2)
+styles r19: c1-30 fg=idx(2)
+styles r21: c1-47 fg=idx(3)

@@ -76,12 +76,19 @@ struct DeleteLineKeyRoutingTests {
         #expect(deleteLine.first?.keyEquivalent.isEmpty == true)
     }
 
-    /// Both keyboard modes are covered in TerminalKit (`TerminalMenuKeyEquivalentTests`).
-    @Test func terminalViewDeclinesCommandDelete() throws {
-        let terminal = HostedTerminalWindow()
+    /// Both engines' terminal views decline ⌘⌫; Kite's `TerminalGridView` also drops it in `keyDown` (no DEL, no line
+    /// deleted: Delete Line is editor-only). Both keyboard modes are covered in TerminalKit
+    /// (`TerminalMenuKeyEquivalentTests`, `GridMenuKeyEquivalentTests`) and `GridTerminalKeymapDeclineTests`.
+    @Test(arguments: TerminalEngineChoice.allCases)
+    func terminalViewDeclinesCommandDelete(engine: TerminalEngineChoice) throws {
+        let terminal = try HostedEngineTerminal(engine: engine)
         defer { terminal.window.close() }
-        #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: Self.commandDelete)))
-        #expect(terminal.delegate.sentBytes.isEmpty)
+        let event = try RealKeyEvent.keyDown(for: Self.commandDelete)
+        #expect(!terminal.view.performKeyEquivalent(with: event))
+        if engine == .kite {
+            terminal.view.keyDown(with: event)
+        }
+        #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
     }
 
     @Test func classicKeepsDeleteToLineStartInTheEditor() async throws {

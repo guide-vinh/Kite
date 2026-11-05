@@ -22,13 +22,14 @@ extension KeymapMenuLiveTests {
     }
 
     /// JetBrains: ⌘E runs File > Recent Files…; Kite classic: Edit > Use Selection for Find. The real key event goes
-    /// through `NSApp.sendEvent` (the target swapped for a recorder after `MainMenuProbe.upToDateItem(for:)`), a real
-    /// SwiftTerm view is its window's first responder and declines the key, and the shell gets no bytes. Limitation (as
-    /// in `KeymapKeyDispatchTests`): the test host has no key window, so the terminal half is the view's own
-    /// `performKeyEquivalent`.
-    @Test func commandEWithTerminalFocusRunsItsMenuItemInEachPreset() async throws {
+    /// through `NSApp.sendEvent` (the target swapped for a recorder after `MainMenuProbe.upToDateItem(for:)`), each
+    /// engine's real terminal view (SwiftTerm's, Kite's `TerminalGridView`) is its window's first responder and
+    /// declines the key, and the shell gets no bytes. Limitation (as in `KeymapKeyDispatchTests`): the test host has no
+    /// key window, so the terminal half is the view's own `performKeyEquivalent`.
+    @Test(arguments: TerminalEngineChoice.allCases)
+    func commandEWithTerminalFocusRunsItsMenuItemInEachPreset(engine: TerminalEngineChoice) async throws {
         let original = try await MainMenuProbe.appKeymapSettings().preset
-        let terminal = HostedTerminalWindow()
+        let terminal = try HostedEngineTerminal(engine: engine)
         defer { terminal.window.close() }
         let expected: [(KeymapPreset, ShortcutAction)] = [
             (.jetBrains, .recentFiles),
@@ -47,7 +48,7 @@ extension KeymapMenuLiveTests {
             #expect(recorder.calls == 1, "\(preset): \(action)")
             #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)))
         }
-        #expect(terminal.delegate.sentBytes.isEmpty, "bytes: \(terminal.delegate.sentBytes)")
+        #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
         #expect(try await switchTo(original))
     }
 

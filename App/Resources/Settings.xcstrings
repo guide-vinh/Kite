@@ -1362,6 +1362,193 @@
         }
       }
     },
+    "settings.terminal.engine" : {
+      "comment" : "Label of the terminal engine switch group in Settings > Terminal.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engine"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ máy"
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.kite" : {
+      "comment" : "Toggle: new terminal tabs use Kite's own terminal instead of SwiftTerm (beta).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite terminal (beta)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal Kite (thử nghiệm)"
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.kite.note" : {
+      "comment" : "Note under the Kite terminal toggle: when the switch takes effect.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to new terminal tabs. Running tabs keep their engine."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Áp dụng cho các tab terminal mới. Các tab đang chạy giữ nguyên bộ máy của chúng."
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.kiteOnly" : {
+      "comment" : "Note under a setting that only the Kite terminal uses.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite terminal only"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ dùng cho terminal Kite"
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.optionAsMeta" : {
+      "comment" : "Picker label: which Option key the Kite terminal sends as Meta (Esc prefix).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option key as Meta"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phím Option làm Meta"
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.optionAsMeta.both" : {
+      "comment" : "Option-as-Meta choice: both Option keys.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cả hai"
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.optionAsMeta.left" : {
+      "comment" : "Option-as-Meta choice: the left Option key only.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left Option"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option bên trái"
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.optionAsMeta.off" : {
+      "comment" : "Option-as-Meta choice: no Option key is Meta.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt"
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.optionAsMeta.right" : {
+      "comment" : "Option-as-Meta choice: the right Option key only.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right Option"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option bên phải"
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.scrollback" : {
+      "comment" : "Label of the Kite terminal scrollback length stepper.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrollback lines"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số dòng cuộn lại"
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.scrollback.value %@" : {
+      "comment" : "Kite terminal scrollback length. %@ is the number of lines.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lines"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dòng"
+          }
+        }
+      }
+    },
     "settings.terminal.font" : {
       "comment" : "Picker label: the terminal font family.",
       "localizations" : {

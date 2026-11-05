@@ -1,0 +1,4 @@
+size 6x1 cursor 1,1 visible screen=normal scrollback=1 region=1-1 modes=DECAWM,DECTCEM charset=B,B,G0
+~|xab  |
+|      |
+links ~1: c2-3 -> https://a/ id=q; c5-5 -> https://b/

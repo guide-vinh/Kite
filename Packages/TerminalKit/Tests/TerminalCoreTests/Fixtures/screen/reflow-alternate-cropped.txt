@@ -1,0 +1,5 @@
+size 10x4 cursor 3,10 visible screen=alternate scrollback=0 region=1-4 modes=DECAWM,DECTCEM charset=B,B,G0
+|          |
+|          |
+|  VIM 0123|
+|          |

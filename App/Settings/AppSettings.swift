@@ -1,5 +1,6 @@
 import CoreKit
 import Foundation
+import TerminalKit
 
 /// The one place where every settings key and its default value is defined.
 ///
@@ -70,6 +71,17 @@ enum AppSettings {
     /// The keymap preset every menu and key handler reads (Settings → Keymap). The only place that names the default
     /// preset.
     static let keymapPreset = SettingsKey<KeymapPreset>(name: "keymap.preset", defaultValue: .jetBrains)
+    /// The engine of new terminal tabs, read at each new tab (running tabs keep theirs). SwiftTerm by default; Kite's
+    /// own terminal is the beta switch (ADR 0031 D11).
+    static let terminalEngine = SettingsKey<TerminalEngineChoice>(name: "terminal.engine", defaultValue: .swiftTerm)
+    /// Which Option key the Kite terminal sends as Meta (left by default, DECISIONS Q3). Kite terminal only.
+    static let terminalOptionAsMeta = SettingsKey<KiteOptionAsMeta>(name: "terminal.optionAsMeta", defaultValue: .left)
+    /// Lines of scrollback a new Kite terminal keeps (DECISIONS Q1); clamped to
+    /// `KiteTerminalOptions.scrollbackLineRange` when read. Kite terminal only.
+    static let terminalScrollbackLines = SettingsKey<Int>(
+        name: "terminal.scrollbackLines",
+        defaultValue: KiteTerminalOptions.default.scrollbackLines
+    )
     /// Whether the project rail is expanded (212 pt, names and status) instead of collapsed (52 pt avatars). App-wide:
     /// every project window follows it. Default collapsed (user decision 2026-11-03).
     static let projectRailIsExpanded = SettingsKey<Bool>(name: "projectRail.isExpanded", defaultValue: false)

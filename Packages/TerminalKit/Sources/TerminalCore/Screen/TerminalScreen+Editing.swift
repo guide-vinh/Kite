@@ -5,7 +5,7 @@ import Foundation
 /// flag, except ED 3.
 extension TerminalScreen {
     /// ED. Returns false for an unknown selector. ED 3 clears the scrollback only (screen, cursor and pending wrap
-    /// untouched).
+    /// untouched). The row above the first row erased whole no longer continues into it (`endContinuation(into:)`).
     mutating func eraseInDisplay(_ selector: Int) -> Bool {
         guard let extent = EraseExtent(rawValue: selector) else {
             return false
@@ -16,11 +16,19 @@ extension TerminalScreen {
         case .toEnd:
             eraseCells(row: row, cursor.column ..< columns, blank: blank)
             eraseRows(row + 1 ..< rows, blank: blank)
+            let firstWhole = cursor.column == 0 ? row : row + 1
+            if firstWhole < rows {
+                endContinuation(into: firstWhole)
+            }
         case .toStart:
             eraseRows(0 ..< row, blank: blank)
             eraseCells(row: row, 0 ..< cursor.column + 1, blank: blank)
+            if row > 0 || cursor.column + 1 >= columns {
+                endContinuation(into: 0)
+            }
         case .all:
             eraseRows(0 ..< rows, blank: blank)
+            endContinuation(into: 0)
         case .scrollback:
             clearScrollback()
             return true
@@ -39,6 +47,9 @@ extension TerminalScreen {
         case .scrollback, nil: return false
         }
         eraseCells(row: cursor.row, range, blank: eraseCell())
+        if range.count == columns {
+            endContinuation(into: cursor.row)
+        }
         isWrapPending = false
         return true
     }
@@ -108,6 +119,24 @@ extension TerminalScreen {
             grid[row].isSoftWrapped = false
         }
         markDirty(row)
+    }
+
+    /// `row` was erased whole, so the row above no longer continues into it (brief T13 fix round 3; extends T4
+    /// decision 5): its soft-wrap and wrap-padding marks are cleared. Above row 0 of the normal screen is the newest
+    /// scrollback line; the alternate screen never touches the scrollback.
+    private mutating func endContinuation(into row: Int) {
+        guard row > 0 else {
+            if !isAlternateScreenActive {
+                scrollback.clearNewestSoftWrap()
+            }
+            return
+        }
+        guard grid[row - 1].isSoftWrapped || grid[row - 1].hasWrapPadding else {
+            return
+        }
+        grid[row - 1].isSoftWrapped = false
+        grid[row - 1].hasWrapPadding = false
+        markDirty(row - 1)
     }
 
     private mutating func eraseRows(_ range: Range<Int>, blank: TerminalCell) {

@@ -1,0 +1,71 @@
+import CoreKit
+import os
+
+/// Carries PTY output into the engine and the engine's replies back to the PTY (T10, ADR 0031 D2/D6).
+///
+/// `deliver` runs on the PTY reader thread for each chunk: it copies the chunk (the buffer is valid only during the
+/// call), feeds the engine, then sends what the emulator answered (DA, DSR, DECRQM, OSC colour reports …) to the PTY
+/// writer. Neither step can block for long: the engine lock is held only to parse, and the writer never blocks
+/// (`PTYWriter`). Replies produced before the writer is attached (output that arrives while `PseudoTerminal.start`
+/// returns) wait here and are sent, in order, when it is.
+///
+/// Holds the writer, never the `PseudoTerminal`: the terminal's reader holds this pump, so holding the terminal
+/// would keep it alive after its owner is gone. Output that arrives after the session ended is still shown; replies
+/// to it are dropped by the closed writer.
+final class KiteOutputPump: Sendable {
+    let engine: TerminalEngine
+    private let logger: Logger
+    private let target = OSAllocatedUnfairLock(initialState: ReplyTarget())
+
+    private struct ReplyTarget: Sendable {
+        var writer: PTYWriter?
+        var waiting: [UInt8] = []
+    }
+
+    init(engine: TerminalEngine, logger: Logger) {
+        self.engine = engine
+        self.logger = logger
+    }
+
+    /// One chunk of PTY output. Called on the reader thread.
+    func deliver(_ chunk: UnsafeRawBufferPointer) {
+        engine.feed(Array(chunk))
+        sendReplies()
+    }
+
+    /// From now on replies go to `writer`; the replies that waited are sent first.
+    func attach(_ writer: PTYWriter) {
+        target.withLock { target in
+            target.writer = writer
+            send(target.waiting, to: writer)
+            target.waiting = []
+        }
+    }
+
+    /// Takes the engine's replies and sends them, or keeps them until a writer is attached. Sends under the lock so
+    /// replies keep their order across `attach`; `PTYWriter.send` never blocks and never calls back.
+    private func sendReplies() {
+        let replies = engine.takeReplies()
+        guard !replies.isEmpty else {
+            return
+        }
+        target.withLock { target in
+            if let writer = target.writer {
+                send(replies, to: writer)
+            } else {
+                target.waiting += replies
+            }
+        }
+    }
+
+    private func send(_ replies: [UInt8], to writer: PTYWriter) {
+        guard !replies.isEmpty else {
+            return
+        }
+        do {
+            try writer.send(replies)
+        } catch {
+            logger.error("Terminal replies were not sent: the program is not reading its input")
+        }
+    }
+}
