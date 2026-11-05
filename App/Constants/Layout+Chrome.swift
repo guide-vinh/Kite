@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Window chrome tokens (round 3, Option A: no title band): the traffic-light row, the sidebar's top row and the
-/// terminal strip's branch accessory.
+/// Window chrome tokens (round 3, Option A: no title band): the traffic-light row and the sidebar's top row.
 extension Layout {
     // MARK: Traffic-light row
 
@@ -25,13 +24,4 @@ extension Layout {
     static let viewOptionsButtonSize: CGFloat = 22
     /// Space between the view-options button and the sidebar's trailing edge.
     static let sidebarHeaderTrailingInset: CGFloat = 10
-    /// Padding around the sidebar's segmented control (6 above, 8 below, 12 at the sides).
-    static let sidebarSegmentedInsets = EdgeInsets(top: 6, leading: 12, bottom: 8, trailing: 12)
-
-    // MARK: Branch accessory
-
-    /// Gap between the parts of the terminal strip's branch accessory (glyph, branch, counts).
-    static let branchAccessoryGap: CGFloat = 5
-    /// Horizontal padding of the branch accessory inside the terminal strip.
-    static let branchAccessoryHorizontalPadding: CGFloat = 10
 }

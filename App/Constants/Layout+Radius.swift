@@ -6,5 +6,11 @@ extension Layout {
     enum Radius {
         /// The window, the editor and terminal panels, the Settings body and the Welcome recents card.
         static let panel: CGFloat = 10
+        /// The count badge (a pill 16 pt high).
+        static let badge: CGFloat = 8
+        /// Editor tab chips, terminal pills and navigator chips.
+        static let chip: CGFloat = 7
+        /// A breadcrumb crumb's plate.
+        static let crumb: CGFloat = 5
     }
 }

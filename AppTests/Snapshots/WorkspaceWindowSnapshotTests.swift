@@ -48,7 +48,7 @@ struct WorkspaceWindowSnapshotTests {
             await project.expandPackages(in: workspace)
             await workspace.select(SnapshotProject.selectedFile).value
             await SnapshotSessions.openTabs(3, in: workspace.terminal)
-            #expect(await Poll.until { workspace.branchAccessory != nil })
+            #expect(await Poll.until { workspace.branchLine != nil })
         }
     }
 

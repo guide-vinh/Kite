@@ -61,8 +61,6 @@ extension Layout {
     static let emptyStateIconSize: CGFloat = 28
     /// Width and height of a git status badge.
     static let statusBadgeSize: CGFloat = 16
-    /// Thickness of the accent line on the active terminal tab's top edge (drawn inside the tab, no added height).
-    static let terminalTabIndicatorHeight: CGFloat = 2
 
     // MARK: Section headers and chips
 
@@ -92,6 +90,4 @@ extension Layout {
     static let recentChevronSize: CGFloat = 12
     /// Accessibility sort priority of a row part that is drawn first but read last (a change row's status badge).
     static let trailingAccessibilitySortPriority: Double = -1
-    /// Width of the terminal tab bar's "+" button.
-    static let terminalNewTabButtonWidth: CGFloat = 36
 }

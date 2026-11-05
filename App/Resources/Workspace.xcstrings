@@ -1021,6 +1021,24 @@
         }
       }
     },
+    "sidebar.branchLine.accessibility.withOperation" : {
+      "comment" : "VoiceOver label and tooltip of the sidebar header's branch line during a merge or rebase. %1$@: the branch description (e.g. \"Branch main, 2 ahead, 1 behind\"); %2$@: \"Merge in progress\" or \"Rebase in progress\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
     "sidebar.tab.changes" : {
       "comment" : "Sidebar tab showing git changes (no changes).",
       "localizations" : {

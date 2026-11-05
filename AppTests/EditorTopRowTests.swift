@@ -3,8 +3,8 @@ import AppKit
 import Testing
 
 /// The editor tab strip is the main column's top row (brief 21): in a hosted workspace window the editor text starts
-/// one traffic-light row below the window's top edge (no empty band, no header row; the strip's bottom hairline is
-/// drawn inside the row), the empty space right of the tabs is the window-drag view (AppKit runs the title-bar drag
+/// under the 40 pt tab band and the 24 pt path bar (Floating Glass piece B; no other row, the hairlines are drawn
+/// inside them), the empty space right of the tabs is the window-drag view (AppKit runs the title-bar drag
 /// and double-click there) while a tab keeps its clicks, the traffic lights stay left of the strip, and without tabs
 /// the row is a plain drag row. Floating Glass (brief 27 round 2): the main column is a floating panel, so "the
 /// window's top" is the panel's top, `Layout.shellMainPanelInsets.top` below it (and its right edge as far in).
@@ -13,16 +13,17 @@ struct EditorTopRowTests {
     private static let panelTop = Layout.shellMainPanelInsets.top
     private static let panelRight = Layout.shellMainPanelInsets.right
 
-    @Test func editorTextStartsOneTitlebarRowBelowTheWindowTop() async throws {
+    /// Floating Glass piece B: the tab band (40 pt) and the path bar (24 pt) sit above the editor text.
+    @Test func editorTextStartsUnderTheTabBandAndThePathBar() async throws {
         let harness = try await TopRowHarness.make(opensFile: true)
-        let geometry = try #require(TitlebarGeometry(window: harness.window))
         #expect(harness.workspace.editorTabs.activeEditor?.document?.headerNotice == nil) // No notice banner.
-        // Exact: the strip is `rowHeight` tall with its hairline inside, and nothing sits between it and the editor.
-        #expect(EditorTopProbe.textAreaTop(in: harness.window) == Self.panelTop + geometry.rowHeight)
+        // Exact: band and path bar have their hairlines inside, and nothing sits between them and the editor.
+        let top = Self.panelTop + Layout.editorTabBandHeight + Layout.breadcrumbHeight
+        #expect(EditorTopProbe.textAreaTop(in: harness.window) == top)
         let firstLine = try #require(EditorTopProbe.firstLineTop(in: harness.window))
-        #expect(firstLine > Self.panelTop + geometry.rowHeight)
+        #expect(firstLine > top)
         // Only the text container inset above it.
-        #expect(firstLine < Self.panelTop + geometry.rowHeight + Layout.barMinHeight)
+        #expect(firstLine < top + Layout.barMinHeight)
         await harness.close()
     }
 

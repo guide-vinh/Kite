@@ -12,4 +12,7 @@ enum Elevation {
     static let panelResting = ElevationShadow(offsetY: 4, blur: 12)
     /// Level 1 with keyboard focus inside the panel: the ambient shadow, in `PanelShadow`.
     static let panelFocused = ElevationShadow(offsetY: 10, blur: 28)
+    /// Level 2 (a raised chip: the selected editor tab, terminal pill or navigator item): its one shadow, in
+    /// `ChipShadow`.
+    static let chip = ElevationShadow(offsetY: 1, blur: 2)
 }

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Settings > Appearance: System / Light / Dark for the whole app, the theme as a grid of preview cards, the
-/// Transparency toggle (glass or flat shell), the editor font size (the terminal's is in Settings > Terminal) and the
+/// Transparency toggle (glass or flat shell), the Show path bar toggle (the editor's breadcrumb), the editor font size
+/// (the terminal's is in Settings > Terminal) and the
 /// sidebar text size (Small / Medium / Large).
 struct AppearanceSettingsView: View {
     @Bindable var appearance: AppearanceSettingsViewModel
@@ -33,6 +34,8 @@ struct AppearanceSettingsView: View {
             .padding(.bottom, Layout.settingsSectionSpacing)
             transparencyToggle
                 .padding(.bottom, Layout.settingsSectionSpacing)
+            pathBarToggle
+                .padding(.bottom, Layout.settingsSectionSpacing)
             editorSizeControl
             sidebarSizePicker
         }
@@ -42,6 +45,13 @@ struct AppearanceSettingsView: View {
         Toggle(isOn: $appearance.usesTransparency) {
             Text("settings.appearance.transparency", tableName: "Settings")
             Text("settings.appearance.transparency.hint", tableName: "Settings")
+        }
+    }
+
+    private var pathBarToggle: some View {
+        Toggle(isOn: $appearance.showsPathBar) {
+            Text("settings.appearance.pathBar", tableName: "Settings")
+            Text("settings.appearance.pathBar.hint", tableName: "Settings")
         }
     }
 

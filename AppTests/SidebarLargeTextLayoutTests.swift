@@ -6,8 +6,8 @@ import Testing
 /// The Large sidebar text size still fits the smallest layout (`Layout.windowMinWidth` × `windowMinHeight`, sidebar at
 /// `Layout.sidebarMinWidth`) in Vietnamese: the measured width of each label in the Large font, plus the fixed parts
 /// of its row (indent, chevron, icon, gaps, badge), is at most the width a sidebar list row really gets; every Large
-/// line fits its row height; the segmented control (not scaled) keeps room for its labels; tab labels fit a tab at
-/// its minimum width. The Medium set is today's look exactly.
+/// line fits its row height; the navigator (not scaled) keeps room for its labels; chip and pill titles fit their
+/// chips. The Medium set is today's look exactly.
 @MainActor
 struct SidebarLargeTextLayoutTests {
     private static let large = SidebarTypography.large
@@ -98,55 +98,43 @@ struct SidebarLargeTextLayoutTests {
         #expect(size(of: "Tệp mới", font: Self.large.body).height <= Self.large.findFileRowHeight)
     }
 
-    /// Editor and terminal tab labels at Large in a tab at its minimum width: the label plus padding and the trailing
-    /// control (close button or unsaved dot; the terminal's running dot too) fit.
-    @Test func tabLabelsFitATabAtItsMinimumWidth() throws {
-        let editorLabel = try vietnamese("nameSheet.newFile.title", table: "Workspace")
-        let editorFixed = 2 * Layout.editorTabHorizontalPadding + Layout.spacingMedium
-            + Layout.editorTabTrailingControlSize
-        #expect(editorFixed + size(of: editorLabel, font: Self.large.previewTabTitle).width <= Layout.editorTabMinWidth)
-        let terminalFixed = 2 * Layout.terminalTabHorizontalPadding + Layout.terminalRunningDotSize
-            + 2 * Layout.spacingMedium + Layout.editorTabTrailingControlSize
-        let shellName = "zsh"
-        #expect(terminalFixed + size(of: shellName, font: Self.large.secondary).width <= Layout.terminalTabMinWidth)
-        #expect(size(of: editorLabel, font: Self.large.secondary).height <= Layout.terminalTabBarHeight)
-    }
-
-    /// Since step 21 the editor tabs sit in the window's traffic-light row (`EditorTabBarView`, height
-    /// `TitlebarGeometry.rowHeight`, `Layout.titlebarRowHeight` until the window reports its own): at every sidebar
-    /// size a permanent and a preview tab's label, and the trailing control, with the active tab's indicator line
-    /// below them, fit that row's height.
+    /// Editor tab chips and terminal pills at every text size: the chip's fixed parts (padding, glyph, gaps, trailing
+    /// control) leave room for a title inside the minimum width, a pill at its minimum width still shows "zsh" with
+    /// its dot and close button, and both titles (preview italic too) fit the chip and pill heights.
     @Test(arguments: SidebarTextSize.allCases)
-    func editorTabLabelsFitTheTitleRow(_ textSize: SidebarTextSize) throws {
+    func chipAndPillTitlesFit(_ textSize: SidebarTextSize) throws {
         let typography = SidebarTypography.tokens(for: textSize)
+        let editorFixed = Layout.editorTabChipLeadingPadding + Layout.editorTabIconSize
+            + 2 * Layout.editorTabChipInnerGap + Layout.editorTabTrailingControlSize + Layout
+            .editorTabChipTrailingPadding
+        #expect(editorFixed < Layout.editorTabMinWidth)
+        let pillFixed = 2 * Layout.terminalPillHorizontalPadding + Layout.terminalPillDotSize
+            + 2 * Layout.terminalPillInnerGap + Layout.editorTabTrailingControlSize
+        let shell = size(of: "zsh", font: typography.pillTitle(selected: true)).width
+        #expect(pillFixed + shell <= Layout.terminalTabMinWidth, "\(textSize)")
         let label = try vietnamese("nameSheet.newFile.title", table: "Workspace")
-        let room = Layout.titlebarRowHeight - Layout.terminalTabIndicatorHeight
-        for font in [typography.secondary, typography.previewTabTitle] {
-            let height = size(of: label, font: font).height
-            #expect(height <= room, "\(textSize): \(height) > \(room)")
+        for font in [
+            typography.tabTitle(selected: true, isPreview: false),
+            typography.tabTitle(selected: false, isPreview: true),
+        ] {
+            #expect(size(of: label, font: font).height <= Layout.editorTabChipHeight, "\(textSize)")
         }
-        #expect(Layout.editorTabTrailingControlSize <= room)
+        #expect(size(of: label, font: typography.pillTitle(selected: true)).height <= Layout.terminalPillHeight)
+        #expect(Layout.editorTabTrailingControlSize <= Layout.terminalPillHeight)
     }
 
-    /// The Files / Changes / Search control is not scaled: with Large in the environment its Vietnamese labels keep
-    /// their room at the narrowest sidebar.
-    @Test func segmentedControlKeepsRoomForItsVietnameseLabels() throws {
+    /// The navigator (not scaled) keeps room for its Vietnamese labels, both glyphs and a two-digit badge at the
+    /// narrowest sidebar, with the selected (semibold) weight on both labels.
+    @Test func navigatorKeepsRoomForItsVietnameseLabels() throws {
         let files = try vietnamese("sidebar.tab.files", table: "Workspace")
-        let changes = try String(format: vietnamese("sidebar.tab.changes.count", table: "Workspace"), "99")
-        let picker = SidebarTabPicker(selection: .constant(.files), filesTitle: files, changesTitle: changes)
-            .environment(\.sidebarTypography, Self.large)
-        let window = HostingWindowFactory.makeWindow(
-            with: picker, size: NSSize(width: Layout.sidebarMinWidth, height: Layout.barMinHeight * 2)
-        )
-        defer { window.close() }
-        window.layoutIfNeeded()
-        let content = try #require(window.contentView)
-        let control = try #require(Self.segmentedControl(in: content))
-        let font = try #require(control.font)
-        let labels = [files, changes].map { ($0 as NSString).size(withAttributes: [.font: font]).width }
-        let segments = (0 ..< 2).map { control.width(forSegment: $0) }
-        let room = control.frame.width - Layout.sidebarSearchSegmentWidth
-        #expect(labels.reduce(0, +) + 2 * Layout.spacingMedium <= room, "\(labels) in \(room), segments \(segments)")
+        let changes = try vietnamese("sidebar.tab.changes", table: "Workspace")
+        let font = Typography.navigatorLabel(selected: true)
+        let labels = [files, changes].map { size(of: $0, font: font).width }.reduce(0, +)
+        let badge = size(of: "99", font: Typography.countBadge).width + 2 * Layout.countBadgeHorizontalPadding
+        let chips = 2 * (2 * Layout.navigatorChipHorizontalPadding + Layout.navigatorGlyphSize
+            + Layout.navigatorChipInnerGap) + Layout.navigatorChipInnerGap + Layout.navigatorChipSpacing
+        let room = Layout.sidebarMinWidth - 2 * Layout.sidebarNavigatorInset
+        #expect(labels + badge + chips <= room, "\(labels + badge + chips) > \(room)")
     }
 
     /// Medium is the original look: the same fonts and row heights as before the setting existed.
@@ -154,7 +142,6 @@ struct SidebarLargeTextLayoutTests {
         let medium = SidebarTypography.tokens(for: .medium)
         #expect(medium.body == Font.body)
         #expect(medium.secondary == Font.callout)
-        #expect(medium.previewTabTitle == Font.callout.italic())
         #expect(medium.lineNumber == Font.system(size: 11, design: .monospaced))
         #expect(medium.treeRowHeight == 24)
         #expect(medium.changeRowHeight == 28)
@@ -173,18 +160,8 @@ struct SidebarLargeTextLayoutTests {
             #expect(smaller.changeRowHeight < larger.changeRowHeight)
             #expect(smaller.findResultRowHeight < larger.findResultRowHeight)
             #expect(smaller.findFileRowHeight < larger.findFileRowHeight)
+            #expect(smaller.tabTitlePointSize < larger.tabTitlePointSize)
+            #expect(smaller.pillTitlePointSize < larger.pillTitlePointSize)
         }
-    }
-
-    private static func segmentedControl(in view: NSView) -> NSSegmentedControl? {
-        if let control = view as? NSSegmentedControl {
-            return control
-        }
-        for subview in view.subviews {
-            if let control = segmentedControl(in: subview) {
-                return control
-            }
-        }
-        return nil
     }
 }

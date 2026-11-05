@@ -86,6 +86,42 @@
         }
       }
     },
+    "settings.appearance.pathBar" : {
+      "comment" : "Toggle in Settings > Appearance: the editor's path bar (breadcrumb) under its tabs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show path bar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện thanh đường dẫn"
+          }
+        }
+      }
+    },
+    "settings.appearance.pathBar.hint" : {
+      "comment" : "Hint under the Show path bar toggle, Settings > Appearance.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the open file's folders under the editor tabs."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện các thư mục của tệp đang mở bên dưới các tab trình soạn thảo."
+          }
+        }
+      }
+    },
     "settings.appearance.sidebarSize" : {
       "comment" : "Picker label: text size of the sidebar lists (files, changes, search) and the tab labels.",
       "localizations" : {

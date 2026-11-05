@@ -42,8 +42,6 @@ enum Typography {
     static let recentChevron = Font.system(size: Layout.recentChevronSize, weight: .semibold)
     /// The ↑↓ chip (callout, medium, monospaced digits).
     static let chip = Font.callout.weight(.medium)
-    /// The terminal strip's branch accessory (callout, medium, in AccentText).
-    static let branchAccessory = Font.callout.weight(.medium)
     /// The count after a section header's title (11 regular, secondary).
     static let sectionCount = Font.system(size: sectionHeaderSize)
     /// Status badge letters (caption, bold).
@@ -52,8 +50,6 @@ enum Typography {
     static let monoSmall = Font.system(size: Layout.monoSmallFontSize, design: .monospaced)
     /// Larger monospaced text (SF Mono, regular).
     static let mono = Font.system(size: Layout.monoFontSize, design: .monospaced)
-    /// The close glyph of a terminal tab.
-    static let terminalTabClose = Font.system(size: Layout.terminalTabCloseGlyphSize, weight: .semibold)
     /// The 12 pt tree disclosure chevron.
     static let disclosureChevron = Font.system(size: Layout.smallIconSize, weight: .semibold)
     /// The warning glyph of the badge on a missing recent project's folder icon.

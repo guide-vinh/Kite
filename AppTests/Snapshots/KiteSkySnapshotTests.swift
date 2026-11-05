@@ -70,7 +70,7 @@ struct KiteSkySnapshotTests {
         ) { project, workspace in
             await project.expandPackages(in: workspace, nested: true)
             await workspace.select(SnapshotProject.selectedFile).value
-            #expect(await Poll.until { workspace.branchAccessory != nil })
+            #expect(await Poll.until { workspace.branchLine != nil })
         }
     }
 
@@ -86,20 +86,19 @@ struct KiteSkySnapshotTests {
         ) { _, workspace in
             workspace.sidebarTab = .changes
             await workspace.select(SnapshotProject.selectedFile).value
-            #expect(await Poll.until { workspace.branchAccessory != nil })
+            #expect(await Poll.until { workspace.branchLine != nil })
         }
     }
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func terminalPanel() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        let branch = BranchAccessory(state: .ready(GitStatusPresentation(status: sampleStatus)))
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let output = SampleTerminalOutput()
             let fixture = TerminalTestFixture()
             fixture.sessionProvider.queued = output.sessions(titles: Self.tabTitles)
             await fixture.loader.load()
             let terminal = fixture.makeViewModel()
-            let panel = TerminalPanelView(viewModel: terminal, branch: branch)
+            let panel = TerminalPanelView(viewModel: terminal)
             let window = SnapshotRenderer.window(with: panel, appearance: appearance, size: Self.terminalPanelSize)
             await SnapshotSessions.openTabs(Self.tabTitles.count, in: terminal)
             try await Task.sleep(for: SnapshotRenderer.settleTime)

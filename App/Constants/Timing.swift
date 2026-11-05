@@ -13,12 +13,6 @@ enum Timing {
 
     // MARK: Motion (design round 2 motion table; hover-in 120 ms from round 3)
 
-    /// Active terminal tab indicator moving to the newly selected tab (spring response).
-    static let tabIndicator: TimeInterval = 0.25
-    /// Damping of the tab indicator spring: no overshoot.
-    static let tabIndicatorDamping: Double = 0.9
-    /// With Reduce Motion: the indicator cross-fades in place instead of moving.
-    static let tabIndicatorReducedMotion: TimeInterval = 0.15
     /// Hover in (a terminal tab's close button appearing).
     static let hoverIn: TimeInterval = 0.12
     /// Hover out (the close button fading away).
@@ -26,4 +20,10 @@ enum Timing {
     /// A floating panel's shadow moving between its resting and focused elevation (Floating Glass spec §8; instant with
     /// Reduce Motion).
     static let panelFocus: TimeInterval = 0.15
+    /// The raised chip moving to the newly selected editor tab or terminal pill (`matchedGeometryEffect`, easeOut).
+    static let chipMove: TimeInterval = 0.18
+    /// With Reduce Motion: the chip cross-fades in place instead of moving.
+    static let chipCrossFade: TimeInterval = 0.12
+    /// A chip sinking while pressed (easeOut; instant with Reduce Motion).
+    static let chipPress: TimeInterval = 0.08
 }

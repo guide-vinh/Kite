@@ -10,8 +10,8 @@ import Testing
 /// Info, the read-only notice over the editor, or the "changed on disk" banner over the editor.
 ///
 /// The tab strip and the error banner's message are AppKit views (frames read directly). The notices are plain
-/// SwiftUI, so the banners are found in the rendered pixels of the main column: under the tab strip, a run of rows
-/// at least a bar high (the error banner, then its hairline), then another (the tab banner).
+/// SwiftUI, so the banners are found in the rendered pixels of the main column: under the tab strip the path bar, then
+/// a run of rows at least a bar high (the error banner, then its hairline), then another (the tab banner).
 @MainActor
 struct MinimumWindowLayoutTests {
     enum TabBanner: CaseIterable {
@@ -24,6 +24,8 @@ struct MinimumWindowLayoutTests {
     private static let tolerance: CGFloat = 1
     /// The visible height a bar needs: `Layout.barMinHeight` less its bottom hairline and the rounding.
     private static let barHeight = Layout.barMinHeight - Layout.hairlineWidth - tolerance
+    /// The visible height of the path bar under the tab band (Floating Glass): its height less its hairline.
+    private static let pathBarHeight = Layout.breadcrumbHeight - Layout.hairlineWidth - tolerance
     /// The stored bottom panel heights checked: none stored (the default) and the maximum.
     private nonisolated static let panelHeights: [Double?] = [nil, Layout.bottomPanelMaxHeight]
     private static let error = FileSystemError.watchFailed(SnapshotProject.root)
@@ -62,12 +64,14 @@ struct MinimumWindowLayoutTests {
         let sampled = strip.minX ... strip.minX + strip.width * Self.sampledWidthFraction
         let runs = harness.rowRuns(columnX: sampled, from: stripBottom)
             .filter { $0.height > Layout.hairlineWidth + Self.tolerance } // Not the hairlines and rounding rows.
-        #expect(runs.count >= 2, "\(context): runs under the tab strip \(runs)")
-        guard runs.count >= 2 else { return }
+        #expect(runs.count >= 3, "\(context): runs under the tab strip \(runs)")
+        guard runs.count >= 3 else { return }
+        // First the path bar (breadcrumb), then the error banner, then the tab banner.
         #expect(abs(runs[0].top - stripBottom) <= Self.tolerance, "\(context): \(runs[0]) not under the strip")
-        #expect(runs[0].height >= Self.barHeight, "\(context): error banner rows \(runs[0])")
-        #expect(runs[1].height >= Self.barHeight, "\(context): tab banner rows \(runs[1])")
-        #expect(runs[1].top + runs[1].height <= bounds.height, "\(context): tab banner rows \(runs[1])")
+        #expect(runs[0].height >= Self.pathBarHeight, "\(context): path bar rows \(runs[0])")
+        #expect(runs[1].height >= Self.barHeight, "\(context): error banner rows \(runs[1])")
+        #expect(runs[2].height >= Self.barHeight, "\(context): tab banner rows \(runs[2]) of \(runs)")
+        #expect(runs[2].top + runs[2].height <= bounds.height, "\(context): tab banner rows \(runs[2]) of \(runs)")
     }
 
     private func isInside(_ frame: NSRect, _ bounds: NSRect) -> Bool {

@@ -2,7 +2,8 @@ import CoreKit
 import Foundation
 import Observation
 
-/// The app-wide look the user chose: theme, light/dark appearance, transparency, terminal theme, the code fonts
+/// The app-wide look the user chose: theme, light/dark appearance, transparency, the path bar, terminal theme, the code
+/// fonts
 /// (terminal family, editor and terminal sizes) and the sidebar text size.
 ///
 /// Built once by the composition root and shared by every window (and the Settings window): a change here re-renders
@@ -25,6 +26,11 @@ final class AppearanceSettingsViewModel {
     /// Whether the window's shell is glass; off: the flat theme colours (`ShellGlassStyle`).
     var usesTransparency: Bool {
         didSet { store.set(usesTransparency, for: AppSettings.usesTransparency) }
+    }
+
+    /// Whether the editor shows the path bar (breadcrumb) under its tab band.
+    var showsPathBar: Bool {
+        didSet { store.set(showsPathBar, for: AppSettings.showsPathBar) }
     }
 
     var terminalTheme: TerminalThemeChoice {
@@ -76,6 +82,7 @@ final class AppearanceSettingsViewModel {
         appTheme = store.value(for: AppSettings.appTheme)
         appearance = store.value(for: AppSettings.appearance)
         usesTransparency = store.value(for: AppSettings.usesTransparency)
+        showsPathBar = store.value(for: AppSettings.showsPathBar)
         terminalTheme = store.value(for: AppSettings.terminalTheme)
         terminalFontName = store.value(for: AppSettings.terminalFontName)
         let terminalSize = store.value(for: AppSettings.terminalFontSize)

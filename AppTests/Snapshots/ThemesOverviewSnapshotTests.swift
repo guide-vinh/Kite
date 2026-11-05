@@ -52,7 +52,7 @@ struct ThemesOverviewSnapshotTests {
         await SnapshotSessions.openTabs(Self.tabTitles.count, in: workspace.terminal)
         await project.expandPackages(in: workspace)
         await workspace.select(SnapshotProject.selectedFile).value
-        #expect(await Poll.until { workspace.branchAccessory != nil })
+        #expect(await Poll.until { workspace.branchLine != nil })
         try await Task.sleep(for: SnapshotRenderer.settleTime) // Let the terminal views take their size.
         output.feedSample(ClaudeCodeSampleOutput.sessionText)
         let image = try await SnapshotRenderer.capture(window, backdrop: Self.backdrop(theme, appearance))

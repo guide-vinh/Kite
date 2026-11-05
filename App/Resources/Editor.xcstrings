@@ -55,6 +55,24 @@
         }
       }
     },
+    "editor.breadcrumb.label" : {
+      "comment" : "VoiceOver label of the editor's path bar (breadcrumb); its value is the path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đường dẫn"
+          }
+        }
+      }
+    },
     "editor.dialog.cancel" : {
       "comment" : "Unsaved changes dialog button: keep the document open.",
       "extractionState" : "manual",

@@ -103,18 +103,13 @@ struct ColourSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func segmentedControlAtMinimumWidth() async throws {
+    /// The navigator (Files, Changes with its badge) at the narrowest sidebar.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func navigatorAtMinimumWidth() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for language in ["vi", "en"] {
-            let bundle = try LocalizationBundle.bundle(for: language)
-            let locale = Locale(identifier: language)
-            let files = String(localized: "sidebar.tab.files", table: "Workspace", bundle: bundle, locale: locale)
-            let changes = ChangesTabTitle.text(count: 9, bundle: bundle, locale: locale)
-            try await render("r3-segmented-190-\(language)", size: Self.narrowSize, in: directory) {
-                VStack(spacing: 0) {
-                    SidebarTabPicker(selection: .constant(.changes), filesTitle: files, changesTitle: changes)
-                    Spacer(minLength: 0)
-                }
+        try await render("r3-navigator-190", size: Self.narrowSize, in: directory) {
+            VStack(spacing: 0) {
+                SidebarNavigatorView(selection: .constant(.changes), changedFileCount: 9)
+                Spacer(minLength: 0)
             }
         }
     }

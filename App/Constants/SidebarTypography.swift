@@ -28,9 +28,20 @@ struct SidebarTypography: Equatable, Sendable {
     /// Height of one Find in Files file header row.
     let findFileRowHeight: CGFloat
 
-    /// The preview editor tab's title: `secondary` in italic, as in VS Code.
-    var previewTabTitle: Font {
-        secondary.italic()
+    /// Point size of an editor tab chip's title (Floating Glass spec §6: 12.5 at Medium).
+    let tabTitlePointSize: CGFloat
+    /// Point size of a terminal pill's title (12 at Medium).
+    let pillTitlePointSize: CGFloat
+
+    /// An editor tab chip's title: medium weight on the selected chip, italic for the preview tab (as in VS Code).
+    func tabTitle(selected: Bool, isPreview: Bool) -> Font {
+        let font = Font.system(size: tabTitlePointSize, weight: selected ? .medium : .regular)
+        return isPreview ? font.italic() : font
+    }
+
+    /// A terminal pill's title: medium weight on the selected pill.
+    func pillTitle(selected: Bool) -> Font {
+        Font.system(size: pillTitlePointSize, weight: selected ? .medium : .regular)
     }
 
     /// The token set of `size`.
@@ -52,7 +63,9 @@ struct SidebarTypography: Equatable, Sendable {
         treeRowHeight: 20,
         changeRowHeight: 24,
         findResultRowHeight: 19,
-        findFileRowHeight: 22
+        findFileRowHeight: 22,
+        tabTitlePointSize: 10.5,
+        pillTitlePointSize: 10
     )
 
     /// Medium (default): the original fonts and row heights.
@@ -65,7 +78,9 @@ struct SidebarTypography: Equatable, Sendable {
         treeRowHeight: Layout.treeRowHeight,
         changeRowHeight: Layout.changeRowHeight,
         findResultRowHeight: Layout.findResultRowHeight,
-        findFileRowHeight: Layout.findFileRowHeight
+        findFileRowHeight: Layout.findFileRowHeight,
+        tabTitlePointSize: 12.5,
+        pillTitlePointSize: 12
     )
 
     /// Large: 15 pt names, 14 pt secondary text, SF Mono 13.
@@ -78,6 +93,8 @@ struct SidebarTypography: Equatable, Sendable {
         treeRowHeight: 28,
         changeRowHeight: 32,
         findResultRowHeight: 25,
-        findFileRowHeight: 30
+        findFileRowHeight: 30,
+        tabTitlePointSize: 14.5,
+        pillTitlePointSize: 14
     )
 }

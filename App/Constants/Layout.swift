@@ -18,8 +18,9 @@ enum Layout {
 
     /// Sidebar width used when nothing is stored.
     static let sidebarDefaultWidth: Double = 260
-    /// Narrowest the sidebar can be dragged.
-    static let sidebarMinWidth: Double = 190
+    /// Narrowest the sidebar can be dragged (Floating Glass spec §2: 220, so the navigator's Files and Changes chips
+    /// and the count badge fit in Vietnamese).
+    static let sidebarMinWidth: Double = 220
     /// Widest the sidebar can be dragged.
     static let sidebarMaxWidth: Double = 480
     /// Bottom panel height used when nothing is stored (Kite Sky: fits a 16-line session; the 720 pt default window
@@ -31,8 +32,10 @@ enum Layout {
     static let bottomPanelMaxHeight: Double = 600
     /// Narrowest the main area may become when the sidebar is dragged.
     static let mainAreaMinWidth: Double = 300
-    /// Shortest the main area may become when the bottom panel is dragged.
-    static let mainAreaMinHeight: Double = 120
+    /// Shortest the main area may become when the bottom panel is dragged: room for the editor panel's tab band (40),
+    /// path bar (24), an error banner and a tab banner (32 each) and the 12 pt of gutters around the panel, plus the
+    /// banners' hairlines and rounding (Floating Glass piece B; 120 before the path bar).
+    static let mainAreaMinHeight: Double = 144
     /// Smallest pane size change (in points) treated as a divider move; smaller differences are pixel rounding.
     static let paneSizeChangeThreshold: Double = 1
     /// Holding priority of the sidebar and bottom panel: higher than the main area so window resizes go there.
@@ -44,22 +47,14 @@ enum Layout {
 
     /// Terminal font size used when nothing is stored.
     static let terminalDefaultFontSize: Double = 12.5
-    /// Height of the terminal tab bar.
-    static let terminalTabBarHeight: CGFloat = 34
     /// Narrowest a terminal tab may become; with more tabs than fit, the tab strip scrolls.
     static let terminalTabMinWidth: CGFloat = 120
     /// Widest a terminal tab may become (tabs are natural-width and left-aligned up to this).
     static let terminalTabMaxWidth: CGFloat = 220
-    /// Diameter of the green dot before a running tab's title.
-    static let terminalRunningDotSize: CGFloat = 6
-    /// Horizontal padding inside a terminal tab (before the dot, after the close button).
-    static let terminalTabHorizontalPadding: CGFloat = 12
     /// Vertical padding around the terminal view inside its panel.
     static let terminalContentVerticalPadding: CGFloat = 12
     /// Horizontal padding around the terminal view inside its panel.
     static let terminalContentHorizontalPadding: CGFloat = 16
-    /// Point size of a terminal tab's close glyph.
-    static let terminalTabCloseGlyphSize: CGFloat = 9
     /// Opacity of a hidden (non-selected) terminal tab's content; it stays alive but invisible.
     static let hiddenOpacity: Double = 0
 

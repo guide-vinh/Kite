@@ -59,9 +59,22 @@ struct TerminalTabStripLayoutTests {
     }
 
     @Test func defaultsAreTheLayoutTokens() {
-        let available = Layout.terminalNewTabButtonWidth + 3 * Layout.terminalTabMinWidth
+        let available = Layout.terminalNewTabButtonSize + Layout.terminalPillSpacing + 3 * Layout.terminalTabMinWidth
         #expect(!TerminalTabStripLayout(available: available, count: 3).tabsOverflow)
         #expect(TerminalTabStripLayout(available: available, count: 4).tabsOverflow)
         #expect(TerminalTabStripLayout(available: 10000, count: 1).tabMaximumWidth == Layout.terminalTabMaxWidth)
+    }
+
+    /// Pills stand 2 pt apart: the gaps come out of the pills' share, so three minimum pills need two gaps more.
+    @Test func spacingBetweenTabsIsReserved() {
+        let tight = 36 + 3 * 120 as CGFloat
+        let spaced = { (available: CGFloat) in
+            TerminalTabStripLayout(
+                available: available, count: 3, minimumTabWidth: 120, maximumTabWidth: 220, newTabWidth: 36, spacing: 2
+            )
+        }
+        #expect(spaced(tight).tabsOverflow)
+        #expect(!spaced(tight + 4).tabsOverflow)
+        #expect(spaced(tight + 4).tabMaximumWidth == 120)
     }
 }

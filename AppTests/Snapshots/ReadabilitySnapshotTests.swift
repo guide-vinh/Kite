@@ -67,7 +67,7 @@ struct ReadabilitySnapshotTests {
         ) { project, workspace in
             await project.expandPackages(in: workspace, nested: true)
             await workspace.select(SnapshotProject.longFile).value
-            #expect(await Poll.until { workspace.branchAccessory != nil })
+            #expect(await Poll.until { workspace.branchLine != nil })
         }
     }
 
@@ -94,7 +94,7 @@ struct ReadabilitySnapshotTests {
                 fixture.sessionProvider.queued = output.sessions(titles: titles)
                 await fixture.loader.load()
                 let terminal = fixture.makeViewModel()
-                let panel = TerminalPanelView(viewModel: terminal, branch: nil)
+                let panel = TerminalPanelView(viewModel: terminal)
                 let window = SnapshotRenderer.window(with: panel, appearance: appearance, size: Self.terminalPanelSize)
                 await SnapshotSessions.openTabs(titles.count, in: terminal)
                 try await Task.sleep(for: SnapshotRenderer.settleTime)

@@ -35,6 +35,7 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             sidebar
+                .background(SplitDividerHider()) // No system divider line on the shell (Floating Glass).
                 .onGeometryChange(for: Double.self, of: { Double($0.size.width) }, action: { width in
                     layout.sidebarDidResize(to: width)
                 })

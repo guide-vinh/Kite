@@ -36,6 +36,21 @@ struct AppearanceSettingsViewModelTests {
         #expect(!reopened.usesTransparency)
     }
 
+    /// Settings > Appearance > Show path bar (the editor breadcrumb): default on; off is stored and read back.
+    @Test func pathBarSettingPersists() throws {
+        #expect(AppSettings.showsPathBar.defaultValue)
+        #expect(AppSettings.showsPathBar.name == "editor.showsPathBar")
+        let suite = try TemporaryDefaultsSuite()
+        defer { suite.remove() }
+        let store = UserDefaultsSettingsStore(defaults: suite.defaults, logger: Self.logger)
+        let model = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        #expect(model.showsPathBar)
+        model.showsPathBar = false
+        #expect(store.value(for: AppSettings.showsPathBar) == false)
+        let reopened = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        #expect(!reopened.showsPathBar)
+    }
+
     @Test func readsTheStoredValuesAtInit() {
         let store = FakeSettingsStore()
         store.set(.dusk, for: AppSettings.appTheme)

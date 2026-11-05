@@ -61,6 +61,9 @@ enum AppSettings {
     /// Whether the window's shell is glass (on, the default) or the flat theme colours (off; Settings > Appearance >
     /// Transparency, Floating Glass spec §15 Q2). The system's Reduce Transparency forces flat whatever this says.
     static let usesTransparency = SettingsKey<Bool>(name: "appearance.usesTransparency", defaultValue: true)
+    /// Whether the editor shows the active file's path bar (breadcrumb) under its tab band (Settings > Appearance >
+    /// Show path bar; Floating Glass spec §2).
+    static let showsPathBar = SettingsKey<Bool>(name: "editor.showsPathBar", defaultValue: true)
     /// The terminal palette: the app theme's own, or a specific theme's.
     static let terminalTheme = SettingsKey<TerminalThemeChoice>(name: "terminal.theme", defaultValue: .matchAppTheme)
     /// Whether the project rail is expanded (212 pt, names and status) instead of collapsed (52 pt avatars). App-wide:
