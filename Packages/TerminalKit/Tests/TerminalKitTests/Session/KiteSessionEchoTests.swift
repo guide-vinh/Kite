@@ -50,7 +50,7 @@ struct KiteSessionEchoTests {
     }
 
     /// What TerminalCore answers to `CSI c`, taken from a fresh engine (no constant copied into the test).
-    private static func deviceAttributesReply() -> [UInt8] {
+    static func deviceAttributesReply() -> [UInt8] {
         let engine = TerminalEngine(columns: KiteTerminalDefaults.columns, rows: KiteTerminalDefaults.rows)
         engine.feed(Array("\u{1B}[c".utf8))
         return engine.takeReplies()
