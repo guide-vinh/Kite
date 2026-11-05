@@ -6,6 +6,11 @@ public enum TerminalKitLimits {
     /// Longest link opened on ⌘-click, in **UTF-8 bytes**. Longer links are ignored, never truncated. 2048 is the
     /// common practical URL limit; nothing a user means to click is longer.
     public static let maxLinkLength = 2048
+    /// Longest link target the ⌘-hover tooltip shows, in characters (brief T12 B1); longer ones are cut and end in
+    /// `linkToolTipEllipsis`.
+    static let maxLinkToolTipLength = 120
+    /// Ends a cut tooltip.
+    static let linkToolTipEllipsis = "…"
     /// Most (scalar, face) → glyph entries the renderer keeps; the cache is emptied when it would grow past this.
     /// A screenful of distinct characters is far below it, so a full cache only means unusual churn.
     static let maxCachedGlyphs = 4096

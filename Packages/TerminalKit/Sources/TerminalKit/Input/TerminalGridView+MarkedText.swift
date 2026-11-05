@@ -34,10 +34,13 @@ extension TerminalGridView {
         invalidateMarkedTextRows()
     }
 
-    /// The cursor row and its neighbours (marked diacritics may overflow the row).
+    /// The cursor row and its neighbours (marked diacritics may overflow the row), where they are drawn (T11).
     func invalidateMarkedTextRows() {
+        guard let row = drawnRow(ofScreenRow: cursor.row) else {
+            return
+        }
         let neighbours = TerminalRenderLayout.neighbourRows
-        invalidate(rowRects(IndexSet(integersIn: max(0, cursor.row - neighbours) ... cursor.row + neighbours)))
+        invalidate(rowRects(IndexSet(integersIn: max(0, row - neighbours) ... row + neighbours)))
     }
 
     /// The display columns of the marked text before the UTF-16 location `location` (counted like `markedRange`).

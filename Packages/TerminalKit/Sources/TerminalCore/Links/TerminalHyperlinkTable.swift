@@ -6,7 +6,7 @@ import Foundation
 /// Links with an `id=` are shared: the same id and URI give the same link id. Links without one get a new id each
 /// time. The table holds at most `maxCount` links; it never evicts on its own: when it is full, the screen frees the
 /// ids no cell uses (`compact(keeping:)`) and freed ids are reused, lowest first.
-struct TerminalHyperlinkTable: Sendable {
+struct TerminalHyperlinkTable: Sendable, Equatable {
     /// Most links held; between 1 and `UInt16.max` (link ids are 16-bit, 0 is "no link").
     let maxCount: Int
     /// The link of id `i + 1` at index `i`; `nil` for a freed id.

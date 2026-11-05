@@ -1,0 +1,312 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "terminal.find.caseSensitive" : {
+      "comment" : "Accessibility label and tooltip of the find bar's case-sensitive toggle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match case"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phân biệt chữ hoa/thường"
+          }
+        }
+      }
+    },
+    "terminal.find.close" : {
+      "comment" : "Accessibility label and tooltip of the find bar's close button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close find bar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng thanh tìm kiếm"
+          }
+        }
+      }
+    },
+    "terminal.find.field.label" : {
+      "comment" : "Accessibility label of the terminal find bar's search field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find in terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm trong terminal"
+          }
+        }
+      }
+    },
+    "terminal.find.field.placeholder" : {
+      "comment" : "Placeholder of the terminal find bar's search field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm"
+          }
+        }
+      }
+    },
+    "terminal.find.next" : {
+      "comment" : "Accessibility label and tooltip of the find bar's button that selects the next match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next match"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết quả tiếp theo"
+          }
+        }
+      }
+    },
+    "terminal.find.noResults" : {
+      "comment" : "Find bar match label when the query matches nothing in the terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có kết quả"
+          }
+        }
+      }
+    },
+    "terminal.find.position" : {
+      "comment" : "Find bar match label. %1$@: the current match number; %2$@: the match count (may end in +).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@"
+          }
+        }
+      }
+    },
+    "terminal.find.previous" : {
+      "comment" : "Accessibility label and tooltip of the find bar's button that selects the previous match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous match"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết quả trước"
+          }
+        }
+      }
+    },
+    "terminal.find.truncatedTotal" : {
+      "comment" : "Find bar match count when the search stopped at its limit. %@: the limit, e.g. 10,000.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@+"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@+"
+          }
+        }
+      }
+    },
+    "terminal.paste.confirm.cancel" : {
+      "comment" : "Cancel button of the multi-line paste alert: send nothing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
+          }
+        }
+      }
+    },
+    "terminal.paste.confirm.message" : {
+      "comment" : "Message of the multi-line paste alert. %lld: the number of lines pasted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The text has %lld line ending in a line break. It may run as a command when pasted."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The text has %lld lines. Each line may run as a command when pasted."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Văn bản có %lld dòng. Mỗi dòng có thể chạy như một lệnh khi được dán."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "terminal.paste.confirm.paste" : {
+      "comment" : "Default button of the multi-line paste alert: paste the text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán"
+          }
+        }
+      }
+    },
+    "terminal.paste.confirm.title" : {
+      "comment" : "Title of the alert shown before a multi-line paste into the terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste into the terminal?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán vào terminal?"
+          }
+        }
+      }
+    },
+    "terminal.paste.tooLarge.message" : {
+      "comment" : "Message of the paste-too-large alert. %1$@: the size of the text; %2$@: the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text is %1$@, over the %2$@ paste limit. Nothing was pasted."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Văn bản có kích thước %1$@, vượt quá giới hạn dán %2$@. Không có gì được dán."
+          }
+        }
+      }
+    },
+    "terminal.paste.tooLarge.ok" : {
+      "comment" : "Button that closes the paste-too-large alert.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "terminal.paste.tooLarge.title" : {
+      "comment" : "Title of the alert shown when a paste is over the size limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text too large to paste"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Văn bản quá lớn để dán"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
