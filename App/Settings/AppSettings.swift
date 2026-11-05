@@ -88,6 +88,12 @@ enum AppSettings {
         name: "terminal.scrollbackLines",
         defaultValue: KiteTerminalOptions.default.scrollbackLines
     )
+    /// Whether typing in a Kite terminal scrolls it back to the bottom while scrolled up (on by default). Read for each
+    /// new tab. Kite terminal only.
+    static let terminalScrollToBottomOnInput = SettingsKey<Bool>(
+        name: "terminal.scrollToBottomOnInput",
+        defaultValue: true
+    )
     /// Whether the project rail is expanded (212 pt, names and status) instead of collapsed (52 pt avatars). App-wide:
     /// every project window follows it. Default collapsed (user decision 2026-11-03).
     static let projectRailIsExpanded = SettingsKey<Bool>(name: "projectRail.isExpanded", defaultValue: false)

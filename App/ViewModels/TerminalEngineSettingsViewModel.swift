@@ -4,7 +4,8 @@ import Observation
 import TerminalKit
 
 /// Settings > Terminal, Kite terminal section: the beta engine switch (`terminal.engine`), the Option-as-Meta choice
-/// (`terminal.optionAsMeta`) and the scrollback length (`terminal.scrollbackLines`). Each change is written to the
+/// (`terminal.optionAsMeta`), the scrollback length (`terminal.scrollbackLines`) and scroll to bottom on input
+/// (`terminal.scrollToBottomOnInput`). Each change is written to the
 /// store at once; the terminal provider reads the store at each new tab, so running tabs keep their settings.
 @MainActor
 @Observable
@@ -30,6 +31,11 @@ final class TerminalEngineSettingsViewModel {
         }
     }
 
+    /// On: typing scrolls a scrolled-up Kite terminal back to the bottom.
+    var scrollsToBottomOnInput: Bool {
+        didSet { store.set(scrollsToBottomOnInput, for: AppSettings.terminalScrollToBottomOnInput) }
+    }
+
     @ObservationIgnored private let store: any SettingsStore
 
     init(store: any SettingsStore) {
@@ -37,6 +43,7 @@ final class TerminalEngineSettingsViewModel {
         usesKiteTerminal = store.value(for: AppSettings.terminalEngine) == .kite
         optionAsMeta = store.value(for: AppSettings.terminalOptionAsMeta)
         scrollbackLines = Self.clamped(store.value(for: AppSettings.terminalScrollbackLines))
+        scrollsToBottomOnInput = store.value(for: AppSettings.terminalScrollToBottomOnInput)
     }
 
     /// The choices of the Option-as-Meta picker, in menu order.

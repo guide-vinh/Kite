@@ -1638,6 +1638,23 @@
         }
       }
     },
+    "settings.terminal.engine.scrollToBottomOnInput" : {
+      "comment" : "Label and switch of the Kite terminal setting: typing scrolls a scrolled-up terminal back to the bottom.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll to bottom on input"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn xuống cuối khi gõ"
+          }
+        }
+      }
+    },
     "settings.terminal.engine.scrollback" : {
       "comment" : "Label of the Kite terminal scrollback length stepper.",
       "localizations" : {

@@ -85,7 +85,8 @@ final class AppEnvironment {
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
         )
         terminalEngineSettings = TerminalEngineSettingsViewModel(store: store)
-        let sessionProvider = Self.terminalSessionProvider(store: store, loggerFactory: loggerFactory)
+        let linkRouter = TerminalEditorLinkRouter(logger: logger)
+        let sessionProvider = Self.terminalSessionProvider(store: store, loggers: loggerFactory, linkRouter: linkRouter)
         terminalSessionProvider = sessionProvider
         self.appName = appName
         let navigation = SettingsNavigationViewModel()
@@ -102,6 +103,7 @@ final class AppEnvironment {
             appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors
         )
         workspaces = registry
+        linkRouter.lookup = registry
         terminationGuard = TerminationGuard { registry.openWorkspaces }
         doubleShiftMonitor = Self.doubleShiftMonitor(workspaces: registry)
         let switcher = AppKitProjectWindowSwitcher()
@@ -168,16 +170,18 @@ final class AppEnvironment {
     }
 
     /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
-    /// the engine, and for Kite the Option-as-Meta and scrollback settings. One foreground inspector serves both.
+    /// the engine, and for Kite its options. One foreground inspector serves both. Kite's ⌘-clicked project files go
+    /// to `linkRouter` (it holds the registry weakly; the provider's closure holds the router).
     private static func terminalSessionProvider(
-        store: any SettingsStore, loggerFactory: LoggerFactory
+        store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter
     ) -> EngineSwitchingTerminalSessionProvider {
         let inspector = LibprocForegroundProcessInspector()
         return EngineSwitchingTerminalSessionProvider(
-            swiftTerm: SwiftTermSessionProvider(loggerFactory: loggerFactory, foregroundInspector: inspector),
-            kite: KiteTerminalSessionProvider(loggerFactory: loggerFactory, foregroundInspector: inspector) {
-                KiteTerminalOptions(store: store)
-            },
+            swiftTerm: SwiftTermSessionProvider(loggerFactory: loggers, foregroundInspector: inspector),
+            kite: KiteTerminalSessionProvider(
+                loggerFactory: loggers, foregroundInspector: inspector, options: { KiteTerminalOptions(store: store) },
+                openFileInEditor: { linkRouter.open($0) }
+            ),
             engine: { store.value(for: AppSettings.terminalEngine) }
         )
     }

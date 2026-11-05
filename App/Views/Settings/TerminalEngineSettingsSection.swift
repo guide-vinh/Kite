@@ -2,8 +2,9 @@ import SwiftUI
 import TerminalKit
 
 /// Settings > Terminal, Kite terminal group: the "Kite terminal (beta)" switch for new tabs, the Option-as-Meta
-/// segmented control and the scrollback stepper (both Kite terminal only, said in their hints). The view model comes
-/// from the environment (set by the Settings scene); without one the group is not shown.
+/// segmented control, the scrollback stepper and the scroll-to-bottom-on-input switch (all three Kite terminal only,
+/// said in their hints). The view model comes from the environment (set by the Settings scene); without one the group
+/// is not shown.
 struct TerminalEngineSettingsSection: View {
     @Environment(TerminalEngineSettingsViewModel.self) private var viewModel: TerminalEngineSettingsViewModel?
     @Environment(\.locale) private var locale
@@ -20,6 +21,12 @@ struct TerminalEngineSettingsSection: View {
                 optionAsMetaRow(viewModel)
                 SettingsRowDivider()
                 scrollbackRow(viewModel)
+                SettingsRowDivider()
+                SettingsSwitchRow(
+                    isOn: Bindable(viewModel).scrollsToBottomOnInput,
+                    title: Text("settings.terminal.engine.scrollToBottomOnInput", tableName: "Settings"),
+                    hint: kiteOnly
+                )
             }
         }
     }

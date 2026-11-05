@@ -14,6 +14,9 @@ public struct TerminalConfiguration: Sendable, Equatable {
     public let environmentOverrides: [String: String]
     /// Colors applied to the session's view when it is created; `nil` keeps the terminal library's defaults.
     public let theme: TerminalTheme?
+    /// The project folder of the window the session belongs to; `nil` when there is none. Kite's own terminal opens
+    /// ⌘-clicked `file://` links inside it in the editor; SwiftTerm ignores it.
+    public let projectRoot: URL?
 
     public init(
         workingDirectory: URL,
@@ -21,7 +24,8 @@ public struct TerminalConfiguration: Sendable, Equatable {
         fontName: String,
         fontSize: Double,
         environmentOverrides: [String: String] = [:],
-        theme: TerminalTheme? = nil
+        theme: TerminalTheme? = nil,
+        projectRoot: URL? = nil
     ) {
         self.workingDirectory = workingDirectory
         self.shellEnvironment = shellEnvironment
@@ -29,5 +33,6 @@ public struct TerminalConfiguration: Sendable, Equatable {
         self.fontSize = fontSize
         self.environmentOverrides = environmentOverrides
         self.theme = theme
+        self.projectRoot = projectRoot
     }
 }

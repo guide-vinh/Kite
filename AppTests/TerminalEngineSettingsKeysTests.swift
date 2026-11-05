@@ -24,6 +24,17 @@ struct TerminalEngineSettingsKeysTests {
         #expect(KiteTerminalOptions(store: store) == .default)
     }
 
+    /// T12w C: `terminal.scrollToBottomOnInput`, on by default, read into the Kite options.
+    @Test func scrollToBottomOnInputKeyDefaultsOnAndReachesTheOptions() {
+        #expect(AppSettings.terminalScrollToBottomOnInput.name == "terminal.scrollToBottomOnInput")
+        #expect(AppSettings.terminalScrollToBottomOnInput.defaultValue == true)
+        #expect(KiteTerminalOptions(store: store).scrollsToBottomOnInput == true)
+        store.set(false, for: AppSettings.terminalScrollToBottomOnInput)
+        #expect(KiteTerminalOptions(store: store).scrollsToBottomOnInput == false)
+        store.set(true, for: AppSettings.terminalScrollToBottomOnInput)
+        #expect(KiteTerminalOptions(store: store).scrollsToBottomOnInput == true)
+    }
+
     @Test(arguments: TerminalEngineChoice.allCases)
     func engineRoundTrips(engine: TerminalEngineChoice) {
         store.set(engine, for: AppSettings.terminalEngine)
