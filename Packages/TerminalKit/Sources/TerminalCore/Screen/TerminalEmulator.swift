@@ -21,7 +21,8 @@ public struct TerminalEmulator: Sendable {
         )
     }
 
-    /// A blank screen with the scrollback, style table and reply buffer caps given as is (tests use small caps).
+    /// A blank screen with the scrollback, style table, reply buffer and link table caps given as is (tests use small
+    /// caps).
     init(
         columns: Int,
         rows: Int,
@@ -29,7 +30,8 @@ public struct TerminalEmulator: Sendable {
         maxScrollbackBytes: Int,
         maxStyles: Int,
         configuration: TerminalEmulatorConfiguration = TerminalEmulatorConfiguration(),
-        maxPendingReplyBytes: Int = TerminalLimits.maxPendingReplyBytes
+        maxPendingReplyBytes: Int = TerminalLimits.maxPendingReplyBytes,
+        maxHyperlinks: Int = TerminalLimits.maxHyperlinks
     ) {
         screen = TerminalScreen(
             columns: columns,
@@ -38,7 +40,8 @@ public struct TerminalEmulator: Sendable {
             maxScrollbackBytes: maxScrollbackBytes,
             maxStyles: maxStyles,
             configuration: configuration,
-            maxPendingReplyBytes: maxPendingReplyBytes
+            maxPendingReplyBytes: maxPendingReplyBytes,
+            maxHyperlinks: maxHyperlinks
         )
     }
 
@@ -52,6 +55,27 @@ public struct TerminalEmulator: Sendable {
     /// The bytes to write to the PTY, in order (answers to queries); empties the buffer.
     public mutating func takeReplies() -> [UInt8] {
         screen.takeReplies()
+    }
+
+    /// What changed for the host since the last call (title, working directory, bells, allowed clipboard write);
+    /// resets it.
+    public mutating func takeHostChanges() -> TerminalHostChanges {
+        screen.takeHostChanges()
+    }
+
+    /// The window title, sanitized; empty when no program set one.
+    public var title: String {
+        screen.title
+    }
+
+    /// The OSC 7 working directory (an absolute path, never opened here), or `nil`.
+    public var workingDirectory: String? {
+        screen.workingDirectory
+    }
+
+    /// The OSC 8 link of `linkID` (from `TerminalCell.linkID`), or `nil`.
+    public func hyperlink(for linkID: UInt16) -> TerminalHyperlink? {
+        screen.hyperlink(for: linkID)
     }
 
     /// The cursor's shape and blink (DECSCUSR, mode 12).

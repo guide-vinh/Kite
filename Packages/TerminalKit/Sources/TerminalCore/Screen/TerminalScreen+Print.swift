@@ -90,7 +90,7 @@ extension TerminalScreen {
             grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.narrow, blank: blank)
             noteCellWrites(UnicodeWidth.narrow)
         }
-        grid[cursor.row].writeNarrow(scalar, at: cursor.column, styleID: currentStyleID)
+        grid[cursor.row].writeNarrow(scalar, at: cursor.column, styleID: currentStyleID, linkID: currentLinkID)
         noteCellWrites(UnicodeWidth.narrow)
         markDirty(cursor.row)
         lastGraphicColumn = cursor.column
@@ -117,7 +117,7 @@ extension TerminalScreen {
             grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.wide, blank: blank)
             noteCellWrites(UnicodeWidth.wide)
         }
-        grid[cursor.row].writeWide(scalar, at: cursor.column, styleID: currentStyleID)
+        grid[cursor.row].writeWide(scalar, at: cursor.column, styleID: currentStyleID, linkID: currentLinkID)
         noteCellWrites(UnicodeWidth.wide)
         markDirty(cursor.row)
         lastGraphicColumn = cursor.column

@@ -21,6 +21,12 @@ public struct TerminalScreen: Sendable {
     var styles: TerminalStyleTable
     /// Lines that scrolled off the top of the normal screen (TE-SCR-09).
     var scrollback: TerminalScrollback
+    /// The OSC 8 links behind every `linkID` of both grids (shared by both screens).
+    var hyperlinks: TerminalHyperlinkTable
+    /// Link id of the characters printed next (OSC 8); `TerminalCell.noLinkID` outside a link.
+    var currentLinkID = TerminalCell.noLinkID
+    /// New links that did not fit in the full link table, even after compaction, and were printed without a link.
+    public internal(set) var droppedHyperlinkCount = 0
 
     /// The cursor, 0-based, always inside the grid.
     public internal(set) var cursor = TerminalCursorPosition(row: 0, column: 0)
@@ -87,7 +93,8 @@ public struct TerminalScreen: Sendable {
         self.init(columns: columns, rows: rows, scrollbackLineCap: lineCap, configuration: configuration)
     }
 
-    /// A blank screen with the scrollback, style table and reply buffer caps given as is (tests use small caps).
+    /// A blank screen with the scrollback, style table, reply buffer and link table caps given as is (tests use
+    /// small caps).
     init(
         columns: Int,
         rows: Int,
@@ -95,11 +102,13 @@ public struct TerminalScreen: Sendable {
         maxScrollbackBytes: Int = TerminalLimits.maxScrollbackBytes,
         maxStyles: Int = TerminalLimits.maxStyles,
         configuration: TerminalEmulatorConfiguration = TerminalEmulatorConfiguration(),
-        maxPendingReplyBytes: Int = TerminalLimits.maxPendingReplyBytes
+        maxPendingReplyBytes: Int = TerminalLimits.maxPendingReplyBytes,
+        maxHyperlinks: Int = TerminalLimits.maxHyperlinks
     ) {
         host = TerminalHostState(configuration: configuration, replyCapacity: maxPendingReplyBytes)
         cursorStyle = configuration.defaultCursorStyle
         styles = TerminalStyleTable(maxCount: maxStyles)
+        hyperlinks = TerminalHyperlinkTable(maxCount: maxHyperlinks)
         scrollback = TerminalScrollback(lineCap: scrollbackLineCap, byteCap: maxScrollbackBytes)
         let columns = min(max(columns, 1), TerminalLimits.maxColumns)
         let rows = min(max(rows, 1), TerminalLimits.maxRows)
@@ -136,8 +145,8 @@ public struct TerminalScreen: Sendable {
             dispatchESC(sequence)
         case let .dcs(string):
             record(dispatchDCS(string))
-        case .osc:
-            unhandledSequenceCount += 1
+        case let .osc(string):
+            record(dispatchOSC(string))
         }
         endPrintSequence()
     }

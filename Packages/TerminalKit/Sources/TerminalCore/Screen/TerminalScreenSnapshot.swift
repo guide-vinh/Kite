@@ -29,9 +29,15 @@ import Foundation
 /// - Then style lines, only for lines with a cell whose style is not the default: first the scrollback lines
 ///   (`styles ~<n>: `, n 1-based from the oldest, only with `includeScrollback`), then the rows
 ///   (`styles r<row>: `, 1-based), each followed by the runs `StyleSnapshotText.runs` writes.
+/// - Then link lines (T7 round B), only for lines with a linked cell, as runs of equal links
+///   `c<a>-<b> -> <link>` (1-based inclusive columns, a wide tail is a column) joined by `; `: first the scrollback
+///   lines (`links ~<n>: `, only with `includeScrollback`, the link written as `<uri>` plus ` id=<id>` when it has
+///   one), then the rows (`links r<row>: `, the link written as its `linkID`). When a row has a link, a
+///   `hyperlinks:` line follows, then one line `  <linkID> <uri>[ id=<id>]` per link id used on the screen shown,
+///   ascending.
 ///
-/// With every cell in the default style and `includeScrollback` false, the output has no lines beyond the header and
-/// the rows (the T4 format).
+/// With every cell in the default style, no link and `includeScrollback` false, the output has no lines beyond the
+/// header and the rows (the T4 format).
 public enum TerminalScreenSnapshot {
     private enum Escape {
         static let c0Last: UInt32 = 0x1F
@@ -60,8 +66,8 @@ public enum TerminalScreenSnapshot {
                 styleLines.append("styles r\(index + 1): " + runs)
             }
         }
-        for styleLine in styleLines {
-            text += styleLine + "\n"
+        for extraLine in styleLines + linkLines(of: screen, includeScrollback: includeScrollback) {
+            text += extraLine + "\n"
         }
         return text
     }

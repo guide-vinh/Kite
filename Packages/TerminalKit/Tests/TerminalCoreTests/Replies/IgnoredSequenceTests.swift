@@ -53,10 +53,10 @@ struct IgnoredSequenceTests {
         #expect(emulator.unhandledSequenceCount == 0)
     }
 
-    @Test func titleStackStaysUnhandledUntilRoundB() {
+    @Test func titleStackIsHandledSinceRoundB() {
         var emulator = TerminalEmulator(columns: 10, rows: 3)
         emulator.feed(Probe.csi("22;1t") + Probe.csi("23;2t"))
-        #expect(emulator.unhandledSequenceCount == 2)
+        #expect(emulator.unhandledSequenceCount == 0)
         #expect(emulator.ignoredSequenceCount == 0)
     }
 

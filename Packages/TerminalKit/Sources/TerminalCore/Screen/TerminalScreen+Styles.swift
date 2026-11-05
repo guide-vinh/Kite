@@ -67,11 +67,13 @@ extension TerminalScreen {
             cellWritesSinceStyleCompaction >= Self.styleCompactionScreensPerRun * columns * rows
     }
 
-    /// Counts `count` cells written or blanked (print, erase, insert, delete, scroll-in, DECALN).
+    /// Counts `count` cells written or blanked (print, erase, insert, delete, scroll-in, DECALN), for the style and
+    /// the link table compactions.
     mutating func noteCellWrites(_ count: Int) {
         if cellWritesSinceStyleCompaction < Self.maxStyleCompactionWrites {
             cellWritesSinceStyleCompaction += count
         }
+        hyperlinks.noteCellWrites(count, cap: Self.maxStyleCompactionWrites)
     }
 
     /// Keeps only the styles used by cells of both grids, the current style and both saved cursors, and renumbers

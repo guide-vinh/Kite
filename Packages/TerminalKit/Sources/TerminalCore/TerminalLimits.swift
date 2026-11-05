@@ -29,7 +29,8 @@ public enum TerminalLimits {
     public static let maxStyles: Int = 65536
     /// Longest window title kept after sanitising, in characters (ADR 0031 D9).
     public static let maxTitleLength: Int = 256
-    /// Most OSC 8 hyperlinks kept per session; the oldest unused are evicted (ADR 0031 D9).
+    /// Most OSC 8 hyperlinks kept per session (ADR 0031 D9). When the table is full, links no cell of either screen
+    /// uses are compacted away; a new link that still does not fit is not stored (brief T7 round B).
     public static let maxHyperlinks: Int = 4096
     /// Reply bytes held for the PTY until the host takes them, 64 KiB (brief T7, TE-SEC-06). The longest reply
     /// (DECRQSS for a style with every attribute and three RGB colours) is under 100 bytes, so this holds over 600
@@ -38,4 +39,12 @@ public enum TerminalLimits {
     public static let maxPendingReplyBytes: Int = 64 * bytesPerKiB
     /// Longest XTVERSION name and version, each, in characters after filtering (brief T7).
     public static let maxIdentityFieldLength: Int = 64
+    /// Most titles the title stack (`CSI 22 t` / `CSI 23 t`) holds; a push on a full stack drops the oldest
+    /// (ADR 0031 D5, TE-SEQ-26).
+    public static let maxTitleStackDepth: Int = 10
+    /// Longest OSC 8 `id=` value in bytes (brief T7 round B). Ids are opaque keys that only need to be unique per
+    /// program; 256 bytes is far more than any generator uses, and keeps the shared-link index small.
+    public static let maxHyperlinkIDBytes: Int = 256
+    /// Longest OSC 7 working directory in bytes after percent-decoding: 1024, macOS `PATH_MAX` (brief T7 round B).
+    public static let maxWorkingDirectoryBytes: Int = 1024
 }

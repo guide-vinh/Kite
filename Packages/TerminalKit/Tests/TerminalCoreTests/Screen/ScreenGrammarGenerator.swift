@@ -2,7 +2,8 @@
 /// sequences — alternate screen 47/1047/1048/1049, DECSTBM with random margins, DECOM, charsets and SO/SI, RIS,
 /// DECSTR, tab set/clear, save/restore — plus text heavy in combining marks to stress the cluster table, and the T6
 /// sequences (SGR in every form, ED 3, long LF runs; `ScreenGrammarGenerator+SGR`), and the T7 modes, queries and
-/// marked OSC/DCS strings (`ScreenGrammarGenerator+Replies`). All randomness comes from the
+/// marked OSC/DCS strings (`ScreenGrammarGenerator+Replies`), and the T7 round B OSCs and title stack
+/// (`ScreenGrammarGenerator+OSC`). All randomness comes from the
 /// wrapped `GrammarInputGenerator`, so a seed replays the whole input.
 struct ScreenGrammarGenerator {
     enum Constants {
@@ -51,7 +52,7 @@ struct ScreenGrammarGenerator {
     }
 
     private mutating func screenSequence() -> [UInt8] {
-        switch grammar.int(0 ... 14) {
+        switch grammar.int(0 ... 16) {
         case 0: alternateScreen()
         case 1: scrollRegion()
         case 2: csi(grammar.pick(["?6h", "?6l", "?7h", "?7l", "4h", "4l", "!p", "s", "u"]))
@@ -65,6 +66,7 @@ struct ScreenGrammarGenerator {
         case 10, 11: sgr()
         case 12: scrollbackSequence()
         case 13: replySequence()
+        case 14, 15: oscSequence()
         default: markedString()
         }
     }

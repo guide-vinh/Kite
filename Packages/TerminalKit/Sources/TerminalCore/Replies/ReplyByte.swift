@@ -17,6 +17,20 @@ enum ReplyByte {
     static let dollar = UInt8(ascii: "$")
     static let plus = UInt8(ascii: "+")
     static let pipe = UInt8(ascii: "|")
+    /// `ESC ]` starts an OSC reply (OSC 10/11/12 colour reports).
+    static let oscIntroducer = UInt8(ascii: "]")
+    /// BEL ends an OSC reply to a query that ended with BEL.
+    static let bel: UInt8 = 0x07
+    /// The colour form of an OSC 10/11/12 report (xterm `ctlseqs`, X11 `XParseColor`): `rgb:rrrr/gggg/bbbb`.
+    static let rgbPrefix = Array("rgb:".utf8)
+    static let channelSeparator = UInt8(ascii: "/")
+    /// An 8-bit channel `c` is reported as the 16-bit value `c * 0x101` (so 0xff → 0xffff).
+    static let channelScale = 0x101
+    /// Hex digits per reported channel.
+    static let channelHexDigits = 4
+    static let hexRadix = 16
+    /// Leading digit that pads a channel to `channelHexDigits`.
+    static let hexPadding = UInt8(ascii: "0")
 
     // MARK: Finals
 

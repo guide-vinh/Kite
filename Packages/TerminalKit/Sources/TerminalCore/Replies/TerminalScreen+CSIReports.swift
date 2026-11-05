@@ -4,7 +4,7 @@ import Foundation
 /// `ctlseqs`), and the CSI sequences recognised and deliberately ignored (brief T7 "ignored-known"):
 /// - `CSI = c` (DA3), DSR other than 5 / 6 / `? 6`, DA1/DA2 with another parameter;
 /// - XTWINOPS `CSI … t` other than 22/23, so `CSI 20 t` / `CSI 21 t` (title reports) send nothing (TE-SEC-05);
-///   22/23 (title stack) stay unhandled until round B;
+///   22/23 are the title stack (`TerminalScreen+OSC`);
 /// - xterm `modifyOtherKeys`: `CSI > Ps ; Ps m` (XTMODKEYS) and `CSI ? Ps m` (XTQMODKEYS);
 /// - kitty keyboard protocol `CSI ? u`, `CSI > Ps u`, `CSI < Ps u`, `CSI = Ps ; Ps u` (no reply until Q4);
 /// - `CSI Ps % m`: one of the two probes vim sends between a cursor move and a `CSI 6 n` at startup to see whether
@@ -32,7 +32,7 @@ extension TerminalScreen {
             return .ignored
         case ScreenByte.windowOperations:
             let isTitleStack = selector == ScreenByte.titlePush || selector == ScreenByte.titlePop
-            return isTitleStack ? .unhandled : .ignored
+            return isTitleStack ? applyTitleStack(sequence) : .ignored
         default:
             return nil
         }

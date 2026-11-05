@@ -4,7 +4,7 @@
 /// check returns a description of the first violation, or `nil`.
 enum ScreenFuzzInvariants {
     /// Runs `steps` on a `columns` × `rows` emulator (sizes and resizes within the limits, so never clamped),
-    /// checking the size, the screen and the replies taken after every step; then runs them again
+    /// checking the size, the screen, the replies and the host state (round B) after every step; then runs them again
     /// with the byte step that holds byte `splitOffset` (counted over all byte steps) fed in two parts, checks that
     /// screen, and compares the two runs: replies, snapshot bytes and the screen not shown.
     static func check(_ steps: [ScreenFuzzStep], columns: Int, rows: Int, splitOffset: Int) -> String? {
@@ -19,7 +19,9 @@ enum ScreenFuzzInvariants {
             if unsplit.screen.columns != expectedSize.columns || unsplit.screen.rows != expectedSize.rows {
                 return "step \(index) \(step): size \(unsplit.screen.columns)x\(unsplit.screen.rows)"
             }
-            if let violation = violation(in: unsplit.screen) ?? takeReplies(from: &unsplit, into: &unsplitReplies) {
+            if let violation = violation(in: unsplit.screen) ?? takeReplies(from: &unsplit, into: &unsplitReplies)
+                ?? hostViolation(in: &unsplit)
+            {
                 return "step \(index) \(step): " + violation
             }
         }

@@ -4,9 +4,9 @@
 /// marker the generator puts in OSC/DCS payloads, and uses only the bytes our fixed replies are built from (the fuzz
 /// emulator has no identity, so no name or version); the cursor style is always one DECSCUSR can select.
 extension ScreenFuzzInvariants {
-    /// Every byte a reply may hold without an identity: ESC, the introducers and finals of our replies, and the
-    /// digits and separators of numbers.
-    static let replyAlphabet = Set(Array("\u{1B}[P\\?>;:$+| cnRyrmq0123456789".utf8))
+    /// Every byte a reply may hold without an identity: ESC, the introducers and finals of our replies, the digits
+    /// and separators of numbers, and (round B) the OSC colour reports: `]`, BEL, `rgb:`, `/` and lower-case hex.
+    static let replyAlphabet = Set(Array("\u{1B}[P\\?>;:$+| cnRyrmq0123456789]\u{07}gb/abcdef".utf8))
 
     /// Takes the pending replies of `emulator`, appends them to `all` and checks them.
     static func takeReplies(from emulator: inout TerminalEmulator, into all: inout [UInt8]) -> String? {

@@ -7,10 +7,11 @@ extension TerminalScreen {
 
     /// RIS (`ESC c`): both screens, modes, tab stops, charsets, region, saved cursors, the cursor and the style go
     /// back to power-on, with the normal screen shown; every mode (`TerminalModes()`) and the cursor style (the
-    /// configured default) too. The style table and the scrollback are emptied (their caps kept) and
-    /// `scrollbackCleared` is reported. `bellCount`, `unhandledSequenceCount`, `ignoredSequenceCount`,
-    /// `droppedStyleCount`, the pending `scrolledUp` count and the host state (configuration, replies already queued,
-    /// dropped replies) are kept; `needsFullRedraw` is set.
+    /// configured default) too. The style table, the link table (an open OSC 8 link ends) and the scrollback are
+    /// emptied (their caps kept) and `scrollbackCleared` is reported. `bellCount`, `unhandledSequenceCount`,
+    /// `ignoredSequenceCount`, `droppedStyleCount`, `droppedHyperlinkCount`, the pending `scrolledUp` count and the
+    /// host state (configuration, replies already queued, dropped replies, title, working directory, changes not
+    /// taken yet, clipboard counters) are kept, except the title stack, which is emptied; `needsFullRedraw` is set.
     mutating func fullReset() {
         var reset = TerminalScreen(
             columns: columns,
@@ -18,13 +19,16 @@ extension TerminalScreen {
             scrollbackLineCap: scrollback.lineCap,
             maxScrollbackBytes: scrollback.byteCap,
             maxStyles: styles.maxCount,
-            configuration: host.configuration
+            configuration: host.configuration,
+            maxHyperlinks: hyperlinks.maxCount
         )
         reset.host = host
+        reset.host.clearTitleStack()
         reset.bellCount = bellCount
         reset.unhandledSequenceCount = unhandledSequenceCount
         reset.ignoredSequenceCount = ignoredSequenceCount
         reset.droppedStyleCount = droppedStyleCount
+        reset.droppedHyperlinkCount = droppedHyperlinkCount
         reset.scrolledUpLines = scrolledUpLines
         reset.scrollbackCleared = true
         self = reset

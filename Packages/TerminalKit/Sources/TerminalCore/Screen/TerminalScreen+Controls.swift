@@ -7,6 +7,7 @@ extension TerminalScreen {
         switch byte {
         case ScreenByte.bel:
             bellCount += 1
+            host.noteBell()
         case ScreenByte.bs:
             // From a pending wrap the cursor is on the last column, so this lands on columns − 1 (xterm).
             isWrapPending = false
