@@ -55,6 +55,24 @@
         }
       }
     },
+    "editor.breadcrumb.label" : {
+      "comment" : "VoiceOver label of the editor's path bar (breadcrumb); its value is the path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đường dẫn"
+          }
+        }
+      }
+    },
     "editor.dialog.cancel" : {
       "comment" : "Unsaved changes dialog button: keep the document open.",
       "extractionState" : "manual",
@@ -213,6 +231,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bạn có muốn lưu các thay đổi trong %lld tệp không?"
+          }
+        }
+      }
+    },
+    "editor.empty.hint.openFile" : {
+      "comment" : "Editor empty state key cap hint: the Open Quickly shortcut opens a file by name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở tệp"
+          }
+        }
+      }
+    },
+    "editor.empty.hint.openFolder" : {
+      "comment" : "Editor empty state key cap hint: the Open Folder shortcut.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở thư mục"
+          }
+        }
+      }
+    },
+    "editor.empty.hint.searchEverywhere" : {
+      "comment" : "Editor empty state key cap hint: Shift pressed twice opens Search Everywhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search everywhere"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm mọi nơi"
+          }
+        }
+      }
+    },
+    "editor.empty.message" : {
+      "comment" : "Editor panel empty state sentence under the title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a file in the sidebar, or open one by name."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn một tệp ở thanh bên, hoặc mở tệp theo tên."
+          }
+        }
+      }
+    },
+    "editor.empty.title" : {
+      "comment" : "Editor panel empty state title: no file is open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No file open"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa mở tệp nào"
           }
         }
       }

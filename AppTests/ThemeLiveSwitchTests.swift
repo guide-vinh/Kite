@@ -33,7 +33,7 @@ struct ThemeLiveSwitchTests {
         let settings = fixture.makeAppearanceSettings()
         let viewModel = await fixture.makeActivatedViewModel(appearance: settings)
         let window = HostingWindowFactory.makeWindow(
-            with: TerminalPanelView(viewModel: viewModel, branch: nil).appTheme(settings),
+            with: TerminalPanelView(viewModel: viewModel).appTheme(settings),
             size: Self.size,
             appearance: .aqua
         )

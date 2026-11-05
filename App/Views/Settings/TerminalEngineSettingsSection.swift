@@ -1,99 +1,73 @@
 import SwiftUI
 import TerminalKit
 
-/// Settings > Terminal, Kite terminal section: the "Kite terminal (beta)" switch for new tabs, the Option-as-Meta
-/// picker, the scrollback stepper and the scroll-to-bottom-on-input switch (all three Kite terminal only). The view
-/// model comes from the environment (set by the Settings scene); without one the section shows nothing.
+/// Settings > Terminal, Kite terminal group: the "Kite terminal (beta)" switch for new tabs, the Option-as-Meta
+/// segmented control, the scrollback stepper and the scroll-to-bottom-on-input switch (all three Kite terminal only,
+/// said in their hints). The view model comes from the environment (set by the Settings scene); without one the group
+/// is not shown.
 struct TerminalEngineSettingsSection: View {
     @Environment(TerminalEngineSettingsViewModel.self) private var viewModel: TerminalEngineSettingsViewModel?
-    @Environment(\.palette) private var palette
     @Environment(\.locale) private var locale
 
     var body: some View {
         if let viewModel {
-            engineToggle(viewModel)
-                .padding(.top, Layout.settingsSectionSpacing)
-            optionAsMetaPicker(viewModel)
-            scrollbackControl(viewModel)
-            scrollToBottomToggle(viewModel)
-        }
-    }
-
-    private func engineToggle(_ viewModel: TerminalEngineSettingsViewModel) -> some View {
-        LabeledContent {
-            VStack(alignment: .leading, spacing: Layout.spacingMedium) {
-                Toggle(isOn: Bindable(viewModel).usesKiteTerminal) {
-                    Text("settings.terminal.engine.kite", tableName: "Settings")
-                }
-                note("settings.terminal.engine.kite.note")
+            SettingsGroup(title: Text("settings.terminal.engine", tableName: "Settings")) {
+                SettingsSwitchRow(
+                    isOn: Bindable(viewModel).usesKiteTerminal,
+                    title: Text("settings.terminal.engine.kite", tableName: "Settings"),
+                    hint: Text("settings.terminal.engine.kite.note", tableName: "Settings")
+                )
+                SettingsRowDivider()
+                optionAsMetaRow(viewModel)
+                SettingsRowDivider()
+                scrollbackRow(viewModel)
+                SettingsRowDivider()
+                SettingsSwitchRow(
+                    isOn: Bindable(viewModel).scrollsToBottomOnInput,
+                    title: Text("settings.terminal.engine.scrollToBottomOnInput", tableName: "Settings"),
+                    hint: kiteOnly
+                )
             }
-        } label: {
-            Text("settings.terminal.engine", tableName: "Settings")
         }
     }
 
-    private func optionAsMetaPicker(_ viewModel: TerminalEngineSettingsViewModel) -> some View {
-        LabeledContent {
-            VStack(alignment: .leading, spacing: Layout.spacingMedium) {
-                Picker(selection: Bindable(viewModel).optionAsMeta) {
-                    ForEach(viewModel.optionAsMetaChoices, id: \.self) { choice in
-                        Text(Self.title(of: choice), tableName: "Settings").tag(choice)
-                    }
-                } label: {
-                    Text("settings.terminal.engine.optionAsMeta", tableName: "Settings")
-                }
-                .labelsHidden()
-                note("settings.terminal.engine.kiteOnly")
-            }
-        } label: {
-            Text("settings.terminal.engine.optionAsMeta", tableName: "Settings")
+    private func optionAsMetaRow(_ viewModel: TerminalEngineSettingsViewModel) -> some View {
+        let title = Text("settings.terminal.engine.optionAsMeta", tableName: "Settings")
+        return SettingsRow(title: title, hint: kiteOnly) {
+            SettingsSegmentedControl(
+                selection: Bindable(viewModel).optionAsMeta,
+                options: viewModel.optionAsMetaChoices,
+                title: { Text(Self.title(of: $0), tableName: "Settings") },
+                label: title
+            )
         }
     }
 
-    private func scrollbackControl(_ viewModel: TerminalEngineSettingsViewModel) -> some View {
+    private func scrollbackRow(_ viewModel: TerminalEngineSettingsViewModel) -> some View {
+        let title = Text("settings.terminal.engine.scrollback", tableName: "Settings")
         let lines = viewModel.scrollbackText(locale: locale)
         let value = Text("settings.terminal.engine.scrollback.value \(lines)", tableName: "Settings")
-        return LabeledContent {
-            VStack(alignment: .leading, spacing: Layout.spacingMedium) {
-                HStack(spacing: Layout.spacingMedium) {
-                    value
-                        .monospacedDigit()
-                    Stepper(
-                        value: Bindable(viewModel).scrollbackLines,
-                        in: viewModel.scrollbackRange,
-                        step: Limits.scrollbackStepperStep
-                    ) {
-                        Text("settings.terminal.engine.scrollback", tableName: "Settings")
-                    }
-                    .labelsHidden()
-                    .accessibilityLabel(Text("settings.terminal.engine.scrollback", tableName: "Settings"))
-                    .accessibilityValue(value)
+        return SettingsRow(title: title, hint: kiteOnly) {
+            HStack(spacing: Layout.settingsStepperGap) {
+                value
+                    .font(Typography.settingsRowTitle)
+                    .monospacedDigit()
+                Stepper(
+                    value: Bindable(viewModel).scrollbackLines,
+                    in: viewModel.scrollbackRange,
+                    step: Limits.scrollbackStepperStep
+                ) {
+                    title
                 }
-                note("settings.terminal.engine.kiteOnly")
+                .labelsHidden()
+                .accessibilityLabel(title)
+                .accessibilityValue(value)
             }
-        } label: {
-            Text("settings.terminal.engine.scrollback", tableName: "Settings")
         }
     }
 
-    private func scrollToBottomToggle(_ viewModel: TerminalEngineSettingsViewModel) -> some View {
-        LabeledContent {
-            VStack(alignment: .leading, spacing: Layout.spacingMedium) {
-                Toggle(isOn: Bindable(viewModel).scrollsToBottomOnInput) {
-                    Text("settings.terminal.engine.scrollToBottomOnInput", tableName: "Settings")
-                }
-                note("settings.terminal.engine.kiteOnly")
-            }
-        } label: {
-            Text("settings.terminal.engine.scrollToBottomOnInput", tableName: "Settings")
-        }
-    }
-
-    private func note(_ key: LocalizedStringKey) -> some View {
-        Text(key, tableName: "Settings")
-            .font(Typography.callout)
-            .foregroundStyle(palette.secondaryLabel)
-            .fixedSize(horizontal: false, vertical: true)
+    private var kiteOnly: Text {
+        Text("settings.terminal.engine.kiteOnly", tableName: "Settings")
     }
 
     private static func title(of choice: KiteOptionAsMeta) -> LocalizedStringKey {

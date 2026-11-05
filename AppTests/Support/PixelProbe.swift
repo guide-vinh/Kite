@@ -30,6 +30,32 @@ enum PixelProbe {
         }
     }
 
+    /// Every pixel of the window's content view, row by row, after a layout and display pass.
+    static func pixels(in window: NSWindow) -> [RGBA] {
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+        guard let view = window.contentView,
+              let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)
+        else {
+            return []
+        }
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        var result: [RGBA] = []
+        result.reserveCapacity(bitmap.pixelsWide * bitmap.pixelsHigh)
+        for y in 0 ..< bitmap.pixelsHigh {
+            for x in 0 ..< bitmap.pixelsWide {
+                let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)
+                result.append(RGBA(
+                    red: Double(color?.redComponent ?? 0),
+                    green: Double(color?.greenComponent ?? 0),
+                    blue: Double(color?.blueComponent ?? 0),
+                    alpha: Double(color?.alphaComponent ?? 0)
+                ))
+            }
+        }
+        return result
+    }
+
     /// `true` when `actual` is `expected` within `tolerance` on every colour channel.
     static func matches(_ actual: RGBA?, _ expected: RGBA) -> Bool {
         guard let actual else {

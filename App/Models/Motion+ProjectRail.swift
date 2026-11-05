@@ -2,10 +2,10 @@ import SwiftUI
 
 /// The project rail's animations (spec §2, §5): short fades, and none at all with Reduce Motion (pure, tested).
 extension Motion {
-    /// A tile's or footer button's hover plate: ease-out over `Timing.projectRailHoverFade`; `nil` (no animation)
-    /// with Reduce Motion.
+    /// A tile's or footer button's hover plate: ease-out over `Timing.hoverIn`; `nil` (no animation) with Reduce
+    /// Motion.
     static func railHover(reduceMotion: Bool) -> Animation? {
-        reduceMotion ? nil : .easeOut(duration: Timing.projectRailHoverFade)
+        reduceMotion ? nil : .easeOut(duration: Timing.hoverIn)
     }
 
     /// The active plate and accent bar when the current project changes: ease-out over
@@ -14,10 +14,13 @@ extension Motion {
         reduceMotion ? nil : .easeOut(duration: Timing.projectRailSelectionFade)
     }
 
-    /// The rail growing or shrinking between collapsed and expanded: ease-in-out over `Timing.projectRailExpand`;
-    /// `nil` (an instant change) with Reduce Motion.
+    /// The rail growing or shrinking between collapsed and expanded (Floating Glass spec §8): a spring (response 0.3,
+    /// damping 0.9); `nil` (an instant change) with Reduce Motion.
     static func railExpand(reduceMotion: Bool) -> Animation? {
-        reduceMotion ? nil : .easeInOut(duration: Timing.projectRailExpand)
+        reduceMotion ? nil : .spring(
+            response: Timing.railExpandSpringResponse,
+            dampingFraction: Timing.railExpandSpringDamping
+        )
     }
 
     /// Tiles sliding into a new order after a drop (spec §2: 180 ms); `nil` with Reduce Motion (spec §5: no slide).

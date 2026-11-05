@@ -7,7 +7,8 @@ import Foundation
 public struct EditorViewState: Sendable, Equatable {
     /// Selected ranges in UTF-16 offsets (one empty range is the caret).
     public var selectedRanges: [NSRange]
-    /// The clip view's bounds origin.
+    /// The clip view's bounds origin measured from the text's leading edge (`NSClipView.leadingOrigin`): x = 0 is the
+    /// leading edge, whatever the gutter's content inset was when it was taken.
     public var scrollOrigin: CGPoint
 
     public init(selectedRanges: [NSRange], scrollOrigin: CGPoint) {

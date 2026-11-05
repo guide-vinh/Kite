@@ -3,7 +3,7 @@ import AppKit
 
 /// The surfaces the contrast guard measures on, resolved for a theme in an appearance (`ContrastScope`). The sidebar
 /// is the design's material approximation over `windowBackgroundColor` with the theme's `SidebarTint` layer on top at
-/// the app's opacity (`Palette.sidebarTintOpacity`), as `SidebarBackground` draws it.
+/// the app's opacity (`Palette.sidebarTintOpacity`), as `ShellGlassBackground` draws it.
 @MainActor
 enum UIContrastBackdrops {
     typealias Resolver = AppearanceColorResolver

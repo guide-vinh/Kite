@@ -6,10 +6,9 @@ extension Layout {
 
     /// Width of the collapsed rail.
     static let projectRailWidth: CGFloat = 52
-    /// The hairline on the rail's right edge.
-    static let projectRailHairlineWidth: CGFloat = 1
-    /// Space the rail takes from the sidebar column: the rail plus its hairline.
-    static let projectRailColumnWidth = Double(projectRailWidth + projectRailHairlineWidth)
+    /// Space the collapsed rail takes before the sidebar column: the rail alone (Floating Glass: it sits on the glass
+    /// with no edge, spec §2).
+    static let projectRailColumnWidth = Double(projectRailWidth)
     /// Space above the first tile.
     static let projectRailTopPadding: CGFloat = 8
     /// Space below the last tile, and below the footer's last button.
@@ -25,16 +24,12 @@ extension Layout {
     static let projectRailTileGap: CGFloat = 4
     /// The avatar's side.
     static let projectRailAvatarSize: CGFloat = 32
-    /// The avatar's corner radius (continuous).
-    static let projectRailAvatarRadius: CGFloat = 8
     /// The initials' point size (semibold, white).
     static let projectRailInitialsSize: CGFloat = 13
     /// How far wide initials (e.g. "WW", emoji) may shrink to stay inside a smaller avatar.
     static let projectRailInitialsMinimumScale: CGFloat = 0.7
     /// The hover / active plate's side.
     static let projectRailPlateSize: CGFloat = 40
-    /// The plate's corner radius (concentric with the avatar: 8 + 4 inset).
-    static let projectRailPlateRadius: CGFloat = 12
     /// Width of the focus ring drawn on the plate.
     static let projectRailFocusRingWidth: CGFloat = 2
     /// The active indicator bar flush with the rail's left edge.
@@ -69,9 +64,6 @@ extension Layout {
     static let projectRailFooterHairlineGap: CGFloat = 4
     /// Space between two footer buttons (pitch 34, render 01/02).
     static let projectRailFooterSpacing: CGFloat = 2
-    /// A footer button's hover / pressed plate radius: the tiles' plate radius scaled to the 32 pt button.
-    static let projectRailFooterPlateRadius =
-        projectRailPlateRadius * projectRailFooterButtonSize / projectRailPlateSize
 
     // MARK: Popover
 
@@ -87,10 +79,6 @@ extension Layout {
     static let projectRailPopoverGlyphBox: CGFloat = 13
     /// The dirty dot in the popover.
     static let projectRailPopoverDotSize: CGFloat = 8
-    /// A key cap's padding (horizontal, vertical) and corner radius (`KeyCapView` draws every one-glyph cap with
-    /// this radius, brief 28b).
-    static let projectRailKeyCapPadding = CGSize(width: 5, height: 1)
-    static let projectRailKeyCapRadius: CGFloat = 4
     /// Space between two key caps.
     static let projectRailKeyCapSpacing: CGFloat = 3
 
@@ -149,7 +137,4 @@ extension Layout {
     static let projectRailFooterRowGlyphGap: CGFloat = 10
     /// Space between the full-width hairline and the first expanded row (render 03).
     static let projectRailFooterExpandedHairlineGap: CGFloat = 6
-    /// The expanded footer rows' plate radius (the tiles' plate radius scaled to the 30 pt row).
-    static let projectRailFooterRowPlateRadius = projectRailPlateRadius * projectRailFooterRowHeight /
-        projectRailPlateSize
 }

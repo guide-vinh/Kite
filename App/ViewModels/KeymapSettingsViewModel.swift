@@ -43,8 +43,15 @@ final class KeymapSettingsViewModel {
         keymap = ShortcutRegistry.keymap(for: preset)
     }
 
-    /// The table rows of the current preset that match `searchText`.
+    /// The table rows of the current preset that match `searchText`, in the language given at init.
     var rows: [KeymapRow] {
+        rows(bundle: bundle, locale: locale)
+    }
+
+    /// The table rows of the current preset that match `searchText`, with names and glyphs from `bundle` and
+    /// shortcut text formatted for `locale`: the Keymap tab passes SwiftUI's `\.locale` and its `.lproj`, so the
+    /// table follows the window's language like the rest of Settings.
+    func rows(bundle: Bundle, locale: Locale) -> [KeymapRow] {
         KeymapTable.filter(KeymapTable.rows(for: keymap, bundle: bundle, locale: locale), query: searchText)
     }
 }

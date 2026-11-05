@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The 16×16 status letter at the end of a change row, tinted by status. On a selected (accent-filled) row it
-/// switches to a translucent white fill with a white letter.
+/// The status letter at the start of a change row (Floating Glass spec §9): 11 bold, bare on the glass in its status
+/// colour (A `StatusAddedText`, M `StatusModifiedText`, D `StatusDeletedText`, ? `StatusUntrackedText`, …), white on a
+/// focused selection; a conflict is a white letter on its `StatusConflictedBadge` plate (radius 4).
 struct StatusBadgeView: View {
     let status: GitChangeStatus
     @Environment(\.palette) private var palette
@@ -10,15 +11,21 @@ struct StatusBadgeView: View {
 
     var body: some View {
         Text(verbatim: status.badgeLetter)
-            .font(Typography.badgeLetter)
-            .foregroundStyle(isOnSelection ? palette.onSelection : palette.statusBadgeText(status))
+            .font(Typography.statusLetter)
+            .foregroundStyle(letterColor)
             .frame(width: Layout.statusBadgeSize, height: Layout.statusBadgeSize)
-            .background(
-                isOnSelection ? palette.statusBadgeOnSelection : palette.statusBadgeBackground(status),
-                in: RoundedRectangle(cornerRadius: Layout.statusBadgeCornerRadius)
-            )
+            .background {
+                if let plate = status.letterPlateAsset {
+                    RoundedRectangle(cornerRadius: Layout.Radius.keyCap).fill(palette.asset(plate))
+                }
+            }
             .accessibilityLabel(Text(verbatim: status.label))
             .help(Text(verbatim: status.label))
+    }
+
+    /// White on a focused selection or on the conflict plate; the status colour otherwise.
+    private var letterColor: Color {
+        isOnSelection ? palette.onSelection : palette.statusBadgeText(status)
     }
 
     private var isOnSelection: Bool {

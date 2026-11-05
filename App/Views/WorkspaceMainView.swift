@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Main area, under the main column's top row (the editor tab strip, see `WorkspaceView`): the active tab (the editor
 /// for a text file; Get Info with a notice for a binary, too large or missing file); without an active tab the
-/// selection's Get Info (a folder) or the project summary.
+/// selection's Get Info (a folder) or the "No file open" empty state (`EditorEmptyStateView`).
 ///
 /// The editor is identified by its tab (`.id`), so switching tabs builds the editor for the new tab's buffer and the
 /// old one stores its selection and scroll position in its buffer (EditorKit's `EditorViewState`). The editor reports
@@ -40,18 +40,19 @@ struct WorkspaceMainView: View {
                 details(showsSummary: false)
             }
         } else {
-            details(showsSummary: true) // Still loading (a restored tab's first activation).
+            details(showsSummary: false) // Still loading (a restored tab's first activation): no "No file open".
         }
     }
 
-    /// The selection's Get Info; without one, the project summary, or nothing under a notice (a missing file).
+    /// The selection's Get Info; without one, the editor's empty state ("No file open"), or nothing (under a missing
+    /// file's notice, or while a tab loads).
     @ViewBuilder private func details(showsSummary: Bool) -> some View {
         switch viewModel.detail.content {
         case .none:
             if showsSummary {
-                ProjectSummaryView(project: viewModel.project, icons: viewModel.icons)
+                EditorEmptyStateView()
             } else {
-                Spacer() // A missing file: the notice only.
+                Spacer()
             }
         case let .item(detail):
             FileDetailView(detail: detail, icons: viewModel.icons)

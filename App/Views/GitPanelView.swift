@@ -6,7 +6,6 @@ import SwiftUI
 /// workspace selection as the file tree, drawn with the tree's Kite Sky selection style.
 struct GitPanelView: View {
     let viewModel: GitPanelViewModel
-    let icons: FileIconStore
     let actions: FileTreeActionsViewModel
     let selection: Binding<URL?>
     /// The Changes tool window's focus: its key focuses the list, Esc returns to the editor.
@@ -27,14 +26,17 @@ struct GitPanelView: View {
                 style: .compact,
                 systemImage: SymbolName.notARepository,
                 title: Text("git.notARepository.title", tableName: "Workspace"),
-                message: Text("git.notARepository.message", tableName: "Workspace")
+                message: Text("git.notARepository.message", tableName: "Workspace"),
+                link: openInTerminal,
+                placement: .sidebarTop
             )
         case .unavailable:
             EmptyStateView(
                 style: .compact,
                 systemImage: SymbolName.gitUnavailable,
                 title: Text("git.unavailable.title", tableName: "Workspace"),
-                message: Text("git.unavailable.message", tableName: "Workspace")
+                message: Text("git.unavailable.message", tableName: "Workspace"),
+                placement: .sidebarTop
             )
         case let .ready(presentation):
             VStack(spacing: 0) {
@@ -50,7 +52,8 @@ struct GitPanelView: View {
                 style: .compact,
                 systemImage: SymbolName.clean,
                 title: Text("git.clean.title", tableName: "Workspace"),
-                message: Text("git.clean.message", tableName: "Workspace")
+                message: Text("git.clean.message", tableName: "Workspace"),
+                placement: .sidebarTop
             )
         } else {
             List(selection: selection) {
@@ -58,18 +61,16 @@ struct GitPanelView: View {
                     Section {
                         ForEach(section.rows) { row in
                             let url = row.url(in: presentation.repositoryRoot)
-                            let style = selectionStyle(of: url)
-                            GitChangeRowView(row: row, icons: icons)
-                                .environment(\.backgroundProminence, style.prominence)
-                                .tag(url)
-                                .simultaneousGesture(TapGesture(count: 2).onEnded {
-                                    onOpenPermanently(url)
-                                })
-                                .listRowInsets(Layout.sidebarRowInsets)
-                                .listRowBackground(SelectionBackgroundView(style: style))
-                                .contextMenu {
-                                    contextMenu(for: row, repositoryRoot: presentation.repositoryRoot)
-                                }
+                            SidebarListRow(style: selectionStyle(of: url)) {
+                                GitChangeRowView(row: row)
+                            }
+                            .tag(url)
+                            .simultaneousGesture(TapGesture(count: 2).onEnded {
+                                onOpenPermanently(url)
+                            })
+                            .contextMenu {
+                                contextMenu(for: row, repositoryRoot: presentation.repositoryRoot)
+                            }
                         }
                     } header: {
                         SectionHeaderView(title: section.title, count: section.rows.count)
@@ -82,6 +83,17 @@ struct GitPanelView: View {
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, typography.changeRowHeight)
             .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 26 pt.
+        }
+    }
+
+    /// The not-a-repository link: a new terminal tab in the project folder (the tree background's Open Terminal Here).
+    private var openInTerminal: LabeledAction {
+        let menu = actions.menu(for: .treeBackground)
+        return LabeledAction(
+            title: Text("git.notARepository.openInTerminal", tableName: "Workspace"),
+            isEnabled: menu.isEnabled(.openTerminalHere)
+        ) {
+            actions.perform(.openTerminalHere, from: menu)
         }
     }
 

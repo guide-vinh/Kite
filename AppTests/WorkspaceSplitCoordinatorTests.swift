@@ -2,8 +2,8 @@ import AppKit
 @testable import Kite
 import Testing
 
-/// The `main / bottom` split view (the sidebar column is a `NavigationSplitView` column, tested through
-/// `WorkspaceLayoutViewModel.sidebarDidResize` and `WorkspaceWindowLayoutTests`).
+/// The `main / bottom` split view (the sidebar is the leading pane of the other split view, tested in
+/// `WorkspaceColumnsCoordinatorTests` and `WorkspaceWindowLayoutTests`).
 @MainActor
 struct WorkspaceSplitCoordinatorTests {
     /// Allowed difference between a pane's size and the stored size (pixel rounding).

@@ -79,7 +79,7 @@ public final class EditorController: NSObject {
     var currentViewState: EditorViewState {
         EditorViewState(
             selectedRanges: textView.selectedRanges.map(\.rangeValue),
-            scrollOrigin: pendingScrollOrigin ?? scrollView.contentView.bounds.origin
+            scrollOrigin: pendingScrollOrigin ?? scrollView.contentView.leadingOrigin
         )
     }
 
@@ -124,7 +124,7 @@ public final class EditorController: NSObject {
         guard let state = buffer.viewState else {
             pendingScrollOrigin = nil
             textView.setSelectedRange(NSRange(location: 0, length: 0))
-            textView.scroll(.zero)
+            scrollView.contentView.scroll(toLeadingOrigin: .zero)
             return
         }
         textView.selectedRanges = state.clampedRanges(toLength: buffer.storage.length).map { NSValue(range: $0) }
@@ -172,8 +172,7 @@ public final class EditorController: NSObject {
                 in: container
             )
         }
-        clipView.scroll(to: origin)
-        scrollView.reflectScrolledClipView(clipView)
+        clipView.scroll(toLeadingOrigin: origin)
     }
 
     private func connectCallbacks() {

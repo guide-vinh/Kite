@@ -49,11 +49,11 @@ struct ProjectRailExpandedTests {
     @Test func columnWidthFollowsTheState() {
         let viewModel = makeViewModel()
         #expect(viewModel.railWidth == 52)
-        #expect(viewModel.columnWidth == 53)
+        #expect(viewModel.columnWidth == 52) // No edge: the rail sits on the glass.
         #expect(viewModel.columnWidth == Layout.projectRailColumnWidth)
         viewModel.setExpanded(true)
         #expect(viewModel.railWidth == 212)
-        #expect(viewModel.columnWidth == 213)
+        #expect(viewModel.columnWidth == 212)
     }
 
     /// Fix round 1 (F1): the window minimum grows by what the expanded rail takes beyond the collapsed one (640 + 160),

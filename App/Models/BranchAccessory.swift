@@ -1,8 +1,8 @@
 import Foundation
 
-/// The terminal strip's branch accessory: where HEAD is ("main", "Detached at 1a2b3c4", "main — No commits yet"),
-/// the ahead/behind counts ("↑2 ↓1", never dropped) and the spoken description ("Branch main, 2 ahead, 1 behind").
-/// `nil` when there is no repository or no branch information yet, so the accessory is hidden.
+/// Where HEAD is ("main", "Detached at 1a2b3c4", "main — No commits yet"), the ahead/behind counts ("↑2 ↓1", never
+/// dropped) and the spoken description ("Branch main, 2 ahead, 1 behind"); read by the sidebar header's branch line
+/// (`SidebarBranchLine`) and the project rail. `nil` when there is no repository or no branch information yet.
 struct BranchAccessory: Sendable, Equatable {
     /// The HEAD text (middle-truncated by the view).
     let head: String

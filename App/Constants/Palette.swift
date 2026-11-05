@@ -83,11 +83,6 @@ struct Palette: Equatable {
         )
     }
 
-    /// The Welcome brand column: the theme's hero gradient.
-    var heroGradient: LinearGradient {
-        LinearGradient(colors: [asset(.heroTop), asset(.heroBottom)], startPoint: .top, endPoint: .bottom)
-    }
-
     /// The tree's indent guide lines (non-text decoration).
     var treeIndentGuide: Color {
         asset(.treeIndentGuide)
@@ -100,13 +95,14 @@ struct Palette: Equatable {
 
     /// Toolbar-like bars (exit bar).
     static let barMaterial: Material = .bar
-    /// The sidebar's AppKit material (SwiftUI has no sidebar `Material`); `SidebarBackground` tints it.
-    static let sidebarMaterial: NSVisualEffectView.Material = .sidebar
+    /// The glass material of the Floating Glass shell (spec §3), one view under the whole window content
+    /// (`ShellGlassBackground`); SwiftUI has no equivalent `Material`.
+    static let shellMaterial: NSVisualEffectView.Material = .underWindowBackground
     /// Opacity of `sidebarTint` over the material: a light tint (direction A, ADR 0029) that keeps the native
     /// vibrancy; `themes.py` `TINT_OPACITY` must match (the contrast guard measures the flattened sidebar).
     static let sidebarTintOpacity = 0.3
 
-    /// The tint drawn over the sidebar material (`SidebarBackground`).
+    /// The tint drawn over the shell material (`ShellGlassBackground`).
     var sidebarTint: Color {
         asset(.sidebarTint)
     }
@@ -188,16 +184,6 @@ struct Palette: Equatable {
     }
 
     // MARK: Status badges
-
-    /// Badge fill on a selected row (the letter then uses `onSelection`).
-    var statusBadgeOnSelection: Color {
-        asset(.statusBadgeOnSelection)
-    }
-
-    /// Badge fill for `status`.
-    func statusBadgeBackground(_ status: GitChangeStatus) -> Color {
-        asset(status.badgeBackgroundAsset)
-    }
 
     /// Badge letter color for `status`.
     func statusBadgeText(_ status: GitChangeStatus) -> Color {

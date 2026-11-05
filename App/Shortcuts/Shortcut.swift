@@ -49,8 +49,9 @@ struct Shortcut: Hashable, Sendable {
     }
 
     /// The shortcut as menus show it, e.g. "⌘O", "⇧⌘T", "⌘⌫", "⌥F12" or "⌥⇧↑" (modifier glyphs in the system order
-    /// ⌃⌥⇧⌘, then the key: ↩ Return, ⌫ Delete, ⇥ Tab, ↑ / ↓ arrows, F1-F35 function keys, otherwise the character in
-    /// upper case). Used where `.keyboardShortcut` draws no hint (the Welcome screen, tooltips, Settings → Keymap).
+    /// ⌃⌥⇧⌘, then the key: ↩ Return, ⌫ Delete, ⇥ Tab, ↑ / ↓ arrows, esc Escape, F1-F35 function keys, otherwise
+    /// the character in upper case). Used where `.keyboardShortcut` draws no hint (the Welcome screen, tooltips,
+    /// Settings → Keymap, the popup key caps).
     func displayText(bundle: Bundle = .main, locale: Locale = .current) -> String {
         let glyphs = ShortcutModifier.displayOrder
             .filter(modifiers.contains)
@@ -70,6 +71,8 @@ struct Shortcut: Hashable, Sendable {
             String(localized: "shortcut.key.upArrow", bundle: bundle, locale: locale)
         case KeyEquivalent.downArrow.character:
             String(localized: "shortcut.key.downArrow", bundle: bundle, locale: locale)
+        case KeyEquivalent.escape.character:
+            String(localized: "shortcut.key.escape", bundle: bundle, locale: locale)
         default:
             functionKeyText(bundle: bundle, locale: locale) ?? String(key).uppercased(with: locale)
         }

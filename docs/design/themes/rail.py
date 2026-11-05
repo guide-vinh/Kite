@@ -1,33 +1,29 @@
-"""Project rail tokens (docs/design/project-rail/spec.md §1, brief 28): RailBackground, RailHover, RailActive, RailDirty,
-ClaudeBadge and the seven avatar fills, per theme. Imported by themes.py.
+"""Project rail tokens (docs/design/project-rail/spec.md §1, brief 28): RailDirty, ClaudeBadge and the seven avatar
+fills, per theme. Imported by themes.py.
 
-Rule (documented in docs/slp/reports/28-project-rail-a.md):
-- Kite Sky seeds are the spec values. Every other theme's seeds keep Kite Sky's *lightness step* from the effective
-  (flattened) sidebar: RailBackground / RailHover take the hue and saturation of the theme's SidebarTint, RailActive
-  the hue of the theme's AccentColor with the spec plate's saturation. RailDirty / ClaudeBadge seeds are the spec
-  values in every theme (status colours, like RunningIndicator).
-- Then lightness only (hue and saturation kept): the two badges move away from the plates until each reaches the
-  non-text target on every plate seed; the plates move away from the glyphs on them (lighter in light, darker in dark)
-  until SecondaryLabel reaches the text target and the accent bar, RunningIndicator and both badges reach 3:1.
+Rule (documented in docs/slp/reports/28-project-rail-a.md; Floating Glass piece C, brief 27):
+- The rail sits on the glass (docs/design/floating-glass/spec.md §9) and has no fill of its own. Its plates are the
+  glass plates of `shell.py`: the shell (and its glow at the top) at rest, HoverFill when hovered, PressedFill when
+  pressed or current. The former RailBackground / RailHover / RailActive tokens are gone.
+- RailDirty / ClaudeBadge seeds are the spec values in every theme (status colours, like RunningIndicator). Then
+  lightness only (hue and saturation kept): each badge moves away from the rail surfaces until it reaches the non-text
+  target on every one of them.
+- The sparkle in the Claude disc is white in every theme (Supervisor, piece D): the disc carries the 3:1 non-text
+  contrast against the rail plates; the glyph is decorative, so it has no token and no pair (ClaudeSparkle removed).
 - Avatar fills: the spec values (one value in light and dark) in every theme whose text target is 4.5. A theme with a
   stricter text target (High Contrast, 7:1) darkens each fill, lightness only (hue and saturation kept), until white
   initials reach that target; again one value for light and dark (brief 28 fix round 2, F2).
 """
-from wcag import cr, lum
+from wcag import cr
 from surfaces import hls, from_hls, STEP, TEXT_MARGIN
 
 NON_TEXT = 3.0
-PLATES = ('RailBackground', 'RailHover', 'RailActive')
 BADGES = ('RailDirty', 'ClaudeBadge')
 # Spec §1 / §2 (round 6 Kite Sky slots).
 KITE_SKY_SPEC = {
-    'light': dict(RailBackground='#E1E1E7', RailHover='#D1D1D8', RailActive='#D2DCEB',
-                  RailDirty='#B25E00', ClaudeBadge='#C15F3C'),
-    'dark': dict(RailBackground='#232327', RailHover='#313137', RailActive='#29364A',
-                 RailDirty='#E0A03A', ClaudeBadge='#D97757'),
+    'light': dict(RailDirty='#B25E00', ClaudeBadge='#C15F3C'),
+    'dark': dict(RailDirty='#E0A03A', ClaudeBadge='#D97757'),
 }
-# Kite Sky's effective sidebar the spec steps are measured from (themes.json `_sidebarEffective`).
-KITE_SKY_SIDEBAR = {'light': '#EEF1F5', 'dark': '#20252B'}
 # The avatar fills of the spec: the same in light and dark (white initials >= 4.5:1 on each); see `avatars`.
 AVATARS = {
     'RailAvatarSky': '#1872CC', 'RailAvatarFern': '#1F7A4B', 'RailAvatarPaper': '#A8521F',
@@ -37,21 +33,12 @@ AVATARS = {
 WHITE = '#FFFFFF'
 
 
-def step(token, m):
-    """Kite Sky's lightness step of `token` from its effective sidebar."""
-    return hls(KITE_SKY_SPEC[m][token])[1] - hls(KITE_SKY_SIDEBAR[m])[1]
-
-
-def seeds(th, m, t, sidebar):
-    if th['id'] == 'kiteSky':
-        return dict(KITE_SKY_SPEC[m])
-    base = hls(sidebar)[1]
-    th_h, _, th_s = hls(t['SidebarTint'].split('@')[0])
-    ac_h = hls(t['AccentColor'].split('@')[0])[0]
-    active_s = hls(KITE_SKY_SPEC[m]['RailActive'])[2]
-    out = {k: from_hls(th_h, base + step(k, m), th_s) for k in ('RailBackground', 'RailHover')}
-    out['RailActive'] = from_hls(ac_h, base + step('RailActive', m), active_s)
-    out.update({k: KITE_SKY_SPEC[m][k] for k in BADGES})
+def surfaces(t):
+    """The rail's backdrops on the glass (needs the tokens of `shell.solve_shell`): the rest, hover and pressed /
+    current plates, on the plain shell and under the glow at the top."""
+    out = []
+    for nm, base in (('shell', t['ShellBackground']), ('glow', t['ShellGlow'])):
+        out += [(nm, [base]), (f'{nm}+hover', [base, t['HoverFill']]), (f'{nm}+pressed', [base, t['PressedFill']])]
     return out
 
 
@@ -73,36 +60,28 @@ def move(color, ok, lighter):
     raise ValueError(f'rail: {color} cannot reach its targets')
 
 
-def solve_rail(th, m, t, sidebar_of):
-    """Adds the rail tokens to `t` (after `_shared` is set: RunningIndicator is drawn on the plates)."""
-    dark = m == 'dark'; txt = th.get('text', 4.5) + TEXT_MARGIN; nt = NON_TEXT + TEXT_MARGIN
-    r = seeds(th, m, t, sidebar_of(m, t))
-    for b in BADGES:  # Away from the plates: darker in light, lighter in dark.
-        r[b] = move(r[b], lambda c: min(cr(c, r[p]) for p in PLATES) >= nt, dark)
-    glyphs = [t['AccentColor'], t['_shared']['RunningIndicator']] + [r[b] for b in BADGES]
-    for p in PLATES:  # Away from the glyphs: lighter in light, darker in dark.
-        ok = lambda c: cr(t['SecondaryLabel'], c) >= txt and min(cr(g, c) for g in glyphs) >= nt
-        r[p] = move(r[p], ok, not dark)
+def solve_rail(th, m, t):
+    """Adds the rail tokens to `t` (after `_shared` and the glass tokens of `shell.solve_shell` are set)."""
+    dark = m == 'dark'; nt = NON_TEXT + TEXT_MARGIN
+    backdrops = [layers for _, layers in surfaces(t)]
+    r = {k: KITE_SKY_SPEC[m][k] for k in BADGES}
+    for b in BADGES:  # Away from the rail surfaces: darker in light, lighter in dark.
+        r[b] = move(r[b], lambda c: min(cr(c, bg) for bg in backdrops) >= nt, dark)
     r.update(avatars(th))
     t.update(r)
 
 
 def rail_pairs(t, txt, p):
-    """The rail pairs of spec §5, recorded in themes.json (the Swift guard asserts the same list)."""
-    for plate in PLATES:
-        bg = t[plate]
-        p('text', f'Secondary on {plate}', txt, t['SecondaryLabel'], [bg])
-        p('nontext', f'Accent bar on {plate}', NON_TEXT, t['AccentColor'], [bg])
-        p('nontext', f'Running dot on {plate}', NON_TEXT, t['_shared']['RunningIndicator'], [bg])
+    """The rail pairs on the glass plates, recorded in themes.json (the Swift guard asserts the same list)."""
+    for nm, bg in surfaces(t):
+        p('text', f'Label on rail {nm}', txt, t['Label'], bg)
+        # On the pressed / current plate an expanded row's second line is drawn in Label (Secondary on Kite Sky's dark
+        # glow + PressedFill is 4.08), so Secondary is measured on the rest and hover plates only.
+        if 'pressed' not in nm:
+            p('text', f'Secondary on rail {nm}', txt, t['SecondaryLabel'], bg)
+        p('nontext', f'Accent bar on rail {nm}', NON_TEXT, t['AccentColor'], bg)
+        p('nontext', f'Running dot on rail {nm}', NON_TEXT, t['_shared']['RunningIndicator'], bg)
         for b in BADGES:
-            p('nontext', f'{b} on {plate}', NON_TEXT, t[b], [bg])
+            p('nontext', f'{b} on rail {nm}', NON_TEXT, t[b], bg)
     for name in AVATARS:
         p('avatar', f'White initials on {name}', txt, WHITE, [t[name]])
-
-
-def structure_fails(t, m):
-    """The hover plate stays darker than the rail in light and lighter in dark (it must read as a plate)."""
-    dark = m == 'dark'
-    if (lum(t['RailHover']) > lum(t['RailBackground'])) != dark:
-        return ['rail: hover plate on the wrong side of the rail']
-    return []

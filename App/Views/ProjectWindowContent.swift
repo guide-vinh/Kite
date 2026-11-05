@@ -21,22 +21,48 @@ struct ProjectWindowContent: View {
             .terminalTerminationDialog(viewModel.terminal.terminationPrompter)
         }
         .overlay {
-            if viewModel.findPopup.isPresented {
-                FindInFilesPopup(popup: viewModel.findPopup, icons: viewModel.icons, style: viewModel.findPreviewStyle)
-            }
+            findPopup
         }
         .overlay(alignment: .top) {
-            if viewModel.searchEverywhere.isPresented {
-                SearchEverywhereOverlay(viewModel: viewModel.searchEverywhere, icons: viewModel.icons)
-            } else if viewModel.quickOpen.isPresented {
-                QuickOpenOverlay(viewModel: viewModel.quickOpen, icons: viewModel.icons)
-            } else if viewModel.goToLine.isPresented {
-                GoToLineOverlay(viewModel: viewModel.goToLine)
-            }
+            topCard
         }
         .frame(minWidth: projectRail?.windowMinWidth ?? Layout.windowMinWidth, minHeight: Layout.windowMinHeight)
         .windowChrome(.workspace, title: viewModel.windowTitle)
         .unsavedChangesDialog(viewModel.unsavedChanges)
         .focusedSceneValue(\.workspace, viewModel)
+    }
+
+    /// A popup card is inserted as it is (it runs its own appear animation, `QuickOpenCard`) and fades out over
+    /// `Timing.popupDismiss` when it is dismissed. The animation is scoped to the overlay, so nothing else animates.
+    private static var popupTransition: AnyTransition {
+        .asymmetric(insertion: .identity, removal: .opacity)
+    }
+
+    private var findPopup: some View {
+        ZStack {
+            if viewModel.findPopup.isPresented {
+                FindInFilesPopup(popup: viewModel.findPopup, icons: viewModel.icons, style: viewModel.findPreviewStyle)
+                    .transition(Self.popupTransition)
+            }
+        }
+        .animation(Motion.popupDismiss, value: viewModel.findPopup.isPresented)
+    }
+
+    private var topCard: some View {
+        ZStack(alignment: .top) {
+            if viewModel.searchEverywhere.isPresented {
+                SearchEverywhereOverlay(viewModel: viewModel.searchEverywhere, icons: viewModel.icons)
+                    .transition(Self.popupTransition)
+            } else if viewModel.quickOpen.isPresented {
+                QuickOpenOverlay(viewModel: viewModel.quickOpen, icons: viewModel.icons)
+                    .transition(Self.popupTransition)
+            } else if viewModel.goToLine.isPresented {
+                GoToLineOverlay(viewModel: viewModel.goToLine)
+                    .transition(Self.popupTransition)
+            }
+        }
+        .animation(Motion.popupDismiss, value: viewModel.searchEverywhere.isPresented)
+        .animation(Motion.popupDismiss, value: viewModel.quickOpen.isPresented)
+        .animation(Motion.popupDismiss, value: viewModel.goToLine.isPresented)
     }
 }

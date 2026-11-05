@@ -16,9 +16,9 @@ extension ProjectRailViewModel {
         isExpanded ? Layout.projectRailExpandedWidth : Layout.projectRailWidth
     }
 
-    /// The width the rail takes from the sidebar column (the rail plus its hairline), in either state.
+    /// The width the rail takes before the sidebar column, in either state (no edge: the rail sits on the glass).
     var columnWidth: Double {
-        Double(railWidth + Layout.projectRailHairlineWidth)
+        Double(railWidth)
     }
 
     /// A project window's minimum width: `Layout.windowMinWidth` (sized for the collapsed rail) plus what the expanded

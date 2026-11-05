@@ -1,40 +1,34 @@
 import SwiftUI
 
-/// The terminal tab strip (34 pt, `TabStripBackground`), left to right: left-aligned natural-width tabs up to a
-/// maximum, the 36 pt New Tab ("+") button right after the last tab, empty space, then the branch accessory at the
-/// trailing edge. Tabs shrink equally when space runs out; once they reach their minimum width they scroll and "+" is
-/// pinned just before the branch accessory (`TerminalTabStripLayout`).
+/// The terminal panel's header (Floating Glass spec §2, handoff 5): 36 pt on the terminal surface, no strip fill and no
+/// hairline. Left to right: the pills (`TerminalTabButton`, 24 pt, the first at x 8, 2 pt apart), then the 24 × 24 New
+/// Tab ("+") button right after the last pill. Pills are natural-width up to a maximum and shrink equally when space
+/// runs out; once they reach their minimum width they scroll and "+" is pinned at the header's trailing edge
+/// (`TerminalTabStripLayout`). The selected pill's raised plate moves to the new pill over 180 ms (`Motion.chipMove`),
+/// cross-fading in place with Reduce Motion. The branch is not here: it is in the sidebar header.
 struct TerminalTabBarView: View {
     let viewModel: TerminalTabsViewModel
-    /// The branch item at the strip's trailing edge; `nil` hides it (no repository).
-    let branch: BranchAccessory?
 
-    @Namespace private var indicatorNamespace
+    @Namespace private var chipNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
 
     var body: some View {
-        HStack(spacing: 0) {
-            GeometryReader { proxy in
-                tabArea(TerminalTabStripLayout(available: proxy.size.width, count: viewModel.tabs.count))
-                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
-            }
-            if let branch {
-                TerminalBranchAccessoryView(accessory: branch)
-            }
+        GeometryReader { proxy in
+            let available = proxy.size.width - 2 * Layout.terminalHeaderLeadingInset
+            tabArea(TerminalTabStripLayout(
+                available: available, count: viewModel.tabs.count, spacing: Layout.terminalPillSpacing
+            ))
+            .padding(.horizontal, Layout.terminalHeaderLeadingInset)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
         }
-        .frame(height: Layout.terminalTabBarHeight)
-        .background(alignment: .bottom) {
-            // The strip's bottom hairline under the whole strip; the active tab's accent line covers it.
-            palette.separator.frame(height: Layout.hairlineWidth)
-        }
-        .background(palette.tabStripBackground)
+        .frame(height: Layout.terminalHeaderHeight)
     }
 
-    /// The tabs and "+": inline while they fit; otherwise the tabs scroll and "+" stays at the area's trailing edge.
+    /// The pills and "+": inline while they fit; otherwise the pills scroll and "+" stays at the area's trailing edge.
     private func tabArea(_ layout: TerminalTabStripLayout) -> some View {
-        HStack(spacing: 0) {
+        HStack(spacing: Layout.terminalPillSpacing) {
             if layout.tabsOverflow {
                 ScrollView(.horizontal, showsIndicators: false) {
                     tabRow(maxWidth: layout.tabMaximumWidth)
@@ -49,41 +43,34 @@ struct TerminalTabBarView: View {
     }
 
     private func tabRow(maxWidth: CGFloat) -> some View {
-        HStack(spacing: 0) {
-            ForEach(Array(viewModel.tabs.enumerated()), id: \.element.id) { index, tab in
+        HStack(spacing: Layout.terminalPillSpacing) {
+            ForEach(viewModel.tabs) { tab in
                 TerminalTabButton(
                     tab: tab,
                     isSelected: tab.id == viewModel.selectedTabID,
-                    showsLeadingSeparator: index > 0,
-                    indicatorNamespace: indicatorNamespace
+                    chipNamespace: chipNamespace
                 ) {
                     viewModel.select(id: tab.id)
                 } onClose: {
                     viewModel.requestCloseTab(id: tab.id)
                 }
-                .frame(minWidth: Layout.terminalTabMinWidth, maxWidth: maxWidth)
-                .fixedSize(horizontal: true, vertical: false)
+                .chipWidth(minimum: Layout.terminalTabMinWidth, maximum: maxWidth)
             }
         }
-        .frame(height: Layout.terminalTabBarHeight)
-        .animation(Motion.tabIndicator(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
+        .frame(height: Layout.terminalHeaderHeight)
+        .animation(Motion.chipMove(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
     }
 
-    /// The New Tab button, the strip's only control with a leading separator.
+    /// The New Tab button (a 24 × 24 icon button with a 14 pt glyph, no separator).
     private var newTabButton: some View {
         Button {
             viewModel.newTab()
         } label: {
             Image(systemName: SymbolName.newTab)
-                .foregroundStyle(palette.secondaryLabel)
-                .frame(width: Layout.terminalNewTabButtonWidth, height: Layout.terminalTabBarHeight)
-                .contentShape(Rectangle())
+                .font(Typography.terminalNewTab)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(IconButtonStyle(surface: .panel))
         .disabled(!viewModel.canCreateTab)
-        .overlay(alignment: .leading) {
-            palette.separator.frame(width: Layout.hairlineWidth)
-        }
         .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
         .help(NewTabHelpText.text(keymap: keymap))
     }

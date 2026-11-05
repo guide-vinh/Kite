@@ -18,7 +18,8 @@ struct KiteApp: App {
                 }
         }
         .windowChromeToolbarStyle()
-        .defaultSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight)
+        .windowResizability(.contentSize)
+        .defaultSize(width: Layout.welcomeWindowWidth, height: Layout.welcomeWindowHeight)
         .commands {
             let keymap = environment.keymapSettings.keymap // Observed: a new preset rebuilds the commands.
             ProjectCommands(keymap: keymap, viewModel: environment.projectPicker)

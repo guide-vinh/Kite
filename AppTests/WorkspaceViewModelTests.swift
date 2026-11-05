@@ -154,41 +154,41 @@ struct WorkspaceViewModelTests {
         #expect(workspace.errorMessage == FileInfoError.unreadable(path: "/project/README.md").errorDescription)
     }
 
-    @Test func changesTabTitleShowsTheCountOnlyWhenThereAreChanges() async {
+    @Test func changedFileCountFeedsTheNavigatorBadge() async {
         let changes = [
             GitStatusFactory.change("a", kind: .untracked),
             GitStatusFactory.change("b", worktree: .modified),
         ]
         let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(changes: changes, root: root)))
         let workspace = fixture.makeWorkspace(project: root)
-        let plainTitle = workspace.changesTabTitle
+        #expect(workspace.git.changedFileCount == 0)
         let task = await started(workspace)
         defer { task.cancel() }
         #expect(await Poll.until { workspace.git.changedFileCount == 2 })
-        #expect(workspace.changesTabTitle.contains("2"))
-        #expect(workspace.changesTabTitle != plainTitle)
     }
 
-    @Test func branchAccessoryIsHiddenUntilTheStatusIsReadThenShowsTheBranch() async {
+    @Test func branchLineIsEmptyUntilTheStatusIsReadThenShowsTheBranch() async {
         let status = GitStatusFactory.status(aheadBehind: GitAheadBehind(ahead: 2, behind: 1), root: root)
         let fixture = WorkspaceFixture(gitResult: .success(status))
         let workspace = fixture.makeWorkspace(project: root)
-        #expect(workspace.branchAccessory == nil)
+        #expect(workspace.branchLine == nil)
         let task = await started(workspace)
         defer { task.cancel() }
-        #expect(await Poll.until { workspace.branchAccessory != nil })
-        #expect(workspace.branchAccessory == BranchAccessory(state: workspace.git.state))
-        #expect(workspace.branchAccessory?.head == "main")
-        #expect(workspace.branchAccessory?.counts != nil)
+        #expect(await Poll.until { workspace.branchLine != nil })
+        #expect(workspace.branchLine == SidebarBranchLine(state: workspace.git.state))
+        #expect(workspace.branchLine?.title == "main")
+        #expect(workspace.branchLine?.isHead == true)
+        #expect(workspace.branchLine?.counts != nil)
     }
 
-    @Test func branchAccessoryIsHiddenOutsideARepository() async {
+    @Test func branchLineSaysNotARepositoryOutsideARepository() async {
         let fixture = WorkspaceFixture(gitResult: .failure(.notARepository))
         let workspace = fixture.makeWorkspace(project: root)
         let task = await started(workspace)
         defer { task.cancel() }
         #expect(await Poll.until { workspace.git.state == .notARepository })
-        #expect(workspace.branchAccessory == nil)
+        #expect(workspace.branchLine?.isHead == false)
+        #expect(workspace.branchLine?.symbolName == SymbolName.branchLineNotARepository)
     }
 
     // MARK: Restart after the window closes and reopens

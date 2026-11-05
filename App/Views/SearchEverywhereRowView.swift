@@ -15,18 +15,19 @@ struct SearchEverywhereRowView: View {
 
     var body: some View {
         HStack(spacing: Layout.rowInnerSpacing) {
-            Image(systemName: symbol)
-                .font(Typography.callout)
-                .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
-                .frame(width: Layout.mediumIconSize)
-                .accessibilityHidden(true)
+            PopupIconPlate(isSelected: isSelected) {
+                Image(systemName: symbol)
+                    .font(Typography.popupRowIcon)
+                    .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
+                    .accessibilityHidden(true)
+            }
             Text(HighlightedText.attributed(title, utf16Ranges: highlights, highlight: highlight))
-                .font(Typography.body)
+                .font(Typography.popupRowTitle)
                 .foregroundStyle(isSelected ? palette.onSelection : palette.label)
                 .lineLimit(1)
                 .layoutPriority(1)
             Text(verbatim: detail)
-                .font(Typography.callout)
+                .font(Typography.popupRowDetail)
                 .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                 .lineLimit(1)
             Spacer(minLength: Layout.spacingMedium)
@@ -38,15 +39,11 @@ struct SearchEverywhereRowView: View {
                     .fixedSize()
             }
         }
-        .padding(.horizontal, Layout.spacingLarge)
+        .padding(.horizontal, Layout.popupRowContentInset)
         .frame(height: Layout.quickOpenRowHeight)
         .opacity(isEnabled ? Layout.fullOpacity : Layout.searchEverywhereDisabledOpacity)
         .background {
-            if isSelected {
-                RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
-                    .fill(palette.selectionFill)
-                    .padding(.horizontal, Layout.spacingXSmall)
-            }
+            PopupSelectionPlate(isSelected: isSelected)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
@@ -57,7 +54,7 @@ struct SearchEverywhereRowView: View {
 
     private var highlight: AttributeContainer {
         var container = AttributeContainer()
-        container.font = Typography.body.bold()
+        container.font = Typography.popupRowTitle.bold()
         container.foregroundColor = isSelected ? palette.onSelection : palette.accentText
         return container
     }

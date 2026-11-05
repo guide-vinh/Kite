@@ -276,3 +276,32 @@ Still weak, not fixed: the mock glass is flat (no desktop shows through); the ra
 3. **Rail popover material.** Keep the rail hover popover on `.popover` vibrancy (rail spec) or move it to the opaque card used by Search Everywhere / Find in Files, so all level-3 surfaces look the same?
 4. **Selection edge in dark.** Add a 1 pt `PanelStroke` around the focused `SelectionFill` row in dark Kite Sky / HC (fill edge 2.91 / 2.93 vs the shell), or accept the measured white-text contrast as sufficient?
 5. **Status letter "M".** The mocks draw M in `RailDirty` amber (there is no `StatusModified*` shared token today). Add `StatusModifiedText` to `SHARED` in `themes.py`, or keep `RailDirty`?
+
+## 15. Decisions and implementation deviations (step 27, 2026-11-05)
+Answers to §14:
+1. **Q1, user:** no avatar in the sidebar header. It shows the name and the branch line only; the rail shows the
+   avatar.
+2. **Q2, user:** Kite gets its own "Transparency" toggle in Settings → Appearance, default on. When it is off, the
+   flat theme colours are used. The system's Reduce Transparency still forces flat.
+3. **Q3, user:** the rail hover popover becomes the opaque level-3 card, the same as Search Everywhere and Find in
+   Files. It drops `.popover` vibrancy.
+4. **Q4, Supervisor:** yes. A 1 pt `PanelStroke` goes around the focused `SelectionFill` row in Kite Sky dark and in
+   High Contrast.
+5. **Q5, Supervisor:** yes. A shared `StatusModifiedText` token in `themes.py` `SHARED` replaces `RailDirty` for the M
+   letter.
+
+Deviations:
+- **Rail column.** The rail is a shell column outside the sidebar | main split, so it stays visible when the sidebar
+  is hidden (user decision "collapsed, always visible").
+- **Minimum window (§2).** It stays 640×420 instead of 1040×640 (Supervisor, 2026-11-05). The rail (52), the sidebar
+  (220) and the main column (300) fit, and the minimum-window tests pass. With the rail expanded, the minimum stays
+  800 wide, as step 28b set it.
+- **Settings height (§2).** 560 instead of 520 (Fable's piece D review); the Terminal and Keymap panes may scroll.
+- **Settings segmented track (§9).** `TabStripBackground` with a `Separator` edge instead of `HoverFill` (Fable's piece
+  D review: the white plate vanished on the white group box).
+- **Find in Files popup (§2 "Popups").** It keeps step 25's size (`FindPopupGeometry`, centred) and its read-only
+  preview pane under the results, on the level-3 card. The option toggles keep their SF Symbols instead of the text
+  buttons "Aa" / ".*" / "W"; their "on" state is the spec's `AccentSoft` plate with an `AccentText` glyph.
+- **Popup footers (§2 "Popups").** The key caps list only keys the popups have: ↑↓ Navigate, ↩ Open, esc Close, and in
+  Find in Files ⌘↩ Open and keep. The mock's "⌘↩ Open to the side", "⇧⇧ Everywhere", "Replace in file" and "Replace
+  all" have no action in Kite and are not shown. Go to Line has no footer.

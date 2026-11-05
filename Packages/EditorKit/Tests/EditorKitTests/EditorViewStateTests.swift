@@ -31,8 +31,8 @@ struct EditorViewStateTests {
 
         let second = EditorBuffer(text: "short")
         harness.controller.update(buffer: second, configuration: harness.controller.configuration)
-        #expect(first.viewState == EditorViewState(
-            selectedRanges: [NSRange(location: 120, length: 7)], scrollOrigin: scrolled
+        #expect(first.viewState == EditorViewState( // Stored from the leading edge: the gutter's inset added back.
+            selectedRanges: [NSRange(location: 120, length: 7)], scrollOrigin: CGPoint(x: 0, y: scrolled.y)
         ))
         #expect(harness.textView.selectedRange() == NSRange(location: 0, length: 0), "a new buffer starts at the top")
         #expect(harness.controller.scrollView.contentView.bounds.origin == top)

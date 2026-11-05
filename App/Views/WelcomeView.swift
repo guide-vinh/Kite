@@ -1,107 +1,91 @@
 import AppKit
 import SwiftUI
 
-/// The Welcome window's content, shown when no project window is open, under a hidden title bar: the brand column
-/// (half the window: app icon with a soft glow, title, subtitle, Open Folder… with its ⌘O key cap) on the hero
-/// gradient, beside the recent projects column on the content background, its group vertically centred.
-/// The error banner spans the top, under the traffic lights.
+/// The Welcome window's content (Floating Glass spec §2, handoff item 11), 740 × 460 under a hidden title bar, on the
+/// glass shell (`ShellGlassBackground`, with the glow): the 424 pt brand column (app icon, app name, the subtitle, the
+/// version, Open Folder… with its ⌘O key cap and the drop hint) beside the recent projects as a floating card. A folder
+/// dropped anywhere on the window opens through the same path as Open Folder… (`ProjectPickerViewModel.openDropped`);
+/// while one is dragged over the window an accent ring shows it will be accepted. Open errors show in the banner at
+/// the top of the brand column.
 struct WelcomeView: View {
     let viewModel: ProjectPickerViewModel
+    @State private var isDropTargeted: Bool
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.palette) private var palette
-    @Environment(\.keymap) private var keymap
+
+    /// - Parameter showsDropRing: starts with the drop ring shown, as while a folder is dragged over the window
+    ///   (renders only; a drag sets it).
+    init(viewModel: ProjectPickerViewModel, showsDropRing: Bool = false) {
+        self.viewModel = viewModel
+        _isDropTargeted = State(initialValue: showsDropRing)
+    }
 
     private var presenter: ProjectWindowPresenter {
         ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow)
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ErrorBannerView(message: viewModel.bannerMessage, dismiss: viewModel.dismissBanner)
-            HStack(spacing: 0) {
-                brandColumn
-                    .containerRelativeFrame(.horizontal) { width, _ in
-                        width * Layout.welcomeBrandColumnFraction
-                    }
-                palette.separator
-                    .frame(width: Layout.hairlineWidth)
+        HStack(spacing: 0) {
+            WelcomeBrandColumn(viewModel: viewModel, openFolder: openFolder)
+                .frame(width: Layout.welcomeBrandColumnWidth)
+            recentsCard
+                .padding([.top, .bottom, .trailing], Layout.panelGutter)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea() // Under the transparent title bar: the card starts 8 pt below the window's top edge.
+        .background {
+            ShellGlassBackground()
+                .ignoresSafeArea()
+        }
+        .overlay {
+            if isDropTargeted {
+                RoundedRectangle(cornerRadius: Layout.Radius.panel, style: .continuous)
+                    .strokeBorder(palette.accent, lineWidth: Layout.welcomeDropRingWidth)
                     .ignoresSafeArea()
-                RecentProjectsListView(items: viewModel.recentItems, icons: viewModel.icons) { item in
-                    Task {
-                        if let project = await viewModel.openRecent(item, reportingTo: nil) {
-                            presenter.present(project)
-                        }
-                    }
-                } onRemove: { item in
-                    viewModel.removeRecent(item.url)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background {
-                    palette.contentBackground
-                        .ignoresSafeArea()
-                }
+                    .allowsHitTesting(false)
             }
         }
-        .background {
-            palette.contentBackground
-                .ignoresSafeArea()
+        .dropDestination(for: URL.self) { urls, _ in
+            openDropped(urls)
+        } isTargeted: { targeted in
+            isDropTargeted = targeted
         }
         .task(id: viewModel.recentURLs) {
             await viewModel.refreshAvailability()
         }
     }
 
-    private var brandColumn: some View {
-        VStack(spacing: Layout.spacingMedium) {
-            Image(nsImage: NSApplication.shared.applicationIconImage)
-                .resizable()
-                .frame(width: Layout.welcomeIconSize, height: Layout.welcomeIconSize)
-                .background {
-                    Ellipse()
-                        .fill(palette.heroGlow)
-                        .frame(width: Layout.welcomeGlowWidth, height: Layout.welcomeGlowHeight)
-                        .allowsHitTesting(false)
+    private var recentsCard: some View {
+        WelcomeRecentsCard(viewModel: viewModel) { item in
+            Task {
+                if let project = await viewModel.openRecent(item, reportingTo: nil) {
+                    presenter.present(project)
                 }
-                .accessibilityHidden(true)
-            Text(verbatim: viewModel.welcomeTitle)
-                .font(Typography.welcomeTitle)
-                .tracking(Typography.welcomeTitleTracking)
-                .foregroundStyle(palette.label)
-                .padding(.top, Layout.spacingXLarge)
-            Text("welcome.subtitle")
-                .font(Typography.welcomeSubtitle)
-                .foregroundStyle(palette.secondaryLabel)
-            openFolderRow
-                .padding(.top, Layout.spacingXXLarge)
+            }
         }
-        .multilineTextAlignment(.center)
-        .padding(Layout.spacingXXLarge)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            palette.heroGradient
-                .ignoresSafeArea()
+        .frame(width: Layout.welcomeRecentsWidth)
+        .frame(maxHeight: .infinity)
+    }
+
+    private func openFolder() {
+        Task {
+            if let project = await viewModel.openFolderFromPicker(reportingTo: nil) {
+                presenter.present(project)
+            }
         }
     }
 
-    /// The prominent Open Folder… button (folder glyph, then title) with its ⌘O key cap beside it, on one row.
-    private var openFolderRow: some View {
-        HStack(spacing: Layout.keyCapSpacing) {
-            Button {
-                Task {
-                    if let project = await viewModel.openFolderFromPicker(reportingTo: nil) {
-                        presenter.present(project)
-                    }
-                }
-            } label: {
-                Label("welcome.openFolder", systemImage: SymbolName.openFolder)
-            }
-            .controlSize(.large)
-            .buttonStyle(.borderedProminent)
-            .tint(palette.primaryButtonFill)
-            if let shortcut = keymap.shortcut(for: .openFolder) {
-                KeyCapView(text: shortcut.displayText())
+    /// Accepts the drop when it holds a file URL; the folder check and its error happen in the open path.
+    private func openDropped(_ urls: [URL]) -> Bool {
+        guard FolderDrop.candidate(from: urls) != nil else {
+            return false
+        }
+        Task {
+            if let project = await viewModel.openDropped(urls).project {
+                presenter.present(project)
             }
         }
+        return true
     }
 }

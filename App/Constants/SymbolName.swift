@@ -29,7 +29,7 @@ enum SymbolName {
     /// The file tree's view options menu.
     static let viewOptions = "line.3.horizontal.decrease.circle"
     /// Empty state of the git panel when the folder is not a repository.
-    static let notARepository = "folder.badge.questionmark"
+    static let notARepository = "arrow.triangle.branch"
     /// Empty state of the git panel when git status is not available.
     static let gitUnavailable = "exclamationmark.triangle"
     /// The branch name in the git panel header.
@@ -42,8 +42,8 @@ enum SymbolName {
     static let merging = "arrow.triangle.merge"
     /// Rebase in progress (git panel operation banner).
     static let rebasing = "arrow.triangle.2.circlepath"
-    /// The trailing chevron on the highlighted recent project row.
-    static let recentRowChevron = "chevron.right"
+    /// The Welcome recents card's menu (Clear Recent Projects).
+    static let recentsMenu = "ellipsis"
     /// The glyph before the Welcome screen's "Open Folder…" title.
     static let openFolder = "folder"
     /// The warning badge on a missing recent project's folder icon.
@@ -59,15 +59,13 @@ enum SymbolName {
     /// The notice of a file the editor does not show (binary, too large, not found).
     static let editorUnavailable = "doc.text.magnifyingglass"
     /// The Settings window's General tab.
-    static let settingsGeneral = "gearshape"
+    static let settingsGeneral = "slider.horizontal.3"
     /// The Settings window's Appearance tab.
     static let settingsAppearance = "paintpalette"
     /// The Settings window's Terminal tab.
     static let settingsTerminal = "terminal"
     /// The Settings window's Keymap tab.
     static let settingsKeymap = "keyboard"
-    /// The check mark on the selected theme card.
-    static let selectedTheme = "checkmark.circle.fill"
     /// The Quick Open field and the Find in Files query field.
     static let search = "magnifyingglass"
     /// The Recent Files field.
@@ -88,8 +86,12 @@ enum SymbolName {
     static let regularExpression = "asterisk"
     /// Find in Files: the include / exclude fields' disclosure (collapsed).
     static let filtersCollapsed = "chevron.right"
+    /// Find in Files popup: the glyph at the start of the filter line (spec §7 "Find filters").
+    static let findFilterLine = "line.3.horizontal.decrease"
     /// Find in Files: the include / exclude fields' disclosure (expanded).
     static let filtersExpanded = "chevron.down"
+    /// The editor panel's empty state (no file open; Floating Glass spec §7).
+    static let editorEmpty = "doc.text"
     /// Find in Files: the empty state before a search.
     static let findInFilesEmpty = "doc.text.magnifyingglass"
 }

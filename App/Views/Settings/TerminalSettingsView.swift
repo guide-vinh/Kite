@@ -1,25 +1,32 @@
 import SwiftUI
 
-/// Settings > Terminal: the terminal theme ("Match app theme" or a theme), the font family and size, and a live
-/// preview drawn in the chosen font and the effective terminal theme.
+/// Settings > Terminal (Floating Glass spec §2): the terminal theme ("Match app theme" or a theme), the font family
+/// and size; a live preview drawn in the chosen font and the effective terminal theme; then the Kite terminal section
+/// (`TerminalEngineSettingsSection`: engine, Option as Meta, scrollback).
 struct TerminalSettingsView: View {
     @Bindable var viewModel: TerminalSettingsViewModel
     @Environment(\.locale) private var locale
 
     var body: some View {
         SettingsPane {
-            themePicker
-            fontPicker
-            sizeControl
-                .padding(.bottom, Layout.settingsSectionSpacing)
-            LabeledContent {
+            SettingsGroup(title: Text("settings.terminal.group.font", tableName: "Settings")) {
+                SettingsRow(title: Text("settings.terminal.theme", tableName: "Settings")) {
+                    themePicker
+                }
+                SettingsRowDivider()
+                SettingsRow(title: Text("settings.terminal.font", tableName: "Settings")) {
+                    fontPicker
+                }
+                SettingsRowDivider()
+                sizeRow
+            }
+            SettingsGroup(title: Text("settings.terminal.preview", tableName: "Settings")) {
                 TerminalPreviewView(
                     theme: viewModel.previewTheme,
                     fontName: viewModel.previewFontName,
                     fontSize: viewModel.fontSize
                 )
-            } label: {
-                Text("settings.terminal.preview", tableName: "Settings")
+                .padding(Layout.themeSwatchBoxPadding)
             }
             TerminalEngineSettingsSection()
         }
@@ -42,6 +49,7 @@ struct TerminalSettingsView: View {
         } label: {
             Text("settings.terminal.theme", tableName: "Settings")
         }
+        .labelsHidden()
         .settingsControl(.terminalTheme)
     }
 
@@ -57,30 +65,27 @@ struct TerminalSettingsView: View {
         } label: {
             Text("settings.terminal.font", tableName: "Settings")
         }
+        .labelsHidden()
         .settingsControl(.terminalFont)
     }
 
-    private var sizeControl: some View {
+    private var sizeRow: some View {
+        let title = Text("settings.terminal.size", tableName: "Settings")
         let size = viewModel.fontSizeText(locale: locale)
         let value = Text("settings.terminal.size.value \(size)", tableName: "Settings")
-        return LabeledContent {
-            HStack(spacing: Layout.spacingMedium) {
+        return SettingsRow(title: title) {
+            HStack(spacing: Layout.settingsStepperGap) {
                 value
+                    .font(Typography.settingsRowTitle)
                     .monospacedDigit()
-                Stepper(
-                    value: $viewModel.fontSize,
-                    in: viewModel.fontSizeRange,
-                    step: Limits.fontSizeStepperStep
-                ) {
-                    Text("settings.terminal.size", tableName: "Settings")
+                Stepper(value: $viewModel.fontSize, in: viewModel.fontSizeRange, step: Limits.fontSizeStepperStep) {
+                    title
                 }
                 .labelsHidden()
                 .settingsControl(.terminalFontSize)
-                .accessibilityLabel(Text("settings.terminal.size", tableName: "Settings"))
+                .accessibilityLabel(title)
                 .accessibilityValue(value)
             }
-        } label: {
-            Text("settings.terminal.size", tableName: "Settings")
         }
     }
 }

@@ -31,9 +31,9 @@ struct TerminalPreviewView: View {
         .padding(Layout.terminalPreviewPadding)
         .background(
             Color(terminalColor: palette.background),
-            in: RoundedRectangle(cornerRadius: Layout.terminalPreviewCornerRadius)
+            in: RoundedRectangle(cornerRadius: Layout.Radius.group)
         )
-        .clipShape(RoundedRectangle(cornerRadius: Layout.terminalPreviewCornerRadius))
+        .clipShape(RoundedRectangle(cornerRadius: Layout.Radius.group))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("settings.terminal.preview.accessibility", tableName: "Settings"))
     }

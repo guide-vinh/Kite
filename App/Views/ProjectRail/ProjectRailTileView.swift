@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// One project tile (project rail spec §2): the avatar with its badges; the plate when hovered (`RailHover`, 120 ms
-/// fade), pressed (`SelectionUnfocused`; the switch happens on mouse-up) or current (`RailActive` plus the accent bar
-/// at the rail's edge, 150 ms fade); no fades with Reduce Motion; a 2 pt accent ring on the plate with keyboard focus.
-/// Hovering for half a second opens the popover; right-click opens the context menu. One accessibility button per
+/// One project tile (project rail spec §2): the avatar with its badges; the glass plate when hovered (`HoverFill`,
+/// 120 ms fade), pressed (`PressedFill`; the switch happens on mouse-up) or current (`PressedFill` + `PanelStroke` +
+/// `ChipShadow`, plus the accent bar at the rail's edge, 150 ms fade; `ProjectRailPlate`); no fades with Reduce Motion;
+/// a 2 pt accent ring on the plate with keyboard focus.
+/// Hovering for half a second opens the popover (an opaque `ContentBackground` card); right-click opens the context
+/// menu. One accessibility button per
 /// tile, its badges folded into the value (spec §5). Expanded, the same button draws the row (`ProjectRailRowContent`)
 /// with the same states, popover, menu and accessibility. Dragging it reorders the rail (`ProjectRailDropDelegate`).
 struct ProjectRailTileView: View {
@@ -52,6 +54,8 @@ struct ProjectRailTileView: View {
                 isPointerInPopover = inside
                 schedulePopover()
             }
+            // Q3 (spec §15): the opaque level-3 card of the search popups, not the `.popover` vibrancy.
+            .presentationBackground(palette.contentBackground)
         }
         .contextMenu {
             ProjectRailContextMenu(viewModel: viewModel, item: item, current: current)

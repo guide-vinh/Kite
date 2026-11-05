@@ -29,7 +29,7 @@ struct ProjectRailBadgesView: View {
                 if badge.kind == .claude {
                     Image(systemName: SymbolName.claudeSparkle)
                         .font(Typography.railClaudeGlyph)
-                        .foregroundStyle(palette.onSelection)
+                        .foregroundStyle(palette.onSelection) // White in every theme: the disc carries the contrast.
                 }
             }
     }

@@ -38,9 +38,9 @@ enum UIContrastPairs {
             + SettingsContrastPairs.all + SearchContrastPairs.all
     }
 
-    /// The badge on a selected row: white on the selection fill darkened by `StatusBadgeOnSelection`. Its design
-    /// target is 4.5 in every theme (`themes.json` "Badge on selected row"), so High Contrast's 7:1 text target does
-    /// not apply to it.
+    /// The letter on a focused selected row: white on the selection fill (`themes.json` "White on SelectionFill /
+    /// button"). This guard asserts it at 4.5 in every theme; High Contrast's 7:1 list leaves it out (as before the
+    /// badge fills were removed).
     static let selectedRowBadgeName = "Badge letter on a selected row"
 
     /// High Contrast's design target (`themes.json` `text: 7.0`): every text pair except the selected-row badge, plus
@@ -186,35 +186,33 @@ enum UIContrastPairs {
         ]
     }
 
+    /// The status letters as drawn (piece C): bare on the sidebar (the whole glass set is in
+    /// `FloatingGlassContrastPairs`), the conflict letter on its plate, and white letters on a focused selection.
     static var badgePairs: [ContrastPair] {
         GitChangeStatus.allCases.map { status in
-            pair("Badge \(status.badgeLetter) letter on its fill", WCAGContrast.text) {
-                try (
-                    Surface.asset(status.badgeTextAsset, $0),
-                    [Surface.sidebar($0), Surface.asset(status.badgeBackgroundAsset, $0)]
-                )
+            pair("Badge \(status.badgeLetter) letter on its fill", WCAGContrast.text) { scope in
+                let plate = try status.letterPlateAsset.map { try Surface.asset($0, scope) }
+                let layers = try [Surface.sidebar(scope)] + [plate].compactMap(\.self)
+                return try (Surface.asset(status.badgeTextAsset, scope), layers)
             }
         } + [
             pair(selectedRowBadgeName, WCAGContrast.text) {
-                try (
-                    Surface.onSelection($0),
-                    [Surface.asset(.selectionFill, $0), Surface.asset(.statusBadgeOnSelection, $0)]
-                )
+                try (Surface.onSelection($0), [Surface.asset(.selectionFill, $0)])
             },
         ]
     }
 
-    /// The tree's folder glyph as drawn: `FileIconView`'s placeholder `folder` symbol in `palette.secondaryLabel`
-    /// until the real (multicolour) system folder icon is loaded. Not the system `controlAccentColor`, which does not
-    /// follow the theme.
-    static let folderGlyphName = "Folder glyph (placeholder symbol, SecondaryLabel on sidebar)"
+    /// The tree's folder glyph as drawn: the `folder.fill` symbol in the folder tint role (`FileSymbolTint.folder`,
+    /// the theme's `AccentColor`; Floating Glass spec §7). Not the system `controlAccentColor`, which does not follow
+    /// the theme.
+    static let folderGlyphName = "Folder glyph (folder.fill, AccentColor on sidebar)"
     /// The active terminal tab's 2 pt line as drawn: `palette.accent`, the theme's `AccentColor` asset.
     static let activeTabIndicatorName = "Active tab indicator (theme AccentColor on tab strip)"
 
     static var glyphPairs: [ContrastPair] {
         [
             pair(folderGlyphName, WCAGContrast.nonText) {
-                try (Surface.asset(.secondaryLabel, $0), [Surface.sidebar($0)])
+                try (Surface.asset(FileSymbolTint.folder.asset, $0), [Surface.sidebar($0)])
             },
             pair("Theme AccentColor on sidebar (accent-tinted glyphs and controls)", WCAGContrast.nonText) {
                 try (Surface.asset(.accentColor, $0), [Surface.sidebar($0)])

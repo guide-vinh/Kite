@@ -13,6 +13,8 @@ struct ThemesOverviewSnapshotTests {
     private static let tabTitles = ["claude — Kite", "zsh — Packages"]
     /// A 2× capture drawn at half its pixel size: the window at 100 % of its size in points.
     private static let cellScale: CGFloat = 0.5
+    /// Windows per row of the sheet (3 × 2).
+    private static let sheetColumns = 3
 
     private var sampleStatus: GitRepositoryStatus {
         GitStatusFactory.status(aheadBehind: GitAheadBehind(ahead: 2, behind: 1), root: SnapshotProject.root)
@@ -52,7 +54,7 @@ struct ThemesOverviewSnapshotTests {
         await SnapshotSessions.openTabs(Self.tabTitles.count, in: workspace.terminal)
         await project.expandPackages(in: workspace)
         await workspace.select(SnapshotProject.selectedFile).value
-        #expect(await Poll.until { workspace.branchAccessory != nil })
+        #expect(await Poll.until { workspace.branchLine != nil })
         try await Task.sleep(for: SnapshotRenderer.settleTime) // Let the terminal views take their size.
         output.feedSample(ClaudeCodeSampleOutput.sessionText)
         let image = try await SnapshotRenderer.capture(window, backdrop: Self.backdrop(theme, appearance))
@@ -72,7 +74,7 @@ struct ThemesOverviewSnapshotTests {
                 let caption = try Self.englishName(theme)
                 cells.append(SnapshotSheet.Cell(image: image, caption: caption))
             }
-            let sheet = SnapshotSheet(columns: Limits.themeGridColumns, scale: Self.cellScale, appearance: appearance)
+            let sheet = SnapshotSheet(columns: Self.sheetColumns, scale: Self.cellScale, appearance: appearance)
             let image = try #require(sheet.compose(cells))
             try SnapshotRenderer.write(image, to: directory.appending(path: "themes-overview-\(appearanceName).png"))
         }

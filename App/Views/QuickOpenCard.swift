@@ -1,20 +1,33 @@
 import SwiftUI
 
-/// The Quick Open card's chrome, shared by Quick Open, Recent Files and Go to Line: a faint scrim over the window's
+/// The level-3 popup card (Floating Glass spec §2 "Popups", §3, §4; handoff item 9), shared by Search Everywhere,
+/// Quick Open, Recent Files and Go to Line, and by Find in Files at its own size: the `Scrim` token over the window's
 /// whole content (the title-bar row included) that dismisses on a click (`QuickOpenScrim`, an AppKit view, so a click
-/// in the row is not taken as a window drag), and the card at the top centre with the theme's card background,
-/// hairline border and shadow. `content` is the card's inside (the field, then results or a message). With `size` (the
-/// Find in Files popup) the card has that size and sits at the window's centre.
+/// in the row is not taken as a window drag), and the card — `quickOpenWidth` wide, its top `popupTopFromWindowTop`
+/// below the window's top edge, opaque `ContentBackground`, radius `Layout.Radius.popover`, a 1 pt inner
+/// `PanelStroke`, the contact shadow (`ChipShadow`, `Elevation.panelContact`) and the popover shadow (`OverlayShadow`,
+/// `Elevation.popover`). `content` is the card's inside; `footer` hints, if any, sit in a 34 pt `CardBackground`
+/// footer with key caps. With `size` (Find in Files) the card has that size and sits at the window's centre.
+///
+/// It appears over `Timing.popupAppear` (scale 0.98 → 1 and fade; fade only with Reduce Motion, `Motion`); the
+/// overlay that removes it fades it out (`PopupDismissTransition`).
 struct QuickOpenCard<Content: View>: View {
     let accessibilityLabel: String
     var size: CGSize?
+    var footer: [PopupFooterHint] = []
     let dismiss: () -> Void
     @ViewBuilder let content: Content
     @Environment(\.palette) private var palette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hasAppeared = false
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: Layout.Radius.popover, style: .continuous)
+    }
 
     var body: some View {
         ZStack(alignment: size == nil ? .top : .center) {
-            palette.label.opacity(Layout.quickOpenScrimOpacity)
+            palette.asset(.scrim)
                 .allowsHitTesting(false)
                 .overlay {
                     QuickOpenScrim(dismiss: dismiss)
@@ -22,26 +35,44 @@ struct QuickOpenCard<Content: View>: View {
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
             card
+                .scaleEffect(hasAppeared ? 1 : Motion.popupStartScale(reduceMotion: reduceMotion))
                 .padding(.top, size == nil ? Layout.quickOpenTopInset : 0)
+        }
+        .opacity(hasAppeared ? 1 : 0)
+        .onAppear {
+            withAnimation(Motion.popupAppear(reduceMotion: reduceMotion)) {
+                hasAppeared = true
+            }
         }
     }
 
     private var card: some View {
         VStack(spacing: 0) {
             content
+            if !footer.isEmpty {
+                PopupFooterView(hints: footer)
+            }
         }
         .frame(width: size?.width ?? Layout.quickOpenWidth, height: size?.height)
-        .clipShape(RoundedRectangle(cornerRadius: Layout.quickOpenCornerRadius))
+        .clipShape(shape)
         .background {
-            // The shadow belongs to the card's shape only: on the whole card SwiftUI casts it from each AppKit-backed
+            // The shadows belong to the card's shape only: on the whole card SwiftUI casts them from each AppKit-backed
             // child (a scroll view) separately, so the rows between two scroll views looked like a raised card.
-            RoundedRectangle(cornerRadius: Layout.quickOpenCornerRadius)
-                .fill(palette.cardBackground)
-                .shadow(color: .black.opacity(Layout.quickOpenShadowOpacity), radius: Layout.quickOpenShadowRadius)
+            shape
+                .fill(palette.contentBackground)
+                .shadow(
+                    color: palette.overlayShadow,
+                    radius: Elevation.popover.layerRadius,
+                    y: Elevation.popover.offsetY
+                )
+                .shadow(
+                    color: palette.chipShadow,
+                    radius: Elevation.panelContact.layerRadius,
+                    y: Elevation.panelContact.offsetY
+                )
         }
         .overlay {
-            RoundedRectangle(cornerRadius: Layout.quickOpenCornerRadius)
-                .strokeBorder(palette.separator, lineWidth: Layout.hairlineWidth)
+            shape.strokeBorder(palette.panelStroke, lineWidth: Layout.panelStrokeWidth)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: accessibilityLabel))

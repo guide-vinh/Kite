@@ -2,21 +2,27 @@ import AppKit
 import SwiftUI
 
 /// Owns the workspace's `main / bottom` `NSSplitView` and bridges its delegate callbacks to
-/// `WorkspaceLayoutViewModel`. (The sidebar column is a `NavigationSplitView` column, see `WorkspaceSplitView`.)
+/// `WorkspaceLayoutViewModel`. (The sidebar is the other split view's leading pane, `WorkspaceColumnsCoordinator`.)
 ///
 /// The initial divider position comes from the view model, applied after the first layout pass in a window.
 /// Afterwards only divider moves are reported: a resize notification counts as a divider move only when the split
 /// view's own size is unchanged (since macOS 12 the notification's `userInfo` is set for window resizes too, so it
 /// cannot tell them apart). On window resizes only the main area changes size.
 ///
+/// Floating Glass: each pane is a `FloatingPanelView` (rounded, stroke, two shadows, inset by `Layout.panelGutter`)
+/// around its `NSHostingView`; the divider is drawn clear, so the gutter between the panels shows the shell's glass.
+/// Panel heights (stored, reported, clamped) are the panes' heights, gutters included.
+///
 /// The Terminal tool window hides the bottom pane (`setBottomVisible(_:)`): a hidden arranged subview of an
-/// `NSSplitView` takes no space and has no divider. Nothing is reported while it is hidden, and showing it again puts
-/// the divider back at the stored height.
+/// `NSSplitView` takes no space and has no divider; the main panel then keeps a full gutter at its bottom edge. Nothing
+/// is reported while it is hidden, and showing it again puts the divider back at the stored height.
 @MainActor
 final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
     private let layout: WorkspaceLayoutViewModel
     private let mainHost = NSHostingView(rootView: AnyView(EmptyView()))
     private let bottomHost = NSHostingView(rootView: AnyView(EmptyView()))
+    private lazy var mainPanel = FloatingPanelView(content: mainHost, insets: Layout.shellMainPanelInsets)
+    private lazy var bottomPanel = FloatingPanelView(content: bottomHost, insets: Layout.shellBottomPanelInsets)
     private let splitView = LayoutNotifyingSplitView()
     /// Size of the split view at the last resize notification; nil until positioned from the stored size.
     private var laidOutSize: CGSize?
@@ -32,9 +38,9 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
 
     /// Builds the split view once and returns it.
     func makeSplitView() -> NSSplitView {
-        for host in [mainHost, bottomHost] {
+        for (host, panel) in [(mainHost, mainPanel), (bottomHost, bottomPanel)] {
             host.sizingOptions = []
-            splitView.addArrangedSubview(host)
+            splitView.addArrangedSubview(panel)
         }
         splitView.isVertical = false
         splitView.dividerStyle = .thin
@@ -49,7 +55,7 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
 
     /// The pane hosting the bottom panel (read-only; used by tests to check sizes).
     var bottomPane: NSView {
-        bottomHost
+        bottomPanel
     }
 
     /// Replaces the SwiftUI content of the two panes.
@@ -58,19 +64,37 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
         bottomHost.rootView = bottom
     }
 
+    /// Gives both panels `palette`'s stroke (`PanelStroke`) and shadow (`ChipShadow`, `PanelShadow`) colours.
+    func update(palette: Palette) {
+        for panel in [mainPanel, bottomPanel] {
+            panel.strokeColor = KiteTheme.nsColor(.panelStroke, theme: palette.theme)
+            panel.contactShadowColor = KiteTheme.nsColor(.chipShadow, theme: palette.theme)
+            panel.ambientShadowColor = KiteTheme.nsColor(.panelShadow, theme: palette.theme)
+        }
+    }
+
+    /// The title-bar row height (`TitlebarGeometry.rowHeight`): the gutter beside and above the main panel's top row
+    /// moves the window like the row (`FloatingPanelView.dragBandHeight`).
+    func update(titleRowHeight: CGFloat) {
+        if mainPanel.dragBandHeight != titleRowHeight {
+            mainPanel.dragBandHeight = titleRowHeight
+        }
+    }
+
     /// Shows or hides the bottom pane. Hiding it while keyboard focus is inside it (the terminal) leaves the focus to
     /// the window, so no key goes to a hidden terminal (the tool window's key has asked the editor for focus first).
     func setBottomVisible(_ visible: Bool) {
-        guard bottomHost.isHidden == visible else {
+        guard bottomPanel.isHidden == visible else {
             return
         }
         if !visible, let window = splitView.window, let responder = window.firstResponder as? NSView,
-           responder.isDescendant(of: bottomHost)
+           responder.isDescendant(of: bottomPanel)
         {
             window.makeFirstResponder(nil)
         }
         isApplyingLayout = true
-        bottomHost.isHidden = !visible
+        bottomPanel.isHidden = !visible
+        mainPanel.insets = visible ? Layout.shellMainPanelInsets : Layout.shellMainPanelAloneInsets
         splitView.adjustSubviews()
         isApplyingLayout = false
         guard visible else {
@@ -104,11 +128,11 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
 
     /// Only the main area grows or shrinks when the window resizes.
     func splitView(_: NSSplitView, shouldAdjustSizeOfSubview view: NSView) -> Bool {
-        view === mainHost
+        view === mainPanel
     }
 
     func splitViewDidResizeSubviews(_: Notification) {
-        guard !isApplyingLayout, !bottomHost.isHidden, let previousSize = laidOutSize else {
+        guard !isApplyingLayout, !bottomPanel.isHidden, let previousSize = laidOutSize else {
             // Programmatic change, the panel hidden, or not yet positioned from the stored size (`didLayout` does
             // that).
             return
@@ -136,7 +160,7 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
     /// Sets the divider from the persisted size once, after the split view's first layout pass in a window
     /// with a real size. Called from `LayoutNotifyingSplitView.didLayout`.
     private func applyInitialLayoutIfNeeded() {
-        guard laidOutSize == nil, !bottomHost.isHidden, splitView.window != nil, !splitView.bounds.isEmpty else {
+        guard laidOutSize == nil, !bottomPanel.isHidden, splitView.window != nil, !splitView.bounds.isEmpty else {
             return
         }
         applyStoredPosition()
@@ -151,13 +175,13 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
         isApplyingLayout = true
         splitView.setPosition(min(max(wanted, range.lowerBound), range.upperBound), ofDividerAt: 0)
         isApplyingLayout = false
-        appliedBottomHeight = bottomHost.frame.height
+        appliedBottomHeight = bottomPanel.frame.height
     }
 
     /// Reports the panel height to the view model when it differs from both the stored one and the last applied one
     /// (layout passes without a real move also post resize notifications).
     private func reportBottomPanelHeight() {
-        let height = bottomHost.frame.height
+        let height = bottomPanel.frame.height
         if let applied = appliedBottomHeight, abs(Double(height - applied)) < Layout.paneSizeChangeThreshold {
             return
         }

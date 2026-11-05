@@ -1,3 +1,5 @@
+import Foundation
+
 /// The shortcuts of one keymap preset: a pure value built by `ShortcutRegistry`.
 struct Keymap: Equatable, Sendable {
     let preset: KeymapPreset
@@ -8,6 +10,12 @@ struct Keymap: Equatable, Sendable {
     /// stays, without a key equivalent).
     func shortcut(for action: ShortcutAction) -> Shortcut? {
         bindings.first { $0.action == action }?.shortcut
+    }
+
+    /// The keys of a fixed key as this preset lists it in Settings → Keymap ("⇧⇧" for Search Everywhere). Every preset
+    /// lists every fixed key (`KeymapTable`), with the same keys.
+    func displayText(for fixed: FixedShortcut, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        fixed.displayText(bundle: bundle, locale: locale)
     }
 
     /// Every pair of bindings with the same key combination in overlapping contexts (`ShortcutContext.overlaps`),

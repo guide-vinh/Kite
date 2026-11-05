@@ -40,8 +40,8 @@ enum Limits {
     /// Step of View > Bigger / Smaller, in points: whole points, as Xcode and Terminal.app zoom (half points would
     /// take about 20 presses across the range).
     static let codeFontZoomStep: Double = 1
-    /// Theme preview cards per row in the Settings window's theme grid.
-    static let themeGridColumns = 3
+    /// Theme swatches per row in Settings > Appearance (one row of six, Floating Glass spec §2).
+    static let themeGridColumns = 6
     /// Most decimals shown for the editor and terminal font sizes in Settings (the steppers move in half points).
     static let fontSizeFractionDigits = 1
 

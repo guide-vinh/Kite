@@ -44,17 +44,16 @@ struct SearchSnapshotTests {
         }
     }
 
-    /// The Files / Changes control at the narrowest sidebar with the longer Vietnamese label: nothing is
-    /// truncated (`s-sidebar-min-*`).
+    /// The navigator (Files, Changes and its badge) at the narrowest sidebar with Changes selected and Vietnamese
+    /// labels: nothing is truncated (`s-sidebar-min-*`).
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func sidebarSegmentsAtTheNarrowestSidebar() async throws {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
             return // Opt-in only.
         }
         let palette = Palette(theme: .kiteSky)
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
-            let picker = SidebarTabPicker(
-                selection: .constant(.changes), filesTitle: "Tệp", changesTitle: "Thay đổi (99)"
-            )
+            let picker = SidebarNavigatorView(selection: .constant(.changes), changedFileCount: 99)
+                .environment(\.locale, Locale(identifier: "vi"))
             let window = SnapshotRenderer.window(
                 with: picker.environment(\.palette, palette).background(palette.contentBackground),
                 appearance: appearance,

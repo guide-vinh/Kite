@@ -136,12 +136,8 @@ struct FontSizeSnapshotTests {
                 )
                 .appTheme(settings)
                 .environment(\.locale, Locale(identifier: variant.locale))
-                let start = NSSize(width: Layout.settingsContentWidth, height: Layout.windowMinHeight)
-                let window = SnapshotRenderer.window(with: view, appearance: appearance, size: start)
-                try await Task.sleep(for: SnapshotRenderer.settleTime)
-                if let fitting = window.contentView?.fittingSize, fitting.width > 0, fitting.height > 0 {
-                    window.setContentSize(fitting)
-                }
+                let size = NSSize(width: Layout.settingsWindowWidth, height: Layout.settingsWindowHeight)
+                let window = SnapshotRenderer.window(with: view, appearance: appearance, size: size)
                 try await SnapshotRenderer.render(window, name: variant.name, appearance: appearanceName, in: directory)
                 window.close()
             }

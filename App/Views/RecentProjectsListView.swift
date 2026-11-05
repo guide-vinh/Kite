@@ -1,13 +1,10 @@
 import SwiftUI
 
-/// The Welcome screen's recent projects column: the uppercase "Recent Projects" header over 52 pt rows, or
-/// "No recent projects". The group is vertically centred in the column and scrolls only when it does not fit. The
-/// hovered (else the first) available row sits on the card fill with a trailing chevron (`RecentRowHighlight`). Each
-/// row has a
-/// "Remove from Recent Projects" context menu.
+/// The Welcome recents card's rows (48 pt, radius 8, inset 8 pt from the card's sides), scrolling when they do not fit,
+/// or "No recent projects". The hovered (else the first) available row sits on `CardBackground`
+/// (`RecentRowHighlight`). Each row has a "Remove from Recent Projects" context menu.
 struct RecentProjectsListView: View {
     let items: [RecentProjectItem]
-    let icons: FileIconStore
     let onOpen: (RecentProjectItem) -> Void
     let onRemove: (RecentProjectItem) -> Void
     @Environment(\.palette) private var palette
@@ -15,42 +12,29 @@ struct RecentProjectsListView: View {
     @State private var hoveredID: RecentProjectItem.ID?
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            group
+        if items.isEmpty {
+            Text("welcome.recents.empty")
+                .font(Typography.recentPath)
+                .foregroundStyle(palette.secondaryLabel)
+                .padding(.horizontal, Layout.welcomeRecentsHeaderInset)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else {
             ScrollView(.vertical) {
-                group
-                    .padding(.vertical, Layout.spacingLarge)
-            }
-        }
-        .padding(.horizontal, Layout.recentsHorizontalPadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private var group: some View {
-        VStack(alignment: .leading, spacing: Layout.spacingXSmall) {
-            SectionHeaderView(title: Text("welcome.recents.title"))
-                .padding(.horizontal, Layout.spacingMedium)
-            if items.isEmpty {
-                Text("welcome.recents.empty")
-                    .font(Typography.callout)
-                    .foregroundStyle(palette.secondaryLabel)
-                    .padding(.horizontal, Layout.spacingMedium)
-                    .padding(.top, Layout.spacingMedium)
-            } else {
                 rows
+                    .padding(.horizontal, Layout.welcomeRecentsRowInset)
+                    .padding(.bottom, Layout.welcomeRecentsRowInset)
             }
+            .scrollIndicators(.automatic)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var rows: some View {
         let highlighted = RecentRowHighlight.highlightedID(in: items, hovered: hoveredID)
-        return VStack(spacing: 0) {
+        return LazyVStack(spacing: 0) {
             ForEach(items) { item in
-                RecentProjectRowView(item: item, icons: icons, isHighlighted: item.id == highlighted) {
+                RecentProjectRowView(item: item) {
                     onOpen(item)
                 }
-                .padding(.horizontal, Layout.spacingMedium)
                 .background(rowBackground(isHighlighted: item.id == highlighted))
                 .onHover { isHovering in
                     if isHovering {
@@ -69,7 +53,7 @@ struct RecentProjectsListView: View {
     }
 
     private func rowBackground(isHighlighted: Bool) -> some View {
-        RoundedRectangle(cornerRadius: Layout.panelCornerRadius)
+        RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
             .fill(isHighlighted ? palette.cardBackground : palette.clear)
     }
 }

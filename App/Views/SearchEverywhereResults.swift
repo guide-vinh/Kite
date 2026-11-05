@@ -29,9 +29,9 @@ struct SearchEverywhereResults: View {
                         tappableRow(textSearch, selectedID: selectedID)
                     }
                 }
-                .padding(.vertical, Layout.spacingXSmall)
+                .padding(.vertical, Layout.popupRowInset)
             }
-            .frame(maxHeight: Layout.quickOpenRowHeight * Layout.quickOpenVisibleRows)
+            .frame(maxHeight: Layout.quickOpenRowHeight * Layout.quickOpenVisibleRows + 2 * Layout.popupRowInset)
             .fixedSize(horizontal: false, vertical: true)
             .onChange(of: selectedID) { _, id in
                 if let id {
@@ -46,7 +46,7 @@ struct SearchEverywhereResults: View {
             .font(Typography.sectionHeader)
             .foregroundStyle(palette.secondaryLabel)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Layout.spacingLarge)
+            .padding(.horizontal, Layout.popupRowContentInset)
             .frame(height: Layout.searchEverywhereSectionHeaderHeight)
             .accessibilityAddTraits(.isHeader)
     }

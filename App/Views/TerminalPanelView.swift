@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// The workspace's bottom panel: the fallback notice (if any) above the terminal tab strip, over the selected
-/// tab's terminal; or the loading / no-tabs state without a tab strip.
+/// The workspace's bottom panel: the fallback notice (if any) above the terminal header (its pills), over the selected
+/// tab's terminal; or the loading / no-tabs state without a header.
 ///
 /// Every tab's content stays in a `ZStack` while the tab exists; only the selected one is visible. Session views are
 /// therefore never recreated when switching tabs (they are owned by the sessions anyway), nor when the theme, the
@@ -11,8 +11,6 @@ import SwiftUI
 /// The Terminal tool window's key focuses the selected tab's terminal view (`focusRequest`, `takeFocusRequest`).
 struct TerminalPanelView: View {
     let viewModel: TerminalTabsViewModel
-    /// The workspace's branch, shown at the end of the tab strip; `nil` hides it.
-    let branch: BranchAccessory?
     /// Grows with each focus request of the Terminal tool window (`ToolWindowsViewModel.focusRequest(for:)`).
     var focusRequest = 0
     /// `true` once per new focus request (`ToolWindowsViewModel.takeFocusRequest(for:)`).
@@ -59,12 +57,14 @@ struct TerminalPanelView: View {
         if viewModel.isLoading {
             TerminalLoadingView()
         } else if viewModel.tabs.isEmpty {
+            // The empty terminal keeps its header with "+" (spec §2 empty states).
+            TerminalTabBarView(viewModel: viewModel)
             TerminalEmptyStateView(canCreateTab: viewModel.canCreateTab) {
                 viewModel.newTab()
             }
         } else {
-            // No divider: the active tab merges into the terminal surface; inactive tabs draw their own hairline.
-            TerminalTabBarView(viewModel: viewModel, branch: branch)
+            // No divider: the header's pills sit on the terminal surface.
+            TerminalTabBarView(viewModel: viewModel)
             ZStack {
                 ForEach(viewModel.tabs) { tab in
                     let isSelected = tab.id == viewModel.selectedTabID

@@ -32,7 +32,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-editor perf-search perf-search-debug perf-terminal-render perf-launch build-bench perf-launch-release perf-memory run lint audit clean
+.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-launch build-bench perf-launch-release perf-memory run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -128,6 +128,15 @@ perf-fs:
 		$(XCODEBUILD) test -only-testing:KiteTests/WorkspaceLiveUpdatePerformanceTests
 	$(CHECK_WARNINGS) $(LOG_DIR)/perf-fs.log $(ALLOWED_WARNINGS)
 	@grep 'KITE-LATENCY' $(LOG_DIR)/perf-fs.log
+
+# Opt-in frame-time check (not part of `make test`, brief 27 round 2): the full project window on screen in the test
+# host, editor scroll and terminal stream, 3 runs of 240 refreshes each; prints `KITE-FRAMES` lines (refresh interval,
+# main-thread work per frame, window server CPU) and min/median/max of the per-run means. Fakes only, no input.
+perf-frames:
+	TEST_RUNNER_KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-frames.log -- \
+		$(XCODEBUILD) test -only-testing:KiteTests/ShellFramePerformanceTests
+	$(CHECK_WARNINGS) $(LOG_DIR)/perf-frames.log $(ALLOWED_WARNINGS)
+	@grep 'KITE-FRAMES' $(LOG_DIR)/perf-frames.log
 
 # Cold launch to first window, 3 new processes, min/median/max; fails over the 1 s budget (CLAUDE.md §7).
 perf-launch: build
