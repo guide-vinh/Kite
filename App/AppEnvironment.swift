@@ -22,6 +22,8 @@ final class AppEnvironment {
     let workspaces: WorkspaceRegistry
     /// The settings store every service and view model receives. Read-only; exposed for tests.
     let settingsStore: any SettingsStore
+    /// Read and save failures of `settingsStore`, shown in every window's error banner.
+    let settingsErrors: SettingsErrorCenter
     /// Theme, appearance, terminal theme and font: one instance shared by every window and every terminal panel, so a
     /// change reaches all of them live.
     let appearanceSettings: AppearanceSettingsViewModel
@@ -56,7 +58,9 @@ final class AppEnvironment {
         let logger = loggerFactory.logger(for: .app)
         launchTimer = LaunchTimer(logger: logger)
         let isUnderTest = processEnvironment[LaunchEnvironment.underTestKey] == LaunchEnvironment.enabledValue
-        let store = Self.settingsStore(isUnderTest: isUnderTest, logger: logger)
+        let settingsErrors = SettingsErrorCenter()
+        self.settingsErrors = settingsErrors
+        let store = Self.settingsStore(isUnderTest: isUnderTest, logger: logger, errors: settingsErrors)
         settingsStore = store
         let appearance = AppearanceSettingsViewModel(
             store: store, appearanceApplier: Self.appearanceApplier(isUnderTest: isUnderTest)
@@ -84,12 +88,13 @@ final class AppEnvironment {
         let searchContext = Self.searchEverywhereContext(settingsNavigation: navigation)
         searchEverywhere = searchContext
         let picker = Self.projectPicker(
-            store: store, appName: appName, services: services, restoresOpenProjects: !isUnderTest, logger: logger
+            store: store, appName: appName, services: services, restoresOpenProjects: !isUnderTest, logger: logger,
+            settingsErrors: settingsErrors
         )
         projectPicker = picker
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
-            appearance: appearance, searchEverywhere: searchContext, logger: logger
+            appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors
         )
         workspaces = registry
         terminationGuard = TerminationGuard { registry.openWorkspaces }
@@ -98,7 +103,8 @@ final class AppEnvironment {
         projectWindowSwitcher = switcher
         projectRail = ProjectRailViewModel(
             source: registry, switcher: switcher, revealer: WorkspaceFileRevealer(),
-            pasteboard: GeneralPasteboardWriter(), opener: picker, logger: logger
+            pasteboard: GeneralPasteboardWriter(), opener: picker, settings: store,
+            announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
         )
     }
 
@@ -113,7 +119,8 @@ final class AppEnvironment {
         appName: String,
         services: WorkspaceServices,
         restoresOpenProjects: Bool,
-        logger: Logger
+        logger: Logger,
+        settingsErrors: SettingsErrorCenter
     ) -> ProjectPickerViewModel {
         ProjectPickerViewModel(
             store: store,
@@ -122,7 +129,8 @@ final class AppEnvironment {
             appName: appName,
             logger: logger,
             icons: FileIconStore(provider: services.fileIcons),
-            restoresOpenProjects: restoresOpenProjects
+            restoresOpenProjects: restoresOpenProjects,
+            settingsErrors: settingsErrors
         )
     }
 
@@ -135,7 +143,8 @@ final class AppEnvironment {
         sessionProvider: SwiftTermSessionProvider,
         appearance: AppearanceSettingsViewModel,
         searchEverywhere: SearchEverywhereContext,
-        logger: Logger
+        logger: Logger,
+        settingsErrors: SettingsErrorCenter
     ) -> WorkspaceRegistry {
         WorkspaceRegistry(store: store, logger: logger) { project in
             WorkspaceViewModel(
@@ -147,50 +156,24 @@ final class AppEnvironment {
                     loader: loader, sessionProvider: sessionProvider, appearance: appearance,
                     projectRoot: project.url, logger: logger
                 ),
-                searchEverywhere: searchEverywhere
+                searchEverywhere: searchEverywhere,
+                settingsErrors: settingsErrors
             )
         }
     }
 
-    /// Search Everywhere's actions come from the app's real main menu, without the hidden alias items and the items
-    /// that open Search Everywhere itself.
-    private static func searchEverywhereContext(
-        settingsNavigation: SettingsNavigationViewModel
-    ) -> SearchEverywhereContext {
-        let actions = MainMenuActionProvider(
-            mainMenu: { NSApp.mainMenu },
-            servicesMenu: { NSApp.servicesMenu },
-            skippedIdentifiers: [CodeFontBiggerAlias.identifier, ChangesToolWindowAlias.identifier],
-            skippedTitles: { SearchCommands.searchEverywhereItemTitles() }
-        )
-        return SearchEverywhereContext(actions: actions, settingsNavigation: settingsNavigation)
-    }
-
-    /// Double-⇧ opens Search Everywhere in the key project window (`SearchEverywhereOpener`).
-    private static func doubleShiftMonitor(workspaces: WorkspaceRegistry) -> DoubleShiftMonitor {
-        let opener = SearchEverywhereOpener(
-            workspaces: { workspaces.openWorkspaces },
-            keyWindow: { NSApp.keyWindow },
-            modalWindow: { NSApp.modalWindow }
-        )
-        return DoubleShiftMonitor(
-            installer: AppKitEventMonitorInstaller(),
-            detector: DoubleShiftDetector(
-                interval: Timing.doubleShiftInterval, now: { ProcessInfo.processInfo.systemUptime }
-            ),
-            onDoubleShift: { opener.open() }
-        )
-    }
-
     /// In-memory settings under tests (nothing is persisted), the user's defaults otherwise.
-    private static func settingsStore(isUnderTest: Bool, logger: Logger) -> any SettingsStore {
+    /// Both report their failures to `errors`.
+    private static func settingsStore(
+        isUnderTest: Bool, logger: Logger, errors: SettingsErrorCenter
+    ) -> any SettingsStore {
         if isUnderTest {
             logger.info("Running under tests with in-memory settings; nothing is persisted")
-            return InMemorySettingsStore(logger: logger)
+            return InMemorySettingsStore(logger: logger) { errors.deliver($0) }
         }
         // Composition root: the only place in the app that touches the process-wide defaults database.
         // Everything else receives it through the injected `SettingsStore`.
-        return UserDefaultsSettingsStore(defaults: UserDefaults.standard, logger: logger)
+        return UserDefaultsSettingsStore(defaults: UserDefaults.standard, logger: logger) { errors.deliver($0) }
     }
 
     /// Sets `NSApp.appearance`, except under tests: the hosted test app keeps the host's appearance (tests set the

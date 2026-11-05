@@ -19,6 +19,24 @@
         }
       }
     },
+    "No terminal device is available. Close some terminal tabs or other terminal apps and try again.": {
+      "comment": "Shown when no pseudo-terminal device could be opened or set up (e.g. the system limit of terminals is reached).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No terminal device is available. Close some terminal tabs or other terminal apps and try again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không còn thiết bị terminal nào trống. Hãy đóng bớt các tab terminal hoặc ứng dụng terminal khác rồi thử lại."
+          }
+        }
+      }
+    },
     "No usable shell was found. Check the login shell set for your user account.": {
       "comment": "Shown in the terminal when no usable login shell could be determined.",
       "extractionState": "manual",
@@ -51,6 +69,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thư mục “%@” không tồn tại hoặc không phải là thư mục."
+          }
+        }
+      }
+    },
+    "Too much input is waiting for the program in this terminal. The paste was not sent.": {
+      "comment": "Shown when input (e.g. a paste) is refused because the program in the terminal is not reading and too much input is already waiting.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too much input is waiting for the program in this terminal. The paste was not sent."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có quá nhiều dữ liệu nhập đang chờ chương trình trong terminal này. Nội dung dán chưa được gửi."
           }
         }
       }

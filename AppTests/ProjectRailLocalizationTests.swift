@@ -17,6 +17,13 @@ struct ProjectRailLocalizationTests {
         "projectRail.menu.moveDown", "projectRail.menu.closeProject", "projectRail.action.closeProject",
         "projectRail.footer.openFolder", "projectRail.footer.recent", "projectRail.recent.empty",
         "projectRail.recent.clear", "projectRail.command.emptySlot",
+        // Brief 28b: expanded rail, colours, reordering.
+        "projectRail.row.changed", "projectRail.row.separator", "projectRail.announcement.moved",
+        "projectRail.header.title", "projectRail.header.openCount", "projectRail.footer.expand",
+        "projectRail.footer.collapse", "projectRail.command.expand", "projectRail.command.collapse",
+        "projectRail.menu.color", "projectRail.color.automatic", "projectRail.color.sky", "projectRail.color.fern",
+        "projectRail.color.paper", "projectRail.color.dusk", "projectRail.color.violet", "projectRail.color.teal",
+        "projectRail.color.graphite",
     ]
 
     private func table(_ type: String, for language: String) throws -> [String: Any] {
@@ -50,5 +57,14 @@ struct ProjectRailLocalizationTests {
         #expect(ProjectRailAccessibility.changes(2, bundle: english, locale: en) == "2 uncommitted changes")
         #expect(ProjectRailAccessibility.changes(1, bundle: vietnamese, locale: vi) == "1 thay đổi chưa commit")
         #expect(ProjectRailAccessibility.changes(5, bundle: vietnamese, locale: vi) == "5 thay đổi chưa commit")
+        let openCount = { (count: Int, bundle: Bundle, locale: Locale) in
+            String(
+                localized: "projectRail.header.openCount", defaultValue: "\(count) open",
+                table: "ProjectRail", bundle: bundle, locale: locale
+            )
+        }
+        #expect(openCount(1, english, en) == "1 open")
+        #expect(openCount(6, english, en) == "6 open")
+        #expect(openCount(6, vietnamese, vi) == "6 đang mở")
     }
 }

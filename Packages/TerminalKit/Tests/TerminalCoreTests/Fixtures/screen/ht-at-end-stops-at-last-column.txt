@@ -1,0 +1,2 @@
+size 10x1 cursor 1,10 visible pending-wrap screen=normal scrollback=0 region=1-1 modes=DECAWM,DECTCEM charset=B,B,G0
+|a        b|

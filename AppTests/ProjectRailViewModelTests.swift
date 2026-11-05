@@ -18,11 +18,14 @@ struct ProjectRailViewModelTests {
     private let pasteboard = FakePasteboardWriter()
     private let opener = FakeProjectOpener()
     private let sleeper = FakeSleeper()
+    private let settings = FakeSettingsStore()
+    private let announcer = FakeProjectRailAnnouncer()
 
     private func makeViewModel() -> ProjectRailViewModel {
         let sleeper = sleeper
         return ProjectRailViewModel(
             source: source, switcher: switcher, revealer: revealer, pasteboard: pasteboard, opener: opener,
+            settings: settings, announcer: announcer,
             logger: Logger(subsystem: "kite.tests", category: "ProjectRailViewModelTests"),
             sleep: { try await sleeper.sleep($0) }
         )

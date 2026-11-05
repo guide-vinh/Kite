@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A tile's context menu, step A subset (project rail spec §3): Switch to «name» (disabled for the current project),
-/// Reveal in Finder, Copy Path, Move Up / Move Down (disabled at the ends), Close Project… (asks through the window's
-/// close guard).
+/// Reveal in Finder, Copy Path, Color ▸ (`ProjectRailColorMenu`), Move Up / Move Down (disabled at the ends), Close
+/// Project… (asks through the window's close guard).
 struct ProjectRailContextMenu: View {
     private static let table = "ProjectRail"
 
@@ -30,6 +30,7 @@ struct ProjectRailContextMenu: View {
         } label: {
             Text("projectRail.menu.copyPath", tableName: Self.table)
         }
+        ProjectRailColorMenu(viewModel: viewModel, url: item.url)
         Divider()
         Button {
             viewModel.moveUp(item.url)

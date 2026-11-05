@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// Draws a rail footer button ("+" and the recent projects menu) like a tile: a 32 × 32 hit area with the hover and
-/// pressed plates (`ProjectRailFooterButtonContent`). The hover state comes from the footer, which tracks the pointer.
+/// Draws a rail footer control ("+", the recent projects menu, Expand / Collapse Rail) like a tile: the hover and
+/// pressed plates around its glyph (collapsed) or its row (expanded), via `ProjectRailFooterButtonBody`, which tracks
+/// the pointer itself.
 struct ProjectRailFooterButtonStyle: ButtonStyle {
-    let isHovered: Bool
+    let isExpanded: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        ProjectRailFooterButtonContent(isHovered: isHovered, isPressed: configuration.isPressed) {
+        ProjectRailFooterButtonBody(isPressed: configuration.isPressed, isExpanded: isExpanded) {
             configuration.label
         }
     }

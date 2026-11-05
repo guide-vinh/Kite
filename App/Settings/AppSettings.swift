@@ -70,4 +70,12 @@ enum AppSettings {
     /// The keymap preset every menu and key handler reads (Settings → Keymap). The only place that names the default
     /// preset.
     static let keymapPreset = SettingsKey<KeymapPreset>(name: "keymap.preset", defaultValue: .jetBrains)
+    /// Whether the project rail is expanded (212 pt, names and status) instead of collapsed (52 pt avatars). App-wide:
+    /// every project window follows it. Default collapsed (user decision 2026-11-03).
+    static let projectRailIsExpanded = SettingsKey<Bool>(name: "projectRail.isExpanded", defaultValue: false)
+    /// The avatar colours picked in the rail's Color ▸ menu, by canonical project path (none: the hash colour).
+    static let projectRailAvatarColors = SettingsKey<ProjectRailColorOverrides>(
+        name: "projectRail.avatarColors",
+        defaultValue: ProjectRailColorOverrides()
+    )
 }

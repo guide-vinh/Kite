@@ -6,7 +6,9 @@ import Testing
 
 /// The real project window (`ProjectWindowContent`, fakes only) at the minimum window size
 /// (`Layout.windowMinWidth` × `Layout.windowMinHeight`), drawn with one sidebar text size and a stored bottom panel
-/// height, for the layout checks of the main column's top row and banners. Frames are in window coordinates.
+/// height, for the layout checks of the main column's top row and banners. With `railExpanded` the rail starts expanded
+/// and the window is the expanded rail's minimum width (`ProjectRailViewModel.windowMinWidth`, 800 pt). Frames are in
+/// window coordinates.
 @MainActor
 struct MinimumWindowHarness {
     /// A run of consecutive pixel rows of the main column with the same dominant colour: `top` is its distance from
@@ -33,7 +35,8 @@ struct MinimumWindowHarness {
         textSize: SidebarTextSize,
         bottomPanelHeight: Double?,
         sidebarVisible: Bool = true,
-        terminalVisible: Bool = true
+        terminalVisible: Bool = true,
+        railExpanded: Bool = false
     ) async throws -> MinimumWindowHarness {
         let size = Int64(EditorSnapshotSample.swiftSource.utf8.count)
         let project = SnapshotProject(
@@ -46,11 +49,14 @@ struct MinimumWindowHarness {
         project.fixture.store.set(sidebarVisible, for: AppSettings.sidebarVisible)
         project.fixture.store.set(terminalVisible, for: AppSettings.terminalVisible)
         let workspace = try #require(await project.open())
-        let rail = ProjectRailFixture()
+        let railSettings = FakeSettingsStore()
+        railSettings.set(railExpanded, for: AppSettings.projectRailIsExpanded) // Read when the rail is built.
+        let rail = ProjectRailFixture(settings: railSettings)
         let content = ProjectWindowContent(viewModel: workspace)
             .environment(\.sidebarTypography, SidebarTypography.tokens(for: textSize))
             .environment(\.projectRail, rail.rail)
-        let window = SnapshotRenderer.window(with: content, appearance: .aqua, size: Self.size)
+        let windowSize = NSSize(width: rail.rail.windowMinWidth, height: Self.size.height)
+        let window = SnapshotRenderer.window(with: content, appearance: .aqua, size: windowSize)
         return MinimumWindowHarness(project: project, workspace: workspace, window: window, rail: rail)
     }
 

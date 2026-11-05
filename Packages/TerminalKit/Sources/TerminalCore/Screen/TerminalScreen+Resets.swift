@@ -1,0 +1,56 @@
+import Foundation
+
+/// RIS, DECSTR and DECALN (TE-SEQ-04, -07).
+extension TerminalScreen {
+    /// The character DECALN fills the screen with.
+    static let alignmentCharacter: Unicode.Scalar = "E"
+
+    /// RIS (`ESC c`): both screens, modes, tab stops, charsets, region, saved cursors, the cursor and the style go
+    /// back to power-on, with the normal screen shown; the style table and the scrollback are emptied (their caps
+    /// kept) and `scrollbackCleared` is reported. `bellCount`, `unhandledSequenceCount`, `droppedStyleCount` and the
+    /// pending `scrolledUp` count are kept; `needsFullRedraw` is set.
+    mutating func fullReset() {
+        var reset = TerminalScreen(
+            columns: columns,
+            rows: rows,
+            scrollbackLineCap: scrollback.lineCap,
+            maxScrollbackBytes: scrollback.byteCap,
+            maxStyles: styles.maxCount
+        )
+        reset.bellCount = bellCount
+        reset.unhandledSequenceCount = unhandledSequenceCount
+        reset.droppedStyleCount = droppedStyleCount
+        reset.scrolledUpLines = scrolledUpLines
+        reset.scrollbackCleared = true
+        self = reset
+    }
+
+    /// DECSTR (`CSI ! p`), per the VT510 manual's soft reset table: DECTCEM on, IRM off, DECOM off, DECAWM off,
+    /// full margins, ASCII in G0 and G1 with G0 active, default style, and the current screen's saved cursor back
+    /// to its default (home). The text, the cursor position, LNM, tab stops and the scrollback are kept.
+    mutating func softReset() {
+        modes.cursorVisible = true
+        modes.insert = false
+        modes.originMode = false
+        modes.autowrap = false
+        isWrapPending = false
+        resetScrollRegion()
+        charsets = TerminalCharsets()
+        currentStyleID = TerminalCell.defaultStyleID
+        savedCursor = nil
+    }
+
+    /// DECALN (`ESC # 8`): full margins, cursor home, every cell an `E` with the default style. Soft-wrap marks are
+    /// cleared.
+    mutating func screenAlignmentTest() {
+        resetScrollRegion()
+        moveTo(row: 0, column: 0)
+        var row = TerminalRow(columns: columns)
+        for column in 0 ..< columns {
+            row.cells[column] = TerminalCell(scalar: Self.alignmentCharacter, width: .narrow)
+        }
+        grid = ContiguousArray(repeating: row, count: rows)
+        noteCellWrites(rows * columns)
+        markDirty(0 ... rows - 1)
+    }
+}

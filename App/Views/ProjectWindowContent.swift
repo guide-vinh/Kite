@@ -10,6 +10,8 @@ import SwiftUI
 /// unsaved-changes dialog, so two confirmation dialogs never sit on the same view.
 struct ProjectWindowContent: View {
     let viewModel: WorkspaceViewModel
+    /// The project rail: its width sets the window's minimum width.
+    @Environment(\.projectRail) private var projectRail
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,7 +34,7 @@ struct ProjectWindowContent: View {
                 GoToLineOverlay(viewModel: viewModel.goToLine)
             }
         }
-        .frame(minWidth: Layout.windowMinWidth, minHeight: Layout.windowMinHeight)
+        .frame(minWidth: projectRail?.windowMinWidth ?? Layout.windowMinWidth, minHeight: Layout.windowMinHeight)
         .windowChrome(.workspace, title: viewModel.windowTitle)
         .unsavedChangesDialog(viewModel.unsavedChanges)
         .focusedSceneValue(\.workspace, viewModel)

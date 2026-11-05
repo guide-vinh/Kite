@@ -1,0 +1,4 @@
+size 3x2 cursor 2,2 visible screen=normal scrollback=1 region=1-2 modes=DECAWM,DECTCEM charset=B,B,G0
+~|abc|  wrap
+|def|  wrap
+|g  |

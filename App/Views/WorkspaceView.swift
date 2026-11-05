@@ -25,7 +25,7 @@ struct WorkspaceView<Banner: View>: View {
         WorkspaceSplitView(
             layout: viewModel.layout,
             toolWindows: viewModel.toolWindows,
-            sidebarLeadingWidth: projectRail == nil ? 0 : Layout.projectRailColumnWidth
+            sidebarLeadingWidth: projectRail?.columnWidth ?? 0
         ) {
             if viewModel.toolWindows.isSidebarVisible {
                 ProjectRailSidebar(workspace: viewModel) {

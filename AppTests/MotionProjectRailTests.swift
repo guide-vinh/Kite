@@ -15,5 +15,13 @@ struct MotionProjectRailTests {
     @Test func railHasNoAnimationWithReduceMotion() {
         #expect(Motion.railHover(reduceMotion: true) == nil)
         #expect(Motion.railSelection(reduceMotion: true) == nil)
+        #expect(Motion.railExpand(reduceMotion: true) == nil)
+        #expect(Motion.railReorder(reduceMotion: true) == nil)
+    }
+
+    /// Brief 28b: expand / collapse over 200 ms; tiles slide into a new order over 180 ms (spec §2).
+    @Test func railExpandAndReorderDurations() {
+        #expect(Motion.railExpand(reduceMotion: false) == .easeInOut(duration: 0.2))
+        #expect(Motion.railReorder(reduceMotion: false) == .easeOut(duration: 0.18))
     }
 }

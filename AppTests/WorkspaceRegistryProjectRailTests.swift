@@ -48,6 +48,26 @@ struct WorkspaceRegistryProjectRailTests {
         #expect(fixture.store.value(for: AppSettings.openProjects) == [urls[2], urls[1], urls[0]])
     }
 
+    /// VoiceOver's Move Up / Move Down (brief 28b) and a drop reach the registry and persist the order.
+    @Test func railMovesPersistThroughTheRegistry() {
+        let registry = makeRegistry()
+        let announcer = FakeProjectRailAnnouncer()
+        let rail = ProjectRailViewModel(
+            source: registry, switcher: FakeProjectWindowSwitcher(), revealer: FakeFileRevealer(),
+            pasteboard: FakePasteboardWriter(), opener: FakeProjectOpener(), settings: FakeSettingsStore(),
+            announcer: announcer, logger: Logger(subsystem: "kite.tests", category: "WorkspaceRegistryProjectRailTests")
+        )
+        rail.accessibilityMove(urls[0], by: 1)
+        #expect(fixture.store.value(for: AppSettings.openProjects) == [urls[1], urls[0], urls[2]])
+        rail.accessibilityMove(urls[2], by: -1)
+        #expect(fixture.store.value(for: AppSettings.openProjects) == [urls[1], urls[2], urls[0]])
+        #expect(announcer.announcements.count == 2)
+        rail.beginDrag(urls[0])
+        rail.dropDragged(atSlot: 0, payload: ProjectAvatarColor.pathKey(of: urls[0]))
+        #expect(registry.openProjectURLs == [urls[0], urls[1], urls[2]])
+        #expect(fixture.store.value(for: AppSettings.openProjects) == urls)
+    }
+
     @Test func moveProjectPastTheEndsOrUnknownDoesNothing() {
         let registry = makeRegistry()
         registry.moveProject(urls[0], by: -1)
