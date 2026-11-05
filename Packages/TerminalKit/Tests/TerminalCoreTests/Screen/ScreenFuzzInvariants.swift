@@ -4,11 +4,12 @@
 /// check returns a description of the first violation, or `nil`.
 enum ScreenFuzzInvariants {
     /// Runs `steps` on a `columns` × `rows` emulator (sizes and resizes within the limits, so never clamped),
-    /// checking the size and the screen after every step; then runs them again
+    /// checking the size, the screen and the replies taken after every step; then runs them again
     /// with the byte step that holds byte `splitOffset` (counted over all byte steps) fed in two parts, checks that
-    /// screen, and compares the two runs: snapshot bytes and the screen not shown.
+    /// screen, and compares the two runs: replies, snapshot bytes and the screen not shown.
     static func check(_ steps: [ScreenFuzzStep], columns: Int, rows: Int, splitOffset: Int) -> String? {
         var unsplit = ScreenFuzzConfiguration.emulator(columns: columns, rows: rows)
+        var unsplitReplies: [UInt8] = []
         var expectedSize = (columns: columns, rows: rows)
         for (index, step) in steps.enumerated() {
             apply(step, to: &unsplit, splitAt: nil)
@@ -18,31 +19,40 @@ enum ScreenFuzzInvariants {
             if unsplit.screen.columns != expectedSize.columns || unsplit.screen.rows != expectedSize.rows {
                 return "step \(index) \(step): size \(unsplit.screen.columns)x\(unsplit.screen.rows)"
             }
-            if let violation = violation(in: unsplit.screen) {
+            if let violation = violation(in: unsplit.screen) ?? takeReplies(from: &unsplit, into: &unsplitReplies) {
                 return "step \(index) \(step): " + violation
             }
         }
         var split = ScreenFuzzConfiguration.emulator(columns: columns, rows: rows)
+        var splitReplies: [UInt8] = []
         var offset = splitOffset
         for step in steps {
             apply(step, to: &split, splitAt: offset)
             offset -= step.byteCount
+            if let violation = takeReplies(from: &split, into: &splitReplies) {
+                return "split: " + violation
+            }
         }
         if let violation = violation(in: split.screen) ?? cellStyleViolation(in: split.screen) {
             return "split: " + violation
         }
-        if let violation = cellStyleViolation(in: unsplit.screen) {
-            return violation
+        guard unsplitReplies == splitReplies else {
+            return "split replies differ"
         }
-        let unsplitText = TerminalScreenSnapshot.text(of: unsplit.screen, includeScrollback: true)
-        let splitText = TerminalScreenSnapshot.text(of: split.screen, includeScrollback: true)
+        return cellStyleViolation(in: unsplit.screen) ?? comparisonViolation(unsplit.screen, split.screen)
+    }
+
+    /// The two runs must give the same snapshot and screen not shown; then the compaction invariant.
+    private static func comparisonViolation(_ unsplit: TerminalScreen, _ split: TerminalScreen) -> String? {
+        let unsplitText = TerminalScreenSnapshot.text(of: unsplit, includeScrollback: true)
+        let splitText = TerminalScreenSnapshot.text(of: split, includeScrollback: true)
         if Array(unsplitText.utf8) != Array(splitText.utf8) {
             return "split snapshot differs:\n\(unsplitText)---\n\(splitText)"
         }
-        guard unsplit.screen.inactiveGrid == split.screen.inactiveGrid else {
+        guard unsplit.inactiveGrid == split.inactiveGrid else {
             return "split: the screen not shown differs"
         }
-        return compactionViolation(in: unsplit.screen)
+        return compactionViolation(in: unsplit)
     }
 
     /// Applies `step`; a byte step is fed in two parts when `splitAt` falls inside it (`0 ..< count`).

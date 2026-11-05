@@ -6,19 +6,24 @@ extension TerminalScreen {
     static let alignmentCharacter: Unicode.Scalar = "E"
 
     /// RIS (`ESC c`): both screens, modes, tab stops, charsets, region, saved cursors, the cursor and the style go
-    /// back to power-on, with the normal screen shown; the style table and the scrollback are emptied (their caps
-    /// kept) and `scrollbackCleared` is reported. `bellCount`, `unhandledSequenceCount`, `droppedStyleCount` and the
-    /// pending `scrolledUp` count are kept; `needsFullRedraw` is set.
+    /// back to power-on, with the normal screen shown; every mode (`TerminalModes()`) and the cursor style (the
+    /// configured default) too. The style table and the scrollback are emptied (their caps kept) and
+    /// `scrollbackCleared` is reported. `bellCount`, `unhandledSequenceCount`, `ignoredSequenceCount`,
+    /// `droppedStyleCount`, the pending `scrolledUp` count and the host state (configuration, replies already queued,
+    /// dropped replies) are kept; `needsFullRedraw` is set.
     mutating func fullReset() {
         var reset = TerminalScreen(
             columns: columns,
             rows: rows,
             scrollbackLineCap: scrollback.lineCap,
             maxScrollbackBytes: scrollback.byteCap,
-            maxStyles: styles.maxCount
+            maxStyles: styles.maxCount,
+            configuration: host.configuration
         )
+        reset.host = host
         reset.bellCount = bellCount
         reset.unhandledSequenceCount = unhandledSequenceCount
+        reset.ignoredSequenceCount = ignoredSequenceCount
         reset.droppedStyleCount = droppedStyleCount
         reset.scrolledUpLines = scrolledUpLines
         reset.scrollbackCleared = true
@@ -26,13 +31,17 @@ extension TerminalScreen {
     }
 
     /// DECSTR (`CSI ! p`), per the VT510 manual's soft reset table: DECTCEM on, IRM off, DECOM off, DECAWM off,
-    /// full margins, ASCII in G0 and G1 with G0 active, default style, and the current screen's saved cursor back
-    /// to its default (home). The text, the cursor position, LNM, tab stops and the scrollback are kept.
+    /// DECCKM normal, keypad numeric (DECNKM), full margins, ASCII in G0 and G1 with G0 active, default style, and
+    /// the current screen's saved cursor back to its default (home). The text, the cursor position, LNM, DECSCNM,
+    /// tab stops and the scrollback are kept; so are the xterm extension modes (mouse 1000–1006, 1004, 1007, 2004,
+    /// 2026) and the cursor style, which the VT510 table does not list.
     mutating func softReset() {
         modes.cursorVisible = true
         modes.insert = false
         modes.originMode = false
         modes.autowrap = false
+        modes.applicationCursorKeys = false
+        modes.applicationKeypad = false
         isWrapPending = false
         resetScrollRegion()
         charsets = TerminalCharsets()

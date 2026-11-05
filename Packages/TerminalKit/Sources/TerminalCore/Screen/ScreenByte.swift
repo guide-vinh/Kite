@@ -60,6 +60,38 @@ enum ScreenByte {
     static let decstrIntermediate = UInt8(ascii: "!")
     static let decstrFinal = UInt8(ascii: "p")
 
+    // MARK: T7 CSI markers, intermediates and finals
+
+    /// `>`: secondary marker (DA2, XTVERSION, XTMODKEYS, kitty push).
+    static let secondaryMarker = UInt8(ascii: ">")
+    /// `=`: tertiary marker (DA3, kitty set).
+    static let tertiaryMarker = UInt8(ascii: "=")
+    /// `<`: kitty keyboard pop.
+    static let lessThanMarker = UInt8(ascii: "<")
+    /// DA1 / DA2 / DA3, `CSI … c`.
+    static let deviceAttributes = UInt8(ascii: "c")
+    /// DSR, `CSI … n`.
+    static let dsr = UInt8(ascii: "n")
+    /// XTWINOPS, `CSI … t`.
+    static let windowOperations = UInt8(ascii: "t")
+    /// Kitty keyboard protocol final, `CSI ? u` / `CSI > u` / `CSI < u` / `CSI = u`.
+    static let kittyKeyboardFinal = UInt8(ascii: "u")
+    /// DECSCUSR is `CSI Ps SP q`; XTVERSION is `CSI > q`.
+    static let cursorStyleIntermediate = UInt8(ascii: " ")
+    static let cursorStyleFinal = UInt8(ascii: "q")
+    /// DECRQM is `CSI Pa $ p` / `CSI ? Pd $ p`.
+    static let modeRequestIntermediate = UInt8(ascii: "$")
+    static let modeRequestFinal = UInt8(ascii: "p")
+    /// `CSI Ps % m`: vim's probe (see `TerminalScreen+CSIReports`).
+    static let percentIntermediate = UInt8(ascii: "%")
+    /// DSR 5: status report.
+    static let dsrStatus = 5
+    /// DSR 6: cursor position report.
+    static let dsrCursorPosition = 6
+    /// XTWINOPS 22 / 23: push / pop the title (round B).
+    static let titlePush = 22
+    static let titlePop = 23
+
     // MARK: ESC finals and intermediates
 
     static let decsc = UInt8(ascii: "7")
@@ -69,6 +101,10 @@ enum ScreenByte {
     static let hts = UInt8(ascii: "H")
     static let ri = UInt8(ascii: "M")
     static let ris = UInt8(ascii: "c")
+    /// DECKPAM `ESC =`: application keypad.
+    static let deckpam = UInt8(ascii: "=")
+    /// DECKPNM `ESC >`: numeric keypad.
+    static let deckpnm = UInt8(ascii: ">")
     /// `ESC # 8` is DECALN.
     static let decalnIntermediate = UInt8(ascii: "#")
     static let decalnFinal = UInt8(ascii: "8")

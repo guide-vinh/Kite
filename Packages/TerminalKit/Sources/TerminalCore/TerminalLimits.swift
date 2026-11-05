@@ -31,4 +31,11 @@ public enum TerminalLimits {
     public static let maxTitleLength: Int = 256
     /// Most OSC 8 hyperlinks kept per session; the oldest unused are evicted (ADR 0031 D9).
     public static let maxHyperlinks: Int = 4096
+    /// Reply bytes held for the PTY until the host takes them, 64 KiB (brief T7, TE-SEC-06). The longest reply
+    /// (DECRQSS for a style with every attribute and three RGB colours) is under 100 bytes, so this holds over 600
+    /// replies; the host drains the buffer after every read, so only a flood of queries in one read reaches it. A
+    /// reply that does not fit is dropped whole and counted.
+    public static let maxPendingReplyBytes: Int = 64 * bytesPerKiB
+    /// Longest XTVERSION name and version, each, in characters after filtering (brief T7).
+    public static let maxIdentityFieldLength: Int = 64
 }

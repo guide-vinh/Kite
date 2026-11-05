@@ -107,7 +107,10 @@ struct ScreenModelTests {
         emulator.feed(FixtureBytes.dcs + Input.text("q") + FixtureBytes.st)
         emulator.feed(Input.csi("?1000h") + Input.csi("?7;1000h") + Input.csi("1;2;3;4;5T") + Input.csi("5J"))
         emulator.feed(Input.csi("3K") + Input.csi("2 q") + Input.csi(">c") + Input.csi("h"))
-        #expect(emulator.screen.unhandledSequenceCount == 12)
+        // Since T7: ESC =, ?1000, DECSCUSR and DA2 are handled; `CSI > 4;1 m` and `DCS q` are ignored. Left: OSC 0
+        // (round B), the 5-parameter T, ED 5, EL 3 and `CSI h` without a mode.
+        #expect(emulator.screen.unhandledSequenceCount == 5)
+        #expect(emulator.screen.ignoredSequenceCount == 2)
     }
 
     @Test func handledSequencesAreNotCounted() {

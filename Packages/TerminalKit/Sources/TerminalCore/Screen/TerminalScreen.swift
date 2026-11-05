@@ -28,8 +28,14 @@ public struct TerminalScreen: Sendable {
     public internal(set) var isWrapPending = false
     /// BEL controls received.
     public internal(set) var bellCount = 0
-    /// `esc`, `csi`, `osc` and `dcs` actions this model does not implement.
+    /// `esc`, `csi`, `osc` and `dcs` actions this model does not recognise at all.
     public internal(set) var unhandledSequenceCount = 0
+    /// Sequences recognised and deliberately left without effect (TE-SEQ-38, brief T7 "ignored-known").
+    public internal(set) var ignoredSequenceCount = 0
+    /// The cursor's shape and blink (DECSCUSR, mode 12); the configured default at power-on and after RIS.
+    public internal(set) var cursorStyle: ScreenCursorStyle
+    /// The host's configuration and the replies waiting for the PTY.
+    var host: TerminalHostState
     /// New styles that did not fit in the full style table, even after compaction, and were drawn with the
     /// default style instead.
     public internal(set) var droppedStyleCount = 0
@@ -68,22 +74,31 @@ public struct TerminalScreen: Sendable {
     /// A blank screen of `columns` × `rows`, each clamped to `1 … TerminalLimits.maxColumns` / `maxRows`, keeping up
     /// to `scrollbackLines` lines of scrollback (clamped to `TerminalDefaults.minScrollbackLines …
     /// maxScrollbackLines`) and at most `TerminalLimits.maxScrollbackBytes` bytes of it.
-    public init(columns: Int, rows: Int, scrollbackLines: Int = TerminalDefaults.scrollbackLines) {
+    public init(
+        columns: Int,
+        rows: Int,
+        scrollbackLines: Int = TerminalDefaults.scrollbackLines,
+        configuration: TerminalEmulatorConfiguration = TerminalEmulatorConfiguration()
+    ) {
         let lineCap = min(
             max(scrollbackLines, TerminalDefaults.minScrollbackLines),
             TerminalDefaults.maxScrollbackLines
         )
-        self.init(columns: columns, rows: rows, scrollbackLineCap: lineCap)
+        self.init(columns: columns, rows: rows, scrollbackLineCap: lineCap, configuration: configuration)
     }
 
-    /// A blank screen with the scrollback and style table caps given as is (tests use small caps).
+    /// A blank screen with the scrollback, style table and reply buffer caps given as is (tests use small caps).
     init(
         columns: Int,
         rows: Int,
         scrollbackLineCap: Int,
         maxScrollbackBytes: Int = TerminalLimits.maxScrollbackBytes,
-        maxStyles: Int = TerminalLimits.maxStyles
+        maxStyles: Int = TerminalLimits.maxStyles,
+        configuration: TerminalEmulatorConfiguration = TerminalEmulatorConfiguration(),
+        maxPendingReplyBytes: Int = TerminalLimits.maxPendingReplyBytes
     ) {
+        host = TerminalHostState(configuration: configuration, replyCapacity: maxPendingReplyBytes)
+        cursorStyle = configuration.defaultCursorStyle
         styles = TerminalStyleTable(maxCount: maxStyles)
         scrollback = TerminalScrollback(lineCap: scrollbackLineCap, byteCap: maxScrollbackBytes)
         let columns = min(max(columns, 1), TerminalLimits.maxColumns)
@@ -119,10 +134,21 @@ public struct TerminalScreen: Sendable {
             dispatchCSI(sequence)
         case let .esc(sequence):
             dispatchESC(sequence)
-        case .osc, .dcs:
+        case let .dcs(string):
+            record(dispatchDCS(string))
+        case .osc:
             unhandledSequenceCount += 1
         }
         endPrintSequence()
+    }
+
+    /// Counts `outcome`: ignored and unhandled sequences each have their counter.
+    mutating func record(_ outcome: SequenceOutcome) {
+        switch outcome {
+        case .handled: break
+        case .ignored: ignoredSequenceCount += 1
+        case .unhandled: unhandledSequenceCount += 1
+        }
     }
 
     /// Returns what changed since the last call and clears it.

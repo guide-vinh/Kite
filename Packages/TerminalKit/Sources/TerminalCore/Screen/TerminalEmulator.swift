@@ -6,20 +6,67 @@ public struct TerminalEmulator: Sendable {
     private var parser = VTParser()
 
     /// A blank screen of `columns` × `rows` keeping up to `scrollbackLines` lines of scrollback (each clamped as in
-    /// `TerminalScreen.init`).
-    public init(columns: Int, rows: Int, scrollbackLines: Int = TerminalDefaults.scrollbackLines) {
-        screen = TerminalScreen(columns: columns, rows: rows, scrollbackLines: scrollbackLines)
+    /// `TerminalScreen.init`), with the host's `configuration`.
+    public init(
+        columns: Int,
+        rows: Int,
+        scrollbackLines: Int = TerminalDefaults.scrollbackLines,
+        configuration: TerminalEmulatorConfiguration = TerminalEmulatorConfiguration()
+    ) {
+        screen = TerminalScreen(
+            columns: columns,
+            rows: rows,
+            scrollbackLines: scrollbackLines,
+            configuration: configuration
+        )
     }
 
-    /// A blank screen with the scrollback and style table caps given as is (tests use small caps).
-    init(columns: Int, rows: Int, scrollbackLineCap: Int, maxScrollbackBytes: Int, maxStyles: Int) {
+    /// A blank screen with the scrollback, style table and reply buffer caps given as is (tests use small caps).
+    init(
+        columns: Int,
+        rows: Int,
+        scrollbackLineCap: Int,
+        maxScrollbackBytes: Int,
+        maxStyles: Int,
+        configuration: TerminalEmulatorConfiguration = TerminalEmulatorConfiguration(),
+        maxPendingReplyBytes: Int = TerminalLimits.maxPendingReplyBytes
+    ) {
         screen = TerminalScreen(
             columns: columns,
             rows: rows,
             scrollbackLineCap: scrollbackLineCap,
             maxScrollbackBytes: maxScrollbackBytes,
-            maxStyles: maxStyles
+            maxStyles: maxStyles,
+            configuration: configuration,
+            maxPendingReplyBytes: maxPendingReplyBytes
         )
+    }
+
+    /// The host's configuration; setting it (e.g. a theme change updating `reportColors`) applies from the next
+    /// sequence on (see `TerminalScreen.updateConfiguration(_:)` for the cursor style).
+    public var configuration: TerminalEmulatorConfiguration {
+        get { screen.configuration }
+        set { screen.updateConfiguration(newValue) }
+    }
+
+    /// The bytes to write to the PTY, in order (answers to queries); empties the buffer.
+    public mutating func takeReplies() -> [UInt8] {
+        screen.takeReplies()
+    }
+
+    /// The cursor's shape and blink (DECSCUSR, mode 12).
+    public var cursorStyle: ScreenCursorStyle {
+        screen.cursorStyle
+    }
+
+    /// Sequences recognised and deliberately left without effect.
+    public var ignoredSequenceCount: Int {
+        screen.ignoredSequenceCount
+    }
+
+    /// Sequences not recognised at all.
+    public var unhandledSequenceCount: Int {
+        screen.unhandledSequenceCount
     }
 
     /// Parses `bytes` and applies each action to the screen as it is produced (no intermediate action array).
