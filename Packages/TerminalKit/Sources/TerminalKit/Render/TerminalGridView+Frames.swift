@@ -2,10 +2,14 @@ import AppKit
 import TerminalCore
 
 extension TerminalGridView {
-    /// Applies a non-empty frame (TE-REN-05): stores its rows, then invalidates each changed row with its neighbour
-    /// rows (overflowing diacritics), the old and new cursor rows, or the whole view for a full redraw or a scroll.
+    /// Applies a non-empty frame (TE-REN-05): sets DECSCNM drawing, stores its rows, then invalidates each changed row
+    /// with its neighbour rows (overflowing diacritics), the old and new cursor rows, or the whole view for a full
+    /// redraw or a scroll.
     func apply(_ frame: TerminalFrame) {
         let oldCursorRow = cursor.row
+        if frame.isReverseVideo != renderer.isReverseVideo {
+            renderer.apply(reverseVideo: frame.isReverseVideo) // DECSCNM; the engine made this a full redraw
+        }
         let changed = store(frame)
         var redraw = IndexSet()
         let neighbours = TerminalRenderLayout.neighbourRows

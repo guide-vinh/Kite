@@ -46,6 +46,7 @@ struct KiteApp: App {
         Settings {
             SettingsView(general: environment.generalSettings, terminal: environment.terminalSettings)
                 .appTheme(environment.appearanceSettings)
+                .environment(environment.terminalEngineSettings)
         }
     }
 

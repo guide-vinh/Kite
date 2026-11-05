@@ -6,13 +6,21 @@ import TerminalCore
 final class TerminalEngine: Sendable {
     private let state: OSAllocatedUnfairLock<TerminalEngineState>
 
-    init(columns: Int, rows: Int, scrollbackLines: Int = TerminalDefaults.scrollbackLines) {
-        let emulator = TerminalEmulator(columns: columns, rows: rows, scrollbackLines: scrollbackLines)
+    init(
+        columns: Int,
+        rows: Int,
+        scrollbackLines: Int = TerminalDefaults.scrollbackLines,
+        configuration: TerminalEmulatorConfiguration = TerminalEmulatorConfiguration()
+    ) {
+        let emulator = TerminalEmulator(
+            columns: columns, rows: rows, scrollbackLines: scrollbackLines, configuration: configuration
+        )
         state = OSAllocatedUnfairLock(initialState: TerminalEngineState(emulator: emulator))
     }
 
-    /// Sets the hook called (on the feeding thread, outside the lock) after a feed or resize that changed something.
-    /// Set it once, before output starts.
+    /// Sets the hook called (on the feeding thread, outside the lock) after a feed or resize that changed something:
+    /// the screen, the cursor, DECSCNM, or what the host shows (title, working directory, bell). Set it once, before
+    /// output starts.
     func setOnChange(_ handler: @escaping @Sendable () -> Void) {
         state.withLock { $0.onChange = handler }
     }
@@ -38,6 +46,32 @@ final class TerminalEngine: Sendable {
         state.withLock { $0.takeFrame() }
     }
 
+    /// The answers to queries (DA, DSR, DECRQM, OSC colour reports …) to write to the PTY, in order; empties them.
+    func takeReplies() -> [UInt8] {
+        state.withLock { $0.emulator.takeReplies() }
+    }
+
+    /// What changed for the host (title, OSC 7 directory, bells, an allowed clipboard write) since the last take,
+    /// merged over every feed in between; resets it.
+    func takeHostChanges() -> TerminalHostChanges {
+        state.withLock { $0.takeHostChanges() }
+    }
+
+    /// The window title (sanitized by TerminalCore); empty when no program set one.
+    var title: String {
+        state.withLock { $0.emulator.title }
+    }
+
+    /// The OSC 7 working directory (an absolute path, never opened here), or `nil`.
+    var workingDirectory: String? {
+        state.withLock { $0.emulator.workingDirectory }
+    }
+
+    /// Sets the colours OSC 10/11/12 queries are answered with (they follow the theme).
+    func setReportColors(_ colors: TerminalReportColors) {
+        state.withLock { $0.emulator.configuration.reportColors = colors }
+    }
+
     /// A copy of the emulator's modes (input encoding reads DECCKM, keypad, LNM, 1004 and 2004 per keystroke).
     var modes: TerminalModes {
         state.withLock { $0.emulator.screen.modes }
@@ -46,5 +80,10 @@ final class TerminalEngine: Sendable {
     /// The current grid size.
     var gridSize: (columns: Int, rows: Int) {
         state.withLock { ($0.emulator.screen.columns, $0.emulator.screen.rows) }
+    }
+
+    /// Lines in the scrollback.
+    var scrollbackCount: Int {
+        state.withLock { $0.emulator.scrollbackCount }
     }
 }

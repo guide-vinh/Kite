@@ -13,6 +13,10 @@ import TerminalCore
 final class TerminalGridRenderer {
     private(set) var metrics: TerminalCellMetrics
     private(set) var colors: TerminalRenderColors
+    /// DECSCNM is set: the default foreground and background are drawn swapped.
+    private(set) var isReverseVideo = false
+    /// The palette everything is drawn with: `colors.palette`, or its reverse-video form.
+    private(set) var palette: TerminalPalette
     private(set) var glyphs: TerminalGlyphCache
     /// Drawn colours of the styles seen during one `draw` call.
     var styleColors: [TerminalStyle: TerminalCellColors] = [:]
@@ -20,6 +24,7 @@ final class TerminalGridRenderer {
     init(fonts: TerminalFontSet, scale: CGFloat, colors: TerminalRenderColors) {
         metrics = TerminalCellMetrics(font: fonts.regular, scale: scale)
         self.colors = colors
+        palette = colors.palette
         glyphs = TerminalGlyphCache(fonts: fonts)
     }
 
@@ -31,6 +36,13 @@ final class TerminalGridRenderer {
 
     func apply(colors: TerminalRenderColors) {
         self.colors = colors
+        palette = isReverseVideo ? colors.reverseVideoPalette : colors.palette
+    }
+
+    /// Turns DECSCNM drawing on or off.
+    func apply(reverseVideo: Bool) {
+        isReverseVideo = reverseVideo
+        palette = reverseVideo ? colors.reverseVideoPalette : colors.palette
     }
 
     /// The rect of row `index` across `columns` cells.
@@ -74,7 +86,7 @@ final class TerminalGridRenderer {
             styleColors.removeAll(keepingCapacity: true)
         }
         context.clip(to: clip)
-        context.setFillColor(colors.palette.background.cgColor)
+        context.setFillColor(palette.background.cgColor)
         context.fill(clip)
         let visible = rowRange(intersecting: clip, rowCount: rows.count)
         guard !visible.isEmpty else {
@@ -103,7 +115,7 @@ final class TerminalGridRenderer {
         if let cached = styleColors[style] {
             return cached
         }
-        let resolved = TerminalCellColors(style: style, palette: colors.palette)
+        let resolved = TerminalCellColors(style: style, palette: palette)
         styleColors[style] = resolved
         return resolved
     }

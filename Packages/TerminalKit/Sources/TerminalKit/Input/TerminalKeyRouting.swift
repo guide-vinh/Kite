@@ -7,7 +7,7 @@ import TerminalCore
 enum TerminalKeyRouting {
     /// True when `event` is encoded with `KeyEncoder` and sent directly.
     static func sendsDirectly(_ event: KeyEvent, options: KeyEncodingOptions) -> Bool {
-        if event.modifiers.contains(.control) || isMetaHeld(event.modifiers, setting: options.optionAsMeta) {
+        if event.modifiers.contains(.control) || options.optionAsMeta.isMetaActive(for: event.modifiers) {
             return true
         }
         switch event.key {
@@ -17,16 +17,6 @@ enum TerminalKeyRouting {
             return options.applicationKeypad
         case .backspace, .tab, .enter, .character:
             return false
-        }
-    }
-
-    /// True when an Option side held in `modifiers` is Meta under `setting` (Q3: left = Meta by default).
-    static func isMetaHeld(_ modifiers: KeyModifiers, setting: OptionAsMeta) -> Bool {
-        switch setting {
-        case .off: false
-        case .left: modifiers.contains(.leftOption)
-        case .right: modifiers.contains(.rightOption)
-        case .both: modifiers.hasOption
         }
     }
 }

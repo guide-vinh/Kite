@@ -12,6 +12,8 @@ struct TerminalFrame: Sendable, Equatable {
     let cursorStyle: ScreenCursorStyle
     /// The cursor position, visibility or style differs from the previous frame.
     let cursorChanged: Bool
+    /// DECSCNM (mode 5): default foreground and background are drawn swapped.
+    let isReverseVideo: Bool
     let changes: TerminalScreenChanges
     /// The rows to redraw, in screen order: every row when `redrawsEverything`, else the dirty rows.
     let renderRows: [TerminalRenderRow]

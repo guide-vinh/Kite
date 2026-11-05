@@ -21,6 +21,7 @@ struct TerminalSettingsView: View {
             } label: {
                 Text("settings.terminal.preview", tableName: "Settings")
             }
+            TerminalEngineSettingsSection()
         }
         .onAppear {
             viewModel.loadFonts()
