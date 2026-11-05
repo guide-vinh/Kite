@@ -538,3 +538,6 @@ Format: date — decision — reason. Newest last.
 ## 2026-11-05 — T12w merged (terminal wired into App)
 - ⌘F/⌘G/⇧⌘G/⌘E work with the Kite terminal focused (`FindMenuRouter`; editor behaviour unchanged). ⌘-click `file://` inside the project opens Kite's editor at the line (`#L12`, `#12`, `#12:3`, `#L12C3`); `projectRoot` added to CoreKit `TerminalConfiguration` (additive). Setting `terminal.scrollToBottomOnInput` (default on). Accepted Peer change: the terminal find field passes menu find validation to the view.
 - Supervisor gate on main: exit 0 (App 1272, TerminalKit 505). Open: ⌘-click does not bring the project window to front; `path:12` text links not parsed; not checked live.
+
+## 2026-11-05 — Terminal scrollbar hidden at rest (user request)
+- Both engines: SwiftTerm's built-in scroller hidden from Kite's subclass (no patch, pin unchanged), grid uses full width; one shared knob-only scroller (`.legacy` style with track drawing off — an `.overlay` scroller outside `NSScrollView` draws an opaque track), shown on scroll / pointer near edge, fades, follows the system "Show scroll bars" setting live. Supervisor gate on main: exit 0 (TerminalKit 532, App 1272). Not checked live.
