@@ -10,13 +10,19 @@ struct PseudoTerminalExitTests {
     /// Iterations of the terminate-vs-exit race.
     private static let raceIterations = 20
 
+    /// The shell waits for one line of input before it prints and exits, so the descriptors are watched while they
+    /// are still open. Without that gate the whole exit path (reap, reader end, master closed) can finish before
+    /// `watchAll` runs, and watching a closed descriptor fails (`EBADF`) or, worse, watches another test's
+    /// descriptor that reused the number.
     @Test func naturalExitFiresOnExitOnceWithStatus() async throws {
         let environment = try await PTYTestEnvironment()
         defer { environment.removeDirectory() }
         let recorder = PseudoTerminalRecorder()
         let watch = try PTYDescriptorWatch()
-        let terminal = try await recorder.start(environment.shellCommand("echo READY_$((6*7)); exit 3"))
+        let script = "read go; echo READY_$((6*7)); exit 3"
+        let terminal = try await recorder.start(environment.shellCommand(script))
         try watch.watchAll(of: terminal)
+        try terminal.write(Array(PTYTestBytes.returnKey.utf8))
 
         let exited = try await recorder.waitForExit()
         #expect(exited)
