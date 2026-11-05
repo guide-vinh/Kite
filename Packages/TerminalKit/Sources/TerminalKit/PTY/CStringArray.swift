@@ -11,7 +11,7 @@ final class CStringArray {
 
     /// Copies `strings`. Throws `PTYError.embeddedNUL` if one contains a NUL byte (it would be silently cut), and
     /// `PTYError.callFailed("strdup", ENOMEM)` if a copy cannot be allocated. Nothing leaks on either path.
-    init(_ strings: [String]) throws {
+    init(_ strings: [String]) throws(PTYError) {
         guard !strings.contains(where: { $0.utf8.contains(0) }) else {
             throw PTYError.embeddedNUL
         }

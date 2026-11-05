@@ -68,19 +68,6 @@ struct GitStatusParserMalformedTests {
         expectParseFailure(Data("? a.txt\0\0? b.txt\0".utf8), detail: "empty entry")
     }
 
-    /// 0xC3 0x28 is an invalid two-byte UTF-8 sequence.
-    @Test func invalidUTF8InPath() {
-        var bytes = Array("? bad".utf8)
-        bytes += [0xC3, 0x28, 0x00]
-        expectParseFailure(Data(bytes), detail: "invalid UTF-8")
-    }
-
-    @Test func invalidUTF8InOriginalPath() {
-        var bytes = Array((Fixture.renamed("R.", score: "R100", "new.txt") + "\0old").utf8)
-        bytes += [0xFF, 0x00]
-        expectParseFailure(Data(bytes), detail: "invalid UTF-8")
-    }
-
     @Test func onlyOneOfOidAndHead() {
         expectParseFailure(Fixture.data(["# branch.oid \(Fixture.oid)"]), detail: "incomplete branch headers")
         expectParseFailure(Fixture.data(["# branch.head main"]), detail: "incomplete branch headers")

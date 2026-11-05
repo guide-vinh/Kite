@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The rail's footer, pinned under the tiles (project rail spec §1, step A): a 24 pt hairline, then "+" (Open Folder…,
-/// the same picker as ⌘O; the project opens in its own window) and the recent projects menu (not-open recents, then
-/// Clear Menu), each a 32 × 32 button with the tiles' hover and pressed plates (`ProjectRailFooterButtonStyle`). The
-/// spec's Expand button is not part of step A.
+/// The rail's footer, pinned under the tiles (project rail spec §1). Collapsed: a 24 pt hairline, then three 32 × 32
+/// icon buttons: "+" (Open Folder…, the same picker as ⌘O; the project opens in its own window), the recent projects
+/// menu (not-open recents, then Clear Menu) and Expand Rail. Expanded (render 03): a full-width hairline, then 30 pt
+/// rows with glyph, label and a trailing secondary text: "Open Folder…  ⌘O", "Recent Projects  ›", "Collapse Rail".
+/// Every control has the tiles' hover and pressed plates (`ProjectRailFooterButtonStyle`).
 struct ProjectRailFooterView: View {
     private static let table = "ProjectRail"
 
@@ -11,8 +12,6 @@ struct ProjectRailFooterView: View {
     let errors: WorkspaceErrorReporter?
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
-    @State private var isOpenFolderHovered = false
-    @State private var isRecentHovered = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
 
@@ -20,58 +19,88 @@ struct ProjectRailFooterView: View {
         ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow)
     }
 
+    private var isExpanded: Bool {
+        viewModel.isExpanded
+    }
+
     var body: some View {
-        VStack(spacing: Layout.projectRailFooterSpacing) {
-            palette.separator
-                .frame(width: Layout.projectRailFooterHairlineWidth, height: Layout.hairlineWidth)
-                .padding(.bottom, Layout.projectRailFooterHairlineGap - Layout.projectRailFooterSpacing)
-            Button {
-                Task {
-                    await viewModel.openFolder(reportingTo: errors, presenter: presenter)
-                }
-            } label: {
-                Image(systemName: SymbolName.railOpenFolder)
-            }
-            .buttonStyle(ProjectRailFooterButtonStyle(isHovered: isOpenFolderHovered))
-            .onHover { isOpenFolderHovered = $0 }
-            .animation(Motion.railHover(reduceMotion: reduceMotion), value: isOpenFolderHovered)
-            .help(Text("projectRail.footer.openFolder", tableName: Self.table))
-            .accessibilityLabel(Text("projectRail.footer.openFolder", tableName: Self.table))
+        VStack(spacing: isExpanded ? 0 : Layout.projectRailFooterSpacing) {
+            hairline
+            openFolderButton
             recentMenu
+            toggleButton
         }
         .padding(.bottom, Layout.projectRailBottomPadding)
     }
 
+    private var hairline: some View {
+        let gap = isExpanded ? Layout.projectRailFooterExpandedHairlineGap : Layout.projectRailFooterHairlineGap
+        return palette.separator
+            .frame(height: Layout.hairlineWidth)
+            .frame(width: isExpanded ? nil : Layout.projectRailFooterHairlineWidth)
+            .padding(.bottom, gap - (isExpanded ? 0 : Layout.projectRailFooterSpacing))
+    }
+
+    private var openFolderButton: some View {
+        Button {
+            Task {
+                await viewModel.openFolder(reportingTo: errors, presenter: presenter)
+            }
+        } label: {
+            label(
+                SymbolName.railOpenFolder, "projectRail.footer.openFolder",
+                trailing: .text(ShortcutRegistry.shortcut(for: .openFolder).displayText())
+            )
+        }
+        .buttonStyle(ProjectRailFooterButtonStyle(isExpanded: isExpanded))
+        .help(Text("projectRail.footer.openFolder", tableName: Self.table))
+        .accessibilityLabel(Text("projectRail.footer.openFolder", tableName: Self.table))
+    }
+
     private var recentMenu: some View {
         Menu {
-            let recents = viewModel.recentProjects
-            if recents.isEmpty {
-                Text("projectRail.recent.empty", tableName: Self.table)
-            }
-            ForEach(recents) { item in
-                Button(item.name) {
-                    Task {
-                        await viewModel.openRecent(item, reportingTo: errors, presenter: presenter)
-                    }
-                }
-                .disabled(!item.isAvailable)
-            }
-            Divider()
-            Button {
-                viewModel.clearRecents()
-            } label: {
-                Text("projectRail.recent.clear", tableName: Self.table)
-            }
-            .disabled(!viewModel.canClearRecents)
+            ProjectRailRecentMenuItems(viewModel: viewModel, errors: errors, presenter: presenter)
         } label: {
-            Image(systemName: SymbolName.railRecentProjects)
+            label(
+                SymbolName.railRecentProjects,
+                "projectRail.footer.recent",
+                trailing: .symbol(SymbolName.railMenuChevron)
+            )
         }
         .menuStyle(.button)
-        .buttonStyle(ProjectRailFooterButtonStyle(isHovered: isRecentHovered))
+        .buttonStyle(ProjectRailFooterButtonStyle(isExpanded: isExpanded))
         .menuIndicator(.hidden)
-        .onHover { isRecentHovered = $0 }
-        .animation(Motion.railHover(reduceMotion: reduceMotion), value: isRecentHovered)
         .help(Text("projectRail.footer.recent", tableName: Self.table))
         .accessibilityLabel(Text("projectRail.footer.recent", tableName: Self.table))
+    }
+
+    private var toggleButton: some View {
+        Button {
+            withAnimation(Motion.railExpand(reduceMotion: reduceMotion)) {
+                viewModel.toggleExpanded()
+            }
+        } label: {
+            label(SymbolName.railToggle, toggleKey, trailing: nil)
+        }
+        .buttonStyle(ProjectRailFooterButtonStyle(isExpanded: isExpanded))
+        .help(Text(toggleKey, tableName: Self.table))
+        .accessibilityLabel(Text(toggleKey, tableName: Self.table))
+    }
+
+    private var toggleKey: LocalizedStringKey {
+        isExpanded ? "projectRail.footer.collapse" : "projectRail.footer.expand"
+    }
+
+    /// Collapsed: the glyph alone; expanded: the full row.
+    @ViewBuilder private func label(
+        _ symbol: String,
+        _ title: LocalizedStringKey,
+        trailing: ProjectRailFooterRowLabel.Trailing?
+    ) -> some View {
+        if isExpanded {
+            ProjectRailFooterRowLabel(symbol: symbol, title: Text(title, tableName: Self.table), trailing: trailing)
+        } else {
+            Image(systemName: symbol)
+        }
     }
 }

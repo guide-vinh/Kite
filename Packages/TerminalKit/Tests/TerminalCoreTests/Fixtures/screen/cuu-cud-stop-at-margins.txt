@@ -1,0 +1,7 @@
+size 5x6 cursor 4,3 visible screen=normal scrollback=0 region=2-4 modes=DECAWM,DECTCEM charset=B,B,G0
+|1    |
+|u    |
+|3    |
+|4d   |
+|5    |
+|6    |

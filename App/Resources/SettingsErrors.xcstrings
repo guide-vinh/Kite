@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "settings.error.notSaved" : {
+      "comment" : "Error banner: a changed setting could not be saved. %@: the setting's key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A setting (“%@”) could not be saved. The change applies only until you quit."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không lưu được một cài đặt (“%@”). Thay đổi chỉ có hiệu lực đến khi bạn thoát ứng dụng."
+          }
+        }
+      }
+    },
+    "settings.error.unreadable" : {
+      "comment" : "Error banner: a stored setting could not be read and its default is used. %@: the setting's key name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A saved setting (“%@”) could not be read, so its default value is used."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được một cài đặt đã lưu (“%@”), nên giá trị mặc định được dùng."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

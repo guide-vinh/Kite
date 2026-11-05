@@ -1,0 +1,2 @@
+size 40x1 cursor 1,35 visible screen=normal scrollback=0 region=1-1 modes=DECAWM,DECTCEM charset=0,B,G0
+| ◆▒␉␌␍␊°±␤␋┘┐┌└┼⎺⎻─⎼⎽├┤┴┬│≤≥π≠£·A^      |

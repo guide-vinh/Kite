@@ -12,7 +12,7 @@ final class ProjectRailActivityPoller {
     private let source: any ProjectRailSource
     private let interval: Duration
     private let sleep: Sleep
-    private let onUpdate: @MainActor ([URL: ProjectTerminalStatus]) -> Void
+    private let onUpdate: @MainActor ([URL: ProjectRailTerminalActivity]) -> Void
     private var task: Task<Void, Never>?
     /// How many probe rounds ran (tests).
     private(set) var roundCount = 0
@@ -21,7 +21,7 @@ final class ProjectRailActivityPoller {
         source: any ProjectRailSource,
         interval: Duration,
         sleep: @escaping Sleep = { try await Task.sleep(for: $0) },
-        onUpdate: @escaping @MainActor ([URL: ProjectTerminalStatus]) -> Void
+        onUpdate: @escaping @MainActor ([URL: ProjectRailTerminalActivity]) -> Void
     ) {
         self.source = source
         self.interval = interval
@@ -56,9 +56,9 @@ final class ProjectRailActivityPoller {
             guard !urls.isEmpty else {
                 break
             }
-            var statuses: [URL: ProjectTerminalStatus] = [:]
+            var statuses: [URL: ProjectRailTerminalActivity] = [:]
             for url in urls {
-                statuses[url] = await ProjectTerminalStatus(activities: source.terminalActivities(for: url))
+                statuses[url] = await ProjectRailTerminalActivity(activities: source.terminalActivities(for: url))
             }
             guard !Task.isCancelled else {
                 return

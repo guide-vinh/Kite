@@ -32,7 +32,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate themes hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-launch build-bench perf-launch-release perf-memory run lint audit clean
+.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-launch build-bench perf-launch-release perf-memory run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -41,6 +41,12 @@ generate: hooks
 # (ADR 0024). Not part of `make build`: run it after editing themes.json and commit the output.
 themes:
 	python3 -I scripts/generate-theme-assets.py
+
+# Regenerates Packages/TerminalKit/Sources/TerminalCore/Unicode/UnicodeWidthTable.swift from the committed Unicode
+# data in docs/third_party/unicode-15.0.0/ (ADR 0031 D4). Not part of `make build`: run it after changing the data or
+# the generator and commit the output. `make lint` checks that the table is up to date.
+unicode-width:
+	python3 -I scripts/generate-unicode-width.py
 
 # Conventional Commits check on every commit (scripts/git-hooks/commit-msg).
 hooks:
@@ -161,6 +167,7 @@ run: build
 lint:
 	swiftformat --lint .
 	scripts/check-terminal-core-imports.sh
+	python3 -I scripts/generate-unicode-width.py --check
 
 # Dev-time only (the app itself makes no network calls). OSV does not index SwiftTerm by commit,
 # so check (1) the release tag still points at the pinned commit, (2) OSV advisories for that version.

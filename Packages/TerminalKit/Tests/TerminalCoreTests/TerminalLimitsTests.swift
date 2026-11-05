@@ -18,6 +18,15 @@ struct TerminalLimitsTests {
         #expect(TerminalLimits.maxHyperlinks == 4096)
     }
 
+    @Test func screenSizeLimitsHaveDecidedValues() {
+        #expect(TerminalLimits.maxColumns == 1024)
+        #expect(TerminalLimits.maxRows == 512)
+    }
+
+    @Test func styleTableLimitHasDecidedValue() {
+        #expect(TerminalLimits.maxStyles == 65536)
+    }
+
     @Test func hyperlinkURIFitsInOSCPayload() {
         #expect(TerminalLimits.maxHyperlinkURIBytes < TerminalLimits.maxOSCPayloadBytes)
     }

@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 import Observation
 import os
@@ -8,18 +9,29 @@ import os
 /// The tiles follow the source's order and git state through observation; the terminal and Claude badges come from
 /// `ProjectRailActivityPoller`. Actions go to injected services: window switching, Finder, the clipboard and the Open
 /// Folder / recents flow.
+///
+/// It also owns the app-wide rail settings (read at init, written on change through the injected `SettingsStore`):
+/// expanded or collapsed (`ProjectRailViewModel+Arrangement`) and the per-project avatar colours.
 @MainActor
 @Observable
 final class ProjectRailViewModel {
-    /// The latest terminal status of each open project (from the poller).
-    private(set) var terminalStatuses: [URL: ProjectTerminalStatus] = [:]
+    /// The latest terminal activity of each open project (from the poller).
+    private(set) var terminalActivities: [URL: ProjectRailTerminalActivity] = [:]
+    /// Whether the rail is expanded (names and status) in every project window.
+    private(set) var isExpanded: Bool
+    /// The avatar colours picked in the Color ▸ menu.
+    private(set) var colorOverrides: ProjectRailColorOverrides
+    /// The project whose tile is being dragged (any window's rail), until it is dropped or the drag ends.
+    @ObservationIgnored var draggedProject: URL?
 
-    @ObservationIgnored private let source: any ProjectRailSource
+    @ObservationIgnored let source: any ProjectRailSource
     @ObservationIgnored private let switcher: any ProjectWindowSwitching
     @ObservationIgnored private let revealer: any FileRevealing
     @ObservationIgnored private let pasteboard: any PasteboardWriting
     @ObservationIgnored private let opener: any ProjectOpening
-    @ObservationIgnored private let logger: Logger
+    @ObservationIgnored private let settings: any SettingsStore
+    @ObservationIgnored let announcer: any ProjectRailAnnouncing
+    @ObservationIgnored let logger: Logger
     @ObservationIgnored private(set) var poller: ProjectRailActivityPoller?
 
     init(
@@ -28,6 +40,8 @@ final class ProjectRailViewModel {
         revealer: any FileRevealing,
         pasteboard: any PasteboardWriting,
         opener: any ProjectOpening,
+        settings: any SettingsStore,
+        announcer: any ProjectRailAnnouncing,
         logger: Logger,
         pollInterval: Duration = Timing.projectRailActivityPollInterval,
         sleep: @escaping ProjectRailActivityPoller.Sleep = { try await Task.sleep(for: $0) }
@@ -37,9 +51,13 @@ final class ProjectRailViewModel {
         self.revealer = revealer
         self.pasteboard = pasteboard
         self.opener = opener
+        self.settings = settings
+        self.announcer = announcer
         self.logger = logger
+        isExpanded = settings.value(for: AppSettings.projectRailIsExpanded)
+        colorOverrides = settings.value(for: AppSettings.projectRailAvatarColors)
         poller = ProjectRailActivityPoller(source: source, interval: pollInterval, sleep: sleep) { [weak self] in
-            self?.terminalStatuses = $0
+            self?.terminalActivities = $0
         }
     }
 
@@ -47,9 +65,40 @@ final class ProjectRailViewModel {
     var items: [ProjectRailItem] {
         source.openProjectURLs.compactMap { url in
             source.railSnapshot(for: url).map { snapshot in
-                ProjectRailItem(url: url, snapshot: snapshot, terminal: terminalStatuses[url] ?? .idle)
+                let activity = terminalActivities[url] ?? .idle
+                return ProjectRailItem(
+                    url: url, snapshot: snapshot, terminal: activity.status,
+                    foregroundProcess: activity.foregroundProcess, avatarOverride: colorOverrides.color(for: url)
+                )
             }
         }
+    }
+
+    // MARK: Settings
+
+    /// Expands or collapses the rail of every project window and remembers it.
+    func setExpanded(_ expanded: Bool) {
+        guard expanded != isExpanded else {
+            return
+        }
+        isExpanded = expanded
+        settings.set(expanded, for: AppSettings.projectRailIsExpanded)
+    }
+
+    /// The project's avatar colour override (`nil`: Automatic, the hash colour).
+    func avatarOverride(for url: URL) -> ProjectAvatarColor? {
+        colorOverrides.color(for: url)
+    }
+
+    /// Picks the project's avatar colour in every window and remembers it; `nil` (Automatic) removes the override.
+    func setAvatarColor(_ color: ProjectAvatarColor?, for url: URL) {
+        var overrides = colorOverrides
+        overrides.setColor(color, for: url)
+        guard overrides != colorOverrides else {
+            return
+        }
+        colorOverrides = overrides
+        settings.set(overrides, for: AppSettings.projectRailAvatarColors)
     }
 
     // MARK: Polling
@@ -63,7 +112,7 @@ final class ProjectRailViewModel {
     func projectsDidChange() {
         if source.openProjectURLs.isEmpty {
             poller?.stop()
-            terminalStatuses = [:]
+            terminalActivities = [:]
         }
     }
 

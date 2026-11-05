@@ -106,11 +106,14 @@ struct FloatingGlassShellTests {
     // MARK: Rail column
 
     /// The rail is its own column before the split view: with the sidebar column hidden (`.detailOnly`) the rail is
-    /// still drawn and the detail starts right after it; with it shown, the sidebar starts there.
-    @Test(arguments: [true, false]) func railStaysWhenTheSidebarIsHidden(sidebarShown: Bool) async throws {
+    /// still drawn and the detail starts right after it; with it shown, the sidebar starts there. Both with the rail
+    /// collapsed and expanded: the content starts after the rail's current column width.
+    @Test(arguments: [true, false], [false, true])
+    func railStaysWhenTheSidebarIsHidden(sidebarShown: Bool, railExpanded: Bool) async throws {
         let project = SnapshotProject(gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)))
         let workspace = try #require(await project.open())
         let rail = ProjectRailFixture()
+        rail.rail.setExpanded(railExpanded)
         let content = ProjectRailSidebar(workspace: workspace) {
             NavigationSplitView(columnVisibility: .constant(sidebarShown ? .all : .detailOnly)) {
                 Color.red
@@ -123,7 +126,7 @@ struct FloatingGlassShellTests {
         defer { window.close() }
         let railFill = try await Self.reference(Palette(theme: .kiteSky).railBackground, .aqua)
         let railPoint = CGPoint(x: Layout.projectRailWidth / 2, y: Self.windowSize.height * 0.7)
-        let next = CGPoint(x: Layout.projectRailColumnWidth + 20, y: Self.windowSize.height / 2)
+        let next = CGPoint(x: rail.rail.columnWidth + 20, y: Self.windowSize.height / 2)
         let nextColour = sidebarShown ? RGBA(hex: 0xFF0000) : RGBA(hex: 0x0000FF)
         #expect(
             await Poll.until { PixelProbe.matches(PixelProbe.color(in: window, at: railPoint), railFill) },
@@ -136,6 +139,7 @@ struct FloatingGlassShellTests {
             return Self.dominantChannel(colour) == Self.dominantChannel(nextColour)
         }
         #expect(shown, "after the rail: \(String(describing: PixelProbe.color(in: window, at: next)))")
+        rail.stop()
         await project.close()
     }
 

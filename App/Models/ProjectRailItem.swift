@@ -12,6 +12,8 @@ struct ProjectRailItem: Sendable, Equatable, Identifiable {
     let changedFileCount: Int
     let isTerminalRunning: Bool
     let claude: ProjectClaudeActivity
+    /// A foreground job's name for the expanded row ("node", "claude"); `nil` when no terminal job runs.
+    let foregroundProcess: String?
 
     var id: URL {
         url
@@ -22,14 +24,22 @@ struct ProjectRailItem: Sendable, Equatable, Identifiable {
         changedFileCount > 0
     }
 
-    init(url: URL, snapshot: ProjectRailSnapshot, terminal: ProjectTerminalStatus) {
+    /// `avatarOverride`: the colour picked in the Color ▸ menu (`nil`: the hash colour).
+    init(
+        url: URL,
+        snapshot: ProjectRailSnapshot,
+        terminal: ProjectTerminalStatus,
+        foregroundProcess: String? = nil,
+        avatarOverride: ProjectAvatarColor? = nil
+    ) {
         self.url = url
         name = url.lastPathComponent
         initials = ProjectInitials.make(from: url.lastPathComponent)
-        avatar = ProjectAvatarColor(path: url)
+        avatar = avatarOverride ?? ProjectAvatarColor(path: url)
         branch = snapshot.branch
         changedFileCount = snapshot.changedFileCount
         isTerminalRunning = terminal.isTerminalRunning
         claude = terminal.claude
+        self.foregroundProcess = terminal.isTerminalRunning ? foregroundProcess : nil
     }
 }

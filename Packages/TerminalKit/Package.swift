@@ -29,9 +29,19 @@ let package = Package(
             swiftSettings: strictSettings
         ),
         .target(name: "PTYSpawnSupport"),
-        .testTarget(name: "TerminalKitTests", dependencies: ["TerminalKit", "CoreKit"], swiftSettings: strictSettings),
+        .testTarget(
+            name: "TerminalKitTests",
+            dependencies: ["TerminalKit", "CoreKit", "TerminalCore"],
+            exclude: ["Fixtures"],
+            swiftSettings: strictSettings
+        ),
         .target(name: "TerminalCore", swiftSettings: strictSettings),
-        .testTarget(name: "TerminalCoreTests", dependencies: ["TerminalCore"], swiftSettings: strictSettings),
+        .testTarget(
+            name: "TerminalCoreTests",
+            dependencies: ["TerminalCore"],
+            exclude: ["Fixtures"],
+            swiftSettings: strictSettings
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

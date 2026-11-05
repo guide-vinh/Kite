@@ -12,3 +12,4 @@ DerivedData/
 
 # Agent worktrees (parallel SLP Leads)
 .claude/worktrees/
+Packages/TerminalKit/Tests/TerminalKitTests/Fixtures/sessions/*.sequences.actual

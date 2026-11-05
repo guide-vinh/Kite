@@ -2,6 +2,7 @@
 #define PTY_SPAWN_SUPPORT_H
 
 #include <sys/types.h>
+#include <termios.h>
 
 /// The step of `kite_pty_spawn` that failed.
 typedef enum __attribute__((enum_extensibility(closed))) KitePTYSpawnStage : int {
@@ -51,5 +52,12 @@ pid_t kite_pty_spawn(
     const char *working_directory,
     KitePTYSpawnFailure *failure
 );
+
+/// Fills `settings` with the system's default terminal settings from `<sys/ttydefaults.h>` (TE-PTY-05):
+/// `TTYDEF_IFLAG | IUTF8` (so the line editor's erase removes a whole UTF-8 character), `TTYDEF_OFLAG` (`ONLCR`),
+/// `TTYDEF_LFLAG` (canonical mode with echo, signals), `TTYDEF_CFLAG` (`CS8`), `TTYDEF_SPEED`, and the standard
+/// control characters (`CEOF`, `CINTR`, …; `VERASE = CERASE`, which is DEL, checked at compile time). Control-character
+/// slots without a default are disabled (`_POSIX_VDISABLE`). Every other field is zero.
+void kite_pty_default_termios(struct termios *settings);
 
 #endif

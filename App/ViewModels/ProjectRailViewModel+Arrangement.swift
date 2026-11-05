@@ -1,0 +1,95 @@
+import Foundation
+
+/// The rail's width (collapsed / expanded) and reordering: drag and drop, and the VoiceOver Move Up / Move Down
+/// actions with their announcement (project rail spec §1, §3, §5).
+extension ProjectRailViewModel {
+    private static let table = "ProjectRail"
+
+    // MARK: Width
+
+    func toggleExpanded() {
+        setExpanded(!isExpanded)
+    }
+
+    /// The rail's own width: 212 pt expanded, 52 pt collapsed.
+    var railWidth: CGFloat {
+        isExpanded ? Layout.projectRailExpandedWidth : Layout.projectRailWidth
+    }
+
+    /// The width the rail takes from the sidebar column (the rail plus its hairline), in either state.
+    var columnWidth: Double {
+        Double(railWidth + Layout.projectRailHairlineWidth)
+    }
+
+    /// A project window's minimum width: `Layout.windowMinWidth` (sized for the collapsed rail) plus what the expanded
+    /// rail takes beyond it, so the rail, the sidebar's and the main area's minimums all fit (brief 28b fix round 1).
+    var windowMinWidth: CGFloat {
+        Layout.windowMinWidth + CGFloat(columnWidth - Layout.projectRailColumnWidth)
+    }
+
+    // MARK: Drag and drop
+
+    /// A tile's drag began; replaces any earlier drag that never reached a rail drop.
+    func beginDrag(_ url: URL) {
+        draggedProject = url
+    }
+
+    /// Something carrying the plain-text `payload` (nil when it could not be loaded) was dropped into `slot`
+    /// (`ProjectRailDropTarget`). Moves the dragged tile there and persists the order only when the payload is that
+    /// tile's path key. `.onDrag` has no end callback, so after a rail drag that ended off the rail `draggedProject`
+    /// is stale: any other payload (text dropped from elsewhere) does nothing. Either way the drag is over.
+    /// Returns whether the payload was the dragged tile's (brief 28b fix round 3).
+    @discardableResult
+    func dropDragged(atSlot slot: Int, payload: String?) -> Bool {
+        guard let url = draggedProject else {
+            return false
+        }
+        draggedProject = nil
+        guard payload == ProjectAvatarColor.pathKey(of: url) else {
+            logger.info("Project rail: dropped item is not the dragged tile; ignored")
+            return false
+        }
+        move(url, toSlot: slot)
+        return true
+    }
+
+    /// Moves the project to `slot`; its own place does nothing.
+    func move(_ url: URL, toSlot slot: Int) {
+        let urls = source.openProjectURLs
+        guard let index = urls.firstIndex(of: url) else {
+            return
+        }
+        let offset = ProjectRailDropTarget.offset(from: index, toSlot: slot, count: urls.count)
+        guard offset != 0 else {
+            return
+        }
+        logger.info("Project rail: project dragged to a new position")
+        source.moveProject(url, by: offset)
+    }
+
+    // MARK: Accessibility
+
+    /// VoiceOver's Move Up / Move Down: moves the project one place, then announces its new position. Past either end
+    /// nothing moves and nothing is announced (the actions are not offered there).
+    func accessibilityMove(_ url: URL, by offset: Int) {
+        let before = source.openProjectURLs.firstIndex(of: url)
+        source.moveProject(url, by: offset)
+        guard let after = source.openProjectURLs.firstIndex(of: url), after != before else {
+            return
+        }
+        announcer.announce(Self.moveAnnouncement(name: url.lastPathComponent, position: after + 1))
+    }
+
+    /// "Moved Kite to position 2" (`position` is 1-based).
+    static func moveAnnouncement(
+        name: String,
+        position: Int,
+        bundle: Bundle = .main,
+        locale: Locale = .current
+    ) -> String {
+        String(
+            localized: "projectRail.announcement.moved", defaultValue: "Moved \(name) to position \(position)",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
+}
