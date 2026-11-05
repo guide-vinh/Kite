@@ -68,6 +68,9 @@ final class TerminalGridView: NSView {
         didSet { find?.bar.colors = findBarColors }
     }
 
+    /// T15: the accessibility text, notification limiters, output announcer and their seams (`+Accessibility…`).
+    var accessibility = TerminalAccessibilityState()
+
     /// The rows as last taken from the engine, one per screen row.
     private(set) var rows: [TerminalRenderRow] = []
     private(set) var cursor = TerminalCursorPosition(row: 0, column: 0)
@@ -248,6 +251,7 @@ final class TerminalGridView: NSView {
     /// for tests and brings the blinking cursor's overlay up to date.
     func invalidateDisplay(_ rects: [CGRect]) {
         lastInvalidatedRects = rects
+        accessibility.text = nil // what is drawn changed: rebuilt when an assistive app next asks
         for rect in rects {
             setNeedsDisplay(rect)
         }

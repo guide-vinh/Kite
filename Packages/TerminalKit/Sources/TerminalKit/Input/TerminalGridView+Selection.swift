@@ -17,6 +17,7 @@ extension TerminalGridView {
         }
         selection = newSelection
         invalidate([bounds])
+        accessibilitySelectionDidChange()
     }
 
     /// Select All: the scrollback and the screen (the screen only on the alternate screen).
