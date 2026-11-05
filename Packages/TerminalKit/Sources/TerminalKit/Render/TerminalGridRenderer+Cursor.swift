@@ -31,7 +31,7 @@ extension TerminalGridRenderer {
         switch cursor.shape {
         case .block:
             context.fill(rect)
-            let background = colors.palette.background
+            let background = palette.background
             drawGlyphs(of: renderRow, columns: column ..< column + span, override: background, in: context)
         case .underline:
             let height = cursorThickness(rect.height * TerminalRenderLayout.underlineCursorHeightFraction)

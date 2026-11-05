@@ -6,7 +6,7 @@ extension TerminalGridRenderer {
     /// Fills the cells whose drawn background is not the default one, merging neighbours of the same colour.
     func drawBackgrounds(of renderRow: TerminalRenderRow, in context: CGContext) {
         let cells = renderRow.row.cells
-        let defaultBackground = colors.palette.background
+        let defaultBackground = palette.background
         var runStart = 0
         var runColor: TerminalRGB?
         func flush(upTo end: Int) {
