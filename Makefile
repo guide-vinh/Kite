@@ -32,7 +32,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-editor perf-search perf-search-debug perf-terminal-render perf-launch build-bench perf-launch-release perf-memory run lint audit clean
+.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory run lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -119,6 +119,29 @@ perf-terminal-render:
 		--filter TerminalRenderPerformanceTests
 	$(CHECK_WARNINGS) $(LOG_DIR)/perf-terminal-render.log $(ALLOWED_WARNINGS)
 	@grep 'KITE-RENDER-PERF' $(LOG_DIR)/perf-terminal-render.log
+
+# Opt-in own-terminal baselines (not part of `make test`; ADR 0031 D10, spec §8 TE-PERF-01…06, brief T17): headless
+# core throughput vs SwiftTerm on 50 MB fixtures, `cat` of 50 MB in a real session, keystroke to glyph, the renderer's
+# full redraw / scroll (`perf-terminal-render`'s suite), reflow, scrollback memory, idle CPU (30 s x 3), find, new tab.
+# Built optimized like `perf-search`; one `swift test` per suite, in sequence, so no two measurements overlap. 3 runs
+# each, min/median/max (`KITE-TERM-PERF` / `KITE-RENDER-PERF` lines, printed again at the end). No budget asserted
+# yet. Numbers in docs/slp/reports/T17-performance.md.
+PERF_TERMINAL_SUITES := TerminalThroughputPerformanceTests TerminalCatPerformanceTests \
+	TerminalKeystrokePerformanceTests TerminalRenderPerformanceTests TerminalReflowPerformanceTests \
+	TerminalScrollbackMemoryTests TerminalIdlePerformanceTests TerminalFindPerformanceTests \
+	TerminalNewTabPerformanceTests
+
+perf-terminal:
+	@for suite in $(PERF_TERMINAL_SUITES); do \
+		echo "==> $$suite"; \
+		KITE_PERF_TESTS=1 $(RUN_LOGGED) $(LOG_DIR)/perf-terminal-$$suite.log -- \
+			swift test -c release -Xswiftc -enable-testing --package-path Packages/TerminalKit \
+			--filter "$$suite" || exit 1; \
+		$(CHECK_WARNINGS) $(LOG_DIR)/perf-terminal-$$suite.log $(ALLOWED_WARNINGS) || exit 1; \
+	done
+	@for suite in $(PERF_TERMINAL_SUITES); do \
+		grep -hE 'KITE-(TERM|RENDER)-PERF' $(LOG_DIR)/perf-terminal-$$suite.log || exit 1; \
+	done
 
 # Opt-in file-event latency check (not part of `make test`): real FSEvents watcher, lister and git CLI in a temp repo;
 # create / rename / delete, 3 runs each, must reach the tree and the git panel within 1 s (CLAUDE.md §7); prints
