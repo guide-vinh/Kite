@@ -31,14 +31,15 @@ let package = Package(
         .target(name: "PTYSpawnSupport"),
         .testTarget(
             name: "TerminalKitTests",
-            dependencies: ["TerminalKit", "CoreKit", "TerminalCore"],
+            dependencies: ["TerminalKit", "CoreKit", "TerminalCore", "TerminalInputFixtures"],
             exclude: ["Fixtures"],
             swiftSettings: strictSettings
         ),
         .target(name: "TerminalCore", swiftSettings: strictSettings),
+        .target(name: "TerminalInputFixtures", path: "Tests/TerminalInputFixtures", swiftSettings: strictSettings),
         .testTarget(
             name: "TerminalCoreTests",
-            dependencies: ["TerminalCore"],
+            dependencies: ["TerminalCore", "TerminalInputFixtures"],
             exclude: ["Fixtures"],
             swiftSettings: strictSettings
         ),
