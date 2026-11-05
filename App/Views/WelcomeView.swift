@@ -9,10 +9,17 @@ import SwiftUI
 /// the top of the brand column.
 struct WelcomeView: View {
     let viewModel: ProjectPickerViewModel
-    @State private var isDropTargeted = false
+    @State private var isDropTargeted: Bool
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.palette) private var palette
+
+    /// - Parameter showsDropRing: starts with the drop ring shown, as while a folder is dragged over the window
+    ///   (renders only; a drag sets it).
+    init(viewModel: ProjectPickerViewModel, showsDropRing: Bool = false) {
+        self.viewModel = viewModel
+        _isDropTargeted = State(initialValue: showsDropRing)
+    }
 
     private var presenter: ProjectWindowPresenter {
         ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow)

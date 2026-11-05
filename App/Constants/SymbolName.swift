@@ -86,6 +86,8 @@ enum SymbolName {
     static let regularExpression = "asterisk"
     /// Find in Files: the include / exclude fields' disclosure (collapsed).
     static let filtersCollapsed = "chevron.right"
+    /// Find in Files popup: the glyph at the start of the filter line (spec §7 "Find filters").
+    static let findFilterLine = "line.3.horizontal.decrease"
     /// Find in Files: the include / exclude fields' disclosure (expanded).
     static let filtersExpanded = "chevron.down"
     /// The editor panel's empty state (no file open; Floating Glass spec §7).

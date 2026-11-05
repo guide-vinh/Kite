@@ -296,3 +296,12 @@ Deviations:
 - **Minimum window (§2).** It stays 640×420 instead of 1040×640 (Supervisor, 2026-11-05). The rail (52), the sidebar
   (220) and the main column (300) fit, and the minimum-window tests pass. With the rail expanded, the minimum stays
   800 wide, as step 28b set it.
+- **Settings height (§2).** 560 instead of 520 (Fable's piece D review); the Terminal and Keymap panes may scroll.
+- **Settings segmented track (§9).** `TabStripBackground` with a `Separator` edge instead of `HoverFill` (Fable's piece
+  D review: the white plate vanished on the white group box).
+- **Find in Files popup (§2 "Popups").** It keeps step 25's size (`FindPopupGeometry`, centred) and its read-only
+  preview pane under the results, on the level-3 card. The option toggles keep their SF Symbols instead of the text
+  buttons "Aa" / ".*" / "W"; their "on" state is the spec's `AccentSoft` plate with an `AccentText` glyph.
+- **Popup footers (§2 "Popups").** The key caps list only keys the popups have: ↑↓ Navigate, ↩ Open, esc Close, and in
+  Find in Files ⌘↩ Open and keep. The mock's "⌘↩ Open to the side", "⇧⇧ Everywhere", "Replace in file" and "Replace
+  all" have no action in Kite and are not shown. Go to Line has no footer.

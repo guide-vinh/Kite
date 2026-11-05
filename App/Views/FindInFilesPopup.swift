@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Find in Files as a JetBrains-style popup: Quick Open's card chrome (`QuickOpenCard`: scrim, theme card background,
-/// hairline, shadow) centred over the window at `FindPopupGeometry`'s size. Top: the title and the search's state
-/// (`FindPopupHeader`), the query field with its case / whole word / regex toggles (`FindQueryBar`, focused when the
-/// popup appears), an invalid pattern's message and the include / exclude globs on one row (`FindFiltersView`).
+/// Find in Files as a JetBrains-style popup on the level-3 card (`QuickOpenCard`: scrim, `ContentBackground`,
+/// `PanelStroke`, popover shadows, key cap footer) centred over the window at `FindPopupGeometry`'s size. Top: the
+/// 50 pt query row (`PopupFieldRow`: the field with its case / whole word / regex toggles, `FindQueryBar`, focused
+/// when the popup appears), an invalid pattern's message, then the filter line with the globs and the search's state
+/// (`FindPopupHeader`).
 /// Middle: the results grouped by file (`FindResultsList`), "No results" when the search found nothing. Bottom: the
 /// read-only preview of the selected line (`FindPreviewPane`, `Layout.findPopupPreviewFraction` of the card).
 ///
@@ -29,10 +30,11 @@ struct FindInFilesPopup: View {
     var body: some View {
         GeometryReader { proxy in
             let size = FindPopupGeometry.cardSize(in: proxy.size)
-            QuickOpenCard(accessibilityLabel: title, size: size, dismiss: popup.dismiss) {
-                FindPopupHeader(viewModel: viewModel)
+            QuickOpenCard(
+                accessibilityLabel: title, size: size, footer: PopupFooterHint.findFooter, dismiss: popup.dismiss
+            ) {
                 query
-                Divider()
+                FindPopupHeader(viewModel: viewModel)
                 results
                 Divider()
                 FindPreviewPane(preview: preview, icons: icons, style: style)
@@ -60,20 +62,21 @@ struct FindInFilesPopup: View {
         String(localized: "findPopup.title", table: "Search")
     }
 
+    /// The 50 pt query row: the field with its option toggles and the esc key cap, then an invalid pattern's message.
     private var query: some View {
-        VStack(alignment: .leading, spacing: Layout.spacingMedium) {
-            FindQueryBar(viewModel: viewModel, isQueryFocused: $isQueryFocused, keys: keys)
-                .controlSize(.large)
+        VStack(alignment: .leading, spacing: 0) {
+            PopupFieldRow(symbol: SymbolName.search) {
+                FindQueryBar(viewModel: viewModel, isQueryFocused: $isQueryFocused, keys: keys)
+            }
             if let error = viewModel.patternError {
                 Text(verbatim: error)
                     .font(Typography.callout)
                     .foregroundStyle(palette.sunText)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Layout.spacingXLarge)
+                    .padding(.vertical, Layout.spacingMedium)
             }
-            FindFiltersView(viewModel: viewModel, fieldsInRow: true)
         }
-        .padding(.horizontal, Layout.spacingXLarge)
-        .padding(.bottom, Layout.spacingLarge)
     }
 
     @ViewBuilder private var results: some View {

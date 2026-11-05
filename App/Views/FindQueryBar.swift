@@ -17,7 +17,7 @@ struct FindQueryBar: View {
                 String(localized: "find.placeholder", table: "Search"),
                 text: $viewModel.query
             )
-            .findFieldStyle(inPopup: keys != nil)
+            .findQueryFieldStyle(inPopup: keys != nil)
             .focused(isQueryFocused)
             .onSubmit {
                 viewModel.searchNow()

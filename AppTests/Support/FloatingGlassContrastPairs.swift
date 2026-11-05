@@ -120,7 +120,8 @@ enum FloatingGlassContrastPairs {
             pair("Claude badge on terminal panel", text: false, .claudeBadge, .terminalBackground),
             pair("Claude badge on shell", text: false, .claudeBadge, .shellBackground),
             pair("Dirty dot on tab band", text: false, .railDirty, .tabStripBackground),
-            pair("Secondary on segmented track", text: true, .secondaryLabel, .cardBackground, .hoverFill),
+            pair("Secondary on segmented track", text: true, .secondaryLabel, .cardBackground, .tabStripBackground),
+            pair("Focus ring on Settings group box", text: false, .accentColor, .cardBackground),
         ]
     }
 }

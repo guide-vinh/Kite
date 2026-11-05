@@ -10,16 +10,16 @@ struct QuickOpenOverlay: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        QuickOpenCard(accessibilityLabel: accessibilityLabel, dismiss: viewModel.dismiss) {
+        QuickOpenCard(
+            accessibilityLabel: accessibilityLabel, footer: PopupFooterHint.listFooter, dismiss: viewModel.dismiss
+        ) {
             field
             if let message {
-                Divider()
                 Text(message)
                     .font(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
                     .frame(maxWidth: .infinity, minHeight: Layout.quickOpenMessageHeight)
             } else if !viewModel.rows.isEmpty {
-                Divider()
                 results
             }
         }
@@ -36,11 +36,7 @@ struct QuickOpenOverlay: View {
     }
 
     private var field: some View {
-        HStack(spacing: Layout.spacingMedium) {
-            Image(systemName: isRecentFiles ? SymbolName.recentFiles : SymbolName.search)
-                .font(Typography.body)
-                .foregroundStyle(palette.secondaryLabel)
-                .accessibilityHidden(true)
+        PopupFieldRow(symbol: isRecentFiles ? SymbolName.recentFiles : SymbolName.search) {
             QuickOpenField(
                 viewModel: viewModel,
                 placeholder: isRecentFiles
@@ -49,8 +45,6 @@ struct QuickOpenOverlay: View {
                 accessibilityLabel: accessibilityLabel
             )
         }
-        .padding(.horizontal, Layout.spacingXLarge)
-        .frame(height: Layout.quickOpenFieldHeight)
     }
 
     private var results: some View {
@@ -65,9 +59,9 @@ struct QuickOpenOverlay: View {
                             }
                     }
                 }
-                .padding(.vertical, Layout.spacingXSmall)
+                .padding(.vertical, Layout.popupRowInset)
             }
-            .frame(maxHeight: Layout.quickOpenRowHeight * Layout.quickOpenVisibleRows)
+            .frame(maxHeight: Layout.quickOpenRowHeight * Layout.quickOpenVisibleRows + 2 * Layout.popupRowInset)
             .fixedSize(horizontal: false, vertical: true)
             .onChange(of: viewModel.selectedIndex) { _, index in
                 if viewModel.rows.indices.contains(index) {

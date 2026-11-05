@@ -140,9 +140,12 @@ def shell_pairs(tid, t, m, txt, p, material, tint_opacity):
     p('nontext', 'Claude badge on terminal panel', 3, t['ClaudeBadge'], [t['TerminalBackground']])
     p('nontext', 'Claude badge on shell', 3, t['ClaudeBadge'], [shell])
     p('nontext', 'Dirty dot (RailDirty) on tab band', 3, t['RailDirty'], [t['TabStripBackground']])
-    # Settings (piece D): a segmented control's track is HoverFill over the CardBackground group box.
-    p('text', 'Secondary on segmented track (HoverFill over card)', txt, t['SecondaryLabel'],
-      [t['CardBackground'], t['HoverFill']])
+    # Settings (piece E4): a segmented control's track is TabStripBackground over the CardBackground group box, and
+    # the keyboard focus ring of the switch and the segmented control (2 pt AccentColor) sits on that box.
+    p('text', 'Secondary on segmented track (TabStripBackground over card)', txt, t['SecondaryLabel'],
+      [t['CardBackground'], t['TabStripBackground']])
+    p('nontext', 'Accent focus ring on Settings group box (CardBackground)', 3, t['AccentColor'],
+      [t['CardBackground']])
     for nm, fg, bg in (('SelectionFill vs shell', t['SelectionFill'], shell),
                        ('Editor panel vs shell', t['ContentBackground'], shell),
                        ('Terminal panel vs shell', t['TerminalBackground'], shell),

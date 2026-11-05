@@ -22,4 +22,20 @@ enum Motion {
     static func hover(isHovering: Bool) -> Animation {
         .easeOut(duration: isHovering ? Timing.hoverIn : Timing.hoverOut)
     }
+
+    /// A popup card appearing (spec §8): scale 0.98 → 1 and fade over 160 ms (easeOut); with Reduce Motion a fade
+    /// over 120 ms and no scale (`popupStartScale`).
+    static func popupAppear(reduceMotion: Bool) -> Animation {
+        .easeOut(duration: reduceMotion ? Timing.crossFade : Timing.popupAppear)
+    }
+
+    /// The card's scale before it appears: `Layout.popupAppearScale`, or 1 (no scale) with Reduce Motion.
+    static func popupStartScale(reduceMotion: Bool) -> CGFloat {
+        reduceMotion ? 1 : Layout.popupAppearScale
+    }
+
+    /// A popup card fading away (spec §8): 120 ms easeIn, the same with Reduce Motion (a fade only).
+    static var popupDismiss: Animation {
+        .easeIn(duration: Timing.popupDismiss)
+    }
 }

@@ -1,66 +1,40 @@
 import SwiftUI
 
-/// The Floating Glass segmented control (spec §9): a `HoverFill` track with a `Separator` edge (radius
-/// `Layout.Radius.group`) and one item per option (11.5, `SecondaryLabel`); the selected item is a raised chip
-/// (`ChipFill`, `ChipHighlight`, chip shadow; radius `Layout.Radius.segment`) with 600 `Label` text. Each item is a
-/// button with the selected trait; the group reads as `label`.
+/// The Floating Glass segmented control (spec §9; Fable's piece D review): a `TabStripBackground` track with a
+/// `Separator` edge (radius `Layout.Radius.group`) and one item per option (11.5, `SecondaryLabel`); the selected item
+/// is a raised chip (`ChipFill`, `ChipHighlight`, chip shadow; radius `Layout.Radius.segment`) with 600 `Label` text.
+///
+/// One keyboard stop, like `NSSegmentedControl` (piece E4): with the keyboard focus it shows the 2 pt accent ring
+/// (`SettingsFocusRing`) and the arrow keys move the selection (`SettingsControlKeys`). A click picks an item.
+/// VoiceOver sees a native segmented picker named `label`: a radio group whose selected option is its value.
 struct SettingsSegmentedControl<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [Value]
     let title: (Value) -> Text
     let label: Text
-    @Environment(\.palette) private var palette
+    @FocusState private var isFocused: Bool
 
     var body: some View {
-        let track = RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
-        HStack(spacing: 0) {
-            ForEach(options, id: \.self) { option in
-                item(option)
-            }
-        }
-        .padding(Layout.segmentedTrackInset)
-        .frame(height: Layout.segmentedTrackHeight)
-        .background(palette.asset(SettingsControlStyle.segmentedTrack), in: track)
-        .overlay {
-            track.strokeBorder(palette.asset(SettingsControlStyle.segmentedTrackEdge), lineWidth: Layout.hairlineWidth)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(label)
-    }
-
-    private func item(_ option: Value) -> some View {
-        let isSelected = option == selection
-        let chip = RoundedRectangle(cornerRadius: Layout.Radius.segment, style: .continuous)
-        return Button {
-            selection = option
-        } label: {
-            title(option)
-                .font(Typography.segmentedItem(selected: isSelected))
-                .foregroundStyle(palette.asset(SettingsControlStyle.segmentedItem(isSelected: isSelected)))
-                .lineLimit(1)
-                .padding(.horizontal, Layout.segmentedItemPadding)
-                .frame(maxHeight: .infinity)
-                .background {
-                    if isSelected {
-                        chip
-                            .fill(palette.chipFill)
-                            .overlay { chipEdge(chip) }
-                            .shadow(
-                                color: palette.chipShadow,
-                                radius: Elevation.chip.layerRadius,
-                                y: Elevation.chip.offsetY
-                            )
-                    }
+        SettingsSegmentedTrack(selection: $selection, options: options, title: title, isFocused: isFocused)
+            .focusable()
+            .focused($isFocused)
+            .focusEffectDisabled()
+            .onKeyPress(keys: SettingsControlKeys.segmentedKeys) { press in
+                guard let step = SettingsControlKeys.step(for: press.key) else {
+                    return .ignored
                 }
-                .contentShape(chip)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-    }
-
-    @ViewBuilder private func chipEdge(_ chip: RoundedRectangle) -> some View {
-        if let edge = ChipState.selected.edge(theme: palette.theme) {
-            chip.strokeBorder(palette.asset(edge), lineWidth: Layout.chipEdgeWidth)
-        }
+                selection = SettingsControlKeys.option(from: selection, in: options, step: step)
+                return .handled
+            }
+            .accessibilityRepresentation {
+                Picker(selection: $selection) {
+                    ForEach(options, id: \.self) { option in
+                        title(option).tag(option)
+                    }
+                } label: {
+                    label
+                }
+                .pickerStyle(.segmented)
+            }
     }
 }

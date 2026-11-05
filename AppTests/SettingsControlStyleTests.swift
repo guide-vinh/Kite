@@ -12,7 +12,7 @@ struct SettingsControlStyleTests {
     }
 
     @Test func segmentedControlIsATrackWithAChip() {
-        #expect(SettingsControlStyle.segmentedTrack == .hoverFill)
+        #expect(SettingsControlStyle.segmentedTrack == .tabStripBackground)
         #expect(SettingsControlStyle.segmentedTrackEdge == .separator)
         #expect(SettingsControlStyle.segmentedItem(isSelected: true) == .label)
         #expect(SettingsControlStyle.segmentedItem(isSelected: false) == .secondaryLabel)
@@ -44,7 +44,7 @@ struct SettingsControlStyleTests {
         let secondary = try UIContrastBackdrops.asset(.secondaryLabel, scope)
         let label = try UIContrastBackdrops.asset(.label, scope)
         let track = try WCAGContrast.ratio(
-            foreground: secondary, layers: [card, UIContrastBackdrops.asset(.hoverFill, scope)]
+            foreground: secondary, layers: [card, UIContrastBackdrops.asset(.tabStripBackground, scope)]
         )
         #expect(track >= threshold, "\(scope) Secondary on the track: \(track)")
         #expect(WCAGContrast.ratio(foreground: label, layers: [card]) >= threshold, "\(scope) Label on the box")

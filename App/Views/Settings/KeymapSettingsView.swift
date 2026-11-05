@@ -2,9 +2,15 @@ import SwiftUI
 
 /// Settings > Keymap (Floating Glass spec §2 groups): the preset picker (JetBrains (macOS) or Kite classic) with its
 /// note, then the shortcuts group: the search field over a read-only table of every action with its shortcut in that
-/// preset. Choosing a preset takes effect at once in every window.
+/// preset. Choosing a preset takes effect at once in every window. Names follow the environment's `\.locale`.
 struct KeymapSettingsView: View {
     @Bindable var viewModel: KeymapSettingsViewModel
+    @Environment(\.locale) private var locale
+
+    /// The string tables of the environment's language (action names, glyphs, preset names).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
 
     var body: some View {
         SettingsPane {
@@ -14,7 +20,7 @@ struct KeymapSettingsView: View {
             SettingsGroup(title: Text("settings.keymap.shortcuts", tableName: "Settings")) {
                 searchField
                 SettingsRowDivider()
-                KeymapTableView(rows: viewModel.rows)
+                KeymapTableView(rows: viewModel.rows(bundle: bundle, locale: locale))
             }
         }
     }
@@ -24,7 +30,7 @@ struct KeymapSettingsView: View {
         return SettingsRow(title: title, hint: Text("settings.keymap.preset.note", tableName: "Settings")) {
             Picker(selection: $viewModel.preset) {
                 ForEach(KeymapPreset.allCases) { preset in
-                    Text(verbatim: preset.displayName()).tag(preset)
+                    Text(verbatim: preset.displayName(bundle: bundle, locale: locale)).tag(preset)
                 }
             } label: {
                 title

@@ -8,8 +8,9 @@ extension Layout {
 
     /// The Settings window's fixed width.
     static let settingsWindowWidth: CGFloat = 680
-    /// The Settings window's fixed height.
-    static let settingsWindowHeight: CGFloat = 520
+    /// The Settings window's fixed height (Fable's piece D review: 560, up from the spec's 520; the Terminal and
+    /// Keymap panes may still scroll).
+    static let settingsWindowHeight: CGFloat = 560
 
     // MARK: Tab chips (in the 52 pt title area, on the shell)
 
@@ -75,6 +76,13 @@ extension Layout {
     static let segmentedTrackInset: CGFloat = 2
     /// Horizontal padding inside one item.
     static let segmentedItemPadding: CGFloat = 12
+
+    // MARK: Keyboard focus (switch and segmented control)
+
+    /// Width of the keyboard focus ring around a switch or a segmented control (spec §9: 2 pt `AccentColor`).
+    static let settingsFocusRingWidth: CGFloat = 2
+    /// Gap between the control's edge and its focus ring (the ring sits outside the shape).
+    static let settingsFocusRingGap: CGFloat = 1
 
     // MARK: Switch
 

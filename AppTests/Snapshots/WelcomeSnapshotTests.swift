@@ -13,7 +13,16 @@ struct WelcomeSnapshotTests {
         let theme: ThemeID
         let suffix: String
         var reducesTransparency = false
+        var showsDropRing = false
+        var isInactive = false
     }
+
+    /// Piece E4 extras (English only): the drop ring while a folder is dragged over the window, and the window when it
+    /// is not key (`controlActiveState` `.inactive`).
+    private static let extraVariants = [
+        Variant(theme: .kiteSky, suffix: "-drop-ring", showsDropRing: true),
+        Variant(theme: .kiteSky, suffix: "-inactive", isInactive: true),
+    ]
 
     private static let variants = [
         Variant(theme: .kiteSky, suffix: ""),
@@ -44,6 +53,19 @@ struct WelcomeSnapshotTests {
         }
     }
 
+    @Test(.enabled(if: SnapshotRenderer.isEnabled))
+    func welcomeDropRingAndInactive() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        for variant in Self.extraVariants {
+            for (name, appearance) in SnapshotRenderer.appearances {
+                let window = await window(variant, appearance: appearance, language: "en")
+                let file = "fgE-welcome-\(variant.theme.rawValue)\(variant.suffix)-en"
+                try await SnapshotRenderer.render(window, name: file, appearance: name, in: directory)
+                window.close()
+            }
+        }
+    }
+
     private func window(_ variant: Variant, appearance: NSAppearance.Name, language: String) async -> NSWindow {
         let fixture = WorkspaceFixture()
         fixture.store.set(recents, for: AppSettings.recentProjects)
@@ -59,13 +81,14 @@ struct WelcomeSnapshotTests {
         )
         await picker.refreshAvailability()
         let settings = AppearanceSettingsViewModel(store: fixture.store, appearanceApplier: FakeAppearanceApplier())
-        let view = WelcomeView(viewModel: picker)
+        let view = WelcomeView(viewModel: picker, showsDropRing: variant.showsDropRing)
             .ignoresSafeArea()
             .frame(width: Self.contentSize.width, height: Self.contentSize.height)
             .windowChrome(.welcome, title: picker.windowTitle)
             .environment(\.reducesTransparency, variant.reducesTransparency)
             .appTheme(settings)
             .environment(\.locale, Locale(identifier: language))
+            .environment(\.controlActiveState, variant.isInactive ? .inactive : .key)
         return SnapshotRenderer.window(with: view, appearance: appearance, size: Self.contentSize)
     }
 }

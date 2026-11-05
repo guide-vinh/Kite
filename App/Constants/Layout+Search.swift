@@ -1,31 +1,41 @@
 import CoreGraphics
 
-/// Sizes of Quick Open (the overlay card) and Find in Files (the popup's results).
+/// Sizes of the level-3 popup cards (Floating Glass spec §2 "Popups", handoff item 9): Search Everywhere, Quick Open,
+/// Recent Files and Go to Line share the card (`QuickOpenCard`); Find in Files uses its chrome at its own size.
 extension Layout {
-    // MARK: Quick Open
+    // MARK: Popup card (Quick Open, Recent Files, Go to Line, Search Everywhere)
 
-    /// Width of the Quick Open card (Xcode's Open Quickly is about this wide).
-    static let quickOpenWidth: CGFloat = 560
-    /// Gap between the window's top edge and the card: just under the title-bar row.
-    static let quickOpenTopInset: CGFloat = 56
-    /// Height of the card's query field row.
-    static let quickOpenFieldHeight: CGFloat = 44
-    /// Point size of the query field's text.
-    static let quickOpenFieldFontSize: CGFloat = 18
-    /// Height of one result row (name and folder on one line).
-    static let quickOpenRowHeight: CGFloat = 30
+    /// Width of the card (spec: 640).
+    static let quickOpenWidth: CGFloat = 640
+    /// The card's top edge below the window's top edge (spec: 120).
+    static let popupTopFromWindowTop: CGFloat = 120
+    /// Gap between the title-bar row and the card: the overlay starts under the row, so the card's top sits
+    /// `popupTopFromWindowTop` below the window's top edge.
+    static let quickOpenTopInset: CGFloat = popupTopFromWindowTop - titlebarRowHeight
+    /// Height of the card's query field row (spec: 50).
+    static let quickOpenFieldHeight: CGFloat = 50
+    /// Point size of the query field's text and of its magnifying glass (spec: 17).
+    static let quickOpenFieldFontSize: CGFloat = 17
+    /// Height of one result row (name and folder on one line; spec: 36).
+    static let quickOpenRowHeight: CGFloat = 36
     /// Rows visible before the result list scrolls.
     static let quickOpenVisibleRows: CGFloat = 10
     /// Height of the "Indexing…" / "No matches" line under the field.
     static let quickOpenMessageHeight: CGFloat = 40
-    /// Corner radius of the card.
-    static let quickOpenCornerRadius: CGFloat = 12
-    /// Shadow radius of the card.
-    static let quickOpenShadowRadius: CGFloat = 18
-    /// Shadow opacity of the card.
-    static let quickOpenShadowOpacity: Double = 0.25
-    /// Opacity of the dimming layer behind the card (click on it dismisses).
-    static let quickOpenScrimOpacity: Double = 0.08
+    /// Side inset of a result row's rounded plate inside the card.
+    static let popupRowInset: CGFloat = 8
+    /// Side padding of a result row's content (the plate's inset plus the same again inside it).
+    static let popupRowContentInset: CGFloat = 16
+    /// The icon plate of a result row (spec: 24, radius `Layout.Radius.row`).
+    static let popupIconPlateSize: CGFloat = 24
+    /// Opacity of the white icon plate on the selected row (spec §9: white @ 0.20).
+    static let popupSelectedPlateOpacity: Double = 0.20
+    /// Height of the key cap footer (spec: 34).
+    static let popupFooterHeight: CGFloat = 34
+    /// Space between two hints of the footer.
+    static let popupFooterHintGap: CGFloat = 16
+    /// The card's scale when it starts to appear (spec §8: 0.98 → 1; no scale with Reduce Motion).
+    static let popupAppearScale: CGFloat = 0.98
 
     // MARK: Search Everywhere (the Quick Open card with tabs)
 

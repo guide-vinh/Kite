@@ -24,6 +24,17 @@ struct FindPopupFieldStyle: ViewModifier {
 }
 
 extension View {
+    /// Find's query field: in the popup the plain 17 pt field of the card's query row (`PopupFieldRow`, spec §2), else
+    /// the system rounded border (the sidebar).
+    @ViewBuilder
+    func findQueryFieldStyle(inPopup: Bool) -> some View {
+        if inPopup {
+            textFieldStyle(.plain).font(Typography.popupField)
+        } else {
+            textFieldStyle(.roundedBorder)
+        }
+    }
+
     /// The popup's card-token field look (`FindPopupFieldStyle`) when `inPopup`, else the system rounded border (the
     /// sidebar, unchanged).
     @ViewBuilder

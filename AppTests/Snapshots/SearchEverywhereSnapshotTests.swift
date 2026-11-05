@@ -37,7 +37,21 @@ struct SearchEverywhereSnapshotTests {
         let context = AppEnvironment(
             processEnvironment: [LaunchEnvironment.underTestKey: LaunchEnvironment.enabledValue]
         ).searchEverywhere
-        let palette = Palette(theme: .kiteSky)
+        for theme in [ThemeID.kiteSky, .highContrast] {
+            try await render(name, theme: theme, context: context, in: directory, prepare: prepare)
+        }
+    }
+
+    /// Kite Sky renders as `<name>-<light|dark>`; another theme (piece E3: High Contrast) as `<name>-<theme>-…`.
+    private func render(
+        _ name: String,
+        theme: ThemeID,
+        context: SearchEverywhereContext,
+        in directory: URL,
+        prepare: (WorkspaceViewModel) async throws -> Void
+    ) async throws {
+        let palette = Palette(theme: theme)
+        let file = theme == .kiteSky ? name : "\(name)-\(theme.rawValue)"
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let project = try SearchSnapshotProject()
             defer { project.remove() }
@@ -49,7 +63,7 @@ struct SearchEverywhereSnapshotTests {
             #expect(await Poll.until { workspace.fileIndex.isReady })
             try await prepare(workspace)
             try await Task.sleep(for: SnapshotRenderer.settleTime)
-            try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
+            try await SnapshotRenderer.render(window, name: file, appearance: appearanceName, in: directory)
             workspace.close()
             window.close()
         }

@@ -13,23 +13,23 @@ struct GeneralSettingsView: View {
             ) {
                 SettingsSwitchRow(
                     isOn: $viewModel.showHiddenFiles,
-                    title: Text("settings.general.showHidden", tableName: "Settings")
+                    title: Text("settings.general.showHidden", tableName: "Settings"),
+                    control: .showHiddenFiles
                 )
-                .settingsControl(.showHiddenFiles)
                 SettingsRowDivider()
                 SettingsSwitchRow(
                     isOn: $viewModel.respectGitignore,
-                    title: Text("settings.general.respectGitignore", tableName: "Settings")
+                    title: Text("settings.general.respectGitignore", tableName: "Settings"),
+                    control: .respectGitignore
                 )
-                .settingsControl(.respectGitignore)
             }
             SettingsGroup(title: Text("settings.general.editor", tableName: "Settings")) {
                 SettingsSwitchRow(
                     isOn: $viewModel.usesPreviewTab,
                     title: Text("settings.general.usesPreviewTab", tableName: "Settings"),
-                    hint: Text("settings.general.usesPreviewTab.note", tableName: "Settings")
+                    hint: Text("settings.general.usesPreviewTab.note", tableName: "Settings"),
+                    control: .usesPreviewTab
                 )
-                .settingsControl(.usesPreviewTab)
             }
         }
         .onAppear {

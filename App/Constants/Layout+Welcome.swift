@@ -16,12 +16,13 @@ extension Layout {
     static let welcomeBrandColumnWidth: CGFloat = 424
     /// Side padding of the brand column's contents (the Open Folder… button spans the rest).
     static let welcomeBrandSidePadding: CGFloat = 40
-    /// Space between the traffic-light row and the app icon (the icon's top sits 80 pt below the window's top edge).
-    static let welcomeIconTopPadding: CGFloat = 40
+    /// Space between the traffic-light row and the app icon (Fable's piece D review: 70, so the brand stack sits
+    /// lower and the column's rhythm matches the recents card).
+    static let welcomeIconTopPadding: CGFloat = 70
     /// The app icon (no shadow: it rests on the glow).
     static let welcomeIconSize: CGFloat = 104
     /// Space between the icon and the title.
-    static let welcomeIconTitleGap: CGFloat = 20
+    static let welcomeIconTitleGap: CGFloat = 18
     /// Space between the title and the tagline.
     static let welcomeTitleTaglineGap: CGFloat = 6
     /// Space between the tagline and the version line.
@@ -35,7 +36,7 @@ extension Layout {
     /// Space between the ⌘O key cap and the drop hint.
     static let welcomeHintGap: CGFloat = 6
     /// Space under the key cap hint (to the window's bottom edge).
-    static let welcomeBottomPadding: CGFloat = 22
+    static let welcomeBottomPadding: CGFloat = 24
 
     // MARK: Recents card
 

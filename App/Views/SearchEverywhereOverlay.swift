@@ -11,9 +11,10 @@ struct SearchEverywhereOverlay: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        QuickOpenCard(accessibilityLabel: accessibilityLabel, dismiss: viewModel.dismiss) {
+        QuickOpenCard(
+            accessibilityLabel: accessibilityLabel, footer: PopupFooterHint.listFooter, dismiss: viewModel.dismiss
+        ) {
             field
-            Divider()
             SearchEverywhereTabBar(selection: viewModel.tab, select: viewModel.select)
             let status = viewModel.statusText
             if let status {
@@ -40,11 +41,7 @@ struct SearchEverywhereOverlay: View {
     }
 
     private var field: some View {
-        HStack(spacing: Layout.spacingMedium) {
-            Image(systemName: SymbolName.search)
-                .font(Typography.body)
-                .foregroundStyle(palette.secondaryLabel)
-                .accessibilityHidden(true)
+        PopupFieldRow(symbol: SymbolName.search) {
             QuickOpenField(
                 viewModel: viewModel,
                 placeholder: String(localized: "searchEverywhere.placeholder", table: "Search"),
@@ -54,7 +51,5 @@ struct SearchEverywhereOverlay: View {
                 }
             )
         }
-        .padding(.horizontal, Layout.spacingXLarge)
-        .frame(height: Layout.quickOpenFieldHeight)
     }
 }

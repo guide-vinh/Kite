@@ -271,6 +271,24 @@
         }
       }
     },
+    "editor.empty.hint.searchEverywhere" : {
+      "comment" : "Editor empty state key cap hint: Shift pressed twice opens Search Everywhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search everywhere"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm mọi nơi"
+          }
+        }
+      }
+    },
     "editor.empty.message" : {
       "comment" : "Editor panel empty state sentence under the title.",
       "extractionState" : "manual",

@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "shortcut.key.escape" : {
+      "comment" : "Key cap text of the Escape key (popup field and footer hints).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esc"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esc"
+          }
+        }
+      }
+    },
     "error.dismiss" : {
       "comment" : "Accessibility label and tooltip of the error banner's close button.",
       "localizations" : {

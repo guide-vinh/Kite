@@ -24,10 +24,10 @@ struct FloatingGlassContrastTests {
         }
         // 5 glass surfaces (+ 2 material ones outside High Contrast) × 12 foregrounds (Label, Secondary, AccentText,
         // Accent, the code tint and the 7 bare status letters), minus AccentText on the 3 plates, plus 22 fixed pairs
-        // (piece D adds Secondary on the Settings segmented track).
+        // (piece D adds Secondary on the Settings segmented track; piece E4 the focus ring on the Settings group box).
         let surfaces = scope.theme == .highContrast ? 5 : 7
         #expect(FloatingGlassContrastPairs.bareLetters.count == 7)
-        #expect(measured == surfaces * 12 - 3 + 22)
+        #expect(measured == surfaces * 12 - 3 + 23)
     }
 
     /// `ShellBackground` is the flattened sidebar of `themes.py` (its fixed WINDOW colour + the material + the tint at

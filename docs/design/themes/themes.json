@@ -1591,9 +1591,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     4.5,
-    6.26
+    5.64
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    4.27
    ],
    [
     "separation",
@@ -3292,9 +3298,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     4.5,
-    5.84
+    6.98
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    5.62
    ],
    [
     "separation",
@@ -4998,9 +5010,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     4.5,
-    6.52
+    5.82
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    4.29
    ],
    [
     "separation",
@@ -6699,9 +6717,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     4.5,
-    5.39
+    6.62
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    4.77
    ],
    [
     "separation",
@@ -8405,9 +8429,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     4.5,
-    6.61
+    5.61
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    3.71
    ],
    [
     "separation",
@@ -10106,9 +10136,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     4.5,
-    6.21
+    7.54
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    5.98
    ],
    [
     "separation",
@@ -11812,9 +11848,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     4.5,
-    6.44
+    5.75
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    3.94
    ],
    [
     "separation",
@@ -13513,9 +13555,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     4.5,
-    6.3
+    7.68
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    6.68
    ],
    [
     "separation",
@@ -15219,9 +15267,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     4.5,
-    6.76
+    5.88
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    4.11
    ],
    [
     "separation",
@@ -16920,9 +16974,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     4.5,
-    6.25
+    7.45
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    6.11
    ],
    [
     "separation",
@@ -18476,9 +18536,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     7.0,
-    8.61
+    10.99
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    6.76
    ],
    [
     "separation",
@@ -20027,9 +20093,15 @@
    ],
    [
     "text",
-    "Secondary on segmented track (HoverFill over card)",
+    "Secondary on segmented track (TabStripBackground over card)",
     7.0,
-    7.83
+    13.46
+   ],
+   [
+    "nontext",
+    "Accent focus ring on Settings group box (CardBackground)",
+    3,
+    7.99
    ],
    [
     "separation",

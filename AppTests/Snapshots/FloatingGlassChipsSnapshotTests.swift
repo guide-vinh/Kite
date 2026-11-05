@@ -29,6 +29,8 @@ struct FloatingGlassChipsSnapshotTests {
         var showsPathBar = true
         /// Tool windows hidden before the render (piece E1: the sidebar hidden, the terminal hidden).
         var hidden: [ToolWindow] = []
+        /// Rendered as a window that is not key (piece E4: the inactive-window dimming).
+        var isInactive = false
     }
 
     private static let variants = [
@@ -38,6 +40,7 @@ struct FloatingGlassChipsSnapshotTests {
         Variant(suffix: "-no-path-bar", showsPathBar: false),
         Variant(suffix: "-sidebar-hidden", hidden: [.files]),
         Variant(suffix: "-terminal-hidden", hidden: [.terminal]),
+        Variant(suffix: "-inactive", isInactive: true),
     ]
 
     private static var status: GitRepositoryStatus {
@@ -92,6 +95,7 @@ struct FloatingGlassChipsSnapshotTests {
                 .environment(\.reducesTransparency, variant.reducesTransparency)
                 .environment(\.usesTransparency, variant.usesTransparency)
                 .environment(\.showsPathBar, variant.showsPathBar)
+                .environment(\.controlActiveState, variant.isInactive ? .inactive : .key)
                 .tint(palette.accent)
             let window = SnapshotRenderer.window(with: content, appearance: appearance, size: Self.windowSize)
             await project.expandPackages(in: workspace, nested: true)
