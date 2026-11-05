@@ -296,3 +296,9 @@ Deviations:
   replaces it.
 - **Rail column.** The rail is a shell column outside the sidebar | main split, so it stays visible when the sidebar
   is hidden (user decision "collapsed, always visible").
+- **Minimum window (§2).** It stays 640×420 instead of 1040×640 (Supervisor, 2026-11-05). The rail (52), the sidebar
+  (190) and the main column (300) fit, and the minimum-window tests pass. With the rail expanded, the minimum stays
+  800 wide, as step 28b set it.
+- **Shell material drawn twice (temporary).** `NavigationSplitView` paints its own sidebar surface, so `SidebarView`
+  draws the shell a second time, aligned to the window top. Our own split view removes this after step 25
+  (Supervisor, 2026-11-05; recorded in DECISIONS).
