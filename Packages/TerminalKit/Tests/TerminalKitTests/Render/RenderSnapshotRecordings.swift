@@ -34,6 +34,9 @@ enum RenderSnapshotRecordings {
                 engine.feed(bytes)
             case let .resize(_, size):
                 engine.resize(columns: Int(size.columns), rows: Int(size.rows))
+            case .input:
+                // Input went to the program, not to the screen.
+                break
             }
         }
         return engine.takeFrame()

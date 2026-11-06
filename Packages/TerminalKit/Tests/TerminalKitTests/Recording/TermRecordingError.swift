@@ -3,7 +3,7 @@
 enum TermRecordingError: Error, Equatable, Sendable {
     /// The first line does not start with `KITE-TERMREC`.
     case badMagic
-    /// The format version is not `1` (the text found is kept).
+    /// The format version is not `1` or `2` (the text found is kept).
     case unsupportedVersion(String)
     /// The header line `expected` (`program`, `version`, `size`, `recorded` or `events`) is missing or out of order.
     case missingHeaderLine(expected: String, line: Int)
@@ -17,8 +17,14 @@ enum TermRecordingError: Error, Equatable, Sendable {
     case emptyOutput(line: Int)
     /// An event time is smaller than the one before it.
     case decreasingTime(line: Int)
-    /// An event line starts with something other than `o` or `r`.
+    /// An input event has no bytes (same policy as output).
+    case emptyInput(line: Int)
+    /// An event line starts with something other than `o`, `r` or `i`.
     case unknownEventKind(line: Int)
+    /// An input (`i`) event in a version-1 file: only version 2 records input.
+    case inputInVersion1(line: Int)
+    /// A version-1 recording to encode contains an input event.
+    case inputEventInVersion1Recording
     /// An event line does not have exactly three fields, or its time is not a non-negative integer.
     case malformedEvent(line: Int)
     /// The text ends before the `end` line.

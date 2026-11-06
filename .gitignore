@@ -13,3 +13,6 @@ DerivedData/
 # Agent worktrees (parallel SLP Leads)
 .claude/worktrees/
 Packages/TerminalKit/Tests/TerminalKitTests/Fixtures/sessions/*.sequences.actual
+
+# Local terminal recordings (brief T16, DECISIONS Q8): stay on this machine, never committed
+/recordings/

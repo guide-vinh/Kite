@@ -1,0 +1,5 @@
+#!/bin/sh
+# Refuse commits that stage terminal recordings (brief T16 A1, DECISIONS Q8): nothing under recordings/, and only
+# version-1 .termrec fixtures in the fixture folder. Installed by `make hooks` (git config core.hooksPath).
+
+exec "$(git rev-parse --show-toplevel)/scripts/check-no-tracked-recordings.sh" --staged
