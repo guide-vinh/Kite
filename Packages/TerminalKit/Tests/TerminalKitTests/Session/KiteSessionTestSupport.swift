@@ -15,7 +15,8 @@ enum KiteSessionTestSupport {
     static func makeSession(
         _ configuration: TerminalConfiguration,
         options: KiteTerminalOptions = .default,
-        seams: KiteTerminalSeams = KiteTerminalSeams()
+        seams: KiteTerminalSeams = KiteTerminalSeams(),
+        pasteboard: NSPasteboard = .general
     ) -> KiteTerminalSession {
         KiteTerminalSession(
             configuration: configuration,
@@ -23,7 +24,8 @@ enum KiteSessionTestSupport {
             logger: TerminalTestSupport.logger,
             locale: Locale(identifier: "en_US"),
             foregroundInspector: LibprocForegroundProcessInspector(),
-            seams: seams
+            seams: seams,
+            pasteboard: pasteboard
         )
     }
 
