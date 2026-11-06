@@ -37,6 +37,9 @@ enum ScreenReplayRunner {
                 flush(&pending, chunking: chunking, to: &emulator, result: &result)
                 result.snapshots.append(snapshot(of: emulator))
                 emulator.resize(columns: Int(size.columns), rows: Int(size.rows))
+            case .input:
+                // Input went to the program, not to the screen; the emulator recomputes its replies.
+                break
             }
         }
         flush(&pending, chunking: chunking, to: &emulator, result: &result)

@@ -32,6 +32,10 @@ final class PseudoTerminal: Sendable {
     private let lifecycle: PTYSessionLifecycle
     private let request: PTYSpawnRequest
     private let logger: Logger
+    #if KITE_TERMINAL_RECORDER
+        /// The local recording of this session (recorder build only, brief T16); set once by `start`.
+        private let recorderSession = OSAllocatedUnfairLock<TerminalRecorderSession?>(initialState: nil)
+    #endif
 
     private init(lifecycle: PTYSessionLifecycle, parts: PseudoTerminalParts, request: PTYSpawnRequest, logger: Logger) {
         pid = lifecycle.pid
@@ -59,6 +63,11 @@ final class PseudoTerminal: Sendable {
         onExit: @escaping @Sendable (TerminalExitStatus) -> Void,
         launcher: @escaping Launcher = defaultLauncher
     ) async throws(TerminalError) -> PseudoTerminal {
+        #if KITE_TERMINAL_RECORDER
+            let recorder = TerminalRecorderSession.make(windowSize: windowSize, logger: logger)
+            let onOutput = recorder?.recording(output: onOutput) ?? onOutput
+            let onExit = recorder?.finishing(onExit: onExit) ?? onExit
+        #endif
         let result = await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 continuation.resume(returning: Result { () throws(PTYError) in
@@ -75,13 +84,26 @@ final class PseudoTerminal: Sendable {
                 child: parts.child, reader: parts.reader, writer: parts.writer, reaper: reaper, logger: logger,
                 onExit: onExit
             )
-            return PseudoTerminal(lifecycle: lifecycle, parts: parts, request: request, logger: logger)
+            #if KITE_TERMINAL_RECORDER
+                let terminal = PseudoTerminal(lifecycle: lifecycle, parts: parts, request: request, logger: logger)
+                terminal.recorderSession.withLock { $0 = recorder }
+                recorder?.attach(pid: terminal.pid)
+                return terminal
+            #else
+                return PseudoTerminal(lifecycle: lifecycle, parts: parts, request: request, logger: logger)
+            #endif
         case let .failure(error):
+            #if KITE_TERMINAL_RECORDER
+                recorder?.cancel()
+            #endif
             throw mapped(error, request: request, logger: logger)
         }
     }
 
     deinit {
+        #if KITE_TERMINAL_RECORDER
+            recorderSession.withLock { $0 }?.finish()
+        #endif
         lifecycle.abandon()
     }
 
@@ -94,6 +116,9 @@ final class PseudoTerminal: Sendable {
     /// (nothing of it is sent). After the session ended the input is dropped.
     func write(_ bytes: [UInt8]) throws(TerminalError) {
         try writer.send(bytes)
+        #if KITE_TERMINAL_RECORDER
+            recorderSession.withLock { $0 }?.record(input: bytes)
+        #endif
     }
 
     /// Sets the window size on the master (`TIOCSWINSZ`, TE-PTY-06); the kernel sends SIGWINCH to the foreground
@@ -106,10 +131,16 @@ final class PseudoTerminal: Sendable {
         } catch {
             throw Self.mapped(error, request: request, logger: logger)
         }
+        #if KITE_TERMINAL_RECORDER
+            recorderSession.withLock { $0 }?.record(resize: size)
+        #endif
     }
 
     /// Ends the session without blocking (ADR 0018); `onExit` follows once. A second call does nothing.
     func terminate() {
+        #if KITE_TERMINAL_RECORDER
+            recorderSession.withLock { $0 }?.finish()
+        #endif
         lifecycle.terminate()
     }
 

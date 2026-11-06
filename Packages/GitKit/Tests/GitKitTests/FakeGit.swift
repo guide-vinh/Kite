@@ -42,6 +42,43 @@ enum FakeGit {
         )
     }
 
+    static func branchService(_ runner: FakeProcessRunner) -> CLIGitBranchService {
+        CLIGitBranchService(
+            runner: runner, locator: FakeExecutableLocator(location: executable),
+            environment: environment, loggerFactory: loggerFactory
+        )
+    }
+
+    static func diffService(
+        _ runner: FakeProcessRunner,
+        maxOutputBytes: Int = GitKitLimits.diffMaxOutputBytes,
+        maxLines: Int = GitKitLimits.diffMaxLines
+    ) -> CLIGitDiffService {
+        CLIGitDiffService(
+            runner: runner, locator: FakeExecutableLocator(location: executable),
+            environment: environment, loggerFactory: loggerFactory, maxOutputBytes: maxOutputBytes, maxLines: maxLines
+        )
+    }
+
+    static func indexService(
+        _ runner: FakeProcessRunner,
+        cleanMaxPaths: Int = GitKitLimits.cleanMaxPathsPerBatch,
+        cleanMaxBytes: Int = GitKitLimits.cleanMaxArgumentBytesPerBatch
+    ) -> CLIGitIndexService {
+        CLIGitIndexService(
+            runner: runner, locator: FakeExecutableLocator(location: executable),
+            environment: environment, loggerFactory: loggerFactory,
+            cleanMaxPaths: cleanMaxPaths, cleanMaxBytes: cleanMaxBytes
+        )
+    }
+
+    static func commitService(_ runner: FakeProcessRunner) -> CLIGitCommitService {
+        CLIGitCommitService(
+            runner: runner, locator: FakeExecutableLocator(location: executable),
+            environment: environment, loggerFactory: loggerFactory
+        )
+    }
+
     static func checker(
         _ runner: FakeProcessRunner,
         locator: URL? = executable,

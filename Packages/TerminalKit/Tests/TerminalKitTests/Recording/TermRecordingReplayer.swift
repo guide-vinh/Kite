@@ -45,6 +45,9 @@ struct TermRecordingReplayer {
             case let .resize(_, size):
                 segments.append((reads, reads.flatMap(\.self), size))
                 reads = []
+            case .input:
+                // Input went to the program, not to the parser.
+                break
             }
         }
         segments.append((reads, reads.flatMap(\.self), nil))
