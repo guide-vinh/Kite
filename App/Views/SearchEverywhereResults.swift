@@ -31,10 +31,11 @@ struct SearchEverywhereResults: View {
                     }
                 }
                 .padding(.vertical, scale.length(Layout.popupRowInset))
+                .background(PopupScrollOriginSnap())
             }
             .frame(maxHeight: listMaxHeight)
             .fixedSize(horizontal: false, vertical: true)
-            .onChange(of: selectedID) { _, id in
+            .popupSelectionScroll(following: selectedID) { id in
                 if let id {
                     proxy.scrollTo(id)
                 }

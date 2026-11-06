@@ -21,6 +21,7 @@ struct QuickOpenCard<Content: View>: View {
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasAppeared = false
+    @State private var hasSettled = false
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Layout.Radius.popover, style: .continuous)
@@ -43,6 +44,8 @@ struct QuickOpenCard<Content: View>: View {
         .onAppear {
             withAnimation(Motion.popupAppear(reduceMotion: reduceMotion)) {
                 hasAppeared = true
+            } completion: {
+                hasSettled = true
             }
         }
     }
@@ -50,6 +53,7 @@ struct QuickOpenCard<Content: View>: View {
     private var card: some View {
         VStack(spacing: 0) {
             content
+                .environment(\.popupHasSettled, hasSettled)
             if !footer.isEmpty {
                 PopupFooterView(hints: footer)
             }

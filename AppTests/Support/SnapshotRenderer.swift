@@ -66,9 +66,12 @@ enum SnapshotRenderer {
         terminalViews: [NSView] = []
     ) async throws -> NSBitmapImageRep? {
         try await Task.sleep(for: settleTime)
+        let frameView = window.contentView?.superview ?? window.contentView
+        if let frameView {
+            #expect(await Poll.until { PopupSettledProbe.isSettled(under: frameView) })
+        }
         window.layoutIfNeeded()
         window.displayIfNeeded()
-        let frameView = window.contentView?.superview ?? window.contentView
         guard let frameView, let bitmap = frameView.bitmapImageRepForCachingDisplay(in: frameView.bounds) else {
             Issue.record("No view to render")
             return nil

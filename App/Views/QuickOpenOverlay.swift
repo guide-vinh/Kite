@@ -61,10 +61,11 @@ struct QuickOpenOverlay: View {
                     }
                 }
                 .padding(.vertical, scale.length(Layout.popupRowInset))
+                .background(PopupScrollOriginSnap())
             }
             .frame(maxHeight: listMaxHeight)
             .fixedSize(horizontal: false, vertical: true)
-            .onChange(of: viewModel.selectedIndex) { _, index in
+            .popupSelectionScroll(following: viewModel.selectedIndex) { index in
                 if viewModel.rows.indices.contains(index) {
                     proxy.scrollTo(viewModel.rows[index].id)
                 }
