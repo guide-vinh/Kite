@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reads `.termrec` version 1 text strictly: every deviation from the format is a typed `TermRecordingError`.
+/// Reads `.termrec` version 1 and 2 text strictly: every deviation from the format is a typed `TermRecordingError`.
 ///
 /// One final line break after `end` is part of the format; anything else after `end` (also an empty line) is
 /// trailing content.
@@ -10,6 +10,7 @@ struct TermRecordingDecoder {
 
     private let lines: [String]
     private var index = 0
+    private var formatVersion = TermRecording.version1
 
     static func decode(_ text: String) throws -> TermRecording {
         var decoder = TermRecordingDecoder(text: text)
@@ -52,7 +53,8 @@ struct TermRecordingDecoder {
             version: version,
             size: size,
             recordedDate: recordedDate,
-            events: events
+            events: events,
+            formatVersion: formatVersion
         )
     }
 
@@ -62,9 +64,10 @@ struct TermRecordingDecoder {
             throw TermRecordingError.badMagic
         }
         let versionText = fields.dropFirst().joined(separator: " ")
-        guard versionText == String(TermRecording.formatVersion) else {
+        guard let version = TermRecording.supportedVersions.first(where: { String($0) == versionText }) else {
             throw TermRecordingError.unsupportedVersion(versionText)
         }
+        formatVersion = version
         index = 1
     }
 
@@ -82,7 +85,7 @@ struct TermRecordingDecoder {
         var events: [TermRecordingEvent] = []
         var previousTime = 0
         while index < lines.count, lines[index] != "end" {
-            let event = try Self.decodeEvent(lines[index], line: lineNumber)
+            let event = try Self.decodeEvent(lines[index], line: lineNumber, formatVersion: formatVersion)
             guard event.milliseconds >= previousTime else {
                 throw TermRecordingError.decreasingTime(line: lineNumber)
             }
@@ -99,10 +102,13 @@ struct TermRecordingDecoder {
         return events
     }
 
-    private static func decodeEvent(_ text: String, line: Int) throws -> TermRecordingEvent {
+    private static func decodeEvent(_ text: String, line: Int, formatVersion: Int) throws -> TermRecordingEvent {
         let fields = text.split(separator: " ", omittingEmptySubsequences: false)
-        guard let kind = fields.first, kind == "o" || kind == "r" else {
+        guard let kind = fields.first, kind == "o" || kind == "r" || kind == "i" else {
             throw TermRecordingError.unknownEventKind(line: line)
+        }
+        guard kind != "i" || formatVersion >= TermRecording.version2 else {
+            throw TermRecordingError.inputInVersion1(line: line)
         }
         guard fields.count == 3, let milliseconds = Int(fields[1]), milliseconds >= 0 else {
             throw TermRecordingError.malformedEvent(line: line)
@@ -115,12 +121,14 @@ struct TermRecordingDecoder {
             return .resize(milliseconds: milliseconds, size: size)
         }
         guard !payload.isEmpty else {
-            throw TermRecordingError.emptyOutput(line: line)
+            throw kind == "i" ? TermRecordingError.emptyInput(line: line) : TermRecordingError.emptyOutput(line: line)
         }
         guard let data = Data(base64Encoded: String(payload)), !data.isEmpty else {
             throw TermRecordingError.badBase64(line: line)
         }
-        return .output(milliseconds: milliseconds, bytes: Array(data))
+        return kind == "i"
+            ? .input(milliseconds: milliseconds, bytes: Array(data))
+            : .output(milliseconds: milliseconds, bytes: Array(data))
     }
 
     /// `YYYY-MM-DD`: ten characters, ASCII digits except the two dashes.

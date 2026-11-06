@@ -16,6 +16,8 @@ PACKAGES       := CoreKit ProcessKit GitKit FileSystemKit TerminalKit EditorKit
 APP_PRODUCT    := $(DERIVED_DATA)/Build/Products/$(CONFIGURATION)/Kite.app
 LOG_DIR        := $(BUILD_DIR)/logs
 CHECK_WARNINGS := scripts/check-warnings.sh
+# The terminal recorder must be absent from the normal app and present in `build-termrec` (brief T16 A5).
+CHECK_RECORDER_SYMBOLS := scripts/check-recorder-symbols.sh
 ALLOWED_WARNINGS := scripts/allowed-warnings.txt
 # Runs a command, tees its output to a log and exits with the command's status (make 3.81 ignores
 # .SHELLFLAGS, so a plain `cmd | tee log` recipe would always succeed).
@@ -32,7 +34,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory run lint audit clean
+.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory run build-termrec run-termrec test-termrec lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -65,6 +67,7 @@ verify-pins:
 build: verify-pins
 	$(RUN_LOGGED) $(LOG_DIR)/build.log -- $(XCODEBUILD) build
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
+	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
 test: verify-pins
 	@for pkg in $(PACKAGES); do \
@@ -199,9 +202,61 @@ perf-memory: build-bench
 run: build
 	open $(APP_PRODUCT)
 
+# Local terminal recordings (brief T16, DECISIONS Q8): recordings stay on this machine, in the ignored recordings/
+# folder, and are never committed (scripts/check-no-tracked-recordings.sh, run by `make lint` and the pre-commit hook).
+# The recorder exists only in builds with -DKITE_TERMINAL_RECORDER; `make build` proves it is absent from the normal
+# app (scripts/check-recorder-symbols.sh), `build-termrec` proves the same check finds it in the recorder build.
+RECORDER_FLAG         := -DKITE_TERMINAL_RECORDER
+TERMREC_ID_SUFFIX     := .termrec
+TERMREC_DISPLAY_NAME  := Kite TermRec
+TERMREC_DERIVED_DATA  := $(BUILD_DIR)/DerivedData-termrec
+TERMREC_PRODUCT       := $(TERMREC_DERIVED_DATA)/Build/Products/$(CONFIGURATION)/Kite.app
+TERMREC_RAW_DIR       := recordings/claude/raw
+TERMREC_DIR_VARIABLE  := KITE_TERMREC_DIR
+# The flag pair of every recorder test target (round B's local targets use the same pair, so switching between them
+# does not rebuild the package again).
+TERMREC_TEST_FLAGS    := -Xswiftc $(RECORDER_FLAG) -Xswiftc -DKITE_LOCAL_RECORDINGS
+
+# The recorder build: Debug, own derived data, bundle id + TERMREC_ID_SUFFIX (its own preferences domain and saved
+# state), display name TERMREC_DISPLAY_NAME (the executable and Kite.app keep their names). Same zero-warning gate as
+# `make build`, then the symbol check in `present` mode.
+build-termrec: verify-pins
+	@app_id="$$(sed -n 's/^ *PRODUCT_BUNDLE_IDENTIFIER: *//p' project.yml | head -n 1)"; \
+	test -n "$$app_id" || { echo "build-termrec: no PRODUCT_BUNDLE_IDENTIFIER in project.yml"; exit 1; }; \
+	$(RUN_LOGGED) $(LOG_DIR)/build-termrec.log -- \
+		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) \
+		-destination 'platform=macOS' -derivedDataPath $(TERMREC_DERIVED_DATA) \
+		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
+		-disableAutomaticPackageResolution -skipPackagePluginValidation \
+		build PRODUCT_BUNDLE_IDENTIFIER="$$app_id$(TERMREC_ID_SUFFIX)" \
+		KITE_DISPLAY_NAME="$(TERMREC_DISPLAY_NAME)" OTHER_SWIFT_FLAGS='$$(inherited) $(RECORDER_FLAG)'
+	$(CHECK_WARNINGS) $(LOG_DIR)/build-termrec.log $(ALLOWED_WARNINGS)
+	$(CHECK_RECORDER_SYMBOLS) $(TERMREC_PRODUCT) present
+
+# Launches the recorder build (by its path, never by name) with KITE_TERMREC_DIR set to the ignored raw folder.
+# Every Kite-engine terminal tab of that app is recorded. Agents never run this target; the user does.
+run-termrec: build-termrec
+	@git check-ignore -q $(TERMREC_RAW_DIR) \
+		|| { echo "run-termrec: $(TERMREC_RAW_DIR) is not ignored by git; refusing to record"; exit 1; }
+	@mkdir -p -m 0700 $(TERMREC_RAW_DIR)
+	@raw_dir="$$(cd $(TERMREC_RAW_DIR) && pwd -P)"; \
+	echo "run-termrec: recordings go to $$raw_dir; every Kite-engine terminal tab is recorded"; \
+	open -n --env $(TERMREC_DIR_VARIABLE)="$$raw_dir" $(TERMREC_PRODUCT)
+
+# Opt-in recorder tests (not part of `make test`): the TerminalKit tests compiled with the recorder flags, filtered to
+# the recorder (and, in round B, the local recordings) suites. Uses the package's normal .build, so switching between
+# this target and `make test` forces a rebuild of the package (a separate scratch path would clone SwiftTerm again).
+test-termrec: verify-pins
+	$(RUN_LOGGED) $(LOG_DIR)/test-termrec.log -- \
+		swift test --package-path Packages/TerminalKit --only-use-versions-from-resolved-file \
+		$(TERMREC_TEST_FLAGS) --filter 'TerminalRecorder|LocalClaude'
+	$(CHECK_WARNINGS) $(LOG_DIR)/test-termrec.log $(ALLOWED_WARNINGS)
+
 lint:
 	swiftformat --lint .
 	scripts/check-terminal-core-imports.sh
+	scripts/check-recorder-sources.sh
+	scripts/check-no-tracked-recordings.sh
 	python3 -I scripts/generate-unicode-width.py --check
 
 # Dev-time only (the app itself makes no network calls). OSV does not index SwiftTerm by commit,
