@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The footer of a popup card (Floating Glass spec §2 "Popups"): 34 pt on `CardBackground` under a hairline, the key
-/// cap hints in one row ("↑↓ Navigate   ↩ Open   esc Close"), each a `KeyCapView` and an 11.5 pt secondary label.
+/// cap hints in one row ("↑↓ Navigate   ↩ Open"; esc is the field row's cap), each a `KeyCapView` and an 11.5 pt
+/// secondary label.
 /// Decorative for VoiceOver: the field's keys are announced with the field.
 struct PopupFooterView: View {
     let hints: [PopupFooterHint]

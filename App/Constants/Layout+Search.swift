@@ -36,6 +36,10 @@ extension Layout {
     static let popupFooterHintGap: ScalableLength = 16
     /// The card's scale when it starts to appear (spec §8: 0.98 → 1; no scale with Reduce Motion).
     static let popupAppearScale: CGFloat = 0.98
+    /// Space kept between the card and the window's left and right edges: the card narrows when the window is
+    /// narrower than the card plus this on each side (`PopupGeometry.cardWidth`); below the card,
+    /// `findPopupVerticalWindowMargin` is kept.
+    static let popupHorizontalWindowMargin: CGFloat = 16
 
     // MARK: Search Everywhere (the Quick Open card with tabs)
 

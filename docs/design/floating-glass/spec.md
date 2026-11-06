@@ -303,6 +303,7 @@ Deviations:
 - **Find in Files popup (§2 "Popups").** It keeps step 25's size (`FindPopupGeometry`, centred) and its read-only
   preview pane under the results, on the level-3 card. The option toggles keep their SF Symbols instead of the text
   buttons "Aa" / ".*" / "W"; their "on" state is the spec's `AccentSoft` plate with an `AccentText` glyph.
-- **Popup footers (§2 "Popups").** The key caps list only keys the popups have: ↑↓ Navigate, ↩ Open, esc Close, and in
-  Find in Files ⌘↩ Open and keep. The mock's "⌘↩ Open to the side", "⇧⇧ Everywhere", "Replace in file" and "Replace
+- **Popup footers (§2 "Popups").** The key caps list only keys the popups have: ↑↓ Navigate, ↩ Open, and in
+  Find in Files ⌘↩ Open and keep. esc is the field row's own cap (mock 08) and not a footer hint (step 31 fix round 1:
+  it was shown twice). The mock's "⌘↩ Open to the side", "⇧⇧ Everywhere", "Replace in file" and "Replace
   all" have no action in Kite and are not shown. Go to Line has no footer.

@@ -9,10 +9,17 @@ protocol QuickOpenFieldModel: AnyObject {
     func dismiss()
     /// Tab (`+1`) / ⇧Tab (`-1`); `false` when the card has no tabs (the key then moves the focus as usual).
     func switchTab(by delta: Int) -> Bool
+    /// ⌘⌫ (`deleteToBeginningOfLine:`): `true` when the card used the key on its selected row; `false` (the default)
+    /// keeps its text meaning, delete to the start of the line.
+    func deleteToBeginningOfLine() -> Bool
 }
 
 extension QuickOpenFieldModel {
     func switchTab(by _: Int) -> Bool {
+        false
+    }
+
+    func deleteToBeginningOfLine() -> Bool {
         false
     }
 }

@@ -17,13 +17,27 @@ struct EditorEmptyStateView: View {
         ]
     }
 
+    /// The tallest form that fits the panel: a short panel (the minimum window keeps the terminal's height) drops the
+    /// hints, then the sentence, and under an error banner the plate too, so nothing is ever cut.
     var body: some View {
+        ViewThatFits(in: .vertical) {
+            state(hints: Self.hints, showsMessage: true)
+            state(showsMessage: true)
+            state(showsMessage: false)
+            state(showsMessage: false, showsPlate: false)
+        }
+    }
+
+    private func state(
+        hints: [EmptyStateHint] = [], showsMessage: Bool, showsPlate: Bool = true
+    ) -> some View {
         EmptyStateView(
             style: .pane,
             systemImage: SymbolName.editorEmpty,
             title: Text("editor.empty.title", tableName: "Editor"),
-            message: Text("editor.empty.message", tableName: "Editor"),
-            hints: Self.hints
+            message: showsMessage ? Text("editor.empty.message", tableName: "Editor") : nil,
+            hints: hints,
+            showsPlate: showsPlate
         )
     }
 }

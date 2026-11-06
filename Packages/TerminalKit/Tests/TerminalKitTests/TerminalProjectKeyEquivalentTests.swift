@@ -50,4 +50,29 @@ struct TerminalProjectKeyEquivalentTests {
         }
         #expect(harness.bytes == sentBefore)
     }
+
+    /// Window > Switch Project… (⌃⌘P, the project quick switcher) reaches the main menu the same way.
+    @Test(arguments: [TerminalKeyboardMode.legacy, .kittyThirtyOne])
+    func terminalViewDeclinesControlCommandP(mode: TerminalKeyboardMode) throws {
+        let harness = try TerminalInputHarness(mode: mode)
+        let sentBefore = harness.bytes
+        // ⌃P types U+0010; `charactersIgnoringModifiers` keeps the "p" of ANSI key code 35.
+        for characters in ["\u{10}", "p"] {
+            let event = try #require(NSEvent.keyEvent(
+                with: .keyDown,
+                location: .zero,
+                modifierFlags: [.control, .command],
+                timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: harness.window.windowNumber,
+                context: nil,
+                characters: characters,
+                charactersIgnoringModifiers: "p",
+                isARepeat: false,
+                keyCode: 35
+            ))
+            #expect(harness.view.performKeyEquivalent(with: event) == false, "⌃⌘P \(characters.debugDescription)")
+            #expect(harness.window.contentView?.performKeyEquivalent(with: event) == false, "⌃⌘P")
+        }
+        #expect(harness.bytes == sentBefore)
+    }
 }

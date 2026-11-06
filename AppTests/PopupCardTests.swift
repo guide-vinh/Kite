@@ -32,18 +32,37 @@ struct PopupCardTests {
         #expect(Timing.popupDismiss == 0.12)
     }
 
-    /// The footer's key caps are the popups' own field keys, drawn with the menu glyphs of each language.
+    /// The footer's key caps are the popups' own field keys, drawn with the menu glyphs of each language. esc is not
+    /// among them: its cap is in the field row (Floating Glass mock 08; step 31 fix round 1).
     @Test(arguments: ["en", "vi"])
     func footerKeyCaps(language: String) throws {
         let bundle = try LocalizationBundle.bundle(for: language)
         let locale = Locale(identifier: language)
         let caps = PopupFooterHint.findFooter.map { $0.keyCapText(bundle: bundle, locale: locale) }
-        #expect(caps == ["↑↓", "↩", "⌘↩", "esc"])
-        #expect(PopupFooterHint.listFooter.map { $0.keyCapText(bundle: bundle, locale: locale) } == ["↑↓", "↩", "esc"])
+        #expect(caps == ["↑↓", "↩", "⌘↩"])
+        #expect(PopupFooterHint.listFooter.map { $0.keyCapText(bundle: bundle, locale: locale) } == ["↑↓", "↩"])
+    }
+
+    /// No footer of the family names esc: Quick Open / Recent Files / Search Everywhere, Find in Files, and the
+    /// project switcher for every selection.
+    @Test func noFooterShowsEscTwice() {
+        let escape = Shortcut(key: KeyEquivalent.escape.character, modifiers: [])
+        var footers = [PopupFooterHint.listFooter, PopupFooterHint.findFooter]
+        let recent = ProjectSwitcherRow(recent: RecentProjectItem(url: URL(filePath: "/a"), isAvailable: true))
+        let missing = ProjectSwitcherRow(recent: RecentProjectItem(url: URL(filePath: "/b"), isAvailable: false))
+        for row in [recent, missing, nil] {
+            for isQueryEmpty in [true, false] {
+                footers.append(PopupFooterHint.projectSwitcherFooter(for: row, isQueryEmpty: isQueryEmpty))
+            }
+        }
+        for footer in footers {
+            #expect(!footer.isEmpty)
+            #expect(!footer.contains { $0.keys.contains(escape) }, "\(footer.map(\.keys))")
+        }
     }
 
     @Test(arguments: [
-        "popup.footer.navigate", "popup.footer.open", "popup.footer.openKeep", "popup.footer.close",
+        "popup.footer.navigate", "popup.footer.open", "popup.footer.openKeep",
     ])
     func footerStringsAreTranslated(key: String) throws {
         let english = try LocalizationBundle.bundle(for: "en").localizedString(forKey: key, value: nil, table: "Search")

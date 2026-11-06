@@ -21,14 +21,18 @@ struct EmptyStateView: View {
     var link: LabeledAction?
     /// Centred, or at the top of the sidebar.
     var placement: EmptyStatePlacement = .centred
+    /// `false` in a panel too short for the plate (`EditorEmptyStateView`).
+    var showsPlate = true
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
 
     var body: some View {
         VStack(spacing: 0) {
-            plate
-                .padding(.bottom, scale.length(Layout.emptyStatePlateGap))
+            if showsPlate {
+                plate
+                    .padding(.bottom, scale.length(Layout.emptyStatePlateGap))
+            }
             title
                 .uiFont(style.titleFont)
                 .foregroundStyle(palette.label)

@@ -4,8 +4,8 @@ import SwiftUI
 /// name (13 semibold) and the path (11, `SecondaryLabel`, middle-truncated); trailing, the branch (10.5
 /// `SecondaryLabel`
 /// after `arrow.triangle.branch`, tail-truncated; round 3) when it is known. A missing folder is not a button: its
-/// avatar and name are dimmed, the avatar carries a warning badge, and "Folder not found" (`SunText`, full strength)
-/// replaces the path line.
+/// avatar is dimmed and carries a warning badge, its name is `SecondaryLabel` at full opacity (readable, as the project
+/// switcher's row), and "Folder not found" (`SunText`, full strength) replaces the path line.
 struct RecentProjectRowView: View {
     let item: RecentProjectItem
     /// The trailing branch line (`RecentBranchesViewModel`), or `nil` for none.
@@ -35,9 +35,8 @@ struct RecentProjectRowView: View {
             VStack(alignment: .leading, spacing: scale.length(Layout.recentRowLineGap)) {
                 Text(verbatim: item.name)
                     .uiFont(Typography.recentName)
-                    .foregroundStyle(palette.label)
+                    .foregroundStyle(item.isAvailable ? palette.label : palette.secondaryLabel)
                     .lineLimit(1)
-                    .opacity(item.isAvailable ? Layout.fullOpacity : Layout.missingProjectOpacity)
                 detail
             }
             Spacer(minLength: 0)

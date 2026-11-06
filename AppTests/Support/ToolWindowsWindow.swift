@@ -21,7 +21,8 @@ struct ToolWindowsWindow {
         appearance: NSAppearance.Name = .aqua,
         sessions: [FakeTerminalSession] = SnapshotSessions.threeTabs(),
         gitStatus: GitRepositoryStatus = GitStatusFactory.status(root: SnapshotProject.root),
-        files: [URL] = [swiftFile]
+        files: [URL] = [swiftFile],
+        wrap: (ProjectWindowContent) -> AnyView = { AnyView($0) }
     ) async throws -> ToolWindowsWindow {
         let size = Int64(EditorSnapshotSample.swiftSource.utf8.count)
         let project = SnapshotProject(
@@ -39,7 +40,10 @@ struct ToolWindowsWindow {
             )
         }
         let workspace = try #require(await project.open())
-        let window = SnapshotRenderer.window(with: ProjectWindowContent(viewModel: workspace), appearance: appearance)
+        let window = SnapshotRenderer.window(
+            with: wrap(ProjectWindowContent(viewModel: workspace)),
+            appearance: appearance
+        )
         for file in files {
             await workspace.editorTabs.open(file, mode: .permanent)
         }

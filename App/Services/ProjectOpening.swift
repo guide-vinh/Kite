@@ -13,4 +13,8 @@ protocol ProjectOpening: AnyObject {
     func openRecent(_ item: RecentProjectItem, reportingTo errors: WorkspaceErrorReporter?) async -> Project?
     /// Empties the recent projects list ("Clear Menu").
     func clearRecents()
+    /// Drops one project from the recent projects list (an explicit user action).
+    func removeRecent(_ url: URL)
+    /// Re-checks which recent folders still exist; each result is applied as it lands.
+    func refreshAvailability() async
 }

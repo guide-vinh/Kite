@@ -107,6 +107,11 @@ enum ShortcutRegistry {
     static let toggleLineComment = Shortcut(key: "/", modifiers: [.command])
     /// ⌘D, IntelliJ's Duplicate Line or Selection (Xcode's Duplicate).
     static let duplicateLine = Shortcut(key: "d", modifiers: [.command])
+    /// ⌃⌘P, Window > Switch Project… (project switcher spec), the same in every preset: unbound in both presets and in
+    /// WebStorm's own keymaps (brief 31), ⌘P and ⇧⌘P being Go to File / Find Action; a menu item, so it reaches the
+    /// menu
+    /// before the terminal, which declines it (`TerminalProjectKeyEquivalentTests`).
+    static let switchProject = Shortcut(key: "p", modifiers: [.control, .command])
     /// ⌥⌘1…⌥⌘9, Window > Go to Project N (project rail spec §4), the same in every preset: ⌘1…9 are tool windows and
     /// ⌃1…9 Mission Control's desktops; no other Kite item uses ⌥⌘digit. Like ⌘P they reach the main menu before the
     /// terminal, which declines them (`TerminalProjectKeyEquivalentTests`). ⌘` stays the system's window cycling.
