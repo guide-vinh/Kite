@@ -4,16 +4,15 @@ import Testing
 /// `ScreenGrammarGenerator` (with resizes and the round B sequences), fed into `TerminalEmulator` starting at 80×24,
 /// 1×1, 2×3, 13×5 and 132×50 (input `i` uses size `i % 5`). Each input is checked with
 /// `ScreenFuzzInvariants`; a failure names the seed, index, size and split so it can be replayed. Each test runs
-/// once per index range (`ScreenFuzzConfiguration.randomBytesRanges` / `grammarRanges`), in parallel.
+/// once per index range (`ScreenFuzzConfiguration.randomBytesRanges` / `grammarRanges`), in parallel. The long run
+/// (`LongFuzzTests`) calls the same per-index checks.
 struct ScreenFuzzTests {
     @Test(arguments: ScreenFuzzConfiguration.randomBytesRanges)
     func randomBytesKeepScreenInvariants(indices: Range<Int>) {
         for index in indices {
-            let seed = FuzzConfiguration.seed(base: ScreenFuzzConfiguration.randomBytesSeed, index: index)
-            var random = SplitMix64(seed: seed)
-            let input = randomBytes(count: FuzzConfiguration.randomInputSize, using: &random)
-            let split = Int(random.next() % UInt64(input.count + 1))
-            if !check([.bytes(input)], label: "random bytes", seed: seed, index: index, split: split) {
+            let violation = Self.randomBytesViolation(index: index)
+            #expect(violation == nil, "random bytes: \(violation ?? "")")
+            if violation != nil {
                 return
             }
         }
@@ -22,11 +21,9 @@ struct ScreenFuzzTests {
     @Test(arguments: ScreenFuzzConfiguration.grammarRanges)
     func grammarInputsKeepScreenInvariants(indices: Range<Int>) {
         for index in indices {
-            let seed = FuzzConfiguration.seed(base: ScreenFuzzConfiguration.grammarSeed, index: index)
-            var generator = ScreenGrammarGenerator(seed: seed)
-            let steps = generator.makeSteps()
-            let split = generator.grammar.int(0 ... steps.reduce(0) { $0 + $1.byteCount })
-            if !check(steps, label: "grammar", seed: seed, index: index, split: split) {
+            let violation = Self.grammarViolation(index: index)
+            #expect(violation == nil, "grammar: \(violation ?? "")")
+            if violation != nil {
                 return
             }
         }
@@ -47,20 +44,28 @@ struct ScreenFuzzTests {
         }
     }
 
-    /// Returns false (after recording the issue) when an invariant fails.
-    private func check(_ steps: [ScreenFuzzStep], label: String, seed: UInt64, index: Int, split: Int) -> Bool {
-        let size = ScreenFuzzConfiguration.size(forIndex: index)
-        let violation = ScreenFuzzInvariants.check(steps, columns: size.columns, rows: size.rows, splitOffset: split)
-        #expect(
-            violation == nil,
-            "\(label): seed \(seed) index \(index) size \(size.columns)x\(size.rows) split \(split): \(violation ?? "")"
-        )
-        return violation == nil
+    /// Random-bytes input `index` (seed `seed(base: randomBytesSeed, index:)`): its first violation, or `nil`.
+    static func randomBytesViolation(index: Int) -> String? {
+        let seed = FuzzConfiguration.seed(base: ScreenFuzzConfiguration.randomBytesSeed, index: index)
+        var random = SplitMix64(seed: seed)
+        let input = ParserFuzzTests.randomBytes(count: FuzzConfiguration.randomInputSize, using: &random)
+        let split = Int(random.next() % UInt64(input.count + 1))
+        return violation([.bytes(input)], seed: seed, index: index, split: split)
     }
 
-    /// Fills `count` bytes from whole generator outputs (eight bytes each, `count` must be a multiple of eight).
-    private func randomBytes(count: Int, using random: inout SplitMix64) -> [UInt8] {
-        let words = (0 ..< count / MemoryLayout<UInt64>.size).map { _ in random.next() }
-        return words.withUnsafeBytes { Array($0) }
+    /// Grammar input `index` (seed `seed(base: grammarSeed, index:)`): its first violation, or `nil`.
+    static func grammarViolation(index: Int) -> String? {
+        let seed = FuzzConfiguration.seed(base: ScreenFuzzConfiguration.grammarSeed, index: index)
+        var generator = ScreenGrammarGenerator(seed: seed)
+        let steps = generator.makeSteps()
+        let split = generator.grammar.int(0 ... steps.reduce(0) { $0 + $1.byteCount })
+        return violation(steps, seed: seed, index: index, split: split)
+    }
+
+    /// The first violation of `steps` on the size of input `index`, named by seed, index, size and split.
+    private static func violation(_ steps: [ScreenFuzzStep], seed: UInt64, index: Int, split: Int) -> String? {
+        let size = ScreenFuzzConfiguration.size(forIndex: index)
+        let violation = ScreenFuzzInvariants.check(steps, columns: size.columns, rows: size.rows, splitOffset: split)
+        return violation.map { "seed \(seed) index \(index) size \(size.columns)x\(size.rows) split \(split): \($0)" }
     }
 }
