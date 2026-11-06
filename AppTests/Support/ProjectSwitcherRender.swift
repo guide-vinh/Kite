@@ -15,6 +15,16 @@ struct ProjectSwitcherRender {
 
     static let missing = recents[3]
 
+    /// A 40-character project name.
+    static let longName = "woodland-harvest-notebook-ink-compass-v2"
+
+    /// A project under the home directory whose `~`-path does not fit a row, so the row truncates it in the middle.
+    static var longProject: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appending(
+            path: "Documents/GitHub/calm-pond/platform-services/backend/apps/\(longName)", directoryHint: .isDirectory
+        )
+    }
+
     let project: SnapshotProject
     let railFixture: ProjectRailFixture
     let opener: FakeProjectOpener
@@ -28,13 +38,13 @@ struct ProjectSwitcherRender {
         appearance: NSAppearance.Name,
         theme: ThemeID,
         projectCount: Int = 6,
-        hasRecents: Bool = true
+        hasRecents: Bool = true,
+        current: URL = SnapshotProject.root,
+        locale: String = "en"
     ) async throws -> ProjectSwitcherRender {
         let project = SnapshotProject(gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)))
-        guard let workspace = await project.open() else {
-            throw ProjectOpenError.notFound(path: SnapshotProject.root.path(percentEncoded: false))
-        }
-        let railFixture = ProjectRailFixture(projectCount: projectCount)
+        let workspace = try await open(current, in: project)
+        let railFixture = ProjectRailFixture(current: current, projectCount: projectCount)
         let opener = railFixture.opener
         opener.recentItems = hasRecents
             ? recents.map { RecentProjectItem(url: $0, isAvailable: $0 != missing) }
@@ -50,7 +60,7 @@ struct ProjectSwitcherRender {
             .environment(\.projectRail, railFixture.rail)
             .environment(\.projectSwitcher, switcher)
             .environment(\.keymap, ShortcutRegistry.keymap(for: .jetBrains))
-            .environment(\.locale, Locale(identifier: "en"))
+            .environment(\.locale, Locale(identifier: locale))
             .tint(palette.accent)
         let window = SnapshotRenderer.window(with: content, appearance: appearance, size: size)
         return ProjectSwitcherRender(
@@ -59,9 +69,21 @@ struct ProjectSwitcherRender {
         )
     }
 
+    /// The sample project, then `current`'s own workspace when it is another folder (its tree shows the same names).
+    private static func open(_ current: URL, in project: SnapshotProject) async throws -> WorkspaceViewModel {
+        guard let sample = await project.open() else {
+            throw ProjectOpenError.notFound(path: SnapshotProject.root.path(percentEncoded: false))
+        }
+        guard current != SnapshotProject.root else {
+            return sample
+        }
+        await project.fixture.lister.setChildren([FileNodeFactory.file("README.md", in: current)], of: current)
+        return project.workspaces.workspace(for: Project(url: current))
+    }
+
     func present() {
         switcher.present(ProjectSwitcherContext(
-            projectURL: SnapshotProject.root, errors: nil, presenter: FakeProjectPresenter()
+            projectURL: workspace.project.url, errors: nil, presenter: FakeProjectPresenter()
         ))
     }
 
@@ -77,6 +99,7 @@ struct ProjectSwitcherRender {
 
     func close() async {
         railFixture.stop()
+        project.workspaces.close(workspace.project.url)
         await project.close()
         window.close()
     }

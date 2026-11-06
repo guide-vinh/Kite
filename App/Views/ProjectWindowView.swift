@@ -34,7 +34,7 @@ struct ProjectWindowView: View {
     }
 
     var body: some View {
-        content
+        singleContent
             .background {
                 ProjectWindowObserver(
                     onWillClose: windowWillClose,
@@ -55,6 +55,15 @@ struct ProjectWindowView: View {
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
                 workspaces.prepareForTermination()
             }
+    }
+
+    /// `content` as one view. A `WindowGroup` reads its content as a view list, and over a list `body`'s modifiers
+    /// apply to each branch of `content`: the observer would be rebuilt when the workspace arrives, and the outgoing
+    /// one, updated last, would leave the workspace a matcher and an activator bound to a dead view.
+    private var singleContent: some View {
+        ZStack {
+            content
+        }
     }
 
     @ViewBuilder private var content: some View {

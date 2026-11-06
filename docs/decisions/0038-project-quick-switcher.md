@@ -1,4 +1,4 @@
-# 0037 — Project quick switcher: one app-wide model shown per window, in-memory activation order, ⌘⌫ guarded twice
+# 0038 — Project quick switcher: one app-wide model shown per window, in-memory activation order, ⌘⌫ guarded twice
 - **Status:** Accepted (pending Supervisor review of step 31)
 - **Date:** 2026-11-06
 

@@ -5,7 +5,8 @@ import Testing
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), files `switcher-<state>-<size>-<theme>-<light|dark>.png`: the project
 /// quick switcher in the real project window, English, fakes only. States: mixed list; filtered with highlights; no
 /// matches; missing folder selected and not selected; one project with no recents. `switcher-min-*`: the minimum
-/// window.
+/// window. `switcher-long-*`: a 40-character current project with every glyph and a `~`-path cut in the middle.
+/// `switcher-vi-footer-*`: a recent row selected in Vietnamese, the footer's widest set.
 @MainActor
 struct ProjectSwitcherSnapshotTests {
     private typealias State = (
@@ -49,6 +50,44 @@ struct ProjectSwitcherSnapshotTests {
                     await rendered.close()
                 }
             }
+        }
+    }
+
+    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [ThemeID.kiteSky, .highContrast])
+    func longNameAndPath(theme: ThemeID) async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        #expect(ProjectSwitcherRender.longName.count == 40)
+        for size in Self.sizes {
+            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+                let rendered = try await ProjectSwitcherRender.window(
+                    textSize: size, appearance: appearance, theme: theme, projectCount: 3,
+                    current: ProjectSwitcherRender.longProject
+                )
+                rendered.present()
+                rendered.switcher.select(rendered.switcher.rows.first { $0.kind == .recent }, at: 0)
+                let name = "switcher-long-\(size.rawValue)-\(theme.rawValue)"
+                try await SnapshotRenderer.render(
+                    rendered.window, name: name, appearance: appearanceName, in: directory
+                )
+                await rendered.close()
+            }
+        }
+    }
+
+    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [ThemeID.kiteSky, .highContrast])
+    func vietnameseFooter(theme: ThemeID) async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            let rendered = try await ProjectSwitcherRender.window(
+                textSize: .extraLarge, appearance: appearance, theme: theme, projectCount: 3, locale: "vi"
+            )
+            rendered.present()
+            rendered.switcher.select(rendered.switcher.rows.first { $0.kind == .recent }, at: 0)
+            try await SnapshotRenderer.render(
+                rendered.window, name: "switcher-vi-footer-extraLarge-\(theme.rawValue)", appearance: appearanceName,
+                in: directory
+            )
+            await rendered.close()
         }
     }
 
