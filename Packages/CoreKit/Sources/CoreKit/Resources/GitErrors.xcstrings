@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "git.error.branchAlreadyExists %@" : {
+      "comment" : "A new branch cannot be created because one with that name exists. The argument is the branch name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A branch named “%@” already exists."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã có nhánh tên “%@”."
+          }
+        }
+      }
+    },
+    "git.error.branchNotFound %@" : {
+      "comment" : "The branch to switch to does not exist. The argument is the branch name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branch “%@” was not found."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy nhánh “%@”."
+          }
+        }
+      }
+    },
     "git.error.commandFailed %lld" : {
       "comment" : "A git command failed. The argument is the process exit code.",
       "localizations" : {
@@ -14,6 +48,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lệnh git thất bại (mã thoát %lld)."
+          }
+        }
+      }
+    },
+    "git.error.commitFailed" : {
+      "comment" : "git commit failed, for example because a hook rejected it. Git's output is shown separately.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The commit failed. See git's output for details."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit thất bại. Xem kết quả của git để biết chi tiết."
+          }
+        }
+      }
+    },
+    "git.error.emptyCommitMessage" : {
+      "comment" : "Commit was requested with an empty message.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a commit message."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy nhập nội dung commit."
           }
         }
       }
@@ -35,6 +103,57 @@
         }
       }
     },
+    "git.error.inProgressOperation" : {
+      "comment" : "A merge or rebase in progress blocks switching or creating a branch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A merge or rebase is in progress. Finish or abort it first."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang có một merge hoặc rebase dở dang. Hãy hoàn tất hoặc hủy nó trước."
+          }
+        }
+      }
+    },
+    "git.error.invalidBranchName %@" : {
+      "comment" : "The name typed for a new branch is not allowed by git. The argument is the name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not a valid branch name."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” không phải là tên nhánh hợp lệ."
+          }
+        }
+      }
+    },
+    "git.error.noCommits" : {
+      "comment" : "The action needs at least one commit on the current branch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This branch has no commits yet."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhánh này chưa có commit nào."
+          }
+        }
+      }
+    },
     "git.error.notARepository" : {
       "comment" : "The opened folder is not a git repository.",
       "localizations" : {
@@ -52,6 +171,23 @@
         }
       }
     },
+    "git.error.nothingToCommit" : {
+      "comment" : "Commit was requested but nothing is staged.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no staged changes to commit."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thay đổi nào đã được stage để commit."
+          }
+        }
+      }
+    },
     "git.error.parseFailed" : {
       "comment" : "Git produced output that Kite could not read.",
       "localizations" : {
@@ -65,6 +201,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không đọc được kết quả trả về từ git."
+          }
+        }
+      }
+    },
+    "git.error.switchFailedAfterStash" : {
+      "comment" : "Changes were stashed before switching branches, but the switch then failed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your changes were stashed, but switching branches failed. They are in the stash list."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thay đổi đã được stash nhưng chuyển nhánh thất bại. Chúng nằm trong danh sách stash."
+          }
+        }
+      }
+    },
+    "git.error.unsupportedPath" : {
+      "comment" : "A file name is not valid UTF-8, so it cannot be passed to git on the command line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file name cannot be passed to git because it is not valid UTF-8."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể chuyển tên tệp này cho git vì nó không phải UTF-8 hợp lệ."
+          }
+        }
+      }
+    },
+    "git.error.wouldOverwrite" : {
+      "comment" : "A branch switch was refused because it would overwrite local changes; the file list is shown separately.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switching branches would overwrite your local changes. Commit or stash them first."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển nhánh sẽ ghi đè các thay đổi cục bộ của bạn. Hãy commit hoặc stash chúng trước."
           }
         }
       }

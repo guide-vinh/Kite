@@ -14,4 +14,20 @@ public enum GitKitLimits {
     /// to spare: 8 MiB is 4 KiB per record (path, numbers and a long line), while a typical record is under 200 bytes.
     /// It bounds memory when a one-letter query or `.` matches millions of lines, or a minified file has huge lines.
     public static let grepMaxOutputBytes = 8 * 1024 * 1024
+    /// Bytes of `git diff` stdout held for one file's diff; beyond it the diff is `.tooLarge`. A diff view is not
+    /// useful for multi-megabyte patches, and 4 MiB still holds e.g. 40,000 lines of 100 bytes (more than
+    /// `diffMaxLines`), so for ordinary text the line limit is the one that applies.
+    public static let diffMaxOutputBytes = 4 * 1024 * 1024
+    /// Hunk lines parsed for one file's diff; beyond it the diff is `.tooLarge`. 20,000 lines keeps the parsed model
+    /// and the view that renders it small, and is far more than anyone reviews line by line.
+    public static let diffMaxLines = 20000
+    /// Bytes of `git commit` stdout + stderr kept in `GitError.commitFailed(output:)`: enough for a hook's error
+    /// report (a linter's first few hundred lines), small enough to show in an alert.
+    public static let commitOutputMaxBytes = 64 * 1024
+    /// Paths per `git clean -f -- <paths>` process; keeps each process short.
+    public static let cleanMaxPathsPerBatch = 1000
+    /// Argument bytes per `git clean` process, counted as `utf8.count + 1` per path (`ArgumentBatcher.byteCost`, the
+    /// `+ 1` being argv's NUL). macOS `ARG_MAX` is 1 MiB for arguments AND environment together; the login-shell
+    /// environment is usually a few KiB, so 256 KiB of paths leaves ample room below the limit.
+    public static let cleanMaxArgumentBytesPerBatch = 256 * 1024
 }
