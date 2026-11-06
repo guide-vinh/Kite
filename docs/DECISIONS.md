@@ -729,3 +729,22 @@ Format: date — decision — reason. Newest last.
   2. No "Undo" on the commit toast. Commit stays strictly non-destructive; Amend, which asks for confirmation, is the way to fix a commit.
   3. Hunk navigation is ⌥↓ / ⌥↑ in both keymap presets.
 - **Stage hunk:** marked "later" in the spec, so it is out of step 29 unless 29A shows it is simple and safe.
+
+## 2026-11-06 — Step 29A git services merged
+- **Decision:** Merged the GitKit service layer into main.
+  - New CoreKit protocols: `GitBranchManaging`, `GitDiffProviding`, `GitIndexManaging` and `GitCommitting`.
+  - They are implemented in GitKit by the `CLIGit*Service` types, with pure `GitBranchListParser` and `GitDiffParser`.
+  - The App does not use them yet; that is step 29B.
+- **Behaviour:**
+  - No stderr is parsed. Switch conflicts are found from the exit code plus a re-query (porcelain status ∩ `diff --name-only -z HEAD <target>`).
+  - Destructive APIs have explicit names (`discardWorktreeChangesDestructively`, `deleteUntrackedFilesDestructively`), and every caller must confirm first.
+  - There is no undo-commit or soft-reset API, and no hunk staging.
+  - There are no network commands and no `--no-verify`.
+- **ADR 0010 amendment (Supervisor):** `GitError.commitFailed(output:)` is the first error that carries git's stderr (hook output), as opaque data.
+  - It is shown verbatim to the user in the commit area.
+  - It is never parsed, never logged, and not part of `errorDescription` (tested).
+- **Known limits:**
+  - In repos with `core.precomposeunicode=false`, paths and branches stored decomposed cannot be addressed, because ProcessKit does not pass raw argument bytes. A test pins this.
+  - A cherry-pick or revert in progress is not detected.
+  - Tested only on git 2.56 and macOS 27.
+- **Supervisor clean gate:** exit 0. CoreKit 92, GitKit 273, App 1410.

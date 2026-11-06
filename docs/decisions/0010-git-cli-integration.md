@@ -68,3 +68,5 @@
   [`04-gitkit-service.md`](../slp/reviews/04-gitkit-service.md)
 - Commits: `d5b27f0` / `844c68a` (parser), `e8099e4` / `e8b771f` (service)
 - Related: [0009](0009-process-runner-stdin.md)
+
+> **Amendment 2026-11-06 (step 29A, Supervisor):** `GitError.commitFailed(output:)` carries the stderr of git commit (hook output) as opaque data, to show it verbatim in the commit UI. It is never parsed, never logged and excluded from `errorDescription`. This is the only error case that carries git stderr; parsing stderr stays forbidden.
