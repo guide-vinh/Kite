@@ -34,7 +34,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory run build-termrec run-termrec test-termrec lint audit clean
+.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory run build-termrec run-termrec test-termrec scrub-claude replay-claude lint audit clean
 
 generate: hooks
 	xcodegen generate --quiet
@@ -244,13 +244,50 @@ run-termrec: build-termrec
 	open -n --env $(TERMREC_DIR_VARIABLE)="$$raw_dir" $(TERMREC_PRODUCT)
 
 # Opt-in recorder tests (not part of `make test`): the TerminalKit tests compiled with the recorder flags, filtered to
-# the recorder (and, in round B, the local recordings) suites. Uses the package's normal .build, so switching between
-# this target and `make test` forces a rebuild of the package (a separate scratch path would clone SwiftTerm again).
+# the recorder and the local recordings suites (the latter on synthetic temp folders). The two entry suites of
+# scrub-claude/replay-claude are skipped here: they read the user's recordings and fail without them. Uses the
+# package's normal .build, so switching between this target and `make test` forces a rebuild of the package (a
+# separate scratch path would clone SwiftTerm again).
+CLAUDE_ENTRY_SUITES   := LocalClaude(Scrub|Replay)EntryTests
 test-termrec: verify-pins
 	$(RUN_LOGGED) $(LOG_DIR)/test-termrec.log -- \
 		swift test --package-path Packages/TerminalKit --only-use-versions-from-resolved-file \
-		$(TERMREC_TEST_FLAGS) --filter 'TerminalRecorder|LocalClaude'
+		$(TERMREC_TEST_FLAGS) --filter 'TerminalRecorder|LocalClaude' --skip '$(CLAUDE_ENTRY_SUITES)'
 	$(CHECK_WARNINGS) $(LOG_DIR)/test-termrec.log $(ALLOWED_WARNINGS)
+
+# Local Claude recordings (brief T16 B4; procedure in docs/slp/T16-recording-procedure.md). Never part of `make test`,
+# never skipped silently: scripts/check-claude-recordings.sh fails with a clear message when there is nothing to work
+# on, the entry test fails when KITE_CLAUDE_RECORDINGS or the files are missing, and the log must show the entry's
+# final "done" line. Same flag pair and .build as test-termrec. CLAUDE_RECORDINGS_DIR may be overridden on the command
+# line (e.g. a temporary folder); it holds raw/, scrubbed/, reports/ and the optional extra-secrets.txt.
+CLAUDE_RECORDINGS_DIR      ?= recordings/claude
+CLAUDE_RECORDINGS_VARIABLE := KITE_CLAUDE_RECORDINGS
+CHECK_CLAUDE_RECORDINGS    := scripts/check-claude-recordings.sh
+CLAUDE_TEST                := swift test --package-path Packages/TerminalKit --only-use-versions-from-resolved-file \
+	$(TERMREC_TEST_FLAGS)
+
+# raw/*.termrec -> scrubbed/ (0600): scrub, re-validate the sequence structure, verify. Prints file names and counts.
+scrub-claude:
+	@claude_dir="$$($(CHECK_CLAUDE_RECORDINGS) scrub-claude $(CLAUDE_RECORDINGS_DIR) raw \
+		'record first with make run-termrec')" || exit 1; \
+	$(MAKE) --no-print-directory verify-pins || exit 1; \
+	$(CLAUDE_RECORDINGS_VARIABLE)="$$claude_dir" $(RUN_LOGGED) $(LOG_DIR)/scrub-claude.log -- \
+		$(CLAUDE_TEST) --filter LocalClaudeScrubEntryTests || exit 1
+	$(CHECK_WARNINGS) $(LOG_DIR)/scrub-claude.log $(ALLOWED_WARNINGS)
+	@grep -q '^LocalClaude scrub: done' $(LOG_DIR)/scrub-claude.log \
+		|| { echo "scrub-claude: the entry test did not run (no 'done' line in the log)"; exit 1; }
+
+# scrubbed/*.termrec -> reports/<name>.txt (0600): re-verify, replay against SwiftTerm, sequence extraction. Prints
+# counts per category and the decision paragraph only. Differences do not fail it.
+replay-claude:
+	@claude_dir="$$($(CHECK_CLAUDE_RECORDINGS) replay-claude $(CLAUDE_RECORDINGS_DIR) scrubbed \
+		'run make scrub-claude first')" || exit 1; \
+	$(MAKE) --no-print-directory verify-pins || exit 1; \
+	$(CLAUDE_RECORDINGS_VARIABLE)="$$claude_dir" $(RUN_LOGGED) $(LOG_DIR)/replay-claude.log -- \
+		$(CLAUDE_TEST) --filter LocalClaudeReplayEntryTests || exit 1
+	$(CHECK_WARNINGS) $(LOG_DIR)/replay-claude.log $(ALLOWED_WARNINGS)
+	@grep -q '^LocalClaude replay: done' $(LOG_DIR)/replay-claude.log \
+		|| { echo "replay-claude: the entry test did not run (no 'done' line in the log)"; exit 1; }
 
 lint:
 	swiftformat --lint .

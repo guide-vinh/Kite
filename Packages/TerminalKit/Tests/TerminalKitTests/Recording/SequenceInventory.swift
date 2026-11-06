@@ -38,12 +38,29 @@ enum SequenceInventory {
         lines(for: actions).map { $0 + "\n" }.joined()
     }
 
+    /// Every kind of `actions` with the number of times it occurs (an SGR or mode list counts each selector or mode),
+    /// sorted by kind.
+    static func counts(for actions: [TerminalAction]) -> [(kind: String, count: Int)] {
+        var counts: [String: Int] = [:]
+        for action in actions {
+            for entry in entries(for: action) {
+                counts[entry, default: 0] += 1
+            }
+        }
+        return counts.sorted { $0.key < $1.key }.map { (kind: $0.key, count: $0.value) }
+    }
+
+    /// The inventory name of a C0 control: `CR`, `LF`, … or `0x1c` for one without a short name.
+    static func controlName(_ byte: UInt8) -> String {
+        controlNames[byte] ?? hex(byte)
+    }
+
     private static func entries(for action: TerminalAction) -> [String] {
         switch action {
         case .printRun:
             ["print"]
         case let .execute(byte):
-            ["c0 " + (controlNames[byte] ?? hex(byte))]
+            ["c0 " + controlName(byte)]
         case let .esc(sequence):
             [(["esc"] + sequence.intermediates.map(symbol) + [symbol(sequence.final)]).joined(separator: " ")]
         case let .csi(sequence):

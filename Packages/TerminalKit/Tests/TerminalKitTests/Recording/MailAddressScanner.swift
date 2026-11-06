@@ -1,4 +1,5 @@
-/// Finds e-mail-like addresses (`local@domain.tld`) in raw bytes, for the fixture privacy test.
+/// Finds e-mail-like addresses (`local@domain.tld`) in raw bytes, for the fixture privacy test and the live-recording
+/// scrubber.
 enum MailAddressScanner {
     private static let at = UInt8(ascii: "@")
     private static let dot = UInt8(ascii: ".")
@@ -7,7 +8,15 @@ enum MailAddressScanner {
 
     /// The domain of every address: a non-empty local part before `@` and a domain with a dot after it.
     static func domains(in bytes: [UInt8]) -> [String] {
-        var domains: [String] = []
+        ranges(in: bytes).map { range in
+            let domain = bytes[range].drop { $0 != at }.dropFirst()
+            return String(decoding: domain, as: UTF8.self)
+        }
+    }
+
+    /// The byte range of every address (local part, `@` and domain without trailing dots), in stream order.
+    static func ranges(in bytes: [UInt8]) -> [Range<Int>] {
+        var ranges: [Range<Int>] = []
         for index in bytes.indices where bytes[index] == at {
             var localStart = index
             while localStart > 0, isLocal(bytes[localStart - 1]) {
@@ -17,15 +26,14 @@ enum MailAddressScanner {
             while domainEnd < bytes.count, isDomain(bytes[domainEnd]) {
                 domainEnd += 1
             }
-            var domain = Array(bytes[(index + 1) ..< domainEnd])
-            while domain.last == dot {
-                domain.removeLast()
+            while domainEnd > index + 1, bytes[domainEnd - 1] == dot {
+                domainEnd -= 1
             }
-            if localStart < index, domain.contains(dot) {
-                domains.append(String(decoding: domain, as: UTF8.self))
+            if localStart < index, bytes[(index + 1) ..< domainEnd].contains(dot) {
+                ranges.append(localStart ..< domainEnd)
             }
         }
-        return domains
+        return ranges
     }
 
     private static func isAlphanumeric(_ byte: UInt8) -> Bool {
