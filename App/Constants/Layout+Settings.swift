@@ -8,9 +8,10 @@ extension Layout {
 
     /// The Settings window's fixed width.
     static let settingsWindowWidth: ScalableLength = 680
-    /// The Settings window's fixed height (Fable's piece D review: 560, up from the spec's 520; the Terminal and
-    /// Keymap panes may still scroll).
-    static let settingsWindowHeight: ScalableLength = 560
+    /// The Settings window's fixed height (Fable's piece D review: 560, up from the spec's 520; brief 28 fix round 1:
+    /// 600, so the default Appearance pane shows its last row without scrolling; 780 at Extra Large). The Terminal and
+    /// Keymap panes may still scroll.
+    static let settingsWindowHeight: ScalableLength = 600
 
     // MARK: Tab chips (in the 52 pt title area, on the shell)
 

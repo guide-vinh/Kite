@@ -33,7 +33,7 @@ struct SettingsTabBarTests {
         #expect(Layout.settingsTabHeight.base == 44)
         #expect(Layout.settingsTabBarHeight.base == 52)
         #expect(Layout.settingsWindowWidth.base == 680)
-        #expect(Layout.settingsWindowHeight.base == 560)
+        #expect(Layout.settingsWindowHeight.base == 600)
     }
 
     @Test(arguments: ContrastScope.all)

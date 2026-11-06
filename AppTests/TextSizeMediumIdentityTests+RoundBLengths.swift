@@ -132,7 +132,7 @@ extension TextSizeMediumIdentityTests {
         ("settingsTabInnerSpacing", Layout.settingsTabInnerSpacing, 2),
         ("settingsTabSpacing", Layout.settingsTabSpacing, 4),
         ("settingsTabWidth", Layout.settingsTabWidth, 76),
-        ("settingsWindowHeight", Layout.settingsWindowHeight, 560),
+        ("settingsWindowHeight", Layout.settingsWindowHeight, 600),
         ("settingsWindowWidth", Layout.settingsWindowWidth, 680),
         ("spacingXXLarge", Layout.spacingXXLarge, 24),
         ("spacingXXSmall", Layout.spacingXXSmall, 2),

@@ -296,7 +296,8 @@ Deviations:
 - **Minimum window (§2).** It stays 640×420 instead of 1040×640 (Supervisor, 2026-11-05). The rail (52), the sidebar
   (220) and the main column (300) fit, and the minimum-window tests pass. With the rail expanded, the minimum stays
   800 wide, as step 28b set it.
-- **Settings height (§2).** 560 instead of 520 (Fable's piece D review); the Terminal and Keymap panes may scroll.
+- **Settings height (§2).** 600 instead of 520: 560 in Fable's piece D review, then 600 in brief 28 fix round 1 so the
+  Appearance pane's last row shows without scrolling (780 at Extra Large). The Terminal and Keymap panes may scroll.
 - **Settings segmented track (§9).** `TabStripBackground` with a `Separator` edge instead of `HoverFill` (Fable's piece
   D review: the white plate vanished on the white group box).
 - **Find in Files popup (§2 "Popups").** It keeps step 25's size (`FindPopupGeometry`, centred) and its read-only
