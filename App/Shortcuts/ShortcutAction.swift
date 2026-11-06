@@ -83,6 +83,8 @@ enum ShortcutAction: CaseIterable, Sendable {
     case moveLineUp
     /// Edit > Move Line Down (`EditorLineCommands`).
     case moveLineDown
+    /// Git > Branches… (`GitCommands`): toggles the branch popup of the key project window.
+    case branches
     /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.
     case goToProject1
     case goToProject2

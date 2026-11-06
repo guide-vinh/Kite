@@ -21,9 +21,10 @@ public struct CLIGitBranchService: GitBranchManaging {
     static let headShorthand = "@"
     static let lineTerminator = UInt8(ascii: "\n")
 
-    /// The stash entry's message: English git metadata (shown by `git stash list`), not localized UI text.
+    /// The stash entry's message: English git metadata (shown by `git stash list`), not localized UI text. The
+    /// confirmation card names the stash this way (spec §3, `git.switch.stash.confirm.message`), so it must match.
     static func stashMessage(switchingTo name: String) -> String {
-        "Kite: auto-stash before switching to \(name)"
+        "kite: switch to \(name)"
     }
 
     private let commands: GitCommandRunner
@@ -94,7 +95,9 @@ public struct CLIGitBranchService: GitBranchManaging {
             arguments[0], arguments: Array(arguments.dropFirst()), in: root,
             timeout: GitKitTiming.switchTimeout, readOnly: false
         )
-        guard result.succeeded else { throw GitFailureClassifier.error(for: result) }
+        guard result.succeeded else {
+            throw switchToIt ? GitFailureClassifier.switchError(for: result) : GitFailureClassifier.error(for: result)
+        }
     }
 
     /// Probe → no merge/rebase in progress → the branch exists. Returns the repository root.
@@ -115,7 +118,7 @@ public struct CLIGitBranchService: GitBranchManaging {
     }
 
     /// `git switch --no-guess <name>`; on failure, `.wouldOverwrite` when conflicting local changes are found,
-    /// otherwise the general error.
+    /// otherwise `.switchFailed(output:)` (`GitFailureClassifier.switchError(for:)`).
     private func switchExisting(to name: String, in root: URL) async throws(GitError) {
         let result = try await commands.run(
             Self.switchSubcommand, arguments: [Self.noGuessOption, name], in: root,
@@ -125,7 +128,7 @@ public struct CLIGitBranchService: GitBranchManaging {
         let headUnborn = try await refs.isHeadUnborn(in: root)
         let files = try await SwitchConflictFinder(commands: commands)
             .conflictingFiles(target: name, headUnborn: headUnborn, in: root)
-        throw files.isEmpty ? GitFailureClassifier.error(for: result) : .wouldOverwrite(files: files)
+        throw files.isEmpty ? GitFailureClassifier.switchError(for: result) : .wouldOverwrite(files: files)
     }
 
     /// Requires `git check-ref-format --branch <name>` to succeed and print exactly `name` (minus one trailing `\n`);

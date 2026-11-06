@@ -7,13 +7,17 @@ import SwiftUI
 /// below the window's top edge, opaque `ContentBackground`, radius `Layout.Radius.popover`, a 1 pt inner
 /// `PanelStroke`, the contact shadow (`ChipShadow`, `Elevation.panelContact`) and the popover shadow (`OverlayShadow`,
 /// `Elevation.popover`). `content` is the card's inside; `footer` hints, if any, sit in a 34 pt `CardBackground`
-/// footer with key caps. With `size` (Find in Files) the card has that size and sits at the window's centre.
+/// footer with key caps. With `size` (Find in Files) the card has that size and sits at the window's centre. With
+/// `placement` (the branch popup, ADR 0037) it sits where that says, measured from the window's top-leading corner.
+/// `scrimCutout`, in the same coordinates, is left undimmed (the branch button's open chip).
 ///
 /// It appears over `Timing.popupAppear` (scale 0.98 → 1 and fade; fade only with Reduce Motion, `Motion`); the
 /// overlay that removes it fades it out (`PopupDismissTransition`).
 struct QuickOpenCard<Content: View>: View {
     let accessibilityLabel: String
     var size: CGSize?
+    var placement: PopupCardPlacement?
+    var scrimCutout: CGRect?
     var footer: [PopupFooterHint] = []
     let dismiss: () -> Void
     @ViewBuilder let content: Content
@@ -27,8 +31,8 @@ struct QuickOpenCard<Content: View>: View {
     }
 
     var body: some View {
-        ZStack(alignment: size == nil ? .top : .center) {
-            palette.asset(.scrim)
+        ZStack(alignment: alignment) {
+            scrim
                 .allowsHitTesting(false)
                 .overlay {
                     QuickOpenScrim(dismiss: dismiss)
@@ -37,7 +41,8 @@ struct QuickOpenCard<Content: View>: View {
                 .accessibilityHidden(true)
             card
                 .scaleEffect(hasAppeared ? 1 : Motion.popupStartScale(reduceMotion: reduceMotion))
-                .padding(.top, size == nil ? Layout.quickOpenTopInset : 0)
+                .padding(.top, topPadding)
+                .padding(.leading, placement?.origin.x ?? 0)
         }
         .opacity(hasAppeared ? 1 : 0)
         .onAppear {
@@ -47,6 +52,31 @@ struct QuickOpenCard<Content: View>: View {
         }
     }
 
+    @ViewBuilder private var scrim: some View {
+        if let scrimCutout {
+            palette.asset(.scrim).mask {
+                ScrimCutoutShape(cutout: scrimCutout, cornerRadius: Layout.Radius.crumb)
+                    .fill(style: FillStyle(eoFill: true))
+            }
+        } else {
+            palette.asset(.scrim)
+        }
+    }
+
+    private var alignment: Alignment {
+        if placement != nil {
+            return .topLeading
+        }
+        return size == nil ? .top : .center
+    }
+
+    private var topPadding: CGFloat {
+        if let placement {
+            return placement.origin.y
+        }
+        return size == nil ? Layout.quickOpenTopInset : 0
+    }
+
     private var card: some View {
         VStack(spacing: 0) {
             content
@@ -54,7 +84,7 @@ struct QuickOpenCard<Content: View>: View {
                 PopupFooterView(hints: footer)
             }
         }
-        .frame(width: size?.width ?? scale.length(Layout.quickOpenWidth), height: size?.height)
+        .frame(width: placement?.width ?? size?.width ?? scale.length(Layout.quickOpenWidth), height: size?.height)
         .clipShape(shape)
         .background {
             // The shadows belong to the card's shape only: on the whole card SwiftUI casts them from each AppKit-backed

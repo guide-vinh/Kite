@@ -65,8 +65,8 @@ extension Layout {
 
     /// Space between the title row and the project name.
     static let sidebarHeaderTopPadding: ScalableLength = 8
-    /// Space between the project name and the branch line.
-    static let sidebarHeaderLineGap: ScalableLength = 2
+    /// Space between the project name and the branch button (git spec §1).
+    static let sidebarHeaderLineGap: ScalableLength = 1
     /// Gap between the branch line's glyph, HEAD text, counts and operation.
     static let sidebarBranchLineGap: ScalableLength = 4
     /// Point size of the branch line's glyph.

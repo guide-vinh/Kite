@@ -1,0 +1,65 @@
+import SwiftUI
+
+/// The switch failed (git spec §3): the same card as a refusal, with git's own output verbatim in SF Mono 11 on
+/// `ContentBackground` when there is any, else the error's sentence; only Cancel and Retry.
+struct BranchFailedCard: View {
+    let target: BranchSwitchTarget
+    let message: String
+    /// Git's stdout + stderr: shown, never parsed.
+    let output: String?
+    let cancel: () -> Void
+    let retry: () -> Void
+    @Environment(\.uiScale) private var scale
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        BranchCardHeader(
+            symbol: SymbolName.branchProblem,
+            tint: palette.asset(.statusDeletedText),
+            title: BranchPopupText.refusedTitle(target.name)
+        )
+        strip
+        BranchCardButtons(cancel: cancel) {
+            Button(action: retry) {
+                Text("git.branch.retry", tableName: "Git")
+            }
+            .buttonStyle(PrimaryButtonStyle())
+        }
+    }
+
+    private var strip: some View {
+        Group {
+            if let output {
+                outputBox(output)
+            } else {
+                Text(verbatim: message)
+                    .uiFont(Typography.branchCardBody)
+                    .foregroundStyle(palette.label)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(scale.length(Layout.branchStripPadding))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            palette.errorBannerBackground,
+            in: RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
+        )
+    }
+
+    private func outputBox(_ output: String) -> some View {
+        ScrollView {
+            Text(verbatim: output.trimmingCharacters(in: .whitespacesAndNewlines))
+                .uiFont(Typography.branchRawOutput)
+                .foregroundStyle(palette.label)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(scale.length(Layout.branchOutputPadding))
+        }
+        .frame(maxHeight: scale.length(Layout.branchOutputMaxHeight))
+        .fixedSize(horizontal: false, vertical: true)
+        .background(
+            palette.contentBackground,
+            in: RoundedRectangle(cornerRadius: Layout.Radius.crumb, style: .continuous)
+        )
+    }
+}

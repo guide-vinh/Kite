@@ -45,6 +45,15 @@ enum Limits {
     /// Most decimals shown for the editor and terminal font sizes in Settings (the steppers move in half points).
     static let fontSizeFractionDigits = 1
 
+    // MARK: Git
+
+    /// Branch rows listed at most; more say "Type to filter N branches" (git spec §2).
+    static let branchPopupRows = 200
+    /// Characters whose width a truncating branch name keeps beside the pill: the pill goes before the name is crushed.
+    static let branchNameMinimumCharacters = 14
+    /// Conflicting files shown in the refused card before its list scrolls.
+    static let switchConflictRows = 5
+
     // MARK: Search
 
     /// Quick Open rows shown (and results asked from the index) per query: Xcode's Open Quickly shows a similar

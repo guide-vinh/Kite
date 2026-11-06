@@ -18,6 +18,9 @@ final class TerminalHostContainerView: NSView {
     /// Shows `view` (swapping out a previous one) and applies the tab's visibility.
     func update(hostedView view: NSView?, isSelected: Bool) {
         let viewChanged = host(view)
+        if !isSelected {
+            releaseFocus()
+        }
         isHidden = !isSelected
         if isSelected, viewChanged || !isVisibleTab {
             requestFocus()
@@ -66,6 +69,17 @@ final class TerminalHostContainerView: NSView {
             return
         }
         window.makeFirstResponder(hostedView)
+    }
+
+    /// Gives up the keyboard before this container hides. Left to AppKit, hiding walks the key view loop for a new
+    /// first
+    /// responder, and `acceptsFirstResponder` on an `NSHostingView` reads the view graph that is running this very
+    /// update: AttributeGraph logs a cycle and the answer cannot be trusted.
+    private func releaseFocus() {
+        guard let window, let responder = window.firstResponder as? NSView, responder.isDescendant(of: self) else {
+            return
+        }
+        window.makeFirstResponder(nil)
     }
 
     private func reportFocus() {

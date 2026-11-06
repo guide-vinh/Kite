@@ -8,4 +8,12 @@ struct GitServices: Sendable {
     let contentSearch: any ContentSearching
     /// The Quick Open index's source inside a repository with the .gitignore toggle on (`git ls-files`).
     let fileEnumerator: any ProjectFileEnumerating
+    /// The branch popup: list, switch, stash and switch, create.
+    let branches: any GitBranchManaging
+    /// The diff tab (round 4).
+    let diff: any GitDiffProviding
+    /// Staging and discarding in the Changes panel (round 2).
+    let index: any GitIndexManaging
+    /// The commit area (round 3).
+    let commit: any GitCommitting
 }

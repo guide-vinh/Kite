@@ -3,8 +3,8 @@ import SwiftUI
 /// A project window's content once its workspace is known: the workspace with its own error banner, titled with the
 /// project's folder name ("<file> — <project>" while a file is open in the editor), with the window's unsaved-changes
 /// dialog and the Search Everywhere card (also Go to File, Find Action), the Recent Files card, the Go to Line card or
-/// the Find in Files popup (centred, `FindInFilesPopup`) over everything, and published to the menu commands as the
-/// key window's workspace (`\.workspace`).
+/// the Find in Files popup (centred, `FindInFilesPopup`) or the branch popup (`BranchPopupOverlay`) over everything,
+/// and published to the menu commands as the key window's workspace (`\.workspace`).
 ///
 /// The terminal's Terminate / Cancel dialog sits on the inner workspace view, inside a container that carries the
 /// unsaved-changes dialog, so two confirmation dialogs never sit on the same view.
@@ -26,6 +26,9 @@ struct ProjectWindowContent: View {
         }
         .overlay(alignment: .top) {
             topCard
+        }
+        .overlay {
+            branchPopup
         }
         .frame(
             minWidth: projectRail?.windowMinWidth(at: scale) ?? scale.length(Layout.windowMinWidth),
@@ -50,6 +53,17 @@ struct ProjectWindowContent: View {
             }
         }
         .animation(Motion.popupDismiss, value: viewModel.findPopup.isPresented)
+    }
+
+    /// Anchored under the branch button, which the view model has measured (`BranchPopupOverlay`).
+    private var branchPopup: some View {
+        ZStack {
+            if viewModel.branchPopup.isPresented {
+                BranchPopupOverlay(viewModel: viewModel.branchPopup)
+                    .transition(Self.popupTransition)
+            }
+        }
+        .animation(Motion.popupDismiss, value: viewModel.branchPopup.isPresented)
     }
 
     private var topCard: some View {

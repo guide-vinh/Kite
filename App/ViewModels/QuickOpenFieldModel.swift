@@ -9,10 +9,16 @@ protocol QuickOpenFieldModel: AnyObject {
     func dismiss()
     /// Tab (`+1`) / ⇧Tab (`-1`); `false` when the card has no tabs (the key then moves the focus as usual).
     func switchTab(by delta: Int) -> Bool
+    /// ⌘↩; `false` when the card has no use for it (the key then goes on to the menu).
+    func confirmAlternate() -> Bool
 }
 
 extension QuickOpenFieldModel {
     func switchTab(by _: Int) -> Bool {
+        false
+    }
+
+    func confirmAlternate() -> Bool {
         false
     }
 }

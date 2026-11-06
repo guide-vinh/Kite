@@ -11,6 +11,8 @@ enum InactiveWindowDimming: Sendable, Equatable {
     case tab(isSelected: Bool)
     /// The editor's path bar.
     case breadcrumb
+    /// The branch button (git spec §1).
+    case branchButton
 
     /// The opacity in a window whose control state is `state`.
     func opacity(in state: ControlActiveState) -> Double {
@@ -21,6 +23,7 @@ enum InactiveWindowDimming: Sendable, Equatable {
         case .chromeGlyph: return Layout.inactiveChromeGlyphOpacity
         case let .tab(isSelected): return isSelected ? Layout.inactiveSelectedTabOpacity : Layout.inactiveTabOpacity
         case .breadcrumb: return Layout.inactiveBreadcrumbOpacity
+        case .branchButton: return Layout.inactiveBranchButtonOpacity
         }
     }
 }

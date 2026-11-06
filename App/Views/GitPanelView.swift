@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The read-only Changes tab: loading, not-a-repository, unavailable, or the repository header over the change
-/// sections (or the "No changes" state). Each row has the read-only file context menu (no New, Rename or Trash).
+/// The read-only Changes tab: loading, not-a-repository, unavailable, or the change sections (or the "No changes"
+/// state). The branch is the sidebar header's button (`SidebarBranchButton`), never repeated here. Each row has the
+/// read-only file context menu (no New, Rename or Trash).
 /// Rows are selectable: selecting one opens its file (repository root + path) in the main area, through the same
 /// workspace selection as the file tree, drawn with the tree's Kite Sky selection style.
 struct GitPanelView: View {
@@ -39,10 +40,7 @@ struct GitPanelView: View {
                 placement: .sidebarTop
             )
         case let .ready(presentation):
-            VStack(spacing: 0) {
-                GitPanelHeaderView(presentation: presentation)
-                changes(presentation)
-            }
+            changes(presentation)
         }
     }
 

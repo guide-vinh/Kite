@@ -68,7 +68,6 @@ public struct CLIGitCommitService: GitCommitting {
 
     /// stdout + stderr, capped at `GitKitLimits.commitOutputMaxBytes`, decoded lossily (display only).
     static func output(of result: ProcessResult) -> String {
-        let combined = (result.standardOutput + result.standardError).prefix(GitKitLimits.commitOutputMaxBytes)
-        return String(decoding: combined, as: UTF8.self)
+        GitFailureClassifier.output(of: result, maxBytes: GitKitLimits.commitOutputMaxBytes)
     }
 }

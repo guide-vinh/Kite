@@ -70,3 +70,5 @@
 - Related: [0009](0009-process-runner-stdin.md)
 
 > **Amendment 2026-11-06 (step 29A, Supervisor):** `GitError.commitFailed(output:)` carries the stderr of git commit (hook output) as opaque data, to show it verbatim in the commit UI. It is never parsed, never logged and excluded from `errorDescription`. This is the only error case that carries git stderr; parsing stderr stays forbidden.
+
+> **Amendment 2026-11-06 (step 29B round 1):** `GitError.switchFailed(output:)` is the second case that carries git's output: stdout + stderr of a failed `git switch` / `git switch -c` when no conflicting files are found (a lock file, a failing hook), capped by `GitKitLimits.switchOutputMaxBytes`. Spec §3 shows that text verbatim, and `.commandFailed(exitCode:)` would show only an exit code. Same rules as `commitFailed(output:)`: opaque, never parsed, never logged, excluded from `errorDescription`. A signal keeps `.commandFailed`, and `.wouldOverwrite` still comes from the re-query, not from stderr. The sentence above ("the only error case") is superseded by this one.

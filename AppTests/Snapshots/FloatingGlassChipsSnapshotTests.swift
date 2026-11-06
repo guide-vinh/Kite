@@ -147,7 +147,7 @@ struct FloatingGlassChipsSnapshotTests {
             (.notARepository, .files, 0),
             (.loading, .files, 0),
         ]
-        let tree = WorkspaceFixture().makeWorkspace(project: SnapshotProject.root).tree
+        let workspace = WorkspaceFixture().makeWorkspace(project: SnapshotProject.root)
         for theme in [ThemeID.kiteSky, .highContrast] {
             let palette = Palette(theme: theme)
             for (appearanceName, appearance) in SnapshotRenderer.appearances {
@@ -156,7 +156,8 @@ struct FloatingGlassChipsSnapshotTests {
                         SidebarHeaderView(
                             projectName: "Kite",
                             branchLine: SidebarBranchLine(state: entry.0),
-                            tree: tree
+                            branchPopup: workspace.branchPopup,
+                            tree: workspace.tree
                         )
                         SidebarNavigatorView(selection: .constant(entry.1), changedFileCount: entry.2)
                     }

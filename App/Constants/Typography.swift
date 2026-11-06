@@ -25,8 +25,6 @@ enum Typography {
     static let sectionHeader = FontToken(size: sectionHeaderSize, weight: .semibold)
     /// Point size of a section header.
     static let sectionHeaderSize: CGFloat = TypeRamp.secondary
-    /// The merge / rebase (git operation) banner message (callout, semibold).
-    static let gitOperationBanner = FontToken.style(.callout, weight: .semibold)
     /// The ↑↓ chip (callout, medium, monospaced digits).
     static let chip = FontToken.style(.callout, weight: .medium)
     /// The count after a section header's title (11 regular, secondary).

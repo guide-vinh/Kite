@@ -66,6 +66,11 @@ struct GitErrorManagementCaseTests {
             vietnamese: "Commit thất bại. Xem kết quả của git để biết chi tiết."
         ),
         Expectation(
+            error: .switchFailed(output: "fatal: locked"),
+            english: "The switch failed. See git's output for details.",
+            vietnamese: "Chuyển nhánh thất bại. Xem kết quả của git để biết chi tiết."
+        ),
+        Expectation(
             error: .switchFailedAfterStash,
             english: "Your changes were stashed, but switching branches failed. They are in the stash list.",
             vietnamese: "Các thay đổi đã được stash nhưng chuyển nhánh thất bại. Chúng nằm trong danh sách stash."
@@ -91,6 +96,13 @@ struct GitErrorManagementCaseTests {
     @Test(arguments: expectations)
     func vietnameseMessageIsExact(_ expectation: Expectation) throws {
         #expect(try expectation.error.localizedMessage(bundle: languageBundle("vi")) == expectation.vietnamese)
+    }
+
+    @Test func switchFailedDescriptionDoesNotContainOutput() throws {
+        let error = GitError.switchFailed(output: "secret-switch-output")
+        let description = try #require(error.errorDescription)
+        #expect(!description.contains("secret-switch-output"))
+        #expect(!description.isEmpty)
     }
 
     @Test func commitFailedDescriptionDoesNotContainOutput() throws {

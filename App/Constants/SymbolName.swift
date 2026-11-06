@@ -32,16 +32,12 @@ enum SymbolName {
     static let notARepository = "arrow.triangle.branch"
     /// Empty state of the git panel when git status is not available.
     static let gitUnavailable = "exclamationmark.triangle"
-    /// The branch name in the git panel header.
+    /// A branch: the branch button, the popup's field and rows.
     static let branch = "arrow.triangle.branch"
     /// A clean repository in the git panel.
     static let clean = "checkmark.circle"
-    /// Detached HEAD in the git panel header.
+    /// Detached HEAD on the branch button.
     static let detachedHead = "smallcircle.filled.circle"
-    /// Merge in progress (git panel operation banner).
-    static let merging = "arrow.triangle.merge"
-    /// Rebase in progress (git panel operation banner).
-    static let rebasing = "arrow.triangle.2.circlepath"
     /// The Welcome recents card's menu (Clear Recent Projects).
     static let recentsMenu = "ellipsis"
     /// The glyph before the Welcome screen's "Open Folder…" title.

@@ -24,6 +24,9 @@ public enum GitKitLimits {
     /// Bytes of `git commit` stdout + stderr kept in `GitError.commitFailed(output:)`: enough for a hook's error
     /// report (a linter's first few hundred lines), small enough to show in an alert.
     public static let commitOutputMaxBytes = 64 * 1024
+    /// Bytes of `git switch` stdout + stderr kept in `GitError.switchFailed(output:)`: as for a commit, because a
+    /// post-checkout hook's report may be just as long.
+    public static let switchOutputMaxBytes = 64 * 1024
     /// Paths per `git clean -f -- <paths>` process; keeps each process short.
     public static let cleanMaxPathsPerBatch = 1000
     /// Argument bytes per `git clean` process, counted as `utf8.count + 1` per path (`ArgumentBatcher.byteCost`, the

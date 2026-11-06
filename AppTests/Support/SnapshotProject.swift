@@ -8,7 +8,7 @@ import os
 /// sessions. Render the opened workspace with `ProjectWindowContent(viewModel:)`.
 @MainActor
 struct SnapshotProject {
-    static let root = URL(filePath: "/Developer/Kite", directoryHint: .isDirectory)
+    nonisolated static let root = URL(filePath: "/Developer/Kite", directoryHint: .isDirectory)
     static let packages = root.appending(path: "Packages", directoryHint: .isDirectory)
     static let selectedFile = root.appending(path: "project.yml", directoryHint: .notDirectory)
     /// A long name for the tree's tail truncation and the Get Info title wrap.

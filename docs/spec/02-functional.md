@@ -1949,6 +1949,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Duplicate Line or Selection (`duplicateLine`) | ⌘D | ⌘D | G | FR-EDIT-25 |
 | Move Line Up / Down (`moveLineUp`, `moveLineDown`) | ⌥⇧↑ / ⌥⇧↓ | ⌥⌘[ / ⌥⌘] | G | C: Xcode [design choice]. FR-EDIT-27 |
 | Go to Project 1…9 (Window menu, `goToProject1` … `goToProject9`) | ⌥⌘1 … ⌥⌘9 | ⌥⌘1 … ⌥⌘9 | G | Project rail (`docs/design/project-rail/spec.md` §4): the rail position, ⌥⌘9 the last project; added to both presets when main was merged into step 25 |
+| Branches… (Git menu, `branches`) | ⌃⇧` | ⌃⇧` | G | IntelliJ's Branches…; toggles the branch popup (`docs/design/git/spec.md` §1) |
 | Settings… | ⌘, | ⌘, | fixed | SwiftUI's Settings scene (`FixedShortcut.settings`) |
 
 The ⌘⌫ pair under J (Move to Trash in the tree, Delete Line in the editor) is the only shared key; their contexts are

@@ -43,6 +43,28 @@ struct TemporaryGitRepository {
         #expect(result.succeeded, "git \(arguments.first ?? "") failed")
     }
 
+    /// Runs git in the repository, for a command that may fail (a merge that stops on a conflict).
+    func runAllowingFailure(_ arguments: [String]) async throws {
+        _ = try await result(arguments)
+    }
+
+    /// Whether git exits with 0.
+    func succeeds(_ arguments: [String]) async throws -> Bool {
+        try await result(arguments).succeeded
+    }
+
+    /// What git prints.
+    func output(_ arguments: [String]) async throws -> String {
+        try await String(decoding: result(arguments).standardOutput, as: UTF8.self)
+    }
+
+    private func result(_ arguments: [String]) async throws -> ProcessResult {
+        try await runner.run(
+            executable: git, arguments: arguments, environment: environment.variables,
+            currentDirectory: root, timeout: Self.timeout
+        )
+    }
+
     func url(_ relativePath: String) -> URL {
         root.appending(path: relativePath)
     }

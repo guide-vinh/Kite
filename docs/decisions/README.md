@@ -69,3 +69,4 @@ Small, local design choices stay in the step's brief, report or review.
 | [0034](0034-search-everywhere.md) | Search Everywhere: one card with tabs; double-⇧ through the app's one (observe-only) event monitor; Find in Files popup (C2) | Accepted (pending Supervisor review) | 2026-11-05 |
 | [0035](0035-floating-glass-shell-and-own-split-view.md) | Floating Glass: one glass shell, floating panels, chips and cards; Kite's own workspace split view replaces NavigationSplitView | Accepted (pending Supervisor review) | 2026-11-05 |
 | [0036](0036-ui-text-size.md) | UI text size: one setting (Small / Medium / Large / Extra Large), one scale through the token layer; composes with the sidebar text size | Accepted (pending Supervisor review) | 2026-11-06 |
+| [0037](0037-anchored-popup-card.md) | Anchored popup card: `QuickOpenCard` placement, a window-frame probe across the sidebar's hosting view, one field for every card | Accepted (pending Supervisor review) | 2026-11-06 |

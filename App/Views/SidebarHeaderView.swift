@@ -1,11 +1,12 @@
 import SwiftUI
 
 /// The sidebar's header (Floating Glass spec §2, handoff 6; no avatar, user decision Q1): under the empty title row
-/// (the traffic lights' row, `\.titlebarGeometry`), the project name (13 semibold, one line) over the branch line
-/// (`SidebarBranchLineView`), with the view-options button at the trailing edge.
+/// (the traffic lights' row, `\.titlebarGeometry`), the project name (13 semibold, one line) over the branch button
+/// (`SidebarBranchButton`), with the view-options button at the trailing edge.
 struct SidebarHeaderView: View {
     let projectName: String
     let branchLine: SidebarBranchLine?
+    let branchPopup: BranchPopupViewModel
     let tree: FileTreeViewModel
     @Environment(\.uiScale) private var scale
     @Environment(\.titlebarGeometry) private var titlebarGeometry
@@ -23,15 +24,17 @@ struct SidebarHeaderView: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .accessibilityAddTraits(.isHeader)
-                    SidebarBranchLineView(line: branchLine)
+                    SidebarBranchButton(line: branchLine, popup: branchPopup)
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading) // A spacer would cost the line a second gap.
                 ViewOptionsMenu(viewModel: tree)
+                    .fixedSize() // Its true width: a menu reports 0 as its minimum, and the line would take its room.
             }
             .padding(.top, scale.length(Layout.sidebarHeaderTopPadding))
             .padding(.bottom, scale.length(Layout.sidebarHeaderBottomPadding))
             .padding(.leading, scale.length(Layout.sidebarHeaderLeadingInset))
             .padding(.trailing, scale.length(Layout.sidebarHeaderTrailingInset))
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

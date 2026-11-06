@@ -27,6 +27,10 @@ public enum GitError: Error, LocalizedError, Equatable, Sendable {
     /// `git commit` failed (e.g. a hook rejected it). `output` is git's stdout + stderr (lossy UTF-8, capped); it is
     /// NOT part of `errorDescription` (the UI shows it separately) and must never be logged.
     case commitFailed(output: String)
+    /// `git switch` failed for a reason other than conflicting local changes (a lock file, a failing hook). `output` is
+    /// git's stdout + stderr (lossy UTF-8, capped); it is NOT part of `errorDescription` (the UI shows it separately),
+    /// is never parsed and must never be logged.
+    case switchFailed(output: String)
     /// Changes were stashed, but the switch then failed; the changes are in the stash list.
     case switchFailedAfterStash
     /// A path that is not valid UTF-8 would have to be passed on git's command line.
@@ -36,8 +40,8 @@ public enum GitError: Error, LocalizedError, Equatable, Sendable {
         localizedMessage(bundle: .module)
     }
 
-    /// The user-facing message looked up in `bundle`; tests pass a single-language `.lproj` bundle.
-    /// `parseFailed`'s `detail` and `commitFailed`'s `output` are deliberately not part of the message.
+    /// The user-facing message looked up in `bundle`; tests pass a single-language `.lproj` bundle. `parseFailed`'s
+    /// `detail` and the `output` of `commitFailed` and `switchFailed` are deliberately not part of the message.
     /// `processFailed` uses the wrapped `ProcessError`'s own (already localized) message.
     func localizedMessage(bundle: Bundle) -> String {
         switch self {
@@ -78,6 +82,8 @@ public enum GitError: Error, LocalizedError, Equatable, Sendable {
             String(localized: "git.error.emptyCommitMessage", table: "GitErrors", bundle: bundle)
         case .commitFailed:
             String(localized: "git.error.commitFailed", table: "GitErrors", bundle: bundle)
+        case .switchFailed:
+            String(localized: "git.error.switchFailed", table: "GitErrors", bundle: bundle)
         case .switchFailedAfterStash:
             String(localized: "git.error.switchFailedAfterStash", table: "GitErrors", bundle: bundle)
         case .unsupportedPath:

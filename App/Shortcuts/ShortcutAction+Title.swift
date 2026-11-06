@@ -44,6 +44,7 @@ extension ShortcutAction {
         case .duplicateLine: "settings.keymap.action.duplicateLine"
         case .moveLineUp: "settings.keymap.action.moveLineUp"
         case .moveLineDown: "settings.keymap.action.moveLineDown"
+        case .branches: "settings.keymap.action.branches"
         case .goToProject1: "settings.keymap.action.goToProject1"
         case .goToProject2: "settings.keymap.action.goToProject2"
         case .goToProject3: "settings.keymap.action.goToProject3"

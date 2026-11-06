@@ -103,47 +103,42 @@ struct GitStatusPresentationTests {
         #expect(GitStatusPresentation(status: Factory.status()).operation == .none)
     }
 
-    @Test func branchWithUpstreamShowsAheadBehind() throws {
+    @Test func branchWithUpstreamShowsAheadBehind() {
         let presentation = GitStatusPresentation(status: Factory.status(aheadBehind: GitAheadBehind(
             ahead: 3,
             behind: 12
         )))
-        #expect(presentation.headTitle == "main")
+        #expect(presentation.head == .branch(name: "main"))
         #expect(presentation.aheadBehind == GitAheadBehind(ahead: 3, behind: 12))
-        let text = try #require(presentation.aheadBehindText)
-        #expect(text.contains("3"))
-        #expect(text.contains("12"))
         #expect(presentation.isClean)
-        #expect(presentation.operationNotice == nil)
+        #expect(presentation.operation == .none)
     }
 
     @Test func branchWithoutUpstreamHasNoAheadBehind() {
         let presentation = GitStatusPresentation(status: Factory.status())
         #expect(presentation.aheadBehind == nil)
-        #expect(presentation.aheadBehindText == nil)
     }
 
     @Test func detachedHeadShowsShortObjectID() {
         let oid = "fedcba9876543210fedcba9876543210fedcba98"
         let presentation = GitStatusPresentation(status: Factory.status(head: .detached(oid: oid)))
         let short = String(oid.prefix(Limits.shortObjectIDLength))
-        #expect(presentation.headTitle.contains(short))
-        #expect(!presentation.headTitle.contains(String(oid.prefix(Limits.shortObjectIDLength + 1))))
-        #expect(presentation.headTitle != short)
+        let title = presentation.head.title()
+        #expect(title.contains(short))
+        #expect(!title.contains(String(oid.prefix(Limits.shortObjectIDLength + 1))))
+        #expect(title != short)
     }
 
     @Test func unbornBranchSaysNoCommitsYet() {
         let presentation = GitStatusPresentation(status: Factory.status(head: .unborn(name: "trunk")))
-        #expect(presentation.headTitle.contains("trunk"))
-        #expect(presentation.headTitle != "trunk")
-        #expect(!presentation.headTitle.contains("git.head"))
+        let title = presentation.head.title()
+        #expect(title.contains("trunk"))
+        #expect(title != "trunk")
+        #expect(!title.contains("git.head"))
     }
 
-    @Test func mergeAndRebaseShowDistinctNotices() throws {
-        let merging = try #require(GitStatusPresentation(status: Factory.status(operation: .merging)).operationNotice)
-        let rebasing = try #require(GitStatusPresentation(status: Factory.status(operation: .rebasing)).operationNotice)
-        #expect(merging != rebasing)
-        #expect(!merging.hasPrefix("git.operation"))
-        #expect(!rebasing.hasPrefix("git.operation"))
+    @Test func mergeAndRebaseAreCarried() {
+        #expect(GitStatusPresentation(status: Factory.status(operation: .merging)).operation == .merging)
+        #expect(GitStatusPresentation(status: Factory.status(operation: .rebasing)).operation == .rebasing)
     }
 }

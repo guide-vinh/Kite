@@ -5,7 +5,8 @@ import SwiftUI
 /// `NSTextField` that takes keyboard focus when it appears and maps the field editor's commands to the card — ↑/↓
 /// (`moveUp:`/`moveDown:`) move the selection, Return (`insertNewline:`) confirms, Esc (`cancelOperation:`) dismisses,
 /// Tab / ⇧Tab (`insertTab:`/`insertBacktab:`) switch the card's tabs when it has some. AppKit delivers these as
-/// commands to the field's delegate, so the caret never moves and SwiftUI key handling is not involved.
+/// commands to the field's delegate, so the caret never moves and SwiftUI key handling is not involved. ⌘↩ is no field
+/// editor command, so the field itself takes it as a key equivalent (`FocusOnAppearTextField.onCommandReturn`).
 /// `installFocusRestorer`, when given, receives the action that gives the keyboard back to the view that had it before
 /// the field took it. Its font follows the UI text size (`\.uiScale`), set again only when the scale changes.
 struct QuickOpenField: NSViewRepresentable {
@@ -13,6 +14,8 @@ struct QuickOpenField: NSViewRepresentable {
     let placeholder: String
     /// The field's VoiceOver label.
     let accessibilityLabel: String
+    /// Point size of the text before the UI text size scales it.
+    var fontSize: CGFloat = Layout.quickOpenFieldFontSize
     var installFocusRestorer: ((@escaping @MainActor () -> Void) -> Void)?
 
     func makeCoordinator() -> Coordinator {
@@ -29,6 +32,10 @@ struct QuickOpenField: NSViewRepresentable {
         field.delegate = context.coordinator
         field.cell?.lineBreakMode = .byTruncatingTail
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        let coordinator = context.coordinator
+        field.onCommandReturn = { [weak coordinator] in
+            coordinator?.viewModel.confirmAlternate() ?? false
+        }
         installFocusRestorer? { [weak field] in
             field?.restorePreviousFocus()
         }
@@ -41,7 +48,7 @@ struct QuickOpenField: NSViewRepresentable {
         let scale = context.environment.uiScale
         if context.coordinator.fontScale != scale {
             context.coordinator.fontScale = scale
-            field.font = .systemFont(ofSize: scale.textSize(Layout.quickOpenFieldFontSize))
+            field.font = .systemFont(ofSize: scale.textSize(fontSize))
         }
         field.placeholderString = placeholder
         if field.stringValue != viewModel.query {

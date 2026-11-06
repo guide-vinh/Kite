@@ -42,17 +42,4 @@ extension BannerStyle {
             font: Typography.callout
         )
     }
-
-    /// Merge or rebase in progress (`systemImage` is the operation's glyph), semibold as the Kite Sky design.
-    static func gitOperation(systemImage: String, palette: Palette) -> BannerStyle {
-        BannerStyle(
-            systemImage: systemImage,
-            iconColor: palette.gitOperationText,
-            textColor: palette.gitOperationText,
-            background: palette.gitOperationBannerBackground,
-            border: palette.gitOperationBannerBorder,
-            shape: .inset,
-            font: Typography.gitOperationBanner
-        )
-    }
 }

@@ -54,6 +54,7 @@ extension ShortcutRegistry {
         // ⌥⌘[ / ⌥⌘], Xcode's Move Line Up / Down [design choice].
         case .moveLineUp: Shortcut(key: "[", modifiers: [.option, .command])
         case .moveLineDown: Shortcut(key: "]", modifiers: [.option, .command])
+        case .branches: branches
         // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.
         case .goToProject1: goToProject(1)
         case .goToProject2: goToProject(2)

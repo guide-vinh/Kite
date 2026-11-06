@@ -13,6 +13,8 @@ final class WorkspaceViewModel {
     let layout: WorkspaceLayoutViewModel
     let tree: FileTreeViewModel
     let git: GitPanelViewModel
+    /// The branch popup (the branch button, ⌃⇧`, Git > Branches…).
+    let branchPopup: BranchPopupViewModel
     let detail: FileDetailViewModel
     /// The main area's editor tabs (the open files, the active one).
     let editorTabs: EditorTabsViewModel
@@ -83,6 +85,7 @@ final class WorkspaceViewModel {
             errors: errors, logger: services.logger
         )
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
+        branchPopup = BranchPopupViewModel(projectRoot: project.url, git: git, logger: services.logger)
         (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
         findPopup = Self.makeFindPopup(find: findInFiles, project: project, services: services)
         searchEverywhere = SearchEverywhereViewModel(files: quickOpen, context: context)
@@ -261,6 +264,7 @@ final class WorkspaceViewModel {
         }
         guard let gitServices = await resolveGitServices() else { return }
         git.attach(gitServices.status) // Ignored when already attached.
+        branchPopup.attach(gitServices.branches)
     }
 
     /// The git services, built once the shell environment is ready (by the first caller: the git panel or the

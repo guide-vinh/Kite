@@ -35,6 +35,23 @@ struct GitBranchInvocationTests {
         ])
     }
 
+    /// A signal is no answer from git: it keeps the general error, without output.
+    @Test func switchKilledByASignalIsTheGeneralError() {
+        let result = FakeGit.result(.signaled(15), stderr: "ignored")
+        #expect(GitFailureClassifier.switchError(for: result) == .commandFailed(exitCode: -15))
+    }
+
+    @Test func switchOutputIsCappedAndHoldsStdoutThenStderr() {
+        let stderr = String(repeating: "e", count: GitKitLimits.switchOutputMaxBytes)
+        let error = GitFailureClassifier.switchError(for: FakeGit.result(.exited(1), stdout: "out", stderr: stderr))
+        guard case let .switchFailed(output) = error else {
+            Issue.record("expected switchFailed, got \(error)")
+            return
+        }
+        #expect(output.utf8.count == GitKitLimits.switchOutputMaxBytes)
+        #expect(output.hasPrefix("oute"))
+    }
+
     @Test func failedSwitchRequeriesWithoutStderr() async throws {
         let status = "1 .M N... 100644 100644 100644 \(Expected.oid) \(Expected.oid) a.txt\0"
         let runner = FakeProcessRunner(outcomes: [
@@ -89,7 +106,7 @@ struct GitBranchInvocationTests {
             Expected.verify("refs/heads/feature^{commit}"),
             Expected.verify("refs/stash"),
             Expected.call(
-                ["stash", "push", "--include-untracked", "-m", "Kite: auto-stash before switching to feature"],
+                ["stash", "push", "--include-untracked", "-m", "kite: switch to feature"],
                 timeout: GitKitTiming.stashTimeout, write: true
             ),
             Expected.verify("refs/stash"),

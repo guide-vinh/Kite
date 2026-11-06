@@ -1,0 +1,125 @@
+import AppKit
+import CoreKit
+import Foundation
+@testable import Kite
+import SwiftUI
+
+/// The real project window at 1440 × 900 with a real sidebar and rail, over a fake branch service, for the branch
+/// button and popup evidence (`GitBranchSnapshotTests`).
+@MainActor
+struct BranchSnapshotWindow {
+    /// What the window shows besides the workspace.
+    struct Options {
+        var theme = ThemeID.kiteSky
+        var size = UITextSize.medium
+        var appearance = NSAppearance.Name.aqua
+        var status: Result<GitRepositoryStatus, GitError> = .success(BranchSnapshotWindow.featureStatus)
+        var plate: BranchButtonPlateState?
+        var isInactive = false
+        /// The sidebar's width; `nil`: the default.
+        var sidebarWidth: Double?
+        var fitProbe: BranchLineFitProbe?
+    }
+
+    static let windowSize = NSSize(width: 1440, height: 900)
+
+    /// The design's sample: `feature/project-rail`, ↑2 ↓1, two changed files.
+    nonisolated static var featureStatus: GitRepositoryStatus {
+        status(head: .branch(name: "feature/project-rail", oid: "1a2b3c4d5e6f"))
+    }
+
+    nonisolated static func status(head: GitHead, operation: GitOperation = .none) -> GitRepositoryStatus {
+        var aheadBehind: GitAheadBehind?
+        if case .branch = head {
+            aheadBehind = GitAheadBehind(ahead: 2, behind: 1)
+        }
+        return GitStatusFactory.status(
+            head: head, aheadBehind: aheadBehind,
+            changes: [
+                GitStatusFactory.change("Packages/EditorKit/Sources/WordCounter.swift", worktree: .modified),
+                GitStatusFactory.change("project.yml", worktree: .modified),
+            ],
+            operation: operation, root: SnapshotProject.root
+        )
+    }
+
+    /// The design's list, most recent commit first.
+    static var branches: [GitBranch] {
+        let samples: [(String, String, TimeInterval)] = [
+            ("feature/project-rail", "feat(rail): active plate on glass", 120),
+            ("main", "docs(decisions): batch merge of terminal T2B/T4/T5", 3900),
+            ("release/2.4", "chore: bump marketing version to 2.4", 86400 * 1.2),
+            ("fix/terminal-focus-report", "fix(terminal): report focus on resign key", 86400 * 2.2),
+            ("experiment/diff-split-view", "wip: split diff", 86400 * 8),
+            ("fix/diff-gutter", "fix(diff): gutter bar width", 86400 * 40),
+        ]
+        return samples.map { name, subject, age in
+            GitBranch(
+                name: name, isCurrent: name == "feature/project-rail", upstream: nil,
+                lastCommitDate: Date().addingTimeInterval(-age), subject: subject, shortOID: "a1b2c3d"
+            )
+        }
+    }
+
+    let project: SnapshotProject
+    let workspace: WorkspaceViewModel
+    let window: NSWindow
+    private let rail: ProjectRailFixture
+
+    var popup: BranchPopupViewModel {
+        workspace.branchPopup
+    }
+
+    var service: FakeBranchService {
+        project.fixture.branches
+    }
+
+    init?(_ options: Options) async {
+        project = SnapshotProject(gitResult: options.status, sessions: SnapshotSessions.threeTabs())
+        project.fixture.branches.setBranches(.success(Self.branches))
+        project.fixture.store.set(options.theme, for: AppSettings.appTheme)
+        if let width = options.sidebarWidth {
+            project.fixture.store.set(width, for: AppSettings.sidebarWidth)
+        }
+        guard let workspace = await project.open() else {
+            return nil
+        }
+        self.workspace = workspace
+        rail = ProjectRailFixture()
+        await rail.pollOnce()
+        let store = FakeSettingsStore()
+        store.set(options.theme, for: AppSettings.appTheme)
+        store.set(options.size, for: AppSettings.uiTextSize)
+        let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
+        let content = ProjectWindowContent(viewModel: workspace)
+            .environment(\.projectRail, rail.rail)
+            .environment(\.branchButtonPlateOverride, options.plate)
+            .environment(\.branchLineFitProbe, options.fitProbe)
+            .environment(\.controlActiveState, options.isInactive ? .inactive : .key)
+            .environment(\.locale, Locale(identifier: "en"))
+            .appTheme(settings)
+        window = SnapshotRenderer.window(with: content, appearance: options.appearance, size: Self.windowSize)
+        _ = await Poll.until { workspace.branchLine != nil }
+        await project.expandPackages(in: workspace)
+        _ = await Poll.until { workspace.gitServices != nil && workspace.branchLine != nil }
+    }
+
+    /// Opens the popup and waits for its list. The popup reads the button's frame once, so the window settles first.
+    func open() async {
+        do {
+            try await Task.sleep(for: SnapshotRenderer.settleTime)
+        } catch {
+            return // Cancelled: the test is ending.
+        }
+        popup.present()
+        await popup.loadTask?.value
+    }
+
+    func close() async {
+        service.release()
+        popup.close()
+        rail.stop()
+        await project.close()
+        window.close()
+    }
+}

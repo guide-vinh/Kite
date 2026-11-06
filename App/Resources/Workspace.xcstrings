@@ -615,29 +615,29 @@
       }
     },
     "git.operation.merging" : {
-      "comment" : "Git panel notice while a merge is in progress.",
+      "comment" : "Sun pill on the branch button while a merge is in progress.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Merge in progress"
+            "value" : "Merging"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang hợp nhất (merge)"
+            "value" : "Đang merge"
           }
         }
       }
     },
     "git.operation.rebasing" : {
-      "comment" : "Git panel notice while a rebase is in progress.",
+      "comment" : "Sun pill on the branch button while a rebase is in progress.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rebase in progress"
+            "value" : "Rebasing"
           }
         },
         "vi" : {

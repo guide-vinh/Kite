@@ -532,6 +532,23 @@
         }
       }
     },
+    "settings.keymap.action.branches" : {
+      "comment" : "Settings → Keymap: name of the branches action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branches…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhánh…"
+          }
+        }
+      }
+    },
     "settings.keymap.action.closeTerminalTab" : {
       "comment" : "Settings → Keymap: name of the closeTerminalTab action in the shortcut table.",
       "localizations" : {

@@ -177,7 +177,8 @@ struct WorkspaceViewModelTests {
         #expect(await Poll.until { workspace.branchLine != nil })
         #expect(workspace.branchLine == SidebarBranchLine(state: workspace.git.state))
         #expect(workspace.branchLine?.title == "main")
-        #expect(workspace.branchLine?.isHead == true)
+        #expect(workspace.branchLine?.isAccented == true)
+        #expect(workspace.branchLine?.isInteractive == true)
         #expect(workspace.branchLine?.counts != nil)
     }
 
@@ -187,7 +188,7 @@ struct WorkspaceViewModelTests {
         let task = await started(workspace)
         defer { task.cancel() }
         #expect(await Poll.until { workspace.git.state == .notARepository })
-        #expect(workspace.branchLine?.isHead == false)
+        #expect(workspace.branchLine?.isInteractive == false)
         #expect(workspace.branchLine?.symbolName == SymbolName.branchLineNotARepository)
     }
 

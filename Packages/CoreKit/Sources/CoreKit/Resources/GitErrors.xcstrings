@@ -205,6 +205,23 @@
         }
       }
     },
+    "git.error.switchFailed" : {
+      "comment" : "git switch failed for a reason other than conflicting local changes. Git's output is shown separately.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The switch failed. See git's output for details."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển nhánh thất bại. Xem kết quả của git để biết chi tiết."
+          }
+        }
+      }
+    },
     "git.error.switchFailedAfterStash" : {
       "comment" : "Changes were stashed before switching branches, but the switch then failed.",
       "localizations" : {

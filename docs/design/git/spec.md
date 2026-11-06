@@ -133,12 +133,12 @@ Opened by clicking a Changes row; it is an `EditorTab` kind `.diff(path, side)` 
 | Token | Kite Sky L / D | Graphite L / D | Paper L / D | Fern L / D | Dusk L / D | High Contrast L / D |
 |---|---|---|---|---|---|---|
 | `DiffAddedBackground` | #28CD41@0.16 / #32D74B@0.18 | #28CD41@0.16 / #32D74B@0.20 | #28CD41@0.16 / #32D74B@0.20 | #28CD41@0.16 / #32D74B@0.19 | #28CD41@0.16 / #32D74B@0.20 | #28CD41@0.16 / #32D74B@0.20 |
-| `DiffAddedEmphasis` | #28CD41@0.36 / #32D74B@0.37 | #28CD41@0.36 / #32D74B@0.37 | #28CD41@0.36 / #32D74B@0.36 | #28CD41@0.36 / #32D74B@0.37 | #28CD41@0.36 / #32D74B@0.38 | #28CD41@0.36 / #32D74B@0.34 |
+| `DiffAddedEmphasis` | #28CD41@0.36 / #32D74B@0.37 | #28CD41@0.36 / #32D74B@0.37 | #28CD41@0.36 / #32D74B@0.36 | #28CD41@0.36 / #32D74B@0.37 | #28CD41@0.36 / #32D74B@0.38 | #28CD41@0.36 / #32D74B@0.33 |
 | `DiffRemovedBackground` | #FF3B30@0.16 / #FF453A@0.20 | same | same | same | same | same |
 | `DiffRemovedEmphasis` | #FF3B30@0.36 / #FF453A@0.42 | same | same | same | same | same |
 | `DiffAddedText` | #1A6A2E / #C9F6D4 | #1A6B2E / #CEF7D8 | #19682D / #B8F3C6 | #1A6A2E / #CBF6D6 | #1A6A2E / #C6F5D2 | #11471F / #F9FEFA |
 | `DiffGutterAdded` | #21A936 / #32D74B | #21AA36 / #32D74B | #20A534 / #32D74B | #21A835 / #32D74B | #21A835 / #32D74B | #21AA36 / #32D74B |
-| `DiffRemovedText` | #9B000F / #FFB7B4 | #9D000F / #FFB9B6 | #99000F / #FFB6B3 | #9A000F / #FFB6B3 | #9B000F / #FFB6B3 | #67000A / #FFDCDB |
+| `DiffRemovedText` | #9B000F / #FFB7B4 | #9D000F / #FFB9B6 | #99000F / #FFB6B3 | #9A000F / #FFB6B3 | #9B000F / #FFB6B3 | #66000A / #FFDCDB |
 | `DiffGutterRemoved` | #FF3B30 / #FF453A | same | same | same | same | same |
 | `DiffHunkBackground` | #1877D2@0.12 / #4AA6F0@0.18 | #0A72E0@0.12 / #3D95F5@0.18 | #C0602A@0.14 / #E4895A@0.18 | #258A55@0.13 / #4CC38A@0.18 | #C8457A@0.12 / #F07AA8@0.18 | #0047CC@0.14 / #5CB0FF@0.22 |
 | `DiffHunkText` | #1563B4 / #6DB8F5 | #0C5FBE / #60A5F5 | #9B471E / #E28F65 | #1A6F45 / #2CBE75 | #B32A5C / #E386A8 | #003BA2 / #AFCDFF |
@@ -158,7 +158,7 @@ Existing tokens reused: `Status*Text` letters (M = `StatusModifiedText`), `Statu
 | Paper | 4.54 / 3.05 | 4.54 / 5.16 |
 | Fern | 4.55 / 3.05 | 4.53 / 4.86 |
 | Dusk | 4.54 / 3.05 | 4.56 / 5.16 |
-| High Contrast | 7.00 / 3.06 | 7.03 / 6.16 |
+| High Contrast | 7.05 / 3.06 | 7.03 / 6.16 |
 
 `python3 -I docs/design/themes/themes.py` on main: `FAILS: 0` (unchanged; the new rules are additive and must keep it so once ported).
 

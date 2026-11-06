@@ -51,6 +51,57 @@ struct PopupFooterHint: Identifiable {
         )
     }
 
+    /// Return switches to the selected branch.
+    static var switchBranch: PopupFooterHint {
+        PopupFooterHint(
+            keys: [Shortcut(key: KeyEquivalent.return.character, modifiers: [])],
+            title: Text("git.branch.footer.switch", tableName: "Git")
+        )
+    }
+
+    /// Return on the current branch closes the popup.
+    static var closeBranchPopup: PopupFooterHint {
+        PopupFooterHint(
+            keys: [Shortcut(key: KeyEquivalent.return.character, modifiers: [])],
+            title: Text("popup.footer.close", tableName: "Search")
+        )
+    }
+
+    /// Return on the create row creates the typed name.
+    static var createSelectedBranch: PopupFooterHint {
+        PopupFooterHint(
+            keys: [Shortcut(key: KeyEquivalent.return.character, modifiers: [])],
+            title: Text("git.branch.footer.create", tableName: "Git")
+        )
+    }
+
+    /// ⌘↩ creates a branch from the typed name.
+    static var createBranch: PopupFooterHint {
+        PopupFooterHint(
+            keys: [Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])],
+            title: Text("git.branch.footer.create", tableName: "Git")
+        )
+    }
+
+    /// The footer of the branch popup: what `keys` says they do now, and `branches`, the current keymap's key, which
+    /// closes it again.
+    static func branchFooter(keys: BranchPopupKeys, branches: Shortcut?) -> [PopupFooterHint] {
+        var hints: [PopupFooterHint] = keys.movesSelection ? [.navigate] : []
+        switch keys.returnAction {
+        case .nothing: break
+        case .close: hints.append(.closeBranchPopup)
+        case .switchBranch: hints.append(.switchBranch)
+        case .create: hints.append(.createSelectedBranch)
+        }
+        if keys.showsCommandReturnHint {
+            hints.append(.createBranch)
+        }
+        if let branches {
+            hints.append(PopupFooterHint(keys: [branches], title: Text("git.branch.footer.branches", tableName: "Git")))
+        }
+        return hints
+    }
+
     /// The footer of Quick Open, Recent Files and Search Everywhere.
     static var listFooter: [PopupFooterHint] {
         [.navigate, .open, .close]
