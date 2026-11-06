@@ -15,6 +15,8 @@ final class PseudoTerminalRecorder: Sendable {
     }
 
     private let state = OSAllocatedUnfairLock(initialState: State())
+    /// Fired after every recorded chunk and exit, for the event-based waits (`awaitOutput`, `awaitExit`).
+    private let changed = EventSignal()
     /// Optional hook run on the reader thread before a chunk is recorded (e.g. to block delivery).
     private let beforeOutput: (@Sendable () -> Void)?
 
@@ -31,12 +33,14 @@ final class PseudoTerminalRecorder: Sendable {
                 state.output.append(contentsOf: copy)
                 state.outputOnMainThread = state.outputOnMainThread || onMain
             }
+            changed.fire()
         }
     }
 
     var onExit: @Sendable (TerminalExitStatus) -> Void {
         { [self] status in
             state.withLock { $0.exits.append(status) }
+            changed.fire()
         }
     }
 
@@ -93,6 +97,34 @@ final class PseudoTerminalRecorder: Sendable {
 
     func waitForExit() async throws -> Bool {
         try await waitUntil { !exits.isEmpty }
+    }
+
+    /// Waits, woken by each output chunk, until `text` appears after the first `offset` characters; no deadline
+    /// (`false` only when the task is cancelled, e.g. by the suite's hang guard).
+    func awaitOutput(_ text: String, after offset: Int = 0) async -> Bool {
+        await changed.wait { output.dropFirst(offset).contains(text) }
+    }
+
+    /// Waits, woken by `onExit`, until the session has reported an exit; no deadline.
+    func awaitExit() async -> Bool {
+        await changed.wait { !exits.isEmpty }
+    }
+
+    /// `run` without wall-clock waits: after `body` the terminal is terminated and the cleanup waits for `onExit`,
+    /// which the session calls only after it reaped the child, so the child is checked to be gone right after.
+    func runAwaitingExit(_ request: PTYSpawnRequest, _ body: (PseudoTerminal) async throws -> Void) async throws {
+        let terminal = try await start(request)
+        let pid = terminal.pid
+        do {
+            try await body(terminal)
+        } catch {
+            terminal.terminate()
+            _ = await awaitExit() // The body's error is the one to report; the cleanup result is secondary here.
+            throw error
+        }
+        terminal.terminate()
+        #expect(await awaitExit(), "no exit reported for child \(pid)")
+        #expect(Self.isReaped(pid), "child \(pid) was not reaped")
     }
 
     /// Runs `body` with a started terminal, then always terminates it and waits until its child is gone (reaped).

@@ -19,6 +19,7 @@
 
         private struct WriterState {
             var file: TerminalRecorderFile?
+            var name: String?
             var bytesWritten = 0
             var eventCount = 0
             var finished = false
@@ -35,6 +36,7 @@
         private let clock = TerminalRecorderClock()
         private let maxRecordingBytes: Int
         private let logger: Logger
+        private let onFinished: (@Sendable (String) -> Void)?
         private let queue: DispatchQueue
         private let startState = OSAllocatedUnfairLock(initialState: StartState())
         /// Taken while reading the time and enqueueing, so file order = call order and times never decrease.
@@ -48,8 +50,7 @@
             do {
                 let directory = try TerminalRecorderDirectory.resolve(configuration)
                 return TerminalRecorderSession(
-                    directory: directory, size: windowSize, maxRecordingBytes: configuration.maxRecordingBytes,
-                    logger: logger
+                    directory: directory, size: windowSize, configuration: configuration, logger: logger
                 )
             } catch {
                 logger.error("Terminal recording disabled: \(error.description, privacy: .public)")
@@ -57,10 +58,13 @@
             }
         }
 
-        private init(directory: URL, size: PTYWindowSize, maxRecordingBytes: Int, logger: Logger) {
+        private init(
+            directory: URL, size: PTYWindowSize, configuration: TerminalRecorderConfiguration, logger: Logger
+        ) {
             self.directory = directory
             self.size = size
-            self.maxRecordingBytes = maxRecordingBytes
+            maxRecordingBytes = configuration.maxRecordingBytes
+            onFinished = configuration.onFinished
             self.logger = logger
             queue = DispatchQueue(label: Self.queueLabel, qos: .utility, attributes: .initiallyInactive)
             queue.async { [self] in
@@ -161,7 +165,10 @@
             let name = TerminalRecorderFile.name(for: date, pid: pid)
             do {
                 let file = try TerminalRecorderFile.create(named: name, in: directory)
-                writer.withLock { $0.file = file }
+                writer.withLock { state in
+                    state.file = file
+                    state.name = name
+                }
                 logger.info("Terminal recording started: \(name, privacy: .private)")
                 append(TerminalRecorderLines.header(size: size, date: date, bundle: .main), isEvent: false)
             } catch {
@@ -216,6 +223,9 @@
             }
             if let code = file.close() {
                 logger.error("Terminal recording close failed with errno \(code, privacy: .public)")
+            }
+            if let onFinished, let name = writer.withLock({ $0.name }) {
+                onFinished(name)
             }
         }
     }

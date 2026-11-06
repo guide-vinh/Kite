@@ -6,7 +6,9 @@
 
     /// The live recorder end to end (brief T16 A3): a real `PseudoTerminal` with the recorder configuration bound for
     /// its `start`, and the file read back with the test target's `.termrec` decoder. Recorder build only.
-    @Suite("TerminalRecorder session")
+    /// Every wait is woken by its event (output, `onExit`, the recorder's `onFinished`); the suite's time limit is
+    /// only the hang guard.
+    @Suite("TerminalRecorder session", .timeLimit(ObservedChange.hangGuard))
     struct TerminalRecorderSessionTests {
         private static let resized = PTYWindowSize(rows: 30, columns: 100)
         private static let typed = Array("abc\n".utf8)
@@ -24,16 +26,16 @@
             let request = try await environment.shellCommand(Self.script)
             var pid: pid_t = 0
             try await TerminalRecorderConfiguration.$override.withValue(folder.configuration()) {
-                try await recorder.run(request) { terminal in
+                try await recorder.runAwaitingExit(request) { terminal in
                     pid = terminal.pid
-                    try #require(try await recorder.waitForOutput("ready"))
+                    try #require(await recorder.awaitOutput("ready"))
                     try terminal.resize(Self.resized)
                     try terminal.write(Self.typed)
-                    try #require(try await recorder.waitForOutput("got-abc"))
-                    try #require(try await recorder.waitForExit())
+                    try #require(await recorder.awaitOutput("got-abc"))
+                    try #require(await recorder.awaitExit())
                 }
             }
-            let file = try #require(try await folder.waitForFinishedRecording())
+            let file = try #require(try await folder.finishedRecording())
             #expect(file.lastPathComponent.hasSuffix("-\(pid).termrec"))
             #expect(TerminalRecorderTestFolder.permissions(of: file) == Self.ownerReadWrite)
             let recording = try TermRecordingDecoder.decode(String(contentsOf: file, encoding: .utf8))
@@ -55,9 +57,9 @@
             let recorder = PseudoTerminalRecorder()
             let request = try await environment.shellCommand("printf 'done\\n'")
             try await TerminalRecorderConfiguration.$override.withValue(configuration) {
-                try await recorder.run(request) { _ in
-                    try #require(try await recorder.waitForOutput("done"))
-                    try #require(try await recorder.waitForExit())
+                try await recorder.runAwaitingExit(request) { _ in
+                    try #require(await recorder.awaitOutput("done"))
+                    try #require(await recorder.awaitExit())
                 }
             }
             #expect(!FileManager.default.fileExists(atPath: missing.path(percentEncoded: false)))
@@ -74,12 +76,12 @@
             let request = try await environment.shellCommand(Self.floodScript)
             try await TerminalRecorderConfiguration.$override
                 .withValue(folder.configuration(maxRecordingBytes: Self.smallCap)) {
-                    try await recorder.run(request) { _ in
-                        try #require(try await recorder.waitForOutput("line 399"))
-                        try #require(try await recorder.waitForExit())
+                    try await recorder.runAwaitingExit(request) { _ in
+                        try #require(await recorder.awaitOutput("line 399"))
+                        try #require(await recorder.awaitExit())
                     }
                 }
-            let file = try #require(try await folder.waitForFinishedRecording())
+            let file = try #require(try await folder.finishedRecording())
             let text = try String(contentsOf: file, encoding: .utf8)
             #expect(text.utf8.count <= Self.smallCap)
             let recording = try TermRecordingDecoder.decode(text)

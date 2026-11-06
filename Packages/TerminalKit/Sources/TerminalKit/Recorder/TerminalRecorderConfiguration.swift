@@ -29,6 +29,9 @@
         var maxRecordingBytes = TerminalRecorderLimits.maxRecordingBytes
         /// The user who must own the folder.
         var ownerID: uid_t = getuid()
+        /// Test-only completion hook: called once, on the recorder's queue, with the file name after the recording
+        /// file is closed (end of session, size cap or write error). `nil` in the app.
+        var onFinished: (@Sendable (String) -> Void)?
 
         /// The value of `directoryVariable`, `nil` when unset.
         var directoryValue: String? {

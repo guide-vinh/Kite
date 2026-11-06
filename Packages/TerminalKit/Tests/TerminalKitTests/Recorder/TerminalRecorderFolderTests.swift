@@ -21,6 +21,18 @@
             }
         }
 
+        /// The environment builder strips the recorder's variables by prefix (Fix round 1 F1); the folder variable
+        /// must keep that prefix, or it would reach the user's shell again.
+        @Test func directoryVariableIsStrippedFromChildEnvironments() {
+            #expect(TerminalRecorderConfiguration.directoryVariable
+                .hasPrefix(TerminalEnvironmentKey.recorderVariablePrefix))
+            let variables = TerminalEnvironmentBuilder.variables(
+                shellVariables: [TerminalRecorderConfiguration.directoryVariable: "/Users/jane/recordings"],
+                overrides: [:], locale: Locale(identifier: "en_US")
+            )
+            #expect(variables[TerminalRecorderConfiguration.directoryVariable] == nil)
+        }
+
         @Test func missingFolderAndPlainFileAndSymlinkAreRefused() async throws {
             let directory = try await TerminalTestSupport.makeTemporaryDirectory()
             defer {
