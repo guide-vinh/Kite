@@ -34,14 +34,23 @@ final class TerminalEngine: Sendable {
         withState { $0.onChange = handler }
     }
 
-    /// Parses `bytes` into the screen. Callable from any thread. Waits first while another call is waiting for the
-    /// lock, so a stream of output never keeps the view from taking a frame.
+    /// Parses `bytes` into the screen. Callable from any thread.
+    ///
+    /// The bytes are parsed in lock holds of at most `PTYLimits.parseSlice` bytes and `TerminalLimits.maxFeedWork`
+    /// cells of work each (ADR 0031 D2, brief T18 fix round 1), so the main thread never waits for more than one
+    /// hold. Before each hold it waits while another call is waiting for the lock, so a stream of output never keeps
+    /// the view from taking a frame. The result is the same as one parse of all the bytes.
     func feed(_ bytes: [UInt8]) {
-        gate.yieldToPrioritizedCallers()
-        let hook: (@Sendable () -> Void)? = state.withLock { state in
-            state.update { $0.feed(bytes) } ? state.onChange : nil
+        var start = bytes.startIndex
+        while start < bytes.endIndex {
+            let slice = bytes[start ..< min(start + PTYLimits.parseSlice, bytes.endIndex)]
+            gate.yieldToPrioritizedCallers()
+            let (parsed, hook) = state.withLock { state in
+                state.feedHold(slice, workBudget: TerminalLimits.maxFeedWork)
+            }
+            hook?()
+            start += parsed
         }
-        hook?()
     }
 
     /// Resizes the screen (no reflow, see `TerminalEmulator.resize`).

@@ -34,7 +34,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory run build-termrec run-termrec test-termrec scrub-claude replay-claude lint audit clean
+.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
 	xcodegen generate --quiet
@@ -126,14 +126,15 @@ perf-terminal-render:
 # Opt-in own-terminal baselines (not part of `make test`; ADR 0031 D10, spec §8 TE-PERF-01…06, brief T17): headless
 # core throughput vs SwiftTerm on 50 MB fixtures, `cat` of 50 MB in a real session, keystroke to glyph, the renderer's
 # full redraw / scroll (`perf-terminal-render`'s suite), reflow, scrollback memory, idle CPU (30 s x 3), find, new tab,
-# the layer's surface memory (brief T17-mem).
+# the layer's surface memory (brief T17-mem), and one 16 KiB parse slice of each amplifying sequence at the largest
+# grid, whole and in work-bounded lock holds (brief T18 fix round 1; asserts a hold <= 50 ms, ADR 0031 D10).
 # Built optimized like `perf-search`; one `swift test` per suite, in sequence, so no two measurements overlap. 3 runs
-# each, min/median/max (`KITE-TERM-PERF` / `KITE-RENDER-PERF` lines, printed again at the end). No budget asserted
+# each, min/median/max (`KITE-TERM-PERF` / `KITE-RENDER-PERF` lines, printed again at the end). No other budget asserted
 # yet. Numbers in docs/slp/reports/T17-performance.md.
 PERF_TERMINAL_SUITES := TerminalThroughputPerformanceTests TerminalCatPerformanceTests \
 	TerminalKeystrokePerformanceTests TerminalRenderPerformanceTests TerminalReflowPerformanceTests \
 	TerminalScrollbackMemoryTests TerminalIdlePerformanceTests TerminalFindPerformanceTests \
-	TerminalNewTabPerformanceTests TerminalLayerMemoryPerformanceTests
+	TerminalNewTabPerformanceTests TerminalLayerMemoryPerformanceTests TerminalAmplificationPerformanceTests
 
 perf-terminal:
 	@for suite in $(PERF_TERMINAL_SUITES); do \
@@ -146,6 +147,37 @@ perf-terminal:
 	@for suite in $(PERF_TERMINAL_SUITES); do \
 		grep -hE 'KITE-(TERM|RENDER)-PERF' $(LOG_DIR)/perf-terminal-$$suite.log || exit 1; \
 	done
+
+# Opt-in long fuzz run of the own terminal core (not part of `make test`; spec "Test strategy" D, brief T18): every
+# fuzz family of `make test` (parser random/grammar, screen random/grammar, scrollback, reflow x3, mouse) round-robin
+# on parallel workers for FUZZ_SECONDS (default 10 minutes; `make fuzz-terminal FUZZ_SECONDS=60`). Input i of a
+# family has the same seed as in `make test`. Fails on an invariant violation or a hang (an input over
+# `LongFuzzConfiguration.hangThreshold`), naming family, seed and index; prints one `KITE-FUZZ` line per family and
+# a total. Built optimized like `perf-terminal` (bounds and overflow checks stay on; the core has no `assert`).
+FUZZ_SECONDS := 600
+FUZZ_SWIFT_TEST := swift test -c release -Xswiftc -enable-testing --package-path Packages/TerminalKit \
+	--only-use-versions-from-resolved-file --filter LongFuzzTests
+
+fuzz-terminal: verify-pins
+	KITE_FUZZ_SECONDS=$(FUZZ_SECONDS) $(RUN_LOGGED) $(LOG_DIR)/fuzz-terminal.log -- $(FUZZ_SWIFT_TEST) \
+		|| { grep -E '^KITE-FUZZ(-FAILURE|-HANG)? ' $(LOG_DIR)/fuzz-terminal.log; exit 1; }
+	$(CHECK_WARNINGS) $(LOG_DIR)/fuzz-terminal.log $(ALLOWED_WARNINGS)
+	@grep -E '^KITE-FUZZ ' $(LOG_DIR)/fuzz-terminal.log
+
+# Replays inputs of the long fuzz run. Same optimized build as `fuzz-terminal`.
+#   FUZZ_REPLAY=<family>:<index>        one input (the exact command is printed with every failure or hang);
+#   FUZZ_REPLAY=<family>:<from>-<to>    that family's inputs from..to;
+#   FUZZ_REPLAY=all:<from>-<to>         every family's inputs from..to, index by index (a worker's order).
+# Crash (a trap ends `make fuzz-terminal` with no KITE-FUZZ summary): take the last KITE-FUZZ-PROGRESS line of
+# build/logs/fuzz-terminal.log. Every input below its `replay-from` ended; the crash is at or after it. Take `to` =
+# replay-from + (the difference of the `replay-from` of the last two progress lines) x 2 (or the end of the run's
+# indices). Run `FUZZ_REPLAY=all:<from>-<to>`: it crashes too. Halve the range (`all:<from>-<mid>`, then the half that
+# still crashes) until one index is left, then `FUZZ_REPLAY=<family>:<index>` for each family to name the input.
+fuzz-terminal-replay: verify-pins
+	@test -n "$(FUZZ_REPLAY)" || { echo "usage: make fuzz-terminal-replay FUZZ_REPLAY=<family|all>:<index>[-<to>]"; exit 1; }
+	KITE_FUZZ_REPLAY=$(FUZZ_REPLAY) $(RUN_LOGGED) $(LOG_DIR)/fuzz-terminal-replay.log -- $(FUZZ_SWIFT_TEST)
+	$(CHECK_WARNINGS) $(LOG_DIR)/fuzz-terminal-replay.log $(ALLOWED_WARNINGS)
+	@grep -E '^KITE-FUZZ-REPLAY ' $(LOG_DIR)/fuzz-terminal-replay.log
 
 # Opt-in file-event latency check (not part of `make test`): real FSEvents watcher, lister and git CLI in a temp repo;
 # create / rename / delete, 3 runs each, must reach the tree and the git panel within 1 s (CLAUDE.md §7); prints

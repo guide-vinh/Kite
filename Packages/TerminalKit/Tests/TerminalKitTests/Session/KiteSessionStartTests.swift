@@ -8,6 +8,7 @@ import Testing
 /// `start()` errors and the spawn seams (T10 tests 9 and 10): synchronous validation, an asynchronous spawn failure
 /// written into the screen, `terminate()` while the spawn runs, output delivered after the exit.
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct KiteSessionStartTests {
     @Test func missingShellThrowsNoUsableShell() throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
@@ -49,7 +50,7 @@ struct KiteSessionStartTests {
         )
 
         try session.start()
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         try await Task.sleep(for: TerminalTestSupport.settleInterval)
         #expect(session.exitStatus == .unknown)
         #expect(recorder.statuses == [.unknown])
@@ -78,7 +79,7 @@ struct KiteSessionStartTests {
         session.terminate()
         gate.open()
 
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         let pid = try KiteSessionTestSupport.pid(of: session)
         #expect(try await TerminalTestSupport.waitUntil { TerminalTestSupport.processIsGone(pid) })
         try await Task.sleep(for: TerminalTestSupport.settleInterval)
@@ -95,7 +96,7 @@ struct KiteSessionStartTests {
         recorder.attach(to: session)
         try await KiteSessionTestSupport.startAndWait(session)
         KiteSessionTestSupport.type("exit 4", into: session)
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
 
         let late = Array("\r\nlate-output\u{1B}[c".utf8)
         late.withUnsafeBytes { session.pump.deliver($0) } // the reader thread's entry point

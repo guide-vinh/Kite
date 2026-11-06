@@ -6,6 +6,7 @@ import Testing
 
 /// A session dropped without `terminate()` must still end and reap its shell (Fix round 1, finding F1).
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct SwiftTermSessionDeallocationTests {
     private final class ExitRecorder {
         var statuses: [TerminalExitStatus] = []
@@ -89,7 +90,7 @@ struct SwiftTermSessionDeallocationTests {
         let dropped = try await startAndDrop(in: directory) { session in
             session.onExit = { recorder.statuses.append($0) }
             session.terminalView.send(txt: "exit 5\n")
-            let exited = try await TerminalTestSupport.waitUntil { session.exitStatus != nil }
+            let exited = await ObservedChange.wait { session.exitStatus != nil }
             #expect(exited)
             #expect(session.exitStatus == .exited(5))
             #expect(session.state == .exited)

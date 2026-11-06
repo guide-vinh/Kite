@@ -1,5 +1,6 @@
 import CoreKit
 import Foundation
+import TerminalCore
 
 /// Start, spawn, terminate and exit of a `KiteTerminalSession` (TE-PTY-10, ADR 0018 semantics).
 public extension KiteTerminalSession {
@@ -92,11 +93,14 @@ extension KiteTerminalSession {
     }
 
     /// CoreKit cannot report an asynchronous spawn failure from `start()`: the localized message is written into
-    /// the session's own screen and the session ends with `.unknown`, so the tab shows it exited.
+    /// the session's own screen and the session ends with `.unknown`, so the tab shows it exited. The message holds
+    /// a folder or shell name, which may contain any control character: those (and bidi controls) are removed
+    /// first, so the name can never act as a sequence (SEC-06); only our own line breaks are fed as controls.
     private func spawnFailed(_ error: TerminalError) {
         logger.error("Kite terminal could not start the shell")
         let lineBreak = KiteTerminalDefaults.messageLineBreak
-        engine.feed(Array((lineBreak + error.localizedDescription + lineBreak).utf8))
+        let message = OSCTitleSanitizer.removingControls(error.localizedDescription)
+        engine.feed(Array((lineBreak + message + lineBreak).utf8))
         finish(with: .unknown)
     }
 

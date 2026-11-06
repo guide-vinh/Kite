@@ -13,6 +13,8 @@ struct TerminalEngineState: Sendable {
     var lastCursorVisible: Bool
     var lastCursorStyle: ScreenCursorStyle
     var onChange: (@Sendable () -> Void)?
+    /// Lock holds of `feed` and the most bytes and work one of them parsed (tests; brief T18 fix round 1).
+    var feedStats = TerminalFeedStats()
 
     /// The first frame redraws everything; the emulator's own "new screen" changes are taken now so the first feed
     /// reports only what it changed.
@@ -46,6 +48,20 @@ struct TerminalEngineState: Sendable {
         }
         return !changes.isEmpty || screen.cursor != cursorBefore || screen.modes.cursorVisible != visibleBefore
             || emulator.cursorStyle != styleBefore || reverseChanged || hostChanges != TerminalHostChanges()
+    }
+
+    /// Parses the start of `slice` within `workBudget` (one lock hold of `TerminalEngine.feed`); returns how many
+    /// bytes it parsed (at least one of a non-empty slice) and the change hook to call when something changed.
+    mutating func feedHold(
+        _ slice: ArraySlice<UInt8>,
+        workBudget: Int
+    ) -> (parsed: Int, hook: (@Sendable () -> Void)?) {
+        var parsed = 0
+        let changed = update { emulator in
+            parsed = slice.withUnsafeBufferPointer { emulator.feed($0, workBudget: workBudget) }
+        }
+        feedStats.note(bytes: parsed, work: emulator.lastFeedWork)
+        return (parsed, changed ? onChange : nil)
     }
 
     /// The host changes since the last take; clears them.

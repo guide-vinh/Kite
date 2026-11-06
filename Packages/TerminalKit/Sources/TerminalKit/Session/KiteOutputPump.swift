@@ -1,5 +1,6 @@
 import CoreKit
 import os
+import TerminalCore
 
 /// Carries PTY output into the engine and the engine's replies back to the PTY (T10, ADR 0031 D2/D6).
 ///
@@ -7,7 +8,9 @@ import os
 /// call), feeds the engine, then sends what the emulator answered (DA, DSR, DECRQM, OSC colour reports …) to the PTY
 /// writer. Neither step can block for long: the engine lock is held only to parse, and the writer never blocks
 /// (`PTYWriter`). Replies produced before the writer is attached (output that arrives while `PseudoTerminal.start`
-/// returns) wait here and are sent, in order, when it is.
+/// returns) wait here and are sent, in order, when it is. They wait in a `TerminalReplyBuffer` of
+/// `TerminalLimits.maxPendingReplyBytes` (brief T18 fix round 1, SEC-04): the replies of one chunk that do not fit
+/// are dropped whole (each reply stays whole) and counted, as the emulator does with its own buffer.
 ///
 /// Holds the writer, never the `PseudoTerminal`: the terminal's reader holds this pump, so holding the terminal
 /// would keep it alive after its owner is gone. Output that arrives after the session ended is still shown; replies
@@ -19,7 +22,7 @@ final class KiteOutputPump: Sendable {
 
     private struct ReplyTarget: Sendable {
         var writer: PTYWriter?
-        var waiting: [UInt8] = []
+        var waiting = TerminalReplyBuffer(capacity: TerminalLimits.maxPendingReplyBytes)
     }
 
     init(engine: TerminalEngine, logger: Logger) {
@@ -37,9 +40,13 @@ final class KiteOutputPump: Sendable {
     func attach(_ writer: PTYWriter) {
         target.withLock { target in
             target.writer = writer
-            send(target.waiting, to: writer)
-            target.waiting = []
+            send(target.waiting.take(), to: writer)
         }
+    }
+
+    /// The replies waiting for a writer, and how many takes of replies were dropped because they did not fit (tests).
+    var waitingReplies: TerminalReplyBuffer {
+        target.withLock { $0.waiting }
     }
 
     /// Takes the engine's replies and sends them, or keeps them until a writer is attached. Sends under the lock so
@@ -53,7 +60,7 @@ final class KiteOutputPump: Sendable {
             if let writer = target.writer {
                 send(replies, to: writer)
             } else {
-                target.waiting += replies
+                target.waiting.append(replies)
             }
         }
     }

@@ -7,6 +7,7 @@ import Testing
 /// `foregroundActivity()` for the close-confirm and the rail (T10 test 6, TE-PTY-11, hosted): idle before the spawn,
 /// idle at the prompt, running with `sleep`, idle after the exit.
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct KiteSessionForegroundTests {
     /// Ctrl-C: the line discipline sends SIGINT to the foreground group.
     private static let interrupt: [UInt8] = [0x03]
@@ -38,7 +39,7 @@ struct KiteSessionForegroundTests {
         let session = try KiteSessionTestSupport.shellSession(in: directory)
         try await KiteSessionTestSupport.startAndWait(session)
         KiteSessionTestSupport.type("exit 0", into: session)
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         #expect(await session.foregroundActivity() == .idle)
     }
 }

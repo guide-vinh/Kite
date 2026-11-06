@@ -11,6 +11,8 @@ import Testing
 enum TerminalTestSupport {
     static let processTimeout: Duration = .seconds(10)
     static let pollInterval: Duration = .milliseconds(20)
+    /// Looks a main-actor polling wait takes before it gives up: `processTimeout` worth of `pollInterval`s.
+    static let pollLimit = Int(processTimeout / pollInterval)
     /// How long to keep watching for a (wrong) second `onExit` call.
     static let settleInterval: Duration = .milliseconds(500)
     static let fontSize: Double = 13
@@ -86,17 +88,18 @@ enum TerminalTestSupport {
         )
     }
 
-    /// Polls on the main actor (which lets the main queue deliver SwiftTerm's callbacks) until `condition`.
-    static func waitUntil(timeout: Duration = processTimeout, _ condition: () -> Bool) async throws -> Bool {
-        let clock = ContinuousClock()
-        let deadline = clock.now + timeout
-        while !condition() {
-            if clock.now >= deadline {
-                return false
+    /// Polls on the main actor (which lets the main queue deliver SwiftTerm's callbacks) until `condition`, looking at
+    /// most `pollLimit` times. The budget counts the waiter's own looks, not wall time: each look waits its turn on
+    /// the main actor, behind everything queued there before it (the event being waited for included), so a main
+    /// actor kept busy by other tests delays the wait but cannot use up its budget (brief T18, Fix round 4).
+    static func waitUntil(_ condition: () -> Bool) async throws -> Bool {
+        for _ in 0 ..< pollLimit {
+            if condition() {
+                return true
             }
             try await Task.sleep(for: pollInterval)
         }
-        return true
+        return condition()
     }
 
     static func processIsGone(_ pid: pid_t) -> Bool {

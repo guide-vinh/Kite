@@ -7,6 +7,7 @@ import Testing
 /// Input reaches the shell through the view and output reaches the screen; the emulator's replies reach the program
 /// (T10 tests 1 and 11, hosted on the system `sh`).
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct KiteSessionEchoTests {
     @Test func typedCommandOutputAppearsOnTheScreen() async throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()

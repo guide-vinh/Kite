@@ -10,6 +10,7 @@ import Testing
 /// are exactly the DA1 reply: the emulator answers sequences in order, so any reply to `CSI ? u` would arrive before
 /// DA1's and change them. The test's overall wait is the only timeout.
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct KiteSessionKittyQueryTests {
     @Test func kittyQueryThenDeviceAttributesGetsOnlyTheDeviceAttributesReply() async throws {
         let expected = KiteSessionEchoTests.deviceAttributesReply()

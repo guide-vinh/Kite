@@ -30,6 +30,12 @@ public enum TerminalURLDetector {
 
     /// The URLs in `cells` (the characters of one logical line, in reading order).
     static func urls(in cells: [TerminalTextCell]) -> [TerminalDetectedURL] {
+        var steps = 0
+        return urls(in: cells, steps: &steps)
+    }
+
+    /// `urls(in:)`, adding to `steps` the cells trimming looked at (tests: trimming is linear in the URL, SEC-01).
+    static func urls(in cells: [TerminalTextCell], steps: inout Int) -> [TerminalDetectedURL] {
         var found: [TerminalDetectedURL] = []
         var index = 0
         while index < cells.count {
@@ -37,7 +43,7 @@ public enum TerminalURLDetector {
                 index += 1
                 continue
             }
-            let end = trimmedEnd(of: bodyStart ..< runEnd(from: bodyStart, in: cells), in: cells)
+            let end = trimmedEnd(of: bodyStart ..< runEnd(from: bodyStart, in: cells), in: cells, steps: &steps)
             if end > bodyStart, let url = url(of: cells[index ..< end]) {
                 found.append(url)
             }
@@ -80,24 +86,36 @@ public enum TerminalURLDetector {
         return first.properties.isWhitespace || first.properties.generalCategory == .control || stoppers.contains(first)
     }
 
-    /// The end of `body` after dropping trailing punctuation and unbalanced closers.
-    private static func trimmedEnd(of body: Range<Int>, in cells: [TerminalTextCell]) -> Int {
+    /// The end of `body` after dropping trailing punctuation and unbalanced closers. Linear (SEC-01): the brackets
+    /// of the body are counted once, and each closer dropped from the end is taken off its count, so every step
+    /// compares the counts of the URL that is left, as counting it again would.
+    private static func trimmedEnd(of body: Range<Int>, in cells: [TerminalTextCell], steps: inout Int) -> Int {
+        var counts: [Unicode.Scalar: Int] = [:]
+        for cell in cells[body] {
+            steps += 1
+            if let scalar = asciiScalar(cell), isBracket(scalar) {
+                counts[scalar, default: 0] += 1
+            }
+        }
         var end = body.upperBound
         while end > body.lowerBound, let last = asciiScalar(cells[end - 1]) {
+            steps += 1
             let isUnbalancedCloser = openerOfCloser[last].map { opener in
-                let url = cells[body.lowerBound ..< end]
-                return count(last, in: url) > count(opener, in: url)
+                counts[last, default: 0] > counts[opener, default: 0]
             } ?? false
             guard trailingPunctuation.contains(last) || isUnbalancedCloser else {
                 break
+            }
+            if isUnbalancedCloser {
+                counts[last, default: 0] -= 1
             }
             end -= 1
         }
         return end
     }
 
-    private static func count(_ scalar: Unicode.Scalar, in cells: ArraySlice<TerminalTextCell>) -> Int {
-        cells.reduce(0) { $0 + ($1.scalars == [scalar] ? 1 : 0) }
+    private static func isBracket(_ scalar: Unicode.Scalar) -> Bool {
+        openerOfCloser[scalar] != nil || openerOfCloser.values.contains(scalar)
     }
 
     /// The URL of `cells`, or `nil` when it is longer than `TerminalLimits.maxHyperlinkURIBytes`.

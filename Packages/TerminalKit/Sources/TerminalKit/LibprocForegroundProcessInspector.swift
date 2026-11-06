@@ -1,5 +1,6 @@
 import CoreKit
 import Darwin
+import TerminalCore
 
 /// Reads a pty's foreground process group with `tcgetpgrp` and names its processes with libproc (no shell-outs).
 ///
@@ -45,11 +46,18 @@ public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
         var includesClaude = false
         for executable in members.sorted().compactMap(executable(of:)) {
             includesClaude = includesClaude || ClaudeExecutableRule.isClaude(executablePath: executable.path)
-            if seen.insert(executable.name).inserted {
-                names.append(executable.name)
+            let name = displayName(executable.name)
+            if !name.isEmpty, seen.insert(name).inserted {
+                names.append(name)
             }
         }
         return (names, includesClaude)
+    }
+
+    /// `name` as the quit dialog may show it (SEC-11): controls and bidi controls removed (a file name may hold any
+    /// of them), at most `ForegroundProcessLimits.maxDisplayNameLength` characters.
+    static func displayName(_ name: String) -> String {
+        String(OSCTitleSanitizer.removingControls(name).prefix(ForegroundProcessLimits.maxDisplayNameLength))
     }
 
     /// The pids in `group`, or `nil` when the list could not be read (or is empty).

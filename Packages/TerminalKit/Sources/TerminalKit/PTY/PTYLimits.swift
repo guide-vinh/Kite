@@ -4,6 +4,11 @@ enum PTYLimits {
     /// producer (`cat` of a big file) needs few system calls, small enough that one delivery to the engine stays
     /// short, so backpressure reacts quickly.
     static let readChunk = 64 * 1024
+    /// Most output bytes parsed in one hold of the engine lock (ADR 0031 D2): a 64 KiB read is parsed in 4 holds,
+    /// and the view, which takes the lock ahead of a waiting feeder, waits for one hold at most. Plain output parses
+    /// at over 150 MB/s (T17), so 16 KiB holds the lock for about 0.1 ms; amplifying sequences are bounded by
+    /// `TerminalLimits.maxFeedWork` as well.
+    static let parseSlice = 16 * 1024
     /// Most input bytes that may wait for the program (TE-PTY-09, ADR 0031 D2). A program that does not read its
     /// input (e.g. `sleep`) must not make Kite buffer an unbounded paste; 1 MiB holds any realistic paste.
     static let maxPendingInput = 1024 * 1024

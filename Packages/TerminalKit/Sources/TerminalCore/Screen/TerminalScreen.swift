@@ -72,6 +72,11 @@ public struct TerminalScreen: Sendable {
     /// True right after a ZWJ was printed: the next scalar joins the same cell.
     var joinsNextScalar = false
 
+    /// Work done since the bounded feed began, in cells written, blanked or shifted (`TerminalScreen+Work`).
+    var workDone = 0
+    /// The work after which a bounded feed stops parsing; unbounded (`Int.max`) outside one.
+    var workBudget = Int.max
+
     /// Per row: changed since the last `takeChanges()`.
     var dirtyFlags: ContiguousArray<Bool>
     var scrolledUpLines = 0
