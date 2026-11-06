@@ -37,7 +37,8 @@ struct ToolbarTitleRemovalTests {
         let contentView = try #require(window.contentView)
         let editor = try harness.editorFrame()
         let drag = try #require(harness.dragViews().first)
-        let tabHit = try #require(harness.hit(at: harness.topRowPoint(x: editor.minX + Layout.editorTabMinWidth / 2)))
+        let tabHit = try #require(harness
+            .hit(at: harness.topRowPoint(x: editor.minX + Layout.editorTabMinWidth.base / 2)))
         #expect(!(tabHit is WindowDragView))
         #expect(tabHit.isDescendant(of: contentView))
         #expect(try harness.hit(at: harness.topRowPoint(x: drag.frame.midX)) === drag.view)

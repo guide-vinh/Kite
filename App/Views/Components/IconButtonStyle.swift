@@ -18,6 +18,7 @@ private struct IconButtonBody: View {
     let surface: IconButtonSurface
     let isOn: Bool
     @State private var isHovered = false
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.isEnabled) private var isEnabled
 
@@ -25,10 +26,10 @@ private struct IconButtonBody: View {
         let state = IconButtonState.resolve(isOn: isOn, isHovered: isHovered, isPressed: configuration.isPressed)
         let shape = RoundedRectangle(cornerRadius: Layout.Radius.iconButton, style: .continuous)
         configuration.label
-            .font(Typography.iconButtonGlyph)
+            .uiFont(Typography.iconButtonGlyph)
             .foregroundStyle(palette.asset(state.glyph))
             .dimmedWhenInactive(.chromeGlyph)
-            .frame(width: Layout.iconButtonSize, height: Layout.iconButtonSize)
+            .frame(width: scale.length(Layout.iconButtonSize), height: scale.length(Layout.iconButtonSize))
             .background {
                 if let fill = state.fill(on: surface) {
                     shape.fill(palette.asset(fill))

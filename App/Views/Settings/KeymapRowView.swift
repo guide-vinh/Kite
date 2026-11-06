@@ -4,31 +4,32 @@ import SwiftUI
 /// "fixed" badge for keys Kite does not own.
 struct KeymapRowView: View {
     let row: KeymapRow
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: Layout.spacingMedium) {
+        HStack(spacing: scale.length(Layout.spacingMedium)) {
             Text(verbatim: row.title)
                 .lineLimit(1)
                 .truncationMode(.tail)
-            Spacer(minLength: Layout.spacingLarge)
+            Spacer(minLength: scale.length(Layout.spacingLarge))
             if row.isFixed {
                 Text("settings.keymap.fixed", tableName: "Settings")
-                    .font(Typography.chip)
+                    .uiFont(Typography.chip)
                     .foregroundStyle(palette.secondaryLabel)
-                    .padding(.horizontal, Layout.chipHorizontalPadding)
-                    .padding(.vertical, Layout.chipVerticalPadding)
+                    .padding(.horizontal, scale.length(Layout.chipHorizontalPadding))
+                    .padding(.vertical, scale.length(Layout.chipVerticalPadding))
                     .overlay {
                         Capsule().strokeBorder(palette.separator, lineWidth: Layout.hairlineWidth)
                     }
             }
             Text(verbatim: row.shortcutText)
                 .foregroundStyle(row.isUnbound ? palette.secondaryLabel : palette.label)
-                .frame(minWidth: Layout.keymapShortcutColumnWidth, alignment: .trailing)
+                .frame(minWidth: scale.length(Layout.keymapShortcutColumnWidth), alignment: .trailing)
         }
-        .font(Typography.settingsRowTitle)
-        .padding(.horizontal, Layout.settingsRowHorizontalPadding)
-        .frame(minHeight: Layout.keymapRowHeight)
+        .uiFont(Typography.settingsRowTitle)
+        .padding(.horizontal, scale.length(Layout.settingsRowHorizontalPadding))
+        .frame(minHeight: scale.length(Layout.keymapRowHeight))
         .accessibilityElement(children: .combine)
     }
 }

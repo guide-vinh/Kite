@@ -7,6 +7,7 @@ import SwiftUI
 struct ThemeSwatchView: View {
     let theme: ThemeID
     let isSelected: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     /// The theme's own colours (the swatch shows the theme, not the window's current one).
@@ -15,7 +16,7 @@ struct ThemeSwatchView: View {
     }
 
     var body: some View {
-        VStack(spacing: Layout.themeCardCaptionSpacing) {
+        VStack(spacing: scale.length(Layout.themeCardCaptionSpacing)) {
             swatch
                 .padding(Layout.themeSelectionRingGap)
                 .overlay {
@@ -28,7 +29,7 @@ struct ThemeSwatchView: View {
                     }
                 }
             Text(theme.displayNameKey, tableName: ThemeID.nameTable)
-                .font(Typography.themeSwatchName(selected: isSelected))
+                .uiFont(Typography.themeSwatchName(selected: isSelected))
                 .foregroundStyle(palette.asset(SettingsControlStyle.swatchName(isSelected: isSelected)))
                 .lineLimit(1)
                 .minimumScaleFactor(Layout.themeSwatchNameMinimumScale)
@@ -49,18 +50,24 @@ struct ThemeSwatchView: View {
             .overlay(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: Layout.Radius.keyCap, style: .continuous)
                     .fill(swatchPalette.accent)
-                    .frame(width: Layout.themeSwatchAccentSize, height: Layout.themeSwatchAccentSize)
-                    .padding(Layout.themeSwatchAccentInset)
+                    .frame(
+                        width: scale.length(Layout.themeSwatchAccentSize),
+                        height: scale.length(Layout.themeSwatchAccentSize)
+                    )
+                    .padding(scale.length(Layout.themeSwatchAccentInset))
             }
             .overlay(alignment: .topLeading) {
                 panel
                     .fill(swatchPalette.contentBackground)
                     .overlay { panel.strokeBorder(swatchPalette.panelStroke, lineWidth: Layout.panelStrokeWidth) }
-                    .padding(.leading, Layout.themeSwatchPanelLeading)
-                    .padding(.top, Layout.themeSwatchPanelTop)
-                    .offset(x: Layout.themeSwatchAccentInset, y: Layout.themeSwatchAccentInset)
+                    .padding(.leading, scale.length(Layout.themeSwatchPanelLeading))
+                    .padding(.top, scale.length(Layout.themeSwatchPanelTop))
+                    .offset(
+                        x: scale.length(Layout.themeSwatchAccentInset),
+                        y: scale.length(Layout.themeSwatchAccentInset)
+                    )
             }
-            .frame(width: Layout.themeSwatchWidth, height: Layout.themeSwatchHeight)
+            .frame(width: scale.length(Layout.themeSwatchWidth), height: scale.length(Layout.themeSwatchHeight))
             .clipShape(shape)
             .overlay { shape.strokeBorder(swatchPalette.panelStroke, lineWidth: Layout.panelStrokeWidth) }
             .accessibilityHidden(true)

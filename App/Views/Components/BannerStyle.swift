@@ -13,7 +13,7 @@ struct BannerStyle {
     let border: Color?
     let shape: BannerShape
     /// Font of the glyph and message.
-    let font: Font
+    let font: FontToken
 }
 
 extension BannerStyle {

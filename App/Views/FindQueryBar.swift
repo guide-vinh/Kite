@@ -10,9 +10,10 @@ struct FindQueryBar: View {
     @Bindable var viewModel: FindInFilesViewModel
     var isQueryFocused: FocusState<Bool>.Binding
     var keys: FindPopupKeys?
+    @Environment(\.uiScale) private var scale
 
     var body: some View {
-        HStack(spacing: Layout.spacingXSmall) {
+        HStack(spacing: scale.length(Layout.spacingXSmall)) {
             TextField(
                 String(localized: "find.placeholder", table: "Search"),
                 text: $viewModel.query

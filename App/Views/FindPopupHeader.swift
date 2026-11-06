@@ -6,23 +6,24 @@ import SwiftUI
 /// "Matches: n · Files: m". The card's "Find in Files" title is its accessibility label.
 struct FindPopupHeader: View {
     let viewModel: FindInFilesViewModel
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: Layout.spacingMedium) {
+            HStack(spacing: scale.length(Layout.spacingMedium)) {
                 Image(systemName: SymbolName.findFilterLine)
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
                     .accessibilityHidden(true)
                 FindFiltersView(viewModel: viewModel, fieldsInRow: true)
-                Spacer(minLength: Layout.spacingMedium)
+                Spacer(minLength: scale.length(Layout.spacingMedium))
                 status
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .lineLimit(1)
             }
-            .padding(.horizontal, Layout.spacingXLarge)
-            .frame(minHeight: Layout.findPopupTitleRowHeight)
+            .padding(.horizontal, scale.length(Layout.spacingXLarge))
+            .frame(minHeight: scale.length(Layout.findPopupTitleRowHeight))
             Rectangle()
                 .fill(palette.separator)
                 .frame(height: Layout.hairlineWidth)

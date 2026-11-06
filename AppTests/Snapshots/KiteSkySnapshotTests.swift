@@ -131,7 +131,7 @@ struct KiteSkySnapshotTests {
             let window = SnapshotRenderer.window(
                 with: RootView(viewModel: picker),
                 appearance: appearance,
-                size: NSSize(width: Layout.welcomeWindowWidth, height: Layout.welcomeWindowHeight)
+                size: NSSize(width: Layout.welcomeWindowWidth.base, height: Layout.welcomeWindowHeight.base)
             )
             try await SnapshotRenderer.render(
                 window,

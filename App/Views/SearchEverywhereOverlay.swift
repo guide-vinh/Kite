@@ -7,6 +7,7 @@ import SwiftUI
 struct SearchEverywhereOverlay: View {
     let viewModel: SearchEverywhereViewModel
     let icons: FileIconStore
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.openSettings) private var openSettings
 
@@ -20,9 +21,9 @@ struct SearchEverywhereOverlay: View {
             if let status {
                 Divider()
                 Text(status)
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
-                    .frame(maxWidth: .infinity, minHeight: Layout.quickOpenMessageHeight)
+                    .frame(maxWidth: .infinity, minHeight: scale.length(Layout.quickOpenMessageHeight))
             }
             // The rows; under a status line ("No matches") only All's "Find in Files: …" row.
             if status == nil || viewModel.textSearchItem != nil {

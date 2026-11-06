@@ -4,15 +4,16 @@ import SwiftUI
 /// padding 18 / 20) whose groups (`SettingsGroup`) scroll when they do not fit the fixed window.
 struct SettingsPane<Content: View>: View {
     @ViewBuilder let content: Content
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: Layout.settingsSectionSpacing) {
+            VStack(alignment: .leading, spacing: scale.length(Layout.settingsSectionSpacing)) {
                 content
             }
-            .padding(.horizontal, Layout.settingsBodyHorizontalPadding)
-            .padding(.vertical, Layout.settingsBodyVerticalPadding)
+            .padding(.horizontal, scale.length(Layout.settingsBodyHorizontalPadding))
+            .padding(.vertical, scale.length(Layout.settingsBodyVerticalPadding))
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollIndicators(.automatic)

@@ -9,16 +9,17 @@ struct FileNameSheet: View {
     let confirm: () -> Void
     let cancel: () -> Void
 
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Layout.spacingLarge) {
-            VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
+        VStack(alignment: .leading, spacing: scale.length(Layout.spacingLarge)) {
+            VStack(alignment: .leading, spacing: scale.length(Layout.spacingXXSmall)) {
                 title
-                    .font(Typography.headline)
+                    .uiFont(Typography.headline)
                     .foregroundStyle(palette.label)
                 Text("nameSheet.location \(prompt.folder.lastPathComponent)", tableName: "Workspace")
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -26,14 +27,14 @@ struct FileNameSheet: View {
             FileNameField(prompt: prompt, text: text, submit: confirm)
             if let message = prompt.validationMessage {
                 Text(verbatim: message)
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             }
             buttons
         }
-        .padding(Layout.spacingXLarge)
-        .frame(width: Layout.nameSheetWidth)
+        .padding(scale.length(Layout.spacingXLarge))
+        .frame(width: scale.length(Layout.nameSheetWidth))
     }
 
     private var title: Text {

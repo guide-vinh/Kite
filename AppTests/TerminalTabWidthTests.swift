@@ -27,7 +27,7 @@ struct TerminalTabWidthTests {
     }
 
     @Test func defaultsAreTheLayoutTokens() {
-        #expect(TerminalTabWidth.maximumWidth(available: 10, count: 1) == Layout.terminalTabMinWidth)
-        #expect(TerminalTabWidth.maximumWidth(available: 10000, count: 1) == Layout.terminalTabMaxWidth)
+        #expect(TerminalTabWidth.maximumWidth(available: 10, count: 1) == Layout.terminalTabMinWidth.base)
+        #expect(TerminalTabWidth.maximumWidth(available: 10000, count: 1) == Layout.terminalTabMaxWidth.base)
     }
 }

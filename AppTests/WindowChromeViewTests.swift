@@ -10,7 +10,7 @@ struct WindowChromeViewTests {
 
     private func makeWindow() -> NSWindow {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: Layout.windowMinWidth, height: Layout.windowMinHeight),
+            contentRect: NSRect(x: 0, y: 0, width: Layout.windowMinWidth.base, height: Layout.windowMinHeight.base),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: true

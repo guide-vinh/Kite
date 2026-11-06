@@ -10,6 +10,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
     case appearanceMode
     case theme
     case editorFontSize
+    case uiTextSize
     case sidebarTextSize
     case terminalTheme
     case terminalFont
@@ -20,7 +21,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
     var tab: SettingsTab {
         switch self {
         case .showHiddenFiles, .respectGitignore, .usesPreviewTab: .general
-        case .appearanceMode, .theme, .editorFontSize, .sidebarTextSize: .appearance
+        case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize: .appearance
         case .terminalTheme, .terminalFont, .terminalFontSize: .terminal
         case .keymapPreset, .keymapShortcuts: .keymap
         }
@@ -46,6 +47,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .appearanceMode: "settings.appearance.mode"
         case .theme: "settings.appearance.theme"
         case .editorFontSize: "settings.appearance.editorSize"
+        case .uiTextSize: "settings.appearance.textSize"
         case .sidebarTextSize: "settings.appearance.sidebarSize"
         case .terminalTheme: "settings.terminal.theme"
         case .terminalFont: "settings.terminal.font"
@@ -63,6 +65,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .appearanceMode: "searchEverywhere.settings.keywords.appearanceMode"
         case .theme: "searchEverywhere.settings.keywords.theme"
         case .editorFontSize: "searchEverywhere.settings.keywords.editorFontSize"
+        case .uiTextSize: "searchEverywhere.settings.keywords.uiTextSize"
         case .sidebarTextSize: "searchEverywhere.settings.keywords.sidebarTextSize"
         case .terminalTheme: "searchEverywhere.settings.keywords.terminalTheme"
         case .terminalFont: "searchEverywhere.settings.keywords.terminalFont"

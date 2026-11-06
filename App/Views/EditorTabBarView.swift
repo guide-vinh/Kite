@@ -20,6 +20,7 @@ struct EditorTabBarView: View {
     var leadingInset: CGFloat = 0
 
     @Namespace private var chipNamespace
+    @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
 
@@ -35,16 +36,16 @@ struct EditorTabBarView: View {
             }
             GeometryReader { proxy in
                 HStack(spacing: 0) {
-                    scroller(available: proxy.size.width - Layout.editorTabBandLeadingInset)
+                    scroller(available: proxy.size.width - scale.length(Layout.editorTabBandLeadingInset))
                         .layoutPriority(1) // Overflowing tabs take the whole width.
                     WindowDragStrip() // The empty space right of the tabs (none while they overflow).
                 }
-                .padding(.leading, Layout.editorTabBandLeadingInset)
+                .padding(.leading, scale.length(Layout.editorTabBandLeadingInset))
                 .frame(width: proxy.size.width, height: proxy.size.height)
             }
             if tabs.activeTab?.editor.document != nil {
                 EditorInfoButton(detail: viewModel.detail.content, icons: viewModel.icons)
-                    .padding(.horizontal, Layout.editorTabBandTrailingInset)
+                    .padding(.horizontal, scale.length(Layout.editorTabBandTrailingInset))
             }
         }
         .frame(height: height)
@@ -60,10 +61,10 @@ struct EditorTabBarView: View {
         let layout = TerminalTabStripLayout(
             available: available,
             count: tabs.tabs.count,
-            minimumTabWidth: Layout.editorTabMinWidth,
-            maximumTabWidth: Layout.editorTabMaxWidth,
+            minimumTabWidth: scale.length(Layout.editorTabMinWidth),
+            maximumTabWidth: scale.length(Layout.editorTabMaxWidth),
             newTabWidth: Layout.editorTabStripNewTabWidth,
-            spacing: Layout.editorTabChipSpacing
+            spacing: scale.length(Layout.editorTabChipSpacing)
         )
         return ScrollViewReader { scroller in
             ScrollView(.horizontal, showsIndicators: false) {
@@ -81,10 +82,10 @@ struct EditorTabBarView: View {
     }
 
     private func tabRow(maxWidth: CGFloat) -> some View {
-        HStack(spacing: Layout.editorTabChipSpacing) {
+        HStack(spacing: scale.length(Layout.editorTabChipSpacing)) {
             ForEach(tabs.tabs) { tab in
                 button(for: tab)
-                    .chipWidth(minimum: Layout.editorTabMinWidth, maximum: maxWidth)
+                    .chipWidth(minimum: scale.length(Layout.editorTabMinWidth), maximum: maxWidth)
                     .id(tab.id)
             }
         }

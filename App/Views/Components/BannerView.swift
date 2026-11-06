@@ -7,10 +7,11 @@ struct BannerView: View {
     let message: Text
     var isSelectable = false
     var dismiss: LabeledAction?
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Layout.spacingMedium) {
+        HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.spacingMedium)) {
             Image(systemName: style.systemImage)
                 .foregroundStyle(style.iconColor)
                 .accessibilityHidden(true)
@@ -22,9 +23,9 @@ struct BannerView: View {
                 dismissButton(dismiss)
             }
         }
-        .font(style.font)
+        .uiFont(style.font)
         .padding(.horizontal, horizontalPadding)
-        .padding(.vertical, Layout.spacingMedium)
+        .padding(.vertical, scale.length(Layout.spacingMedium))
         .frame(minHeight: minHeight)
         .background { background }
         .padding(.horizontal, outerHorizontalPadding)
@@ -71,20 +72,20 @@ struct BannerView: View {
     }
 
     private var horizontalPadding: CGFloat {
-        style.shape == .bar ? Layout.spacingLarge : Layout.spacingMedium
+        style.shape == .bar ? scale.length(Layout.spacingLarge) : scale.length(Layout.spacingMedium)
     }
 
     /// Bars keep the 32 pt bar height; inset banners size to their text.
     private var minHeight: CGFloat? {
-        style.shape == .bar ? Layout.barMinHeight : nil
+        style.shape == .bar ? scale.length(Layout.barMinHeight) : nil
     }
 
     /// Inset banners line up with the sidebar's 12 pt content edge.
     private var outerHorizontalPadding: CGFloat {
-        style.shape == .bar ? 0 : Layout.spacingLarge
+        style.shape == .bar ? 0 : scale.length(Layout.spacingLarge)
     }
 
     private var outerVerticalPadding: CGFloat {
-        style.shape == .bar ? 0 : Layout.spacingMedium
+        style.shape == .bar ? 0 : scale.length(Layout.spacingMedium)
     }
 }

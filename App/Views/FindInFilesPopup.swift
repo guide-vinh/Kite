@@ -17,6 +17,7 @@ struct FindInFilesPopup: View {
     let icons: FileIconStore
     let style: FindPreviewTextStyle
     @FocusState private var isQueryFocused: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     private var viewModel: FindInFilesViewModel {
@@ -29,7 +30,7 @@ struct FindInFilesPopup: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let size = FindPopupGeometry.cardSize(in: proxy.size)
+            let size = FindPopupGeometry.cardSize(in: proxy.size, scale: scale)
             QuickOpenCard(
                 accessibilityLabel: title, size: size, footer: PopupFooterHint.findFooter, dismiss: popup.dismiss
             ) {
@@ -70,11 +71,11 @@ struct FindInFilesPopup: View {
             }
             if let error = viewModel.patternError {
                 Text(verbatim: error)
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .foregroundStyle(palette.sunText)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, Layout.spacingXLarge)
-                    .padding(.vertical, Layout.spacingMedium)
+                    .padding(.horizontal, scale.length(Layout.spacingXLarge))
+                    .padding(.vertical, scale.length(Layout.spacingMedium))
             }
         }
     }
@@ -82,7 +83,7 @@ struct FindInFilesPopup: View {
     @ViewBuilder private var results: some View {
         if viewModel.showsNoResults {
             Text("find.noResults", tableName: "Search")
-                .font(Typography.callout)
+                .uiFont(Typography.callout)
                 .foregroundStyle(palette.secondaryLabel)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
@@ -91,7 +92,7 @@ struct FindInFilesPopup: View {
             }
             .frame(maxHeight: .infinity)
             // The fades' height is kept free above and below the content, so a scrolled-to selection never fades.
-            .contentMargins(.vertical, Layout.findPopupResultsFadeHeight, for: .scrollContent)
+            .contentMargins(.vertical, scale.length(Layout.findPopupResultsFadeHeight), for: .scrollContent)
             .mask { edgeFade }
         }
     }
@@ -102,10 +103,10 @@ struct FindInFilesPopup: View {
     private var edgeFade: some View {
         VStack(spacing: 0) {
             LinearGradient(colors: [palette.clear, palette.label], startPoint: .top, endPoint: .bottom)
-                .frame(height: Layout.findPopupResultsFadeHeight)
+                .frame(height: scale.length(Layout.findPopupResultsFadeHeight))
             Rectangle()
             LinearGradient(colors: [palette.label, palette.clear], startPoint: .top, endPoint: .bottom)
-                .frame(height: Layout.findPopupResultsFadeHeight)
+                .frame(height: scale.length(Layout.findPopupResultsFadeHeight))
         }
     }
 

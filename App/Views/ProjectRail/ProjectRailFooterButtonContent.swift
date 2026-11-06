@@ -8,6 +8,7 @@ struct ProjectRailFooterButtonContent<Label: View>: View {
     let isPressed: Bool
     var isExpanded = false
     @ViewBuilder let label: Label
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     private var plate: ProjectRailPlate {
@@ -17,15 +18,21 @@ struct ProjectRailFooterButtonContent<Label: View>: View {
     var body: some View {
         if isExpanded {
             label
-                .frame(width: Layout.projectRailRowPlateWidth, height: Layout.projectRailFooterRowHeight)
+                .frame(
+                    width: scale.length(Layout.projectRailRowPlateWidth),
+                    height: scale.length(Layout.projectRailFooterRowHeight)
+                )
                 .background { ProjectRailPlateView(plate: plate, shape: plateShape) }
                 .contentShape(Rectangle())
         } else {
             label
-                .font(Typography.railFooterGlyph)
+                .uiFont(Typography.railFooterGlyph)
                 .foregroundStyle(palette.secondaryLabel)
                 .dimmedWhenInactive(.chromeGlyph)
-                .frame(width: Layout.projectRailFooterButtonSize, height: Layout.projectRailFooterButtonSize)
+                .frame(
+                    width: scale.length(Layout.projectRailFooterButtonSize),
+                    height: scale.length(Layout.projectRailFooterButtonSize)
+                )
                 .background { ProjectRailPlateView(plate: plate, shape: plateShape) }
                 .contentShape(Rectangle())
         }

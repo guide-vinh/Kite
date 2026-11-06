@@ -12,7 +12,7 @@ struct TitlebarGeometryTests {
             style.insert(.fullSizeContentView)
         }
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: Layout.windowMinWidth, height: Layout.windowMinHeight),
+            contentRect: NSRect(x: 0, y: 0, width: Layout.windowMinWidth.base, height: Layout.windowMinHeight.base),
             styleMask: style,
             backing: .buffered,
             defer: true

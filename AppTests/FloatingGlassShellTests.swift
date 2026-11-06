@@ -239,8 +239,8 @@ struct FloatingGlassShellTests {
         let window = HostingWindowFactory.makeWindow(with: content, size: Self.windowSize, appearance: .aqua)
         defer { window.close() }
         let railFill = try await Self.reference(Palette(theme: .highContrast).shellBackground, .aqua)
-        let railPoint = CGPoint(x: Layout.projectRailWidth / 2, y: Self.windowSize.height * 0.7)
-        let next = CGPoint(x: rail.rail.columnWidth + 20, y: Self.windowSize.height / 2)
+        let railPoint = CGPoint(x: Layout.projectRailWidth.base / 2, y: Self.windowSize.height * 0.7)
+        let next = CGPoint(x: rail.rail.columnWidth(at: .medium) + 20, y: Self.windowSize.height / 2)
         let nextColour = sidebarShown ? RGBA(hex: 0xFF0000) : RGBA(hex: 0x0000FF)
         #expect(
             await Poll.until { PixelProbe.matches(PixelProbe.color(in: window, at: railPoint), railFill) },

@@ -17,6 +17,9 @@ struct SettingsLocalizationTests {
         "settings.terminal.group.font",
         "settings.appearance.sidebarSize", "settings.appearance.sidebarSize.small",
         "settings.appearance.sidebarSize.medium", "settings.appearance.sidebarSize.large",
+        "settings.appearance.textSize", "settings.appearance.textSize.hint", "settings.appearance.textSize.small",
+        "settings.appearance.textSize.medium", "settings.appearance.textSize.large",
+        "settings.appearance.textSize.extraLarge",
         "settings.terminal.theme", "settings.terminal.theme.matchApp", "settings.terminal.font",
         "settings.terminal.font.system", "settings.terminal.size", "settings.terminal.size.value %@",
         "settings.terminal.preview", "settings.terminal.preview.accessibility",
@@ -102,5 +105,11 @@ struct SettingsLocalizationTests {
             english.localizedString(forKey: "settings.appearance.mode.\($0)", value: nil, table: "Settings")
         }
         #expect(titles == ["System", "Light", "Dark"])
+    }
+
+    /// Step 28 (Supervisor Q2): the sidebar row says it is relative to the UI text size.
+    @Test func sidebarTextSizeLabelSaysItIsRelative() throws {
+        #expect(try table(for: "en")["settings.appearance.sidebarSize"] == "Sidebar text size (relative)")
+        #expect(try table(for: "vi")["settings.appearance.sidebarSize"] == "Cỡ chữ thanh bên (tương đối)")
     }
 }

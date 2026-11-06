@@ -12,6 +12,7 @@ struct ProjectRailSidebar<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(\.projectRail) private var rail
     @Environment(\.titlebarGeometry) private var titlebarGeometry
+    @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -32,9 +33,9 @@ struct ProjectRailSidebar<Content: View>: View {
             Color.clear
                 .frame(height: titlebarGeometry.rowHeight)
             ProjectRailView(viewModel: rail, current: workspace.project.url, errors: workspace.errors)
-                .frame(width: rail.railWidth)
+                .frame(width: rail.railWidth(at: scale))
         }
-        .frame(width: rail.columnWidth)
+        .frame(width: rail.columnWidth(at: scale))
         .frame(maxHeight: .infinity)
         .ignoresSafeArea(edges: .top)
     }
@@ -44,8 +45,8 @@ struct ProjectRailSidebar<Content: View>: View {
         TitlebarGeometry(
             rowHeight: titlebarGeometry.rowHeight,
             leadingInset: max(
-                Layout.projectRailSidebarMinimumLeadingInset,
-                titlebarGeometry.leadingInset - rail.columnWidth
+                scale.length(Layout.projectRailSidebarMinimumLeadingInset),
+                titlebarGeometry.leadingInset - rail.columnWidth(at: scale)
             )
         )
     }

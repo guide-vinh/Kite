@@ -32,8 +32,8 @@ struct WelcomeSnapshotTests {
 
     /// The hosting content size: the window minus its title bar (as `RootView` sizes it; the frame is 740 × 460).
     private static let contentSize = NSSize(
-        width: Layout.welcomeWindowWidth,
-        height: Layout.contentFrameHeight(windowHeight: Layout.welcomeWindowHeight)
+        width: Layout.welcomeWindowWidth.base,
+        height: Layout.contentFrameHeight(windowHeight: Layout.welcomeWindowHeight.base)
     )
 
     private let recents = ["Kite", "maple-web", "SwiftTerm", "kite-site", "api-gateway"].map {

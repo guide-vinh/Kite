@@ -1117,6 +1117,24 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.uiTextSize" : {
+      "comment" : "Search Everywhere: words that also find the uiTextSize Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "text size interface zoom small medium large extra"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cỡ chữ phông giao diện phóng to nhỏ vừa lớn rất lớn"
+          }
+        }
+      }
+    },
     "searchEverywhere.settings.keywords.terminalFont" : {
       "comment" : "Search Everywhere: words that also find the terminalFont Settings control (space-separated).",
       "extractionState" : "manual",

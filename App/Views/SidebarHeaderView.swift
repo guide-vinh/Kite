@@ -7,6 +7,7 @@ struct SidebarHeaderView: View {
     let projectName: String
     let branchLine: SidebarBranchLine?
     let tree: FileTreeViewModel
+    @Environment(\.uiScale) private var scale
     @Environment(\.titlebarGeometry) private var titlebarGeometry
     @Environment(\.palette) private var palette
 
@@ -14,10 +15,10 @@ struct SidebarHeaderView: View {
         VStack(alignment: .leading, spacing: 0) {
             Color.clear
                 .frame(height: titlebarGeometry.rowHeight) // The traffic lights' row: nothing else lives in it.
-            HStack(alignment: .center, spacing: Layout.spacingMedium) {
-                VStack(alignment: .leading, spacing: Layout.sidebarHeaderLineGap) {
+            HStack(alignment: .center, spacing: scale.length(Layout.spacingMedium)) {
+                VStack(alignment: .leading, spacing: scale.length(Layout.sidebarHeaderLineGap)) {
                     Text(verbatim: projectName)
-                        .font(Typography.sidebarProjectName)
+                        .uiFont(Typography.sidebarProjectName)
                         .foregroundStyle(palette.label)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -27,10 +28,10 @@ struct SidebarHeaderView: View {
                 Spacer(minLength: 0)
                 ViewOptionsMenu(viewModel: tree)
             }
-            .padding(.top, Layout.sidebarHeaderTopPadding)
-            .padding(.bottom, Layout.sidebarHeaderBottomPadding)
-            .padding(.leading, Layout.sidebarHeaderLeadingInset)
-            .padding(.trailing, Layout.sidebarHeaderTrailingInset)
+            .padding(.top, scale.length(Layout.sidebarHeaderTopPadding))
+            .padding(.bottom, scale.length(Layout.sidebarHeaderBottomPadding))
+            .padding(.leading, scale.length(Layout.sidebarHeaderLeadingInset))
+            .padding(.trailing, scale.length(Layout.sidebarHeaderTrailingInset))
         }
     }
 }

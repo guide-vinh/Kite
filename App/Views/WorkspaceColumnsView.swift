@@ -14,6 +14,7 @@ struct WorkspaceColumnsView<Sidebar: View, Main: View, Bottom: View>: NSViewRepr
     let bottom: Bottom
     @Environment(\.palette) private var palette
     @Environment(\.titlebarGeometry) private var titlebarGeometry
+    @Environment(\.uiScale) private var scale
 
     func makeCoordinator() -> WorkspaceColumnsCoordinator {
         WorkspaceColumnsCoordinator(layout: layout)
@@ -32,6 +33,7 @@ struct WorkspaceColumnsView<Sidebar: View, Main: View, Bottom: View>: NSViewRepr
         columns.mainBottom.update(main: AnyView(main), bottom: AnyView(bottom))
         columns.mainBottom.update(palette: palette)
         columns.mainBottom.update(titleRowHeight: titlebarGeometry.rowHeight)
+        columns.mainBottom.update(scale: scale)
         columns.mainBottom.setBottomVisible(isBottomVisible)
         columns.setSidebarVisible(isSidebarVisible)
     }

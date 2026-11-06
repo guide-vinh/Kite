@@ -18,6 +18,7 @@ struct TerminalTabButton: View {
 
     @State private var isHovered = false
     @State private var isPressed = false
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
 
@@ -27,13 +28,13 @@ struct TerminalTabButton: View {
     }
 
     var body: some View {
-        HStack(spacing: Layout.terminalPillInnerGap) {
+        HStack(spacing: scale.length(Layout.terminalPillInnerGap)) {
             title
             Spacer(minLength: 0)
             closeButton
         }
-        .padding(.horizontal, Layout.terminalPillHorizontalPadding)
-        .frame(height: Layout.terminalPillHeight)
+        .padding(.horizontal, scale.length(Layout.terminalPillHorizontalPadding))
+        .frame(height: scale.length(Layout.terminalPillHeight))
         .dimmedWhenInactive(.tab(isSelected: isSelected))
         .background {
             ChipPlate(state: chipState, isSelected: isSelected, namespace: chipNamespace, surface: .terminalPanel)
@@ -53,7 +54,7 @@ struct TerminalTabButton: View {
     }
 
     private var title: some View {
-        HStack(spacing: Layout.terminalPillInnerGap) {
+        HStack(spacing: scale.length(Layout.terminalPillInnerGap)) {
             mark
             Text(verbatim: tab.title)
                 .lineLimit(1)
@@ -70,13 +71,16 @@ struct TerminalTabButton: View {
                 .accessibilityLabel(Text("terminal.tab.exited", tableName: "Terminal"))
         case .claude:
             Image(systemName: SymbolName.claudeSparkle)
-                .font(Typography.terminalPillClaude)
+                .uiFont(Typography.terminalPillClaude)
                 .foregroundStyle(palette.claudeBadge)
                 .accessibilityLabel(Text("terminal.tab.claude", tableName: "Terminal"))
         case .running:
             Circle()
                 .fill(palette.runningIndicator)
-                .frame(width: Layout.terminalPillDotSize, height: Layout.terminalPillDotSize)
+                .frame(
+                    width: scale.length(Layout.terminalPillDotSize),
+                    height: scale.length(Layout.terminalPillDotSize)
+                )
                 .accessibilityLabel(Text("terminal.tab.running", tableName: "Terminal"))
         case .none:
             EmptyView()
@@ -87,7 +91,7 @@ struct TerminalTabButton: View {
     private var closeButton: some View {
         Button(action: onClose) {
             Image(systemName: SymbolName.dismiss)
-                .font(Typography.editorTabClose)
+                .uiFont(Typography.editorTabClose)
                 .foregroundStyle(palette.secondaryLabel)
         }
         .buttonStyle(.borderless)

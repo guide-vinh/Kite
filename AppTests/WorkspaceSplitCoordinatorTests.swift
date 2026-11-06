@@ -106,7 +106,7 @@ struct WorkspaceSplitCoordinatorTests {
         #expect(layout.bottomPanelHeight == Layout.bottomPanelDefaultHeight)
         let coordinator = WorkspaceSplitCoordinator(layout: layout)
         let splitView = coordinator.makeSplitView()
-        let window = makeWindow(with: splitView, height: Layout.windowMinHeight)
+        let window = makeWindow(with: splitView, height: Layout.windowMinHeight.base)
         defer { window.close() }
         expectMainAreaKeepsItsMinimum(splitView, coordinator: coordinator)
     }
@@ -119,7 +119,7 @@ struct WorkspaceSplitCoordinatorTests {
         let splitView = coordinator.makeSplitView()
         let window = makeWindow(with: splitView)
         defer { window.close() }
-        window.setContentSize(NSSize(width: Layout.windowDefaultWidth, height: Layout.windowMinHeight))
+        window.setContentSize(NSSize(width: Layout.windowDefaultWidth, height: Layout.windowMinHeight.base))
         splitView.layoutSubtreeIfNeeded()
         expectMainAreaKeepsItsMinimum(splitView, coordinator: coordinator)
         window.setContentSize(NSSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight))
@@ -131,10 +131,10 @@ struct WorkspaceSplitCoordinatorTests {
     }
 
     private func expectMainAreaKeepsItsMinimum(_ splitView: NSSplitView, coordinator: WorkspaceSplitCoordinator) {
-        #expect(abs(splitView.bounds.height - Layout.windowMinHeight) <= tolerance)
+        #expect(abs(splitView.bounds.height - Layout.windowMinHeight.base) <= tolerance)
         let bottomHeight = coordinator.bottomPane.frame.height
         let mainHeight = splitView.bounds.height - splitView.dividerThickness - bottomHeight
-        #expect(mainHeight >= CGFloat(Layout.mainAreaMinHeight) - tolerance)
+        #expect(mainHeight >= CGFloat(Layout.mainAreaMinHeight(at: .medium)) - tolerance)
         #expect(bottomHeight >= CGFloat(Layout.bottomPanelMinHeight))
         #expect(bottomHeight < CGFloat(Layout.bottomPanelDefaultHeight))
     }

@@ -7,6 +7,7 @@ struct ExternalChangeBannerView: View {
     let reload: () -> Void
     let keepMine: () -> Void
 
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     private var style: BannerStyle {
@@ -23,7 +24,7 @@ struct ExternalChangeBannerView: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: Layout.spacingMedium) {
+        HStack(alignment: .center, spacing: scale.length(Layout.spacingMedium)) {
             Image(systemName: style.systemImage)
                 .foregroundStyle(style.iconColor)
                 .accessibilityHidden(true)
@@ -38,11 +39,11 @@ struct ExternalChangeBannerView: View {
                 Text("editor.banner.keepMine", tableName: "Editor")
             }
         }
-        .font(style.font)
+        .uiFont(style.font)
         .controlSize(.small)
-        .padding(.horizontal, Layout.spacingLarge)
-        .padding(.vertical, Layout.spacingXSmall)
-        .frame(minHeight: Layout.barMinHeight)
+        .padding(.horizontal, scale.length(Layout.spacingLarge))
+        .padding(.vertical, scale.length(Layout.spacingXSmall))
+        .frame(minHeight: scale.length(Layout.barMinHeight))
         .background(style.background)
         .accessibilityElement(children: .contain)
     }

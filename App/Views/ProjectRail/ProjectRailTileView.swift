@@ -17,6 +17,7 @@ struct ProjectRailTileView: View {
     @State private var isPointerInPopover = false
     @State private var popoverTask: Task<Void, Never>?
     @FocusState private var isFocused: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
 
@@ -36,7 +37,7 @@ struct ProjectRailTileView: View {
         ))
         .focused($isFocused)
         .focusEffectDisabled()
-        .frame(width: viewModel.railWidth, height: Layout.projectRailTileHeight)
+        .frame(width: viewModel.railWidth(at: scale), height: scale.length(Layout.projectRailTileHeight))
         .onDrag {
             viewModel.beginDrag(item.url)
             return ProjectRailDragItem.provider(for: item.url)

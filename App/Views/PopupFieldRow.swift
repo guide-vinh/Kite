@@ -7,21 +7,22 @@ struct PopupFieldRow<Field: View, Trailing: View>: View {
     let symbol: String
     @ViewBuilder let field: Field
     @ViewBuilder var trailing: Trailing
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: Layout.spacingMedium) {
+            HStack(spacing: scale.length(Layout.spacingMedium)) {
                 Image(systemName: symbol)
-                    .font(Typography.popupFieldGlyph)
+                    .uiFont(Typography.popupFieldGlyph)
                     .foregroundStyle(palette.secondaryLabel)
                     .accessibilityHidden(true)
                 field
                 trailing
                 KeyCapView(text: Shortcut(key: KeyEquivalent.escape.character, modifiers: []).displayText())
             }
-            .padding(.horizontal, Layout.spacingXLarge)
-            .frame(height: Layout.quickOpenFieldHeight)
+            .padding(.horizontal, scale.length(Layout.spacingXLarge))
+            .frame(height: scale.length(Layout.quickOpenFieldHeight))
             Rectangle()
                 .fill(palette.separator)
                 .frame(height: Layout.hairlineWidth)

@@ -59,10 +59,11 @@ struct TerminalTabStripLayoutTests {
     }
 
     @Test func defaultsAreTheLayoutTokens() {
-        let available = Layout.iconButtonSize + Layout.terminalPillSpacing + 3 * Layout.terminalTabMinWidth
+        let available = Layout.iconButtonSize.base + Layout.terminalPillSpacing.base + 3 * Layout.terminalTabMinWidth
+            .base
         #expect(!TerminalTabStripLayout(available: available, count: 3).tabsOverflow)
         #expect(TerminalTabStripLayout(available: available, count: 4).tabsOverflow)
-        #expect(TerminalTabStripLayout(available: 10000, count: 1).tabMaximumWidth == Layout.terminalTabMaxWidth)
+        #expect(TerminalTabStripLayout(available: 10000, count: 1).tabMaximumWidth == Layout.terminalTabMaxWidth.base)
     }
 
     /// Pills stand 2 pt apart: the gaps come out of the pills' share, so three minimum pills need two gaps more.

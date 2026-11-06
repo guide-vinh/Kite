@@ -5,14 +5,18 @@ import SwiftUI
 /// accessibility elements: the row's value says the same.
 struct ProjectRailRowGlyphs: View {
     let item: ProjectRailItem
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: Layout.projectRailRowGlyphSpacing) {
+        HStack(spacing: scale.length(Layout.projectRailRowGlyphSpacing)) {
             if item.isDirty {
                 Circle()
                     .fill(palette.railDirty)
-                    .frame(width: Layout.projectRailRowDirtyDotSize, height: Layout.projectRailRowDirtyDotSize)
+                    .frame(
+                        width: scale.length(Layout.projectRailRowDirtyDotSize),
+                        height: scale.length(Layout.projectRailRowDirtyDotSize)
+                    )
             }
             if item.isTerminalRunning {
                 glyph(SymbolName.railTerminal, tint: palette.runningIndicator)
@@ -30,6 +34,9 @@ struct ProjectRailRowGlyphs: View {
             .resizable()
             .scaledToFit()
             .foregroundStyle(tint)
-            .frame(width: Layout.projectRailRowGlyphSize, height: Layout.projectRailRowGlyphSize)
+            .frame(
+                width: scale.length(Layout.projectRailRowGlyphSize),
+                height: scale.length(Layout.projectRailRowGlyphSize)
+            )
     }
 }

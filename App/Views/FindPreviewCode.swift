@@ -10,6 +10,7 @@ struct FindPreviewCode: View {
     let excerpt: FindPreviewExcerpt
     let syntax: SyntaxPalette
     let style: FindPreviewTextStyle
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -61,8 +62,8 @@ struct FindPreviewCode: View {
                 .truncationMode(.tail)
             Spacer(minLength: 0)
         }
-        .padding(.leading, Layout.spacingXLarge)
-        .padding(.trailing, Layout.spacingMedium)
+        .padding(.leading, scale.length(Layout.spacingXLarge))
+        .padding(.trailing, scale.length(Layout.spacingMedium))
         .background {
             if isMatch {
                 Color(terminalColor: syntax.currentLine)

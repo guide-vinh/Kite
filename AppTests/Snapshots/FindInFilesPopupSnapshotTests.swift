@@ -13,7 +13,7 @@ import Testing
 @MainActor
 struct FindInFilesPopupSnapshotTests {
     private static let typicalSize = NSSize(width: 1400, height: 900)
-    private static let minimumSize = NSSize(width: Layout.windowMinWidth, height: Layout.windowMinHeight)
+    private static let minimumSize = NSSize(width: Layout.windowMinWidth.base, height: Layout.windowMinHeight.base)
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func popupAtATypicalWindowSize() async throws {
         try await render("k-fif-popup", size: Self.typicalSize)

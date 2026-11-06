@@ -18,7 +18,7 @@ struct MinimumWindowHarness {
         var height: CGFloat
     }
 
-    static let size = NSSize(width: Layout.windowMinWidth, height: Layout.windowMinHeight)
+    static let size = NSSize(width: Layout.windowMinWidth.base, height: Layout.windowMinHeight.base)
     static let swiftFile = SnapshotProject.root.appending(path: "Sample.swift", directoryHint: .notDirectory)
     /// Horizontal distance between two sampled pixels of a row.
     private static let sampleStep: CGFloat = 4
@@ -55,7 +55,7 @@ struct MinimumWindowHarness {
         let content = ProjectWindowContent(viewModel: workspace)
             .environment(\.sidebarTypography, SidebarTypography.tokens(for: textSize))
             .environment(\.projectRail, rail.rail)
-        let windowSize = NSSize(width: rail.rail.windowMinWidth, height: Self.size.height)
+        let windowSize = NSSize(width: rail.rail.windowMinWidth(at: .medium), height: Self.size.height)
         let window = SnapshotRenderer.window(with: content, appearance: .aqua, size: windowSize)
         return MinimumWindowHarness(project: project, workspace: workspace, window: window, rail: rail)
     }

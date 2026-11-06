@@ -4,6 +4,7 @@ import SwiftUI
 /// file's line range, or a hint after Return on text that is not a line number.
 struct GoToLineOverlay: View {
     let viewModel: GoToLineViewModel
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -16,9 +17,9 @@ struct GoToLineOverlay: View {
                 )
             }
             Text(message)
-                .font(Typography.callout)
+                .uiFont(Typography.callout)
                 .foregroundStyle(palette.secondaryLabel)
-                .frame(maxWidth: .infinity, minHeight: Layout.quickOpenMessageHeight)
+                .frame(maxWidth: .infinity, minHeight: scale.length(Layout.quickOpenMessageHeight))
         }
     }
 

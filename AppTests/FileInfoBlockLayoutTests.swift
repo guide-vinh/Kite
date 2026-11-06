@@ -29,7 +29,10 @@ struct FileInfoBlockLayoutTests {
                 (Text(verbatim: "Size"), Text(verbatim: "18 kB")),
             ]
         )
-        let offered = min(mainWidth - 2 * Layout.spacingXLarge, Layout.fileInfoMaxWidth) // As `FileInfoBlockView`.
+        let offered = min(
+            mainWidth - 2 * Layout.spacingXLarge.base,
+            Layout.fileInfoMaxWidth.base
+        ) // As `FileInfoBlockView`.
         let controller = NSHostingController(rootView: grid)
         return controller.sizeThatFits(in: NSSize(width: offered, height: .greatestFiniteMagnitude)).width
     }
@@ -37,12 +40,12 @@ struct FileInfoBlockLayoutTests {
     @Test func wideMainAreaGivesTheGridItsMaximumWidth() {
         let width = gridWidth(mainWidth: Self.wideMainWidth)
         #expect(width >= Self.wideMinimumWidth)
-        #expect(abs(width - Layout.fileInfoMaxWidth) <= Self.tolerance)
+        #expect(abs(width - Layout.fileInfoMaxWidth.base) <= Self.tolerance)
     }
 
     @Test func narrowMainAreaShrinksTheGridWithinThePadding() {
         let width = gridWidth(mainWidth: Self.narrowMainWidth)
-        let available = Self.narrowMainWidth - 2 * Layout.spacingXLarge
+        let available = Self.narrowMainWidth - 2 * Layout.spacingXLarge.base
         #expect(width <= available + Self.tolerance)
         #expect(abs(width - available) <= Self.tolerance) // Still uses all of it.
     }

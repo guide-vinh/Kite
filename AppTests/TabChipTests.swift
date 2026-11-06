@@ -40,12 +40,12 @@ struct TabChipTests {
         )
     }
 
-    private func width(of name: String, maximum: CGFloat = Layout.editorTabMaxWidth) async throws -> CGFloat {
+    private func width(of name: String, maximum: CGFloat = Layout.editorTabMaxWidth.base) async throws -> CGFloat {
         let fixture = await makeTabs([name])
         let tab = try #require(fixture.tabs.tabs.first)
         let view = ChipWidthProbe { namespace in
             chip(tab, active: true, namespace: namespace)
-                .chipWidth(minimum: Layout.editorTabMinWidth, maximum: maximum)
+                .chipWidth(minimum: Layout.editorTabMinWidth.base, maximum: maximum)
         }
         return NSHostingView(rootView: view.environment(\.palette, Palette(theme: .kiteSky))).fittingSize.width
     }
@@ -61,30 +61,30 @@ struct TabChipTests {
     }
 
     @Test func theTokensAre100And220() {
-        #expect(Layout.editorTabMinWidth == 100)
-        #expect(Layout.editorTabMaxWidth == 220)
+        #expect(Layout.editorTabMinWidth.base == 100)
+        #expect(Layout.editorTabMaxWidth.base == 220)
     }
 
     @Test func aShortNameGetsTheMinimumWidth() async throws {
-        #expect(try await width(of: "a.c") == Layout.editorTabMinWidth)
+        #expect(try await width(of: "a.c") == Layout.editorTabMinWidth.base)
     }
 
     @Test func aLongNameStopsAtTheMaximumWidth() async throws {
         let name = "AVeryLongFileNameThatWouldNeverFitInsideOneEditorTabChip.swift"
-        #expect(try await width(of: name) == Layout.editorTabMaxWidth)
+        #expect(try await width(of: name) == Layout.editorTabMaxWidth.base)
     }
 
     @Test func aMiddleNameIsContentSized() async throws {
         let width = try await width(of: "StatusParser.swift")
-        #expect(width > Layout.editorTabMinWidth)
-        #expect(width < Layout.editorTabMaxWidth)
+        #expect(width > Layout.editorTabMinWidth.base)
+        #expect(width < Layout.editorTabMaxWidth.base)
     }
 
     /// When the band must shrink its chips, the lowered maximum wins (never below the minimum).
     @Test func aShrunkMaximumIsHonoured() async throws {
         let name = "AVeryLongFileNameThatWouldNeverFitInsideOneEditorTabChip.swift"
         #expect(try await width(of: name, maximum: 150) == 150)
-        #expect(try await width(of: name, maximum: 40) == Layout.editorTabMinWidth)
+        #expect(try await width(of: name, maximum: 40) == Layout.editorTabMinWidth.base)
     }
 
     @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])

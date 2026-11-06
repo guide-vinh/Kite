@@ -10,6 +10,7 @@ import SwiftUI
 struct WelcomeView: View {
     let viewModel: ProjectPickerViewModel
     @State private var isDropTargeted: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.palette) private var palette
@@ -28,7 +29,7 @@ struct WelcomeView: View {
     var body: some View {
         HStack(spacing: 0) {
             WelcomeBrandColumn(viewModel: viewModel, openFolder: openFolder)
-                .frame(width: Layout.welcomeBrandColumnWidth)
+                .frame(width: scale.length(Layout.welcomeBrandColumnWidth))
             recentsCard
                 .padding([.top, .bottom, .trailing], Layout.panelGutter)
         }
@@ -64,7 +65,7 @@ struct WelcomeView: View {
                 }
             }
         }
-        .frame(width: Layout.welcomeRecentsWidth)
+        .frame(width: scale.length(Layout.welcomeRecentsWidth))
         .frame(maxHeight: .infinity)
     }
 

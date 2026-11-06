@@ -5,11 +5,12 @@ import SwiftUI
 struct FindFiltersView: View {
     @Bindable var viewModel: FindInFilesViewModel
     var fieldsInRow = false
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         if fieldsInRow {
-            HStack(spacing: Layout.spacingMedium) {
+            HStack(spacing: scale.length(Layout.spacingMedium)) {
                 disclosure
                     .fixedSize()
                 if viewModel.showsFilters {
@@ -17,7 +18,7 @@ struct FindFiltersView: View {
                 }
             }
         } else {
-            VStack(alignment: .leading, spacing: Layout.spacingXSmall) {
+            VStack(alignment: .leading, spacing: scale.length(Layout.spacingXSmall)) {
                 disclosure
                 if viewModel.showsFilters {
                     fields
@@ -30,12 +31,12 @@ struct FindFiltersView: View {
         Button {
             viewModel.showsFilters.toggle()
         } label: {
-            HStack(spacing: Layout.spacingXSmall) {
+            HStack(spacing: scale.length(Layout.spacingXSmall)) {
                 Image(systemName: viewModel.showsFilters ? SymbolName.filtersExpanded : SymbolName.filtersCollapsed)
-                    .font(Typography.disclosureChevron)
-                    .frame(width: Layout.treeDisclosureWidth)
+                    .uiFont(Typography.disclosureChevron)
+                    .frame(width: scale.length(Layout.treeDisclosureWidth))
                 Text("find.filters", tableName: "Search")
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
             }
             .foregroundStyle(palette.secondaryLabel)
             .contentShape(Rectangle())

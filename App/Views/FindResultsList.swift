@@ -16,6 +16,7 @@ struct FindResultsList: View {
     var onOpen: (() -> Void)?
     /// The sidebar's last clicked line.
     @State private var clickedLine: FindLineID?
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
 
@@ -28,7 +29,7 @@ struct FindResultsList: View {
                         lines(of: group)
                     }
                 }
-                .padding(.bottom, Layout.spacingMedium)
+                .padding(.bottom, scale.length(Layout.spacingMedium))
             }
             .scrollContentBackground(.hidden)
             .onChange(of: viewModel.selectedLine) { _, id in
@@ -50,7 +51,7 @@ struct FindResultsList: View {
             Text(verbatim: SearchText.cappedFileNotice(count: group.matches.count))
                 .font(typography.secondary)
                 .foregroundStyle(palette.secondaryLabel)
-                .padding(.leading, Layout.spacingLarge + Layout.findResultIndent)
+                .padding(.leading, scale.length(Layout.spacingLarge) + scale.length(Layout.findResultIndent))
                 .frame(height: typography.findResultRowHeight)
         }
     }

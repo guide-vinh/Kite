@@ -85,7 +85,7 @@ struct MicroDetailsTests {
         #expect(IconButtonState.on.fill(on: .panel) == .accentSoft)
         #expect(IconButtonState.on.glyph == .accentText)
         #expect(IconButtonState.hover.glyph == .secondaryLabel)
-        #expect(Layout.iconButtonSize == 24)
+        #expect(Layout.iconButtonSize.base == 24)
         #expect(Typography.iconButtonGlyphSize == 15)
         #expect(Layout.iconButtonDisabledOpacity == 0.5)
     }

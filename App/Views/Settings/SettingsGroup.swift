@@ -7,14 +7,15 @@ struct SettingsGroup<Content: View>: View {
     let title: Text
     var footnote: Text?
     @ViewBuilder let content: Content
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Layout.settingsGroupTitleGap) {
+        VStack(alignment: .leading, spacing: scale.length(Layout.settingsGroupTitleGap)) {
             title
-                .font(Typography.settingsGroupTitle)
+                .uiFont(Typography.settingsGroupTitle)
                 .foregroundStyle(palette.secondaryLabel)
-                .padding(.horizontal, Layout.settingsGroupTitleInset)
+                .padding(.horizontal, scale.length(Layout.settingsGroupTitleInset))
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 content
@@ -23,11 +24,14 @@ struct SettingsGroup<Content: View>: View {
             .overlay { box.strokeBorder(palette.separator, lineWidth: Layout.hairlineWidth) }
             if let footnote {
                 footnote
-                    .font(Typography.settingsHint)
+                    .uiFont(Typography.settingsHint)
                     .foregroundStyle(palette.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, Layout.settingsGroupTitleInset)
-                    .padding(.top, Layout.settingsGroupFooterGap - Layout.settingsGroupTitleGap)
+                    .padding(.horizontal, scale.length(Layout.settingsGroupTitleInset))
+                    .padding(
+                        .top,
+                        scale.length(Layout.settingsGroupFooterGap) - scale.length(Layout.settingsGroupTitleGap)
+                    )
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -40,12 +44,13 @@ struct SettingsGroup<Content: View>: View {
 
 /// The hairline between two rows of a `SettingsGroup`, inset like the rows' text.
 struct SettingsRowDivider: View {
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         palette.separator
             .frame(height: Layout.hairlineWidth)
-            .padding(.leading, Layout.settingsRowHorizontalPadding)
+            .padding(.leading, scale.length(Layout.settingsRowHorizontalPadding))
             .accessibilityHidden(true)
     }
 }

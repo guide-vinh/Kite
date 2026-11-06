@@ -5,15 +5,16 @@ import SwiftUI
 /// is not shown. One row when it fits the panel; otherwise one hint per line (a narrow editor panel).
 struct EmptyStateHintsView: View {
     let hints: [EmptyStateHint]
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: Layout.emptyStateItemGap) {
+            HStack(spacing: scale.length(Layout.emptyStateItemGap)) {
                 items
             }
-            VStack(alignment: .leading, spacing: Layout.emptyStateHintGap) {
+            VStack(alignment: .leading, spacing: scale.length(Layout.emptyStateHintGap)) {
                 items
             }
         }
@@ -22,10 +23,10 @@ struct EmptyStateHintsView: View {
     private var items: some View {
         ForEach(hints) { hint in
             if let keyCap = hint.keyCapText(in: keymap) {
-                HStack(spacing: Layout.emptyStateHintGap) {
+                HStack(spacing: scale.length(Layout.emptyStateHintGap)) {
                     KeyCapView(text: keyCap)
                     hint.title
-                        .font(Typography.keyCapHint)
+                        .uiFont(Typography.keyCapHint)
                         .foregroundStyle(palette.secondaryLabel)
                         .fixedSize()
                 }

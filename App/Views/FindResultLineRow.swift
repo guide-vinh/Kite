@@ -8,16 +8,17 @@ import SwiftUI
 struct FindResultLineRow: View {
     let match: ContentSearchMatch
     let isSelected: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
 
     var body: some View {
         let snippet = SearchSnippet(line: match.lineText, ranges: match.matchRanges)
-        HStack(alignment: .firstTextBaseline, spacing: Layout.rowInnerSpacing) {
+        HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.rowInnerSpacing)) {
             Text(verbatim: String(match.line)) // A line number, not a count: no grouping separators.
                 .font(typography.lineNumber)
                 .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
-                .frame(width: Layout.findLineNumberWidth, alignment: .trailing)
+                .frame(width: scale.length(Layout.findLineNumberWidth), alignment: .trailing)
             Text(HighlightedText.attributed(snippet.text, utf16Ranges: snippet.ranges, highlight: highlight))
                 .font(typography.secondary.monospaced())
                 .foregroundStyle(isSelected ? palette.onSelection : palette.label)
@@ -25,8 +26,8 @@ struct FindResultLineRow: View {
                 .truncationMode(.tail)
             Spacer(minLength: 0)
         }
-        .padding(.leading, Layout.spacingXSmall)
-        .padding(.trailing, Layout.spacingLarge)
+        .padding(.leading, scale.length(Layout.spacingXSmall))
+        .padding(.trailing, scale.length(Layout.spacingLarge))
         .frame(height: typography.findResultRowHeight)
         .background {
             if isSelected {

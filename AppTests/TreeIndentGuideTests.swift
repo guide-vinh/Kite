@@ -10,7 +10,8 @@ struct TreeIndentGuideTests {
     }
 
     @Test func usesTheLayoutTokens() {
-        let expected = 2 * Layout.treeIndentPerLevel + (Layout.treeDisclosureWidth - Layout.treeIndentGuideWidth) / 2
+        let expected = 2 * Layout.treeIndentPerLevel
+            .base + (Layout.treeDisclosureWidth.base - Layout.treeIndentGuideWidth) / 2
         #expect(abs(TreeIndentGuide.offset(level: 2) - expected) < 0.001)
     }
 }

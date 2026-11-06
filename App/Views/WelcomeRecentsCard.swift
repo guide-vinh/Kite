@@ -6,6 +6,7 @@ import SwiftUI
 struct WelcomeRecentsCard: View {
     let viewModel: ProjectPickerViewModel
     let onOpen: (RecentProjectItem) -> Void
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -30,28 +31,31 @@ struct WelcomeRecentsCard: View {
     private var header: some View {
         HStack(spacing: 0) {
             Text("welcome.recents.title")
-                .font(Typography.welcomeRecentsHeader)
+                .uiFont(Typography.welcomeRecentsHeader)
                 .foregroundStyle(palette.secondaryLabel)
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: Layout.spacingMedium)
+            Spacer(minLength: scale.length(Layout.spacingMedium))
             Menu {
                 Button("menu.clearRecents") {
                     viewModel.clearRecents()
                 }
             } label: {
                 Image(systemName: SymbolName.recentsMenu)
-                    .font(Typography.welcomeRecentsMenu)
+                    .uiFont(Typography.welcomeRecentsMenu)
             }
             .menuStyle(.button)
             .buttonStyle(IconButtonStyle(surface: .panel))
             .menuIndicator(.hidden)
-            .frame(width: Layout.welcomeRecentsMenuSize, height: Layout.welcomeRecentsMenuSize)
+            .frame(
+                width: scale.length(Layout.welcomeRecentsMenuSize),
+                height: scale.length(Layout.welcomeRecentsMenuSize)
+            )
             .disabled(!viewModel.hasRecentProjects)
             .accessibilityLabel(Text("welcome.recents.more"))
             .help(Text("welcome.recents.more"))
         }
-        .padding(.leading, Layout.welcomeRecentsHeaderInset)
-        .padding(.trailing, Layout.welcomeRecentsRowInset)
-        .frame(height: Layout.welcomeRecentsHeaderHeight)
+        .padding(.leading, scale.length(Layout.welcomeRecentsHeaderInset))
+        .padding(.trailing, scale.length(Layout.welcomeRecentsRowInset))
+        .frame(height: scale.length(Layout.welcomeRecentsHeaderHeight))
     }
 }

@@ -22,7 +22,7 @@ struct ToolWindowsLayoutTests {
         // panel's top is its gutter, the tab band (the title-bar row) and the path bar (the active tab's breadcrumb).
         var expected: NSRect {
             let bounds = harness.contentBounds
-            let top = gutter + harness.topRowHeight + Layout.breadcrumbHeight
+            let top = gutter + harness.topRowHeight + Layout.breadcrumbHeight.base
             return NSRect(
                 x: bounds.minX + gutter, y: bounds.minY + gutter,
                 width: bounds.width - 2 * gutter, height: bounds.height - top - gutter

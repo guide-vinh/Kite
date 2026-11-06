@@ -10,20 +10,21 @@ struct FileTreeRowView: View {
     /// The file's git status letter, or `nil` (folders, unchanged files).
     var status: GitChangeStatus?
     let onToggle: () -> Void
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
 
     @Environment(\.backgroundProminence) private var backgroundProminence
 
     var body: some View {
-        HStack(spacing: Layout.spacingXSmall) {
+        HStack(spacing: scale.length(Layout.spacingXSmall)) {
             disclosure
-                .frame(width: Layout.treeDisclosureWidth)
-            HStack(spacing: Layout.rowInnerSpacing) {
+                .frame(width: scale.length(Layout.treeDisclosureWidth))
+            HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
                 FileSymbolView(
                     symbol: symbol,
-                    pointSize: Layout.fileSymbolPointSize,
-                    frameSize: Layout.mediumIconSize,
+                    pointSize: scale.length(Layout.fileSymbolPointSize),
+                    frameSize: scale.length(Layout.mediumIconSize),
                     isOnSelection: isSelected
                 )
                 Text(verbatim: row.node.name)
@@ -31,14 +32,14 @@ struct FileTreeRowView: View {
                     .foregroundStyle(isSelected ? palette.onSelection : palette.label)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                Spacer(minLength: Layout.spacingXSmall)
+                Spacer(minLength: scale.length(Layout.spacingXSmall))
                 if let status {
                     StatusBadgeView(status: status)
                 }
             }
         }
         .help(Text(verbatim: row.node.name))
-        .padding(.leading, CGFloat(row.depth) * Layout.treeIndentPerLevel)
+        .padding(.leading, CGFloat(row.depth) * scale.length(Layout.treeIndentPerLevel))
         .frame(minHeight: typography.treeRowHeight)
         .background(alignment: .leading) {
             if !isSelected {
@@ -51,9 +52,9 @@ struct FileTreeRowView: View {
         if row.node.isExpandable {
             Button(action: onToggle) {
                 Image(systemName: row.isExpanded ? SymbolName.expanded : SymbolName.collapsed)
-                    .font(Typography.disclosureChevron)
+                    .uiFont(Typography.disclosureChevron)
                     .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
-                    .frame(width: Layout.treeDisclosureWidth, height: typography.treeRowHeight)
+                    .frame(width: scale.length(Layout.treeDisclosureWidth), height: typography.treeRowHeight)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

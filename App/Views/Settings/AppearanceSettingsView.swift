@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// Settings > Appearance (Floating Glass spec §2): the theme as six swatches; then System / Light / Dark, the
-/// Transparency switch (glass or flat shell) and the Show path bar switch (the editor's breadcrumb); then the editor
-/// font size (the terminal's is in Settings > Terminal) and the sidebar text size (Small / Medium / Large).
+/// Transparency switch (glass or flat shell) and the Show path bar switch (the editor's breadcrumb); then the UI text
+/// size (Small / Medium / Large / Extra Large), the editor font size (the terminal's is in Settings > Terminal) and the
+/// sidebar text size (Small / Medium / Large).
 struct AppearanceSettingsView: View {
     @Bindable var appearance: AppearanceSettingsViewModel
+    @Environment(\.uiScale) private var scale
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -12,7 +14,7 @@ struct AppearanceSettingsView: View {
             SettingsGroup(title: Text("settings.appearance.theme", tableName: "Settings")) {
                 ThemeGridView(selection: $appearance.appTheme)
                     .settingsControl(.theme)
-                    .padding(Layout.themeSwatchBoxPadding)
+                    .padding(scale.length(Layout.themeSwatchBoxPadding))
                     .frame(maxWidth: .infinity)
             }
             SettingsGroup(title: Text("settings.appearance.group.window", tableName: "Settings")) {
@@ -31,6 +33,8 @@ struct AppearanceSettingsView: View {
                 )
             }
             SettingsGroup(title: Text("settings.appearance.group.text", tableName: "Settings")) {
+                textSizeRow
+                SettingsRowDivider()
                 editorSizeRow
                 SettingsRowDivider()
                 sidebarSizeRow
@@ -51,14 +55,27 @@ struct AppearanceSettingsView: View {
         }
     }
 
+    private var textSizeRow: some View {
+        let title = Text("settings.appearance.textSize", tableName: "Settings")
+        return SettingsRow(title: title, hint: Text("settings.appearance.textSize.hint", tableName: "Settings")) {
+            SettingsSegmentedControl(
+                selection: $appearance.uiTextSize,
+                options: UITextSize.allCases,
+                title: { Text($0.titleKey, tableName: "Settings") },
+                label: title
+            )
+            .settingsControl(.uiTextSize)
+        }
+    }
+
     private var editorSizeRow: some View {
         let title = Text("settings.appearance.editorSize", tableName: "Settings")
         let size = appearance.editorFontSizeText(locale: locale)
         let value = Text("settings.terminal.size.value \(size)", tableName: "Settings")
         return SettingsRow(title: title) {
-            HStack(spacing: Layout.settingsStepperGap) {
+            HStack(spacing: scale.length(Layout.settingsStepperGap)) {
                 value
-                    .font(Typography.settingsRowTitle)
+                    .uiFont(Typography.settingsRowTitle)
                     .monospacedDigit()
                 Stepper(
                     value: $appearance.editorFontSize,

@@ -12,7 +12,7 @@ struct ProjectRailAvatarView: View {
     /// The corner radius (spec §5: 8 for the rail's 32 pt avatar, 7 for a 26–28 pt one).
     var cornerRadius: CGFloat = Layout.Radius.avatar
     /// The initials' font (spec §6: 13 semibold, 12 in a 26–28 pt avatar).
-    var initialsFont: Font = Typography.railInitials
+    var initialsFont: FontToken = Typography.railInitials
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -22,7 +22,7 @@ struct ProjectRailAvatarView: View {
             .frame(width: size, height: size)
             .overlay {
                 Text(verbatim: initials)
-                    .font(initialsFont)
+                    .uiFont(initialsFont)
                     .foregroundStyle(palette.onSelection)
                     .lineLimit(1)
                     .minimumScaleFactor(Layout.projectRailInitialsMinimumScale)

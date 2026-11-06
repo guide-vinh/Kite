@@ -6,7 +6,7 @@ extension Layout {
     // MARK: Icon button
 
     /// Width and height of an icon button (`IconButtonStyle`).
-    static let iconButtonSize: CGFloat = 24
+    static let iconButtonSize: ScalableLength = 24
     /// A disabled icon button.
     static let iconButtonDisabledOpacity: Double = 0.5
 

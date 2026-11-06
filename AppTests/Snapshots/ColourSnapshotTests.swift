@@ -53,7 +53,7 @@ struct ColourSnapshotTests {
                 ForEach(rows) { row in
                     if row.id == selectedID {
                         FileTreeRowView(row: row) {}
-                            .padding(.horizontal, Layout.spacingMedium)
+                            .padding(.horizontal, Layout.spacingMedium.base)
                             .background(
                                 Color(nsColor: .selectedContentBackgroundColor),
                                 in: RoundedRectangle(cornerRadius: Layout.insetCornerRadius)
@@ -61,12 +61,12 @@ struct ColourSnapshotTests {
                             .environment(\.backgroundProminence, .increased)
                     } else {
                         FileTreeRowView(row: row) {}
-                            .padding(.horizontal, Layout.spacingMedium)
+                            .padding(.horizontal, Layout.spacingMedium.base)
                     }
                 }
                 Spacer(minLength: 0)
             }
-            .padding(Layout.spacingMedium)
+            .padding(Layout.spacingMedium.base)
         }
     }
 

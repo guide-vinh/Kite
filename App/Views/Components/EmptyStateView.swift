@@ -21,47 +21,48 @@ struct EmptyStateView: View {
     var link: LabeledAction?
     /// Centred, or at the top of the sidebar.
     var placement: EmptyStatePlacement = .centred
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
 
     var body: some View {
         VStack(spacing: 0) {
             plate
-                .padding(.bottom, Layout.emptyStatePlateGap)
+                .padding(.bottom, scale.length(Layout.emptyStatePlateGap))
             title
-                .font(style.titleFont)
+                .uiFont(style.titleFont)
                 .foregroundStyle(palette.label)
             if let message {
                 messageText(message)
-                    .font(Typography.emptyStateMessage)
+                    .uiFont(Typography.emptyStateMessage)
                     .foregroundStyle(palette.secondaryLabel)
-                    .padding(.top, Layout.emptyStateTextGap)
+                    .padding(.top, scale.length(Layout.emptyStateTextGap))
             }
             if !hints.isEmpty {
                 EmptyStateHintsView(hints: hints)
-                    .padding(.top, Layout.emptyStateActionsGap)
+                    .padding(.top, scale.length(Layout.emptyStateActionsGap))
             }
             if primary != nil || action != nil {
                 buttons
-                    .padding(.top, Layout.emptyStateActionsGap)
+                    .padding(.top, scale.length(Layout.emptyStateActionsGap))
             }
             if let link {
                 linkButton(link)
-                    .padding(.top, Layout.emptyStateTextGap)
+                    .padding(.top, scale.length(Layout.emptyStateTextGap))
             }
         }
         .multilineTextAlignment(.center)
-        .padding(.horizontal, style.sidePadding)
-        .padding(.top, placement.topPadding)
+        .padding(.horizontal, scale.length(style.sidePadding))
+        .padding(.top, scale.length(placement.topPadding))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: placement.alignment)
     }
 
     private var plate: some View {
         let shape = RoundedRectangle(cornerRadius: style.plateRadius, style: .continuous)
         return Image(systemName: systemImage)
-            .font(Typography.emptyStateGlyph(pointSize: style.glyphSize))
+            .uiFont(Typography.emptyStateGlyph(pointSize: style.glyphSize))
             .foregroundStyle(palette.secondaryLabel)
-            .frame(width: style.plateSize, height: style.plateSize)
+            .frame(width: scale.length(style.plateSize), height: scale.length(style.plateSize))
             .background(palette.cardBackground, in: shape)
             .overlay { shape.strokeBorder(palette.separator, lineWidth: Layout.emptyStatePlateStrokeWidth) }
             .accessibilityHidden(true)
@@ -76,7 +77,7 @@ struct EmptyStateView: View {
     }
 
     private var buttons: some View {
-        HStack(spacing: Layout.emptyStateItemGap) {
+        HStack(spacing: scale.length(Layout.emptyStateItemGap)) {
             if let primary {
                 Button(action: primary.perform) {
                     buttonLabel(primary, shortcut: primaryShortcut)
@@ -95,7 +96,7 @@ struct EmptyStateView: View {
     }
 
     private func buttonLabel(_ action: LabeledAction, shortcut: ShortcutAction?) -> some View {
-        HStack(spacing: Layout.emptyStateButtonInnerGap) {
+        HStack(spacing: scale.length(Layout.emptyStateButtonInnerGap)) {
             if let systemImage = action.systemImage {
                 Image(systemName: systemImage)
                     .accessibilityHidden(true)
@@ -103,7 +104,7 @@ struct EmptyStateView: View {
             action.title
             if let shortcut, let key = keymap.shortcut(for: shortcut) {
                 Text(verbatim: key.displayText())
-                    .font(Typography.keyCapHint)
+                    .uiFont(Typography.keyCapHint)
                     .accessibilityHidden(true)
             }
         }
@@ -112,7 +113,7 @@ struct EmptyStateView: View {
     private func linkButton(_ link: LabeledAction) -> some View {
         Button(action: link.perform) {
             link.title
-                .font(Typography.emptyStateMessage)
+                .uiFont(Typography.emptyStateMessage)
                 .foregroundStyle(palette.accentText)
         }
         .buttonStyle(.plain)

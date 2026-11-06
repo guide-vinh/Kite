@@ -23,9 +23,9 @@ struct MinimumWindowLayoutTests {
     /// Allowed difference between a frame edge and the window edge, and lost height of a run (pixel rounding).
     private static let tolerance: CGFloat = 1
     /// The visible height a bar needs: `Layout.barMinHeight` less its bottom hairline and the rounding.
-    private static let barHeight = Layout.barMinHeight - Layout.hairlineWidth - tolerance
+    private static let barHeight = Layout.barMinHeight.base - Layout.hairlineWidth - tolerance
     /// The visible height of the path bar under the tab band (Floating Glass): its height less its hairline.
-    private static let pathBarHeight = Layout.breadcrumbHeight - Layout.hairlineWidth - tolerance
+    private static let pathBarHeight = Layout.breadcrumbHeight.base - Layout.hairlineWidth - tolerance
     /// The stored bottom panel heights checked: none stored (the default) and the maximum.
     private nonisolated static let panelHeights: [Double?] = [nil, Layout.bottomPanelMaxHeight]
     private static let error = FileSystemError.watchFailed(SnapshotProject.root)

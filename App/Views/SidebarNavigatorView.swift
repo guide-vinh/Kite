@@ -8,10 +8,11 @@ struct SidebarNavigatorView: View {
     /// Changed files in the repository (0: no badge).
     let changedFileCount: Int
 
+    @Environment(\.uiScale) private var scale
     @Environment(\.locale) private var locale
 
     var body: some View {
-        HStack(spacing: Layout.navigatorChipSpacing) {
+        HStack(spacing: scale.length(Layout.navigatorChipSpacing)) {
             ForEach(SidebarNavigatorItem.allCases, id: \.self) { item in
                 Button {
                     selection = item.tab
@@ -26,8 +27,8 @@ struct SidebarNavigatorView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, Layout.sidebarNavigatorInset)
-        .padding(.bottom, Layout.navigatorBottomPadding)
+        .padding(.horizontal, scale.length(Layout.sidebarNavigatorInset))
+        .padding(.bottom, scale.length(Layout.navigatorBottomPadding))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("sidebar.tab.label", tableName: "Workspace"))
     }

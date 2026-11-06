@@ -31,7 +31,7 @@ struct QuickOpenTopRowHitTests {
         let drag = try #require(harness.dragViews().first)
         let points = try [
             harness.topRowPoint(x: (geometry.leadingInset + editor.minX) / 2), // Over the sidebar's title row.
-            harness.topRowPoint(x: editor.minX + Layout.editorTabMinWidth / 2), // Over the tab.
+            harness.topRowPoint(x: editor.minX + Layout.editorTabMinWidth.base / 2), // Over the tab.
             harness.topRowPoint(x: drag.frame.midX), // Over empty strip space.
         ]
         // Just below the row, over the editor, the scrim is hit the same way.
@@ -54,7 +54,7 @@ struct QuickOpenTopRowHitTests {
         let geometry = try #require(TitlebarGeometry(window: window))
         let field = try #require(Self.field(in: window))
         let fieldFrame = field.convert(field.bounds, to: nil)
-        let cardTop = fieldFrame.midY + Layout.quickOpenFieldHeight / 2
+        let cardTop = fieldFrame.midY + Layout.quickOpenFieldHeight.base / 2
         let rowBottom = window.frame.height - geometry.rowHeight
         #expect(abs(rowBottom - cardTop - Layout.quickOpenTopInset) <= Layout.hairlineWidth)
         let topPoint = NSPoint(x: fieldFrame.midX, y: cardTop - Layout.hairlineWidth)

@@ -7,17 +7,18 @@ struct SidebarNavigatorChipLabel: View {
     let isSelected: Bool
     let badge: String?
 
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.locale) private var locale
 
     var body: some View {
-        HStack(spacing: Layout.navigatorChipInnerGap) {
+        HStack(spacing: scale.length(Layout.navigatorChipInnerGap)) {
             Image(systemName: item.symbolName(selected: isSelected))
-                .font(Typography.navigatorGlyph)
+                .uiFont(Typography.navigatorGlyph)
                 .foregroundStyle(isSelected ? palette.accent : palette.secondaryLabel)
                 .dimmedWhenInactive(.chromeGlyph)
             Text(verbatim: title)
-                .font(Typography.navigatorLabel(selected: isSelected))
+                .uiFont(Typography.navigatorLabel(selected: isSelected))
                 .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
                 .lineLimit(1)
             if let badge {

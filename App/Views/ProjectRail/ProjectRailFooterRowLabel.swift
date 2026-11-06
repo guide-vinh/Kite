@@ -12,26 +12,27 @@ struct ProjectRailFooterRowLabel: View {
     let symbol: String
     let title: Text
     let trailing: Trailing?
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(spacing: 0) {
             Image(systemName: symbol)
-                .font(Typography.railFooterGlyph)
+                .uiFont(Typography.railFooterGlyph)
                 .foregroundStyle(palette.secondaryLabel)
                 .dimmedWhenInactive(.chromeGlyph)
-                .frame(width: Layout.projectRailFooterGlyphSize)
+                .frame(width: scale.length(Layout.projectRailFooterGlyphSize))
             title
-                .font(Typography.railFooterLabel)
+                .uiFont(Typography.railFooterLabel)
                 .foregroundStyle(palette.label)
                 .lineLimit(1)
-                .padding(.leading, Layout.projectRailFooterRowGlyphGap)
-            Spacer(minLength: Layout.projectRailFooterRowGlyphGap)
+                .padding(.leading, scale.length(Layout.projectRailFooterRowGlyphGap))
+            Spacer(minLength: scale.length(Layout.projectRailFooterRowGlyphGap))
             trailingView
-                .font(Typography.railFooterTrailing)
+                .uiFont(Typography.railFooterTrailing)
                 .foregroundStyle(palette.secondaryLabel)
         }
-        .padding(.horizontal, Layout.projectRailFooterRowPadding)
+        .padding(.horizontal, scale.length(Layout.projectRailFooterRowPadding))
     }
 
     @ViewBuilder private var trailingView: some View {

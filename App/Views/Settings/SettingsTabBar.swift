@@ -6,8 +6,9 @@ import SwiftUI
 struct SettingsTabBar: View {
     @Binding var selection: SettingsTab
 
+    @Environment(\.uiScale) private var scale
     var body: some View {
-        HStack(spacing: Layout.settingsTabSpacing) {
+        HStack(spacing: scale.length(Layout.settingsTabSpacing)) {
             ForEach(SettingsTab.allCases, id: \.self) { tab in
                 SettingsTabChip(tab: tab, isSelected: tab == selection) {
                     selection = tab
@@ -15,7 +16,7 @@ struct SettingsTabBar: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: Layout.settingsTabBarHeight)
+        .frame(height: scale.length(Layout.settingsTabBarHeight))
     }
 }
 
@@ -26,24 +27,25 @@ private struct SettingsTabChip: View {
     let select: () -> Void
     @State private var isHovered = false
     @State private var isPressed = false
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         let style = SettingsTabStyle(isSelected: isSelected)
-        VStack(spacing: Layout.settingsTabInnerSpacing) {
+        VStack(spacing: scale.length(Layout.settingsTabInnerSpacing)) {
             Image(systemName: tab.symbolName)
-                .font(Typography.settingsTabGlyph)
+                .uiFont(Typography.settingsTabGlyph)
                 .foregroundStyle(palette.asset(style.glyph))
                 .dimmedWhenInactive(.chromeGlyph)
-                .frame(height: Layout.settingsTabGlyphBoxHeight)
+                .frame(height: scale.length(Layout.settingsTabGlyphBoxHeight))
                 .accessibilityHidden(true)
             Text(tab.titleKey, tableName: "Settings")
-                .font(Typography.settingsTabLabel(selected: isSelected))
+                .uiFont(Typography.settingsTabLabel(selected: isSelected))
                 .foregroundStyle(palette.asset(style.foreground))
                 .lineLimit(1)
                 .minimumScaleFactor(Layout.themeSwatchNameMinimumScale)
         }
-        .frame(width: Layout.settingsTabWidth, height: Layout.settingsTabHeight)
+        .frame(width: scale.length(Layout.settingsTabWidth), height: scale.length(Layout.settingsTabHeight))
         .background {
             ChipPlate(state: style.chipState(isHovered: isHovered, isPressed: isPressed), isSelected: isSelected)
         }

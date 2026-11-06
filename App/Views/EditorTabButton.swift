@@ -21,6 +21,7 @@ struct EditorTabButton: View {
 
     @State private var isHovered = false
     @State private var isPressed = false
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
 
@@ -30,15 +31,15 @@ struct EditorTabButton: View {
     }
 
     var body: some View {
-        HStack(spacing: Layout.editorTabChipInnerGap) {
+        HStack(spacing: scale.length(Layout.editorTabChipInnerGap)) {
             glyph
             title
             Spacer(minLength: 0)
             trailingControl
         }
-        .padding(.leading, Layout.editorTabChipLeadingPadding)
-        .padding(.trailing, Layout.editorTabChipTrailingPadding)
-        .frame(height: Layout.editorTabChipHeight)
+        .padding(.leading, scale.length(Layout.editorTabChipLeadingPadding))
+        .padding(.trailing, scale.length(Layout.editorTabChipTrailingPadding))
+        .frame(height: scale.length(Layout.editorTabChipHeight))
         .dimmedWhenInactive(.tab(isSelected: isActive))
         .background {
             ChipPlate(state: chipState, isSelected: isActive, namespace: chipNamespace, surface: .band)
@@ -70,7 +71,7 @@ struct EditorTabButton: View {
         // The file-type table shared with the tree and Changes; only the selected chip shows the type's tint (spec §7).
         let symbol = FileTypeSymbol.file(named: tab.url.lastPathComponent)
         return Image(systemName: symbol.symbolName)
-            .font(Typography.editorTabIcon)
+            .uiFont(Typography.editorTabIcon)
             .foregroundStyle(palette.asset(isActive ? symbol.tint.asset : FileSymbolTint.neutral.asset))
             .accessibilityHidden(true)
     }
@@ -89,18 +90,24 @@ struct EditorTabButton: View {
             if showsDirtyDot {
                 Circle()
                     .fill(palette.railDirty)
-                    .frame(width: Layout.editorDirtyDotSize, height: Layout.editorDirtyDotSize)
+                    .frame(
+                        width: scale.length(Layout.editorDirtyDotSize),
+                        height: scale.length(Layout.editorDirtyDotSize)
+                    )
                     .accessibilityHidden(true)
             }
             closeButton
         }
-        .frame(width: Layout.editorTabTrailingControlSize, height: Layout.editorTabTrailingControlSize)
+        .frame(
+            width: scale.length(Layout.editorTabTrailingControlSize),
+            height: scale.length(Layout.editorTabTrailingControlSize)
+        )
     }
 
     private var closeButton: some View {
         Button(action: onClose) {
             Image(systemName: SymbolName.dismiss)
-                .font(Typography.editorTabClose)
+                .uiFont(Typography.editorTabClose)
                 .foregroundStyle(palette.secondaryLabel)
         }
         .buttonStyle(.borderless)

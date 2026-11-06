@@ -15,12 +15,12 @@ import Testing
 @MainActor
 struct Round3SnapshotTests {
     private static let welcomeSize = NSSize(
-        width: Layout.welcomeWindowWidth,
-        height: Layout.contentFrameHeight(windowHeight: Layout.welcomeWindowHeight)
+        width: Layout.welcomeWindowWidth.base,
+        height: Layout.contentFrameHeight(windowHeight: Layout.welcomeWindowHeight.base)
     )
     private static let settingsSize = NSSize(
-        width: Layout.settingsWindowWidth,
-        height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight)
+        width: Layout.settingsWindowWidth.base,
+        height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight.base)
     )
 
     /// Changes on files the sample tree lists: M, ?, A at the root and M in `Packages/CoreKit`.

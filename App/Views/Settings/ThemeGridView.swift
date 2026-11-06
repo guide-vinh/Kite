@@ -7,19 +7,22 @@ import SwiftUI
 struct ThemeGridView: View {
     @Binding var selection: ThemeID
     @FocusState private var focusedTheme: ThemeID?
+    @Environment(\.uiScale) private var scale
 
     private var columns: [GridItem] {
         Array(
-            repeating: GridItem(.fixed(Self.cardWidth), spacing: Layout.themeCardSpacing),
+            repeating: GridItem(.fixed(cardWidth), spacing: scale.length(Layout.themeCardSpacing)),
             count: Limits.themeGridColumns
         )
     }
 
     /// The swatch plus the ring gap on both sides.
-    private static let cardWidth = Layout.themeSwatchWidth + 2 * Layout.themeSelectionRingGap
+    private var cardWidth: CGFloat {
+        scale.length(Layout.themeSwatchWidth) + 2 * Layout.themeSelectionRingGap
+    }
 
     var body: some View {
-        LazyVGrid(columns: columns, alignment: .leading, spacing: Layout.themeCardSpacing) {
+        LazyVGrid(columns: columns, alignment: .leading, spacing: scale.length(Layout.themeCardSpacing)) {
             ForEach(ThemeID.allCases, id: \.self) { theme in
                 ThemeSwatchView(theme: theme, isSelected: theme == selection)
                     .focusable()

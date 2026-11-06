@@ -7,6 +7,7 @@ import SwiftUI
 struct QuickOpenOverlay: View {
     let viewModel: QuickOpenViewModel
     let icons: FileIconStore
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -16,9 +17,9 @@ struct QuickOpenOverlay: View {
             field
             if let message {
                 Text(message)
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
-                    .frame(maxWidth: .infinity, minHeight: Layout.quickOpenMessageHeight)
+                    .frame(maxWidth: .infinity, minHeight: scale.length(Layout.quickOpenMessageHeight))
             } else if !viewModel.rows.isEmpty {
                 results
             }
@@ -59,9 +60,9 @@ struct QuickOpenOverlay: View {
                             }
                     }
                 }
-                .padding(.vertical, Layout.popupRowInset)
+                .padding(.vertical, scale.length(Layout.popupRowInset))
             }
-            .frame(maxHeight: Layout.quickOpenRowHeight * Layout.quickOpenVisibleRows + 2 * Layout.popupRowInset)
+            .frame(maxHeight: listMaxHeight)
             .fixedSize(horizontal: false, vertical: true)
             .onChange(of: viewModel.selectedIndex) { _, index in
                 if viewModel.rows.indices.contains(index) {
@@ -87,5 +88,10 @@ struct QuickOpenOverlay: View {
             return String(localized: "recentFiles.empty", table: "Search")
         }
         return nil
+    }
+
+    /// `Layout.quickOpenVisibleRows` rows plus the list's inset above and below.
+    private var listMaxHeight: CGFloat {
+        scale.length(Layout.quickOpenRowHeight) * Layout.quickOpenVisibleRows + 2 * scale.length(Layout.popupRowInset)
     }
 }

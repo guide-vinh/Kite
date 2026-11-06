@@ -49,7 +49,7 @@ struct ProjectRailSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func minimumWindowWithRail() async throws {
         try await renderWindow(
             "rail-window-min",
-            size: NSSize(width: Layout.windowMinWidth, height: Layout.windowMinHeight)
+            size: NSSize(width: Layout.windowMinWidth.base, height: Layout.windowMinHeight.base)
         )
     }
 
@@ -80,11 +80,11 @@ struct ProjectRailSnapshotTests {
     /// At the expanded rail's window minimum (fix round 1: `ProjectRailViewModel.windowMinWidth`, 800 pt).
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func expandedMinimumWindowWithRail() async throws {
         let fixture = ProjectRailFixture(settings: Self.expandedSettings())
-        let minimumWidth = fixture.rail.windowMinWidth
+        let minimumWidth = fixture.rail.windowMinWidth(at: .medium)
         fixture.stop()
         try await renderWindow(
             "rail-expanded-min",
-            size: NSSize(width: minimumWidth, height: Layout.windowMinHeight),
+            size: NSSize(width: minimumWidth, height: Layout.windowMinHeight.base),
             settings: Self.expandedSettings
         )
     }
@@ -112,9 +112,9 @@ struct ProjectRailSnapshotTests {
                 let rail = ProjectRailView(
                     viewModel: fixture.rail, current: SnapshotProject.root, errors: nil, dropSlot: Self.dragSlot
                 )
-                .frame(width: fixture.rail.railWidth)
+                .frame(width: fixture.rail.railWidth(at: .medium))
                 .background(Palette(theme: .kiteSky).shellBackground)
-                let size = NSSize(width: Layout.projectRailExpandedWidth, height: Self.draggingHeight)
+                let size = NSSize(width: Layout.projectRailExpandedWidth.base, height: Self.draggingHeight)
                 let window = SnapshotRenderer.window(with: rail, appearance: appearance, size: size)
                 try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
                 window.close()
@@ -132,7 +132,7 @@ struct ProjectRailSnapshotTests {
         let fixture = ProjectRailFixture()
         await fixture.pollOnce()
         let items = fixture.rail.items
-        let size = NSSize(width: Layout.projectRailPopoverWidth, height: Self.popoverHeight)
+        let size = NSSize(width: Layout.projectRailPopoverWidth.base, height: Self.popoverHeight)
         for (name, index) in [("rail-popover-active", 0), ("rail-popover-other", 1)] {
             for (appearanceName, appearance) in SnapshotRenderer.appearances {
                 let content = ProjectRailPopoverView(
@@ -155,7 +155,7 @@ struct ProjectRailSnapshotTests {
         await fixture.pollOnce()
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let rail = ProjectRailView(viewModel: fixture.rail, current: SnapshotProject.root, errors: nil)
-                .frame(width: Layout.projectRailWidth)
+                .frame(width: Layout.projectRailWidth.base)
                 .background(Palette(theme: .kiteSky).shellBackground)
             let window = SnapshotRenderer.window(
                 with: rail, appearance: appearance, size: NSSize(width: Self.overflowWidth, height: Self.overflowHeight)

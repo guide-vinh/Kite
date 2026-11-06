@@ -4,6 +4,7 @@ import SwiftUI
 /// with hairlines between rows inset 14 pt from the card's edges.
 struct InfoCardView: View {
     let rows: [(key: Text, value: Text)]
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -12,7 +13,7 @@ struct InfoCardView: View {
                 if index > 0 {
                     palette.separator
                         .frame(height: Layout.hairlineWidth)
-                        .padding(.horizontal, Layout.cardHairlineInset)
+                        .padding(.horizontal, scale.length(Layout.cardHairlineInset))
                 }
                 InfoRowView(key: rows[index].key, value: rows[index].value)
             }

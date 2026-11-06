@@ -4,7 +4,8 @@ import CoreGraphics
 /// terminal running bottom-right (9 pt dot), uncommitted changes bottom-left (8 pt dot), each centred
 /// `Layout.projectRailBadgeInset` inside the avatar's corner. Its 2 pt ring is a hole cut out of the avatar
 /// (`cutout(inAvatarOf:)`), so what shows in the ring is always exactly the surface behind the tile (rail, hover plate
-/// or active plate), also while a plate fades in. Pure geometry, in the avatar's coordinates (origin top-left).
+/// or active plate), also while a plate fades in. Pure geometry, in the avatar's coordinates (origin top-left). The
+/// discs and their inset follow the UI text size (`scale`); the ring's width does not (a stroke).
 struct ProjectRailBadge: Sendable, Hashable {
     enum Kind: Sendable, Hashable, CaseIterable {
         case claude
@@ -29,22 +30,22 @@ struct ProjectRailBadge: Sendable, Hashable {
         return badges
     }
 
-    /// The disc's diameter (without its ring).
-    var diameter: CGFloat {
+    /// The disc's diameter (without its ring) at `scale`.
+    func diameter(at scale: UIScale) -> CGFloat {
         switch kind {
         case .claude:
-            Layout.projectRailClaudeBadgeSize
+            scale.length(Layout.projectRailClaudeBadgeSize)
         case .terminal:
-            Layout.projectRailTerminalBadgeSize
+            scale.length(Layout.projectRailTerminalBadgeSize)
         case .dirty:
-            Layout.projectRailDirtyBadgeSize
+            scale.length(Layout.projectRailDirtyBadgeSize)
         }
     }
 
-    /// The disc's centre in an avatar of `side` × `side`.
-    func centre(inAvatarOf side: CGFloat) -> CGPoint {
-        let near = Layout.projectRailBadgeInset
-        let far = side - Layout.projectRailBadgeInset
+    /// The disc's centre in an avatar of `side` × `side` at `scale`.
+    func centre(inAvatarOf side: CGFloat, scale: UIScale) -> CGPoint {
+        let near = scale.length(Layout.projectRailBadgeInset)
+        let far = side - near
         switch kind {
         case .claude:
             return CGPoint(x: far, y: near)
@@ -56,9 +57,9 @@ struct ProjectRailBadge: Sendable, Hashable {
     }
 
     /// The disc plus its ring: the circle cut out of the avatar.
-    func cutout(inAvatarOf side: CGFloat) -> CGRect {
-        let centre = centre(inAvatarOf: side)
-        let radius = diameter / 2 + Layout.projectRailBadgeRingWidth
+    func cutout(inAvatarOf side: CGFloat, scale: UIScale) -> CGRect {
+        let centre = centre(inAvatarOf: side, scale: scale)
+        let radius = diameter(at: scale) / 2 + Layout.projectRailBadgeRingWidth
         return CGRect(x: centre.x - radius, y: centre.y - radius, width: 2 * radius, height: 2 * radius)
     }
 }

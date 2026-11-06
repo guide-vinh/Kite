@@ -5,6 +5,7 @@ import SwiftUI
 struct SearchEverywhereResults: View {
     let viewModel: SearchEverywhereViewModel
     let icons: FileIconStore
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -24,14 +25,14 @@ struct SearchEverywhereResults: View {
                     if let textSearch = viewModel.textSearchItem {
                         if !sections.isEmpty {
                             Divider()
-                                .padding(.vertical, Layout.spacingXSmall)
+                                .padding(.vertical, scale.length(Layout.spacingXSmall))
                         }
                         tappableRow(textSearch, selectedID: selectedID)
                     }
                 }
-                .padding(.vertical, Layout.popupRowInset)
+                .padding(.vertical, scale.length(Layout.popupRowInset))
             }
-            .frame(maxHeight: Layout.quickOpenRowHeight * Layout.quickOpenVisibleRows + 2 * Layout.popupRowInset)
+            .frame(maxHeight: listMaxHeight)
             .fixedSize(horizontal: false, vertical: true)
             .onChange(of: selectedID) { _, id in
                 if let id {
@@ -43,11 +44,11 @@ struct SearchEverywhereResults: View {
 
     private func header(_ kind: SearchEverywhereTab) -> some View {
         Text(verbatim: kind.title())
-            .font(Typography.sectionHeader)
+            .uiFont(Typography.sectionHeader)
             .foregroundStyle(palette.secondaryLabel)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Layout.popupRowContentInset)
-            .frame(height: Layout.searchEverywhereSectionHeaderHeight)
+            .padding(.horizontal, scale.length(Layout.popupRowContentInset))
+            .frame(height: scale.length(Layout.searchEverywhereSectionHeaderHeight))
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -81,5 +82,10 @@ struct SearchEverywhereResults: View {
                 highlights: [], detail: "", shortcut: nil, isEnabled: true, isSelected: isSelected
             )
         }
+    }
+
+    /// `Layout.quickOpenVisibleRows` rows plus the list's inset above and below.
+    private var listMaxHeight: CGFloat {
+        scale.length(Layout.quickOpenRowHeight) * Layout.quickOpenVisibleRows + 2 * scale.length(Layout.popupRowInset)
     }
 }

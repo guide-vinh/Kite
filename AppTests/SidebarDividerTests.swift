@@ -90,7 +90,7 @@ struct SidebarDividerTests {
         let sidebar = try #require(split.arrangedSubviews.first)
         let leading = split.convert(NSPoint(x: sidebar.frame.minX, y: 0), to: nil).x
         let trailing = split.convert(NSPoint(x: sidebar.frame.maxX, y: 0), to: nil).x
-        #expect(abs(leading - CGFloat(rail.rail.columnWidth)) <= Self.halfPixel)
+        #expect(abs(leading - CGFloat(rail.rail.columnWidth(at: .medium))) <= Self.halfPixel)
         try await expectNoLine(at: leading, in: window, "\(theme) \(appearance.rawValue) rail edge")
         try await expectNoLine(at: trailing, in: window, "\(theme) \(appearance.rawValue) sidebar edge")
         await close(project, rail, window)

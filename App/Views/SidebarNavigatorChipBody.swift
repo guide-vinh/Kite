@@ -6,12 +6,13 @@ struct SidebarNavigatorChipBody: View {
     let isSelected: Bool
 
     @State private var isHovered = false
+    @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         configuration.label
-            .padding(.horizontal, Layout.navigatorChipHorizontalPadding)
-            .frame(height: Layout.navigatorChipHeight)
+            .padding(.horizontal, scale.length(Layout.navigatorChipHorizontalPadding))
+            .frame(height: scale.length(Layout.navigatorChipHeight))
             .background {
                 ChipPlate(
                     state: ChipState.resolve(

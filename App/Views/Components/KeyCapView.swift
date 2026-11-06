@@ -6,6 +6,7 @@ import SwiftUI
 /// rail popover. Decorative: hidden from accessibility, since the button's own shortcut is announced.
 struct KeyCapView: View {
     let text: String
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     private var shape: RoundedRectangle {
@@ -15,12 +16,12 @@ struct KeyCapView: View {
     var body: some View {
         KeyCapLayout {
             Text(verbatim: text)
-                .font(Typography.keyCapGlyph)
+                .uiFont(Typography.keyCapGlyph)
                 .foregroundStyle(palette.secondaryLabel)
                 .lineLimit(1)
                 .fixedSize()
-                .padding(.horizontal, Layout.keyCapHorizontalPadding)
-                .padding(.vertical, Layout.keyCapVerticalPadding)
+                .padding(.horizontal, scale.length(Layout.keyCapHorizontalPadding))
+                .padding(.vertical, scale.length(Layout.keyCapVerticalPadding))
         }
         .background(palette.cardBackground, in: shape)
         .overlay {
