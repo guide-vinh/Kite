@@ -8,12 +8,13 @@ struct FileInfoBlockView: View {
     let name: String
     let path: String
     var details: [(key: Text, value: Text)] = []
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         FileInfoGridView(icon: icon, icons: icons, name: name, path: path, details: details)
             .frame(maxWidth: Layout.fileInfoMaxWidth)
-            .padding(Layout.spacingXLarge)
+            .padding(scale.length(Layout.spacingXLarge))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(palette.contentBackground)
     }

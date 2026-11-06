@@ -4,6 +4,7 @@ import SwiftUI
 /// scrolling list of fixed height. It sits inside a `SettingsGroup`, whose card box draws its background and edge.
 struct KeymapTableView: View {
     let rows: [KeymapRow]
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -39,6 +40,6 @@ struct KeymapTableView: View {
         .font(Typography.settingsGroupTitle)
         .foregroundStyle(palette.secondaryLabel)
         .padding(.horizontal, Layout.settingsRowHorizontalPadding)
-        .padding(.vertical, Layout.spacingXSmall)
+        .padding(.vertical, scale.length(Layout.spacingXSmall))
     }
 }

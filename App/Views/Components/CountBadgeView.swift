@@ -4,17 +4,18 @@ import SwiftUI
 /// after the navigator's Changes label. It never shrinks.
 struct CountBadgeView: View {
     let text: String
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         Text(verbatim: text)
-            .font(Typography.countBadge)
+            .uiFont(Typography.countBadge)
             .monospacedDigit()
             .foregroundStyle(palette.accentText)
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, Layout.countBadgeHorizontalPadding)
-            .frame(minWidth: Layout.countBadgeHeight, minHeight: Layout.countBadgeHeight)
+            .padding(.horizontal, scale.length(Layout.countBadgeHorizontalPadding))
+            .frame(minWidth: scale.length(Layout.countBadgeHeight), minHeight: scale.length(Layout.countBadgeHeight))
             .background(palette.accentSoft, in: RoundedRectangle(cornerRadius: Layout.Radius.badge))
     }
 }

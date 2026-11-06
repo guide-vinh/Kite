@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Settings > Appearance (Floating Glass spec §2): the theme as six swatches; then System / Light / Dark, the
-/// Transparency switch (glass or flat shell) and the Show path bar switch (the editor's breadcrumb); then the editor
-/// font size (the terminal's is in Settings > Terminal) and the sidebar text size (Small / Medium / Large).
+/// Transparency switch (glass or flat shell) and the Show path bar switch (the editor's breadcrumb); then the UI text
+/// size (Small / Medium / Large / Extra Large), the editor font size (the terminal's is in Settings > Terminal) and the
+/// sidebar text size (Small / Medium / Large).
 struct AppearanceSettingsView: View {
     @Bindable var appearance: AppearanceSettingsViewModel
     @Environment(\.locale) private var locale
@@ -31,6 +32,8 @@ struct AppearanceSettingsView: View {
                 )
             }
             SettingsGroup(title: Text("settings.appearance.group.text", tableName: "Settings")) {
+                textSizeRow
+                SettingsRowDivider()
                 editorSizeRow
                 SettingsRowDivider()
                 sidebarSizeRow
@@ -48,6 +51,19 @@ struct AppearanceSettingsView: View {
                 label: title
             )
             .settingsControl(.appearanceMode)
+        }
+    }
+
+    private var textSizeRow: some View {
+        let title = Text("settings.appearance.textSize", tableName: "Settings")
+        return SettingsRow(title: title, hint: Text("settings.appearance.textSize.hint", tableName: "Settings")) {
+            SettingsSegmentedControl(
+                selection: $appearance.uiTextSize,
+                options: UITextSize.allCases,
+                title: { Text($0.titleKey, tableName: "Settings") },
+                label: title
+            )
+            .settingsControl(.uiTextSize)
         }
     }
 

@@ -7,14 +7,15 @@ struct QuickOpenRowView: View {
     let row: QuickOpenRow
     let isSelected: Bool
     let icons: FileIconStore
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: Layout.rowInnerSpacing) {
+        HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
             PopupIconPlate(isSelected: isSelected) {
                 FileIconView(
                     source: .icon(row.isDirectory ? .folder : FileIconSource.fileType(ofName: row.name)),
-                    size: Layout.mediumIconSize,
+                    size: scale.length(Layout.mediumIconSize),
                     store: icons,
                     isOnSelection: isSelected
                 )

@@ -5,6 +5,7 @@ import SwiftUI
 /// Shown on both sidebar tabs.
 struct ViewOptionsMenu: View {
     let viewModel: FileTreeViewModel
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -23,7 +24,7 @@ struct ViewOptionsMenu: View {
         .buttonStyle(IconButtonStyle(surface: .glass))
         .menuIndicator(.hidden)
         .tint(palette.secondaryLabel)
-        .frame(width: Layout.iconButtonSize, height: Layout.iconButtonSize)
+        .frame(width: scale.length(Layout.iconButtonSize), height: scale.length(Layout.iconButtonSize))
         .accessibilityLabel(Text("tree.options", tableName: "Workspace"))
         .help(Text("tree.options", tableName: "Workspace"))
     }

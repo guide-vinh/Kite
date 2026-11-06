@@ -5,13 +5,18 @@ import SwiftUI
 struct TreeIndentGuidesView: View {
     let depth: Int
     @Environment(\.palette) private var palette
+    @Environment(\.uiScale) private var scale
 
     var body: some View {
         ZStack(alignment: .leading) {
             ForEach(0 ..< depth, id: \.self) { level in
                 palette.treeIndentGuide
                     .frame(width: Layout.treeIndentGuideWidth)
-                    .offset(x: TreeIndentGuide.offset(level: level))
+                    .offset(x: TreeIndentGuide.offset(
+                        level: level,
+                        indent: scale.length(Layout.treeIndentPerLevel),
+                        chevronWidth: scale.length(Layout.treeDisclosureWidth)
+                    ))
             }
         }
         .frame(maxHeight: .infinity, alignment: .leading)

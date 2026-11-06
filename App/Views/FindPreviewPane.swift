@@ -9,6 +9,7 @@ struct FindPreviewPane: View {
     let preview: FindPreviewViewModel
     let icons: FileIconStore
     let style: FindPreviewTextStyle
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.colorScheme) private var colorScheme
 
@@ -25,7 +26,7 @@ struct FindPreviewPane: View {
                     .font(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
                     .multilineTextAlignment(.center)
-                    .padding(Layout.spacingXLarge)
+                    .padding(scale.length(Layout.spacingXLarge))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(palette.cardBackground)
             }
@@ -36,9 +37,10 @@ struct FindPreviewPane: View {
 
     private func header(_ excerpt: FindPreviewExcerpt) -> some View {
         let group = FindPreviewPane.pathParts(excerpt.relativePath)
-        return HStack(spacing: Layout.rowInnerSpacing) {
+        return HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
             FileIconView(
-                source: .icon(FileIconSource.fileType(ofName: group.name)), size: Layout.mediumIconSize, store: icons
+                source: .icon(FileIconSource.fileType(ofName: group.name)), size: scale.length(Layout.mediumIconSize),
+                store: icons
             )
             Text(verbatim: group.name)
                 .font(Typography.callout.weight(.medium))
@@ -50,14 +52,14 @@ struct FindPreviewPane: View {
                 .foregroundStyle(palette.secondaryLabel)
                 .lineLimit(1)
                 .truncationMode(.head)
-            Spacer(minLength: Layout.spacingMedium)
+            Spacer(minLength: scale.length(Layout.spacingMedium))
             Text(verbatim: SearchText.previewLine(excerpt.matchLine))
                 .font(Typography.callout)
                 .foregroundStyle(palette.secondaryLabel)
                 .lineLimit(1)
                 .fixedSize()
         }
-        .padding(.horizontal, Layout.spacingXLarge)
+        .padding(.horizontal, scale.length(Layout.spacingXLarge))
         .frame(height: Layout.findPopupPreviewHeaderHeight)
         .background(palette.cardBackground)
         .help(Text(verbatim: excerpt.relativePath))

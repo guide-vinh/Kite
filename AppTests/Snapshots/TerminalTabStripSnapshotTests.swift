@@ -14,7 +14,7 @@ struct TerminalTabStripSnapshotTests {
     private static let rowGap: CGFloat = 12
     private static let size = NSSize(
         width: Layout.windowDefaultWidth,
-        height: CGFloat(tabCounts.count) * (Layout.terminalHeaderHeight + rowGap) + rowGap
+        height: CGFloat(tabCounts.count) * (Layout.terminalHeaderHeight.base + rowGap) + rowGap
     )
 
     private func makeStrip(tabs count: Int) async -> TerminalTabsViewModel {

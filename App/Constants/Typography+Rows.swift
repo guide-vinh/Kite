@@ -9,7 +9,7 @@ extension Typography {
     }
 
     /// A status letter in a Changes row (11 bold).
-    static let statusLetter = Font.system(size: statusLetterSize, weight: .bold)
+    static let statusLetter = FontToken(size: statusLetterSize, weight: .bold)
     /// Point size of a status letter.
     static let statusLetterSize: CGFloat = TypeRamp.secondary
 

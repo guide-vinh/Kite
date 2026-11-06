@@ -241,6 +241,108 @@
         }
       }
     },
+    "settings.appearance.textSize" : {
+      "comment" : "Picker label: text size of the whole interface (sidebar, tabs, popups, Settings).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text size"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cỡ chữ giao diện"
+          }
+        }
+      }
+    },
+    "settings.appearance.textSize.extraLarge" : {
+      "comment" : "UI text size option.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra Large"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rất lớn"
+          }
+        }
+      }
+    },
+    "settings.appearance.textSize.hint" : {
+      "comment" : "Hint under the Text size picker.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sizes the sidebar, tabs, popups and Settings. The editor and terminal keep their own font sizes."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Áp dụng cho thanh bên, tab, cửa sổ bật lên và Cài đặt. Trình soạn thảo và terminal giữ cỡ chữ riêng."
+          }
+        }
+      }
+    },
+    "settings.appearance.textSize.large" : {
+      "comment" : "UI text size option.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lớn"
+          }
+        }
+      }
+    },
+    "settings.appearance.textSize.medium" : {
+      "comment" : "UI text size option.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vừa"
+          }
+        }
+      }
+    },
+    "settings.appearance.textSize.small" : {
+      "comment" : "UI text size option.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhỏ"
+          }
+        }
+      }
+    },
     "settings.appearance.theme" : {
       "comment" : "Label of the theme cards in Settings > Appearance.",
       "localizations" : {

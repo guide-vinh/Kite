@@ -10,6 +10,7 @@ struct TerminalTabStripLayout: Equatable {
     /// The widest a tab may be in this layout.
     let tabMaximumWidth: CGFloat
 
+    /// The defaults are the Medium text size's metrics; the terminal header passes its scaled ones (`UIScale`).
     /// - Parameters:
     ///   - available: the width for the tabs plus the "+" (the header minus its insets).
     ///   - count: the number of tabs.
@@ -18,9 +19,9 @@ struct TerminalTabStripLayout: Equatable {
     init(
         available: CGFloat,
         count: Int,
-        minimumTabWidth: CGFloat = Layout.terminalTabMinWidth,
-        maximumTabWidth: CGFloat = Layout.terminalTabMaxWidth,
-        newTabWidth: CGFloat = Layout.iconButtonSize + Layout.terminalPillSpacing,
+        minimumTabWidth: CGFloat = Layout.terminalTabMinWidth.base,
+        maximumTabWidth: CGFloat = Layout.terminalTabMaxWidth.base,
+        newTabWidth: CGFloat = (Layout.iconButtonSize + Layout.terminalPillSpacing).base,
         spacing: CGFloat = 0
     ) {
         let gaps = spacing * CGFloat(max(0, count - 1))

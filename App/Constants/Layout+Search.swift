@@ -51,13 +51,13 @@ extension Layout {
     // MARK: Find in Files
 
     /// Height of one result line row.
-    static let findResultRowHeight: CGFloat = 22
+    static let findResultRowHeight: ScalableLength = 22
     /// Height of one file header row.
-    static let findFileRowHeight: CGFloat = 26
+    static let findFileRowHeight: ScalableLength = 26
     /// Width of the line-number column of a result row.
-    static let findLineNumberWidth: CGFloat = 34
+    static let findLineNumberWidth: ScalableLength = 34
     /// Width and height of an option toggle (case / whole word / regex).
     static let findOptionToggleSize: CGFloat = 22
     /// Indent of a result line under its file header.
-    static let findResultIndent: CGFloat = 20
+    static let findResultIndent: ScalableLength = 20
 }

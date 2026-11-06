@@ -4,17 +4,18 @@ import SwiftUI
 /// header and the terminal strip's branch accessory.
 struct AheadBehindChipView: View {
     let text: String
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         Text(verbatim: text)
-            .font(Typography.chip)
+            .uiFont(Typography.chip)
             .monospacedDigit()
             .foregroundStyle(palette.sunText)
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, Layout.chipHorizontalPadding)
-            .padding(.vertical, Layout.chipVerticalPadding)
+            .padding(.horizontal, scale.length(Layout.chipHorizontalPadding))
+            .padding(.vertical, scale.length(Layout.chipVerticalPadding))
             .background(palette.sunFill, in: Capsule())
     }
 }

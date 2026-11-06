@@ -15,7 +15,7 @@ struct InfoRowView: View {
                 .lineLimit(1)
                 .frame(width: Layout.cardKeyColumnWidth, alignment: .leading)
             value
-                .font(Typography.body)
+                .uiFont(Typography.body)
                 .foregroundStyle(palette.label)
                 .lineLimit(1)
                 .truncationMode(.middle)

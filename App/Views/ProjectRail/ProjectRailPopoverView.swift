@@ -40,7 +40,7 @@ struct ProjectRailPopoverView: View {
                     .font(Typography.railPopoverName)
                     .foregroundStyle(palette.label)
                 Text(verbatim: Project(url: item.url).displayPath)
-                    .font(Typography.railPopoverPath)
+                    .uiFont(Typography.railPopoverPath)
                     .foregroundStyle(palette.secondaryLabel)
                     .truncationMode(.middle)
             }

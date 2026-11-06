@@ -38,7 +38,7 @@ struct QuickOpenScrimClickTests {
         let tabs = TabsSnapshot(harness.workspace)
         let frame = window.frame
         #expect(!tabs.tabs.isEmpty)
-        try harness.click(at: harness.topRowPoint(x: harness.editorFrame().minX + Layout.editorTabMinWidth / 2))
+        try harness.click(at: harness.topRowPoint(x: harness.editorFrame().minX + Layout.editorTabMinWidth.base / 2))
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         #expect(!harness.workspace.quickOpen.isPresented)
         #expect(TabsSnapshot(harness.workspace) == tabs)

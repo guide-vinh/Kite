@@ -5,6 +5,7 @@ import SwiftUI
 /// Decorative for VoiceOver: the field's keys are announced with the field.
 struct PopupFooterView: View {
     let hints: [PopupFooterHint]
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -25,7 +26,7 @@ struct PopupFooterView: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, Layout.spacingXLarge)
+            .padding(.horizontal, scale.length(Layout.spacingXLarge))
             .frame(height: Layout.popupFooterHeight)
         }
         .background(palette.cardBackground)

@@ -6,16 +6,17 @@ import SwiftUI
 struct SearchEverywhereTabBar: View {
     let selection: SearchEverywhereTab
     let select: (SearchEverywhereTab) -> Void
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: Layout.spacingXSmall) {
+        HStack(spacing: scale.length(Layout.spacingXSmall)) {
             ForEach(SearchEverywhereTab.allCases, id: \.self) { tab in
                 tabButton(tab)
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, Layout.spacingLarge)
+        .padding(.horizontal, scale.length(Layout.spacingLarge))
         .frame(height: Layout.searchEverywhereTabBarHeight)
         .accessibilityElement(children: .contain)
     }
@@ -29,7 +30,7 @@ struct SearchEverywhereTabBar: View {
             Text(verbatim: tab.title())
                 .font(isSelected ? Typography.popupScopeSelected : Typography.popupScope)
                 .foregroundStyle(palette.asset(PopupScopeChipStyle.label(isSelected: isSelected)))
-                .padding(.horizontal, Layout.spacingMedium)
+                .padding(.horizontal, scale.length(Layout.spacingMedium))
                 .frame(height: Layout.searchEverywhereScopeHeight)
                 .background {
                     if let fill = PopupScopeChipStyle.fill(isSelected: isSelected) {

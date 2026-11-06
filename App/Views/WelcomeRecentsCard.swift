@@ -6,6 +6,7 @@ import SwiftUI
 struct WelcomeRecentsCard: View {
     let viewModel: ProjectPickerViewModel
     let onOpen: (RecentProjectItem) -> Void
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -33,7 +34,7 @@ struct WelcomeRecentsCard: View {
                 .font(Typography.welcomeRecentsHeader)
                 .foregroundStyle(palette.secondaryLabel)
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: Layout.spacingMedium)
+            Spacer(minLength: scale.length(Layout.spacingMedium))
             Menu {
                 Button("menu.clearRecents") {
                     viewModel.clearRecents()

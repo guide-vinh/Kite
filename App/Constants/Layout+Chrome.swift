@@ -32,5 +32,5 @@ extension Layout {
     // MARK: Sidebar top row
 
     /// Space between the view-options button and the sidebar's trailing edge.
-    static let sidebarHeaderTrailingInset: CGFloat = 10
+    static let sidebarHeaderTrailingInset: ScalableLength = 10
 }

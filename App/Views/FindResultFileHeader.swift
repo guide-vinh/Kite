@@ -5,13 +5,15 @@ import SwiftUI
 struct FindResultFileHeader: View {
     let group: FindResultGroup
     let icons: FileIconStore
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
 
     var body: some View {
-        HStack(spacing: Layout.rowInnerSpacing) {
+        HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
             FileIconView(
-                source: .icon(FileIconSource.fileType(ofName: group.name)), size: Layout.mediumIconSize, store: icons
+                source: .icon(FileIconSource.fileType(ofName: group.name)), size: scale.length(Layout.mediumIconSize),
+                store: icons
             )
             Text(verbatim: group.name)
                 .font(typography.body.weight(.medium))
@@ -25,12 +27,12 @@ struct FindResultFileHeader: View {
                     .lineLimit(1)
                     .truncationMode(.head)
             }
-            Spacer(minLength: Layout.spacingXSmall)
+            Spacer(minLength: scale.length(Layout.spacingXSmall))
             Text(verbatim: CountFormatting.text(group.matches.count))
-                .font(Typography.sectionCount)
+                .uiFont(Typography.sectionCount)
                 .foregroundStyle(palette.secondaryLabel)
         }
-        .padding(.horizontal, Layout.spacingLarge)
+        .padding(.horizontal, scale.length(Layout.spacingLarge))
         .frame(height: typography.findFileRowHeight)
         .help(Text(verbatim: group.relativePath))
         .accessibilityElement(children: .ignore)

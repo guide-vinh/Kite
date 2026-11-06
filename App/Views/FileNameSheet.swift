@@ -9,13 +9,14 @@ struct FileNameSheet: View {
     let confirm: () -> Void
     let cancel: () -> Void
 
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Layout.spacingLarge) {
+        VStack(alignment: .leading, spacing: scale.length(Layout.spacingLarge)) {
             VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
                 title
-                    .font(Typography.headline)
+                    .uiFont(Typography.headline)
                     .foregroundStyle(palette.label)
                 Text("nameSheet.location \(prompt.folder.lastPathComponent)", tableName: "Workspace")
                     .font(Typography.callout)
@@ -32,7 +33,7 @@ struct FileNameSheet: View {
             }
             buttons
         }
-        .padding(Layout.spacingXLarge)
+        .padding(scale.length(Layout.spacingXLarge))
         .frame(width: Layout.nameSheetWidth)
     }
 

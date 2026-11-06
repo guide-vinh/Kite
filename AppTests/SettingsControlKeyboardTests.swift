@@ -197,7 +197,7 @@ private struct FocusHarness: View {
     @FocusState private var target: Target?
 
     var body: some View {
-        VStack(spacing: Layout.spacingXLarge) {
+        VStack(spacing: Layout.spacingXLarge.base) {
             Color.clear
                 .frame(width: Layout.switchWidth, height: Layout.switchHeight)
                 .focusable()
@@ -206,7 +206,7 @@ private struct FocusHarness: View {
             SettingsSwitch(isOn: $isOn, title: Text(verbatim: "Switch"))
                 .focused($target, equals: .toggle)
         }
-        .padding(Layout.spacingXLarge)
+        .padding(Layout.spacingXLarge.base)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette(theme: .kiteSky).cardBackground)
         .onChange(of: focus.isFocused, initial: true) { _, wanted in

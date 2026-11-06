@@ -7,28 +7,29 @@ import SwiftUI
 /// also the tooltip.
 struct SidebarBranchLineView: View {
     let line: SidebarBranchLine?
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         if let line {
             content(line)
-                .font(Typography.sidebarBranchLine)
+                .uiFont(Typography.sidebarBranchLine)
                 .lineLimit(1)
                 .help(Text(verbatim: line.accessibilityLabel))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: line.accessibilityLabel))
         } else {
             Text(verbatim: " ") // Keeps the line's height.
-                .font(Typography.sidebarBranchLine)
+                .uiFont(Typography.sidebarBranchLine)
                 .accessibilityHidden(true)
         }
     }
 
     private func content(_ line: SidebarBranchLine) -> some View {
         let tint = line.isHead ? palette.accentText : palette.secondaryLabel
-        return HStack(spacing: Layout.sidebarBranchLineGap) {
+        return HStack(spacing: scale.length(Layout.sidebarBranchLineGap)) {
             Image(systemName: line.symbolName)
-                .font(Typography.sidebarBranchGlyph)
+                .uiFont(Typography.sidebarBranchGlyph)
                 .foregroundStyle(tint)
             Text(verbatim: line.title)
                 .foregroundStyle(tint)

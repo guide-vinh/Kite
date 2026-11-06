@@ -50,6 +50,9 @@ enum AppSettings {
         name: "appearance.sidebarTextSize",
         defaultValue: .medium
     )
+    /// Text size of the whole interface (sidebar, tabs, popups, rail, Welcome, Settings); the editor and terminal keep
+    /// their own sizes. The only place that names the default (Medium: today's look).
+    static let uiTextSize = SettingsKey<UITextSize>(name: "appearance.textSize", defaultValue: .medium)
     /// Whether the editor soft-wraps long lines (off: horizontal scrolling). The editor font family is the terminal
     /// font family (`terminalFontName`); its size is `editorFontSize`.
     static let editorWrapsLines = SettingsKey<Bool>(name: "editor.wrapsLines", defaultValue: false)

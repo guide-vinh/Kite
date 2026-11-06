@@ -48,9 +48,9 @@ enum Layout {
     /// Terminal font size used when nothing is stored.
     static let terminalDefaultFontSize: Double = 12.5
     /// Narrowest a terminal tab may become; with more tabs than fit, the tab strip scrolls.
-    static let terminalTabMinWidth: CGFloat = 120
+    static let terminalTabMinWidth: ScalableLength = 120
     /// Widest a terminal tab may become (tabs are natural-width and left-aligned up to this).
-    static let terminalTabMaxWidth: CGFloat = 220
+    static let terminalTabMaxWidth: ScalableLength = 220
     /// Vertical padding around the terminal view inside its panel.
     static let terminalContentVerticalPadding: CGFloat = 12
     /// Horizontal padding around the terminal view inside its panel.
@@ -79,12 +79,12 @@ enum Layout {
     // MARK: Sidebar
 
     /// Horizontal indent of one tree level (the chevron plus the gap to the icon).
-    static let treeIndentPerLevel: CGFloat = 14
+    static let treeIndentPerLevel: ScalableLength = 14
     /// Insets of a sidebar list row (tree and changes): no vertical inset, so a row is exactly its 24 / 26 pt
     /// height (the sidebar list's default vertical insets made rows ≈32 pt).
     static let sidebarRowInsets = EdgeInsets()
     /// Width reserved for the disclosure chevron of a tree row (leaf rows keep the same space empty).
-    static let treeDisclosureWidth: CGFloat = 12
+    static let treeDisclosureWidth: ScalableLength = 12
     /// Width of one tree indent guide line.
     static let treeIndentGuideWidth: CGFloat = 1
     /// Width of the name sheet (New File…, New Folder…, Rename…).

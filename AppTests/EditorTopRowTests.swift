@@ -18,7 +18,7 @@ struct EditorTopRowTests {
         let harness = try await TopRowHarness.make(opensFile: true)
         #expect(harness.workspace.editorTabs.activeEditor?.document?.headerNotice == nil) // No notice banner.
         // Exact: band and path bar have their hairlines inside, and nothing sits between them and the editor.
-        let top = Self.panelTop + Layout.editorTabBandHeight + Layout.breadcrumbHeight
+        let top = Self.panelTop + Layout.editorTabBandHeight.base + Layout.breadcrumbHeight.base
         #expect(EditorTopProbe.textAreaTop(in: harness.window) == top)
         let firstLine = try #require(EditorTopProbe.firstLineTop(in: harness.window))
         #expect(firstLine > top)
@@ -37,12 +37,12 @@ struct EditorTopRowTests {
         #expect(drag.frame.maxY == window.frame.height - Self.panelTop)
         #expect(drag.frame.height == geometry.rowHeight)
         // Right of the tab (at least its minimum width), left of the Info button, and not empty.
-        #expect(drag.frame.minX >= editor.minX + Layout.editorTabMinWidth)
+        #expect(drag.frame.minX >= editor.minX + Layout.editorTabMinWidth.base)
         #expect(drag.frame.maxX < editor.maxX)
-        #expect(drag.frame.width > Layout.editorTabMaxWidth)
+        #expect(drag.frame.width > Layout.editorTabMaxWidth.base)
         // The window's own hit test reaches it there (nothing above it takes the click), but not on the tab.
         #expect(harness.hit(at: NSPoint(x: drag.frame.midX, y: drag.frame.midY)) === drag.view)
-        let tabPoint = try harness.topRowPoint(x: editor.minX + Layout.editorTabMinWidth / 2)
+        let tabPoint = try harness.topRowPoint(x: editor.minX + Layout.editorTabMinWidth.base / 2)
         let tabHit = try #require(harness.hit(at: tabPoint))
         #expect(!(tabHit is WindowDragView))
         // The tab's content gets it, not the title bar's own views (the toolbar title once covered the row).
@@ -65,7 +65,7 @@ struct EditorTopRowTests {
         #expect(hit?.mouseDownCanMoveWindow == true)
         let editor = try harness.editorFrame()
         let original = window.frame
-        try harness.doubleClick(at: harness.topRowPoint(x: editor.minX + Layout.editorTabMinWidth / 2))
+        try harness.doubleClick(at: harness.topRowPoint(x: editor.minX + Layout.editorTabMinWidth.base / 2))
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         #expect(window.frame == original)
         #expect(!window.isMiniaturized)

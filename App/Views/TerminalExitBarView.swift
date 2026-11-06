@@ -4,10 +4,11 @@ import SwiftUI
 struct TerminalExitBarView: View {
     let message: String
     let onRestart: () -> Void
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: Layout.spacingMedium) {
+        HStack(spacing: scale.length(Layout.spacingMedium)) {
             Image(systemName: SymbolName.exited)
                 .foregroundStyle(palette.secondaryLabel)
                 .accessibilityHidden(true)
@@ -25,7 +26,7 @@ struct TerminalExitBarView: View {
             .controlSize(.small)
         }
         .font(Typography.callout)
-        .padding(.horizontal, Layout.spacingLarge)
+        .padding(.horizontal, scale.length(Layout.spacingLarge))
         .frame(minHeight: Layout.barMinHeight)
         .background(Palette.barMaterial)
     }

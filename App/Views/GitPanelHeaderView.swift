@@ -5,6 +5,7 @@ import SwiftUI
 /// "<branch> — No commits yet", trailing sun "↑2 ↓1" chip) and, during a merge or rebase, an inset sun banner.
 struct GitPanelHeaderView: View {
     let presentation: GitStatusPresentation
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -18,28 +19,28 @@ struct GitPanelHeaderView: View {
     }
 
     private var branchRow: some View {
-        HStack(spacing: Layout.rowInnerSpacing) {
+        HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
             Image(systemName: headSymbol)
                 .foregroundStyle(headColor)
-                .frame(width: Layout.mediumIconSize)
+                .frame(width: scale.length(Layout.mediumIconSize))
                 .accessibilityHidden(true)
-            Text(GitHeadStyledTitle.text(for: presentation.head, hashFont: Typography.mono))
-                .font(headFont)
+            Text(GitHeadStyledTitle.text(for: presentation.head, hashFont: scale.font(Typography.mono)))
+                .uiFont(headFont)
                 .foregroundStyle(headColor)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .textSelection(.enabled)
-            Spacer(minLength: Layout.spacingMedium)
+            Spacer(minLength: scale.length(Layout.spacingMedium))
             if let aheadBehind = presentation.aheadBehindText {
                 AheadBehindChipView(text: aheadBehind)
             }
         }
-        .padding(.horizontal, Layout.spacingXLarge)
-        .frame(minHeight: Layout.branchRowHeight)
+        .padding(.horizontal, scale.length(Layout.spacingXLarge))
+        .frame(minHeight: scale.length(Layout.branchRowHeight))
     }
 
     /// The branch name is a headline; the detached and unborn sentences read as body text.
-    private var headFont: Font {
+    private var headFont: FontToken {
         if case .branch = presentation.head {
             return Typography.headline
         }

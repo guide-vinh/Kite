@@ -20,7 +20,7 @@ struct FloatingGlassRowsSnapshotTests {
             let palette = Palette(theme: theme)
             for (appearanceName, appearance) in SnapshotRenderer.appearances {
                 let view = content()
-                    .padding(Layout.spacingLarge)
+                    .padding(Layout.spacingLarge.base)
                     .frame(width: size.width, height: size.height, alignment: .topLeading)
                     .background(ShellGlassBackground().environment(\.usesTransparency, false))
                     .environment(\.palette, palette)
@@ -144,7 +144,7 @@ struct FloatingGlassRowsSnapshotTests {
             (.band, .tabStripBackground), (.terminalPanel, .terminalBackground), (.glass, nil),
         ]
         try await render("fgC-chips", size: NSSize(width: 520, height: 200)) {
-            VStack(alignment: .leading, spacing: Layout.spacingMedium) {
+            VStack(alignment: .leading, spacing: Layout.spacingMedium.base) {
                 ForEach(Array(surfaces.enumerated()), id: \.offset) { _, surface in
                     ChipStatesRow(states: states, surface: surface.0, background: surface.1)
                 }
@@ -161,16 +161,16 @@ private struct ChipStatesRow: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: Layout.spacingMedium) {
+        HStack(spacing: Layout.spacingMedium.base) {
             ForEach(Array(states.enumerated()), id: \.offset) { _, state in
                 Text(verbatim: "\(state)")
                     .font(Typography.callout)
                     .foregroundStyle(state == .rest || state == .hover ? palette.secondaryLabel : palette.label)
-                    .frame(width: 100, height: Layout.editorTabChipHeight)
+                    .frame(width: 100, height: Layout.editorTabChipHeight.base)
                     .background(ChipPlate(state: state, isSelected: false, surface: surface))
             }
         }
-        .padding(Layout.spacingMedium)
+        .padding(Layout.spacingMedium.base)
         .background(background.map { palette.asset($0) } ?? palette.clear)
     }
 }

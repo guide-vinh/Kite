@@ -4,7 +4,7 @@ import Observation
 
 /// The app-wide look the user chose: theme, light/dark appearance, transparency, the path bar, terminal theme, the code
 /// fonts
-/// (terminal family, editor and terminal sizes) and the sidebar text size.
+/// (terminal family, editor and terminal sizes), the UI text size and the sidebar text size.
 ///
 /// Built once by the composition root and shared by every window (and the Settings window): a change here re-renders
 /// every window through its observation, and every terminal panel observing it re-applies its theme and font. Values
@@ -67,6 +67,11 @@ final class AppearanceSettingsViewModel {
         didSet { store.set(sidebarTextSize, for: AppSettings.sidebarTextSize) }
     }
 
+    /// The text size of the whole interface (`UITextSize`); composes with `sidebarTextSize`.
+    var uiTextSize: UITextSize {
+        didSet { store.set(uiTextSize, for: AppSettings.uiTextSize) }
+    }
+
     /// The storage behind `terminalFontSize` (observed; always in range).
     private var clampedTerminalFontSize: Double
     /// The storage behind `editorFontSize` (observed; always in range).
@@ -89,6 +94,7 @@ final class AppearanceSettingsViewModel {
         clampedTerminalFontSize = Self.clampedFontSize(terminalSize)
         clampedEditorFontSize = Self.clampedFontSize(store.value(for: AppSettings.editorFontSize) ?? terminalSize)
         sidebarTextSize = store.value(for: AppSettings.sidebarTextSize)
+        uiTextSize = store.value(for: AppSettings.uiTextSize)
         appearanceApplier.apply(appearance)
     }
 

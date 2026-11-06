@@ -17,6 +17,7 @@ struct FindInFilesPopup: View {
     let icons: FileIconStore
     let style: FindPreviewTextStyle
     @FocusState private var isQueryFocused: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     private var viewModel: FindInFilesViewModel {
@@ -73,8 +74,8 @@ struct FindInFilesPopup: View {
                     .font(Typography.callout)
                     .foregroundStyle(palette.sunText)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, Layout.spacingXLarge)
-                    .padding(.vertical, Layout.spacingMedium)
+                    .padding(.horizontal, scale.length(Layout.spacingXLarge))
+                    .padding(.vertical, scale.length(Layout.spacingMedium))
             }
         }
     }

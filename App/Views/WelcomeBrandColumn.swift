@@ -8,6 +8,7 @@ import SwiftUI
 struct WelcomeBrandColumn: View {
     let viewModel: ProjectPickerViewModel
     let openFolder: () -> Void
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
 
@@ -16,8 +17,11 @@ struct WelcomeBrandColumn: View {
             ErrorBannerView(message: viewModel.bannerMessage, dismiss: viewModel.dismissBanner)
                 .padding(.top, Layout.titlebarRowHeight)
             brand
-                .padding(.top, viewModel.bannerMessage == nil ? Layout.welcomeIconTopPadding : Layout.spacingXLarge)
-            Spacer(minLength: Layout.spacingXLarge)
+                .padding(
+                    .top,
+                    viewModel.bannerMessage == nil ? Layout.welcomeIconTopPadding : scale.length(Layout.spacingXLarge)
+                )
+            Spacer(minLength: scale.length(Layout.spacingXLarge))
             openFolderButton
             hint
                 .padding(.top, Layout.welcomeButtonHintGap)

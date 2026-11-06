@@ -7,19 +7,20 @@ import SwiftUI
 /// the full path is the tooltip. VoiceOver still reads name, folder, then status (the badge sorts last).
 struct GitChangeRowView: View {
     let row: GitChangeRow
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
 
     @Environment(\.backgroundProminence) private var backgroundProminence
 
     var body: some View {
-        HStack(spacing: Layout.rowInnerSpacing) {
+        HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
             StatusBadgeView(status: row.status)
                 .accessibilitySortPriority(Layout.trailingAccessibilitySortPriority)
             FileSymbolView(
                 symbol: .file(named: (row.path as NSString).lastPathComponent),
-                pointSize: Layout.fileSymbolPointSize,
-                frameSize: Layout.mediumIconSize,
+                pointSize: scale.length(Layout.fileSymbolPointSize),
+                frameSize: scale.length(Layout.mediumIconSize),
                 isOnSelection: isSelected
             )
             Text(verbatim: row.fileName)
@@ -35,10 +36,10 @@ struct GitChangeRowView: View {
                     .lineLimit(1)
                     .truncationMode(.head)
             }
-            Spacer(minLength: Layout.spacingXSmall)
+            Spacer(minLength: scale.length(Layout.spacingXSmall))
             if row.isSubmodule {
                 Text("git.change.submodule", tableName: "Workspace")
-                    .font(Typography.badgeLetter)
+                    .uiFont(Typography.badgeLetter)
                     .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                     .lineLimit(1)
                     .fixedSize()

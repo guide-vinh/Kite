@@ -7,20 +7,21 @@ import SwiftUI
 /// Settings > Appearance > Show path bar off (`\.showsPathBar`).
 struct EditorBreadcrumbView: View {
     let segments: [Breadcrumb.Segment]
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: Layout.breadcrumbGap) {
+        HStack(spacing: scale.length(Layout.breadcrumbGap)) {
             ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
                 if index > 0 {
                     Image(systemName: SymbolName.crumbSeparator)
-                        .font(Typography.crumbSeparator)
+                        .uiFont(Typography.crumbSeparator)
                         .foregroundStyle(palette.secondaryLabel)
                         .opacity(Layout.crumbSeparatorOpacity)
                         .accessibilityHidden(true)
                 }
                 Text(verbatim: segment.title)
-                    .font(Typography.crumb(isLast: segment.isLast))
+                    .uiFont(Typography.crumb(isLast: segment.isLast))
                     .foregroundStyle(segment.isLast ? palette.label : palette.secondaryLabel)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -29,8 +30,8 @@ struct EditorBreadcrumbView: View {
             Spacer(minLength: 0)
         }
         .dimmedWhenInactive(.breadcrumb)
-        .padding(.horizontal, Layout.breadcrumbHorizontalInset)
-        .frame(height: Layout.breadcrumbHeight)
+        .padding(.horizontal, scale.length(Layout.breadcrumbHorizontalInset))
+        .frame(height: scale.length(Layout.breadcrumbHeight))
         .background(alignment: .bottom) {
             palette.separator.frame(height: Layout.hairlineWidth)
         }

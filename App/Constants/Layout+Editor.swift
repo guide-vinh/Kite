@@ -8,7 +8,7 @@ extension Layout {
     /// Columns per tab stop when Settings hold no value (`AppSettings.editorTabWidth`).
     static let editorDefaultTabWidth = 4
     /// Diameter of the unsaved-changes dot in an editor tab.
-    static let editorDirtyDotSize: CGFloat = 7
+    static let editorDirtyDotSize: ScalableLength = 7
     /// Width of the Get Info popover opened from the Info button at the editor strip's trailing end.
     static let editorInfoPopoverWidth: CGFloat = 420
     /// Padding around the Get Info block inside that popover.
@@ -19,11 +19,11 @@ extension Layout {
     // The band's chip metrics are in `Layout+Chips.swift` (Floating Glass spec §2 "Tabs").
 
     /// Narrowest an editor tab chip may become; with more tabs than fit, the band scrolls.
-    static let editorTabMinWidth: CGFloat = 100
+    static let editorTabMinWidth: ScalableLength = 100
     /// Widest an editor tab chip may become (chips are content-sized and left-aligned up to this).
-    static let editorTabMaxWidth: CGFloat = 220
+    static let editorTabMaxWidth: ScalableLength = 220
     /// The square that holds a tab's close button or its unsaved-changes dot (the title does not move between them).
-    static let editorTabTrailingControlSize: CGFloat = 14
+    static let editorTabTrailingControlSize: ScalableLength = 14
     /// The editor strip has no New Tab button: no width is kept for one (`TerminalTabStripLayout`).
     static let editorTabStripNewTabWidth: CGFloat = 0
 }

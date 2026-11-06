@@ -5,6 +5,7 @@ import SwiftUI
 struct SearchEverywhereResults: View {
     let viewModel: SearchEverywhereViewModel
     let icons: FileIconStore
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -24,7 +25,7 @@ struct SearchEverywhereResults: View {
                     if let textSearch = viewModel.textSearchItem {
                         if !sections.isEmpty {
                             Divider()
-                                .padding(.vertical, Layout.spacingXSmall)
+                                .padding(.vertical, scale.length(Layout.spacingXSmall))
                         }
                         tappableRow(textSearch, selectedID: selectedID)
                     }
@@ -43,7 +44,7 @@ struct SearchEverywhereResults: View {
 
     private func header(_ kind: SearchEverywhereTab) -> some View {
         Text(verbatim: kind.title())
-            .font(Typography.sectionHeader)
+            .uiFont(Typography.sectionHeader)
             .foregroundStyle(palette.secondaryLabel)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Layout.popupRowContentInset)

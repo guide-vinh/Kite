@@ -31,7 +31,7 @@ struct QuickOpenTopRowHitTests {
         let drag = try #require(harness.dragViews().first)
         let points = try [
             harness.topRowPoint(x: (geometry.leadingInset + editor.minX) / 2), // Over the sidebar's title row.
-            harness.topRowPoint(x: editor.minX + Layout.editorTabMinWidth / 2), // Over the tab.
+            harness.topRowPoint(x: editor.minX + Layout.editorTabMinWidth.base / 2), // Over the tab.
             harness.topRowPoint(x: drag.frame.midX), // Over empty strip space.
         ]
         // Just below the row, over the editor, the scrim is hit the same way.

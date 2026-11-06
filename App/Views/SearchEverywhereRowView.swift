@@ -11,10 +11,11 @@ struct SearchEverywhereRowView: View {
     let shortcut: String?
     let isEnabled: Bool
     let isSelected: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: Layout.rowInnerSpacing) {
+        HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
             PopupIconPlate(isSelected: isSelected) {
                 Image(systemName: symbol)
                     .font(Typography.popupRowIcon)
@@ -30,7 +31,7 @@ struct SearchEverywhereRowView: View {
                 .font(Typography.popupRowDetail)
                 .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                 .lineLimit(1)
-            Spacer(minLength: Layout.spacingMedium)
+            Spacer(minLength: scale.length(Layout.spacingMedium))
             if let shortcut {
                 Text(verbatim: shortcut)
                     .font(Typography.callout)

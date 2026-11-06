@@ -10,25 +10,31 @@ struct TerminalTabBarView: View {
     let viewModel: TerminalTabsViewModel
 
     @Namespace private var chipNamespace
+    @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
 
     var body: some View {
         GeometryReader { proxy in
-            let available = proxy.size.width - 2 * Layout.terminalHeaderLeadingInset
+            let available = proxy.size.width - 2 * scale.length(Layout.terminalHeaderLeadingInset)
             tabArea(TerminalTabStripLayout(
-                available: available, count: viewModel.tabs.count, spacing: Layout.terminalPillSpacing
+                available: available,
+                count: viewModel.tabs.count,
+                minimumTabWidth: scale.length(Layout.terminalTabMinWidth),
+                maximumTabWidth: scale.length(Layout.terminalTabMaxWidth),
+                newTabWidth: scale.length(Layout.iconButtonSize + Layout.terminalPillSpacing),
+                spacing: scale.length(Layout.terminalPillSpacing)
             ))
-            .padding(.horizontal, Layout.terminalHeaderLeadingInset)
+            .padding(.horizontal, scale.length(Layout.terminalHeaderLeadingInset))
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
         }
-        .frame(height: Layout.terminalHeaderHeight)
+        .frame(height: scale.length(Layout.terminalHeaderHeight))
     }
 
     /// The pills and "+": inline while they fit; otherwise the pills scroll and "+" stays at the area's trailing edge.
     private func tabArea(_ layout: TerminalTabStripLayout) -> some View {
-        HStack(spacing: Layout.terminalPillSpacing) {
+        HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
             if layout.tabsOverflow {
                 ScrollView(.horizontal, showsIndicators: false) {
                     tabRow(maxWidth: layout.tabMaximumWidth)
@@ -43,7 +49,7 @@ struct TerminalTabBarView: View {
     }
 
     private func tabRow(maxWidth: CGFloat) -> some View {
-        HStack(spacing: Layout.terminalPillSpacing) {
+        HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
             ForEach(viewModel.tabs) { tab in
                 TerminalTabButton(
                     tab: tab,
@@ -55,10 +61,10 @@ struct TerminalTabBarView: View {
                 } onClose: {
                     viewModel.requestCloseTab(id: tab.id)
                 }
-                .chipWidth(minimum: Layout.terminalTabMinWidth, maximum: maxWidth)
+                .chipWidth(minimum: scale.length(Layout.terminalTabMinWidth), maximum: maxWidth)
             }
         }
-        .frame(height: Layout.terminalHeaderHeight)
+        .frame(height: scale.length(Layout.terminalHeaderHeight))
         .animation(Motion.chipMove(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
     }
 
@@ -68,7 +74,7 @@ struct TerminalTabBarView: View {
             viewModel.newTab()
         } label: {
             Image(systemName: SymbolName.newTab)
-                .font(Typography.terminalNewTab)
+                .uiFont(Typography.terminalNewTab)
         }
         .buttonStyle(IconButtonStyle(surface: .panel))
         .disabled(!viewModel.canCreateTab)
