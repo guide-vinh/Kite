@@ -1,11 +1,12 @@
 import SwiftUI
 
 /// One 44 pt row of the project quick switcher (project switcher spec §2): the project's avatar (28, radius 7), its
-/// name
-/// (13 medium; semibold with the "current" tag for the current project) over the `~`-path and, for an open project, the
-/// branch; trailing the rail's status glyphs and the ⌥⌘N text. A missing folder looks as in `RecentProjectRowView`:
-/// dimmed avatar and name, warning badge, "Folder not found" in `SunText`. On the selected plate every foreground is
-/// `OnSelection` and only the avatar stays dimmed. Matched characters are bold, as in Quick Open.
+/// name (13 medium; semibold with the "current" tag for the current project) over the `~`-path and, for an open
+/// project, " · " and the branch (the separator string's own spaces are the whole gap); trailing the rail's status
+/// glyphs and the ⌥⌘N text. A missing folder: the avatar dimmed with the warning badge, the name in `SecondaryLabel`
+/// at full opacity, "Folder not found" in `SunText`. On the selected plate every foreground is `OnSelection`, the
+/// avatar gets a 1 pt `OnSelection` ring (one avatar fill per theme vanishes on `SelectionFill` without it) and only a
+/// missing avatar stays dimmed. Matched characters are bold, as in Quick Open.
 struct ProjectSwitcherRowView: View {
     let row: ProjectSwitcherRow
     let isSelected: Bool
@@ -49,6 +50,12 @@ struct ProjectSwitcherRowView: View {
             initialsFont: Typography.recentInitials
         )
         .opacity(isMissing ? Layout.missingProjectOpacity : Layout.fullOpacity)
+        .overlay {
+            if isSelected {
+                RoundedRectangle(cornerRadius: Layout.Radius.smallAvatar, style: .continuous)
+                    .strokeBorder(palette.onSelection, lineWidth: Layout.panelStrokeWidth)
+            }
+        }
         .overlay(alignment: .bottomTrailing) {
             if isMissing {
                 ProjectSwitcherMissingBadge(isSelected: isSelected)
@@ -56,15 +63,23 @@ struct ProjectSwitcherRowView: View {
         }
     }
 
+    /// The name's colour: `Label`, or `SecondaryLabel` for a missing folder (readable, still inactive: spec §2);
+    /// `OnSelection` on the plate.
+    private var nameColor: Color {
+        if isSelected {
+            return palette.onSelection
+        }
+        return isMissing ? palette.secondaryLabel : palette.label
+    }
+
     private var nameLine: some View {
         HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.rowInnerSpacing)) {
             highlighted(
                 row.name, ranges: row.nameHighlights,
                 font: row.kind == .current ? Typography.railRowNameCurrent : Typography.railRowName,
-                color: isSelected ? palette.onSelection : palette.label
+                color: nameColor
             )
             .truncationMode(.tail)
-            .opacity(isMissing && !isSelected ? Layout.missingProjectOpacity : Layout.fullOpacity)
             if row.kind == .current {
                 Text("projectSwitcher.row.current")
                     .uiFont(Typography.railRowDetail)
@@ -92,9 +107,10 @@ struct ProjectSwitcherRowView: View {
         }
     }
 
-    /// " · main", the branch tail-truncated at its share of the line.
+    /// " · main": the separator string (its own spaces are the gap on each side of the dot, tokens.md), then the
+    /// branch tail-truncated at its share of the line.
     private func branchText(_ branch: String) -> some View {
-        HStack(spacing: scale.length(Layout.recentBranchGap)) {
+        HStack(spacing: 0) {
             Text("projectRail.row.separator", tableName: "ProjectRail")
                 .fixedSize()
             Text(verbatim: branch)

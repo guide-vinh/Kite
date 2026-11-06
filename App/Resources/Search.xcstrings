@@ -55,24 +55,6 @@
         }
       }
     },
-    "popup.footer.close" : {
-      "comment" : "Popup footer key cap hint: Escape closes the popup.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đóng"
-          }
-        }
-      }
-    },
     "find.exclude.label" : {
       "comment" : "VoiceOver label of the exclude field.",
       "extractionState" : "manual",

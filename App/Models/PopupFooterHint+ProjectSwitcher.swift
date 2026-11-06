@@ -19,7 +19,8 @@ extension PopupFooterHint {
         )
     }
 
-    /// The hints for the selected `row` (`nil`: "No matches"); ⌘⌫ removes only with an empty field.
+    /// The hints for the selected `row` (`nil`: "No matches"); ⌘⌫ removes only with an empty field. Esc is the field
+    /// row's cap, not a hint (spec §5).
     static func projectSwitcherFooter(for row: ProjectSwitcherRow?, isQueryEmpty: Bool) -> [PopupFooterHint] {
         let removes = isQueryEmpty && row?.isRemovable == true
         var hints: [PopupFooterHint] = [.navigate]
@@ -34,7 +35,6 @@ extension PopupFooterHint {
         if removes {
             hints.append(.removeRecent)
         }
-        hints.append(.close)
         return hints
     }
 }

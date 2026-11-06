@@ -43,21 +43,14 @@ struct PopupFooterHint: Identifiable {
         )
     }
 
-    /// Esc closes the popup.
-    static var close: PopupFooterHint {
-        PopupFooterHint(
-            keys: [Shortcut(key: KeyEquivalent.escape.character, modifiers: [])],
-            title: Text("popup.footer.close", tableName: "Search")
-        )
-    }
-
-    /// The footer of Quick Open, Recent Files and Search Everywhere.
+    /// The footer of Quick Open, Recent Files and Search Everywhere. Esc is not a hint: its key cap is in the field
+    /// row (`PopupFieldRow`), as Floating Glass mock 08 shows it.
     static var listFooter: [PopupFooterHint] {
-        [.navigate, .open, .close]
+        [.navigate, .open]
     }
 
-    /// The footer of Find in Files.
+    /// The footer of Find in Files (its field row carries the esc cap too).
     static var findFooter: [PopupFooterHint] {
-        [.navigate, .open, .openAndKeep, .close]
+        [.navigate, .open, .openAndKeep]
     }
 }

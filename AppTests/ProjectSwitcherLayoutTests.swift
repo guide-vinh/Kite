@@ -3,13 +3,14 @@ import AppKit
 import SwiftUI
 import Testing
 
-/// The contrast guard carries the card's colours; the list shrinks to the room left in a small window at every text
-/// size; the rail's glyphs do not change; the window reports its project activated.
+/// The contrast guard carries the card's colours (the selected avatar's ring and the missing name included); the card
+/// fits a small window at every text size (the family's geometry: `PopupGeometryTests`, `PopupCardMinimumWindowTests`);
+/// the rail's glyphs do not change; the window reports its project activated.
 @MainActor
 struct ProjectSwitcherLayoutTests {
     @Test(arguments: ContrastScope.all)
     func everyPairMeetsItsThreshold(scope: ContrastScope) throws {
-        #expect(ProjectSwitcherContrastPairs.all.count == 6)
+        #expect(ProjectSwitcherContrastPairs.all.count == 2 + ProjectAvatarColor.allCases.count + 5)
         let guarded = Set(UIContrastPairs.all.map(\.name))
         for pair in ProjectSwitcherContrastPairs.all {
             #expect(guarded.contains(pair.name))
@@ -18,32 +19,23 @@ struct ProjectSwitcherLayoutTests {
         }
     }
 
-    @Test func aRoomyWindowGetsQuickOpensBudget() {
-        #expect(ProjectSwitcherGeometry.listMaxHeight(contentHeight: 900, scale: .medium) == 376)
+    /// Spec §2 (fix round 1): the selected row's 1 pt `OnSelection` ring is white against the plate and against every
+    /// avatar fill; the missing row's name is `SecondaryLabel` on the card. Each is a pair of the guard above, so it
+    /// is measured for every theme and mode.
+    @Test func theRingAndTheMissingNameAreInTheGuard() {
+        let guarded = Set(UIContrastPairs.all.map(\.name))
+        let onPlate = "Project switcher selected row glyphs (white on SelectionFill)"
+        #expect(guarded.contains(onPlate), "the ring on the plate")
+        for avatar in ProjectAvatarColor.allCases {
+            let onAvatar = "Project switcher selected avatar ring (white on the \(avatar) avatar)"
+            #expect(guarded.contains(onAvatar))
+        }
+        #expect(guarded.contains("Project switcher missing folder's name (secondary on the card)"))
     }
 
-    /// 80 (top inset) + 16 (bottom margin) + 50 + 34 + 2 of chrome.
-    @Test func theMinimumWindowShrinksTheList() {
-        #expect(ProjectSwitcherGeometry.listMaxHeight(contentHeight: 380, scale: .medium) == 198)
-    }
-
-    @Test(arguments: UITextSize.allCases)
-    func theCardAlwaysFitsTheMinimumWindow(size: UITextSize) {
-        let scale = size.scale
-        let content = scale.length(Layout.windowMinHeight) - Layout.titlebarRowHeight
-        let list = ProjectSwitcherGeometry.listMaxHeight(contentHeight: content, scale: scale)
-        let card = scale.length(Layout.quickOpenFieldHeight) + list + scale.length(Layout.popupFooterHeight)
-            + 2 * Layout.hairlineWidth
-        #expect(list > 0)
-        #expect(Layout.quickOpenTopInset + card < content)
-    }
-
-    @Test func aTinyHeightNeverGoesNegative() {
-        #expect(ProjectSwitcherGeometry.listMaxHeight(contentHeight: 10, scale: .medium) == 0)
-    }
-
-    /// In the real window at the minimum size, with more rows than fit: the field stays inside (the footer: renders
-    /// `switcher-min-*` and the geometry tests above; it has no AppKit view to read a frame from).
+    /// In the real window at the minimum size, with more rows than fit: the field stays inside, and the card keeps the
+    /// family's side margin (the footer: renders `switcher-min-*` and `PopupGeometryTests`; it has no AppKit view to
+    /// read a frame from).
     @Test(arguments: [UITextSize.medium, .extraLarge])
     func theFieldStaysInsideTheMinimumWindow(size: UITextSize) async throws {
         let scale = size.scale
@@ -59,6 +51,8 @@ struct ProjectSwitcherLayoutTests {
         let window = rendered.window
         #expect(frame.minY > 0)
         #expect(frame.maxY < window.frame.height)
+        #expect(frame.minX >= Layout.popupHorizontalWindowMargin)
+        #expect(frame.maxX <= window.frame.width - Layout.popupHorizontalWindowMargin)
         await rendered.close()
     }
 

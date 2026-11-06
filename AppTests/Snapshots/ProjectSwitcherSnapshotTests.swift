@@ -70,30 +70,4 @@ struct ProjectSwitcherSnapshotTests {
             await rendered.close()
         }
     }
-
-    /// Report evidence: do Search Everywhere and Recent Files overflow the minimum window? (brief 31 item 10)
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.medium, .extraLarge])
-    func otherCardsAtTheMinimumWindow(size: UITextSize) async throws {
-        let directory = try #require(try SnapshotRenderer.outputDirectory())
-        let scale = size.scale
-        let windowSize = NSSize(
-            width: scale.length(Layout.windowMinWidth), height: scale.length(Layout.windowMinHeight)
-        )
-        let project = try SearchSnapshotProject()
-        defer { project.remove() }
-        let workspace = await project.makeWorkspace()
-        let window = SnapshotRenderer.window(
-            with: ProjectWindowContent(viewModel: workspace).environment(\.uiScale, scale),
-            appearance: .darkAqua, size: windowSize
-        )
-        defer { window.close() }
-        #expect(await Poll.until { workspace.fileIndex.isReady })
-        workspace.showSearchEverywhere(.files)
-        workspace.searchEverywhere.query = "s"
-        await workspace.quickOpen.searchTask?.value
-        try await SnapshotRenderer.render(
-            window, name: "switcher-overflow-se-\(size.rawValue)", appearance: "dark", in: directory
-        )
-        workspace.close()
-    }
 }

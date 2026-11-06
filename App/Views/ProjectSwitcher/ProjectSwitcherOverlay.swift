@@ -2,24 +2,23 @@ import SwiftUI
 
 /// The project quick switcher's card (⌃⌘P): Quick Open's card (`QuickOpenCard`: scrim, look, position) with the field,
 /// the open and recent projects under their headers or "No matches", and a footer that follows the selection. The list
-/// takes the room the window leaves (`ProjectSwitcherGeometry`), so the field and the footer always stay inside it.
+/// takes the room the window leaves (`PopupGeometry`, as every list card), so the field and the footer always stay
+/// inside it.
 struct ProjectSwitcherOverlay: View {
     let viewModel: ProjectSwitcherViewModel
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        GeometryReader { proxy in
-            QuickOpenCard(
-                accessibilityLabel: accessibilityLabel,
-                footer: PopupFooterHint.projectSwitcherFooter(
-                    for: viewModel.selectedRow, isQueryEmpty: viewModel.query.isEmpty
-                ),
-                dismiss: viewModel.dismiss
-            ) {
-                field
-                list(maxHeight: ProjectSwitcherGeometry.listMaxHeight(contentHeight: proxy.size.height, scale: scale))
-            }
+        QuickOpenCard(
+            accessibilityLabel: accessibilityLabel,
+            footer: PopupFooterHint.projectSwitcherFooter(
+                for: viewModel.selectedRow, isQueryEmpty: viewModel.query.isEmpty
+            ),
+            dismiss: viewModel.dismiss
+        ) {
+            field
+            list
         }
     }
 
@@ -41,7 +40,7 @@ struct ProjectSwitcherOverlay: View {
         }
     }
 
-    @ViewBuilder private func list(maxHeight: CGFloat) -> some View {
+    @ViewBuilder private var list: some View {
         let sections = viewModel.sections
         if sections.isEmpty {
             Text("quickOpen.noMatches", tableName: "Search")
@@ -49,7 +48,7 @@ struct ProjectSwitcherOverlay: View {
                 .foregroundStyle(palette.secondaryLabel)
                 .frame(maxWidth: .infinity, minHeight: scale.length(Layout.quickOpenMessageHeight))
         } else {
-            ProjectSwitcherResults(viewModel: viewModel, sections: sections, maxHeight: maxHeight)
+            ProjectSwitcherResults(viewModel: viewModel, sections: sections)
         }
     }
 }

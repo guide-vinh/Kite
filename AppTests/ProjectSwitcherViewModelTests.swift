@@ -192,19 +192,18 @@ struct ProjectSwitcherViewModelTests {
         let navigate = PopupFooterHint.navigate.keys
         let enter = PopupFooterHint.open.keys
         let remove = PopupFooterHint.removeRecent.keys
-        let close = PopupFooterHint.close.keys
         func keys(_ kind: ProjectSwitcherRow.Kind?, isQueryEmpty: Bool = true) -> [[Shortcut]] {
             let row = viewModelRow(kind)
             return PopupFooterHint.projectSwitcherFooter(for: row, isQueryEmpty: isQueryEmpty).map(\.keys)
         }
         viewModel.present(fixture.context())
-        #expect(keys(.open) == [navigate, enter, close])
-        #expect(keys(.current) == [navigate, close])
-        #expect(keys(.recent) == [navigate, enter, remove, close])
-        #expect(keys(.recent, isQueryEmpty: false) == [navigate, enter, close])
-        #expect(keys(.missing) == [navigate, remove, close])
-        #expect(keys(.missing, isQueryEmpty: false) == [navigate, close])
-        #expect(keys(nil, isQueryEmpty: false) == [navigate, close])
+        #expect(keys(.open) == [navigate, enter])
+        #expect(keys(.current) == [navigate])
+        #expect(keys(.recent) == [navigate, enter, remove])
+        #expect(keys(.recent, isQueryEmpty: false) == [navigate, enter])
+        #expect(keys(.missing) == [navigate, remove])
+        #expect(keys(.missing, isQueryEmpty: false) == [navigate])
+        #expect(keys(nil, isQueryEmpty: false) == [navigate])
     }
 
     private func viewModelRow(_ kind: ProjectSwitcherRow.Kind?) -> ProjectSwitcherRow? {

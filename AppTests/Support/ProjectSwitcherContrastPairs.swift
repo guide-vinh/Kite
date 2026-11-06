@@ -8,7 +8,18 @@ enum ProjectSwitcherContrastPairs {
     typealias Surface = UIContrastBackdrops
 
     static var all: [ContrastPair] {
-        selectedPairs + cardPairs
+        selectedPairs + ringPairs + cardPairs
+    }
+
+    /// The selected row's 1 pt `OnSelection` avatar ring (spec §2, fix round 1) against every avatar fill; against the
+    /// plate it is the glyph pair above. Non-text: a graphic edge.
+    static var ringPairs: [ContrastPair] {
+        ProjectAvatarColor.allCases.map { avatar in
+            let name = "Project switcher selected avatar ring (white on the \(avatar) avatar)"
+            return UIContrastPairs.pair(name, WCAGContrast.nonText) {
+                try (Surface.onSelection($0), [Surface.asset(avatar.assetName, $0)])
+            }
+        }
     }
 
     private static var selectedPlate: @MainActor (ContrastScope) throws -> [RGBA] {
@@ -41,6 +52,9 @@ enum ProjectSwitcherContrastPairs {
         } + [
             UIContrastPairs.pair("Project switcher \"Folder not found\" (SunText on the card)", WCAGContrast.text) {
                 try (Surface.asset(.sunText, $0), SearchContrastPairs.quickOpenCard($0))
+            },
+            UIContrastPairs.pair("Project switcher missing folder's name (secondary on the card)", WCAGContrast.text) {
+                try (Surface.asset(.secondaryLabel, $0), SearchContrastPairs.quickOpenCard($0))
             },
         ]
     }
