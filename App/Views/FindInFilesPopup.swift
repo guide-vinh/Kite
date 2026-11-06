@@ -16,7 +16,6 @@ struct FindInFilesPopup: View {
     let popup: FindInFilesPopupViewModel
     let icons: FileIconStore
     let style: FindPreviewTextStyle
-    @FocusState private var isQueryFocused: Bool
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -51,12 +50,6 @@ struct FindInFilesPopup: View {
         .onChange(of: viewModel.selectedMatch, initial: true) { _, match in
             preview.show(match)
         }
-        .onChange(of: popup.focusRequest) {
-            isQueryFocused = true
-        }
-        .onAppear {
-            isQueryFocused = true
-        }
     }
 
     private var title: String {
@@ -67,7 +60,7 @@ struct FindInFilesPopup: View {
     private var query: some View {
         VStack(alignment: .leading, spacing: 0) {
             PopupFieldRow(symbol: SymbolName.search) {
-                FindQueryBar(viewModel: viewModel, isQueryFocused: $isQueryFocused, keys: keys)
+                FindQueryBar(viewModel: viewModel, focusRequest: popup.focusRequest, keys: keys)
             }
             if let error = viewModel.patternError {
                 Text(verbatim: error)

@@ -46,11 +46,14 @@ struct QuickOpenCard<Content: View>: View {
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
             card(width: PopupGeometry.cardWidth(windowWidth: windowContentSize.width, scale: scale))
-                .scaleEffect(hasAppeared ? 1 : Motion.popupStartScale(reduceMotion: reduceMotion))
+                .modifier(PopupCardScaleEffect(
+                    scale: hasAppeared ? 1 : Motion.popupStartScale(reduceMotion: reduceMotion)
+                ))
                 .padding(.top, size == nil ? Layout.quickOpenTopInset : 0)
         }
         .environment(\.popupContentHeight, windowContentSize.height)
         .opacity(hasAppeared ? 1 : 0)
+        .background(PopupSettledMarker(hasSettled: hasSettled))
         .onAppear {
             withAnimation(Motion.popupAppear(reduceMotion: reduceMotion)) {
                 hasAppeared = true

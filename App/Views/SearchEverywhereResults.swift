@@ -32,7 +32,6 @@ struct SearchEverywhereResults: View {
                     }
                 }
                 .padding(.vertical, scale.length(Layout.popupRowInset))
-                .background(PopupScrollOriginSnap())
             }
             .frame(maxHeight: listMaxHeight)
             .fixedSize(horizontal: false, vertical: true)

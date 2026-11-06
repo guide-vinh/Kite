@@ -30,7 +30,6 @@ struct FindResultsList: View {
                     }
                 }
                 .padding(.bottom, scale.length(Layout.spacingMedium))
-                .background(PopupScrollOriginSnap())
             }
             .scrollContentBackground(.hidden)
             .popupSelectionScroll(following: viewModel.selectedLine) { id in

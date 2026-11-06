@@ -1,21 +1,20 @@
 import AppKit
 @testable import Kite
 
-/// Whether the popup lists in a window have finished their appear animation (each list's
-/// `PopupScrollOriginSnapView` has run, which it does after the card's animation), and where a Find in Files list is.
+/// Whether the popup cards in a window have finished their appear animation, and where a Find in Files list is.
 @MainActor
 enum PopupSettledProbe {
-    /// `true` when no list under `root` is still waiting (also when there is no popup list).
+    /// `true` when no card under `root` is still appearing (also when there is no card).
     static func isSettled(under root: NSView) -> Bool {
-        if let snap = root as? PopupScrollOriginSnapView, !snap.hasSnapped {
+        if let marker = root as? PopupSettledMarkerView, !marker.hasSettled {
             return false
         }
         return root.subviews.allSatisfy(isSettled(under:))
     }
 
-    /// `true` when a popup list has appeared under `root`.
+    /// `true` when a card has appeared under `root`.
     static func hasCard(under root: NSView) -> Bool {
-        root is PopupScrollOriginSnapView || root.subviews.contains(where: hasCard(under:))
+        root is PopupSettledMarkerView || root.subviews.contains(where: hasCard(under:))
     }
 
     /// The `NSClipView` of the Find in Files results under `root`: the only list with the fades' content margin.

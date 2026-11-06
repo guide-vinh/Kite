@@ -25,7 +25,7 @@ struct QuickOpenResults: View {
             }
             .frame(maxHeight: listMaxHeight)
             .fixedSize(horizontal: false, vertical: true)
-            .onChange(of: viewModel.selectedIndex) { _, index in
+            .popupSelectionScroll(following: viewModel.selectedIndex) { index in
                 if viewModel.rows.indices.contains(index) {
                     proxy.scrollTo(viewModel.rows[index].id)
                 }

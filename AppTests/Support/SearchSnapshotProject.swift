@@ -64,7 +64,10 @@ struct SearchSnapshotProject {
         ) { _ in
             ProjectFileIndex(gitEnumerator: nil, walkEnumerator: walk, loggerFactory: loggerFactory)
         }
-        fixture = WorkspaceFixture(fileIcons: WorkspaceFileIconProvider(), search: search)
+        fixture = WorkspaceFixture(
+            fileIcons: WorkspaceFileIconProvider(), search: search,
+            textFileService: FileManagerTextFileService(loggerFactory: loggerFactory) // The preview reads real files.
+        )
     }
 
     /// Fills the fake tree with the folder's top level and returns a workspace over it (`searchEverywhere`: the
