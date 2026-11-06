@@ -20,6 +20,14 @@ extension SymbolName {
     static let changeDiscard = "arrow.uturn.backward"
     /// A conflicted row's Mark resolved action.
     static let changeMarkResolved = "checkmark"
+    /// Amend: the field's hint and the card's plate.
+    static let commitAmend = "clock.arrow.circlepath"
+    /// The commit success line and toast.
+    static let commitSuccess = "checkmark.circle"
+    /// The commit failure card.
+    static let commitFailure = "xmark.circle"
+    /// The failure card's dismiss button.
+    static let commitDismiss = "xmark"
     /// The discard card's plate.
     static let changeDiscardCard = "trash"
 }

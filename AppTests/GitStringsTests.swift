@@ -17,6 +17,10 @@ struct GitStringsTests {
         "git.changes.discard", "git.changes.markResolved", "git.changes.nothingStaged", "git.menu.stageAll",
         "git.menu.unstageAll", "git.menu.discard", "git.discard.message.many", "git.discard.message.mixed",
         "git.discard.action", "git.discard.untracked.message.many", "git.discard.untracked.action",
+        "git.menu.commit", "git.commit.placeholder", "git.commit.hint", "git.commit.action", "git.commit.committing",
+        "git.commit.amend", "git.commit.amend.confirm.title", "git.commit.amend.pushed", "git.commit.amend.stale",
+        "git.commit.hook.title", "git.commit.hook.edit", "git.commit.hook.copy", "git.commit.hook.dismiss",
+        "git.commit.error.identity",
     ]
 
     @Test(arguments: keys, ["en", "vi"])
@@ -25,6 +29,32 @@ struct GitStringsTests {
         let value = bundle.localizedString(forKey: key, value: nil, table: "Git")
         #expect(value != key)
         #expect(!value.isEmpty)
+    }
+
+    @Test func thereIsNoCommitUndo() throws {
+        let bundle = try LocalizationBundle.bundle(for: "en")
+        #expect(bundle.localizedString(forKey: "git.commit.undo", value: nil, table: "Git") == "git.commit.undo")
+    }
+
+    @Test func theCommitSentencesAreInBothLanguages() throws {
+        let vi = try LocalizationBundle.bundle(for: "vi")
+        let en = try LocalizationBundle.bundle(for: "en")
+        #expect(GitCommitText.counter(29, bundle: vi) == "29/50")
+        #expect(GitCommitText.amending("a1b", bundle: vi) == "Đang sửa a1b")
+        #expect(GitCommitText.success("a1b", subject: "s", bundle: vi) == "Đã commit a1b · s")
+        #expect(GitCommitText.successLead("a1b", bundle: vi) == "Đã commit a1b")
+        #expect(GitCommitText.successTail("s", bundle: vi) == " · s")
+        #expect(GitCommitText.rejectedTitle(bundle: en) == "The commit was rejected")
+        #expect(GitCommitText.rejectedTitle(bundle: vi) == "Commit đã bị từ chối")
+        #expect(GitCommitText.amendConfirm(shortOID: "a", subject: "s", ahead: nil, bundle: vi) == """
+        a “s” sẽ được thay bằng commit mới với phần đã stage và thông điệp này.
+        """)
+        let many = GitCommitText.amendConfirm(shortOID: "a", subject: "s", ahead: 3, bundle: en)
+        #expect(many.hasSuffix("The branch is 3 commits ahead, so nothing published changes."))
+        let one = GitCommitText.amendConfirm(shortOID: "a", subject: "s", ahead: 1, bundle: en)
+        #expect(one.hasSuffix("The branch is 1 commit ahead, so nothing published changes."))
+        let vietnamese = GitCommitText.amendConfirm(shortOID: "a", subject: "s", ahead: 3, bundle: vi)
+        #expect(vietnamese.hasSuffix("Nhánh đang đi trước 3 commit nên không ảnh hưởng gì đã đẩy."))
     }
 
     @Test func theSentencesWithArgumentsAreTranslated() throws {

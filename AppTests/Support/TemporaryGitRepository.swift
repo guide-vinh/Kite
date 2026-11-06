@@ -24,6 +24,9 @@ struct TemporaryGitRepository {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         root = try await FileManagerFolderValidator().validateDirectory(directory)
         var variables = ProcessInfo.processInfo.environment
+        for name in ["GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"] {
+            variables[name] = nil
+        }
         variables["GIT_CONFIG_GLOBAL"] = "/dev/null"
         variables["GIT_CONFIG_NOSYSTEM"] = "1"
         environment = ShellEnvironment(shell: nil, variables: variables, source: .loginShell)

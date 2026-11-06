@@ -35,6 +35,5 @@ struct BranchPopupErrorRow: View {
             in: RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
         )
         .padding(.horizontal, scale.length(Layout.popupRowInset))
-        .padding(.bottom, scale.length(Layout.popupRowInset))
     }
 }

@@ -559,6 +559,388 @@
         }
       }
     },
+    "git.commit.action" : {
+      "comment" : "Commit button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit"
+          }
+        }
+      }
+    },
+    "git.commit.amend" : {
+      "comment" : "Amend toggle, and the commit button and the card button while amending.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amend"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa commit cuối"
+          }
+        }
+      }
+    },
+    "git.commit.amend.confirm.message" : {
+      "comment" : "Amend confirmation. Argument 1: short commit id; argument 2: its subject; argument 3: commits ahead.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” will be replaced by a new commit with the staged changes and this message. The branch is %#@commits@ ahead, so nothing published changes."
+          },
+          "substitutions" : {
+            "commits" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg commit"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg commits"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” sẽ được thay bằng commit mới với phần đã stage và thông điệp này. Nhánh đang đi trước %3$lld commit nên không ảnh hưởng gì đã đẩy."
+          }
+        }
+      }
+    },
+    "git.commit.amend.confirm.messageNoUpstream" : {
+      "comment" : "Amend confirmation without an upstream. Argument 1: short commit id; argument 2: its subject.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” will be replaced by a new commit with the staged changes and this message."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” sẽ được thay bằng commit mới với phần đã stage và thông điệp này."
+          }
+        }
+      }
+    },
+    "git.commit.amend.confirm.title" : {
+      "comment" : "Amend confirmation title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amend the last commit?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa commit cuối?"
+          }
+        }
+      }
+    },
+    "git.commit.amend.pushed" : {
+      "comment" : "Under the commit button: why Amend is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last commit is already pushed."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit cuối đã được đẩy lên."
+          }
+        }
+      }
+    },
+    "git.commit.amend.stale" : {
+      "comment" : "Failure card: HEAD moved after the amend was confirmed; nothing was amended.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last commit changed. Turn Amend on again to review it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit cuối đã thay đổi. Hãy bật lại sửa commit để xem lại."
+          }
+        }
+      }
+    },
+    "git.commit.amending" : {
+      "comment" : "Message field with Amend on. %@: the short commit id.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amending %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang sửa %@"
+          }
+        }
+      }
+    },
+    "git.commit.committing" : {
+      "comment" : "Commit button while git runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Committing…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang commit…"
+          }
+        }
+      }
+    },
+    "git.commit.counter" : {
+      "comment" : "Message field. Argument 1: length of the summary; argument 2: its soft limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "git.commit.error.identity" : {
+      "comment" : "Failure card, above git’s output, when git has no identity.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set user.name and user.email in git config."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy đặt user.name và user.email trong git config."
+          }
+        }
+      }
+    },
+    "git.commit.hint" : {
+      "comment" : "Message field, empty: how to write a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary, then a blank line and details"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tóm tắt, rồi một dòng trống và chi tiết"
+          }
+        }
+      }
+    },
+    "git.commit.hook.copy" : {
+      "comment" : "Failure card link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép kết quả"
+          }
+        }
+      }
+    },
+    "git.commit.hook.dismiss" : {
+      "comment" : "Failure card: the × button, for VoiceOver and its tooltip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "git.commit.hook.edit" : {
+      "comment" : "Failure card link: focuses the field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit message"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa thông điệp"
+          }
+        }
+      }
+    },
+    "git.commit.hook.title" : {
+      "comment" : "Failure card title. Generic: naming the hook would mean parsing its output.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The commit was rejected"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit đã bị từ chối"
+          }
+        }
+      }
+    },
+    "git.commit.placeholder" : {
+      "comment" : "Message field, empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit message"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông điệp commit"
+          }
+        }
+      }
+    },
+    "git.commit.success" : {
+      "comment" : "Success line and toast. Argument 1: short commit id; argument 2: the summary.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Committed %1$@ · %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã commit %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "git.commit.success.lead" : {
+      "comment" : "Success line and toast, the part that never truncates. %@: the short commit id.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Committed %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã commit %@"
+          }
+        }
+      }
+    },
+    "git.commit.success.tail" : {
+      "comment" : "Success line and toast, the part that truncates or drops: the separator and the summary. %@: the summary. Same in both languages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · %@"
+          }
+        }
+      }
+    },
     "git.discard.action" : {
       "comment" : "Discard card button.",
       "extractionState" : "manual",
@@ -649,42 +1031,6 @@
         }
       }
     },
-    "git.discard.skipped" : {
-      "comment" : "Error banner: a confirmed file was no longer untracked just before the move. %lld: files.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld file was not moved to the Trash because it is no longer untracked."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld files were not moved to the Trash because they are no longer untracked."
-                }
-              }
-            }
-          }
-        },
-        "vi" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld tệp không được chuyển vào Thùng rác vì không còn ở trạng thái chưa theo dõi."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "git.discard.more" : {
       "comment" : "Under the discard card's file list, which shows the first few and scrolls. %lld: files not shown.",
       "extractionState" : "manual",
@@ -714,6 +1060,42 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "và %lld tệp nữa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.discard.skipped" : {
+      "comment" : "Error banner: a confirmed file was no longer untracked just before the move. %lld: files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file was not moved to the Trash because it is no longer untracked."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files were not moved to the Trash because they are no longer untracked."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tệp không được chuyển vào Thùng rác vì không còn ở trạng thái chưa theo dõi."
                 }
               }
             }
@@ -1005,6 +1387,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kite không bỏ stage được các tệp này. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.menu.commit" : {
+      "comment" : "Git menu: shows Changes and focuses the message field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit…"
           }
         }
       }

@@ -89,6 +89,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     case stageAll
     /// Git > Unstage All (`GitCommands`): enabled only while the Changes list has focus.
     case unstageAll
+    /// Commits from the commit area: ⌘↩ with focus in the message field or the Changes list. Never a menu key
+    /// equivalent, which would take the key from the editor, the terminal and the cards (`ShortcutKeyCatcher`).
+    case commit
     /// Window > Switch Project… (`ProjectRailCommands`): the project quick switcher card; again closes it.
     case switchProject
     /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.

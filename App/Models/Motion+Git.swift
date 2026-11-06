@@ -17,6 +17,13 @@ extension Motion {
         .easeOut(duration: reduceMotion ? Timing.crossFade : Timing.chipMove)
     }
 
+    /// The commit success line and toast: 160 ms in, 300 ms out; no slide, so the same with Reduce Motion.
+    static func commitToast(isShowing: Bool) -> Animation {
+        isShowing
+            ? .easeOut(duration: Timing.commitToastFadeIn)
+            : .easeIn(duration: Timing.commitToastFadeOut)
+    }
+
     /// The progress bar's part sliding along its track, back and forth.
     static var branchProgressSlide: Animation {
         .easeInOut(duration: Timing.gitProgressSlide).repeatForever(autoreverses: true)

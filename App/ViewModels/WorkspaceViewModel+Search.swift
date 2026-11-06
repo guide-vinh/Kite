@@ -23,6 +23,7 @@ extension WorkspaceViewModel {
     func showSearchEverywhere(_ tab: SearchEverywhereTab) {
         guard !branchPopup.isRunning else { return }
         changes.cancelDiscard()
+        commit.cancelAmend()
         branchPopup.yieldToOtherCard()
         dismissProjectSwitcher?()
         goToLine.dismiss()
@@ -36,6 +37,7 @@ extension WorkspaceViewModel {
     func showFindInFiles(query: String? = nil) {
         guard !branchPopup.isRunning else { return }
         changes.cancelDiscard()
+        commit.cancelAmend()
         branchPopup.yieldToOtherCard()
         dismissProjectSwitcher?()
         goToLine.dismiss()
@@ -49,6 +51,7 @@ extension WorkspaceViewModel {
     func toggleBranches() {
         guard !branchPopup.isRunning else { return }
         changes.cancelDiscard()
+        commit.cancelAmend()
         dismissProjectSwitcher?()
         goToLine.dismiss()
         searchEverywhere.dismiss()

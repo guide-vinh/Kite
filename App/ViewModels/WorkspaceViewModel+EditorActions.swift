@@ -9,6 +9,7 @@ extension WorkspaceViewModel {
             return
         }
         changes.cancelDiscard()
+        commit.cancelAmend()
         branchPopup.yieldToOtherCard()
         dismissProjectSwitcher?()
         searchEverywhere.dismiss()
@@ -21,6 +22,7 @@ extension WorkspaceViewModel {
     func showRecentFiles() {
         guard !branchPopup.isRunning else { return }
         changes.cancelDiscard()
+        commit.cancelAmend()
         branchPopup.yieldToOtherCard()
         dismissProjectSwitcher?()
         goToLine.dismiss()

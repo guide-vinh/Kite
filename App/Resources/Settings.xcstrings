@@ -634,6 +634,24 @@
         }
       }
     },
+    "settings.keymap.action.commit" : {
+      "comment" : "Keymap action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo commit"
+          }
+        }
+      }
+    },
     "settings.keymap.action.deleteLine" : {
       "comment" : "Settings → Keymap: name of the deleteLine action in the shortcut table.",
       "localizations" : {

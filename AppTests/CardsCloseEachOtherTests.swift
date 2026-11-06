@@ -33,6 +33,34 @@ struct CardsCloseEachOtherTests: CardScenario {
     }
 
     @Test(arguments: Opener.allCases)
+    func everyOpenerCancelsTheAmendCardAndNothingIsAmended(opener: Opener) async throws {
+        let hosted = try await hosted()
+        let commit = hosted.workspace.commit
+        commit.draft = "Mine"
+        commit.toggleAmend()
+        await commit.waitUntilIdle()
+        #expect(commit.amendCard != nil)
+        open(opener, in: hosted)
+        #expect(commit.amendCard == nil)
+        #expect(!commit.isAmending)
+        #expect(commit.draft == "Mine")
+        #expect(isUp(opener, in: hosted))
+        await hosted.close()
+    }
+
+    @Test(arguments: Opener.allCases)
+    func theAmendCardClosesEveryOtherCard(opener: Opener) async throws {
+        let hosted = try await hosted()
+        open(opener, in: hosted)
+        hosted.workspace.commit.toggleAmend()
+        await hosted.workspace.commit.waitUntilIdle()
+        #expect(!isUp(opener, in: hosted))
+        #expect(hosted.workspace.commit.amendCard != nil)
+        hosted.workspace.commit.cancelAmend()
+        await hosted.close()
+    }
+
+    @Test(arguments: Opener.allCases)
     func theBranchPopupClosesEveryOtherCard(opener: Opener) async throws {
         let hosted = try await hosted()
         open(opener, in: hosted)

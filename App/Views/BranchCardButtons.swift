@@ -17,6 +17,7 @@ struct BranchCardButtons<Primary: View>: View {
                     }
                 }
                 .buttonStyle(SecondaryChipButtonStyle())
+                .commitControlProbe(.cardCancel)
             }
             primary
         }

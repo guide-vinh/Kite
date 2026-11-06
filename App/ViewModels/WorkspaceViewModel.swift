@@ -17,6 +17,8 @@ final class WorkspaceViewModel {
     let changes: GitChangesViewModel
     /// The branch popup (the branch button, ⌃⇧`, Git > Branches…).
     let branchPopup: BranchPopupViewModel
+    /// The commit area of the Changes panel.
+    let commit: CommitViewModel
     let detail: FileDetailViewModel
     /// The main area's editor tabs (the open files, the active one).
     let editorTabs: EditorTabsViewModel
@@ -95,6 +97,7 @@ final class WorkspaceViewModel {
             logger: services.logger
         )
         branchPopup = BranchPopupViewModel(projectRoot: project.url, git: git, logger: services.logger)
+        commit = CommitViewModel(git: git, pasteboard: services.fileActions.pasteboard, logger: services.logger)
         (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
         findPopup = Self.makeFindPopup(find: findInFiles, project: project, services: services)
         searchEverywhere = SearchEverywhereViewModel(files: quickOpen, context: context)
@@ -112,6 +115,7 @@ final class WorkspaceViewModel {
             services: services.fileActions, errors: errors, logger: services.logger
         )
         connectSelection()
+        connectCommit()
         connectEditorTabs()
         connectSearch()
         connectEditorActions()
@@ -171,25 +175,6 @@ final class WorkspaceViewModel {
             if let events {
                 group.addTask { await self.consume(events) }
             }
-        }
-    }
-
-    /// Applies one file system event: the git panel refreshes on any change (including changes at the repository
-    /// root when `.git` is a file), the tree lists again only the affected loaded folders.
-    func handle(_ event: FileChangeEvent) async {
-        git.requestRefresh()
-        fileIndex.apply(event) // Queued off the main actor; the tree does not wait for it.
-        await tree.handle(event)
-        await editorTabs.handle(event)
-    }
-
-    /// The app became active: changes made while it was in the background are picked up (version control status
-    /// and the files open in the editor tabs). Returns the tabs' check (awaited by tests).
-    @discardableResult
-    func applicationDidBecomeActive() -> Task<Void, Never> {
-        git.requestRefresh()
-        return Task { [editorTabs] in
-            await editorTabs.checkDiskOfAllTabs()
         }
     }
 
@@ -256,22 +241,6 @@ final class WorkspaceViewModel {
         }
     }
 
-    private func startWatching() -> AsyncStream<FileChangeEvent>? {
-        do throws(FileSystemError) {
-            return try services.watcher.events(for: project.url, debounce: Timing.fileEventDebounce)
-        } catch {
-            services.logger.error("File watching could not start; the tree works without live updates")
-            errors.report(error)
-            return nil
-        }
-    }
-
-    private func consume(_ events: AsyncStream<FileChangeEvent>) async {
-        for await event in events {
-            await handle(event)
-        }
-    }
-
     private func connectGit() async {
         guard gitServices == nil else {
             git.requestRefresh() // Restarted: pick up changes made while the window was closed.
@@ -281,6 +250,7 @@ final class WorkspaceViewModel {
         git.attach(gitServices.status) // Ignored when already attached.
         branchPopup.attach(gitServices.branches)
         changes.attach(gitServices)
+        commit.attach(gitServices.commit)
     }
 
     /// The git services, built once the shell environment is ready (by the first caller: the git panel or the

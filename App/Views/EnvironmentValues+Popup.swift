@@ -8,6 +8,10 @@ extension EnvironmentValues {
 
     /// `nil` in the app.
     @Entry var popupCardFrameProbe: PopupCardFrameProbe?
+    /// Tests: hears the failure output's fade.
+    @Entry var commitOutputFadeProbe: CommitOutputFadeProbe?
+    /// Tests: hears where the commit area's controls are.
+    @Entry var commitControlProbe: CommitControlProbe?
 }
 
 extension View {

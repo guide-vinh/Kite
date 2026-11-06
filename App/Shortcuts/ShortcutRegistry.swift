@@ -37,8 +37,8 @@ enum ShortcutRegistry {
             .fileTree
         case .selectNextTabAlternate, .selectPreviousTabAlternate, .deleteLine:
             .editor // `EditorKeyCommand`s of the focused editor.
-        case .stageAll, .unstageAll:
-            .changes // Menu items enabled only with the Changes list's focus (`GitCommands`).
+        case .stageAll, .unstageAll, .commit:
+            .changes // Menu items enabled only with the Changes list's focus (`GitCommands`), and the commit key.
         default:
             .global
         }
@@ -121,6 +121,9 @@ enum ShortcutRegistry {
     // list has focus, so the keys reach the terminal and the editor otherwise.
     static let stageAll = Shortcut(key: "s", modifiers: [.option, .command])
     static let unstageAll = Shortcut(key: "u", modifiers: [.option, .command])
+    /// ⌘↩ (git spec §6): acts only with focus in the commit field or the Changes list (`ShortcutKeyCatcher`), so the
+    /// cards, which use it themselves, and the editor and terminal keep it.
+    static let commit = Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])
     // Space, ⌫ and ↩ (git spec §4): fixed keys of the focused Changes list alone (`ChangesKeyAction`), like ↑↓.
     // They are no actions of the keymap: ⌫ and ↩ also act in the file tree, and a keymap action owns its key.
     static let toggleStaged = Shortcut(key: KeyEquivalent.space.character, modifiers: [])

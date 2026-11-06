@@ -53,6 +53,18 @@ enum Limits {
     static let branchNameMinimumCharacters = 14
     /// Conflicting files shown in the refused card before its list scrolls.
     static let switchConflictRows = 5
+    /// Lines of the hint in the commit field; a hint that needs more drops whole.
+    static let commitHintLines = 2
+    /// A commit summary's soft limits (git spec §6): the counter's denominator and warning tier…
+    static let commitSummarySoftLimit = 50
+    /// …and the length past which it reads as too long. Neither ever blocks a commit.
+    static let commitSummaryHardLimit = 72
+    /// Bytes of a failed commit's output shown in the card (git spec §6: 16 KiB); Copy output copies all of it.
+    static let hookOutputBytes = 16 * 1024
+    /// Lines of that output before its box scrolls (git spec §6)…
+    static let hookOutputLines = 8
+    /// …and the fewest it keeps in a short window.
+    static let hookOutputMinimumLines = 2
     /// Fewer characters of a Changes row's path than this say nothing: the path drops whole (`GitChangeRowFit`).
     static let changeRowPathMinimumCharacters = 6
 

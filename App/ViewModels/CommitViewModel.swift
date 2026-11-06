@@ -1,0 +1,231 @@
+import CoreKit
+import Foundation
+import Observation
+import os
+
+/// The commit area of one workspace (git spec §6): the draft, the commit, its success line and its failure card.
+/// `+Amend` holds the Amend toggle and `+Merge` the merge message.
+///
+/// The draft lives here, so it survives refreshes, tab switches and a rejected commit. A commit runs off the main
+/// thread and at most one runs at a time. Git's output goes to `failure` only: `log` takes fixed events, and nothing
+/// here reports to the window's error banner, so the output cannot reach either.
+@MainActor
+@Observable
+final class CommitViewModel: QuickOpenFieldModel {
+    /// The field's text.
+    var draft = ""
+    /// The field has the keyboard (its ring, ⌘↩).
+    var isFieldFocused = false
+    private(set) var isCommitting = false
+    /// The failure card; dismissed by its × and by the next commit that succeeds.
+    var failure: CommitFailure?
+    /// The success line and toast, while they show.
+    private(set) var success: CommitSuccess?
+    /// The field should take the keyboard (Git > Commit…, Edit message); it says when it did, or when it next appears.
+    private(set) var wantsFieldFocus = false
+    var amend = CommitAmendFlow()
+
+    /// The amend card is about to ask: closes the window's other cards; `false` when it must not open now.
+    @ObservationIgnored var makeRoomForCard: (@MainActor () -> Bool)?
+    /// Gives the keyboard back to the view that had it before the card (set by the card's hidden field).
+    @ObservationIgnored var restoreFocus: (@MainActor () -> Void)?
+    @ObservationIgnored var log: @MainActor (CommitLogEvent) -> Void
+
+    @ObservationIgnored let git: GitPanelViewModel
+    @ObservationIgnored private let pasteboard: any PasteboardWriting
+    @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
+    @ObservationIgnored private(set) var service: (any GitCommitting)?
+    @ObservationIgnored private var commitTask: Task<Void, Never>?
+    @ObservationIgnored private var toastTask: Task<Void, Never>?
+    @ObservationIgnored var amendTask: Task<Void, Never>?
+    @ObservationIgnored var mergeTask: Task<Void, Never>?
+    /// The merge in progress was looked at: a later refresh fills nothing, whatever the field holds.
+    @ObservationIgnored var hasSeenMerge = false
+    /// The text the merge message put in the field.
+    @ObservationIgnored var prefilledMessage: String?
+
+    init(
+        git: GitPanelViewModel,
+        pasteboard: any PasteboardWriting,
+        logger: Logger,
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    ) {
+        self.git = git
+        self.pasteboard = pasteboard
+        self.sleep = sleep
+        log = { logger.info("\($0.rawValue, privacy: .public)") }
+        git.onCommitStateChange = { [weak self] state in
+            self?.statusChanged(state)
+        }
+    }
+
+    /// Git became available (the shell environment is ready).
+    func attach(_ service: any GitCommitting) {
+        self.service = service
+    }
+
+    var presentation: GitStatusPresentation? {
+        if case let .ready(presentation) = git.state {
+            return presentation
+        }
+        return nil
+    }
+
+    /// There is a repository to commit to (Git > Commit…).
+    var isAvailable: Bool {
+        presentation != nil
+    }
+
+    var metrics: CommitMessageMetrics {
+        CommitMessageMetrics(message: draft)
+    }
+
+    var canCommit: Bool {
+        !isCommitting && CommitEnablement.canCommit(
+            metrics: metrics, presentation: presentation, isAmending: amend.amended != nil
+        )
+    }
+
+    /// The button, ⌘↩. Amends only with `amend.amended`, which only the card's confirmation sets.
+    func commit() {
+        guard canCommit, let service, let root = presentation?.repositoryRoot else { return }
+        isCommitting = true
+        let message = draft
+        let replaced = amend.amended
+        commitTask = Task { [weak self] in
+            await self?.run(message: message, replacing: replaced, service: service, root: root)
+        }
+    }
+
+    /// Waits until the running commit has finished and the panel has refreshed (tests).
+    func waitUntilIdle() async {
+        await commitTask?.value
+        await amendTask?.value
+        await git.waitUntilIdle()
+        await mergeTask?.value
+    }
+
+    func requestFocus() {
+        wantsFieldFocus = true
+    }
+
+    func fieldTookFocus() {
+        wantsFieldFocus = false
+    }
+
+    /// The card's Copy output: all of it, not only what the card shows.
+    func copyOutput() {
+        if let output = failure?.output {
+            pasteboard.write(output)
+        }
+    }
+
+    func dismissFailure() {
+        failure = nil
+    }
+
+    private func run(
+        message: String,
+        replacing replaced: GitCommitSummary?,
+        service: any GitCommitting,
+        root: URL
+    ) async {
+        do throws(GitError) {
+            if let replaced, try await service.lastCommit(in: root)?.oid != replaced.oid {
+                amend.apply(.finish)
+                failure = CommitFailure(title: GitCommitText.amendStale())
+            } else {
+                let result = try await service.commit(message: message, amend: replaced != nil, in: root)
+                succeeded(result, message: message)
+            }
+        } catch {
+            await failed(error, service: service, root: root)
+        }
+        isCommitting = false
+        git.requestRefresh()
+    }
+
+    private func succeeded(_ result: GitCommitResult, message: String) {
+        log(.committed)
+        failure = nil
+        amend.apply(.finish)
+        prefilledMessage = nil
+        draft = ""
+        let summary = CommitMessageMetrics(message: message).summary
+        let shortOID = String(result.oid.prefix(Limits.shortObjectIDLength))
+        showSuccess(CommitSuccess(
+            text: GitCommitText.success(shortOID, subject: summary),
+            lead: GitCommitText.successLead(shortOID),
+            tail: GitCommitText.successTail(summary)
+        ))
+    }
+
+    private func failed(_ error: GitError, service: any GitCommitting, root: URL) async {
+        log(.commitFailed)
+        var card = CommitFailure(title: GitCommitText.rejectedTitle())
+        if case let .commitFailed(output) = error {
+            card.output = output
+            if await isIdentityMissing(service: service, root: root) {
+                card.message = GitCommitText.identityHint()
+            }
+        } else {
+            card.message = error.errorDescription
+        }
+        failure = card
+    }
+
+    /// A failed check only means no hint: git's own output is on the card anyway.
+    private func isIdentityMissing(service: any GitCommitting, root: URL) async -> Bool {
+        do throws(GitError) {
+            return try await !service.isIdentityConfigured(in: root)
+        } catch {
+            log(.identityCheckFailed)
+            return false
+        }
+    }
+
+    private func showSuccess(_ shown: CommitSuccess) {
+        success = shown
+        toastTask?.cancel()
+        toastTask = Task { [weak self, sleep] in
+            do {
+                try await sleep(.seconds(Timing.commitToastFadeIn) + Timing.commitToast)
+            } catch {
+                return // A newer commit replaced this one.
+            }
+            if self?.success == shown {
+                self?.success = nil
+            }
+        }
+    }
+
+    private func statusChanged(_ state: GitPanelState) {
+        guard case let .ready(presentation) = state else { return }
+        reconcileAmend(with: presentation)
+        reconcileMerge(with: presentation)
+    }
+
+    // MARK: Card keys (`QuickOpenFieldModel`; the amend card's hidden field has the keyboard)
+
+    /// The card has no text: the hidden field's typing goes nowhere.
+    var query: String {
+        get { "" }
+        set {} // swiftlint:disable:this unused_setter_value
+    }
+
+    func moveSelection(by _: Int) {}
+
+    /// ↩ does nothing: ⌘↩ confirms and esc cancels, as the card's key caps say.
+    func confirm() {}
+
+    /// Esc.
+    func dismiss() {
+        cancelAmend()
+    }
+
+    /// ⌘↩.
+    func confirmAlternate() -> Bool {
+        confirmAmend()
+        return true
+    }
+}

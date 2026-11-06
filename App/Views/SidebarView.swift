@@ -27,7 +27,8 @@ struct SidebarView: View {
                 }
             case .changes:
                 GitPanelView(
-                    viewModel: viewModel.git, changes: viewModel.changes, actions: viewModel.actions,
+                    viewModel: viewModel.git, changes: viewModel.changes, commit: viewModel.commit,
+                    actions: viewModel.actions,
                     selectedURL: viewModel.selection, focus: viewModel.toolWindows.focus(for: .changes)
                 ) { url in
                     viewModel.openPermanently(url)

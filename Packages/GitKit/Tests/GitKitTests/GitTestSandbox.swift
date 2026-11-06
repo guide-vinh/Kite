@@ -95,6 +95,20 @@ struct GitTestSandbox {
         )
     }
 
+    /// A commit service whose environment names no identity, except the variables in `keeping`: only the repository's
+    /// config can give one.
+    func makeCommitServiceWithoutIdentity(keeping: Set<String> = []) -> CLIGitCommitService {
+        let removed = Set(["GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"])
+            .subtracting(keeping)
+        return CLIGitCommitService(
+            runner: runner, locator: PathExecutableLocator(),
+            environment: ShellEnvironment(
+                shell: nil, variables: environment.variables.filter { !removed.contains($0.key) }, source: .loginShell
+            ),
+            loggerFactory: LoggerFactory(subsystem: Self.subsystem)
+        )
+    }
+
     /// Runs git with the sandbox environment (plus `extraEnvironment`) and requires the given exit code.
     @discardableResult
     func git(

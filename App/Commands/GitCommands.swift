@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The Git menu (git spec §1, §4): Branches… for the key project window, then Stage All, Unstage All and Discard
-/// Changes… for the Changes list. Round 3 adds Commit…. Branches… acts on `\.workspace`, so it is disabled while the
-/// Welcome window (or no window) is key, and in a folder that is not a repository. As a menu key equivalent ⌃⇧` is
-/// handled by the main menu before the focused view, so the terminal never receives it.
+/// The Git menu (git spec §1, §4, §6): Branches… and Commit… for the key project window, then Stage All, Unstage All
+/// and Discard Changes… for the Changes list. Branches… and Commit… act on `\.workspace`, so they are disabled while
+/// the Welcome window (or no window) is key, and in a folder that is not a repository. As a menu key equivalent ⌃⇧` is
+/// handled by the main menu before the focused view, so the terminal never receives it. Commit… has no key: ⌘↩ commits,
+/// and only from the field and the list (`ShortcutKeyCatcher`).
 ///
 /// The Changes items act on `\.gitChanges`, published only while the Changes list has focus: elsewhere they are
 /// disabled
@@ -40,6 +41,12 @@ struct GitCommands: Commands {
             }
             .keyboardShortcut(keymap.shortcut(for: .unstageAll))
             .disabled(changes?.canUnstageAll != true)
+            Button {
+                workspace?.showCommitField()
+            } label: {
+                Text("git.menu.commit", tableName: "Git")
+            }
+            .disabled(workspace?.commit.isAvailable != true)
             Button {
                 changes?.requestDiscardOfSelection()
             } label: {

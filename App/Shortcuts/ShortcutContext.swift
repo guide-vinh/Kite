@@ -6,7 +6,8 @@ enum ShortcutContext: Hashable, Sendable, CaseIterable {
     case editor
     /// Handled only while the file tree list has keyboard focus (`onKeyPress`, or a menu item enabled only then).
     case fileTree
-    /// A menu item enabled only while the Changes list has keyboard focus.
+    /// A menu item enabled only while the Changes list has keyboard focus, or the commit key, which also acts in the
+    /// commit message field.
     case changes
 
     /// Two bindings in these contexts can receive the same key press. `global` overlaps every context; the focused

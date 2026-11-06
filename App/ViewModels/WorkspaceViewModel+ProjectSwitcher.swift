@@ -6,6 +6,7 @@ extension WorkspaceViewModel {
     /// pending discard is cancelled: nothing is discarded.
     func dismissPopupCards() {
         changes.cancelDiscard()
+        commit.cancelAmend()
         branchPopup.yieldToOtherCard()
         searchEverywhere.dismiss()
         quickOpen.dismiss()
@@ -13,12 +14,21 @@ extension WorkspaceViewModel {
         findPopup.dismiss()
     }
 
-    /// The discard card is about to ask: closes every other card, or says no while git runs.
+    /// The discard or the amend card is about to ask: closes every other card, or says no while git runs.
     func makeRoomForDiscardCard() -> Bool {
         guard !branchPopup.isRunning else { return false }
         dismissProjectSwitcher?()
         dismissPopupCards()
         return true
+    }
+
+    /// Git > Commit…: shows Changes, closes the cards and focuses the message field.
+    func showCommitField() {
+        guard !branchPopup.isRunning else { return }
+        dismissProjectSwitcher?()
+        dismissPopupCards()
+        toolWindows.show(.changes)
+        commit.requestFocus()
     }
 
     /// This window as the place the project switcher opens in.

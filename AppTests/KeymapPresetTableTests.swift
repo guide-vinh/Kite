@@ -69,6 +69,7 @@ struct KeymapPresetTableTests {
             (.branches, Shortcut(key: "`", modifiers: [.control, .shift])),
             (.stageAll, Shortcut(key: "s", modifiers: [.option, .command])),
             (.unstageAll, Shortcut(key: "u", modifiers: [.option, .command])),
+            (.commit, Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
         ]
         for (action, shortcut) in expected {
@@ -122,6 +123,7 @@ struct KeymapPresetTableTests {
             (.branches, Shortcut(key: "`", modifiers: [.control, .shift])),
             (.stageAll, Shortcut(key: "s", modifiers: [.option, .command])),
             (.unstageAll, Shortcut(key: "u", modifiers: [.option, .command])),
+            (.commit, Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
         ] + Self.goToProjectShortcuts.map { ($0.0, Optional($0.1)) }
         for (action, shortcut) in expected {

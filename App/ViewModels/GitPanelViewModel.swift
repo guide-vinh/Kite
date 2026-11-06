@@ -17,6 +17,7 @@ final class GitPanelViewModel {
                 treeStatusLetters = letters
             }
             onStateChange?(state)
+            onCommitStateChange?(state)
         }
     }
 
@@ -28,6 +29,8 @@ final class GitPanelViewModel {
     @ObservationIgnored var onRepositoryRootChange: (@MainActor (URL?) async -> Void)?
     /// Called after every state change (`GitChangesViewModel` keeps its selection in step with the rows).
     @ObservationIgnored var onStateChange: (@MainActor (GitPanelState) -> Void)?
+    /// The same, for `CommitViewModel` (Amend's limits, the merge message).
+    @ObservationIgnored var onCommitStateChange: (@MainActor (GitPanelState) -> Void)?
 
     @ObservationIgnored private let projectRoot: URL
     @ObservationIgnored private let errors: WorkspaceErrorReporter

@@ -14,6 +14,8 @@ struct GitChangesListView: View {
     let selectedURL: URL?
     /// The Changes tool window's focus: its key focuses the list, Esc returns to the editor.
     let focus: ToolWindowFocus
+    /// ⌘↩ with the list focused.
+    let onCommit: @MainActor () -> Void
     let onOpenPermanently: (URL) -> Void
 
     @FocusState private var isListFocused: Bool
@@ -23,6 +25,7 @@ struct GitChangesListView: View {
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.changesRowHoverOverride) private var hoverOverride
+    @Environment(\.keymap) private var keymap
 
     var body: some View {
         List(selection: listSelection) {
@@ -48,6 +51,7 @@ struct GitChangesListView: View {
             SelectAllKeyCatcher(isActive: isListFocused) {
                 changes.selectSection()
             }
+            ShortcutKeyCatcher(shortcut: keymap.shortcut(for: .commit), isActive: isListFocused, action: onCommit)
         }
         .focused($isListFocused)
         .toolWindowFocus(focus, isFocused: $isListFocused)

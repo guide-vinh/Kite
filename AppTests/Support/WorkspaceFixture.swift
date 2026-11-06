@@ -15,6 +15,7 @@ struct WorkspaceFixture {
     let branches = FakeBranchService()
     /// Staging and discarding in the Changes panel.
     let index = FakeGitIndexService()
+    let commit = FakeGitCommitService()
     /// The discard card's line counts.
     let diff = FakeGitDiffService()
     let ignore = FakeIgnoreChecker()
@@ -62,10 +63,9 @@ struct WorkspaceFixture {
     }
 
     var services: WorkspaceServices {
-        let unused = UnusedGitWriteServices()
         let gitServices = GitServices(
             status: git, ignore: ignore, contentSearch: gitSearcher, fileEnumerator: gitEnumerator,
-            branches: branches, diff: diff, index: index, commit: unused
+            branches: branches, diff: diff, index: index, commit: commit
         )
         return WorkspaceServices(
             lister: lister,

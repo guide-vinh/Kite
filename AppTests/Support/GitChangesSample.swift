@@ -36,6 +36,19 @@ enum GitChangesSample {
         status((1 ... 40).map { Factory.change("Packages/GitKit/Sources/File\($0).swift", worktree: .modified) })
     }
 
+    /// Nothing ahead of an upstream: the last commit is pushed.
+    static var pushed: GitRepositoryStatus {
+        GitStatusFactory.status(
+            head: feature, aheadBehind: GitAheadBehind(ahead: 0, behind: 0), changes: staged,
+            root: SnapshotProject.root
+        )
+    }
+
+    /// A branch with no upstream.
+    static var noUpstream: GitRepositoryStatus {
+        GitStatusFactory.status(head: feature, aheadBehind: nil, changes: staged, root: SnapshotProject.root)
+    }
+
     static var clean: GitRepositoryStatus {
         status([])
     }

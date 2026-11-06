@@ -47,6 +47,7 @@ extension ShortcutAction {
         case .branches: "settings.keymap.action.branches"
         case .stageAll: "settings.keymap.action.stageAll"
         case .unstageAll: "settings.keymap.action.unstageAll"
+        case .commit: "settings.keymap.action.commit"
         case .switchProject: "settings.keymap.action.switchProject"
         case .goToProject1: "settings.keymap.action.goToProject1"
         case .goToProject2: "settings.keymap.action.goToProject2"

@@ -48,6 +48,21 @@ struct GitMenuTests {
         #expect(try #require(items.first { $0.title == discard }).keyEquivalent.isEmpty, "⌫ stays the list's own key")
     }
 
+    /// ⌘↩ belongs to the commit area and the cards: no menu item may take it from them.
+    @Test func commandReturnIsBoundInBothPresetsAndIsNoMenuKey() async throws {
+        for preset in KeymapPreset.allCases {
+            let keymap = ShortcutRegistry.keymap(for: preset)
+            #expect(keymap.shortcut(for: .commit) == ShortcutRegistry.commit, "\(preset)")
+            #expect(keymap.conflicts().isEmpty, "\(preset)")
+        }
+        #expect(ShortcutRegistry.context(of: .commit) == .changes)
+        let items = try await MainMenuProbe.items(key: ShortcutRegistry.commit.menuKeyEquivalent, modifiers: .command)
+        #expect(items.isEmpty)
+        let title = String(localized: "git.menu.commit", table: "Git")
+        let item = try await #require(MainMenuProbe.allItems().first { $0.title == title })
+        #expect(item.keyEquivalent.isEmpty)
+    }
+
     @Test func theKeymapTableNamesTheAction() throws {
         #expect(try ShortcutAction.branches.title(bundle: LocalizationBundle.bundle(for: "en")) == "Branches…")
         #expect(try ShortcutAction.branches.title(bundle: LocalizationBundle.bundle(for: "vi")) == "Nhánh…")
@@ -62,7 +77,8 @@ struct GitMenuTests {
         let titles = item.menu?.items.filter { !$0.isSeparatorItem }.map(\.title)
         #expect(titles == [
             title, String(localized: "git.menu.stageAll", table: "Git"),
-            String(localized: "git.menu.unstageAll", table: "Git"), String(localized: "git.menu.discard", table: "Git"),
+            String(localized: "git.menu.unstageAll", table: "Git"), String(localized: "git.menu.commit", table: "Git"),
+            String(localized: "git.menu.discard", table: "Git"),
         ], "later rounds add theirs; no disabled placeholders")
         #expect(item.keyEquivalent == Self.branches.menuKeyEquivalent)
         #expect(item.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask) == Self.branches.modifierFlags)

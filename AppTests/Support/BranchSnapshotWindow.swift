@@ -29,6 +29,9 @@ struct BranchSnapshotWindow {
         /// The window's content size; `nil`: `windowSize`.
         var contentSize: NSSize?
         var cardProbe: PopupCardFrameProbe?
+        var fadeProbe: CommitOutputFadeProbe?
+        var controlProbe: CommitControlProbe?
+        var localeIdentifier = "en"
         /// The branches the fake lists; `nil`: `branches`.
         var branches: [GitBranch]?
     }
@@ -114,8 +117,10 @@ struct BranchSnapshotWindow {
             .environment(\.changesRowPressedOverride, options.pressedAction)
             .environment(\.changesRowFitProbe, options.rowFitProbe)
             .environment(\.popupCardFrameProbe, options.cardProbe)
+            .environment(\.commitOutputFadeProbe, options.fadeProbe)
+            .environment(\.commitControlProbe, options.controlProbe)
             .environment(\.controlActiveState, options.isInactive ? .inactive : .key)
-            .environment(\.locale, Locale(identifier: "en"))
+            .environment(\.locale, Locale(identifier: options.localeIdentifier))
             .appTheme(settings)
         window = SnapshotRenderer.window(
             with: content, appearance: options.appearance, size: options.contentSize ?? Self.windowSize
