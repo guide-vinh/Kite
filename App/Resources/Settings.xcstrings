@@ -174,18 +174,18 @@
       }
     },
     "settings.appearance.sidebarSize" : {
-      "comment" : "Picker label: text size of the sidebar lists (files, changes, search) and the tab labels.",
+      "comment" : "Picker label: text size of the sidebar lists (files, changes, search) and the tab labels, relative to the UI text size.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sidebar text size"
+            "value" : "Sidebar text size (relative)"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cỡ chữ thanh bên"
+            "value" : "Cỡ chữ thanh bên (tương đối)"
           }
         }
       }

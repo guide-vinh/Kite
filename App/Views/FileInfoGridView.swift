@@ -10,15 +10,16 @@ struct FileInfoGridView: View {
     let name: String
     let path: String
     var details: [(key: Text, value: Text)] = []
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Layout.fileDetailCardGap) {
-            HStack(alignment: .center, spacing: Layout.fileDetailIconTitleGap) {
-                FileIconView(source: icon, size: Layout.fileDetailIconSize, store: icons)
+        VStack(alignment: .leading, spacing: scale.length(Layout.fileDetailCardGap)) {
+            HStack(alignment: .center, spacing: scale.length(Layout.fileDetailIconTitleGap)) {
+                FileIconView(source: icon, size: scale.length(Layout.fileDetailIconSize), store: icons)
                 title
             }
-            .padding(.horizontal, Layout.cardRowHorizontalPadding)
+            .padding(.horizontal, scale.length(Layout.cardRowHorizontalPadding))
             if !details.isEmpty {
                 InfoCardView(rows: details)
             }
@@ -27,9 +28,9 @@ struct FileInfoGridView: View {
     }
 
     private var title: some View {
-        VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
+        VStack(alignment: .leading, spacing: scale.length(Layout.spacingXXSmall)) {
             Text(verbatim: name)
-                .font(Typography.detailTitle)
+                .uiFont(Typography.detailTitle)
                 .tracking(Typography.detailTitleTracking)
                 .foregroundStyle(palette.label)
                 .lineLimit(Limits.detailTitleMaxLines)
@@ -37,7 +38,7 @@ struct FileInfoGridView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .help(Text(verbatim: name))
             Text(verbatim: path)
-                .font(Typography.monoPath)
+                .uiFont(Typography.monoPath)
                 .foregroundStyle(palette.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
                 .help(Text(verbatim: path))

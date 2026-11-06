@@ -1,5 +1,5 @@
 # 0036 — UI text size: one setting, one scale through the token layer
-- **Status:** Accepted (pending Supervisor review of step 28; Q1 and Q2 open)
+- **Status:** Accepted (pending Supervisor review of step 28; Q1 and Q2 answered)
 - **Date:** 2026-11-06
 - **Number:** the next free number at the time of writing; the Lead renumbers it if T16 takes 0036 first.
 
@@ -37,19 +37,38 @@
   - Views read `@Environment(\.uiScale)` and call `scale.length(_:)` and `.uiFont(_:)`.
 - **Composition with the sidebar text size (Q2).** The step-22 Sidebar text size stays. Its token set is scaled by
   the UI scale: `SidebarTypography.tokens(for:scale:)`. Medium × Medium is the original set.
+- **Window minimums (round B).** The project window's minimum size (`windowMinWidth` × `windowMinHeight`), the rail's
+  width and the minimum it adds when expanded (`ProjectRailViewModel.windowMinWidth(at:)`), the Find in Files card
+  (`FindPopupGeometry.cardSize(in:scale:)`), and the Welcome and Settings window sizes follow the scale. The main
+  area's minimum height is computed from its parts: `Layout.mainAreaMinHeight(at:)` is the scaled tab band, path bar
+  and two banner heights plus 16 pt of unscaled gutters and hairlines (Medium 144, Extra Large 183). The split view
+  gets the scale from its representable (`WorkspaceSplitCoordinator.update(scale:)`) and re-applies the stored panel
+  height only when the scale changes. A scene's `.defaultSize` has no environment, so it stays the Medium size; the
+  Welcome window is `.contentSize`, so its scaled content frame sets the real size.
+- **AppKit-hosted views (round B).** `QuickOpenField` reads `context.environment.uiScale` in `updateNSView` and sets
+  its `NSTextField` font only when the scale changed. The split views and the panels' `NSHostingView`s carry the
+  SwiftUI environment, so their SwiftUI content follows like any other view.
 - **Not scaled:**
-  - hairlines and stroke widths;
-  - corner radii, shadows, focus-ring widths;
-  - window traffic-light insets and the split-divider hit width;
-  - widths and heights the user resizes and that are stored in settings (sidebar width, bottom panel height);
-  - the terminal grid, the editor text and gutter, and Find in Files' preview code text (it is editor text);
-  - UI that the system draws: the menu bar, context menus, alerts, tooltips, `NSOpenPanel`.
+  - hairlines and stroke widths (also the accent bars and insertion lines, the badge rings);
+  - corner radii, shadows, focus-ring widths, fades' minimum-scale factors and other ratios;
+  - window traffic-light insets, the title-bar row, the split-divider hit width and the shell's panel gutters;
+  - the popups' distances from the window edges (`popupTopFromWindowTop`, `findPopupWindowMargin`,
+    `findPopupVerticalWindowMargin`): they keep the card inside the window, not its content;
+  - widths and heights the user resizes and that are stored in settings (sidebar width, bottom panel height), with
+    their minimums and maximums;
+  - the terminal grid, the editor text and gutter, Find in Files' preview code text and its gutter spacing and line
+    padding (they are editor text), and the Settings terminal preview's text, padding and line spacing (it is the
+    terminal font);
+  - UI that the system draws: the menu bar, context menus, alerts, tooltips, `NSOpenPanel`, and the standard AppKit
+    controls SwiftUI hosts (pop-up `Picker`s, `Stepper`s, rounded-border text fields).
 
-## Open questions (Supervisor)
+## Supervisor answers (2026-11-06)
 - **Q1:** the default is Medium, pixel-identical to the renders before this step. Large becomes the default only if
   the user later asks for it.
-- **Q2:** the Sidebar text size is kept and composes with the UI text size. The alternative is to fold it into the
-  new setting and remove its row.
+- **Q2:** the Sidebar text size is kept and composes with the UI text size, with no migration. In Settings >
+  Appearance > Text, "Text size" comes first and the sidebar row second; the sidebar row is labelled
+  "Sidebar text size (relative)" / "Cỡ chữ thanh bên (tương đối)" (round B). The alternative, folding it into the new
+  setting and removing its row, was not chosen.
 
 ## Alternatives rejected
 - **`scaleEffect` on the window content.** It would also scale the terminal and the editor, and it blurs text.

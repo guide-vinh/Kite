@@ -19,7 +19,9 @@ struct KiteApp: App {
         }
         .windowChromeToolbarStyle()
         .windowResizability(.contentSize)
-        .defaultSize(width: Layout.welcomeWindowWidth, height: Layout.welcomeWindowHeight)
+        // A scene has no environment: its default size is the Medium one. The window is `.contentSize`, so the
+        // content's frame (scaled, `RootView`) sets the real size.
+        .defaultSize(width: Layout.welcomeWindowWidth.base, height: Layout.welcomeWindowHeight.base)
         .commands {
             let keymap = environment.keymapSettings.keymap // Observed: a new preset rebuilds the commands.
             ProjectCommands(keymap: keymap, viewModel: environment.projectPicker)

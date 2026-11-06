@@ -17,7 +17,7 @@ struct SearchEverywhereTabBar: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, scale.length(Layout.spacingLarge))
-        .frame(height: Layout.searchEverywhereTabBarHeight)
+        .frame(height: scale.length(Layout.searchEverywhereTabBarHeight))
         .accessibilityElement(children: .contain)
     }
 
@@ -28,10 +28,10 @@ struct SearchEverywhereTabBar: View {
             select(tab)
         } label: {
             Text(verbatim: tab.title())
-                .font(isSelected ? Typography.popupScopeSelected : Typography.popupScope)
+                .uiFont(isSelected ? Typography.popupScopeSelected : Typography.popupScope)
                 .foregroundStyle(palette.asset(PopupScopeChipStyle.label(isSelected: isSelected)))
                 .padding(.horizontal, scale.length(Layout.spacingMedium))
-                .frame(height: Layout.searchEverywhereScopeHeight)
+                .frame(height: scale.length(Layout.searchEverywhereScopeHeight))
                 .background {
                     if let fill = PopupScopeChipStyle.fill(isSelected: isSelected) {
                         shape.fill(palette.asset(fill))

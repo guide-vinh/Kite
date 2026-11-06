@@ -7,23 +7,24 @@ struct ProjectRailHeaderView: View {
     private static let table = "ProjectRail"
 
     let openCount: Int
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(spacing: 0) {
             Text("projectRail.header.title", tableName: Self.table)
-                .font(Typography.railHeaderTitle)
-            Spacer(minLength: Layout.projectRailRowGlyphsGap)
+                .uiFont(Typography.railHeaderTitle)
+            Spacer(minLength: scale.length(Layout.projectRailRowGlyphsGap))
             Text(String(
                 localized: "projectRail.header.openCount", defaultValue: "\(openCount) open", table: Self.table
             ))
-            .font(Typography.railHeaderCount)
+            .uiFont(Typography.railHeaderCount)
         }
         .foregroundStyle(palette.secondaryLabel)
         .lineLimit(1)
-        .padding(.leading, Layout.projectRailHeaderLeadingInset)
-        .padding(.trailing, Layout.projectRailHeaderTrailingInset)
-        .frame(height: Layout.projectRailHeaderHeight)
+        .padding(.leading, scale.length(Layout.projectRailHeaderLeadingInset))
+        .padding(.trailing, scale.length(Layout.projectRailHeaderTrailingInset))
+        .frame(height: scale.length(Layout.projectRailHeaderHeight))
         .accessibilityElement(children: .combine)
     }
 }

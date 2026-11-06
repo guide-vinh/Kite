@@ -11,6 +11,7 @@ struct RecentProjectRowView: View {
     /// The trailing branch line (`RecentBranchesViewModel`), or `nil` for none.
     var branch: RecentBranch?
     let onOpen: () -> Void
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -29,11 +30,11 @@ struct RecentProjectRowView: View {
     }
 
     private var content: some View {
-        HStack(spacing: Layout.recentRowAvatarGap) {
+        HStack(spacing: scale.length(Layout.recentRowAvatarGap)) {
             avatar
-            VStack(alignment: .leading, spacing: Layout.recentRowLineGap) {
+            VStack(alignment: .leading, spacing: scale.length(Layout.recentRowLineGap)) {
                 Text(verbatim: item.name)
-                    .font(Typography.recentName)
+                    .uiFont(Typography.recentName)
                     .foregroundStyle(palette.label)
                     .lineLimit(1)
                     .opacity(item.isAvailable ? Layout.fullOpacity : Layout.missingProjectOpacity)
@@ -44,46 +45,46 @@ struct RecentProjectRowView: View {
                 branchLine(branch)
             }
         }
-        .padding(.horizontal, Layout.recentRowPadding)
-        .frame(maxWidth: .infinity, minHeight: Layout.recentRowHeight, alignment: .leading)
+        .padding(.horizontal, scale.length(Layout.recentRowPadding))
+        .frame(maxWidth: .infinity, minHeight: scale.length(Layout.recentRowHeight), alignment: .leading)
         .contentShape(Rectangle())
     }
 
     @ViewBuilder private var detail: some View {
         if item.isAvailable {
             Text(verbatim: item.displayPath)
-                .font(Typography.recentPath)
+                .uiFont(Typography.recentPath)
                 .foregroundStyle(palette.secondaryLabel)
                 .lineLimit(1)
                 .truncationMode(.middle)
         } else {
             Text("recents.missing")
-                .font(Typography.recentPath)
+                .uiFont(Typography.recentPath)
                 .foregroundStyle(palette.sunText)
                 .lineLimit(1)
         }
     }
 
     private func branchLine(_ branch: RecentBranch) -> some View {
-        HStack(spacing: Layout.recentBranchGap) {
+        HStack(spacing: scale.length(Layout.recentBranchGap)) {
             Image(systemName: SymbolName.branch)
                 .accessibilityHidden(true)
             Text(verbatim: branch.label)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
-        .font(Typography.recentBranch)
+        .uiFont(Typography.recentBranch)
         .foregroundStyle(palette.secondaryLabel)
-        .frame(maxWidth: Layout.recentBranchMaxWidth, alignment: .trailing)
+        .frame(maxWidth: scale.length(Layout.recentBranchMaxWidth), alignment: .trailing)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.leading, Layout.recentBranchGap)
+        .padding(.leading, scale.length(Layout.recentBranchGap))
     }
 
     private var avatar: some View {
         ProjectRailAvatarView(
             initials: item.initials,
             avatar: item.avatar,
-            size: Layout.recentAvatarSize,
+            size: scale.length(Layout.recentAvatarSize),
             cornerRadius: Layout.Radius.smallAvatar,
             initialsFont: Typography.recentInitials
         )
@@ -98,9 +99,9 @@ struct RecentProjectRowView: View {
     /// The warning badge on a missing folder's avatar (`SunText` glyph on a content-coloured disc).
     private var missingBadge: some View {
         Image(systemName: SymbolName.missingMarker)
-            .font(Typography.missingBadge)
+            .uiFont(Typography.missingBadge)
             .foregroundStyle(palette.sunText)
-            .frame(width: Layout.missingBadgeSize, height: Layout.missingBadgeSize)
+            .frame(width: scale.length(Layout.missingBadgeSize), height: scale.length(Layout.missingBadgeSize))
             .background(palette.contentBackground, in: Circle())
             .accessibilityHidden(true)
     }

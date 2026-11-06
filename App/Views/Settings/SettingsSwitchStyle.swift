@@ -11,22 +11,23 @@ struct SettingsSwitchStyle: ToggleStyle {
 
 private struct SettingsSwitchBody: View {
     let configuration: ToggleStyleConfiguration
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let isOn = configuration.isOn
-        let knob = Layout.switchHeight - 2 * Layout.switchKnobInset
+        let knob = scale.length(Layout.switchHeight) - 2 * scale.length(Layout.switchKnobInset)
         Capsule()
             .fill(palette.asset(SettingsControlStyle.switchTrack(isOn: isOn)))
-            .frame(width: Layout.switchWidth, height: Layout.switchHeight)
+            .frame(width: scale.length(Layout.switchWidth), height: scale.length(Layout.switchHeight))
             .overlay(alignment: isOn ? .trailing : .leading) {
                 Circle()
                     .fill(palette.onSelection)
                     .shadow(color: palette.chipShadow, radius: Elevation.chip.layerRadius, y: Elevation.chip.offsetY)
                     .frame(width: knob, height: knob)
-                    .padding(Layout.switchKnobInset)
+                    .padding(scale.length(Layout.switchKnobInset))
             }
             .opacity(isEnabled ? Layout.fullOpacity : Layout.iconButtonDisabledOpacity)
             .contentShape(Capsule())

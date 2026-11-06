@@ -18,30 +18,30 @@ struct SearchEverywhereRowView: View {
         HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
             PopupIconPlate(isSelected: isSelected) {
                 Image(systemName: symbol)
-                    .font(Typography.popupRowIcon)
+                    .uiFont(Typography.popupRowIcon)
                     .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                     .accessibilityHidden(true)
             }
             Text(HighlightedText.attributed(title, utf16Ranges: highlights, highlight: highlight))
-                .font(Typography.popupRowTitle)
+                .uiFont(Typography.popupRowTitle)
                 .foregroundStyle(isSelected ? palette.onSelection : palette.label)
                 .lineLimit(1)
                 .layoutPriority(1)
             Text(verbatim: detail)
-                .font(Typography.popupRowDetail)
+                .uiFont(Typography.popupRowDetail)
                 .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                 .lineLimit(1)
             Spacer(minLength: scale.length(Layout.spacingMedium))
             if let shortcut {
                 Text(verbatim: shortcut)
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
                     .lineLimit(1)
                     .fixedSize()
             }
         }
-        .padding(.horizontal, Layout.popupRowContentInset)
-        .frame(height: Layout.quickOpenRowHeight)
+        .padding(.horizontal, scale.length(Layout.popupRowContentInset))
+        .frame(height: scale.length(Layout.quickOpenRowHeight))
         .opacity(isEnabled ? Layout.fullOpacity : Layout.searchEverywhereDisabledOpacity)
         .background {
             PopupSelectionPlate(isSelected: isSelected)
@@ -55,7 +55,7 @@ struct SearchEverywhereRowView: View {
 
     private var highlight: AttributeContainer {
         var container = AttributeContainer()
-        container.font = Typography.popupRowTitle.bold()
+        container.font = scale.font(Typography.popupRowTitle).bold()
         container.foregroundColor = isSelected ? palette.onSelection : palette.accentText
         return container
     }

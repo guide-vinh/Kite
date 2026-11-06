@@ -9,7 +9,7 @@ import Testing
 /// hosting window (`RealKeyEvent`, never posted). The 2 pt accent ring is drawn only with the focus.
 @MainActor
 struct SettingsControlKeyboardTests {
-    private static let size = NSSize(width: Layout.settingsWindowWidth, height: 520)
+    private static let size = NSSize(width: Layout.settingsWindowWidth.base, height: 520)
 
     private func host(_ view: some View) -> NSWindow {
         let window = HostingWindowFactory.makeWindow(
@@ -116,7 +116,8 @@ struct SettingsControlKeyboardTests {
         let bounds = CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
         let outset = 2 * (Layout.settingsFocusRingGap + Layout.settingsFocusRingWidth)
         let expected = CGSize(
-            width: (Layout.switchWidth + outset) * after.scale, height: (Layout.switchHeight + outset) * after.scale
+            width: (Layout.switchWidth.base + outset) * after.scale,
+            height: (Layout.switchHeight.base + outset) * after.scale
         )
         #expect(abs(bounds.height - expected.height) <= Self.ringSizeTolerance, "ring \(bounds.height) px high")
         #expect(abs(bounds.width - expected.width) <= Self.ringSizeTolerance, "ring \(bounds.width) px wide")
@@ -148,8 +149,8 @@ struct SettingsControlKeyboardTests {
         .appTheme(appearance)
         .environment(TerminalEngineSettingsViewModel(store: store))
         let size = NSSize(
-            width: Layout.settingsWindowWidth,
-            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight)
+            width: Layout.settingsWindowWidth.base,
+            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight.base)
         )
         let window = SnapshotRenderer.window(with: view, appearance: .aqua, size: size)
         defer { window.close() }
@@ -199,7 +200,7 @@ private struct FocusHarness: View {
     var body: some View {
         VStack(spacing: Layout.spacingXLarge.base) {
             Color.clear
-                .frame(width: Layout.switchWidth, height: Layout.switchHeight)
+                .frame(width: Layout.switchWidth.base, height: Layout.switchHeight.base)
                 .focusable()
                 .focusEffectDisabled()
                 .focused($target, equals: .other)

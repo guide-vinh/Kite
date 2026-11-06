@@ -10,7 +10,7 @@ import Testing
 /// the tab strip and both banners must be in the window, Get Info clipped below them.
 @MainActor
 struct MinimumWindowSnapshotTests {
-    private static let size = NSSize(width: Layout.windowMinWidth, height: Layout.windowMinHeight)
+    private static let size = NSSize(width: Layout.windowMinWidth.base, height: Layout.windowMinHeight.base)
 
     private func render(_ name: String, textSize: SidebarTextSize) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())

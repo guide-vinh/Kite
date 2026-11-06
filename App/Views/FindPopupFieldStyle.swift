@@ -4,15 +4,17 @@ import SwiftUI
 /// Everywhere / Quick Open draw their field on the card: the card background inside a rounded hairline border in the
 /// separator colour, no system bezel. The system rounded-border style draws a control-background well, which in dark
 /// mode is a near-black block heavier than the card. Placeholder and text keep the system field colours (placeholder
-/// and label), which read on the card in both appearances.
+/// and label), which read on the card in both appearances. The text is the body font at the UI text size.
 struct FindPopupFieldStyle: ViewModifier {
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     func body(content: Content) -> some View {
         content
             .textFieldStyle(.plain)
-            .padding(.horizontal, Layout.findPopupFieldHorizontalPadding)
-            .frame(height: Layout.findPopupFieldHeight)
+            .uiFont(Typography.body)
+            .padding(.horizontal, scale.length(Layout.findPopupFieldHorizontalPadding))
+            .frame(height: scale.length(Layout.findPopupFieldHeight))
             .background(
                 palette.cardBackground, in: RoundedRectangle(cornerRadius: Layout.findPopupFieldCornerRadius)
             )
@@ -29,7 +31,7 @@ extension View {
     @ViewBuilder
     func findQueryFieldStyle(inPopup: Bool) -> some View {
         if inPopup {
-            textFieldStyle(.plain).font(Typography.popupField)
+            textFieldStyle(.plain).uiFont(Typography.popupField)
         } else {
             textFieldStyle(.roundedBorder)
         }

@@ -16,6 +16,7 @@ struct ProjectRailView: View {
     let errors: WorkspaceErrorReporter?
     /// The slot a dragged tile would drop into (the insertion line), `nil` when no rail tile hovers the rail.
     @State private var dropSlot: Int?
+    @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// `dropSlot` starts set only in snapshot tests, to draw the insertion line without a live drag.
@@ -60,7 +61,7 @@ struct ProjectRailView: View {
             }
         }
         .padding(.top, topPadding)
-        .padding(.bottom, Layout.projectRailBottomPadding)
+        .padding(.bottom, scale.length(Layout.projectRailBottomPadding))
         .overlay(alignment: .top) {
             insertionLine(frames: frames)
         }
@@ -83,16 +84,16 @@ struct ProjectRailView: View {
     /// The rows' frames in the stack (from the same constants the stack is laid out with).
     private func rowFrames(count: Int) -> [CGRect] {
         ProjectRailDropTarget.rowFrames(
-            count: count, top: topPadding, rowHeight: Layout.projectRailTileHeight, gap: rowGap
+            count: count, top: topPadding, rowHeight: scale.length(Layout.projectRailTileHeight), gap: rowGap
         )
     }
 
     /// Expanded, the header already spaces the first row from the title row.
     private var topPadding: CGFloat {
-        viewModel.isExpanded ? 0 : Layout.projectRailTopPadding
+        viewModel.isExpanded ? 0 : scale.length(Layout.projectRailTopPadding)
     }
 
     private var rowGap: CGFloat {
-        viewModel.isExpanded ? Layout.projectRailRowGap : Layout.projectRailTileGap
+        viewModel.isExpanded ? scale.length(Layout.projectRailRowGap) : scale.length(Layout.projectRailTileGap)
     }
 }

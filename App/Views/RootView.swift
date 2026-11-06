@@ -5,6 +5,7 @@ import SwiftUI
 /// itself (`ProjectWindowPresenter`). Project windows have their own root, `ProjectWindowView`.
 struct RootView: View {
     let viewModel: ProjectPickerViewModel
+    @Environment(\.uiScale) private var scale
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
 
@@ -12,8 +13,8 @@ struct RootView: View {
         WelcomeView(viewModel: viewModel)
             .ignoresSafeArea() // Under the transparent title bar (full-size content).
             .frame(
-                width: Layout.welcomeWindowWidth,
-                height: Layout.contentFrameHeight(windowHeight: Layout.welcomeWindowHeight)
+                width: scale.length(Layout.welcomeWindowWidth),
+                height: Layout.contentFrameHeight(windowHeight: scale.length(Layout.welcomeWindowHeight))
             )
             .windowChrome(.welcome, title: viewModel.windowTitle)
             .task {

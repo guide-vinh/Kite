@@ -4,11 +4,12 @@ import SwiftUI
 /// expanded rail as wide as a row's plate less `Layout.projectRailInsertionLinePadding` on each side.
 struct ProjectRailInsertionLine: View {
     let isExpanded: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     private var width: CGFloat {
         isExpanded
-            ? Layout.projectRailRowPlateWidth - 2 * Layout.projectRailInsertionLinePadding
+            ? scale.length(Layout.projectRailRowPlateWidth) - 2 * scale.length(Layout.projectRailInsertionLinePadding)
             : Layout.projectRailInsertionLineSize.width
     }
 

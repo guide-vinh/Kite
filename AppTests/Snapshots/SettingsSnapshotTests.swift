@@ -24,8 +24,8 @@ struct SettingsSnapshotTests {
 
     /// The hosting content size: the window minus its title bar (as `SettingsView` sizes it; the frame is 680 × 520).
     private static let contentSize = NSSize(
-        width: Layout.settingsWindowWidth,
-        height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight)
+        width: Layout.settingsWindowWidth.base,
+        height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight.base)
     )
 
     private func render(
@@ -92,5 +92,5 @@ struct SettingsSnapshotTests {
     }
 
     /// The host of the `-full` renders: the Settings width, tall enough for the longest pane.
-    private static let fullPaneSize = NSSize(width: Layout.settingsWindowWidth, height: 900)
+    private static let fullPaneSize = NSSize(width: Layout.settingsWindowWidth.base, height: 900)
 }

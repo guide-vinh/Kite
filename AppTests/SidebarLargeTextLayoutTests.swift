@@ -47,7 +47,7 @@ struct SidebarLargeTextLayoutTests {
         }
         .listStyle(.sidebar)
         .environment(\.sidebarRowSize, .small)
-        let size = NSSize(width: Layout.sidebarMinWidth, height: Layout.windowMinHeight)
+        let size = NSSize(width: Layout.sidebarMinWidth, height: Layout.windowMinHeight.base)
         let window = HostingWindowFactory.makeWindow(with: list, size: size)
         defer { window.close() }
         _ = await Poll.until {

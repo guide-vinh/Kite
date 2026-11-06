@@ -9,6 +9,7 @@ struct RecentProjectsListView: View {
     var branch: (RecentProjectItem) -> RecentBranch? = { _ in nil }
     let onOpen: (RecentProjectItem) -> Void
     let onRemove: (RecentProjectItem) -> Void
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     @State private var hoveredID: RecentProjectItem.ID?
@@ -16,15 +17,15 @@ struct RecentProjectsListView: View {
     var body: some View {
         if items.isEmpty {
             Text("welcome.recents.empty")
-                .font(Typography.recentPath)
+                .uiFont(Typography.recentPath)
                 .foregroundStyle(palette.secondaryLabel)
-                .padding(.horizontal, Layout.welcomeRecentsHeaderInset)
+                .padding(.horizontal, scale.length(Layout.welcomeRecentsHeaderInset))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
             ScrollView(.vertical) {
                 rows
-                    .padding(.horizontal, Layout.welcomeRecentsRowInset)
-                    .padding(.bottom, Layout.welcomeRecentsRowInset)
+                    .padding(.horizontal, scale.length(Layout.welcomeRecentsRowInset))
+                    .padding(.bottom, scale.length(Layout.welcomeRecentsRowInset))
             }
             .scrollIndicators(.automatic)
         }

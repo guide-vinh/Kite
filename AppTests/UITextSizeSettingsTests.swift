@@ -12,7 +12,7 @@ import Testing
 @MainActor
 struct UITextSizeSettingsTests {
     private static let logger = Logger(subsystem: "kite.tests", category: "UITextSizeSettingsTests")
-    private static let windowSize = NSSize(width: Layout.settingsWindowWidth, height: 520)
+    private static let windowSize = NSSize(width: Layout.settingsWindowWidth.base, height: 520)
     /// Time for SwiftUI to apply one key's change before the next key.
     private static let keyGap: Duration = .milliseconds(200)
 

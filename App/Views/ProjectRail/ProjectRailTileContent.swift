@@ -12,6 +12,7 @@ struct ProjectRailTileContent: View {
     let isHovered: Bool
     let isPressed: Bool
     let isFocused: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     private var plate: ProjectRailPlate {
@@ -23,10 +24,10 @@ struct ProjectRailTileContent: View {
             ProjectRailPlateView(
                 plate: plate,
                 shape: ProjectRailPlateShape(
-                    bumps: cutouts.map { $0.offsetBy(dx: Self.avatarInset, dy: Self.avatarInset) }
+                    bumps: cutouts.map { $0.offsetBy(dx: avatarInset, dy: avatarInset) }
                 )
             )
-            .frame(width: Layout.projectRailPlateSize, height: Layout.projectRailPlateSize)
+            .frame(width: scale.length(Layout.projectRailPlateSize), height: scale.length(Layout.projectRailPlateSize))
             .overlay {
                 if isFocused {
                     plateShape.strokeBorder(palette.accent, lineWidth: Layout.projectRailFocusRingWidth)
@@ -35,14 +36,14 @@ struct ProjectRailTileContent: View {
             ProjectRailAvatarView(
                 initials: item.initials,
                 avatar: item.avatar,
-                size: Layout.projectRailAvatarSize,
+                size: scale.length(Layout.projectRailAvatarSize),
                 cutouts: cutouts
             )
             .overlay {
                 ProjectRailBadgesView(item: item)
             }
         }
-        .frame(width: Layout.projectRailWidth, height: Layout.projectRailTileHeight)
+        .frame(width: scale.length(Layout.projectRailWidth), height: scale.length(Layout.projectRailTileHeight))
         .overlay(alignment: .leading) {
             if isCurrent {
                 ProjectRailActiveBar()
@@ -52,11 +53,16 @@ struct ProjectRailTileContent: View {
     }
 
     /// The avatar's inset in the plate (4 pt: 40 pt plate, 32 pt avatar).
-    private static let avatarInset = (Layout.projectRailPlateSize - Layout.projectRailAvatarSize) / 2
+    private var avatarInset: CGFloat {
+        (scale.length(Layout.projectRailPlateSize) - scale.length(Layout.projectRailAvatarSize)) / 2
+    }
 
     /// The badges' rings, in the avatar's coordinates: holes in the avatar, bumps on the plate.
     private var cutouts: [CGRect] {
-        ProjectRailBadge.badges(for: item).map { $0.cutout(inAvatarOf: Layout.projectRailAvatarSize) }
+        ProjectRailBadge.badges(for: item).map { $0.cutout(
+            inAvatarOf: scale.length(Layout.projectRailAvatarSize),
+            scale: scale
+        ) }
     }
 
     private var plateShape: RoundedRectangle {

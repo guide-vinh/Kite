@@ -12,20 +12,25 @@ struct ProjectRailRowContent: View {
     let isHovered: Bool
     let isPressed: Bool
     let isFocused: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(spacing: 0) {
-            ProjectRailAvatarView(initials: item.initials, avatar: item.avatar, size: Layout.projectRailAvatarSize)
-                .padding(.leading, Layout.projectRailRowAvatarInset)
+            ProjectRailAvatarView(
+                initials: item.initials,
+                avatar: item.avatar,
+                size: scale.length(Layout.projectRailAvatarSize)
+            )
+            .padding(.leading, scale.length(Layout.projectRailRowAvatarInset))
             texts
-                .padding(.leading, Layout.projectRailRowAvatarGap)
+                .padding(.leading, scale.length(Layout.projectRailRowAvatarGap))
                 .frame(maxWidth: .infinity, alignment: .leading)
             ProjectRailRowGlyphs(item: item)
-                .padding(.leading, Layout.projectRailRowGlyphsGap)
-                .padding(.trailing, Layout.projectRailRowTrailingPadding)
+                .padding(.leading, scale.length(Layout.projectRailRowGlyphsGap))
+                .padding(.trailing, scale.length(Layout.projectRailRowTrailingPadding))
         }
-        .frame(width: Layout.projectRailRowPlateWidth, height: Layout.projectRailTileHeight)
+        .frame(width: scale.length(Layout.projectRailRowPlateWidth), height: scale.length(Layout.projectRailTileHeight))
         .background {
             ProjectRailPlateView(plate: plate, shape: plateShape)
         }
@@ -34,7 +39,7 @@ struct ProjectRailRowContent: View {
                 plateShape.strokeBorder(palette.accent, lineWidth: Layout.projectRailFocusRingWidth)
             }
         }
-        .frame(width: Layout.projectRailExpandedWidth, height: Layout.projectRailTileHeight)
+        .frame(width: scale.length(Layout.projectRailExpandedWidth), height: scale.length(Layout.projectRailTileHeight))
         .overlay(alignment: .leading) {
             if isCurrent {
                 ProjectRailActiveBar()
@@ -46,10 +51,10 @@ struct ProjectRailRowContent: View {
     private var texts: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: item.name)
-                .font(isCurrent ? Typography.railRowNameCurrent : Typography.railRowName)
+                .uiFont(isCurrent ? Typography.railRowNameCurrent : Typography.railRowName)
                 .foregroundStyle(palette.label)
             Text(verbatim: ProjectRailRowDetail.text(for: item))
-                .font(Typography.railRowDetail)
+                .uiFont(Typography.railRowDetail)
                 .foregroundStyle(plate.usesLabelForSecondaryText ? palette.label : palette.secondaryLabel)
         }
         .lineLimit(1)

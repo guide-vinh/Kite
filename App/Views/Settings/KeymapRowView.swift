@@ -25,11 +25,11 @@ struct KeymapRowView: View {
             }
             Text(verbatim: row.shortcutText)
                 .foregroundStyle(row.isUnbound ? palette.secondaryLabel : palette.label)
-                .frame(minWidth: Layout.keymapShortcutColumnWidth, alignment: .trailing)
+                .frame(minWidth: scale.length(Layout.keymapShortcutColumnWidth), alignment: .trailing)
         }
-        .font(Typography.settingsRowTitle)
-        .padding(.horizontal, Layout.settingsRowHorizontalPadding)
-        .frame(minHeight: Layout.keymapRowHeight)
+        .uiFont(Typography.settingsRowTitle)
+        .padding(.horizontal, scale.length(Layout.settingsRowHorizontalPadding))
+        .frame(minHeight: scale.length(Layout.keymapRowHeight))
         .accessibilityElement(children: .combine)
     }
 }

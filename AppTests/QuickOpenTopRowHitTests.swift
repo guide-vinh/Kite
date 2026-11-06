@@ -54,7 +54,7 @@ struct QuickOpenTopRowHitTests {
         let geometry = try #require(TitlebarGeometry(window: window))
         let field = try #require(Self.field(in: window))
         let fieldFrame = field.convert(field.bounds, to: nil)
-        let cardTop = fieldFrame.midY + Layout.quickOpenFieldHeight / 2
+        let cardTop = fieldFrame.midY + Layout.quickOpenFieldHeight.base / 2
         let rowBottom = window.frame.height - geometry.rowHeight
         #expect(abs(rowBottom - cardTop - Layout.quickOpenTopInset) <= Layout.hairlineWidth)
         let topPoint = NSPoint(x: fieldFrame.midX, y: cardTop - Layout.hairlineWidth)

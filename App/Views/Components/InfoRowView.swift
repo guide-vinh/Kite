@@ -5,15 +5,16 @@ import SwiftUI
 struct InfoRowView: View {
     let key: Text
     let value: Text
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             key
-                .font(Typography.infoKey)
+                .uiFont(Typography.infoKey)
                 .foregroundStyle(palette.secondaryLabel)
                 .lineLimit(1)
-                .frame(width: Layout.cardKeyColumnWidth, alignment: .leading)
+                .frame(width: scale.length(Layout.cardKeyColumnWidth), alignment: .leading)
             value
                 .uiFont(Typography.body)
                 .foregroundStyle(palette.label)
@@ -22,7 +23,7 @@ struct InfoRowView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, Layout.cardRowHorizontalPadding)
-        .frame(minHeight: Layout.cardRowHeight)
+        .padding(.horizontal, scale.length(Layout.cardRowHorizontalPadding))
+        .frame(minHeight: scale.length(Layout.cardRowHeight))
     }
 }

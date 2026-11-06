@@ -13,12 +13,12 @@ struct PopupFooterView: View {
             Rectangle()
                 .fill(palette.separator)
                 .frame(height: Layout.hairlineWidth)
-            HStack(spacing: Layout.popupFooterHintGap) {
+            HStack(spacing: scale.length(Layout.popupFooterHintGap)) {
                 ForEach(hints) { hint in
-                    HStack(spacing: Layout.emptyStateHintGap) {
+                    HStack(spacing: scale.length(Layout.emptyStateHintGap)) {
                         KeyCapView(text: hint.keyCapText())
                         hint.title
-                            .font(Typography.keyCapHint)
+                            .uiFont(Typography.keyCapHint)
                             .foregroundStyle(palette.secondaryLabel)
                             .lineLimit(1)
                             .fixedSize()
@@ -27,7 +27,7 @@ struct PopupFooterView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, scale.length(Layout.spacingXLarge))
-            .frame(height: Layout.popupFooterHeight)
+            .frame(height: scale.length(Layout.popupFooterHeight))
         }
         .background(palette.cardBackground)
         .accessibilityHidden(true)

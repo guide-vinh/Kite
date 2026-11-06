@@ -10,9 +10,9 @@ extension Layout {
     /// Diameter of the unsaved-changes dot in an editor tab.
     static let editorDirtyDotSize: ScalableLength = 7
     /// Width of the Get Info popover opened from the Info button at the editor strip's trailing end.
-    static let editorInfoPopoverWidth: CGFloat = 420
+    static let editorInfoPopoverWidth: ScalableLength = 420
     /// Padding around the Get Info block inside that popover.
-    static let editorInfoPopoverPadding: CGFloat = 16
+    static let editorInfoPopoverPadding: ScalableLength = 16
 
     // MARK: Editor tab strip (styled like the terminal strip)
 

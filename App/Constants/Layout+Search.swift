@@ -6,45 +6,45 @@ extension Layout {
     // MARK: Popup card (Quick Open, Recent Files, Go to Line, Search Everywhere)
 
     /// Width of the card (spec: 640).
-    static let quickOpenWidth: CGFloat = 640
+    static let quickOpenWidth: ScalableLength = 640
     /// The card's top edge below the window's top edge (spec: 120).
     static let popupTopFromWindowTop: CGFloat = 120
     /// Gap between the title-bar row and the card: the overlay starts under the row, so the card's top sits
     /// `popupTopFromWindowTop` below the window's top edge.
     static let quickOpenTopInset: CGFloat = popupTopFromWindowTop - titlebarRowHeight
     /// Height of the card's query field row (spec: 50).
-    static let quickOpenFieldHeight: CGFloat = 50
+    static let quickOpenFieldHeight: ScalableLength = 50
     /// Point size of the query field's text and of its magnifying glass (spec: 17).
     static let quickOpenFieldFontSize: CGFloat = 17
     /// Height of one result row (name and folder on one line; spec: 36).
-    static let quickOpenRowHeight: CGFloat = 36
+    static let quickOpenRowHeight: ScalableLength = 36
     /// Rows visible before the result list scrolls.
     static let quickOpenVisibleRows: CGFloat = 10
     /// Height of the "Indexing…" / "No matches" line under the field.
-    static let quickOpenMessageHeight: CGFloat = 40
+    static let quickOpenMessageHeight: ScalableLength = 40
     /// Side inset of a result row's rounded plate inside the card.
-    static let popupRowInset: CGFloat = 8
+    static let popupRowInset: ScalableLength = 8
     /// Side padding of a result row's content (the plate's inset plus the same again inside it).
-    static let popupRowContentInset: CGFloat = 16
+    static let popupRowContentInset: ScalableLength = 16
     /// The icon plate of a result row (spec: 24, radius `Layout.Radius.row`).
-    static let popupIconPlateSize: CGFloat = 24
+    static let popupIconPlateSize: ScalableLength = 24
     /// Opacity of the white icon plate on the selected row (spec §9: white @ 0.20).
     static let popupSelectedPlateOpacity: Double = 0.20
     /// Height of the key cap footer (spec: 34).
-    static let popupFooterHeight: CGFloat = 34
+    static let popupFooterHeight: ScalableLength = 34
     /// Space between two hints of the footer.
-    static let popupFooterHintGap: CGFloat = 16
+    static let popupFooterHintGap: ScalableLength = 16
     /// The card's scale when it starts to appear (spec §8: 0.98 → 1; no scale with Reduce Motion).
     static let popupAppearScale: CGFloat = 0.98
 
     // MARK: Search Everywhere (the Quick Open card with tabs)
 
     /// Height of the tab bar (All / Files / Actions / Settings) under the field.
-    static let searchEverywhereTabBarHeight: CGFloat = 30
+    static let searchEverywhereTabBarHeight: ScalableLength = 30
     /// Height of one scope chip in that bar (round 3: 22, radius `Layout.Radius.chip`).
-    static let searchEverywhereScopeHeight: CGFloat = 22
+    static let searchEverywhereScopeHeight: ScalableLength = 22
     /// Height of a kind's header row in the All tab.
-    static let searchEverywhereSectionHeaderHeight: CGFloat = 24
+    static let searchEverywhereSectionHeaderHeight: ScalableLength = 24
     /// Opacity of a disabled action's row (dimmed; it cannot run).
     static let searchEverywhereDisabledOpacity: Double = 0.45
 
@@ -57,7 +57,7 @@ extension Layout {
     /// Width of the line-number column of a result row.
     static let findLineNumberWidth: ScalableLength = 34
     /// Width and height of an option toggle (case / whole word / regex).
-    static let findOptionToggleSize: CGFloat = 22
+    static let findOptionToggleSize: ScalableLength = 22
     /// Indent of a result line under its file header.
     static let findResultIndent: ScalableLength = 20
 }

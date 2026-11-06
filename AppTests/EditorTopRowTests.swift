@@ -23,7 +23,7 @@ struct EditorTopRowTests {
         let firstLine = try #require(EditorTopProbe.firstLineTop(in: harness.window))
         #expect(firstLine > top)
         // Only the text container inset above it.
-        #expect(firstLine < top + Layout.barMinHeight)
+        #expect(firstLine < top + Layout.barMinHeight.base)
         await harness.close()
     }
 

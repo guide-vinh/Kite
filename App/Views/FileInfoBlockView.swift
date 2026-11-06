@@ -13,7 +13,7 @@ struct FileInfoBlockView: View {
 
     var body: some View {
         FileInfoGridView(icon: icon, icons: icons, name: name, path: path, details: details)
-            .frame(maxWidth: Layout.fileInfoMaxWidth)
+            .frame(maxWidth: scale.length(Layout.fileInfoMaxWidth))
             .padding(scale.length(Layout.spacingXLarge))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(palette.contentBackground)

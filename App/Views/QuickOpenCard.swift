@@ -17,6 +17,7 @@ struct QuickOpenCard<Content: View>: View {
     var footer: [PopupFooterHint] = []
     let dismiss: () -> Void
     @ViewBuilder let content: Content
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasAppeared = false
@@ -53,7 +54,7 @@ struct QuickOpenCard<Content: View>: View {
                 PopupFooterView(hints: footer)
             }
         }
-        .frame(width: size?.width ?? Layout.quickOpenWidth, height: size?.height)
+        .frame(width: size?.width ?? scale.length(Layout.quickOpenWidth), height: size?.height)
         .clipShape(shape)
         .background {
             // The shadows belong to the card's shape only: on the whole card SwiftUI casts them from each AppKit-backed

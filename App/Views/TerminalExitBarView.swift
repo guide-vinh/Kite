@@ -25,9 +25,9 @@ struct TerminalExitBarView: View {
             .buttonStyle(.bordered)
             .controlSize(.small)
         }
-        .font(Typography.callout)
+        .uiFont(Typography.callout)
         .padding(.horizontal, scale.length(Layout.spacingLarge))
-        .frame(minHeight: Layout.barMinHeight)
+        .frame(minHeight: scale.length(Layout.barMinHeight))
         .background(Palette.barMaterial)
     }
 }

@@ -82,14 +82,14 @@ struct FloatingGlassRowsSnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func rows() async throws {
         try await render("fgC-rows", size: NSSize(width: 580, height: 330)) {
-            HStack(alignment: .top, spacing: Layout.spacingXXLarge) {
-                VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
+            HStack(alignment: .top, spacing: Layout.spacingXXLarge.base) {
+                VStack(alignment: .leading, spacing: Layout.spacingXXSmall.base) {
                     ForEach(Array(Self.treeRows.enumerated()), id: \.offset) { index, entry in
                         let style = Self.styles[index % Self.styles.count]
                         row(style.0, hovered: style.1) { FileTreeRowView(row: entry) {} }
                     }
                 }
-                VStack(alignment: .leading, spacing: Layout.spacingXXSmall) {
+                VStack(alignment: .leading, spacing: Layout.spacingXXSmall.base) {
                     ForEach(Array(Self.changeRows.enumerated()), id: \.offset) { index, entry in
                         let style = Self.styles[index % Self.styles.count]
                         row(style.0, hovered: style.1) { GitChangeRowView(row: entry) }
@@ -111,8 +111,8 @@ struct FloatingGlassRowsSnapshotTests {
             (false, false, false), (false, true, false), (false, false, true), (true, false, false),
         ]
         try await render("fgC-rail", size: NSSize(width: 560, height: 300)) {
-            HStack(alignment: .top, spacing: Layout.spacingXXLarge) {
-                VStack(spacing: Layout.projectRailTileGap) {
+            HStack(alignment: .top, spacing: Layout.spacingXXLarge.base) {
+                VStack(spacing: Layout.projectRailTileGap.base) {
                     ForEach(Array(states.enumerated()), id: \.offset) { _, state in
                         ProjectRailTileContent(
                             item: item, isCurrent: state.0, isHovered: state.1, isPressed: state.2, isFocused: false
@@ -125,7 +125,7 @@ struct FloatingGlassRowsSnapshotTests {
                         Image(systemName: SymbolName.railToggle)
                     }
                 }
-                VStack(spacing: Layout.projectRailRowGap) {
+                VStack(spacing: Layout.projectRailRowGap.base) {
                     ForEach(Array(states.enumerated()), id: \.offset) { _, state in
                         ProjectRailRowContent(
                             item: item, isCurrent: state.0, isHovered: state.1, isPressed: state.2, isFocused: false
@@ -164,7 +164,7 @@ private struct ChipStatesRow: View {
         HStack(spacing: Layout.spacingMedium.base) {
             ForEach(Array(states.enumerated()), id: \.offset) { _, state in
                 Text(verbatim: "\(state)")
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .foregroundStyle(state == .rest || state == .hover ? palette.secondaryLabel : palette.label)
                     .frame(width: 100, height: Layout.editorTabChipHeight.base)
                     .background(ChipPlate(state: state, isSelected: false, surface: surface))

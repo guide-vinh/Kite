@@ -6,7 +6,7 @@ import Testing
 /// of the window's height with a minimum, never past the window's top and bottom margins; never negative.
 struct FindPopupGeometryTests {
     @Test func theWidthTokensAre840And80() {
-        #expect(Layout.findPopupWidth == 840)
+        #expect(Layout.findPopupWidth.base == 840)
         #expect(Layout.findPopupWindowMargin == 80)
     }
 
@@ -18,8 +18,8 @@ struct FindPopupGeometryTests {
     }
 
     @Test func aNarrowWindowKeeps80OnEachSide() {
-        let minimum = FindPopupGeometry.cardSize(in: CGSize(width: Layout.windowMinWidth, height: 900))
-        #expect(minimum.width == Layout.windowMinWidth - 160)
+        let minimum = FindPopupGeometry.cardSize(in: CGSize(width: Layout.windowMinWidth.base, height: 900))
+        #expect(minimum.width == Layout.windowMinWidth.base - 160)
         #expect(FindPopupGeometry.cardSize(in: CGSize(width: 900, height: 900)).width == 740)
     }
 
@@ -33,9 +33,9 @@ struct FindPopupGeometryTests {
     }
 
     @Test func aLowWindowGetsTheMinimumHeightInsideItsMargins() {
-        let height = FindPopupGeometry.cardSize(in: CGSize(width: 1400, height: Layout.windowMinHeight)).height
-        #expect(height == Layout.findPopupMinHeight)
-        #expect(height <= Layout.windowMinHeight - 2 * Layout.findPopupVerticalWindowMargin)
+        let height = FindPopupGeometry.cardSize(in: CGSize(width: 1400, height: Layout.windowMinHeight.base)).height
+        #expect(height == Layout.findPopupMinHeight.base)
+        #expect(height <= Layout.windowMinHeight.base - 2 * Layout.findPopupVerticalWindowMargin)
         let tiny = FindPopupGeometry.cardSize(in: CGSize(width: 1400, height: 300)).height
         #expect(tiny == 300 - 2 * Layout.findPopupVerticalWindowMargin)
     }

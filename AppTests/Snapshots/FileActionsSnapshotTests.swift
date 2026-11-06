@@ -10,7 +10,7 @@ import Testing
 /// dialog's exact texts (SwiftUI's `confirmationDialog` on macOS is presented as such an alert sheet).
 @MainActor
 struct FileActionsSnapshotTests {
-    private static let sheetSize = NSSize(width: Layout.nameSheetWidth, height: 190)
+    private static let sheetSize = NSSize(width: Layout.nameSheetWidth.base, height: 190)
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func nameSheet() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())

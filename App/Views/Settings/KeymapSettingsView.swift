@@ -5,6 +5,7 @@ import SwiftUI
 /// preset. Choosing a preset takes effect at once in every window. Names follow the environment's `\.locale`.
 struct KeymapSettingsView: View {
     @Bindable var viewModel: KeymapSettingsViewModel
+    @Environment(\.uiScale) private var scale
     @Environment(\.locale) private var locale
 
     /// The string tables of the environment's language (action names, glyphs, preset names).
@@ -50,7 +51,7 @@ struct KeymapSettingsView: View {
         .textFieldStyle(.roundedBorder)
         .settingsControl(.keymapShortcuts)
         .labelsHidden() // The group's "Shortcuts" title names it; the hidden label stays for VoiceOver.
-        .padding(.horizontal, Layout.settingsRowHorizontalPadding)
-        .frame(minHeight: Layout.settingsRowHeight)
+        .padding(.horizontal, scale.length(Layout.settingsRowHorizontalPadding))
+        .frame(minHeight: scale.length(Layout.settingsRowHeight))
     }
 }

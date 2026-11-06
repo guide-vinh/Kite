@@ -66,12 +66,12 @@ struct ToolWindowsRailLayoutTests {
         )
         await harness.workspace.select(MinimumWindowHarness.swiftFile).value
         let bounds = harness.contentBounds
-        #expect(isClose(bounds.width, harness.rail.rail.windowMinWidth), "window \(bounds)")
+        #expect(isClose(bounds.width, harness.rail.rail.windowMinWidth(at: .medium)), "window \(bounds)")
         let filled = await Poll.until {
             guard let frame = editorFrame(in: harness.window) else { return false }
             // The rail stays visible with the sidebar hidden (its own shell column, user decision "collapsed, always
             // visible"); the main panel starts after it, inside the shell gutters.
-            let leading = bounds.minX + harness.rail.rail.columnWidth + Layout.panelGutter
+            let leading = bounds.minX + harness.rail.rail.columnWidth(at: .medium) + Layout.panelGutter
             return isClose(frame.minX, leading) && isClose(frame.maxX, bounds.maxX - Layout.panelGutter)
                 && isClose(frame.minY, Layout.panelGutter)
         }
@@ -126,10 +126,10 @@ struct ToolWindowsRailLayoutTests {
     @Test func findPopupFitsTheExpandedRailMinimumWindow() {
         let rail = ProjectRailFixture()
         rail.rail.setExpanded(true)
-        let window = CGSize(width: rail.rail.windowMinWidth, height: Layout.windowMinHeight)
+        let window = CGSize(width: rail.rail.windowMinWidth(at: .medium), height: Layout.windowMinHeight.base)
         let card = FindPopupGeometry.cardSize(in: window)
-        #expect(card.width == min(Layout.findPopupWidth, window.width - 2 * Layout.findPopupWindowMargin))
-        #expect(card.width > 0 && card.height >= Layout.findPopupMinHeight)
+        #expect(card.width == min(Layout.findPopupWidth.base, window.width - 2 * Layout.findPopupWindowMargin))
+        #expect(card.width > 0 && card.height >= Layout.findPopupMinHeight.base)
         #expect(card.height <= window.height - 2 * Layout.findPopupVerticalWindowMargin)
         rail.stop()
     }

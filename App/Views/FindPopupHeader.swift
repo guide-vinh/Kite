@@ -13,17 +13,17 @@ struct FindPopupHeader: View {
         VStack(spacing: 0) {
             HStack(spacing: scale.length(Layout.spacingMedium)) {
                 Image(systemName: SymbolName.findFilterLine)
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
                     .accessibilityHidden(true)
                 FindFiltersView(viewModel: viewModel, fieldsInRow: true)
                 Spacer(minLength: scale.length(Layout.spacingMedium))
                 status
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
                     .lineLimit(1)
             }
             .padding(.horizontal, scale.length(Layout.spacingXLarge))
-            .frame(minHeight: Layout.findPopupTitleRowHeight)
+            .frame(minHeight: scale.length(Layout.findPopupTitleRowHeight))
             Rectangle()
                 .fill(palette.separator)
                 .frame(height: Layout.hairlineWidth)

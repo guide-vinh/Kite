@@ -10,7 +10,7 @@ import Testing
 /// rendered pixels.
 @MainActor
 struct SettingsTabBarTests {
-    private static let size = NSSize(width: 400, height: Layout.settingsTabBarHeight)
+    private static let size = NSSize(width: 400, height: Layout.settingsTabBarHeight.base)
 
     @Test func selectedTabIsARaisedChipWithALabel() {
         #expect(SettingsTabStyle(isSelected: true) == .selected)
@@ -30,10 +30,10 @@ struct SettingsTabBarTests {
     }
 
     @Test func tabChipsFollowTheSpec() {
-        #expect(Layout.settingsTabHeight == 44)
-        #expect(Layout.settingsTabBarHeight == 52)
-        #expect(Layout.settingsWindowWidth == 680)
-        #expect(Layout.settingsWindowHeight == 560)
+        #expect(Layout.settingsTabHeight.base == 44)
+        #expect(Layout.settingsTabBarHeight.base == 52)
+        #expect(Layout.settingsWindowWidth.base == 680)
+        #expect(Layout.settingsWindowHeight.base == 560)
     }
 
     @Test(arguments: ContrastScope.all)
@@ -75,16 +75,16 @@ struct SettingsTabBarTests {
         _ = await Poll.until { PixelProbe.color(in: window, at: .zero) != nil }
         let bitmap = try #require(Self.bitmap(of: window))
         let scale = CGFloat(bitmap.pixelsWide) / Self.size.width
-        let tabsWidth = 3 * Layout.settingsTabWidth + 2 * Layout.settingsTabSpacing
-        let minX = (Self.size.width - tabsWidth) / 2 + Layout.settingsTabWidth + Layout.settingsTabSpacing
-        let minY = (Layout.settingsTabBarHeight - Layout.settingsTabHeight) / 2
+        let tabsWidth = 3 * Layout.settingsTabWidth.base + 2 * Layout.settingsTabSpacing.base
+        let minX = (Self.size.width - tabsWidth) / 2 + Layout.settingsTabWidth.base + Layout.settingsTabSpacing.base
+        let minY = (Layout.settingsTabBarHeight.base - Layout.settingsTabHeight.base) / 2
         let plate = try #require(Self.pixel(bitmap, x: (minX + 4) * scale, y: (minY + 22) * scale))
         var best = 1.0
         // The label's half of the chip, inside its 1 pt edge (the edge is not the label's ink).
         let inset = 2 * Layout.chipEdgeWidth
-        let labelTop = minY + Layout.settingsTabHeight / 2
-        let bottom = minY + Layout.settingsTabHeight - inset
-        let right = minX + Layout.settingsTabWidth - inset
+        let labelTop = minY + Layout.settingsTabHeight.base / 2
+        let bottom = minY + Layout.settingsTabHeight.base - inset
+        let right = minX + Layout.settingsTabWidth.base - inset
         for pixelY in stride(from: Int(labelTop * scale), to: Int(bottom * scale), by: 1) {
             for pixelX in stride(from: Int((minX + inset) * scale), to: Int(right * scale), by: 1) {
                 if let colour = Self.pixel(bitmap, x: CGFloat(pixelX), y: CGFloat(pixelY)) {

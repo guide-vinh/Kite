@@ -4,17 +4,18 @@ import SwiftUI
 /// pressed = `SelectionFill` without the shadow; disabled at 0.4. 28 pt tall with radius `Layout.Radius.chip` unless
 /// given (the Welcome button: 36 pt, radius `Layout.Radius.group`).
 struct PrimaryButtonStyle: ButtonStyle {
-    var height: CGFloat = Layout.emptyStateButtonHeight
+    var height: ScalableLength = Layout.emptyStateButtonHeight
     var cornerRadius: CGFloat = Layout.Radius.chip
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Typography.primaryButton)
+            .uiFont(Typography.primaryButton)
             .foregroundStyle(palette.onSelection)
-            .padding(.horizontal, Layout.emptyStateButtonPadding)
-            .frame(height: height)
+            .padding(.horizontal, scale.length(Layout.emptyStateButtonPadding))
+            .frame(height: scale.length(height))
             .background {
                 shape
                     .fill(configuration.isPressed ? palette.selectionFill : palette.primaryButtonFill)

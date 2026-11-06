@@ -16,24 +16,25 @@ struct SettingsControlStyleTests {
         #expect(SettingsControlStyle.segmentedTrackEdge == .separator)
         #expect(SettingsControlStyle.segmentedItem(isSelected: true) == .label)
         #expect(SettingsControlStyle.segmentedItem(isSelected: false) == .secondaryLabel)
-        #expect(Layout.segmentedTrackHeight - 2 * Layout.segmentedTrackInset > 0)
+        #expect(Layout.segmentedTrackHeight.base - 2 * Layout.segmentedTrackInset.base > 0)
     }
 
     @Test func currentSwatchHasTheAccentRing() {
         #expect(SettingsControlStyle.swatchRing == .accentColor)
         #expect(SettingsControlStyle.swatchName(isSelected: true) == .label)
         #expect(SettingsControlStyle.swatchName(isSelected: false) == .secondaryLabel)
-        #expect(Layout.themeSwatchHeight == 52)
+        #expect(Layout.themeSwatchHeight.base == 52)
         #expect(Limits.themeGridColumns == ThemeID.allCases.count)
     }
 
     /// The six swatches and their gaps fit the Appearance box inside the 680 pt window.
     @Test func swatchRowFitsTheWindow() {
-        let card = Layout.themeSwatchWidth + 2 * Layout.themeSelectionRingGap
+        let card = Layout.themeSwatchWidth.base + 2 * Layout.themeSelectionRingGap
         let count = CGFloat(Limits.themeGridColumns)
-        let row = count * card + (count - 1) * Layout.themeCardSpacing
-        let box = Layout.settingsWindowWidth - 2 * Layout.panelGutter - 2 * Layout.settingsBodyHorizontalPadding
-        #expect(row + 2 * Layout.themeSwatchBoxPadding <= box)
+        let row = count * card + (count - 1) * Layout.themeCardSpacing.base
+        let box = Layout.settingsWindowWidth.base - 2 * Layout.panelGutter - 2 * Layout.settingsBodyHorizontalPadding
+            .base
+        #expect(row + 2 * Layout.themeSwatchBoxPadding.base <= box)
     }
 
     /// Text on the controls: the segmented items on their track (over the group box) and the rows on the box.

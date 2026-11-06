@@ -31,7 +31,7 @@ struct WelcomeRecentsCard: View {
     private var header: some View {
         HStack(spacing: 0) {
             Text("welcome.recents.title")
-                .font(Typography.welcomeRecentsHeader)
+                .uiFont(Typography.welcomeRecentsHeader)
                 .foregroundStyle(palette.secondaryLabel)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: scale.length(Layout.spacingMedium))
@@ -41,18 +41,21 @@ struct WelcomeRecentsCard: View {
                 }
             } label: {
                 Image(systemName: SymbolName.recentsMenu)
-                    .font(Typography.welcomeRecentsMenu)
+                    .uiFont(Typography.welcomeRecentsMenu)
             }
             .menuStyle(.button)
             .buttonStyle(IconButtonStyle(surface: .panel))
             .menuIndicator(.hidden)
-            .frame(width: Layout.welcomeRecentsMenuSize, height: Layout.welcomeRecentsMenuSize)
+            .frame(
+                width: scale.length(Layout.welcomeRecentsMenuSize),
+                height: scale.length(Layout.welcomeRecentsMenuSize)
+            )
             .disabled(!viewModel.hasRecentProjects)
             .accessibilityLabel(Text("welcome.recents.more"))
             .help(Text("welcome.recents.more"))
         }
-        .padding(.leading, Layout.welcomeRecentsHeaderInset)
-        .padding(.trailing, Layout.welcomeRecentsRowInset)
-        .frame(height: Layout.welcomeRecentsHeaderHeight)
+        .padding(.leading, scale.length(Layout.welcomeRecentsHeaderInset))
+        .padding(.trailing, scale.length(Layout.welcomeRecentsRowInset))
+        .frame(height: scale.length(Layout.welcomeRecentsHeaderHeight))
     }
 }

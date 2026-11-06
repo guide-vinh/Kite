@@ -11,8 +11,8 @@ enum EmptyStatePlacement: Sendable, Equatable {
         self == .centred ? .center : .top
     }
 
-    /// Space above the stack.
-    var topPadding: CGFloat {
+    /// Space above the stack (a length that follows the UI text size).
+    var topPadding: ScalableLength {
         self == .centred ? 0 : Layout.emptyStateSidebarTopPadding
     }
 }

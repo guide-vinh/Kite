@@ -106,4 +106,10 @@ struct SettingsLocalizationTests {
         }
         #expect(titles == ["System", "Light", "Dark"])
     }
+
+    /// Step 28 (Supervisor Q2): the sidebar row says it is relative to the UI text size.
+    @Test func sidebarTextSizeLabelSaysItIsRelative() throws {
+        #expect(try table(for: "en")["settings.appearance.sidebarSize"] == "Sidebar text size (relative)")
+        #expect(try table(for: "vi")["settings.appearance.sidebarSize"] == "Cỡ chữ thanh bên (tương đối)")
+    }
 }

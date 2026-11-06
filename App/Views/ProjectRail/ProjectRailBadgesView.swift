@@ -7,14 +7,15 @@ import SwiftUI
 /// same.
 struct ProjectRailBadgesView: View {
     let item: ProjectRailItem
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        let side = Layout.projectRailAvatarSize
+        let side = scale.length(Layout.projectRailAvatarSize)
         ZStack(alignment: .topLeading) {
             ForEach(ProjectRailBadge.badges(for: item), id: \.self) { badge in
                 disc(badge)
-                    .position(badge.centre(inAvatarOf: side))
+                    .position(badge.centre(inAvatarOf: side, scale: scale))
             }
         }
         .frame(width: side, height: side)
@@ -24,11 +25,11 @@ struct ProjectRailBadgesView: View {
     private func disc(_ badge: ProjectRailBadge) -> some View {
         Circle()
             .fill(fill(badge.kind))
-            .frame(width: badge.diameter, height: badge.diameter)
+            .frame(width: badge.diameter(at: scale), height: badge.diameter(at: scale))
             .overlay {
                 if badge.kind == .claude {
                     Image(systemName: SymbolName.claudeSparkle)
-                        .font(Typography.railClaudeGlyph)
+                        .uiFont(Typography.railClaudeGlyph)
                         .foregroundStyle(palette.onSelection) // White in every theme: the disc carries the contrast.
                 }
             }

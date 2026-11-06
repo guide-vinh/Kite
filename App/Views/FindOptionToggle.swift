@@ -9,6 +9,7 @@ struct FindOptionToggle: View {
     let title: String
     /// A longer tooltip (the title plus a note); `nil` uses the title.
     var help: String?
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -17,9 +18,12 @@ struct FindOptionToggle: View {
             isOn.toggle()
         } label: {
             Image(systemName: symbol)
-                .font(Typography.callout)
+                .uiFont(Typography.callout)
                 .foregroundStyle(palette.asset(state.glyph))
-                .frame(width: Layout.findOptionToggleSize, height: Layout.findOptionToggleSize)
+                .frame(
+                    width: scale.length(Layout.findOptionToggleSize),
+                    height: scale.length(Layout.findOptionToggleSize)
+                )
                 .background {
                     if let fill = state.fill(on: .panel) {
                         RoundedRectangle(cornerRadius: Layout.statusBadgeCornerRadius).fill(palette.asset(fill))

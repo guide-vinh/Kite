@@ -23,7 +23,7 @@ struct BannerView: View {
                 dismissButton(dismiss)
             }
         }
-        .font(style.font)
+        .uiFont(style.font)
         .padding(.horizontal, horizontalPadding)
         .padding(.vertical, scale.length(Layout.spacingMedium))
         .frame(minHeight: minHeight)
@@ -77,7 +77,7 @@ struct BannerView: View {
 
     /// Bars keep the 32 pt bar height; inset banners size to their text.
     private var minHeight: CGFloat? {
-        style.shape == .bar ? Layout.barMinHeight : nil
+        style.shape == .bar ? scale.length(Layout.barMinHeight) : nil
     }
 
     /// Inset banners line up with the sidebar's 12 pt content edge.

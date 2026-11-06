@@ -39,11 +39,11 @@ struct ExternalChangeBannerView: View {
                 Text("editor.banner.keepMine", tableName: "Editor")
             }
         }
-        .font(style.font)
+        .uiFont(style.font)
         .controlSize(.small)
         .padding(.horizontal, scale.length(Layout.spacingLarge))
         .padding(.vertical, scale.length(Layout.spacingXSmall))
-        .frame(minHeight: Layout.barMinHeight)
+        .frame(minHeight: scale.length(Layout.barMinHeight))
         .background(style.background)
         .accessibilityElement(children: .contain)
     }

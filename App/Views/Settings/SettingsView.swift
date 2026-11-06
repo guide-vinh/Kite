@@ -12,6 +12,7 @@ struct SettingsView: View {
     let terminal: TerminalSettingsViewModel
     let keymap: KeymapSettingsViewModel
     @Bindable var navigation: SettingsNavigationViewModel
+    @Environment(\.uiScale) private var scale
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,8 +30,8 @@ struct SettingsView: View {
             WindowChromeConfigurator(chrome: .welcome) { _ in }
         }
         .frame(
-            width: Layout.settingsWindowWidth,
-            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight)
+            width: scale.length(Layout.settingsWindowWidth),
+            height: Layout.contentFrameHeight(windowHeight: scale.length(Layout.settingsWindowHeight))
         )
         .environment(navigation)
     }

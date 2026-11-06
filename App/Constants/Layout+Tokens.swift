@@ -5,7 +5,7 @@ extension Layout {
     // MARK: Spacing scale
 
     /// Inner padding of the segmented control.
-    static let spacingXXSmall: CGFloat = 2
+    static let spacingXXSmall: ScalableLength = 2
     /// Gap between a tree row's chevron and icon; small stacks.
     static let spacingXSmall: ScalableLength = 4
     /// Gap between the parts of one row (icon, name, directory, badge).
@@ -17,7 +17,7 @@ extension Layout {
     /// Padding around pane content.
     static let spacingXLarge: ScalableLength = 16
     /// Side padding of empty states; gap between Welcome sections.
-    static let spacingXXLarge: CGFloat = 24
+    static let spacingXXLarge: ScalableLength = 24
 
     // MARK: Radii
 
@@ -41,7 +41,7 @@ extension Layout {
     // MARK: Bar heights
 
     /// Minimum height of a notice, exit or banner bar.
-    static let barMinHeight: CGFloat = 32
+    static let barMinHeight: ScalableLength = 32
     /// Thickness of hairline separators and banner borders.
     static let hairlineWidth: CGFloat = 1
 
@@ -77,7 +77,7 @@ extension Layout {
     // MARK: Areas
 
     /// Widest the main area's Get Info block (header and card) may become; it is centered in the pane.
-    static let fileInfoMaxWidth: CGFloat = 560
+    static let fileInfoMaxWidth: ScalableLength = 560
     /// Accessibility sort priority of a row part that is drawn first but read last (a change row's status badge).
     static let trailingAccessibilitySortPriority: Double = -1
 }

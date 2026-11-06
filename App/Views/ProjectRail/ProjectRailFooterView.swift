@@ -11,6 +11,7 @@ struct ProjectRailFooterView: View {
 
     let viewModel: ProjectRailViewModel
     let errors: WorkspaceErrorReporter?
+    @Environment(\.uiScale) private var scale
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -26,21 +27,23 @@ struct ProjectRailFooterView: View {
     }
 
     var body: some View {
-        VStack(spacing: isExpanded ? 0 : Layout.projectRailFooterSpacing) {
+        VStack(spacing: isExpanded ? 0 : scale.length(Layout.projectRailFooterSpacing)) {
             hairline
             openFolderButton
             recentMenu
             toggleButton
         }
-        .padding(.bottom, Layout.projectRailBottomPadding)
+        .padding(.bottom, scale.length(Layout.projectRailBottomPadding))
     }
 
     private var hairline: some View {
-        let gap = isExpanded ? Layout.projectRailFooterExpandedHairlineGap : Layout.projectRailFooterHairlineGap
+        let gap = scale.length(
+            isExpanded ? Layout.projectRailFooterExpandedHairlineGap : Layout.projectRailFooterHairlineGap
+        )
         return palette.separator
             .frame(height: Layout.hairlineWidth)
-            .frame(width: isExpanded ? nil : Layout.projectRailFooterHairlineWidth)
-            .padding(.bottom, gap - (isExpanded ? 0 : Layout.projectRailFooterSpacing))
+            .frame(width: isExpanded ? nil : scale.length(Layout.projectRailFooterHairlineWidth))
+            .padding(.bottom, gap - (isExpanded ? 0 : scale.length(Layout.projectRailFooterSpacing)))
     }
 
     private var openFolderButton: some View {

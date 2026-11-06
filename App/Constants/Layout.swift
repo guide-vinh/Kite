@@ -6,9 +6,9 @@ enum Layout {
     // MARK: Window
 
     /// Smallest window width; leaves room for the sidebar minimum plus the main area minimum.
-    static let windowMinWidth: CGFloat = 640
+    static let windowMinWidth: ScalableLength = 640
     /// Smallest window height; leaves room for the main area minimum plus the bottom panel minimum.
-    static let windowMinHeight: CGFloat = 420
+    static let windowMinHeight: ScalableLength = 420
     /// Window width on first launch.
     static let windowDefaultWidth: CGFloat = 1100
     /// Window height on first launch.
@@ -32,10 +32,19 @@ enum Layout {
     static let bottomPanelMaxHeight: Double = 600
     /// Narrowest the main area may become when the sidebar is dragged.
     static let mainAreaMinWidth: Double = 300
-    /// Shortest the main area may become when the bottom panel is dragged: room for the editor panel's tab band (40),
-    /// path bar (24), an error banner and a tab banner (32 each) and the 12 pt of gutters around the panel, plus the
-    /// banners' hairlines and rounding (Floating Glass piece B; 120 before the path bar).
-    static let mainAreaMinHeight: Double = 144
+    /// The part of `mainAreaMinHeight(at:)` that does not follow the UI text size: the 12 pt of gutters around the
+    /// editor panel, plus the banners' hairlines and rounding (4).
+    static let mainAreaMinHeightChrome: Double = 16
+
+    /// Shortest the main area may become when the bottom panel is dragged: room for the editor panel's tab band
+    /// (Medium 40), path bar (24), an error banner and a tab banner (32 each), all at `scale`, plus
+    /// `mainAreaMinHeightChrome` (Floating Glass piece B; 120 before the path bar). Medium: 144.
+    static func mainAreaMinHeight(at scale: UIScale) -> Double {
+        let bands = scale.length(editorTabBandHeight) + scale.length(breadcrumbHeight)
+        let banners = scale.length(barMinHeight) + scale.length(barMinHeight)
+        return Double(bands + banners) + mainAreaMinHeightChrome
+    }
+
     /// Smallest pane size change (in points) treated as a divider move; smaller differences are pixel rounding.
     static let paneSizeChangeThreshold: Double = 1
     /// Holding priority of the sidebar and bottom panel: higher than the main area so window resizes go there.
@@ -70,9 +79,9 @@ enum Layout {
     /// The glow's opacity at the shoulder stop, as a fraction of its centre opacity.
     static let welcomeGlowShoulderLevel: Double = 0.85
     /// Horizontal padding inside a key cap (spec §9).
-    static let keyCapHorizontalPadding: CGFloat = 5
+    static let keyCapHorizontalPadding: ScalableLength = 5
     /// Vertical padding inside a key cap.
-    static let keyCapVerticalPadding: CGFloat = 2
+    static let keyCapVerticalPadding: ScalableLength = 2
     /// Opacity of normal, fully visible content.
     static let fullOpacity: Double = 1
 
@@ -88,24 +97,24 @@ enum Layout {
     /// Width of one tree indent guide line.
     static let treeIndentGuideWidth: CGFloat = 1
     /// Width of the name sheet (New File…, New Folder…, Rename…).
-    static let nameSheetWidth: CGFloat = 360
+    static let nameSheetWidth: ScalableLength = 360
 
     // MARK: File details
 
     /// Size of the real icon of the main area's Get Info block (design: 64–96).
-    static let fileDetailIconSize: CGFloat = 64
+    static let fileDetailIconSize: ScalableLength = 64
     /// Gap between the Get Info icon and its name / path.
-    static let fileDetailIconTitleGap: CGFloat = 16
+    static let fileDetailIconTitleGap: ScalableLength = 16
     /// Gap between the Get Info header (icon, name, path) and its card.
-    static let fileDetailCardGap: CGFloat = 24
+    static let fileDetailCardGap: ScalableLength = 24
     /// Height of one Get Info card row.
-    static let cardRowHeight: CGFloat = 34
+    static let cardRowHeight: ScalableLength = 34
     /// Inset of the hairlines between card rows from the card's edges.
-    static let cardHairlineInset: CGFloat = 14
+    static let cardHairlineInset: ScalableLength = 14
     /// Horizontal padding of a card row's key and value.
-    static let cardRowHorizontalPadding: CGFloat = 16
+    static let cardRowHorizontalPadding: ScalableLength = 16
     /// Width of the card's key column (keys are left-aligned in it; values start after it).
-    static let cardKeyColumnWidth: CGFloat = 92
+    static let cardKeyColumnWidth: ScalableLength = 92
     /// Point size of an SF Symbol shown in place of a real icon, relative to the icon's box (16 pt row → 13 pt,
     /// the body size the round-1 row symbols had).
     static let symbolToIconScale: CGFloat = 0.8

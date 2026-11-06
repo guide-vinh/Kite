@@ -1,32 +1,32 @@
 import SwiftUI
 
-/// The app's type scale (SF Pro system text styles; SF Mono for paths and hashes), named by role. `FontToken`s follow
-/// the UI text size (`.uiFont(_:)`); the `Font` constants are not scaled yet (step 28 round B).
+/// The app's type scale (SF Pro system text styles; SF Mono for paths and hashes), named by role. Every token is a
+/// `FontToken` and follows the UI text size (`.uiFont(_:)`, ADR 0036).
 enum Typography {
     /// File or project name in the main area (22 semibold; tracked by `detailTitleTracking`).
-    static let detailTitle = Font.system(size: detailTitleSize, weight: .semibold)
+    static let detailTitle = FontToken(size: detailTitleSize, weight: .semibold)
     /// Point size of the Get Info name.
     static let detailTitleSize: CGFloat = 22
     /// Letter spacing of the Get Info name.
     static let detailTitleTracking: CGFloat = -0.3
     /// Get Info card keys (12, shown in secondary).
-    static let infoKey = Font.system(size: infoKeySize)
+    static let infoKey = FontToken(size: infoKeySize)
     /// Point size of a Get Info card key.
     static let infoKeySize: CGFloat = TypeRamp.small
     /// Get Info path (SF Mono 11.5).
-    static let monoPath = Font.system(size: Layout.monoPathFontSize, design: .monospaced)
+    static let monoPath = FontToken(size: Layout.monoPathFontSize, design: .monospaced)
     /// Branch name, recent project name (headline, semibold).
     static let headline = FontToken.style(.headline, weight: .semibold)
     /// Tree rows, change rows, detail values.
     static let body = FontToken.style(.body)
     /// Tab titles, bars, banners, empty-state descriptions, detail keys.
-    static let callout = Font.callout
+    static let callout = FontToken.style(.callout)
     /// Section headers (11 semibold, uppercase and tracked by `SectionHeaderView`; shown in secondary).
     static let sectionHeader = FontToken(size: sectionHeaderSize, weight: .semibold)
     /// Point size of a section header.
     static let sectionHeaderSize: CGFloat = TypeRamp.secondary
     /// The merge / rebase (git operation) banner message (callout, semibold).
-    static let gitOperationBanner = Font.callout.weight(.semibold)
+    static let gitOperationBanner = FontToken.style(.callout, weight: .semibold)
     /// The ↑↓ chip (callout, medium, monospaced digits).
     static let chip = FontToken.style(.callout, weight: .medium)
     /// The count after a section header's title (11 regular, secondary).

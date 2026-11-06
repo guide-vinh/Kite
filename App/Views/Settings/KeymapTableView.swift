@@ -19,11 +19,11 @@ struct KeymapTableView: View {
                     }
                 }
             }
-            .frame(height: Layout.keymapTableHeight)
+            .frame(height: scale.length(Layout.keymapTableHeight))
             .overlay {
                 if rows.isEmpty {
                     Text("settings.keymap.noMatches", tableName: "Settings")
-                        .font(Typography.settingsHint)
+                        .uiFont(Typography.settingsHint)
                         .foregroundStyle(palette.secondaryLabel)
                 }
             }
@@ -37,9 +37,9 @@ struct KeymapTableView: View {
             Spacer()
             Text("settings.keymap.column.shortcut", tableName: "Settings")
         }
-        .font(Typography.settingsGroupTitle)
+        .uiFont(Typography.settingsGroupTitle)
         .foregroundStyle(palette.secondaryLabel)
-        .padding(.horizontal, Layout.settingsRowHorizontalPadding)
+        .padding(.horizontal, scale.length(Layout.settingsRowHorizontalPadding))
         .padding(.vertical, scale.length(Layout.spacingXSmall))
     }
 }

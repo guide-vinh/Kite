@@ -5,6 +5,7 @@ import SwiftUI
 /// (`TerminalEngineSettingsSection`: engine, Option as Meta, scrollback).
 struct TerminalSettingsView: View {
     @Bindable var viewModel: TerminalSettingsViewModel
+    @Environment(\.uiScale) private var scale
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -26,7 +27,7 @@ struct TerminalSettingsView: View {
                     fontName: viewModel.previewFontName,
                     fontSize: viewModel.fontSize
                 )
-                .padding(Layout.themeSwatchBoxPadding)
+                .padding(scale.length(Layout.themeSwatchBoxPadding))
             }
             TerminalEngineSettingsSection()
         }
@@ -74,9 +75,9 @@ struct TerminalSettingsView: View {
         let size = viewModel.fontSizeText(locale: locale)
         let value = Text("settings.terminal.size.value \(size)", tableName: "Settings")
         return SettingsRow(title: title) {
-            HStack(spacing: Layout.settingsStepperGap) {
+            HStack(spacing: scale.length(Layout.settingsStepperGap)) {
                 value
-                    .font(Typography.settingsRowTitle)
+                    .uiFont(Typography.settingsRowTitle)
                     .monospacedDigit()
                 Stepper(value: $viewModel.fontSize, in: viewModel.fontSizeRange, step: Limits.fontSizeStepperStep) {
                     title

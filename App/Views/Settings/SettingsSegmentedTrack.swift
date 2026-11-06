@@ -6,6 +6,7 @@ struct SettingsSegmentedTrack<Value: Hashable>: View {
     let options: [Value]
     let title: (Value) -> Text
     let isFocused: Bool
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     private var track: RoundedRectangle {
@@ -18,8 +19,8 @@ struct SettingsSegmentedTrack<Value: Hashable>: View {
                 item(option)
             }
         }
-        .padding(Layout.segmentedTrackInset)
-        .frame(height: Layout.segmentedTrackHeight)
+        .padding(scale.length(Layout.segmentedTrackInset))
+        .frame(height: scale.length(Layout.segmentedTrackHeight))
         .background(palette.asset(SettingsControlStyle.segmentedTrack), in: track)
         .overlay {
             track.strokeBorder(palette.asset(SettingsControlStyle.segmentedTrackEdge), lineWidth: Layout.hairlineWidth)
@@ -31,10 +32,10 @@ struct SettingsSegmentedTrack<Value: Hashable>: View {
         let isSelected = option == selection
         let chip = RoundedRectangle(cornerRadius: Layout.Radius.segment, style: .continuous)
         return title(option)
-            .font(Typography.segmentedItem(selected: isSelected))
+            .uiFont(Typography.segmentedItem(selected: isSelected))
             .foregroundStyle(palette.asset(SettingsControlStyle.segmentedItem(isSelected: isSelected)))
             .lineLimit(1)
-            .padding(.horizontal, Layout.segmentedItemPadding)
+            .padding(.horizontal, scale.length(Layout.segmentedItemPadding))
             .frame(maxHeight: .infinity)
             .background {
                 if isSelected, let fill = SettingsControlStyle.segmentedChip.fill(on: .band) {

@@ -9,6 +9,7 @@ struct EditorInfoButton: View {
 
     @State private var showsInfo = false
 
+    @Environment(\.uiScale) private var scale
     var body: some View {
         Button {
             showsInfo.toggle()
@@ -22,8 +23,8 @@ struct EditorInfoButton: View {
         .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
             if let fileDetail {
                 FileDetailView(detail: fileDetail, icons: icons)
-                    .padding(Layout.editorInfoPopoverPadding)
-                    .frame(width: Layout.editorInfoPopoverWidth)
+                    .padding(scale.length(Layout.editorInfoPopoverPadding))
+                    .frame(width: scale.length(Layout.editorInfoPopoverWidth))
             }
         }
     }

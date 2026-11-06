@@ -19,15 +19,15 @@ struct WelcomeBrandColumn: View {
             brand
                 .padding(
                     .top,
-                    viewModel.bannerMessage == nil ? Layout.welcomeIconTopPadding : scale.length(Layout.spacingXLarge)
+                    scale.length(viewModel.bannerMessage == nil ? Layout.welcomeIconTopPadding : Layout.spacingXLarge)
                 )
             Spacer(minLength: scale.length(Layout.spacingXLarge))
             openFolderButton
             hint
-                .padding(.top, Layout.welcomeButtonHintGap)
-                .padding(.bottom, Layout.welcomeBottomPadding)
+                .padding(.top, scale.length(Layout.welcomeButtonHintGap))
+                .padding(.bottom, scale.length(Layout.welcomeBottomPadding))
         }
-        .padding(.horizontal, Layout.welcomeBrandSidePadding)
+        .padding(.horizontal, scale.length(Layout.welcomeBrandSidePadding))
         .multilineTextAlignment(.center)
     }
 
@@ -35,35 +35,35 @@ struct WelcomeBrandColumn: View {
         VStack(spacing: 0) {
             Image(nsImage: NSApplication.shared.applicationIconImage)
                 .resizable()
-                .frame(width: Layout.welcomeIconSize, height: Layout.welcomeIconSize)
+                .frame(width: scale.length(Layout.welcomeIconSize), height: scale.length(Layout.welcomeIconSize))
                 .accessibilityHidden(true)
             Text(verbatim: viewModel.windowTitle)
-                .font(Typography.welcomeTitle)
+                .uiFont(Typography.welcomeTitle)
                 .tracking(Typography.welcomeTitleTracking)
                 .foregroundStyle(palette.label)
-                .padding(.top, Layout.welcomeIconTitleGap)
+                .padding(.top, scale.length(Layout.welcomeIconTitleGap))
                 .accessibilityAddTraits(.isHeader)
             Text("welcome.subtitle")
-                .font(Typography.welcomeTagline)
+                .uiFont(Typography.welcomeTagline)
                 .foregroundStyle(palette.secondaryLabel)
-                .padding(.top, Layout.welcomeTitleTaglineGap)
+                .padding(.top, scale.length(Layout.welcomeTitleTaglineGap))
             if let version = viewModel.versionText {
                 Text(verbatim: version)
-                    .font(Typography.welcomeVersion)
+                    .uiFont(Typography.welcomeVersion)
                     .foregroundStyle(palette.secondaryLabel)
-                    .padding(.top, Layout.welcomeTaglineVersionGap)
+                    .padding(.top, scale.length(Layout.welcomeTaglineVersionGap))
             }
         }
     }
 
     private var openFolderButton: some View {
         Button(action: openFolder) {
-            HStack(spacing: Layout.welcomeButtonInnerGap) {
+            HStack(spacing: scale.length(Layout.welcomeButtonInnerGap)) {
                 Image(systemName: SymbolName.openFolder)
-                    .font(Typography.welcomeButtonGlyph)
+                    .uiFont(Typography.welcomeButtonGlyph)
                     .accessibilityHidden(true)
                 Text("welcome.openFolder")
-                    .font(Typography.welcomeButton)
+                    .uiFont(Typography.welcomeButton)
             }
             .frame(maxWidth: .infinity)
         }
@@ -71,12 +71,12 @@ struct WelcomeBrandColumn: View {
     }
 
     private var hint: some View {
-        HStack(spacing: Layout.welcomeHintGap) {
+        HStack(spacing: scale.length(Layout.welcomeHintGap)) {
             if let shortcut = keymap.shortcut(for: .openFolder) {
                 KeyCapView(text: shortcut.displayText())
             }
             Text("welcome.dropHint")
-                .font(Typography.welcomeTagline)
+                .uiFont(Typography.welcomeTagline)
                 .foregroundStyle(palette.secondaryLabel)
         }
     }

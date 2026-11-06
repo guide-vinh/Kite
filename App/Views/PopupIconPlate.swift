@@ -5,11 +5,12 @@ import SwiftUI
 struct PopupIconPlate<Content: View>: View {
     let isSelected: Bool
     @ViewBuilder let content: Content
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
         content
-            .frame(width: Layout.popupIconPlateSize, height: Layout.popupIconPlateSize)
+            .frame(width: scale.length(Layout.popupIconPlateSize), height: scale.length(Layout.popupIconPlateSize))
             .background(
                 isSelected ? palette.onSelection.opacity(Layout.popupSelectedPlateOpacity) : palette.cardBackground,
                 in: RoundedRectangle(cornerRadius: Layout.Radius.row, style: .continuous)

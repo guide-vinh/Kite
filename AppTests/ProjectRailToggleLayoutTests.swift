@@ -98,7 +98,7 @@ struct ProjectRailToggleLayoutTests {
     /// A window at the collapsed minimum whose hosting controller reports the content's minimum size to the window
     /// (as the app's project windows do), unlike `HostingWindowFactory`'s fixed-size windows.
     private func minimumSizeWindow(with content: some View) -> NSWindow {
-        let size = NSSize(width: Layout.windowMinWidth, height: Layout.windowMinHeight)
+        let size = NSSize(width: Layout.windowMinWidth.base, height: Layout.windowMinHeight.base)
         let window = HostingWindowFactory.makeWindow(with: content, size: size, appearance: .aqua)
         (window.contentViewController as? NSHostingController<AnyView>)?.sizingOptions = [.minSize]
         return window
@@ -140,9 +140,9 @@ struct ProjectRailToggleLayoutTests {
         let window = minimumSizeWindow(with: content)
         #expect(await Poll.until { sidebarColumnWidth(in: window) != nil })
         rail.rail.setExpanded(true)
-        let expandedMinimum = rail.rail.windowMinWidth
+        let expandedMinimum = rail.rail.windowMinWidth(at: .medium)
         #expect(await Poll.until { window.contentLayoutRect.width >= expandedMinimum - Self.tolerance })
-        #expect(await Poll.until { splitFits(in: window, railColumn: CGFloat(rail.rail.columnWidth)) }, """
+        #expect(await Poll.until { splitFits(in: window, railColumn: CGFloat(rail.rail.columnWidth(at: .medium))) }, """
         window \(window.contentLayoutRect.width), column \(String(describing: sidebarColumnWidth(in: window))), \
         main \(String(describing: mainSplit(in: window).map { $0.convert($0.bounds, to: nil) }))
         """)
@@ -156,7 +156,7 @@ struct ProjectRailToggleLayoutTests {
         #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
         #expect(await dividerMovesAreStored(in: window, workspace: workspace))
         rail.rail.setExpanded(false)
-        #expect(await Poll.until { window.contentMinSize.width <= Layout.windowMinWidth + Self.tolerance })
+        #expect(await Poll.until { window.contentMinSize.width <= Layout.windowMinWidth.base + Self.tolerance })
         rail.stop()
         await project.close()
         window.close()

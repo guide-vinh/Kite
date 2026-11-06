@@ -36,7 +36,7 @@ struct FindFiltersView: View {
                     .uiFont(Typography.disclosureChevron)
                     .frame(width: scale.length(Layout.treeDisclosureWidth))
                 Text("find.filters", tableName: "Search")
-                    .font(Typography.callout)
+                    .uiFont(Typography.callout)
             }
             .foregroundStyle(palette.secondaryLabel)
             .contentShape(Rectangle())

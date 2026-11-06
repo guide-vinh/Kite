@@ -4,32 +4,30 @@ import SwiftUI
 extension Layout {
     // MARK: Column
 
-    /// Width of the collapsed rail.
-    static let projectRailWidth: CGFloat = 52
-    /// Space the collapsed rail takes before the sidebar column: the rail alone (Floating Glass: it sits on the glass
-    /// with no edge, spec §2).
-    static let projectRailColumnWidth = Double(projectRailWidth)
+    /// Width of the collapsed rail (it takes this much before the sidebar column: the rail alone, with no edge;
+    /// Floating Glass spec §2).
+    static let projectRailWidth: ScalableLength = 52
     /// Space above the first tile.
-    static let projectRailTopPadding: CGFloat = 8
+    static let projectRailTopPadding: ScalableLength = 8
     /// Space below the last tile, and below the footer's last button.
-    static let projectRailBottomPadding: CGFloat = 10
+    static let projectRailBottomPadding: ScalableLength = 10
     /// How far the scrolling tiles fade out at the top and bottom edges (spec §2, overflow).
     static let projectRailScrollFadeHeight: CGFloat = 8
 
     // MARK: Tile
 
     /// Height of a tile (its hit area is the rail's width by this).
-    static let projectRailTileHeight: CGFloat = 40
+    static let projectRailTileHeight: ScalableLength = 40
     /// Gap between two tiles (pitch 44).
-    static let projectRailTileGap: CGFloat = 4
+    static let projectRailTileGap: ScalableLength = 4
     /// The avatar's side.
-    static let projectRailAvatarSize: CGFloat = 32
+    static let projectRailAvatarSize: ScalableLength = 32
     /// The initials' point size (semibold, white).
     static let projectRailInitialsSize: CGFloat = 13
     /// How far wide initials (e.g. "WW", emoji) may shrink to stay inside a smaller avatar.
     static let projectRailInitialsMinimumScale: CGFloat = 0.7
     /// The hover / active plate's side.
-    static let projectRailPlateSize: CGFloat = 40
+    static let projectRailPlateSize: ScalableLength = 40
     /// Width of the focus ring drawn on the plate.
     static let projectRailFocusRingWidth: CGFloat = 2
     /// The active indicator bar flush with the rail's left edge.
@@ -40,84 +38,84 @@ extension Layout {
     // MARK: Badges
 
     /// The Claude disc (top-right).
-    static let projectRailClaudeBadgeSize: CGFloat = 14
+    static let projectRailClaudeBadgeSize: ScalableLength = 14
     /// The sparkle glyph in the Claude disc.
-    static let projectRailClaudeGlyphSize: CGFloat = 8
+    static let projectRailClaudeGlyphSize: ScalableLength = 8
     /// The terminal-running dot (bottom-right).
-    static let projectRailTerminalBadgeSize: CGFloat = 9
+    static let projectRailTerminalBadgeSize: ScalableLength = 9
     /// The uncommitted-changes dot (bottom-left).
-    static let projectRailDirtyBadgeSize: CGFloat = 8
+    static let projectRailDirtyBadgeSize: ScalableLength = 8
     /// The cut-out ring around every badge, in the colour behind it.
     static let projectRailBadgeRingWidth: CGFloat = 2
     /// How far a badge's centre sits inside the avatar's corner.
-    static let projectRailBadgeInset: CGFloat = 2
+    static let projectRailBadgeInset: ScalableLength = 2
 
     // MARK: Footer
 
     /// The footer's icon buttons.
-    static let projectRailFooterButtonSize: CGFloat = 32
+    static let projectRailFooterButtonSize: ScalableLength = 32
     /// The footer's glyphs.
-    static let projectRailFooterGlyphSize: CGFloat = 16
+    static let projectRailFooterGlyphSize: ScalableLength = 16
     /// Width of the hairline above the footer.
-    static let projectRailFooterHairlineWidth: CGFloat = 24
+    static let projectRailFooterHairlineWidth: ScalableLength = 24
     /// Space between the hairline and the first button (render 01/02).
-    static let projectRailFooterHairlineGap: CGFloat = 4
+    static let projectRailFooterHairlineGap: ScalableLength = 4
     /// Space between two footer buttons (pitch 34, render 01/02).
-    static let projectRailFooterSpacing: CGFloat = 2
+    static let projectRailFooterSpacing: ScalableLength = 2
 
     // MARK: Popover
 
     /// Width of the hover popover.
-    static let projectRailPopoverWidth: CGFloat = 290
+    static let projectRailPopoverWidth: ScalableLength = 290
     /// Padding inside the popover, the same on all four sides (spec 12/14; Supervisor, brief 28 fix round 3).
-    static let projectRailPopoverPadding: CGFloat = 12
+    static let projectRailPopoverPadding: ScalableLength = 12
     /// The avatar in the popover's header.
-    static let projectRailPopoverAvatarSize: CGFloat = 28
+    static let projectRailPopoverAvatarSize: ScalableLength = 28
     /// Space between the popover's sections and rows.
-    static let projectRailPopoverSpacing: CGFloat = 8
+    static let projectRailPopoverSpacing: ScalableLength = 8
     /// Width of a status glyph's box in the popover (keeps the line texts aligned).
-    static let projectRailPopoverGlyphBox: CGFloat = 13
+    static let projectRailPopoverGlyphBox: ScalableLength = 13
     /// The dirty dot in the popover.
-    static let projectRailPopoverDotSize: CGFloat = 8
+    static let projectRailPopoverDotSize: ScalableLength = 8
     /// Space between two key caps.
-    static let projectRailKeyCapSpacing: CGFloat = 3
+    static let projectRailKeyCapSpacing: ScalableLength = 3
 
     // MARK: Expanded rail (spec §1, render 03)
 
     /// Width of the expanded rail (fixed in brief 28b; no edge-drag resizing yet).
-    static let projectRailExpandedWidth: CGFloat = 212
+    static let projectRailExpandedWidth: ScalableLength = 212
     /// The header row ("Projects" … "6 open") under the title row, down to the first row's plate (render 03).
-    static let projectRailHeaderHeight: CGFloat = 32
+    static let projectRailHeaderHeight: ScalableLength = 32
     /// The header's leading and trailing text inset (render 03: 16 pt; the count ends 14 pt before the hairline).
-    static let projectRailHeaderLeadingInset: CGFloat = 16
-    static let projectRailHeaderTrailingInset: CGFloat = 14
+    static let projectRailHeaderLeadingInset: ScalableLength = 16
+    static let projectRailHeaderTrailingInset: ScalableLength = 14
     /// The least leading inset of the sidebar's top row (project name) after the rail: when the rail column is wider
     /// than the traffic lights (expanded), the name starts this far after the rail's hairline (render 03: 14 pt).
-    static let projectRailSidebarMinimumLeadingInset: CGFloat = 14
+    static let projectRailSidebarMinimumLeadingInset: ScalableLength = 14
     /// An expanded row's plate (200 × 40 at x 6).
-    static let projectRailRowPlateWidth: CGFloat = 200
+    static let projectRailRowPlateWidth: ScalableLength = 200
     /// The rail's inset on each side of an expanded row's plate.
-    static let projectRailRowInset = (projectRailExpandedWidth - projectRailRowPlateWidth) / 2
+    static let projectRailRowInset = ScalableLength((projectRailExpandedWidth.base - projectRailRowPlateWidth.base) / 2)
     /// Gap between two expanded rows (render 03: pitch 42).
-    static let projectRailRowGap: CGFloat = 2
+    static let projectRailRowGap: ScalableLength = 2
     /// The avatar's inset in an expanded row's plate (as in the tile: 40 pt plate, 32 pt avatar).
-    static let projectRailRowAvatarInset = (projectRailPlateSize - projectRailAvatarSize) / 2
+    static let projectRailRowAvatarInset = ScalableLength((projectRailPlateSize.base - projectRailAvatarSize.base) / 2)
     /// Gap between the avatar and the name.
-    static let projectRailRowAvatarGap: CGFloat = 10
+    static let projectRailRowAvatarGap: ScalableLength = 10
     /// Space after the trailing glyphs, inside the plate (render 03).
-    static let projectRailRowTrailingPadding: CGFloat = 10
+    static let projectRailRowTrailingPadding: ScalableLength = 10
     /// Gap between the texts and the trailing glyphs (the second line truncates before them).
-    static let projectRailRowGlyphsGap: CGFloat = 6
+    static let projectRailRowGlyphsGap: ScalableLength = 6
     /// Size of a trailing status glyph, and the gap between two.
-    static let projectRailRowGlyphSize: CGFloat = 13
-    static let projectRailRowGlyphSpacing: CGFloat = 6
+    static let projectRailRowGlyphSize: ScalableLength = 13
+    static let projectRailRowGlyphSpacing: ScalableLength = 6
     /// The trailing dirty dot (render 03: as the collapsed badge).
-    static let projectRailRowDirtyDotSize: CGFloat = 8
+    static let projectRailRowDirtyDotSize: ScalableLength = 8
     /// The insertion line while dragging a tile (spec §2: 32 × 2) and its corner radius.
     static let projectRailInsertionLineSize = CGSize(width: 32, height: 2)
     static let projectRailInsertionLineRadius: CGFloat = 1
     /// The insertion line in the expanded rail: the row's plate width less this padding on each side.
-    static let projectRailInsertionLinePadding: CGFloat = 4
+    static let projectRailInsertionLinePadding: ScalableLength = 4
 
     /// Point sizes of the expanded rail's texts: header (11), row name (13), row second line (11), footer label (13)
     /// and footer trailing key / chevron (12).
@@ -130,11 +128,11 @@ extension Layout {
     // MARK: Expanded footer
 
     /// An expanded footer row (glyph 16 + label 13 + trailing 12, render 03).
-    static let projectRailFooterRowHeight: CGFloat = 30
+    static let projectRailFooterRowHeight: ScalableLength = 30
     /// The glyph's and the trailing text's inset inside the row's plate.
-    static let projectRailFooterRowPadding: CGFloat = 12
+    static let projectRailFooterRowPadding: ScalableLength = 12
     /// Gap between the glyph's box and the label.
-    static let projectRailFooterRowGlyphGap: CGFloat = 10
+    static let projectRailFooterRowGlyphGap: ScalableLength = 10
     /// Space between the full-width hairline and the first expanded row (render 03).
-    static let projectRailFooterExpandedHairlineGap: CGFloat = 6
+    static let projectRailFooterExpandedHairlineGap: ScalableLength = 6
 }

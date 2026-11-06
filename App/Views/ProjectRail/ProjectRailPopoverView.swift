@@ -10,11 +10,12 @@ struct ProjectRailPopoverView: View {
     let isCurrent: Bool
     /// The ⌥⌘ slot that reaches this project, if any.
     let shortcutSlot: Int?
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Layout.projectRailPopoverSpacing) {
+        VStack(alignment: .leading, spacing: scale.length(Layout.projectRailPopoverSpacing)) {
             header
             Divider()
             if let branch = item.branch {
@@ -26,18 +27,18 @@ struct ProjectRailPopoverView: View {
             Divider()
             footer
         }
-        .padding(Layout.projectRailPopoverPadding)
-        .frame(width: Layout.projectRailPopoverWidth, alignment: .leading)
+        .padding(scale.length(Layout.projectRailPopoverPadding))
+        .frame(width: scale.length(Layout.projectRailPopoverWidth), alignment: .leading)
     }
 
     private var header: some View {
-        HStack(spacing: Layout.projectRailPopoverSpacing) {
+        HStack(spacing: scale.length(Layout.projectRailPopoverSpacing)) {
             ProjectRailAvatarView(
-                initials: item.initials, avatar: item.avatar, size: Layout.projectRailPopoverAvatarSize
+                initials: item.initials, avatar: item.avatar, size: scale.length(Layout.projectRailPopoverAvatarSize)
             )
             VStack(alignment: .leading) {
                 Text(verbatim: item.name)
-                    .font(Typography.railPopoverName)
+                    .uiFont(Typography.railPopoverName)
                     .foregroundStyle(palette.label)
                 Text(verbatim: Project(url: item.url).displayPath)
                     .uiFont(Typography.railPopoverPath)
@@ -70,25 +71,25 @@ struct ProjectRailPopoverView: View {
         glyph: Image,
         text: String,
         tint: Color? = nil,
-        glyphFont: Font = Typography.railPopoverGlyph
+        glyphFont: FontToken = Typography.railPopoverGlyph
     ) -> some View {
-        HStack(spacing: Layout.projectRailPopoverSpacing) {
+        HStack(spacing: scale.length(Layout.projectRailPopoverSpacing)) {
             glyph
-                .font(glyphFont)
+                .uiFont(glyphFont)
                 .foregroundStyle(tint ?? palette.secondaryLabel)
-                .frame(width: Layout.projectRailPopoverGlyphBox)
+                .frame(width: scale.length(Layout.projectRailPopoverGlyphBox))
                 .accessibilityHidden(true)
             Text(verbatim: text)
-                .font(Typography.railPopoverLine)
+                .uiFont(Typography.railPopoverLine)
                 .foregroundStyle(palette.label)
                 .lineLimit(1)
         }
     }
 
     private var footer: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Layout.projectRailKeyCapSpacing) {
+        HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.projectRailKeyCapSpacing)) {
             Text(hintKey, tableName: Self.table)
-                .font(Typography.railPopoverHint)
+                .uiFont(Typography.railPopoverHint)
                 .foregroundStyle(palette.secondaryLabel)
             Spacer(minLength: 0)
             ForEach(keyCaps, id: \.self) { cap in

@@ -12,11 +12,11 @@ struct LoadingStateView: View {
                 .controlSize(.small)
                 .accessibilityHidden(true)
             label
-                .font(Typography.callout)
+                .uiFont(Typography.callout)
                 .foregroundStyle(palette.secondaryLabel)
         }
         .multilineTextAlignment(.center)
-        .padding(.horizontal, Layout.spacingXXLarge)
+        .padding(.horizontal, scale.length(Layout.spacingXXLarge))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
     }

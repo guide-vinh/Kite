@@ -6,6 +6,7 @@ import TerminalKit
 /// said in their hints). The view model comes from the environment (set by the Settings scene); without one the group
 /// is not shown.
 struct TerminalEngineSettingsSection: View {
+    @Environment(\.uiScale) private var scale
     @Environment(TerminalEngineSettingsViewModel.self) private var viewModel: TerminalEngineSettingsViewModel?
     @Environment(\.locale) private var locale
 
@@ -48,9 +49,9 @@ struct TerminalEngineSettingsSection: View {
         let lines = viewModel.scrollbackText(locale: locale)
         let value = Text("settings.terminal.engine.scrollback.value \(lines)", tableName: "Settings")
         return SettingsRow(title: title, hint: kiteOnly) {
-            HStack(spacing: Layout.settingsStepperGap) {
+            HStack(spacing: scale.length(Layout.settingsStepperGap)) {
                 value
-                    .font(Typography.settingsRowTitle)
+                    .uiFont(Typography.settingsRowTitle)
                     .monospacedDigit()
                 Stepper(
                     value: Bindable(viewModel).scrollbackLines,

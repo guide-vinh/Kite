@@ -7,7 +7,7 @@ import SwiftUI
 /// Tab / ⇧Tab (`insertTab:`/`insertBacktab:`) switch the card's tabs when it has some. AppKit delivers these as
 /// commands to the field's delegate, so the caret never moves and SwiftUI key handling is not involved.
 /// `installFocusRestorer`, when given, receives the action that gives the keyboard back to the view that had it before
-/// the field took it.
+/// the field took it. Its font follows the UI text size (`\.uiScale`), set again only when the scale changes.
 struct QuickOpenField: NSViewRepresentable {
     let viewModel: any QuickOpenFieldModel
     let placeholder: String
@@ -24,7 +24,6 @@ struct QuickOpenField: NSViewRepresentable {
         field.isBordered = false
         field.drawsBackground = false
         field.focusRingType = .none
-        field.font = .systemFont(ofSize: Layout.quickOpenFieldFontSize)
         field.placeholderString = placeholder
         field.setAccessibilityLabel(accessibilityLabel)
         field.delegate = context.coordinator
@@ -33,11 +32,17 @@ struct QuickOpenField: NSViewRepresentable {
         installFocusRestorer? { [weak field] in
             field?.restorePreviousFocus()
         }
+        updateNSView(field, context: context)
         return field
     }
 
     func updateNSView(_ field: NSTextField, context: Context) {
         context.coordinator.viewModel = viewModel
+        let scale = context.environment.uiScale
+        if context.coordinator.fontScale != scale {
+            context.coordinator.fontScale = scale
+            field.font = .systemFont(ofSize: scale.textSize(Layout.quickOpenFieldFontSize))
+        }
         field.placeholderString = placeholder
         if field.stringValue != viewModel.query {
             field.stringValue = viewModel.query
@@ -47,6 +52,8 @@ struct QuickOpenField: NSViewRepresentable {
     @MainActor
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var viewModel: any QuickOpenFieldModel
+        /// The UI text size the field's font was last set for (`nil` until the first update).
+        var fontScale: UIScale?
 
         init(viewModel: any QuickOpenFieldModel) {
             self.viewModel = viewModel

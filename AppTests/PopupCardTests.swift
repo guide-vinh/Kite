@@ -7,16 +7,16 @@ import Testing
 @MainActor
 struct PopupCardTests {
     @Test func cardFollowsTheSpec() {
-        #expect(Layout.quickOpenWidth == 640)
+        #expect(Layout.quickOpenWidth.base == 640)
         #expect(Layout.popupTopFromWindowTop == 120)
         #expect(Layout.quickOpenTopInset + Layout.titlebarRowHeight == Layout.popupTopFromWindowTop)
         #expect(Layout.Radius.popover == 12)
-        #expect(Layout.quickOpenFieldHeight == 50)
+        #expect(Layout.quickOpenFieldHeight.base == 50)
         #expect(Layout.quickOpenFieldFontSize == TypeRamp.field)
         #expect(TypeRamp.field == 17)
-        #expect(Layout.quickOpenRowHeight == 36)
-        #expect(Layout.popupIconPlateSize == 24)
-        #expect(Layout.popupFooterHeight == 34)
+        #expect(Layout.quickOpenRowHeight.base == 36)
+        #expect(Layout.popupIconPlateSize.base == 24)
+        #expect(Layout.popupFooterHeight.base == 34)
         #expect(Elevation.popover == ElevationShadow(offsetY: 18, blur: 48))
         #expect(Elevation.panelContact == ElevationShadow(offsetY: 1, blur: 3))
     }

@@ -12,6 +12,7 @@ struct ProjectWindowContent: View {
     let viewModel: WorkspaceViewModel
     /// The project rail: its width sets the window's minimum width.
     @Environment(\.projectRail) private var projectRail
+    @Environment(\.uiScale) private var scale
 
     var body: some View {
         VStack(spacing: 0) {
@@ -26,7 +27,10 @@ struct ProjectWindowContent: View {
         .overlay(alignment: .top) {
             topCard
         }
-        .frame(minWidth: projectRail?.windowMinWidth ?? Layout.windowMinWidth, minHeight: Layout.windowMinHeight)
+        .frame(
+            minWidth: projectRail?.windowMinWidth(at: scale) ?? scale.length(Layout.windowMinWidth),
+            minHeight: scale.length(Layout.windowMinHeight)
+        )
         .windowChrome(.workspace, title: viewModel.windowTitle)
         .unsavedChangesDialog(viewModel.unsavedChanges)
         .focusedSceneValue(\.workspace, viewModel)

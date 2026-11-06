@@ -30,6 +30,8 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
     /// Panel height last set programmatically (possibly clamped by a small window). Layout passes that leave the
     /// panel at this height are not divider moves, so a clamp is never saved as the user's height.
     private var appliedBottomHeight: CGFloat?
+    /// The UI text size: the main area's minimum height follows it (`Layout.mainAreaMinHeight(at:)`).
+    private(set) var scale = UIScale.medium
 
     init(layout: WorkspaceLayoutViewModel) {
         self.layout = layout
@@ -78,6 +80,18 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
     func update(titleRowHeight: CGFloat) {
         if mainPanel.dragBandHeight != titleRowHeight {
             mainPanel.dragBandHeight = titleRowHeight
+        }
+    }
+
+    /// The window's UI text size (`\.uiScale`). A change re-applies the stored panel height, clamped to the new main
+    /// area minimum; an unchanged scale does nothing (no layout pass).
+    func update(scale newScale: UIScale) {
+        guard newScale != scale else {
+            return
+        }
+        scale = newScale
+        if laidOutSize != nil, !bottomPanel.isHidden {
+            applyStoredPosition()
         }
     }
 
@@ -152,7 +166,7 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
     /// Allowed divider positions: the panel's min/max from `Layout`, never squeezing the main area below its min.
     private var positionRange: ClosedRange<CGFloat> {
         let available = splitView.bounds.height - splitView.dividerThickness
-        let lower = max(CGFloat(Layout.mainAreaMinHeight), available - CGFloat(Layout.bottomPanelMaxHeight))
+        let lower = max(CGFloat(Layout.mainAreaMinHeight(at: scale)), available - CGFloat(Layout.bottomPanelMaxHeight))
         let upper = available - CGFloat(Layout.bottomPanelMinHeight)
         return lower ... max(lower, upper)
     }

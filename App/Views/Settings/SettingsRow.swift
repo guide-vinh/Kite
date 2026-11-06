@@ -6,17 +6,18 @@ struct SettingsRow<Control: View>: View {
     let title: Text
     var hint: Text?
     @ViewBuilder let control: Control
+    @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: Layout.settingsRowControlGap) {
-            VStack(alignment: .leading, spacing: Layout.settingsSwitchRowTextSpacing) {
+        HStack(spacing: scale.length(Layout.settingsRowControlGap)) {
+            VStack(alignment: .leading, spacing: scale.length(Layout.settingsSwitchRowTextSpacing)) {
                 title
-                    .font(Typography.settingsRowTitle)
+                    .uiFont(Typography.settingsRowTitle)
                     .foregroundStyle(palette.label)
                 if let hint {
                     hint
-                        .font(Typography.settingsHint)
+                        .uiFont(Typography.settingsHint)
                         .foregroundStyle(palette.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -25,8 +26,8 @@ struct SettingsRow<Control: View>: View {
             control
                 .fixedSize()
         }
-        .padding(.horizontal, Layout.settingsRowHorizontalPadding)
-        .padding(.vertical, hint == nil ? 0 : Layout.settingsRowVerticalPadding)
-        .frame(minHeight: hint == nil ? Layout.settingsRowHeight : Layout.settingsSwitchRowHeight)
+        .padding(.horizontal, scale.length(Layout.settingsRowHorizontalPadding))
+        .padding(.vertical, hint == nil ? 0 : scale.length(Layout.settingsRowVerticalPadding))
+        .frame(minHeight: scale.length(hint == nil ? Layout.settingsRowHeight : Layout.settingsSwitchRowHeight))
     }
 }

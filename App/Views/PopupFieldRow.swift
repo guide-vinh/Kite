@@ -14,7 +14,7 @@ struct PopupFieldRow<Field: View, Trailing: View>: View {
         VStack(spacing: 0) {
             HStack(spacing: scale.length(Layout.spacingMedium)) {
                 Image(systemName: symbol)
-                    .font(Typography.popupFieldGlyph)
+                    .uiFont(Typography.popupFieldGlyph)
                     .foregroundStyle(palette.secondaryLabel)
                     .accessibilityHidden(true)
                 field
@@ -22,7 +22,7 @@ struct PopupFieldRow<Field: View, Trailing: View>: View {
                 KeyCapView(text: Shortcut(key: KeyEquivalent.escape.character, modifiers: []).displayText())
             }
             .padding(.horizontal, scale.length(Layout.spacingXLarge))
-            .frame(height: Layout.quickOpenFieldHeight)
+            .frame(height: scale.length(Layout.quickOpenFieldHeight))
             Rectangle()
                 .fill(palette.separator)
                 .frame(height: Layout.hairlineWidth)
