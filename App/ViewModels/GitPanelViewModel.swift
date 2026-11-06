@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import os
 
-/// The read-only git changes panel of one project.
+/// The status of one project's git changes panel (staging is `GitChangesViewModel`).
 ///
 /// Refreshes are coalesced: at most one `status` call is in flight; any number of requests that arrive meanwhile
 /// cause exactly one follow-up refresh.
@@ -16,6 +16,9 @@ final class GitPanelViewModel {
             if letters != treeStatusLetters {
                 treeStatusLetters = letters
             }
+            onStateChange?(state)
+            onCommitStateChange?(state)
+            onDiffStateChange?(state)
         }
     }
 
@@ -25,6 +28,12 @@ final class GitPanelViewModel {
     /// Called after each refresh whose repository root differs from the previous one (`nil`: not a repository,
     /// or git is unavailable). The workspace forwards it to the file tree for `.gitignore` filtering.
     @ObservationIgnored var onRepositoryRootChange: (@MainActor (URL?) async -> Void)?
+    /// Called after every state change (`GitChangesViewModel` keeps its selection in step with the rows).
+    @ObservationIgnored var onStateChange: (@MainActor (GitPanelState) -> Void)?
+    /// The same, for `CommitViewModel` (Amend's limits, the merge message).
+    @ObservationIgnored var onCommitStateChange: (@MainActor (GitPanelState) -> Void)?
+    /// The same, for the diff tabs (they follow their file between sides and refresh).
+    @ObservationIgnored var onDiffStateChange: (@MainActor (GitPanelState) -> Void)?
 
     @ObservationIgnored private let projectRoot: URL
     @ObservationIgnored private let errors: WorkspaceErrorReporter
@@ -45,6 +54,15 @@ final class GitPanelViewModel {
     var changedFileCount: Int {
         if case let .ready(presentation) = state {
             return presentation.changedFileCount
+        }
+        return 0
+    }
+
+    /// The navigator's badge: every row of every section (a file both staged and modified counts twice); 0 unless a
+    /// status is shown.
+    var changeRowCount: Int {
+        if case let .ready(presentation) = state {
+            return presentation.rowCount
         }
         return 0
     }

@@ -6,6 +6,7 @@ sys.dont_write_bytecode = True  # `import surfaces` must not leave __pycache__ i
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wcag import *
 import surfaces
+import git  # step 29 git tokens (brief 29B, spec docs/design/git/)
 import rail  # project rail tokens (brief 28)
 import shell  # Floating Glass tokens (brief 27 round 2, spec docs/design/floating-glass/)
 
@@ -262,6 +263,7 @@ def pairs(t, m, txt):
     surfaces.editor_pairs(t, txt, p)
     surfaces.separation_pairs({'id': t['_id']}, t, sb, p)
     rail.rail_pairs(t, txt, p)
+    git.git_pairs(t, txt, p)
     shell.shell_pairs(t['_id'], t, m, txt, p, MATERIAL, TINT_OPACITY)
     return P, sb
 
@@ -275,6 +277,7 @@ def main():
             surfaces.solve_editor(th, m, t); t['_id'] = th['id']
             shell.solve_shell(th['id'], m, t, sidebar)
             rail.solve_rail(th, m, t)  # The rail sits on the glass: after the glass tokens.
+            git.solve_git(th, m, t)
             P, sb = pairs(t, m, txt); t['_sidebarEffective'] = sb; del t['_id']
             fails += [f"{th['name']} {m}: {f}" for f in surfaces.structure_fails(th, m, t)]
             fails += [f"{th['name']} {m}: {f}" for f in shell.structure_fails(th['id'], t, sb)]
@@ -287,6 +290,7 @@ def main():
             out[th['id']][m + 'Pairs'] = [(g, n, thr, round(v, 2)) for g, n, thr, v in P]
             out[th['id']][m + 'Min'] = {g: (n, round(v, 2)) for g, (n, v) in mins.items()}
             out[th['id']][m + 'Min']['hue'] = ('max hue distance to SidebarTint (comment: A under a near-neutral tint)', round(surfaces.max_hue_distance(t, m), 1))
+    fails += git.check_design(out)
     json.dump(out, open(os.path.join(here, 'themes.json'), 'w'), indent=1, ensure_ascii=False)
     out['_retunedShared'] = RETUNED; print('RETUNED', RETUNED)
     print('FAILS:', len(fails)); [print(' ', f) for f in fails]

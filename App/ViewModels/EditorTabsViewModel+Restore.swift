@@ -33,12 +33,17 @@ extension EditorTabsViewModel {
         persist()
     }
 
-    /// Writes the tabs (strip order, preview flags, active tab) for this project.
+    /// Writes the file tabs (strip order, preview flags, active tab) for this project. Diff tabs are not remembered
+    /// (ADR 0039); with one active, the file tab used last is remembered as active.
     func persist() {
+        let fileTabs = tabs.filter { $0.diff == nil }
+        let active = activeTab?.diff == nil ? activeTabID : activationOrder.first { id in
+            fileTabs.contains { $0.id == id }
+        }
         let record = EditorTabsRecord(
             project: project,
-            tabs: tabs.map { EditorTabRecord(url: $0.url, isPreview: $0.isPreview) },
-            activeIndex: activeIndex
+            tabs: fileTabs.map { EditorTabRecord(url: $0.url, isPreview: $0.isPreview) },
+            activeIndex: fileTabs.firstIndex { $0.id == active }
         )
         let stored = settings.value(for: AppSettings.editorOpenTabs)
         settings.set(

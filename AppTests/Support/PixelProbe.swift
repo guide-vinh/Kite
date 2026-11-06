@@ -30,6 +30,33 @@ enum PixelProbe {
         }
     }
 
+    /// The pixels inside `rect` (points from the content view's top-left corner), after one layout and display pass.
+    static func colors(in window: NSWindow, rect: CGRect) -> [RGBA] {
+        window.layoutIfNeeded()
+        window.displayIfNeeded()
+        guard let view = window.contentView,
+              let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)
+        else {
+            return []
+        }
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        let scale = CGFloat(bitmap.pixelsWide) / max(view.bounds.width, 1)
+        var result: [RGBA] = []
+        for y in Int(rect.minY * scale) ..< Int(rect.maxY * scale) {
+            for x in Int(rect.minX * scale) ..< Int(rect.maxX * scale) {
+                if let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) {
+                    result.append(RGBA(
+                        red: Double(color.redComponent),
+                        green: Double(color.greenComponent),
+                        blue: Double(color.blueComponent),
+                        alpha: Double(color.alphaComponent)
+                    ))
+                }
+            }
+        }
+        return result
+    }
+
     /// Every pixel of the window's content view, row by row, after a layout and display pass.
     static func pixels(in window: NSWindow) -> [RGBA] {
         window.layoutIfNeeded()

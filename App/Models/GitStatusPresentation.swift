@@ -7,10 +7,8 @@ struct GitStatusPresentation: Sendable, Equatable {
     let head: GitHeadDisplay
     /// Ahead/behind counts; `nil` when there is no upstream.
     let aheadBehind: GitAheadBehind?
-    /// The merge or rebase in progress (`.none` otherwise); picks the operation banner's glyph.
+    /// The merge or rebase in progress (`.none` otherwise).
     let operation: GitOperation
-    /// "Merge in progress" / "Rebase in progress", or `nil`.
-    let operationNotice: String?
     /// Conflicted, Staged, Changes, Untracked; empty sections are left out.
     let sections: [GitChangeSection]
     /// Number of distinct changed paths (a file both staged and modified counts once).
@@ -23,11 +21,6 @@ struct GitStatusPresentation: Sendable, Equatable {
         head = GitHeadDisplay(head: status.status.branch?.head)
         aheadBehind = status.status.branch?.aheadBehind
         operation = status.operation
-        operationNotice = switch status.operation {
-        case .none: nil
-        case .merging: String(localized: "git.operation.merging", table: "Workspace")
-        case .rebasing: String(localized: "git.operation.rebasing", table: "Workspace")
-        }
         let groups: [(GitSectionKind, [GitFileChange])] = [
             (.conflicted, status.status.conflicted),
             (.staged, status.status.staged),
@@ -48,13 +41,24 @@ struct GitStatusPresentation: Sendable, Equatable {
         sections.isEmpty
     }
 
-    /// Branch name, "Detached at <short oid>", "<branch> — No commits yet" or "Unknown branch".
-    var headTitle: String {
-        head.title()
+    /// What the panel lists: `sections`, with an empty Staged section ("Nothing staged") unless the tree is clean.
+    var panelSections: [GitChangeSection] {
+        guard !isClean, !sections.contains(where: { $0.kind == .staged }) else {
+            return sections
+        }
+        let index = sections.firstIndex { $0.kind != .conflicted } ?? sections.endIndex
+        var panel = sections
+        panel.insert(GitChangeSection(kind: .staged, rows: []), at: index)
+        return panel
     }
 
-    /// "↑ahead ↓behind", or `nil` without an upstream.
-    var aheadBehindText: String? {
-        aheadBehind.map { AheadBehindText.text($0) }
+    /// The navigator badge (git spec line 75): every row, so a file both staged and modified counts twice.
+    var rowCount: Int {
+        sections.reduce(0) { $0 + $1.rows.count }
+    }
+
+    /// The rows of `kind`; empty when the section is not listed.
+    func rows(in kind: GitSectionKind) -> [GitChangeRow] {
+        sections.first { $0.kind == kind }?.rows ?? []
     }
 }

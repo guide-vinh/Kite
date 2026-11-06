@@ -87,10 +87,10 @@ struct PaletteTests {
         // StatusModifiedText (spec §15 Q5). Piece C removes RailBackground / RailHover / RailActive (the rail sits on
         // the glass) and adds ClaudeSparkle. Piece C fix round 1 removes the six status badge fills and
         // StatusBadgeOnSelection (the letters sit bare on the glass): 12 `_shared` + ErrorBannerBorder. Piece D removes
-        // ClaudeSparkle (the sparkle is white in every theme).
-        #expect(Self.themedTokens.count == 66)
+        // ClaudeSparkle (the sparkle is white in every theme). Step 29 adds the 13 git tokens (`git.py`).
+        #expect(Self.themedTokens.count == 79)
         #expect(Self.sharedTokens.count == 13)
-        #expect(ColorAssetName.allCases.count == 79)
+        #expect(ColorAssetName.allCases.count == 92)
         #expect(Set(ColorAssetName.allCases.map(\.rawValue)).count == ColorAssetName.allCases.count)
     }
 

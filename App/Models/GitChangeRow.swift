@@ -4,8 +4,14 @@ import Foundation
 /// One file in a git panel section: its path (renames as `original → path`), the file name and folder the row
 /// shows, and its badge status.
 struct GitChangeRow: Sendable, Equatable, Identifiable {
-    /// Repository-relative path, exactly as git reported it.
+    /// The section the row is listed in.
+    let section: GitSectionKind
+    /// Repository-relative path, exactly as git reported it (its display form when it is not valid UTF-8).
     let path: String
+    /// The exact bytes of `path`: every git and file operation uses these.
+    let repositoryPath: GitRepositoryPath
+    /// The exact bytes of a rename's source; `nil` otherwise.
+    let originalRepositoryPath: GitRepositoryPath?
     /// The full text of the path (the row's tooltip); renames read `original → path`.
     let displayPath: String
     /// The badge shown at the end of the row (its `label` is the spoken status).
@@ -22,8 +28,38 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
     /// disables Reveal, Open and Open Terminal Here.
     let isMissingFromWorktree: Bool
 
+    /// What a truncated `Text` ends with.
+    private static let ellipsis = "…"
+
     var id: String {
         path
+    }
+
+    /// The row's identity in the list and its selection.
+    var rowID: GitChangeRowID {
+        GitChangeRowID(section: section, path: repositoryPath)
+    }
+
+    /// The file's own name, also for a rename (the new name): the discard card's title.
+    var baseName: String {
+        Self.lastComponent(of: path)
+    }
+
+    /// The narrowest form of `directory` the row shows (`GitChangeRowFit`); measured, never drawn.
+    var directoryFloor: String {
+        let minimum = Limits.changeRowPathMinimumCharacters
+        return directory.count > minimum ? directory.prefix(minimum) + Self.ellipsis : directory
+    }
+
+    /// What VoiceOver reads, the same however much of the row fits: name, folder, tag, then status.
+    var accessibilityLabel: String {
+        let tag = isSubmodule ? String(localized: "git.change.submodule", table: "Workspace") : ""
+        return [fileName, directory, tag, status.label].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    /// What this row offers (hover buttons, context menu, keys).
+    var actions: [GitChangeRowAction] {
+        GitChangeRowAction.actions(section: section, isSubmodule: isSubmodule)
     }
 
     /// The file's location: the repository root plus the row's path (for a rename, the new path). Selecting the row
@@ -33,7 +69,10 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
     }
 
     init(change: GitFileChange, section: GitSectionKind) {
+        self.section = section
         path = change.path
+        repositoryPath = change.repositoryPath
+        originalRepositoryPath = change.originalRepositoryPath
         status = GitChangeStatus(change: change, section: section)
         isSubmodule = change.isSubmodule
         isMissingFromWorktree = change.worktreeStatus == .deleted

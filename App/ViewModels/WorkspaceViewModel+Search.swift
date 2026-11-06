@@ -21,6 +21,10 @@ extension WorkspaceViewModel {
     /// Search Everywhere on `tab` (double-⇧: All; Go to File: Files; Find Action: Actions); closes Go to Line,
     /// Recent Files and the Find in Files popup.
     func showSearchEverywhere(_ tab: SearchEverywhereTab) {
+        guard !branchPopup.isRunning else { return }
+        changes.cancelDiscard()
+        commit.cancelAmend()
+        branchPopup.yieldToOtherCard()
         dismissProjectSwitcher?()
         goToLine.dismiss()
         findPopup.dismiss()
@@ -31,11 +35,29 @@ extension WorkspaceViewModel {
     /// popup with its query field focused (focused again when it is already open), keeping the last query, options
     /// and globs unless `query` gives a new text. Closes Search Everywhere, Recent Files and Go to Line.
     func showFindInFiles(query: String? = nil) {
+        guard !branchPopup.isRunning else { return }
+        changes.cancelDiscard()
+        commit.cancelAmend()
+        branchPopup.yieldToOtherCard()
         dismissProjectSwitcher?()
         goToLine.dismiss()
         searchEverywhere.dismiss()
         quickOpen.dismiss()
         findPopup.present(query: query)
+    }
+
+    /// ⌃⇧`, Git > Branches… and the branch button: toggles the branch popup, closing the other cards. While git runs it
+    /// does nothing, as every other opener: only Esc or Cancel stops git.
+    func toggleBranches() {
+        guard !branchPopup.isRunning else { return }
+        changes.cancelDiscard()
+        commit.cancelAmend()
+        dismissProjectSwitcher?()
+        goToLine.dismiss()
+        searchEverywhere.dismiss()
+        quickOpen.dismiss()
+        findPopup.dismiss()
+        branchPopup.toggle()
     }
 
     /// How the popup's preview sets code: the editor's font and size from Settings and its tab width.

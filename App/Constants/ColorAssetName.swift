@@ -101,6 +101,28 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     /// The editor's text selection: the theme accent at an alpha that keeps every editor text colour readable on it.
     case editorSelection = "EditorSelection"
 
+    // MARK: Git (spec `docs/design/git/spec.md` §9; `docs/design/themes/git.py`)
+
+    /// A diff's added line, and the changed words inside it.
+    case diffAddedBackground = "DiffAddedBackground"
+    case diffAddedEmphasis = "DiffAddedEmphasis"
+    /// A diff's removed line, and the changed words inside it.
+    case diffRemovedBackground = "DiffRemovedBackground"
+    case diffRemovedEmphasis = "DiffRemovedEmphasis"
+    /// A diff's stats and signs.
+    case diffAddedText = "DiffAddedText"
+    case diffRemovedText = "DiffRemovedText"
+    /// A diff line's 3 pt gutter bar.
+    case diffGutterAdded = "DiffGutterAdded"
+    case diffGutterRemoved = "DiffGutterRemoved"
+    /// A hunk header.
+    case diffHunkBackground = "DiffHunkBackground"
+    case diffHunkText = "DiffHunkText"
+    /// The commit message field, and its counter past 50 and past 72 characters.
+    case commitFieldBackground = "CommitFieldBackground"
+    case commitLengthWarn = "CommitLengthWarn"
+    case commitLengthOver = "CommitLengthOver"
+
     // MARK: Project rail (brief 28; `docs/design/themes/rail.py`). The rail sits on the glass: its plates are
 
     // `HoverFill` / `PressedFill` (Floating Glass piece C).

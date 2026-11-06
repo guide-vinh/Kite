@@ -1,4 +1,5 @@
 import AppKit
+import CoreKit
 @testable import Kite
 import SwiftUI
 
@@ -23,12 +24,13 @@ struct ProjectSwitcherWindow {
 
     static func make(
         keymap: Keymap = ShortcutRegistry.keymap(for: .jetBrains),
-        files: [URL] = [ToolWindowsWindow.swiftFile]
+        files: [URL] = [ToolWindowsWindow.swiftFile],
+        gitStatus: GitRepositoryStatus = GitStatusFactory.status(root: SnapshotProject.root)
     ) async throws -> ProjectSwitcherWindow {
         let root = SnapshotProject.root
         let fixture = ProjectSwitcherFixture(open: [root, Fixture.web, Fixture.term])
         let tool = try await ToolWindowsWindow.make(
-            sidebarVisible: true, terminalVisible: false, sessions: [], files: files,
+            sidebarVisible: true, terminalVisible: false, sessions: [], gitStatus: gitStatus, files: files,
             wrap: { content in
                 AnyView(content
                     .environment(\.projectSwitcher, fixture.viewModel)
@@ -57,6 +59,18 @@ struct ProjectSwitcherWindow {
             return nil
         }
         return editor
+    }
+
+    /// The switcher's field edits with the keyboard (another card's field may still be fading out).
+    func switcherFieldHasKeyboard() -> Bool {
+        // The field being edited is the field editor's delegate, typed only as the delegate protocol.
+        let edited = (window.firstResponder as? NSTextView)?.delegate as AnyObject?
+        guard let field = edited as? FocusOnAppearTextField,
+              let coordinator = field.delegate as? QuickOpenField.Coordinator
+        else {
+            return false
+        }
+        return coordinator.viewModel as AnyObject === viewModel
     }
 
     func close() async {

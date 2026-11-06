@@ -110,6 +110,41 @@ struct TerminalHostContainerViewTests {
         #expect(window.firstResponder === viewA)
     }
 
+    /// Hiding a focused view makes AppKit walk the key view loop, and the walk asks `acceptsFirstResponder` of the
+    /// views
+    /// on it: of an `NSHostingView` that reads the view graph running this update, which AttributeGraph logs as a
+    /// cycle.
+    /// So the container gives the keyboard up first, and nothing is asked.
+    @Test func hidingAFocusedTabAsksNoOtherViewForTheKeyboard() async {
+        let recorder = FocusRecorder()
+        let container = makeContainer(recorder: recorder)
+        let neighbour = KeyLoopSpyView(frame: Constants.windowFrame)
+        window.contentView?.addSubview(neighbour)
+        let hosted = FocusableView()
+        container.update(hostedView: hosted, isSelected: true)
+        #expect(window.firstResponder === hosted)
+        container.nextKeyView = neighbour
+        hosted.nextKeyView = neighbour
+        neighbour.askedCount = 0
+
+        container.update(hostedView: hosted, isSelected: false)
+
+        #expect(container.isHidden)
+        #expect(window.firstResponder === window)
+        #expect(neighbour.askedCount == 0)
+        #expect(await waitForFocus(false, of: recorder))
+    }
+
+    /// A tab that does not hold the keyboard leaves it where it is.
+    @Test func hidingAnUnfocusedTabKeepsTheKeyboardWhereItIs() {
+        let container = makeContainer(recorder: FocusRecorder())
+        let hosted = FocusableView()
+        container.update(hostedView: hosted, isSelected: true)
+        #expect(window.makeFirstResponder(other))
+        container.update(hostedView: hosted, isSelected: false)
+        #expect(window.firstResponder === other)
+    }
+
     /// A tab shown while the Terminal tool window is hidden (an ancestor hidden) does not take focus: keys would go
     /// to an invisible terminal.
     @Test func selectedTabInAHiddenPanelDoesNotTakeFocus() {
@@ -121,5 +156,15 @@ struct TerminalHostContainerViewTests {
         panel.addSubview(container)
         container.update(hostedView: FocusableView(), isSelected: true)
         #expect(window.firstResponder === other)
+    }
+}
+
+/// A view that counts how often AppKit asks it to take the keyboard.
+private final class KeyLoopSpyView: NSView {
+    var askedCount = 0
+
+    override var acceptsFirstResponder: Bool {
+        askedCount += 1
+        return true
     }
 }

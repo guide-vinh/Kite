@@ -1,0 +1,2426 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "git.branch.create" : {
+      "comment" : "Create row. %@: the typed name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create branch “%@”"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo nhánh “%@”"
+          }
+        }
+      }
+    },
+    "git.branch.create.from" : {
+      "comment" : "Create row, second line. %@: the branch or commit it starts from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %@ · ⌘↩ to create and switch"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "từ %@ · ⌘↩ để tạo và chuyển"
+          }
+        }
+      }
+    },
+    "git.branch.current" : {
+      "comment" : "Pill on the current branch's row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "current"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hiện tại"
+          }
+        }
+      }
+    },
+    "git.branch.empty.message" : {
+      "comment" : "No branch matches. %@: the branch it would start from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press ↩ to create it from %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn ↩ để tạo từ %@."
+          }
+        }
+      }
+    },
+    "git.branch.empty.title" : {
+      "comment" : "No branch matches. %@: the query.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No branch matches “%@”"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có nhánh khớp “%@”"
+          }
+        }
+      }
+    },
+    "git.branch.error.exists" : {
+      "comment" : "Validation. %@: the name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” already exists."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” đã tồn tại."
+          }
+        }
+      }
+    },
+    "git.branch.error.invalid" : {
+      "comment" : "Validation: git check-ref-format refuses the name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branch names can’t contain spaces, “..”, “~”, “^”, “:”, “?”, “*”, “[” or end with “.lock”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên nhánh không được chứa khoảng trắng, “..”, “~”, “^”, “:”, “?”, “*”, “[” hoặc kết thúc bằng “.lock”."
+          }
+        }
+      }
+    },
+    "git.branch.error.refDirectory" : {
+      "comment" : "Validation. %1$@: the name; %2$@: the branch in its way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” already exists as a directory of refs (%2$@). Use another name."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” đã là thư mục ref (%2$@). Hãy dùng tên khác."
+          }
+        }
+      }
+    },
+    "git.branch.error.slash" : {
+      "comment" : "Validation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A branch name can’t start or end with “/”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên nhánh không được bắt đầu hoặc kết thúc bằng “/”."
+          }
+        }
+      }
+    },
+    "git.branch.footer.branches" : {
+      "comment" : "Popup footer: the key that toggles the popup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branches"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhánh"
+          }
+        }
+      }
+    },
+    "git.branch.footer.close" : {
+      "comment" : "Branch popup footer key cap hint: Return on the current branch closes the popup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "git.branch.footer.create" : {
+      "comment" : "Popup footer: ⌘↩.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo…"
+          }
+        }
+      }
+    },
+    "git.branch.footer.switch" : {
+      "comment" : "Popup footer: ↩.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển"
+          }
+        }
+      }
+    },
+    "git.branch.limit" : {
+      "comment" : "Under a list cut at its limit. %lld: the branches that match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Type to filter %lld branch"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Type to filter %lld branches"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nhập để lọc %lld nhánh"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.branch.open" : {
+      "comment" : "Git menu item: opens the branch popup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branches…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhánh…"
+          }
+        }
+      }
+    },
+    "git.branch.open.hint" : {
+      "comment" : "VoiceOver hint of the branch button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens branches"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở danh sách nhánh"
+          }
+        }
+      }
+    },
+    "git.branch.placeholder" : {
+      "comment" : "The branch popup's field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to or create a branch…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển hoặc tạo nhánh…"
+          }
+        }
+      }
+    },
+    "git.branch.retry" : {
+      "comment" : "Retry link and button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "git.branch.section.local" : {
+      "comment" : "Section header: all branches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local branches"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhánh cục bộ"
+          }
+        }
+      }
+    },
+    "git.branch.section.matching" : {
+      "comment" : "Section header while filtering.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matching branches"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhánh khớp"
+          }
+        }
+      }
+    },
+    "git.branch.sortedBy" : {
+      "comment" : "Trailing section header: the list's order.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "by recent commit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "theo commit gần nhất"
+          }
+        }
+      }
+    },
+    "git.branch.switchBlocked.operation" : {
+      "comment" : "Why switching is disabled during a merge.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish or abort the merge first."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy hoàn tất hoặc huỷ merge trước."
+          }
+        }
+      }
+    },
+    "git.branch.switchBlocked.rebase" : {
+      "comment" : "Why switching is disabled during a rebase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish or abort the rebase first."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy hoàn tất hoặc huỷ rebase trước."
+          }
+        }
+      }
+    },
+    "git.changes.discard" : {
+      "comment" : "Row action and context menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ thay đổi…"
+          }
+        }
+      }
+    },
+    "git.changes.markResolved" : {
+      "comment" : "Conflicted row action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark resolved"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đánh dấu đã xử lý"
+          }
+        }
+      }
+    },
+    "git.changes.nothingStaged" : {
+      "comment" : "Staged section, empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing staged"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa stage gì"
+          }
+        }
+      }
+    },
+    "git.changes.stage" : {
+      "comment" : "Row action and context menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage"
+          }
+        }
+      }
+    },
+    "git.changes.stageAll" : {
+      "comment" : "Changes section link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage all"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage tất cả"
+          }
+        }
+      }
+    },
+    "git.changes.unstage" : {
+      "comment" : "Row action and context menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage"
+          }
+        }
+      }
+    },
+    "git.changes.unstageAll" : {
+      "comment" : "Changes section link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage all"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage tất cả"
+          }
+        }
+      }
+    },
+    "git.commit.action" : {
+      "comment" : "Commit button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit"
+          }
+        }
+      }
+    },
+    "git.commit.amend" : {
+      "comment" : "Amend toggle, and the commit button and the card button while amending.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amend"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa commit cuối"
+          }
+        }
+      }
+    },
+    "git.commit.amend.confirm.message" : {
+      "comment" : "Amend confirmation. Argument 1: short commit id; argument 2: its subject; argument 3: commits ahead.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” will be replaced by a new commit with the staged changes and this message. The branch is %#@commits@ ahead, so nothing published changes."
+          },
+          "substitutions" : {
+            "commits" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg commit"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg commits"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” sẽ được thay bằng commit mới với phần đã stage và thông điệp này. Nhánh đang đi trước %3$lld commit nên không ảnh hưởng gì đã đẩy."
+          }
+        }
+      }
+    },
+    "git.commit.amend.confirm.messageNoUpstream" : {
+      "comment" : "Amend confirmation without an upstream. Argument 1: short commit id; argument 2: its subject.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” will be replaced by a new commit with the staged changes and this message."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ “%2$@” sẽ được thay bằng commit mới với phần đã stage và thông điệp này."
+          }
+        }
+      }
+    },
+    "git.commit.amend.confirm.title" : {
+      "comment" : "Amend confirmation title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amend the last commit?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa commit cuối?"
+          }
+        }
+      }
+    },
+    "git.commit.amend.pushed" : {
+      "comment" : "Under the commit button: why Amend is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last commit is already pushed."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit cuối đã được đẩy lên."
+          }
+        }
+      }
+    },
+    "git.commit.amend.stale" : {
+      "comment" : "Failure card: HEAD moved after the amend was confirmed; nothing was amended.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last commit changed. Turn Amend on again to review it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit cuối đã thay đổi. Hãy bật lại sửa commit để xem lại."
+          }
+        }
+      }
+    },
+    "git.commit.amending" : {
+      "comment" : "Message field with Amend on. %@: the short commit id.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amending %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang sửa %@"
+          }
+        }
+      }
+    },
+    "git.commit.committing" : {
+      "comment" : "Commit button while git runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Committing…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang commit…"
+          }
+        }
+      }
+    },
+    "git.commit.counter" : {
+      "comment" : "Message field. Argument 1: length of the summary; argument 2: its soft limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "git.commit.error.identity" : {
+      "comment" : "Failure card, above git’s output, when git has no identity.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set user.name and user.email in git config."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy đặt user.name và user.email trong git config."
+          }
+        }
+      }
+    },
+    "git.commit.hint" : {
+      "comment" : "Message field, empty: how to write a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary, then a blank line and details"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tóm tắt, rồi một dòng trống và chi tiết"
+          }
+        }
+      }
+    },
+    "git.commit.hook.copy" : {
+      "comment" : "Failure card link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép kết quả"
+          }
+        }
+      }
+    },
+    "git.commit.hook.dismiss" : {
+      "comment" : "Failure card: the × button, for VoiceOver and its tooltip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "git.commit.hook.edit" : {
+      "comment" : "Failure card link: focuses the field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit message"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa thông điệp"
+          }
+        }
+      }
+    },
+    "git.commit.hook.title" : {
+      "comment" : "Failure card title. Generic: naming the hook would mean parsing its output.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The commit was rejected"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit đã bị từ chối"
+          }
+        }
+      }
+    },
+    "git.commit.placeholder" : {
+      "comment" : "Message field, empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit message"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông điệp commit"
+          }
+        }
+      }
+    },
+    "git.commit.success" : {
+      "comment" : "Success line and toast. Argument 1: short commit id; argument 2: the summary.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Committed %1$@ · %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã commit %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "git.commit.success.lead" : {
+      "comment" : "Success line and toast, the part that never truncates. %@: the short commit id.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Committed %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã commit %@"
+          }
+        }
+      }
+    },
+    "git.commit.success.tail" : {
+      "comment" : "Success line and toast, the part that truncates or drops: the separator and the summary. %@: the summary. Same in both languages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · %@"
+          }
+        }
+      }
+    },
+    "git.diff.binary.action" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Finder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở trong Finder"
+          }
+        }
+      }
+    },
+    "git.diff.binary.message %@ %@" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ · no text diff is shown"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ · không hiển thị diff văn bản"
+          }
+        }
+      }
+    },
+    "git.diff.binary.title" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binary file changed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp nhị phân đã thay đổi"
+          }
+        }
+      }
+    },
+    "git.diff.conflict.noMarkers" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No conflict markers in this file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp này không có dấu xung đột"
+          }
+        }
+      }
+    },
+    "git.diff.empty" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thay đổi"
+          }
+        }
+      }
+    },
+    "git.diff.emptyFile" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is empty"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp này trống"
+          }
+        }
+      }
+    },
+    "git.diff.failed.retry" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "git.diff.failed.title" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This diff could not be read"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được diff này"
+          }
+        }
+      }
+    },
+    "git.diff.large.action" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open read-only"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở chỉ đọc"
+          }
+        }
+      }
+    },
+    "git.diff.large.message" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the file read-only, or use git diff in the terminal."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở tệp ở chế độ chỉ đọc, hoặc dùng git diff trong terminal."
+          }
+        }
+      }
+    },
+    "git.diff.large.title %@" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diff not shown for files over %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không hiển thị diff cho tệp lớn hơn %@"
+          }
+        }
+      }
+    },
+    "git.diff.large.titleGeneric" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This diff is too large to show"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diff này quá lớn để hiển thị"
+          }
+        }
+      }
+    },
+    "git.diff.mode.message" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file became executable. Its contents are unchanged."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp đã trở thành thực thi được. Nội dung không đổi."
+          }
+        }
+      }
+    },
+    "git.diff.mode.messageNotExecutable" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is no longer executable. Its contents are unchanged."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp không còn thực thi được. Nội dung không đổi."
+          }
+        }
+      }
+    },
+    "git.diff.mode.messageOther" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file's mode changed. Its contents are unchanged."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode của tệp đã đổi. Nội dung không đổi."
+          }
+        }
+      }
+    },
+    "git.diff.mode.title" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File mode changed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode tệp đã thay đổi"
+          }
+        }
+      }
+    },
+    "git.diff.note.binary" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binary"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhị phân"
+          }
+        }
+      }
+    },
+    "git.diff.note.conflict" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflict"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xung đột"
+          }
+        }
+      }
+    },
+    "git.diff.note.deleted" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã xoá"
+          }
+        }
+      }
+    },
+    "git.diff.note.mode %@ %@" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode %1$@ → %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode %1$@ → %2$@"
+          }
+        }
+      }
+    },
+    "git.diff.note.renamed %lld" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renamed · %lld%%"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi tên · %lld%%"
+          }
+        }
+      }
+    },
+    "git.diff.note.untracked" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untracked"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa theo dõi"
+          }
+        }
+      }
+    },
+    "git.diff.renamedOnly" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renamed without changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi tên, không thay đổi nội dung"
+          }
+        }
+      }
+    },
+    "git.diff.size.none" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "none"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "không có"
+          }
+        }
+      }
+    },
+    "git.diff.split" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chia đôi"
+          }
+        }
+      }
+    },
+    "git.diff.stageFile" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage tệp"
+          }
+        }
+      }
+    },
+    "git.diff.stats.added %lld" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        }
+      }
+    },
+    "git.diff.stats.removed %lld" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "−%lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "−%lld"
+          }
+        }
+      }
+    },
+    "git.diff.tab.accessibility" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, diff"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, diff"
+          }
+        }
+      }
+    },
+    "git.diff.tag" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diff"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diff"
+          }
+        }
+      }
+    },
+    "git.diff.unified" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unified"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gộp"
+          }
+        }
+      }
+    },
+    "git.diff.unstageFile" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage tệp"
+          }
+        }
+      }
+    },
+    "git.discard.action" : {
+      "comment" : "Discard card button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ"
+          }
+        }
+      }
+    },
+    "git.discard.message" : {
+      "comment" : "Discard card. %lld: added lines, %lld: removed lines, %@: path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld added and %lld removed lines in %@ will be lost. Staged changes to this file are kept. This cannot be undone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dòng thêm và %lld dòng xoá trong %@ sẽ mất. Phần đã stage của tệp này được giữ. Không thể hoàn tác."
+          }
+        }
+      }
+    },
+    "git.discard.message.many" : {
+      "comment" : "Discard card for several tracked files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to these files will be lost. Staged changes to them are kept. This cannot be undone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thay đổi ở những tệp này sẽ mất. Phần đã stage của chúng được giữ. Không thể hoàn tác."
+          }
+        }
+      }
+    },
+    "git.discard.message.mixed" : {
+      "comment" : "Discard card for tracked and untracked files together.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracked files lose their changes; staged changes are kept and this cannot be undone. Untracked files are moved to the Trash, where you can restore them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp đã theo dõi sẽ mất các thay đổi; phần đã stage được giữ và không thể hoàn tác. Tệp chưa theo dõi được chuyển vào Thùng rác, nơi bạn có thể khôi phục."
+          }
+        }
+      }
+    },
+    "git.discard.message.noCounts" : {
+      "comment" : "Discard card when line counts are unavailable (binary, too large, mode only). %@: path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to %@ will be lost. Staged changes to this file are kept. This cannot be undone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thay đổi ở %@ sẽ mất. Phần đã stage của tệp này được giữ. Không thể hoàn tác."
+          }
+        }
+      }
+    },
+    "git.discard.more" : {
+      "comment" : "Under the discard card's file list, which shows the first few and scrolls. %lld: files not shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more files"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "và %lld tệp nữa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.discard.skipped" : {
+      "comment" : "Error banner: a confirmed file was no longer untracked just before the move. %lld: files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file was not moved to the Trash because it is no longer untracked."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files were not moved to the Trash because they are no longer untracked."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tệp không được chuyển vào Thùng rác vì không còn ở trạng thái chưa theo dõi."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.discard.title" : {
+      "comment" : "Discard card title. %@: file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes to %@?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ thay đổi ở %@?"
+          }
+        }
+      }
+    },
+    "git.discard.title.many" : {
+      "comment" : "Discard card title for a selection. %lld: files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Discard changes to %lld file?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Discard changes to %lld files?"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bỏ thay đổi ở %lld tệp?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.discard.untracked.action" : {
+      "comment" : "Discard card button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển vào Thùng rác"
+          }
+        }
+      }
+    },
+    "git.discard.untracked.message" : {
+      "comment" : "Discard card for an untracked file. %@: path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is not tracked by git. It will be moved to the Trash, where you can restore it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ chưa được git theo dõi. Tệp sẽ được chuyển vào Thùng rác, nơi bạn có thể khôi phục."
+          }
+        }
+      }
+    },
+    "git.discard.untracked.message.many" : {
+      "comment" : "Discard card for several untracked files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These files are not tracked by git. They will be moved to the Trash, where you can restore them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Những tệp này chưa được git theo dõi. Chúng sẽ được chuyển vào Thùng rác, nơi bạn có thể khôi phục."
+          }
+        }
+      }
+    },
+    "git.discard.untracked.title" : {
+      "comment" : "Discard card for an untracked file. %@: file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move %@ to the Trash?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển %@ vào Thùng rác?"
+          }
+        }
+      }
+    },
+    "git.discard.untracked.title.many" : {
+      "comment" : "Discard card for several untracked files. %lld: files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld file to the Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld files to the Trash?"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Chuyển %lld tệp vào Thùng rác?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.failure.create" : {
+      "comment" : "Switch card: git could not create the branch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn’t create this branch. Check the repository in the terminal, then retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không tạo được nhánh này. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.failure.discard" : {
+      "comment" : "Error banner: git restore failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn’t discard these changes. Check the repository in the terminal, then retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không bỏ được các thay đổi này. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.failure.list" : {
+      "comment" : "Branch popup error row: git could not list the branches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn’t read this repository’s branches. Check the repository in the terminal, then retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không đọc được các nhánh của kho git này. Hãy kiểm tra kho trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.failure.stage" : {
+      "comment" : "Error banner: git add failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn’t stage these files. Check the repository in the terminal, then retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không stage được các tệp này. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.failure.stash" : {
+      "comment" : "Switch card: git could not stash the changes, so the branch did not change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn’t stash your changes, so the branch didn’t change. Check the repository in the terminal, then retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không stash được thay đổi của bạn nên nhánh chưa đổi. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.failure.switch" : {
+      "comment" : "Switch card: git stopped before the switch finished, without any output.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn’t switch to this branch. Check the repository in the terminal, then retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không chuyển được sang nhánh này. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.failure.unstage" : {
+      "comment" : "Error banner: unstaging failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn’t unstage these files. Check the repository in the terminal, then retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không bỏ stage được các tệp này. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.menu.commit" : {
+      "comment" : "Git menu: shows Changes and focuses the message field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit…"
+          }
+        }
+      }
+    },
+    "git.menu.discard" : {
+      "comment" : "Git menu item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ thay đổi…"
+          }
+        }
+      }
+    },
+    "git.menu.stageAll" : {
+      "comment" : "Git menu item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage tất cả"
+          }
+        }
+      }
+    },
+    "git.menu.title" : {
+      "comment" : "The Git menu's title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git"
+          }
+        }
+      }
+    },
+    "git.menu.unstageAll" : {
+      "comment" : "Git menu item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage tất cả"
+          }
+        }
+      }
+    },
+    "git.relative.days" : {
+      "comment" : "Row date. %lld: days, 2 to 6.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days ago"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ngày trước"
+          }
+        }
+      }
+    },
+    "git.relative.hours" : {
+      "comment" : "Row date. %lld: hours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h ago"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giờ trước"
+          }
+        }
+      }
+    },
+    "git.relative.lastWeek" : {
+      "comment" : "Row date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last week"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuần trước"
+          }
+        }
+      }
+    },
+    "git.relative.minutes" : {
+      "comment" : "Row date. %lld: minutes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min ago"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld phút trước"
+          }
+        }
+      }
+    },
+    "git.relative.yesterday" : {
+      "comment" : "Row date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm qua"
+          }
+        }
+      }
+    },
+    "git.switch.cancel" : {
+      "comment" : "Button on the switch cards.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "git.switch.progress.clean" : {
+      "comment" : "Progress card without uncommitted changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminals keep running."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal vẫn chạy."
+          }
+        }
+      }
+    },
+    "git.switch.progress.message" : {
+      "comment" : "Progress card. %lld: uncommitted changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Carrying %lld uncommitted change. Terminals keep running."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Carrying %lld uncommitted changes. Terminals keep running."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mang theo %lld thay đổi chưa commit. Terminal vẫn chạy."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.switch.progress.title" : {
+      "comment" : "Progress card. %@: the branch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switching to %@…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chuyển sang %@…"
+          }
+        }
+      }
+    },
+    "git.switch.refused.hint" : {
+      "comment" : "Refused card, under the files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit or stash these changes before switching. “Stash and switch” saves them as a stash entry you can apply later."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy commit hoặc stash các thay đổi này trước khi chuyển. “Stash rồi chuyển” lưu chúng thành một mục stash để áp dụng sau."
+          }
+        }
+      }
+    },
+    "git.switch.refused.message" : {
+      "comment" : "Refused card. %lld: conflicting files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your local changes to %lld file would be overwritten by checkout."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your local changes to %lld files would be overwritten by checkout."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Thay đổi cục bộ ở %lld tệp sẽ bị ghi đè khi checkout."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.switch.refused.title" : {
+      "comment" : "Refused and failed cards. %@: the branch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t switch to %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể chuyển sang %@"
+          }
+        }
+      }
+    },
+    "git.switch.stash.action" : {
+      "comment" : "Refused card: asks for the confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stash and switch…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stash rồi chuyển…"
+          }
+        }
+      }
+    },
+    "git.switch.stash.confirm.action" : {
+      "comment" : "Stash confirmation's button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stash and switch"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stash rồi chuyển"
+          }
+        }
+      }
+    },
+    "git.switch.stash.confirm.message" : {
+      "comment" : "Stash confirmation. %@: the branch; the stash's name stays English, it is git metadata.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The changes are kept in a stash named “kite: switch to %@”. Nothing is discarded; apply it later from the terminal with git stash pop."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thay đổi được giữ trong stash “kite: switch to %@”. Không có gì bị bỏ; áp dụng lại sau bằng git stash pop trong terminal."
+          }
+        }
+      }
+    },
+    "git.switch.stash.confirm.title" : {
+      "comment" : "Stash confirmation. Argument 1: changes; argument 2: the branch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stash %#@changes@ and switch to %2$@?"
+          },
+          "substitutions" : {
+            "changes" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg change"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg changes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stash %1$lld thay đổi rồi chuyển sang %2$@?"
+          }
+        }
+      }
+    },
+    "git.switch.stash.kept" : {
+      "comment" : "The stash worked but the switch did not. %@: git's name of the stash.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your changes are stashed as %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay đổi của bạn đã được stash thành %@."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

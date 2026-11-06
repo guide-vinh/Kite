@@ -54,6 +54,12 @@ extension ShortcutRegistry {
         // ⌥⇧↑ / ⌥⇧↓, IntelliJ's Move Line Up / Down.
         case .moveLineUp: Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .shift])
         case .moveLineDown: Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .shift])
+        case .branches: branches
+        case .stageAll: stageAll
+        case .unstageAll: unstageAll
+        case .commit: commit
+        case .nextDiffHunk: nextDiffHunk
+        case .previousDiffHunk: previousDiffHunk
         // ⌃⌘P, Window > Switch Project… (`ProjectRailCommands`), the same in both presets.
         case .switchProject: switchProject
         // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.

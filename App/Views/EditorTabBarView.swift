@@ -43,7 +43,7 @@ struct EditorTabBarView: View {
                 .padding(.leading, scale.length(Layout.editorTabBandLeadingInset))
                 .frame(width: proxy.size.width, height: proxy.size.height)
             }
-            if tabs.activeTab?.editor.document != nil {
+            if showsInfoButton {
                 EditorInfoButton(detail: viewModel.detail.content, icons: viewModel.icons)
                     .padding(.horizontal, scale.length(Layout.editorTabBandTrailingInset))
             }
@@ -55,6 +55,12 @@ struct EditorTabBarView: View {
         .background(palette.tabStripBackground)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("editor.tabs.label", tableName: "Editor"))
+    }
+
+    /// A file tab's text, or a diff tab whose file exists.
+    private var showsInfoButton: Bool {
+        guard let tab = tabs.activeTab else { return false }
+        return tab.diff == nil ? tab.editor.document != nil : tab.showsInfo == true
     }
 
     private func scroller(available: CGFloat) -> some View {

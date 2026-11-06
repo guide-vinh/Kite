@@ -22,7 +22,10 @@ struct WorkspaceMainView: View {
     }
 
     @ViewBuilder private func tabContent(_ tab: EditorTab) -> some View {
-        if let document = tab.editor.document {
+        if let diff = tab.diff {
+            DiffTabView(viewModel: viewModel, tab: tab, diff: diff)
+                .id(tab.id)
+        } else if let document = tab.editor.document {
             let tabs = viewModel.editorTabs
             let id = tab.id
             EditorPaneView(

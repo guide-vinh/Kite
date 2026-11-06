@@ -6,14 +6,18 @@ import Testing
 
 /// The inspector on descriptors that are not a terminal, and the naming of a process group.
 struct LibprocForegroundProcessInspectorTests {
-    private static func isOpen(_ descriptor: Int32) -> Bool {
-        fcntl(descriptor, F_GETFD) != -1
+    /// Whether the pipe behind `writeEnd` has lost its read end. Asked of the pipe, not of the read end's number: tests
+    /// run in parallel in one process, and another test can get that number the moment it is closed.
+    private static func readEndIsClosed(writeEnd: Int32) -> Bool {
+        var byte: UInt8 = 0
+        return write(writeEnd, &byte, 1) == -1 && errno == EPIPE
     }
 
     @Test func pipeIsIdleAndTheDescriptorIsClosed() async throws {
         var ends: [Int32] = [-1, -1]
         try #require(pipe(&ends) == 0)
         defer { close(ends[1]) }
+        try #require(fcntl(ends[1], F_SETNOSIGPIPE, 1) == 0) // The write below reports EPIPE; no signal ends the tests.
         let readEnd = ends[0]
 
         let activity = await LibprocForegroundProcessInspector().activity(
@@ -21,7 +25,7 @@ struct LibprocForegroundProcessInspectorTests {
             terminalDescriptor: readEnd
         )
         #expect(activity == .idle)
-        #expect(!Self.isOpen(readEnd), "the inspector owns the descriptor and must close it")
+        #expect(Self.readEndIsClosed(writeEnd: ends[1]), "the inspector owns the descriptor and must close it")
     }
 
     @Test func invalidDescriptorIsIdle() async {

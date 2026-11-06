@@ -140,7 +140,8 @@ struct KeymapSettingsViewModelTests {
         #expect(FileTreeKeyAction.action(key: .delete, modifiers: [], keymap: classic) == nil)
         #expect(FileTreeKeyAction.action(key: .delete, modifiers: .command, keymap: jetBrains) == nil, "⌘⌫ is the menu")
         #expect(FileTreeKeyAction.keys(in: classic) == [.return])
-        #expect(FileTreeKeyAction.keys(in: jetBrains) == [f6, .delete])
+        #expect(FileTreeKeyAction.action(key: Shortcut.pressedDelete, modifiers: [], keymap: jetBrains) == .moveToTrash)
+        #expect(FileTreeKeyAction.keys(in: jetBrains) == [f6, .delete, Shortcut.pressedDelete])
     }
 
     /// An unbound editor-local key adds no key command.

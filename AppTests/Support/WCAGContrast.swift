@@ -40,6 +40,8 @@ enum WCAGContrast {
     static let terminalDefault = 7.0
     /// An unfocused row selection against the sidebar: clearly visible (Kite Sky charter, item 3).
     static let unfocusedSelection = 1.6
+    /// The branch popup's loading bars against the card: decorative, but visible (brief 29B fix 1 F6).
+    static let skeleton = 1.2
     /// Dim (SGR 2) text on the light terminal: the user-approved exception (DECISIONS 2026-10-29).
     static let lightDimText = 3.0
     /// High Contrast's text design target (`themes.json`, `text: 7.0`): stricter, on top of `text`, never instead.

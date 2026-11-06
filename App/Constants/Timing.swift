@@ -15,6 +15,20 @@ enum Timing {
     /// Shift held for a capital letter takes longer.
     static let doubleShiftInterval: Duration = .milliseconds(400)
 
+    /// How long a git action may run before the UI shows that it is running (git spec §2, §3): the branch popup's
+    /// loading rows and the switch's progress card.
+    static let gitProgressDelay: Duration = .milliseconds(400)
+
+    /// The commit success line and toast (git spec §8): fade in, hold, fade out.
+    static let commitToastFadeIn: TimeInterval = 0.16
+    static let commitToast: Duration = .seconds(4)
+    static let commitToastFadeOut: TimeInterval = 0.3
+    /// One turn of the spinner on the commit button.
+    static let commitSpinnerTurn: TimeInterval = 0.9
+
+    /// One slide of the indeterminate progress bar along its track.
+    static let gitProgressSlide: TimeInterval = 0.9
+
     // MARK: Motion (Floating Glass spec §8; curves in `Motion`)
 
     /// Hover in (a terminal tab's close button appearing).

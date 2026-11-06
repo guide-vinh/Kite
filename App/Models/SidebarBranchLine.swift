@@ -1,20 +1,26 @@
 import CoreKit
 import Foundation
 
-/// The sidebar header's second line, under the project name (Floating Glass spec §2, handoff 6): where HEAD is, in
-/// `AccentText` after the branch glyph, then "↑2 ↓1" and the merge / rebase in progress in `SecondaryLabel`; or
-/// "Not a git repository" after a folder glyph. `nil` while the status is not known yet (the line stays empty).
-/// Pure; built from the git panel's state.
+/// What the branch button under the project name shows (git spec §1): a branch in `AccentText` after its glyph, a
+/// detached or unborn HEAD in `SecondaryLabel`, then "↑2 ↓1" in `SecondaryLabel` and the merge / rebase sun pill; or
+/// "Not a git repository" after a folder glyph, which is not a button. `nil` while the status is not known yet (the
+/// line stays empty). Pure; built from the git panel's state.
 struct SidebarBranchLine: Sendable, Equatable {
     /// The leading glyph (`SymbolName`).
     let symbolName: String
     /// "main", "Detached at 1a2b3c4", "main — No commits yet", "Not a git repository".
     let title: String
-    /// The title is a HEAD (`AccentText`); `false`: the not-a-repository text (`SecondaryLabel`).
-    let isHead: Bool
+    /// What stands alone when the phrase in `title` has gone.
+    let titleParts: BranchLineTitle
+    /// What the line gives up, in order.
+    let fits: [BranchLineFit]
+    /// The title is a branch (`AccentText`); otherwise a sentence (`SecondaryLabel`).
+    let isAccented: Bool
+    /// The line opens the branch popup; `false`: the not-a-repository text, which is no button.
+    let isInteractive: Bool
     /// "↑2 ↓1", or `nil` without an upstream.
     let counts: String?
-    /// "Merge in progress" / "Rebase in progress", or `nil`.
+    /// The sun pill: "Merging" / "Rebasing", or `nil`.
     let operation: String?
     /// The whole line, spoken; also the tooltip.
     let accessibilityLabel: String
@@ -32,7 +38,10 @@ struct SidebarBranchLine: Sendable, Equatable {
             self.init(
                 symbolName: SymbolName.branchLineNotARepository,
                 title: title,
-                isHead: false,
+                titleParts: BranchLineTitle(name: title),
+                fits: BranchLineFit.branchSteps,
+                isAccented: false,
+                isInteractive: false,
                 counts: nil,
                 operation: nil,
                 accessibilityLabel: title
@@ -52,8 +61,11 @@ struct SidebarBranchLine: Sendable, Equatable {
                 )
             }
             self.init(
-                symbolName: Self.symbolName(presentation.head), title: accessory.head, isHead: true,
-                counts: accessory.counts, operation: operation,
+                symbolName: Self.symbolName(presentation.head), title: accessory.head,
+                titleParts: Self.titleParts(accessory.head, head: presentation.head),
+                fits: Self.fits(presentation.head),
+                isAccented: Self.isBranch(presentation.head), isInteractive: true,
+                counts: Self.counts(accessory, head: presentation.head), operation: operation,
                 accessibilityLabel: spoken ?? accessory.accessibilityLabel
             )
         case .waitingForEnvironment, .loading, .unavailable:
@@ -62,17 +74,59 @@ struct SidebarBranchLine: Sendable, Equatable {
     }
 
     private init(
-        symbolName: String, title: String, isHead: Bool, counts: String?, operation: String?, accessibilityLabel: String
+        symbolName: String,
+        title: String,
+        titleParts: BranchLineTitle,
+        fits: [BranchLineFit],
+        isAccented: Bool,
+        isInteractive: Bool,
+        counts: String?,
+        operation: String?,
+        accessibilityLabel: String
     ) {
         self.symbolName = symbolName
         self.title = title
-        self.isHead = isHead
+        self.titleParts = titleParts
+        self.fits = fits
+        self.isAccented = isAccented
+        self.isInteractive = isInteractive
         self.counts = counts
         self.operation = operation
         self.accessibilityLabel = accessibilityLabel
     }
 
-    /// The branch glyph, or the detached-HEAD glyph the Changes header uses.
+    private static func titleParts(_ title: String, head: GitHeadDisplay) -> BranchLineTitle {
+        switch head {
+        case let .detached(shortID): BranchLineTitle(hash: shortID)
+        case let .unborn(name): BranchLineTitle(name: name)
+        case .branch, .unknown: BranchLineTitle(name: title)
+        }
+    }
+
+    private static func fits(_ head: GitHeadDisplay) -> [BranchLineFit] {
+        switch head {
+        case .detached: BranchLineFit.detachedSteps
+        case .unborn: BranchLineFit.unbornSteps
+        case .branch, .unknown: BranchLineFit.branchSteps
+        }
+    }
+
+    private static func isBranch(_ head: GitHeadDisplay) -> Bool {
+        if case .branch = head {
+            return true
+        }
+        return false
+    }
+
+    /// A detached HEAD has no ↑↓ (git spec §1).
+    private static func counts(_ accessory: BranchAccessory, head: GitHeadDisplay) -> String? {
+        if case .detached = head {
+            return nil
+        }
+        return accessory.counts
+    }
+
+    /// The branch glyph, or the detached-HEAD glyph.
     private static func symbolName(_ head: GitHeadDisplay) -> String {
         if case .detached = head {
             return SymbolName.detachedHead

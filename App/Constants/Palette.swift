@@ -55,6 +55,12 @@ struct Palette: Equatable {
         asset(.cardBackground)
     }
 
+    /// The branch popup's loading bars on the card: `Separator`, the lightest fill reaching 1.2:1 in every theme (the
+    /// spec's `CardBackground` at 0.6 stays near 1.05:1; `GitContrastPairs` guards this).
+    var branchSkeletonFill: Color {
+        asset(.separator)
+    }
+
     /// The terminal tab strip.
     var tabStripBackground: Color {
         asset(.tabStripBackground)
@@ -152,11 +158,6 @@ struct Palette: Equatable {
         asset(.sunFill)
     }
 
-    /// Sun amber 1 pt stroke (merge/rebase banner).
-    var sunStroke: Color {
-        asset(.sunStroke)
-    }
-
     // MARK: Banners
 
     var errorBannerBackground: Color {
@@ -169,18 +170,6 @@ struct Palette: Equatable {
 
     var noticeBackground: Color {
         asset(.noticeBackground)
-    }
-
-    var gitOperationBannerBackground: Color {
-        sunFill
-    }
-
-    var gitOperationBannerBorder: Color {
-        sunStroke
-    }
-
-    var gitOperationText: Color {
-        sunText
     }
 
     // MARK: Status badges

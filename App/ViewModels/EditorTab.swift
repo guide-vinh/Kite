@@ -6,6 +6,10 @@ import Observation
 /// A preview tab (VS Code's italic tab) is replaced by the next file opened from a selection; it becomes permanent
 /// (pinned) when its text is first edited, and stays pinned after undo. A tab restored at launch is not loaded until
 /// it is first activated (`load()`). Closing the tab drops its `EditorViewModel`, which releases the buffer.
+///
+/// A diff tab (ADR 0039) has `diff` set: its `editor` never opens a document, so it stays in the state every path
+/// already handles for a tab not loaded yet (not dirty, no document; events and disk checks do nothing). It is not the
+/// tab of its file (`isShowing` is `false`), does not follow renames and is not remembered.
 @MainActor
 @Observable
 final class EditorTab: Identifiable {
@@ -15,6 +19,8 @@ final class EditorTab: Identifiable {
     /// Whether this is the preview tab (at most one per window).
     private(set) var isPreview: Bool
     let editor: EditorViewModel
+    /// The diff this tab shows; `nil` for a file tab.
+    let diff: DiffTabViewModel?
     /// Whether Get Info applies to the tab's file (the result of loading it); `nil` until loaded.
     private(set) var showsInfo: Bool?
 
@@ -24,10 +30,17 @@ final class EditorTab: Identifiable {
 
     /// A tab for `url`. `showsInfo` is the result of a load already done by `editor`; `nil` for a tab that loads on
     /// first activation.
-    init(url: URL, isPreview: Bool, editor: EditorViewModel, showsInfo: Bool? = nil) {
+    init(
+        url: URL,
+        isPreview: Bool,
+        editor: EditorViewModel,
+        showsInfo: Bool? = nil,
+        diff: DiffTabViewModel? = nil
+    ) {
         self.url = url
         self.isPreview = isPreview
         self.editor = editor
+        self.diff = diff
         self.showsInfo = showsInfo
         if let showsInfo {
             loadTask = Task { showsInfo }
@@ -52,7 +65,7 @@ final class EditorTab: Identifiable {
 
     /// Whether `url` names this tab's file (standardized, so `a/./b` and `a/b` match).
     func isShowing(_ other: URL) -> Bool {
-        url.standardizedFileURL == other.standardizedFileURL
+        diff == nil && url.standardizedFileURL == other.standardizedFileURL
     }
 
     /// Makes the tab permanent. Returns whether it was a preview tab.
@@ -68,6 +81,12 @@ final class EditorTab: Identifiable {
     /// Loads the file on the first call; later calls wait for that load. Returns whether Get Info applies.
     @discardableResult
     func load() async -> Bool {
+        if let diff {
+            await diff.showed()
+            let exists = await diff.fileExists()
+            showsInfo = exists // A diff tab's Get Info applies while its file exists (a deleted file has none).
+            return exists
+        }
         if let loadTask {
             return await loadTask.value
         }
@@ -82,13 +101,13 @@ final class EditorTab: Identifiable {
 
     /// Whether the file was loaded (or its load started).
     var isLoaded: Bool {
-        loadTask != nil
+        loadTask != nil || diff != nil
     }
 
     /// `old` (the tab's file or a folder above it) was renamed to `new`: the tab and its document follow (buffer,
     /// undo and unsaved changes kept). Returns whether the tab moved.
     func moved(from old: URL, to new: URL) -> Bool {
-        guard let movedURL = MovedURL.rebased(url, from: old, to: new) else {
+        guard diff == nil, let movedURL = MovedURL.rebased(url, from: old, to: new) else {
             return false
         }
         url = movedURL
@@ -98,7 +117,7 @@ final class EditorTab: Identifiable {
 
     /// Whether the tab's file is `item` or lies inside it.
     func isAtOrInside(_ item: URL) -> Bool {
-        MovedURL.rebased(url, from: item, to: item) != nil
+        diff == nil && MovedURL.rebased(url, from: item, to: item) != nil
     }
 
     // MARK: Private

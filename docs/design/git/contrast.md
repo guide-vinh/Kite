@@ -525,7 +525,7 @@ Minima: text **4.56** (DiffRemovedText (+/- sign) on Removed emphasis); nontext 
 
 ## High Contrast — light
 
-Tokens: `DiffAddedBackground` #28CD41@0.16, `DiffAddedEmphasis` #28CD41@0.36, `DiffRemovedBackground` #FF3B30@0.16, `DiffRemovedEmphasis` #FF3B30@0.36, `DiffAddedText` #11471F, `DiffGutterAdded` #21AA36, `DiffRemovedText` #67000A, `DiffGutterRemoved` #FF3B30, `DiffHunkBackground` #0047CC@0.14, `DiffHunkText` #003BA2, `CommitFieldBackground` #F2F2F2, `CommitLengthWarn` #6F3700, `CommitLengthOver` #81000C
+Tokens: `DiffAddedBackground` #28CD41@0.16, `DiffAddedEmphasis` #28CD41@0.36, `DiffRemovedBackground` #FF3B30@0.16, `DiffRemovedEmphasis` #FF3B30@0.36, `DiffAddedText` #11471F, `DiffGutterAdded` #21AA36, `DiffRemovedText` #66000A, `DiffGutterRemoved` #FF3B30, `DiffHunkBackground` #0047CC@0.14, `DiffHunkText` #003BA2, `CommitFieldBackground` #F2F2F2, `CommitLengthWarn` #6F3700, `CommitLengthOver` #81000C
 
 | Group | Pair | Target | Ratio |
 |---|---|---|---|
@@ -553,9 +553,9 @@ Tokens: `DiffAddedBackground` #28CD41@0.16, `DiffAddedEmphasis` #28CD41@0.36, `D
 | text | SyntaxNumber on Removed band | 7.0 | 8.7 |
 | text | SyntaxComment on Removed band | 7.0 | 8.38 |
 | text | Label on Removed emphasis | 7.0 | 11.06 |
-| text | DiffRemovedText on editor | 7.0 | 13.28 |
-| text | DiffRemovedText on Removed band | 7.0 | 10.73 |
-| text | DiffRemovedText (+/- sign) on Removed emphasis | 7.0 | 7.0 |
+| text | DiffRemovedText on editor | 7.0 | 13.38 |
+| text | DiffRemovedText on Removed band | 7.0 | 10.81 |
+| text | DiffRemovedText (+/- sign) on Removed emphasis | 7.0 | 7.05 |
 | nontext | DiffGutterRemoved on editor | 3.0 | 3.55 |
 | separation | Removed band vs editor | — | 1.24 |
 | separation | Removed emphasis vs band | — | 1.53 |
@@ -572,12 +572,12 @@ Tokens: `DiffAddedBackground` #28CD41@0.16, `DiffAddedEmphasis` #28CD41@0.36, `D
 | text | Label on NoticeBackground over ContentBackground (hook output) | 7.0 | 19.53 |
 | text | StatusAddedText on CardBackground (commit success) | 7.0 | 9.64 |
 
-Minima: text **7.0** (DiffRemovedText (+/- sign) on Removed emphasis); nontext **3.06** (DiffGutterAdded on editor)
+Minima: text **7.05** (DiffRemovedText (+/- sign) on Removed emphasis); nontext **3.06** (DiffGutterAdded on editor)
 
 
 ## High Contrast — dark
 
-Tokens: `DiffAddedBackground` #32D74B@0.20, `DiffAddedEmphasis` #32D74B@0.34, `DiffRemovedBackground` #FF453A@0.20, `DiffRemovedEmphasis` #FF453A@0.42, `DiffAddedText` #F9FEFA, `DiffGutterAdded` #32D74B, `DiffRemovedText` #FFDCDB, `DiffGutterRemoved` #FF453A, `DiffHunkBackground` #5CB0FF@0.22, `DiffHunkText` #AFCDFF, `CommitFieldBackground` #141414, `CommitLengthWarn` #FFC890, `CommitLengthOver` #FFC2BF
+Tokens: `DiffAddedBackground` #32D74B@0.20, `DiffAddedEmphasis` #32D74B@0.33, `DiffRemovedBackground` #FF453A@0.20, `DiffRemovedEmphasis` #FF453A@0.42, `DiffAddedText` #F9FEFA, `DiffGutterAdded` #32D74B, `DiffRemovedText` #FFDCDB, `DiffGutterRemoved` #FF453A, `DiffHunkBackground` #5CB0FF@0.22, `DiffHunkText` #AFCDFF, `CommitFieldBackground` #141414, `CommitLengthWarn` #FFC890, `CommitLengthOver` #FFC2BF
 
 | Group | Pair | Target | Ratio |
 |---|---|---|---|
@@ -589,13 +589,13 @@ Tokens: `DiffAddedBackground` #32D74B@0.20, `DiffAddedEmphasis` #32D74B@0.34, `D
 | text | SyntaxFunction on Added band | 7.0 | 7.63 |
 | text | SyntaxNumber on Added band | 7.0 | 9.23 |
 | text | SyntaxComment on Added band | 7.0 | 7.58 |
-| text | Label on Added emphasis | 7.0 | 7.18 |
+| text | Label on Added emphasis | 7.0 | 7.28 |
 | text | DiffAddedText on editor | 7.0 | 20.59 |
 | text | DiffAddedText on Added band | 7.0 | 15.08 |
-| text | DiffAddedText (+/- sign) on Added emphasis | 7.0 | 7.04 |
+| text | DiffAddedText (+/- sign) on Added emphasis | 7.0 | 7.14 |
 | nontext | DiffGutterAdded on editor | 3.0 | 10.96 |
 | separation | Added band vs editor | — | 1.37 |
-| separation | Added emphasis vs band | — | 2.14 |
+| separation | Added emphasis vs band | — | 2.11 |
 | text | Label on Removed band | 7.0 | 17.37 |
 | text | SecondaryLabel on Removed band | 7.0 | 11.95 |
 | text | SyntaxKeyword on Removed band | 7.0 | 8.61 |

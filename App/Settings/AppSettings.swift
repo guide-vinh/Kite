@@ -1,4 +1,5 @@
 import CoreKit
+import EditorKit
 import Foundation
 import TerminalKit
 
@@ -62,6 +63,8 @@ enum AppSettings {
     /// Whether a single click (tree, Changes list, search result) opens the preview tab, which the next single click
     /// replaces (off, the default: a single click opens a permanent tab). Read at each open.
     static let editorUsesPreviewTab = SettingsKey<Bool>(name: "editor.usesPreviewTab", defaultValue: false)
+    /// How diff tabs lay out a file's changes: unified (the default) or split.
+    static let diffViewStyle = SettingsKey<DiffViewStyle>(name: "diff.viewStyle", defaultValue: .unified)
     /// Columns per tab stop and indentation level in the editor.
     static let editorTabWidth = SettingsKey<Int>(name: "editor.tabWidth", defaultValue: Layout.editorDefaultTabWidth)
     /// The app theme (UI palette, and the terminal palette while `terminalTheme` matches it). The only place that

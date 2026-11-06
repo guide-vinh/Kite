@@ -1,4 +1,5 @@
 import CoreKit
+import EditorKit
 import Foundation
 import Observation
 import os
@@ -34,6 +35,14 @@ final class EditorTabsViewModel {
             if let activeTabID, activeTabID != oldValue {
                 noteActivation(of: activeTabID)
             }
+            tabs.forEach { $0.diff?.isActive = $0.id == activeTabID }
+        }
+    }
+
+    /// Unified or split, for every diff tab of this window (`AppSettings.diffViewStyle`).
+    var diffViewStyle: DiffViewStyle {
+        didSet {
+            settings.set(diffViewStyle, for: AppSettings.diffViewStyle)
         }
     }
 
@@ -43,6 +52,12 @@ final class EditorTabsViewModel {
 
     /// Moves the workspace selection to an activated tab's file (set by `WorkspaceViewModel`; it does not reopen).
     @ObservationIgnored var onActivate: (@MainActor (URL) -> Void)?
+    /// A diff tab was activated: the Changes list selects its row (set by `WorkspaceViewModel`).
+    @ObservationIgnored var onActivateDiff: (@MainActor (DiffTabKey) -> Void)?
+    /// Runs a diff header's chip (set by `WorkspaceViewModel`).
+    @ObservationIgnored var onDiffChip: (@MainActor (DiffChipAction, GitRepositoryPath) -> Void)?
+    /// Builds diff tabs' loaders; `nil` until git is available (set by `WorkspaceViewModel`).
+    @ObservationIgnored var diffService: (any GitDiffProviding)?
     /// The workspace selection (set by `WorkspaceViewModel`): Get Info after the last tab closed.
     @ObservationIgnored var currentSelection: (@MainActor () -> URL?)?
 
@@ -80,15 +95,16 @@ final class EditorTabsViewModel {
         self.prompter = prompter
         self.errors = errors
         self.logger = logger
+        diffViewStyle = settings.value(for: AppSettings.diffViewStyle)
     }
 
     var activeTab: EditorTab? {
         tabs.first { $0.id == activeTabID }
     }
 
-    /// The active tab's editor (Save, find, the header).
+    /// The active file tab's editor (Save, find, the header); `nil` on a diff tab.
     var activeEditor: EditorViewModel? {
-        activeTab?.editor
+        activeTab.flatMap { $0.diff == nil ? $0.editor : nil }
     }
 
     /// Whether any tab has unsaved changes (the window's edited dot, close and quit questions).
@@ -145,6 +161,9 @@ final class EditorTabsViewModel {
             persist()
         }
         onActivate?(tab.url)
+        if let diff = tab.diff {
+            onActivateDiff?(diff.key)
+        }
         let wasLoaded = tab.isLoaded
         let showsInfo = await tab.load()
         if wasLoaded {
@@ -212,6 +231,7 @@ final class EditorTabsViewModel {
         }
         let successor = activeTabID.flatMap { ids.contains($0) ? successor(ofActiveExcluding: ids) : nil }
         let activeWasRemoved = activeTabID.map(ids.contains) ?? false
+        removed.forEach { $0.diff?.cancel() }
         tabs.removeAll { ids.contains($0.id) }
         if activeWasRemoved {
             activeTabID = nil
@@ -226,9 +246,10 @@ final class EditorTabsViewModel {
 
     // MARK: Private
 
-    private func insert(_ tab: EditorTab) {
+    func insert(_ tab: EditorTab) {
         adopt(tab)
         if tab.isPreview, let index = replaceablePreviewIndex() {
+            tabs[index].diff?.cancel()
             tabs[index] = tab
             return
         }
