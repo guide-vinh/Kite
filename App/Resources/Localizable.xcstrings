@@ -206,6 +206,176 @@
         }
       }
     },
+    "projectSwitcher.accessibility.field" : {
+      "comment" : "VoiceOver label of the project quick switcher's field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch Project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển dự án"
+          }
+        }
+      }
+    },
+    "projectSwitcher.accessibility.missing %@ %@" : {
+      "comment" : "VoiceOver label of a recent project whose folder is gone in the project quick switcher: its name, then its path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, folder not found, %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, không tìm thấy thư mục, %2$@"
+          }
+        }
+      }
+    },
+    "projectSwitcher.accessibility.openHint" : {
+      "comment" : "VoiceOver hint of a recent project row in the project quick switcher.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens this project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở dự án này"
+          }
+        }
+      }
+    },
+    "projectSwitcher.accessibility.recent %@ %@" : {
+      "comment" : "VoiceOver label of a recent project row in the project quick switcher: its name, then its path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, recent project, %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, dự án gần đây, %2$@"
+          }
+        }
+      }
+    },
+    "projectSwitcher.footer.remove" : {
+      "comment" : "Project quick switcher footer: what ⌘⌫ does (removes the selected row from the recent projects list).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa khỏi danh sách"
+          }
+        }
+      }
+    },
+    "projectSwitcher.footer.switch" : {
+      "comment" : "Project quick switcher footer: what Return does on an open project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển"
+          }
+        }
+      }
+    },
+    "projectSwitcher.placeholder" : {
+      "comment" : "Placeholder of the project quick switcher's field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to project…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển sang dự án…"
+          }
+        }
+      }
+    },
+    "projectSwitcher.row.current" : {
+      "comment" : "Project quick switcher: tag after the current project's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "current"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hiện tại"
+          }
+        }
+      }
+    },
+    "projectSwitcher.section.open" : {
+      "comment" : "Project quick switcher: header of the open projects.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án đang mở"
+          }
+        }
+      }
+    },
+    "projectSwitcher.section.recent" : {
+      "comment" : "Project quick switcher: header of the recent projects that are not open.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent Projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án gần đây"
+          }
+        }
+      }
+    },
     "recents.missing" : {
       "comment" : "Note under a recent project whose folder no longer exists.",
       "localizations" : {

@@ -21,6 +21,9 @@ struct ProjectWindowObserver: NSViewRepresentable {
     var installWindowMatcher: (@MainActor (_ matches: @escaping @MainActor (ObjectIdentifier) -> Bool) -> Void)?
     /// Receives the hosting window (now, or when the view joins one), e.g. to register it for the project rail.
     var onWindowAttached: (@MainActor (NSWindow) -> Void)?
+    /// Called each time the hosting window becomes key (and when set while it already is), e.g. to keep the order the
+    /// projects were activated in.
+    var onBecameKey: (@MainActor () -> Void)?
 
     func makeNSView(context _: Context) -> ProjectWindowObserverView {
         let view = ProjectWindowObserverView()
@@ -47,6 +50,7 @@ struct ProjectWindowObserver: NSViewRepresentable {
         }
         view.isDocumentEdited = isDocumentEdited
         view.onWindowAttached = onWindowAttached
+        view.onBecameKey = onBecameKey
         if view.closesWindow != closesWindow {
             view.closesWindow = closesWindow
         }

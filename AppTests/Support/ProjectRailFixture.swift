@@ -14,6 +14,8 @@ struct ProjectRailFixture {
 
     let source: FakeProjectRailSource
     let sleeper = FakeSleeper()
+    /// The rail's recents (the project switcher's renders fill it).
+    let opener = FakeProjectOpener()
     let rail: ProjectRailViewModel
 
     /// The rail's settings (expanded state, colour overrides).
@@ -44,7 +46,7 @@ struct ProjectRailFixture {
         let sleeper = sleeper
         rail = ProjectRailViewModel(
             source: source, switcher: FakeProjectWindowSwitcher(), revealer: FakeFileRevealer(),
-            pasteboard: FakePasteboardWriter(), opener: FakeProjectOpener(), settings: settings,
+            pasteboard: FakePasteboardWriter(), opener: opener, settings: settings,
             announcer: FakeProjectRailAnnouncer(),
             logger: Logger(subsystem: "kite.tests", category: "ProjectRailFixture"),
             sleep: { try await sleeper.sleep($0) }

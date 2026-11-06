@@ -14,6 +14,8 @@ struct QuickOpenField: NSViewRepresentable {
     /// The field's VoiceOver label.
     let accessibilityLabel: String
     var installFocusRestorer: ((@escaping @MainActor () -> Void) -> Void)?
+    /// ⌘⌫ belongs to the card (`FocusOnAppearTextField.claimsCommandDelete`).
+    var claimsCommandDelete = false
 
     func makeCoordinator() -> Coordinator {
         Coordinator(viewModel: viewModel)
@@ -29,6 +31,7 @@ struct QuickOpenField: NSViewRepresentable {
         field.delegate = context.coordinator
         field.cell?.lineBreakMode = .byTruncatingTail
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        field.claimsCommandDelete = claimsCommandDelete
         installFocusRestorer? { [weak field] in
             field?.restorePreviousFocus()
         }
@@ -79,6 +82,8 @@ struct QuickOpenField: NSViewRepresentable {
                 return viewModel.switchTab(by: 1)
             case #selector(NSResponder.insertBacktab(_:)):
                 return viewModel.switchTab(by: -1)
+            case #selector(NSResponder.deleteToBeginningOfLine(_:)):
+                return viewModel.deleteToBeginningOfLine()
             default:
                 return false
             }

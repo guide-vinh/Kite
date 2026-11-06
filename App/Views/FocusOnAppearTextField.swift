@@ -4,7 +4,24 @@ import AppKit
 /// takes the keyboard from the editor or the terminal when the card appears). It remembers the responder it took the
 /// keyboard from, so a card that closes can give it back (`restorePreviousFocus()`).
 final class FocusOnAppearTextField: NSTextField {
+    /// What the ⌫ key types (`NSDeleteCharacter`).
+    private static let deleteCharacter = String(utf16CodeUnits: [unichar(NSDeleteCharacter)], count: 1)
+
+    /// The card uses ⌘⌫ itself: the key goes to the field editor before any main-menu item (File > Move to Trash) can
+    /// match it, so it can never act on what had the keyboard before the card.
+    var claimsCommandDelete = false
     private weak var previousResponder: NSResponder?
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard claimsCommandDelete, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+              event.charactersIgnoringModifiers == Self.deleteCharacter,
+              let editor = currentEditor() as? NSTextView, window?.firstResponder === editor
+        else {
+            return super.performKeyEquivalent(with: event)
+        }
+        editor.doCommand(by: #selector(NSResponder.deleteToBeginningOfLine(_:)))
+        return true
+    }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()

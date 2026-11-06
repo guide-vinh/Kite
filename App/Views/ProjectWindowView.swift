@@ -18,6 +18,8 @@ struct ProjectWindowView: View {
     var rail: ProjectRailViewModel?
     /// Learns this window for the rail's switching (`nil`: not registered).
     var windowSwitcher: AppKitProjectWindowSwitcher?
+    /// The app-wide project switcher whose card this window can show (`nil`: none).
+    var projectSwitcher: ProjectSwitcherViewModel?
     @State private var workspace: WorkspaceViewModel?
     /// This window's identity for `WorkspaceRegistry.claimWorkspace(for:window:)`.
     @State private var windowToken = UUID()
@@ -41,10 +43,12 @@ struct ProjectWindowView: View {
                     shouldClose: shouldClose,
                     installWindowActivator: installWindowActivator,
                     installWindowMatcher: installWindowMatcher,
-                    onWindowAttached: registerWindow
+                    onWindowAttached: registerWindow,
+                    onBecameKey: windowBecameKey
                 )
             }
             .environment(\.projectRail, rail)
+            .environment(\.projectSwitcher, projectSwitcher)
             .task {
                 await resolveWorkspace()
             }
@@ -108,8 +112,22 @@ struct ProjectWindowView: View {
         guard let workspace else {
             return nil
         }
+        let (switcher, url) = (projectSwitcher, workspace.project.url)
         return { @MainActor matches in
             workspace.hostsWindow = matches
+            workspace.dismissProjectSwitcher = {
+                switcher?.dismiss(in: url)
+            }
+        }
+    }
+
+    /// Tells the project switcher this window's project was activated, once the project is known.
+    private var windowBecameKey: (@MainActor () -> Void)? {
+        guard let workspace, let projectSwitcher else {
+            return nil
+        }
+        return { @MainActor in
+            projectSwitcher.projectActivated(workspace.project.url)
         }
     }
 
@@ -126,6 +144,7 @@ struct ProjectWindowView: View {
     private func windowWillClose() {
         if let workspace {
             windowSwitcher?.unregister(workspace.project.url)
+            projectSwitcher?.projectClosed(workspace.project.url)
             workspaces.close(workspace.project.url)
             rail?.projectsDidChange()
         }

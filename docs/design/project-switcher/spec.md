@@ -23,33 +23,51 @@ and the shipped card differ, the shipped card wins [requirement]. Every size bel
 | Footer | 36 | `popupFooterHeight` 34 on `CardBackground`, `KeyCapView` + 11.5 hint | shipped |
 | List height | — | 10 × 36 + 2 × 8 inset | **same pixel budget** (≈ 8 switcher rows + headers before scrolling), no new constant [design choice] |
 | Trailing status | dirty dot, terminal, **bell**, ⌥⌘N | — | dirty dot, `apple.terminal`, `sparkle` (the expanded rail's `ProjectRailRowGlyphs`), then ⌥⌘N. No bell [requirement] |
-| Footer keys | ↩ Switch, ⌘↩ New Window, ⌘⌫ Close, esc | ↑↓ ↩ esc | ↑↓, ↩, esc, plus ⌘⌫ Remove on a recent (§4). ⌘↩ and ⌘⌫ Close are rail step B [requirement] |
+| Footer keys | ↩ Switch, ⌘↩ New Window, ⌘⌫ Close, esc | ↑↓ ↩ esc | ↑↓, ↩, plus ⌘⌫ Remove on a recent (§4). **esc is the field row's cap only** (Floating Glass mock 08), not a footer hint. ⌘↩ and ⌘⌫ Close are rail step B [requirement] |
 
 ## 2. Rows
 - **Open project** (44 pt): avatar 28 r7 (initials 12 semibold white); name 13 medium (`railRowName`), **semibold for
   the current project** (`railRowNameCurrent`) followed by the tag "current" in 11 regular secondary, baseline-aligned
-  (render 05) [design choice]; second line 11 secondary: `~`-abbreviated path (middle-truncated) · branch (tail-truncated
-  at `recentBranchMaxWidth`); branch omitted when unknown. Trailing: the rail's glyphs (13 pt, 6 pt apart, only those
+  (render 05) [design choice]; second line 11 secondary: `~`-abbreviated path (middle-truncated), then the
+  `projectRail.row.separator` string " · " (it carries one space on each side; **no extra gap token before or
+  after it**, so the dot sits evenly), then the branch (tail-truncated at `recentBranchMaxWidth`); branch omitted
+  when unknown. Trailing: the rail's glyphs (13 pt, 6 pt apart, only those
   that apply), then the ⌥⌘N text of the project's slot in `callout` secondary, as Search Everywhere's action rows show
   a key; hidden when the slot has no key [design choice]. ⌥⌘9 is the last project, as on the rail.
 - **Recent project**: same row; second line is the path only. No branch: the switcher makes no git call for recents
   (Welcome's branch loader is not reused here) [design choice].
-- **Missing folder** (`RecentProjectItem.isAvailable == false`): exactly `RecentProjectRowView`'s look — avatar and
-  name at `missingProjectOpacity` 0.4, warning badge `exclamationmark.triangle` (bold 8 in a 14 pt disc) at the
-  avatar's bottom-trailing corner, "Folder not found" in `SunText` at full strength instead of the path [requirement:
-  readable, never auto-removed]. The row stays in the Recent section at its position.
+- **Missing folder** (`RecentProjectItem.isAvailable == false`): `RecentProjectRowView`'s look with one change —
+  avatar at `missingProjectOpacity` 0.4 with the warning badge `exclamationmark.triangle` (bold 8 in a 14 pt disc) at
+  its bottom-trailing corner; **the name in `SecondaryLabel` at full opacity** (not dimmed); "Folder not found" in
+  `SunText` at full strength instead of the path [requirement: readable, never auto-removed]. The row stays in the
+  Recent section at its position. Round-1 measurement (`wcag.py`): `Label` @ 0.4 on `ContentBackground` is 2.36–2.85
+  in light and 3.30–3.66 in dark, under the 4.5 text target, and the name is the only thing that says *which* project
+  is missing; `SecondaryLabel` is 6.31–14.45 there and still reads as inactive. The avatar at 0.4 is 1.33–1.90 against
+  the card and its initials 1.27–3.60, but it is decorative (`accessibilityHidden`), and the badge and the
+  "Folder not found" line carry the state, so 0.4 is kept [design choice]. Welcome's missing row, which dims the name,
+  is outside this step.
 - **Selected plate**: every foreground becomes `onSelection` (white): texts, the "current" tag, the ⌥⌘N text, the
   three status glyphs (they are told apart by shape, as the rail spec §1 says) and, on a missing row, the badge glyph
-  and "Folder not found"; the badge disc takes `SelectionFill` so it still reads as a cut-out; the name is **not**
-  dimmed on the selected plate (white @ 0.4 would be ≈ 1.9:1), only the avatar stays at 0.4 [design choice]. Reason:
-  `RailDirty`, `RunningIndicator`, `ClaudeBadge` and `SunText` are 1.0–3.4:1 on `SelectionFill` in every theme
-  (measured with `docs/design/themes/wcag.py`); white is 4.56–7.17:1, already in the guard ("White on SelectionFill").
+  and "Folder not found"; the badge disc takes `SelectionFill` so it still reads as a cut-out; the missing avatar
+  stays at 0.4 (1.15–1.35 against the plate: it reads as an empty outlined box with the badge, which is the intent)
+  [design choice]. Reason: `RailDirty`, `RunningIndicator`, `ClaudeBadge` and `SunText` are 1.0–3.4:1 on
+  `SelectionFill` in every theme (measured with `docs/design/themes/wcag.py`); white is 4.56–7.17:1, already in the
+  guard ("White on SelectionFill").
+- **Avatar ring on the selected plate** [design choice, round 1]: every selected row's avatar gets a 1 pt
+  `OnSelection` ring at full opacity, drawn as an inner `strokeBorder` of the avatar's shape (`Radius.smallAvatar`,
+  width `Layout.panelStrokeWidth`, not scaled, the same stroke the rail's current plate uses). Reason: in every
+  theme one avatar fill sits at 1.00–1.07:1 against that theme's `SelectionFill` (Sky in most, Fern in Kite Sky dark,
+  Graphite in High Contrast dark), so the avatar vanishes on the plate — not a Kite Sky problem only. Full white is
+  4.56–7.17 against every `SelectionFill` and 4.86–7.04 against every avatar fill (the existing "White initials on
+  RailAvatar*" pairs); 0.8 would give 3.48–5.18 and 0.7 fails Dusk light at 2.98, so the opacity is 1. All selected
+  rows get it, for one consistent selected look and because every theme needs it somewhere. No ring when not selected.
 - **Matched characters** (with a query): bold in `AccentText` in name and path, white on the selected plate, as Quick
   Open. No hover plate; a click confirms the row (Quick Open behaviour).
 - **Extra Large (×1.3)**: card 832, row 57, avatar 36, name 17 / second line 14.5, header 31, field 65, footer 44. The
   name + path column keeps ≥ 560 pt with all three glyphs, "⌥⌘2" and the "current" tag present, so a 40-character
-  name and a `~/Documents/GitHub/…` path still show without touching the glyphs. The footer's four hints in
-  Vietnamese ("Di chuyển", "Chuyển", "Xóa khỏi danh sách", "Đóng") need ≈ 560 pt at Extra Large and fit in 832 − 2 × 21.
+  name and a `~/Documents/GitHub/…` path still show without touching the glyphs. The footer shows at most three
+  hints; the widest Vietnamese set ("Di chuyển", "Mở", "Xóa khỏi danh sách") needs ≈ 430 pt at Extra Large and fits
+  in 832 − 2 × 21.
 
 ## 3. Order, selection, filter
 - **Empty query** [requirement]: Open section = open projects most recently activated first, **current last**;
@@ -86,14 +104,15 @@ and the shipped card differ, the shipped card wins [requirement]. Every size bel
 ## 5. Footer hints by selection
 | Selected | Hints (keys in `KeyCapView`) |
 |---|---|
-| open, not current | ↑↓ Navigate · ↩ Switch · esc Close |
-| current | ↑↓ Navigate · esc Close |
-| recent (available) | ↑↓ Navigate · ↩ Open · ⌘⌫ Remove (empty query only) · esc Close |
-| missing | ↑↓ Navigate · ⌘⌫ Remove (empty query only) · esc Close |
+| open, not current | ↑↓ Navigate · ↩ Switch |
+| current | ↑↓ Navigate |
+| recent (available) | ↑↓ Navigate · ↩ Open · ⌘⌫ Remove (empty query only) |
+| missing | ↑↓ Navigate · ⌘⌫ Remove (empty query only) |
 
+esc is not a footer hint: its key cap lives in the field row (`PopupFieldRow`), as Floating Glass mock 08 shows.
 Order is fixed so only the ↩ label and the ⌘⌫ hint change. Strings (EN / VI): Navigate "Navigate" / "Di chuyển",
-Open "Open" / "Mở", Close "Close" / "Đóng" (the existing `popup.footer.*`); new: Switch "Switch" / "Chuyển"; Remove
-"Remove" / "Xóa khỏi danh sách".
+Open "Open" / "Mở" (the existing `popup.footer.*`); new: Switch "Switch" / "Chuyển"; Remove "Remove" /
+"Xóa khỏi danh sách".
 
 ## 6. Strings (all new keys in `Localizable.xcstrings`, EN / VI)
 | Key (suggested) | EN | VI |
@@ -108,7 +127,7 @@ Open "Open" / "Mở", Close "Close" / "Đóng" (the existing `popup.footer.*`); 
 | `projectSwitcher.accessibility.recent %@ %@` | %1$@, recent project, %2$@ | %1$@, dự án gần đây, %2$@ |
 | `projectSwitcher.accessibility.missing %@ %@` | %1$@, folder not found, %2$@ | %1$@, không tìm thấy thư mục, %2$@ |
 | `projectSwitcher.accessibility.openHint` | Opens this project | Mở dự án này |
-| Reused | `quickOpen.noMatches`, `recents.remove`, `recents.missing`, `popup.footer.navigate/open/close`, `projectRail.tile.hint`, `projectRail.popover.current`, `projectRail.accessibility.*` | |
+| Reused | `quickOpen.noMatches`, `recents.remove`, `recents.missing`, `popup.footer.navigate/open`, `projectRail.row.separator`, `projectRail.tile.hint`, `projectRail.popover.current`, `projectRail.accessibility.*` | |
 
 The menu / action title "Switch Project…" / "Chuyển dự án…" lives in `Settings.xcstrings` (brief §1).
 

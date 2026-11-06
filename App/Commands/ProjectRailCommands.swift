@@ -1,8 +1,10 @@
+import AppKit
 import SwiftUI
 
 /// Window menu: Go to Project 1…9 (⌥⌘1…⌥⌘9 in both presets, read from the current keymap), in rail order, 9 being
 /// the last project. Each item is titled with its project's name, or "Project N" (disabled) when there is no such
-/// project; all are disabled outside a project window. ⌘` stays the system's window cycling.
+/// project; all are disabled outside a project window. ⌘` stays the system's window cycling. Above them, Switch
+/// Project… (⌃⌘P) opens the project quick switcher in the key project window, or closes it.
 ///
 /// View menu: "Expand Project Rail" / "Collapse Project Rail" (title follows the state; no keyboard shortcut, spec §4),
 /// disabled outside a project window.
@@ -12,7 +14,10 @@ struct ProjectRailCommands: Commands {
     /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset rebuilds the items).
     let keymap: Keymap
     let rail: ProjectRailViewModel
+    let switcher: ProjectSwitcherViewModel
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some Commands {
         CommandGroup(after: .sidebar) {
@@ -25,10 +30,26 @@ struct ProjectRailCommands: Commands {
         }
         CommandGroup(after: .windowArrangement) {
             Divider()
+            Button {
+                toggleSwitcher()
+            } label: {
+                Text(verbatim: ShortcutAction.switchProject.title())
+            }
+            .keyboardShortcut(keymap.shortcut(for: .switchProject))
+            .disabled(workspace == nil)
             ForEach(ProjectShortcutSlot.all, id: \.self) { slot in
                 item(slot: slot)
             }
         }
+    }
+
+    private func toggleSwitcher() {
+        guard let workspace else {
+            return
+        }
+        ProjectSwitcherOpener(
+            switcher: switcher, keyWindow: { NSApp.keyWindow }, modalWindow: { NSApp.modalWindow }
+        ).toggle(in: workspace, presenter: ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow))
     }
 
     private var expandTitleKey: LocalizedStringKey {

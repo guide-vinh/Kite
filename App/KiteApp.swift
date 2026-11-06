@@ -28,18 +28,19 @@ struct KiteApp: App {
             TerminalCommands(keymap: keymap)
             EditorCommands(keymap: keymap)
             EditorTabCommands(keymap: keymap)
-            FileCommands(keymap: keymap)
+            FileCommands(keymap: keymap, switcher: environment.projectSwitcher)
             SearchCommands(keymap: keymap)
             EditorLineCommands(keymap: keymap)
             ViewCommands(keymap: keymap, appearance: environment.appearanceSettings)
             ToolWindowCommands(keymap: keymap)
-            ProjectRailCommands(keymap: keymap, rail: environment.projectRail)
+            ProjectRailCommands(keymap: keymap, rail: environment.projectRail, switcher: environment.projectSwitcher)
         }
 
         WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self) { $url in
             ProjectWindowView(
                 url: url, picker: environment.projectPicker, workspaces: environment.workspaces,
-                rail: environment.projectRail, windowSwitcher: environment.projectWindowSwitcher
+                rail: environment.projectRail, windowSwitcher: environment.projectWindowSwitcher,
+                projectSwitcher: environment.projectSwitcher
             )
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
