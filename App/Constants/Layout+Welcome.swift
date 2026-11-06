@@ -68,7 +68,7 @@ extension Layout {
     static let missingBadgeSize: ScalableLength = 14
     /// Point size of the warning glyph inside that badge.
     static let missingBadgeGlyphSize: ScalableLength = 8
-    /// Opacity of a missing project's avatar and name (spec §9: 0.4; "Folder not found" stays full).
+    /// Opacity of a missing project's avatar (spec §9: 0.4; its name and "Folder not found" stay full).
     static let missingProjectOpacity: Double = 0.4
 
     // MARK: Drop

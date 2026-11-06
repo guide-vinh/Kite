@@ -44,8 +44,8 @@ and the shipped card differ, the shipped card wins [requirement]. Every size bel
   in light and 3.30–3.66 in dark, under the 4.5 text target, and the name is the only thing that says *which* project
   is missing; `SecondaryLabel` is 6.31–14.45 there and still reads as inactive. The avatar at 0.4 is 1.33–1.90 against
   the card and its initials 1.27–3.60, but it is decorative (`accessibilityHidden`), and the badge and the
-  "Folder not found" line carry the state, so 0.4 is kept [design choice]. Welcome's missing row, which dims the name,
-  is outside this step.
+  "Folder not found" line carry the state, so 0.4 is kept [design choice]. Welcome's missing row keeps the same rule: the
+  avatar is dimmed and the name is `SecondaryLabel` at full opacity.
 - **Selected plate**: every foreground becomes `onSelection` (white): texts, the "current" tag, the ⌥⌘N text, the
   three status glyphs (they are told apart by shape, as the rail spec §1 says) and, on a missing row, the badge glyph
   and "Folder not found"; the badge disc takes `SelectionFill` so it still reads as a cut-out; the missing avatar

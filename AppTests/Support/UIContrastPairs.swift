@@ -42,6 +42,9 @@ enum UIContrastPairs {
     /// button"). This guard asserts it at 4.5 in every theme; High Contrast's 7:1 list leaves it out (as before the
     /// badge fills were removed).
     static let selectedRowBadgeName = "Badge letter on a selected row"
+    /// Welcome's missing folder's name, on the card's `ContentBackground` and on the hovered row's plate (F13).
+    static let welcomeMissingNameName = "Welcome missing folder's name (secondary on content)"
+    static let welcomeMissingNameHighlightedName = "Welcome missing folder's name, highlighted (secondary on card)"
 
     /// High Contrast's design target (`themes.json` `text: 7.0`): every text pair except the selected-row badge, plus
     /// the project rail's text pairs and the white initials on every avatar fill (no exemption, brief 28 F2).
@@ -144,6 +147,12 @@ enum UIContrastPairs {
             },
             pair("Recent project path (secondary on content)", WCAGContrast.text) {
                 try (Surface.secondary($0), [Surface.main($0)])
+            },
+            pair(welcomeMissingNameName, WCAGContrast.text) {
+                try (Surface.secondary($0), [Surface.main($0)])
+            },
+            pair(welcomeMissingNameHighlightedName, WCAGContrast.text) {
+                try (Surface.secondary($0), [Surface.main($0), Surface.card($0)])
             },
         ]
     }
