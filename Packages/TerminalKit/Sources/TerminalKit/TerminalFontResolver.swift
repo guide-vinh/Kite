@@ -15,7 +15,8 @@ enum TerminalFontResolver {
         if let font = NSFont(name: name, size: pointSize) {
             base = font
         } else {
-            logger.warning("Terminal font \(name, privacy: .public) not found; using the monospaced system font")
+            // The font name is the user's setting: not logged (ADR 0031 D9, brief T18 F7).
+            logger.warning("Terminal font from Settings not found; using the monospaced system font")
             base = NSFont.monospacedSystemFont(ofSize: pointSize, weight: .regular)
         }
         return withCascade(base, fontNames: TerminalKitDefaults.fallbackFontNames)

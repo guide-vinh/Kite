@@ -89,6 +89,7 @@ extension TerminalScreen {
             let blank = eraseCell()
             grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.narrow, blank: blank)
             noteCellWrites(UnicodeWidth.narrow)
+            noteWork(columns - cursor.column)
         }
         grid[cursor.row].writeNarrow(scalar, at: cursor.column, styleID: currentStyleID, linkID: currentLinkID)
         noteCellWrites(UnicodeWidth.narrow)
@@ -117,6 +118,7 @@ extension TerminalScreen {
             let blank = eraseCell()
             grid[cursor.row].insertBlanks(at: cursor.column, count: UnicodeWidth.wide, blank: blank)
             noteCellWrites(UnicodeWidth.wide)
+            noteWork(columns - cursor.column)
         }
         grid[cursor.row].writeWide(scalar, at: cursor.column, styleID: currentStyleID, linkID: currentLinkID)
         noteCellWrites(UnicodeWidth.wide)

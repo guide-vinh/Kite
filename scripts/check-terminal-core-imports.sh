@@ -3,7 +3,11 @@
 # Fails when a .swift file under the checked directory
 #   - imports any module except Foundation (any form: plain, attributed such as `@preconcurrency import`,
 #     `@testable import`, `@_exported import`, or a scoped `import struct X.Y`), or
-#   - contains one of the words URLSession, Network, CFSocket, NSWorkspace, NSPasteboard, Logger.
+#   - contains one of the words URLSession, Network, CFSocket, NSWorkspace, NSPasteboard, Logger, FileManager,
+#     FileHandle, Process, or
+#   - reads a file or URL through Foundation: a type's initializer with `contentsOf:` / `contentsOfFile:`
+#     (`Data(contentsOf:)`, `String(contentsOf:)`, `.init(contentsOf:)` …). `append(contentsOf:)` and
+#     `insert(contentsOf:at:)` of the standard library start lowercase and are allowed (brief T18 fix round 1, SEC-10).
 # Usage: scripts/check-terminal-core-imports.sh [directory]
 #   directory defaults to Packages/TerminalKit/Sources/TerminalCore under the repo root.
 # Prints every offending file:line. Exit status: 0 clean, 1 on any hit, 2 when the directory does not exist.
@@ -25,7 +29,9 @@ attributes='(@[A-Za-z_]+(\([^)]*\))?[[:space:]]+)*'
 import_pattern="(^|;)[[:space:]]*${attributes}import[[:space:]]"
 # The only allowed import line: Foundation alone on its line (an end-of-line comment is fine).
 allowed_pattern="^[0-9]+:[[:space:]]*${attributes}import[[:space:]]+Foundation[[:space:]]*(//.*)?$"
-forbidden_words='URLSession|Network|CFSocket|NSWorkspace|NSPasteboard|Logger'
+forbidden_words='URLSession|Network|CFSocket|NSWorkspace|NSPasteboard|Logger|FileManager|FileHandle|Process'
+# A capitalised name (a type) or `.init` called with `contentsOf:` or `contentsOfFile:` as its first label.
+contents_pattern='([A-Z][A-Za-z0-9_]*|\.init)[[:space:]]*\([[:space:]]*contentsOf(File)?[[:space:]]*:'
 
 hits=""
 while IFS= read -r -d '' file; do
@@ -35,7 +41,8 @@ while IFS= read -r -d '' file; do
     fi
     bad_imports=$(grep -nE "$import_pattern" "$file" | grep -vE "$allowed_pattern")
     bad_words=$(grep -nwE "$forbidden_words" "$file")
-    for line in $(printf '%s\n%s\n' "$bad_imports" "$bad_words" | cut -d: -f1 | sort -nu); do
+    bad_reads=$(grep -nE "$contents_pattern" "$file")
+    for line in $(printf '%s\n%s\n%s\n' "$bad_imports" "$bad_words" "$bad_reads" | cut -d: -f1 | sort -nu); do
         hits+="$file:$line"$'\n'
     done
 done < <(find "$target_dir" -type f -name '*.swift' -print0)

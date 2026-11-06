@@ -105,14 +105,21 @@ extension TerminalScreen {
         }
     }
 
-    /// REP: repeats the last printed graphic character `count` times (capped at rows × columns), only right after
-    /// a print run.
+    /// REP: repeats the last printed graphic character `count` times, only right after a print run. The count is
+    /// capped at `TerminalLimits.maxRepeatCount`, and the repeat stops once it did
+    /// `TerminalLimits.maxRepeatWorkScreens` screens of work (reached only in insert mode, where every character
+    /// shifts the rest of its row).
     private mutating func repeatLastCharacter(_ count: Int) {
         guard lastActionWasPrint, let scalar = lastPrintedScalar else {
             return
         }
         let width = max(UnicodeWidth.width(of: scalar), UnicodeWidth.narrow)
-        for _ in 0 ..< min(count, rows * columns) {
+        let workCap = TerminalLimits.maxRepeatWorkScreens * columns * rows
+        let workBefore = workDone
+        for _ in 0 ..< min(count, TerminalLimits.maxRepeatCount(columns: columns, rows: rows)) {
+            guard workDone - workBefore < workCap else {
+                return
+            }
             printGraphic(scalar, width: width)
         }
     }

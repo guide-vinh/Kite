@@ -3,49 +3,22 @@ import Testing
 
 /// Bounded reflow fuzzing (brief T13 "Fuzz invariants"): generated shell-like output on a random size, then random
 /// resizes. The default scrollback cap (10 000 lines) is never reached by these inputs, which the tests check, so no
-/// line is dropped. A failure names the seed and index so it can be replayed.
+/// line is dropped. A failure names the seed and index so it can be replayed. The long run (`LongFuzzTests`) calls
+/// the same per-index checks.
 struct ReflowFuzzTests {
     private typealias Config = ReflowFuzzConfiguration
 
     /// Structure after every resize of a sequence (widths and heights both change).
     @Test(arguments: Config.inputRanges)
     func resizesKeepTheScreenStructure(indices: Range<Int>) {
-        for index in indices {
-            let seed = FuzzConfiguration.seed(base: Config.structureSeed, index: index)
-            var generator = ReflowContentGenerator(seed: seed)
-            var emulator = Self.emulator(&generator)
-            for step in 0 ..< generator.int(Config.resizeCounts) {
-                emulator.resize(columns: generator.int(Config.columns), rows: generator.int(Config.rows))
-                if let violation = ReflowFuzzInvariants.structureViolation(in: emulator.screen) {
-                    Issue.record("seed \(seed) index \(index) resize \(step): \(violation)")
-                    return
-                }
-            }
-        }
+        Self.expectNoViolation(in: indices, Self.structureViolation(index:))
     }
 
     /// The logical text (lines joined, padding removed, trailing blanks trimmed, styles and links as values) and the
     /// cursor's logical position are the same after every resize.
     @Test(arguments: Config.inputRanges)
     func resizesPreserveTheLogicalTextAndCursor(indices: Range<Int>) {
-        for index in indices {
-            let seed = FuzzConfiguration.seed(base: Config.textSeed, index: index)
-            var generator = ReflowContentGenerator(seed: seed)
-            var emulator = Self.emulator(&generator)
-            let expected = (
-                ReflowStream.logicalLines(of: emulator.screen),
-                ReflowStream.cursorPosition(of: emulator.screen)
-            )
-            for step in 0 ..< generator.int(Config.resizeCounts) {
-                emulator.resize(columns: generator.int(Config.columns), rows: generator.int(Config.rows))
-                let violation = Self.capViolation(emulator)
-                    ?? ReflowFuzzInvariants.textViolation(in: emulator.screen, expected: expected)
-                if let violation {
-                    Issue.record("seed \(seed) index \(index) resize \(step): \(violation)")
-                    return
-                }
-            }
-        }
+        Self.expectNoViolation(in: indices, Self.textViolation(index:))
     }
 
     /// Width W → w → W, narrow-first and widen-first. The state is first reflowed once (W → w0 → W): trailing
@@ -55,29 +28,75 @@ struct ReflowFuzzTests {
     /// For a screen that is not full, no resize from a not-full state moves a scrollback line onto the screen.
     @Test(arguments: Config.inputRanges)
     func roundTripRestoresTheRows(indices: Range<Int>) {
+        Self.expectNoViolation(in: indices, Self.roundTripViolation(index:))
+    }
+
+    private static func expectNoViolation(in indices: Range<Int>, _ check: (Int) -> String?) {
         for index in indices {
-            let seed = FuzzConfiguration.seed(base: Config.roundTripSeed, index: index)
-            var generator = ReflowContentGenerator(seed: seed)
-            var original = Self.emulator(&generator)
-            let size = (columns: original.screen.columns, rows: original.screen.rows)
-            let first = generator.int(Config.columns)
-            // The first width must differ, or the resize does nothing and the state is not reflowed.
-            original.resize(columns: first == size.columns ? Config.columns.upperBound + 1 : first, rows: size.rows)
-            original.resize(columns: size.columns, rows: size.rows)
-            let isFull = ReflowFuzzInvariants.isScreenFull(original.screen)
-            let narrow = size.columns > Config.columns.lowerBound
-                ? generator.int(Config.columns.lowerBound ... size.columns - 1) : nil
-            let wide = generator.int(size.columns + 1 ... Config.columns.upperBound + 1)
-            for width in [narrow, wide].compactMap(\.self) {
-                let violation = isFull
-                    ? Self.roundTripViolation(original, through: width)
-                    : Self.pullBackViolation(original, through: width)
-                if let violation {
-                    Issue.record("seed \(seed) index \(index) via \(width) (full: \(isFull)): \(violation)")
-                    return
-                }
+            if let violation = check(index) {
+                Issue.record(Comment(rawValue: violation))
+                return
             }
         }
+    }
+
+    /// Structure input `index`: its first violation, or `nil`.
+    static func structureViolation(index: Int) -> String? {
+        let seed = FuzzConfiguration.seed(base: Config.structureSeed, index: index)
+        var generator = ReflowContentGenerator(seed: seed)
+        var emulator = emulator(&generator)
+        for step in 0 ..< generator.int(Config.resizeCounts) {
+            emulator.resize(columns: generator.int(Config.columns), rows: generator.int(Config.rows))
+            if let violation = ReflowFuzzInvariants.structureViolation(in: emulator.screen) {
+                return "seed \(seed) index \(index) resize \(step): \(violation)"
+            }
+        }
+        return nil
+    }
+
+    /// Text input `index`: its first violation, or `nil`.
+    static func textViolation(index: Int) -> String? {
+        let seed = FuzzConfiguration.seed(base: Config.textSeed, index: index)
+        var generator = ReflowContentGenerator(seed: seed)
+        var emulator = emulator(&generator)
+        let expected = (
+            ReflowStream.logicalLines(of: emulator.screen),
+            ReflowStream.cursorPosition(of: emulator.screen)
+        )
+        for step in 0 ..< generator.int(Config.resizeCounts) {
+            emulator.resize(columns: generator.int(Config.columns), rows: generator.int(Config.rows))
+            let violation = capViolation(emulator)
+                ?? ReflowFuzzInvariants.textViolation(in: emulator.screen, expected: expected)
+            if let violation {
+                return "seed \(seed) index \(index) resize \(step): \(violation)"
+            }
+        }
+        return nil
+    }
+
+    /// Round-trip input `index`: its first violation, or `nil`.
+    static func roundTripViolation(index: Int) -> String? {
+        let seed = FuzzConfiguration.seed(base: Config.roundTripSeed, index: index)
+        var generator = ReflowContentGenerator(seed: seed)
+        var original = emulator(&generator)
+        let size = (columns: original.screen.columns, rows: original.screen.rows)
+        let first = generator.int(Config.columns)
+        // The first width must differ, or the resize does nothing and the state is not reflowed.
+        original.resize(columns: first == size.columns ? Config.columns.upperBound + 1 : first, rows: size.rows)
+        original.resize(columns: size.columns, rows: size.rows)
+        let isFull = ReflowFuzzInvariants.isScreenFull(original.screen)
+        let narrow = size.columns > Config.columns.lowerBound
+            ? generator.int(Config.columns.lowerBound ... size.columns - 1) : nil
+        let wide = generator.int(size.columns + 1 ... Config.columns.upperBound + 1)
+        for width in [narrow, wide].compactMap(\.self) {
+            let violation = isFull
+                ? roundTripViolation(original, through: width)
+                : pullBackViolation(original, through: width)
+            if let violation {
+                return "seed \(seed) index \(index) via \(width) (full: \(isFull)): \(violation)"
+            }
+        }
+        return nil
     }
 
     /// `original` resized to `width` and back must equal `original`.

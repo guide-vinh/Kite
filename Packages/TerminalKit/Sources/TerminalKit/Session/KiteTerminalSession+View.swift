@@ -1,5 +1,6 @@
 import AppKit
 import CoreKit
+import TerminalCore
 
 /// The view side of a `KiteTerminalSession`: input to the PTY, grid size to `TIOCSWINSZ`, host changes after each
 /// wake, theme and font, and the foreground activity for the rail and close-confirm (TE-PTY-11).
@@ -58,11 +59,15 @@ extension KiteTerminalSession {
         }
     }
 
-    /// Sends a new grid to the PTY (`TIOCSWINSZ`; the shell gets SIGWINCH). Never a grid from an empty frame.
+    /// Sends a new grid to the PTY (`TIOCSWINSZ`; the shell gets SIGWINCH). Never a grid from an empty frame. The
+    /// size is clamped as the emulator clamps its own (`1 … TerminalLimits.maxColumns` × `maxRows`), so the program
+    /// never draws for a width the screen does not have (SEC-08).
     func gridDidChange(columns: Int, rows: Int) {
         guard !gridView.bounds.isEmpty, let terminal else {
             return
         }
+        let columns = min(max(columns, 1), TerminalLimits.maxColumns)
+        let rows = min(max(rows, 1), TerminalLimits.maxRows)
         do {
             try terminal.resize(PTYWindowSize(rows: UInt16(clamping: rows), columns: UInt16(clamping: columns)))
         } catch {

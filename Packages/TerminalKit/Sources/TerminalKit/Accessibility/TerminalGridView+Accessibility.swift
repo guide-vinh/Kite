@@ -109,7 +109,7 @@ extension TerminalGridView {
     }
 
     override func accessibilityString(for range: NSRange) -> String? {
-        Range(range).flatMap { accessibilityText.substring($0) }
+        TerminalAccessibilityRange.range(range).flatMap { accessibilityText.substring($0) }
     }
 
     override func accessibilityAttributedString(for range: NSRange) -> NSAttributedString? {

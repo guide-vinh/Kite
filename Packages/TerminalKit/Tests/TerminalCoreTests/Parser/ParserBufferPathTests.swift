@@ -32,7 +32,7 @@ struct ParserBufferPathTests {
             var start = 0
             while start < input.count {
                 let end = min(start + 1 + Int(random.next() % UInt64(Constants.maxChunk)), input.count)
-                input[start ..< end].withUnsafeBufferPointer { parser.feed($0, into: &target) }
+                input[start ..< end].withUnsafeBufferPointer { _ = parser.feed($0, into: &target) }
                 start = end
             }
             #expect(FixtureRunner.coalesced(target.actions) == expected.actions, "input \(index)")
@@ -79,6 +79,7 @@ struct ParserBufferPathTests {
 /// Records what the buffer path delivers, ASCII runs as `.printRun`s.
 private struct RecordingTarget: VTParserTarget {
     var actions: [TerminalAction] = []
+    let isWorkBudgetSpent = false
 
     mutating func apply(_ action: TerminalAction) {
         actions.append(action)

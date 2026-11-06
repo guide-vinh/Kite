@@ -66,7 +66,9 @@ public final class KiteTerminalSession: TerminalSession {
         )
     }
 
-    /// - Parameter linkWorkspace: where web links open and files are revealed (a seam: tests pass a fake).
+    /// - Parameters:
+    ///   - linkWorkspace: where web links open and files are revealed (a seam: tests pass a fake).
+    ///   - pasteboard: the grid view's pasteboard for Copy and Paste (a seam: tests pass a private named one).
     init(
         configuration: TerminalConfiguration,
         options: KiteTerminalOptions,
@@ -75,7 +77,8 @@ public final class KiteTerminalSession: TerminalSession {
         foregroundInspector: any ForegroundProcessInspecting,
         seams: KiteTerminalSeams,
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
-        linkWorkspace: any TerminalWorkspace = NSWorkspace.shared
+        linkWorkspace: any TerminalWorkspace = NSWorkspace.shared,
+        pasteboard: NSPasteboard = .general
     ) {
         self.configuration = configuration
         self.foregroundInspector = foregroundInspector
@@ -98,7 +101,7 @@ public final class KiteTerminalSession: TerminalSession {
         )
         gridView = Self.makeView(
             engine: engine, configuration: configuration, options: options, logger: logger, seams: seams,
-            linkHandler: linkHandler
+            linkHandler: linkHandler, pasteboard: pasteboard
         )
         engine.setReportColors(gridView.renderer.colors.reportColors)
         wireView()
@@ -120,13 +123,14 @@ public final class KiteTerminalSession: TerminalSession {
         options: KiteTerminalOptions,
         logger: Logger,
         seams: KiteTerminalSeams,
-        linkHandler: any TerminalLinkHandling
+        linkHandler: any TerminalLinkHandling,
+        pasteboard: NSPasteboard
     ) -> TerminalGridView {
         let colors = configuration.theme.map(TerminalRenderColors.init(theme:))
             ?? KiteSystemTerminalColors.renderColors(for: NSAppearance.currentDrawing())
         let view = TerminalGridView(
             engine: engine, fontName: configuration.fontName, fontSize: configuration.fontSize, colors: colors,
-            logger: logger, linkHandler: linkHandler, wakeScheduler: seams.wakeScheduler
+            logger: logger, pasteboard: pasteboard, linkHandler: linkHandler, wakeScheduler: seams.wakeScheduler
         )
         view.optionAsMeta = options.optionAsMeta.coreValue
         view.scrollsToBottomOnInput = options.scrollsToBottomOnInput

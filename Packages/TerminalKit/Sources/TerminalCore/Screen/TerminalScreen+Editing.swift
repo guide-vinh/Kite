@@ -66,6 +66,7 @@ extension TerminalScreen {
         let blank = eraseCell()
         grid[cursor.row].insertBlanks(at: cursor.column, count: count, blank: blank)
         noteCellWrites(min(count, columns - cursor.column))
+        noteWork(columns - cursor.column)
         markDirty(cursor.row)
         isWrapPending = false
     }
@@ -75,6 +76,7 @@ extension TerminalScreen {
         let blank = eraseCell()
         grid[cursor.row].deleteCells(at: cursor.column, count: count, blank: blank)
         noteCellWrites(min(count, columns - cursor.column))
+        noteWork(columns - cursor.column)
         markDirty(cursor.row)
         isWrapPending = false
     }

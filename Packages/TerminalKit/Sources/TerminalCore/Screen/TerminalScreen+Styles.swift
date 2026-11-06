@@ -68,8 +68,9 @@ extension TerminalScreen {
     }
 
     /// Counts `count` cells written or blanked (print, erase, insert, delete, scroll-in, DECALN), for the style and
-    /// the link table compactions.
+    /// the link table compactions and for the work bound of a bounded feed (`noteWork(_:)`).
     mutating func noteCellWrites(_ count: Int) {
+        noteWork(count)
         if cellWritesSinceStyleCompaction < Self.maxStyleCompactionWrites {
             cellWritesSinceStyleCompaction += count
         }

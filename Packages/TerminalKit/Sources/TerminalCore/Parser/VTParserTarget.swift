@@ -10,4 +10,7 @@ protocol VTParserTarget {
     mutating func apply(_ action: TerminalAction)
     /// Prints `bytes`, all printable ASCII (0x20–0x7E), as a print run.
     mutating func printASCII(_ bytes: UnsafeBufferPointer<UInt8>)
+    /// True when the parser should stop after the byte it just parsed (the target did its work budget, brief T18
+    /// fix round 1). Stopping between two bytes is the same as a split of the input there.
+    var isWorkBudgetSpent: Bool { get }
 }

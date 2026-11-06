@@ -1,7 +1,10 @@
+import TerminalCore
+
 /// T7 round B fuzz sequences: OSC 0/2 titles (with controls, bidi controls, wide and ZWJ text, over the title cap),
 /// title stack pushes and pops past the depth cap, OSC 7 with good and bad URIs, OSC 8 links (shared, anonymous,
-/// bad bytes, over the URI cap, closes), OSC 10/11/12 queries and sets, OSC 52 reads and writes, and OSC strings over
-/// the payload cap. The marker goes into titles, URIs and clipboard data; it must never appear in a reply.
+/// bad bytes, closes), OSC 10/11/12 queries and sets, OSC 52 reads and writes. T18: OSC payloads, OSC 8 URIs and ids
+/// and OSC 7 paths one below, at and one over their caps (`limitLength`). The marker goes into titles, URIs and
+/// clipboard data; it must never appear in a reply.
 extension ScreenGrammarGenerator {
     enum OSCConstants {
         static let marker = ReplyConstants.marker
@@ -22,10 +25,15 @@ extension ScreenGrammarGenerator {
         static let colorItems = ["?", "?;?", "?;?;?;?", "#ffffff", "rgb:1/2/3;?", ""]
         static let clipboardData = ["?", "YQ==", "S0lURUZVWlpNQVJLRVI=", "!!", ""]
         static let maxStackOps = 14
-        /// One byte over `TerminalLimits.maxOSCPayloadBytes`: the parser drops the string.
-        static let overLimitPayload = 4097
-        /// With the 10-byte prefix, two bytes over `TerminalLimits.maxHyperlinkURIBytes`.
-        static let overLimitURI = 2040
+        /// `2;` before a title.
+        static let titlePrefix = "2;"
+        static let uriPrefix = "https://x/"
+        static let idPrefix = "id="
+        static let directoryPrefix = "file://"
+        /// Percent chance that a link uses a URI, or an id, at its cap (one below, at or one over).
+        static let limitLinkPercent = 10
+        /// Percent chance that an OSC 7 path is at its cap.
+        static let limitDirectoryPercent = 15
     }
 
     /// One T7 round B sequence.
@@ -36,7 +44,7 @@ extension ScreenGrammarGenerator {
         case 1:
             titleStack()
         case 2:
-            osc("7;" + grammar.pick(OSCConstants.workingDirectories))
+            workingDirectory()
         case 3, 4, 5:
             hyperlink()
         case 6:
@@ -44,8 +52,19 @@ extension ScreenGrammarGenerator {
         case 7:
             osc("52;" + grammar.pick(["c", "", "p"]) + ";" + grammar.pick(OSCConstants.clipboardData))
         default:
-            osc("2;" + String(repeating: "x", count: OSCConstants.overLimitPayload))
+            // A whole OSC payload one below, at or one over `maxOSCPayloadBytes`; over it, the parser drops it.
+            osc(OSCConstants.titlePrefix + filler(TerminalLimits.maxOSCPayloadBytes, prefix: OSCConstants.titlePrefix))
         }
+    }
+
+    /// `limit - 1`, `limit` or `limit + 1`.
+    mutating func limitLength(_ limit: Int) -> Int {
+        limit + grammar.int(-1 ... 1)
+    }
+
+    /// Letters that make `prefix + filler` one below, at or one over `limit` bytes.
+    private mutating func filler(_ limit: Int, prefix: String, letter: String = "x") -> String {
+        String(repeating: letter, count: limitLength(limit) - prefix.utf8.count)
     }
 
     private mutating func title() -> String {
@@ -60,15 +79,27 @@ extension ScreenGrammarGenerator {
         }
     }
 
+    /// A listed OSC 7 URI, or a local path (`file:///aaa…`) one below, at or one over `maxWorkingDirectoryBytes`.
+    private mutating func workingDirectory() -> [UInt8] {
+        guard grammar.chance(OSCConstants.limitDirectoryPercent) else {
+            return osc("7;" + grammar.pick(OSCConstants.workingDirectories))
+        }
+        let path = "/" + filler(TerminalLimits.maxWorkingDirectoryBytes, prefix: "/", letter: "a")
+        return osc("7;" + OSCConstants.directoryPrefix + path)
+    }
+
     private mutating func hyperlink() -> [UInt8] {
         if grammar.chance(25) {
             return osc("8;;")
         }
-        let uri = grammar.chance(10)
-            ? "https://x/" + String(repeating: "u", count: OSCConstants.overLimitURI)
+        let uri = grammar.chance(OSCConstants.limitLinkPercent)
+            ? OSCConstants.uriPrefix + filler(TerminalLimits.maxHyperlinkURIBytes, prefix: OSCConstants.uriPrefix)
             : grammar.pick(OSCConstants.uris)
+        let id = grammar.chance(OSCConstants.limitLinkPercent)
+            ? OSCConstants.idPrefix + filler(TerminalLimits.maxHyperlinkIDBytes, prefix: "")
+            : grammar.pick(OSCConstants.linkIDs)
         let text = Array(grammar.pick(GrammarInputGenerator.validText).utf8)
-        return osc("8;" + grammar.pick(OSCConstants.linkIDs) + ";" + uri) + text
+        return osc("8;" + id + ";" + uri) + text
     }
 
     /// `ESC ]` + `body` + BEL or ST.

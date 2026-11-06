@@ -14,7 +14,7 @@ extension TerminalGridView {
 
     /// The screen rect around the cells of `range`: one rect per row it touches, joined.
     override func accessibilityFrame(for range: NSRange) -> NSRect {
-        guard let window, let textRange = Range(range) else {
+        guard let window, let textRange = TerminalAccessibilityRange.range(range) else {
             return .zero
         }
         let rects = accessibilityText.cellSpans(for: textRange).map { span in

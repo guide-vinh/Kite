@@ -21,6 +21,11 @@ final class TerminalGlyphCache {
         glyphs.count
     }
 
+    /// How many shaped clusters are cached for `face` (read by tests, brief T18 F4).
+    func cachedClusterCount(face: TerminalFontFace) -> Int {
+        clusters[face.rawValue].count
+    }
+
     /// The glyph for `scalar` in `face`, nil when no font draws it.
     func glyph(for scalar: Unicode.Scalar, face: TerminalFontFace) -> TerminalGlyph? {
         let key = UInt64(scalar.value) << Self.faceKeyBits | UInt64(face.rawValue)
