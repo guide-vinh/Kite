@@ -36,9 +36,10 @@ final class HostedEditor {
         window.close()
     }
 
-    /// The first text view under `view` (depth first): the editor's, in a window showing one editor.
+    /// The first text view under `view` (depth first): the editor's, in a window showing one editor. The commit
+    /// message's text view in the Changes panel is no editor.
     static func firstTextView(in view: NSView) -> NSTextView? {
-        if let textView = view as? NSTextView {
+        if let textView = view as? NSTextView, !(textView is CommitTextView) {
             return textView
         }
         for subview in view.subviews {

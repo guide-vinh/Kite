@@ -95,6 +95,7 @@ struct EmptyStateView: View {
                 }
                 .buttonStyle(SecondaryChipButtonStyle())
                 .disabled(!action.isEnabled)
+                .commitControlProbe(.emptyStateAction)
             }
         }
     }

@@ -20,6 +20,12 @@ public struct CLIGitDiffService: GitDiffProviding {
     /// instead of a patch.
     static let lsFilesSubcommand = "ls-files"
     static let unmergedArguments = ["--unmerged", "-z"]
+    /// `git cat-file -s <object>`: prints the blob's size in bytes; fails when the object does not exist.
+    static let catFileSubcommand = "cat-file"
+    static let sizeArguments = ["-s"]
+    static let headObjectPrefix = "HEAD:"
+    /// Stage 0 of the index, spelled out: a bare `:<path>` would read a path such as `1:name` as stage 1 of `name`.
+    static let indexObjectPrefix = ":0:"
 
     private let commands: GitCommandRunner
     private let maxOutputBytes: Int
@@ -72,6 +78,51 @@ public struct CLIGitDiffService: GitDiffProviding {
             throw GitFailureClassifier.error(for: result)
         }
         return try GitDiffParser(maxLines: maxLines).parse(result.standardOutput)
+    }
+
+    public func sizes(_ request: GitDiffRequest, in repository: URL) async throws(GitError) -> GitDiffSizes {
+        let path = try Self.commandLinePath(request.path)
+        var original = path
+        if let originalPath = request.originalPath {
+            original = try Self.commandLinePath(originalPath)
+        }
+        let root = try await RepositoryProbe(commands: commands).locate(repository).root
+        switch request.source {
+        case .staged:
+            return try await GitDiffSizes(
+                old: blobSize(Self.headObjectPrefix + original, in: root),
+                new: blobSize(Self.indexObjectPrefix + path, in: root)
+            )
+        case .unstaged:
+            return try await GitDiffSizes(
+                old: blobSize(Self.indexObjectPrefix + original, in: root),
+                new: Self.worktreeSize(of: request.path, in: root)
+            )
+        case .untracked:
+            return GitDiffSizes(old: nil, new: Self.worktreeSize(of: request.path, in: root))
+        }
+    }
+
+    /// The size git prints for `object`; `nil` when it fails, which is how a missing side looks (the repository was
+    /// located just before, so other failures are not expected, and sizes are display only).
+    private func blobSize(_ object: String, in root: URL) async throws(GitError) -> Int64? {
+        let result = try await commands.run(
+            Self.catFileSubcommand, arguments: Self.sizeArguments + [object], in: root,
+            timeout: GitKitTiming.unmergedQueryTimeout
+        )
+        guard result.succeeded else { return nil }
+        let text = String(decoding: result.standardOutput, as: UTF8.self)
+        return Int64(text.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// The worktree file's size (a symlink's own size, as git sees it); `nil` when it is missing or not a file.
+    private static func worktreeSize(of path: GitRepositoryPath, in root: URL) -> Int64? {
+        let url = root.appending(path: String(decoding: path.bytes, as: UTF8.self), directoryHint: .notDirectory)
+        // `try?`: a file that cannot be read has no size to show; the diff itself reports real problems.
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              attributes[.type] as? FileAttributeType != .typeDirectory
+        else { return nil }
+        return (attributes[.size] as? NSNumber)?.int64Value
     }
 
     /// The path has conflict stages in the index (non-empty `ls-files --unmerged` output). Only the exit status and

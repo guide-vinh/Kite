@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "editor.accessibility.diffText" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diff text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nội dung diff"
+          }
+        }
+      }
+    },
     "editor.accessibility.lineNumbers" : {
       "comment" : "Accessibility label of the editor's line-number gutter.",
       "extractionState" : "manual",

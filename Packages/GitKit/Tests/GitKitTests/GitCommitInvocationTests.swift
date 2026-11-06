@@ -136,4 +136,43 @@ struct GitCommitInvocationTests {
         }
         #expect(await runner.calls.isEmpty)
     }
+
+    @Test func lastCommitIsOneReadOnlyLogCall() async throws {
+        let record = "\(Expected.oid)\0abcdef0\0subject\0subject\n\0"
+        let runner = FakeProcessRunner(outcomes: [FakeGit.probeSuccess, Expected.found, Expected.exit(0, record)])
+
+        let last = try await FakeGit.commitService(runner).lastCommit(in: FakeGit.root)
+
+        #expect(last?.message == "subject")
+        #expect(await runner.calls == [
+            Expected.probe,
+            Expected.verify("HEAD"),
+            Expected.call(
+                [
+                    "log", "-1", "-z", "--no-show-signature", "--no-color", "--encoding=UTF-8",
+                    "--format=%H%x00%h%x00%s%x00%B", "HEAD", "--",
+                ],
+                timeout: GitKitTiming.refQueryTimeout
+            ),
+        ])
+    }
+
+    @Test func identityReadsBothVariablesAndStopsAtTheFirstMissingOne() async throws {
+        let complete = FakeProcessRunner(outcomes: [Expected.exit(0), Expected.exit(0)])
+        #expect(try await FakeGit.commitService(complete).isIdentityConfigured(in: ExpectedGitCall.rootDirectory))
+        #expect(await complete.calls == [
+            Expected.call(["var", "GIT_COMMITTER_IDENT"], timeout: GitKitTiming.refQueryTimeout),
+            Expected.call(["var", "GIT_AUTHOR_IDENT"], timeout: GitKitTiming.refQueryTimeout),
+        ])
+        let missing = FakeProcessRunner(outcomes: [Expected.exit(128)])
+        #expect(try await !FakeGit.commitService(missing).isIdentityConfigured(in: ExpectedGitCall.rootDirectory))
+        #expect(await missing.calls.count == 1)
+    }
+
+    @Test func anIdentityCheckThatDoesNotFinishIsAnError() async throws {
+        let runner = FakeProcessRunner(outcomes: [Expected.exit(2)])
+        await #expect(throws: GitError.commandFailed(exitCode: 2)) {
+            _ = try await FakeGit.commitService(runner).isIdentityConfigured(in: ExpectedGitCall.rootDirectory)
+        }
+    }
 }

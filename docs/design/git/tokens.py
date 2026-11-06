@@ -20,6 +20,9 @@ Rules (spec.md §9):
 - DiffGutterAdded / DiffGutterRemoved: the status hue as a 3 pt gutter bar: non-text >= 3.0 on ContentBackground.
 - CommitFieldBackground: the commit message field, = CardBackground on the glass (already measured); CommitLengthWarn =
   SunText (summary > 50), CommitLengthOver = StatusDeletedText (summary > 72): text on CardBackground >= 4.5 / 7.0.
+
+`DESIGN_CORRECTIONS` (`docs/design/themes/git.py`, with their reasons) override two High Contrast values after the solve, so
+a re-run keeps them. Pairs are compared unrounded; only the printed ratio has two decimals.
 """
 import json, os, sys
 sys.dont_write_bytecode = True
@@ -28,6 +31,7 @@ THEMES = os.path.normpath(os.path.join(HERE, '..', 'themes'))
 sys.path.insert(0, THEMES)
 from wcag import cr, flatten  # noqa: E402
 from surfaces import hls, from_hls, STEP, SYNTAX_ROLES  # noqa: E402
+from git import DESIGN_CORRECTIONS  # noqa: E402
 
 SRC = json.load(open(os.path.join(THEMES, 'themes.json')))
 HUE = {'light': {'add': '#28CD41', 'del': '#FF3B30'}, 'dark': {'add': '#32D74B', 'del': '#FF453A'}}
@@ -92,13 +96,14 @@ def derive(tid, m, t):
     out['CommitFieldBackground'] = t['CardBackground']
     out['CommitLengthWarn'] = move(t['SunText'], lambda c: cr(c, t['CardBackground']) >= txt, dark)
     out['CommitLengthOver'] = move(sh['StatusDeletedText'], lambda c: cr(c, t['CardBackground']) >= txt, dark)
+    out.update(DESIGN_CORRECTIONS.get((tid, m), {}))
     return out, bands
 
 
 def pairs(tid, m, t, n, bands):
     txt = 7.0 if tid == 'contrast' else 4.5
     ed = t['ContentBackground']; P = []
-    def p(g, nm, thr, fg, layers): P.append((g, nm, thr, round(cr(fg, layers), 2)))
+    def p(g, nm, thr, fg, layers): P.append((g, nm, thr, cr(fg, layers)))
     for key, name in (('add', 'Added'), ('del', 'Removed')):
         band = [ed, n[f'Diff{name}Background']]; emp = band + [n[f'Diff{name}Emphasis']]
         for role in ['Label', 'SecondaryLabel'] + ['Syntax' + r for r in SYNTAX_ROLES]:
@@ -142,12 +147,12 @@ def main():
             md.append('| Group | Pair | Target | Ratio |\n|---|---|---|---|')
             for g, nm, thr, v in P:
                 flag = '' if (not thr or v >= thr) else ' **FAIL**'
-                if flag: fails.append(f'{th["name"]} {m}: {nm} {v} < {thr}')
-                md.append(f'| {g} | {nm} | {thr or "—"} | {v}{flag} |')
+                if flag: fails.append(f'{th["name"]} {m}: {nm} {v:.3f} < {thr}')
+                md.append(f'| {g} | {nm} | {thr or "—"} | {round(v, 2)}{flag} |')
             mins = {}
             for g, nm, thr, v in P:
                 if thr and (g not in mins or v < mins[g][1]): mins[g] = (nm, v)
-            md.append('\nMinima: ' + '; '.join(f'{g} **{v}** ({nm})' for g, (nm, v) in mins.items()) + '\n')
+            md.append('\nMinima: ' + '; '.join(f'{g} **{round(v, 2)}** ({nm})' for g, (nm, v) in mins.items()) + '\n')
     json.dump(out, open(os.path.join(HERE, 'tokens.json'), 'w'), indent=1)
     open(os.path.join(HERE, 'contrast.md'), 'w').write('\n'.join(md) + '\n')
     print('FAILS:', len(fails)); [print(' ', f) for f in fails]

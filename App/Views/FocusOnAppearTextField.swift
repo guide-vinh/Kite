@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// A text field that becomes the window's first responder as soon as it joins a window (the Quick Open card's field
 /// takes the keyboard from the editor or the terminal when the card appears). It remembers the responder it took the
@@ -10,13 +11,21 @@ final class FocusOnAppearTextField: NSTextField {
     /// What the ⌫ key types (`NSDeleteCharacter`).
     private static let deleteCharacter = String(utf16CodeUnits: [unichar(NSDeleteCharacter)], count: 1)
 
+    /// ⌘↩ while the field has the keyboard; `true` when it was handled.
+    var onCommandReturn: (@MainActor () -> Bool)?
     /// The card uses ⌘⌫ itself: the key goes to the field editor before any main-menu item (File > Move to Trash) can
     /// match it, so it can never act on what had the keyboard before the card.
     var claimsCommandDelete = false
     private weak var previousResponder: NSResponder?
 
+    /// ⌘↩ is not a command of the field editor, so it arrives here, on its way to the menu.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        guard claimsCommandDelete, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+        let isReturn = event.charactersIgnoringModifiers == String(KeyEquivalent.return.character)
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if isReturn, modifiers == .command, onCommandReturn?() == true {
+            return true
+        }
+        guard claimsCommandDelete, modifiers == .command,
               event.charactersIgnoringModifiers == Self.deleteCharacter,
               let editor = currentEditor() as? NSTextView, window?.firstResponder === editor
         else {

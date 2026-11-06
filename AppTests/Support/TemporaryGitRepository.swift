@@ -24,6 +24,9 @@ struct TemporaryGitRepository {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         root = try await FileManagerFolderValidator().validateDirectory(directory)
         var variables = ProcessInfo.processInfo.environment
+        for name in ["GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"] {
+            variables[name] = nil
+        }
         variables["GIT_CONFIG_GLOBAL"] = "/dev/null"
         variables["GIT_CONFIG_NOSYSTEM"] = "1"
         environment = ShellEnvironment(shell: nil, variables: variables, source: .loginShell)
@@ -41,6 +44,28 @@ struct TemporaryGitRepository {
             currentDirectory: root, timeout: Self.timeout
         )
         #expect(result.succeeded, "git \(arguments.first ?? "") failed")
+    }
+
+    /// Runs git in the repository, for a command that may fail (a merge that stops on a conflict).
+    func runAllowingFailure(_ arguments: [String]) async throws {
+        _ = try await result(arguments)
+    }
+
+    /// Whether git exits with 0.
+    func succeeds(_ arguments: [String]) async throws -> Bool {
+        try await result(arguments).succeeded
+    }
+
+    /// What git prints.
+    func output(_ arguments: [String]) async throws -> String {
+        try await String(decoding: result(arguments).standardOutput, as: UTF8.self)
+    }
+
+    private func result(_ arguments: [String]) async throws -> ProcessResult {
+        try await runner.run(
+            executable: git, arguments: arguments, environment: environment.variables,
+            currentDirectory: root, timeout: Self.timeout
+        )
     }
 
     func url(_ relativePath: String) -> URL {

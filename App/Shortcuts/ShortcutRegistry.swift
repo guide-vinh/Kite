@@ -37,6 +37,10 @@ enum ShortcutRegistry {
             .fileTree
         case .selectNextTabAlternate, .selectPreviousTabAlternate, .deleteLine:
             .editor // `EditorKeyCommand`s of the focused editor.
+        case .stageAll, .unstageAll, .commit:
+            .changes // Menu items enabled only with the Changes list's focus (`GitCommands`), and the commit key.
+        case .nextDiffHunk, .previousDiffHunk:
+            .diff // `EditorKeyCommand`s of the focused diff.
         default:
             .global
         }
@@ -59,7 +63,7 @@ enum ShortcutRegistry {
         Shortcut(key: "x", modifiers: [.command]),
         Shortcut(key: "z", modifiers: [.command]),
         Shortcut(key: "z", modifiers: [.shift, .command]),
-        Shortcut(key: "a", modifiers: [.command]),
+        selectAll,
         Shortcut(key: "n", modifiers: [.command]),
         settings,
         Shortcut(key: "`", modifiers: [.command]),
@@ -67,6 +71,10 @@ enum ShortcutRegistry {
         Shortcut(key: KeyEquivalent.tab.character, modifiers: [.command]),
         Shortcut(key: KeyEquivalent.tab.character, modifiers: [.shift, .command]),
     ]
+
+    /// ⌘A, the system's Select All. The Changes list takes it for its section (`SelectAllKeyCatcher`), as a text field
+    /// takes it for its text; it is no action of the keymap.
+    static let selectAll = Shortcut(key: "a", modifiers: [.command])
 
     // MARK: Keys both presets share
 
@@ -107,6 +115,25 @@ enum ShortcutRegistry {
     static let toggleLineComment = Shortcut(key: "/", modifiers: [.command])
     /// ⌘D, IntelliJ's Duplicate Line or Selection (Xcode's Duplicate).
     static let duplicateLine = Shortcut(key: "d", modifiers: [.command])
+    /// ⌃⇧`, IntelliJ's Branches…, in both presets (git spec §1): ⌃` is Kite classic's terminal, ⌘` / ⇧⌘` are the
+    /// system's window cycling, so it is free.
+    static let branches = Shortcut(key: "`", modifiers: [.control, .shift])
+    // ⌥⌘S / ⌥⌘U (git spec §4): free in both presets; ⌘S is Save, and the Git menu's items are disabled unless the
+    // Changes
+    // list has focus, so the keys reach the terminal and the editor otherwise.
+    static let stageAll = Shortcut(key: "s", modifiers: [.option, .command])
+    static let unstageAll = Shortcut(key: "u", modifiers: [.option, .command])
+    /// ⌘↩ (git spec §6): acts only with focus in the commit field or the Changes list (`ShortcutKeyCatcher`), so the
+    /// cards, which use it themselves, and the editor and terminal keep it.
+    static let commit = Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])
+    // ⌥↓ / ⌥↑ (git spec §7, user decision): in both presets, acting only while a diff has focus (`DiffKeyCommands`).
+    static let nextDiffHunk = Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])
+    static let previousDiffHunk = Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])
+    // Space, ⌫ and ↩ (git spec §4): fixed keys of the focused Changes list alone (`ChangesKeyAction`), like ↑↓.
+    // They are no actions of the keymap: ⌫ and ↩ also act in the file tree, and a keymap action owns its key.
+    static let toggleStaged = Shortcut(key: KeyEquivalent.space.character, modifiers: [])
+    static let discardChanges = Shortcut(key: KeyEquivalent.delete.character, modifiers: [])
+    static let openChange = Shortcut(key: KeyEquivalent.return.character, modifiers: [])
     /// ⌃⌘P, Window > Switch Project… (project switcher spec), the same in every preset: unbound in both presets and in
     /// WebStorm's own keymaps (brief 31), ⌘P and ⇧⌘P being Go to File / Find Action; a menu item, so it reaches the
     /// menu

@@ -84,7 +84,7 @@ struct UIScaleTests {
     @Test func lengthTable() {
         let table: [(ScalableLength, [CGFloat])] = [
             (Layout.treeRowHeight, [22, 24, 28, 31]),
-            (Layout.changeRowHeight, [25, 28, 32, 36]),
+            (Layout.changeRowHeight, [22, 24, 28, 31]),
             (Layout.editorTabChipHeight, [25, 28, 32, 36]),
             (Layout.navigatorChipHeight, [23, 26, 30, 34]),
             (Layout.quickOpenRowHeight, [32, 36, 41, 47]),

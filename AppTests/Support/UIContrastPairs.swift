@@ -35,7 +35,8 @@ enum UIContrastPairs {
 
     static var all: [ContrastPair] {
         textPairs + surfaceTextPairs + accentPairs + bannerPairs + badgePairs + glyphPairs + selectionPairs
-            + SettingsContrastPairs.all + SearchContrastPairs.all + ProjectSwitcherContrastPairs.all
+            + SettingsContrastPairs.all + SearchContrastPairs.all + GitContrastPairs.all
+            + ProjectSwitcherContrastPairs.all
     }
 
     /// The letter on a focused selected row: white on the selection fill (`themes.json` "White on SelectionFill /

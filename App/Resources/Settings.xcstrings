@@ -532,6 +532,23 @@
         }
       }
     },
+    "settings.keymap.action.branches" : {
+      "comment" : "Settings → Keymap: name of the branches action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Branches…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhánh…"
+          }
+        }
+      }
+    },
     "settings.keymap.action.closeTerminalTab" : {
       "comment" : "Settings → Keymap: name of the closeTerminalTab action in the shortcut table.",
       "localizations" : {
@@ -613,6 +630,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nhỏ hơn (phông mã)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.commit" : {
+      "comment" : "Keymap action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo commit"
           }
         }
       }
@@ -991,6 +1026,24 @@
         }
       }
     },
+    "settings.keymap.action.nextDiffHunk" : {
+      "comment" : "Keymap action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Diff Hunk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn diff tiếp theo"
+          }
+        }
+      }
+    },
     "settings.keymap.action.openFolder" : {
       "comment" : "Settings → Keymap: name of the openFolder action in the shortcut table.",
       "localizations" : {
@@ -1004,6 +1057,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở thư mục…"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.previousDiffHunk" : {
+      "comment" : "Keymap action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Diff Hunk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn diff trước"
           }
         }
       }
@@ -1246,6 +1317,24 @@
         }
       }
     },
+    "settings.keymap.action.stageAll" : {
+      "comment" : "Keymap action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage tất cả"
+          }
+        }
+      }
+    },
     "settings.keymap.action.switchProject" : {
       "comment" : "Settings → Keymap: name of the switchProject action in the shortcut table; also the Window menu item that opens the project quick switcher.",
       "localizations" : {
@@ -1276,6 +1365,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bật/tắt chú thích dòng"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.unstageAll" : {
+      "comment" : "Keymap action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage tất cả"
           }
         }
       }

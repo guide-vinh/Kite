@@ -25,7 +25,7 @@ struct SidebarTypographyScaleTests {
         #expect(set.bodyPointSize == 19.5)
         #expect(set.secondaryPointSize == 18)
         #expect(set.treeRowHeight == 36)
-        #expect(set.changeRowHeight == 42)
+        #expect(set.changeRowHeight == 36)
         #expect(set.findResultRowHeight == 33)
         #expect(set.findFileRowHeight == 39)
         #expect(set.tabTitlePointSize == 19)
@@ -41,7 +41,7 @@ struct SidebarTypographyScaleTests {
         #expect(set.secondary == Font.system(size: 14))
         #expect(set.lineNumber == Font.system(size: 12.5, design: .monospaced))
         #expect(set.treeRowHeight == 28)
-        #expect(set.changeRowHeight == 32)
+        #expect(set.changeRowHeight == 28)
         #expect(set.tabTitlePointSize == 14.5)
     }
 

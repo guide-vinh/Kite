@@ -36,10 +36,21 @@ struct Shortcut: Hashable, Sendable {
     /// function keys) are ignored.
     private static let comparedModifiers: EventModifiers = [.command, .shift, .option, .control]
 
+    /// What `onKeyPress` reports for the ⌫ key: U+007F, the character AppKit's event carries, not
+    /// `KeyEquivalent.delete` (U+0008), which it never sends (measured with real key events, `GitChangesKeyTests`,
+    /// `FileTreeTrashKeyTests`).
+    static let pressedDelete = KeyEquivalent("\u{7F}")
+
+    /// What an `onKeyPress` handler listens for to hear this shortcut.
+    var pressedKeys: Set<KeyEquivalent> {
+        keyEquivalent == .delete ? [.delete, Self.pressedDelete] : [keyEquivalent]
+    }
+
     /// Whether a SwiftUI key press (`onKeyPress`) of `key` with `modifiers` is this shortcut.
     func matches(key pressed: KeyEquivalent, modifiers pressedModifiers: EventModifiers) -> Bool {
         let compared = Self.comparedModifiers
-        return pressed == keyEquivalent
+        let key = pressed == Self.pressedDelete ? KeyEquivalent.delete : pressed
+        return key == keyEquivalent
             && pressedModifiers.intersection(compared) == eventModifiers.intersection(compared)
     }
 

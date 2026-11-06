@@ -13,6 +13,12 @@ final class WorkspaceViewModel {
     let layout: WorkspaceLayoutViewModel
     let tree: FileTreeViewModel
     let git: GitPanelViewModel
+    /// Staging and discarding in the Changes panel.
+    let changes: GitChangesViewModel
+    /// The branch popup (the branch button, ⌃⇧`, Git > Branches…).
+    let branchPopup: BranchPopupViewModel
+    /// The commit area of the Changes panel.
+    let commit: CommitViewModel
     let detail: FileDetailViewModel
     /// The main area's editor tabs (the open files, the active one).
     let editorTabs: EditorTabsViewModel
@@ -53,7 +59,7 @@ final class WorkspaceViewModel {
     @ObservationIgnored private var isRunning = false
     /// The open started by the latest `select(_:)`: a double click waits for it, so the file opened by its first
     /// click is pinned instead of loaded a second time.
-    @ObservationIgnored private(set) var lastSelectTask: Task<Void, Never>?
+    @ObservationIgnored var lastSelectTask: Task<Void, Never>?
     /// Brings this workspace's window forward (deminiaturized, key and in front), set by the window's view
     /// (`ProjectWindowObserver`); `nil` without a window. Keeps AppKit out of the view model.
     @ObservationIgnored var windowActivator: (@MainActor () -> Void)?
@@ -86,6 +92,12 @@ final class WorkspaceViewModel {
             errors: errors, logger: services.logger
         )
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
+        changes = GitChangesViewModel(
+            git: git, projectRoot: project.url, files: services.fileActions.fileOperations, errors: errors,
+            logger: services.logger
+        )
+        branchPopup = BranchPopupViewModel(projectRoot: project.url, git: git, logger: services.logger)
+        commit = CommitViewModel(git: git, pasteboard: services.fileActions.pasteboard, logger: services.logger)
         (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
         findPopup = Self.makeFindPopup(find: findInFiles, project: project, services: services)
         searchEverywhere = SearchEverywhereViewModel(files: quickOpen, context: context)
@@ -103,6 +115,7 @@ final class WorkspaceViewModel {
             services: services.fileActions, errors: errors, logger: services.logger
         )
         connectSelection()
+        connectCommit()
         connectEditorTabs()
         connectSearch()
         connectEditorActions()
@@ -165,25 +178,6 @@ final class WorkspaceViewModel {
         }
     }
 
-    /// Applies one file system event: the git panel refreshes on any change (including changes at the repository
-    /// root when `.git` is a file), the tree lists again only the affected loaded folders.
-    func handle(_ event: FileChangeEvent) async {
-        git.requestRefresh()
-        fileIndex.apply(event) // Queued off the main actor; the tree does not wait for it.
-        await tree.handle(event)
-        await editorTabs.handle(event)
-    }
-
-    /// The app became active: changes made while it was in the background are picked up (version control status
-    /// and the files open in the editor tabs). Returns the tabs' check (awaited by tests).
-    @discardableResult
-    func applicationDidBecomeActive() -> Task<Void, Never> {
-        git.requestRefresh()
-        return Task { [editorTabs] in
-            await editorTabs.checkDiskOfAllTabs()
-        }
-    }
-
     /// Selects `url` (file tree or Changes list) and shows it in the main area: opens it like a single click
     /// (`EditorTabsViewModel.openFromSelection`: a permanent tab, or the preview tab when that setting is on; an
     /// already open file is only activated), or a folder's Get Info. `nil` keeps the tabs. Returns the task (awaited
@@ -230,6 +224,24 @@ final class WorkspaceViewModel {
         actions.onSelect = { [weak self] url in
             self?.select(url)
         }
+        changes.onOpen = { [weak self] url in
+            self?.select(url)
+        }
+        changes.onOpenDiff = { [weak self] row, root, pinned in
+            self?.openDiff(of: row, repository: root, pinned: pinned)
+        }
+        editorTabs.onActivateDiff = { [weak self] key in
+            self?.changes.follow(diff: key)
+        }
+        editorTabs.onDiffChip = { [weak self] action, path in
+            self?.changes.perform(action, on: path)
+        }
+        git.onDiffStateChange = { [weak self] state in
+            self?.editorTabs.gitStateChanged(state)
+        }
+        changes.makeRoomForCard = { [weak self] in
+            self?.makeRoomForDiscardCard() ?? false
+        }
         actions.currentSelection = { [weak self] in
             self?.selection
         }
@@ -241,22 +253,6 @@ final class WorkspaceViewModel {
         }
     }
 
-    private func startWatching() -> AsyncStream<FileChangeEvent>? {
-        do throws(FileSystemError) {
-            return try services.watcher.events(for: project.url, debounce: Timing.fileEventDebounce)
-        } catch {
-            services.logger.error("File watching could not start; the tree works without live updates")
-            errors.report(error)
-            return nil
-        }
-    }
-
-    private func consume(_ events: AsyncStream<FileChangeEvent>) async {
-        for await event in events {
-            await handle(event)
-        }
-    }
-
     private func connectGit() async {
         guard gitServices == nil else {
             git.requestRefresh() // Restarted: pick up changes made while the window was closed.
@@ -264,6 +260,10 @@ final class WorkspaceViewModel {
         }
         guard let gitServices = await resolveGitServices() else { return }
         git.attach(gitServices.status) // Ignored when already attached.
+        branchPopup.attach(gitServices.branches)
+        changes.attach(gitServices)
+        editorTabs.diffService = gitServices.diff
+        commit.attach(gitServices.commit)
     }
 
     /// The git services, built once the shell environment is ready (by the first caller: the git panel or the

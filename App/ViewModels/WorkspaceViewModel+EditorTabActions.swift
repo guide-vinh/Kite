@@ -14,6 +14,26 @@ extension WorkspaceViewModel {
         }
     }
 
+    /// A Changes row: its diff, in the preview tab, or `pinned` with the keyboard in it. Waits for the previous open,
+    /// so
+    /// a double click's pin finds the tab its first click opened. Returns the task (awaited by tests).
+    @discardableResult
+    func openDiff(of row: GitChangeRow, repository: URL, pinned: Bool) -> Task<Void, Never> {
+        let url = row.url(in: repository)
+        let pending = lastSelectTask
+        let task = Task { [editorTabs] in
+            await pending?.value
+            await editorTabs.openDiff(
+                DiffTabKey(row: row), url: url, repository: repository, mode: pinned ? .permanent : .preview
+            )
+            if pinned {
+                editorTabs.focusActiveEditor()
+            }
+        }
+        lastSelectTask = task
+        return task
+    }
+
     /// Opens `url` like a single click (a permanent tab, or the preview tab when that setting is on; or activates its
     /// tab), selects `length` characters at the 1-based `line` and
     /// `column` (counted in characters; clamped) and scrolls them into view. Moves the tree / Changes selection to

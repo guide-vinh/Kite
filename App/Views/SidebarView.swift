@@ -11,9 +11,12 @@ struct SidebarView: View {
     var body: some View {
         VStack(spacing: 0) {
             SidebarHeaderView(
-                projectName: viewModel.projectName, branchLine: viewModel.branchLine, tree: viewModel.tree
+                projectName: viewModel.projectName, branchLine: viewModel.branchLine,
+                branchPopup: viewModel.branchPopup, toggleBranches: viewModel.toggleBranches, tree: viewModel.tree
             )
-            SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changedFileCount)
+            SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changeRowCount)
+                // At Extra Large and the narrowest sidebar the chips need more room: they must not widen the column.
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             switch viewModel.sidebarTab {
             case .files:
                 FileTreeView(
@@ -24,11 +27,11 @@ struct SidebarView: View {
                 }
             case .changes:
                 GitPanelView(
-                    viewModel: viewModel.git, actions: viewModel.actions, selection: selection,
+                    viewModel: viewModel.git, changes: viewModel.changes, commit: viewModel.commit,
+                    actions: viewModel.actions,
+                    selectedURL: viewModel.selection, activeDiff: viewModel.editorTabs.activeTab?.diff?.handle,
                     focus: viewModel.toolWindows.focus(for: .changes)
-                ) { url in
-                    viewModel.openPermanently(url)
-                }
+                )
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

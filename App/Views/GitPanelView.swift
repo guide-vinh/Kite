@@ -1,21 +1,23 @@
+import EditorKit
 import SwiftUI
 
-/// The read-only Changes tab: loading, not-a-repository, unavailable, or the repository header over the change
-/// sections (or the "No changes" state). Each row has the read-only file context menu (no New, Rename or Trash).
-/// Rows are selectable: selecting one opens its file (repository root + path) in the main area, through the same
-/// workspace selection as the file tree, drawn with the tree's Kite Sky selection style.
+/// The Changes tab: loading, not-a-repository, unavailable, or the staging list (`GitChangesListView`) or the
+/// "No changes" state over the commit area (`CommitAreaView`). The branch is the sidebar header's button
+/// (`SidebarBranchButton`), never repeated here.
 struct GitPanelView: View {
     let viewModel: GitPanelViewModel
+    let changes: GitChangesViewModel
+    let commit: CommitViewModel
     let actions: FileTreeActionsViewModel
-    let selection: Binding<URL?>
+    /// The workspace's selected file.
+    let selectedURL: URL?
+    /// The active tab's diff; `nil` when it is not a diff tab.
+    let activeDiff: DiffViewHandle?
     /// The Changes tool window's focus: its key focuses the list, Esc returns to the editor.
     let focus: ToolWindowFocus
     /// A double click on a row: open its file in a permanent editor tab (a single click selects = preview tab).
-    let onOpenPermanently: (URL) -> Void
-
-    @FocusState private var isListFocused: Bool
-    @Environment(\.controlActiveState) private var controlActiveState
-    @Environment(\.sidebarTypography) private var typography
+    @State private var panelHeight: CGFloat = 0
+    @Environment(\.uiScale) private var scale
 
     var body: some View {
         switch viewModel.state {
@@ -39,14 +41,29 @@ struct GitPanelView: View {
                 placement: .sidebarTop
             )
         case let .ready(presentation):
-            VStack(spacing: 0) {
-                GitPanelHeaderView(presentation: presentation)
-                changes(presentation)
-            }
+            changes(presentation)
         }
     }
 
-    @ViewBuilder private func changes(_ presentation: GitStatusPresentation) -> some View {
+    /// The list or the clean state, and the commit area pinned under it: a clean repository still shows it.
+    private func changes(_ presentation: GitStatusPresentation) -> some View {
+        VStack(spacing: 0) {
+            content(presentation)
+                .frame(minHeight: 0, maxHeight: .infinity)
+                .clipped()
+                .overlay(alignment: .bottom) {
+                    CommitToastView(success: commit.success)
+                }
+            CommitAreaView(
+                viewModel: commit,
+                room: PopupGeometry.room(contentHeight: panelHeight, top: scale.length(Layout.commitListMinHeight)),
+                escape: focus.escape
+            )
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelHeight = $0 }
+    }
+
+    @ViewBuilder private func content(_ presentation: GitStatusPresentation) -> some View {
         if presentation.isClean {
             EmptyStateView(
                 style: .compact,
@@ -56,33 +73,10 @@ struct GitPanelView: View {
                 placement: .sidebarTop
             )
         } else {
-            List(selection: selection) {
-                ForEach(presentation.sections) { section in
-                    Section {
-                        ForEach(section.rows) { row in
-                            let url = row.url(in: presentation.repositoryRoot)
-                            SidebarListRow(style: selectionStyle(of: url)) {
-                                GitChangeRowView(row: row)
-                            }
-                            .tag(url)
-                            .simultaneousGesture(TapGesture(count: 2).onEnded {
-                                onOpenPermanently(url)
-                            })
-                            .contextMenu {
-                                contextMenu(for: row, repositoryRoot: presentation.repositoryRoot)
-                            }
-                        }
-                    } header: {
-                        SectionHeaderView(title: section.title, count: section.rows.count)
-                    }
-                }
-            }
-            .focused($isListFocused)
-            .toolWindowFocus(focus, isFocused: $isListFocused)
-            .listStyle(.sidebar)
-            .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, typography.changeRowHeight)
-            .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 26 pt.
+            GitChangesListView(
+                presentation: presentation, changes: changes, actions: actions, selectedURL: selectedURL,
+                activeDiff: activeDiff, focus: focus, onCommit: commit.commit
+            )
         }
     }
 
@@ -94,21 +88,6 @@ struct GitPanelView: View {
             isEnabled: menu.isEnabled(.openTerminalHere)
         ) {
             actions.perform(.openTerminalHere, from: menu)
-        }
-    }
-
-    private func selectionStyle(of url: URL) -> RowSelectionStyle {
-        RowSelectionStyle(
-            isSelected: url == selection.wrappedValue,
-            isListFocused: isListFocused,
-            isWindowKey: controlActiveState == .key
-        )
-    }
-
-    private func contextMenu(for row: GitChangeRow, repositoryRoot: URL) -> some View {
-        let menu = actions.menu(for: actions.changeTarget(for: row, repositoryRoot: repositoryRoot))
-        return FileContextMenuContent(menu: menu) { action in
-            actions.perform(action, from: menu)
         }
     }
 }

@@ -5,9 +5,12 @@ import Foundation
 extension WorkspaceViewModel {
     /// Go to Line…: the card for the active tab's file; nothing without an open document.
     func showGoToLine() {
-        guard let buffer = editorTabs.activeEditor?.document?.buffer else {
+        guard let buffer = editorTabs.activeEditor?.document?.buffer, !branchPopup.isRunning else {
             return
         }
+        changes.cancelDiscard()
+        commit.cancelAmend()
+        branchPopup.yieldToOtherCard()
         dismissProjectSwitcher?()
         searchEverywhere.dismiss()
         quickOpen.dismiss()
@@ -17,6 +20,10 @@ extension WorkspaceViewModel {
 
     /// Recent Files: the Quick Open card listing the open tabs, the previous tab first.
     func showRecentFiles() {
+        guard !branchPopup.isRunning else { return }
+        changes.cancelDiscard()
+        commit.cancelAmend()
+        branchPopup.yieldToOtherCard()
         dismissProjectSwitcher?()
         goToLine.dismiss()
         searchEverywhere.dismiss()

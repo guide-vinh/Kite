@@ -7,7 +7,7 @@ import SwiftUI
 /// (`\.sidebarTypography`, see `AppThemeModifier`).
 ///
 /// Medium × Medium is exactly the original look: `Font.body` / `Font.callout` (13 / 12 pt on macOS), SF Mono 11 and
-/// the 24 / 28 / 22 / 26 pt rows. Small and Large follow macOS's own sidebar sizes (11 and 15 pt text); their rows are
+/// the 24 / 24 / 22 / 26 pt rows. Small and Large follow macOS's own sidebar sizes (11 and 15 pt text); their rows are
 /// the Medium rows scaled by the body size ratio (11 / 13, 15 / 13), rounded to whole points.
 struct SidebarTypography: Equatable, Sendable {
     /// Names in tree and change rows, a Find in Files result's file name.
@@ -114,7 +114,7 @@ struct SidebarTypography: Equatable, Sendable {
         secondaryFont: FontToken(size: 10),
         lineNumberFont: FontToken(size: 10, design: .monospaced),
         treeRow: 20,
-        changeRow: 24,
+        changeRow: 20,
         findResultRow: 19,
         findFileRow: 22,
         tabTitleSize: 10.5,
@@ -142,7 +142,7 @@ struct SidebarTypography: Equatable, Sendable {
         secondaryFont: FontToken(size: 14),
         lineNumberFont: FontToken(size: 13, design: .monospaced),
         treeRow: 28,
-        changeRow: 32,
+        changeRow: 28,
         findResultRow: 25,
         findFileRow: 30,
         tabTitleSize: 14.5,

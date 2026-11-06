@@ -2,6 +2,10 @@ import Foundation
 
 /// Named sizes of the editor view (CLAUDE.md §4).
 enum EditorLayout {
+    /// The hairline between a split diff's columns (points).
+    static let diffColumnSeparatorWidth: CGFloat = 1
+    /// What a find match's plate leaves free above and below it, so matches on adjacent rows stay apart (points).
+    static let diffMatchVerticalInset: CGFloat = 1
     /// Space between the text and the scroll view edges (points).
     static let textContainerInset = NSSize(width: 4, height: 4)
     /// The gutter always reserves room for at least this many digits.

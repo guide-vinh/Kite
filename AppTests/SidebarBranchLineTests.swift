@@ -3,7 +3,7 @@ import Foundation
 @testable import Kite
 import Testing
 
-/// The sidebar header's branch line in every git state the rules name (CLAUDE.md §5): a branch with and without an
+/// What the branch button shows in every git state the rules name (CLAUDE.md §5): a branch with and without an
 /// upstream, detached HEAD, no commits yet, merge and rebase in progress, not a repository, and no status yet. Read
 /// from explicit language tables and locales (never the machine's).
 struct SidebarBranchLineTests {
@@ -25,7 +25,8 @@ struct SidebarBranchLineTests {
         let en = try #require(try line(state))
         #expect(en.symbolName == SymbolName.branch)
         #expect(en.title == "main")
-        #expect(en.isHead)
+        #expect(en.isAccented)
+        #expect(en.isInteractive)
         #expect(en.counts == "↑2 ↓1")
         #expect(en.operation == nil)
         #expect(en.accessibilityLabel == "Branch main, 2 ahead, 1 behind")
@@ -45,8 +46,17 @@ struct SidebarBranchLineTests {
         let en = try #require(try line(state))
         #expect(en.symbolName == SymbolName.detachedHead)
         #expect(en.title == "Detached at 1a2b3c4")
-        #expect(en.isHead)
+        #expect(!en.isAccented) // A sentence, in `SecondaryLabel`.
+        #expect(en.isInteractive)
         #expect(try line(state, language: "vi")?.title == "Tách rời tại 1a2b3c4")
+    }
+
+    /// Git spec §1: "no ↑↓" on a detached HEAD, even if the status reports counts.
+    @Test func detachedHeadHasNoCounts() throws {
+        let state = ready(Factory.status(
+            head: .detached(oid: "1a2b3c4d5e6f7a8b9c0d"), aheadBehind: GitAheadBehind(ahead: 1, behind: 1)
+        ))
+        #expect(try line(state)?.counts == nil)
     }
 
     @Test func noCommitsYetSaysSo() throws {
@@ -54,6 +64,8 @@ struct SidebarBranchLineTests {
         let en = try #require(try line(state))
         #expect(en.symbolName == SymbolName.branch)
         #expect(en.title == "main — No commits yet")
+        #expect(!en.isAccented)
+        #expect(en.isInteractive)
         #expect(en.counts == nil)
         #expect(try line(state, language: "vi")?.title == "main — Chưa có commit nào")
     }
@@ -63,19 +75,20 @@ struct SidebarBranchLineTests {
         let en = try #require(try line(state))
         #expect(en.title == "main")
         #expect(en.counts == "↑0 ↓3")
-        #expect(en.operation == "Merge in progress")
-        #expect(en.accessibilityLabel == "Branch main, 0 ahead, 3 behind, Merge in progress")
+        #expect(en.operation == "Merging")
+        #expect(en.isInteractive)
+        #expect(en.accessibilityLabel == "Branch main, 0 ahead, 3 behind, Merging")
         let vi = try #require(try line(state, language: "vi"))
-        #expect(vi.operation == "Đang hợp nhất (merge)")
-        #expect(vi.accessibilityLabel == "Nhánh main, đi trước 0, đi sau 3, Đang hợp nhất (merge)")
+        #expect(vi.operation == "Đang merge")
+        #expect(vi.accessibilityLabel == "Nhánh main, đi trước 0, đi sau 3, Đang merge")
     }
 
     @Test func rebaseInProgressOnADetachedHead() throws {
         let state = ready(Factory.status(head: .detached(oid: "abcdef0123456"), operation: .rebasing))
         let en = try #require(try line(state))
         #expect(en.title == "Detached at abcdef0")
-        #expect(en.operation == "Rebase in progress")
-        #expect(en.accessibilityLabel == "Detached at abcdef0, Rebase in progress")
+        #expect(en.operation == "Rebasing")
+        #expect(en.accessibilityLabel == "Detached at abcdef0, Rebasing")
         #expect(try line(state, language: "vi")?.operation == "Đang rebase")
     }
 
@@ -83,7 +96,8 @@ struct SidebarBranchLineTests {
         let en = try #require(try line(.notARepository))
         #expect(en.symbolName == SymbolName.branchLineNotARepository)
         #expect(en.title == "Not a git repository")
-        #expect(!en.isHead)
+        #expect(!en.isAccented)
+        #expect(!en.isInteractive) // Not a button: no hover, no chevron.
         #expect(en.counts == nil)
         #expect(en.operation == nil)
         #expect(en.accessibilityLabel == "Not a git repository")

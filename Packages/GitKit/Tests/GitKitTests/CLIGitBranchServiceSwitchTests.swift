@@ -111,7 +111,7 @@ struct CLIGitBranchServiceSwitchTests {
         #expect(try read("new.txt", in: repository) == "only on other\n")
         #expect(try read("a.txt", in: repository) == "other\n")
         let stashList = try await sandbox.gitOutput(["stash", "list", "--format=%s"], in: repository)
-        #expect(stashList == "On main: Kite: auto-stash before switching to other\n")
+        #expect(stashList == "On main: kite: switch to other\n")
         let untrackedInStash = try await sandbox.gitOutput(["show", "stash@{0}^3:new.txt"], in: repository)
         #expect(untrackedInStash == "untracked here\n")
         #expect(try await sandbox.makeService().status(at: repository).status.changes.isEmpty)
@@ -162,17 +162,65 @@ struct CLIGitBranchServiceSwitchTests {
             _ = try await sandbox.makeBranchService().stashAndSwitch(to: "other", in: repository)
         }
         #expect(try await sandbox.gitOutput(["stash", "list", "--format=%s"], in: repository)
-            == "On main: Kite: auto-stash before switching to other\n")
+            == "On main: kite: switch to other\n")
     }
 
-    @Test func switchFailureWithoutConflictsIsTheGeneralError() async throws {
+    /// The output of a failed switch, or `nil` (with an issue) for any other outcome.
+    private func switchFailureOutput(_ work: () async throws(GitError) -> Void) async -> String? {
+        do throws(GitError) {
+            try await work()
+            Issue.record("expected switchFailed")
+        } catch {
+            if case let .switchFailed(output) = error {
+                return output
+            }
+            Issue.record("expected switchFailed, got \(error)")
+        }
+        return nil
+    }
+
+    @Test func switchFailureWithoutConflictsCarriesGitsOutput() async throws {
         let sandbox = try GitTestSandbox()
         defer { sandbox.remove() }
         let repository = try await makeTwoBranches(sandbox)
         try installFailingPostCheckoutHook(in: repository)
+        let service = sandbox.makeBranchService()
 
-        await #expect(throws: GitError.commandFailed(exitCode: 1)) {
-            try await sandbox.makeBranchService().switchBranch(to: "other", in: repository)
+        let output = await switchFailureOutput { () throws(GitError) in
+            try await service.switchBranch(to: "other", in: repository)
         }
+
+        #expect(output != nil)
+    }
+
+    @Test func lockedIndexFailsTheSwitchWithGitsOutputAndChangesNothing() async throws {
+        let sandbox = try GitTestSandbox()
+        defer { sandbox.remove() }
+        let repository = try await makeTwoBranches(sandbox)
+        let lock = repository.appending(path: ".git/index.lock")
+        try Data().write(to: lock)
+        let service = sandbox.makeBranchService()
+
+        let output = await switchFailureOutput { () throws(GitError) in
+            try await service.switchBranch(to: "other", in: repository)
+        }
+
+        #expect(output?.contains("index.lock") == true)
+        try FileManager.default.removeItem(at: lock)
+        #expect(try await currentBranch(sandbox, repository) == "main")
+    }
+
+    @Test func lockedRefFailsCreateAndSwitchWithGitsOutput() async throws {
+        let sandbox = try GitTestSandbox()
+        defer { sandbox.remove() }
+        let repository = try await makeTwoBranches(sandbox)
+        try Data().write(to: repository.appending(path: ".git/refs/heads/fresh.lock"))
+        let service = sandbox.makeBranchService()
+
+        let output = await switchFailureOutput { () throws(GitError) in
+            try await service.createBranch(named: "fresh", switchToIt: true, in: repository)
+        }
+
+        #expect(output?.contains("fresh.lock") == true)
     }
 }

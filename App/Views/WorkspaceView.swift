@@ -97,7 +97,9 @@ struct WorkspaceView<Banner: View>: View {
 
     /// The active tab's breadcrumb under the tab band, unless Settings > Appearance > Show path bar is off.
     @ViewBuilder private var pathBar: some View {
-        if showsPathBar, let tab = viewModel.editorTabs.activeTab {
+        if let tab = viewModel.editorTabs.activeTab, let diff = tab.diff {
+            DiffHeaderView(viewModel: viewModel, tab: tab, diff: diff) // Holds the diff's controls: always shown.
+        } else if showsPathBar, let tab = viewModel.editorTabs.activeTab {
             EditorBreadcrumbView(segments: Breadcrumb.segments(
                 for: tab.url, projectRoot: viewModel.project.url, projectName: viewModel.projectName
             ))

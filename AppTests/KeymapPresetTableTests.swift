@@ -66,6 +66,12 @@ struct KeymapPresetTableTests {
             (.duplicateLine, Shortcut(key: "d", modifiers: [.command])),
             (.moveLineUp, Shortcut(key: "[", modifiers: [.option, .command])),
             (.moveLineDown, Shortcut(key: "]", modifiers: [.option, .command])),
+            (.branches, Shortcut(key: "`", modifiers: [.control, .shift])),
+            (.stageAll, Shortcut(key: "s", modifiers: [.option, .command])),
+            (.unstageAll, Shortcut(key: "u", modifiers: [.option, .command])),
+            (.commit, Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])),
+            (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
+            (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
         ]
         for (action, shortcut) in expected {
@@ -116,6 +122,12 @@ struct KeymapPresetTableTests {
             (.duplicateLine, Shortcut(key: "d", modifiers: [.command])),
             (.moveLineUp, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .shift])),
             (.moveLineDown, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .shift])),
+            (.branches, Shortcut(key: "`", modifiers: [.control, .shift])),
+            (.stageAll, Shortcut(key: "s", modifiers: [.option, .command])),
+            (.unstageAll, Shortcut(key: "u", modifiers: [.option, .command])),
+            (.commit, Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])),
+            (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
+            (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
         ] + Self.goToProjectShortcuts.map { ($0.0, Optional($0.1)) }
         for (action, shortcut) in expected {

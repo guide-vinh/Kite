@@ -23,6 +23,18 @@ extension AppEnvironment {
             ),
             fileEnumerator: GitLsFilesEnumerator(
                 runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            branches: CLIGitBranchService(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            diff: CLIGitDiffService(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            index: CLIGitIndexService(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            commit: CLIGitCommitService(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
             )
         )
     }

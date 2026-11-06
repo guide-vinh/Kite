@@ -11,7 +11,6 @@ extension TextSizeMediumIdentityTests {
         ("infoKey", Typography.infoKey, Font.system(size: 12)),
         ("monoPath", Typography.monoPath, Font.system(size: 11.5, design: .monospaced)),
         ("callout", Typography.callout, Font.callout),
-        ("gitOperationBanner", Typography.gitOperationBanner, Font.callout.weight(.semibold)),
         ("popupField", Typography.popupField, Font.system(size: 17)),
         ("popupFieldGlyph", Typography.popupFieldGlyph, Font.system(size: 17)),
         ("popupRowTitle", Typography.popupRowTitle, Font.system(size: 13)),
@@ -85,14 +84,11 @@ extension TextSizeMediumIdentityTests {
         }
     }
 
-    /// The banners' fonts at Medium: the error and notice bars in callout, the git operation banner in callout
-    /// semibold, as the base drew them.
+    /// The banners' fonts at Medium: the error and notice bars in callout, as the base drew them.
     @Test func bannerFontsAreTheBaseFontsAtMedium() {
         let palette = Palette(theme: .kiteSky)
         #expect(UIScale.medium.font(BannerStyle.error(palette).font) == Font.callout)
         #expect(UIScale.medium.font(BannerStyle.notice(palette).font) == Font.callout)
-        let operation = BannerStyle.gitOperation(systemImage: SymbolName.error, palette: palette)
-        #expect(UIScale.medium.font(operation.font) == Font.callout.weight(.semibold))
     }
 
     /// The empty states' title fonts and lengths at Medium (`EmptyStateStyle`, `EmptyStatePlacement`).

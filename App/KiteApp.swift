@@ -33,6 +33,7 @@ struct KiteApp: App {
             EditorLineCommands(keymap: keymap)
             ViewCommands(keymap: keymap, appearance: environment.appearanceSettings)
             ToolWindowCommands(keymap: keymap)
+            GitCommands(keymap: keymap)
             ProjectRailCommands(keymap: keymap, rail: environment.projectRail, switcher: environment.projectSwitcher)
         }
 

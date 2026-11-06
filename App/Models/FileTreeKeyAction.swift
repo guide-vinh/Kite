@@ -9,7 +9,7 @@ enum FileTreeKeyAction: Equatable, Sendable {
 
     /// The keys to listen for in `keymap` (bound actions only).
     static func keys(in keymap: Keymap) -> Set<KeyEquivalent> {
-        Set([ShortcutAction.renameItem, .moveToTrashAlternate].compactMap { keymap.shortcut(for: $0)?.keyEquivalent })
+        Set([ShortcutAction.renameItem, .moveToTrashAlternate].flatMap { keymap.shortcut(for: $0)?.pressedKeys ?? [] })
     }
 
     /// The tree action of a key press, or `nil` when the press is not one of the tree's keys in `keymap`.
