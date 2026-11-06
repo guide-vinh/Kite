@@ -11,6 +11,8 @@ struct SnapshotProject {
     nonisolated static let root = URL(filePath: "/Developer/Kite", directoryHint: .isDirectory)
     static let packages = root.appending(path: "Packages", directoryHint: .isDirectory)
     static let selectedFile = root.appending(path: "project.yml", directoryHint: .notDirectory)
+    /// The file of the diff renders (`GitDiffSnapshotTests`).
+    static let diffFile = root.appending(path: GitChangesSample.wordCounter, directoryHint: .notDirectory)
     /// A long name for the tree's tail truncation and the Get Info title wrap.
     static let longFile = root.appending(
         path: "ProjectCommandsCloseCommandRouterIntegrationTests.swift",
@@ -42,6 +44,7 @@ struct SnapshotProject {
                 modificationDate: Self.todayAt1042
             ),
             Self.longFile: FileInfo(url: Self.longFile, isDirectory: false, size: 18432, modificationDate: nil),
+            Self.diffFile: FileInfo(url: Self.diffFile, isDirectory: false, size: 1000, modificationDate: nil),
         ]) { extra, _ in extra })
         // Real system icons, so the evidence shows what the app shows.
         let fixture = WorkspaceFixture(gitResult: gitResult, fileInfo: fileInfo, fileIcons: WorkspaceFileIconProvider())

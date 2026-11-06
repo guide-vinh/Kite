@@ -59,7 +59,7 @@ final class WorkspaceViewModel {
     @ObservationIgnored private var isRunning = false
     /// The open started by the latest `select(_:)`: a double click waits for it, so the file opened by its first
     /// click is pinned instead of loaded a second time.
-    @ObservationIgnored private(set) var lastSelectTask: Task<Void, Never>?
+    @ObservationIgnored var lastSelectTask: Task<Void, Never>?
     /// Brings this workspace's window forward (deminiaturized, key and in front), set by the window's view
     /// (`ProjectWindowObserver`); `nil` without a window. Keeps AppKit out of the view model.
     @ObservationIgnored var windowActivator: (@MainActor () -> Void)?
@@ -227,6 +227,18 @@ final class WorkspaceViewModel {
         changes.onOpen = { [weak self] url in
             self?.select(url)
         }
+        changes.onOpenDiff = { [weak self] row, root, pinned in
+            self?.openDiff(of: row, repository: root, pinned: pinned)
+        }
+        editorTabs.onActivateDiff = { [weak self] key in
+            self?.changes.follow(diff: key)
+        }
+        editorTabs.onDiffChip = { [weak self] action, path in
+            self?.changes.perform(action, on: path)
+        }
+        git.onDiffStateChange = { [weak self] state in
+            self?.editorTabs.gitStateChanged(state)
+        }
         changes.makeRoomForCard = { [weak self] in
             self?.makeRoomForDiscardCard() ?? false
         }
@@ -250,6 +262,7 @@ final class WorkspaceViewModel {
         git.attach(gitServices.status) // Ignored when already attached.
         branchPopup.attach(gitServices.branches)
         changes.attach(gitServices)
+        editorTabs.diffService = gitServices.diff
         commit.attach(gitServices.commit)
     }
 

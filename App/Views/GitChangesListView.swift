@@ -1,3 +1,4 @@
+import EditorKit
 import SwiftUI
 
 /// The change sections as a working staging list (git spec §4): Conflicted, Staged, Changes, Untracked. `List` owns the
@@ -5,18 +6,20 @@ import SwiftUI
 ///
 /// Space, ⌫ and ↩ are the list's own keys (`ChangesKeyAction`), only while it has focus; so is ⌘A
 /// (`SelectAllKeyCatcher`), which selects the section. `\.gitChanges`, published only while the list has focus, enables
-/// the Git menu's items. A row click opens its file; a double click pins it (`onOpenPermanently`).
+/// the Git menu's items. A row click opens its diff in the preview tab; a double click pins it. The keyboard stays here
+/// after a click, so ⌥↓ / ⌥↑ also work from here, on the active diff tab.
 struct GitChangesListView: View {
     let presentation: GitStatusPresentation
     let changes: GitChangesViewModel
     let actions: FileTreeActionsViewModel
     /// The workspace's selected file: the list follows it when an editor tab is activated.
     let selectedURL: URL?
+    /// The active tab's diff; `nil` when it is not a diff tab.
+    let activeDiff: DiffViewHandle?
     /// The Changes tool window's focus: its key focuses the list, Esc returns to the editor.
     let focus: ToolWindowFocus
     /// ⌘↩ with the list focused.
     let onCommit: @MainActor () -> Void
-    let onOpenPermanently: (URL) -> Void
 
     @FocusState private var isListFocused: Bool
     @Environment(\.controlActiveState) private var controlActiveState
@@ -46,6 +49,9 @@ struct GitChangesListView: View {
         }
         .onKeyPress(keys: ChangesKeyAction.keys) { press in
             handle(press)
+        }
+        .onKeyPress(phases: [.down, .repeat]) { press in
+            handleHunkKey(press)
         }
         .background {
             SelectAllKeyCatcher(isActive: isListFocused) {
@@ -85,7 +91,6 @@ struct GitChangesListView: View {
     }
 
     private func rowView(_ row: GitChangeRow) -> some View {
-        let url = row.url(in: presentation.repositoryRoot)
         let isForcedHover = hoverOverride == row.rowID
         return SidebarListRow(style: selectionStyle(of: row), isForcedHover: isForcedHover) {
             GitChangeRowView(row: row, perform: { action in
@@ -94,7 +99,7 @@ struct GitChangesListView: View {
         }
         .tag(row.rowID)
         .simultaneousGesture(TapGesture(count: 2).onEnded {
-            onOpenPermanently(url)
+            changes.openPermanently(row)
         })
         .contextMenu {
             GitChangeContextMenu(
@@ -113,6 +118,16 @@ struct GitChangesListView: View {
         case .discard: changes.requestDiscardOfSelection() // Asks first, and only about rows that can be discarded.
         case .open: changes.openSelection()
         }
+        return .handled
+    }
+
+    private func handleHunkKey(_ press: KeyPress) -> KeyPress.Result {
+        guard let activeDiff,
+              let direction = DiffKeyCommands.direction(key: press.key, modifiers: press.modifiers, keymap: keymap)
+        else {
+            return .ignored
+        }
+        activeDiff.goToHunk(direction)
         return .handled
     }
 

@@ -58,6 +58,8 @@ extension ShortcutRegistry {
         case .stageAll: stageAll
         case .unstageAll: unstageAll
         case .commit: commit
+        case .nextDiffHunk: nextDiffHunk
+        case .previousDiffHunk: previousDiffHunk
         // ⌃⌘P, Window > Switch Project… (`ProjectRailCommands`), the same in both presets.
         case .switchProject: switchProject
         // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.

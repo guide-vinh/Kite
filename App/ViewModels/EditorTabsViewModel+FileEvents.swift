@@ -10,6 +10,9 @@ extension EditorTabsViewModel {
     func handle(_ event: FileChangeEvent) async {
         for tab in tabs {
             await tab.editor.handle(event)
+            if let diff = tab.diff, DiffRefreshFilter.isRelevant(event, to: tab.url) {
+                diff.requestRefresh()
+            }
         }
     }
 
@@ -17,6 +20,7 @@ extension EditorTabsViewModel {
     func checkDiskOfAllTabs() async {
         for tab in tabs {
             await tab.editor.checkDisk()
+            tab.diff?.requestRefresh()
         }
     }
 

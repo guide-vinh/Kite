@@ -18,6 +18,7 @@ final class GitPanelViewModel {
             }
             onStateChange?(state)
             onCommitStateChange?(state)
+            onDiffStateChange?(state)
         }
     }
 
@@ -31,6 +32,8 @@ final class GitPanelViewModel {
     @ObservationIgnored var onStateChange: (@MainActor (GitPanelState) -> Void)?
     /// The same, for `CommitViewModel` (Amend's limits, the merge message).
     @ObservationIgnored var onCommitStateChange: (@MainActor (GitPanelState) -> Void)?
+    /// The same, for the diff tabs (they follow their file between sides and refresh).
+    @ObservationIgnored var onDiffStateChange: (@MainActor (GitPanelState) -> Void)?
 
     @ObservationIgnored private let projectRoot: URL
     @ObservationIgnored private let errors: WorkspaceErrorReporter

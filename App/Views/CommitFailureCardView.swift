@@ -6,7 +6,7 @@ import SwiftUI
 /// fade while more sits below; "Edit message", "Copy output" and ×.
 struct CommitFailureCardView: View {
     /// The scroller, for where the box is in it.
-    private static let scrollerSpace = "commitFailureScroller"
+    private nonisolated static let scrollerSpace = "commitFailureScroller"
 
     let failure: CommitFailure
     /// The output's height limits (`CommitAreaFit`).

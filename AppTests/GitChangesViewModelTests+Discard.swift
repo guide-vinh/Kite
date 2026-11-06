@@ -56,7 +56,10 @@ extension GitChangesViewModelTests {
         #expect(model.discardCard == nil, "loaded before the card shows")
         await model.waitUntilCountsLoad()
         #expect(model.discardCard?.message.contains("1 added and 0 removed") == true)
-        #expect(await fixture.diff.requests == [GitDiffRequest(path: GitRepositoryPath("m.txt"), source: .unstaged)])
+        // The click's diff tab reads the same side; nothing asks for another.
+        let request = GitDiffRequest(path: GitRepositoryPath("m.txt"), source: .unstaged)
+        #expect(await fixture.diff.requests.allSatisfy { $0 == request })
+        #expect(await fixture.diff.requests.contains(request))
     }
 
     @Test func aDiffFailureFallsBackToTheCardWithoutCounts() async throws {

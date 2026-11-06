@@ -16,8 +16,10 @@ final class GitChangesViewModel: QuickOpenFieldModel {
     /// The discard confirmation (`+Discard`).
     var discard = GitDiscardFlow()
 
-    /// Opens a row's file in the main area (`nil`: the selection was cleared); set by `WorkspaceViewModel`.
+    /// The selection was cleared (`nil`), or a file should show; set by `WorkspaceViewModel`.
     @ObservationIgnored var onOpen: (@MainActor (URL?) -> Void)?
+    /// Opens a row's diff tab; the flag pins it and gives it the keyboard (set by `WorkspaceViewModel`).
+    @ObservationIgnored var onOpenDiff: (@MainActor (GitChangeRow, URL, Bool) -> Void)?
     /// The discard card is about to ask: closes the window's other cards; `false` when it must not open now.
     @ObservationIgnored var makeRoomForCard: (@MainActor () -> Bool)?
     /// Save / Don't Save / Cancel for an untracked file open with unsaved edits; `false` keeps it. Set by
@@ -40,6 +42,8 @@ final class GitChangesViewModel: QuickOpenFieldModel {
     /// The section of the row selected last: ⌘A selects in it.
     @ObservationIgnored private var anchorSection: GitSectionKind?
     @ObservationIgnored private var lastPresentation: GitStatusPresentation?
+    /// A chip moved this file: its new row gets the selection when the status shows it.
+    @ObservationIgnored private var chipMove: (path: GitRepositoryPath, sections: Set<GitSectionKind>)?
 
     init(
         git: GitPanelViewModel,
@@ -77,24 +81,53 @@ final class GitChangesViewModel: QuickOpenFieldModel {
         (presentation?.sections ?? []).flatMap(\.rows).filter { selection.contains($0.rowID) }
     }
 
-    /// The list changed the selection. One row opens its file, as a click always has; several open nothing.
+    /// The list changed the selection. One row opens its diff in the preview tab; several open nothing.
     func userSelected(_ ids: Set<GitChangeRowID>) {
         guard ids != selection else { return }
+        chipMove = nil
         if let added = ids.subtracting(selection).first {
             anchorSection = added.section
         }
         selection = ids
         if ids.isEmpty {
             onOpen?(nil)
-        } else if ids.count == 1 {
-            openSelection()
+        } else if ids.count == 1, let row = selectedRows.first, let root = presentation?.repositoryRoot {
+            onOpenDiff?(row, root, false)
         }
     }
 
-    /// ↩: opens the selected file (round 4 makes this the diff tab).
+    /// ↩: opens the selected row's diff, pinned, with the keyboard in it.
     func openSelection() {
-        guard let row = selectedRows.first, let root = presentation?.repositoryRoot else { return }
-        onOpen?(row.url(in: root))
+        if let row = selectedRows.first {
+            openPermanently(row)
+        }
+    }
+
+    /// A double click on a row, or ↩: its diff in a permanent tab.
+    func openPermanently(_ row: GitChangeRow) {
+        if let root = presentation?.repositoryRoot {
+            onOpenDiff?(row, root, true)
+        }
+    }
+
+    /// A diff tab was activated: the list selects its row (the same file can be on two rows).
+    func follow(diff key: DiffTabKey) {
+        guard let row = presentation?.sections.lazy.flatMap(\.rows).first(where: { DiffTabKey(row: $0) == key }),
+              selection != [row.rowID]
+        else { return }
+        selection = [row.rowID]
+        anchorSection = row.section
+    }
+
+    /// A diff header's chip: goes through the same queue as the panel's own buttons. The list then selects the file's
+    /// new row, as its tab follows the file there; a row's own button keeps the successor rule.
+    func perform(_ action: DiffChipAction, on path: GitRepositoryPath) {
+        chipMove = (path, action.targetSections)
+        switch action {
+        case .stage: enqueue(.stage([path]))
+        case .unstage: enqueue(.unstage([path]))
+        case .markResolved: enqueue(.markResolved([path]))
+        }
     }
 
     /// ⌘A: every row of the section the selection is in.
@@ -125,6 +158,9 @@ final class GitChangesViewModel: QuickOpenFieldModel {
             return
         }
         defer { lastPresentation = new }
+        if selectChipMoveRow(in: new) {
+            return
+        }
         guard !selection.isEmpty else { return }
         let ids = Set(new.sections.flatMap(\.rows).map(\.rowID))
         let kept = selection.intersection(ids)
@@ -136,6 +172,28 @@ final class GitChangesViewModel: QuickOpenFieldModel {
         } else {
             selection = kept
         }
+    }
+
+    /// `true` when the chip's file has its new row and that row is now selected. The move is forgotten when the file
+    /// has no row left; while it is still on its old side the status came before the move, so it waits.
+    private func selectChipMoveRow(in new: GitStatusPresentation) -> Bool {
+        guard let move = chipMove else { return false }
+        let rows = new.sections.flatMap(\.rows).filter { $0.repositoryPath == move.path }
+        guard let row = rows.first(where: { move.sections.contains($0.section) }) else {
+            if rows.isEmpty {
+                chipMove = nil
+            }
+            return false
+        }
+        chipMove = nil
+        selection = [row.rowID]
+        anchorSection = row.section
+        return true
+    }
+
+    /// An operation failed: the file stays where it is.
+    func forgetChipMove() {
+        chipMove = nil
     }
 
     // MARK: Actions

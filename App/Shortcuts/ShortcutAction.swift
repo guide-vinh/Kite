@@ -92,6 +92,11 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// Commits from the commit area: ⌘↩ with focus in the message field or the Changes list. Never a menu key
     /// equivalent, which would take the key from the editor, the terminal and the cards (`ShortcutKeyCatcher`).
     case commit
+    /// The next / previous hunk of the focused diff (`DiffKeyCommands`). Never a menu key equivalent: ⌥↓ and ⌥↑ stay
+    /// the
+    /// editor's and the terminal's everywhere else.
+    case nextDiffHunk
+    case previousDiffHunk
     /// Window > Switch Project… (`ProjectRailCommands`): the project quick switcher card; again closes it.
     case switchProject
     /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.

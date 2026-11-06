@@ -1026,6 +1026,24 @@
         }
       }
     },
+    "settings.keymap.action.nextDiffHunk" : {
+      "comment" : "Keymap action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Diff Hunk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn diff tiếp theo"
+          }
+        }
+      }
+    },
     "settings.keymap.action.openFolder" : {
       "comment" : "Settings → Keymap: name of the openFolder action in the shortcut table.",
       "localizations" : {
@@ -1039,6 +1057,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở thư mục…"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.previousDiffHunk" : {
+      "comment" : "Keymap action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Diff Hunk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn diff trước"
           }
         }
       }

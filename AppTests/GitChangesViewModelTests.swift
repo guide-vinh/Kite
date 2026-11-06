@@ -71,13 +71,28 @@ struct GitChangesViewModelTests {
         #expect(model.selectedRows.map(\.section) == [.staged])
     }
 
-    @Test func aClickOpensTheFileAndAMultiSelectionDoesNot() async throws {
+    @Test func aClickOpensTheDiffAndAMultiSelectionDoesNot() async throws {
         let (_, workspace) = try await started()
         let model = workspace.changes
         model.userSelected([id("m.txt", .unstaged)])
+        await workspace.lastSelectTask?.value
         #expect(workspace.selection == Factory.root.appending(path: "m.txt"))
+        #expect(workspace.editorTabs.activeTab?.diff?.key.path == GitRepositoryPath("m.txt"))
+        #expect(workspace.editorTabs.activeTab?.isPreview == true)
         model.userSelected([id("m.txt", .unstaged), id("n.txt", .unstaged)])
+        await workspace.lastSelectTask?.value
         #expect(workspace.selection == Factory.root.appending(path: "m.txt"))
+        #expect(workspace.editorTabs.tabs.count == 1)
+    }
+
+    @Test func returnPinsTheDiffAndADoubleClickToo() async throws {
+        let (_, workspace) = try await started()
+        let model = workspace.changes
+        model.userSelected([id("m.txt", .unstaged)])
+        model.openSelection()
+        await workspace.lastSelectTask?.value
+        #expect(workspace.editorTabs.tabs.count == 1)
+        #expect(workspace.editorTabs.activeTab?.isPreview == false)
     }
 
     @Test func selectAllTakesTheSectionOfTheLastRow() async throws {

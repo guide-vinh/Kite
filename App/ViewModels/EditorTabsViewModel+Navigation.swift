@@ -46,6 +46,7 @@ extension EditorTabsViewModel {
     /// notice) has no editor; nothing happens.
     func focusActiveEditor() {
         activeEditor?.document?.buffer.requestFocus()
+        activeTab?.diff?.handle.requestFocus()
     }
 
     /// How a single click opens a file, read from Settings at each open (a change applies without reopening the

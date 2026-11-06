@@ -28,6 +28,8 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.stageAll",
         "settings.keymap.action.unstageAll",
         "settings.keymap.action.commit",
+        "settings.keymap.action.nextDiffHunk",
+        "settings.keymap.action.previousDiffHunk",
         "settings.keymap.action.closeTerminalTab", "settings.keymap.action.codeFontActualSize",
         "settings.keymap.action.codeFontBigger", "settings.keymap.action.codeFontBiggerAlternate",
         "settings.keymap.action.codeFontSmaller", "settings.keymap.action.deleteLine",

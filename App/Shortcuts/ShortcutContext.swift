@@ -9,10 +9,14 @@ enum ShortcutContext: Hashable, Sendable, CaseIterable {
     /// A menu item enabled only while the Changes list has keyboard focus, or the commit key, which also acts in the
     /// commit message field.
     case changes
+    /// Handled only while a diff tab's lines have keyboard focus (an `EditorKeyCommand`), or while the Changes list has
+    /// it and a diff tab is active.
+    case diff
 
     /// Two bindings in these contexts can receive the same key press. `global` overlaps every context; the focused
-    /// views' own contexts never overlap each other (only one view has keyboard focus).
+    /// views' own contexts do not overlap each other (only one view has keyboard focus), except `diff` and `changes`:
+    /// the list also takes the diff's keys.
     func overlaps(_ other: ShortcutContext) -> Bool {
-        self == .global || other == .global || self == other
+        self == .global || other == .global || self == other || Set([self, other]) == [.diff, .changes]
     }
 }

@@ -31,3 +31,21 @@ extension SymbolName {
     /// The discard card's plate.
     static let changeDiscardCard = "trash"
 }
+
+/// SF Symbols of the diff tab (`docs/design/git/spec.md` §7, §12).
+extension SymbolName {
+    /// The diff tab's chip.
+    static let diffTab = "plus.forwardslash.minus"
+    /// The rename arrow in a diff's header.
+    static let diffRenameArrow = "arrow.right"
+    /// The binary state.
+    static let diffBinary = "photo"
+    /// The large state.
+    static let diffLarge = "doc.badge.ellipsis"
+    /// The mode state.
+    static let diffMode = "terminal"
+    /// A state with nothing to show.
+    static let diffEmpty = "doc.text"
+    /// A diff that could not be read.
+    static let diffFailed = "exclamationmark.triangle"
+}

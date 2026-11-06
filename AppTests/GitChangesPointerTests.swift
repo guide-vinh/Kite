@@ -45,6 +45,7 @@ struct GitChangesPointerTests {
         harness.workspace.toggleToolWindow(.changes)
         #expect(await Poll.until { harness.workspace.toolWindows.focusedToolWindow == .changes }, "list focused")
         harness.workspace.changes.onOpen = nil // The fake project has no such files to show.
+        harness.workspace.changes.onOpenDiff = nil
         let table = try #require(harness.window.firstResponder as? NSTableView)
         #expect(await Poll.until { table.numberOfRows > 1 })
         return (harness, table)

@@ -10,6 +10,8 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
     let path: String
     /// The exact bytes of `path`: every git and file operation uses these.
     let repositoryPath: GitRepositoryPath
+    /// The exact bytes of a rename's source; `nil` otherwise.
+    let originalRepositoryPath: GitRepositoryPath?
     /// The full text of the path (the row's tooltip); renames read `original → path`.
     let displayPath: String
     /// The badge shown at the end of the row (its `label` is the spoken status).
@@ -70,6 +72,7 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
         self.section = section
         path = change.path
         repositoryPath = change.repositoryPath
+        originalRepositoryPath = change.originalRepositoryPath
         status = GitChangeStatus(change: change, section: section)
         isSubmodule = change.isSubmodule
         isMissingFromWorktree = change.worktreeStatus == .deleted

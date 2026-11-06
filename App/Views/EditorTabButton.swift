@@ -34,6 +34,9 @@ struct EditorTabButton: View {
         HStack(spacing: scale.length(Layout.editorTabChipInnerGap)) {
             glyph
             title
+            if tab.diff != nil {
+                diffTag
+            }
             Spacer(minLength: 0)
             trailingControl
         }
@@ -67,13 +70,33 @@ struct EditorTabButton: View {
         .accessibilityAction(named: Text("editor.tab.menu.close", tableName: "Editor"), onClose)
     }
 
-    private var glyph: some View {
-        // The file-type table shared with the tree and Changes; only the selected chip shows the type's tint (spec §7).
-        let symbol = FileTypeSymbol.file(named: tab.url.lastPathComponent)
-        return Image(systemName: symbol.symbolName)
-            .uiFont(Typography.editorTabIcon)
-            .foregroundStyle(palette.asset(isActive ? symbol.tint.asset : FileSymbolTint.neutral.asset))
-            .accessibilityHidden(true)
+    @ViewBuilder private var glyph: some View {
+        if tab.diff != nil {
+            Image(systemName: SymbolName.diffTab)
+                .uiFont(Typography.diffTabGlyph)
+                .foregroundStyle(isActive ? palette.asset(.statusModifiedText) : palette.secondaryLabel)
+                .accessibilityHidden(true)
+        } else {
+            // The file-type table shared with the tree and Changes; only the selected chip shows the type's tint
+            // (spec §7).
+            let symbol = FileTypeSymbol.file(named: tab.url.lastPathComponent)
+            Image(systemName: symbol.symbolName)
+                .uiFont(Typography.editorTabIcon)
+                .foregroundStyle(palette.asset(isActive ? symbol.tint.asset : FileSymbolTint.neutral.asset))
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The "diff" tag after a diff tab's title (git spec §7).
+    private var diffTag: some View {
+        Text("git.diff.tag", tableName: "Git")
+            .uiFont(Typography.diffTabTag)
+            .foregroundStyle(palette.accentText)
+            .padding(.horizontal, scale.length(Layout.diffTabTagPadding))
+            .frame(height: scale.length(Layout.diffTabTagHeight))
+            .background(palette.accentSoft, in: RoundedRectangle(cornerRadius: Layout.Radius.badge, style: .continuous))
+            .fixedSize()
+            .accessibilityHidden(true) // In the chip's label.
     }
 
     private var title: some View {
@@ -126,6 +149,9 @@ struct EditorTabButton: View {
     }
 
     private var accessibilityLabel: String {
-        EditorTabLabel.accessibilityLabel(fileName: tab.fileName, isPreview: tab.isPreview, isDirty: tab.isDirty)
+        let label = EditorTabLabel.accessibilityLabel(
+            fileName: tab.fileName, isPreview: tab.isPreview, isDirty: tab.isDirty
+        )
+        return tab.diff == nil ? label : DiffText.tabAccessibilityLabel(label)
     }
 }

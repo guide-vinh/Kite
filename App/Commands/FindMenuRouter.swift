@@ -37,6 +37,17 @@ enum FindMenuRouter {
         return validates(action, target: target)
     }
 
+    /// The item fired: the active diff tab takes it, also from the Changes list (the diff takes the keyboard), unless
+    /// the terminal has focus.
+    static func perform(_ action: NSTextFinder.Action, workspace: WorkspaceViewModel?, window: NSWindow?) {
+        let terminalFocused = workspace?.terminal.isTerminalFocused ?? false
+        if !terminalFocused, let handle = workspace?.editorTabs.activeTab?.diff?.handle {
+            handle.perform(action)
+        } else {
+            perform(action, terminalFocused: terminalFocused, window: window)
+        }
+    }
+
     /// Sends `action` to `window`'s first responder; with `terminalFocused` only when it validates now. `false` when
     /// nothing was performed.
     @discardableResult

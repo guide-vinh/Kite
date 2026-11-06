@@ -1,3 +1,4 @@
+import EditorKit
 import SwiftUI
 
 /// The Changes tab: loading, not-a-repository, unavailable, or the staging list (`GitChangesListView`) or the
@@ -10,10 +11,11 @@ struct GitPanelView: View {
     let actions: FileTreeActionsViewModel
     /// The workspace's selected file.
     let selectedURL: URL?
+    /// The active tab's diff; `nil` when it is not a diff tab.
+    let activeDiff: DiffViewHandle?
     /// The Changes tool window's focus: its key focuses the list, Esc returns to the editor.
     let focus: ToolWindowFocus
     /// A double click on a row: open its file in a permanent editor tab (a single click selects = preview tab).
-    let onOpenPermanently: (URL) -> Void
     @State private var panelHeight: CGFloat = 0
     @Environment(\.uiScale) private var scale
 
@@ -72,8 +74,8 @@ struct GitPanelView: View {
             )
         } else {
             GitChangesListView(
-                presentation: presentation, changes: changes, actions: actions, selectedURL: selectedURL, focus: focus,
-                onCommit: commit.commit, onOpenPermanently: onOpenPermanently
+                presentation: presentation, changes: changes, actions: actions, selectedURL: selectedURL,
+                activeDiff: activeDiff, focus: focus, onCommit: commit.commit
             )
         }
     }

@@ -10,6 +10,11 @@ enum EditorStrings {
         String(localized: "editor.accessibility.textView", bundle: .module)
     }
 
+    /// Accessibility label of a diff's text.
+    static var diffText: String {
+        String(localized: "editor.accessibility.diffText", bundle: .module)
+    }
+
     /// Accessibility label of the line-number gutter.
     static var lineNumbers: String {
         String(localized: "editor.accessibility.lineNumbers", bundle: .module)

@@ -81,6 +81,7 @@ extension GitChangesViewModel {
     }
 
     private func report(_ error: GitError, during step: BranchGitStep) {
+        forgetChipMove()
         logger.error("A Changes panel operation failed") // Never the error's text: it can hold paths.
         errors.report(GitChangesFailure(message: BranchPopupText.failure(error, during: step)))
     }

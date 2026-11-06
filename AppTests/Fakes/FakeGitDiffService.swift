@@ -7,11 +7,20 @@ actor FakeGitDiffService: GitDiffProviding {
     private(set) var requests: [GitDiffRequest] = []
     private var result: Result<GitDiffResult, GitError> = .success(.noChanges)
     private var isHeld = false
+    private var sizes = GitDiffSizes(old: nil, new: nil)
     /// How often a held read looks at the gate.
     private static let pollInterval: Duration = .milliseconds(2)
 
     func setResult(_ result: Result<GitDiffResult, GitError>) {
         self.result = result
+    }
+
+    func setSizes(_ sizes: GitDiffSizes) {
+        self.sizes = sizes
+    }
+
+    func sizes(_: GitDiffRequest, in _: URL) async throws(GitError) -> GitDiffSizes {
+        sizes
     }
 
     func hold(_ isHeld: Bool) {

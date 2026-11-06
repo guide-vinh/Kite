@@ -69,14 +69,13 @@ struct EditorCommands: Commands {
         let terminalFocused = workspace?.terminal.isTerminalFocused ?? false
         let isEnabled = FindMenuRouter.isEnabled(
             action,
-            hasEditorDocument: workspace?.editorTabs.activeEditor?.document != nil,
+            hasEditorDocument: workspace?.editorTabs.activeEditor?.document != nil
+                || workspace?.editorTabs.activeDiffHasText == true,
             terminalFocused: terminalFocused,
             window: NSApp.keyWindow
         )
         return Button {
-            FindMenuRouter.perform(
-                action, terminalFocused: workspace?.terminal.isTerminalFocused ?? false, window: NSApp.keyWindow
-            )
+            FindMenuRouter.perform(action, workspace: workspace, window: NSApp.keyWindow)
         } label: {
             Text(title, tableName: "Editor")
         }

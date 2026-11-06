@@ -7,4 +7,6 @@ extension EnvironmentValues {
     @Entry var changesRowPressedOverride: GitChangeRowAction?
     /// Hears what each Changes row placed (tests).
     @Entry var changesRowFitProbe: GitChangeRowFitProbe?
+    /// Hears how each Changes section header fitted (tests).
+    @Entry var changesSectionHeaderProbe: GitSectionHeaderProbe?
 }

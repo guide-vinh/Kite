@@ -4,7 +4,7 @@ import CoreGraphics
 @MainActor
 final class CommitControlProbe {
     enum Control: Hashable, Sendable {
-        case amendToggle, commitButton, failureDismiss, failureEdit, cardCancel, cardAmend
+        case amendToggle, commitButton, failureDismiss, failureEdit, cardCancel, cardAmend, emptyStateAction
     }
 
     /// Frames in the window's SwiftUI space: from its top left.

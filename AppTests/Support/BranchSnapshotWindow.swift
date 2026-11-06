@@ -26,6 +26,7 @@ struct BranchSnapshotWindow {
         /// The row action shown as pressed.
         var pressedAction: GitChangeRowAction?
         var rowFitProbe: GitChangeRowFitProbe?
+        var sectionHeaderProbe: GitSectionHeaderProbe?
         /// The window's content size; `nil`: `windowSize`.
         var contentSize: NSSize?
         var cardProbe: PopupCardFrameProbe?
@@ -116,6 +117,7 @@ struct BranchSnapshotWindow {
             .environment(\.changesRowHoverOverride, options.hoverRow)
             .environment(\.changesRowPressedOverride, options.pressedAction)
             .environment(\.changesRowFitProbe, options.rowFitProbe)
+            .environment(\.changesSectionHeaderProbe, options.sectionHeaderProbe)
             .environment(\.popupCardFrameProbe, options.cardProbe)
             .environment(\.commitOutputFadeProbe, options.fadeProbe)
             .environment(\.commitControlProbe, options.controlProbe)

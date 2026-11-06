@@ -941,6 +941,582 @@
         }
       }
     },
+    "git.diff.binary.action" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Finder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở trong Finder"
+          }
+        }
+      }
+    },
+    "git.diff.binary.message %@ %@" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ · no text diff is shown"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ · không hiển thị diff văn bản"
+          }
+        }
+      }
+    },
+    "git.diff.binary.title" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binary file changed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp nhị phân đã thay đổi"
+          }
+        }
+      }
+    },
+    "git.diff.conflict.noMarkers" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No conflict markers in this file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp này không có dấu xung đột"
+          }
+        }
+      }
+    },
+    "git.diff.empty" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thay đổi"
+          }
+        }
+      }
+    },
+    "git.diff.emptyFile" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is empty"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp này trống"
+          }
+        }
+      }
+    },
+    "git.diff.failed.retry" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
+    },
+    "git.diff.failed.title" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This diff could not be read"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được diff này"
+          }
+        }
+      }
+    },
+    "git.diff.large.action" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open read-only"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở chỉ đọc"
+          }
+        }
+      }
+    },
+    "git.diff.large.message" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the file read-only, or use git diff in the terminal."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở tệp ở chế độ chỉ đọc, hoặc dùng git diff trong terminal."
+          }
+        }
+      }
+    },
+    "git.diff.large.title %@" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diff not shown for files over %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không hiển thị diff cho tệp lớn hơn %@"
+          }
+        }
+      }
+    },
+    "git.diff.large.titleGeneric" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This diff is too large to show"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diff này quá lớn để hiển thị"
+          }
+        }
+      }
+    },
+    "git.diff.mode.message" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file became executable. Its contents are unchanged."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp đã trở thành thực thi được. Nội dung không đổi."
+          }
+        }
+      }
+    },
+    "git.diff.mode.messageNotExecutable" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is no longer executable. Its contents are unchanged."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp không còn thực thi được. Nội dung không đổi."
+          }
+        }
+      }
+    },
+    "git.diff.mode.messageOther" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file's mode changed. Its contents are unchanged."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode của tệp đã đổi. Nội dung không đổi."
+          }
+        }
+      }
+    },
+    "git.diff.mode.title" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File mode changed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode tệp đã thay đổi"
+          }
+        }
+      }
+    },
+    "git.diff.note.binary" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binary"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhị phân"
+          }
+        }
+      }
+    },
+    "git.diff.note.conflict" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflict"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xung đột"
+          }
+        }
+      }
+    },
+    "git.diff.note.deleted" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã xoá"
+          }
+        }
+      }
+    },
+    "git.diff.note.mode %@ %@" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode %1$@ → %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode %1$@ → %2$@"
+          }
+        }
+      }
+    },
+    "git.diff.note.renamed %lld" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renamed · %lld%%"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi tên · %lld%%"
+          }
+        }
+      }
+    },
+    "git.diff.note.untracked" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untracked"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa theo dõi"
+          }
+        }
+      }
+    },
+    "git.diff.renamedOnly" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renamed without changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi tên, không thay đổi nội dung"
+          }
+        }
+      }
+    },
+    "git.diff.size.none" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "none"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "không có"
+          }
+        }
+      }
+    },
+    "git.diff.split" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chia đôi"
+          }
+        }
+      }
+    },
+    "git.diff.stageFile" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage tệp"
+          }
+        }
+      }
+    },
+    "git.diff.stats.added %lld" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        }
+      }
+    },
+    "git.diff.stats.removed %lld" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "−%lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "−%lld"
+          }
+        }
+      }
+    },
+    "git.diff.tab.accessibility" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, diff"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, diff"
+          }
+        }
+      }
+    },
+    "git.diff.tag" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diff"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diff"
+          }
+        }
+      }
+    },
+    "git.diff.unified" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unified"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gộp"
+          }
+        }
+      }
+    },
+    "git.diff.unstageFile" : {
+      "comment" : "Diff tab (git spec §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage tệp"
+          }
+        }
+      }
+    },
     "git.discard.action" : {
       "comment" : "Discard card button.",
       "extractionState" : "manual",
