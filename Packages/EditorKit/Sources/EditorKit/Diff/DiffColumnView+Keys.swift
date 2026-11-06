@@ -79,18 +79,4 @@ extension DiffColumnView {
         clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: y))
         enclosingScrollView?.reflectScrolledClipView(clip)
     }
-
-    override func becomeFirstResponder() -> Bool {
-        let accepted = super.becomeFirstResponder()
-        firstResponderChanged?()
-        return accepted
-    }
-
-    override func resignFirstResponder() -> Bool {
-        let accepted = super.resignFirstResponder()
-        DispatchQueue.main.async { [weak self] in
-            self?.firstResponderChanged?() // After the window's first responder changed.
-        }
-        return accepted
-    }
 }

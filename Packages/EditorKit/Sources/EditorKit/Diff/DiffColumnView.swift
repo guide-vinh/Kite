@@ -18,7 +18,7 @@ final class DiffColumnView: NSView {
     /// Where a drag selection started.
     var selectionAnchor = 0
     var keyCommands: [EditorKeyCommand] = []
-    /// Keyboard focus entered or left this view.
+    /// The window's first responder changed: keyboard focus may have entered or left this column or its find bar.
     var firstResponderChanged: (() -> Void)?
     /// Rows drawn since the column was set (tests: the cost follows the visible rows, not the row count).
     private(set) var drawnRowCount = 0
@@ -34,6 +34,8 @@ final class DiffColumnView: NSView {
     }
 
     private var signFont: NSFont
+    /// The window's, not this view's: the find bar's field can lose the keyboard without this view being told.
+    private var firstResponderObservation: NSKeyValueObservation?
 
     init(configuration: DiffViewConfiguration) {
         self.configuration = configuration
@@ -48,6 +50,16 @@ final class DiffColumnView: NSView {
     /// Not used: the view is never loaded from a nib or archive.
     required init?(coder _: NSCoder) {
         nil
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        firstResponderObservation = window?.observe(\.firstResponder, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor [weak self] in
+                self?.firstResponderChanged?()
+            }
+        }
+        firstResponderChanged?()
     }
 
     override var isFlipped: Bool {
