@@ -33,8 +33,15 @@ extension TerminalScreen {
         reset.scrolledUpLines = scrolledUpLines
         reset.scrollbackCleared = true
         reset.firstLineNumber = firstLineNumber + scrollbackCount
+        reset.workDone = workDone
+        reset.workBudget = workBudget
         self = reset
+        // Both grids are replaced (and later written row by row as their shared storage is copied).
+        noteWork(Self.resetWorkScreens * columns * rows)
     }
+
+    /// Screens of work a RIS counts: the normal and the alternate grid.
+    static let resetWorkScreens = 2
 
     /// DECSTR (`CSI ! p`), per the VT510 manual's soft reset table: DECTCEM on, IRM off, DECOM off, DECAWM off,
     /// DECCKM normal, keypad numeric (DECNKM), full margins, ASCII in G0 and G1 with G0 active, default style, and

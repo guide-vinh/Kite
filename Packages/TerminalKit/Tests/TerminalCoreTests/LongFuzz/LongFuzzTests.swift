@@ -28,18 +28,30 @@ struct LongFuzzTests {
     }
 
     @Test(.enabled(if: LongFuzzConfiguration.replay != nil))
-    func replayOneInput() throws {
+    func replayInputs() throws {
         let replay = try #require(LongFuzzConfiguration.replay)
         let clock = ContinuousClock()
-        var violation: String?
+        var violations: [(family: LongFuzzFamily, index: Int, violation: String)] = []
         let time = clock.measure {
-            violation = replay.family.violation(index: replay.index)
+            violations = replay.run()
         }
-        print(
-            "KITE-FUZZ-REPLAY family=\(replay.family.rawValue) index=\(replay.index) "
-                + "seed=\(LongFuzzReport.hex(replay.family.seed(index: replay.index))) time=\(time) "
-                + "result=\(violation ?? "ok")"
-        )
-        #expect(violation == nil, "\(violation ?? "")")
+        if replay.isSingleInput, let input = replay.inputs.first {
+            print(Self.replayLine(input.family, input.index, time: time, result: violations.first?.violation ?? "ok"))
+        } else {
+            for found in violations {
+                print(Self.replayLine(found.family, found.index, time: nil, result: found.violation))
+            }
+            let families = replay.families.count == 1 ? replay.families[0].rawValue : LongFuzzReplay.allFamilies
+            print(
+                "KITE-FUZZ-REPLAY family=\(families) from=\(replay.indices.lowerBound) to=\(replay.indices.upperBound) "
+                    + "inputs=\(replay.inputs.count) failures=\(violations.count) time=\(time)"
+            )
+        }
+        #expect(violations.isEmpty, "\(violations.map { "\($0.family.rawValue):\($0.index): \($0.violation)" })")
+    }
+
+    private static func replayLine(_ family: LongFuzzFamily, _ index: Int, time: Duration?, result: String) -> String {
+        "KITE-FUZZ-REPLAY family=\(family.rawValue) index=\(index) seed=\(LongFuzzReport.hex(family.seed(index: index)))"
+            + (time.map { " time=\($0)" } ?? "") + " result=\(result)"
     }
 }

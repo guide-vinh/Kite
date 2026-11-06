@@ -20,8 +20,12 @@ struct TerminalReflow {
     let grid: ContiguousArray<TerminalRow>
     let styles: TerminalStyleTable
     let links: TerminalHyperlinkTable
+    /// Most cells of one logical line rejoined (SEC-02); tests pass a small cap.
+    var lineCellCap = TerminalLimits.maxReflowLineCells
     /// The link keys handed out while reading; the result's rows refer to them.
     private(set) var keys = ReflowLinkKeys()
+    /// The most cells one rejoined logical line held (tests: the cap holds, SEC-02).
+    private(set) var largestLineCells = 0
 
     /// Reflows, carrying `anchor` (which decides the grid's place) and `saved` to their new positions.
     mutating func run(anchor: ReflowTarget, saved: ReflowTarget?) -> ReflowResult {
@@ -81,10 +85,7 @@ struct TerminalReflow {
         targets: [ReflowTarget]
     ) -> (rows: [ReflowRow], positions: [ReflowPosition], lastContentRow: Int?, firstSource: Int) {
         let count = scrollback.count
-        var first = count
-        while first > 0, scrollback.line(at: first - 1).isSoftWrapped {
-            first -= 1
-        }
+        let first = lineStart(before: count, cells: firstGridLineCells())
         let end = count + grid.count
         var rows: [ReflowRow] = []
         var positions = [ReflowPosition](repeating: ReflowPosition(row: 0, column: 0), count: targets.count)
@@ -95,6 +96,7 @@ struct TerminalReflow {
             if source + 1 < end, isSoftWrapped(source, scrollbackCount: count) {
                 continue
             }
+            largestLineCells = max(largestLineCells, line.cells.count)
             let wrapped = ReflowWrapper.wrap(line, columns: columns, targets: lineTargets.map(\.offset))
             for (target, position) in zip(lineTargets, wrapped.positions) {
                 positions[target.index] = ReflowPosition(row: rows.count + position.row, column: position.column)
@@ -160,14 +162,13 @@ struct TerminalReflow {
     ) {
         var lineEnd = end
         while lineEnd > 0, pulled.count < need || !budget.isClosed {
-            var lineStart = lineEnd - 1
-            while lineStart > 0, scrollback.line(at: lineStart - 1).isSoftWrapped {
-                lineStart -= 1
-            }
+            let last = lineEnd - 1
+            let lineStart = lineStart(before: last, cells: Self.reflowCells(of: scrollback.line(at: last)))
             var line = ReflowLine()
             for index in lineStart ..< lineEnd {
                 line.append(scrollbackLine: scrollback.line(at: index), keys: &keys)
             }
+            largestLineCells = max(largestLineCells, line.cells.count)
             for row in ReflowWrapper.wrap(line, columns: columns, targets: []).rows.reversed() {
                 if pulled.count < need {
                     pulled.append(row)

@@ -8,6 +8,8 @@ struct LongFuzzState: Sendable {
     }
 
     private(set) var inFlight: [InFlight?]
+    /// The round each worker is in (the last one it began): every input of an earlier round has ended.
+    private(set) var rounds: [Int]
     private(set) var ended: [Bool]
     private(set) var stats: [LongFuzzFamily: LongFuzzFamilyStats] = [:]
     private(set) var incidents: [LongFuzzIncident] = []
@@ -15,6 +17,7 @@ struct LongFuzzState: Sendable {
 
     init(workers: Int) {
         inFlight = Array(repeating: nil, count: workers)
+        rounds = Array(repeating: 0, count: workers)
         ended = Array(repeating: false, count: workers)
     }
 
@@ -22,10 +25,11 @@ struct LongFuzzState: Sendable {
         ended.allSatisfy(\.self)
     }
 
-    /// Starts input `index` of `family` on `worker` unless the run is stopped or past `deadline`; then the worker
-    /// is marked ended and `false` is returned.
+    /// Starts input `index` of `family` (in `round`) on `worker` unless the run is stopped or past `deadline`; then
+    /// the worker is marked ended and `false` is returned.
     mutating func begin(
         worker: Int,
+        round: Int,
         family: LongFuzzFamily,
         index: Int,
         now: ContinuousClock.Instant,
@@ -35,6 +39,7 @@ struct LongFuzzState: Sendable {
             ended[worker] = true
             return false
         }
+        rounds[worker] = round
         inFlight[worker] = InFlight(family: family, index: index, start: now)
         return true
     }

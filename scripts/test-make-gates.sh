@@ -177,6 +177,28 @@ expect_nonzero "core-lint-import-network" "$status"
 status=$(lint_case urlsession "$(printf 'import Foundation\nlet s = URLSession.shared')")
 expect_nonzero "core-lint-urlsession" "$status"
 
+# SEC-10 (brief T18 fix round 1): Foundation's own I/O.
+status=$(lint_case filemanager "$(printf 'import Foundation\nlet m = FileManager.default')")
+expect_nonzero "core-lint-filemanager" "$status"
+
+status=$(lint_case filehandle "$(printf 'import Foundation\nlet h = FileHandle.standardInput')")
+expect_nonzero "core-lint-filehandle" "$status"
+
+status=$(lint_case process "$(printf 'import Foundation\nlet p = Process()')")
+expect_nonzero "core-lint-process" "$status"
+
+status=$(lint_case data-contents "$(printf 'import Foundation\nlet d = try Data(contentsOf: url)')")
+expect_nonzero "core-lint-data-contents-of" "$status"
+
+status=$(lint_case string-contents "$(printf 'import Foundation\nlet s = try String(contentsOfFile: path)')")
+expect_nonzero "core-lint-string-contents-of-file" "$status"
+
+status=$(lint_case init-contents "$(printf 'import Foundation\nlet d: Data = try .init(contentsOf: url)')")
+expect_nonzero "core-lint-init-contents-of" "$status"
+
+status=$(lint_case append-contents "$(printf 'import Foundation\nvar a = [1]\na.append(contentsOf: [2])\na.insert(contentsOf: [0], at: 0)\nlet i = ProcessingInfo.self')")
+expect_zero "core-lint-append-contents-of-allowed" "$status" "$work/lint-append-contents.out"
+
 "$import_lint" "$work/lint-does-not-exist" > /dev/null 2>&1
 status=$?
 if [ "$status" -eq 2 ]; then pass "core-lint-missing-directory"; else fail "core-lint-missing-directory" "expected 2, got $status"; fi

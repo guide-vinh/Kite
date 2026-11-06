@@ -29,6 +29,15 @@ public enum OSCTitleSanitizer {
         return capped.hasSuffix(String(space)) ? String(capped.dropLast()) : capped
     }
 
+    /// `text` without the scalars `sanitize(_:)` removes (C0, DEL, C1 and the bidi controls), nothing else changed:
+    /// for host text built from names a program or the file system chose (a spawn-failure message, foreground
+    /// process names; brief T18 fix round 1), so it can neither drive the parser nor reorder what is shown.
+    public static func removingControls(_ text: String) -> String {
+        var kept = String.UnicodeScalarView()
+        kept.append(contentsOf: text.unicodeScalars.filter { !isRemoved($0) })
+        return String(kept)
+    }
+
     /// True for the scalars the sanitizer removes (controls and bidi controls).
     static func isRemoved(_ scalar: Unicode.Scalar) -> Bool {
         if scalar.properties.generalCategory == .control || bidiControls.contains(scalar.value) {

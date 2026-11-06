@@ -1,7 +1,7 @@
 import Foundation
 
 /// Settings of the long fuzz run (`make fuzz-terminal`, brief T18 A). Opt-in: the run happens only when
-/// `KITE_FUZZ_SECONDS` is set; one input is replayed when `KITE_FUZZ_REPLAY=<family>:<index>` is set.
+/// `KITE_FUZZ_SECONDS` is set; inputs are replayed when `KITE_FUZZ_REPLAY` is set (`LongFuzzReplay`).
 enum LongFuzzConfiguration {
     static let secondsVariable = "KITE_FUZZ_SECONDS"
     static let replayVariable = "KITE_FUZZ_REPLAY"
@@ -33,20 +33,15 @@ enum LongFuzzConfiguration {
         return .milliseconds(Int64(seconds * Double(millisecondsPerSecond)))
     }
 
-    /// The input named by `KITE_FUZZ_REPLAY`, or `nil`.
-    static var replay: (family: LongFuzzFamily, index: Int)? {
+    /// The inputs named by `KITE_FUZZ_REPLAY`, or `nil`.
+    static var replay: LongFuzzReplay? {
         ProcessInfo.processInfo.environment[replayVariable].flatMap(parseReplay)
     }
 
-    /// `<family>:<index>` → the family and index, or `nil` when either part is not valid.
-    static func parseReplay(_ text: String) -> (family: LongFuzzFamily, index: Int)? {
-        let parts = text.split(separator: replaySeparator, maxSplits: 1)
-        guard parts.count == 2, let family = LongFuzzFamily(rawValue: String(parts[0])),
-              let index = Int(parts[1]), index >= 0
-        else {
-            return nil
-        }
-        return (family, index)
+    /// `<family>:<index>`, `<family>:<from>-<to>` or `all:<from>-<to>` → the replay, or `nil` when a part is not
+    /// valid (`LongFuzzReplay.parse`).
+    static func parseReplay(_ text: String) -> LongFuzzReplay? {
+        LongFuzzReplay.parse(text)
     }
 
     /// One worker per core, at most `maxWorkers`.

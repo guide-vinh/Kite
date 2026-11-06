@@ -61,6 +61,38 @@ public enum TerminalLimits {
     /// above the hit row at most. 128 rows hold a `maxHyperlinkURIBytes` URL on a screen 16 columns wide, and bound
     /// the work of one hover in a soft-wrapped run of millions of cells.
     public static let maxLinkDetectionRows: Int = 128
+    /// The most times one REP (`CSI n b`) repeats a character on a screen of `columns` × `rows`: one screen of
+    /// cells (brief T18 F3, the cap REP had since T5, now named). A larger count only scrolls the same character
+    /// through the scrollback, and the parser already clamps the count to `maxParameterValue`.
+    public static func maxRepeatCount(columns: Int, rows: Int) -> Int {
+        columns * rows
+    }
+
+    /// Screens of work (cells written, blanked or shifted) after which one REP stops (brief T18 fix round 1). A REP
+    /// of up to `maxRepeatCount` characters in replace mode does at most 4 screens plus one row (2 cells per wide
+    /// character, and as many cells again scrolled into the scrollback), so it is never cut; in insert mode every
+    /// character shifts the rest of its row, so a REP of one screen at 1024 × 512 would shift about 5 × 10^8
+    /// cells for 9 input bytes. This cap stops that.
+    public static let maxRepeatWorkScreens: Int = 5
+
+    /// Work (cells written, blanked or shifted) after which one bounded feed stops parsing, so the engine can
+    /// release its lock and let the view take a frame (brief T18 fix round 1, ADR 0031 D2/D10: the main thread
+    /// never stalls > 50 ms): two screens of the largest grid, about 1 M cells. Plain output never reaches it within
+    /// one 16 KiB parse slice unless it is mostly line feeds; a slice of amplifying sequences (REP, ED, SU, IL,
+    /// DECALN, line feeds at the bottom …) is cut into several lock holds. Measured in Release at 1024 × 512 with
+    /// the scrollback full (report T18 fix round 1): the slowest hold took at most 5.9 ms (REP), against about 1.6 s
+    /// for a whole slice of ED 2 parsed in one hold (9.2 s for REP in insert mode before `maxRepeatWorkScreens`).
+    public static let maxFeedWork: Int = 2 * maxColumns * maxRows
+
+    /// Most cells of one logical line that a width change rejoins and wraps again (brief T18 fix round 1, SEC-02):
+    /// one screen of the largest grid. A longer run without a line break (`cat` of a minified file) is reflowed in
+    /// parts of at most this size, the soft wrap between two parts treated as a hard break, so a resize never builds
+    /// the whole run as `ReflowCell`s on the main thread. A `ReflowCell` is 40 bytes (stride, measured in
+    /// `ReflowLineCapTests`), so one line at the cap is 20 MiB, and as much again once wrapped into rows; without
+    /// the cap a line filling the 64 MiB scrollback (about 9.6 M cells) took about 2 × 384 MB (report T18 fix
+    /// round 1).
+    public static let maxReflowLineCells: Int = maxColumns * maxRows
+
     /// Most matches one find collects (brief T12 A4, TE-IN-12); one more match sets `isTruncated` and stops the
     /// search, so the match list and the highlight work stay bounded.
     public static let maxFindMatches: Int = 10000

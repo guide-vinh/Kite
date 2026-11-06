@@ -53,8 +53,16 @@ struct LongFuzzRunner: Sendable {
             for family in families {
                 let index = Self.index(round: round, worker: worker, workers: workers)
                 let begun = clock.now
+                let current = round
                 guard state.withLock({
-                    $0.begin(worker: worker, family: family, index: index, now: begun, deadline: deadline)
+                    $0.begin(
+                        worker: worker,
+                        round: current,
+                        family: family,
+                        index: index,
+                        now: begun,
+                        deadline: deadline
+                    )
                 }) else {
                     return
                 }
@@ -79,15 +87,21 @@ struct LongFuzzRunner: Sendable {
             // Cancellation only ends the wait early; the next look still sees the workers' state.
             try? await Task.sleep(for: watchdogInterval)
             let now = clock.now
-            let (isDone, stats) = state.withLock { state in
-                (state.reportStalls(now: now, hangThreshold: hangThreshold) || state.allEnded, state.stats)
+            let (isDone, stats, rounds) = state.withLock { state in
+                (
+                    state.reportStalls(now: now, hangThreshold: hangThreshold) || state.allEnded,
+                    state.stats,
+                    state.rounds
+                )
             }
             if isDone {
                 return
             }
             if now >= nextProgress {
                 nextProgress = now + progressInterval
-                progress(LongFuzzReport.progressLine(families: families, stats: stats, elapsed: now - start))
+                progress(LongFuzzReport.progressLine(
+                    families: families, stats: stats, rounds: rounds, elapsed: now - start
+                ))
             }
         }
     }

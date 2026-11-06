@@ -95,6 +95,7 @@ public struct TerminalEmulator: Sendable {
 
     /// Parses `bytes` and applies each action to the screen as it is produced (no intermediate action array).
     public mutating func feed(_ bytes: some Sequence<UInt8>) {
+        screen.workDone = 0
         // The parser is moved out while it runs so the sink can mutate `screen` without overlapping access to
         // `self`; a new `VTParser()` holds no buffers, so the swap copies nothing.
         var activeParser = parser
@@ -110,6 +111,26 @@ public struct TerminalEmulator: Sendable {
             }
         }
         parser = activeParser
+    }
+
+    /// Parses `bytes` from the start until all are parsed or the screen did `workBudget` cells of work (written,
+    /// blanked or shifted; see `TerminalLimits.maxFeedWork`), and returns how many bytes it parsed: at least one
+    /// when `bytes` is not empty. Feeding the rest later gives exactly the state one `feed(_:)` of all of them would.
+    /// The work of one call is at most `workBudget` plus one sequence's work (`lastFeedWork`).
+    public mutating func feed(_ bytes: UnsafeBufferPointer<UInt8>, workBudget: Int) -> Int {
+        screen.workDone = 0
+        screen.workBudget = workBudget
+        defer { screen.workBudget = Int.max }
+        var activeParser = parser
+        parser = VTParser()
+        let parsed = activeParser.feed(bytes, into: &screen)
+        parser = activeParser
+        return parsed
+    }
+
+    /// The work the last feed did, in cells written, blanked or shifted (tests and the engine's measurements).
+    public var lastFeedWork: Int {
+        screen.workDone
     }
 
     /// Resizes the screen, reflowing the normal screen and the scrollback when the width changes (see

@@ -239,7 +239,8 @@ final class TerminalTabsViewModel {
         do {
             try session.start()
         } catch {
-            logger.error("Terminal session failed to start: \(error.localizedDescription, privacy: .private)")
+            // Only the error's case, never its text: that can hold a folder or shell name (SEC-05).
+            logger.error("Terminal session failed to start: \(error.logLabel, privacy: .public)")
             tab.fail(with: .start(error))
         }
     }

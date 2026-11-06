@@ -43,13 +43,60 @@ struct LongFuzzSchedulerTests {
 
     @Test func replayNamesParse() {
         for family in LongFuzzFamily.allCases {
-            let parsed = LongFuzzConfiguration.parseReplay("\(family.rawValue):42")
-            #expect(parsed?.family == family)
-            #expect(parsed?.index == 42)
+            #expect(LongFuzzConfiguration.parseReplay("\(family.rawValue):42")
+                == LongFuzzReplay(families: [family], indices: 42 ... 42))
+            #expect(LongFuzzConfiguration.parseReplay("\(family.rawValue):7-9")
+                == LongFuzzReplay(families: [family], indices: 7 ... 9))
         }
-        for bad in ["", "parser-random", "parser-random:", "nope:1", "mouse:-1", "mouse:x"] {
-            #expect(LongFuzzConfiguration.parseReplay(bad) == nil)
+        #expect(LongFuzzConfiguration.parseReplay("all:100-250")
+            == LongFuzzReplay(families: LongFuzzFamily.allCases, indices: 100 ... 250))
+        #expect(LongFuzzConfiguration.parseReplay("all:3")
+            == LongFuzzReplay(families: LongFuzzFamily.allCases, indices: 3 ... 3))
+        for bad in [
+            "", "parser-random", "parser-random:", "nope:1", "mouse:-1", "mouse:x", "all:", "all:5-4", "all:1-",
+            "mouse:1-x", "mouse:1-2-3",
+        ] {
+            #expect(LongFuzzConfiguration.parseReplay(bad) == nil, "\(bad)")
         }
+    }
+
+    /// A range replays index by index, every family in order within an index (a worker's order), and reports each
+    /// violation in that order.
+    @Test func rangeReplaysInWorkerOrder() throws {
+        let replay = try #require(LongFuzzReplay.parse("all:4-5"))
+        let order = replay.inputs.map { "\($0.family.rawValue):\($0.index)" }
+        #expect(order == [4, 5].flatMap { index in LongFuzzFamily.allCases.map { "\($0.rawValue):\(index)" } })
+        let found = replay.run { family, index in
+            family == .mouse || (index == 5 && family == .parserRandom) ? "x" : nil
+        }
+        #expect(found.map { "\($0.family.rawValue):\($0.index)" } == ["mouse:4", "parser-random:5", "mouse:5"])
+        #expect(!replay.isSingleInput)
+        #expect(try #require(LongFuzzReplay.parse("mouse:4")).isSingleInput)
+    }
+
+    /// The progress line names each worker's round and the first index a replay must start from.
+    @Test func progressLineNamesTheWorkersRounds() {
+        let line = LongFuzzReport.progressLine(
+            families: [.mouse], stats: [:], rounds: [12, 9, 11], elapsed: .seconds(30)
+        )
+        #expect(line.hasSuffix("mouse=0 rounds=12,9,11 replay-from=27"))
+    }
+
+    /// The runner reports the rounds through the progress hook. The inputs run until a progress line came (then one
+    /// reports a violation to end the run), so a loaded machine cannot end the run before the first progress line.
+    @Test func runReportsRoundsInProgress() async {
+        let lines = OSAllocatedUnfairLock(initialState: [String]())
+        var runner = LongFuzzRunner(families: [.mouse], workers: 2, duration: .seconds(30))
+        runner.watchdogInterval = Self.fastWatchdog
+        runner.progressInterval = Self.fastWatchdog
+        runner.check = { _, _ in
+            lines.withLock(\.isEmpty) ? nil : "progress seen"
+        }
+        runner.progress = { line in lines.withLock { $0.append(line) } }
+        _ = await runner.run()
+        let progress = lines.withLock(\.self)
+        #expect(!progress.isEmpty)
+        #expect(progress.allSatisfy { $0.contains(" rounds=") && $0.contains(" replay-from=") })
     }
 
     /// A short run with a recording fake check runs every family, never one input twice.
