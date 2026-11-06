@@ -69,6 +69,9 @@
   Appearance > Text, "Text size" comes first and the sidebar row second; the sidebar row is labelled
   "Sidebar text size (relative)" / "Cỡ chữ thanh bên (tương đối)" (round B). The alternative, folding it into the new
   setting and removing its row, was not chosen.
+- **Q3 (known limit):** standard AppKit controls (pickers, steppers, rounded-border text fields in Settings and the
+  name sheet) stay at the system size at every text size in this step. Follow-up option: `.controlSize(.large)` at
+  Large and Extra Large.
 
 ## Alternatives rejected
 - **`scaleEffect` on the window content.** It would also scale the terminal and the editor, and it blurs text.

@@ -4,7 +4,8 @@ import SwiftUI
 /// Everywhere / Quick Open draw their field on the card: the card background inside a rounded hairline border in the
 /// separator colour, no system bezel. The system rounded-border style draws a control-background well, which in dark
 /// mode is a near-black block heavier than the card. Placeholder and text keep the system field colours (placeholder
-/// and label), which read on the card in both appearances. The text is the body font at the UI text size.
+/// and label), which read on the card in both appearances. The text is the body font at the UI text size; at Medium it
+/// is the inherited field font, which is today's look.
 struct FindPopupFieldStyle: ViewModifier {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
@@ -12,7 +13,13 @@ struct FindPopupFieldStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .textFieldStyle(.plain)
-            .uiFont(Typography.body)
+            .transformEnvironment(\.font) { font in
+                // At Medium the field keeps the font it inherits, as before the text size existed: an explicit
+                // `Font.body` draws the glob text about a pixel higher (brief 28 round C, Medium pixel identity).
+                if scale != .medium {
+                    font = scale.font(Typography.body)
+                }
+            }
             .padding(.horizontal, scale.length(Layout.findPopupFieldHorizontalPadding))
             .frame(height: scale.length(Layout.findPopupFieldHeight))
             .background(

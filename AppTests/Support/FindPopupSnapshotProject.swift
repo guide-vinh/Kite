@@ -104,7 +104,10 @@ struct FindPopupSnapshotProject {
 
     init() throws {
         let base = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
-        root = base.appending(path: "KiteFindPopupRender-\(UUID().uuidString)", directoryHint: .isDirectory)
+        // A fixed folder name inside a unique parent: the name shows in the sidebar header and the window title, so
+        // a random name made the renders differ from run to run (brief 28 round C).
+        root = base.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+            .appending(path: "KiteFindPopupRender", directoryHint: .isDirectory)
         for (path, contents) in Self.files {
             let url = root.appending(path: path, directoryHint: .notDirectory)
             try FileManager.default.createDirectory(
@@ -135,6 +138,6 @@ struct FindPopupSnapshotProject {
 
     func remove() {
         // `try?`: a leftover temporary folder is harmless and must not fail the render.
-        try? FileManager.default.removeItem(at: root)
+        try? FileManager.default.removeItem(at: root.deletingLastPathComponent())
     }
 }
