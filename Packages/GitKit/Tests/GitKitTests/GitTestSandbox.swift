@@ -64,11 +64,48 @@ struct GitTestSandbox {
         )
     }
 
-    /// Runs git with the sandbox environment and requires the given exit code.
+    func makeBranchService() -> CLIGitBranchService {
+        CLIGitBranchService(
+            runner: runner, locator: PathExecutableLocator(), environment: environment,
+            loggerFactory: LoggerFactory(subsystem: Self.subsystem)
+        )
+    }
+
+    func makeDiffService(
+        maxOutputBytes: Int = GitKitLimits.diffMaxOutputBytes,
+        maxLines: Int = GitKitLimits.diffMaxLines
+    ) -> CLIGitDiffService {
+        CLIGitDiffService(
+            runner: runner, locator: PathExecutableLocator(), environment: environment,
+            loggerFactory: LoggerFactory(subsystem: Self.subsystem), maxOutputBytes: maxOutputBytes, maxLines: maxLines
+        )
+    }
+
+    func makeIndexService() -> CLIGitIndexService {
+        CLIGitIndexService(
+            runner: runner, locator: PathExecutableLocator(), environment: environment,
+            loggerFactory: LoggerFactory(subsystem: Self.subsystem)
+        )
+    }
+
+    func makeCommitService() -> CLIGitCommitService {
+        CLIGitCommitService(
+            runner: runner, locator: PathExecutableLocator(), environment: environment,
+            loggerFactory: LoggerFactory(subsystem: Self.subsystem)
+        )
+    }
+
+    /// Runs git with the sandbox environment (plus `extraEnvironment`) and requires the given exit code.
     @discardableResult
-    func git(_ arguments: [String], in folder: URL, expectExit: Int32 = 0) async throws -> ProcessResult {
+    func git(
+        _ arguments: [String],
+        in folder: URL,
+        expectExit: Int32 = 0,
+        extraEnvironment: [String: String] = [:]
+    ) async throws -> ProcessResult {
         let result = try await runner.run(
-            executable: git, arguments: arguments, environment: environment.variables,
+            executable: git, arguments: arguments,
+            environment: environment.variables.merging(extraEnvironment) { _, extra in extra },
             currentDirectory: folder, timeout: Self.setupTimeout
         )
         let stderr = String(decoding: result.standardError, as: UTF8.self)
@@ -106,6 +143,11 @@ struct GitTestSandbox {
     func commitAll(_ message: String, in repository: URL) async throws {
         try await git(["add", "-A"], in: repository)
         try await git(["commit", "-q", "-m", message], in: repository)
+    }
+
+    /// stdout of a successful git command, as text.
+    func gitOutput(_ arguments: [String], in folder: URL) async throws -> String {
+        try await String(decoding: git(arguments, in: folder).standardOutput, as: UTF8.self)
     }
 
     func headOid(in repository: URL) async throws -> String {

@@ -9,6 +9,14 @@ struct GitCommandRunner: Sendable {
     /// Global options placed before every subcommand. `core.fsmonitor` set in a repository's own config names a
     /// command that `git status` runs as a hook; opening a folder must never run a command the folder configures.
     static let globalOptions = ["-c", "core.fsmonitor=false"]
+    /// Global option for commands that take pathspecs: every pathspec is a literal path, so `*`, `?`, `[` and a
+    /// leading `:` in a file name never match other files.
+    static let literalPathspecsOption = "--literal-pathspecs"
+    /// Added when an argument is non-ASCII. Foundation hands argv to git decomposed (NFD) on macOS; with this, git
+    /// converts the arguments back to precomposed (NFC) form, as a macOS terminal would pass them, so a typed file or
+    /// branch name reaches the NFC path / ref even in a repository whose own config sets it to `false` (`git init`
+    /// on macOS writes `true`). Consequence: a path or ref stored decomposed (NFD) cannot be named on the command line.
+    static let precomposeOptions = ["-c", "core.precomposeunicode=true"]
 
     private let runner: any ProcessRunner
     private let locator: any ExecutableLocating
@@ -24,7 +32,8 @@ struct GitCommandRunner: Sendable {
 
     /// Runs `git <globalOptions> <subcommand> <arguments...>` in `directory`, feeding `standardInput` (`nil`: null
     /// device). A non-zero exit is returned, not thrown. `outputLimit` bounds the stdout bytes held (`nil`: none), see
-    /// `ProcessRunner.run(...outputLimit:)`.
+    /// `ProcessRunner.run(...outputLimit:)`. `readOnly: false` marks a command that writes (no `GIT_OPTIONAL_LOCKS=0`,
+    /// see `GitEnvironment`); `literalPathspecs` adds `literalPathspecsOption` before the subcommand.
     /// - Throws: `.gitNotFound` (the runner is not called) or `.processFailed`.
     func run(
         _ subcommand: String,
@@ -32,7 +41,9 @@ struct GitCommandRunner: Sendable {
         in directory: URL,
         standardInput: Data? = nil,
         timeout: Duration,
-        outputLimit: Int? = nil
+        outputLimit: Int? = nil,
+        readOnly: Bool = true,
+        literalPathspecs: Bool = false
     ) async throws(GitError) -> ProcessResult {
         guard let git = locator.locate(Self.executableName, in: environment) else {
             logger.error("git executable not found on PATH")
@@ -42,8 +53,8 @@ struct GitCommandRunner: Sendable {
         do {
             result = try await runner.run(
                 executable: git,
-                arguments: Self.globalOptions + [subcommand] + arguments,
-                environment: GitEnvironment.variables(from: environment, readOnly: true),
+                arguments: Self.arguments(subcommand, arguments, literalPathspecs: literalPathspecs),
+                environment: GitEnvironment.variables(from: environment, readOnly: readOnly),
                 currentDirectory: directory,
                 standardInput: standardInput,
                 timeout: timeout,
@@ -56,5 +67,13 @@ struct GitCommandRunner: Sendable {
         let status = String(describing: result.status)
         logger.debug("git \(subcommand, privacy: .public) finished: \(status, privacy: .public)")
         return result
+    }
+
+    /// `<globalOptions> [<precomposeOptions>] [--literal-pathspecs] <subcommand> <arguments...>`; the precompose
+    /// options only when an argument has a non-ASCII scalar.
+    static func arguments(_ subcommand: String, _ arguments: [String], literalPathspecs: Bool) -> [String] {
+        let precompose = arguments.contains { !$0.unicodeScalars.allSatisfy(\.isASCII) } ? precomposeOptions : []
+        return globalOptions + precompose + (literalPathspecs ? [literalPathspecsOption] : []) + [subcommand]
+            + arguments
     }
 }
