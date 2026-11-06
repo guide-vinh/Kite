@@ -21,6 +21,7 @@ extension WorkspaceViewModel {
     /// Search Everywhere on `tab` (double-⇧: All; Go to File: Files; Find Action: Actions); closes Go to Line,
     /// Recent Files and the Find in Files popup.
     func showSearchEverywhere(_ tab: SearchEverywhereTab) {
+        changes.cancelDiscard()
         branchPopup.dismiss()
         goToLine.dismiss()
         findPopup.dismiss()
@@ -31,6 +32,7 @@ extension WorkspaceViewModel {
     /// popup with its query field focused (focused again when it is already open), keeping the last query, options
     /// and globs unless `query` gives a new text. Closes Search Everywhere, Recent Files and Go to Line.
     func showFindInFiles(query: String? = nil) {
+        changes.cancelDiscard()
         branchPopup.dismiss()
         goToLine.dismiss()
         searchEverywhere.dismiss()
@@ -40,6 +42,7 @@ extension WorkspaceViewModel {
 
     /// ⌃⇧` and Git > Branches…: toggles the branch popup, closing the other cards.
     func toggleBranches() {
+        changes.cancelDiscard()
         goToLine.dismiss()
         searchEverywhere.dismiss()
         quickOpen.dismiss()

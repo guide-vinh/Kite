@@ -85,6 +85,10 @@ enum ShortcutAction: CaseIterable, Sendable {
     case moveLineDown
     /// Git > Branches… (`GitCommands`): toggles the branch popup of the key project window.
     case branches
+    /// Git > Stage All (`GitCommands`): enabled only while the Changes list has focus.
+    case stageAll
+    /// Git > Unstage All (`GitCommands`): enabled only while the Changes list has focus.
+    case unstageAll
     /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.
     case goToProject1
     case goToProject2

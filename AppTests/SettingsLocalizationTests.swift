@@ -25,6 +25,8 @@ struct SettingsLocalizationTests {
         "settings.terminal.preview", "settings.terminal.preview.accessibility",
         // Settings → Keymap (step 25 round A1).
         "settings.keymap.action.branches",
+        "settings.keymap.action.stageAll",
+        "settings.keymap.action.unstageAll",
         "settings.keymap.action.closeTerminalTab", "settings.keymap.action.codeFontActualSize",
         "settings.keymap.action.codeFontBigger", "settings.keymap.action.codeFontBiggerAlternate",
         "settings.keymap.action.codeFontSmaller", "settings.keymap.action.deleteLine",

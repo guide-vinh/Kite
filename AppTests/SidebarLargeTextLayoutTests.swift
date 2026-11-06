@@ -146,7 +146,7 @@ struct SidebarLargeTextLayoutTests {
         #expect(medium.secondary == Font.callout)
         #expect(medium.lineNumber == Font.system(size: 11, design: .monospaced))
         #expect(medium.treeRowHeight == 24)
-        #expect(medium.changeRowHeight == 28)
+        #expect(medium.changeRowHeight == 24)
         #expect(medium.findResultRowHeight == 22)
         #expect(medium.findFileRowHeight == 26)
         #expect(EnvironmentValues().sidebarTypography == medium)

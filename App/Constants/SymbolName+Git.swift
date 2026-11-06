@@ -12,4 +12,14 @@ extension SymbolName {
     static let branchProgress = "arrow.triangle.2.circlepath"
     /// The stash confirmation card's plate.
     static let branchStash = "archivebox"
+    /// A Changes row's Stage action.
+    static let changeStage = "plus"
+    /// A Changes row's Unstage action.
+    static let changeUnstage = "minus"
+    /// A Changes row's Discard action.
+    static let changeDiscard = "arrow.uturn.backward"
+    /// A conflicted row's Mark resolved action.
+    static let changeMarkResolved = "checkmark"
+    /// The discard card's plate.
+    static let changeDiscardCard = "trash"
 }

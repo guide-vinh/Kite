@@ -40,4 +40,25 @@ struct GitStatusPresentation: Sendable, Equatable {
     var isClean: Bool {
         sections.isEmpty
     }
+
+    /// What the panel lists: `sections`, with an empty Staged section ("Nothing staged") unless the tree is clean.
+    var panelSections: [GitChangeSection] {
+        guard !isClean, !sections.contains(where: { $0.kind == .staged }) else {
+            return sections
+        }
+        let index = sections.firstIndex { $0.kind != .conflicted } ?? sections.endIndex
+        var panel = sections
+        panel.insert(GitChangeSection(kind: .staged, rows: []), at: index)
+        return panel
+    }
+
+    /// The navigator badge (git spec line 75): every row, so a file both staged and modified counts twice.
+    var rowCount: Int {
+        sections.reduce(0) { $0 + $1.rows.count }
+    }
+
+    /// The rows of `kind`; empty when the section is not listed.
+    func rows(in kind: GitSectionKind) -> [GitChangeRow] {
+        sections.first { $0.kind == kind }?.rows ?? []
+    }
 }

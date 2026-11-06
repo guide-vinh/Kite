@@ -19,6 +19,13 @@ struct BranchSnapshotWindow {
         /// The sidebar's width; `nil`: the default.
         var sidebarWidth: Double?
         var fitProbe: BranchLineFitProbe?
+        /// The sidebar's tool window; `nil`: the default.
+        var sidebarTab: SidebarTab?
+        /// The Changes row shown as hovered.
+        var hoverRow: GitChangeRowID?
+        /// The row action shown as pressed.
+        var pressedAction: GitChangeRowAction?
+        var rowFitProbe: GitChangeRowFitProbe?
     }
 
     static let windowSize = NSSize(width: 1440, height: 900)
@@ -81,6 +88,9 @@ struct BranchSnapshotWindow {
         if let width = options.sidebarWidth {
             project.fixture.store.set(width, for: AppSettings.sidebarWidth)
         }
+        if let tab = options.sidebarTab {
+            project.fixture.store.set(tab, for: AppSettings.sidebarToolWindow)
+        }
         guard let workspace = await project.open() else {
             return nil
         }
@@ -95,6 +105,9 @@ struct BranchSnapshotWindow {
             .environment(\.projectRail, rail.rail)
             .environment(\.branchButtonPlateOverride, options.plate)
             .environment(\.branchLineFitProbe, options.fitProbe)
+            .environment(\.changesRowHoverOverride, options.hoverRow)
+            .environment(\.changesRowPressedOverride, options.pressedAction)
+            .environment(\.changesRowFitProbe, options.rowFitProbe)
             .environment(\.controlActiveState, options.isInactive ? .inactive : .key)
             .environment(\.locale, Locale(identifier: "en"))
             .appTheme(settings)
@@ -113,6 +126,12 @@ struct BranchSnapshotWindow {
         }
         popup.present()
         await popup.loadTask?.value
+    }
+
+    /// Selects `rows` as the list does, without opening a file: the fake project has no such files to show.
+    func select(_ rows: Set<GitChangeRowID>) {
+        workspace.changes.onOpen = nil
+        workspace.changes.userSelected(rows)
     }
 
     func close() async {

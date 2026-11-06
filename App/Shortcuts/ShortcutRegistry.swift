@@ -37,6 +37,8 @@ enum ShortcutRegistry {
             .fileTree
         case .selectNextTabAlternate, .selectPreviousTabAlternate, .deleteLine:
             .editor // `EditorKeyCommand`s of the focused editor.
+        case .stageAll, .unstageAll:
+            .changes // Menu items enabled only with the Changes list's focus (`GitCommands`).
         default:
             .global
         }
@@ -59,7 +61,7 @@ enum ShortcutRegistry {
         Shortcut(key: "x", modifiers: [.command]),
         Shortcut(key: "z", modifiers: [.command]),
         Shortcut(key: "z", modifiers: [.shift, .command]),
-        Shortcut(key: "a", modifiers: [.command]),
+        selectAll,
         Shortcut(key: "n", modifiers: [.command]),
         settings,
         Shortcut(key: "`", modifiers: [.command]),
@@ -67,6 +69,10 @@ enum ShortcutRegistry {
         Shortcut(key: KeyEquivalent.tab.character, modifiers: [.command]),
         Shortcut(key: KeyEquivalent.tab.character, modifiers: [.shift, .command]),
     ]
+
+    /// ⌘A, the system's Select All. The Changes list takes it for its section (`SelectAllKeyCatcher`), as a text field
+    /// takes it for its text; it is no action of the keymap.
+    static let selectAll = Shortcut(key: "a", modifiers: [.command])
 
     // MARK: Keys both presets share
 
@@ -110,6 +116,16 @@ enum ShortcutRegistry {
     /// ⌃⇧`, IntelliJ's Branches…, in both presets (git spec §1): ⌃` is Kite classic's terminal, ⌘` / ⇧⌘` are the
     /// system's window cycling, so it is free.
     static let branches = Shortcut(key: "`", modifiers: [.control, .shift])
+    // ⌥⌘S / ⌥⌘U (git spec §4): free in both presets; ⌘S is Save, and the Git menu's items are disabled unless the
+    // Changes
+    // list has focus, so the keys reach the terminal and the editor otherwise.
+    static let stageAll = Shortcut(key: "s", modifiers: [.option, .command])
+    static let unstageAll = Shortcut(key: "u", modifiers: [.option, .command])
+    // Space, ⌫ and ↩ (git spec §4): fixed keys of the focused Changes list alone (`ChangesKeyAction`), like ↑↓.
+    // They are no actions of the keymap: ⌫ and ↩ also act in the file tree, and a keymap action owns its key.
+    static let toggleStaged = Shortcut(key: KeyEquivalent.space.character, modifiers: [])
+    static let discardChanges = Shortcut(key: KeyEquivalent.delete.character, modifiers: [])
+    static let openChange = Shortcut(key: KeyEquivalent.return.character, modifiers: [])
     /// ⌥⌘1…⌥⌘9, Window > Go to Project N (project rail spec §4), the same in every preset: ⌘1…9 are tool windows and
     /// ⌃1…9 Mission Control's desktops; no other Kite item uses ⌥⌘digit. Like ⌘P they reach the main menu before the
     /// terminal, which declines them (`TerminalProjectKeyEquivalentTests`). ⌘` stays the system's window cycling.

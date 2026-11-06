@@ -5,6 +5,8 @@ import SwiftUI
 /// `HoverFill` plate while the pointer is over the row (spec §9). The hover is the row's own state.
 struct SidebarListRow<Content: View>: View {
     let style: RowSelectionStyle
+    /// Shows the hover plate without a pointer (snapshot evidence).
+    var isForcedHover = false
     @ViewBuilder let content: Content
     @State private var isHovered = false
 
@@ -13,6 +15,6 @@ struct SidebarListRow<Content: View>: View {
             .environment(\.backgroundProminence, style.prominence)
             .onHover { isHovered = $0 }
             .listRowInsets(Layout.sidebarRowInsets)
-            .listRowBackground(SelectionBackgroundView(style: style, isHovered: isHovered))
+            .listRowBackground(SelectionBackgroundView(style: style, isHovered: isHovered || isForcedHover))
     }
 }

@@ -1263,6 +1263,24 @@
         }
       }
     },
+    "settings.keymap.action.stageAll" : {
+      "comment" : "Keymap action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage tất cả"
+          }
+        }
+      }
+    },
     "settings.keymap.action.toggleLineComment" : {
       "comment" : "Settings → Keymap: name of the toggleLineComment action in the shortcut table.",
       "localizations" : {
@@ -1276,6 +1294,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bật/tắt chú thích dòng"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.unstageAll" : {
+      "comment" : "Keymap action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage tất cả"
           }
         }
       }

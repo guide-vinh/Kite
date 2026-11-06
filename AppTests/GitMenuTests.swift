@@ -16,6 +16,38 @@ struct GitMenuTests {
         }
     }
 
+    /// ⌥⌘S / ⌥⌘U (git spec line 73): free in both presets, in the Changes context, and on the menu items.
+    @Test func bothPresetsBindStagingInTheChangesContext() {
+        for preset in KeymapPreset.allCases {
+            let keymap = ShortcutRegistry.keymap(for: preset)
+            #expect(keymap.shortcut(for: .stageAll) == Shortcut(key: "s", modifiers: [.option, .command]), "\(preset)")
+            #expect(
+                keymap.shortcut(for: .unstageAll) == Shortcut(key: "u", modifiers: [.option, .command]),
+                "\(preset)"
+            )
+            #expect(keymap.conflicts().isEmpty, "\(preset)")
+        }
+        for action in [ShortcutAction.stageAll, .unstageAll] {
+            #expect(ShortcutRegistry.context(of: action) == .changes, "\(action)")
+        }
+    }
+
+    @Test func theMenuItemsCarryTheirKeysAndWaitForTheListsFocus() async throws {
+        let items = try await MainMenuProbe.allItems()
+        let bindings: [(String.LocalizationValue, Shortcut)] = [
+            ("git.menu.stageAll", ShortcutRegistry.stageAll), ("git.menu.unstageAll", ShortcutRegistry.unstageAll),
+        ]
+        for (key, shortcut) in bindings {
+            let title = String(localized: key, table: "Git")
+            let item = try #require(items.first { $0.title == title })
+            #expect(item.keyEquivalent == shortcut.menuKeyEquivalent)
+            #expect(item.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask) == shortcut.modifierFlags)
+            #expect(!item.isEnabled, "no Changes list has focus here")
+        }
+        let discard = String(localized: "git.menu.discard", table: "Git")
+        #expect(try #require(items.first { $0.title == discard }).keyEquivalent.isEmpty, "⌫ stays the list's own key")
+    }
+
     @Test func theKeymapTableNamesTheAction() throws {
         #expect(try ShortcutAction.branches.title(bundle: LocalizationBundle.bundle(for: "en")) == "Branches…")
         #expect(try ShortcutAction.branches.title(bundle: LocalizationBundle.bundle(for: "vi")) == "Nhánh…")
@@ -27,7 +59,11 @@ struct GitMenuTests {
         let item = try #require(items.first)
         #expect(items.count == 1)
         #expect(item.menu?.title == String(localized: "git.menu.title", table: "Git"))
-        #expect(item.menu?.items.count == 1, "later rounds add theirs; no disabled placeholders")
+        let titles = item.menu?.items.filter { !$0.isSeparatorItem }.map(\.title)
+        #expect(titles == [
+            title, String(localized: "git.menu.stageAll", table: "Git"),
+            String(localized: "git.menu.unstageAll", table: "Git"), String(localized: "git.menu.discard", table: "Git"),
+        ], "later rounds add theirs; no disabled placeholders")
         #expect(item.keyEquivalent == Self.branches.menuKeyEquivalent)
         #expect(item.keyEquivalentModifierMask.intersection(.deviceIndependentFlagsMask) == Self.branches.modifierFlags)
     }

@@ -34,6 +34,27 @@ struct AppEnvironmentIsolationTests {
         #expect(isolated == nil)
     }
 
+    /// Brief 29B round 2, requirement 2: the composition root under test cannot reach the real Trash.
+    @Test func underTestTheTrashIsInert() async throws {
+        let folder = FileManager.default.temporaryDirectory
+            .appending(path: "kite-inert-trash-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer {
+            // Cleanup of the test's own temp folder; a failure must not mask the test result.
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let file = folder.appending(path: "keep.txt", directoryHint: .notDirectory)
+        try Data("kept".utf8).write(to: file)
+        let operations = AppEnvironment.fileOperations(
+            isUnderTest: true, loggerFactory: LoggerFactory(subsystem: "kite.tests")
+        )
+        #expect(operations is InertTrashFileOperator)
+        await #expect(throws: FileSystemError.permissionDenied(file)) {
+            try await operations.moveToTrash(file, root: folder)
+        }
+        #expect(FileManager.default.fileExists(atPath: file.path(percentEncoded: false)))
+    }
+
     @Test func underTestRestoresNothing() async throws {
         let folder = FileManager.default.temporaryDirectory
             .appending(path: "kite-isolation-\(UUID().uuidString)", directoryHint: .isDirectory)

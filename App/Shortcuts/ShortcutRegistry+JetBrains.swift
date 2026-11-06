@@ -55,6 +55,8 @@ extension ShortcutRegistry {
         case .moveLineUp: Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .shift])
         case .moveLineDown: Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .shift])
         case .branches: branches
+        case .stageAll: stageAll
+        case .unstageAll: unstageAll
         // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.
         case .goToProject1: goToProject(1)
         case .goToProject2: goToProject(2)

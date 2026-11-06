@@ -12,11 +12,14 @@ import ProcessKit
 struct LiveWorkspace {
     let workspace: WorkspaceViewModel
     let store = FakeSettingsStore()
+    /// Stands in for the Trash: no test on this workspace reaches the real one.
+    let files: TemporaryTrashFileOperator
 
     init(repository: TemporaryGitRepository, loggerFactory: LoggerFactory, watcher: (any FileWatcher)? = nil) {
+        files = TemporaryTrashFileOperator(base: FileManagerFileOperator(loggerFactory: loggerFactory))
         let services = Self.services(
             store: store, loggerFactory: loggerFactory,
-            watcher: watcher ?? FSEventsFileWatcher(loggerFactory: loggerFactory)
+            watcher: watcher ?? FSEventsFileWatcher(loggerFactory: loggerFactory), files: files
         )
         let loader = ShellEnvironmentLoader(provider: FakeShellEnvironmentProvider(environment: repository.environment))
         workspace = WorkspaceViewModel(
@@ -39,7 +42,8 @@ struct LiveWorkspace {
     static func services(
         store: FakeSettingsStore,
         loggerFactory: LoggerFactory,
-        watcher: any FileWatcher
+        watcher: any FileWatcher,
+        files: any FileOperating
     ) -> WorkspaceServices {
         WorkspaceServices(
             lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
@@ -49,7 +53,7 @@ struct LiveWorkspace {
             fileIcons: FakeFileIconProvider(),
             settings: store,
             fileActions: FileActionServices(
-                fileOperations: FileManagerFileOperator(loggerFactory: loggerFactory),
+                fileOperations: files,
                 revealer: FakeFileRevealer(),
                 opener: FakeDefaultAppOpener(),
                 pasteboard: FakePasteboardWriter()

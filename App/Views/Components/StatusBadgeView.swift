@@ -5,6 +5,8 @@ import SwiftUI
 /// focused selection; a conflict is a white letter on its `StatusConflictedBadge` plate (radius 4).
 struct StatusBadgeView: View {
     let status: GitChangeStatus
+    /// The letter's column; `nil`: the plate's size.
+    var width: CGFloat?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -14,7 +16,7 @@ struct StatusBadgeView: View {
         Text(verbatim: status.badgeLetter)
             .uiFont(Typography.statusLetter)
             .foregroundStyle(letterColor)
-            .frame(width: scale.length(Layout.statusBadgeSize), height: scale.length(Layout.statusBadgeSize))
+            .frame(width: width ?? scale.length(Layout.statusBadgeSize), height: scale.length(Layout.statusBadgeSize))
             .background {
                 if let plate = status.letterPlateAsset {
                     RoundedRectangle(cornerRadius: Layout.Radius.keyCap).fill(palette.asset(plate))

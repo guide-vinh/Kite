@@ -34,7 +34,7 @@ extension Layout {
     /// Height of one file tree row.
     static let treeRowHeight: ScalableLength = 24
     /// Height of one git change row.
-    static let changeRowHeight: ScalableLength = 28
+    static let changeRowHeight: ScalableLength = 24
 
     // MARK: Bar heights
 

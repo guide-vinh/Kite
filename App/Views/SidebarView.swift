@@ -14,7 +14,7 @@ struct SidebarView: View {
                 projectName: viewModel.projectName, branchLine: viewModel.branchLine,
                 branchPopup: viewModel.branchPopup, tree: viewModel.tree
             )
-            SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changedFileCount)
+            SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changeRowCount)
                 // At Extra Large and the narrowest sidebar the chips need more room: they must not widen the column.
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             switch viewModel.sidebarTab {
@@ -27,8 +27,8 @@ struct SidebarView: View {
                 }
             case .changes:
                 GitPanelView(
-                    viewModel: viewModel.git, actions: viewModel.actions, selection: selection,
-                    focus: viewModel.toolWindows.focus(for: .changes)
+                    viewModel: viewModel.git, changes: viewModel.changes, actions: viewModel.actions,
+                    selectedURL: viewModel.selection, focus: viewModel.toolWindows.focus(for: .changes)
                 ) { url in
                     viewModel.openPermanently(url)
                 }

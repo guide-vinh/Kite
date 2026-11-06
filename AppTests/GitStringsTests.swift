@@ -13,6 +13,10 @@ struct GitStringsTests {
         "git.branch.footer.create", "git.branch.footer.branches", "git.switch.cancel", "git.switch.progress.clean",
         "git.switch.refused.hint", "git.switch.stash.action", "git.switch.stash.confirm.action",
         "git.relative.yesterday", "git.relative.lastWeek",
+        "git.changes.stageAll", "git.changes.unstageAll", "git.changes.stage", "git.changes.unstage",
+        "git.changes.discard", "git.changes.markResolved", "git.changes.nothingStaged", "git.menu.stageAll",
+        "git.menu.unstageAll", "git.menu.discard", "git.discard.message.many", "git.discard.message.mixed",
+        "git.discard.action", "git.discard.untracked.message.many", "git.discard.untracked.action",
     ]
 
     @Test(arguments: keys, ["en", "vi"])

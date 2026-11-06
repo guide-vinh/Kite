@@ -99,7 +99,7 @@ struct TextSizeMediumIdentityTests {
         ("spacingLarge", Layout.spacingLarge, 12),
         ("spacingXLarge", Layout.spacingXLarge, 16),
         ("treeRowHeight", Layout.treeRowHeight, 24),
-        ("changeRowHeight", Layout.changeRowHeight, 28),
+        ("changeRowHeight", Layout.changeRowHeight, 24),
         ("smallIconSize", Layout.smallIconSize, 12),
         ("mediumIconSize", Layout.mediumIconSize, 16),
         ("fileSymbolPointSize", Layout.fileSymbolPointSize, 15),

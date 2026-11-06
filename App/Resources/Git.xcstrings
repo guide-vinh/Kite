@@ -415,6 +415,456 @@
         }
       }
     },
+    "git.changes.discard" : {
+      "comment" : "Row action and context menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ thay đổi…"
+          }
+        }
+      }
+    },
+    "git.changes.markResolved" : {
+      "comment" : "Conflicted row action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark resolved"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đánh dấu đã xử lý"
+          }
+        }
+      }
+    },
+    "git.changes.nothingStaged" : {
+      "comment" : "Staged section, empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing staged"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa stage gì"
+          }
+        }
+      }
+    },
+    "git.changes.stage" : {
+      "comment" : "Row action and context menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage"
+          }
+        }
+      }
+    },
+    "git.changes.stageAll" : {
+      "comment" : "Changes section link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage all"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage tất cả"
+          }
+        }
+      }
+    },
+    "git.changes.unstage" : {
+      "comment" : "Row action and context menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage"
+          }
+        }
+      }
+    },
+    "git.changes.unstageAll" : {
+      "comment" : "Changes section link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage all"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage tất cả"
+          }
+        }
+      }
+    },
+    "git.discard.action" : {
+      "comment" : "Discard card button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ"
+          }
+        }
+      }
+    },
+    "git.discard.message" : {
+      "comment" : "Discard card. %lld: added lines, %lld: removed lines, %@: path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld added and %lld removed lines in %@ will be lost. Staged changes to this file are kept. This cannot be undone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dòng thêm và %lld dòng xoá trong %@ sẽ mất. Phần đã stage của tệp này được giữ. Không thể hoàn tác."
+          }
+        }
+      }
+    },
+    "git.discard.message.many" : {
+      "comment" : "Discard card for several tracked files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to these files will be lost. Staged changes to them are kept. This cannot be undone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thay đổi ở những tệp này sẽ mất. Phần đã stage của chúng được giữ. Không thể hoàn tác."
+          }
+        }
+      }
+    },
+    "git.discard.message.mixed" : {
+      "comment" : "Discard card for tracked and untracked files together.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracked files lose their changes; staged changes are kept and this cannot be undone. Untracked files are moved to the Trash, where you can restore them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp đã theo dõi sẽ mất các thay đổi; phần đã stage được giữ và không thể hoàn tác. Tệp chưa theo dõi được chuyển vào Thùng rác, nơi bạn có thể khôi phục."
+          }
+        }
+      }
+    },
+    "git.discard.message.noCounts" : {
+      "comment" : "Discard card when line counts are unavailable (binary, too large, mode only). %@: path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to %@ will be lost. Staged changes to this file are kept. This cannot be undone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thay đổi ở %@ sẽ mất. Phần đã stage của tệp này được giữ. Không thể hoàn tác."
+          }
+        }
+      }
+    },
+    "git.discard.skipped" : {
+      "comment" : "Error banner: a confirmed file was no longer untracked just before the move. %lld: files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file was not moved to the Trash because it is no longer untracked."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files were not moved to the Trash because they are no longer untracked."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tệp không được chuyển vào Thùng rác vì không còn ở trạng thái chưa theo dõi."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.discard.more" : {
+      "comment" : "Under the discard card's file list, which shows the first few and scrolls. %lld: files not shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "and %lld more files"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "và %lld tệp nữa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.discard.title" : {
+      "comment" : "Discard card title. %@: file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes to %@?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ thay đổi ở %@?"
+          }
+        }
+      }
+    },
+    "git.discard.title.many" : {
+      "comment" : "Discard card title for a selection. %lld: files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Discard changes to %lld file?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Discard changes to %lld files?"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bỏ thay đổi ở %lld tệp?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.discard.untracked.action" : {
+      "comment" : "Discard card button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển vào Thùng rác"
+          }
+        }
+      }
+    },
+    "git.discard.untracked.message" : {
+      "comment" : "Discard card for an untracked file. %@: path.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is not tracked by git. It will be moved to the Trash, where you can restore it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ chưa được git theo dõi. Tệp sẽ được chuyển vào Thùng rác, nơi bạn có thể khôi phục."
+          }
+        }
+      }
+    },
+    "git.discard.untracked.message.many" : {
+      "comment" : "Discard card for several untracked files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These files are not tracked by git. They will be moved to the Trash, where you can restore them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Những tệp này chưa được git theo dõi. Chúng sẽ được chuyển vào Thùng rác, nơi bạn có thể khôi phục."
+          }
+        }
+      }
+    },
+    "git.discard.untracked.title" : {
+      "comment" : "Discard card for an untracked file. %@: file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move %@ to the Trash?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển %@ vào Thùng rác?"
+          }
+        }
+      }
+    },
+    "git.discard.untracked.title.many" : {
+      "comment" : "Discard card for several untracked files. %lld: files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld file to the Trash?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld files to the Trash?"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Chuyển %lld tệp vào Thùng rác?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "git.failure.create" : {
       "comment" : "Switch card: git could not create the branch.",
       "extractionState" : "manual",
@@ -433,6 +883,24 @@
         }
       }
     },
+    "git.failure.discard" : {
+      "comment" : "Error banner: git restore failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn’t discard these changes. Check the repository in the terminal, then retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không bỏ được các thay đổi này. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
     "git.failure.list" : {
       "comment" : "Branch popup error row: git could not list the branches.",
       "extractionState" : "manual",
@@ -447,6 +915,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kite không đọc được các nhánh của kho git này. Hãy kiểm tra kho trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.failure.stage" : {
+      "comment" : "Error banner: git add failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn’t stage these files. Check the repository in the terminal, then retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không stage được các tệp này. Hãy kiểm tra kho git trong terminal rồi thử lại."
           }
         }
       }
@@ -487,6 +973,60 @@
         }
       }
     },
+    "git.failure.unstage" : {
+      "comment" : "Error banner: unstaging failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite couldn’t unstage these files. Check the repository in the terminal, then retry."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không bỏ stage được các tệp này. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.menu.discard" : {
+      "comment" : "Git menu item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ thay đổi…"
+          }
+        }
+      }
+    },
+    "git.menu.stageAll" : {
+      "comment" : "Git menu item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage tất cả"
+          }
+        }
+      }
+    },
     "git.menu.title" : {
       "comment" : "The Git menu's title.",
       "extractionState" : "manual",
@@ -501,6 +1041,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Git"
+          }
+        }
+      }
+    },
+    "git.menu.unstageAll" : {
+      "comment" : "Git menu item.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unstage All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ stage tất cả"
           }
         }
       }

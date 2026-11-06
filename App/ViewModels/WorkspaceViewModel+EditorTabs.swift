@@ -42,5 +42,12 @@ extension WorkspaceViewModel {
         actions.onItemTrashed = { [weak self] item in
             await self?.editorTabs.trashed(item)
         }
+        changes.confirmTrashingItem = { [weak self] item in
+            await self?.editorTabs.confirmTrashing(item) ?? true
+        }
+        changes.onItemTrashed = { [weak self] item in
+            await self?.editorTabs.trashed(item)
+            await self?.tree.refresh(item.deletingLastPathComponent())
+        }
     }
 }

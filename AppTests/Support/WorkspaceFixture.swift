@@ -13,6 +13,10 @@ struct WorkspaceFixture {
     let git: FakeGitService
     /// The branch popup's service.
     let branches = FakeBranchService()
+    /// Staging and discarding in the Changes panel.
+    let index = FakeGitIndexService()
+    /// The discard card's line counts.
+    let diff = FakeGitDiffService()
     let ignore = FakeIgnoreChecker()
     let provider = FakeShellEnvironmentProvider()
     let store = FakeSettingsStore()
@@ -61,7 +65,7 @@ struct WorkspaceFixture {
         let unused = UnusedGitWriteServices()
         let gitServices = GitServices(
             status: git, ignore: ignore, contentSearch: gitSearcher, fileEnumerator: gitEnumerator,
-            branches: branches, diff: unused, index: unused, commit: unused
+            branches: branches, diff: diff, index: index, commit: unused
         )
         return WorkspaceServices(
             lister: lister,

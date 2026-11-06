@@ -40,6 +40,14 @@ extension Typography {
     static let branchCardHint = FontToken(size: TypeRamp.hint)
     /// A card's plate glyph (17).
     static let branchCardGlyph = FontToken(size: TypeRamp.field)
+    /// A Changes section's title (11 semibold).
+    static let changeSectionTitle = FontToken(size: TypeRamp.secondary, weight: .semibold)
+    /// A Changes section's trailing link (11 medium).
+    static let changeSectionLink = FontToken(size: TypeRamp.secondary, weight: .medium)
+    /// "Nothing staged" (12).
+    static let changeNothingStaged = FontToken(size: TypeRamp.small)
+    /// A row action's glyph (13).
+    static let changeActionGlyph = FontToken(size: TypeRamp.body)
     /// Git's raw output (SF Mono 11).
     static let branchRawOutput = FontToken(size: TypeRamp.secondary, design: .monospaced)
 }

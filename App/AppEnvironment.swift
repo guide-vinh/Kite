@@ -82,6 +82,7 @@ final class AppEnvironment {
         )
         shellEnvironmentLoader = loader
         let services = Self.workspaceServices(
+            isUnderTest: isUnderTest,
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
         )
         terminalEngineSettings = TerminalEngineSettingsViewModel(store: store)
@@ -227,6 +228,7 @@ final class AppEnvironment {
     }
 
     private static func workspaceServices(
+        isUnderTest: Bool,
         runner: FoundationProcessRunner,
         store: any SettingsStore,
         loggerFactory: LoggerFactory,
@@ -241,7 +243,7 @@ final class AppEnvironment {
             fileIcons: WorkspaceFileIconProvider(),
             settings: store,
             fileActions: FileActionServices(
-                fileOperations: FileManagerFileOperator(loggerFactory: loggerFactory),
+                fileOperations: fileOperations(isUnderTest: isUnderTest, loggerFactory: loggerFactory),
                 revealer: WorkspaceFileRevealer(),
                 opener: WorkspaceDefaultAppOpener(),
                 pasteboard: GeneralPasteboardWriter()
@@ -252,6 +254,13 @@ final class AppEnvironment {
             },
             logger: logger
         )
+    }
+
+    /// The file operations of every workspace. Under test a move to the Trash refuses: no hosted test reaches the real
+    /// Trash through the composition root.
+    static func fileOperations(isUnderTest: Bool, loggerFactory: LoggerFactory) -> any FileOperating {
+        let fileOperator = FileManagerFileOperator(loggerFactory: loggerFactory)
+        return isUnderTest ? InertTrashFileOperator(base: fileOperator) : fileOperator
     }
 
     /// Find in Files outside a repository and the Quick Open index (git source when available, else the walk).

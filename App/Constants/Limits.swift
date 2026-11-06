@@ -53,6 +53,8 @@ enum Limits {
     static let branchNameMinimumCharacters = 14
     /// Conflicting files shown in the refused card before its list scrolls.
     static let switchConflictRows = 5
+    /// Fewer characters of a Changes row's path than this say nothing: the path drops whole (`GitChangeRowFit`).
+    static let changeRowPathMinimumCharacters = 6
 
     // MARK: Search
 

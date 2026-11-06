@@ -7,6 +7,16 @@ extension Motion {
         reduceMotion ? nil : hover(isHovering: isHovering)
     }
 
+    /// A Changes row's actions appearing on hover: a 120 ms fade; `nil` (instant) with Reduce Motion.
+    static func changeRowActions(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .easeOut(duration: Timing.hoverIn)
+    }
+
+    /// Rows moving between the Changes sections: 180 ms, a 120 ms cross-fade with Reduce Motion.
+    static func changeRowMove(reduceMotion: Bool) -> Animation {
+        .easeOut(duration: reduceMotion ? Timing.crossFade : Timing.chipMove)
+    }
+
     /// The progress bar's part sliding along its track, back and forth.
     static var branchProgressSlide: Animation {
         .easeInOut(duration: Timing.gitProgressSlide).repeatForever(autoreverses: true)

@@ -6,6 +6,8 @@ enum ShortcutContext: Hashable, Sendable, CaseIterable {
     case editor
     /// Handled only while the file tree list has keyboard focus (`onKeyPress`, or a menu item enabled only then).
     case fileTree
+    /// A menu item enabled only while the Changes list has keyboard focus.
+    case changes
 
     /// Two bindings in these contexts can receive the same key press. `global` overlaps every context; the focused
     /// views' own contexts never overlap each other (only one view has keyboard focus).

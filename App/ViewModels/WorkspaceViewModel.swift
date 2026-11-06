@@ -13,6 +13,8 @@ final class WorkspaceViewModel {
     let layout: WorkspaceLayoutViewModel
     let tree: FileTreeViewModel
     let git: GitPanelViewModel
+    /// Staging and discarding in the Changes panel.
+    let changes: GitChangesViewModel
     /// The branch popup (the branch button, ⌃⇧`, Git > Branches…).
     let branchPopup: BranchPopupViewModel
     let detail: FileDetailViewModel
@@ -85,6 +87,10 @@ final class WorkspaceViewModel {
             errors: errors, logger: services.logger
         )
         git = GitPanelViewModel(projectRoot: project.url, errors: errors, logger: services.logger)
+        changes = GitChangesViewModel(
+            git: git, projectRoot: project.url, files: services.fileActions.fileOperations, errors: errors,
+            logger: services.logger
+        )
         branchPopup = BranchPopupViewModel(projectRoot: project.url, git: git, logger: services.logger)
         (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
         findPopup = Self.makeFindPopup(find: findInFiles, project: project, services: services)
@@ -230,6 +236,9 @@ final class WorkspaceViewModel {
         actions.onSelect = { [weak self] url in
             self?.select(url)
         }
+        changes.onOpen = { [weak self] url in
+            self?.select(url)
+        }
         actions.currentSelection = { [weak self] in
             self?.selection
         }
@@ -265,6 +274,7 @@ final class WorkspaceViewModel {
         guard let gitServices = await resolveGitServices() else { return }
         git.attach(gitServices.status) // Ignored when already attached.
         branchPopup.attach(gitServices.branches)
+        changes.attach(gitServices)
     }
 
     /// The git services, built once the shell environment is ready (by the first caller: the git panel or the

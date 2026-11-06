@@ -118,6 +118,9 @@ enum BranchPopupText {
         case .creating: String(localized: "git.failure.create", table: "Git", bundle: bundle, locale: locale)
         case .switching: String(localized: "git.failure.switch", table: "Git", bundle: bundle, locale: locale)
         case .stashing: String(localized: "git.failure.stash", table: "Git", bundle: bundle, locale: locale)
+        case .staging: String(localized: "git.failure.stage", table: "Git", bundle: bundle, locale: locale)
+        case .unstaging: String(localized: "git.failure.unstage", table: "Git", bundle: bundle, locale: locale)
+        case .discarding: String(localized: "git.failure.discard", table: "Git", bundle: bundle, locale: locale)
         }
     }
 
