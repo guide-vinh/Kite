@@ -10,6 +10,7 @@ final class FakeProjectOpener: ProjectOpening {
     private(set) var pickCount = 0
     private(set) var openedRecents: [URL] = []
     private(set) var clearCount = 0
+    private(set) var refreshCount = 0
 
     var hasRecentProjects: Bool {
         !recentItems.isEmpty
@@ -28,5 +29,13 @@ final class FakeProjectOpener: ProjectOpening {
     func clearRecents() {
         clearCount += 1
         recentItems = []
+    }
+
+    func removeRecent(_ url: URL) {
+        recentItems.removeAll { $0.url == url }
+    }
+
+    func refreshAvailability() async {
+        refreshCount += 1
     }
 }

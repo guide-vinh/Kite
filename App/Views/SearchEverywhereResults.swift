@@ -7,6 +7,7 @@ struct SearchEverywhereResults: View {
     let icons: FileIconStore
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.popupContentHeight) private var contentHeight
 
     var body: some View {
         let sections = viewModel.sections
@@ -85,8 +86,16 @@ struct SearchEverywhereResults: View {
         }
     }
 
-    /// `Layout.quickOpenVisibleRows` rows plus the list's inset above and below.
+    /// Quick Open's budget, or the room the window leaves under the field, the tab bar and a status line, and above
+    /// the footer (`PopupGeometry`).
     private var listMaxHeight: CGFloat {
-        scale.length(Layout.quickOpenRowHeight) * Layout.quickOpenVisibleRows + 2 * scale.length(Layout.popupRowInset)
+        let status = viewModel.statusText == nil
+            ? 0
+            : scale.length(Layout.quickOpenMessageHeight) + Layout.hairlineWidth
+        let aboveList = scale.length(Layout.searchEverywhereTabBarHeight) + Layout.hairlineWidth + status
+        return PopupGeometry.listMaxHeight(
+            contentHeight: contentHeight, fixedHeight: PopupGeometry.fixedHeight(scale: scale, extra: aboveList),
+            scale: scale
+        )
     }
 }

@@ -16,6 +16,8 @@ struct FileCommands: Commands {
     /// The current keymap (`KeymapSettingsViewModel.keymap`, passed by value so a new preset is a new input and SwiftUI
     /// rebuilds the items' key equivalents).
     let keymap: Keymap
+    /// While its card is open the item is disabled: ⌘⌫ removes a recent project there (`TrashCommandRouter`).
+    let switcher: ProjectSwitcherViewModel
     @FocusedValue(\.fileTreeActions) private var actions: FileTreeActionsViewModel?
     @FocusedValue(\.terminalTabs) private var terminal: TerminalTabsViewModel?
 
@@ -39,7 +41,8 @@ struct FileCommands: Commands {
             treeFocused: actions != nil,
             terminalFocused: terminal?.isTerminalFocused ?? false,
             editorFocused: isTextViewFocused,
-            hasSelection: actions?.hasSelection ?? false
+            hasSelection: actions?.hasSelection ?? false,
+            switcherOpen: switcher.isPresented
         )
     }
 

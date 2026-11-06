@@ -52,6 +52,9 @@ final class QuickOpenViewModel: QuickOpenFieldModel {
     @ObservationIgnored var onOpenRecentFile: (@MainActor (URL) -> Void)?
     /// Reveals and selects a folder result in the tree (set by the workspace).
     @ObservationIgnored var onRevealFolder: (@MainActor (URL) -> Void)?
+    /// Gives the keyboard back to the view that had it before Recent Files' card took it (set by that card's field;
+    /// Search Everywhere's card has its own).
+    @ObservationIgnored var restoreFocus: (@MainActor () -> Void)?
 
     init(projectRoot: URL, index: ProjectIndexController) {
         self.projectRoot = projectRoot
@@ -100,10 +103,12 @@ final class QuickOpenViewModel: QuickOpenFieldModel {
         search()
     }
 
+    /// Esc, a click outside, a confirmed row or another card: closes the card and gives the keyboard back.
     func dismiss() {
         isPresented = false
         searchTask?.cancel()
         searchTask = nil
+        restoreFocus?()
     }
 
     /// ↑ (`-1`) / ↓ (`+1`): clamped to the rows.

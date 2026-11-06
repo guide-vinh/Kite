@@ -190,18 +190,34 @@ final class ProjectPickerViewModel {
         error = nil
     }
 
-    /// Re-checks which recent folders still exist.
+    /// Re-checks which recent folders still exist, all at once: each result is applied to its row as it lands, so one
+    /// slow path (an unmounted drive) never delays the other rows. The list keeps its order.
     func refreshAvailability() async {
         let urls = recents.urls
-        var items: [RecentProjectItem] = []
-        for url in urls {
-            let isAvailable = await validator.isExistingDirectory(url)
-            items.append(item(url, isAvailable: isAvailable))
+        await withTaskGroup(of: (URL, Bool).self) { group in
+            for url in urls {
+                group.addTask { [validator] in
+                    await (url, validator.isExistingDirectory(url))
+                }
+            }
+            for await (url, isAvailable) in group {
+                guard recents.urls == urls else {
+                    continue // The list changed while checking; the newer change triggers its own refresh.
+                }
+                applyAvailability(isAvailable, to: url)
+            }
         }
-        guard recents.urls == urls else {
-            return // The list changed while checking; the newer change triggers its own refresh.
+    }
+
+    /// One folder check's result, in place.
+    private func applyAvailability(_ isAvailable: Bool, to url: URL) {
+        guard let index = recentItems.firstIndex(where: { $0.url == url }) else {
+            return
         }
-        recentItems = items
+        let updated = item(url, isAvailable: isAvailable)
+        if recentItems[index] != updated {
+            recentItems[index] = updated
+        }
     }
 
     private func didOpen(_ project: Project) {

@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Quick Open's card at the top centre of the project window (Xcode's Open Quickly), also used for Recent Files: the
-/// query field, then the results (at most `Layout.quickOpenVisibleRows` visible, the list scrolls to the selection), or
-/// the index error / "Indexing…" / "No matches" / "No open files". The scrim and the card's look are `QuickOpenCard`.
-/// Colours come from the theme's palette.
+/// query field, then the results (`QuickOpenResults`: at most `Layout.quickOpenVisibleRows` visible, or what the window
+/// leaves room for; the list scrolls to the selection), or the index error / "Indexing…" / "No matches" / "No open
+/// files". The scrim and the card's look are `QuickOpenCard`. Colours come from the theme's palette.
 struct QuickOpenOverlay: View {
     let viewModel: QuickOpenViewModel
     let icons: FileIconStore
@@ -21,7 +21,7 @@ struct QuickOpenOverlay: View {
                     .foregroundStyle(palette.secondaryLabel)
                     .frame(maxWidth: .infinity, minHeight: scale.length(Layout.quickOpenMessageHeight))
             } else if !viewModel.rows.isEmpty {
-                results
+                QuickOpenResults(viewModel: viewModel, icons: icons)
             }
         }
     }
@@ -43,33 +43,11 @@ struct QuickOpenOverlay: View {
                 placeholder: isRecentFiles
                     ? String(localized: "recentFiles.placeholder", table: "Search")
                     : String(localized: "quickOpen.placeholder", table: "Search"),
-                accessibilityLabel: accessibilityLabel
+                accessibilityLabel: accessibilityLabel,
+                installFocusRestorer: { restore in
+                    viewModel.restoreFocus = restore
+                }
             )
-        }
-    }
-
-    private var results: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(viewModel.rows.enumerated()), id: \.element.id) { index, row in
-                        QuickOpenRowView(row: row, isSelected: index == viewModel.selectedIndex, icons: icons)
-                            .id(row.id)
-                            .onTapGesture {
-                                viewModel.confirm(row)
-                            }
-                    }
-                }
-                .padding(.vertical, scale.length(Layout.popupRowInset))
-                .background(PopupScrollOriginSnap())
-            }
-            .frame(maxHeight: listMaxHeight)
-            .fixedSize(horizontal: false, vertical: true)
-            .popupSelectionScroll(following: viewModel.selectedIndex) { index in
-                if viewModel.rows.indices.contains(index) {
-                    proxy.scrollTo(viewModel.rows[index].id)
-                }
-            }
         }
     }
 
@@ -89,10 +67,5 @@ struct QuickOpenOverlay: View {
             return String(localized: "recentFiles.empty", table: "Search")
         }
         return nil
-    }
-
-    /// `Layout.quickOpenVisibleRows` rows plus the list's inset above and below.
-    private var listMaxHeight: CGFloat {
-        scale.length(Layout.quickOpenRowHeight) * Layout.quickOpenVisibleRows + 2 * scale.length(Layout.popupRowInset)
     }
 }

@@ -41,6 +41,15 @@ final class ProjectWindowObserverView: NSView {
         }
     }
 
+    /// Called when the hosting window becomes key, and when first set while it already is key.
+    var onBecameKey: (@MainActor () -> Void)? {
+        didSet {
+            if oldValue == nil, window?.isKeyWindow == true {
+                onBecameKey?()
+            }
+        }
+    }
+
     let closeGuard = WindowCloseGuard()
     private weak var observedWindow: NSWindow?
 
@@ -49,6 +58,9 @@ final class ProjectWindowObserverView: NSView {
         if let observedWindow, observedWindow !== newWindow {
             NotificationCenter.default.removeObserver(
                 self, name: NSWindow.willCloseNotification, object: observedWindow
+            )
+            NotificationCenter.default.removeObserver(
+                self, name: NSWindow.didBecomeKeyNotification, object: observedWindow
             )
             closeGuard.uninstall()
             self.observedWindow = nil
@@ -70,6 +82,12 @@ final class ProjectWindowObserverView: NSView {
             self,
             selector: #selector(windowWillClose(_:)),
             name: NSWindow.willCloseNotification,
+            object: window
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(windowDidBecomeKey(_:)),
+            name: NSWindow.didBecomeKeyNotification,
             object: window
         )
         closeWindowIfRequested()
@@ -119,5 +137,9 @@ final class ProjectWindowObserverView: NSView {
 
     @objc private func windowWillClose(_: Notification) {
         onWillClose?()
+    }
+
+    @objc private func windowDidBecomeKey(_: Notification) {
+        onBecameKey?()
     }
 }
