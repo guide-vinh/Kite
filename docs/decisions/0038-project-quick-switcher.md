@@ -42,6 +42,9 @@
   which AppKit asks before any menu item, routing it to the field editor as `deleteToBeginningOfLine:`.
 - **The recents folder check is concurrent** (`ProjectPickerViewModel.refreshAvailability()`, a task group applying each
   result in place), so one unmounted path never delays the other rows' marks. Welcome shares it and keeps its order.
+- **The project window's observer is applied to one view** (`ProjectWindowView.singleContent`): over a `WindowGroup`'s view list,
+  a modifier on an `if/else` applies per branch, so the observer was rebuilt when the workspace arrived and left dead
+  hooks. This also repaired double-⇧ and the quit question's window activator in real windows.
 - **Cards close each other** in both directions through an additive `dismissProjectSwitcher` hook on
   `WorkspaceViewModel`, installed where `hostsWindow` is.
 - **One size budget for the card family** (`PopupGeometry`, Supervisor decision after round 1): `QuickOpenCard` measures
@@ -66,15 +69,13 @@
 - Rail step B can swap `ProjectSwitcherSource` without touching the card or the list model.
 ### Negative
 - The activation order is lost on relaunch (first ⌃⌘P after launch lists rail order).
-- Two guards for one key is more to keep in step; both are tested, and one live check remains.
+- Two guards for one key is more to keep in step; both are tested, and ran live on the build before the last edit.
 ### Follow-ups
 - Rail step B replaces `switchTo` with an in-place workspace swap behind the same source.
 - Welcome's dimmed missing-folder name (`Label` @ 0.4) is below 4.5:1 (Fable, step 31); outside this step.
 
 ## Evidence
-- Lead gate on round 1 (`8448a32`): `make generate && make build && make test && make lint && make verify-pins` exit 0;
-  App 1544 (+89), TerminalKit 732 (+1), CoreKit 92, ProcessKit 74, GitKit 273, FileSystemKit 160, TerminalCore 572,
-  EditorKit 167. Only the allow-listed warnings.
+- Lead clean gate on `26dd89c`: exit 0; App 1559 (+104), TerminalKit 732 (+1), others unchanged. Only the allow-listed warnings.
 - Review: `../slp/reviews/31-project-switcher.md`. Brief: `../slp/briefs/31-project-switcher.md`. Report:
   `../slp/reports/31-project-switcher.md`.
 
