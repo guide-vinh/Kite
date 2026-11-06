@@ -653,3 +653,11 @@ Format: date — decision — reason. Newest last.
 - **Supervisor clean gate:** exit 0. TerminalKit 664, TerminalCore 543, App 1410.
 - **Still not verified live:** focus reporting with vim or Claude Code, VoiceOver line navigation, one blank frame after occlusion, and IOSurface orientation, colours and resize.
 - **Next on the terminal track:** T16 needs approval of the Claude Code recordings (Q8), then T18–T20.
+
+## 2026-11-06 — Q8 answered: Claude Code recordings stay local
+- **User answer:** recordings may be made, but only kept on the user's machine.
+- **Decision for T16:**
+  - Recordings live in a gitignored folder and are never committed.
+  - Replay tests that need them run locally only, and are skipped cleanly when the files are absent.
+  - The procedure and the recorded result go in the T16 review.
+  - Recordings use a throwaway project and are scrubbed (e-mail, names, paths, tokens) before use.
