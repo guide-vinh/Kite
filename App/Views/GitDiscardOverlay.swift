@@ -11,13 +11,17 @@ struct GitDiscardOverlay: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let placement = placement(in: proxy.size)
             QuickOpenCard(
                 accessibilityLabel: card.title,
-                placement: placement(in: proxy.size),
+                placement: placement,
                 dismiss: viewModel.cancelDiscard
             ) {
                 keyField
-                GitDiscardCardContent(card: card, cancel: viewModel.cancelDiscard, confirm: viewModel.confirmDiscard)
+                GitDiscardCardContent(
+                    card: card, room: placement.maxHeight, cancel: viewModel.cancelDiscard,
+                    confirm: viewModel.confirmDiscard
+                )
             }
         }
         .ignoresSafeArea()
@@ -28,7 +32,8 @@ struct GitDiscardOverlay: View {
             viewModel: viewModel,
             placeholder: "",
             accessibilityLabel: card.title,
-            installFocusRestorer: { viewModel.restoreFocus = $0 }
+            installFocusRestorer: { viewModel.restoreFocus = $0 },
+            claimsCommandDelete: true
         )
         .frame(height: 0)
         .opacity(0)

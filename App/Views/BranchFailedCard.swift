@@ -7,6 +7,7 @@ struct BranchFailedCard: View {
     let message: String
     /// Git's stdout + stderr: shown, never parsed.
     let output: String?
+    let scroll: BranchCardScroll
     let cancel: () -> Void
     let retry: () -> Void
     @Environment(\.uiScale) private var scale
@@ -32,10 +33,12 @@ struct BranchFailedCard: View {
             if let output {
                 outputBox(output)
             } else {
-                Text(verbatim: message)
-                    .uiFont(Typography.branchCardBody)
-                    .foregroundStyle(palette.label)
-                    .fixedSize(horizontal: false, vertical: true)
+                PopupCardScroller(maxHeight: scroll.maxHeight, onHeightChange: scroll.onHeightChange) {
+                    Text(verbatim: message)
+                        .uiFont(Typography.branchCardBody)
+                        .foregroundStyle(palette.label)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         }
         .padding(scale.length(Layout.branchStripPadding))
@@ -47,7 +50,10 @@ struct BranchFailedCard: View {
     }
 
     private func outputBox(_ output: String) -> some View {
-        ScrollView {
+        PopupCardScroller(
+            maxHeight: min(scale.length(Layout.branchOutputMaxHeight), scroll.maxHeight),
+            onHeightChange: scroll.onHeightChange
+        ) {
             Text(verbatim: output.trimmingCharacters(in: .whitespacesAndNewlines))
                 .uiFont(Typography.branchRawOutput)
                 .foregroundStyle(palette.label)
@@ -55,8 +61,6 @@ struct BranchFailedCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(scale.length(Layout.branchOutputPadding))
         }
-        .frame(maxHeight: scale.length(Layout.branchOutputMaxHeight))
-        .fixedSize(horizontal: false, vertical: true)
         .background(
             palette.contentBackground,
             in: RoundedRectangle(cornerRadius: Layout.Radius.crumb, style: .continuous)

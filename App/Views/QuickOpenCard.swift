@@ -25,6 +25,7 @@ struct QuickOpenCard<Content: View>: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.popupCardFrameProbe) private var frameProbe
     @State private var hasAppeared = false
 
     private var shape: RoundedRectangle {
@@ -117,5 +118,8 @@ struct QuickOpenCard<Content: View>: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: accessibilityLabel))
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            frameProbe?.placed(frame)
+        }
     }
 }

@@ -8,7 +8,7 @@ struct BranchPopupGeometry: Sendable, Equatable {
     let window: CGSize
     /// Space kept each side when sizing the card (spec: 80).
     let windowMargin: CGFloat
-    /// Space kept between the card and the window's edges.
+    /// Space kept between the card and the window's leading and trailing edges.
     let edgeMargin: CGFloat
     /// Space between the button and the card (spec: 8).
     let buttonGap: CGFloat
@@ -21,7 +21,9 @@ struct BranchPopupGeometry: Sendable, Equatable {
         let origin = button.map { CGPoint(x: $0.minX, y: $0.maxY + buttonGap) } ?? fallbackOrigin
         let x = max(min(origin.x, window.width - width - edgeMargin), edgeMargin)
         return PopupCardPlacement(
-            origin: CGPoint(x: x, y: origin.y), width: width, maxHeight: window.height - origin.y - edgeMargin
+            origin: CGPoint(x: x, y: origin.y),
+            width: width,
+            maxHeight: PopupGeometry.room(contentHeight: window.height, top: origin.y)
         )
     }
 }

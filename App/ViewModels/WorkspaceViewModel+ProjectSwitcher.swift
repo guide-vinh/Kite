@@ -2,12 +2,23 @@ import Foundation
 
 /// The project quick switcher in a workspace: the card it replaces and the window context it opens in.
 extension WorkspaceViewModel {
-    /// Closes every card of this window (the project switcher takes their place); each gives the keyboard back.
+    /// Closes every card of this window (the project switcher takes their place); each gives the keyboard back. A
+    /// pending discard is cancelled: nothing is discarded.
     func dismissPopupCards() {
+        changes.cancelDiscard()
+        branchPopup.yieldToOtherCard()
         searchEverywhere.dismiss()
         quickOpen.dismiss()
         goToLine.dismiss()
         findPopup.dismiss()
+    }
+
+    /// The discard card is about to ask: closes every other card, or says no while git runs.
+    func makeRoomForDiscardCard() -> Bool {
+        guard !branchPopup.isRunning else { return false }
+        dismissProjectSwitcher?()
+        dismissPopupCards()
+        return true
     }
 
     /// This window as the place the project switcher opens in.

@@ -26,6 +26,11 @@ struct BranchSnapshotWindow {
         /// The row action shown as pressed.
         var pressedAction: GitChangeRowAction?
         var rowFitProbe: GitChangeRowFitProbe?
+        /// The window's content size; `nil`: `windowSize`.
+        var contentSize: NSSize?
+        var cardProbe: PopupCardFrameProbe?
+        /// The branches the fake lists; `nil`: `branches`.
+        var branches: [GitBranch]?
     }
 
     static let windowSize = NSSize(width: 1440, height: 900)
@@ -83,7 +88,7 @@ struct BranchSnapshotWindow {
 
     init?(_ options: Options) async {
         project = SnapshotProject(gitResult: options.status, sessions: SnapshotSessions.threeTabs())
-        project.fixture.branches.setBranches(.success(Self.branches))
+        project.fixture.branches.setBranches(.success(options.branches ?? Self.branches))
         project.fixture.store.set(options.theme, for: AppSettings.appTheme)
         if let width = options.sidebarWidth {
             project.fixture.store.set(width, for: AppSettings.sidebarWidth)
@@ -108,10 +113,13 @@ struct BranchSnapshotWindow {
             .environment(\.changesRowHoverOverride, options.hoverRow)
             .environment(\.changesRowPressedOverride, options.pressedAction)
             .environment(\.changesRowFitProbe, options.rowFitProbe)
+            .environment(\.popupCardFrameProbe, options.cardProbe)
             .environment(\.controlActiveState, options.isInactive ? .inactive : .key)
             .environment(\.locale, Locale(identifier: "en"))
             .appTheme(settings)
-        window = SnapshotRenderer.window(with: content, appearance: options.appearance, size: Self.windowSize)
+        window = SnapshotRenderer.window(
+            with: content, appearance: options.appearance, size: options.contentSize ?? Self.windowSize
+        )
         _ = await Poll.until { workspace.branchLine != nil }
         await project.expandPackages(in: workspace)
         _ = await Poll.until { workspace.gitServices != nil && workspace.branchLine != nil }

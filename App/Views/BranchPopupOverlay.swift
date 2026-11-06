@@ -21,9 +21,9 @@ struct BranchPopupOverlay: View {
             ) {
                 field
                 if viewModel.flow.phase.showsList {
-                    BranchPopupListView(viewModel: viewModel, maxHeight: listMaxHeight(placement))
+                    BranchPopupListView(viewModel: viewModel, room: listRoom(placement))
                 } else {
-                    BranchSwitchCardContent(viewModel: viewModel)
+                    BranchSwitchCardContent(viewModel: viewModel, room: placement.maxHeight)
                 }
             }
         }
@@ -51,7 +51,8 @@ struct BranchPopupOverlay: View {
                 placeholder: accessibilityLabel,
                 accessibilityLabel: accessibilityLabel,
                 fontSize: Layout.branchPopupFieldFontSize,
-                installFocusRestorer: { viewModel.restoreFocus = $0 }
+                installFocusRestorer: { viewModel.restoreFocus = $0 },
+                claimsCommandDelete: true
             )
         }
         .frame(height: isShown ? nil : 0)
@@ -85,11 +86,8 @@ struct BranchPopupOverlay: View {
         }
     }
 
-    /// The list scrolls past `Layout.branchPopupVisibleRows`, or sooner in a short window.
-    private func listMaxHeight(_ placement: PopupCardPlacement) -> CGFloat {
-        let chrome = scale.length(Layout.branchPopupFieldHeight) + scale.length(Layout.popupFooterHeight)
-            + scale.length(Layout.branchPopupSectionHeight)
-        let rows = scale.length(Layout.branchPopupRowHeight) * Layout.branchPopupVisibleRows
-        return max(min(rows, placement.maxHeight - chrome), scale.length(Layout.branchPopupRowHeight))
+    /// What the card leaves for the list's content: all of the room but the field and the footer.
+    private func listRoom(_ placement: PopupCardPlacement) -> CGFloat {
+        placement.maxHeight - PopupGeometry.fixedHeight(scale: scale, field: Layout.branchPopupFieldHeight)
     }
 }

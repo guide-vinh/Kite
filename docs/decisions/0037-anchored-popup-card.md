@@ -36,3 +36,5 @@ at a hosting view's root, so nothing set in the sidebar reaches the window's con
 - **`onGeometryChange` in `.global`:** the coordinate space ends at the nested hosting view.
 - **A popover (`NSPopover`):** it is not the level-3 card, and it has no scrim.
 - **Moving the sidebar out of its `NSHostingView`:** undoes ADR 0035.
+
+> **Amendment 2026-11-07 (step 29B merge fix):** A running switch or stash keeps its card, and every opener (the other cards, the discard card, the branch toggle) does nothing until it ends: only the user's own Esc or Cancel stops a switch, and a stash does not stop at all. `PopupGeometry.room` is the one height rule for anchored cards: their bottom margin is its 16 pt, not `branchPopupEdgeMargin`, which still holds the sides.

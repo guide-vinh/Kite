@@ -12,7 +12,7 @@ struct SidebarView: View {
         VStack(spacing: 0) {
             SidebarHeaderView(
                 projectName: viewModel.projectName, branchLine: viewModel.branchLine,
-                branchPopup: viewModel.branchPopup, tree: viewModel.tree
+                branchPopup: viewModel.branchPopup, toggleBranches: viewModel.toggleBranches, tree: viewModel.tree
             )
             SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changeRowCount)
                 // At Extra Large and the narrowest sidebar the chips need more room: they must not widen the column.

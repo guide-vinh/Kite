@@ -12,6 +12,7 @@ struct BranchPopupSkeleton: View {
                 row
             }
         }
+        .padding(.vertical, scale.length(Layout.popupRowInset)) // The list's inset: its rows arrive where these sit.
         .accessibilityHidden(true)
     }
 

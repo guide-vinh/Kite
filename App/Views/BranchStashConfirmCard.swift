@@ -5,6 +5,7 @@ import SwiftUI
 struct BranchStashConfirmCard: View {
     let target: BranchSwitchTarget
     let changes: Int
+    let scroll: BranchCardScroll
     let cancel: () -> Void
     let confirm: () -> Void
     @Environment(\.uiScale) private var scale
@@ -16,10 +17,12 @@ struct BranchStashConfirmCard: View {
             tint: palette.asset(.accentColor),
             title: BranchPopupText.stashTitle(changes, name: target.name)
         )
-        Text(verbatim: BranchPopupText.stashMessage(target.name))
-            .uiFont(Typography.branchCardBody)
-            .foregroundStyle(palette.secondaryLabel)
-            .fixedSize(horizontal: false, vertical: true)
+        PopupCardScroller(maxHeight: scroll.maxHeight, onHeightChange: scroll.onHeightChange) {
+            Text(verbatim: BranchPopupText.stashMessage(target.name))
+                .uiFont(Typography.branchCardBody)
+                .foregroundStyle(palette.secondaryLabel)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
         BranchCardButtons(cancel: cancel) {
             Button(action: confirm) {
                 HStack(spacing: scale.length(Layout.branchCardKeyCapGap)) {

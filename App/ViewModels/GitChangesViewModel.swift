@@ -18,6 +18,8 @@ final class GitChangesViewModel: QuickOpenFieldModel {
 
     /// Opens a row's file in the main area (`nil`: the selection was cleared); set by `WorkspaceViewModel`.
     @ObservationIgnored var onOpen: (@MainActor (URL?) -> Void)?
+    /// The discard card is about to ask: closes the window's other cards; `false` when it must not open now.
+    @ObservationIgnored var makeRoomForCard: (@MainActor () -> Bool)?
     /// Save / Don't Save / Cancel for an untracked file open with unsaved edits; `false` keeps it. Set by
     /// `WorkspaceViewModel`.
     @ObservationIgnored var confirmTrashingItem: (@MainActor (URL) async -> Bool)?

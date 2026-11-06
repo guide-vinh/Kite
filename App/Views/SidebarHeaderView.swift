@@ -7,6 +7,7 @@ struct SidebarHeaderView: View {
     let projectName: String
     let branchLine: SidebarBranchLine?
     let branchPopup: BranchPopupViewModel
+    let toggleBranches: @MainActor () -> Void
     let tree: FileTreeViewModel
     @Environment(\.uiScale) private var scale
     @Environment(\.titlebarGeometry) private var titlebarGeometry
@@ -24,7 +25,7 @@ struct SidebarHeaderView: View {
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .accessibilityAddTraits(.isHeader)
-                    SidebarBranchButton(line: branchLine, popup: branchPopup)
+                    SidebarBranchButton(line: branchLine, popup: branchPopup, toggle: toggleBranches)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading) // A spacer would cost the line a second gap.
                 ViewOptionsMenu(viewModel: tree)

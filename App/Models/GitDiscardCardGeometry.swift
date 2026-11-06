@@ -12,7 +12,7 @@ struct GitDiscardCardGeometry: Sendable, Equatable {
         return PopupCardPlacement(
             origin: CGPoint(x: (window.width - width) / 2, y: top),
             width: width,
-            maxHeight: window.height - top - edgeMargin
+            maxHeight: PopupGeometry.room(contentHeight: window.height, top: top)
         )
     }
 }

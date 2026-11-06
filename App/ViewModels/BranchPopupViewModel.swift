@@ -213,6 +213,22 @@ final class BranchPopupViewModel: QuickOpenFieldModel {
         apply(.cancel)
     }
 
+    /// Another card is opening: the popup closes as Esc would close it, the stash question included, so nothing is
+    /// stashed. Running git is left alone: only the user's own Esc or Cancel stops it, and `isRunning` keeps other
+    /// cards shut until it ends.
+    func yieldToOtherCard() {
+        guard isPresented, !isRunning else { return }
+        if case .confirmStash = flow.phase {
+            apply(.cancel) // Back to the refused card; the next cancel closes it.
+        }
+        apply(.cancel)
+    }
+
+    /// A switch or a stash is running and its card must stay: no other card opens until it ends (ADR 0037).
+    var isRunning: Bool {
+        flow.phase.isRunning
+    }
+
     /// A click outside the card: like Esc, except that a running git command only stops on an explicit Cancel.
     func scrimClicked() {
         if !flow.phase.isRunning {

@@ -157,6 +157,7 @@ struct FloatingGlassChipsSnapshotTests {
                             projectName: "Kite",
                             branchLine: SidebarBranchLine(state: entry.0),
                             branchPopup: workspace.branchPopup,
+                            toggleBranches: workspace.toggleBranches,
                             tree: workspace.tree
                         )
                         SidebarNavigatorView(selection: .constant(entry.1), changedFileCount: entry.2)

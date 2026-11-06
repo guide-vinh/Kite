@@ -21,8 +21,9 @@ extension WorkspaceViewModel {
     /// Search Everywhere on `tab` (double-⇧: All; Go to File: Files; Find Action: Actions); closes Go to Line,
     /// Recent Files and the Find in Files popup.
     func showSearchEverywhere(_ tab: SearchEverywhereTab) {
+        guard !branchPopup.isRunning else { return }
         changes.cancelDiscard()
-        branchPopup.dismiss()
+        branchPopup.yieldToOtherCard()
         dismissProjectSwitcher?()
         goToLine.dismiss()
         findPopup.dismiss()
@@ -33,8 +34,9 @@ extension WorkspaceViewModel {
     /// popup with its query field focused (focused again when it is already open), keeping the last query, options
     /// and globs unless `query` gives a new text. Closes Search Everywhere, Recent Files and Go to Line.
     func showFindInFiles(query: String? = nil) {
+        guard !branchPopup.isRunning else { return }
         changes.cancelDiscard()
-        branchPopup.dismiss()
+        branchPopup.yieldToOtherCard()
         dismissProjectSwitcher?()
         goToLine.dismiss()
         searchEverywhere.dismiss()
@@ -42,9 +44,12 @@ extension WorkspaceViewModel {
         findPopup.present(query: query)
     }
 
-    /// ⌃⇧` and Git > Branches…: toggles the branch popup, closing the other cards.
+    /// ⌃⇧`, Git > Branches… and the branch button: toggles the branch popup, closing the other cards. While git runs it
+    /// does nothing, as every other opener: only Esc or Cancel stops git.
     func toggleBranches() {
+        guard !branchPopup.isRunning else { return }
         changes.cancelDiscard()
+        dismissProjectSwitcher?()
         goToLine.dismiss()
         searchEverywhere.dismiss()
         quickOpen.dismiss()

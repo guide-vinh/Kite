@@ -56,7 +56,7 @@ struct BranchButtonPresentationTests {
             .placement(button: button, preferredWidth: 560)
         #expect(placement.origin == CGPoint(x: 64, y: 96))
         #expect(placement.width == 560)
-        #expect(placement.maxHeight == CGFloat(796))
+        #expect(placement.maxHeight == CGFloat(788), "PopupGeometry.room: its bottom margin, not the side margin")
     }
 
     @Test func aHiddenSidebarUsesTheWindowsLeadingInsetAtTheSameHeight() {

@@ -242,6 +242,9 @@ final class WorkspaceViewModel {
         changes.onOpen = { [weak self] url in
             self?.select(url)
         }
+        changes.makeRoomForCard = { [weak self] in
+            self?.makeRoomForDiscardCard() ?? false
+        }
         actions.currentSelection = { [weak self] in
             self?.selection
         }

@@ -8,6 +8,8 @@ import SwiftUI
 struct SidebarBranchButton: View {
     let line: SidebarBranchLine?
     let popup: BranchPopupViewModel
+    /// Opens or closes the popup under the rule of every card (`WorkspaceViewModel.toggleBranches`).
+    let toggle: @MainActor () -> Void
     @FocusState private var isFocused: Bool
     @State private var isHovered = false
     @Environment(\.branchButtonPlateOverride) private var plateOverride
@@ -30,7 +32,7 @@ struct SidebarBranchButton: View {
     }
 
     private func button(_ line: SidebarBranchLine) -> some View {
-        Button(action: popup.toggle) {
+        Button(action: toggle) {
             BranchButtonContent(line: line, isSwitching: popup.flow.phase.showsProgress)
         }
         .buttonStyle(BranchButtonStyle(
@@ -40,7 +42,7 @@ struct SidebarBranchButton: View {
         .focused($isFocused)
         .focusEffectDisabled()
         .onKeyPress(keys: [.space, .return]) { _ in
-            popup.toggle()
+            toggle()
             return .handled
         }
         .onHover(perform: hover)

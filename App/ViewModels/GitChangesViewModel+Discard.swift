@@ -24,7 +24,7 @@ extension GitChangesViewModel {
 
     /// Asks about those of `rows` that can be discarded.
     func requestDiscard(_ rows: [GitChangeRow]) {
-        guard services != nil, let request = GitDiscardRequest(rows: rows) else { return }
+        guard services != nil, let request = GitDiscardRequest(rows: rows), makeRoomForCard?() != false else { return }
         apply(.request(request))
     }
 

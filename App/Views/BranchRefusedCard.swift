@@ -5,6 +5,7 @@ import SwiftUI
 struct BranchRefusedCard: View {
     let target: BranchSwitchTarget
     let rows: [BranchConflictRow]
+    let scroll: BranchCardScroll
     let cancel: () -> Void
     let stash: () -> Void
     @Environment(\.uiScale) private var scale
@@ -35,12 +36,11 @@ struct BranchRefusedCard: View {
                 .uiFont(Typography.branchCardBody)
                 .foregroundStyle(palette.label)
                 .fixedSize(horizontal: false, vertical: true)
-            ScrollView {
+            PopupCardScroller(maxHeight: listMaxHeight, onHeightChange: scroll.onHeightChange) {
                 LazyVStack(spacing: 0) {
                     ForEach(rows) { BranchConflictRowView(row: $0) }
                 }
             }
-            .frame(height: scale.length(Layout.branchConflictRowHeight) * visibleRows)
         }
         .padding(scale.length(Layout.branchStripPadding))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -50,7 +50,8 @@ struct BranchRefusedCard: View {
         )
     }
 
-    private var visibleRows: CGFloat {
-        CGFloat(min(rows.count, Limits.switchConflictRows))
+    private var listMaxHeight: CGFloat {
+        let visibleRows = CGFloat(min(rows.count, Limits.switchConflictRows))
+        return min(scale.length(Layout.branchConflictRowHeight) * visibleRows, scroll.maxHeight)
     }
 }
