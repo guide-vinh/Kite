@@ -24,8 +24,8 @@ struct TermRecordingDecodeErrorTests {
         DecodeErrorCase(name: "empty text", text: "", error: .badMagic),
         DecodeErrorCase(
             name: "unsupported version",
-            text: text(["KITE-TERMREC 2"] + header.dropFirst() + ["end"]),
-            error: .unsupportedVersion("2")
+            text: text(["KITE-TERMREC 3"] + header.dropFirst() + ["end"]),
+            error: .unsupportedVersion("3")
         ),
         DecodeErrorCase(
             name: "missing header line",
@@ -69,7 +69,12 @@ struct TermRecordingDecodeErrorTests {
             text: withEvents(["o 10 aGk=", "r 9 30x100"]),
             error: .decreasingTime(line: 8)
         ),
-        DecodeErrorCase(name: "unknown event kind", text: withEvents(["i 0 aGk="]), error: .unknownEventKind(line: 7)),
+        DecodeErrorCase(name: "unknown event kind", text: withEvents(["x 0 aGk="]), error: .unknownEventKind(line: 7)),
+        DecodeErrorCase(
+            name: "input event in version 1",
+            text: withEvents(["o 0 aGk=", "i 1 aGk="]),
+            error: .inputInVersion1(line: 8)
+        ),
         DecodeErrorCase(name: "missing payload", text: withEvents(["o 0"]), error: .malformedEvent(line: 7)),
         DecodeErrorCase(name: "negative time", text: withEvents(["o -1 aGk="]), error: .malformedEvent(line: 7)),
         DecodeErrorCase(name: "non-numeric time", text: withEvents(["o soon aGk="]), error: .malformedEvent(line: 7)),

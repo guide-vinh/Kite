@@ -51,7 +51,9 @@ targets:
     info:
       path: build/generated/Info.plist
       properties:
-        CFBundleDisplayName: Kite
+        # The shown app name; `make build-termrec` overrides KITE_DISPLAY_NAME (brief T16 A4).
+        CFBundleDisplayName: $(KITE_DISPLAY_NAME)
+        CFBundleName: $(KITE_DISPLAY_NAME)
         CFBundleLocalizations: [en, vi]
         LSApplicationCategoryType: public.app-category.developer-tools
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
@@ -60,6 +62,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kite.app
         PRODUCT_NAME: Kite
+        KITE_DISPLAY_NAME: Kite
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         ENABLE_HARDENED_RUNTIME: YES

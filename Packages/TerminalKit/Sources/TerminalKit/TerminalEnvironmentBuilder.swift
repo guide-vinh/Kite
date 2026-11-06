@@ -2,9 +2,10 @@ import Foundation
 
 /// Builds the child environment for a terminal session. Pure: no process or machine state is read.
 ///
-/// Order: captured shell variables (nothing dropped) → `TERM`/`COLORTERM` (override captured values) →
+/// Order: captured shell variables → `TERM`/`COLORTERM` (override captured values) →
 /// `LANG` from the locale only when missing (or `LC_CTYPE` when the locale has no region) →
-/// `overrides` win over everything.
+/// `overrides` win over everything → the recorder's control variables (`TerminalEnvironmentKey.recorderVariablePrefix`)
+/// are removed, whatever their source, so they never reach the user's shell.
 enum TerminalEnvironmentBuilder {
     static func variables(
         shellVariables: [String: String],
@@ -22,7 +23,7 @@ enum TerminalEnvironmentBuilder {
             }
         }
         environment.merge(overrides) { _, override in override }
-        return environment
+        return environment.filter { !$0.key.hasPrefix(TerminalEnvironmentKey.recorderVariablePrefix) }
     }
 
     /// The same environment in SwiftTerm's `["KEY=value"]` form, sorted for determinism.

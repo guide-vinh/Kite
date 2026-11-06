@@ -700,3 +700,32 @@ Format: date — decision — reason. Newest last.
 - **Plan:**
   1. Step 29 starts with a Fable design spec (branch popup, diff view, commit area, confirmations) and the GitKit service layer in parallel.
   2. The UI Lead follows once the spec exists.
+
+## 2026-11-06 — T16 local recorder, scrubber and replay merged
+- **Decision:** Merged T16 into main, following Q8 (recordings stay local).
+- **Build targets:**
+  - `make run-termrec` launches a renamed recorder build: "Kite TermRec", bundle id `com.kite.app.termrec`, compiled with `-DKITE_TERMINAL_RECORDER`.
+  - The recorder is absent from the normal build. A symbol gate in `make build` checks this.
+- **Recordings:**
+  - stored in the gitignored folder `recordings/`;
+  - a lint gate and a pre-commit hook refuse any tracked recording;
+  - `make scrub-claude` and `make replay-claude` are local only and fail loudly when no recordings exist.
+- **User procedure:** `docs/slp/T16-recording-procedure.md`.
+- **Latent bug found and fixed:** every captured environment variable was passed to terminal shells. Keys starting with `KITE_TERMREC_` are now dropped, with tests.
+- **Supervisor clean gate:** exit 0. TerminalKit 731, ProcessKit 74, App 1410.
+- **Still pending:**
+  - the user's real recordings;
+  - the Shift+Enter / kitty decision, taken from the `replay-claude` decision paragraph;
+  - the TE-SEQ "Needed by" update;
+  - judging the SwiftTerm vs Kite differences already visible on synthetic data: cursor after 1049, the 1004 report, the kitty reply, DA1/XTVERSION, the OSC 11 terminator.
+
+## 2026-11-06 — Step 29 design accepted; user answers to Fable's questions
+- **Design:** Fable's git management spec, tokens and mockups are committed in `docs/design/git/` (commit d3c80e8).
+  - 13 new diff and commit tokens across all 6 themes; 456 contrast pairs, 0 failures.
+  - Branch shortcut: ⌃⇧`.
+  - `git.pen` is not saved yet. The user must press ⌘S in Pen on `docs/design/git/git.pen`; the tool cannot save it.
+- **User answers:**
+  1. Clicking a staged file shows the index diff: what will be committed, compared with HEAD.
+  2. No "Undo" on the commit toast. Commit stays strictly non-destructive; Amend, which asks for confirmation, is the way to fix a commit.
+  3. Hunk navigation is ⌥↓ / ⌥↑ in both keymap presets.
+- **Stage hunk:** marked "later" in the spec, so it is out of step 29 unless 29A shows it is simple and safe.
