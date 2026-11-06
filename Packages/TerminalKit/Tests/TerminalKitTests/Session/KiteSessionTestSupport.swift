@@ -41,11 +41,13 @@ enum KiteSessionTestSupport {
         return makeSession(configuration, options: options, seams: seams)
     }
 
-    /// Starts `session` and waits until the spawn returned.
+    /// Starts `session` and waits until the spawn returned (the session left `.starting`), then requires `.running`.
+    /// The wait follows the session's own state change, without a deadline (`ObservedChange`): the spawn's result
+    /// reaches the session on the main actor, which other tests may keep busy for longer than any fixed budget.
     static func startAndWait(_ session: KiteTerminalSession) async throws {
         try session.start()
-        let running = try await TerminalTestSupport.waitUntil { session.state == .running }
-        try #require(running, "state: \(session.state)")
+        let settled = await ObservedChange.wait { session.state != .starting }
+        try #require(settled && session.state == .running, "state: \(session.state)")
     }
 
     /// Types `line` + Return through the view's only input exit (`TerminalGridView.send` → `onInput` → PTY).
@@ -70,20 +72,19 @@ enum KiteSessionTestSupport {
         try await TerminalTestSupport.waitUntil { screenText(of: session).contains(marker) }
     }
 
-    /// Polls `foregroundActivity()` until `matches` accepts it.
+    /// Polls `foregroundActivity()` until `matches` accepts it, at most `TerminalTestSupport.pollLimit` looks (a
+    /// budget of the waiter's own turns on the main actor, as in `TerminalTestSupport.waitUntil`).
     static func waitForActivity(
         of session: KiteTerminalSession,
         _ matches: (TerminalForegroundActivity) -> Bool
     ) async throws -> Bool {
-        let clock = ContinuousClock()
-        let deadline = clock.now + TerminalTestSupport.processTimeout
-        while await !matches(session.foregroundActivity()) {
-            if clock.now >= deadline {
-                return false
+        for _ in 0 ..< TerminalTestSupport.pollLimit {
+            if await matches(session.foregroundActivity()) {
+                return true
             }
             try await Task.sleep(for: TerminalTestSupport.pollInterval)
         }
-        return true
+        return await matches(session.foregroundActivity())
     }
 
     /// Waits until `sleep` is the foreground process of the session's terminal.

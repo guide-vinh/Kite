@@ -6,6 +6,7 @@ import Testing
 /// Brief T18 fix round 1, item 6 (SEC-06): the spawn-failure message names the working directory; a name holding
 /// control characters is shown without them and cannot act as a sequence (here: set the title).
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct KiteSessionSpawnFailureTests {
     /// A folder name holding `OSC 0 ; PWNED BEL`.
     private static let hostileName = "x\u{1B}]0;PWNED\u{07}"
@@ -23,7 +24,7 @@ struct KiteSessionSpawnFailureTests {
         let session = try KiteSessionTestSupport.shellSession(in: directory, seams: seams)
 
         try session.start()
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         try await Task.sleep(for: TerminalTestSupport.settleInterval)
         #expect(session.engine.title.isEmpty)
         #expect(session.title != "PWNED")

@@ -9,6 +9,12 @@ struct LongFuzzSchedulerTests {
     private static let shortHangThreshold: Duration = .milliseconds(60)
     private static let fastWatchdog: Duration = .milliseconds(10)
     private static let workerCounts = [1, 3, 8]
+    /// The hang guard of the runs that only a stop can end.
+    static let timeLimit: TimeLimitTrait.Duration = .minutes(1)
+    /// Longer than `timeLimit`: a deadline those runs cannot reach.
+    private static let beyondTimeLimit: Duration = .seconds(120)
+    /// The fake violation that ends `runCoversEveryFamily` once every family ran.
+    private static let coveredMarker = "every family ran"
     private static let rounds = 5
 
     /// Input `i` of a family has the seed the bounded test gives input `i`.
@@ -99,18 +105,30 @@ struct LongFuzzSchedulerTests {
         #expect(progress.allSatisfy { $0.contains(" rounds=") && $0.contains(" replay-from=") })
     }
 
-    /// A short run with a recording fake check runs every family, never one input twice.
-    @Test func runCoversEveryFamily() async {
+    /// A run with a recording fake check runs every family, never one input twice. Once every family ran, the check
+    /// ends the run with a marker violation (not the deadline, which is out of reach), so a loaded machine that starts
+    /// the workers late cannot end the run before every family had its turn (Fix round 4).
+    @Test(.timeLimit(LongFuzzSchedulerTests.timeLimit))
+    func runCoversEveryFamily() async throws {
         let seen = OSAllocatedUnfairLock(initialState: [String]())
-        var runner = LongFuzzRunner(families: LongFuzzFamily.allCases, workers: 3, duration: Self.shortRun)
+        let families = OSAllocatedUnfairLock(initialState: Set<LongFuzzFamily>())
+        var runner = LongFuzzRunner(families: LongFuzzFamily.allCases, workers: 3, duration: Self.beyondTimeLimit)
         runner.watchdogInterval = Self.fastWatchdog
+        // Not a hang test: a worker thread descheduled by a loaded machine mid-input is no hang here.
+        runner.hangThreshold = Self.beyondTimeLimit
         runner.check = { family, index in
             seen.withLock { $0.append("\(family.rawValue):\(index)") }
-            return nil
+            // Only the input that completes the set reports the marker, so the run has exactly one incident.
+            let completesTheSet = families.withLock { families in
+                families.insert(family).inserted && families.count == LongFuzzFamily.allCases.count
+            }
+            return completesTheSet ? Self.coveredMarker : nil
         }
         let report = await runner.run()
         let inputs = seen.withLock(\.self)
-        #expect(report.incidents.isEmpty)
+        let incident = try #require(report.incidents.first)
+        #expect(report.incidents.count == 1)
+        #expect(incident.detail == Self.coveredMarker)
         #expect(Set(inputs).count == inputs.count)
         for family in LongFuzzFamily.allCases {
             #expect((report.stats[family]?.iterations ?? 0) > 0)
@@ -118,16 +136,33 @@ struct LongFuzzSchedulerTests {
         #expect(report.summaryLines.count == LongFuzzFamily.allCases.count + 1)
     }
 
-    /// A violation stops the run and is reported with its family, seed and index.
-    @Test func violationIsReportedWithItsSeed() async throws {
-        var runner = LongFuzzRunner(families: LongFuzzFamily.allCases, workers: 2, duration: .seconds(5))
+    /// A run without violations ends at its deadline with no incident and a summary line per family plus the total.
+    /// How many inputs ran depends on the machine, so it is not asserted.
+    @Test func runEndsAtItsDeadline() async {
+        var runner = LongFuzzRunner(families: LongFuzzFamily.allCases, workers: 3, duration: Self.shortRun)
         runner.watchdogInterval = Self.fastWatchdog
+        runner.check = { _, _ in nil }
+        let report = await runner.run()
+        #expect(report.incidents.isEmpty)
+        #expect(report.summaryLines.count == LongFuzzFamily.allCases.count + 1)
+    }
+
+    /// A violation stops every worker and is reported with its family, seed and index. The run's deadline is beyond
+    /// the test's time limit, so only the stop can end the run in time: a run that ignored the violation would go on
+    /// past the limit and fail the test. No wall-clock assertion: how soon the test's own task gets a thread to see
+    /// the stop depends on the machine's load, not on the runner (Fix round 4).
+    @Test(.timeLimit(LongFuzzSchedulerTests.timeLimit))
+    func violationIsReportedWithItsSeed() async throws {
+        var runner = LongFuzzRunner(families: LongFuzzFamily.allCases, workers: 2, duration: Self.beyondTimeLimit)
+        runner.watchdogInterval = Self.fastWatchdog
+        // Not a hang test: a worker thread descheduled by a loaded machine mid-input is no hang here.
+        runner.hangThreshold = Self.beyondTimeLimit
         runner.check = { family, index in family == .mouse && index == 5 ? "broken" : nil }
         let report = await runner.run()
         let incident = try #require(report.incidents.first)
+        #expect(report.incidents.count == 1)
         #expect(incident == LongFuzzIncident(kind: .failure, family: .mouse, index: 5, detail: "broken"))
         #expect(incident.description.contains("seed=\(LongFuzzReport.hex(LongFuzzFamily.mouse.seed(index: 5)))"))
-        #expect(report.wallTime < .seconds(5))
     }
 
     /// An input that does not end is reported as a hang by the watchdog while it is still running: the run returns

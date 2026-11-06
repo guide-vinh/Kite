@@ -8,6 +8,7 @@ import Testing
 /// The end of a session (T10 tests 3, 7, 8; ADR 0018): `onExit` exactly once on the main actor for a natural exit
 /// and for `terminate()`, the shell reaped; a released session ends its shell without calling `onExit`.
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct KiteSessionExitTests {
     private static let exitCode: Int32 = 3
     private static let sleepCommand = "sleep 30"
@@ -26,7 +27,7 @@ struct KiteSessionExitTests {
         let pid = try KiteSessionTestSupport.pid(of: session)
 
         KiteSessionTestSupport.type("exit \(Self.exitCode)", into: session)
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         try await Task.sleep(for: TerminalTestSupport.settleInterval)
 
         #expect(session.exitStatus == .exited(Self.exitCode))
@@ -51,7 +52,7 @@ struct KiteSessionExitTests {
 
         session.terminate()
         session.terminate() // a second call does nothing
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         #expect(try await TerminalTestSupport.waitUntil { TerminalTestSupport.processIsGone(pid) })
         try await Task.sleep(for: TerminalTestSupport.settleInterval)
         #expect(recorder.statuses.count == 1)
