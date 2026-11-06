@@ -6,6 +6,7 @@ import Testing
 
 /// Integration tests that spawn a real `sh` from the system default PATH in an isolated temp HOME.
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct SwiftTermSessionProcessTests {
     private final class ExitRecorder {
         var statuses: [TerminalExitStatus] = []
@@ -38,7 +39,7 @@ struct SwiftTermSessionProcessTests {
         let pid = try pid(of: session)
         session.terminalView.send(txt: "exit 7\n")
 
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         #expect(session.exitStatus == .exited(7))
         session.terminate() // after a natural exit: must be a no-op
         try await Task.sleep(for: TerminalTestSupport.settleInterval)
@@ -55,7 +56,7 @@ struct SwiftTermSessionProcessTests {
             + #" && [ "$COLORTERM" = truecolor ] && exit 3 || exit 4"#
         session.terminalView.send(txt: check + "\n")
 
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         #expect(session.exitStatus == .exited(3))
         #expect(recorder.statuses == [.exited(3)])
     }
@@ -69,7 +70,7 @@ struct SwiftTermSessionProcessTests {
 
         session.terminate()
         session.terminate()
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         #expect(try await TerminalTestSupport.waitUntil { TerminalTestSupport.processIsGone(pid) })
         session.terminate()
         try await Task.sleep(for: TerminalTestSupport.settleInterval)
@@ -106,7 +107,7 @@ struct SwiftTermSessionProcessTests {
         #expect(session.state == .running(pid: firstPid))
         #expect(session.terminalView.process?.shellPid == firstPid)
         session.terminate()
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         #expect(recorder.statuses.count == 1)
     }
 }

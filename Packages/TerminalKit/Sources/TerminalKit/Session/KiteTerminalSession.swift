@@ -38,7 +38,8 @@ public final class KiteTerminalSession: TerminalSession {
     @ObservationIgnored let seams: KiteTerminalSeams
     /// The shell's name (or the folder's when there is no shell): the title until a program sets one.
     @ObservationIgnored let defaultTitle: String
-    @ObservationIgnored var state: KiteTerminalSessionState = .idle
+    /// Observable so that a waiter can follow the start (`.starting` → `.running`) without polling.
+    var state: KiteTerminalSessionState = .idle
     /// The running PTY once the spawn returned; kept after the exit (it no longer runs anything then).
     @ObservationIgnored var terminal: PseudoTerminal?
     /// `terminate()` came while the spawn was still running.

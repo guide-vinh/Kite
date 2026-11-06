@@ -6,6 +6,7 @@ import Testing
 
 /// Foreground process detection on a real pty: `sh` from the system default PATH in an isolated temp HOME.
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct ForegroundActivityTests {
     private enum Constants {
         /// Long enough to still run while the test looks at it; the test interrupts it.
@@ -24,20 +25,19 @@ struct ForegroundActivityTests {
         return session
     }
 
-    /// Polls `foregroundActivity()` until it equals `expected`.
+    /// Polls `foregroundActivity()` until it equals `expected`, at most `TerminalTestSupport.pollLimit` looks (a
+    /// budget of the waiter's own turns on the main actor, as in `TerminalTestSupport.waitUntil`).
     private func waitForActivity(
         _ expected: TerminalForegroundActivity,
         of session: SwiftTermSession
     ) async throws -> Bool {
-        let clock = ContinuousClock()
-        let deadline = clock.now + TerminalTestSupport.processTimeout
-        while await session.foregroundActivity() != expected {
-            if clock.now >= deadline {
-                return false
+        for _ in 0 ..< TerminalTestSupport.pollLimit {
+            if await session.foregroundActivity() == expected {
+                return true
             }
             try await Task.sleep(for: TerminalTestSupport.pollInterval)
         }
-        return true
+        return await session.foregroundActivity() == expected
     }
 
     @Test func idleShellIsIdle() async throws {
@@ -67,7 +67,7 @@ struct ForegroundActivityTests {
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
         let session = try startedSession(in: directory)
         session.terminalView.send(txt: "exit 0\n")
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         #expect(await session.foregroundActivity() == .idle)
     }
 
@@ -79,7 +79,7 @@ struct ForegroundActivityTests {
         #expect(try await waitForActivity(.running(processNames: ["sleep"]), of: session))
         session.terminate()
         #expect(await session.foregroundActivity() == .idle)
-        #expect(try await TerminalTestSupport.waitUntil { session.exitStatus != nil })
+        #expect(await ObservedChange.wait { session.exitStatus != nil })
         #expect(await session.foregroundActivity() == .idle)
     }
 

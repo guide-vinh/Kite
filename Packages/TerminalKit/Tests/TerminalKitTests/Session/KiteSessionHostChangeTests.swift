@@ -6,6 +6,7 @@ import Testing
 
 /// Title (OSC 2) and working directory (OSC 7) reach the session after a wake (T10 tests 4 and 5, hosted).
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct KiteSessionHostChangeTests {
     private static let title = "kite-title"
 
@@ -20,7 +21,7 @@ struct KiteSessionHostChangeTests {
 
         // Save the (still empty) title on the stack, then set one.
         KiteSessionTestSupport.type("printf '\\033[22t\\033]2;\(Self.title)\\007'", into: session)
-        #expect(try await TerminalTestSupport.waitUntil { session.title == Self.title })
+        #expect(await ObservedChange.wait { session.title == Self.title })
 
         // An empty OSC 2 is ignored (TerminalCore TE-SEQ-28, the same as the SwiftTerm path): the title stays.
         KiteSessionTestSupport.type("printf '\\033]2;\\007'; echo empty-title-\"sent\"", into: session)
@@ -30,7 +31,7 @@ struct KiteSessionHostChangeTests {
 
         // Restoring the saved empty title clears it (`titleCleared`): back to the default title.
         KiteSessionTestSupport.type("printf '\\033[23t'", into: session)
-        #expect(try await TerminalTestSupport.waitUntil { session.title == shellName })
+        #expect(await ObservedChange.wait { session.title == shellName })
     }
 
     @Test(arguments: [true, false])
@@ -46,7 +47,7 @@ struct KiteSessionHostChangeTests {
 
         KiteSessionTestSupport.type("printf '\\033]7;file://\(host)\(reported)\\007'", into: session)
         let expected = URL(filePath: reported, directoryHint: .isDirectory)
-        #expect(try await TerminalTestSupport.waitUntil { session.currentDirectory == expected })
+        #expect(await ObservedChange.wait { session.currentDirectory == expected })
     }
 
     /// A report for another machine is not this Mac's directory: ignored.

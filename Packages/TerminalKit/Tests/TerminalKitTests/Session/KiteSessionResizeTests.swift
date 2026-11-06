@@ -8,6 +8,7 @@ import Testing
 /// The view's grid reaches the PTY (`TIOCSWINSZ`): `stty size` in the shell reports it at the start, after a frame
 /// change and after a zoom (T10 test 2). A grid from an empty frame never reaches the PTY.
 @MainActor
+@Suite(.timeLimit(ObservedChange.hangGuard))
 struct KiteSessionResizeTests {
     private static let largerSize = NSSize(width: 1200, height: 600)
     private static let zoomedFontSize: Double = 24
