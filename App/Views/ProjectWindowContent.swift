@@ -13,6 +13,8 @@ struct ProjectWindowContent: View {
     let viewModel: WorkspaceViewModel
     /// The project rail: its width sets the window's minimum width.
     @Environment(\.projectRail) private var projectRail
+    /// The app-wide project switcher: this window shows its card only while it was presented here.
+    @Environment(\.projectSwitcher) private var projectSwitcher
     @Environment(\.uiScale) private var scale
 
     var body: some View {
@@ -83,7 +85,10 @@ struct ProjectWindowContent: View {
 
     private var topCard: some View {
         ZStack(alignment: .top) {
-            if viewModel.searchEverywhere.isPresented {
+            if let projectSwitcher, isProjectSwitcherPresented {
+                ProjectSwitcherOverlay(viewModel: projectSwitcher)
+                    .transition(Self.popupTransition)
+            } else if viewModel.searchEverywhere.isPresented {
                 SearchEverywhereOverlay(viewModel: viewModel.searchEverywhere, icons: viewModel.icons)
                     .transition(Self.popupTransition)
             } else if viewModel.quickOpen.isPresented {
@@ -97,5 +102,10 @@ struct ProjectWindowContent: View {
         .animation(Motion.popupDismiss, value: viewModel.searchEverywhere.isPresented)
         .animation(Motion.popupDismiss, value: viewModel.quickOpen.isPresented)
         .animation(Motion.popupDismiss, value: viewModel.goToLine.isPresented)
+        .animation(Motion.popupDismiss, value: isProjectSwitcherPresented)
+    }
+
+    private var isProjectSwitcherPresented: Bool {
+        projectSwitcher?.isPresented(in: viewModel.project.url) ?? false
     }
 }

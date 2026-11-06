@@ -1948,6 +1948,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Toggle Line Comment (`toggleLineComment`) | ⌘/ | ⌘/ | G | FR-EDIT-24 |
 | Duplicate Line or Selection (`duplicateLine`) | ⌘D | ⌘D | G | FR-EDIT-25 |
 | Move Line Up / Down (`moveLineUp`, `moveLineDown`) | ⌥⇧↑ / ⌥⇧↓ | ⌥⌘[ / ⌥⌘] | G | C: Xcode [design choice]. FR-EDIT-27 |
+| Switch Project… (Window menu, `switchProject`) | ⌃⌘P | ⌃⌘P | G | Project quick switcher (`docs/design/project-switcher/spec.md`): free in both presets and in WebStorm's keymaps (brief 31); again closes the card |
 | Go to Project 1…9 (Window menu, `goToProject1` … `goToProject9`) | ⌥⌘1 … ⌥⌘9 | ⌥⌘1 … ⌥⌘9 | G | Project rail (`docs/design/project-rail/spec.md` §4): the rail position, ⌥⌘9 the last project; added to both presets when main was merged into step 25 |
 | Branches… (Git menu, `branches`) | ⌃⇧` | ⌃⇧` | G | IntelliJ's Branches…; toggles the branch popup (`docs/design/git/spec.md` §1) |
 | Settings… | ⌘, | ⌘, | fixed | SwiftUI's Settings scene (`FixedShortcut.settings`) |

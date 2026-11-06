@@ -1281,6 +1281,23 @@
         }
       }
     },
+    "settings.keymap.action.switchProject" : {
+      "comment" : "Settings → Keymap: name of the switchProject action in the shortcut table; also the Window menu item that opens the project quick switcher.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch Project…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuyển dự án…"
+          }
+        }
+      }
+    },
     "settings.keymap.action.toggleLineComment" : {
       "comment" : "Settings → Keymap: name of the toggleLineComment action in the shortcut table.",
       "localizations" : {

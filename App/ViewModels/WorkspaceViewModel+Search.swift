@@ -23,6 +23,7 @@ extension WorkspaceViewModel {
     func showSearchEverywhere(_ tab: SearchEverywhereTab) {
         changes.cancelDiscard()
         branchPopup.dismiss()
+        dismissProjectSwitcher?()
         goToLine.dismiss()
         findPopup.dismiss()
         searchEverywhere.present(tab)
@@ -34,6 +35,7 @@ extension WorkspaceViewModel {
     func showFindInFiles(query: String? = nil) {
         changes.cancelDiscard()
         branchPopup.dismiss()
+        dismissProjectSwitcher?()
         goToLine.dismiss()
         searchEverywhere.dismiss()
         quickOpen.dismiss()

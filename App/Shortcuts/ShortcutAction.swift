@@ -89,6 +89,8 @@ enum ShortcutAction: CaseIterable, Sendable {
     case stageAll
     /// Git > Unstage All (`GitCommands`): enabled only while the Changes list has focus.
     case unstageAll
+    /// Window > Switch Project… (`ProjectRailCommands`): the project quick switcher card; again closes it.
+    case switchProject
     /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.
     case goToProject1
     case goToProject2

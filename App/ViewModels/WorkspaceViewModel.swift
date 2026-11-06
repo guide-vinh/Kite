@@ -64,6 +64,9 @@ final class WorkspaceViewModel {
     /// Whether this workspace's window is the window with this identity (`ObjectIdentifier` of its `NSWindow`), set by
     /// the window's view; `nil` without a window. Double-⇧ finds the key window's workspace with it.
     @ObservationIgnored var hostsWindow: (@MainActor (ObjectIdentifier) -> Bool)?
+    /// Closes the project switcher if it is shown in this workspace's window, set by the window's view; `nil` without
+    /// one. The window's other cards call it as they open, so cards close each other.
+    @ObservationIgnored var dismissProjectSwitcher: (@MainActor () -> Void)?
 
     init(
         project: Project,

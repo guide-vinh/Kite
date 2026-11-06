@@ -3,10 +3,19 @@ import SwiftUI
 
 /// A text field that becomes the window's first responder as soon as it joins a window (the Quick Open card's field
 /// takes the keyboard from the editor or the terminal when the card appears). It remembers the responder it took the
-/// keyboard from, so a card that closes can give it back (`restorePreviousFocus()`).
+/// keyboard from, so a card that closes can give it back (`restorePreviousFocus()`). A field editor is never
+/// remembered: the window has one, shared, so once this field edits with it, giving it "back" would change nothing
+/// and the keyboard would fall to the window when the card goes. Behind a field editor the field it edits is
+/// remembered, or, when that field is another card's (one card replacing another), what that card remembered.
 final class FocusOnAppearTextField: NSTextField {
+    /// What the ⌫ key types (`NSDeleteCharacter`).
+    private static let deleteCharacter = String(utf16CodeUnits: [unichar(NSDeleteCharacter)], count: 1)
+
     /// ⌘↩ while the field has the keyboard; `true` when it was handled.
     var onCommandReturn: (@MainActor () -> Bool)?
+    /// The card uses ⌘⌫ itself: the key goes to the field editor before any main-menu item (File > Move to Trash) can
+    /// match it, so it can never act on what had the keyboard before the card.
+    var claimsCommandDelete = false
     private weak var previousResponder: NSResponder?
 
     /// ⌘↩ is not a command of the field editor, so it arrives here, on its way to the menu.
@@ -16,7 +25,14 @@ final class FocusOnAppearTextField: NSTextField {
         if isReturn, modifiers == .command, onCommandReturn?() == true {
             return true
         }
-        return super.performKeyEquivalent(with: event)
+        guard claimsCommandDelete, modifiers == .command,
+              event.charactersIgnoringModifiers == Self.deleteCharacter,
+              let editor = currentEditor() as? NSTextView, window?.firstResponder === editor
+        else {
+            return super.performKeyEquivalent(with: event)
+        }
+        editor.doCommand(by: #selector(NSResponder.deleteToBeginningOfLine(_:)))
+        return true
     }
 
     override func viewDidMoveToWindow() {
@@ -26,9 +42,23 @@ final class FocusOnAppearTextField: NSTextField {
         }
         let current = window.firstResponder
         if current !== self, current !== currentEditor() {
-            previousResponder = current
+            previousResponder = Self.responder(behind: current)
         }
         window.makeFirstResponder(self)
+    }
+
+    /// `responder` itself, unless it is a field editor: then the field it edits, or what that field remembered when
+    /// it is a card's own field.
+    private static func responder(behind responder: NSResponder?) -> NSResponder? {
+        guard let editor = responder as? NSTextView, editor.isFieldEditor else {
+            return responder
+        }
+        // The field being edited is the field editor's delegate (an NSTextField, typed only as the delegate protocol).
+        let edited = editor.delegate as AnyObject?
+        if let card = edited as? FocusOnAppearTextField {
+            return card.previousResponder
+        }
+        return edited as? NSResponder
     }
 
     /// Makes the responder the field took the keyboard from first responder again, if the field (or its field editor)

@@ -17,6 +17,8 @@ struct QuickOpenField: NSViewRepresentable {
     /// Point size of the text before the UI text size scales it.
     var fontSize: CGFloat = Layout.quickOpenFieldFontSize
     var installFocusRestorer: ((@escaping @MainActor () -> Void) -> Void)?
+    /// ⌘⌫ belongs to the card (`FocusOnAppearTextField.claimsCommandDelete`).
+    var claimsCommandDelete = false
 
     func makeCoordinator() -> Coordinator {
         Coordinator(viewModel: viewModel)
@@ -36,6 +38,7 @@ struct QuickOpenField: NSViewRepresentable {
         field.onCommandReturn = { [weak coordinator] in
             coordinator?.viewModel.confirmAlternate() ?? false
         }
+        field.claimsCommandDelete = claimsCommandDelete
         installFocusRestorer? { [weak field] in
             field?.restorePreviousFocus()
         }
@@ -86,6 +89,8 @@ struct QuickOpenField: NSViewRepresentable {
                 return viewModel.switchTab(by: 1)
             case #selector(NSResponder.insertBacktab(_:)):
                 return viewModel.switchTab(by: -1)
+            case #selector(NSResponder.deleteToBeginningOfLine(_:)):
+                return viewModel.deleteToBeginningOfLine()
             default:
                 return false
             }

@@ -55,6 +55,9 @@ final class AppEnvironment {
     let projectWindowSwitcher: AppKitProjectWindowSwitcher
     /// The project rail of every project window: one instance, so one terminal poll serves all windows.
     let projectRail: ProjectRailViewModel
+    /// The project quick switcher (⌃⌘P): one instance, its card shown in the window that asked. Builds nothing until
+    /// it is presented.
+    let projectSwitcher: ProjectSwitcherViewModel
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -110,10 +113,14 @@ final class AppEnvironment {
         doubleShiftMonitor = Self.doubleShiftMonitor(workspaces: registry)
         let switcher = AppKitProjectWindowSwitcher()
         projectWindowSwitcher = switcher
-        projectRail = ProjectRailViewModel(
+        let rail = ProjectRailViewModel(
             source: registry, switcher: switcher, revealer: WorkspaceFileRevealer(),
             pasteboard: GeneralPasteboardWriter(), opener: picker, settings: store,
             announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
+        )
+        projectRail = rail
+        projectSwitcher = ProjectSwitcherViewModel(
+            source: ProjectSwitcherRailSource(rail: rail, opener: picker), rail: rail
         )
     }
 

@@ -181,6 +181,24 @@
         }
       }
     },
+    "git.branch.footer.close" : {
+      "comment" : "Branch popup footer key cap hint: Return on the current branch closes the popup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
     "git.branch.footer.create" : {
       "comment" : "Popup footer: ⌘↩.",
       "extractionState" : "manual",
