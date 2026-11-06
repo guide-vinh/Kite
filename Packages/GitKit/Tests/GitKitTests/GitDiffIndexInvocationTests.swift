@@ -9,7 +9,7 @@ struct GitDiffIndexInvocationTests {
     private static let diffOptions = ["--no-color", "--no-ext-diff", "--no-textconv"]
 
     @Test func stagedRenameDiffCall() async throws {
-        let runner = FakeProcessRunner(outcomes: [FakeGit.probeSuccess, Expected.exit(0)])
+        let runner = FakeProcessRunner(outcomes: [FakeGit.probeSuccess, Expected.exit(0), Expected.exit(0)])
         let request = GitDiffRequest(
             path: GitRepositoryPath("new"),
             originalPath: GitRepositoryPath("old"),
@@ -20,12 +20,45 @@ struct GitDiffIndexInvocationTests {
 
         #expect(await runner.calls == [
             Expected.probe,
+            Self.unmergedQuery("new"),
             Expected.call(
                 ["diff"] + Self.diffOptions + ["--find-renames", "--submodule=short", "--cached", "--", "new", "old"],
                 timeout: GitKitTiming.diffTimeout, literal: true
             ),
         ])
-        #expect(await runner.outputLimits == [nil, GitKitLimits.diffMaxOutputBytes])
+        #expect(await runner.outputLimits == [nil, nil, GitKitLimits.diffMaxOutputBytes])
+    }
+
+    private static func unmergedQuery(_ path: String) -> FakeProcessRunner.Call {
+        Expected.call(
+            ["ls-files", "--unmerged", "-z", "--", path], timeout: GitKitTiming.unmergedQueryTimeout, literal: true
+        )
+    }
+
+    @Test func unmergedPathSkipsTheDiffAndUntrackedSkipsTheQuery() async throws {
+        let stages = "100644 \(Expected.oid) 1\ta b\u{0}100644 \(Expected.oid) 2\ta b\u{0}"
+        let runner = FakeProcessRunner(outcomes: [
+            FakeGit.probeSuccess, Expected.exit(0, stages),
+            FakeGit.probeSuccess, Expected.exit(0, stages),
+            FakeGit.probeSuccess, Expected.exit(128),
+            FakeGit.probeSuccess, Expected.exit(0),
+        ])
+        let service = FakeGit.diffService(runner)
+        let path = GitRepositoryPath("a b")
+
+        #expect(try await service.diff(GitDiffRequest(path: path, source: .staged), in: FakeGit.root) == .unmerged)
+        #expect(try await service.diff(GitDiffRequest(path: path, source: .unstaged), in: FakeGit.root) == .unmerged)
+        await #expect(throws: GitError.commandFailed(exitCode: 128)) {
+            try await service.diff(GitDiffRequest(path: path, source: .staged), in: FakeGit.root)
+        }
+        #expect(try await service.diff(GitDiffRequest(path: path, source: .untracked), in: FakeGit.root)
+            == .noChanges)
+
+        let calls = await runner.calls
+        #expect(calls.count == 8)
+        #expect([calls[1], calls[3], calls[5]] == Array(repeating: Self.unmergedQuery("a b"), count: 3))
+        #expect(calls[7].arguments.contains("--no-index"))
+        #expect(!calls.contains { $0.arguments.contains("--cached") })
     }
 
     @Test func unstagedAndUntrackedDiffArguments() throws {

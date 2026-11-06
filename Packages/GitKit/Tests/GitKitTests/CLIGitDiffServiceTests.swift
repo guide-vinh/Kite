@@ -177,7 +177,37 @@ struct CLIGitDiffServiceTests {
         try await sandbox.commitAll("main", in: repository)
         try await sandbox.git(["merge", "-q", "side"], in: repository, expectExit: 1)
 
+        // `git diff --cached` of a conflicted path prints a notice, not a patch; the `ls-files --unmerged` pre-check
+        // answers before it runs.
+        let raw = try await sandbox.gitOutput(["diff", "--cached", "--no-color", "--", "a.txt"], in: repository)
+        #expect(!raw.hasPrefix("diff "))
         #expect(try await diff(sandbox, "a.txt", .unstaged, in: repository) == .unmerged)
+        #expect(try await diff(sandbox, "a.txt", .staged, in: repository) == .unmerged)
+        #expect(try await diff(sandbox, "README.md", .staged, in: repository) == .noChanges)
+    }
+
+    /// A file replaced by a symlink: git prints a delete and an add section; the result is one type change.
+    @Test func fileReplacedBySymlinkIsTypeChange() async throws {
+        let sandbox = try GitTestSandbox()
+        defer { sandbox.remove() }
+        let repository = try await sandbox.makeRepository("diff")
+        let link = try sandbox.write("l", "target\n", in: repository)
+        try await sandbox.commitAll("base", in: repository)
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(atPath: link.path, withDestinationPath: "README.md")
+
+        let unstaged = try await fileDiff(diff(sandbox, "l", .unstaged, in: repository))
+        try await sandbox.git(["add", "l"], in: repository)
+        let staged = try await fileDiff(diff(sandbox, "l", .staged, in: repository))
+
+        var target = Fixture.addition("README.md", 1)
+        target.isMissingFinalNewline = true
+        for diff in [unstaged, staged] {
+            #expect(diff.change == .typeChanged)
+            #expect(diff.oldMode == "100644")
+            #expect(diff.newMode == "120000")
+            #expect(diff.hunks.flatMap(\.lines) == [Fixture.deletion("target", 1), target])
+        }
     }
 
     @Test func noChanges() async throws {

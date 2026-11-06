@@ -134,12 +134,32 @@ struct GitBranchInvocationTests {
         #expect(await runner.calls.count == 2)
     }
 
-    @Test func leadingDashRunsNothing() async throws {
+    /// Empty, a leading `-` and `@` (HEAD shorthand) are rejected by create, switch and stash-and-switch before any
+    /// process runs.
+    @Test(arguments: ["-f", "@", ""])
+    func unusableNameRunsNothing(_ name: String) async throws {
         let runner = FakeProcessRunner(outcomes: [])
+        let service = FakeGit.branchService(runner)
 
-        await #expect(throws: GitError.invalidBranchName(name: "-f")) {
-            try await FakeGit.branchService(runner).createBranch(named: "-f", switchToIt: true, in: FakeGit.root)
+        await #expect(throws: GitError.invalidBranchName(name: name)) {
+            try await service.createBranch(named: name, switchToIt: true, in: FakeGit.root)
+        }
+        await #expect(throws: GitError.invalidBranchName(name: name)) {
+            try await service.createBranch(named: name, switchToIt: false, in: FakeGit.root)
+        }
+        await #expect(throws: GitError.invalidBranchName(name: name)) {
+            try await service.switchBranch(to: name, in: FakeGit.root)
+        }
+        await #expect(throws: GitError.invalidBranchName(name: name)) {
+            _ = try await service.stashAndSwitch(to: name, in: FakeGit.root)
         }
         #expect(await runner.calls.isEmpty)
+    }
+
+    @Test func nonASCIIArgumentAddsPrecomposeOption() {
+        #expect(GitCommandRunner.arguments("switch", ["t\u{00ED}nh"], literalPathspecs: false)
+            == ["-c", "core.fsmonitor=false", "-c", "core.precomposeunicode=true", "switch", "t\u{00ED}nh"])
+        #expect(GitCommandRunner.arguments("diff", ["--", "a b"], literalPathspecs: true)
+            == ["-c", "core.fsmonitor=false", "--literal-pathspecs", "diff", "--", "a b"])
     }
 }

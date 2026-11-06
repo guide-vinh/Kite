@@ -15,7 +15,7 @@ struct CLIGitBranchServiceCreateTests {
             .split(separator: "\n").map(String.init)
     }
 
-    static let invalidNames = ["a..b", "-x", "@{-1}", "foo.lock", "", "has space", "end/"]
+    static let invalidNames = ["a..b", "-x", "@{-1}", "@", "foo.lock", "", "has space", "end/"]
 
     @Test(arguments: invalidNames)
     func invalidNamesAreRejected(_ name: String) async throws {

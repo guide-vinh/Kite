@@ -59,7 +59,7 @@ struct DiffHeader {
     }
 
     /// The parsed file diff. A section with both `old mode` and `new mode` whose object types differ is a type change
-    /// (git normally splits a type change into a delete and an add section, which fails as two sections).
+    /// (git normally splits a type change into a delete and an add section; `GitDiffParser` merges those).
     func fileDiff(hunks: [GitDiffHunk]) -> GitFileDiff {
         var change = change
         if change == .modified, let oldMode, let newMode,

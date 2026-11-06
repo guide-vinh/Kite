@@ -17,6 +17,8 @@ public struct CLIGitBranchService: GitBranchManaging {
     static let checkRefFormatSubcommand = "check-ref-format"
     static let branchNameOption = "--branch"
     static let optionPrefix = "-"
+    /// `git check-ref-format --branch @` accepts `@`, but `git switch @` means HEAD.
+    static let headShorthand = "@"
     static let lineTerminator = UInt8(ascii: "\n")
 
     /// The stash entry's message: English git metadata (shown by `git stash list`), not localized UI text.
@@ -75,7 +77,7 @@ public struct CLIGitBranchService: GitBranchManaging {
     }
 
     public func createBranch(named name: String, switchToIt: Bool, in repository: URL) async throws(GitError) {
-        guard !name.isEmpty, !name.hasPrefix(Self.optionPrefix) else { throw .invalidBranchName(name: name) }
+        try Self.rejectUnusableName(name)
         let location = try await RepositoryProbe(commands: commands).locate(repository)
         let root = location.root
         try await validateNewBranchName(name, in: root)
@@ -97,12 +99,19 @@ public struct CLIGitBranchService: GitBranchManaging {
 
     /// Probe → no merge/rebase in progress → the branch exists. Returns the repository root.
     private func preparedSwitch(to name: String, in repository: URL) async throws(GitError) -> URL {
+        try Self.rejectUnusableName(name)
         let location = try await RepositoryProbe(commands: commands).locate(repository)
         guard location.operation == .none else { throw .inProgressOperation(location.operation) }
-        // `git switch` would read a leading `-` as an option; git itself never creates such a branch name.
-        guard !name.isEmpty, !name.hasPrefix(Self.optionPrefix) else { throw .invalidBranchName(name: name) }
         guard try await refs.branchExists(name, in: location.root) else { throw .branchNotFound(name: name) }
         return location.root
+    }
+
+    /// Names rejected before any process runs: empty, a leading `-` (`git switch` / `git branch` would read it as an
+    /// option; git never creates such a branch) and `@` (HEAD shorthand).
+    static func rejectUnusableName(_ name: String) throws(GitError) {
+        guard !name.isEmpty, !name.hasPrefix(optionPrefix), name != headShorthand else {
+            throw .invalidBranchName(name: name)
+        }
     }
 
     /// `git switch --no-guess <name>`; on failure, `.wouldOverwrite` when conflicting local changes are found,

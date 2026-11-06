@@ -12,6 +12,11 @@ struct GitCommandRunner: Sendable {
     /// Global option for commands that take pathspecs: every pathspec is a literal path, so `*`, `?`, `[` and a
     /// leading `:` in a file name never match other files.
     static let literalPathspecsOption = "--literal-pathspecs"
+    /// Added when an argument is non-ASCII. Foundation hands argv to git decomposed (NFD) on macOS; with this, git
+    /// converts the arguments back to precomposed (NFC) form, as a macOS terminal would pass them, so a typed file or
+    /// branch name reaches the NFC path / ref even in a repository whose own config sets it to `false` (`git init`
+    /// on macOS writes `true`). Consequence: a path or ref stored decomposed (NFD) cannot be named on the command line.
+    static let precomposeOptions = ["-c", "core.precomposeunicode=true"]
 
     private let runner: any ProcessRunner
     private let locator: any ExecutableLocating
@@ -64,8 +69,11 @@ struct GitCommandRunner: Sendable {
         return result
     }
 
-    /// `<globalOptions> [--literal-pathspecs] <subcommand> <arguments...>`.
+    /// `<globalOptions> [<precomposeOptions>] [--literal-pathspecs] <subcommand> <arguments...>`; the precompose
+    /// options only when an argument has a non-ASCII scalar.
     static func arguments(_ subcommand: String, _ arguments: [String], literalPathspecs: Bool) -> [String] {
-        globalOptions + (literalPathspecs ? [literalPathspecsOption] : []) + [subcommand] + arguments
+        let precompose = arguments.contains { !$0.unicodeScalars.allSatisfy(\.isASCII) } ? precomposeOptions : []
+        return globalOptions + precompose + (literalPathspecs ? [literalPathspecsOption] : []) + [subcommand]
+            + arguments
     }
 }

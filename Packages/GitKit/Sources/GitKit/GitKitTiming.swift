@@ -22,6 +22,8 @@ public enum GitKitTiming {
     /// `git diff` of one file (also `diff --name-only` between branches and `ls-tree -r`): bounded by file / tree
     /// size; the output limit stops a runaway diff earlier.
     public static let diffTimeout: Duration = .seconds(30)
+    /// `git ls-files --unmerged -- <path>`: reads the index entries of one path, metadata only.
+    public static let unmergedQueryTimeout: Duration = .seconds(10)
     /// `git add` / `restore` / `reset` / `rm --cached`: may hash many large files (stage all in a big worktree).
     public static let indexUpdateTimeout: Duration = .seconds(60)
     /// `git clean -f` of one batch: deletes up to `GitKitLimits.cleanMaxPathsPerBatch` files.
