@@ -5,7 +5,8 @@ import SwiftUI
 import Testing
 
 /// ⌫ in the file tree as a real key event in the real project window (fakes only; `RealKeyEvent` never posts anything):
-/// the JetBrains preset's second Move to Trash key asks first, and Kite classic has no such key.
+/// the JetBrains preset's second Move to Trash key asks first, and Kite classic has no such key. The dialog is answered
+/// with its own buttons, as a user does (`AlertSheetProbe`), and the window closes only after the alert is gone.
 @MainActor
 struct FileTreeTrashKeyTests {
     private static let readme = SnapshotProject.root.appending(path: "README.md", directoryHint: .notDirectory)
@@ -30,24 +31,28 @@ struct FileTreeTrashKeyTests {
 
     @Test func backspaceUnderJetBrainsAsksAndMovesNothingUntilConfirmed() async throws {
         let (project, workspace, window) = try await focusedTree(.jetBrains)
+        let probe = AlertSheetProbe(window: window)
         try window.sendEvent(RealKeyEvent.keyDown(for: Self.backspace))
         #expect(await Poll.until { workspace.actions.pendingTrash != nil }, "the key reaches the tree")
         let request = try #require(workspace.actions.pendingTrash)
         #expect(request.item == Self.readme)
         #expect(await project.fixture.fileOperator.calls.isEmpty, "nothing moves before the answer")
 
-        await workspace.actions.confirmTrash(request)
-        #expect(await project.fixture.fileOperator.calls.count == 1)
+        try await probe.press(String(localized: "trash.confirm.button", table: "Workspace"))
+        #expect(await Poll.until { await project.fixture.fileOperator.calls.count == 1 })
+        #expect(probe.endsFromRender == 0, "the alert closed from its own button, not from a SwiftUI render pass")
         await project.close()
         window.close()
     }
 
     @Test func backspaceUnderJetBrainsThenCancelMovesNothing() async throws {
         let (project, workspace, window) = try await focusedTree(.jetBrains)
+        let probe = AlertSheetProbe(window: window)
         try window.sendEvent(RealKeyEvent.keyDown(for: Self.backspace))
         #expect(await Poll.until { workspace.actions.pendingTrash != nil }, "the key reaches the tree")
-        workspace.actions.cancelTrash()
-        #expect(workspace.actions.pendingTrash == nil)
+        try await probe.press(String(localized: "trash.confirm.cancel", table: "Workspace"))
+        #expect(await Poll.until { workspace.actions.pendingTrash == nil })
+        #expect(probe.endsFromRender == 0, "the alert closed from its own button, not from a SwiftUI render pass")
         #expect(await project.fixture.fileOperator.calls.isEmpty)
         await project.close()
         window.close()
