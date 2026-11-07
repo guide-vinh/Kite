@@ -38,6 +38,9 @@ struct BranchSnapshotWindow {
     }
 
     static let windowSize = NSSize(width: 1440, height: 900)
+    /// The commit spinner and the progress bar stand still at this phase, so a render shows the same frame each time
+    /// (the app runs them on the wall clock).
+    static let motionClock = MotionClock.pinned(phase: 0.25)
 
     /// The design's sample: `feature/project-rail`, ↑2 ↓1, two changed files.
     nonisolated static var featureStatus: GitRepositoryStatus {
@@ -121,6 +124,7 @@ struct BranchSnapshotWindow {
             .environment(\.popupCardFrameProbe, options.cardProbe)
             .environment(\.commitOutputFadeProbe, options.fadeProbe)
             .environment(\.commitControlProbe, options.controlProbe)
+            .environment(\.motionClock, Self.motionClock)
             .environment(\.controlActiveState, options.isInactive ? .inactive : .key)
             .environment(\.locale, Locale(identifier: options.localeIdentifier))
             .appTheme(settings)

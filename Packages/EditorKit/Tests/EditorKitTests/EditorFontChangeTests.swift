@@ -40,6 +40,23 @@ struct EditorFontChangeTests {
         #expect(harness.controller.scrollView.contentView.bounds.origin.y != originBefore, "the offset was rescaled")
     }
 
+    /// At the top of the text the viewport's edge sits above the first line, in the text container's inset: a font
+    /// size change keeps it there. Before the fix the anchor clamped that negative offset to 0 and scrolled the inset
+    /// out of view, so the text moved up by the inset (brief 30 fix round 4, cause F).
+    @Test(arguments: [(13.0, 8.0), (13.0, 36.0), (8.0, 36.0)])
+    func fontChangeAtTheTopKeepsTheInset(from oldSize: Double, to newSize: Double) {
+        let harness = EditorHarness(text: Self.text, configuration: Self.configuration(fontSize: oldSize))
+        defer { harness.close() }
+        harness.highlight()
+        let originBefore = harness.controller.scrollView.contentView.bounds.origin.y
+
+        harness.controller.update(buffer: harness.buffer, configuration: Self.configuration(fontSize: newSize))
+        harness.highlight()
+
+        #expect(harness.controller.scrollView.contentView.bounds.origin.y == originBefore)
+        #expect(harness.controller.topVisibleLine() == 0)
+    }
+
     @Test func gutterWidthAndLineHeightGrowWithTheFont() throws {
         let harness = EditorHarness(text: Self.text, configuration: Self.configuration(fontSize: 12))
         defer { harness.close() }

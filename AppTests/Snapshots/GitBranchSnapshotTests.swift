@@ -152,6 +152,8 @@ struct GitBranchSnapshotTests {
             await window.open()
         case .loading:
             window.service.hold(branches: true)
+            // The popup reads the button's frame once, at `present()`: wait until the button is in the window.
+            #expect(await Poll.until { popup.buttonFrameProvider?().map { !$0.isEmpty } ?? false })
             popup.present()
             _ = await Poll.until { popup.loading == .loading(showsSkeleton: true) }
         case .progress:
