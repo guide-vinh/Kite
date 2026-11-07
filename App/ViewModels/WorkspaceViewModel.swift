@@ -69,6 +69,8 @@ final class WorkspaceViewModel {
     /// Closes the project switcher if it is shown in this workspace's window, set by the window's view; `nil` without
     /// one. The window's other cards call it as they open, so cards close each other.
     @ObservationIgnored var dismissProjectSwitcher: (@MainActor () -> Void)?
+    /// Whether the project switcher is shown in this window, set with `dismissProjectSwitcher` (`hasOpenCard`).
+    @ObservationIgnored var isProjectSwitcherPresented: (@MainActor () -> Bool)?
 
     init(
         project: Project,

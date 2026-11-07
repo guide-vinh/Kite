@@ -797,3 +797,40 @@ Format: date — decision — reason. Newest last.
 - **⌘W after the find bar:** leaving the find bar for the Changes list or commit field kept `isEditorFocused` true, so ⌘W closed the diff tab. Fixed in `d00738a`, hosted tests only.
 - **Open:** nothing checked live; the live check of 2026-11-07 could not run because the Mac was locked, so all stories are on the user's live list. Waiting for the user: toast and success line repeat each other; split find searches one column; ⌘W from the Changes list closes the project window (existing `CloseCommandRouter` rule). See the review's "Open for the Supervisor".
 - **Supervisor clean gate on main `0c033ec`:** exit 0. App 2074, TerminalKit 732, TerminalCore 572, GitKit 305, EditorKit 215, FileSystemKit 160, CoreKit 93, ProcessKit 74. 0 restarts.
+
+## 2026-11-07 — Step 32 merged: find bar teardown deadlock
+- **Decision:** `EditorController.detach()` closes an open find bar before `removeLayoutManager`; hosted test windows open
+  with `animationBehavior = .none`.
+- **Reason:** the user had to force quit Kite. In a test host the main thread waited forever in `detach()` →
+  `NSTextFinderAsyncSearch stopSearchingAndWait`. Cause found: windows opened while the display is off leave a dispatch
+  worker blocked in `NSAnimation`; with the pool starved, the finder's search never starts. Repro test with a 4 s watchdog
+  fails 3 of 3 without the fix, passes 3 of 3 with it. Report `docs/slp/reports/32-find-deadlock.md`.
+- **Not proven:** that the user's real-app hang had this cause; no `.hang` report from the real app exists.
+- **Open:** diff text arriving while the diff's find bar is open still waits about 3 s under a starved pool; fixing it would
+  close the bar on every git refresh. Closing an editor tab now also closes its find bar.
+- **Supervisor clean gate on main `7e9e207`:** exit 0. App 2074, TerminalKit 732, TerminalCore 572, GitKit 305, EditorKit 216,
+  FileSystemKit 160, CoreKit 93, ProcessKit 74. 0 restarts.
+
+## 2026-11-07 — Step 33 merged: tool-window keys and new terminal tabs close an open card
+- **Decision:** a tool-window key (`toggleToolWindow`), ⌘T, Open Terminal Here and the terminal "+" close an open popup
+  card before they take the keyboard (`WorkspaceViewModel+CardYield.swift`). A running git card still keeps itself open.
+- **Reason:** found by step 30 in a hosted test: the Terminal toggle took the keyboard while the card stayed open.
+- **Test fix:** `CommitOutputFadeTests.aLongOutputFadesUntilItsEnd` failed 3 of 6 full runs. The fade reports a height
+  before the commit area settles; the test now waits (bounded) for the same scroller lookup, then requires it as before.
+  Assertions unchanged. Peer: 10/10 suite runs, 3/3 `make test` green. Report `docs/slp/reports/33-terminal-toggle-popup.md`.
+- **Open:** one full run crashed in SwiftUI closing the trash alert in `FileTreeTrashKeyTests` (log
+  `build/evidence/33/test-app-crash33.log`); not caused by this step, to be its own step.
+- **Supervisor clean gate on main `4b1672b`:** exit 0. App 2082, TerminalKit 732, TerminalCore 572, GitKit 305, EditorKit 216,
+  FileSystemKit 160, CoreKit 93, ProcessKit 74. 0 restarts.
+
+## 2026-11-07 — Step 34 merged: trash alert crash was a test teardown path
+- **Decision:** `FileTreeTrashKeyTests` answers the trash dialog by pressing the alert's own buttons through
+  `AppTests/Support/AlertSheetProbe.swift`, which also counts sheet ends done from inside a SwiftUI render pass. Test-only.
+- **Reason:** answering through the view model while the alert is up makes SwiftUI order the sheet out during layout;
+  the close animation then crashes the test host (SIGSEGV in the update cycle). Users always press the buttons, which
+  closes the sheet from the button action. Repro: 10 of 10 runs failed before, 10 of 10 passed after.
+  Report `docs/slp/reports/34-trash-alert-crash.md`.
+- **Open:** other dialogs (terminate terminal, unsaved changes) not checked for the same test path; the test host keeps
+  about 513 windows alive.
+- **Supervisor clean gate on main `9550bce`:** exit 0. App 2082, TerminalKit 732, TerminalCore 572, GitKit 305, EditorKit 216,
+  FileSystemKit 160, CoreKit 93, ProcessKit 74. 0 restarts.

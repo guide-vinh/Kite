@@ -8,6 +8,9 @@ import SwiftUI
 struct TerminalHostView: NSViewRepresentable {
     let hostedView: NSView?
     let isSelected: Bool
+    /// Asked before the tab takes the keyboard on its own (shown, or its session view replaced): not while a card is
+    /// open.
+    let mayTakeFocus: @MainActor () -> Bool
     let onFocusChange: (Bool) -> Void
 
     func makeNSView(context _: Context) -> TerminalHostContainerView {
@@ -16,6 +19,7 @@ struct TerminalHostView: NSViewRepresentable {
 
     func updateNSView(_ container: TerminalHostContainerView, context _: Context) {
         container.onFocusChange = onFocusChange
+        container.mayTakeFocus = mayTakeFocus
         container.update(hostedView: hostedView, isSelected: isSelected)
     }
 }
