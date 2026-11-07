@@ -797,3 +797,16 @@ Format: date — decision — reason. Newest last.
 - **⌘W after the find bar:** leaving the find bar for the Changes list or commit field kept `isEditorFocused` true, so ⌘W closed the diff tab. Fixed in `d00738a`, hosted tests only.
 - **Open:** nothing checked live; the live check of 2026-11-07 could not run because the Mac was locked, so all stories are on the user's live list. Waiting for the user: toast and success line repeat each other; split find searches one column; ⌘W from the Changes list closes the project window (existing `CloseCommandRouter` rule). See the review's "Open for the Supervisor".
 - **Supervisor clean gate on main `0c033ec`:** exit 0. App 2074, TerminalKit 732, TerminalCore 572, GitKit 305, EditorKit 215, FileSystemKit 160, CoreKit 93, ProcessKit 74. 0 restarts.
+
+## 2026-11-07 — Step 32 merged: find bar teardown deadlock
+- **Decision:** `EditorController.detach()` closes an open find bar before `removeLayoutManager`; hosted test windows open
+  with `animationBehavior = .none`.
+- **Reason:** the user had to force quit Kite. In a test host the main thread waited forever in `detach()` →
+  `NSTextFinderAsyncSearch stopSearchingAndWait`. Cause found: windows opened while the display is off leave a dispatch
+  worker blocked in `NSAnimation`; with the pool starved, the finder's search never starts. Repro test with a 4 s watchdog
+  fails 3 of 3 without the fix, passes 3 of 3 with it. Report `docs/slp/reports/32-find-deadlock.md`.
+- **Not proven:** that the user's real-app hang had this cause; no `.hang` report from the real app exists.
+- **Open:** diff text arriving while the diff's find bar is open still waits about 3 s under a starved pool; fixing it would
+  close the bar on every git refresh. Closing an editor tab now also closes its find bar.
+- **Supervisor clean gate on main `7e9e207`:** exit 0. App 2074, TerminalKit 732, TerminalCore 572, GitKit 305, EditorKit 216,
+  FileSystemKit 160, CoreKit 93, ProcessKit 74. 0 restarts.
