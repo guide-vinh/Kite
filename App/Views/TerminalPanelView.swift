@@ -68,11 +68,11 @@ struct TerminalPanelView: View {
             ZStack {
                 ForEach(viewModel.tabs) { tab in
                     let isSelected = tab.id == viewModel.selectedTabID
-                    TerminalTabContentView(tab: tab, isSelected: isSelected) {
-                        viewModel.restart(id: tab.id)
-                    } onFocusChange: { isFocused in
-                        viewModel.updateFocus(tabID: tab.id, isFocused: isFocused)
-                    }
+                    TerminalTabContentView(
+                        tab: tab, isSelected: isSelected, mayTakeFocus: viewModel.mayTakeFocusOnShow,
+                        onRestart: { viewModel.restart(id: tab.id) },
+                        onFocusChange: { isFocused in viewModel.updateFocus(tabID: tab.id, isFocused: isFocused) }
+                    )
                     .opacity(isSelected ? Layout.fullOpacity : Layout.hiddenOpacity)
                     .allowsHitTesting(isSelected)
                     .accessibilityHidden(!isSelected)

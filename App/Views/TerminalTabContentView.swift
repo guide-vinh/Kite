@@ -5,6 +5,8 @@ import SwiftUI
 struct TerminalTabContentView: View {
     let tab: TerminalTab
     let isSelected: Bool
+    /// Whether the tab may take the keyboard when it is shown on its own (`TerminalHostView`).
+    let mayTakeFocus: @MainActor () -> Bool
     let onRestart: () -> Void
     let onFocusChange: (Bool) -> Void
 
@@ -13,9 +15,12 @@ struct TerminalTabContentView: View {
             TerminalErrorView(message: message, onRetry: onRestart)
         } else {
             VStack(spacing: 0) {
-                TerminalHostView(hostedView: tab.hostedView, isSelected: isSelected, onFocusChange: onFocusChange)
-                    .padding(.vertical, Layout.terminalContentVerticalPadding)
-                    .padding(.horizontal, Layout.terminalContentHorizontalPadding)
+                TerminalHostView(
+                    hostedView: tab.hostedView, isSelected: isSelected, mayTakeFocus: mayTakeFocus,
+                    onFocusChange: onFocusChange
+                )
+                .padding(.vertical, Layout.terminalContentVerticalPadding)
+                .padding(.horizontal, Layout.terminalContentHorizontalPadding)
                 if let exitMessage = tab.exitMessage {
                     Divider()
                     TerminalExitBarView(message: exitMessage, onRestart: onRestart)

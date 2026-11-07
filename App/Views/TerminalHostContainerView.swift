@@ -8,6 +8,8 @@ import AppKit
 final class TerminalHostContainerView: NSView {
     /// Called on the main actor whenever the hosted view gains or loses keyboard focus.
     var onFocusChange: ((Bool) -> Void)?
+    /// Asked before the hosted view takes the keyboard on its own: `false` while a card of the window is open.
+    var mayTakeFocus: @MainActor () -> Bool = { true }
 
     private(set) var hostedView: NSView?
     private var firstResponderObservation: NSKeyValueObservation?
@@ -59,13 +61,14 @@ final class TerminalHostContainerView: NSView {
 
     /// Makes the hosted view first responder now, or as soon as this container is in a window. Not while the
     /// container is hidden by an ancestor (the Terminal tool window hidden): keys would go to an invisible terminal.
+    /// Not while a card is open either (`mayTakeFocus`): the card keeps the keyboard.
     private func requestFocus() {
         guard let window, let hostedView else {
             wantsFocus = true
             return
         }
         wantsFocus = false
-        guard !isHiddenOrHasHiddenAncestor else {
+        guard !isHiddenOrHasHiddenAncestor, mayTakeFocus() else {
             return
         }
         window.makeFirstResponder(hostedView)

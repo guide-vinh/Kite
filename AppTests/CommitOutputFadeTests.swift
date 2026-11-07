@@ -46,6 +46,33 @@ struct CommitOutputFadeTests {
         return hosted
     }
 
+    /// The card's scroller once the commit area's layout has settled. The fade can report a height in the first layout
+    /// pass, before the area and its key catcher (the area's background) take the card's final height, so a single
+    /// look may land on an in-between frame. This waits, bounded (`Poll.defaultTimeout`), until the scroller lies
+    /// inside the area, then requires it exactly as before.
+    private func settledScroller(in window: NSWindow) async throws -> NSScrollView {
+        _ = await Poll.until { // Its result is not checked here: `scroller(in:)` below requires the same view.
+            window.layoutIfNeeded()
+            return lookUpScroller(in: window) != nil
+        }
+        return try scroller(in: window)
+    }
+
+    /// The same lookup as `scroller(in:)`, without recording an issue while the layout settles.
+    private func lookUpScroller(in window: NSWindow) -> NSScrollView? {
+        guard let root = window.contentView, let field = Self.views(of: CommitTextView.self, in: root).first,
+              let catcher = Self.views(of: ShortcutKeyCatcher.CatcherView.self, in: root).first(where: {
+                  $0.convert($0.bounds, to: nil).contains(field.convert(field.bounds, to: nil))
+              })
+        else {
+            return nil
+        }
+        let frame = catcher.convert(catcher.bounds, to: nil)
+        return Self.views(of: NSScrollView.self, in: root).first {
+            frame.contains($0.convert($0.bounds, to: nil)) && !($0.documentView is NSTextView)
+        }
+    }
+
     /// The card's scroller: the one that holds neither the message nor the list.
     private func scroller(in window: NSWindow) throws -> NSScrollView {
         let root = try #require(window.contentView)
@@ -75,7 +102,7 @@ struct CommitOutputFadeTests {
         let probe = CommitOutputFadeProbe()
         let hosted = try await failed(output: Self.long, probe: probe)
         #expect(await Poll.until { probe.height > 0 }, "more sits below")
-        let scroller = try scroller(in: hosted.window)
+        let scroller = try await settledScroller(in: hosted.window)
         try scroll(scroller, toEnd: true)
         #expect(await Poll.until { probe.height == 0 }, "scrolled to the end")
         try scroll(scroller, toEnd: false)
