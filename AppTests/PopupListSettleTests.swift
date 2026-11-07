@@ -1,4 +1,5 @@
 import AppKit
+import CoreKit
 @testable import Kite
 import SwiftUI
 import Testing
@@ -17,6 +18,8 @@ struct PopupListSettleTests {
     private static let lastLine = 10
     /// A scale part-way through the card's appear animation.
     private static let heldScale: CGFloat = 0.99
+    /// More branches than the branch popup's list shows at once.
+    private static let branchCount = 3 * Int(Layout.branchPopupVisibleRows)
 
     @MainActor
     private struct Opened {
@@ -159,7 +162,7 @@ struct PopupListSettleTests {
         #expect(opened.clip.bounds.origin.y == origin)
     }
 
-    // MARK: Quick Open and the project switcher
+    // MARK: Quick Open, the project switcher and the branch popup
 
     /// A selection made while the card is held "appearing" (`gate`) does not move the list; it is scrolled to once the
     /// card has settled.
@@ -211,6 +214,31 @@ struct PopupListSettleTests {
         )
         try await expectScrollWaitsForTheCard(gate: gate, window: window) {
             switcher.moveSelection(by: switcher.sections.flatMap(\.rows).count - 1)
+        }
+        await hosted.close()
+    }
+
+    @Test func theBranchListScrollsOnlyOnceTheCardHasSettled() async throws {
+        var options = BranchSnapshotWindow.Options()
+        options.branches = (0 ..< Self.branchCount).map { index in
+            GitBranch(
+                name: "branch-\(index)", isCurrent: index == 0, upstream: nil, lastCommitDate: Date(),
+                subject: "subject", shortOID: "a1b2c3d"
+            )
+        }
+        let hosted = try #require(await BranchSnapshotWindow(options))
+        await hosted.open()
+        let popup = hosted.popup
+        #expect(await Poll.until { popup.content.rows.count == Self.branchCount })
+        let gate = PopupSettleGate()
+        let window = HostingWindowFactory.makeWindow(
+            with: PopupSettleHost(gate: gate, contentHeight: 0) {
+                BranchPopupListView(viewModel: popup, room: Self.minimumSize.height)
+            },
+            size: Self.minimumSize
+        )
+        try await expectScrollWaitsForTheCard(gate: gate, window: window) {
+            popup.moveSelection(by: Self.branchCount - 1)
         }
         await hosted.close()
     }
