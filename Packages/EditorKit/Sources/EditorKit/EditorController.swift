@@ -66,11 +66,18 @@ public final class EditorController: NSObject {
     }
 
     /// Disconnects the views from the buffer's text storage (the buffer may outlive this editor). While this editor
-    /// is the one showing the buffer, its selection and scroll position are stored in the buffer first.
+    /// is the one showing the buffer, its selection and scroll position are stored in the buffer first. An open find
+    /// bar is closed first: with it open, removing the layout manager waits on the main thread for the finder's
+    /// background search, which never ends while no worker thread is free (brief 32).
     func detach() {
         if buffer.observer === self {
             buffer.viewState = currentViewState
             buffer.observer = nil
+        }
+        if scrollView.isFindBarVisible {
+            let hide = NSMenuItem()
+            hide.tag = NSTextFinder.Action.hideFindInterface.rawValue
+            textView.performTextFinderAction(hide)
         }
         buffer.storage.removeLayoutManager(layoutManager)
     }
