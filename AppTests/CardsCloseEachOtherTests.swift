@@ -122,4 +122,37 @@ struct CardsCloseEachOtherTests: CardScenario {
         })
         await hosted.close()
     }
+
+    /// Brief 33: a tool window's key moves the keyboard, so it closes every card first (the focus itself:
+    /// `ToolWindowKeyOverCardTests`).
+    @Test(arguments: Opener.allCases)
+    func theTerminalKeyClosesEveryCard(opener: Opener) async throws {
+        let hosted = try await hosted()
+        open(opener, in: hosted)
+        #expect(isUp(opener, in: hosted))
+        hosted.workspace.toggleToolWindow(.terminal)
+        #expect(!isUp(opener, in: hosted))
+        await hosted.close()
+    }
+
+    @Test func theTerminalKeyClosesTheGitCardsAndNothingIsDiscardedOrAmended() async throws {
+        let hosted = try await hosted()
+        let commit = hosted.workspace.commit
+        await openPopup(in: hosted)
+        hosted.workspace.toggleToolWindow(.terminal)
+        #expect(!hosted.workspace.branchPopup.isPresented)
+        await askDiscard(in: hosted)
+        #expect(hosted.workspace.changes.discardCard != nil)
+        hosted.workspace.toggleToolWindow(.terminal)
+        #expect(hosted.workspace.changes.discardCard == nil)
+        await expectNothingDiscarded(in: hosted)
+        commit.draft = "Mine"
+        commit.toggleAmend()
+        await commit.waitUntilIdle()
+        #expect(commit.amendCard != nil)
+        hosted.workspace.toggleToolWindow(.terminal)
+        #expect(commit.amendCard == nil)
+        #expect(!commit.isAmending)
+        await hosted.close()
+    }
 }

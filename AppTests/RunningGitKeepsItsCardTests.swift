@@ -64,6 +64,21 @@ struct RunningGitKeepsItsCardTests: CardScenario {
         await hosted.close()
     }
 
+    /// Brief 33: a tool window's key moves the keyboard like an opener, so it waits too: nothing is shown or focused.
+    @Test func theToolWindowKeysLeaveARunningSwitchAlone() async throws {
+        let hosted = try await hosted()
+        let toolWindows = hosted.workspace.toolWindows
+        await holdSwitch(in: hosted)
+        let terminalVisible = toolWindows.isTerminalVisible
+        let focusRequests = toolWindows.focusRequests
+        hosted.workspace.toggleToolWindow(.terminal)
+        hosted.workspace.toggleToolWindow(.files)
+        #expect(toolWindows.isTerminalVisible == terminalVisible)
+        #expect(toolWindows.focusRequests == focusRequests, "no tool window asks for the keyboard")
+        try await expectGitNotStopped(in: hosted)
+        await hosted.close()
+    }
+
     /// Esc keeps its meaning: git is stopped and the popup closes.
     @Test func escStillStopsARunningSwitch() async throws {
         let hosted = try await hosted()
