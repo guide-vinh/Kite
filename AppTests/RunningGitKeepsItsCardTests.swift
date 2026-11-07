@@ -79,6 +79,21 @@ struct RunningGitKeepsItsCardTests: CardScenario {
         await hosted.close()
     }
 
+    /// ⌘T and Open Terminal Here wait too: no tab opens and nothing takes the keyboard.
+    @Test func aNewTerminalTabWaitsForARunningSwitch() async throws {
+        let hosted = try await hosted()
+        let terminal = hosted.workspace.terminal
+        #expect(await Poll.until { terminal.canCreateTab })
+        await holdSwitch(in: hosted)
+        let tabCount = terminal.tabs.count
+        let focusRequests = hosted.workspace.toolWindows.focusRequests
+        terminal.newTab()
+        #expect(terminal.tabs.count == tabCount)
+        #expect(hosted.workspace.toolWindows.focusRequests == focusRequests)
+        try await expectGitNotStopped(in: hosted)
+        await hosted.close()
+    }
+
     /// Esc keeps its meaning: git is stopped and the popup closes.
     @Test func escStillStopsARunningSwitch() async throws {
         let hosted = try await hosted()

@@ -37,6 +37,10 @@ final class TerminalTabsViewModel {
     @ObservationIgnored private var didOpenFirstTab = false
     /// Called after the user opened a tab (`newTab`), not for the first tab `activate()` opens.
     @ObservationIgnored var onUserOpenedTab: (@MainActor () -> Void)?
+    /// Asked before the user opens a tab (`newTab`): the workspace closes its cards; `false` (no tab) while git runs.
+    @ObservationIgnored var makeRoomForUserTab: @MainActor () -> Bool = { true }
+    /// Whether a tab shown on its own (not asked by the user) may take the keyboard: not while a card is open.
+    @ObservationIgnored var mayTakeFocusOnShow: @MainActor () -> Bool = { true }
     @ObservationIgnored private var isClosed = false
 
     init(
@@ -119,6 +123,9 @@ final class TerminalTabsViewModel {
     /// Open Terminal Here passes a folder). Then calls `onUserOpenedTab` (the workspace shows the Terminal tool
     /// window).
     func newTab(workingDirectory: URL? = nil) {
+        guard canCreateTab, makeRoomForUserTab() else {
+            return
+        }
         if openTab(workingDirectory: workingDirectory) {
             onUserOpenedTab?()
         }

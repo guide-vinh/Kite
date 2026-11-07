@@ -10,11 +10,10 @@ extension WorkspaceViewModel {
 
     /// View > Tool Windows and the tool windows' keys: show and focus, focus, or hide (`ToolWindowsViewModel.toggle`).
     /// Every key moves the keyboard, so like every card opener it first closes the open card (the keyboard never
-    /// goes to a tool window behind a card); while git runs it does nothing and the card stays (ADR 0037).
+    /// goes to a tool window behind a card); while git runs it does nothing and the card stays
+    /// (`makeRoomForToolWindowFocus`).
     func toggleToolWindow(_ toolWindow: ToolWindow) {
-        guard !branchPopup.isRunning else { return }
-        dismissProjectSwitcher?()
-        dismissPopupCards()
+        guard makeRoomForToolWindowFocus() else { return }
         toolWindows.toggle(toolWindow)
     }
 
@@ -33,5 +32,6 @@ extension WorkspaceViewModel {
         terminal.onUserOpenedTab = { [weak self] in
             self?.toolWindows.showAndFocus(.terminal) // ⌘T or Open Terminal Here with the panel hidden.
         }
+        connectCardYield()
     }
 }

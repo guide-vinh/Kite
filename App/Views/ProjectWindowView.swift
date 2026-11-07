@@ -127,6 +127,9 @@ struct ProjectWindowView: View {
             workspace.dismissProjectSwitcher = {
                 switcher?.dismiss(in: url)
             }
+            workspace.isProjectSwitcherPresented = {
+                switcher?.isPresented(in: url) ?? false
+            }
         }
     }
 
