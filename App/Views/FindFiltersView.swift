@@ -5,6 +5,8 @@ import SwiftUI
 struct FindFiltersView: View {
     @Bindable var viewModel: FindInFilesViewModel
     var fieldsInRow = false
+    /// The disclosure's text; off in a row too narrow for it and the fields. The accessibility label stays.
+    var showsLabel = true
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -35,13 +37,16 @@ struct FindFiltersView: View {
                 Image(systemName: viewModel.showsFilters ? SymbolName.filtersExpanded : SymbolName.filtersCollapsed)
                     .uiFont(Typography.disclosureChevron)
                     .frame(width: scale.length(Layout.treeDisclosureWidth))
-                Text("find.filters", tableName: "Search")
-                    .uiFont(Typography.callout)
+                if showsLabel {
+                    Text("find.filters", tableName: "Search")
+                        .uiFont(Typography.callout)
+                }
             }
             .foregroundStyle(palette.secondaryLabel)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text("find.filters", tableName: "Search"))
         .accessibilityValue(Text(
             viewModel.showsFilters ? "find.filters.expanded" : "find.filters.collapsed", tableName: "Search"
         ))

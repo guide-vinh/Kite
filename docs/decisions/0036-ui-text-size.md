@@ -22,6 +22,12 @@
 - **Rounding.**
   - Text sizes round to the nearest 0.5 pt, ties up, with a 10 pt floor. A base that is already under 10 pt is never
     enlarged by the floor.
+  - **Tier rule (step 30, 2026-11-08).** The `TypeRamp` tiers stay distinct: walking the ramp upward, a tier that lands
+    on or below the tier under it goes one `fontStep` above it, and a size between two tiers is never under the lower
+    one, so `textSize` never decreases as the base rises. It works for any factor; only Small collides, so Small's
+    ramp is now caption 10, secondary 10.5, hint 11, small 11.5, tab 12, body 12.5, compactTitle 13, paneTitle 13.5,
+    field 15.5, display 27. Large and Extra Large did not change. A key cap's text is one point below the resolved
+    hint at every size (`Typography.keyCapHintOffset`), floored by the normal rule.
   - Lengths round to whole points, ties up.
   - At factor 1.0 every value comes back unchanged, with no rounding, so Medium is today's look.
   - The rounding is plain binary floating point. For example, 50 × 1.15 is 57.4999… and gives 57. The brief's table
@@ -54,8 +60,9 @@
   - window traffic-light insets, the title-bar row, the split-divider hit width and the shell's panel gutters;
   - the popups' distances from the window edges (`popupTopFromWindowTop`, `findPopupWindowMargin`,
     `findPopupVerticalWindowMargin`): they keep the card inside the window, not its content;
-  - widths and heights the user resizes and that are stored in settings (sidebar width, bottom panel height), with
-    their minimums and maximums;
+  - widths and heights the user resizes and that are stored in settings (the stored sidebar width, bottom panel
+    height) and the maximum sidebar width (the bottom panel's limits too). The default sidebar width and its minimum
+    do follow the scale (see below);
   - the terminal grid, the editor text and gutter, Find in Files' preview code text and its gutter spacing and line
     padding (they are editor text), and the Settings terminal preview's text, padding and line spacing (it is the
     terminal font);
@@ -72,6 +79,23 @@
 - **Q3 (known limit):** standard AppKit controls (pickers, steppers, rounded-border text fields in Settings and the
   name sheet) stay at the system size at every text size in this step. Follow-up option: `.controlSize(.large)` at
   Large and Extra Large.
+
+## Step 30 additions (2026-11-08)
+- **Default sidebar width.** `Layout.sidebarDefaultWidth` (260) is the Medium value. The default at a text size is the
+  scaled value, clamped to the scaled minimum and `sidebarMaxWidth`: Small 234, Medium 260, Large 299, Extra Large 338.
+  `WorkspaceLayoutViewModel` writes the sidebar key only after a real drag, so the scaled default never reaches the
+  store. A stored value other than 260 is the user's width and wins at every size; a stored 260 (written by the old
+  behaviour on every close, without the user choosing it), or no value, follows the scale; the stored key is never
+  migrated or rewritten. A drag back to exactly 260 is the one case that returns to following the scale.
+- **Scaled minimum.** `Layout.sidebarMinimumWidth(at:)` follows the scale upward only: 220 at Small and Medium, 253 at
+  Large, 286 at Extra Large (it does not shrink at Small, where the text is only about 4% smaller). A stored width under
+  it shows clamped and is never rewritten.
+- **Settings tab chips.** `Layout.settingsTabChipWidth(at:)` is the larger of the scaled width and
+  `Layout.settingsTabMinWidth` (72, unscaled): only Small changes (68 to 72).
+- **Find in Files glob fields.** `Layout.findPopupGlobMinWidth` is the narrowest a glob field may be and still show
+  `*Tests.swift`; below it the disclosure drops its label (`FindPopupFilterRow`), and the accessibility label stays.
+- **Navigator chips.** `SidebarNavigatorView` keeps the regular row wherever it fits (`ViewThatFits`), so Medium does
+  not move; a row that would be cut tightens the count badge (`Layout.countBadgeCompactPadding`).
 
 ## Alternatives rejected
 - **`scaleEffect` on the window content.** It would also scale the terminal and the editor, and it blurs text.

@@ -16,7 +16,12 @@ struct FindPopupFieldWindow {
     let popup: FindInFilesPopupViewModel
     let window: NSWindow
 
-    static func make(scale: UIScale = .medium, query: String = "foo") async throws -> FindPopupFieldWindow {
+    static func make(
+        scale: UIScale = .medium,
+        query: String = "foo",
+        size: NSSize = windowSize,
+        locale: Locale = Locale(identifier: "en")
+    ) async throws -> FindPopupFieldWindow {
         let searcher = FakeContentSearcher()
         await searcher.setOutcome(.success(ContentSearchResult(
             matches: [ContentSearchMatch(
@@ -43,8 +48,9 @@ struct FindPopupFieldWindow {
             style: FindPreviewTextStyle(fontName: nil, fontSize: Layout.terminalDefaultFontSize, tabWidth: 4)
         )
         let window = HostingWindowFactory.makeWindow(
-            with: view.environment(\.palette, Palette(theme: .kiteSky)).environment(\.uiScale, scale),
-            size: windowSize, appearsKey: true
+            with: view.environment(\.palette, Palette(theme: .kiteSky)).environment(\.uiScale, scale)
+                .environment(\.locale, locale),
+            size: size, appearsKey: true
         )
         window.makeKeyAndOrderFront(nil)
         let hosted = FindPopupFieldWindow(searcher: searcher, find: find, popup: popup, window: window)

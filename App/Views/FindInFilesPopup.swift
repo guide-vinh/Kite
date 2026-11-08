@@ -34,7 +34,7 @@ struct FindInFilesPopup: View {
                 accessibilityLabel: title, size: size, footer: PopupFooterHint.findFooter, dismiss: popup.dismiss
             ) {
                 query
-                FindPopupHeader(viewModel: viewModel)
+                FindPopupHeader(viewModel: viewModel, cardWidth: size.width)
                 results
                 Divider()
                 FindPreviewPane(preview: preview, icons: icons, style: style)

@@ -14,13 +14,39 @@ struct UIScale: Equatable, Sendable {
     }
 
     /// A text point size: scaled, rounded to `TextScale.fontStep` (ties up), and not below `minimumTextSize` (nor
-    /// above `base` because of that floor).
+    /// above `base` because of that floor). The `TypeRamp` tiers stay distinct: walking the ramp upward, a tier that
+    /// lands on or below the tier under it goes one `fontStep` above it, and a size between two tiers is never under
+    /// the lower tier (so the result never decreases as `base` rises).
     func textSize(_ base: CGFloat) -> CGFloat {
         guard !isIdentity else {
             return base
         }
-        let floor = min(base, TextScale.minimumTextSize)
-        return max(floor, Self.rounded(base * factor, step: TextScale.fontStep))
+        let plain = plainTextSize(base)
+        var lowerTier: CGFloat?
+        for tier in TypeRamp.tiers where tier <= base {
+            let scaled = plainTextSize(tier)
+            lowerTier = lowerTier.map { scaled > $0 ? scaled : $0 + TextScale.fontStep } ?? scaled
+        }
+        return max(plain, lowerTier ?? plain)
+    }
+
+    /// A text size defined as `offset` below the tier at `base + offset` (a key cap's text under its hint): the
+    /// tier's resolved size minus `offset`, under the same floor as `textSize(_:)`.
+    func textSize(_ base: CGFloat, belowTierBy offset: CGFloat) -> CGFloat {
+        guard !isIdentity else {
+            return base
+        }
+        return max(Self.textFloor(for: base), textSize(base + offset) - offset)
+    }
+
+    /// `textSize(_:)` without the tier rule: scaled, rounded and floored.
+    private func plainTextSize(_ base: CGFloat) -> CGFloat {
+        max(Self.textFloor(for: base), Self.rounded(base * factor, step: TextScale.fontStep))
+    }
+
+    /// The smallest a scaled `base` may be: the floor, but never above `base` itself.
+    private static func textFloor(for base: CGFloat) -> CGFloat {
+        min(base, TextScale.minimumTextSize)
     }
 
     /// A length: scaled and rounded to `TextScale.lengthStep` (ties up).
@@ -29,6 +55,11 @@ struct UIScale: Equatable, Sendable {
             return token.base
         }
         return Self.rounded(token.base * factor, step: TextScale.lengthStep)
+    }
+
+    /// A length that follows the text size upward only: at a factor below 1 it stays at `token.base`.
+    func lengthUpward(_ token: ScalableLength) -> CGFloat {
+        max(token.base, length(token))
     }
 
     /// Edge insets of scaled lengths.
@@ -55,8 +86,18 @@ struct UIScale: Equatable, Sendable {
             }
             return token.isBold ? font.bold() : font
         }
-        let size = token.isGlyph ? length(ScalableLength(token.size)) : textSize(token.size)
-        return Font.system(size: size, weight: token.isBold ? .bold : token.weight, design: token.design)
+        return Font.system(size: resolvedSize(token), weight: token.isBold ? .bold : token.weight, design: token.design)
+    }
+
+    /// The point size of `token` at this scale (glyphs by the length rule, text by the text rules).
+    func resolvedSize(_ token: FontToken) -> CGFloat {
+        if token.isGlyph {
+            return length(ScalableLength(token.size))
+        }
+        if let offset = token.tierOffset {
+            return textSize(token.size, belowTierBy: offset)
+        }
+        return textSize(token.size)
     }
 
     /// `value` rounded to the nearest multiple of `step`, halves away from zero (up, for the positive sizes here).

@@ -51,6 +51,9 @@ enum Limits {
     static let branchPopupRows = 200
     /// Characters whose width a truncating branch name keeps beside the pill: the pill goes before the name is crushed.
     static let branchNameMinimumCharacters = 14
+    /// The shorter floor a branch name may truncate to beside the operation pill at the scaled text sizes (brief 30
+    /// G3).
+    static let branchNameCompactMinimumCharacters = 7
     /// Conflicting files shown in the refused card before its list scrolls.
     static let switchConflictRows = 5
     /// Lines of the hint in the commit field; a hint that needs more drops whole.

@@ -16,7 +16,7 @@ enum Layout {
 
     // MARK: Workspace split
 
-    /// Sidebar width used when nothing is stored.
+    /// Sidebar width used when nothing is stored: the Medium value (`sidebarDefaultWidth(at:)` follows the text size).
     static let sidebarDefaultWidth: Double = 260
     /// Narrowest the sidebar can be dragged (Floating Glass spec §2: 220, so the navigator's Files and Changes chips
     /// and the count badge fit in Vietnamese).

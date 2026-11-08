@@ -12,6 +12,8 @@ struct BranchLineFitTests {
     private static let unborn = GitHead.unborn(name: "main")
     private static let hash = "9c1d2e3"
     private nonisolated static let wide = 340.0
+    private nonisolated static let extraLargeDefault = 338.0
+    private nonisolated static let extraLargeMinimum = 286.0
     private nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
 
     /// The width of `text` in the line's font at `size`.
@@ -51,10 +53,12 @@ struct BranchLineFitTests {
     @Test(arguments: BranchLineFitCase.table)
     func theLineGivesUpInOrder(_ item: BranchLineFitCase) async throws {
         let wide = try await measure(
-            head(item.head), operation: item.operation, size: item.size, sidebar: Layout.sidebarDefaultWidth
+            head(item.head), operation: item.operation, size: item.size,
+            sidebar: Layout.sidebarDefaultWidth(at: item.size.scale)
         )
         let narrow = try await measure(
-            head(item.head), operation: item.operation, size: item.size, sidebar: Layout.sidebarMinWidth
+            head(item.head), operation: item.operation, size: item.size,
+            sidebar: Layout.sidebarMinimumWidth(at: item.size.scale)
         )
         #expect(wide.fit == item.atDefault, "\(item) default: \(wide.titleWidth)")
         #expect(narrow.fit == item.atNarrow, "\(item) narrow: \(narrow.titleWidth)")
@@ -89,7 +93,10 @@ struct BranchLineFitTests {
         let probe = try await measure(Self.feature, operation: .merging, size: size, sidebar: sidebar)
         let floor = BranchLineTitle(name: "feature/project-rail").nameFloor
         let detail = "\(size) \(sidebar): \(String(describing: probe.fit)) \(probe.titleWidth)"
-        if probe.fit?.showsPill == true || probe.fit?.keepsNameFloor == true {
+        if probe.fit == .truncatedCompact {
+            let compact = BranchLineTitle(name: "feature/project-rail").compactNameFloor
+            #expect(probe.titleWidth >= width(of: compact, at: size) - 1, "\(detail)")
+        } else if probe.fit?.showsPill == true || probe.fit?.keepsNameFloor == true {
             #expect(probe.titleWidth >= width(of: floor, at: size) - 1, "\(detail)")
         } else {
             #expect(probe.fit == .belowFloor, "\(detail)")
@@ -111,6 +118,32 @@ struct BranchLineFitTests {
         let main = GitHead.branch(name: "main", oid: "1a2b3c4d5e6f")
         let probe = try await measure(main, operation: .none, size: .extraLarge, sidebar: Layout.sidebarMinWidth)
         #expect(probe.fit == .full, "\(String(describing: probe.fit)) \(probe.titleWidth)")
+    }
+
+    /// The pill stays at Extra Large at the scaled default and minimum sidebar width in the real merge state (brief 30
+    /// G3); the compact floor is what keeps it at the minimum.
+    @Test(arguments: [GitOperation.merging, .rebasing], [Self.extraLargeDefault, Self.extraLargeMinimum])
+    func thePillStaysAtTheScaledWidths(operation: GitOperation, sidebar: Double) async throws {
+        let probe = try await measure(Self.feature, operation: operation, size: .extraLarge, sidebar: sidebar)
+        #expect(probe.fit?.showsPill == true, "\(operation) \(sidebar): \(String(describing: probe.fit))")
+    }
+
+    /// The Vietnamese pill text ("Đang merge", wider than "Merging") also leaves the compact floor room at the
+    /// narrowest Extra Large sidebar: the slot measured in English, minus the extra pill width.
+    @Test func theCompactFloorFitsTheVietnamesePill() async throws {
+        let probe = try await measure(
+            Self.feature, operation: .rebasing, size: .extraLarge, sidebar: Self.extraLargeMinimum
+        )
+        let font = NSFont.systemFont(
+            ofSize: UITextSize.extraLarge.scale.textSize(Typography.branchOperationPill.size), weight: .semibold
+        )
+        let bundle = try LocalizationBundle.bundle(for: "vi")
+        let english = ("Rebasing" as NSString).size(withAttributes: [.font: font]).width
+        let vietnamese = (bundle.localizedString(forKey: "git.operation.rebasing", value: nil, table: "Workspace")
+            as NSString).size(withAttributes: [.font: font]).width
+        let slot = probe.titleWidth - max(0, vietnamese - english)
+        let floor = width(of: BranchLineTitle(name: "feature/project-rail").compactNameFloor, at: .extraLarge)
+        #expect(slot >= floor, "slot \(slot), floor \(floor)")
     }
 
     @Test func whatIsHiddenStaysInTheLabel() throws {
@@ -152,6 +185,6 @@ struct BranchLineFitTests {
         #expect(BranchLineFit.detachedSteps.filter(\.showsPhrase) == [.full])
         #expect(BranchLineFit.detachedSteps.allSatisfy { $0 != .belowFloor })
         #expect(BranchLineFit.unbornSteps.filter(\.showsPhrase) == [.full, .withoutCounts])
-        #expect(BranchLineFit.branchSteps.filter(\.keepsNameFloor) == [.truncated, .withoutPill])
+        #expect(BranchLineFit.branchSteps.filter(\.keepsNameFloor) == [.truncated, .truncatedCompact, .withoutPill])
     }
 }

@@ -38,8 +38,10 @@ extension Typography {
     static let keyCapHint = FontToken(size: keyCapHintSize)
     /// Point size of a key cap hint's label.
     static let keyCapHintSize: CGFloat = TypeRamp.hint
-    /// A key cap's text (10.5 medium, spec §9).
-    static let keyCapGlyph = FontToken(size: keyCapGlyphSize, weight: .medium)
+    /// A key cap's text (10.5 medium, spec §9): at every UI text size one point below the resolved hint (ADR 0036).
+    static let keyCapGlyph = FontToken(size: keyCapGlyphSize, weight: .medium, tierOffset: keyCapHintOffset)
     /// Point size of a key cap's text.
     static let keyCapGlyphSize: CGFloat = TypeRamp.caption
+    /// How far a key cap's text sits below the hint size beside it.
+    static let keyCapHintOffset: CGFloat = 1
 }

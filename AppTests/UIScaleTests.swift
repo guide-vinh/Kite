@@ -27,7 +27,7 @@ struct UIScaleTests {
     }
 
     @Test func textRoundsToHalfPointsWithTiesUp() {
-        #expect(Self.small.textSize(12.5) == 11.5, "11.25 is a tie: up")
+        #expect(Self.small.textSize(12.5) == 12, "11.25 is a tie: up to 11.5, then the tier rule (brief 30)")
         #expect(Self.extraLarge.textSize(12.5) == 16.5, "16.25 is a tie: up")
         #expect(Self.large.textSize(15) == 17.5, "17.25 is a tie: up")
         #expect(Self.large.textSize(13) == 15, "14.95 rounds to 15")
@@ -45,7 +45,7 @@ struct UIScaleTests {
     /// Small text never goes under 10 pt, and the floor never enlarges a base that is already smaller.
     @Test func textHasATenPointFloor() {
         #expect(Self.small.textSize(10.5) == 10, "9.45 → 9.5 → floor 10")
-        #expect(Self.small.textSize(11) == 10, "9.9 → 10")
+        #expect(Self.small.textSize(11) == 10.5, "9.9 → 10, then one step above the caption tier (brief 30)")
         #expect(Self.small.textSize(10) == 10, "9 → floor 10")
         #expect(Self.small.textSize(9) == 9, "a 9 pt base is not enlarged to 10")
         #expect(Self.small.textSize(8) == 8)
@@ -60,16 +60,16 @@ struct UIScaleTests {
         }
     }
 
-    /// The type ramp table of brief 28 (Small, Medium, Large, Extra Large).
+    /// The type ramp table of brief 28 (Small, Medium, Large, Extra Large), with Small's tier rule (brief 30 A).
     @Test func rampTable() {
         let table: [(CGFloat, [CGFloat])] = [
             (TypeRamp.caption, [10, 10.5, 12, 13.5]),
-            (TypeRamp.secondary, [10, 11, 12.5, 14.5]),
-            (TypeRamp.hint, [10.5, 11.5, 13, 15]),
-            (TypeRamp.small, [11, 12, 14, 15.5]),
-            (TypeRamp.tab, [11.5, 12.5, 14.5, 16.5]),
-            (TypeRamp.body, [11.5, 13, 15, 17]),
-            (TypeRamp.compactTitle, [12.5, 14, 16, 18]),
+            (TypeRamp.secondary, [10.5, 11, 12.5, 14.5]),
+            (TypeRamp.hint, [11, 11.5, 13, 15]),
+            (TypeRamp.small, [11.5, 12, 14, 15.5]),
+            (TypeRamp.tab, [12, 12.5, 14.5, 16.5]),
+            (TypeRamp.body, [12.5, 13, 15, 17]),
+            (TypeRamp.compactTitle, [13, 14, 16, 18]),
             (TypeRamp.paneTitle, [13.5, 15, 17.5, 19.5]),
             (TypeRamp.field, [15.5, 17, 19.5, 22]),
             (Typography.detailTitleSize, [20, 22, 25.5, 28.5]),

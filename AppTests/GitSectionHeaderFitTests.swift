@@ -2,8 +2,9 @@ import AppKit
 @testable import Kite
 import Testing
 
-/// The Changes section header in the real window: in Vietnamese at Extra Large with the narrow sidebar the link gives
-/// way, and the section's name stays as wide as it is with room to spare (it read "Untrac…" before).
+/// The Changes section header in the real window: in Vietnamese at a large size at the scaled minimum sidebar width
+/// the section's name stays as wide as it is with room to spare (it read "Untrac…" before). With the scaled minimum
+/// (brief 30 G1) the link keeps its words there too.
 @MainActor
 struct GitSectionHeaderFitTests {
     private func probe(size: UITextSize, sidebarWidth: Double?, locale: String) async throws -> GitSectionHeaderProbe {
@@ -22,10 +23,12 @@ struct GitSectionHeaderFitTests {
     }
 
     @Test func theNameStaysWholeAndTheLinkGivesWay() async throws {
-        let wide = try await probe(size: .extraLarge, sidebarWidth: Layout.sidebarMaxWidth, locale: "vi")
-        let narrow = try await probe(size: .extraLarge, sidebarWidth: Layout.sidebarMinWidth, locale: "vi")
+        let wide = try await probe(size: .large, sidebarWidth: Layout.sidebarMaxWidth, locale: "vi")
+        let narrow = try await probe(
+            size: .large, sidebarWidth: Layout.sidebarMinimumWidth(at: UITextSize.large.scale), locale: "vi"
+        )
         #expect(wide.glyphLinks.isEmpty)
-        #expect(narrow.glyphLinks.contains(.untracked))
+        #expect(narrow.glyphLinks.isEmpty, "the scaled minimum leaves the link its words")
         let whole = try #require(wide.titleWidths[.untracked])
         #expect(narrow.titleWidths[.untracked] == whole)
     }

@@ -22,11 +22,21 @@ struct FontToken: Equatable, Sendable {
     let isBold: Bool
     /// The size is an icon size: scaled as a length.
     let isGlyph: Bool
+    /// Text defined as this many points below a `TypeRamp` tier (`size` + offset), so it follows that tier at every
+    /// text size rather than scaling on its own (`UIScale.textSize(_:belowTierBy:)`).
+    let tierOffset: CGFloat?
 
     /// A system font of `size` points.
-    init(size: CGFloat, weight: Font.Weight? = nil, design: Font.Design? = nil, italic: Bool = false) {
+    init(
+        size: CGFloat,
+        weight: Font.Weight? = nil,
+        design: Font.Design? = nil,
+        italic: Bool = false,
+        tierOffset: CGFloat? = nil
+    ) {
         self.init(
-            size: size, weight: weight, design: design, isItalic: italic, textStyle: nil, isBold: false, isGlyph: false
+            size: size, weight: weight, design: design, isItalic: italic, textStyle: nil, isBold: false, isGlyph: false,
+            tierOffset: tierOffset
         )
     }
 
@@ -37,7 +47,8 @@ struct FontToken: Equatable, Sendable {
         isItalic: Bool,
         textStyle: Font.TextStyle?,
         isBold: Bool,
-        isGlyph: Bool
+        isGlyph: Bool,
+        tierOffset: CGFloat? = nil
     ) {
         self.size = size
         self.weight = weight
@@ -46,6 +57,7 @@ struct FontToken: Equatable, Sendable {
         self.textStyle = textStyle
         self.isBold = isBold
         self.isGlyph = isGlyph
+        self.tierOffset = tierOffset
     }
 
     /// The SwiftUI text style `style` (with `weight` or `.bold()` applied, as the original font was written).
@@ -67,7 +79,7 @@ struct FontToken: Equatable, Sendable {
     func monospaced() -> FontToken {
         FontToken(
             size: size, weight: weight, design: .monospaced, isItalic: isItalic,
-            textStyle: textStyle, isBold: isBold, isGlyph: isGlyph
+            textStyle: textStyle, isBold: isBold, isGlyph: isGlyph, tierOffset: tierOffset
         )
     }
 }

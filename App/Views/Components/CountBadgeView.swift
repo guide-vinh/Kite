@@ -4,6 +4,8 @@ import SwiftUI
 /// after the navigator's Changes label. It never shrinks.
 struct CountBadgeView: View {
     let text: String
+    /// Tighter side padding, for a row that would otherwise be cut (`SidebarNavigatorView`).
+    var isCompact = false
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -14,7 +16,9 @@ struct CountBadgeView: View {
             .foregroundStyle(palette.accentText)
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, scale.length(Layout.countBadgeHorizontalPadding))
+            .padding(.horizontal, scale.length(
+                isCompact ? Layout.countBadgeCompactPadding : Layout.countBadgeHorizontalPadding
+            ))
             .frame(minWidth: scale.length(Layout.countBadgeHeight), minHeight: scale.length(Layout.countBadgeHeight))
             .background(palette.accentSoft, in: RoundedRectangle(cornerRadius: Layout.Radius.badge))
     }

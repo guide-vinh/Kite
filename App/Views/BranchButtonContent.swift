@@ -13,7 +13,7 @@ struct BranchButtonContent: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            ForEach(line.fits, id: \.self) { fit in
+            ForEach(line.fits.filter { $0.isAvailable(at: scale) }, id: \.self) { fit in
                 content(fit)
             }
         }
@@ -57,7 +57,7 @@ struct BranchButtonContent: View {
             titleText(parts.name).fixedSize()
         } else if fit.keepsNameFloor {
             BranchNameFloor {
-                Text(verbatim: parts.nameFloor).hidden()
+                Text(verbatim: fit == .truncatedCompact ? parts.compactNameFloor : parts.nameFloor).hidden()
                 titleText(parts.name).truncationMode(.middle)
             }
         } else {

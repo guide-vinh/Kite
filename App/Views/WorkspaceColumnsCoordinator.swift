@@ -12,8 +12,10 @@ import SwiftUI
 ///   stored width is applied again, clamped so the main area keeps `Layout.mainAreaMinWidth`: a clamp forced by a
 ///   narrow window is never stored, and the sidebar regrows to the stored width once the window has the room (the
 ///   request that did not fit is in effect retried at each width change of the split view).
-/// - **Limits.** A drag stays within `Layout.sidebarMinWidth` … `Layout.sidebarMaxWidth` and never squeezes the main
-///   area below its minimum; the sidebar cannot be collapsed by a drag.
+/// - **Limits.** A drag stays within the scaled minimum (`Layout.sidebarMinimumWidth(at:)`) … `Layout.sidebarMaxWidth`
+///   and never squeezes the main area below its minimum; the sidebar cannot be collapsed by a drag.
+/// - **Text size.** A change of the UI text size re-applies the width the view model now holds (a following sidebar
+///   moves; a user's width stays, clamped to the new minimum). It is not reported as a drag.
 /// - **Tool windows.** `setSidebarVisible(_:)` hides the sidebar pane (a hidden arranged subview is collapsed: no
 ///   space, no divider). Nothing is reported or stored while it is hidden, a window or rail change then does not open
 ///   it, and showing it again puts it back at the stored width.
@@ -74,6 +76,15 @@ final class WorkspaceColumnsCoordinator: NSObject, NSSplitViewDelegate {
     /// area starts below it.
     func update(titleRowHeight: CGFloat) {
         dragBandHeight = Layout.shellMainPanelInsets.top + titleRowHeight
+    }
+
+    /// The window's UI text size (`\.uiScale`). A change that moves the sidebar re-applies the divider; a change
+    /// that does not, or an unchanged scale, does nothing (no layout pass, no store write).
+    func update(scale newScale: UIScale) {
+        guard layout.update(scale: newScale), laidOutSize != nil, !sidebarHost.isHidden else {
+            return
+        }
+        applyStoredWidth()
     }
 
     /// Shows or hides the sidebar pane. Hiding it while keyboard focus is inside it leaves the focus to the window, so
@@ -151,7 +162,7 @@ final class WorkspaceColumnsCoordinator: NSObject, NSSplitViewDelegate {
     /// Allowed sidebar widths: `Layout`'s min/max, never squeezing the main area below its min.
     private var widthRange: ClosedRange<CGFloat> {
         let available = splitView.bounds.width - splitView.dividerThickness
-        let lower = CGFloat(Layout.sidebarMinWidth)
+        let lower = CGFloat(layout.sidebarMinimumWidth)
         let upper = min(CGFloat(Layout.sidebarMaxWidth), available - CGFloat(Layout.mainAreaMinWidth))
         return lower ... max(lower, upper)
     }
