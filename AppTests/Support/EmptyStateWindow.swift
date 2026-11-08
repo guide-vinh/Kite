@@ -1,4 +1,5 @@
 import AppKit
+import CoreKit
 @testable import Kite
 import SwiftUI
 import Testing
@@ -19,10 +20,11 @@ struct EmptyStateWindow {
     static func make(
         textSize: UITextSize,
         appearance: NSAppearance.Name,
+        gitStatus: GitRepositoryStatus? = nil,
         size: (ProjectRailViewModel) -> NSSize
     ) async throws -> EmptyStateWindow {
         let root = SnapshotProject.root
-        let project = SnapshotProject(gitResult: .success(GitStatusFactory.status(root: root)))
+        let project = SnapshotProject(gitResult: .success(gitStatus ?? GitStatusFactory.status(root: root)))
         project.fixture.store.set(textSize, for: AppSettings.uiTextSize)
         let workspace = try #require(await project.open()) // The view then claims this workspace.
         let fixture = ProjectSwitcherFixture(open: [root, ProjectSwitcherFixture.web])

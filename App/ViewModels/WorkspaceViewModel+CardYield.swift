@@ -17,8 +17,14 @@ extension WorkspaceViewModel {
     /// Whether a card of this window is open (the project switcher included).
     var hasOpenCard: Bool {
         searchEverywhere.isPresented || quickOpen.isPresented || goToLine.isPresented || findPopup.isPresented
-            || branchPopup.isPresented || changes.discardCard != nil || commit.amendCard != nil
+            || branchPopup.isPresented || hasGitConfirmationCard
             || isProjectSwitcherPresented?() == true
+    }
+
+    /// Whether the discard or the amend card is open: the cards that sit over the editor's "No file open" text, which
+    /// makes way for them (step 37 item 2, `WorkspaceMainView`).
+    var hasGitConfirmationCard: Bool {
+        changes.discardCard != nil || commit.amendCard != nil
     }
 
     /// Wires the terminal to the rules above (called once from `init`, with the tool windows).

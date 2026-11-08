@@ -35,6 +35,10 @@ struct BranchSnapshotWindow {
         var localeIdentifier = "en"
         /// The branches the fake lists; `nil`: `branches`.
         var branches: [GitBranch]?
+        /// The terminal's sessions; `nil`: three blank tabs.
+        var sessions: [FakeTerminalSession]?
+        /// File facts the fake project serves besides its own.
+        var extraInfos: [URL: FileInfo] = [:]
     }
 
     static let windowSize = NSSize(width: 1440, height: 900)
@@ -94,7 +98,11 @@ struct BranchSnapshotWindow {
     }
 
     init?(_ options: Options) async {
-        project = SnapshotProject(gitResult: options.status, sessions: SnapshotSessions.threeTabs())
+        project = SnapshotProject(
+            gitResult: options.status,
+            sessions: options.sessions ?? SnapshotSessions.threeTabs(),
+            extraInfos: options.extraInfos
+        )
         project.fixture.branches.setBranches(.success(options.branches ?? Self.branches))
         project.fixture.store.set(options.theme, for: AppSettings.appTheme)
         if let width = options.sidebarWidth {
