@@ -4,29 +4,28 @@ import SwiftUI
 /// SF Symbol toggle buttons with a tooltip and a VoiceOver label each (the regex tooltip adds that case-insensitive
 /// regex is ASCII-only inside a repository). Return in the field searches at once.
 ///
-/// In the popup the field also takes its keys (`keys`): ↑/↓ move the selection over the results, Return opens the
-/// selected line (⌘↩ / ⇧↩ keep the popup open), Esc closes. Without `keys` (the sidebar) they do what they did.
+/// The field takes its keys (`keys`): ↑/↓ move the selection over the results, Return opens the selected line (⌘↩ / ⇧↩
+/// keep the popup open), Esc closes, and the keyboard when `focusRequest` changes.
 struct FindQueryBar: View {
     @Bindable var viewModel: FindInFilesViewModel
-    var isQueryFocused: FocusState<Bool>.Binding
-    var keys: FindPopupKeys?
+    let focusRequest: Int
+    let keys: FindPopupKeys
     @Environment(\.uiScale) private var scale
 
     var body: some View {
         HStack(spacing: scale.length(Layout.spacingXSmall)) {
-            TextField(
-                String(localized: "find.placeholder", table: "Search"),
-                text: $viewModel.query
-            )
-            .findQueryFieldStyle(inPopup: keys != nil)
-            .focused(isQueryFocused)
-            .onSubmit {
-                viewModel.searchNow()
+            FindPopupTextField(
+                text: viewModel.query,
+                placeholder: String(localized: "find.placeholder", table: "Search"),
+                accessibilityLabel: String(localized: "find.field.label", table: "Search"),
+                font: Typography.popupField,
+                textHeight: Layout.findPopupQueryTextHeight,
+                keys: keys,
+                focusRequest: focusRequest,
+                onSubmit: { viewModel.searchNow() }
+            ) { text in
+                viewModel.query = text
             }
-            .onKeyPress(keys: FindPopupKeys.handledKeys, phases: .down) { press in
-                keys?.handle(press) ?? .ignored
-            }
-            .accessibilityLabel(Text("find.field.label", tableName: "Search"))
             option(
                 $viewModel.isCaseSensitive, symbol: SymbolName.matchCase,
                 title: String(localized: "find.option.matchCase", table: "Search")

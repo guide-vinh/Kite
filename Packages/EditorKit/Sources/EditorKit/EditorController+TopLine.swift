@@ -38,7 +38,7 @@ extension EditorController {
         guard let top = lineTop(ofLine: line) else {
             return nil
         }
-        return EditorScrollAnchor(line: line, offset: max(0, clipView.bounds.minY - top))
+        return EditorScrollAnchor(line: line, offset: clipView.bounds.minY - top)
     }
 
     /// The 0-based line at the top edge of the viewport; `nil` before the editor has a size.
@@ -52,7 +52,9 @@ extension EditorController {
         restore(EditorScrollAnchor(line: line, offset: 0), offsetScale: 1)
     }
 
-    /// Scrolls vertically back to `anchor`, its offset multiplied by `offsetScale` (new font size / old font size).
+    /// Scrolls vertically back to `anchor`, an offset into its line multiplied by `offsetScale` (new font size / old
+    /// font size). A negative offset (the edge in the text container's inset, above the first line) is kept as it
+    /// is: the inset does not follow the font.
     func restore(_ anchor: EditorScrollAnchor, offsetScale: CGFloat) {
         let clipView = scrollView.contentView
         guard let layoutManager = textView.layoutManager, let container = textView.textContainer,
@@ -60,7 +62,7 @@ extension EditorController {
         else {
             return
         }
-        let y = top + anchor.offset * offsetScale
+        let y = top + (anchor.offset > 0 ? anchor.offset * offsetScale : anchor.offset)
         layoutManager.ensureLayout(
             forBoundingRect: NSRect(x: 0, y: 0, width: container.size.width, height: y + clipView.bounds.height),
             in: container

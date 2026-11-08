@@ -45,7 +45,10 @@ private struct SettingsTabChip: View {
                 .lineLimit(1)
                 .minimumScaleFactor(Layout.themeSwatchNameMinimumScale)
         }
-        .frame(width: scale.length(Layout.settingsTabWidth), height: scale.length(Layout.settingsTabHeight))
+        .frame(
+            width: Layout.settingsTabChipWidth(at: scale),
+            height: scale.length(Layout.settingsTabHeight)
+        )
         .background {
             ChipPlate(state: style.chipState(isHovered: isHovered, isPressed: isPressed), isSelected: isSelected)
         }

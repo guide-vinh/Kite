@@ -12,33 +12,23 @@ struct SidebarNavigatorView: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        HStack(spacing: scale.length(Layout.navigatorChipSpacing)) {
-            ForEach(SidebarNavigatorItem.allCases, id: \.self) { item in
-                Button {
-                    selection = item.tab
-                } label: {
-                    SidebarNavigatorChipLabel(
-                        item: item, isSelected: isSelected(item), badge: badge(for: item)
-                    )
-                }
-                .buttonStyle(SidebarNavigatorChipStyle(isSelected: isSelected(item)))
-                .accessibilityLabel(Text(verbatim: accessibilityTitle(item)))
-                .accessibilityAddTraits(isSelected(item) ? .isSelected : [])
-            }
-            Spacer(minLength: 0)
+        // The regular row at any size where it fits (so Medium keeps its chips), tighter only when it would be cut.
+        ViewThatFits(in: .horizontal) {
+            SidebarNavigatorRow(
+                selection: $selection, badge: badge, isCompact: false, accessibilityTitle: accessibilityTitle
+            )
+            SidebarNavigatorRow(
+                selection: $selection, badge: badge, isCompact: true, accessibilityTitle: accessibilityTitle
+            )
         }
-        .padding(.horizontal, scale.length(Layout.sidebarNavigatorInset))
         .padding(.bottom, scale.length(Layout.navigatorBottomPadding))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("sidebar.tab.label", tableName: "Workspace"))
     }
 
-    private func isSelected(_ item: SidebarNavigatorItem) -> Bool {
-        SidebarNavigatorItem.item(for: selection) == item
-    }
-
-    private func badge(for item: SidebarNavigatorItem) -> String? {
-        guard item == .changes, changedFileCount > 0 else {
+    /// The Changes chip's count (nil: no badge).
+    private var badge: String? {
+        guard changedFileCount > 0 else {
             return nil
         }
         return CountFormatting.text(changedFileCount, locale: locale)

@@ -134,6 +134,9 @@ struct EditorTabButton: View {
                 .foregroundStyle(palette.secondaryLabel)
         }
         .buttonStyle(.borderless)
+        // Keeps the tab row's animation out of the button's AppKit content, which otherwise stops a fraction of a
+        // point off and draws the "×" off the pixel grid until the next change.
+        .geometryGroup()
         .opacity(showsCloseButton ? Layout.fullOpacity : Layout.hiddenOpacity)
         .allowsHitTesting(showsCloseButton)
         .accessibilityHidden(true) // The tab's named Close action.

@@ -19,6 +19,7 @@ struct ToolWindowsWindow {
         sidebarVisible: Bool,
         terminalVisible: Bool,
         appearance: NSAppearance.Name = .aqua,
+        windowSize: NSSize = SnapshotRenderer.windowSize,
         sessions: [FakeTerminalSession] = SnapshotSessions.threeTabs(),
         gitStatus: GitRepositoryStatus = GitStatusFactory.status(root: SnapshotProject.root),
         files: [URL] = [swiftFile],
@@ -42,7 +43,8 @@ struct ToolWindowsWindow {
         let workspace = try #require(await project.open())
         let window = SnapshotRenderer.window(
             with: wrap(ProjectWindowContent(viewModel: workspace)),
-            appearance: appearance
+            appearance: appearance,
+            size: windowSize
         )
         for file in files {
             await workspace.editorTabs.open(file, mode: .permanent)

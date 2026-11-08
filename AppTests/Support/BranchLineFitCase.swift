@@ -31,23 +31,23 @@ struct BranchLineFitCase: Sendable, CustomTestStringConvertible {
     /// Extra Large needs a sidebar of about 290 pt.
     static let table: [BranchLineFitCase] = [
         .init(.branch, .none, .medium, .full, .withoutCounts),
-        .init(.branch, .none, .extraLarge, .withoutCounts, .belowFloor),
+        .init(.branch, .none, .extraLarge, .full, .withoutCounts),
         .init(.branch, .merging, .medium, .truncated, .withoutPill),
-        .init(.branch, .merging, .extraLarge, .withoutPill, .belowFloor),
+        .init(.branch, .merging, .extraLarge, .withoutCounts, .truncatedCompact),
         .init(.branch, .rebasing, .medium, .truncated, .withoutPill),
-        .init(.branch, .rebasing, .extraLarge, .withoutPill, .belowFloor),
+        .init(.branch, .rebasing, .extraLarge, .truncated, .truncatedCompact),
         .init(.detached, .none, .medium, .full, .full),
-        .init(.detached, .none, .extraLarge, .withoutPhrase, .withoutPhrase),
+        .init(.detached, .none, .extraLarge, .full, .full),
         .init(.detached, .merging, .medium, .withoutPhrase, .withoutPhrase),
-        .init(.detached, .merging, .extraLarge, .withoutPill, .withoutPill),
+        .init(.detached, .merging, .extraLarge, .withoutPhrase, .withoutPhrase),
         .init(.detached, .rebasing, .medium, .withoutPhrase, .withoutPhrase),
-        .init(.detached, .rebasing, .extraLarge, .withoutPill, .withoutPill),
+        .init(.detached, .rebasing, .extraLarge, .withoutPhrase, .withoutPhrase),
         .init(.unborn, .none, .medium, .full, .withoutPhrase),
-        .init(.unborn, .none, .extraLarge, .withoutPhrase, .withoutPhrase),
+        .init(.unborn, .none, .extraLarge, .full, .withoutPhrase),
         .init(.unborn, .merging, .medium, .withoutPhrase, .withoutPhrase),
-        .init(.unborn, .merging, .extraLarge, .withoutPhrase, .withoutPill),
+        .init(.unborn, .merging, .extraLarge, .withoutPhrase, .withoutPhrase),
         .init(.unborn, .rebasing, .medium, .withoutPhrase, .withoutPhrase),
-        .init(.unborn, .rebasing, .extraLarge, .withoutPhrase, .withoutPill),
+        .init(.unborn, .rebasing, .extraLarge, .withoutPhrase, .withoutPhrase),
     ]
 
     private init(

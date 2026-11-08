@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// The Find in Files popup's filter line (Floating Glass spec §2 "Popups"), under the query row: the
@@ -6,8 +7,11 @@ import SwiftUI
 /// "Matches: n · Files: m". The card's "Find in Files" title is its accessibility label.
 struct FindPopupHeader: View {
     let viewModel: FindInFilesViewModel
+    /// The card's width (`FindPopupGeometry`), which decides whether the disclosure keeps its label.
+    let cardWidth: CGFloat
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(spacing: 0) {
@@ -16,7 +20,7 @@ struct FindPopupHeader: View {
                     .uiFont(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
                     .accessibilityHidden(true)
-                FindFiltersView(viewModel: viewModel, fieldsInRow: true)
+                FindFiltersView(viewModel: viewModel, fieldsInRow: true, showsLabel: showsDisclosureLabel)
                 Spacer(minLength: scale.length(Layout.spacingMedium))
                 status
                     .uiFont(Typography.callout)
@@ -28,6 +32,39 @@ struct FindPopupHeader: View {
                 .fill(palette.separator)
                 .frame(height: Layout.hairlineWidth)
         }
+    }
+
+    /// Whether the disclosure keeps its label: with the fields open, only while both still fit `*Tests.swift`.
+    private var showsDisclosureLabel: Bool {
+        guard viewModel.showsFilters else {
+            return true
+        }
+        let row = FindPopupFilterRow(
+            cardWidth: cardWidth, scale: scale,
+            labelWidth: textWidth(String(localized: "find.filters", table: "Search", locale: locale)),
+            statusWidth: statusText.map(textWidth) ?? 0
+        )
+        return row.fieldsKeepTheirWidth
+    }
+
+    /// `text` measured in the row's font.
+    private func textWidth(_ text: String) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: scale.textSize(Typography.callout.size))
+        return ceil((text as NSString).size(withAttributes: [.font: font]).width)
+    }
+
+    /// The status text, measured the way `status` draws it.
+    private var statusText: String? {
+        if viewModel.isSearching {
+            return String(localized: "find.searching", table: "Search", locale: locale)
+        }
+        if viewModel.isTruncated {
+            return SearchText.truncatedNotice(limit: viewModel.resultLimit)
+        }
+        guard !viewModel.groups.isEmpty else {
+            return nil
+        }
+        return SearchText.popupSummary(matches: viewModel.matchCount, files: viewModel.groups.count)
     }
 
     @ViewBuilder private var status: some View {

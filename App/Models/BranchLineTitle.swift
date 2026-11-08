@@ -22,4 +22,9 @@ struct BranchLineTitle: Sendable, Equatable {
     var nameFloor: String {
         String(name.prefix(Limits.branchNameMinimumCharacters))
     }
+
+    /// The shorter floor of `BranchLineFit.truncatedCompact`.
+    var compactNameFloor: String {
+        String(name.prefix(Limits.branchNameCompactMinimumCharacters))
+    }
 }

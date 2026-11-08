@@ -19,6 +19,14 @@ extension Layout {
     static let settingsTabBarHeight: ScalableLength = 52
     /// Width of one tab chip (glyph over label).
     static let settingsTabWidth: ScalableLength = 76
+    /// A tab chip is never narrower than this, so its label keeps a usable width at Small (ADR 0036). Not scaled.
+    static let settingsTabMinWidth: CGFloat = 72
+
+    /// The width of one tab chip at `scale`: the scaled width, not under `settingsTabMinWidth`.
+    static func settingsTabChipWidth(at scale: UIScale) -> CGFloat {
+        max(scale.length(settingsTabWidth), settingsTabMinWidth)
+    }
+
     /// Height of one tab chip.
     static let settingsTabHeight: ScalableLength = 44
     /// Height of the box a tab's glyph is centred in (glyphs differ in height; the labels stay on one line).

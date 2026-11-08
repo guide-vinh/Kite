@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// Find in Files' optional include / exclude fields (comma-separated `fnmatch` patterns), behind a disclosure button:
-/// under it in the sidebar, beside it on one row in the popup (`fieldsInRow`).
+/// under it in the sidebar, beside it on one row in the popup (`fieldsInRow`). The sidebar branch has no caller left.
 struct FindFiltersView: View {
     @Bindable var viewModel: FindInFilesViewModel
     var fieldsInRow = false
+    /// The disclosure's text; off in a row too narrow for it and the fields. The accessibility label stays.
+    var showsLabel = true
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -35,24 +37,41 @@ struct FindFiltersView: View {
                 Image(systemName: viewModel.showsFilters ? SymbolName.filtersExpanded : SymbolName.filtersCollapsed)
                     .uiFont(Typography.disclosureChevron)
                     .frame(width: scale.length(Layout.treeDisclosureWidth))
-                Text("find.filters", tableName: "Search")
-                    .uiFont(Typography.callout)
+                if showsLabel {
+                    Text("find.filters", tableName: "Search")
+                        .uiFont(Typography.callout)
+                }
             }
             .foregroundStyle(palette.secondaryLabel)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text("find.filters", tableName: "Search"))
         .accessibilityValue(Text(
             viewModel.showsFilters ? "find.filters.expanded" : "find.filters.collapsed", tableName: "Search"
         ))
     }
 
     @ViewBuilder private var fields: some View {
-        TextField(String(localized: "find.include.placeholder", table: "Search"), text: $viewModel.includeText)
-            .findFieldStyle(inPopup: fieldsInRow)
-            .accessibilityLabel(Text("find.include.label", tableName: "Search"))
-        TextField(String(localized: "find.exclude.placeholder", table: "Search"), text: $viewModel.excludeText)
-            .findFieldStyle(inPopup: fieldsInRow)
-            .accessibilityLabel(Text("find.exclude.label", tableName: "Search"))
+        FindPopupTextField(
+            text: viewModel.includeText,
+            placeholder: String(localized: "find.include.placeholder", table: "Search"),
+            accessibilityLabel: String(localized: "find.include.label", table: "Search"),
+            font: Typography.body,
+            textHeight: Layout.findPopupGlobTextHeight
+        ) { text in
+            viewModel.includeText = text
+        }
+        .modifier(FindPopupFieldStyle())
+        FindPopupTextField(
+            text: viewModel.excludeText,
+            placeholder: String(localized: "find.exclude.placeholder", table: "Search"),
+            accessibilityLabel: String(localized: "find.exclude.label", table: "Search"),
+            font: Typography.body,
+            textHeight: Layout.findPopupGlobTextHeight
+        ) { text in
+            viewModel.excludeText = text
+        }
+        .modifier(FindPopupFieldStyle())
     }
 }

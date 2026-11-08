@@ -35,7 +35,7 @@ struct SearchEverywhereResults: View {
             }
             .frame(maxHeight: listMaxHeight)
             .fixedSize(horizontal: false, vertical: true)
-            .onChange(of: selectedID) { _, id in
+            .popupSelectionScroll(following: selectedID) { id in
                 if let id {
                     proxy.scrollTo(id)
                 }

@@ -27,6 +27,7 @@ struct QuickOpenCard<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.popupCardFrameProbe) private var frameProbe
     @State private var hasAppeared = false
+    @State private var hasSettled = false
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Layout.Radius.popover, style: .continuous)
@@ -50,15 +51,20 @@ struct QuickOpenCard<Content: View>: View {
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
             card(width: PopupGeometry.cardWidth(windowWidth: windowContentSize.width, scale: scale))
-                .scaleEffect(hasAppeared ? 1 : Motion.popupStartScale(reduceMotion: reduceMotion))
+                .modifier(PopupCardScaleEffect(
+                    scale: hasAppeared ? 1 : Motion.popupStartScale(reduceMotion: reduceMotion)
+                ))
                 .padding(.top, topPadding)
                 .padding(.leading, placement?.origin.x ?? 0)
         }
         .environment(\.popupContentHeight, windowContentSize.height)
         .opacity(hasAppeared ? 1 : 0)
+        .background(PopupSettledMarker(hasSettled: hasSettled))
         .onAppear {
             withAnimation(Motion.popupAppear(reduceMotion: reduceMotion)) {
                 hasAppeared = true
+            } completion: {
+                hasSettled = true
             }
         }
     }
@@ -91,6 +97,7 @@ struct QuickOpenCard<Content: View>: View {
     private func card(width: CGFloat) -> some View {
         VStack(spacing: 0) {
             content
+                .environment(\.popupHasSettled, hasSettled)
             if !footer.isEmpty {
                 PopupFooterView(hints: footer)
             }

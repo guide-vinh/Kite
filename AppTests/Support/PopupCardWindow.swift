@@ -36,13 +36,16 @@ struct PopupCardWindow {
     ) async throws -> PopupCardWindow {
         let scale = textSize.scale
         let tool = try await ToolWindowsWindow.make(
-            sidebarVisible: true, terminalVisible: false, appearance: appearance, sessions: [], files: files,
+            sidebarVisible: true, terminalVisible: false, appearance: appearance,
+            // At this size from the start: a resize after the tabs opened raced the tab strip's scroll to the active
+            // tab, which then landed in one of two places (brief 30 fix round 2, cause G).
+            windowSize: NSSize(
+                width: scale.length(Layout.windowMinWidth),
+                height: scale.length(Layout.windowMinHeight)
+            ),
+            sessions: [], files: files,
             wrap: { AnyView($0.environment(\.uiScale, scale)) }
         )
-        tool.window.setContentSize(NSSize(
-            width: scale.length(Layout.windowMinWidth), height: scale.length(Layout.windowMinHeight)
-        ))
-        tool.window.layoutIfNeeded()
         switch card {
         case .se:
             await tool.project.fixture.fileIndex.setResults(files.map { file in

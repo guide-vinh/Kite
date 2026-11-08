@@ -32,7 +32,7 @@ struct FindResultsList: View {
                 .padding(.bottom, scale.length(Layout.spacingMedium))
             }
             .scrollContentBackground(.hidden)
-            .onChange(of: viewModel.selectedLine) { _, id in
+            .popupSelectionScroll(following: viewModel.selectedLine) { id in
                 if !opensOnClick, let id {
                     proxy.scrollTo(id)
                 }

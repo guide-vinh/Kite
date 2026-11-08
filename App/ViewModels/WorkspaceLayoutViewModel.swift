@@ -6,6 +6,10 @@ import Observation
 ///
 /// Values are clamped to the `Layout` min/max on load and on every update. Updates are kept in memory at once
 /// and written to the settings store after `saveDebounce` of idle time; `saveNow()` writes immediately.
+///
+/// The sidebar follows the UI text size until the user has chosen a width (ADR 0036): a stored value other than
+/// `Layout.sidebarDefaultWidth` is the user's width and wins at every size; a stored 260, or no value, follows the
+/// scale. The scaled default is never written to the store: the sidebar key is written only after a real drag.
 @MainActor
 @Observable
 final class WorkspaceLayoutViewModel {
@@ -15,17 +19,50 @@ final class WorkspaceLayoutViewModel {
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let saveDebounce: Duration
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
+    /// The window's UI text size (`update(scale:)`).
+    @ObservationIgnored private var scale = UIScale.medium
+    /// The user's width, from the store or a drag; nil while the sidebar follows the scaled default.
+    @ObservationIgnored private var chosenSidebarWidth: Double?
+    /// A drag has changed the sidebar since the last write: the only reason the sidebar key is written.
+    @ObservationIgnored private var hasUnsavedDrag = false
 
     init(store: any SettingsStore, saveDebounce: Duration) {
         self.store = store
         self.saveDebounce = saveDebounce
-        sidebarWidth = Self.clampedSidebarWidth(store.value(for: AppSettings.sidebarWidth))
+        let stored = store.value(for: AppSettings.sidebarWidth)
+        chosenSidebarWidth = stored == Layout.sidebarDefaultWidth ? nil : stored
+        sidebarWidth = min(max(stored, Layout.sidebarMinWidth), Layout.sidebarMaxWidth)
         bottomPanelHeight = Self.clampedBottomPanelHeight(store.value(for: AppSettings.bottomPanelHeight))
     }
 
-    /// Called when the user drags the sidebar divider.
+    /// The narrowest the sidebar may be at the current text size.
+    var sidebarMinimumWidth: Double {
+        Layout.sidebarMinimumWidth(at: scale)
+    }
+
+    /// Sets the UI text size. Returns whether the sidebar's width changed (the caller then re-applies the divider):
+    /// a following sidebar moves, a user's width stays, shown clamped to the new minimum.
+    @discardableResult
+    func update(scale newScale: UIScale) -> Bool {
+        guard newScale != scale else {
+            return false
+        }
+        scale = newScale
+        let width = chosenSidebarWidth.map(clampedSidebarWidth) ?? Layout.sidebarDefaultWidth(at: scale)
+        guard width != sidebarWidth else {
+            return false
+        }
+        sidebarWidth = width
+        return true
+    }
+
+    /// Called when the user drags the sidebar divider. A drag to exactly `Layout.sidebarDefaultWidth` returns the
+    /// sidebar to following the scale (ADR 0036).
     func updateSidebarWidth(_ width: Double) {
-        sidebarWidth = Self.clampedSidebarWidth(width)
+        let clamped = clampedSidebarWidth(width)
+        sidebarWidth = clamped
+        chosenSidebarWidth = clamped == Layout.sidebarDefaultWidth ? nil : clamped
+        hasUnsavedDrag = true
         scheduleSave()
     }
 
@@ -33,7 +70,7 @@ final class WorkspaceLayoutViewModel {
     /// `paneSizeChangeThreshold` of the current one are pixel rounding, and widths outside the allowed range come
     /// from transient layout passes (column appearing or animating), never from a drag.
     func sidebarDidResize(to width: Double) {
-        guard (Layout.sidebarMinWidth ... Layout.sidebarMaxWidth).contains(width),
+        guard (sidebarMinimumWidth ... Layout.sidebarMaxWidth).contains(width),
               abs(width - sidebarWidth) >= Layout.paneSizeChangeThreshold
         else {
             return
@@ -74,12 +111,16 @@ final class WorkspaceLayoutViewModel {
     }
 
     private func persist() {
-        store.set(sidebarWidth, for: AppSettings.sidebarWidth)
+        if hasUnsavedDrag {
+            // The chosen width, or 260 when a drag came back to the default: never a scaled default.
+            store.set(chosenSidebarWidth ?? Layout.sidebarDefaultWidth, for: AppSettings.sidebarWidth)
+            hasUnsavedDrag = false
+        }
         store.set(bottomPanelHeight, for: AppSettings.bottomPanelHeight)
     }
 
-    private static func clampedSidebarWidth(_ width: Double) -> Double {
-        min(max(width, Layout.sidebarMinWidth), Layout.sidebarMaxWidth)
+    private func clampedSidebarWidth(_ width: Double) -> Double {
+        min(max(width, sidebarMinimumWidth), Layout.sidebarMaxWidth)
     }
 
     private static func clampedBottomPanelHeight(_ height: Double) -> Double {

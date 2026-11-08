@@ -5,6 +5,7 @@ import CoreGraphics
 struct EditorScrollAnchor: Equatable {
     /// The 0-based line at the top edge of the viewport.
     let line: Int
-    /// Points from the top of `line` down to the viewport's top edge (0 when the line starts exactly there).
+    /// Points from the top of `line` down to the viewport's top edge (0 when the line starts exactly there; negative
+    /// when the edge is above the first line, in the text container's inset).
     let offset: CGFloat
 }

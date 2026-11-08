@@ -85,7 +85,7 @@ struct BranchPopupListView: View {
             .frame(maxHeight: listMaxHeight)
             .fixedSize(horizontal: false, vertical: true)
             .popupHeightChange { fit.list = $0 }
-            .onChange(of: viewModel.selectedIndex) { _, index in
+            .popupSelectionScroll(following: viewModel.selectedIndex) { index in
                 if content.rows.indices.contains(index) {
                     proxy.scrollTo(content.rows[index].id)
                 }

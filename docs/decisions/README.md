@@ -72,3 +72,4 @@ Small, local design choices stay in the step's brief, report or review.
 | [0037](0037-anchored-popup-card.md) | Anchored popup card: `QuickOpenCard` placement, a window-frame probe across the sidebar's hosting view, one field for every card | Accepted (pending Supervisor review) | 2026-11-06 |
 | [0038](0038-project-quick-switcher.md) | Project quick switcher (⌃⌘P): one app-wide model shown per window, in-memory activation order, data seam for rail step B, ⌘⌫ guarded twice | Accepted (pending Supervisor review) | 2026-11-06 |
 | [0039](0039-diff-tabs.md) | Diff tabs: an `EditorTab` with a diff, one tab bar and preview slot, not persisted; a row-virtualized AppKit view in EditorKit with the system find bar | Accepted (pending Supervisor review) | 2026-11-07 |
+| [0040](0040-popup-appkit-fields-and-non-affine-card-scale.md) | Find in Files popup: AppKit fields with an explicit height, and a non-affine card scale | Accepted (pending Supervisor review) | 2026-11-07 |

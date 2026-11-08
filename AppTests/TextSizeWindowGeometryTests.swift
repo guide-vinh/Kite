@@ -72,8 +72,26 @@ struct TextSizeWindowGeometryTests {
         #expect(rail.railWidth(at: Self.extraLarge) == 276)
         #expect(rail.columnWidth(at: Self.extraLarge) == 276)
         #expect(rail.windowMinWidth(at: Self.extraLarge) == 1040)
-        let needed = rail.columnWidth(at: Self.extraLarge) + Layout.sidebarMinWidth + Layout.mainAreaMinWidth
+        let needed = rail.columnWidth(at: Self.extraLarge) + Layout.sidebarMinimumWidth(at: Self.extraLarge)
+            + Layout.mainAreaMinWidth
         #expect(Double(rail.windowMinWidth(at: Self.extraLarge)) >= needed)
+    }
+
+    /// With the scaled sidebar minimum (brief 30 G1), at Large and Extra Large, rail collapsed and expanded, the
+    /// sidebar and the main area's minimum fit the window minimum.
+    @Test(arguments: [UITextSize.large, .extraLarge], [false, true])
+    func scaledSidebarMinimumFitsTheWindowMinimum(size: UITextSize, expanded: Bool) {
+        let rail = ProjectRailViewModel(
+            source: FakeProjectRailSource([URL(filePath: "/projects/kite", directoryHint: .isDirectory)]),
+            switcher: FakeProjectWindowSwitcher(), revealer: FakeFileRevealer(), pasteboard: FakePasteboardWriter(),
+            opener: FakeProjectOpener(), settings: FakeSettingsStore(), announcer: FakeProjectRailAnnouncer(),
+            logger: Logger(subsystem: "kite.tests", category: "TextSizeWindowGeometryTests")
+        )
+        rail.setExpanded(expanded)
+        let scale = size.scale
+        let needed = Double(rail.columnWidth(at: scale)) + Layout.sidebarMinimumWidth(at: scale) + Layout
+            .mainAreaMinWidth
+        #expect(Double(rail.windowMinWidth(at: scale)) >= needed, "\(size) expanded \(expanded)")
     }
 
     /// The Find in Files card is 1092 pt wide at Extra Large in a wide window, keeps the unscaled 80 pt margins in a

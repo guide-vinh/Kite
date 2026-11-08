@@ -93,6 +93,8 @@ extension Layout {
     static let countBadgeHeight: ScalableLength = 16
     /// Horizontal padding inside the count badge.
     static let countBadgeHorizontalPadding: ScalableLength = 5
+    /// The side padding of a count badge in a row too narrow for the regular one (brief 30 G2).
+    static let countBadgeCompactPadding: ScalableLength = 2
 
     // MARK: Chip edges
 

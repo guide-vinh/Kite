@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A keyboard shortcut drawn as a key cap (Floating Glass spec §9): 10.5 pt medium `SecondaryLabel` text on
+/// A keyboard shortcut drawn as a key cap (Floating Glass spec §9): medium `SecondaryLabel` text, one point below the
+/// hint beside it (10.5 pt at Medium; `Typography.keyCapGlyph`) on
 /// `CardBackground` with a 1 pt `Separator` edge, radius `Layout.Radius.keyCap`. Never narrower than tall
 /// (`KeyCapLayout`), so a one-glyph cap is square. Used by the Welcome window (⌘O), the empty states' hints and the
 /// rail popover. Decorative: hidden from accessibility, since the button's own shortcut is announced.

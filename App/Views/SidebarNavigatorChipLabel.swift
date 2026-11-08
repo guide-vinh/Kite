@@ -6,6 +6,7 @@ struct SidebarNavigatorChipLabel: View {
     let item: SidebarNavigatorItem
     let isSelected: Bool
     let badge: String?
+    var isCompact = false
 
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
@@ -22,7 +23,7 @@ struct SidebarNavigatorChipLabel: View {
                 .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
                 .lineLimit(1)
             if let badge {
-                CountBadgeView(text: badge)
+                CountBadgeView(text: badge, isCompact: isCompact)
             }
         }
         .fixedSize()
