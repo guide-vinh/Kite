@@ -65,6 +65,12 @@ final class DiffColumnController {
         return responder.isDescendant(of: scrollView)
     }
 
+    /// Whether a line reaches past the pane's trailing edge (the clip view runs under the ruler).
+    var isCuttingLines: Bool {
+        let clip = scrollView.contentView
+        return view.frame.width > clip.bounds.width - clip.contentInsets.left
+    }
+
     /// The first row at least partly visible.
     var topRow: Int {
         view.geometry.row(at: scrollView.contentView.bounds.minY + scrollView.contentView.contentInsets.top)

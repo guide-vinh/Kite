@@ -4,6 +4,8 @@ import Foundation
 enum EditorLayout {
     /// The hairline between a split diff's columns (points).
     static let diffColumnSeparatorWidth: CGFloat = 1
+    /// The fade at a diff column's trailing edge over a row cut there (points).
+    static let diffCutRowFadeWidth: CGFloat = 24
     /// What a find match's plate leaves free above and below it, so matches on adjacent rows stay apart (points).
     static let diffMatchVerticalInset: CGFloat = 1
     /// Space between the text and the scroll view edges (points).

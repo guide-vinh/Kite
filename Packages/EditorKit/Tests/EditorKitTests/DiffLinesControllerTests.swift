@@ -187,4 +187,106 @@ struct DiffLinesControllerTests {
         let offset = view.offset(at: NSPoint(x: 0, y: view.geometry.top(ofRow: row) + 2))
         #expect(offset == view.column.rowOffsets[row])
     }
+
+    /// One added line far wider than any pane: in a split it is only in the new column.
+    private func longLineDocument() -> DiffDocument {
+        let text = String(repeating: "wide ", count: 400)
+        let line = GitDiffLine(kind: .addition, text: text, oldLineNumber: nil, newLineNumber: 1)
+        let hunk = GitDiffHunk(oldStart: 1, oldCount: 0, newStart: 1, newCount: 1, heading: "", lines: [line])
+        return DiffRowBuilder.document(hunks: [hunk], language: .plainText)
+    }
+
+    /// Runs the main actor's queued work: the flash waits for the scroll views to tile.
+    private func runQueuedWork() async {
+        for _ in 0 ..< 50 {
+            await Task.yield()
+        }
+    }
+
+    @Test func onlyTheColumnCuttingALineShowsItsScrollerAndOnlyOnceForADiff() async {
+        let handle = DiffViewHandle()
+        let (controller, window) = hosted(handle, style: .split)
+        defer { window.close() }
+        var flashed: [NSScrollView] = []
+        controller.flashScrollers = { flashed.append($0) }
+        window.orderFront(nil) // An off-screen window has nothing to show the scroller in.
+        handle.document = longLineDocument()
+        await runQueuedWork()
+        #expect(flashed == [controller.columns[1].scrollView])
+        handle.document = longLineDocument() // A live refresh of the same diff.
+        await runQueuedWork()
+        #expect(flashed.count == 1)
+    }
+
+    /// A short context row, then a row far wider than the pane.
+    private func mixedDocument() -> DiffDocument {
+        let short = GitDiffLine(kind: .context, text: "short", oldLineNumber: 1, newLineNumber: 1)
+        let long = GitDiffLine(
+            kind: .addition, text: String(repeating: "wide ", count: 400), oldLineNumber: nil, newLineNumber: 2
+        )
+        let hunk = GitDiffHunk(oldStart: 1, oldCount: 1, newStart: 1, newCount: 2, heading: "", lines: [short, long])
+        return DiffRowBuilder.document(hunks: [hunk], language: .plainText)
+    }
+
+    /// The first row of `kind` in `view`.
+    private func row(of kind: DiffRow.Kind, in view: DiffColumnView) throws -> Int {
+        try #require(view.column.rows.firstIndex { $0.kind == kind })
+    }
+
+    @Test func onlyACutRowHasAFadeAndNotAtItsEnd() throws {
+        let handle = DiffViewHandle()
+        handle.document = mixedDocument()
+        let (controller, window) = hosted(handle)
+        defer { window.close() }
+        let column = try #require(controller.columns.first)
+        let view = column.view
+        let cut = try row(of: .added, in: view)
+        #expect(view.fadeFrame(ofRow: cut) != nil)
+        #expect(try view.fadeFrame(ofRow: row(of: .context, in: view)) == nil)
+        #expect(view.fadeFrame(ofRow: cut)?.maxX == view.visibleRect.maxX)
+        column.scroll(to: CGPoint(x: view.frame.width, y: 0))
+        #expect(view.fadeFrame(ofRow: cut) == nil)
+    }
+
+    @Test func theFadeLeavesSelectionAndCopyAlone() throws {
+        let handle = DiffViewHandle()
+        handle.document = mixedDocument()
+        let (controller, window) = hosted(handle)
+        defer { window.close() }
+        let view = try #require(controller.columns.first).view
+        let index = try row(of: .added, in: view)
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name(UUID().uuidString))
+        defer { pasteboard.releaseGlobally() }
+        view.pasteboardProvider = { pasteboard }
+        let text = view.column.rows[index].text
+        view.selection = NSRange(location: view.column.rowOffsets[index], length: text.utf16.count)
+        let rect = view.visibleRect
+        let image = try #require(view.bitmapImageRepForCachingDisplay(in: rect))
+        view.cacheDisplay(in: rect, to: image) // Draws the fade.
+        view.copy(nil)
+        #expect(pasteboard.string(forType: .string) == text)
+    }
+
+    @Test func nothingFlashesWhenEveryLineFits() async {
+        let handle = DiffViewHandle()
+        let (controller, window) = hosted(handle)
+        defer { window.close() }
+        var flashed: [NSScrollView] = []
+        controller.flashScrollers = { flashed.append($0) }
+        window.orderFront(nil)
+        handle.document = document(hunks: 1, linesPerHunk: 3)
+        await runQueuedWork()
+        #expect(flashed.isEmpty)
+    }
+
+    @Test func aWindowThatIsNotOnScreenDoesNotFlash() async {
+        let handle = DiffViewHandle()
+        let (controller, window) = hosted(handle)
+        defer { window.close() }
+        var flashed: [NSScrollView] = []
+        controller.flashScrollers = { flashed.append($0) }
+        handle.document = longLineDocument()
+        await runQueuedWork()
+        #expect(flashed.isEmpty)
+    }
 }
