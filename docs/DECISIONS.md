@@ -867,3 +867,8 @@ The user handed these four to the Supervisor. To be built in step 39.
 - **Q10, terminal bell: visual only, no sound.** The tab flashes; a tab not in view keeps a mark until it is viewed; Reduce
   Motion gets the mark without the flash. Applies to both terminal engines, with the rate limit required by SEC-13.
   Reason: a bell from a background tab (Claude Code waiting) is useful, and a sound from many tabs is not.
+
+## 2026-11-09 — Fixture names become neutral; Supervisor decides product and design calls
+- **Decision:** rename `maple-web`, `calm-pond`, `harbor-lights` and `woodland-harvest-notebook-ink-compass-v2` in test data to neutral invented names (step 39).
+  Reason: the screenshots feed the public website, and `calm-pond` matches the user's company.
+- **PO decision, 2026-11-09:** the Supervisor decides product and design calls and reports them. Pushing, deploying and relaxing a test criterion still go to the user.
