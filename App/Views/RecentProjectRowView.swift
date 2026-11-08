@@ -91,6 +91,10 @@ struct RecentProjectRowView: View {
         .overlay(alignment: .bottomTrailing) {
             if !item.isAvailable {
                 missingBadge
+                    .offset(
+                        x: scale.length(Layout.recentMissingBadgeOverhang),
+                        y: scale.length(Layout.recentMissingBadgeOverhang)
+                    )
             }
         }
     }
