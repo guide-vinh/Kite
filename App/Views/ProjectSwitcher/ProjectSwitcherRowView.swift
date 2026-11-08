@@ -59,6 +59,10 @@ struct ProjectSwitcherRowView: View {
         .overlay(alignment: .bottomTrailing) {
             if isMissing {
                 ProjectSwitcherMissingBadge(isSelected: isSelected)
+                    .offset(
+                        x: scale.length(Layout.recentMissingBadgeOverhang),
+                        y: scale.length(Layout.recentMissingBadgeOverhang)
+                    )
             }
         }
     }

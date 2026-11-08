@@ -68,8 +68,8 @@ extension Layout {
     static let missingBadgeSize: ScalableLength = 14
     /// Point size of the warning glyph inside that badge.
     static let missingBadgeGlyphSize: ScalableLength = 8
-    /// How far that badge hangs past the avatar's bottom-right corner in a Welcome row, on both axes: the disc then
-    /// clears the widest initials and stays inside the avatar-to-name gap.
+    /// How far that badge hangs past the avatar's bottom-right corner in a Welcome row or a project switcher row (the
+    /// same avatar), on both axes: the disc then clears the widest initials and stays inside the avatar-to-name gap.
     static let recentMissingBadgeOverhang: ScalableLength = 6
     /// Opacity of a missing project's avatar (spec §9: 0.4; its name and "Folder not found" stay full).
     static let missingProjectOpacity: Double = 0.4

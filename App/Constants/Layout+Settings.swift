@@ -9,9 +9,17 @@ extension Layout {
     /// The Settings window's fixed width.
     static let settingsWindowWidth: ScalableLength = 680
     /// The Settings window's fixed height (Fable's piece D review: 560, up from the spec's 520; brief 28 fix round 1:
-    /// 600, so the default Appearance pane shows its last row without scrolling; 780 at Extra Large). The Terminal and
-    /// Keymap panes may still scroll.
+    /// 600, so the default Appearance pane shows its last row without scrolling). The Terminal and Keymap panes may
+    /// still scroll. Extra Large does not scale this: see `settingsWindowHeightExtraLarge`.
     static let settingsWindowHeight: ScalableLength = 600
+    /// The Settings window's height at Extra Large, 14 pt above the scaled 780 so the Terminal pane's last row is
+    /// whole at the default terminal font size (user decision 2026-11-09). Not scaled.
+    static let settingsWindowHeightExtraLarge: CGFloat = 794
+
+    /// The Settings window's height at `scale`.
+    static func settingsWindowHeight(at scale: UIScale) -> CGFloat {
+        scale == UITextSize.extraLarge.scale ? settingsWindowHeightExtraLarge : scale.length(settingsWindowHeight)
+    }
 
     // MARK: Tab chips (in the 52 pt title area, on the shell)
 

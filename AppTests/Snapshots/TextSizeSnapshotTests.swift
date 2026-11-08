@@ -132,7 +132,7 @@ struct TextSizeSnapshotTests {
         let scale = size.scale
         let contentSize = NSSize(
             width: scale.length(Layout.settingsWindowWidth),
-            height: Layout.contentFrameHeight(windowHeight: scale.length(Layout.settingsWindowHeight))
+            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight(at: scale))
         )
         let window = SnapshotRenderer.window(with: view, appearance: appearance, size: contentSize)
         defer { window.close() }

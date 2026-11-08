@@ -104,7 +104,7 @@ struct EditorTabButton: View {
             .font(typography.tabTitle(selected: isActive, isPreview: tab.isPreview))
             .foregroundStyle(isActive ? palette.label : palette.secondaryLabel)
             .lineLimit(1)
-            .truncationMode(.middle)
+            .truncationMode(.tail)
     }
 
     /// The close button, or the unsaved-changes dot in its place (the dot gives way to the button on hover).

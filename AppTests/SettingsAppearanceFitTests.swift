@@ -8,7 +8,8 @@ import Testing
 /// hosted at the Settings window's size (as `TextSizeSnapshotTests` hosts it) and the pane's real `NSScrollView` is
 /// read: the last row ends where the laid-out content (the scroll view's document) ends, less the pane's bottom
 /// padding, since the Text group is the pane's last group, has no footnote, and its box ends with that row. Modelled
-/// on `ExtraLargeTextLayoutTests+Settings`.
+/// on `ExtraLargeTextLayoutTests+Settings`. The Terminal pane's last row ("Scroll to bottom on input") is whole at
+/// Extra Large too (user decision 2026-11-09), by the same reading: its group also ends the pane with that row.
 @MainActor
 struct SettingsAppearanceFitTests {
     struct Variant: Sendable, CustomTestStringConvertible {
@@ -26,9 +27,21 @@ struct SettingsAppearanceFitTests {
 
     @Test(arguments: variants)
     func lastAppearanceRowIsVisibleWithoutScrolling(_ variant: Variant) async throws {
-        let scale = variant.size.scale
-        let window = Self.settingsWindow(variant)
+        let window = Self.settingsWindow(variant, tab: .appearance)
         defer { window.close() }
+        try await expectLastRowVisible(in: window, variant: variant)
+    }
+
+    @Test(arguments: ["en", "vi"])
+    func lastTerminalRowIsWholeAtExtraLarge(_ locale: String) async throws {
+        let variant = Variant(size: .extraLarge, locale: locale)
+        let window = Self.settingsWindow(variant, tab: .terminal)
+        defer { window.close() }
+        try await expectLastRowVisible(in: window, variant: variant)
+    }
+
+    private func expectLastRowVisible(in window: NSWindow, variant: Variant) async throws {
+        let scale = variant.size.scale
         let scrollView = try #require(await Self.paneScrollView(in: window))
         try await Task.sleep(for: SnapshotRenderer.settleTime) // Let the first layout settle before measuring.
         let document = try #require(scrollView.documentView)
@@ -43,15 +56,15 @@ struct SettingsAppearanceFitTests {
         )
     }
 
-    /// The real Settings window content on the Appearance tab, at `variant`'s UI text size and language.
-    private static func settingsWindow(_ variant: Variant) -> NSWindow {
+    /// The real Settings window content on `tab`, at `variant`'s UI text size and language.
+    private static func settingsWindow(_ variant: Variant, tab: SettingsTab) -> NSWindow {
         let store = FakeSettingsStore()
         let settings = TextSizeSnapshotTests.theme(variant.size, store: store)
         let view = SettingsView(
             general: GeneralSettingsViewModel(store: store),
             terminal: TerminalSettingsViewModel(appearance: settings, fontLister: FakeMonospacedFontLister()),
             keymap: KeymapSettingsViewModel(store: store),
-            navigation: SettingsNavigationViewModel(selectedTab: .appearance)
+            navigation: SettingsNavigationViewModel(selectedTab: tab)
         )
         .appTheme(settings)
         .environment(TerminalEngineSettingsViewModel(store: store))
@@ -59,7 +72,7 @@ struct SettingsAppearanceFitTests {
         let scale = variant.size.scale
         let size = NSSize(
             width: scale.length(Layout.settingsWindowWidth),
-            height: Layout.contentFrameHeight(windowHeight: scale.length(Layout.settingsWindowHeight))
+            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight(at: scale))
         )
         return SnapshotRenderer.window(with: view, appearance: .aqua, size: size)
     }
