@@ -33,7 +33,7 @@ struct SearchEverywhereResults: View {
                 }
                 .padding(.vertical, scale.length(Layout.popupRowInset))
             }
-            .frame(maxHeight: listMaxHeight)
+            .frame(maxHeight: listHeight(sections))
             .fixedSize(horizontal: false, vertical: true)
             .popupSelectionScroll(following: selectedID) { id in
                 if let id {
@@ -83,6 +83,17 @@ struct SearchEverywhereResults: View {
                 highlights: [], detail: "", shortcut: nil, isEnabled: true, isSelected: isSelected
             )
         }
+    }
+
+    /// `listMaxHeight`, or less in the All tab so that the list's bottom edge does not leave a section's header without
+    /// its first row (`SearchEverywhereListLayout`).
+    private func listHeight(_ sections: [SearchEverywhereSection]) -> CGFloat {
+        guard viewModel.tab == .all else {
+            return listMaxHeight
+        }
+        return SearchEverywhereListLayout.height(
+            fitting: listMaxHeight, rowCounts: sections.map(\.items.count), scale: scale
+        )
     }
 
     /// Quick Open's budget, or the room the window leaves under the field, the tab bar and a status line, and above

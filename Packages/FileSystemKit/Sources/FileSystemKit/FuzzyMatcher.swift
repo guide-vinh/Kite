@@ -22,9 +22,26 @@ public struct FuzzyMatcher: Sendable {
     public func match(_ candidate: FuzzyCandidate) -> FuzzyMatch? {
         guard let table = scoreTable(candidate) else { return nil }
         let (score, offsets) = table.bestAlignment()
+        let matched = candidate.sourceOffsets(offsets)
         return FuzzyMatch(
-            entry: candidate.entry, score: Int(score), matchedOffsets: candidate.sourceOffsets(offsets)
+            entry: candidate.entry, score: Int(score), matchedOffsets: nameOffsets(candidate, best: matched) ?? matched
         )
+    }
+
+    /// The offsets (into the whole path) of the query's best alignment inside the last path component, when the best
+    /// alignment of the path reaches into the folders and the last component alone can hold the query: a highlight
+    /// belongs in the name whenever the name can match. The score stays the path's, so ranking is unchanged.
+    private func nameOffsets(_ candidate: FuzzyCandidate, best: [Int]) -> [Int]? {
+        let path = candidate.entry.relativePath
+        guard let slash = path.lastIndex(of: "/") else { return nil }
+        let nameIndex = path.index(after: slash)
+        let nameStart = path.utf16.distance(from: path.startIndex, to: nameIndex)
+        guard let first = best.first, first < nameStart else { return nil }
+        let name = FuzzyCandidate(
+            entry: IndexedEntry(relativePath: String(path[nameIndex...]), isDirectory: candidate.entry.isDirectory)
+        )
+        guard let table = scoreTable(name) else { return nil }
+        return name.sourceOffsets(table.bestAlignment().1).map { $0 + nameStart }
     }
 
     /// Greedy left-to-right check that every query unit occurs in order.

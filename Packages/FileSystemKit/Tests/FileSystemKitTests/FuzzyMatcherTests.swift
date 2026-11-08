@@ -31,6 +31,30 @@ struct FuzzyMatcherTests {
         #expect(try score("foo", "x/foo.txt") > score("foo", "foo/x.txt"))
     }
 
+    /// Step 37 item 5: the highlight goes to the file name whenever the name alone can hold the query.
+    @Test func aQueryTheNameCanMatchIsHighlightedInTheName() {
+        // The folder alignment scores higher (a contiguous path start), but the name holds "src" too.
+        #expect(match("src", "src/Resource.swift")?.matchedOffsets == [6, 9, 10])
+        // Already the best alignment.
+        #expect(match("s", "Sources/Sample1.swift")?.matchedOffsets == [8])
+    }
+
+    @Test func aNameMatchAfterNonASCIIFoldersUsesPathOffsets() {
+        #expect(match("ab", "tệp/ab/xab")?.matchedOffsets == [8, 9])
+    }
+
+    @Test func aQueryOnlyThePathCanMatchStaysInThePath() {
+        #expect(match("so", "Sources/Main.swift")?.matchedOffsets == [0, 1])
+        // Spans folder and name.
+        #expect(match("smai", "Sources/Main.swift")?.matchedOffsets == [0, 8, 9, 10])
+    }
+
+    @Test func aHighlightMoveKeepsTheScoreOfTheBestAlignment() throws {
+        let score = try score("src", "src/Resource.swift")
+        #expect(score > 0)
+        #expect(match("src", "src/Resource.swift")?.score == score)
+    }
+
     @Test func pathStartAfterSlashCounts() throws {
         #expect(try score("ab", "x/ab") > score("ab", "xxab"))
     }
