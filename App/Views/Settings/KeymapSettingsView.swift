@@ -7,6 +7,8 @@ struct KeymapSettingsView: View {
     @Bindable var viewModel: KeymapSettingsViewModel
     @Environment(\.uiScale) private var scale
     @Environment(\.locale) private var locale
+    @Environment(\.palette) private var palette
+    @FocusState private var isSearchFocused: Bool
 
     /// The string tables of the environment's language (action names, glyphs, preset names).
     private var bundle: Bundle {
@@ -42,15 +44,28 @@ struct KeymapSettingsView: View {
     }
 
     private var searchField: some View {
-        TextField(
+        let plate = RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
+        return TextField(
             text: $viewModel.searchText,
             prompt: Text("settings.keymap.search.prompt", tableName: "Settings")
+                .foregroundStyle(palette.asset(SettingsControlStyle.textFieldPlaceholder))
         ) {
             Text("settings.keymap.search", tableName: "Settings")
         }
-        .textFieldStyle(.roundedBorder)
-        .settingsControl(.keymapShortcuts)
+        .textFieldStyle(.plain)
+        .uiFont(Typography.settingsRowTitle)
+        .foregroundStyle(palette.asset(SettingsControlStyle.textFieldText))
         .labelsHidden() // The group's "Shortcuts" title names it; the hidden label stays for VoiceOver.
+        .focused($isSearchFocused)
+        .focusEffectDisabled()
+        .settingsControl(.keymapShortcuts)
+        .padding(.horizontal, scale.length(Layout.settingsTextFieldHorizontalPadding))
+        .frame(height: scale.length(Layout.settingsTextFieldHeight))
+        .background(palette.asset(SettingsControlStyle.textFieldFill), in: plate)
+        .overlay {
+            plate.strokeBorder(palette.asset(SettingsControlStyle.textFieldEdge), lineWidth: Layout.hairlineWidth)
+        }
+        .modifier(SettingsFocusRing(shape: plate, isFocused: isSearchFocused))
         .padding(.horizontal, scale.length(Layout.settingsRowHorizontalPadding))
         .frame(minHeight: scale.length(Layout.settingsRowHeight))
     }

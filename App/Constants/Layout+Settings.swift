@@ -77,6 +77,13 @@ extension Layout {
     /// Space between a value and its stepper.
     static let settingsStepperGap: ScalableLength = 8
 
+    // MARK: Text field
+
+    /// Height of a Settings text field's plate (the Keymap search field), the segmented track's height.
+    static let settingsTextFieldHeight: ScalableLength = 26
+    /// Horizontal padding inside a Settings text field's plate.
+    static let settingsTextFieldHorizontalPadding: ScalableLength = 8
+
     // MARK: Segmented control
 
     /// Height of a segmented control's track.

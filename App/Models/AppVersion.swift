@@ -22,11 +22,11 @@ struct AppVersion: Sendable, Equatable {
         self.build = build
     }
 
-    /// "Version 0.1.0 (Build 1)", or "Version 0.1.0" without a build.
-    var displayText: String {
+    /// "Version 0.1.0 (Build 1)", or "Version 0.1.0" without a build, from `bundle`'s string tables.
+    func displayText(bundle: Bundle = .main, locale: Locale = .current) -> String {
         if build.isEmpty {
-            return String(localized: "welcome.version.short \(version)")
+            return String(localized: "welcome.version.short \(version)", bundle: bundle, locale: locale)
         }
-        return String(localized: "welcome.version \(version) \(build)")
+        return String(localized: "welcome.version \(version) \(build)", bundle: bundle, locale: locale)
     }
 }

@@ -11,6 +11,13 @@ struct SettingsControlStyleTests {
         #expect(SettingsControlStyle.switchTrack(isOn: false) == .selectionUnfocused)
     }
 
+    @Test func textFieldUsesTheSegmentedPlateAndLabelColors() {
+        #expect(SettingsControlStyle.textFieldFill == SettingsControlStyle.segmentedTrack)
+        #expect(SettingsControlStyle.textFieldEdge == SettingsControlStyle.segmentedTrackEdge)
+        #expect(SettingsControlStyle.textFieldText == .label)
+        #expect(SettingsControlStyle.textFieldPlaceholder == .secondaryLabel)
+    }
+
     @Test func segmentedControlIsATrackWithAChip() {
         #expect(SettingsControlStyle.segmentedTrack == .tabStripBackground)
         #expect(SettingsControlStyle.segmentedTrackEdge == .separator)

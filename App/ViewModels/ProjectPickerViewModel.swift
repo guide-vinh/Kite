@@ -61,9 +61,10 @@ final class ProjectPickerViewModel {
         appName
     }
 
-    /// The Welcome brand column's version line ("Version 0.1.0 (Build 1)"), or `nil` without a bundle version.
-    var versionText: String? {
-        version?.displayText
+    /// The Welcome brand column's version line ("Version 0.1.0 (Build 1)"), or `nil` without a bundle version. The view
+    /// passes its `\.locale` and that language's `.lproj`, so the line follows the same language as its `Text`s.
+    func versionText(bundle: Bundle = .main, locale: Locale = .current) -> String? {
+        version?.displayText(bundle: bundle, locale: locale)
     }
 
     var errorMessage: String? {
