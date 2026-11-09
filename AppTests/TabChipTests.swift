@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-/// Editor tab chips and terminal pills, hosted: a chip is content-sized between 100 and 220 pt (Floating Glass spec
+/// Editor tab chips and terminal pills, hosted: a chip is content-sized between 155 and 220 pt (Floating Glass spec
 /// §2), and the selected chip / pill is drawn raised (`ChipFill`) while the others show the surface under them.
 @MainActor
 struct TabChipTests {
@@ -13,6 +13,10 @@ struct TabChipTests {
     private static let stripHeight: CGFloat = 60
     /// A point inside a chip's leading padding (clear of its 1 pt edge and its glyph), at the strip's middle.
     private static let insidePadding = CGPoint(x: 4, y: size.height - stripHeight / 2)
+    /// The file name the minimum width is measured against (Floating Glass spec §2).
+    private static let wholeName = "Sample1.swift"
+    /// A maximum no chip reaches, so the chip reports its own fit.
+    private static let unconstrained: CGFloat = 2000
 
     private func makeTabs(_ names: [String]) async -> EditorTabsFixture {
         let fixture = EditorTabsFixture()
@@ -40,12 +44,17 @@ struct TabChipTests {
         )
     }
 
-    private func width(of name: String, maximum: CGFloat = Layout.editorTabMaxWidth.base) async throws -> CGFloat {
+    private func width(
+        of name: String,
+        active: Bool = true,
+        minimum: CGFloat = Layout.editorTabMinWidth.base,
+        maximum: CGFloat = Layout.editorTabMaxWidth.base
+    ) async throws -> CGFloat {
         let fixture = await makeTabs([name])
         let tab = try #require(fixture.tabs.tabs.first)
         let view = ChipWidthProbe { namespace in
-            chip(tab, active: true, namespace: namespace)
-                .chipWidth(minimum: Layout.editorTabMinWidth.base, maximum: maximum)
+            chip(tab, active: active, namespace: namespace)
+                .chipWidth(minimum: minimum, maximum: maximum)
         }
         return NSHostingView(rootView: view.environment(\.palette, Palette(theme: .kiteSky))).fittingSize.width
     }
@@ -60,9 +69,17 @@ struct TabChipTests {
         return try #require(PixelProbe.color(in: window, at: point))
     }
 
-    @Test func theTokensAre130And220() {
-        #expect(Layout.editorTabMinWidth.base == 130)
+    @Test func theTokensAre155And220() {
+        #expect(Layout.editorTabMinWidth.base == 155)
         #expect(Layout.editorTabMaxWidth.base == 220)
+    }
+
+    /// The minimum exists so that two tabs stay distinguishable: the chip's own fit for this name, selected (medium
+    /// weight, the widest) and not, is inside it, so the strip's minimum width never cuts the name at Medium.
+    @Test(arguments: [true, false])
+    func theMinimumShowsTheNameWhole(active: Bool) async throws {
+        let fit = try await width(of: Self.wholeName, active: active, minimum: 1, maximum: Self.unconstrained)
+        #expect(fit <= Layout.editorTabMinWidth.base)
     }
 
     @Test func aShortNameGetsTheMinimumWidth() async throws {
@@ -83,7 +100,7 @@ struct TabChipTests {
     /// When the band must shrink its chips, the lowered maximum wins (never below the minimum).
     @Test func aShrunkMaximumIsHonoured() async throws {
         let name = "AVeryLongFileNameThatWouldNeverFitInsideOneEditorTabChip.swift"
-        #expect(try await width(of: name, maximum: 150) == 150)
+        #expect(try await width(of: name, maximum: 180) == 180)
         #expect(try await width(of: name, maximum: 40) == Layout.editorTabMinWidth.base)
     }
 

@@ -18,9 +18,10 @@ extension Layout {
 
     // The band's chip metrics are in `Layout+Chips.swift` (Floating Glass spec §2 "Tabs").
 
-    /// Narrowest an editor tab chip may become, wide enough that a cut name still reads from its start (user
-    /// decision 2026-11-09, up from 100); with more tabs than fit, the band scrolls.
-    static let editorTabMinWidth: ScalableLength = 130
+    /// Narrowest an editor tab chip may become, wide enough that a name like `Sample1.swift`, selected, shows whole at
+    /// Medium (decision 2026-11-09, up from 130: padding 10 + glyph 18 + three gaps of 7 + title 84 + control 14 +
+    /// padding 8); with more tabs than fit, the band scrolls.
+    static let editorTabMinWidth: ScalableLength = 155
     /// Widest an editor tab chip may become (chips are content-sized and left-aligned up to this).
     static let editorTabMaxWidth: ScalableLength = 220
     /// The square that holds a tab's close button or its unsaved-changes dot (the title does not move between them).
