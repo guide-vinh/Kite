@@ -5,6 +5,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     case openFolder
     /// File > New Terminal Tab (`TerminalCommands`).
     case newTerminalTab
+    /// File > New AI Session (`TerminalCommands`): a new terminal tab in the project root that starts the AI
+    /// command-line tool (`TerminalTabsViewModel+AISession`).
+    case newAISession
     /// The single ⌘W item: closes the current terminal tab while the terminal has keyboard focus, the active editor
     /// tab while an editor has focus or the keyboard is outside both, otherwise the window (see `CloseCommandRouter`
     /// and `TerminalCommands`).

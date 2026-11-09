@@ -1,0 +1,20 @@
+import Foundation
+
+/// New AI Session's notice in the terminal panel.
+enum AISessionNotice: Equatable, Sendable {
+    /// The login shell cannot run the command's first word; the tab was opened without typing it.
+    case toolNotFound(name: String)
+    /// The Settings value cannot be used; no tab was opened. `message` is the validation error's text.
+    case invalidCommand(message: String)
+
+    /// The notice as one string, for the VoiceOver announcement (the panel's view shows the same keys).
+    /// `bundle` selects the string table.
+    func text(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        switch self {
+        case let .toolNotFound(name):
+            String(localized: "terminal.aiSession.notFound \(name)", table: "Terminal", bundle: bundle, locale: locale)
+        case let .invalidCommand(message):
+            message
+        }
+    }
+}

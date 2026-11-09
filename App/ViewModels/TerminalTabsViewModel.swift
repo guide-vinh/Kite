@@ -23,6 +23,8 @@ final class TerminalTabsViewModel {
     private(set) var isFallbackNoticeDismissed = false
     /// The tabs whose foreground job is Claude Code as of the project rail's last probe round (`+Claude`).
     var claudeTabIDs: Set<UUID> = []
+    /// New AI Session's notice (`+AISession`), shown until dismissed or the next attempt.
+    var aiSessionNotice: AISessionNotice?
     /// The window's "terminate running processes?" question (tab close, window close, quit).
     let terminationPrompter = TerminalTerminationPrompter()
     /// The shared appearance settings (one instance for every window); the workspace's editors read the code font
@@ -34,6 +36,9 @@ final class TerminalTabsViewModel {
     @ObservationIgnored private let configurationFactory: TerminalConfigurationFactory
     @ObservationIgnored private let appearanceSync: TerminalAppearanceSync
     @ObservationIgnored private let logger: Logger
+    @ObservationIgnored let aiSession: AISessionServices
+    /// `true` while New AI Session waits for its tool check; a second trigger is ignored then (`+AISession`).
+    @ObservationIgnored var isCheckingAITool = false
     @ObservationIgnored private var didOpenFirstTab = false
     /// Called after the user opened a tab (`newTab`), not for the first tab `activate()` opens.
     @ObservationIgnored var onUserOpenedTab: (@MainActor () -> Void)?
@@ -59,7 +64,8 @@ final class TerminalTabsViewModel {
         sessionProvider: any TerminalSessionProvider,
         appearance: AppearanceSettingsViewModel,
         projectRoot: URL,
-        logger: Logger
+        logger: Logger,
+        aiSession: AISessionServices
     ) {
         self.loader = loader
         self.sessionProvider = sessionProvider
@@ -67,6 +73,7 @@ final class TerminalTabsViewModel {
         appearanceSync = TerminalAppearanceSync(appearance: appearance)
         configurationFactory = TerminalConfigurationFactory(appearance: appearance, projectRoot: projectRoot)
         self.logger = logger
+        self.aiSession = aiSession
         appearanceSync.sessions = { [weak self] in
             self?.tabs.compactMap(\.session) ?? []
         }
@@ -143,8 +150,9 @@ final class TerminalTabsViewModel {
     }
 
     /// Opens and selects a tab; `false` while the environment is loading or the workspace is closed.
+    /// - Parameter startupCommand: the line typed at the new shell's first prompt, New AI Session's only.
     @discardableResult
-    private func openTab(workingDirectory: URL?) -> Bool {
+    func openTab(workingDirectory: URL?, startupCommand: String? = nil) -> Bool {
         guard let environment, !isClosed else {
             return false
         }
@@ -152,7 +160,7 @@ final class TerminalTabsViewModel {
         tabs.append(tab)
         selectedTabID = tab.id
         updateViewedTab()
-        launch(in: tab, environment: environment)
+        launch(in: tab, environment: environment, startupCommand: startupCommand)
         return true
     }
 
@@ -188,7 +196,8 @@ final class TerminalTabsViewModel {
         closeTab(id: selectedTabID)
     }
 
-    /// Starts a new session with the same configuration in the same tab (same id and position).
+    /// Starts a new session with the same configuration in the same tab (same id and position). Always a plain
+    /// shell: a startup command is one-shot, so restarting a New AI Session tab does not type it again.
     func restart(id: UUID) {
         guard let environment, !isClosed, let tab = tabs.first(where: { $0.id == id }) else {
             return
@@ -236,7 +245,7 @@ final class TerminalTabsViewModel {
 
     // MARK: Private
 
-    private func launch(in tab: TerminalTab, environment: ShellEnvironment) {
+    private func launch(in tab: TerminalTab, environment: ShellEnvironment, startupCommand: String? = nil) {
         guard environment.shell != nil else {
             logger.error("No usable login shell; the terminal tab shows an error")
             tab.fail(with: .start(.noUsableShell))
@@ -245,7 +254,8 @@ final class TerminalTabsViewModel {
         let session = sessionProvider.makeSession(configuration: configurationFactory.configuration(
             for: environment,
             theme: theme,
-            workingDirectory: tab.workingDirectory
+            workingDirectory: tab.workingDirectory,
+            startupCommand: startupCommand
         ))
         guard let view = session.view as? NSView else {
             logger.error("Terminal session view is not an NSView; not starting it")

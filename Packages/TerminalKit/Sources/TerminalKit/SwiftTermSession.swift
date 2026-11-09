@@ -88,6 +88,8 @@ public final class SwiftTermSession: TerminalSession {
             self?.onBell?()
         }
         delegateProxy.onUserInput = { [weak self] in
+            // The user's keys came first: a startup command typed after them would join them on one line.
+            self?.startupCommandGate.cancel()
             self?.onUserInput?()
         }
         exitRelay.onProcessTerminated = { [weak self] rawStatus in

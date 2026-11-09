@@ -89,6 +89,8 @@ extension Layout {
 
     /// Height of a Settings text field's plate (the Keymap search field), the segmented track's height.
     static let settingsTextFieldHeight: ScalableLength = 26
+    /// Gap between the AI Session command field and its validation error.
+    static let settingsAISessionErrorGap: ScalableLength = 4
     /// Horizontal padding inside a Settings text field's plate.
     static let settingsTextFieldHorizontalPadding: ScalableLength = 8
 

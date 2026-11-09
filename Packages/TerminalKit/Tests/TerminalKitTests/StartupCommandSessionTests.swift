@@ -132,6 +132,26 @@ struct StartupCommandSessionTests {
         #expect(!harness.isCommandPending)
     }
 
+    /// The user's keys reach the shell before the command would: it is forgotten, so the two never run together on one
+    /// line, and the tab stays a plain shell that runs what the user typed. `sleep` holds the first prompt back so the
+    /// keys always come first.
+    @Test(arguments: StartupCommandEngine.allCases)
+    func userInputBeforeDeliveryForgetsTheCommand(engine: StartupCommandEngine) async throws {
+        let harness = try StartupCommandHarness(
+            engine: engine, shell: .zsh, startupCommand: "echo ran > ran.txt", startupFileLines: ["sleep 1"]
+        )
+        defer { harness.tearDown() }
+        try await harness.start()
+        #expect(harness.isCommandPending)
+        harness.typeLine("echo typed > typed.txt")
+        #expect(!harness.isCommandPending)
+        #expect(harness.userInputCount == 1)
+        #expect(try await harness.waitForProjectFile("typed.txt") == "typed\n")
+        try await Task.sleep(for: TerminalTestSupport.settleInterval)
+        #expect(try harness.projectFile("ran.txt") == nil)
+        #expect(harness.exitStatus == nil)
+    }
+
     @Test(arguments: StartupCommandEngine.allCases)
     func withoutACommandNothingIsTyped(engine: StartupCommandEngine) async throws {
         let harness = try StartupCommandHarness(engine: engine, shell: .zsh, startupCommand: nil)

@@ -76,7 +76,7 @@ final class TerminalStartupCommandGate {
         }
     }
 
-    /// The session ended or is ending: the command is forgotten and never delivered.
+    /// The session ended or is ending, or the user typed first: the command is forgotten and never delivered.
     func cancel() {
         pendingBytes = nil
     }

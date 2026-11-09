@@ -14,14 +14,15 @@ struct TerminalTabStripLayout: Equatable {
     /// - Parameters:
     ///   - available: the width for the tabs plus the "+" (the header minus its insets).
     ///   - count: the number of tabs.
-    ///   - newTabWidth: the room the "+" takes (with its gap), or 0 (the editor band).
+    ///   - newTabWidth: the room the buttons after the tabs take (the terminal's "+" and New AI Session, each with
+    ///     its gap), or the editor band's own "+" width.
     ///   - spacing: the gap between two tabs (chips and pills stand apart; it comes out of the tabs' share).
     init(
         available: CGFloat,
         count: Int,
         minimumTabWidth: CGFloat = Layout.terminalTabMinWidth.base,
         maximumTabWidth: CGFloat = Layout.terminalTabMaxWidth.base,
-        newTabWidth: CGFloat = (Layout.iconButtonSize + Layout.terminalPillSpacing).base,
+        newTabWidth: CGFloat = Layout.terminalHeaderButtonsWidth.base,
         spacing: CGFloat = 0
     ) {
         let gaps = spacing * CGFloat(max(0, count - 1))

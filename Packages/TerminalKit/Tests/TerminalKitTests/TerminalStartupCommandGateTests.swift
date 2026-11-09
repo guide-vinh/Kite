@@ -116,6 +116,17 @@ struct TerminalStartupCommandGateTests {
         #expect(!gate.isPending)
     }
 
+    /// The user's first key (`cancel()`, wired in both engines): nothing is delivered later, whichever timer fires.
+    @Test func cancelAfterTheStartBeforeOutputPreventsDeliveryAtTheCapAndOnLaterOutput() {
+        let (gate, clock, sent) = makeGate()
+        gate.shellStarted()
+        gate.cancel()
+        gate.outputReceived()
+        clock.advance(by: Self.cap + Self.quiet)
+        #expect(sent.deliveries.isEmpty)
+        #expect(!gate.isPending)
+    }
+
     @Test func aSecondStartDoesNotAddAnotherCap() {
         let (gate, clock, _) = makeGate()
         gate.shellStarted()
