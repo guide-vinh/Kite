@@ -4,7 +4,7 @@
 
 Labels: **[yêu cầu]** = from the user's ask · **[lựa chọn thiết kế]** = my design decision · **[chưa rõ]** = open, needs the user or a check.
 
-S = `/private/tmp/claude-501/-Users-dev-Documents-GitHub-Kite/9ae9dd18-8aa2-4dac-bad4-1f73055000aa/scratchpad/ui/project-rail`
+S = `/private/tmp/claude-501/-Users-<user>-Documents-GitHub-Kite/9ae9dd18-8aa2-4dac-bad4-1f73055000aa/scratchpad/ui/project-rail`
 
 ## Files
 - Pen source: `S/project-rail.pen`. It was started from a copy of `round6/repo/design/kite-ui.pen`, and the old frames were removed from that copy. The original file is untouched.
@@ -41,7 +41,7 @@ S = `/private/tmp/claude-501/-Users-dev-Documents-GitHub-Kite/9ae9dd18-8aa2-4dac
   `sky #1872CC` (4.86), `fern #1F7A4B` (5.32), `paper #A8521F` (5.40), `dusk #B0386A` (5.80), `violet #6B4FBB` (6.07), `teal #0F7280` (5.62), `graphite #5A5F6B` (6.39). [yêu cầu] stable colour from the accent palette.
 - The same fills are used in light and dark mode, so a project is recognisable in both. [lựa chọn thiết kế]
 - The colour is `hash(canonical path) % 7`. The user can override it in the context menu (Color ▸), and the override is stored per path. [lựa chọn thiết kế]
-- Initials are two characters: the first letter of each of the first two words, splitting on `-`, `_`, space and camelCase (maple-web → GW, SwiftTerm → ST, api-gateway → AG). A single word gives the first two letters (Kite → Ki, dotfiles → Do). [lựa chọn thiết kế]
+- Initials are two characters: the first letter of each of the first two words, splitting on `-`, `_`, space and camelCase (maple-web → MW, SwiftTerm → ST, api-gateway → AG). A single word gives the first two letters (Kite → Ki, dotfiles → Do). [lựa chọn thiết kế]
 - [chưa rõ] Should the user be able to pick a custom image or emoji, or edit the initials? This is not designed yet.
 
 ### Badges (collapsed rail)

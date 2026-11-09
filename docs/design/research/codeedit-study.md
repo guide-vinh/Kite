@@ -9,7 +9,7 @@
 - Everything was only read with grep, sed and head. Nothing was built, resolved or executed.
 
 **Kite side**
-- The main checkout `/Users/dev/Documents/GitHub/Kite` returned `EPERM` (macOS privacy protection) for both Bash and Read, so I could not read it.
+- The main checkout `/Users/<user>/Documents/GitHub/Kite` returned `EPERM` (macOS privacy protection) for both Bash and Read, so I could not read it.
 - Kite facts below come from the round-6 rsync copy `scratchpad/ui/round6/repo` (main at `b559da8`) and from the round-6 review draft (`scratchpad/ui/round6/doc-head.md` and `doc-mid.md`). These are the same contents as `design-ui-r6.md`.
 - ⚠ If main has moved past `b559da8`, re-check the Kite numbers.
 

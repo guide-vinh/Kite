@@ -1,7 +1,7 @@
 import Foundation
 
 /// The two-character initials on a project's rail avatar (project rail spec §1): the first letter of each of the first
-/// two words ("maple-web" → "GW", "SwiftTerm" → "ST"), or the first two letters of a single word with the first one
+/// two words ("maple-web" → "MW", "SwiftTerm" → "ST"), or the first two letters of a single word with the first one
 /// uppercased ("Kite" → "Ki", "dotfiles" → "Do"). Words are split on `-`, `_`, spaces and camelCase humps. Works on
 /// grapheme clusters, so emoji and combining marks are never cut in half.
 enum ProjectInitials {

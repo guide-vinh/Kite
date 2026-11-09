@@ -6,11 +6,11 @@ import Testing
 /// The rail's pure models: initials, avatar colours, terminal status, git snapshot and the ⌥⌘ slots.
 struct ProjectRailModelTests {
     @Test(arguments: [
-        ("maple-web", "GW"), ("SwiftTerm", "ST"), ("api-gateway", "AG"), ("Kite", "Ki"), ("dotfiles", "Do"),
+        ("maple-web", "MW"), ("SwiftTerm", "ST"), ("api-gateway", "AG"), ("Kite", "Ki"), ("dotfiles", "Do"),
         ("snake_case_name", "SC"), ("my project", "MP"), ("  spaced  out  ", "SO"), ("_private", "Pr"),
         ("", ""), ("a", "A"), ("x-", "X"), ("2048", "20"), ("web3-app", "WA"), ("3d-viewer", "3V"),
         ("🚀rocket", "🚀r"), ("🚀-🛸", "🚀🛸"), ("đồ-án", "ĐÁ"), ("élan", "Él"), ("e\u{301}cole", "E\u{301}c"),
-        ("APIGateway", "AP"), ("mapleWeb", "GW"),
+        ("APIGateway", "AP"), ("mapleWeb", "MW"),
     ])
     func initials(name: String, expected: String) {
         #expect(ProjectInitials.make(from: name) == expected)
@@ -26,7 +26,7 @@ struct ProjectRailModelTests {
     /// Fixed expectations (FNV-1a 64 of the path, mod 7): the same on every launch and machine.
     @Test(arguments: [
         ("/projects/kite", ProjectAvatarColor.violet),
-        ("/projects/maple-web", .graphite),
+        ("/projects/maple-web", .violet),
         ("/projects/SwiftTerm", .teal),
         ("/projects/api-gateway", .sky),
         ("/projects/e", .dusk),
