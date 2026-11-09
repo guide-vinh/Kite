@@ -58,6 +58,17 @@ final class KiteTerminalView: LocalProcessTerminalView {
         }
     }
 
+    /// `true` while SwiftTerm hands a reply of the terminal itself (not user input) to the delegate.
+    private(set) var isForwardingTerminalReply = false
+
+    /// SwiftTerm's replies to a program (device attributes, mouse reports) come through here; typed input goes through
+    /// `send(data:)` straight to the delegate. Tells the two apart for the session's `onUserInput`.
+    override func send(source: Terminal, data: ArraySlice<UInt8>) {
+        isForwardingTerminalReply = true
+        defer { isForwardingTerminalReply = false }
+        super.send(source: source, data: data)
+    }
+
     override func insertText(_ string: Any, replacementRange: NSRange) {
         let text: Any = (string as? NSAttributedString)?.string ?? string
         let deletions = TextInputReplacement.backspaceCount(

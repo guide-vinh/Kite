@@ -2,15 +2,18 @@ import SwiftUI
 
 /// One terminal tab as a Floating Glass pill (spec §9, handoff 5), 24 pt high on the terminal panel's header: its mark
 /// (`TerminalPillMark`: a 7 pt `RunningIndicator` dot while the shell runs, the 11 pt `ClaudeBadge` sparkle while
-/// Claude Code runs, a `stop.circle` once the shell ended), the title (follows the shell's title), then the close
-/// button (shown on hover and on the selected pill). Selected = the raised chip with
-/// `Label` text at medium weight; hover = `TabStripBackground` (one step down on the panel); pressed = sunk
-/// (`ChipState`).
+/// Claude Code runs, a `stop.circle` once the shell ended), the title (follows the shell's title), the bell mark
+/// (`bell.fill` in `AccentText`, after the title so the state mark keeps its place, Q10), then the close button (shown
+/// on hover and on the selected pill). The bell also flashes the pill (`TerminalBellFlashOverlay`, nothing with
+/// Reduce Motion). Selected = the raised chip with `Label` text at medium weight; hover = `TabStripBackground` (one
+/// step down on the panel); pressed = sunk (`ChipState`).
 struct TerminalTabButton: View {
     let tab: TerminalTab
     let isSelected: Bool
     /// Claude Code was the tab's foreground job at the rail's last probe round (`TerminalTabsViewModel+Claude`).
     var isClaude = false
+    /// Snapshots only: holds a flash that happened at its peak, because a render cannot show the motion.
+    var freezesBellFlash = false
     /// Shared by the header's pills so the raised plate moves from pill to pill.
     let chipNamespace: Namespace.ID
     let onSelect: () -> Void
@@ -37,7 +40,10 @@ struct TerminalTabButton: View {
         .frame(height: scale.length(Layout.terminalPillHeight))
         .dimmedWhenInactive(.tab(isSelected: isSelected))
         .background {
-            ChipPlate(state: chipState, isSelected: isSelected, namespace: chipNamespace, surface: .terminalPanel)
+            ZStack {
+                ChipPlate(state: chipState, isSelected: isSelected, namespace: chipNamespace, surface: .terminalPanel)
+                TerminalBellFlashOverlay(generation: tab.bell.flashGeneration, freezesAtPeak: freezesBellFlash)
+            }
         }
         .contentShape(RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous))
         .onTapGesture(perform: onSelect)
@@ -59,6 +65,7 @@ struct TerminalTabButton: View {
             Text(verbatim: tab.title)
                 .lineLimit(1)
                 .truncationMode(.middle)
+            bellMark
         }
         .font(typography.pillTitle(selected: isSelected))
         .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
@@ -84,6 +91,16 @@ struct TerminalTabButton: View {
                 .accessibilityLabel(Text("terminal.tab.running", tableName: "Terminal"))
         case .none:
             EmptyView()
+        }
+    }
+
+    /// After the title, so it never competes with the state mark in front of it (Q10).
+    @ViewBuilder private var bellMark: some View {
+        if tab.bell.isMarked {
+            Image(systemName: SymbolName.terminalBell)
+                .uiFont(Typography.terminalPillClaude)
+                .foregroundStyle(palette.accentText)
+                .accessibilityLabel(Text("terminal.tab.bell", tableName: "Terminal"))
         }
     }
 

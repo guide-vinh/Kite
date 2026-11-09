@@ -24,6 +24,8 @@ struct ProjectWindowObserver: NSViewRepresentable {
     /// Called each time the hosting window becomes key (and when set while it already is), e.g. to keep the order the
     /// projects were activated in.
     var onBecameKey: (@MainActor () -> Void)?
+    /// Called with whether the hosting window is on screen (when set, and on each occlusion change).
+    var onOcclusionChange: (@MainActor (Bool) -> Void)?
 
     func makeNSView(context _: Context) -> ProjectWindowObserverView {
         let view = ProjectWindowObserverView()
@@ -51,6 +53,7 @@ struct ProjectWindowObserver: NSViewRepresentable {
         view.isDocumentEdited = isDocumentEdited
         view.onWindowAttached = onWindowAttached
         view.onBecameKey = onBecameKey
+        view.onOcclusionChange = onOcclusionChange
         if view.closesWindow != closesWindow {
             view.closesWindow = closesWindow
         }

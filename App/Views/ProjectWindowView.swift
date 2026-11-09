@@ -44,7 +44,8 @@ struct ProjectWindowView: View {
                     installWindowActivator: installWindowActivator,
                     installWindowMatcher: installWindowMatcher,
                     onWindowAttached: registerWindow,
-                    onBecameKey: windowBecameKey
+                    onBecameKey: windowBecameKey,
+                    onOcclusionChange: windowOcclusionChanged
                 )
             }
             .environment(\.projectRail, rail)
@@ -140,6 +141,16 @@ struct ProjectWindowView: View {
         }
         return { @MainActor in
             projectSwitcher.projectActivated(workspace.project.url)
+        }
+    }
+
+    /// Tells the workspace's terminal whether this window is on screen (the bell's "in view").
+    private var windowOcclusionChanged: (@MainActor (Bool) -> Void)? {
+        guard let terminal = workspace?.terminal else {
+            return nil
+        }
+        return { @MainActor isOnScreen in
+            terminal.setWindowOnScreen(isOnScreen)
         }
     }
 

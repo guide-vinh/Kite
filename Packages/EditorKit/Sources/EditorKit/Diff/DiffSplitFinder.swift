@@ -58,7 +58,9 @@ final class DiffSplitFinder: NSObject {
         text = newText
         matches = DiffFindMatches()
         let lines = [old.view, new.view]
-        guard isBarVisible, let window = old.view.window, !lines.contains(where: { window.firstResponder === $0 }) else {
+        guard isBarVisible, let window = old.view.window,
+              !lines.contains(where: { window.firstResponder === $0 })
+        else {
             return
         }
         finder.performAction(.showFindInterface)

@@ -2,6 +2,7 @@ import AppKit
 import CoreKit
 import Foundation
 import Observation
+import TerminalKit
 
 /// One slot of the terminal panel: the session running in it, or why there is none.
 ///
@@ -20,6 +21,9 @@ final class TerminalTab: Identifiable {
     private(set) var error: TerminalPanelError?
     /// How the current session's shell ended; `nil` while it runs.
     private(set) var exitStatus: TerminalExitStatus?
+    /// The visual bell (flash count and mark; rate limit in `TerminalBellState`). Only a change is written, so a bell
+    /// stream redraws nothing while it is rate-limited.
+    private(set) var bell = TerminalBellState()
 
     /// Follows the session's title (observable, so SwiftUI updates the tab without polling).
     var title: String {
@@ -54,6 +58,7 @@ final class TerminalTab: Identifiable {
         hostedView = view
         error = nil
         exitStatus = nil
+        bell = TerminalBellState()
     }
 
     /// Shows `error` in this tab; the tab then has no session.
@@ -62,6 +67,23 @@ final class TerminalTab: Identifiable {
         hostedView = nil
         exitStatus = nil
         self.error = error
+        bell = TerminalBellState()
+    }
+
+    /// Records one bell of the current session (see `TerminalBellState.ring`).
+    func ringBell(visibility: TerminalBellVisibility, reduceMotion: Bool, now: ContinuousClock.Instant) {
+        var next = bell
+        next.ring(visibility: visibility, reduceMotion: reduceMotion, now: now)
+        if next != bell {
+            bell = next
+        }
+    }
+
+    /// The tab came into view, or the user typed in it.
+    func clearBellMark() {
+        if bell.isMarked {
+            bell.clearMark()
+        }
     }
 
     /// Records the exit of the session with `sessionID`; ignored for a session this tab no longer shows.

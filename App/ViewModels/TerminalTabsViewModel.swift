@@ -42,6 +42,17 @@ final class TerminalTabsViewModel {
     /// Whether a tab shown on its own (not asked by the user) may take the keyboard: not while a card is open.
     @ObservationIgnored var mayTakeFocusOnShow: @MainActor () -> Bool = { true }
     @ObservationIgnored private var isClosed = false
+    /// Whether the Terminal tool window is shown, and the project window is on screen (`+Bell`).
+    @ObservationIgnored var isPanelShown = true
+    @ObservationIgnored var isWindowOnScreen = true
+    /// The tab that was in view at the last `updateViewedTab()` (`+Bell`).
+    @ObservationIgnored var viewedTabID: UUID?
+    /// The system's Reduce Motion and the time for the bell (`+Bell`); replaced in tests.
+    @ObservationIgnored var bellReduceMotion: @MainActor () -> Bool = {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+
+    @ObservationIgnored var bellClock: @MainActor () -> ContinuousClock.Instant = { ContinuousClock.now }
 
     init(
         loader: ShellEnvironmentLoader,
@@ -140,6 +151,7 @@ final class TerminalTabsViewModel {
         let tab = TerminalTab(workingDirectory: workingDirectory)
         tabs.append(tab)
         selectedTabID = tab.id
+        updateViewedTab()
         launch(in: tab, environment: environment)
         return true
     }
@@ -149,6 +161,7 @@ final class TerminalTabsViewModel {
             return
         }
         selectedTabID = id
+        updateViewedTab()
     }
 
     /// Ends the tab's shell and removes it; a selected tab passes the selection to its neighbour.
@@ -164,6 +177,7 @@ final class TerminalTabsViewModel {
         if selectedTabID == id {
             selectedTabID = tabs.isEmpty ? nil : tabs[min(index, tabs.count - 1)].id
         }
+        updateViewedTab()
     }
 
     /// Closes the selected tab without asking (⌘W goes through `requestCloseSelectedTab()`, which asks when busy).
@@ -242,6 +256,7 @@ final class TerminalTabsViewModel {
         session.onExit = { [weak tab] status in
             tab?.sessionDidExit(sessionID: sessionID, status: status)
         }
+        wireBell(of: session, in: tab)
         tab.attach(session: session, view: view)
         do {
             try session.start()

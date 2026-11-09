@@ -9,12 +9,18 @@ import SwiftTerm
 /// - `clipboardRead` (OSC 52 query): always `nil`, never forwarded — a program can never read the clipboard;
 /// - `requestOpenLink`: never forwarded; `TerminalLinkPolicy` decides, and only `.open` reaches `linkOpener`;
 /// - `setTerminalTitle`: sanitized by `TerminalTitleSanitizer`, also reported to `onTitleChange` (never sent back to
-///   the process); a title that sanitizes to nothing is dropped, so the tab keeps its current title.
+///   the process); a title that sanitizes to nothing is dropped, so the tab keeps its current title;
+/// - `bell`: reported to `onBell`, never forwarded: the view's own implementation plays the system beep;
+/// - `send`: also reported to `onUserInput` unless it is the terminal's own reply to a program (`KiteTerminalView`).
 @MainActor
 final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
     /// The view's own delegate implementation. Weak: the session owns the view.
     weak var target: (any TerminalViewDelegate)?
     var onTitleChange: ((String) -> Void)?
+    /// The program rang the bell. Never forwarded to `target` (that one beeps).
+    var onBell: (() -> Void)?
+    /// The user typed or pasted (the reply path of `KiteTerminalView` is not this).
+    var onUserInput: (() -> Void)?
     private let linkPolicy = TerminalLinkPolicy()
     private let linkOpener: any TerminalLinkOpening
     private let currentEvent: @MainActor () -> NSEvent?
@@ -53,6 +59,9 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
     }
 
     func send(source: TerminalView, data: ArraySlice<UInt8>) {
+        if (source as? KiteTerminalView)?.isForwardingTerminalReply != true {
+            onUserInput?()
+        }
         target?.send(source: source, data: data)
     }
 
@@ -71,8 +80,9 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
         }
     }
 
-    func bell(source: TerminalView) {
-        target?.bell(source: source)
+    /// Reported, never forwarded: SwiftTerm's own `bell(source:)` plays the system beep, and Kite's bell has no sound.
+    func bell(source _: TerminalView) {
+        onBell?()
     }
 
     func clipboardCopy(source _: TerminalView, content _: Data) {

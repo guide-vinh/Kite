@@ -50,6 +50,16 @@ final class ProjectWindowObserverView: NSView {
         }
     }
 
+    /// Called with whether the hosting window is on screen: when first set while the view is in a window, and on each
+    /// occlusion change (fully covered, minimised, app hidden). A partly covered window is on screen.
+    var onOcclusionChange: (@MainActor (Bool) -> Void)? {
+        didSet {
+            if oldValue == nil {
+                reportOcclusion()
+            }
+        }
+    }
+
     let closeGuard = WindowCloseGuard()
     private weak var observedWindow: NSWindow?
 
@@ -61,6 +71,9 @@ final class ProjectWindowObserverView: NSView {
             )
             NotificationCenter.default.removeObserver(
                 self, name: NSWindow.didBecomeKeyNotification, object: observedWindow
+            )
+            NotificationCenter.default.removeObserver(
+                self, name: NSWindow.didChangeOcclusionStateNotification, object: observedWindow
             )
             closeGuard.uninstall()
             self.observedWindow = nil
@@ -90,7 +103,24 @@ final class ProjectWindowObserverView: NSView {
             name: NSWindow.didBecomeKeyNotification,
             object: window
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(windowDidChangeOcclusion(_:)),
+            name: NSWindow.didChangeOcclusionStateNotification,
+            object: window
+        )
+        reportOcclusion()
         closeWindowIfRequested()
+    }
+
+    @objc private func windowDidChangeOcclusion(_: Notification) {
+        reportOcclusion()
+    }
+
+    private func reportOcclusion() {
+        if let window {
+            onOcclusionChange?(window.occlusionState.contains(.visible))
+        }
     }
 
     /// Closes the window on the next main-actor turn, outside SwiftUI's view update.

@@ -20,6 +20,8 @@ public final class SwiftTermSession: TerminalSession {
     public private(set) var title: String
     public private(set) var exitStatus: TerminalExitStatus?
     @ObservationIgnored public var onExit: (@MainActor (TerminalExitStatus) -> Void)?
+    @ObservationIgnored public var onBell: (@MainActor () -> Void)?
+    @ObservationIgnored public var onUserInput: (@MainActor () -> Void)?
 
     /// The SwiftTerm view (an `NSView`).
     public var view: AnyObject {
@@ -71,6 +73,12 @@ public final class SwiftTermSession: TerminalSession {
         view.processDelegate = exitRelay
         delegateProxy.onTitleChange = { [weak self] newTitle in
             self?.title = newTitle
+        }
+        delegateProxy.onBell = { [weak self] in
+            self?.onBell?()
+        }
+        delegateProxy.onUserInput = { [weak self] in
+            self?.onUserInput?()
         }
         exitRelay.onProcessTerminated = { [weak self] rawStatus in
             self?.handleProcessTerminated(rawStatus: rawStatus)

@@ -9,6 +9,7 @@ final class SpyTerminalDelegate: @preconcurrency TerminalViewDelegate {
     private(set) var clipboardCopyCalls = 0
     private(set) var requestOpenLinkCalls = 0
     private(set) var titles: [String] = []
+    private(set) var bellCalls = 0
 
     func sizeChanged(source _: TerminalView, newCols _: Int, newRows _: Int) {}
 
@@ -28,7 +29,9 @@ final class SpyTerminalDelegate: @preconcurrency TerminalViewDelegate {
         requestOpenLinkCalls += 1
     }
 
-    func bell(source _: TerminalView) {}
+    func bell(source _: TerminalView) {
+        bellCalls += 1
+    }
 
     func clipboardCopy(source _: TerminalView, content _: Data) {
         clipboardCopyCalls += 1

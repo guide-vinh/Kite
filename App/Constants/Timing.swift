@@ -26,6 +26,11 @@ enum Timing {
     /// One turn of the spinner on the commit button.
     static let commitSpinnerTurn: TimeInterval = 0.9
 
+    /// A terminal tab's bell flash: rising to its peak, then fading back (`TerminalBellFlashOverlay`). Together
+    /// shorter than `TerminalBellState.minimumInterval`, so a stream of bells never animates continuously.
+    static let terminalBellFlashRise: TimeInterval = 0.08
+    static let terminalBellFlashFall: TimeInterval = 0.32
+
     /// One slide of the indeterminate progress bar along its track.
     static let gitProgressSlide: TimeInterval = 0.9
 

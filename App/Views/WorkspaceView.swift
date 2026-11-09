@@ -34,6 +34,10 @@ struct WorkspaceView<Banner: View>: View {
                 .ignoresSafeArea()
         }
         .focusedSceneValue(\.terminalTabs, viewModel.terminal)
+        // Whether the Terminal tool window is shown, for the bell's "in view" (`TerminalTabsViewModel+Bell`).
+        .onChange(of: viewModel.toolWindows.isTerminalVisible, initial: true) { _, isVisible in
+            viewModel.terminal.setPanelShown(isVisible)
+        }
         .task {
             await viewModel.start()
         }

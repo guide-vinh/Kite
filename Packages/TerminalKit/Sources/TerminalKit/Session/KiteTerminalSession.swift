@@ -22,6 +22,8 @@ public final class KiteTerminalSession: TerminalSession {
     /// The shell's working directory from OSC 7 (`nil` until reported). Not part of the CoreKit protocol.
     public private(set) var currentDirectory: URL?
     @ObservationIgnored public var onExit: (@MainActor (TerminalExitStatus) -> Void)?
+    @ObservationIgnored public var onBell: (@MainActor () -> Void)?
+    @ObservationIgnored public var onUserInput: (@MainActor () -> Void)?
 
     /// The `TerminalGridView` (an `NSView`).
     public var view: AnyObject {
@@ -167,9 +169,9 @@ public final class KiteTerminalSession: TerminalSession {
         onExit?(status)
     }
 
-    /// After each wake: the title (OSC 0/2, sanitized; a cleared title goes back to the shell's name) and the OSC 7
-    /// directory. Bells are not shown yet (Q10, visual bell, is a later step); an OSC 52 clipboard write is never
-    /// applied (the emulator's policy is deny, as with SwiftTerm).
+    /// After each wake: the title (OSC 0/2, sanitized; a cleared title goes back to the shell's name), the OSC 7
+    /// directory, and the bell (any number of BEL since the last wake is one `onBell`; the App applies the rate limit
+    /// and shows it). An OSC 52 clipboard write is never applied (the emulator's policy is deny, as with SwiftTerm).
     func applyHostChanges() {
         let changes = engine.takeHostChanges()
         if let newTitle = changes.title {
@@ -180,6 +182,9 @@ public final class KiteTerminalSession: TerminalSession {
         }
         if changes.workingDirectoryChanged, let path = engine.workingDirectory {
             currentDirectory = URL(filePath: path, directoryHint: .isDirectory)
+        }
+        if changes.bellCount > 0 {
+            onBell?()
         }
     }
 }

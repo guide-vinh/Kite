@@ -58,6 +58,8 @@ extension Layout {
     static let terminalPillDotSize: ScalableLength = 7
     /// Point size of the Claude sparkle in a pill (spec §7: 11 pt, `ClaudeBadge`).
     static let terminalPillClaudeGlyphSize: ScalableLength = 11
+    /// Peak opacity of the accent wash over a terminal pill when its bell flashes (`TerminalBellFlashOverlay`).
+    static let terminalBellFlashPeakOpacity: Double = 0.32
     /// Point size of the New Tab glyph.
     static let terminalNewTabGlyphSize: ScalableLength = 14
 

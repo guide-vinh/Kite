@@ -144,6 +144,7 @@ Lucide stand-ins in the mocks are listed for traceability. `enum SymbolName`. [l
 | Terminal split / hide | `rectangle.split.2x1`, `rectangle.bottomthird.inset.filled` | 15 | columns-2, panel-bottom |
 | Claude session | `sparkle` (`ClaudeBadge`) | 11 (pill), 9 (disc) | sparkle |
 | Claude waiting | `bell.fill` | 11 / 9 | bell |
+| Terminal bell rang (terminal pill only, after the title; never on the rail) | `bell.fill` (`AccentText`) | 11 | bell |
 | Running job | `circle.fill` 7 pt `RunningIndicator` | 7 (9 on the rail) | ellipse |
 | Rail footer | `plus`, `clock.arrow.circlepath`, `sidebar.leading` (collapse: `sidebar.left` with `.slash`? → use `rectangle.lefthalf.inset.filled` / `.leading`) | 16 | plus, history, panel-left-open |
 | Missing folder | `exclamationmark.triangle.fill` on a `RailDirty` disc | 9 | triangle-alert |
@@ -172,6 +173,7 @@ Rules: one weight (regular) at rest in `SecondaryLabel`; `AccentColor` + `.fill`
 | Rail expand / collapse (52 ↔ 212) | 220 ms | spring (response 0.3, damping 0.9) | instant, cross-fade 120 ms |
 | Workspace swap (rail click, step B) | cross-fade 150 ms | easeInOut | same (already a cross-fade) |
 | Claude "waiting" bell | one 600 ms pulse (scale 1 → 1.15 → 1) when the state starts | easeInOut | none |
+| Terminal bell flash on a pill (`Accent` wash, peak 0.32; at most one per `TerminalKitTiming.bellMinimumInterval`, 1 s; no sound) | 80 ms up, 320 ms down | cubic | no flash, the `bell.fill` mark only |
 | Terminal panel maximise / restore | 220 ms | spring as above | instant |
 | Shell glow | static (no animation, no parallax) | — | — |
 

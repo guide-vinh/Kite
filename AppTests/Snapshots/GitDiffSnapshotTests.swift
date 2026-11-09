@@ -94,8 +94,15 @@ struct GitDiffSnapshotTests {
         let url = root.appending(path: Self.path, directoryHint: .notDirectory)
         fixture.textFiles.setText(Sample.conflict, at: url, fingerprint: FakeTextFileService.fingerprint(1))
         let tabs = window.workspace.editorTabs
-        tabs.diffViewStyle = [.split, .splitConflict, .longLineSplit, .hunkPositionSplit, .findSplit, .findSplitActiveRight]
-            .contains(shot) ? .split : .unified
+        tabs.diffViewStyle = [
+            .split,
+            .splitConflict,
+            .longLineSplit,
+            .hunkPositionSplit,
+            .findSplit,
+            .findSplitActiveRight,
+        ]
+        .contains(shot) ? .split : .unified
         let original = shot == .renamed || shot == .renamedOnly ? GitRepositoryPath("Packages/EditorKit/Old.swift") :
             nil
         let key = DiffTabKey(path: GitRepositoryPath(Self.path), originalPath: original, side: side(for: shot))

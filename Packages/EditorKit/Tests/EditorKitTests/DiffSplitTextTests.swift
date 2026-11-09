@@ -47,7 +47,7 @@ struct DiffSplitTextTests {
         return found
     }
 
-    @Test func matchesRunInReadingOrderTopToBottomLeftBeforeRight() throws {
+    @Test func matchesRunInReadingOrderTopToBottomLeftBeforeRight() {
         let places = occurrences(of: "needle", in: text.string).compactMap(text.place(of:))
         #expect(places.map(\.side) == [.old, .new, .old, .new, .old, .new, .new, .old, .new])
         #expect(places.map(\.row) == [0, 0, 1, 1, 2, 4, 4, 6, 8])
@@ -79,7 +79,7 @@ struct DiffSplitTextTests {
         #expect(text.place(of: after)?.row == 6)
     }
 
-    @Test func aRangeOutsideTheTextOrAcrossCellsHasNoPlace() throws {
+    @Test func aRangeOutsideTheTextOrAcrossCellsHasNoPlace() {
         let length = (text.string as NSString).length
         #expect(text.place(of: NSRange(location: length + 1, length: 0)) == nil)
         #expect(text.place(of: NSRange(location: length - 1, length: 2)) == nil)
@@ -96,7 +96,7 @@ struct DiffSplitTextTests {
         #expect(DiffSplitText.empty.range(fromRow: 0, throughRow: 4).length == 0)
     }
 
-    @Test func aRowRangeSpansFromTheLeftCellToTheRightCell() throws {
+    @Test func aRowRangeSpansFromTheLeftCellToTheRightCell() {
         let row = text.range(fromRow: 2, throughRow: 2)
         #expect((text.string as NSString).substring(with: row) == "a needle\nb plain")
     }

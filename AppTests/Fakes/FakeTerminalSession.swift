@@ -11,6 +11,8 @@ final class FakeTerminalSession: TerminalSession {
     var title: String
     private(set) var exitStatus: TerminalExitStatus?
     @ObservationIgnored var onExit: (@MainActor (TerminalExitStatus) -> Void)?
+    @ObservationIgnored var onBell: (@MainActor () -> Void)?
+    @ObservationIgnored var onUserInput: (@MainActor () -> Void)?
     @ObservationIgnored let view: AnyObject
     /// Thrown by `start()` when set.
     @ObservationIgnored var startError: TerminalError?
@@ -65,6 +67,14 @@ final class FakeTerminalSession: TerminalSession {
     }
 
     /// Ends the "shell" as the real session would: sets `exitStatus`, then calls `onExit` once.
+    func simulateBell() {
+        onBell?()
+    }
+
+    func simulateUserInput() {
+        onUserInput?()
+    }
+
     func simulateExit(_ status: TerminalExitStatus) {
         exitStatus = status
         onExit?(status)

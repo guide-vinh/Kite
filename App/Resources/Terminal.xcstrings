@@ -310,6 +310,23 @@
         }
       }
     },
+    "terminal.tab.bell" : {
+      "comment" : "Accessibility label of the bell mark on a terminal tab whose bell rang while the tab was not in view.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bell rang"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuông đã reo"
+          }
+        }
+      }
+    },
     "terminal.tab.claude" : {
       "comment" : "Accessibility label of the sparkle on a terminal tab whose foreground job is Claude Code.",
       "localizations" : {

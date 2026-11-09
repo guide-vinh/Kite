@@ -32,6 +32,7 @@ extension KiteTerminalSession {
     func wireView() {
         gridView.onInput = { [weak self] bytes in
             self?.sendInput(bytes)
+            self?.onUserInput?()
         }
         gridView.onGridSizeChange = { [weak self] columns, rows in
             self?.gridDidChange(columns: columns, rows: rows)

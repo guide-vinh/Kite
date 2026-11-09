@@ -8,6 +8,8 @@ import SwiftUI
 /// cross-fading in place with Reduce Motion. The branch is not here: it is in the sidebar header.
 struct TerminalTabBarView: View {
     let viewModel: TerminalTabsViewModel
+    /// Snapshots only: draws a bell flash at its peak (a render cannot show the motion).
+    var freezesBellFlash = false
 
     @Namespace private var chipNamespace
     @Environment(\.uiScale) private var scale
@@ -55,6 +57,7 @@ struct TerminalTabBarView: View {
                     tab: tab,
                     isSelected: tab.id == viewModel.selectedTabID,
                     isClaude: viewModel.isClaudeTab(tab.id),
+                    freezesBellFlash: freezesBellFlash,
                     chipNamespace: chipNamespace
                 ) {
                     viewModel.select(id: tab.id)

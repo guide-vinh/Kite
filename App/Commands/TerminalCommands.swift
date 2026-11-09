@@ -76,7 +76,8 @@ struct TerminalCommands: Commands {
             terminal?.requestCloseSelectedTab()
         case .closeEditorTab:
             guard let editorTabs = workspace?.editorTabs else { return }
-            let focusingNext = editorTabs.isEditorFocused // Read before the tab goes, and any prompt takes the keyboard.
+            let focusingNext = editorTabs
+                .isEditorFocused // Read before the tab goes, and any prompt takes the keyboard.
             Task {
                 await editorTabs.closeActive(focusingNext: focusingNext) // A dirty tab asks first; Cancel keeps it.
             }

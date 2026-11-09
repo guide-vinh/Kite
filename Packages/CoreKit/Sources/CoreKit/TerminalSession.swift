@@ -13,6 +13,12 @@ public protocol TerminalSession: AnyObject {
     var exitStatus: TerminalExitStatus? { get }
     /// Called once, on the main actor, when the process ends (including after `terminate()`).
     var onExit: (@MainActor (TerminalExitStatus) -> Void)? { get set }
+    /// Called on the main actor when the program rang the bell (BEL, `0x07`, never the BEL that ends an OSC string).
+    /// Sessions never play a sound. Several bells may fold into one call; the caller applies the rate limit.
+    var onBell: (@MainActor () -> Void)? { get set }
+    /// Called on the main actor when the user typed or pasted into the session, never for the terminal's own replies
+    /// to a program.
+    var onUserInput: (@MainActor () -> Void)? { get set }
     /// Spawns the shell. Calling it again after the first successful call does nothing.
     func start() throws(TerminalError)
     /// Ends the shell. Does nothing before `start()` or after the process has ended.

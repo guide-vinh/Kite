@@ -17,4 +17,8 @@ enum TerminalKitTiming {
     /// the interval are folded into one trailing post. Also how long after typed input a change on the cursor line
     /// counts as the echo of that typing (not announced).
     static let accessibilityNotifyInterval: Duration = .milliseconds(500)
+    /// At most one visible bell per this interval (TE-SEC-06, ADR 0031 D9, SEC-13); `TerminalBellState` applies it. The
+    /// flash (`Timing.terminalBellFlash*` in the App, about 0.4 s) is shorter, so a bell stream can never animate
+    /// continuously.
+    static let bellMinimumInterval: Duration = .seconds(1)
 }

@@ -1,0 +1,64 @@
+import CoreKit
+import Foundation
+import TerminalKit
+
+/// The terminal bell (Q10): one path for both engines (`TerminalSession.onBell` / `onUserInput`) into each tab's
+/// `TerminalBellState`.
+///
+/// A tab is **in view** when it is selected, the Terminal tool window is shown and its project window is on screen
+/// (`occlusionState` contains `.visible`: a partly covered or merely inactive window counts, a fully covered,
+/// minimised or hidden one does not). A project has its own window, so a project in the background is exactly a window
+/// that is not on screen.
+extension TerminalTabsViewModel {
+    /// Called with whether the Terminal tool window is shown (panel shown again is one way a tab comes into view).
+    func setPanelShown(_ isShown: Bool) {
+        isPanelShown = isShown
+        updateViewedTab()
+    }
+
+    /// Called with whether the project window is on screen (switching back to its project is one way a tab comes into
+    /// view).
+    func setWindowOnScreen(_ isOnScreen: Bool) {
+        isWindowOnScreen = isOnScreen
+        updateViewedTab()
+    }
+
+    /// How much of tab `id` the user can see right now.
+    func bellVisibility(of id: UUID) -> TerminalBellVisibility {
+        guard isPanelShown, isWindowOnScreen else {
+            return .hidden
+        }
+        return id == selectedTabID ? .inView : .stripVisible
+    }
+
+    /// Recomputes the tab in view; a tab that comes into view loses its mark. Every way in goes through here: click and
+    /// shortcut (`select`), the tab beside a closed one (`closeTab`), the panel shown again and the window back on
+    /// screen (the setters above).
+    func updateViewedTab() {
+        let viewed = isPanelShown && isWindowOnScreen ? selectedTabID : nil
+        guard viewed != viewedTabID else {
+            return
+        }
+        viewedTabID = viewed
+        if let viewed {
+            tabs.first { $0.id == viewed }?.clearBellMark()
+        }
+    }
+
+    /// Routes `session`'s bell and input to `tab`; ignored once the tab shows another session (a restart).
+    func wireBell(of session: any TerminalSession, in tab: TerminalTab) {
+        let sessionID = session.id
+        session.onBell = { [weak self, weak tab] in
+            guard let self, let tab, tab.session?.id == sessionID else {
+                return
+            }
+            tab.ringBell(visibility: bellVisibility(of: tab.id), reduceMotion: bellReduceMotion(), now: bellClock())
+        }
+        session.onUserInput = { [weak tab] in
+            guard let tab, tab.session?.id == sessionID else {
+                return
+            }
+            tab.clearBellMark()
+        }
+    }
+}
