@@ -8,6 +8,7 @@ extension ShortcutRegistry {
         // ⌘O stays Open Folder (IntelliJ: Go to Class; Kite has no symbols) [design choice].
         case .openFolder: openFolder
         case .newTerminalTab: newTerminalTab
+        case .newAISession: newAISession
         case .closeTerminalTab: closeTerminalTab
         // ⇧F6, IntelliJ's Rename; Return does nothing new in the tree.
         case .renameItem: Shortcut(key: functionKey6, modifiers: [.shift])

@@ -413,6 +413,57 @@
         }
       }
     },
+    "settings.general.aiSession" : {
+      "comment" : "Settings → General: title of the group with the New AI Session command.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI"
+          }
+        }
+      }
+    },
+    "settings.general.aiSession.field" : {
+      "comment" : "Settings → General: accessibility label of the New AI Session command field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command for New AI Session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lệnh cho Phiên AI mới"
+          }
+        }
+      }
+    },
+    "settings.general.aiSession.note" : {
+      "comment" : "Settings → General: footnote of the New AI Session command field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typed in your shell, in the project folder, by New AI Session."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Được gõ trong shell của bạn, tại thư mục dự án, khi dùng Phiên AI mới."
+          }
+        }
+      }
+    },
     "settings.general.editor" : {
       "comment" : "Label of the editor options in Settings > General.",
       "localizations" : {
@@ -1005,6 +1056,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chuyển vào Thùng rác, phím thứ hai (cây tệp)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.newAISession" : {
+      "comment" : "Settings → Keymap: name of the newAISession action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới"
           }
         }
       }

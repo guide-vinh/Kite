@@ -15,10 +15,12 @@ struct TerminalConfigurationFactory {
     /// - Parameters:
     ///   - theme: the terminal colors for the current appearance; `nil` keeps the terminal's defaults.
     ///   - workingDirectory: where the shell starts; `nil` = the project root.
+    ///   - startupCommand: the line typed at the shell's first prompt, New AI Session's only.
     func configuration(
         for environment: ShellEnvironment,
         theme: TerminalTheme? = nil,
-        workingDirectory: URL? = nil
+        workingDirectory: URL? = nil,
+        startupCommand: String? = nil
     ) -> TerminalConfiguration {
         TerminalConfiguration(
             workingDirectory: workingDirectory ?? projectRoot,
@@ -26,7 +28,8 @@ struct TerminalConfigurationFactory {
             fontName: appearance.resolvedTerminalFontName,
             fontSize: appearance.terminalFontSize,
             theme: theme,
-            projectRoot: projectRoot
+            projectRoot: projectRoot,
+            startupCommand: startupCommand
         )
     }
 

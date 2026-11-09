@@ -24,7 +24,8 @@ struct SettingsErrorSurfacingTests {
             services: fixture.services,
             terminal: TerminalTabsViewModel(
                 loader: loader, sessionProvider: fixture.sessionProvider, appearance: appearance,
-                projectRoot: projectURL, logger: Self.logger
+                projectRoot: projectURL, logger: Self.logger,
+                aiSession: .inert(settings: fixture.store)
             ),
             searchEverywhere: SearchEverywhereContext(
                 actions: FakeMenuActionProvider(), settingsNavigation: SettingsNavigationViewModel()

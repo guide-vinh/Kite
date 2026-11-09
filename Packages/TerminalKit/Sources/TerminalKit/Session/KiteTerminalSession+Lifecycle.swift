@@ -30,8 +30,10 @@ public extension KiteTerminalSession {
         switch state {
         case .starting:
             terminateRequested = true
+            startupCommandGate.cancel()
         case .running:
             state = .terminating
+            startupCommandGate.cancel()
             terminal?.terminate()
         case .idle, .terminating, .exited:
             return
@@ -87,6 +89,7 @@ extension KiteTerminalSession {
             return
         }
         state = .running
+        startupCommandGate.shellStarted()
         logger.debug("Kite terminal session started, pid \(terminal.pid, privacy: .public)")
         let grid = engine.gridSize
         gridDidChange(columns: grid.columns, rows: grid.rows)

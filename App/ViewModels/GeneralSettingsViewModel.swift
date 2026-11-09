@@ -4,7 +4,8 @@ import Observation
 /// Settings > General: the file tree defaults new project windows start with (`fileTree.showHiddenFiles`,
 /// `fileTree.respectGitignore`) and whether a single click opens the editor's preview tab
 /// (`editor.usesPreviewTab`, read by every window at each open). Each window keeps its own tree toggles in its View
-/// Options, and those also write these defaults, so `refresh()` re-reads the store whenever the tab appears.
+/// Options, and those also write these defaults, so `refresh()` re-reads the store whenever the tab appears. Also holds
+/// the text of the AI Session field (`terminal.aiSessionCommand`).
 @MainActor
 @Observable
 final class GeneralSettingsViewModel {
@@ -20,10 +21,22 @@ final class GeneralSettingsViewModel {
         didSet { store.set(usesPreviewTab, for: AppSettings.editorUsesPreviewTab) }
     }
 
+    /// The text of the AI Session field. Every valid edit is stored as typed (empty means the default command); an
+    /// invalid one is shown as an error and the last valid value stays in effect.
+    var aiSessionCommand: String {
+        didSet { applyAISessionCommand() }
+    }
+
+    /// Why `aiSessionCommand` cannot be used; shown under the field.
+    private(set) var aiSessionCommandError: String?
+
     @ObservationIgnored private let store: any SettingsStore
 
     init(store: any SettingsStore) {
         self.store = store
+        let command = store.value(for: AppSettings.aiSessionCommand)
+        aiSessionCommand = command
+        aiSessionCommandError = Self.validationError(of: command)
         showHiddenFiles = store.value(for: AppSettings.showHiddenFiles)
         respectGitignore = store.value(for: AppSettings.respectGitignore)
         usesPreviewTab = store.value(for: AppSettings.editorUsesPreviewTab)
@@ -43,6 +56,27 @@ final class GeneralSettingsViewModel {
         let previewTab = store.value(for: AppSettings.editorUsesPreviewTab)
         if previewTab != usesPreviewTab {
             usesPreviewTab = previewTab
+        }
+        let command = store.value(for: AppSettings.aiSessionCommand)
+        if command != aiSessionCommand {
+            aiSessionCommand = command
+        }
+    }
+
+    private func applyAISessionCommand() {
+        aiSessionCommandError = Self.validationError(of: aiSessionCommand)
+        guard aiSessionCommandError == nil else {
+            return // The stored value is untouched: the last valid command stays in effect.
+        }
+        store.set(aiSessionCommand, for: AppSettings.aiSessionCommand)
+    }
+
+    private static func validationError(of value: String) -> String? {
+        do {
+            _ = try AISessionCommand(settingsValue: value)
+            return nil
+        } catch {
+            return error.errorDescription
         }
     }
 }

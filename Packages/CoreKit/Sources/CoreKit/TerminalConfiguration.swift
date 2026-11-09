@@ -17,6 +17,9 @@ public struct TerminalConfiguration: Sendable, Equatable {
     /// The project folder of the window the session belongs to; `nil` when there is none. Kite's own terminal opens
     /// ⌘-clicked `file://` links inside it in the editor; SwiftTerm ignores it.
     public let projectRoot: URL?
+    /// The line typed at the shell's first prompt, as if the user typed it, followed by Return; `nil` types nothing.
+    /// One line with no control characters (`AISessionCommand`); it is never put on the shell's command line.
+    public let startupCommand: String?
 
     public init(
         workingDirectory: URL,
@@ -25,7 +28,8 @@ public struct TerminalConfiguration: Sendable, Equatable {
         fontSize: Double,
         environmentOverrides: [String: String] = [:],
         theme: TerminalTheme? = nil,
-        projectRoot: URL? = nil
+        projectRoot: URL? = nil,
+        startupCommand: String? = nil
     ) {
         self.workingDirectory = workingDirectory
         self.shellEnvironment = shellEnvironment
@@ -34,5 +38,6 @@ public struct TerminalConfiguration: Sendable, Equatable {
         self.environmentOverrides = environmentOverrides
         self.theme = theme
         self.projectRoot = projectRoot
+        self.startupCommand = startupCommand
     }
 }

@@ -21,4 +21,10 @@ enum TerminalKitTiming {
     /// flash (`Timing.terminalBellFlash*` in the App, about 0.4 s) is shorter, so a bell stream can never animate
     /// continuously.
     static let bellMinimumInterval: Duration = .seconds(1)
+    /// How long the shell's output must stay quiet, after its first output, before a session's startup command is
+    /// typed: the prompt is on screen by then in the normal case. See `TerminalStartupCommandGate`.
+    static let startupCommandQuietInterval: Duration = .milliseconds(250)
+    /// How long after the start a startup command is typed in any case (a shell that prints nothing, or never stops
+    /// printing). The terminal keeps it as typeahead until the shell reads its first line.
+    static let startupCommandMaximumWait: Duration = .seconds(5)
 }

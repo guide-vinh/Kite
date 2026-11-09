@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "terminal.aiSession.dismiss" : {
+      "comment" : "Accessibility label and tooltip of the button that hides New AI Session's notice.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "terminal.aiSession.notFound %@" : {
+      "comment" : "Notice in the terminal panel when New AI Session's tool was not found. %@ is the first word of the command.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” was not found in your login shell. Install it, or change the command in Settings → General."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy “%@” trong shell đăng nhập của bạn. Hãy cài đặt, hoặc đổi lệnh trong Cài đặt → Chung."
+          }
+        }
+      }
+    },
     "terminal.empty.message" : {
       "comment" : "Explanation under the empty terminal panel title.",
       "extractionState" : "manual",
@@ -225,6 +259,23 @@
         }
       }
     },
+    "terminal.menu.newAISession" : {
+      "comment" : "File menu item that opens a new terminal tab and starts the AI command-line tool (⇧⌘T).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới"
+          }
+        }
+      }
+    },
     "terminal.menu.newTab" : {
       "comment" : "File menu item that opens a new terminal tab (⌘T).",
       "localizations" : {
@@ -238,6 +289,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tab terminal mới"
+          }
+        }
+      }
+    },
+    "terminal.newAISession" : {
+      "comment" : "Button that opens a new terminal tab and starts the AI command-line tool.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới"
+          }
+        }
+      }
+    },
+    "terminal.newAISession.help" : {
+      "comment" : "Tooltip of the New AI Session button. %@ is the keyboard shortcut, e.g. ⇧⌘T.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới (%@)"
           }
         }
       }

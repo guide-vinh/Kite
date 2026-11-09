@@ -31,6 +31,8 @@ extension KiteTerminalSession {
     /// Connects the view's callbacks; each holds the session weakly.
     func wireView() {
         gridView.onInput = { [weak self] bytes in
+            // The user's keys come first: a startup command typed after them would join them on one line.
+            self?.startupCommandGate.cancel()
             self?.sendInput(bytes)
             self?.onUserInput?()
         }
@@ -39,6 +41,11 @@ extension KiteTerminalSession {
         }
         gridView.onWake = { [weak self] in
             self?.applyHostChanges()
+            self?.startupCommandGate.outputReceived()
+        }
+        // `sendInput` directly: a startup command is not the user typing, so `onUserInput` must not fire.
+        startupCommandGate.onDeliver = { [weak self] bytes in
+            self?.sendInput(bytes)
         }
         gridView.onEffectiveAppearanceChange = { [weak self] in
             self?.followAppearance()

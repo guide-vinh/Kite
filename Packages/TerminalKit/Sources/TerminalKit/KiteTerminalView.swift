@@ -30,6 +30,14 @@ final class KiteTerminalView: LocalProcessTerminalView {
         nil
     }
 
+    /// Called on the main actor after each chunk of the shell's output has been fed to the terminal.
+    var onOutput: (() -> Void)?
+
+    override func dataReceived(slice: ArraySlice<UInt8>) {
+        super.dataReceived(slice: slice)
+        onOutput?()
+    }
+
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         updateOverlayScroller()

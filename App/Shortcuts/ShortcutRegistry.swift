@@ -81,6 +81,9 @@ enum ShortcutRegistry {
     static let openFolder = Shortcut(key: "o", modifiers: [.command])
     // ⌘T: free in Kite (project windows disallow window tabbing). See `TerminalCommands`.
     static let newTerminalTab = Shortcut(key: "t", modifiers: [.command])
+    /// ⇧⌘T, next to ⌘T: no other Kite item binds it in either preset (`Keymap.conflicts()`), it is not reserved by the
+    /// system, and as a menu item it reaches the menu before the terminal.
+    static let newAISession = Shortcut(key: "t", modifiers: [.command, .shift])
     // ⌘W: also the system Close shortcut. The system item is replaced by one routed item, so only one ⌘W
     // menu item exists (see `TerminalCommands`, `CloseCommandRouter`).
     static let closeTerminalTab = Shortcut(key: "w", modifiers: [.command])

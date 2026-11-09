@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Settings > General: the file tree defaults for newly opened windows (Show hidden files, Respect .gitignore, with a
-/// footnote), and the editor's preview tab option.
+/// footnote), the editor's preview tab option, and the command New AI Session types.
 struct GeneralSettingsView: View {
     @Bindable var viewModel: GeneralSettingsViewModel
 
@@ -29,6 +29,15 @@ struct GeneralSettingsView: View {
                     title: Text("settings.general.usesPreviewTab", tableName: "Settings"),
                     hint: Text("settings.general.usesPreviewTab.note", tableName: "Settings"),
                     control: .usesPreviewTab
+                )
+            }
+            SettingsGroup(
+                title: Text("settings.general.aiSession", tableName: "Settings"),
+                footnote: Text("settings.general.aiSession.note", tableName: "Settings")
+            ) {
+                AISessionCommandField(
+                    text: $viewModel.aiSessionCommand,
+                    errorMessage: viewModel.aiSessionCommandError
                 )
             }
         }

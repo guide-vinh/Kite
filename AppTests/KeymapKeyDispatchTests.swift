@@ -118,6 +118,7 @@ struct KeymapKeyDispatchTests {
             .findAction,
             .openFolder,
             .newTerminalTab,
+            .newAISession,
         ]
         for action in actions {
             let shortcut = try #require(keymap.shortcut(for: action))

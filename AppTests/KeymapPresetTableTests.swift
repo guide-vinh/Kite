@@ -73,6 +73,7 @@ struct KeymapPresetTableTests {
             (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
+            (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
         ]
         for (action, shortcut) in expected {
             #expect(classic.shortcut(for: action) == shortcut, "\(action)")
@@ -89,6 +90,7 @@ struct KeymapPresetTableTests {
         let expected: [(ShortcutAction, Shortcut?)] = [
             (.openFolder, Shortcut(key: "o", modifiers: [.command])),
             (.newTerminalTab, Shortcut(key: "t", modifiers: [.command])),
+            (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
             (.closeTerminalTab, Shortcut(key: "w", modifiers: [.command])),
             (.renameItem, Shortcut(key: f6, modifiers: [.shift])),
             (.moveToTrash, Shortcut(key: Self.delete, modifiers: [.command])),

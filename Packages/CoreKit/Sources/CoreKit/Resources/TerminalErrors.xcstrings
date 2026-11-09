@@ -55,6 +55,24 @@
         }
       }
     },
+    "The AI session command cannot contain line breaks, tabs or other control characters.": {
+      "comment": "Shown when the New AI Session command in Settings holds a control character such as a line break.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI session command cannot contain line breaks, tabs or other control characters."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lệnh phiên AI không được chứa dấu xuống dòng, tab hay ký tự điều khiển khác."
+          }
+        }
+      }
+    },
     "The folder “%@” does not exist or is not a folder.": {
       "comment": "Shown when the terminal's working directory is missing. %@: folder name only.",
       "extractionState": "manual",

@@ -171,7 +171,10 @@ final class AppEnvironment {
                 services: services,
                 terminal: TerminalTabsViewModel(
                     loader: loader, sessionProvider: sessionProvider, appearance: appearance,
-                    projectRoot: project.url, logger: logger
+                    projectRoot: project.url, logger: logger,
+                    aiSession: AISessionServices(
+                        toolLocator: services.aiToolLocator, settings: store, announcer: services.announcer
+                    )
                 ),
                 searchEverywhere: searchEverywhere,
                 settingsErrors: settingsErrors
@@ -259,6 +262,9 @@ final class AppEnvironment {
             makeGitServices: { environment in
                 gitServices(runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory)
             },
+            aiToolLocator: LoginShellAIToolLocator(
+                executableLocator: locator, runner: runner, logger: loggerFactory.logger(for: .processKit)
+            ),
             announcer: ProjectRailAccessibilityAnnouncer(),
             logger: logger
         )

@@ -30,7 +30,8 @@ struct LiveWorkspace {
             terminal: TerminalTabsViewModel(
                 loader: loader, sessionProvider: FakeTerminalSessionProvider(),
                 appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
-                projectRoot: repository.root, logger: loggerFactory.logger(for: .app)
+                projectRoot: repository.root, logger: loggerFactory.logger(for: .app),
+                aiSession: .inert(settings: store)
             ),
             searchEverywhere: SearchEverywhereContext(
                 actions: FakeMenuActionProvider(), settingsNavigation: SettingsNavigationViewModel()
@@ -62,6 +63,7 @@ struct LiveWorkspace {
             makeGitServices: { environment in
                 gitServices(environment: environment, loggerFactory: loggerFactory)
             },
+            aiToolLocator: FakeAIToolLocator(),
             announcer: FakeProjectRailAnnouncer(),
             logger: loggerFactory.logger(for: .app)
         )

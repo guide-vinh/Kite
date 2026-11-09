@@ -1,0 +1,28 @@
+import SwiftUI
+
+/// New AI Session's dismissible notice in the terminal panel, with the fallback notice's look: the tool was not found,
+/// or the Settings value cannot be used.
+struct TerminalAISessionNoticeView: View {
+    let notice: AISessionNotice
+    let onDismiss: () -> Void
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        BannerView(
+            style: .notice(palette),
+            message: message,
+            dismiss: LabeledAction(title: Text("terminal.aiSession.dismiss", tableName: "Terminal")) {
+                onDismiss()
+            }
+        )
+    }
+
+    private var message: Text {
+        switch notice {
+        case let .toolNotFound(name):
+            Text("terminal.aiSession.notFound \(name)", tableName: "Terminal")
+        case let .invalidCommand(message):
+            Text(verbatim: message)
+        }
+    }
+}

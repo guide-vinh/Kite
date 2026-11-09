@@ -81,6 +81,7 @@ struct WorkspaceFixture {
             ),
             search: search ?? fakeSearchServices,
             makeGitServices: { _ in gitServices },
+            aiToolLocator: FakeAIToolLocator(),
             announcer: announcer,
             logger: Self.logger
         )
@@ -114,7 +115,8 @@ struct WorkspaceFixture {
             terminal: terminal ?? TerminalTabsViewModel(
                 loader: loader, sessionProvider: sessionProvider,
                 appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
-                projectRoot: project, logger: Self.logger
+                projectRoot: project, logger: Self.logger,
+                aiSession: .inert(settings: store)
             ),
             searchEverywhere: searchEverywhere ?? SearchEverywhereContext(
                 actions: FakeMenuActionProvider(), settingsNavigation: SettingsNavigationViewModel()

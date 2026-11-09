@@ -11,6 +11,8 @@ struct TerminalTestFixture {
 
     let projectRoot = URL(filePath: "/projects/kite", directoryHint: .isDirectory)
     let settings = FakeSettingsStore()
+    let aiToolLocator = FakeAIToolLocator()
+    let announcer = FakeProjectRailAnnouncer()
     let sessionProvider = FakeTerminalSessionProvider()
     let environmentProvider: FakeShellEnvironmentProvider
     let loader: ShellEnvironmentLoader
@@ -36,7 +38,8 @@ struct TerminalTestFixture {
             sessionProvider: sessionProvider,
             appearance: appearance ?? makeAppearanceSettings(),
             projectRoot: projectRoot,
-            logger: Logger(subsystem: "kite.tests", category: "TerminalTabsViewModelTests")
+            logger: Logger(subsystem: "kite.tests", category: "TerminalTabsViewModelTests"),
+            aiSession: AISessionServices(toolLocator: aiToolLocator, settings: settings, announcer: announcer)
         )
     }
 

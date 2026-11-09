@@ -2,10 +2,11 @@ import SwiftUI
 
 /// The terminal panel's header (Floating Glass spec §2, handoff 5): 36 pt on the terminal surface, no strip fill and no
 /// hairline. Left to right: the pills (`TerminalTabButton`, 24 pt, the first at x 8, 2 pt apart), then the 24 × 24 New
-/// Tab ("+") button right after the last pill. Pills are natural-width up to a maximum and shrink equally when space
-/// runs out; once they reach their minimum width they scroll and "+" is pinned at the header's trailing edge
-/// (`TerminalTabStripLayout`). The selected pill's raised plate moves to the new pill over 180 ms (`Motion.chipMove`),
-/// cross-fading in place with Reduce Motion. The branch is not here: it is in the sidebar header.
+/// Tab ("+") and New AI Session (sparkle) buttons right after the last pill. Pills are natural-width up to a maximum
+/// and shrink equally when space runs out; once they reach their minimum width they scroll and the buttons are pinned
+/// at the header's trailing edge (`TerminalTabStripLayout`). The selected pill's raised plate moves to the new pill
+/// over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. The branch is not here: it is in the
+/// sidebar header.
 struct TerminalTabBarView: View {
     let viewModel: TerminalTabsViewModel
     /// Snapshots only: draws a bell flash at its peak (a render cannot show the motion).
@@ -25,7 +26,7 @@ struct TerminalTabBarView: View {
                 count: viewModel.tabs.count,
                 minimumTabWidth: scale.length(Layout.terminalTabMinWidth),
                 maximumTabWidth: scale.length(Layout.terminalTabMaxWidth),
-                newTabWidth: scale.length(Layout.iconButtonSize + Layout.terminalPillSpacing),
+                newTabWidth: scale.length(Layout.terminalHeaderButtonsWidth),
                 spacing: scale.length(Layout.terminalPillSpacing)
             ))
             .padding(.horizontal, scale.length(Layout.terminalHeaderLeadingInset))
@@ -34,7 +35,8 @@ struct TerminalTabBarView: View {
         .frame(height: scale.length(Layout.terminalHeaderHeight))
     }
 
-    /// The pills and "+": inline while they fit; otherwise the pills scroll and "+" stays at the area's trailing edge.
+    /// The pills and the buttons: inline while they fit; otherwise the pills scroll and the buttons stay at the area's
+    /// trailing edge.
     private func tabArea(_ layout: TerminalTabStripLayout) -> some View {
         HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
             if layout.tabsOverflow {
@@ -42,9 +44,11 @@ struct TerminalTabBarView: View {
                     tabRow(maxWidth: layout.tabMaximumWidth)
                 }
                 newTabButton
+                newAISessionButton
             } else {
                 tabRow(maxWidth: layout.tabMaximumWidth)
                 newTabButton
+                newAISessionButton
                 Spacer(minLength: 0)
             }
         }
@@ -83,5 +87,19 @@ struct TerminalTabBarView: View {
         .disabled(!viewModel.canCreateTab)
         .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
         .help(NewTabHelpText.text(keymap: keymap))
+    }
+
+    /// The New AI Session button: the same 24 × 24 icon button, with the sparkle that marks an AI tab.
+    private var newAISessionButton: some View {
+        Button {
+            viewModel.newAISession()
+        } label: {
+            Image(systemName: SymbolName.claudeSparkle)
+                .uiFont(Typography.terminalNewTab)
+        }
+        .buttonStyle(IconButtonStyle(surface: .panel))
+        .disabled(!viewModel.canCreateTab)
+        .accessibilityLabel(Text("terminal.newAISession", tableName: "Terminal"))
+        .help(NewAISessionHelpText.text(keymap: keymap))
     }
 }

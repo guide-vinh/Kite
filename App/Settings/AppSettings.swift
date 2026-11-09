@@ -100,6 +100,12 @@ enum AppSettings {
         name: "terminal.scrollToBottomOnInput",
         defaultValue: true
     )
+    /// The line New AI Session types at the shell's first prompt (Settings → General), stored as the raw text of the
+    /// field: an empty value means the default command, which `AISessionCommand` alone defines.
+    static let aiSessionCommand = SettingsKey<String>(
+        name: "terminal.aiSessionCommand",
+        defaultValue: AISessionCommand.defaultCommand
+    )
     /// Whether the project rail is expanded (212 pt, names and status) instead of collapsed (52 pt avatars). App-wide:
     /// every project window follows it. Default collapsed (user decision 2026-11-03).
     static let projectRailIsExpanded = SettingsKey<Bool>(name: "projectRail.isExpanded", defaultValue: false)

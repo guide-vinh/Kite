@@ -2,6 +2,9 @@
 public enum ProcessKitTiming {
     /// Upper bound for `$SHELL -l -i -c ...` (rc files with nvm/conda can be slow; launch must not hang on them).
     public static let loginShellEnvironmentTimeout: Duration = .seconds(10)
+    /// Upper bound for the login-shell probe of a new AI session (`command -v`): half the startup capture, because the
+    /// user is waiting for a tab; when it is reached the command is typed anyway and the shell reports the result.
+    public static let aiToolProbeTimeout: Duration = .seconds(5)
     /// Time between SIGTERM and SIGKILL when a process is stopped after a timeout or cancellation.
     public static let terminationGracePeriod: Duration = .seconds(2)
 }
