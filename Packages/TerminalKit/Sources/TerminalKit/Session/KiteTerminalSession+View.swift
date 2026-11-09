@@ -39,6 +39,11 @@ extension KiteTerminalSession {
         }
         gridView.onWake = { [weak self] in
             self?.applyHostChanges()
+            self?.startupCommandGate.outputReceived()
+        }
+        // `sendInput` directly: a startup command is not the user typing, so `onUserInput` must not fire.
+        startupCommandGate.onDeliver = { [weak self] bytes in
+            self?.sendInput(bytes)
         }
         gridView.onEffectiveAppearanceChange = { [weak self] in
             self?.followAppearance()

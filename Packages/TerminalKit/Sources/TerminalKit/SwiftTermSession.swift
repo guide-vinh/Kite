@@ -37,6 +37,7 @@ public final class SwiftTermSession: TerminalSession {
     @ObservationIgnored private let reaper: ChildProcessReaper
     @ObservationIgnored private let foregroundInspector: any ForegroundProcessInspecting
     @ObservationIgnored private let logger: Logger
+    @ObservationIgnored let startupCommandGate: TerminalStartupCommandGate
     @ObservationIgnored private(set) var state: SwiftTermSessionState = .idle
     /// PID of a spawned shell that nobody has reaped or taken over yet; read by the nonisolated `deinit`.
     /// Set by `start()`, cleared when the natural exit is handled or `terminate()` hands the PID to the reaper.
@@ -72,8 +73,14 @@ public final class SwiftTermSession: TerminalSession {
         delegateProxy = TerminalDelegateProxy(target: view, linkOpener: linkOpener, logger: logger)
         exitRelay = ProcessExitRelay()
         reaper = ChildProcessReaper(gracePeriod: TerminalKitTiming.terminationGracePeriod)
+        startupCommandGate = TerminalStartupCommandGate(command: configuration.startupCommand)
         view.terminalDelegate = delegateProxy
         view.processDelegate = exitRelay
+        wireCallbacks(of: view)
+    }
+
+    /// Connects the view's and relay's callbacks; each holds the session weakly.
+    private func wireCallbacks(of view: KiteTerminalView) {
         delegateProxy.onTitleChange = { [weak self] newTitle in
             self?.title = newTitle
         }
@@ -86,6 +93,19 @@ public final class SwiftTermSession: TerminalSession {
         exitRelay.onProcessTerminated = { [weak self] rawStatus in
             self?.handleProcessTerminated(rawStatus: rawStatus)
         }
+        view.onOutput = { [weak self] in
+            self?.startupCommandGate.outputReceived()
+        }
+        startupCommandGate.onDeliver = { [weak self] bytes in
+            self?.typeStartupCommand(bytes)
+        }
+    }
+
+    /// Writes straight to the process, past the view's input path: this is not the user typing, so `onUserInput`
+    /// (which the bell logic reads) must not fire. The text is never logged.
+    private func typeStartupCommand(_ bytes: [UInt8]) {
+        terminalView.process?.send(data: bytes[...])
+        logger.debug("Typed the startup command")
     }
 
     /// The terminal view with the configured font and, when given, theme.
@@ -128,6 +148,7 @@ public final class SwiftTermSession: TerminalSession {
         state = .running(pid: pid)
         unreapedPID.withLock { $0 = pid }
         enableUTF8Erase()
+        startupCommandGate.shellStarted()
         logger.debug("Terminal session started, pid \(pid, privacy: .public)")
     }
 
@@ -151,6 +172,7 @@ public final class SwiftTermSession: TerminalSession {
             return
         }
         state = .terminating
+        startupCommandGate.cancel()
         unreapedPID.withLock { $0 = nil }
         terminalView.terminate()
         let reaper = reaper
@@ -245,6 +267,7 @@ public final class SwiftTermSession: TerminalSession {
             return
         }
         state = .exited
+        startupCommandGate.cancel()
         unreapedPID.withLock { $0 = nil }
         exitStatus = status
         logger.debug("Terminal session ended")

@@ -40,6 +40,7 @@ public final class KiteTerminalSession: TerminalSession {
     @ObservationIgnored let seams: KiteTerminalSeams
     /// The shell's name (or the folder's when there is no shell): the title until a program sets one.
     @ObservationIgnored let defaultTitle: String
+    @ObservationIgnored let startupCommandGate: TerminalStartupCommandGate
     /// Observable so that a waiter can follow the start (`.starting` → `.running`) without polling.
     var state: KiteTerminalSessionState = .idle
     /// The running PTY once the spawn returned; kept after the exit (it no longer runs anything then).
@@ -101,6 +102,7 @@ public final class KiteTerminalSession: TerminalSession {
             ?? configuration.workingDirectory.lastPathComponent
         title = defaultTitle
         theme = configuration.theme
+        startupCommandGate = TerminalStartupCommandGate(command: configuration.startupCommand)
         engine = Self.makeEngine(options: options)
         pump = KiteOutputPump(engine: engine, logger: logger)
         let linkHandler = Self.makeLinkHandler(
@@ -169,6 +171,7 @@ public final class KiteTerminalSession: TerminalSession {
             return
         }
         state = .exited
+        startupCommandGate.cancel()
         exitStatus = status
         logger.debug("Kite terminal session ended")
         onExit?(status)
