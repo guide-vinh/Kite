@@ -81,4 +81,27 @@ final class KiteTerminalView: LocalProcessTerminalView {
         }
         super.insertText(text, replacementRange: replacementRange)
     }
+
+    /// SwiftTerm answers the caret's frame for every range, so during composition the candidate window stayed at the
+    /// start of the marked text. Moved right past the marked text before `range`, as the own terminal's `firstRect`.
+    override func firstRect(forCharacterRange range: NSRange, actualRange: NSRangePointer?) -> NSRect {
+        var rect = super.firstRect(forCharacterRange: range, actualRange: actualRange)
+        rect.origin.x += CGFloat(markedColumns(before: range.location)) * cellWidth
+        return rect
+    }
+
+    /// The display columns of the marked text before the UTF-16 location `location` (SwiftTerm's marked range starts
+    /// at 0).
+    private func markedColumns(before location: Int) -> Int {
+        guard hasMarkedText(), location != NSNotFound else {
+            return 0
+        }
+        let length = min(max(location, 0), markedRange().length)
+        let marked = attributedSubstring(forProposedRange: NSRange(location: 0, length: length), actualRange: nil)
+        return TerminalTextColumns.columns(of: marked?.string ?? "")
+    }
+
+    private var cellWidth: CGFloat {
+        getOptimalFrameSize().width / CGFloat(getTerminal().cols)
+    }
 }

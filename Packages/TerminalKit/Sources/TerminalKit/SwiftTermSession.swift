@@ -124,7 +124,21 @@ public final class SwiftTermSession: TerminalSession {
         }
         state = .running(pid: pid)
         unreapedPID.withLock { $0 = pid }
+        enableUTF8Erase()
         logger.debug("Terminal session started, pid \(pid, privacy: .public)")
+    }
+
+    /// Sets `IUTF8` on the new PTY (`PTYTerminalSettings`). Not fatal: without it only a cooked-mode erase of a
+    /// multi-byte letter is affected, so the failure is logged and the session goes on.
+    private func enableUTF8Erase() {
+        guard let master = terminalView.process?.childfd, master >= 0 else {
+            return
+        }
+        do {
+            try PTYTerminalSettings.enableUTF8Erase(on: master)
+        } catch {
+            logger.error("Could not set IUTF8 on the terminal: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     /// Ends the shell without blocking: closes the PTY and sends SIGTERM (SwiftTerm), then reaps the process

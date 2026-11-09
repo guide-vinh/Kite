@@ -15,4 +15,18 @@ enum PTYTerminalSettings {
             throw .callFailed(call: "tcsetattr", code: errno)
         }
     }
+
+    /// Turns on `IUTF8` for a terminal whose slave Kite did not prepare (`descriptor` is the master): SwiftTerm spawns
+    /// through `forkpty` with no settings, so its PTY starts without the flag and a cooked-mode erase removes one byte
+    /// of a multi-byte letter.
+    static func enableUTF8Erase(on descriptor: Int32) throws(PTYError) {
+        var settings = termios()
+        guard tcgetattr(descriptor, &settings) == 0 else {
+            throw .callFailed(call: "tcgetattr", code: errno)
+        }
+        settings.c_iflag |= tcflag_t(IUTF8)
+        guard tcsetattr(descriptor, TCSANOW, &settings) == 0 else {
+            throw .callFailed(call: "tcsetattr", code: errno)
+        }
+    }
 }
