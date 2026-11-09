@@ -39,16 +39,18 @@ struct CommitFailureCardView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.commitLineGap)) {
-            Image(systemName: SymbolName.commitFailure)
-                .uiFont(Typography.commitFailureGlyph)
-                .foregroundStyle(palette.asset(.statusDeletedText))
-                .accessibilityHidden(true)
-            Text(verbatim: failure.title)
-                .uiFont(Typography.commitFailureTitle)
-                .foregroundStyle(palette.label)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+        HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.commitFailureDismissGap)) {
+            HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.commitLineGap)) {
+                Image(systemName: SymbolName.commitFailure)
+                    .uiFont(Typography.commitFailureGlyph)
+                    .foregroundStyle(palette.asset(.statusDeletedText))
+                    .accessibilityHidden(true)
+                Text(verbatim: failure.title)
+                    .uiFont(Typography.commitFailureTitle)
+                    .foregroundStyle(palette.label)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading) // With a `Spacer` it wrapped where it fits.
+            }
             Button(action: dismiss) {
                 Image(systemName: SymbolName.commitDismiss)
                     .uiFont(Typography.commitFailureLink)

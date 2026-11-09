@@ -68,6 +68,9 @@ extension Layout {
     /// The failure card's padding and the gap between its parts.
     static let commitFailurePadding: ScalableLength = 10
     static let commitFailureSpacing: ScalableLength = 6
+    /// The title-to-× gap of the failure card's header: under `commitLineGap` so the title keeps one line in the
+    /// narrowest sidebar (Medium and Large).
+    static let commitFailureDismissGap: ScalableLength = 3
     /// Between the card's two links.
     static let commitFailureLinkGap: ScalableLength = 10
     /// The padding of the output box.

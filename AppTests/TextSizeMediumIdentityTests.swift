@@ -86,7 +86,7 @@ struct TextSizeMediumIdentityTests {
         ("sidebarHeaderTrailingInset", Layout.sidebarHeaderTrailingInset, 10),
         ("iconButtonSize", Layout.iconButtonSize, 24),
         ("editorDirtyDotSize", Layout.editorDirtyDotSize, 7),
-        ("editorTabMinWidth", Layout.editorTabMinWidth, 100),
+        ("editorTabMinWidth", Layout.editorTabMinWidth, 130),
         ("editorTabMaxWidth", Layout.editorTabMaxWidth, 220),
         ("editorTabTrailingControlSize", Layout.editorTabTrailingControlSize, 14),
         ("findResultRowHeight", Layout.findResultRowHeight, 22),

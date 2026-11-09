@@ -1,4 +1,5 @@
 import CoreKit
+import FileSystemKit
 import Foundation
 @testable import Kite
 import SwiftUI
@@ -43,6 +44,23 @@ struct SearchPresentationTests {
         #expect(row.nameHighlights == [0 ..< 4])
         #expect(row.url == URL(filePath: "/project/src/app/main.swift"))
         #expect(!row.url.hasDirectoryPath)
+    }
+
+    /// Step 37 item 5, through the real matcher: a query the name can match is highlighted in the name, and a query
+    /// only the folder can match stays in the folder.
+    @Test func quickOpenRowHighlightsTheNameWheneverTheNameCanMatch() throws {
+        func row(_ query: String, _ path: String) throws -> QuickOpenRow {
+            let match = try #require(FuzzyMatcher(query: query).match(FuzzyCandidate(
+                entry: IndexedEntry(relativePath: path, isDirectory: false)
+            )))
+            return QuickOpenRow(match: match, root: Self.root)
+        }
+        let name = try row("src", "src/Resource.swift")
+        #expect(name.folderHighlights.isEmpty)
+        #expect(name.nameHighlights == [2 ..< 3, 5 ..< 7])
+        let pathOnly = try row("so", "Sources/Main.swift")
+        #expect(pathOnly.nameHighlights.isEmpty)
+        #expect(pathOnly.folderHighlights == [0 ..< 2])
     }
 
     @Test func quickOpenRowAtTheRootAndForAFolder() {

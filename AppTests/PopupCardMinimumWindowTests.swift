@@ -40,4 +40,28 @@ struct PopupCardMinimumWindowTests {
         #expect(contentHeight > listFrame.height, "\(card) \(size): more rows than fit, so the list scrolls")
         await hosted.close()
     }
+
+    /// Item 6 of step 37: at the minimum window the bottom of Search Everywhere's list never leaves a section's header
+    /// without its first row. The header and the row show together, or the list ends above the header.
+    @Test(arguments: [UITextSize.medium, .extraLarge])
+    func noSectionHeaderIsLeftWithoutItsFirstRow(size: UITextSize) async throws {
+        let hosted = try await PopupCardWindow.make(.se, textSize: size)
+        let field = try #require(await hosted.field())
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        let list = try #require(await hosted.list(under: field))
+        let height = list.convert(list.bounds, to: nil).height
+        let scale = size.scale
+        let header = scale.length(Layout.searchEverywhereSectionHeaderHeight)
+        let row = scale.length(Layout.quickOpenRowHeight)
+        var top = scale.length(Layout.popupRowInset)
+        for section in hosted.workspace.searchEverywhere.sections {
+            let firstRowBottom = top + header + row
+            #expect(
+                height <= top + 1 || height >= firstRowBottom - 1,
+                "\(size): list \(height), \(section.kind) header at \(top), first row ends at \(firstRowBottom)"
+            )
+            top += header + row * CGFloat(section.items.count)
+        }
+        await hosted.close()
+    }
 }

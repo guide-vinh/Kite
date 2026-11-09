@@ -19,6 +19,8 @@ struct TextSizeSnapshotTests {
         case searchEverywhere = "search-everywhere"
         case findInFiles = "find-in-files"
         case settings = "settings-appearance"
+        case settingsTerminal = "settings-terminal"
+        case settingsKeymap = "settings-keymap"
         case welcome
     }
 
@@ -54,7 +56,9 @@ struct TextSizeSnapshotTests {
         case .railExpanded: try await projectWindow(size: size, appearance: appearance, railExpanded: true)
         case .searchEverywhere: try await searchEverywhere(size: size, appearance: appearance)
         case .findInFiles: try await findInFiles(size: size, appearance: appearance)
-        case .settings: try await settings(size: size, appearance: appearance)
+        case .settings: try await settings(.appearance, size: size, appearance: appearance)
+        case .settingsTerminal: try await settings(.terminal, size: size, appearance: appearance)
+        case .settingsKeymap: try await settings(.keymap, size: size, appearance: appearance)
         case .welcome: try await welcome(size: size, appearance: appearance)
         }
     }
@@ -109,14 +113,18 @@ struct TextSizeSnapshotTests {
         }
     }
 
-    private func settings(size: UITextSize, appearance: NSAppearance.Name) async throws -> NSBitmapImageRep? {
+    private func settings(
+        _ tab: SettingsTab,
+        size: UITextSize,
+        appearance: NSAppearance.Name
+    ) async throws -> NSBitmapImageRep? {
         let store = FakeSettingsStore()
         let settings = Self.theme(size, store: store)
         let view = SettingsView(
             general: GeneralSettingsViewModel(store: store),
             terminal: TerminalSettingsViewModel(appearance: settings, fontLister: FakeMonospacedFontLister()),
             keymap: KeymapSettingsViewModel(store: store),
-            navigation: SettingsNavigationViewModel(selectedTab: .appearance)
+            navigation: SettingsNavigationViewModel(selectedTab: tab)
         )
         .appTheme(settings)
         .environment(TerminalEngineSettingsViewModel(store: store))
@@ -124,7 +132,7 @@ struct TextSizeSnapshotTests {
         let scale = size.scale
         let contentSize = NSSize(
             width: scale.length(Layout.settingsWindowWidth),
-            height: Layout.contentFrameHeight(windowHeight: scale.length(Layout.settingsWindowHeight))
+            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight(at: scale))
         )
         let window = SnapshotRenderer.window(with: view, appearance: appearance, size: contentSize)
         defer { window.close() }

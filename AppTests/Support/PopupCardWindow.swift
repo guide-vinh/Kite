@@ -1,5 +1,6 @@
 import AppKit
 import CoreKit
+import FileSystemKit
 @testable import Kite
 import SwiftUI
 import Testing
@@ -48,11 +49,11 @@ struct PopupCardWindow {
         )
         switch card {
         case .se:
-            await tool.project.fixture.fileIndex.setResults(files.map { file in
-                FuzzyMatch(
-                    entry: IndexedEntry(relativePath: "Sources/\(file.lastPathComponent)", isDirectory: false),
-                    score: 1, matchedOffsets: [0]
-                )
+            await tool.project.fixture.fileIndex.setResults(files.compactMap { file in
+                // The real matcher, so the highlights in the renders are the ones a user sees (step 37 item 5).
+                FuzzyMatcher(query: Self.query).match(FuzzyCandidate(entry: IndexedEntry(
+                    relativePath: "Sources/\(file.lastPathComponent)", isDirectory: false
+                )))
             }, for: Self.query)
             #expect(await Poll.until { tool.workspace.fileIndex.isReady })
             tool.workspace.showSearchEverywhere(.all)

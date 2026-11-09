@@ -23,6 +23,10 @@ public final class DiffLinesController: NSObject {
     }
 
     private var lastReportedFocus: Bool?
+    /// Each shown diff flashes its scrollers once; a live refresh of the same diff does not flash again.
+    private var didFlashScrollers = false
+    /// Shows a column's overlay scrollers for a moment; tests record it.
+    var flashScrollers: @MainActor (NSScrollView) -> Void = { $0.flashScrollers() }
 
     init(handle: DiffViewHandle, style: DiffViewStyle, configuration: DiffViewConfiguration) {
         self.handle = handle
@@ -49,6 +53,7 @@ public final class DiffLinesController: NSObject {
             handle = newHandle
             newHandle.observer = self
             pendingOrigin = newHandle.scrollOrigin
+            didFlashScrollers = false
             showDocument()
         }
         if new != configuration {
@@ -78,6 +83,7 @@ public final class DiffLinesController: NSObject {
 
     private func rebuildColumns() {
         NotificationCenter.default.removeObserver(self)
+        didFlashScrollers = false
         columns = switch style {
         case .unified: [DiffColumnController(numbers: .both, configuration: configuration)]
         case .split: [
@@ -115,10 +121,39 @@ public final class DiffLinesController: NSObject {
             controller.show(column)
         }
         lastHunkRow = nil
+        flashScrollersForCutLines()
+    }
+
+    /// Lines cut at the pane's edge are only reachable by scrolling, and overlay scrollers stay hidden until the user
+    /// scrolls: so the columns that cut a line show their own scroller once. On the next turn, after the scroll views
+    /// have tiled for the frame just set.
+    private func flashScrollersForCutLines() {
+        guard !didFlashScrollers, container.window?.isVisible == true else {
+            return
+        }
+        Task { @MainActor [weak self] in
+            self?.flashCutColumns()
+        }
+    }
+
+    private func flashCutColumns() {
+        guard !didFlashScrollers else {
+            return
+        }
+        let cut = columns.filter(\.isCuttingLines)
+        guard !cut.isEmpty else {
+            return
+        }
+        didFlashScrollers = true
+        cut.forEach { flashScrollers($0.scrollView) }
     }
 
     private func containerDidLayout() {
-        columns.forEach { $0.view.updateSize() }
+        for column in columns {
+            column.view.updateSize()
+            column.view.trailingEdgeMayHaveMoved()
+        }
+        flashScrollersForCutLines()
         guard let first = columns.first, first.scrollView.contentView.bounds.height > 0 else {
             return
         }
@@ -135,6 +170,7 @@ public final class DiffLinesController: NSObject {
             return
         }
         columns.forEach { $0.gutter.needsDisplay = true }
+        columns.first { $0.scrollView.contentView === clip }?.view.trailingEdgeMayHaveMoved()
         guard !isSyncing else {
             return
         }

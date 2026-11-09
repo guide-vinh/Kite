@@ -53,12 +53,22 @@ struct WorkspaceMainView: View {
         switch viewModel.detail.content {
         case .none:
             if showsSummary {
-                EditorEmptyStateView()
+                emptyState
             } else {
                 Spacer()
             }
         case let .item(detail):
             FileDetailView(detail: detail, icons: viewModel.icons)
         }
+    }
+
+    /// Hidden under the discard and amend cards, which would otherwise cover half of it. Only the opacity changes, so
+    /// the state keeps its layout and returns in the same place, fading back with the card (`Motion.popupDismiss`).
+    private var emptyState: some View {
+        let isHidden = viewModel.hasGitConfirmationCard
+        return EditorEmptyStateView()
+            .opacity(isHidden ? 0 : 1)
+            .accessibilityHidden(isHidden)
+            .animation(isHidden ? nil : Motion.popupDismiss, value: isHidden)
     }
 }

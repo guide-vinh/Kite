@@ -11,6 +11,7 @@ struct WelcomeBrandColumn: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(spacing: 0) {
@@ -47,7 +48,7 @@ struct WelcomeBrandColumn: View {
                 .uiFont(Typography.welcomeTagline)
                 .foregroundStyle(palette.secondaryLabel)
                 .padding(.top, scale.length(Layout.welcomeTitleTaglineGap))
-            if let version = viewModel.versionText {
+            if let version = viewModel.versionText(bundle: LocalizedBundle.bundle(for: locale), locale: locale) {
                 Text(verbatim: version)
                     .uiFont(Typography.welcomeVersion)
                     .foregroundStyle(palette.secondaryLabel)

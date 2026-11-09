@@ -33,6 +33,8 @@ final class DiffColumnView: NSView {
         }
     }
 
+    /// The trailing edge the fades were last drawn at (`+Fade`).
+    var fadeEdge: CGFloat = 0
     private var signFont: NSFont
     /// The window's, not this view's: the find bar's field can lose the keyboard without this view being told.
     private var firstResponderObservation: NSKeyValueObservation?
@@ -143,6 +145,7 @@ final class DiffColumnView: NSView {
         let font = row.kind == .hunk ? renderer.hunkFont : renderer.font
         drawText(line, x: x, rect: rect, font: font)
         drawMatches(inRow: index, x: x, rect: rect, font: font)
+        drawFade(ofRow: index, line: line, x: x, rect: rect)
     }
 
     private func drawEmphasis(of row: DiffRow, line: CTLine, x: CGFloat, rect: NSRect) {

@@ -36,6 +36,11 @@ struct SettingsTabBarTests {
         #expect(Layout.settingsWindowHeight.base == 600)
     }
 
+    /// Only Extra Large leaves the scaled height (user decision 2026-11-09).
+    @Test func windowHeightPerTextSize() {
+        #expect(UITextSize.allCases.map { Layout.settingsWindowHeight(at: $0.scale) } == [540, 600, 690, 794])
+    }
+
     @Test(arguments: ContrastScope.all)
     func selectedLabelContrastInTheTokens(scope: ContrastScope) throws {
         let ratio = try WCAGContrast.ratio(

@@ -60,8 +60,8 @@ struct TabChipTests {
         return try #require(PixelProbe.color(in: window, at: point))
     }
 
-    @Test func theTokensAre100And220() {
-        #expect(Layout.editorTabMinWidth.base == 100)
+    @Test func theTokensAre130And220() {
+        #expect(Layout.editorTabMinWidth.base == 130)
         #expect(Layout.editorTabMaxWidth.base == 220)
     }
 

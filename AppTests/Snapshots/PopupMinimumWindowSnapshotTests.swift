@@ -20,4 +20,16 @@ struct PopupMinimumWindowSnapshotTests {
         )
         await hosted.close()
     }
+
+    /// Search Everywhere with its editor tabs behind it, in light (step 37 items 4 to 6 need both appearances).
+    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.medium, .extraLarge])
+    func searchEverywhereAtTheMinimumWindowInLight(size: UITextSize) async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let hosted = try await PopupCardWindow.make(.se, textSize: size, appearance: .aqua)
+        #expect(await hosted.field() != nil)
+        try await SnapshotRenderer.render(
+            hosted.window, name: "popup-min-se-\(size.rawValue)", appearance: "light", in: directory
+        )
+        await hosted.close()
+    }
 }

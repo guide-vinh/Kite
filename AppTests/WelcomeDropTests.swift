@@ -79,10 +79,22 @@ struct WelcomeDropTests {
     }
 
     @Test func versionLineComesFromTheBundleValues() {
-        #expect(makeViewModel().versionText == nil)
-        let text = makeViewModel(version: AppVersion(version: "0.6", build: "27")).versionText
+        #expect(makeViewModel().versionText() == nil)
+        let text = makeViewModel(version: AppVersion(version: "0.6", build: "27")).versionText()
         #expect(text?.contains("0.6") == true)
         #expect(text?.contains("27") == true)
-        #expect(AppVersion(version: "0.6", build: "").displayText.contains("0.6"))
+        #expect(AppVersion(version: "0.6", build: "").displayText().contains("0.6"))
+    }
+
+    /// Brief 37 item 1: the version line follows the language asked for, not the process's language.
+    @Test(arguments: [
+        ("vi", "27", "Phiên bản 0.6 (bản dựng 27)"), ("vi", "", "Phiên bản 0.6"),
+        ("en", "27", "Version 0.6 (Build 27)"), ("en", "", "Version 0.6"),
+    ])
+    func versionLineFollowsTheLocale(language: String, build: String, expected: String) {
+        let locale = Locale(identifier: language)
+        let text = makeViewModel(version: AppVersion(version: "0.6", build: build))
+            .versionText(bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+        #expect(text == expected)
     }
 }

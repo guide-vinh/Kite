@@ -31,7 +31,7 @@ struct SettingsView: View {
         }
         .frame(
             width: scale.length(Layout.settingsWindowWidth),
-            height: Layout.contentFrameHeight(windowHeight: scale.length(Layout.settingsWindowHeight))
+            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight(at: scale))
         )
         .environment(navigation)
     }

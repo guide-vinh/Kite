@@ -103,6 +103,7 @@ extension TextSizeMediumIdentityTests {
         ("recentAvatarSize", Layout.recentAvatarSize, 28),
         ("recentBranchGap", Layout.recentBranchGap, 4),
         ("recentBranchMaxWidth", Layout.recentBranchMaxWidth, 110),
+        ("recentMissingBadgeOverhang", Layout.recentMissingBadgeOverhang, 6),
         ("recentRowAvatarGap", Layout.recentRowAvatarGap, 10),
         ("recentRowHeight", Layout.recentRowHeight, 48),
         ("recentRowLineGap", Layout.recentRowLineGap, 1),
