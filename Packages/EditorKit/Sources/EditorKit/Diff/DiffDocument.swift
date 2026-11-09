@@ -6,11 +6,14 @@ public struct DiffDocument: Sendable, Equatable {
     /// The split view's right column.
     public let splitNew: DiffColumn
     public let stats: DiffStats
+    /// What find searches in the split view: both columns in reading order.
+    let splitText: DiffSplitText
 
     public init(unified: DiffColumn, splitOld: DiffColumn, splitNew: DiffColumn, stats: DiffStats) {
         self.unified = unified
         self.splitOld = splitOld
         self.splitNew = splitNew
         self.stats = stats
+        splitText = DiffSplitText(old: splitOld, new: splitNew)
     }
 }

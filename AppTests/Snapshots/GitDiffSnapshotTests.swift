@@ -15,6 +15,8 @@ struct GitDiffSnapshotTests {
         case binary, large, largeGeneric = "large-generic", renamed, renamedOnly = "renamed-only"
         case mode, modeReverse = "mode-reverse", modeContent = "mode-content", conflict, deleted, untracked
         case empty, failed, staged, narrow, find, findSplit = "find-split"
+        /// The current match in the right column, one step past the first: left-column matches stay highlighted.
+        case findSplitActiveRight = "find-split-active-right"
     }
 
     private typealias Sample = DiffSnapshotSample
@@ -92,20 +94,24 @@ struct GitDiffSnapshotTests {
         let url = root.appending(path: Self.path, directoryHint: .notDirectory)
         fixture.textFiles.setText(Sample.conflict, at: url, fingerprint: FakeTextFileService.fingerprint(1))
         let tabs = window.workspace.editorTabs
-        tabs.diffViewStyle = [.split, .splitConflict, .longLineSplit, .hunkPositionSplit, .findSplit]
+        tabs.diffViewStyle = [.split, .splitConflict, .longLineSplit, .hunkPositionSplit, .findSplit, .findSplitActiveRight]
             .contains(shot) ? .split : .unified
         let original = shot == .renamed || shot == .renamedOnly ? GitRepositoryPath("Packages/EditorKit/Old.swift") :
             nil
         let key = DiffTabKey(path: GitRepositoryPath(Self.path), originalPath: original, side: side(for: shot))
         await tabs.openDiff(key, url: url, repository: root, mode: .preview)
         await tabs.activeTab?.diff?.waitUntilIdle()
-        if shot == .find || shot == .findSplit {
+        if shot == .find || shot == .findSplit || shot == .findSplitActiveRight {
             window.window.orderFront(nil) // The bar opens only on a window on screen.
             try await Task.sleep(for: .milliseconds(200)) // The view lays out before it can show the bar.
             tabs.activeTab?.diff?.handle.perform(.showFindInterface)
             try await Task.sleep(for: DiffHostedWindow.barOpening)
             try await DiffHostedWindow.typeKeys(Self.findText, in: window.window)
             _ = await Poll.until { (tabs.activeTab?.diff?.handle.findMatchCount ?? 0) > 0 }
+            if shot == .findSplitActiveRight {
+                tabs.activeTab?.diff?.handle.perform(.nextMatch)
+                try await Task.sleep(for: .milliseconds(200)) // The finder moves to the next match on its next turn.
+            }
         }
         if shot == .hunkPosition || shot == .hunkPositionSplit {
             try await Task.sleep(for: .milliseconds(200)) // The view lays out before it can scroll.

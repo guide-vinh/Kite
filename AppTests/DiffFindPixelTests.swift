@@ -41,10 +41,12 @@ struct DiffFindPixelTests {
         color.red > Self.bright && color.green > Self.dim && color.green < Self.orangeGreen && color.blue < Self.dim
     }
 
-    private func expectMarks(in view: NSView, window: NSWindow) async throws {
+    /// `current` is the column holding the current match: in a split diff the first match in reading order is the
+    /// left column's, wherever the bar is.
+    private func expectMarks(in view: NSView, current currentView: NSView, window: NSWindow) async throws {
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         let others = try pixels(in: view, window: window, where: isYellow)
-        let current = try pixels(in: view, window: window, where: isOrange)
+        let current = try pixels(in: currentView, window: window, where: isOrange)
         #expect(others >= Self.minimumPixels, "the other matches are marked")
         #expect(current >= Self.minimumPixels, "the current match is marked differently")
     }
@@ -59,7 +61,8 @@ struct DiffFindPixelTests {
             let handle = try #require(hosted.handle)
             handle.perform(.showFindInterface)
             try await hosted.search(for: Self.search)
-            try await expectMarks(in: column, window: hosted.window)
+            let first = try #require(columns.first)
+            try await expectMarks(in: column, current: first, window: hosted.window)
             await hosted.close()
         }
     }

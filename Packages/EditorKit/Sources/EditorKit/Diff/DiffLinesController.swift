@@ -9,6 +9,8 @@ public final class DiffLinesController: NSObject {
     private(set) var style: DiffViewStyle
     private var configuration: DiffViewConfiguration
     private(set) var columns: [DiffColumnController] = []
+    /// The split view's find, over both columns; `nil` in unified, where a column finds in itself.
+    private var splitFinder: DiffSplitFinder?
     /// The scroll origin to apply once the columns have a size.
     private var pendingOrigin: CGPoint?
     /// The hunk row ⌥↓ / ⌥↑ went to last: a hunk near the end cannot reach the top, so the top row alone would repeat
@@ -81,15 +83,27 @@ public final class DiffLinesController: NSObject {
         columns.first?.topRow ?? 0
     }
 
+    /// The view is going for good: `detach`, and the split find lets go of its client.
+    func dismantle() {
+        detach()
+        splitFinder?.detachFinder()
+    }
+
     private func rebuildColumns() {
         NotificationCenter.default.removeObserver(self)
+        splitFinder?.detachFinder()
         didFlashScrollers = false
         columns = switch style {
         case .unified: [DiffColumnController(numbers: .both, configuration: configuration)]
         case .split: [
-                DiffColumnController(numbers: .old, configuration: configuration),
-                DiffColumnController(numbers: .new, configuration: configuration),
+                DiffColumnController(numbers: .old, configuration: configuration, ownsFinder: false),
+                DiffColumnController(numbers: .new, configuration: configuration, ownsFinder: false),
             ]
+        }
+        splitFinder = if style == .split, let old = columns.first, let new = columns.last {
+            DiffSplitFinder(old: old, new: new)
+        } else {
+            nil
         }
         for column in columns {
             column.scrollView.hasVerticalScroller = column === columns.last // One vertical scroll (spec §7).
@@ -120,6 +134,7 @@ public final class DiffLinesController: NSObject {
         for (controller, column) in zip(columns, shown) {
             controller.show(column)
         }
+        splitFinder?.show(handle.document?.splitText ?? .empty)
         lastHunkRow = nil
         flashScrollersForCutLines()
     }
@@ -193,17 +208,18 @@ public final class DiffLinesController: NSObject {
         }
         if let action = handle.pendingFindAction {
             handle.pendingFindAction = nil
-            let wasAtTop = target.topRow == 0
-            target.view.performTextFinderAction(Self.sender(for: action))
+            let column = splitFinder?.barColumn(for: target) ?? target
+            let wasAtTop = column.topRow == 0
+            column.view.performTextFinderAction(Self.sender(for: action))
             if wasAtTop {
-                target.scrollTop(to: 0) // The bar just took room: the first row must not stay under it.
+                column.scrollTop(to: 0) // The bar just took room: the first row must not stay under it.
             }
         }
     }
 
-    /// What the find bar found in the column it is open on.
+    /// What the find bar found: in a split view, in both columns.
     var findMatchCount: Int {
-        columns.map(\.view.findMatches.count).max() ?? 0
+        columns.reduce(0) { $0 + $1.view.findMatches.count }
     }
 
     /// The column with keyboard focus, else the first.

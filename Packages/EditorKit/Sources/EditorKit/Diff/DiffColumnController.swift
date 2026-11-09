@@ -7,9 +7,12 @@ final class DiffColumnController {
     let view: DiffColumnView
     let gutter: DiffGutterView
     private let finder = NSTextFinder()
+    private let ownsFinder: Bool
     private var matchesObservation: NSKeyValueObservation?
 
-    init(numbers: DiffGutterView.Numbers, configuration: DiffViewConfiguration) {
+    /// `ownsFinder` is false for a split column: both share a `DiffSplitFinder`, which finds in both.
+    init(numbers: DiffGutterView.Numbers, configuration: DiffViewConfiguration, ownsFinder: Bool = true) {
+        self.ownsFinder = ownsFinder
         scrollView = EditorViewFactory.makeScrollView()
         let view = DiffColumnView(configuration: configuration)
         self.view = view
@@ -20,6 +23,13 @@ final class DiffColumnController {
         scrollView.hasVerticalRuler = true
         scrollView.rulersVisible = true
         scrollView.contentView.postsBoundsChangedNotifications = true
+        if ownsFinder {
+            attachFinder()
+        }
+        apply(configuration)
+    }
+
+    private func attachFinder() {
         finder.client = view
         finder.findBarContainer = scrollView
         finder.isIncrementalSearchingEnabled = true
@@ -30,7 +40,6 @@ final class DiffColumnController {
                 self?.matchesChanged()
             }
         }
-        apply(configuration)
     }
 
     /// Shows `column`, keeping the scroll position. The finder drops its matches on new text and searches again only
@@ -41,7 +50,7 @@ final class DiffColumnController {
         view.show(column)
         scroll(to: origin)
         gutter.needsDisplay = true
-        if scrollView.isFindBarVisible, view.window?.firstResponder !== view {
+        if ownsFinder, scrollView.isFindBarVisible, view.window?.firstResponder !== view {
             finder.performAction(.showFindInterface)
         }
     }

@@ -39,7 +39,8 @@ public final class DiffViewHandle {
         observer?.handle(goToHunk: direction)
     }
 
-    /// Runs a find action on the column with focus (the first one when none has it), focusing it.
+    /// Runs a find action on the column with focus (the first one when none has it), focusing it. In a split diff the
+    /// bar and its matches span both columns.
     public func perform(_ action: NSTextFinder.Action) {
         pendingFindAction = action
         isFocusRequested = true

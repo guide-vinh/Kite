@@ -13,6 +13,13 @@ extension DiffColumnView {
         return fadeFrame(line: line, x: row.kind == .hunk ? 0 : codeX, rowIndex: index)
     }
 
+    /// Where the row at `index` ends.
+    func lineEnd(ofRow index: Int) -> CGFloat {
+        let row = column.rows[index]
+        let line = renderer.line(for: row, at: index)
+        return (row.kind == .hunk ? 0 : codeX) + CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+    }
+
     func drawFade(ofRow index: Int, line: CTLine, x: CGFloat, rect _: NSRect) {
         guard let frame = fadeFrame(line: line, x: x, rowIndex: index) else {
             return

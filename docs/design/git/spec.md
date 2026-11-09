@@ -109,7 +109,7 @@ Opened by clicking a Changes row; it is an `EditorTab` kind `.diff(path, side)` 
 | Conflict | note "Conflict"; markers shown as plain added lines (`<<<<<<<`, `=======`, `>>>>>>>`); no emphasis; header chip reads "Mark resolved". |
 | Deleted file | all lines removed, header note "Deleted"; untracked file: all lines added, note "Untracked". |
 | Empty diff | "No changes" empty state (file unchanged since the list refreshed). |
-| Keyboard | ⌥↓ / ⌥↑ next / previous hunk [chưa rõ — see Q3]; ⌘↩ with a hunk focused = stage hunk (when shipped); the editor's find bar works on the diff text. |
+| Keyboard | ⌥↓ / ⌥↑ next / previous hunk [chưa rõ — see Q3]; ⌘↩ with a hunk focused = stage hunk (when shipped); the editor's find bar works on the diff text. In a split diff it searches both columns: matches run in reading order, top to bottom and left before right on a row; a context or hunk row counts once per column; the count and next or previous cover both columns. |
 | Live | the diff tab refreshes on FSEvents / index changes (debounced `Timing.fileEventDebounce`), keeping the scroll offset. |
 
 ## 8. Motion

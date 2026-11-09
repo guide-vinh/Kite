@@ -12,9 +12,12 @@ final class DiffColumnView: NSView {
     var selection = NSRange(location: 0, length: 0) {
         didSet {
             needsDisplay = true
+            selectionDidChange?()
         }
     }
 
+    /// `selection` changed (`DiffSplitFinder`).
+    var selectionDidChange: (() -> Void)?
     /// Where a drag selection started.
     var selectionAnchor = 0
     var keyCommands: [EditorKeyCommand] = []

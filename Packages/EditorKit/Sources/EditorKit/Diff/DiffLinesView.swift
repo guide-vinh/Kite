@@ -40,7 +40,7 @@ public struct DiffLinesView: NSViewRepresentable {
     }
 
     public static func dismantleNSView(_: NSView, coordinator: DiffLinesController) {
-        coordinator.detach()
+        coordinator.dismantle()
     }
 
     private func connect(_ controller: DiffLinesController) {

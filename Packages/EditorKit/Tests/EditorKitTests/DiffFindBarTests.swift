@@ -8,12 +8,12 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct DiffFindBarTests {
-    private static let wait: Duration = .seconds(5)
+    static let wait: Duration = .seconds(5)
     /// The bar drops text typed in the instant it opens (measured: no search runs), so a test lets it open first.
-    private static let barOpening: Duration = .milliseconds(300)
+    static let barOpening: Duration = .milliseconds(300)
     private static let color = TerminalColor(rgb: 0x808080)
 
-    private static var configuration: DiffViewConfiguration {
+    static var configuration: DiffViewConfiguration {
         DiffViewConfiguration(
             fontName: nil, fontSize: 12.5, tabWidth: 4,
             metrics: DiffMetrics(
@@ -69,13 +69,13 @@ struct DiffFindBarTests {
         try await body(handle, #require(controller.columns.first), window)
     }
 
-    private func type(_ text: String, in window: NSWindow) throws {
+    func type(_ text: String, in window: NSWindow) throws {
         let editor = try #require(window.firstResponder as? NSTextView, "the bar's field has the keyboard")
         editor.selectAll(nil)
         editor.insertText(text, replacementRange: editor.selectedRange())
     }
 
-    private func until(_ condition: @MainActor () -> Bool) async -> Bool {
+    func until(_ condition: @MainActor () -> Bool) async -> Bool {
         let clock = ContinuousClock()
         let deadline = clock.now + Self.wait
         while clock.now < deadline {
@@ -88,7 +88,7 @@ struct DiffFindBarTests {
         return condition()
     }
 
-    private func action(_ action: NSTextFinder.Action) -> NSMenuItem {
+    func action(_ action: NSTextFinder.Action) -> NSMenuItem {
         let item = NSMenuItem()
         item.tag = action.rawValue
         return item
