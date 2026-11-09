@@ -259,6 +259,7 @@ final class AppEnvironment {
             makeGitServices: { environment in
                 gitServices(runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory)
             },
+            announcer: ProjectRailAccessibilityAnnouncer(),
             logger: logger
         )
     }

@@ -36,14 +36,15 @@ extension EditorTabsViewModel {
         return true
     }
 
-    /// ⌘W while the editor has focus: closes the active tab; the tab activated next gets keyboard focus.
+    /// ⌘W: closes the active tab. With `focusingNext`, the tab activated next takes the keyboard (⌘W from the editor);
+    /// without it the keyboard stays where it is, so text typed next into the commit message cannot land in a file.
     @discardableResult
-    func closeActive() async -> Bool {
+    func closeActive(focusingNext: Bool = true) async -> Bool {
         guard let activeTabID else {
             return false
         }
         let closed = await close(activeTabID)
-        if closed {
+        if closed, focusingNext {
             focusActiveEditor()
         }
         return closed

@@ -62,6 +62,7 @@ struct LiveWorkspace {
             makeGitServices: { environment in
                 gitServices(environment: environment, loggerFactory: loggerFactory)
             },
+            announcer: FakeProjectRailAnnouncer(),
             logger: loggerFactory.logger(for: .app)
         )
     }

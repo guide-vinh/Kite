@@ -4,9 +4,10 @@ import EditorKit
 @testable import Kite
 import Testing
 
-/// What ⌘W does with a diff tab open, end to end in one test each (brief 29B ⌘W focus): real clicks and keys move the
-/// keyboard, then `commandW` decides and acts as `TerminalCommands.performClose()` does. The hosted app has no key
-/// window, so the menu's focused values are empty here: `KeymapMenuLiveTests+Diff` proves the key reaches the item.
+/// What ⌘W does with a diff tab open, end to end in one test each (brief 29B ⌘W focus, DECISIONS 2026-11-09): real
+/// clicks and keys move the keyboard, then `commandW` decides and acts as `TerminalCommands.performClose()` does. The
+/// tab closes from the diff and also from the Changes list, the commit field and the file tree. The hosted app has no
+/// key window, so the menu's focused values are empty here: `KeymapMenuLiveTests+Diff` proves the key reaches the item.
 @MainActor
 @Suite(.serialized)
 struct DiffCommandWFocusTests {
@@ -26,6 +27,7 @@ struct DiffCommandWFocusTests {
             hasTerminalTabs: !hosted.workspace.terminal.tabs.isEmpty,
             editorFocused: hosted.tabs.isEditorFocused,
             hasEditorTab: hosted.tabs.activeTab != nil,
+            isProjectWindowFront: hosted.workspace.isFrontForCloseCommand(keyWindow: ObjectIdentifier(hosted.window)),
             hasWindow: true
         )
     }
@@ -35,7 +37,8 @@ struct DiffCommandWFocusTests {
     private func commandW(_ hosted: DiffHostedWindow) async -> CloseCommandRouter.Route {
         let route = route(hosted)
         if route == .closeEditorTab {
-            _ = await hosted.tabs.closeActive() // A clean diff tab: nothing asks first.
+            // A clean diff tab: nothing asks first. The argument is what `TerminalCommands.performClose` passes.
+            _ = await hosted.tabs.closeActive(focusingNext: hosted.tabs.isEditorFocused)
         }
         return route
     }
@@ -74,6 +77,7 @@ struct DiffCommandWFocusTests {
     /// The real story's start: the row is clicked, so clicking it again later selects nothing new.
     private func openFromRow() async throws -> (DiffHostedWindow, NSTableView, NSView) {
         let hosted = try await DiffHostedWindow.open(result: Self.lines)
+        hosted.workspace.hostsWindow = { [window = hosted.window] in $0 == ObjectIdentifier(window) }
         let table = try await table(hosted)
         let replaced = await hosted.columns().first
         try click(row: Row.wordCounter, in: table)
@@ -95,37 +99,41 @@ struct DiffCommandWFocusTests {
         #expect(responder !== column && responder.isDescendant(of: scrollView), "the bar has the keyboard")
     }
 
+    /// ⌘W with the keyboard where the test left it, outside the terminal and the editor: the active tab closes.
+    private func expectTabCloses(_ hosted: DiffHostedWindow) async {
+        #expect(await Poll.until { !hosted.tabs.isEditorFocused }, "the keyboard left the editor")
+        #expect(!hosted.workspace.terminal.isTerminalFocused)
+        #expect(await commandW(hosted) == .closeEditorTab)
+        #expect(hosted.tabs.tabs.isEmpty, "the diff tab closed")
+    }
+
     private func commitField(_ hosted: DiffHostedWindow) throws -> CommitTextView {
         let content = try #require(hosted.window.contentView)
         let field = DiffHostedWindow.descendants(of: content).lazy.compactMap { $0 as? CommitTextView }.first
         return try #require(field)
     }
 
-    @Test func theFindBarStraightToTheChangesListLeavesTheTab() async throws {
+    @Test func theFindBarStraightToTheChangesListClosesTheTab() async throws {
         try await DiffHostedWindow.keepingFindPasteboard {
             let (hosted, table, column) = try await openFromRow()
             try hosted.click(column, at: NSPoint(x: 60, y: 30))
             try await search(hosted, column: column)
-            #expect(await Poll.until { route(hosted) == .closeEditorTab }, "the bar counts as the editor")
+            #expect(await Poll.until { hosted.tabs.isEditorFocused }, "the bar counts as the editor")
             try click(row: Row.wordCounter, in: table)
             #expect(hosted.window.firstResponder === table)
-            #expect(await Poll.until { route(hosted) != .closeEditorTab }, "the list has the keyboard")
-            #expect(await commandW(hosted) == .closeWindow)
-            #expect(hosted.tabs.activeTab?.diff != nil, "the diff tab stays")
+            await expectTabCloses(hosted)
             await hosted.close()
         }
     }
 
-    @Test func theFindBarStraightToTheCommitFieldLeavesTheTab() async throws {
+    @Test func theFindBarStraightToTheCommitFieldClosesTheTab() async throws {
         try await DiffHostedWindow.keepingFindPasteboard {
             let (hosted, _, column) = try await openFromRow()
             try hosted.click(column, at: NSPoint(x: 60, y: 30))
             try await search(hosted, column: column)
             try click(commitField(hosted), at: NSPoint(x: 10, y: 10))
             #expect(hosted.window.firstResponder is CommitTextView)
-            #expect(await Poll.until { route(hosted) != .closeEditorTab }, "the field has the keyboard")
-            #expect(await commandW(hosted) == .closeWindow)
-            #expect(hosted.tabs.activeTab?.diff != nil, "the diff tab stays")
+            await expectTabCloses(hosted)
             await hosted.close()
         }
     }
@@ -134,9 +142,9 @@ struct DiffCommandWFocusTests {
     @Test func theFindBarOpenedFromTheListClosesTheTab() async throws {
         try await DiffHostedWindow.keepingFindPasteboard {
             let (hosted, _, column) = try await openFromRow()
-            #expect(route(hosted) != .closeEditorTab)
+            #expect(!hosted.tabs.isEditorFocused)
             try await search(hosted, column: column)
-            #expect(await Poll.until { route(hosted) == .closeEditorTab }, "the bar counts as the editor")
+            #expect(await Poll.until { hosted.tabs.isEditorFocused }, "the bar counts as the editor")
             #expect(await commandW(hosted) == .closeEditorTab)
             #expect(hosted.tabs.tabs.isEmpty)
             await hosted.close()
@@ -145,29 +153,49 @@ struct DiffCommandWFocusTests {
 
     @Test func aDiffLineClosesTheTab() async throws {
         let (hosted, _, column) = try await openFromRow()
-        #expect(route(hosted) != .closeEditorTab, "the list has the keyboard")
+        #expect(!hosted.tabs.isEditorFocused, "the list has the keyboard")
         try hosted.click(column, at: NSPoint(x: 60, y: 30))
         #expect(hosted.window.firstResponder === column)
-        #expect(await Poll.until { route(hosted) == .closeEditorTab })
+        #expect(await Poll.until { hosted.tabs.isEditorFocused })
         #expect(await commandW(hosted) == .closeEditorTab)
         #expect(hosted.tabs.tabs.isEmpty)
         await hosted.close()
     }
 
-    @Test func theCommitFieldLeavesTheTab() async throws {
-        let (hosted, _, column) = try await openFromRow()
-        try hosted.click(column, at: NSPoint(x: 60, y: 30))
-        #expect(await Poll.until { route(hosted) == .closeEditorTab })
-        try click(commitField(hosted), at: NSPoint(x: 10, y: 10))
-        #expect(hosted.window.firstResponder is CommitTextView)
-        #expect(await Poll.until { route(hosted) != .closeEditorTab }, "the field has the keyboard")
-        #expect(await commandW(hosted) == .closeWindow)
-        #expect(hosted.tabs.activeTab?.diff != nil, "the diff tab stays")
+    @Test func theChangesListClosesTheTab() async throws {
+        let (hosted, table, _) = try await openFromRow()
+        #expect(hosted.window.firstResponder === table)
+        await expectTabCloses(hosted)
         await hosted.close()
     }
 
-    /// Another row replaces the preview: ⌘W is not for the new tab either, the keyboard is in the list.
-    @Test func theFindBarToAnotherRowLeavesTheNewTab() async throws {
+    @Test func theCommitFieldClosesTheTab() async throws {
+        let (hosted, _, column) = try await openFromRow()
+        try hosted.click(column, at: NSPoint(x: 60, y: 30))
+        #expect(await Poll.until { hosted.tabs.isEditorFocused })
+        try click(commitField(hosted), at: NSPoint(x: 10, y: 10))
+        #expect(hosted.window.firstResponder is CommitTextView)
+        await expectTabCloses(hosted)
+        #expect(hosted.window.firstResponder is CommitTextView, "what is typed next stays in the commit message")
+        await hosted.close()
+    }
+
+    @Test func theFileTreeClosesTheTab() async throws {
+        let (hosted, _, _) = try await openFromRow()
+        hosted.workspace.sidebarTab = .files
+        let content = try #require(hosted.window.contentView)
+        func outline() -> NSOutlineView? {
+            DiffHostedWindow.descendants(of: content).lazy.compactMap { $0 as? NSOutlineView }.first
+        }
+        #expect(await Poll.until { outline() != nil })
+        let tree = try #require(outline())
+        #expect(hosted.window.makeFirstResponder(tree))
+        await expectTabCloses(hosted)
+        await hosted.close()
+    }
+
+    /// Another row replaces the preview: ⌘W closes the new tab, the one in front.
+    @Test func theFindBarToAnotherRowClosesTheNewTab() async throws {
         try await DiffHostedWindow.keepingFindPasteboard {
             let (hosted, table, column) = try await openFromRow()
             try hosted.click(column, at: NSPoint(x: 60, y: 30))
@@ -175,10 +203,19 @@ struct DiffCommandWFocusTests {
             let shown = hosted.tabs.activeTabID
             try click(row: Row.other, in: table)
             #expect(await Poll.until { hosted.tabs.activeTabID != shown }, "the row opened its diff")
-            #expect(await Poll.until { route(hosted) != .closeEditorTab })
-            #expect(await commandW(hosted) == .closeWindow)
-            #expect(hosted.tabs.activeTab?.diff != nil, "the new diff tab stays")
+            await expectTabCloses(hosted)
             await hosted.close()
         }
+    }
+
+    /// With a card open over the window the route stays what it was, and the tab behind it stays.
+    @Test func aCardOverTheWindowLeavesTheTab() async throws {
+        let (hosted, table, _) = try await openFromRow()
+        #expect(hosted.window.firstResponder === table)
+        hosted.workspace.isProjectSwitcherPresented = { true }
+        #expect(await commandW(hosted) == .closeWindow)
+        #expect(hosted.tabs.activeTab?.diff != nil, "the diff tab stays")
+        hosted.workspace.isProjectSwitcherPresented = nil
+        await hosted.close()
     }
 }

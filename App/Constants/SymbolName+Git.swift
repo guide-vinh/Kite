@@ -22,7 +22,7 @@ extension SymbolName {
     static let changeMarkResolved = "checkmark"
     /// Amend: the field's hint and the card's plate.
     static let commitAmend = "clock.arrow.circlepath"
-    /// The commit success line and toast.
+    /// The commit success toast.
     static let commitSuccess = "checkmark.circle"
     /// The commit failure card.
     static let commitFailure = "xmark.circle"

@@ -27,9 +27,7 @@ extension Layout {
     static let commitAreaSpacing: ScalableLength = 8
     /// The rows of the Changes list that stay when the area grows.
     static let commitListMinHeight: ScalableLength = 48
-    /// The line under the bar (spec: 24).
-    static let commitLineHeight: ScalableLength = 24
-    /// The glyph-to-text gap of the line and the toast.
+    /// The glyph-to-text gap of the toast, and the same gap in the commit area's small rows.
     static let commitLineGap: ScalableLength = 5
     /// The toast (spec: 32).
     /// The least of a success text's subject worth showing; under it the subject and its separator drop whole.

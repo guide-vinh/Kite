@@ -15,7 +15,7 @@ Mock caveats: Pen has no SF fonts (Inter / JetBrains Mono stand in) and no SF Sy
 | `G04-switch-and-dialogs-{light,dark}.png` | Progress, git refused (conflicting files), stash confirmation, discard (tracked / untracked), amend confirmation, commit toast, hook failure, popup empty / error. |
 | `G05-changes-diff-kite-sky-light.png`, `G06-changes-diff-kite-sky-dark.png` | Changes panel with staging + commit area + unified diff tab (G06: amend on, hunk actions, 71-char summary warning). |
 | `G07-changes-merge-hook-paper-light.png` | Paper: merge in progress, conflicted section, conflict diff, hook failure inline. |
-| `G08-changes-success-fern-dark.png` | Fern: commit success line, split toggle, 1-line diff. |
+| `G08-changes-success-fern-dark.png` | Fern: split toggle, 1-line diff. Its commit success line was removed on 2026-11-09 (§6): the toast is the only surface; the image still shows the line. |
 | `G09-diff-states-light.png`, `G10-diff-states-dark.png` | Binary, large, rename, mode change, split view, hunk actions, Changes-row states. |
 | `tokens.py` → `tokens.json`, `contrast.md` | 13 new tokens for 6 themes × light/dark, derived from `themes.json`; `python3 -I docs/design/git/tokens.py` → `FAILS: 0`. The Lead ports the rules into `docs/design/themes/git.py` (imported by `themes.py` like `shell.py`/`rail.py`) so `make themes` and the Swift guard cover them. |
 | `review/` | `before-*`, `r1-*`, `r2-*`, `after-*`: two self-critique rounds (§13). |
@@ -87,7 +87,7 @@ Pinned to the bottom of the Changes panel (`Layout.commitAreaHeight` 150; 160+ w
 | Counter colours | ≤ 50 `SecondaryLabel`; 51–72 `CommitLengthWarn` semibold ("71/50"); > 72 `CommitLengthOver` semibold + the summary gets a dotted underline. Soft limits only — never blocks. |
 | Commit button | Primary 28 pt r7, "Commit" 12.5 semibold + keycap "⌘↩" (white@0.20 plate); **disabled at 0.4** when nothing is staged or the summary is empty; "Committing…" with spinner while running. ⌘↩ works with focus in the field or in the Changes list. |
 | Amend toggle | 26 × 16 switch + "Amend" 11.5; on = `SunFill` plate r6, knob track `SunText`, label `SunText`. Turning it on is **confirm-level**: card "Amend the last commit?" (`history` plate `SunText`) with the hash + subject being replaced and "The branch is N commits ahead, so nothing published changes." Cancel / **Amend** (⌘↩). Refused (toggle disabled, hint "The last commit is already pushed.") when ahead = 0 and an upstream exists. With amend on, the field is prefilled with the last message and the button reads "Amend". |
-| Success | 24 pt line under the bar: `checkmark.circle` 13 `StatusAddedText` + "Committed a9f3c1e · feat(git): branch popup" 11.5 `StatusAddedText` medium, 4 s then fades; plus the same text as a 32 pt chip toast at the panel bottom with "Undo" (= `git reset --soft HEAD~1`, only while the toast is visible and nothing else ran). Field clears; Staged empties. |
+| Success | Toast only (decision of 2026-11-09): a 32 pt chip at the panel bottom, `checkmark.circle` 13 `StatusAddedText` + "Committed a9f3c1e · feat(git): branch popup" 11.5 medium, 4 s then fades. There is no line under the bar, so the commit area keeps its height, and no Undo (Amend fixes a commit). VoiceOver speaks the same text once. Field clears; Staged empties. |
 | Hook failure | `commit-msg` (or any) hook non-zero: an `ErrorBannerBackground` card r8 above the field: `xmark.circle` + "commit-msg hook rejected the commit" 12 semibold; the hook's stdout+stderr verbatim in SF Mono 11 `Label` on a `ContentBackground` r5 box (max 8 lines, scrolls; `Limits.hookOutputBytes` 16 KiB); links "Edit message" (focus the field) and "Copy output". The message is **kept** in the field. Card dismisses when the next commit succeeds or on its × . |
 | Other commit errors | same card with the git stderr (e.g. "nothing to commit", identity not set → "Set user.name and user.email in git config"). |
 
@@ -120,7 +120,7 @@ Opened by clicking a Changes row; it is an `EditorTab` kind `.diff(path, side)` 
 | Progress card after | 400 ms (`Timing.gitProgressDelay`) | same |
 | Row actions appear on hover | 120 ms fade | instant |
 | Stage / unstage move between sections | 180 ms (`matchedGeometryEffect` on the row) | cross-fade 120 ms |
-| Commit success line / toast | fade in 160 ms, hold 4 s (`Timing.commitToast`), fade out 300 ms | same, no slide |
+| Commit success toast | fade in 160 ms, hold 4 s (`Timing.commitToast`), fade out 300 ms | same, no slide |
 | Diff tab open | as any editor tab (chip slide 180 ms) | cross-fade |
 
 ## 9. New colour tokens (13), `tokens.json` shape, rules in `tokens.py`

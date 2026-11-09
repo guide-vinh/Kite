@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The commit area pinned under the Changes list (git spec §6): the failure card, the message field, the Amend toggle
-/// and the commit button, then one line: the success text, or why Amend is disabled. It takes what it needs of `room`;
+/// and the commit button, then one line saying why Amend is disabled. It takes what it needs of `room`;
 /// past that the field stops growing and the failure output scrolls (`CommitAreaFit`).
 struct CommitAreaView: View {
     let viewModel: CommitViewModel
@@ -100,12 +100,10 @@ struct CommitAreaView: View {
         viewModel.amendAvailability == .pushed ? Text("git.commit.amend.pushed", tableName: "Git") : Text(verbatim: "")
     }
 
+    /// A commit's success does not touch this line (the toast says it), so the area keeps its height through one.
     private var line: some View {
         ZStack {
-            if let success = viewModel.success {
-                CommitSuccessLineView(success: success)
-                    .transition(.opacity)
-            } else if viewModel.amendAvailability == .pushed {
+            if viewModel.amendAvailability == .pushed {
                 Text("git.commit.amend.pushed", tableName: "Git")
                     .uiFont(Typography.commitBarHint)
                     .foregroundStyle(palette.secondaryLabel)
@@ -114,6 +112,5 @@ struct CommitAreaView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .animation(Motion.commitToast(isShowing: viewModel.success != nil), value: viewModel.success)
     }
 }

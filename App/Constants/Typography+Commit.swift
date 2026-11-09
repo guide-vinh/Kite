@@ -16,7 +16,7 @@ extension Typography {
     static let commitCounterOver = FontToken(size: TypeRamp.caption, weight: .semibold, design: .monospaced)
     /// The Amend label (11.5).
     static let amendLabel = FontToken(size: TypeRamp.hint)
-    /// The success line and the toast (11.5 medium), and their glyph (13).
+    /// The success toast (11.5 medium), and their glyph (13).
     static let commitSuccess = FontToken(size: TypeRamp.hint, weight: .medium)
     static let commitSuccessGlyph = FontToken(size: TypeRamp.body)
     /// The hint under the bar (11).

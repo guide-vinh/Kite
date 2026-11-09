@@ -29,6 +29,8 @@ struct WorkspaceFixture {
     let revealer = FakeFileRevealer()
     let opener = FakeDefaultAppOpener()
     let pasteboard = FakePasteboardWriter()
+    /// What VoiceOver was told (a commit's success).
+    let announcer = FakeProjectRailAnnouncer()
     /// The Quick Open index every workspace of this fixture gets (unless `search` is given).
     let fileIndex = FakeFileIndex()
     /// Find in Files inside a repository (`git grep`) and outside one (the walk), unless replaced.
@@ -79,6 +81,7 @@ struct WorkspaceFixture {
             ),
             search: search ?? fakeSearchServices,
             makeGitServices: { _ in gitServices },
+            announcer: announcer,
             logger: Self.logger
         )
     }
@@ -99,7 +102,8 @@ struct WorkspaceFixture {
         project: URL,
         loader: ShellEnvironmentLoader? = nil,
         terminal: TerminalTabsViewModel? = nil,
-        searchEverywhere: SearchEverywhereContext? = nil
+        searchEverywhere: SearchEverywhereContext? = nil,
+        branchClock: BranchPopupClock = .system
     ) -> WorkspaceViewModel {
         let loader = loader ?? ShellEnvironmentLoader(provider: provider)
         return WorkspaceViewModel(
@@ -114,7 +118,8 @@ struct WorkspaceFixture {
             ),
             searchEverywhere: searchEverywhere ?? SearchEverywhereContext(
                 actions: FakeMenuActionProvider(), settingsNavigation: SettingsNavigationViewModel()
-            )
+            ),
+            branchClock: branchClock
         )
     }
 }

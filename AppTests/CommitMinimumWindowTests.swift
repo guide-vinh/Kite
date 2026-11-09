@@ -47,6 +47,29 @@ struct CommitMinimumWindowTests {
         (root as? T).map { [$0] } ?? [] + root.subviews.flatMap { views(of: T.self, in: $0) }
     }
 
+    /// The toast is the only success surface: the area under the list keeps its height through a commit, with and
+    /// without the line that says why Amend is disabled.
+    @Test(arguments: [GitChangesSample.all, GitChangesSample.pushed])
+    func aSuccessDoesNotMoveTheCommitArea(status: GitRepositoryStatus) async throws {
+        var options = BranchSnapshotWindow.Options(size: .medium)
+        options.sidebarTab = .changes
+        options.status = .success(status)
+        let hosted = try #require(await BranchSnapshotWindow(options))
+        let commit = hosted.workspace.commit
+        #expect(await Poll.until { commit.isAvailable })
+        try await settle(hosted)
+        let before = try areaFrame(in: hosted.window)
+        commit.draft = "feat(git): branch popup"
+        commit.commit()
+        #expect(await Poll.until { commit.success != nil })
+        try await settle(hosted)
+        #expect(commit.success != nil, "still on screen when measured")
+        let after = try areaFrame(in: hosted.window)
+        #expect(after.height == before.height, "\(before) then \(after)")
+        #expect(after.minY == before.minY)
+        await hosted.close()
+    }
+
     @Test(arguments: [UITextSize.medium, .extraLarge], [nil, Layout.sidebarMinWidth] as [Double?])
     func theLongestFailureStaysInside(size: UITextSize, sidebarWidth: Double?) async throws {
         let hosted = try await window(size, sidebarWidth: sidebarWidth, probe: PopupCardFrameProbe())

@@ -31,6 +31,7 @@ struct DiffRealEventTests {
             hasTerminalTabs: !hosted.workspace.terminal.tabs.isEmpty,
             editorFocused: hosted.tabs.isEditorFocused,
             hasEditorTab: hosted.tabs.activeTab != nil,
+            isProjectWindowFront: true,
             hasWindow: true
         )
     }
@@ -38,7 +39,7 @@ struct DiffRealEventTests {
     @Test func commandWClosesTheDiffWithFocusInIt() async throws {
         let hosted = try await DiffHostedWindow.open(result: Self.lines)
         let column = try #require(await hosted.columns().first)
-        #expect(route(hosted) != .closeEditorTab, "before the click ⌘W is not for the tab")
+        #expect(!hosted.tabs.isEditorFocused, "before the click the keyboard is not in the diff")
         try hosted.click(column, at: NSPoint(x: 60, y: 30))
         #expect(hosted.window.firstResponder === column)
         #expect(await Poll.until { route(hosted) == .closeEditorTab })

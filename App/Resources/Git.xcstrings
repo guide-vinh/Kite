@@ -888,7 +888,7 @@
       }
     },
     "git.commit.success" : {
-      "comment" : "Success line and toast. Argument 1: short commit id; argument 2: the summary.",
+      "comment" : "Success toast. Argument 1: short commit id; argument 2: the summary.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -906,7 +906,7 @@
       }
     },
     "git.commit.success.lead" : {
-      "comment" : "Success line and toast, the part that never truncates. %@: the short commit id.",
+      "comment" : "Success toast, the part that never truncates. %@: the short commit id.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -924,7 +924,7 @@
       }
     },
     "git.commit.success.tail" : {
-      "comment" : "Success line and toast, the part that truncates or drops: the separator and the summary. %@: the summary. Same in both languages.",
+      "comment" : "Success toast, the part that truncates or drops: the separator and the summary. %@: the summary. Same in both languages.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

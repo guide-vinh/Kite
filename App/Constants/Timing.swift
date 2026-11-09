@@ -19,7 +19,7 @@ enum Timing {
     /// loading rows and the switch's progress card.
     static let gitProgressDelay: Duration = .milliseconds(400)
 
-    /// The commit success line and toast (git spec §8): fade in, hold, fade out.
+    /// The commit success toast (git spec §8): fade in, hold, fade out.
     static let commitToastFadeIn: TimeInterval = 0.16
     static let commitToast: Duration = .seconds(4)
     static let commitToastFadeOut: TimeInterval = 0.3

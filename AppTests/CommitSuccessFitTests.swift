@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 import Testing
 
-/// The success text's one rule (brief 29B r3 fix 1, F3): the rule alone, then the view both the line and the toast use.
+/// The success text's one rule (brief 29B r3 fix 1, F3): the rule alone, then the view the toast uses.
 @MainActor
 struct CommitSuccessFitTests {
     private static let success = CommitSuccess(

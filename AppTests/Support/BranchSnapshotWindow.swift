@@ -66,6 +66,17 @@ struct BranchSnapshotWindow {
         )
     }
 
+    /// The moment the branch renders are dated from, 2026-11-06 15:00 UTC. Fixed, with `clock`, so a render made on
+    /// another day or in another time zone shows the same date cells.
+    nonisolated static let fixedNow = Date(timeIntervalSince1970: 1_793_977_200)
+
+    /// What the popup's relative dates read in these renders: `fixedNow` on a Gregorian calendar in UTC.
+    static var clock: BranchPopupClock {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        return BranchPopupClock(now: { fixedNow }, calendar: calendar)
+    }
+
     /// The design's list, most recent commit first.
     static var branches: [GitBranch] {
         let samples: [(String, String, TimeInterval)] = [
@@ -79,7 +90,7 @@ struct BranchSnapshotWindow {
         return samples.map { name, subject, age in
             GitBranch(
                 name: name, isCurrent: name == "feature/project-rail", upstream: nil,
-                lastCommitDate: Date().addingTimeInterval(-age), subject: subject, shortOID: "a1b2c3d"
+                lastCommitDate: fixedNow.addingTimeInterval(-age), subject: subject, shortOID: "a1b2c3d"
             )
         }
     }
@@ -101,7 +112,8 @@ struct BranchSnapshotWindow {
         project = SnapshotProject(
             gitResult: options.status,
             sessions: options.sessions ?? SnapshotSessions.threeTabs(),
-            extraInfos: options.extraInfos
+            extraInfos: options.extraInfos,
+            branchClock: Self.clock
         )
         project.fixture.branches.setBranches(.success(options.branches ?? Self.branches))
         project.fixture.store.set(options.theme, for: AppSettings.appTheme)

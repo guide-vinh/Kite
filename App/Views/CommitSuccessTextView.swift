@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The success text of the line and the toast (`CommitSuccessFit`). Colour comes from the parent; the tooltip and
+/// The success text of the toast (`CommitSuccessFit`). Colour comes from the parent; the tooltip and
 /// accessibility always have the whole sentence.
 struct CommitSuccessTextView: View {
     let success: CommitSuccess

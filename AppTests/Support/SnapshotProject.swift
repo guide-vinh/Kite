@@ -36,7 +36,8 @@ struct SnapshotProject {
         environment: ShellEnvironment = FakeShellEnvironmentProvider.sample,
         holdsEnvironment: Bool = false,
         sessions: [FakeTerminalSession] = [],
-        extraInfos: [URL: FileInfo] = [:]
+        extraInfos: [URL: FileInfo] = [:],
+        branchClock: BranchPopupClock = .system
     ) {
         let fileInfo = FakeFileInfoProvider(infos: extraInfos.merging([
             Self.selectedFile: FileInfo(
@@ -62,7 +63,7 @@ struct SnapshotProject {
             restoresOpenProjects: false
         )
         workspaces = WorkspaceRegistry(store: fixture.store, logger: WorkspaceFixture.logger) {
-            fixture.makeWorkspace(project: $0.url, loader: loader)
+            fixture.makeWorkspace(project: $0.url, loader: loader, branchClock: branchClock)
         }
     }
 

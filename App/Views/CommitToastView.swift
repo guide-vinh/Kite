@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The chip toast at the bottom of the Changes panel, over the end of the list and just above the commit area (git spec
-/// §6, G04): 32 pt on `CardBackground`, the same text as the line under the bar. There is no Undo: the user decided
+/// §6, G04): 32 pt on `CardBackground`. The only place a commit's success shows. There is no Undo: the user decided
 /// that Amend is the way to fix a commit.
 struct CommitToastView: View {
     let success: CommitSuccess?

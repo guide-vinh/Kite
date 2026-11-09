@@ -17,6 +17,8 @@ struct WorkspaceServices: Sendable {
     let search: SearchServices
     /// Builds the git services from the resolved shell environment (git is located on its `PATH`).
     let makeGitServices: @Sendable (ShellEnvironment) -> GitServices
+    /// Speaks a commit's success to VoiceOver.
+    let announcer: any ProjectRailAnnouncing
     /// The app's logger (`LogCategory.app`).
     let logger: Logger
 }

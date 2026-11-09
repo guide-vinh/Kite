@@ -7,8 +7,9 @@ import SwiftUI
 /// - ⌘W is the system File > Close (window) shortcut. Two items with the same key equivalent would compete, so the
 ///   system Close item is replaced (`CommandGroup(replacing: .saveItem)`) by ONE item whose action
 ///   `CloseCommandRouter` decides: close the terminal tab while a terminal view has keyboard focus, the active editor
-///   tab while an editor has keyboard focus (`EditorTabsViewModel.isEditorFocused`), otherwise send
-///   `performClose(_:)` through the responder chain, exactly what the system item does. With no key or main window
+///   tab while an editor has keyboard focus (`EditorTabsViewModel.isEditorFocused`) or the keyboard is outside both
+///   and the project window is in front, otherwise send `performClose(_:)` through the responder chain, exactly what
+///   the system item does. With no key or main window
 ///   the item is disabled (`.none`), like the system item. `hasWindow` is read when SwiftUI re-evaluates this body
 ///   (e.g. when the focused scene value changes) and again at click time.
 /// - ⌘T is the system Show Tab Bar / New Tab shortcut only for windows with automatic tabbing; project windows
@@ -50,8 +51,14 @@ struct TerminalCommands: Commands {
             hasTerminalTabs: !(terminal?.tabs.isEmpty ?? true),
             editorFocused: workspace?.editorTabs.isEditorFocused ?? false,
             hasEditorTab: workspace?.editorTabs.activeTab != nil,
+            isProjectWindowFront: isProjectWindowFront,
             hasWindow: (NSApp.keyWindow ?? NSApp.mainWindow) != nil
         )
+    }
+
+    /// Asked of the key window itself, so Settings, a sheet or a popover in front never reach the tabs behind them.
+    private var isProjectWindowFront: Bool {
+        workspace?.isFrontForCloseCommand(keyWindow: NSApp.keyWindow.map(ObjectIdentifier.init)) ?? false
     }
 
     @ViewBuilder private var closeLabel: some View {
@@ -69,8 +76,9 @@ struct TerminalCommands: Commands {
             terminal?.requestCloseSelectedTab()
         case .closeEditorTab:
             guard let editorTabs = workspace?.editorTabs else { return }
+            let focusingNext = editorTabs.isEditorFocused // Read before the tab goes, and any prompt takes the keyboard.
             Task {
-                await editorTabs.closeActive() // A dirty tab asks first; Cancel keeps it.
+                await editorTabs.closeActive(focusingNext: focusingNext) // A dirty tab asks first; Cancel keeps it.
             }
         case .closeWindow:
             NSApp.sendAction(#selector(NSWindow.performClose(_:)), to: nil, from: nil)

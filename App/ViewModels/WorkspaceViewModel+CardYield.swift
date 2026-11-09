@@ -21,6 +21,16 @@ extension WorkspaceViewModel {
             || isProjectSwitcherPresented?() == true
     }
 
+    /// Whether ⌘W from outside the terminal and the editor may close this workspace's active editor tab: `keyWindow`
+    /// (the identity of `NSApp.keyWindow`) is this workspace's own window, so not Settings, a sheet or a popover, and
+    /// no card is open over it.
+    func isFrontForCloseCommand(keyWindow: ObjectIdentifier?) -> Bool {
+        guard let keyWindow, hostsWindow?(keyWindow) == true else {
+            return false
+        }
+        return !hasOpenCard
+    }
+
     /// Whether the discard or the amend card is open: the cards that sit over the editor's "No file open" text, which
     /// makes way for them (step 37 item 2, `WorkspaceMainView`).
     var hasGitConfirmationCard: Bool {

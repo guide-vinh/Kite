@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import os
 
-/// The commit area of one workspace (git spec §6): the draft, the commit, its success line and its failure card.
+/// The commit area of one workspace (git spec §6): the draft, the commit, its success toast and its failure card.
 /// `+Amend` holds the Amend toggle and `+Merge` the merge message.
 ///
 /// The draft lives here, so it survives refreshes, tab switches and a rejected commit. A commit runs off the main
@@ -19,7 +19,7 @@ final class CommitViewModel: QuickOpenFieldModel {
     private(set) var isCommitting = false
     /// The failure card; dismissed by its × and by the next commit that succeeds.
     var failure: CommitFailure?
-    /// The success line and toast, while they show.
+    /// The success toast, while it shows.
     private(set) var success: CommitSuccess?
     /// The field should take the keyboard (Git > Commit…, Edit message); it says when it did, or when it next appears.
     private(set) var wantsFieldFocus = false
@@ -33,6 +33,7 @@ final class CommitViewModel: QuickOpenFieldModel {
 
     @ObservationIgnored let git: GitPanelViewModel
     @ObservationIgnored private let pasteboard: any PasteboardWriting
+    @ObservationIgnored private let announcer: any ProjectRailAnnouncing
     @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
     @ObservationIgnored private(set) var service: (any GitCommitting)?
     @ObservationIgnored private var commitTask: Task<Void, Never>?
@@ -47,11 +48,13 @@ final class CommitViewModel: QuickOpenFieldModel {
     init(
         git: GitPanelViewModel,
         pasteboard: any PasteboardWriting,
+        announcer: any ProjectRailAnnouncing,
         logger: Logger,
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.git = git
         self.pasteboard = pasteboard
+        self.announcer = announcer
         self.sleep = sleep
         log = { logger.info("\($0.rawValue, privacy: .public)") }
         git.onCommitStateChange = { [weak self] state in
@@ -184,8 +187,10 @@ final class CommitViewModel: QuickOpenFieldModel {
         }
     }
 
+    /// Shows the toast and tells VoiceOver: an element that appears is not spoken by itself.
     private func showSuccess(_ shown: CommitSuccess) {
         success = shown
+        announcer.announce(shown.text)
         toastTask?.cancel()
         toastTask = Task { [weak self, sleep] in
             do {

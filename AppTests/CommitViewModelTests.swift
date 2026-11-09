@@ -69,7 +69,8 @@ struct CommitViewModelTests: CommitScenario {
             projectRoot: GitStatusFactory.root, errors: errors, logger: Logger(subsystem: "kite.tests", category: "t")
         )
         let model = CommitViewModel(
-            git: git, pasteboard: fixture.pasteboard, logger: Logger(subsystem: "kite.tests", category: "t"),
+            git: git, pasteboard: fixture.pasteboard, announcer: fixture.announcer,
+            logger: Logger(subsystem: "kite.tests", category: "t"),
             sleep: { await clock.sleep($0) }
         )
         git.attach(fixture.git)

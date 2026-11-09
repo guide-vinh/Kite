@@ -4,7 +4,8 @@ import Foundation
 @testable import Kite
 import Testing
 
-/// Editor focus per tab and what it routes: ⌘W closes the active editor tab and reads Close Tab, Show Next / Previous
+/// Editor focus per tab and what it routes: ⌘W closes the active editor tab and reads Close Tab (the terminal, when it
+/// has the keyboard, takes it first), Show Next / Previous
 /// Tab only while the editor has focus, and the tab that gets shown takes keyboard focus.
 @MainActor
 struct EditorTabsFocusTests {
@@ -16,6 +17,7 @@ struct EditorTabsFocusTests {
             hasTerminalTabs: true,
             editorFocused: tabs.isEditorFocused,
             hasEditorTab: tabs.activeTab != nil,
+            isProjectWindowFront: true,
             hasWindow: true
         )
     }
@@ -23,7 +25,8 @@ struct EditorTabsFocusTests {
     @Test func focusedActiveEditorRoutesCommandWToTheTabWithTheCloseTabLabel() async throws {
         let fixture = Fixture()
         await fixture.open(["a.swift", "b.swift"])
-        #expect(route(fixture.tabs) == .closeWindow, "no editor focus yet")
+        #expect(route(fixture.tabs) == .closeEditorTab, "the active tab closes even with the keyboard elsewhere")
+        #expect(!fixture.tabs.isEditorFocused)
 
         try fixture.tabs.updateEditorFocus(tabID: fixture.tab("b.swift").id, isFocused: true)
 
@@ -31,9 +34,11 @@ struct EditorTabsFocusTests {
         #expect(route(fixture.tabs) == .closeEditorTab)
         #expect(route(fixture.tabs).closesTab, "the ⌘W item reads Close Tab")
         #expect(!CloseCommandRouter.Route.closeWindow.closesTab)
+        #expect(route(fixture.tabs, terminalFocused: true) == .closeTerminalTab, "the terminal still comes first")
     }
 
-    /// The terminal taking focus makes the editor report `false`: ⌘W goes to the terminal (or the window).
+    /// The terminal taking focus makes the editor report `false`: ⌘W goes to the terminal, and with the keyboard
+    /// outside both to the active tab (DECISIONS 2026-11-09).
     @Test func editorLosingFocusRoutesCommandWAwayFromTheTab() async throws {
         let fixture = Fixture()
         await fixture.open(["a.swift"])
@@ -42,7 +47,7 @@ struct EditorTabsFocusTests {
         fixture.tabs.updateEditorFocus(tabID: id, isFocused: false)
         #expect(!fixture.tabs.isEditorFocused)
         #expect(route(fixture.tabs, terminalFocused: true) == .closeTerminalTab)
-        #expect(route(fixture.tabs) == .closeWindow)
+        #expect(route(fixture.tabs) == .closeEditorTab)
     }
 
     /// Switching tabs rebuilds the editor: the old editor's late "lost focus" must not clear the new one's focus.
@@ -89,6 +94,17 @@ struct EditorTabsFocusTests {
         #expect(await fixture.tabs.closeActive())
         #expect(fixture.active == "c.swift")
         #expect(try fixture.tab("c.swift").editor.document?.buffer.isFocusRequested == true)
+    }
+
+    @Test func closingFromOutsideTheEditorLeavesTheKeyboardWhereItIs() async throws {
+        let fixture = Fixture()
+        await fixture.open(["a.swift", "b.swift", "c.swift"])
+        let next = try fixture.tab("c.swift")
+        try await fixture.tabs.activate(fixture.tab("b.swift").id)
+        #expect(next.editor.document?.buffer.isFocusRequested != true)
+        #expect(await fixture.tabs.closeActive(focusingNext: false))
+        #expect(fixture.active == "c.swift")
+        #expect(next.editor.document?.buffer.isFocusRequested != true)
     }
 
     // MARK: Show Next / Previous Tab enablement

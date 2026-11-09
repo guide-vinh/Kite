@@ -79,7 +79,8 @@ final class WorkspaceViewModel {
         services: WorkspaceServices,
         terminal: TerminalTabsViewModel,
         searchEverywhere context: SearchEverywhereContext,
-        settingsErrors: SettingsErrorCenter = SettingsErrorCenter()
+        settingsErrors: SettingsErrorCenter = SettingsErrorCenter(),
+        branchClock: BranchPopupClock = .system
     ) {
         self.project = project
         self.settingsErrors = settingsErrors
@@ -98,8 +99,14 @@ final class WorkspaceViewModel {
             git: git, projectRoot: project.url, files: services.fileActions.fileOperations, errors: errors,
             logger: services.logger
         )
-        branchPopup = BranchPopupViewModel(projectRoot: project.url, git: git, logger: services.logger)
-        commit = CommitViewModel(git: git, pasteboard: services.fileActions.pasteboard, logger: services.logger)
+        branchPopup = BranchPopupViewModel(
+            projectRoot: project.url, git: git, logger: services.logger,
+            now: branchClock.now, calendar: branchClock.calendar
+        )
+        commit = CommitViewModel(
+            git: git, pasteboard: services.fileActions.pasteboard, announcer: services.announcer,
+            logger: services.logger
+        )
         (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
         findPopup = Self.makeFindPopup(find: findInFiles, project: project, services: services)
         searchEverywhere = SearchEverywhereViewModel(files: quickOpen, context: context)

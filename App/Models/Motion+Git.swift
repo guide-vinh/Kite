@@ -17,7 +17,7 @@ extension Motion {
         .easeOut(duration: reduceMotion ? Timing.crossFade : Timing.chipMove)
     }
 
-    /// The commit success line and toast: 160 ms in, 300 ms out; no slide, so the same with Reduce Motion.
+    /// The commit success toast: 160 ms in, 300 ms out; no slide, so the same with Reduce Motion.
     static func commitToast(isShowing: Bool) -> Animation {
         isShowing
             ? .easeOut(duration: Timing.commitToastFadeIn)
