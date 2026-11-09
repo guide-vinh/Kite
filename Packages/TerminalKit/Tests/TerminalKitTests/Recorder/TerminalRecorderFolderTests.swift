@@ -1,4 +1,5 @@
 #if KITE_TERMINAL_RECORDER
+    import CoreKit
     import Darwin
     import Foundation
     @testable import TerminalKit
@@ -28,7 +29,8 @@
                 .hasPrefix(TerminalEnvironmentKey.recorderVariablePrefix))
             let variables = TerminalEnvironmentBuilder.variables(
                 shellVariables: [TerminalRecorderConfiguration.directoryVariable: "/Users/jane/recordings"],
-                overrides: [:], locale: Locale(identifier: "en_US")
+                overrides: [:], locale: Locale(identifier: "en_US"),
+                localeAvailability: POSIXLocaleAvailability { _ in true }
             )
             #expect(variables[TerminalRecorderConfiguration.directoryVariable] == nil)
         }

@@ -15,23 +15,27 @@ struct TerminalRecorderVariableEnvironmentTests {
     private static let sentinelValue = "present"
     private static let doneMarker = "kite-env-done"
     private static let usLocale = Locale(identifier: "en_US")
+    private static let installedLocales = POSIXLocaleAvailability { _ in true }
 
     @Test func builderRemovesTheVariableFromTheShellEnvironment() {
         let shellVariables = [Self.recorderVariable: Self.recorderFolder, Self.sentinel: Self.sentinelValue]
         let variables = TerminalEnvironmentBuilder.variables(
-            shellVariables: shellVariables, overrides: [:], locale: Self.usLocale
+            shellVariables: shellVariables, overrides: [:], locale: Self.usLocale,
+            localeAvailability: Self.installedLocales
         )
         #expect(variables[Self.recorderVariable] == nil)
         #expect(variables[Self.sentinel] == Self.sentinelValue)
         let entries = TerminalEnvironmentBuilder.entries(
-            shellVariables: shellVariables, overrides: [:], locale: Self.usLocale
+            shellVariables: shellVariables, overrides: [:], locale: Self.usLocale,
+            localeAvailability: Self.installedLocales
         )
         #expect(!entries.contains { $0.hasPrefix(Self.recorderVariable + "=") })
     }
 
     @Test func builderRemovesTheVariableFromOverrides() {
         let variables = TerminalEnvironmentBuilder.variables(
-            shellVariables: [:], overrides: [Self.recorderVariable: Self.recorderFolder], locale: Self.usLocale
+            shellVariables: [:], overrides: [Self.recorderVariable: Self.recorderFolder], locale: Self.usLocale,
+            localeAvailability: Self.installedLocales
         )
         #expect(variables[Self.recorderVariable] == nil)
     }

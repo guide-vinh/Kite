@@ -6,7 +6,8 @@ import os
 /// what rc files add (brew, nvm, ...).
 ///
 /// The shell starts from a clean, launchd-like base environment (`LoginShellBaseEnvironmentKey.all`: account
-/// `HOME`/`USER`/`LOGNAME`, `SHELL`, `TMPDIR`, `LANG`, the system default `PATH`, `__CF_USER_TEXT_ENCODING`),
+/// `HOME`/`USER`/`LOGNAME`, `SHELL`, `TMPDIR`, `LANG` or `LC_CTYPE`, the system default `PATH`,
+/// `__CF_USER_TEXT_ENCODING`),
 /// never from Kite's own process environment, so the result depends only on the account and the shell's startup
 /// files, not on how Kite was launched. On any failure the same clean base is returned with a `.fallback` source.
 /// Stateless: resolving once at startup is the composition root's job.
@@ -69,12 +70,13 @@ public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
         guard let shell = shellResolver.resolve() else {
             return fallback(shell: nil, reason: .noUsableShell)
         }
+        let base = baseEnvironment(shell: shell)
         let result: ProcessResult
         do {
             result = try await runner.run(
                 executable: shell,
                 arguments: Self.shellArguments + [Self.captureCommand],
-                environment: baseEnvironment(shell: shell),
+                environment: base,
                 currentDirectory: nil,
                 timeout: timeout
             )
@@ -86,7 +88,8 @@ public struct LoginShellEnvironmentProvider: ShellEnvironmentProvider {
         }
         do {
             let variables = try parser.parse(result.standardOutput)
-            return ShellEnvironment(shell: shell, variables: variables, source: .loginShell)
+            let cleaned = LoginShellBaseEnvironment.removingUnusedLocaleSeed(from: variables, base: base)
+            return ShellEnvironment(shell: shell, variables: cleaned, source: .loginShell)
         } catch {
             switch error {
             case .markerMissing: return fallback(shell: shell, reason: .markerMissing)

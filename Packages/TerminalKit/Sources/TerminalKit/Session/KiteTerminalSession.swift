@@ -52,6 +52,7 @@ public final class KiteTerminalSession: TerminalSession {
     /// - Parameters:
     ///   - options: Option-as-Meta, scrollback length and scroll-to-bottom-on-input, read once here.
     ///   - locale: used to derive `LANG` when the captured environment has none.
+    ///   - localeAvailability: whether macOS has the locale `LANG` would name.
     ///   - foregroundInspector: reads the PTY's foreground process group for `foregroundActivity()`.
     ///   - openFileInEditor: opens a ⌘-clicked `file://` link inside `configuration.projectRoot` in the App's editor.
     ///     `nil`, or no project root: such files are revealed in Finder.
@@ -60,11 +61,13 @@ public final class KiteTerminalSession: TerminalSession {
         options: KiteTerminalOptions,
         logger: Logger,
         locale: Locale,
+        localeAvailability: POSIXLocaleAvailability = .live(),
         foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector(),
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil
     ) {
         self.init(
             configuration: configuration, options: options, logger: logger, locale: locale,
+            localeAvailability: localeAvailability,
             foregroundInspector: foregroundInspector, seams: KiteTerminalSeams(), openFileInEditor: openFileInEditor
         )
     }
@@ -77,6 +80,7 @@ public final class KiteTerminalSession: TerminalSession {
         options: KiteTerminalOptions,
         logger: Logger,
         locale: Locale,
+        localeAvailability: POSIXLocaleAvailability = .live(),
         foregroundInspector: any ForegroundProcessInspecting,
         seams: KiteTerminalSeams,
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
@@ -90,7 +94,8 @@ public final class KiteTerminalSession: TerminalSession {
         environment = TerminalEnvironmentBuilder.variables(
             shellVariables: configuration.shellEnvironment.variables,
             overrides: configuration.environmentOverrides,
-            locale: locale
+            locale: locale,
+            localeAvailability: localeAvailability
         )
         defaultTitle = configuration.shellEnvironment.shell?.lastPathComponent
             ?? configuration.workingDirectory.lastPathComponent

@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 @testable import ProcessKit
 
@@ -7,8 +8,10 @@ enum FakeLoginShellSystemValues {
     static let userName = "fake-user"
     static let temporaryDirectory = "fake-tmp"
     static let searchPath = "fake-bin-a:fake-bin-b"
-    static let localeIdentifier = "vi_VN"
-    static let lang = "vi_VN.UTF-8"
+    /// A locale the fake system has. `vi_VN` is not used here: macOS has no such locale.
+    static let localeIdentifier = "en_US"
+    static let lang = "en_US.UTF-8"
+    static let installedLocales: Set<String> = [lang]
     static let textEncoding = "0x1F5:0x0:0x0"
 
     static func make(
@@ -16,14 +19,16 @@ enum FakeLoginShellSystemValues {
         userName: String? = userName,
         temporaryDirectory: String? = temporaryDirectory,
         searchPath: String? = searchPath,
-        localeIdentifier: String = localeIdentifier
+        localeIdentifier: String = localeIdentifier,
+        installedLocales: Set<String> = installedLocales
     ) -> LoginShellSystemValues {
         LoginShellSystemValues(
             accountHome: { home },
             accountUserName: { userName },
             temporaryDirectory: { temporaryDirectory },
             defaultSearchPath: { searchPath },
-            locale: { Locale(identifier: localeIdentifier) }
+            locale: { Locale(identifier: localeIdentifier) },
+            localeAvailability: POSIXLocaleAvailability { installedLocales.contains($0) }
         )
     }
 

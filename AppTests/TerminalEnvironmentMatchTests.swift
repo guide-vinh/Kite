@@ -220,7 +220,8 @@ struct TerminalEnvironmentMatchTests {
                 accountUserName: live.accountUserName,
                 temporaryDirectory: live.temporaryDirectory,
                 defaultSearchPath: live.defaultSearchPath,
-                locale: live.locale
+                locale: live.locale,
+                localeAvailability: live.localeAvailability
             )
         }
 

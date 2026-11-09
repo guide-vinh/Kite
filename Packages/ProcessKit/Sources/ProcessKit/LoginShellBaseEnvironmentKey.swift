@@ -1,3 +1,5 @@
+import CoreKit
+
 /// The only variables the login-shell capture starts from (allowlist). Everything else is built by the shell's
 /// startup files (`/etc/zprofile` → `path_helper`, `.zprofile`, `.zshrc`, ...), like a launchd-started shell.
 /// Nothing from Kite's own process environment passes through except `textEncoding`.
@@ -12,13 +14,19 @@ enum LoginShellBaseEnvironmentKey {
     static let shell = "SHELL"
     /// Per-user temp dir: `confstr(_CS_DARWIN_USER_TEMP_DIR)`, else `FileManager.default.temporaryDirectory`.
     static let temporaryDirectory = "TMPDIR"
-    /// `ll_RR.UTF-8` from the current `Locale`; omitted when the locale has no two-letter country region.
-    static let lang = "LANG"
+    /// `ll_RR.UTF-8` from the current `Locale`, only when macOS has that locale (`UTF8LocaleVariable`).
+    static let lang = UTF8LocaleVariable.langKey
+    /// `UTF-8` when `lang` is omitted, so the login shell still runs in UTF-8.
+    static let characterType = UTF8LocaleVariable.characterTypeKey
+    /// Never set by Kite; read from the capture only, as the user's own choice of locale.
+    static let allCategories = "LC_ALL"
     /// System default search path `confstr(_CS_PATH)`; `path_helper` and rc files extend it.
     static let path = "PATH"
     /// CoreFoundation text encoding set by launchd per user; copied from the inherited environment if present.
     static let textEncoding = "__CF_USER_TEXT_ENCODING"
 
     /// Every allowed key.
-    static let all: Set<String> = [home, user, logName, shell, temporaryDirectory, lang, path, textEncoding]
+    static let all: Set<String> = [
+        home, user, logName, shell, temporaryDirectory, lang, characterType, path, textEncoding,
+    ]
 }

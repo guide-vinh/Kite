@@ -1,3 +1,4 @@
+import CoreKit
 import Darwin
 import Foundation
 
@@ -14,19 +15,23 @@ public struct LoginShellSystemValues: Sendable {
     public let defaultSearchPath: @Sendable () -> String?
     /// The locale `LANG` is derived from.
     public let locale: @Sendable () -> Locale
+    /// Whether macOS has the POSIX locale `LANG` would name.
+    public let localeAvailability: POSIXLocaleAvailability
 
     public init(
         accountHome: @escaping @Sendable () -> String?,
         accountUserName: @escaping @Sendable () -> String?,
         temporaryDirectory: @escaping @Sendable () -> String?,
         defaultSearchPath: @escaping @Sendable () -> String?,
-        locale: @escaping @Sendable () -> Locale
+        locale: @escaping @Sendable () -> Locale,
+        localeAvailability: POSIXLocaleAvailability
     ) {
         self.accountHome = accountHome
         self.accountUserName = accountUserName
         self.temporaryDirectory = temporaryDirectory
         self.defaultSearchPath = defaultSearchPath
         self.locale = locale
+        self.localeAvailability = localeAvailability
     }
 
     /// The real values; each closure reads the system when called. Not cached.
@@ -39,7 +44,8 @@ public struct LoginShellSystemValues: Sendable {
                     ?? FileManager.default.temporaryDirectory.path
             },
             defaultSearchPath: { SystemConfigurationString.value(for: _CS_PATH) },
-            locale: { Locale.current }
+            locale: { Locale.current },
+            localeAvailability: .live()
         )
     }
 }

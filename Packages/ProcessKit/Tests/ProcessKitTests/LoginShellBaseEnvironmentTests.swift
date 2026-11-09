@@ -12,7 +12,7 @@ struct LoginShellBaseEnvironmentTests {
     @Test func allValuesPresentGivesExactlyTheAllowlist() {
         let base = LoginShellBaseEnvironment.make(inherited: Self.inherited, shell: Self.shell, values: Fake.make())
         #expect(base == Fake.expectedBase(shell: Self.shell))
-        #expect(Set(base.keys) == LoginShellBaseEnvironmentKey.all)
+        #expect(Set(base.keys) == LoginShellBaseEnvironmentKey.all.subtracting(["LC_CTYPE"]))
     }
 
     @Test func logNameEqualsUser() {
@@ -39,7 +39,7 @@ struct LoginShellBaseEnvironmentTests {
         let base = LoginShellBaseEnvironment.make(inherited: ["FOO": "bar"], shell: Self.shell, values: Fake.make())
         #expect(base["__CF_USER_TEXT_ENCODING"] == nil)
         #expect(base["FOO"] == nil)
-        #expect(base.count == LoginShellBaseEnvironmentKey.all.count - 1)
+        #expect(Set(base.keys) == LoginShellBaseEnvironmentKey.all.subtracting(["LC_CTYPE", "__CF_USER_TEXT_ENCODING"]))
     }
 
     @Test(arguments: ["en", "en_001", "es_419"])
@@ -47,12 +47,50 @@ struct LoginShellBaseEnvironmentTests {
         let values = Fake.make(localeIdentifier: identifier)
         let base = LoginShellBaseEnvironment.make(inherited: [:], shell: nil, values: values)
         #expect(base["LANG"] == nil)
+        #expect(base["LC_CTYPE"] == "UTF-8")
         #expect(base["HOME"] == Fake.home)
     }
 
-    @Test func posixLocaleNameUsesLanguageAndCountry() {
-        #expect(POSIXLocaleName.make(for: Locale(identifier: "en_US")) == "en_US.UTF-8")
-        #expect(POSIXLocaleName.make(for: Locale(identifier: "vi_VN")) == "vi_VN.UTF-8")
-        #expect(POSIXLocaleName.make(for: Locale(identifier: "en_001")) == nil)
+    @Test func installedLocaleSendsLangAndNoCharacterType() {
+        let values = Fake.make(localeIdentifier: "vi_VN", installedLocales: ["vi_VN.UTF-8"])
+        let base = LoginShellBaseEnvironment.make(inherited: [:], shell: nil, values: values)
+        #expect(base["LANG"] == "vi_VN.UTF-8")
+        #expect(base["LC_CTYPE"] == nil)
+    }
+
+    @Test(arguments: ["vi_VN", "en_VN"])
+    func localeMacOSLacksSendsCharacterTypeAndNoLang(identifier: String) {
+        let values = Fake.make(localeIdentifier: identifier, installedLocales: [])
+        let base = LoginShellBaseEnvironment.make(inherited: [:], shell: nil, values: values)
+        #expect(base["LANG"] == nil)
+        #expect(base["LC_CTYPE"] == "UTF-8")
+    }
+
+    private static let seededBase = ["LC_CTYPE": "UTF-8"]
+
+    @Test(arguments: [
+        ["LC_CTYPE": "UTF-8", "LANG": "de_DE.ISO8859-1"],
+        ["LC_CTYPE": "UTF-8", "LC_ALL": "de_DE.ISO8859-1"],
+    ])
+    func seedIsDroppedWhenTheUserChoseALocale(captured: [String: String]) {
+        let result = LoginShellBaseEnvironment.removingUnusedLocaleSeed(from: captured, base: Self.seededBase)
+        #expect(result["LC_CTYPE"] == nil)
+        #expect(result.count == captured.count - 1)
+    }
+
+    @Test func seedStaysWhenTheUserChoseNothing() {
+        let captured = ["LC_CTYPE": "UTF-8", "HOME": "x"]
+        #expect(LoginShellBaseEnvironment.removingUnusedLocaleSeed(from: captured, base: Self.seededBase) == captured)
+    }
+
+    @Test func userCharacterTypeIsNeverRemoved() {
+        let captured = ["LC_CTYPE": "en_GB.UTF-8", "LANG": "de_DE.UTF-8"]
+        #expect(LoginShellBaseEnvironment.removingUnusedLocaleSeed(from: captured, base: Self.seededBase) == captured)
+    }
+
+    @Test func withoutASeedTheCaptureIsUnchanged() {
+        let captured = ["LC_CTYPE": "UTF-8", "LANG": "de_DE.UTF-8"]
+        let base = ["LANG": "en_US.UTF-8"]
+        #expect(LoginShellBaseEnvironment.removingUnusedLocaleSeed(from: captured, base: base) == captured)
     }
 }

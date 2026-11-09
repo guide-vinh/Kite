@@ -44,6 +44,7 @@ public final class SwiftTermSession: TerminalSession {
 
     /// - Parameters:
     ///   - locale: used to derive `LANG` when the captured environment has none.
+    ///   - localeAvailability: whether macOS has the locale `LANG` would name.
     ///   - linkOpener: opens a link the user ⌘-clicked, once `TerminalLinkPolicy` allows it (`http` / `https` only).
     ///     OSC 52 clipboard reads and writes are always refused; there is no opt-in.
     ///   - foregroundInspector: reads the pty's foreground process group for `foregroundActivity()`.
@@ -51,6 +52,7 @@ public final class SwiftTermSession: TerminalSession {
         configuration: TerminalConfiguration,
         logger: Logger,
         locale: Locale,
+        localeAvailability: POSIXLocaleAvailability = .live(),
         linkOpener: any TerminalLinkOpening = WorkspaceLinkOpener(),
         foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector()
     ) {
@@ -60,7 +62,8 @@ public final class SwiftTermSession: TerminalSession {
         environment = TerminalEnvironmentBuilder.entries(
             shellVariables: configuration.shellEnvironment.variables,
             overrides: configuration.environmentOverrides,
-            locale: locale
+            locale: locale,
+            localeAvailability: localeAvailability
         )
         title = configuration.shellEnvironment.shell?.lastPathComponent
             ?? configuration.workingDirectory.lastPathComponent

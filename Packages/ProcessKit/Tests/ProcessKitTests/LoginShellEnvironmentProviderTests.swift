@@ -80,6 +80,33 @@ struct LoginShellEnvironmentProviderTests {
         #expect(Set(call.environment.keys).isSubset(of: LoginShellBaseEnvironmentKey.all))
     }
 
+    /// A locale macOS lacks: the shell starts with `LC_CTYPE`, no `LANG`. The seed goes once the rc files set `LANG`.
+    @Test(arguments: [
+        ("LC_CTYPE=UTF-8\0LANG=de_DE.UTF-8\0", ["LANG": "de_DE.UTF-8"]),
+        ("LC_CTYPE=UTF-8\0A=1\0", ["LC_CTYPE": "UTF-8", "A": "1"]),
+    ] as [(String, [String: String])])
+    func seededCharacterTypeNeverOverridesTheUsersLang(output: String, expected: [String: String]) async throws {
+        let directory = try TemporaryDirectory()
+        defer { directory.remove() }
+        let shell = try directory.makeFile("fake-shell", executable: true)
+        let marker = LoginShellEnvironmentProvider.environmentMarker
+        let runner = FakeProcessRunner(outcome: .success(Self.result(stdout: marker + output)))
+        let shellPath = shell.path
+        let provider = LoginShellEnvironmentProvider(
+            runner: runner,
+            shellResolver: LoginShellResolver(environment: [:]) { shellPath },
+            inheritedEnvironment: [:],
+            systemValues: Fake.make(localeIdentifier: "vi_VN", installedLocales: []),
+            logger: logger,
+            timeout: Self.timeout
+        )
+        let environment = await provider.resolve()
+        #expect(environment.variables == expected)
+        let call = try #require(await runner.calls.first)
+        #expect(call.environment["LC_CTYPE"] == "UTF-8")
+        #expect(call.environment["LANG"] == nil)
+    }
+
     @Test func timeoutFallsBack() async throws {
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
