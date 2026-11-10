@@ -57,6 +57,10 @@ extension ShortcutRegistry {
         case .moveLineUp: Shortcut(key: "[", modifiers: [.option, .command])
         case .moveLineDown: Shortcut(key: "]", modifiers: [.option, .command])
         case .selectNextOccurrence: selectNextOccurrenceKiteClassic
+        case .foldRegion: foldRegionKiteClassic
+        case .unfoldRegion: unfoldRegionKiteClassic
+        case .foldAll: foldAllKiteClassic
+        case .unfoldAll: unfoldAllKiteClassic
         case .branches: branches
         case .stageAll: stageAll
         case .unstageAll: unstageAll

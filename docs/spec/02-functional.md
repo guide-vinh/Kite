@@ -1213,6 +1213,62 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `EditorLineMenuTests.swift`; `KeymapMenuLiveTests+EditorActions.swift::newEditItemsMatchTheirRealKeyEvents`;
   `KeymapPresetTableTests.swift`; renders `e44c-occurrences-*`.
 
+### FR-EDIT-41 · Code folding
+- **Statement:** The editor shall fold regions of a document: a folded region shows its first line followed by a
+  placeholder (a faint rounded box with "⋯", in the theme's line-number color, light and dark) and hides the rest.
+  Regions: by indentation in every language (a non-blank line followed by lines indented deeper; blank lines inside
+  belong to the region, blank lines after it do not; a tab counts to the next tab stop); by brackets in Swift,
+  JavaScript, TypeScript and JSON (`{ }`, `[ ]`, `( )` whose pair spans lines, ignoring brackets in strings and comments
+  by the language's tokenizer; the region hides from after the opener to before the closer, so it reads `{⋯}`; the
+  outermost pair opened on a line is that line's region; an indentation region that would cross a bracket region is
+  dropped); by ATX headings in Markdown (up to the next heading of the same or a higher level, not in fenced code). A
+  document longer than `EditorLimits.foldScanMaxLength` (2,000,000 UTF-16 units) or `foldScanMaxLines` (50,000 lines)
+  has no regions. Folding changes only the layout (null glyphs through the layout manager's delegate): never the text,
+  the undo stack, the change count or what Save writes. The gutter has a marker column right of the line numbers: a
+  down chevron on an open region's first line while the pointer is over the gutter, a right chevron on a folded one
+  always (tool tips "Fold" / "Unfold"); a click in the column on such a line toggles the fold; folded lines get no
+  number and the numbers stay the real line numbers. Clicking the placeholder unfolds and puts the caret at the fold's
+  start. View > Fold folds the region whose first line is the caret's line, else the innermost open region holding the
+  caret; Unfold unfolds the folds starting on the caret's line; Fold All folds every region (nested ones too); Unfold
+  All unfolds every fold (keys in the keymap table; the items are enabled while an editor with a document has keyboard
+  focus, read-only files included). A fold that would hide the caret moves the caret to the fold's start first. Folds
+  belong to the open tab (its buffer) while it is open, also across a tab switch, a rebuilt editor and the Markdown
+  preview toggle; they are not saved and not restored after relaunch [Lead decision]. Soft wrap, Show Whitespace and
+  the bracket highlight stay correct with folds (nothing is drawn for folded text).
+- **Rationale:** Step 44 item 5.
+- **Acceptance:** As stated; markers of open regions only on hover [design choice, step 44 Peer 4: the regions are
+  found for the whole document, which the gutter does off the main thread and caches per text revision, so typing
+  never waits for it]; in a 10k-line Swift file folding and unfolding one region < 100 ms together, Fold All (regions
+  found cold) and Unfold All < 500 ms each, typing with every region folded median < 16 ms per keystroke
+  (`FoldingPerformanceTests`, Debug, opt-in `KITE_PERF_TESTS=1`); menu items EN "Fold", "Unfold", "Fold All", "Unfold
+  All", VI "Thu gọn", "Mở rộng", "Thu gọn tất cả", "Mở rộng tất cả".
+- **Source:** `Packages/EditorKit/Sources/EditorKit/FoldRegion.swift`, `FoldRegionFinder.swift`,
+  `IndentationFoldFinder.swift`, `BracketFoldFinder.swift`, `MarkdownFoldFinder.swift`, `FoldSet.swift`,
+  `FoldingLayoutDelegate.swift`, `EditorFolding.swift`, `EditorTextView+Folding.swift`,
+  `EditorController+Folding.swift`, `LineNumberGutterView+FoldMarkers.swift`, `EditorFoldAction.swift`,
+  `EditorBuffer+Folding.swift`; `App/Commands/EditorFoldCommands.swift`, `App/Shortcuts/ShortcutRegistry+Folding.swift`.
+- **Verification hint:** `FoldRegionFinderTests.swift`, `FoldSetTests.swift`, `FoldingViewTests.swift` (all);
+  `FoldingPerformanceTests.swift`; `EditorFoldMenuTests.swift`;
+  `KeymapMenuLiveTests+EditorActions.swift::newEditItemsMatchTheirRealKeyEvents`; `KeymapPresetTableTests.swift`;
+  renders `e44d-folded-*`, `e44d-foldall-*`.
+
+### FR-EDIT-42 · Folds never hide the caret, a selection or a find result
+- **Statement:** Any caret or selection change (typing, arrows, a click, Go to Line, opening a file at a position
+  FR-EDIT-21, undo, every caret of several FR-EDIT-39, Select Next Occurrence FR-EDIT-40) shall first unfold every fold
+  an end of a selection or a caret would be hidden in (strictly inside the folded range; a caret right before or right
+  after the placeholder is shown, and a selection around a whole fold keeps it folded). The find bar's current match
+  (shown through `scrollRangeToVisible` / `showFindIndicator`) unfolds the folds holding it. An edit inside or touching
+  a folded range (also at its very start or end) unfolds it before it is made; folds after an edit move with their
+  text (also on undo); an edit made on the text storage without the editor drops the folds it touches, which are laid
+  out again before the next draw; reloading the file from disk drops every fold.
+- **Rationale:** Step 44 item 5 ("folds never hide a find result or the caret").
+- **Acceptance:** As stated. While the text changes, ranges the layout manager scrolls into view itself unfold nothing
+  (measured: without that, typing above folds opened one at the bottom of the window).
+- **Source:** `EditorTextView.swift` (`setSelectedRanges`, `shouldChangeText`, `scrollRangeToVisible`,
+  `showFindIndicator`), `EditorTextView+Carets.swift` (`setCarets`), `EditorFolding.swift`, `EditorBuffer.swift`
+  (`moveFolds`), `FoldSet.swift`.
+- **Verification hint:** `FoldingRevealTests.swift` (all), `FoldSetTests.swift`.
+
 ---
 
 ## GIT — Git panel (read-only)
@@ -2191,6 +2247,8 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Duplicate Line or Selection (`duplicateLine`) | ⌘D | ⌘D | G | FR-EDIT-25 |
 | Move Line Up / Down (`moveLineUp`, `moveLineDown`) | ⌥⇧↑ / ⌥⇧↓ | ⌥⌘[ / ⌥⌘] | G | C: Xcode [design choice]. FR-EDIT-27 |
 | Select Next Occurrence (`selectNextOccurrence`) | ⌃G | ⌥⌘E | G | J: IntelliJ's Add Selection for Next Occurrence; C: Xcode's; ⌘D is Duplicate Line in both [design choice, step 44 Peer 3]. FR-EDIT-40 |
+| Fold / Unfold (View menu, `foldRegion`, `unfoldRegion`) | ⌘- / ⌘= | ⌥⌘← / ⌥⌘→ | G | J: IntelliJ's Collapse / Expand (its ⌘+ without Shift), free as J zooms with ⌃⇧- / ⌃⇧=; C: Xcode's, as ⌘- / ⌘= are its code font keys [design choice, step 44 Peer 4]. FR-EDIT-41 |
+| Fold All / Unfold All (View menu, `foldAll`, `unfoldAll`) | ⇧⌘- / ⇧⌘= | ⌥⇧⌘← / ⌥⇧⌘→ | G | J: IntelliJ's Collapse All / Expand All; C: Xcode's [design choice, step 44 Peer 4]. FR-EDIT-41 |
 | Switch Project… (Window menu, `switchProject`) | ⌃⌘P | ⌃⌘P | G | Project quick switcher (`docs/design/project-switcher/spec.md`): free in both presets and in WebStorm's keymaps (brief 31); again closes the card |
 | Go to Project 1…9 (Window menu, `goToProject1` … `goToProject9`) | ⌥⌘1 … ⌥⌘9 | ⌥⌘1 … ⌥⌘9 | G | Project rail (`docs/design/project-rail/spec.md` §4): the rail position, ⌥⌘9 the last project; added to both presets when main was merged into step 25 |
 | Branches… (Git menu, `branches`) | ⌃⇧` | ⌃⇧` | G | IntelliJ's Branches…; toggles the branch popup (`docs/design/git/spec.md` §1) |

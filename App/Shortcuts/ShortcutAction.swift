@@ -92,6 +92,14 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// Edit > Select Next Occurrence (`EditorLineCommands`): the word at the caret, then each next occurrence of the
     /// selection as another caret (multiple carets, step 44 item 4).
     case selectNextOccurrence
+    /// View > Fold (`EditorFoldCommands`): folds the region at the focused editor's caret (step 44 item 5).
+    case foldRegion
+    /// View > Unfold (`EditorFoldCommands`): unfolds the folds on the focused editor's caret line.
+    case unfoldRegion
+    /// View > Fold All (`EditorFoldCommands`): folds every region of the focused editor.
+    case foldAll
+    /// View > Unfold All (`EditorFoldCommands`): unfolds every fold of the focused editor.
+    case unfoldAll
     /// Git > Branches… (`GitCommands`): toggles the branch popup of the key project window.
     case branches
     /// Git > Stage All (`GitCommands`): enabled only while the Changes list has focus.

@@ -9,4 +9,6 @@ protocol EditorBufferObserver: AnyObject {
     func buffer(_ buffer: EditorBuffer, perform action: EditorLineAction) -> Bool
     /// `selectNextOccurrence()` was called: selects the next occurrence in the editor; `false` when nothing changed.
     func bufferDidRequestNextOccurrence(_ buffer: EditorBuffer) -> Bool
+    /// `performFold(_:)` was called: applies the folding command in the editor; `false` when nothing changed.
+    func buffer(_ buffer: EditorBuffer, performFold action: EditorFoldAction) -> Bool
 }

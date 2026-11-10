@@ -33,6 +33,12 @@ public final class EditorBuffer {
     /// Font, color and paragraph style of the whole text (set by the editor controller).
     @ObservationIgnored private(set) var baseAttributes: [NSAttributedString.Key: Any] = [:]
     @ObservationIgnored weak var observer: (any EditorBufferObserver)?
+    /// The folded regions (per open document, kept while it is open; never saved): moved with their text on every
+    /// edit, dropped when an edit touches them (`FoldSet.applyEdit`).
+    @ObservationIgnored var folds = FoldSet()
+    /// Ranges (in the current text) of folds an edit dropped that an editor still has to lay out again
+    /// (`EditorFolding.relayoutDroppedFolds`); edits made through the editor unfold before they happen instead.
+    @ObservationIgnored var droppedFoldRanges: [Range<Int>] = []
     @ObservationIgnored private var savedChangeCount = 0
     /// The text as last loaded, saved or replaced; `nil` when unknown (saved at an older change count without it).
     @ObservationIgnored private var savedText: String?
@@ -84,6 +90,7 @@ public final class EditorBuffer {
     /// position clamped to the new length, clears undo, marks the buffer clean.
     public func replaceAll(with newText: String) {
         let views = attachedTextViews
+        folds.removeAll() // A reload shows another text: no fold survives it.
         let selections = views.map { $0.selectedRanges.map(\.rangeValue) }
         let origins = views.map { $0.enclosingScrollView?.contentView.leadingOrigin }
         isReplacingAll = true
@@ -118,12 +125,23 @@ public final class EditorBuffer {
 
     private func charactersEdited(range: NSRange, delta: Int) {
         let edit = lineIndex.applyEdit(editedRange: range, changeInLength: delta, in: storage.mutableString)
+        moveFolds(editedRange: range, delta: delta)
         if !isReplacingAll {
             changeCount += 1
             updateDirty()
         }
         textRevision += 1
         observer?.buffer(self, didEditLines: edit)
+    }
+
+    private func moveFolds(editedRange range: NSRange, delta: Int) {
+        guard !folds.isEmpty else {
+            return
+        }
+        let old = range.location ..< NSMaxRange(range) - delta
+        droppedFoldRanges += folds.applyEdit(replacing: old, newLength: range.length).map {
+            min($0.lowerBound, old.lowerBound) ..< max($0.upperBound + delta, NSMaxRange(range))
+        }
     }
 
     private func updateDirty() {

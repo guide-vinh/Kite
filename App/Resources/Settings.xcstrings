@@ -1026,6 +1026,42 @@
         }
       }
     },
+    "settings.keymap.action.foldAll" : {
+      "comment" : "Settings → Keymap action name: View > Fold All (code folding).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn tất cả"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.foldRegion" : {
+      "comment" : "Settings → Keymap action name: View > Fold (code folding).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn"
+          }
+        }
+      }
+    },
     "settings.keymap.action.goToLine" : {
       "comment" : "Settings → Keymap: name of the goToLine action in the shortcut table.",
       "localizations" : {
@@ -1672,6 +1708,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bật/tắt chú thích dòng"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.unfoldAll" : {
+      "comment" : "Settings → Keymap action name: View > Unfold All (code folding).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfold All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng tất cả"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.unfoldRegion" : {
+      "comment" : "Settings → Keymap action name: View > Unfold (code folding).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfold"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng"
           }
         }
       }

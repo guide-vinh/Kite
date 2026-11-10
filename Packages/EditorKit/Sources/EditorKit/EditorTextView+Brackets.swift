@@ -3,13 +3,13 @@ import AppKit
 /// The matched bracket pair's boxes: a faint fill with a thin outline behind each of the two brackets, drawn with the
 /// background (under the text, over the current-line band).
 extension EditorTextView {
-    /// The boxes of `pair` in view coordinates (one per bracket that is laid out).
+    /// The boxes of `pair` in view coordinates (one per bracket that is laid out and not folded away).
     func bracketBoxes(for pair: BracketPair?) -> [NSRect] {
         guard let pair, let layoutManager, let textContainer, let length = textStorage?.length else {
             return []
         }
         return [pair.open, pair.close].compactMap { offset in
-            guard offset < length else {
+            guard offset < length, !isFoldHidden(offset) else {
                 return nil
             }
             let glyphs = layoutManager.glyphRange(

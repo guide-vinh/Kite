@@ -20,6 +20,7 @@ extension EditorTextView {
     /// Scrolls the primary into view when `scrolls`.
     func setCarets(_ carets: CaretSet, scrolls: Bool = true) {
         let clamped = carets.clamped(toLength: textStorage?.length ?? 0)
+        folding?.reveal(clamped.ranges) // Every caret, not only the primary AppKit selects.
         let wasApplying = isApplyingCarets
         isApplyingCarets = true
         defer { isApplyingCarets = wasApplying }

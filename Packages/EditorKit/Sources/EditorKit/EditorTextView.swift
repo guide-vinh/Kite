@@ -48,6 +48,13 @@ final class EditorTextView: NSTextView {
     var isApplyingCarets = false
     /// The pasteboard Copy, Cut and Paste use with several carets (a private one under test).
     var caretPasteboard = NSPasteboard.general
+    /// The editor's folding (`EditorTextView+Folding`); `nil` folds nothing.
+    var folding: EditorFolding?
+    /// The fill and the "⋯" color of a fold's placeholder; `nil` draws none.
+    var foldPlaceholderColors: (fill: NSColor, text: NSColor)?
+    /// Set from an accepted `shouldChangeText` to `didChangeText`: while the text changes, the layout manager scrolls
+    /// ranges of its own into view, which must not unfold anything.
+    private var isChangingText = false
     private var firstResponderObservation: NSKeyValueObservation?
 
     override init(frame frameRect: NSRect, textContainer container: NSTextContainer?) {
@@ -107,10 +114,14 @@ final class EditorTextView: NSTextView {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         drawWhitespaceMarks(in: dirtyRect)
+        drawFoldPlaceholders(in: dirtyRect)
         drawExtraCarets(in: dirtyRect)
     }
 
     override func mouseDown(with event: NSEvent) {
+        if unfoldPlaceholder(at: convert(event.locationInWindow, from: nil)) {
+            return
+        }
         handleMouseDown(
             at: characterIndexForInsertion(at: convert(event.locationInWindow, from: nil)),
             modifiers: event.modifierFlags,
@@ -170,6 +181,7 @@ final class EditorTextView: NSTextView {
         affinity: NSSelectionAffinity,
         stillSelecting stillSelectingFlag: Bool
     ) {
+        folding?.reveal(ranges.map(\.rangeValue)) // Folds never hide the caret or a selection.
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
         adoptSelectionChange(stillSelecting: stillSelectingFlag)
         invalidateCurrentLine()
@@ -182,7 +194,32 @@ final class EditorTextView: NSTextView {
             return false
         }
         shiftAutoClosedOffsets(for: affectedCharRange, replacementLength: (replacementString as NSString?)?.length)
+        folding?.unfold(touching: [affectedCharRange])
+        isChangingText = true
         return true
+    }
+
+    override func shouldChangeText(inRanges affectedRanges: [NSValue], replacementStrings: [String]?) -> Bool {
+        guard super.shouldChangeText(inRanges: affectedRanges, replacementStrings: replacementStrings) else {
+            return false
+        }
+        folding?.unfold(touching: affectedRanges.map(\.rangeValue)) // An edit in or next to a fold unfolds it.
+        isChangingText = true
+        return true
+    }
+
+    /// The find bar shows its current match through this (also Go to Line and a revealed selection): a fold that
+    /// would hide the range unfolds first.
+    override func scrollRangeToVisible(_ range: NSRange) {
+        if !isChangingText {
+            folding?.reveal([range])
+        }
+        super.scrollRangeToVisible(range)
+    }
+
+    override func showFindIndicator(for charRange: NSRange) {
+        folding?.reveal([charRange])
+        super.showFindIndicator(for: charRange)
     }
 
     override func insertText(_ string: Any, replacementRange: NSRange) {
@@ -206,6 +243,7 @@ final class EditorTextView: NSTextView {
     }
 
     override func didChangeText() {
+        isChangingText = false
         super.didChangeText()
         contentsOrSelectionChanged?()
     }

@@ -57,6 +57,10 @@ extension ShortcutRegistry {
         case .moveLineUp: Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .shift])
         case .moveLineDown: Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .shift])
         case .selectNextOccurrence: selectNextOccurrenceJetBrains
+        case .foldRegion: foldRegionJetBrains
+        case .unfoldRegion: unfoldRegionJetBrains
+        case .foldAll: foldAllJetBrains
+        case .unfoldAll: unfoldAllJetBrains
         case .branches: branches
         case .stageAll: stageAll
         case .unstageAll: unstageAll

@@ -23,7 +23,12 @@ extension EditorTextView {
         let end = min(NSMaxRange(characters), characters.location + EditorLimits.whitespaceMarkScanLength)
         var marks: [WhitespaceMark] = []
         var index = characters.location
+        let folds = folding?.folds ?? FoldSet()
         while index < end {
+            if let hidden = folds.hiddenRange(containing: index) {
+                index = hidden.upperBound // Folded text has no marks.
+                continue
+            }
             let unit = text.character(at: index)
             if unit == CodeUnit.space || unit == CodeUnit.tab {
                 let glyph = layoutManager.glyphRange(

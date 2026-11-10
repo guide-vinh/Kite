@@ -505,6 +505,42 @@
         }
       }
     },
+    "editor.menu.fold" : {
+      "comment" : "View menu: folds the code region at the caret (its first line stays, the rest is hidden behind a placeholder).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn"
+          }
+        }
+      }
+    },
+    "editor.menu.foldAll" : {
+      "comment" : "View menu: folds every code region of the editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn tất cả"
+          }
+        }
+      }
+    },
     "editor.menu.goToLine" : {
       "comment" : "Edit menu: asks for a line number and moves the editor's caret there.",
       "extractionState" : "manual",
@@ -697,6 +733,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bật/tắt chú thích dòng"
+          }
+        }
+      }
+    },
+    "editor.menu.unfold" : {
+      "comment" : "View menu: shows again the folded code on the caret's line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfold"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng"
+          }
+        }
+      }
+    },
+    "editor.menu.unfoldAll" : {
+      "comment" : "View menu: shows every folded code region again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfold All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng tất cả"
           }
         }
       }

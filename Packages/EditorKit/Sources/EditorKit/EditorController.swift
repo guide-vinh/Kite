@@ -7,6 +7,7 @@ public final class EditorController: NSObject {
     let scrollView: NSScrollView
     let textView: EditorTextView
     let gutter: LineNumberGutterView
+    let folding: EditorFolding
     private let layoutManager: NSLayoutManager
     private(set) var buffer: EditorBuffer
     private(set) var configuration: EditorConfiguration
@@ -29,6 +30,7 @@ public final class EditorController: NSObject {
         scrollView = EditorViewFactory.makeScrollView()
         textView = EditorViewFactory.makeTextView(layoutManager: layoutManager, size: scrollView.contentSize)
         gutter = LineNumberGutterView(scrollView: scrollView, textView: textView)
+        folding = EditorFolding(layoutManager: layoutManager)
         highlighter = SyntaxHighlighter(
             buffer: buffer,
             layoutManager: layoutManager,
@@ -37,6 +39,7 @@ public final class EditorController: NSObject {
             isEnabled: configuration.highlightsSyntax
         )
         super.init()
+        connectFolding()
         buffer.storage.addLayoutManager(layoutManager)
         EditorViewFactory.install(textView: textView, gutter: gutter, in: scrollView)
         textView.delegate = self
@@ -96,6 +99,7 @@ public final class EditorController: NSObject {
 
     /// Lexes and colors the visible lines; runs before each draw of the text view.
     func updateHighlighting() {
+        folding.relayoutDroppedFolds()
         applyPendingScroll()
         gutter.updateThickness()
         keepWrapWidth()
@@ -116,6 +120,7 @@ public final class EditorController: NSObject {
         detach()
         textView.autoClosedOffsets = []
         buffer = newBuffer
+        folding.buffer = newBuffer // Before the layout manager joins the storage: its glyphs hide the new folds.
         newBuffer.storage.addLayoutManager(layoutManager)
         newBuffer.observer = self
         highlighter = SyntaxHighlighter(
@@ -231,6 +236,7 @@ public final class EditorController: NSObject {
             isEnabled: newConfiguration.highlightsSyntax
         )
         applyEditingAids(newConfiguration)
+        applyFolding(newConfiguration, font: font)
         textView.needsDisplay = true
         gutter.needsDisplay = true
     }
@@ -277,5 +283,9 @@ extension EditorController: EditorBufferObserver {
 
     func bufferDidRequestNextOccurrence(_: EditorBuffer) -> Bool {
         selectNextOccurrence()
+    }
+
+    func buffer(_: EditorBuffer, performFold action: EditorFoldAction) -> Bool {
+        perform(action)
     }
 }

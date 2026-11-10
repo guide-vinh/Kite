@@ -24,8 +24,9 @@ struct EditorLocalizationTests {
         // header's unsaved-dot label (brief 21: the header is gone; the dot is in the tab) + the path bar's label
         // (Floating Glass piece B) + the empty editor's title, sentence and two key cap hints (piece C) + 7 Edit menu
         // items and 4 Go to Line card texts (step 25 round A2) + the ⇧⇧ Search everywhere key cap hint (piece E2)
-        // + View > Soft Wrap and Show Whitespace (step 44) + Edit > Select Next Occurrence (step 44 item 4).
-        #expect(english.count == 55)
+        // + View > Soft Wrap and Show Whitespace (step 44) + Edit > Select Next Occurrence (step 44 item 4)
+        // + View > Fold, Unfold, Fold All, Unfold All (step 44 item 5).
+        #expect(english.count == 59)
         #expect(Set(english.keys) == Set(vietnamese.keys))
         #expect(vietnamese.values.allSatisfy { !$0.isEmpty })
     }

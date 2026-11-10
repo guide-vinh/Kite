@@ -10,4 +10,9 @@ enum EditorLimits {
     /// UTF-16 units of one draw pass checked for spaces and tabs to mark (Show Whitespace); past it (e.g. a minified
     /// one-line file without soft wrap) the rest of the pass shows no marks.
     static let whitespaceMarkScanLength = 50000
+    /// Documents longer than this (UTF-16 units) have no fold regions, so finding them (tokenizing every line) stays
+    /// bounded; a file opened read-only for its size (over 2 MB) mostly has none.
+    static let foldScanMaxLength = 2_000_000
+    /// Documents with more lines than this have no fold regions (see `foldScanMaxLength`).
+    static let foldScanMaxLines = 50000
 }
