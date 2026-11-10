@@ -103,3 +103,7 @@ schemes:
         - KiteTests
       environmentVariables:
         KITE_UNDER_TEST: "1"
+      # The test host only (step 41b): overlay scroll bars whatever System Settings and the attached mice say, so
+      # renders and layout tests match the reference. It lands in the process's argument domain; nothing is written.
+      commandLineArguments:
+        "-AppleShowScrollBars WhenScrolling": true
