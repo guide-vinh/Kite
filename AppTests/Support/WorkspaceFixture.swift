@@ -24,6 +24,9 @@ struct WorkspaceFixture {
     let sessionProvider = FakeTerminalSessionProvider()
     let fileInfo: FakeFileInfoProvider
     let textFiles = FakeTextFileService()
+    /// The image and Markdown previews' image decoder and external link opener.
+    let images = FakeImageFileLoader()
+    let externalURLs = FakeExternalURLOpener()
     let fileIcons: any FileIconProviding
     let fileOperator = FakeFileOperator()
     let revealer = FakeFileRevealer()
@@ -74,6 +77,7 @@ struct WorkspaceFixture {
             watcher: watcher,
             fileInfo: fileInfo,
             textFiles: textFileService ?? textFiles,
+            previews: EditorPreviewServices(images: images, externalURLs: externalURLs),
             fileIcons: fileIcons,
             settings: store,
             fileActions: FileActionServices(

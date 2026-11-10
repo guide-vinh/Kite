@@ -592,7 +592,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 ### FR-EDIT-02 · Files the editor does not show
 - **Statement:** A binary file (BOM-less data with a NUL byte in the first 8 KiB, or invalid UTF-8) and a file over
   `Limits.maxLoadableFileSize` (20 MiB, not read) shall show Get Info with a notice bar; a file that no longer exists
-  shows the "not found" notice only (no error banner); a folder shows Get Info.
+  shows the "not found" notice only (no error banner); a folder shows Get Info. An image of a previewable format that
+  decodes within its limits is shown instead (FR-EDIT-38); one that does not decode, or is over them, falls back to
+  this.
 - **Rationale:** `CLAUDE.md §7` (large files); binary content is not text.
 - **Acceptance:** The notices "Binary file — not shown in the editor" / too large (with the limit) / not found; no
   banner for a missing file.
@@ -617,7 +619,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** The editor shall support undo / redo, Return keeping the line's indentation, Tab / Shift-Tab
   (indent / outdent of a multi-line selection as one undo step; spaces or tabs as the document already uses), no
   smart quotes or other substitutions, the font from the terminal font setting, and the `editor.tabWidth` /
-  `editor.wrapsLines` settings (soft wrap off by default).
+  `editor.wrapsLines` settings (soft wrap off by default; since step 44 the default of each tab, changed per tab with
+  View > Soft Wrap, FR-EDIT-31; auto-close of brackets and quotes FR-EDIT-30, bracket matching FR-EDIT-29).
 - **Rationale:** A light code editor for Claude Code users (`CLAUDE.md §1`).
 - **Acceptance:** As listed, each by test.
 - **Source:** `Packages/EditorKit/Sources/EditorKit/EditorTextView*.swift`, `IndentationDetector.swift`,
@@ -631,7 +634,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** File > Save (⌘S) shall write the buffer atomically in the file's own encoding, BOM and line endings
   (a mixed-ending file is written as is), keep its permissions, and write through a symlink to its target. A failed
   save shows the banner and keeps the document dirty. A deleted file cannot be saved (the editor never creates
-  files).
+  files). The optional clean-up on save (FR-EDIT-33, off by default) edits the buffer first and keeps this format.
 - **Rationale:** Claude Code and git see exactly the user's edit, nothing else changes.
 - **Acceptance:** As stated; no temporary file is left behind, also after a failure.
 - **Source:** `FileManagerTextFileService`, `AtomicFileWriter`, `LineEndingConverter`; `App/Commands/EditorCommands.swift`.
@@ -773,8 +776,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-EDIT-15 · Per-tab state
 - **Statement:** Each tab shall keep its own undo stack, dirty state, changed-on-disk banner, deleted / read-only /
-  too-large notices, selection and scroll position across tab switches. EditorKit stores the view state
-  (`EditorViewState`) in the buffer when the editor leaves it and restores it, clamped to the text, when it returns.
+  too-large notices, selection, scroll position and soft wrap choice (FR-EDIT-31) across tab switches. EditorKit
+  stores the view state (`EditorViewState`) in the buffer when the editor leaves it and restores it, clamped to the
+  text, when it returns.
 - **Rationale:** Switching tabs must not lose work or position.
 - **Acceptance:** As stated.
 - **Source:** `EditorViewModel` (one per tab); `Packages/EditorKit/Sources/EditorKit/EditorViewState.swift`,
@@ -976,6 +980,186 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `EditorActionsWorkspaceTests.swift::recentFilesOpensThePreviousTab`, `::recentFilesAndGoToLineReplaceEachOther`;
   `EditorLineMenuTests.swift::recentFilesFollowsOpenQuicklyInTheFileMenu`;
   `KeymapMenuLiveTests+EditorActions.swift::commandEWithTerminalFocusRunsItsMenuItemInEachPreset`.
+
+### FR-EDIT-29 · Bracket matching
+- **Statement:** When the caret (an empty selection, one caret) is right before or right after `(`, `)`, `[`, `]`,
+  `{` or `}`, the editor shall box that bracket and its pair (a faint fill in the palette's selection colour with a
+  thin outline in its line-number colour, behind the text; light and dark from the app theme). The bracket before the
+  caret wins. Brackets inside strings and comments (as the tokenizer sees them) are neither matched nor counted.
+  The pair is searched at most `EditorLimits.bracketScanLength` (20 000) UTF-16 units away; farther, or unbalanced,
+  nothing is boxed. While highlighting is off (files over the editable size) every bracket counts.
+- **Rationale:** Step 44 item 1.
+- **Acceptance:** As stated; each kind, nesting, unbalanced, skipped in strings / comments, the limit.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/BracketMatcher.swift`, `CodeRangeLookup.swift`,
+  `EditorTextView+Brackets.swift`, `EditorController+EditingAids.swift`, `SyntaxHighlighter.swift` (`tokens(ofLine:)`).
+- **Verification hint:** `BracketMatcherTests.swift` (all); `EditingAidsViewTests.swift::theCaretNextToABracketBoxesThePair`,
+  `::bracketsInStringsAndCommentsAreSkipped`, `::typingAClosingBracketBoxesItsOpener`; render `e44a-brackets-*`.
+
+### FR-EDIT-30 · Auto-close brackets and quotes
+- **Statement:** With `editor.autoClosesBrackets` on (default), typing `(`, `[` or `{` shall insert its closer after
+  the caret, and typing a quote of the language (`"` everywhere; `'` also in JavaScript, TypeScript, Python, YAML and
+  shell; `` ` `` in JavaScript, TypeScript, shell and Markdown; never `'` in plain text or Markdown) its pair, when
+  the next character is the line end, whitespace or one of `;:.,=}])>`; a quote also needs no word character or the
+  same quote right before it. Typing the closer right before a closer auto-close inserted types over it; Backspace
+  between an empty auto-inserted pair deletes both; typing an opener with a selection wraps the selection and keeps
+  it selected. Nothing happens inside a string or a comment (the caret's line tokenized with a probe letter at the
+  caret), nor in a read-only editor, nor while the user composes text (marked text). Each insertion is one undo step.
+  The remembered closers follow edits and are forgotten once the caret leaves them (behind it or another line).
+- **Rationale:** Step 44 item 1.
+- **Acceptance:** As stated.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/AutoCloser.swift`, `AutoClosePairs.swift`,
+  `EditorTextView+AutoClose.swift`, `EditorTextView.swift`; `App/Settings/AppSettings.swift`
+  (`editorAutoClosesBrackets`), `App/ViewModels/EditorViewModel.swift`.
+- **Verification hint:** `AutoCloseTests.swift` (all); `EditorSettingsViewModelTests.swift::keysAndDefaults`.
+
+### FR-EDIT-31 · Soft wrap per tab
+- **Statement:** View > Soft Wrap (a checkmark item, no default shortcut) shall turn soft wrap of the key window's
+  active tab on or off; it is disabled without a text document (a diff tab, a notice, no tab). A tab not toggled
+  follows Settings > Editor > Soft wrap by default (`editor.wrapsLines`, FR-EDIT-04) live; a toggled tab keeps its
+  choice. The choice is remembered with the tabs (`EditorTabRecord.wrapsLines`, optional: older records decode, an
+  untoggled tab is written as before, FR-EDIT-20) and restored. Toggling keeps the top line and scrolls the caret's
+  line into view.
+- **Rationale:** Step 44 item 2.
+- **Acceptance:** As stated.
+- **Source:** `App/Commands/EditorViewCommands.swift`, `App/ViewModels/EditorTabsViewModel+SoftWrap.swift`,
+  `EditorViewModel+EditorOptions.swift`, `EditorTabsViewModel+Restore.swift`, `App/Models/EditorTabRecord.swift`;
+  `Packages/EditorKit/Sources/EditorKit/EditorController.swift` (`revealCaretLine`).
+- **Verification hint:** `EditorSoftWrapTabTests.swift` (all); `EditingAidsViewTests.swift::turningSoftWrapOnKeepsTheCaretLineInView`;
+  `EditorViewMenuTests.swift::bothItemsAreInTheViewMenuWithoutAKey`; render `e44a-softwrap-min`.
+
+### FR-EDIT-32 · Show Whitespace
+- **Statement:** View > Show Whitespace (a checkmark item, no default shortcut) and Settings > Editor > Show whitespace
+  shall turn the app-wide setting `editor.showsWhitespace` (default off) on or off; while on, every editor draws a
+  faint middle dot on each space and an arrow at each tab (the palette's line-number colour at
+  `EditorLayout.whitespaceMarkOpacity`). Only drawing: the text, the undo stack, the change count and the dirty state
+  do not change. At most `EditorLimits.whitespaceMarkScanLength` units are checked per draw pass.
+- **Rationale:** Step 44 item 3.
+- **Acceptance:** As stated.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/EditorTextView+Whitespace.swift`, `WhitespaceMark.swift`;
+  `App/ViewModels/EditorSettingsViewModel.swift`, `App/Commands/EditorViewCommands.swift`.
+- **Verification hint:** `EditingAidsViewTests.swift::whitespaceMarksAreFoundOnlyWhenShown`,
+  `::showingWhitespaceDrawsMarksWithoutChangingTheText`; `EditorViewMenuTests.swift::showWhitespaceIsCheckedWhileOn`;
+  render `e44a-whitespace-*`.
+
+### FR-EDIT-33 · Clean-up on save
+- **Statement:** With `editor.trimsTrailingWhitespaceOnSave` (default off) a save shall first remove the spaces and
+  tabs at the end of every line; with `editor.ensuresFinalNewlineOnSave` (default off) it shall end a non-empty text
+  without a final line break with one: `\n` in the buffer of an LF, CRLF or CR file (written in the file's own ending,
+  FR-EDIT-05), the first line ending of a mixed file. A Markdown document (language detected as Markdown) is never
+  trimmed, since two trailing spaces are a hard line break there; its final line break still applies (the switch's
+  hint says so). The clean-up applies on File > Save, Save All and Save in the
+  unsaved-changes questions (all through `EditorViewModel.save()`), as ONE undoable edit of the buffer (the editor
+  shows what was written; Undo brings the whitespace back), the caret kept on its line. Never for a read-only
+  document; files the editor does not show (binary, too large to load) are never saved. Encoding and BOM are kept.
+- **Rationale:** Step 44 item 6.
+- **Acceptance:** Off: the written text is exactly the buffer; on: as stated.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/SaveCleanup.swift`, `SaveCleanupOptions.swift`,
+  `EditorBuffer+SaveCleanup.swift`; `App/ViewModels/EditorViewModel+EditorOptions.swift`, `EditorViewModel.swift`.
+- **Verification hint:** `SaveCleanupTests.swift` (all); `SaveCleanupBufferTests.swift` (all);
+  `SaveCleanupSaveTests.swift` (all, `::aMarkdownDocumentKeepsItsTrailingWhitespaceButGetsTheFinalBreak`).
+
+### FR-EDIT-34 · Settings > Editor
+- **Statement:** The Settings window shall have an Editor tab (EN "Editor", VI "Soạn thảo") after General with
+  the groups Editing (VI "Chỉnh sửa"; Soft wrap by default, Show whitespace, Auto-close brackets and quotes), Tabs (Use preview tab,
+  moved from General) and On save (Trim trailing whitespace, Ensure final newline, with a footnote). Every switch is a
+  `SettingsSwitchRow` with its `SettingsControl` id (Search Everywhere's Settings rows find and focus them, EN and VI
+  keywords); the whole pane shows without scrolling at Medium and Extra Large, in English and Vietnamese. The editor
+  options live in `EditorSettingsViewModel`, owned by the shared `AppearanceSettingsViewModel` (`editor`).
+- **Rationale:** Step 44 item 5 of brief 44's Peer 1.
+- **Acceptance:** As stated.
+- **Source:** `App/Views/Settings/EditorSettingsView.swift`, `SettingsView.swift`, `GeneralSettingsView.swift`;
+  `App/Models/SettingsTab.swift`, `SettingsControl.swift`; `App/ViewModels/EditorSettingsViewModel.swift`.
+- **Verification hint:** `EditorSettingsViewModelTests.swift` (all); `SettingsAppearanceFitTests.swift::wholeEditorPaneIsVisibleWithoutScrolling`;
+  `ExtraLargeTextLayoutTests+Settings.swift::switchRowsFitTheSettingsWindow`; `SettingsLocalizationTests.swift`;
+  renders `e44a-settings-editor-*`, `fgD-settings-editor-*`.
+
+### FR-EDIT-35 · Markdown preview
+- **Statement:** View > Markdown Preview (checkmark; ⇧⌘V in both presets, `ShortcutAction.markdownPreview`) shall be
+  enabled only while the active tab shows a Markdown document and shall turn that tab's preview on or off. The choice
+  is per tab and remembered with the tabs (`EditorTabRecord.showsMarkdownPreview`, written only when on, so older
+  records decode with the preview off). Only a tab whose file name is a Markdown name (`.md`, `.markdown`, `.mdx`)
+  has a preview: renaming a previewed file to another name stops and drops its preview (no more parsing), and a
+  remembered preview flag for another file name is not restored; either way the flag is written as off. With the
+  preview on, the main area shows the editor leading and the rendered
+  preview trailing, split evenly with a hairline, when each gets at least `Layout.markdownPreviewMinPaneWidth` (280 pt,
+  scaled with the UI text size); in a narrower main area (the minimum window) the preview alone. The preview follows
+  the buffer live: every text change renders after `Timing.markdownPreviewDebounce` (250 ms; the first render at
+  once), the text is parsed off the main actor (EditorKit's pure `MarkdownBlockParser`, then every block's inline
+  text, `MarkdownInlineTexts`, so the views only style it), and text over
+  `Limits.maxMarkdownPreviewSize` (512 KiB) shows the notice "Larger than 512 KB — not previewed" instead.
+- **Rationale:** Step 44 item 7.
+- **Acceptance:** As stated; the menu item sits in the View menu under Show Whitespace.
+- **Source:** `App/Commands/PreviewCommands.swift`; `App/ViewModels/MarkdownPreviewViewModel.swift`,
+  `EditorTabsViewModel+MarkdownPreview.swift`; `App/Views/Editor/MarkdownSplitView.swift`, `MarkdownPreviewView.swift`;
+  `App/Models/MarkdownPreviewLayout.swift`; `App/Shortcuts/ShortcutRegistry+Preview.swift`.
+- **Verification hint:** `MarkdownPreviewViewModelTests.swift` (all, `::theRenderCarriesTheParsedInlineTextSoViewsDoNotParse`);
+  `MarkdownPreviewToggleTests.swift` (all, `::renamingAPreviewedFileToAnotherLanguageStopsAndDropsThePreview`,
+  `::aRestoredPreviewFlagForAFileThatCannotPreviewIsDropped`);
+  `MarkdownPreviewLayoutTests.swift` (all); `MarkdownPreviewMenuTests.swift` (all); `KeymapPresetTableTests.swift`;
+  renders `e44b-markdown-wide-*`, `e44b-markdown-min-*`.
+
+### FR-EDIT-36 · Markdown rendering
+- **Statement:** The preview shall render, natively and locally (no WebKit, no HTML engine, no network): ATX and
+  setext headings (levels 1–2 with a rule under them), paragraphs with hard breaks, emphasis, strong, strikethrough,
+  code spans, links, fenced and indented code (in the editor's font and size, scrolling sideways), block quotes,
+  bullet, ordered and task lists with nesting, thematic breaks and GitHub pipe tables with column alignment. Raw HTML
+  shows as its literal text. Container nesting deeper than `MarkdownLimits.maxNesting` (16) is read as text. An image
+  that stands alone in a paragraph is shown only when it is a local file (a relative path, a `/`-rooted path from the
+  project folder, or a `file:` URL) inside the project folder, also after resolving symbolic links, within
+  `Limits.markdownImages` (10 MiB, 40 megapixels), decoded off the main actor; any other image (`http`, `https`,
+  `data:`, `//host`, outside the project, unreadable, too large) shows its alt text, the mark "(image not loaded)" and
+  the reason as help text, and is never loaded. An inline image among text shows its alt text with the same mark.
+  Colors follow the app theme (FR-EDIT-12), type follows the UI text size; text is selectable. Link reference
+  definitions are not resolved (they show as text).
+- **Rationale:** Step 44 item 7.
+- **Acceptance:** As stated.
+- **Source:** `Packages/EditorKit/Sources/EditorKit/MarkdownBlockParser.swift`, `MarkdownBlockReader*.swift`,
+  `MarkdownLine.swift`, `MarkdownFence.swift`, `MarkdownListMarker.swift`, `MarkdownTableRow.swift`,
+  `MarkdownImageScanner.swift`, `MarkdownHeadingSlugger.swift`; `App/Models/MarkdownInlineText.swift`,
+  `MarkdownImageResolver.swift`; `App/ViewModels/MarkdownPreviewViewModel+Images.swift`; `App/Views/Editor/Markdown*View.swift`.
+- **Verification hint:** `MarkdownBlockParserTests.swift` (all); `MarkdownParserPerformanceTests.swift` (all);
+  `EditorBufferRevisionTests.swift`; `MarkdownInlineTextTests.swift`; `MarkdownImageResolverTests.swift`;
+  `MarkdownPreviewImageTests.swift`; renders `e44b-markdown-*`.
+
+### FR-EDIT-37 · Links in the Markdown preview
+- **Statement:** A link shall act only on click. A relative, `/`-rooted or `file:` link to a file inside the project
+  opens it in Kite (`WorkspaceViewModel.open(url:line:column:length:)`, line 1) once its real path (symbolic links
+  resolved, checked off the main actor like images) is inside the project's real path; a link leaving the project,
+  also through a symbolic link, does nothing. `#anchor` scrolls the preview to the heading with that GitHub-style anchor. `http`/`https` (with a host)
+  and `mailto` ask first in an alert ("Open example.org in your browser?" / "Write to someone@example.org in your mail
+  app?", the full link as the message, Open / Cancel; VI "Mở … trong trình duyệt?", "Mở" / "Hủy") and only Open hands
+  the link to the system (`ExternalURLOpening`, CoreKit; `WorkspaceExternalURLOpener` in the app, inert under tests).
+  Every other scheme does nothing.
+- **Rationale:** Step 44 item 7; CLAUDE.md §6 (no network from the app).
+- **Acceptance:** As stated.
+- **Source:** `App/Models/MarkdownLinkRouter.swift`, `ExternalLinkPrompt.swift`;
+  `App/ViewModels/MarkdownPreviewViewModel+Links.swift`; `Packages/CoreKit/Sources/CoreKit/ExternalURLOpening.swift`;
+  `App/Services/WorkspaceExternalURLOpener.swift`.
+- **Verification hint:** `MarkdownLinkRouterTests.swift` (all); `MarkdownPreviewLinkTests.swift` (all,
+  `::aSymbolicLinkLeavingTheProjectOpensNothing`);
+  `MarkdownPreviewToggleTests.swift::aLinkedFileOpensThroughTheWorkspace`; `PreviewLocalizationTests.swift`.
+
+### FR-EDIT-38 · Image preview
+- **Statement:** A file named `.png`, `.jpg`/`.jpeg`, `.gif`, `.heic`, `.tiff`/`.tif`, `.bmp`, `.webp` or `.ico` (any
+  case; SVG stays text) shall open in its tab as a read-only image: decoded off the main actor by `ImageFileLoading`
+  (CoreKit; `ImageIOImageFileLoader` in FileSystemKit, first frame, EXIF orientation applied) within
+  `Limits.previewImages` (50 MiB, 64 megapixels, checked before decoding). A bar above it shows the size info
+  ("1,024 × 768 pixels, 48 kB"; VI "điểm ảnh"), the zoom percentage and Zoom Out, Zoom In, Actual Size (shown as
+  the ratio "1:1", so it does not read as a third magnifier) and Zoom to Fit (help text and VoiceOver label each; no keyboard shortcuts, ⌘+/⌘−/⌘0 being the code font's in Kite classic).
+  The image is fitted to the area by default (never enlarged above 100 %), zoom steps are `Limits.imageZoomSteps`,
+  pinching zooms freely within them, and no zoom shows the image's longest side above
+  `Limits.imagePreviewMaxShownSide` (8192 pt). Transparency shows over a checkerboard of theme colors (a plain neutral
+  fill above `Limits.imagePreviewCheckerboardMaxArea`). The tab is never dirty, Save is disabled, the Info button
+  shows its Get Info, and it opens, closes, follows renames and is remembered like any tab (FR-EDIT-13..20). A file
+  that does not decode, or is over the limits, opens as before (FR-EDIT-02).
+- **Rationale:** Step 44 item 8.
+- **Acceptance:** As stated.
+- **Source:** `App/ViewModels/EditorViewModel+Image.swift`, `ImagePreviewViewModel.swift`; `App/Models/ImageZoom.swift`,
+  `ImagePreviewFormat.swift`, `ImagePreviewText.swift`; `App/Views/Editor/ImagePreviewView.swift`,
+  `ImagePreviewToolbar.swift`, `CheckerboardView.swift`; `Packages/FileSystemKit/Sources/FileSystemKit/ImageIOImageFileLoader.swift`.
+- **Verification hint:** `EditorImagePreviewTests.swift` (all); `ImageZoomTests.swift` (all);
+  `ImagePreviewFormatTests.swift`; `PreviewLocalizationTests.swift::imageSizeInfoInBothLanguages`;
+  `ImageIOImageFileLoaderTests.swift` (all); renders `e44b-image-fit-*`, `e44b-image-zoom-*`.
 
 ---
 
@@ -1957,6 +2141,9 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Switch Project… (Window menu, `switchProject`) | ⌃⌘P | ⌃⌘P | G | Project quick switcher (`docs/design/project-switcher/spec.md`): free in both presets and in WebStorm's keymaps (brief 31); again closes the card |
 | Go to Project 1…9 (Window menu, `goToProject1` … `goToProject9`) | ⌥⌘1 … ⌥⌘9 | ⌥⌘1 … ⌥⌘9 | G | Project rail (`docs/design/project-rail/spec.md` §4): the rail position, ⌥⌘9 the last project; added to both presets when main was merged into step 25 |
 | Branches… (Git menu, `branches`) | ⌃⇧` | ⌃⇧` | G | IntelliJ's Branches…; toggles the branch popup (`docs/design/git/spec.md` §1) |
+| Soft Wrap (View menu; no `ShortcutAction`) | — | — | G | Checkmark item without a default shortcut [design choice, step 44 Lead]; Search Everywhere's Actions list it from the menu. FR-EDIT-31 |
+| Show Whitespace (View menu; no `ShortcutAction`) | — | — | G | Checkmark item without a default shortcut [design choice, step 44 Lead]; Search Everywhere's Actions list it from the menu. FR-EDIT-32 |
+| Markdown Preview (`markdownPreview`) | ⇧⌘V | ⇧⌘V | G | VS Code's key; free in both presets (J: IntelliJ's Paste from History, which Kite lacks); disabled unless the active tab is Markdown [design choice, step 44 Peer 2]. FR-EDIT-35 |
 | Settings… | ⌘, | ⌘, | fixed | SwiftUI's Settings scene (`FixedShortcut.settings`) |
 
 The ⌘⌫ pair under J (Move to Trash in the tree, Delete Line in the editor) is the only shared key; their contexts are

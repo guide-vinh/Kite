@@ -58,9 +58,13 @@ public final class EditorController: NSObject {
             let edits = Self.editsTextAttributes(from: configuration, to: newConfiguration)
             let anchor = pendingScrollOrigin == nil && edits ? scrollAnchor() : nil
             let scale = configuration.fontSize > 0 ? newConfiguration.fontSize / configuration.fontSize : 1
+            let rewraps = newConfiguration.wrapsLines != configuration.wrapsLines
             applyConfiguration(newConfiguration, previous: configuration)
             if let anchor {
                 restore(anchor, offsetScale: CGFloat(scale))
+            }
+            if rewraps {
+                revealCaretLine()
             }
         }
     }
@@ -94,6 +98,7 @@ public final class EditorController: NSObject {
     func updateHighlighting() {
         applyPendingScroll()
         gutter.updateThickness()
+        keepWrapWidth()
         guard let container = textView.textContainer else {
             return
         }
@@ -109,6 +114,7 @@ public final class EditorController: NSObject {
 
     private func attach(_ newBuffer: EditorBuffer) {
         detach()
+        textView.autoClosedOffsets = []
         buffer = newBuffer
         newBuffer.storage.addLayoutManager(layoutManager)
         newBuffer.observer = self
@@ -188,6 +194,7 @@ public final class EditorController: NSObject {
         }
         textView.contentsOrSelectionChanged = { [weak self] in
             self?.gutter.needsDisplay = true
+            self?.updateBracketMatch()
         }
         textView.firstResponderChanged = { [weak self] in
             self?.applyBufferRequests() // A focus request made before the editor was in a window.
@@ -218,6 +225,7 @@ public final class EditorController: NSObject {
             palette: newConfiguration.palette,
             isEnabled: newConfiguration.highlightsSyntax
         )
+        applyEditingAids(newConfiguration)
         textView.needsDisplay = true
         gutter.needsDisplay = true
     }

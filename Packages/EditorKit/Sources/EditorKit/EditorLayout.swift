@@ -18,4 +18,10 @@ enum EditorLayout {
     static let gutterFontScale: CGFloat = 0.9
     /// Base used when counting the digits of a line number.
     static let decimalBase = 10
+    /// Corner radius of the box around a matched bracket pair (points).
+    static let bracketBoxCornerRadius: CGFloat = 2
+    /// Line width of the box around a matched bracket pair (points).
+    static let bracketBoxLineWidth: CGFloat = 1
+    /// Opacity of the Show Whitespace marks, applied to the palette's line-number color so they stay faint.
+    static let whitespaceMarkOpacity: CGFloat = 0.55
 }

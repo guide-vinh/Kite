@@ -40,6 +40,7 @@ extension ShortcutAction {
         case .codeFontBiggerAlternate: "settings.keymap.action.codeFontBiggerAlternate"
         case .codeFontSmaller: "settings.keymap.action.codeFontSmaller"
         case .codeFontActualSize: "settings.keymap.action.codeFontActualSize"
+        case .markdownPreview: "settings.keymap.action.markdownPreview"
         case .deleteLine: "settings.keymap.action.deleteLine"
         case .toggleLineComment: "settings.keymap.action.toggleLineComment"
         case .duplicateLine: "settings.keymap.action.duplicateLine"

@@ -20,6 +20,25 @@ final class EditorTextView: NSTextView {
     var firstResponderChanged: (() -> Void)?
     /// Key combinations handled here while this view has keyboard focus (before text input and menu equivalents).
     var keyCommands: [EditorKeyCommand] = []
+    /// The bracket pair at the caret, boxed behind the text (`EditorTextView+Brackets`); `nil` draws none.
+    var bracketPair: BracketPair? {
+        didSet { invalidateBracketBoxes(oldValue) }
+    }
+
+    /// The fill and the outline of the bracket boxes.
+    var bracketColors: (fill: NSColor, stroke: NSColor)?
+    /// The color of the space and tab marks; `nil` draws none (Show Whitespace off).
+    var whitespaceMarkColor: NSColor? {
+        didSet { needsDisplay = true }
+    }
+
+    /// The pairs typing auto-closes (`EditorTextView+AutoClose`); `nil` turns auto-close off.
+    var autoClosePairs: AutoClosePairs?
+    /// The role text typed at an offset would get (strings and comments get no pairs); set by the controller.
+    var roleAtInsertion: ((Int) -> SyntaxTokenRole?)?
+    /// Offsets of closers auto-close inserted that typing the same closer types over, and Backspace deletes with
+    /// their opener; kept in step with edits, dropped once the caret leaves them.
+    var autoClosedOffsets: [Int] = []
     private var firstResponderObservation: NSKeyValueObservation?
 
     override init(frame frameRect: NSRect, textContainer container: NSTextContainer?) {
@@ -72,6 +91,12 @@ final class EditorTextView: NSTextView {
     override func drawBackground(in rect: NSRect) {
         super.drawBackground(in: rect)
         drawCurrentLine(in: rect)
+        drawBracketBoxes(in: rect)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        drawWhitespaceMarks(in: dirtyRect)
     }
 
     override func setSelectedRanges(
@@ -81,7 +106,32 @@ final class EditorTextView: NSTextView {
     ) {
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
         invalidateCurrentLine()
+        pruneAutoClosedOffsets()
         contentsOrSelectionChanged?()
+    }
+
+    override func shouldChangeText(in affectedCharRange: NSRange, replacementString: String?) -> Bool {
+        guard super.shouldChangeText(in: affectedCharRange, replacementString: replacementString) else {
+            return false
+        }
+        shiftAutoClosedOffsets(for: affectedCharRange, replacementLength: (replacementString as NSString?)?.length)
+        return true
+    }
+
+    override func insertText(_ string: Any, replacementRange: NSRange) {
+        let replacesSelection = replacementRange.location == NSNotFound || replacementRange == selectedRange()
+        let typed = (string as? String) ?? (string as? NSAttributedString)?.string
+        if isEditable, replacesSelection, !hasMarkedText(), let typed, insertAutoClosing(typed) {
+            return
+        }
+        super.insertText(string, replacementRange: replacementRange)
+    }
+
+    override func deleteBackward(_ sender: Any?) {
+        if isEditable, deleteAutoClosedPair() {
+            return
+        }
+        super.deleteBackward(sender)
     }
 
     override func didChangeText() {

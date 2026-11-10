@@ -58,6 +58,8 @@ enum SymbolName {
     static let editorUnavailable = "doc.text.magnifyingglass"
     /// The Settings window's General tab.
     static let settingsGeneral = "slider.horizontal.3"
+    /// The Settings window's Editor tab.
+    static let settingsEditor = "text.alignleft"
     /// The Settings window's Appearance tab.
     static let settingsAppearance = "paintpalette"
     /// The Settings window's Terminal tab.

@@ -113,7 +113,7 @@ final class WorkspaceViewModel {
         detail = FileDetailViewModel(provider: services.fileInfo, errors: errors, logger: services.logger)
         unsavedChanges = UnsavedChangesPrompter()
         editorTabs = EditorTabsViewModel(
-            project: project.url, service: services.textFiles, settings: services.settings,
+            project: project.url, service: services.textFiles, previews: services.previews, settings: services.settings,
             appearance: terminal.appearance, detail: detail, prompter: unsavedChanges, errors: errors,
             logger: services.logger
         )

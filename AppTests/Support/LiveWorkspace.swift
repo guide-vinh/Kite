@@ -51,6 +51,7 @@ struct LiveWorkspace {
             watcher: watcher,
             fileInfo: FileManagerFileInfoProvider(),
             textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
+            previews: EditorPreviewServices(images: FakeImageFileLoader(), externalURLs: FakeExternalURLOpener()),
             fileIcons: FakeFileIconProvider(),
             settings: store,
             fileActions: FileActionServices(

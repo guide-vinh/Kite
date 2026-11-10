@@ -1,0 +1,366 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "preview.image.actualSize" : {
+      "comment" : "Image preview button: one image pixel per point.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actual Size"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kích thước thật"
+          }
+        }
+      }
+    },
+    "preview.image.fit" : {
+      "comment" : "Image preview button: the whole image fits the area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom to Fit"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vừa khung"
+          }
+        }
+      }
+    },
+    "preview.image.info" : {
+      "comment" : "Image preview toolbar: %1$@ × %2$@ is the size in pixels, %3$@ the file size.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × %2$@ pixels, %3$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ × %2$@ điểm ảnh, %3$@"
+          }
+        }
+      }
+    },
+    "preview.image.label" : {
+      "comment" : "VoiceOver label of the image preview; the value is the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image preview"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem trước ảnh"
+          }
+        }
+      }
+    },
+    "preview.image.zoomIn" : {
+      "comment" : "Image preview button and its help text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom In"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phóng to"
+          }
+        }
+      }
+    },
+    "preview.image.zoomOut" : {
+      "comment" : "Image preview button and its help text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom Out"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu nhỏ"
+          }
+        }
+      }
+    },
+    "preview.link.cancel" : {
+      "comment" : "Button of the external link question: open nothing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
+          }
+        }
+      }
+    },
+    "preview.link.mailTitle" : {
+      "comment" : "Question before a mail link from the Markdown preview opens. %@ is the address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write to %@ in your mail app?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viết thư cho %@ trong ứng dụng thư?"
+          }
+        }
+      }
+    },
+    "preview.link.open" : {
+      "comment" : "Button of the external link question: open the link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở"
+          }
+        }
+      }
+    },
+    "preview.link.webTitle" : {
+      "comment" : "Question before a web link from the Markdown preview opens. %@ is the site, e.g. example.org.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@ in your browser?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở %@ trong trình duyệt?"
+          }
+        }
+      }
+    },
+    "preview.markdown.image.outsideProject" : {
+      "comment" : "Help text of an image that is not shown: it is outside the project folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only images inside the project folder are shown."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ hiện ảnh nằm trong thư mục dự án."
+          }
+        }
+      }
+    },
+    "preview.markdown.image.remote" : {
+      "comment" : "Help text of an image that is not shown: it is on the internet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images from the internet are never loaded."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không bao giờ tải ảnh từ internet."
+          }
+        }
+      }
+    },
+    "preview.markdown.image.tooLarge" : {
+      "comment" : "Help text of an image that is not shown: the file is too large.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image is too large to show."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh quá lớn để hiển thị."
+          }
+        }
+      }
+    },
+    "preview.markdown.image.unreadable" : {
+      "comment" : "Help text of an image that is not shown: missing or not an image.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image could not be read."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được ảnh."
+          }
+        }
+      }
+    },
+    "preview.markdown.imageNotLoaded" : {
+      "comment" : "Markdown preview, an image that is not shown: %@ is the image's description, followed by the mark.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (image not loaded)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (chưa tải ảnh)"
+          }
+        }
+      }
+    },
+    "preview.markdown.label" : {
+      "comment" : "VoiceOver label of the Markdown preview pane.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markdown preview"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản xem trước Markdown"
+          }
+        }
+      }
+    },
+    "preview.markdown.task.done" : {
+      "comment" : "VoiceOver label of a checked task item's box in the Markdown preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã xong"
+          }
+        }
+      }
+    },
+    "preview.markdown.task.open" : {
+      "comment" : "VoiceOver label of an unchecked task item's box in the Markdown preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa xong"
+          }
+        }
+      }
+    },
+    "preview.markdown.tooLarge" : {
+      "comment" : "Shown instead of the Markdown preview when the file is too large. %@ is the size limit, e.g. 512 KB.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larger than %@ — not previewed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lớn hơn %@ — không xem trước"
+          }
+        }
+      }
+    },
+    "preview.menu.markdownPreview" : {
+      "comment" : "View menu item (checkmark): shows the active Markdown tab's rendered preview beside the editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markdown Preview"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem trước Markdown"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -7,12 +7,16 @@ import Observation
 /// Every character edit (typing, paste, undo, redo) increments `changeCount`; `markSaved()` records the saved
 /// count and text. The buffer is clean when the count equals the saved one, or when the text equals the saved
 /// text again (e.g. after undoing back to it): the text is compared only when the lengths match, so typing does
-/// not compare whole documents. Only `isDirty` is observable, so observers are not invalidated on every keystroke.
+/// not compare whole documents. Only `isDirty` and `textRevision` are observable, so observers of `isDirty` are not
+/// invalidated on every keystroke.
 @MainActor
 @Observable
 public final class EditorBuffer {
     /// `true` when the text changed since it was loaded, last saved or replaced.
     public private(set) var isDirty = false
+    /// Incremented on every text change (typing, paste, undo, `replaceAll`). Observable, for a live view of the text
+    /// (the Markdown preview); only observers that read it are invalidated per keystroke.
+    public private(set) var textRevision = 0
 
     /// Character edits since the buffer was created (not counting `replaceAll`).
     @ObservationIgnored public private(set) var changeCount = 0
@@ -108,7 +112,7 @@ public final class EditorBuffer {
         storage.addAttribute(.foregroundColor, value: color, range: NSRange(location: 0, length: storage.length))
     }
 
-    private var attachedTextViews: [NSTextView] {
+    var attachedTextViews: [NSTextView] {
         storage.layoutManagers.compactMap(\.firstTextView)
     }
 
@@ -118,6 +122,7 @@ public final class EditorBuffer {
             changeCount += 1
             updateDirty()
         }
+        textRevision += 1
         observer?.buffer(self, didEditLines: edit)
     }
 

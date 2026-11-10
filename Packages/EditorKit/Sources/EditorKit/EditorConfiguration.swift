@@ -15,6 +15,11 @@ public struct EditorConfiguration: Sendable, Equatable {
     public var palette: SyntaxPalette
     /// `false` turns syntax coloring off (e.g. for huge read-only files); text uses the palette's foreground.
     public var highlightsSyntax: Bool
+    /// Draws faint marks for spaces (a middle dot) and tabs (an arrow); the text itself is not changed.
+    public var showsWhitespace: Bool
+    /// Typing an opening bracket or quote inserts its closer (`AutoClosePairs`); off by default here, the App turns it
+    /// on from its setting.
+    public var autoClosesBrackets: Bool
 
     public init(
         fontName: String? = nil,
@@ -25,7 +30,9 @@ public struct EditorConfiguration: Sendable, Equatable {
         isEditable: Bool = true,
         language: SyntaxLanguage,
         palette: SyntaxPalette,
-        highlightsSyntax: Bool = true
+        highlightsSyntax: Bool = true,
+        showsWhitespace: Bool = false,
+        autoClosesBrackets: Bool = false
     ) {
         self.fontName = fontName
         self.fontSize = fontSize
@@ -36,5 +43,7 @@ public struct EditorConfiguration: Sendable, Equatable {
         self.language = language
         self.palette = palette
         self.highlightsSyntax = highlightsSyntax
+        self.showsWhitespace = showsWhitespace
+        self.autoClosesBrackets = autoClosesBrackets
     }
 }

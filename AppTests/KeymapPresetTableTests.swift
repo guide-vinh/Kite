@@ -74,6 +74,7 @@ struct KeymapPresetTableTests {
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
+            (.markdownPreview, Shortcut(key: "v", modifiers: [.command, .shift])),
         ]
         for (action, shortcut) in expected {
             #expect(classic.shortcut(for: action) == shortcut, "\(action)")
@@ -119,6 +120,7 @@ struct KeymapPresetTableTests {
             (.codeFontBiggerAlternate, nil),
             (.codeFontSmaller, Shortcut(key: "-", modifiers: [.control, .shift])),
             (.codeFontActualSize, Shortcut(key: "0", modifiers: [.control, .shift])),
+            (.markdownPreview, Shortcut(key: "v", modifiers: [.command, .shift])),
             (.deleteLine, Shortcut(key: Self.delete, modifiers: [.command])),
             (.toggleLineComment, Shortcut(key: "/", modifiers: [.command])),
             (.duplicateLine, Shortcut(key: "d", modifiers: [.command])),

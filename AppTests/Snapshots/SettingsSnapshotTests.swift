@@ -74,6 +74,8 @@ struct SettingsSnapshotTests {
             let view = Group {
                 switch tab {
                 case .general: GeneralSettingsView(viewModel: GeneralSettingsViewModel(store: store))
+                case .editor:
+                    EditorSettingsView(editor: settings.editor, general: GeneralSettingsViewModel(store: store))
                 case .appearance: AppearanceSettingsView(appearance: settings)
                 case .terminal: TerminalSettingsView(viewModel: terminal)
                 case .keymap: KeymapSettingsView(viewModel: KeymapSettingsViewModel(store: store))

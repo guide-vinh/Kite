@@ -76,6 +76,8 @@ enum ShortcutAction: CaseIterable, Sendable {
     case codeFontSmaller
     /// View > Actual Size (`ViewCommands`): each code font back to its own default size.
     case codeFontActualSize
+    /// View > Markdown Preview (`PreviewCommands`): the active Markdown tab's preview on or off.
+    case markdownPreview
     /// Edit > Delete Line (`EditorLineCommands`, no key equivalent): its key is an editor key command of the focused
     /// editor (`EditorLineKeyCommands`), so it can share ⌘⌫ with the tree's Move to Trash.
     case deleteLine

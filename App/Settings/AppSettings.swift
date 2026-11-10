@@ -54,7 +54,8 @@ enum AppSettings {
     /// Text size of the whole interface (sidebar, tabs, popups, rail, Welcome, Settings); the editor and terminal keep
     /// their own sizes. The only place that names the default (Medium: today's look).
     static let uiTextSize = SettingsKey<UITextSize>(name: "appearance.textSize", defaultValue: .medium)
-    /// Whether the editor soft-wraps long lines (off: horizontal scrolling). The editor font family is the terminal
+    /// Whether the editor soft-wraps long lines (off: horizontal scrolling): the default of each tab, which View > Soft
+    /// Wrap changes per tab (Settings > Editor > Soft wrap by default). The editor font family is the terminal
     /// font family (`terminalFontName`); its size is `editorFontSize`.
     static let editorWrapsLines = SettingsKey<Bool>(name: "editor.wrapsLines", defaultValue: false)
     /// The editor tabs open per project (files in strip order, preview flags, active tab), most recently written
@@ -113,5 +114,19 @@ enum AppSettings {
     static let projectRailAvatarColors = SettingsKey<ProjectRailColorOverrides>(
         name: "projectRail.avatarColors",
         defaultValue: ProjectRailColorOverrides()
+    )
+    /// Whether the editor draws faint marks for spaces and tabs (View > Show Whitespace, Settings > Editor). App-wide.
+    static let editorShowsWhitespace = SettingsKey<Bool>(name: "editor.showsWhitespace", defaultValue: false)
+    /// Whether typing an opening bracket or quote inserts its closer (Settings > Editor).
+    static let editorAutoClosesBrackets = SettingsKey<Bool>(name: "editor.autoClosesBrackets", defaultValue: true)
+    /// Whether a save removes trailing spaces and tabs from every line first (Settings > Editor). Off by default.
+    static let editorTrimsTrailingWhitespaceOnSave = SettingsKey<Bool>(
+        name: "editor.trimsTrailingWhitespaceOnSave",
+        defaultValue: false
+    )
+    /// Whether a save ends the text with a line break first, when it has none (Settings > Editor). Off by default.
+    static let editorEnsuresFinalNewlineOnSave = SettingsKey<Bool>(
+        name: "editor.ensuresFinalNewlineOnSave",
+        defaultValue: false
     )
 }

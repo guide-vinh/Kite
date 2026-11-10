@@ -631,6 +631,40 @@
         }
       }
     },
+    "editor.menu.showWhitespace" : {
+      "comment" : "View menu checkmark item: the editor shows spaces and tabs as faint marks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Whitespace"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện khoảng trắng"
+          }
+        }
+      }
+    },
+    "editor.menu.softWrap" : {
+      "comment" : "View menu checkmark item: the active editor tab wraps long lines at its width.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soft Wrap"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngắt dòng mềm"
+          }
+        }
+      }
+    },
     "editor.menu.toggleLineComment" : {
       "comment" : "Edit menu: comments or uncomments the lines of the editor's selection.",
       "extractionState" : "manual",

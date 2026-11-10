@@ -48,6 +48,7 @@ extension ShortcutRegistry {
         case .codeFontBiggerAlternate: Shortcut(key: "=", modifiers: [.command])
         case .codeFontSmaller: Shortcut(key: "-", modifiers: [.command])
         case .codeFontActualSize: Shortcut(key: "0", modifiers: [.command])
+        case .markdownPreview: markdownPreview
         // Unbound: ⌘⌫ keeps the system "delete to line start" in the editor [design choice].
         case .deleteLine: nil
         case .toggleLineComment: toggleLineComment

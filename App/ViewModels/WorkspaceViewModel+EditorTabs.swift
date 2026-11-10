@@ -49,5 +49,8 @@ extension WorkspaceViewModel {
             await self?.editorTabs.trashed(item)
             await self?.tree.refresh(item.deletingLastPathComponent())
         }
+        editorTabs.onOpenLinkedFile = { [weak self] url in
+            self?.open(url: url, line: 1, column: 1) // A file linked from a Markdown preview, opened like a click.
+        }
     }
 }

@@ -47,6 +47,7 @@ extension ShortcutRegistry {
         case .codeFontBiggerAlternate: nil
         case .codeFontSmaller: Shortcut(key: "-", modifiers: [.control, .shift])
         case .codeFontActualSize: Shortcut(key: "0", modifiers: [.control, .shift])
+        case .markdownPreview: markdownPreview
         // ⌘⌫, IntelliJ's Delete Line, in the editor only: the same key as the tree's Move to Trash, which acts only
         // with tree focus (contexts disjoint).
         case .deleteLine: moveToTrash

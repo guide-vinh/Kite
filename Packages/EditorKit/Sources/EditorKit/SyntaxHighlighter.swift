@@ -114,6 +114,45 @@ final class SyntaxHighlighter {
         }
     }
 
+    /// The tokens of `line` (lexing the prefix down to it first when needed); empty while highlighting is off.
+    /// For bracket matching and auto-close (strings and comments are skipped there).
+    func tokens(ofLine line: Int) -> [SyntaxToken] {
+        guard isEnabled, line >= 0, line < buffer.lineCount else {
+            return []
+        }
+        let text = buffer.storage.mutableString.substring(with: buffer.lineIndex.contentRange(ofLine: line))
+        return tokenizer.tokenize(line: text, startState: startState(ofLine: line)).tokens
+    }
+
+    /// The role text typed at `location` would get: the caret's line is tokenized with a probe letter inserted
+    /// there, so a caret inside a string or comment (also one still open at the line's end) is told apart from one
+    /// right after a closed string. `nil` for plain text or while highlighting is off.
+    func role(insertingAt location: Int) -> SyntaxTokenRole? {
+        guard isEnabled, location >= 0, location <= buffer.storage.length else {
+            return nil
+        }
+        let line = buffer.lineIndex.line(containing: location)
+        let range = buffer.lineIndex.contentRange(ofLine: line)
+        let text = buffer.storage.mutableString.substring(with: range) as NSString
+        let column = min(max(0, location - range.location), text.length)
+        let probed = text.replacingCharacters(in: NSRange(location: column, length: 0), with: Self.probe)
+        let tokens = tokenizer.tokenize(line: probed, startState: startState(ofLine: line)).tokens
+        return tokens.first { $0.range.contains(column) }?.role
+    }
+
+    /// The state `line` starts in, lexing the document down to it first when it is past the lexed prefix.
+    private func startState(ofLine line: Int) -> LineState {
+        if cache.lineCount < line {
+            let from = cache.lineCount
+            cache.replaceLines(in: from ..< from, with: line - from)
+            relex(from: from)
+        }
+        return cache.startState(ofLine: line)
+    }
+
+    /// The letter `role(insertingAt:)` inserts: an identifier letter, which never ends a string or comment.
+    private static let probe = "a"
+
     @discardableResult
     private func relex(from line: Int) -> Range<Int> {
         let buffer = buffer

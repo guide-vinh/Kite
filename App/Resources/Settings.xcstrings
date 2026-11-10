@@ -413,6 +413,227 @@
         }
       }
     },
+    "settings.editor.autoClose" : {
+      "comment" : "Toggle in Settings > Editor: typing an opening bracket or quote inserts its closer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-close brackets and quotes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự đóng ngoặc và dấu nháy"
+          }
+        }
+      }
+    },
+    "settings.editor.autoClose.note" : {
+      "comment" : "Hint of the Auto-close brackets and quotes toggle.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not inside strings and comments."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không áp dụng trong chuỗi và chú thích."
+          }
+        }
+      }
+    },
+    "settings.editor.editing" : {
+      "comment" : "Label of the typing and display options in Settings > Editor.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉnh sửa"
+          }
+        }
+      }
+    },
+    "settings.editor.finalNewline" : {
+      "comment" : "Toggle in Settings > Editor: saving ends the file with a line break when it has none.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensure final newline"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết thúc tệp bằng dấu xuống dòng"
+          }
+        }
+      }
+    },
+    "settings.editor.onSave" : {
+      "comment" : "Label of the options applied when a file is saved, in Settings > Editor.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On save"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi lưu"
+          }
+        }
+      }
+    },
+    "settings.editor.onSave.note" : {
+      "comment" : "Footnote under the On save options in Settings > Editor.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applied to the text before it is written; Undo brings it back. Never applied to read-only files."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Áp dụng cho văn bản trước khi ghi; Hoàn tác sẽ khôi phục lại. Không bao giờ áp dụng cho tệp chỉ đọc."
+          }
+        }
+      }
+    },
+    "settings.editor.showWhitespace" : {
+      "comment" : "Toggle in Settings > Editor: spaces and tabs are shown as faint marks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show whitespace"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện khoảng trắng"
+          }
+        }
+      }
+    },
+    "settings.editor.showWhitespace.note" : {
+      "comment" : "Hint of the Show whitespace toggle.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaces as dots, tabs as arrows."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu cách hiện thành chấm, tab thành mũi tên."
+          }
+        }
+      }
+    },
+    "settings.editor.softWrap" : {
+      "comment" : "Toggle in Settings > Editor: long lines wrap at the editor's width in new tabs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soft wrap by default"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mặc định ngắt dòng mềm"
+          }
+        }
+      }
+    },
+    "settings.editor.softWrap.note" : {
+      "comment" : "Hint of the Soft wrap by default toggle: each tab can change it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each tab can change it with Soft Wrap in the View menu."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mỗi tab có thể đổi riêng bằng mục Ngắt dòng mềm trong menu."
+          }
+        }
+      }
+    },
+    "settings.editor.tabs" : {
+      "comment" : "Label of the editor tab options in Settings > Editor.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabs"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab"
+          }
+        }
+      }
+    },
+    "settings.editor.trimTrailingWhitespace" : {
+      "comment" : "Toggle in Settings > Editor: saving removes spaces and tabs at the end of every line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trim trailing whitespace"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá khoảng trắng cuối dòng"
+          }
+        }
+      }
+    },
+    "settings.editor.trimTrailingWhitespace.note" : {
+      "comment" : "Hint under the trailing whitespace toggle in Settings > Editor: Markdown files are never trimmed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in Markdown files, where two spaces at the end of a line are a line break."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trừ tệp Markdown, nơi hai dấu cách cuối dòng là một lần xuống dòng."
+          }
+        }
+      }
+    },
     "settings.general.aiSession" : {
       "comment" : "Settings → General: title of the group with the New AI Session command.",
       "localizations" : {
@@ -460,23 +681,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Được gõ trong shell của bạn, tại thư mục dự án, khi dùng Phiên AI mới."
-          }
-        }
-      }
-    },
-    "settings.general.editor" : {
-      "comment" : "Label of the editor options in Settings > General.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editor"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trình soạn thảo"
           }
         }
       }
@@ -988,6 +1192,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đi tới dự án 9 (cuối cùng)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.markdownPreview" : {
+      "comment" : "Settings → Keymap: name of the markdownPreview action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markdown Preview"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem trước Markdown"
           }
         }
       }
@@ -1724,6 +1945,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giao diện"
+          }
+        }
+      }
+    },
+    "settings.tab.editor" : {
+      "comment" : "Settings tab with the editor options (wrapping, whitespace, brackets, tabs, save).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soạn thảo"
           }
         }
       }

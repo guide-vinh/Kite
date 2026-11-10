@@ -250,6 +250,7 @@ final class AppEnvironment {
             watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
             fileInfo: FileManagerFileInfoProvider(),
             textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
+            previews: previewServices(isUnderTest: isUnderTest),
             fileIcons: WorkspaceFileIconProvider(),
             settings: store,
             fileActions: FileActionServices(

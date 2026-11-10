@@ -11,6 +11,8 @@ struct EditorTabsFixture {
     static let names = ["a.swift", "b.swift", "c.swift", "d.swift", "e.swift"]
 
     let service = FakeTextFileService()
+    let images = FakeImageFileLoader()
+    let externalURLs = FakeExternalURLOpener()
     let store: FakeSettingsStore
     let errors = WorkspaceErrorReporter()
     let prompter = UnsavedChangesPrompter()
@@ -30,7 +32,8 @@ struct EditorTabsFixture {
             provider: FakeFileInfoProvider(infos: infos), errors: errors, logger: WorkspaceFixture.logger
         )
         tabs = EditorTabsViewModel(
-            project: project, service: service, settings: store,
+            project: project, service: service,
+            previews: EditorPreviewServices(images: images, externalURLs: externalURLs), settings: store,
             appearance: AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier()),
             detail: detail, prompter: prompter, errors: errors, logger: WorkspaceFixture.logger
         )

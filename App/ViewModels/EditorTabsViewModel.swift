@@ -63,6 +63,9 @@ final class EditorTabsViewModel {
 
     @ObservationIgnored let project: URL
     @ObservationIgnored let service: any TextFileServicing
+    @ObservationIgnored let previews: EditorPreviewServices
+    /// Opens a file linked from a Markdown preview in this window (set by `WorkspaceViewModel`).
+    @ObservationIgnored var onOpenLinkedFile: (@MainActor (URL) -> Void)?
     @ObservationIgnored let settings: any SettingsStore
     /// The shared code font settings every editor of this workspace reads its font from.
     @ObservationIgnored let appearance: AppearanceSettingsViewModel
@@ -80,6 +83,7 @@ final class EditorTabsViewModel {
     init(
         project: URL,
         service: any TextFileServicing,
+        previews: EditorPreviewServices,
         settings: any SettingsStore,
         appearance: AppearanceSettingsViewModel,
         detail: FileDetailViewModel,
@@ -89,6 +93,7 @@ final class EditorTabsViewModel {
     ) {
         self.project = project
         self.service = service
+        self.previews = previews
         self.settings = settings
         self.appearance = appearance
         self.detail = detail
@@ -138,7 +143,7 @@ final class EditorTabsViewModel {
         guard current == generation, tab(for: url) == nil else {
             return
         }
-        guard editor.document != nil || editor.notice != nil else {
+        guard editor.document != nil || editor.notice != nil || editor.image != nil else {
             await showWithoutTab(showsInfo ? url : nil)
             return
         }
@@ -198,7 +203,10 @@ final class EditorTabsViewModel {
     }
 
     func makeEditor() -> EditorViewModel {
-        EditorViewModel(service: service, settings: settings, appearance: appearance, errors: errors, logger: logger)
+        EditorViewModel(
+            service: service, images: previews.images, settings: settings, appearance: appearance, errors: errors,
+            logger: logger
+        )
     }
 
     /// Adds restored or opened tabs; tracks their pin-by-edit so it is persisted.

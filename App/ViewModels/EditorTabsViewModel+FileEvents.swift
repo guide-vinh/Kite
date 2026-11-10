@@ -28,6 +28,7 @@ extension EditorTabsViewModel {
     /// keeping their buffers, undo and unsaved changes. Persisted when a tab moved.
     func renamed(from old: URL, to new: URL) {
         let movedTabs = tabs.filter { $0.moved(from: old, to: new) }
+        dropMarkdownPreviews(ofRenamed: movedTabs)
         if !movedTabs.isEmpty {
             persist()
         }
