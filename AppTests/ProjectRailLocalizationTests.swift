@@ -10,6 +10,7 @@ struct ProjectRailLocalizationTests {
     private static let keys: Set<String> = [
         "projectRail.label", "projectRail.tile.hint", "projectRail.accessibility.current",
         "projectRail.accessibility.branch", "projectRail.accessibility.terminal", "projectRail.accessibility.claude",
+        "projectRail.accessibility.bell",
         "projectRail.accessibility.separator", "projectRail.status.changes", "projectRail.popover.noChanges",
         "projectRail.popover.terminalRunning", "projectRail.popover.noTerminal", "projectRail.popover.claudeRunning",
         "projectRail.popover.clickToSwitch", "projectRail.popover.current", "projectRail.menu.switchTo",

@@ -9,6 +9,9 @@ struct SettingsLocalizationTests {
         "settings.general.fileTree", "settings.general.showHidden", "settings.general.respectGitignore",
         "settings.general.fileTree.note", "settings.general.editor", "settings.general.usesPreviewTab",
         "settings.general.usesPreviewTab.note",
+        // Settings → General → Open projects in (brief 42c).
+        "settings.general.projects", "settings.general.openProjectsIn",
+        "settings.general.openProjectsIn.currentWindow", "settings.general.openProjectsIn.newWindow",
         "settings.appearance.mode", "settings.appearance.mode.system", "settings.appearance.mode.light",
         "settings.appearance.mode.dark", "settings.appearance.theme", "settings.appearance.theme.card %@",
         "settings.appearance.editorSize", "settings.appearance.transparency", "settings.appearance.transparency.hint",

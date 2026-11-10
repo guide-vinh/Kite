@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Settings > General: the file tree defaults for newly opened windows (Show hidden files, Respect .gitignore, with a
-/// footnote), the editor's preview tab option, and the command New AI Session types.
+/// footnote), where opened projects go (brief 42c), the editor's preview tab option, and the command New AI Session
+/// types.
 struct GeneralSettingsView: View {
     @Bindable var viewModel: GeneralSettingsViewModel
 
@@ -23,6 +24,9 @@ struct GeneralSettingsView: View {
                     control: .respectGitignore
                 )
             }
+            SettingsGroup(title: Text("settings.general.projects", tableName: "Settings")) {
+                openProjectsInRow
+            }
             SettingsGroup(title: Text("settings.general.editor", tableName: "Settings")) {
                 SettingsSwitchRow(
                     isOn: $viewModel.usesPreviewTab,
@@ -43,6 +47,19 @@ struct GeneralSettingsView: View {
         }
         .onAppear {
             viewModel.refresh()
+        }
+    }
+
+    private var openProjectsInRow: some View {
+        let title = Text("settings.general.openProjectsIn", tableName: "Settings")
+        return SettingsRow(title: title) {
+            SettingsSegmentedControl(
+                selection: $viewModel.projectOpenTarget,
+                options: ProjectOpenTarget.allCases,
+                title: { Text($0.titleKey, tableName: "Settings") },
+                label: title
+            )
+            .settingsControl(.projectOpenTarget)
         }
     }
 }

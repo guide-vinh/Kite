@@ -9,22 +9,33 @@ import AppKit
 /// read again after every question: a window that became dirty meanwhile is asked too, one that was closed is
 /// skipped, and one already answered is asked again only if it was edited since its answer. Before each question its
 /// window is brought forward (`bringForward`), so the sheet is never hidden behind other windows or in the Dock.
+///
+/// The same questions close a project window that holds several projects (`scope: .window`, `reason: .closeWindow`):
+/// its workspaces stand in for the open windows, and bringing one forward makes it the window's active project.
 @MainActor
 final class TerminationGuard {
     /// The workspaces that may hold unsaved changes (the registry's open workspaces).
     private let workspaces: @MainActor () -> [WorkspaceViewModel]
     /// Brings the window of a workspace forward right before a question is asked in it.
     private let bringForward: @MainActor (WorkspaceViewModel) -> Void
+    /// What the Terminate / Cancel question says is closing.
+    private let scope: TerminalTerminationPrompt.Scope
+    /// What the Save All / Don't Save / Cancel question says is closing.
+    private let reason: UnsavedChangesPrompt.Reason
 
     /// A window whose save question was answered, and its `EditorTabsViewModel.unsavedEdits` after the answer.
     private typealias Answered = (workspace: WorkspaceViewModel, edits: [UUID: Int])
 
     init(
         workspaces: @escaping @MainActor () -> [WorkspaceViewModel],
-        bringForward: @escaping @MainActor (WorkspaceViewModel) -> Void = { $0.bringWindowForward() }
+        bringForward: @escaping @MainActor (WorkspaceViewModel) -> Void = { $0.bringWindowForward() },
+        scope: TerminalTerminationPrompt.Scope = .quit,
+        reason: UnsavedChangesPrompt.Reason = .quit
     ) {
         self.workspaces = workspaces
         self.bringForward = bringForward
+        self.scope = scope
+        self.reason = reason
     }
 
     /// The answer to `applicationShouldTerminate(_:)`. With unsaved changes it returns `.terminateLater` and, once
@@ -58,7 +69,7 @@ final class TerminationGuard {
         var answered: [Answered] = []
         while let workspace = nextWindowToAsk(answered: answered) {
             bringForward(workspace)
-            guard await workspace.confirmLeaving(.quit) else {
+            guard await workspace.confirmLeaving(reason) else {
                 return false
             }
             answered.removeAll { $0.workspace === workspace }
@@ -93,6 +104,6 @@ final class TerminationGuard {
             return true
         }
         bringForward(asking)
-        return await asking.terminal.terminationPrompter.ask(TerminalTerminationPrompt(scope: .quit, entries: entries))
+        return await asking.terminal.terminationPrompter.ask(TerminalTerminationPrompt(scope: scope, entries: entries))
     }
 }

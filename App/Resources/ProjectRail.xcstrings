@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "projectRail.accessibility.bell" : {
+      "comment" : "VoiceOver: part of a rail tile value when one of the project's terminal tabs rang its bell unseen.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal bell rang"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chuông terminal đã reo"
+          }
+        }
+      }
+    },
     "projectRail.accessibility.branch" : {
       "comment" : "Part of a rail tile's accessibility value. %@: the branch (or \"Detached at 1a2b3c4\").",
       "extractionState" : "manual",

@@ -11,6 +11,7 @@ struct ProjectRailBadge: Sendable, Hashable {
         case claude
         case terminal
         case dirty
+        case bell
     }
 
     let kind: Kind
@@ -27,6 +28,9 @@ struct ProjectRailBadge: Sendable, Hashable {
         if item.isDirty {
             badges.append(ProjectRailBadge(kind: .dirty))
         }
+        if item.hasBellMark {
+            badges.append(ProjectRailBadge(kind: .bell))
+        }
         return badges
     }
 
@@ -37,7 +41,7 @@ struct ProjectRailBadge: Sendable, Hashable {
             scale.length(Layout.projectRailClaudeBadgeSize)
         case .terminal:
             scale.length(Layout.projectRailTerminalBadgeSize)
-        case .dirty:
+        case .dirty, .bell:
             scale.length(Layout.projectRailDirtyBadgeSize)
         }
     }
@@ -53,6 +57,8 @@ struct ProjectRailBadge: Sendable, Hashable {
             return CGPoint(x: far, y: far)
         case .dirty:
             return CGPoint(x: near, y: far)
+        case .bell:
+            return CGPoint(x: near, y: near)
         }
     }
 

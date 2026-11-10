@@ -1,32 +1,50 @@
 import Foundation
 import SwiftUI
 
-/// The one place that opens and dismisses Kite's windows (used by `ProjectCommands`, the Welcome window and the
-/// project windows). Built from the SwiftUI window actions of the caller's environment.
+/// The one place that opens and dismisses Kite's windows (used by `ProjectCommands`, the Welcome window, the rail's
+/// footer and the project windows). Built from the SwiftUI window actions of the caller's environment and the app's
+/// `ProjectWindowRouter` (`\.projectWindowRouter`; `nil` in renders, which open nothing).
 ///
-/// `openWindow(id:value:)` orders an existing window presenting the same value to the front instead of creating a
-/// second one, so opening a project that is already open focuses its window (and `WorkspaceRegistry` would hand a
-/// second window the same workspace anyway).
+/// Every project open goes through the router (`ProjectWindowRouter.place(_:)`): into the window that already holds
+/// it, into the current window, or into a new window, which is opened here. `openWindow(id:value:)` orders an existing
+/// window presenting the same id to the front instead of creating a second one.
 @MainActor
 struct ProjectWindowPresenter {
     let openWindow: OpenWindowAction
     let dismissWindow: DismissWindowAction
+    let router: ProjectWindowRouter?
 
-    /// Opens (or focuses) the window of `project` and dismisses the Welcome window.
+    /// Shows `project` where the router puts it and dismisses the Welcome window.
     func present(_ project: Project) {
-        present([project.url])
-    }
-
-    /// Opens (or focuses) the windows of `urls` (canonical project URLs, in order); dismisses the Welcome window
-    /// when at least one was opened.
-    func present(_ urls: [URL]) {
-        guard !urls.isEmpty else {
+        guard let router else {
             return
         }
-        for url in urls {
-            openWindow(id: AppEnvironment.projectWindowID, value: url)
+        if case let .openWindow(id) = router.place(project.url) {
+            openWindow(id: AppEnvironment.projectWindowID, value: id)
         }
         dismissWindow(id: AppEnvironment.welcomeWindowID)
+    }
+
+    /// Opens (or focuses) the windows `ids` (launch restore); dismisses the Welcome window when at least one was
+    /// opened.
+    func open(_ ids: [ProjectWindowID]) {
+        guard !ids.isEmpty else {
+            return
+        }
+        for id in ids {
+            openWindow(id: AppEnvironment.projectWindowID, value: id)
+        }
+        dismissWindow(id: AppEnvironment.welcomeWindowID)
+    }
+
+    /// Lets the router open windows for opens that come from outside a view (the Dock), through this caller's
+    /// `openWindow`.
+    func installWindowOpener() {
+        let (openWindow, dismissWindow) = (openWindow, dismissWindow)
+        router?.windowOpener = { id in
+            openWindow(id: AppEnvironment.projectWindowID, value: id)
+            dismissWindow(id: AppEnvironment.welcomeWindowID)
+        }
     }
 
     /// Opens (or focuses) the Welcome window.

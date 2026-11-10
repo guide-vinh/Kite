@@ -515,6 +515,74 @@
         }
       }
     },
+    "settings.general.openProjectsIn" : {
+      "comment" : "Settings > General: the row that picks where an opened project goes (the current window or a new one).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open projects in"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở dự án trong"
+          }
+        }
+      }
+    },
+    "settings.general.openProjectsIn.currentWindow" : {
+      "comment" : "Settings > General > Open projects in: the opened project joins the current window and becomes active.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ hiện tại"
+          }
+        }
+      }
+    },
+    "settings.general.openProjectsIn.newWindow" : {
+      "comment" : "Settings > General > Open projects in: the opened project gets a window of its own.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ mới"
+          }
+        }
+      }
+    },
+    "settings.general.projects" : {
+      "comment" : "Label of the project options in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án"
+          }
+        }
+      }
+    },
     "settings.general.respectGitignore" : {
       "comment" : "Toggle: new windows hide files ignored by .gitignore.",
       "localizations" : {

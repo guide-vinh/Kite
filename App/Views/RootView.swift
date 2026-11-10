@@ -1,13 +1,15 @@
 import SwiftUI
 
 /// The Welcome window's root: the Welcome screen (its banner shows the picker's open failures) under the welcome
-/// title bar. At launch it reopens the project windows of the previous run and, when at least one opened, dismisses
-/// itself (`ProjectWindowPresenter`). Project windows have their own root, `ProjectWindowView`.
+/// title bar. At launch it reopens the project windows of the previous run (`ProjectWindowsModel.restoreIfNeeded()`,
+/// then every window without a view yet) and, when at least one opened, dismisses itself (`ProjectWindowPresenter`).
+/// Project windows have their own root, `ProjectWindowView`.
 struct RootView: View {
     let viewModel: ProjectPickerViewModel
     @Environment(\.uiScale) private var scale
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.projectWindowRouter) private var router
 
     var body: some View {
         WelcomeView(viewModel: viewModel)
@@ -18,8 +20,17 @@ struct RootView: View {
             )
             .windowChrome(.welcome, title: viewModel.windowTitle)
             .task {
-                let urls = await viewModel.projectsToRestore()
-                ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow).present(urls)
+                guard let router else {
+                    return // A render: nothing to restore.
+                }
+                let presenter = ProjectWindowPresenter(
+                    openWindow: openWindow,
+                    dismissWindow: dismissWindow,
+                    router: router
+                )
+                presenter.installWindowOpener()
+                await router.windows.restoreIfNeeded()
+                presenter.open(router.windows.windowsWithoutView)
             }
     }
 }

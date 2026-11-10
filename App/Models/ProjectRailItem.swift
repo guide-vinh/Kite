@@ -14,6 +14,9 @@ struct ProjectRailItem: Sendable, Equatable, Identifiable {
     let claude: ProjectClaudeActivity
     /// A foreground job's name for the expanded row ("node", "claude"); `nil` when no terminal job runs.
     let foregroundProcess: String?
+    /// One of the project's terminal tabs rang its bell while out of view and was not looked at yet (the top-left
+    /// badge); it clears as the tab's own mark does.
+    let hasBellMark: Bool
 
     var id: URL {
         url
@@ -38,6 +41,7 @@ struct ProjectRailItem: Sendable, Equatable, Identifiable {
         avatar = avatarOverride ?? ProjectAvatarColor(path: url)
         branch = snapshot.branch
         changedFileCount = snapshot.changedFileCount
+        hasBellMark = snapshot.hasBellMark
         isTerminalRunning = terminal.isTerminalRunning
         claude = terminal.claude
         self.foregroundProcess = terminal.isTerminalRunning ? foregroundProcess : nil

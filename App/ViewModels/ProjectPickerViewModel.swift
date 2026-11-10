@@ -22,6 +22,8 @@ final class ProjectPickerViewModel {
     /// The open projects stored by the previous run, read at launch before any window can rewrite them (the system
     /// may restore a project window, which registers itself, before the Welcome window asks what to restore).
     @ObservationIgnored private let launchOpenProjects: [URL]
+    /// The project windows stored by the previous run, read at launch for the same reason (`nil`: never written).
+    @ObservationIgnored private let launchWindows: [ProjectWindowRecord]?
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let picker: any FolderPicking
     @ObservationIgnored private let validator: any FolderValidating
@@ -52,6 +54,7 @@ final class ProjectPickerViewModel {
         self.logger = logger
         self.restoresOpenProjects = restoresOpenProjects
         launchOpenProjects = store.value(for: AppSettings.openProjects)
+        launchWindows = store.value(for: AppSettings.projectWindows)
         recents = RecentProjectsList(urls: store.value(for: AppSettings.recentProjects))
         recentItems = recents.urls.map { item($0, isAvailable: true) }
     }
@@ -148,12 +151,13 @@ final class ProjectPickerViewModel {
         self.error = error
     }
 
-    /// The project folders to reopen on launch: the stored open projects (or, once, the legacy last opened project)
-    /// that still exist, in stored order, as canonical URLs, each folder once (the same folder stored in two forms,
-    /// e.g. through a symlink, restores one window). Missing ones are skipped silently and the stored list is
-    /// rewritten without them and without duplicates. Returns `[]` when restoring is disabled (under tests) and on
-    /// every later call.
-    func projectsToRestore() async -> [URL] {
+    /// The project windows to reopen on launch: the stored windows (`AppSettings.projectWindows`; never written yet:
+    /// the stored open projects, or once the legacy last opened project, as one window) with the folders that still
+    /// exist, in stored order, as canonical URLs, each folder once over all windows (the same folder stored in two
+    /// forms, e.g. through a symlink, is restored once). A window left without folders is dropped. Missing folders are
+    /// skipped silently and the stored windows (and `openProjects`) are rewritten without them. Returns `[]` when
+    /// restoring is disabled (under tests) and on every later call.
+    func windowsToRestore() async -> [ProjectWindowRecord] {
         guard !didRestore else {
             return []
         }
@@ -161,22 +165,39 @@ final class ProjectPickerViewModel {
         guard restoresOpenProjects else {
             return []
         }
-        let stored = storedOpenProjects()
-        var existing: [URL] = []
-        for url in stored {
-            do {
-                let canonical = try await validator.validateDirectory(url)
-                if !existing.contains(canonical) {
-                    existing.append(canonical)
+        let stored = storedWindows()
+        var seen: Set<URL> = []
+        var restored: [ProjectWindowRecord] = []
+        for record in stored {
+            var projects: [URL] = []
+            var active: URL?
+            for url in record.projects {
+                guard let canonical = await existingCanonical(url), !seen.contains(canonical) else {
+                    continue
                 }
-            } catch {
-                logger.info("A project to restore is no longer available; skipping it")
+                seen.insert(canonical)
+                projects.append(canonical)
+                active = url == record.active ? canonical : active
+            }
+            if !projects.isEmpty {
+                restored.append(ProjectWindowRecord(id: record.id, projects: projects, active: active))
             }
         }
-        if existing != stored {
-            store.set(existing, for: AppSettings.openProjects)
+        if restored != stored {
+            store.set(restored, for: AppSettings.projectWindows)
+            store.set(restored.flatMap(\.projects), for: AppSettings.openProjects)
         }
-        return existing
+        return restored
+    }
+
+    /// The canonical form of `url` when it is still a folder, else `nil` (logged, never shown).
+    private func existingCanonical(_ url: URL) async -> URL? {
+        do {
+            return try await validator.validateDirectory(url)
+        } catch {
+            logger.info("A project to restore is no longer available; skipping it")
+            return nil
+        }
     }
 
     func removeRecent(_ url: URL) {
@@ -227,16 +248,21 @@ final class ProjectPickerViewModel {
         updateRecents(recents.inserting(project.url), opened: project.url)
     }
 
-    /// The stored open projects; when there are none, the legacy last opened project, migrated once: it is moved
-    /// into `openProjects` and cleared, so it is never restored again after the user closes every window.
-    private func storedOpenProjects() -> [URL] {
-        let stored = launchOpenProjects
-        guard stored.isEmpty, let legacy = store.value(for: AppSettings.lastOpenedProject) else {
-            return stored
+    /// The windows stored by the previous run. Never written yet: the stored open projects as one window; when there
+    /// are none, the legacy last opened project, migrated once (moved into `openProjects` and cleared, so it is never
+    /// restored again after the user closes every window).
+    private func storedWindows() -> [ProjectWindowRecord] {
+        if let launchWindows {
+            return launchWindows
         }
-        store.set(nil, for: AppSettings.lastOpenedProject)
-        store.set([legacy], for: AppSettings.openProjects)
-        return [legacy]
+        var open = launchOpenProjects
+        let legacy = store.value(for: AppSettings.lastOpenedProject)
+        if open.isEmpty, let legacy {
+            store.set(nil, for: AppSettings.lastOpenedProject)
+            store.set([legacy], for: AppSettings.openProjects)
+            open = [legacy]
+        }
+        return ProjectWindowRecord.migrated(openProjects: open, lastOpened: legacy).map { [$0] } ?? []
     }
 
     private func updateRecents(_ newRecents: RecentProjectsList, opened: URL? = nil) {

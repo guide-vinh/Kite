@@ -163,6 +163,43 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `::openFailureWithAReporterGoesToThatReporterOnly`, `::openFailureWithoutAReporterGoesToTheWelcomeBanner`;
   `LocalizationTests.swift::projectOpenErrorDescriptionIsLocalized`.
 
+### FR-PRJ-10 · Open projects in the current window
+- **Statement:** A project window shall hold an ordered list of projects (its rail tiles in rail order) and show one
+  active project; a project is in at most one window. Every open (File → Open Folder… and Open Recent, the rail's
+  "+" and recents, the Welcome window, the project switcher's recents, a folder dropped on the Dock icon or passed to
+  `open -a Kite <folder>`) goes through one choke point (`ProjectWindowRouter.place`): a project already in a window
+  becomes that window's active project and the window comes forward; otherwise, with Settings → General → "Open
+  projects in" = Current window (default, setting `projects.openTarget`), it joins the current window (the project
+  window that was key last) and becomes active; with New window, or when no project window exists, it gets a window
+  of its own. Switching projects keeps each project's workspace (running shells, terminal and editor tabs, tree,
+  Changes, tool windows) and rebuilds only the views. The rail stays app-wide: a tile of this window switches here,
+  a tile of another window activates it there and brings that window forward (also ⌃⌘P and Go to Project 1–9).
+  Closing the window closes all its projects (one Terminate / Cancel question over every project's busy tabs, then
+  Save / Don't Save per project, each shown in its project); Close Project on one of several closes only it (its own
+  questions) and the window shows the next. Each window's projects and active one persist (`projects.windows`) and
+  are restored at launch; when that was never written, `projects.open` becomes one window (active
+  `projects.lastOpened` if listed, else the first). `projects.open` is still written (rail order). A bell in a
+  project that is not the active project of an on-screen window marks its tab and its rail tile (top-left dot);
+  showing that project clears both. Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
+  several projects).
+- **Rationale:** User, 2026-11-11 (brief 42c): opening a project should load into the current window as the active
+  project, not open a second window, unless changed in Settings.
+- **Acceptance:** (1) Each setting places opens as above; the default is Current window. (2) No duplicate project in
+  any window. (3) A running terminal and editor tabs survive switching away and back (no new session, no reload).
+  (4) Records are written on open, switch, close; restore makes one window per record with its active project;
+  migration from `projects.open`; a second view for the same window id, or one without a record, closes itself
+  (no duplicate window from system restoration). (5) Close window / Close Project behave as above. (6) The row reads
+  "Open projects in: Current window / New window" (VI "Mở dự án trong: Cửa sổ hiện tại / Cửa sổ mới").
+- **Source:** brief 42c; `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
+  `App/Services/ProjectWindowCoordinator.swift`, `App/Views/ProjectWindowView.swift`,
+  `App/Views/Window/ProjectWindowHooks.swift`, `App/KiteAppDelegate.swift` (`application(_:open:)`).
+- **Verification hint:** `ProjectWindowRouterTests.swift` (all), `ProjectWindowsModelTests.swift` (all),
+  `ProjectWindowCoordinatorTests.swift` (all), `ProjectWindowHooksTests.swift` (all),
+  `ProjectWindowSwitchHostedTests.swift::aRunningTerminalAndEditorTabsSurviveSwitchingAwayAndBack`,
+  `OpenProjectsInSettingsTests.swift` (all), `ProjectRestoreTests.swift` (all); renders
+  `OpenInWindowSnapshotTests` (`general-open-in-*`, `open-in-window-three-projects-*`). The Dock drop and the
+  menu/button wiring of each entry point are verified by code review and live check only.
+
 ---
 
 ## LAY — Layout

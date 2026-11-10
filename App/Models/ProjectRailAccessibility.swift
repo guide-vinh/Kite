@@ -35,6 +35,9 @@ enum ProjectRailAccessibility {
         if item.claude == .running {
             parts.append(text("projectRail.accessibility.claude"))
         }
+        if item.hasBellMark {
+            parts.append(text("projectRail.accessibility.bell"))
+        }
         return parts.joined(separator: text("projectRail.accessibility.separator"))
     }
 

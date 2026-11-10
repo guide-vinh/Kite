@@ -19,6 +19,21 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Opens folders dropped on the Dock icon or passed to `open -a` (`AppEnvironment.openFolders`); `nil` until the
+    /// first window started. Folders that arrive before are kept and handed over when it is set.
+    var openFolders: (@MainActor ([URL]) -> Void)? {
+        didSet {
+            guard let openFolders, !pendingFolders.isEmpty else {
+                return
+            }
+            let folders = pendingFolders
+            pendingFolders = []
+            openFolders(folders)
+        }
+    }
+
+    private var pendingFolders: [URL] = []
+
     /// `nil` until the first window started; observes the keymap from then on.
     var keymapMenuRefresher: MainMenuKeymapRefresher?
     /// `nil` until the first window started; installed then, removed when the app terminates.
@@ -41,6 +56,16 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         return terminationGuard.shouldTerminate { [weak sender] shouldQuit in
             sender?.reply(toApplicationShouldTerminate: shouldQuit)
         }
+    }
+
+    /// A folder dropped on the Dock icon, or `open -a Kite <folder>` (the app declares folders as a type it views,
+    /// `CFBundleDocumentTypes`).
+    func application(_: NSApplication, open urls: [URL]) {
+        guard let openFolders else {
+            pendingFolders += urls
+            return
+        }
+        openFolders(urls)
     }
 
     /// Removes the double-⇧ event monitor.

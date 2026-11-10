@@ -13,6 +13,7 @@ struct WelcomeView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.projectWindowRouter) private var router
     @Environment(\.palette) private var palette
 
     /// - Parameter showsDropRing: starts with the drop ring shown, as while a folder is dragged over the window
@@ -23,7 +24,7 @@ struct WelcomeView: View {
     }
 
     private var presenter: ProjectWindowPresenter {
-        ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow)
+        ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow, router: router)
     }
 
     var body: some View {

@@ -1207,6 +1207,24 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.projectOpenTarget" : {
+      "comment" : "Search Everywhere: words that also find the projectOpenTarget Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "open projects in current window new window rail"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mở dự án trong cửa sổ hiện tại cửa sổ mới thanh dự án"
+          }
+        }
+      }
+    },
     "searchEverywhere.tab.actions" : {
       "comment" : "Search Everywhere tab and the All tab's header: the main menu's actions.",
       "extractionState" : "manual",

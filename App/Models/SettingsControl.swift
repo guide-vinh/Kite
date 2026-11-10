@@ -7,6 +7,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
     case showHiddenFiles
     case respectGitignore
     case usesPreviewTab
+    case projectOpenTarget
     case appearanceMode
     case theme
     case editorFontSize
@@ -20,7 +21,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
 
     var tab: SettingsTab {
         switch self {
-        case .showHiddenFiles, .respectGitignore, .usesPreviewTab: .general
+        case .showHiddenFiles, .respectGitignore, .usesPreviewTab, .projectOpenTarget: .general
         case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize: .appearance
         case .terminalTheme, .terminalFont, .terminalFontSize: .terminal
         case .keymapPreset, .keymapShortcuts: .keymap
@@ -44,6 +45,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .showHiddenFiles: "settings.general.showHidden"
         case .respectGitignore: "settings.general.respectGitignore"
         case .usesPreviewTab: "settings.general.usesPreviewTab"
+        case .projectOpenTarget: "settings.general.openProjectsIn"
         case .appearanceMode: "settings.appearance.mode"
         case .theme: "settings.appearance.theme"
         case .editorFontSize: "settings.appearance.editorSize"
@@ -62,6 +64,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .showHiddenFiles: "searchEverywhere.settings.keywords.showHiddenFiles"
         case .respectGitignore: "searchEverywhere.settings.keywords.respectGitignore"
         case .usesPreviewTab: "searchEverywhere.settings.keywords.usesPreviewTab"
+        case .projectOpenTarget: "searchEverywhere.settings.keywords.projectOpenTarget"
         case .appearanceMode: "searchEverywhere.settings.keywords.appearanceMode"
         case .theme: "searchEverywhere.settings.keywords.theme"
         case .editorFontSize: "searchEverywhere.settings.keywords.editorFontSize"

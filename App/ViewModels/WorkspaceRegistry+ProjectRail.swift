@@ -1,11 +1,16 @@
 import CoreKit
 import Foundation
 
-/// The project rail reads the open projects from the registry: their order, each one's git panel state (observed, no
-/// extra git calls) and what its terminal sessions run.
+/// The project rail reads the open projects from the registry: their order, each one's git panel state and its
+/// terminal tabs' bell marks (observed, no extra git calls) and what its terminal sessions run.
 extension WorkspaceRegistry: ProjectRailSource {
     func railSnapshot(for url: URL) -> ProjectRailSnapshot? {
-        existingWorkspace(for: url).map { ProjectRailSnapshot(gitState: $0.git.state) }
+        existingWorkspace(for: url).map { workspace in
+            ProjectRailSnapshot(
+                gitState: workspace.git.state,
+                hasBellMark: workspace.terminal.tabs.contains { $0.bell.isMarked }
+            )
+        }
     }
 
     /// The running tabs' foreground activity (`busyTabs()`: only tabs whose foreground is not the idle shell). The same

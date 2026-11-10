@@ -27,6 +27,8 @@ final class WorkspaceRegistry {
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let logger: Logger
     @ObservationIgnored private let makeWorkspace: @MainActor (Project) -> WorkspaceViewModel
+    /// Called with the new rail order after a move (the project windows follow it, `ProjectWindowsModel.reorder`).
+    @ObservationIgnored var onOrderChange: (@MainActor ([URL]) -> Void)?
 
     init(
         store: any SettingsStore,
@@ -111,6 +113,7 @@ final class WorkspaceRegistry {
         openProjectURLs.remove(at: index)
         openProjectURLs.insert(url, at: destination)
         persist()
+        onOrderChange?(openProjectURLs)
     }
 
     /// The app is quitting: closes every workspace and keeps the persisted list, so relaunch restores the windows.
