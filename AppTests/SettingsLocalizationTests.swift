@@ -53,6 +53,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.showChangesToolWindowAlternate", "settings.keymap.action.showFilesToolWindow",
         "settings.keymap.action.showSearchToolWindow", "settings.keymap.action.showTerminalToolWindow",
         "settings.keymap.action.switchProject", "settings.keymap.action.toggleLineComment",
+        "settings.keymap.action.toggleMaximizeTerminal",
         "settings.keymap.action.useSelectionForFind",
         "settings.keymap.column.action", "settings.keymap.column.shortcut", "settings.keymap.fixed",
         "settings.keymap.fixed.searchEverywhere", "settings.keymap.fixed.settings", "settings.keymap.noMatches",

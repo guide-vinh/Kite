@@ -1437,6 +1437,23 @@
         }
       }
     },
+    "settings.keymap.action.toggleMaximizeTerminal" : {
+      "comment" : "Settings > Keymap action: the terminal takes the whole project window, or the previous layout comes back.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximize Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phóng to Terminal"
+          }
+        }
+      }
+    },
     "settings.keymap.action.unstageAll" : {
       "comment" : "Keymap action.",
       "extractionState" : "manual",

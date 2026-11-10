@@ -264,6 +264,36 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `UserDefaultsSettingsStoreTests.swift::aStoredSearchSidebarTabReadsAsFiles`. Real relaunch:
   pending.
 
+### FR-LAY-09 · Maximize Terminal
+- **Statement:** One toggle, Maximize Terminal, shall give the terminal panel the whole content area of its project
+  window: the project rail column, the sidebar (Files / Changes) and the editor's main pane (tab band, path bar,
+  banner, main view) are hidden; the window chrome (traffic lights) and the terminal header with its tabs stay, the
+  header starting after the traffic lights in the title row. A hidden terminal is shown. The same toggle restores the
+  layout it replaced exactly (sidebar shown, its segment, terminal shown, focus owner); pane sizes are never changed
+  or stored while maximized, and maximizing writes none of the FR-LAY-08 keys, so other windows are unaffected.
+  Reachable from View > Tool Windows > Maximize Terminal (after Terminal and a divider; checked while maximized;
+  disabled without a key project window; found by Search Everywhere's Actions), its key (JetBrains ⇧⌘', Kite classic
+  ⇧⌘↩), the terminal header's button after New Tab / New AI Session (pressed look, tooltip "Maximize Terminal (key)" /
+  "Restore Layout (key)", VoiceOver "Maximize Terminal" with the selected trait), and a double click on the editor /
+  terminal divider. Maximizing focuses the active terminal tab; restoring focuses what had focus before (an editor
+  tab, Files, Changes or the terminal), else the terminal. While maximized nothing opens hidden: the editor-open path
+  (`select`, so Quick Open, Recent Files, Find in Files results, Search Everywhere, terminal file links), opening a
+  file permanently, a change's diff, Go to Line, Reveal in File Tree, the Files / Changes / Search tool window keys,
+  the branch popup, Commit… and the discard card restore the layout first; the Terminal key restores and keeps the
+  terminal shown and focused. A new terminal tab and closing the last tab keep the maximize. Per project, across
+  relaunch: `toolWindows.terminalMaximized` lists the canonical project URLs; a window opening a listed project opens
+  maximized over the stored layout, the terminal focused. macOS full screen is independent of it.
+- **Rationale:** Brief 42 A (user, 2026-11-11: mostly terminal work).
+- **Acceptance:** As stated; hosted tests; renders at minimum width and 1600 pt.
+- **Source:** `App/ViewModels/ToolWindowsViewModel+Maximize.swift`, `App/Models/TerminalMaximizeSnapshot.swift`,
+  `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/LayoutNotifyingSplitView.swift`,
+  `App/Views/TerminalMaximizeButton.swift`, `App/Commands/ToolWindowCommands.swift`.
+- **Verification hint:** `TerminalMaximizeViewModelTests.swift` (all), `TerminalMaximizeWorkspaceTests.swift` (all),
+  `TerminalMaximizeSplitTests.swift` (all), `TerminalMaximizeButtonTests.swift` (all),
+  `TerminalMaximizeKeymapTests.swift` (all), `KeymapMenuLiveTests+MaximizeTerminal.swift` (all); renders
+  `TerminalMaximizeSnapshotTests` (`max-<normal|maximized>-<min|1600>-<size>-<en|vi>-<light|dark>.png`). Live (full
+  screen in both orders, real focus moves): pending.
+
 ---
 
 ## TREE — File tree
@@ -1949,6 +1979,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Changes tool window (`showChangesToolWindow`, `showChangesToolWindowAlternate`) | ⌘0, alt ⌘9 | ⌘2 | G | J: Commit ⌘0 / Git ⌘9 both open Changes; ⌘9 is a hidden alias (`ChangesToolWindowAlias`). FR-KEY-13 |
 | Search tool window (`showSearchToolWindow`) | ⌘3 | ⌘3 | G | IntelliJ Find tool window; opens the Find in Files popup (round C2). FR-KEY-13, FR-SEARCH-14 |
 | Terminal tool window (`showTerminalToolWindow`) | ⌥F12 | ⌃` | G | C: VS Code [design choice]. FR-KEY-13 |
+| Maximize Terminal (`toggleMaximizeTerminal`) | ⇧⌘' | ⇧⌘↩ | G | J: IntelliJ's Maximize Tool Window; C: free beside ⌘↩ (commit, Changes only) [design choice]. FR-LAY-09 |
 | Bigger / alt / Smaller / Actual Size (`codeFontBigger`, `codeFontBiggerAlternate`, `codeFontSmaller`, `codeFontActualSize`) | ⌃⇧= / — / ⌃⇧- / ⌃⇧0 | ⌘+ / ⌘= / ⌘- / ⌘0 | G | [requirement] J moves zoom off ⌘0 (Changes); IntelliJ zooms with ⌃⇧= / ⌃⇧-. FR-VIEW-01 |
 | Delete Line (`deleteLine`) | ⌘⌫ | — | E | C: ⌘⌫ keeps the system "delete to line start" in the editor [design choice]. FR-EDIT-26 |
 | Toggle Line Comment (`toggleLineComment`) | ⌘/ | ⌘/ | G | FR-EDIT-24 |

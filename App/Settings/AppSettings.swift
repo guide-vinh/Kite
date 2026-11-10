@@ -114,4 +114,7 @@ enum AppSettings {
         name: "projectRail.avatarColors",
         defaultValue: ProjectRailColorOverrides()
     )
+    /// The projects (canonical folder URLs, as `Project.url`) whose window has the terminal maximized: added on
+    /// maximize, removed on restore; a window opening one of them opens maximized (`ToolWindowsViewModel+Maximize`).
+    static let terminalMaximizedProjects = SettingsKey<[URL]>(name: "toolWindows.terminalMaximized", defaultValue: [])
 }

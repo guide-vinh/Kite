@@ -1244,6 +1244,23 @@
         }
       }
     },
+    "toolWindow.maximizeTerminal" : {
+      "comment" : "View > Tool Windows item, checked while the terminal fills the project window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximize Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phóng to Terminal"
+          }
+        }
+      }
+    },
     "toolWindow.search" : {
       "comment" : "View > Tool Windows item (⌘3, no check mark): opens the Find in Files popup.",
       "localizations" : {

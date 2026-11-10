@@ -67,6 +67,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     case showSearchToolWindow
     /// View > Tool Windows > Terminal (`ToolWindowCommands`): shows and focuses the terminal panel, or hides it.
     case showTerminalToolWindow
+    /// View > Tool Windows > Maximize Terminal (`ToolWindowCommands`): the terminal takes the whole content area of the
+    /// project window, or the layout it replaced comes back (`ToolWindowsViewModel+Maximize`).
+    case toggleMaximizeTerminal
     /// View > Bigger (`ViewCommands`): the editor and terminal code fonts one step larger.
     case codeFontBigger
     /// The second Bigger key (⌘= in Kite classic, no Shift needed on layouts where + is Shift-=): a menu item has one

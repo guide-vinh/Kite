@@ -8,6 +8,7 @@ extension WorkspaceViewModel {
         guard let buffer = editorTabs.activeEditor?.document?.buffer, !branchPopup.isRunning else {
             return
         }
+        toolWindows.restoreLayout(restoringFocus: false) // It moves the editor's caret: the editor must be shown.
         changes.cancelDiscard()
         commit.cancelAmend()
         branchPopup.yieldToOtherCard()

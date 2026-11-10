@@ -12,6 +12,9 @@ import SwiftUI
 /// the height left and clips taller content at its bottom, so the top row and the banners stay in the window at its
 /// minimum size.
 ///
+/// Maximize Terminal (`ToolWindowsViewModel+Maximize`) leaves only the terminal panel: the rail column, the sidebar and
+/// the main panel are hidden, and the terminal header starts after the traffic lights.
+///
 /// The top row is drawn above the content below it (`zIndex`): that content's backgrounds (`.background(_:)` ignores
 /// safe-area edges by default) reach up into the title-bar row, and as later stack children they would otherwise sit
 /// on top there and take its hit tests, so the row's window-drag view (`WindowDragView`) would never get the click.
@@ -52,7 +55,11 @@ struct WorkspaceView<Banner: View>: View {
     }
 
     private var splitView: some View {
-        WorkspaceSplitView(layout: viewModel.layout, toolWindows: viewModel.toolWindows) {
+        WorkspaceSplitView(
+            layout: viewModel.layout,
+            toolWindows: viewModel.toolWindows,
+            onDividerDoubleClick: { [viewModel] in viewModel.toggleTerminalMaximized() }
+        ) {
             if viewModel.toolWindows.isSidebarVisible {
                 SidebarView(viewModel: viewModel)
             } else {
@@ -84,8 +91,16 @@ struct WorkspaceView<Banner: View>: View {
                 focusRequest: viewModel.toolWindows.focusRequest(for: .terminal),
                 takeFocusRequest: { [toolWindows = viewModel.toolWindows] in
                     toolWindows.takeFocusRequest(for: .terminal)
-                }
+                },
+                maximize: TerminalMaximizeControl(
+                    isMaximized: viewModel.toolWindows.isTerminalMaximized,
+                    toggle: { [viewModel] in viewModel.toggleTerminalMaximized() }
+                ),
+                headerLeadingInset: viewModel.toolWindows.isTerminalMaximized ? titlebarGeometry.leadingInset : 0
             )
+            // Maximized, the panel is the window's top row: its header sits beside the traffic lights, as the editor's
+            // tab band does with the sidebar hidden, instead of under an empty title band.
+            .ignoresSafeArea(edges: viewModel.toolWindows.isTerminalMaximized ? .top : [])
         }
     }
 

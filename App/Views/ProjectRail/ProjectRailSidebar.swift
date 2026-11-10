@@ -6,7 +6,7 @@ import SwiftUI
 /// shell's glass) and runs to the bottom, with no fill and no edge: it sits on the shell (`ShellGlassBackground`). The
 /// content's top rows learn that they start the rail's column width further right (`\.titlebarGeometry`), so the
 /// project name stays after the zoom button. The column follows the rail's state (52 or 212 pt), animated unless
-/// Reduce Motion is on. Without a rail it is the content alone.
+/// Reduce Motion is on. Without a rail, and while the window's terminal is maximized, it is the content alone.
 struct ProjectRailSidebar<Content: View>: View {
     let workspace: WorkspaceViewModel
     @ViewBuilder let content: Content
@@ -16,7 +16,7 @@ struct ProjectRailSidebar<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if let rail {
+        if let rail, !workspace.toolWindows.isTerminalMaximized {
             HStack(spacing: 0) {
                 railColumn(rail)
                 content

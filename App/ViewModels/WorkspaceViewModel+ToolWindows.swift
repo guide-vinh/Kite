@@ -17,6 +17,14 @@ extension WorkspaceViewModel {
         toolWindows.toggle(toolWindow)
     }
 
+    /// View > Tool Windows > Maximize Terminal, its key, the terminal header's button and a double click on the
+    /// editor / terminal divider. Maximizing moves the keyboard to the terminal, so like a tool window key it first
+    /// closes the open card, and does nothing while git runs (`makeRoomForToolWindowFocus`).
+    func toggleTerminalMaximized() {
+        guard makeRoomForToolWindowFocus() else { return }
+        toolWindows.toggleTerminalMaximized()
+    }
+
     /// Wires the tool windows to the editor and the terminal (called once from `init`).
     func connectToolWindows() {
         toolWindows.isTerminalFocused = { [weak self] in

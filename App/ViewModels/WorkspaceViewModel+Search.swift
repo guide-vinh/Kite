@@ -46,10 +46,20 @@ extension WorkspaceViewModel {
         findPopup.present(query: query)
     }
 
+    /// View > Tool Windows > Search (⌘3): the Find in Files popup, after restoring a maximized terminal's layout (a
+    /// tool window key, brief 42 A item 9). Edit > Find in Files… (⇧⌘F) keeps the layout: the popup is centred over
+    /// the window and opening a result restores it (`select(_:)`).
+    func showSearchToolWindow() {
+        guard !branchPopup.isRunning else { return }
+        toolWindows.restoreLayout(restoringFocus: false)
+        showFindInFiles()
+    }
+
     /// ⌃⇧`, Git > Branches… and the branch button: toggles the branch popup, closing the other cards. While git runs it
     /// does nothing, as every other opener: only Esc or Cancel stops git.
     func toggleBranches() {
         guard !branchPopup.isRunning else { return }
+        toolWindows.restoreLayout(restoringFocus: false) // Anchored under the sidebar's branch button.
         changes.cancelDiscard()
         commit.cancelAmend()
         dismissProjectSwitcher?()

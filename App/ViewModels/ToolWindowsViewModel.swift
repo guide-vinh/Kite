@@ -1,4 +1,5 @@
 import CoreKit
+import Foundation
 import Observation
 
 /// The tool windows of one project window (`ToolWindow`): which are shown, which has keyboard focus, and the
@@ -14,6 +15,10 @@ import Observation
 /// (`AppSettings.sidebarVisible`, `.sidebarToolWindow`, `.terminalVisible`). Focus moves through requests the views
 /// take (`focusRequest(for:)`, `takeFocusRequest(for:)`) and reports they send (`updateFocus(_:isFocused:)`); the
 /// terminal's and the editor's focus come from closures the workspace sets.
+///
+/// Maximize Terminal (`ToolWindowsViewModel+Maximize`) hides everything but the terminal and keeps the layout it
+/// replaced in `maximizeSnapshot`; while maximized, showing a sidebar tool window or a tool window key restores that
+/// layout first. Maximizing and restoring write none of the shown / hidden keys.
 @MainActor
 @Observable
 final class ToolWindowsViewModel {
@@ -25,6 +30,8 @@ final class ToolWindowsViewModel {
     private(set) var focusedSidebarToolWindow: ToolWindow?
     /// Focus requests per tool window: a view focuses itself when its count grows (`takeFocusRequest(for:)`).
     private(set) var focusRequests: [ToolWindow: Int] = [:]
+    /// The layout Maximize Terminal replaced; `nil` while the terminal is not maximized.
+    private(set) var maximizeSnapshot: TerminalMaximizeSnapshot?
 
     /// Whether the terminal panel has keyboard focus (the workspace's terminal tabs).
     @ObservationIgnored var isTerminalFocused: @MainActor () -> Bool = { false }
@@ -32,13 +39,22 @@ final class ToolWindowsViewModel {
     @ObservationIgnored var focusEditor: @MainActor () -> Bool = { false }
 
     @ObservationIgnored private var takenFocusRequests: [ToolWindow: Int] = [:]
-    @ObservationIgnored private let store: any SettingsStore
+    @ObservationIgnored let store: any SettingsStore
+    /// The window's project (canonical, `Project.url`): its entry in `AppSettings.terminalMaximizedProjects`.
+    @ObservationIgnored let projectURL: URL?
 
-    init(store: any SettingsStore) {
+    init(store: any SettingsStore, projectURL: URL? = nil) {
         self.store = store
+        self.projectURL = projectURL
         isSidebarVisible = store.value(for: AppSettings.sidebarVisible)
         sidebarTab = store.value(for: AppSettings.sidebarToolWindow)
         isTerminalVisible = store.value(for: AppSettings.terminalVisible)
+        openMaximizedIfRemembered()
+    }
+
+    /// Whether Maximize Terminal is on in this window.
+    var isTerminalMaximized: Bool {
+        maximizeSnapshot != nil
     }
 
     func isVisible(_ toolWindow: ToolWindow) -> Bool {
@@ -62,6 +78,10 @@ final class ToolWindowsViewModel {
     /// The tool window's key (View > Tool Windows): hidden → show and focus; shown → focus; focused → hide and focus
     /// the editor.
     func toggle(_ toolWindow: ToolWindow) {
+        guard !isTerminalMaximized else {
+            toggleWhileMaximized(toolWindow)
+            return
+        }
         guard isVisible(toolWindow) else {
             show(toolWindow)
             requestFocus(toolWindow)
@@ -75,8 +95,12 @@ final class ToolWindowsViewModel {
         hide(toolWindow)
     }
 
-    /// Shows the tool window without moving focus (a segment click).
+    /// Shows the tool window without moving focus (a segment click). While maximized a sidebar tool window restores
+    /// the layout first; the terminal is shown already.
     func show(_ toolWindow: ToolWindow) {
+        if isTerminalMaximized, toolWindow.sidebarTab != nil {
+            restoreLayout(restoringFocus: false)
+        }
         guard let tab = toolWindow.sidebarTab else {
             setTerminalVisible(true)
             return
@@ -97,6 +121,9 @@ final class ToolWindowsViewModel {
     /// Hides the tool window; a hidden one stays hidden, and a sidebar tool window that is not the shown segment
     /// changes nothing.
     func hide(_ toolWindow: ToolWindow) {
+        if isTerminalMaximized {
+            restoreLayout(restoringFocus: false) // Hide from the layout the user sees after restoring.
+        }
         guard isVisible(toolWindow) else {
             return
         }
@@ -143,6 +170,26 @@ final class ToolWindowsViewModel {
         }
         takenFocusRequests[toolWindow] = requested
         return true
+    }
+
+    /// Maximize Terminal on: keeps `snapshot` and shows the terminal alone, writing no setting.
+    func enterMaximized(replacing snapshot: TerminalMaximizeSnapshot) {
+        maximizeSnapshot = snapshot
+        isSidebarVisible = false
+        isTerminalVisible = true
+    }
+
+    /// Maximize Terminal off: puts the kept layout back, writing no setting (the keys were never changed by
+    /// maximizing, and other windows may have written them since). Returns the snapshot, `nil` when not maximized.
+    func leaveMaximized() -> TerminalMaximizeSnapshot? {
+        guard let snapshot = maximizeSnapshot else {
+            return nil
+        }
+        maximizeSnapshot = nil
+        isSidebarVisible = snapshot.isSidebarVisible
+        sidebarTab = snapshot.sidebarTab
+        isTerminalVisible = snapshot.isTerminalVisible
+        return snapshot
     }
 
     private func setSidebarVisible(_ visible: Bool) {

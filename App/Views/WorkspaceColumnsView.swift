@@ -9,6 +9,10 @@ struct WorkspaceColumnsView<Sidebar: View, Main: View, Bottom: View>: NSViewRepr
     let layout: WorkspaceLayoutViewModel
     let isSidebarVisible: Bool
     let isBottomVisible: Bool
+    /// `false` while the terminal is maximized: the bottom panel takes the main area's whole height.
+    let isMainVisible: Bool
+    /// A double click on the main / bottom divider (Maximize Terminal's toggle).
+    let onDividerDoubleClick: @MainActor () -> Void
     let sidebar: Sidebar
     let main: Main
     let bottom: Bottom
@@ -35,7 +39,9 @@ struct WorkspaceColumnsView<Sidebar: View, Main: View, Bottom: View>: NSViewRepr
         columns.mainBottom.update(titleRowHeight: titlebarGeometry.rowHeight)
         columns.mainBottom.update(scale: scale)
         columns.update(scale: scale)
+        columns.mainBottom.onDividerDoubleClick = onDividerDoubleClick
         columns.mainBottom.setBottomVisible(isBottomVisible)
+        columns.mainBottom.setMainVisible(isMainVisible)
         columns.setSidebarVisible(isSidebarVisible)
     }
 }

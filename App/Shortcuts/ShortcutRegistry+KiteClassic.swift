@@ -42,6 +42,8 @@ extension ShortcutRegistry {
         case .showSearchToolWindow: showSearchToolWindow
         // ⌃`, VS Code's terminal toggle [design choice].
         case .showTerminalToolWindow: Shortcut(key: "`", modifiers: [.control])
+        // ⇧⌘↩ (brief 42 A): free next to the commit key ⌘↩, which acts only in the Changes list and its field.
+        case .toggleMaximizeTerminal: Shortcut(key: KeyEquivalent.return.character, modifiers: [.command, .shift])
         // ⌘+ / ⌘= / ⌘- / ⌘0, the zoom keys of Xcode, Terminal.app and browsers. They reach the main menu before the
         // terminal, which declines them (`TerminalZoomKeyEquivalentTests`). ⌘= needs no Shift on US layouts.
         case .codeFontBigger: Shortcut(key: "+", modifiers: [.command])

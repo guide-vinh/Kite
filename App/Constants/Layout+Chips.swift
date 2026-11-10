@@ -62,9 +62,11 @@ extension Layout {
     static let terminalBellFlashPeakOpacity: Double = 0.32
     /// Point size of the New Tab glyph.
     static let terminalNewTabGlyphSize: ScalableLength = 14
-    /// The room the header's two icon buttons take after the pills: "+" and New AI Session, each with its gap.
+    /// The room the header's three icon buttons take after the pills: "+", New AI Session and Maximize Terminal, each
+    /// with its gap.
     static let terminalHeaderButtonsWidth: ScalableLength =
-        iconButtonSize + terminalPillSpacing + iconButtonSize + terminalPillSpacing
+        iconButtonSize + terminalPillSpacing + iconButtonSize + terminalPillSpacing + iconButtonSize
+            + terminalPillSpacing
 
     // MARK: Sidebar header and navigator
 

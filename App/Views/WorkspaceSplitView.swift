@@ -15,9 +15,13 @@ import SwiftUI
 /// stores a width. The project rail is not part of this view: it is the shell's own column before it
 /// (`ProjectRailSidebar`), so it stays visible when the sidebar is hidden, and its width never changes the stored
 /// sidebar width.
+///
+/// Maximize Terminal (`toolWindows.isTerminalMaximized`) hides the main pane too, so the bottom panel takes the whole
+/// split view; a double click on the main / bottom divider calls `onDividerDoubleClick` (the toggle).
 struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
     let layout: WorkspaceLayoutViewModel
     let toolWindows: ToolWindowsViewModel
+    var onDividerDoubleClick: @MainActor () -> Void = {}
     @ViewBuilder let sidebar: Sidebar
     @ViewBuilder let main: Main
     @ViewBuilder let bottom: Bottom
@@ -27,6 +31,8 @@ struct WorkspaceSplitView<Sidebar: View, Main: View, Bottom: View>: View {
             layout: layout,
             isSidebarVisible: toolWindows.isSidebarVisible,
             isBottomVisible: toolWindows.isTerminalVisible,
+            isMainVisible: !toolWindows.isTerminalMaximized,
+            onDividerDoubleClick: onDividerDoubleClick,
             sidebar: sidebar,
             main: main,
             bottom: bottom

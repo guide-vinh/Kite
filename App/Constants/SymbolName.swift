@@ -10,6 +10,10 @@ enum SymbolName {
     static let folder = "folder"
     /// Button that opens a new terminal tab.
     static let newTab = "plus"
+    /// The terminal header's Maximize Terminal button while the layout is normal.
+    static let maximizeTerminal = "arrow.up.left.and.arrow.down.right"
+    /// The same button while the terminal is maximized (Restore Layout).
+    static let restoreLayout = "arrow.down.right.and.arrow.up.left"
     /// A terminal tab whose bell rang while the tab was not in view.
     static let terminalBell = "bell.fill"
     /// A terminal tab whose shell has ended (tab marker and exit bar).

@@ -225,6 +225,40 @@
         }
       }
     },
+    "terminal.maximize" : {
+      "comment" : "Accessibility label of the terminal header's maximize button (selected while maximized).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximize Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phóng to Terminal"
+          }
+        }
+      }
+    },
+    "terminal.maximize.help" : {
+      "comment" : "Tooltip of the terminal header's maximize button. %@ is the keyboard shortcut, e.g. ⇧⌘'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximize Terminal (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phóng to Terminal (%@)"
+          }
+        }
+      }
+    },
     "terminal.menu.close" : {
       "comment" : "File menu item that closes the window (⌘W when the terminal does not have focus).",
       "localizations" : {
@@ -391,6 +425,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Khởi động lại"
+          }
+        }
+      }
+    },
+    "terminal.restoreLayout" : {
+      "comment" : "Tooltip of the terminal header's button while the terminal is maximized, without a shortcut.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Layout"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục bố cục"
+          }
+        }
+      }
+    },
+    "terminal.restoreLayout.help" : {
+      "comment" : "Tooltip of the terminal header's button while the terminal is maximized. %@ is the keyboard shortcut.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Layout (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục bố cục (%@)"
           }
         }
       }

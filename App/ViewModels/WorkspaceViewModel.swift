@@ -118,7 +118,7 @@ final class WorkspaceViewModel {
             logger: services.logger
         )
         icons = FileIconStore(provider: services.fileIcons)
-        toolWindows = ToolWindowsViewModel(store: services.settings)
+        toolWindows = ToolWindowsViewModel(store: services.settings, projectURL: project.url)
         actions = FileTreeActionsViewModel(
             projectRoot: project.url, tree: tree, terminal: terminal,
             services: services.fileActions, errors: errors, logger: services.logger
@@ -187,12 +187,14 @@ final class WorkspaceViewModel {
         }
     }
 
-    /// Selects `url` (file tree or Changes list) and shows it in the main area: opens it like a single click
-    /// (`EditorTabsViewModel.openFromSelection`: a permanent tab, or the preview tab when that setting is on; an
-    /// already open file is only activated), or a folder's Get Info. `nil` keeps the tabs. Returns the task (awaited
-    /// by tests).
+    /// Selects `url` (tree, Changes) and shows it in the main area like a single click (`openFromSelection`: a
+    /// permanent or the preview tab; an open file is only activated), or a folder's Get Info; `nil` keeps the tabs.
+    /// The editor choke point: a maximized terminal restores the layout first. Returns the task (awaited by tests).
     @discardableResult
     func select(_ url: URL?) -> Task<Void, Never> {
+        if url != nil {
+            toolWindows.restoreLayout(restoringFocus: false)
+        }
         selection = url
         let task = Task { [editorTabs] in
             guard let url else {
@@ -210,8 +212,7 @@ final class WorkspaceViewModel {
         layout.saveNow()
     }
 
-    /// The workspace is going away (another project opened, or the app terminates): saves pane sizes and ends
-    /// every terminal session.
+    /// The workspace is going away (another project opened, the app quits): saves pane sizes, ends every session.
     func close() {
         saveLayout()
         terminal.terminateAll()

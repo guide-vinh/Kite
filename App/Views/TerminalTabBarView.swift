@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The terminal panel's header (Floating Glass spec §2, handoff 5): 36 pt on the terminal surface, no strip fill and no
 /// hairline. Left to right: the pills (`TerminalTabButton`, 24 pt, the first at x 8, 2 pt apart), then the 24 × 24 New
-/// Tab ("+") and New AI Session (sparkle) buttons right after the last pill. Pills are natural-width up to a maximum
+/// Tab ("+"), New AI Session (sparkle) and Maximize Terminal (`TerminalMaximizeButton`, when `maximize` is given)
+/// buttons right after the last pill. Pills are natural-width up to a maximum
 /// and shrink equally when space runs out; once they reach their minimum width they scroll and the buttons are pinned
 /// at the header's trailing edge (`TerminalTabStripLayout`). The selected pill's raised plate moves to the new pill
 /// over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. The branch is not here: it is in the
@@ -11,6 +12,11 @@ struct TerminalTabBarView: View {
     let viewModel: TerminalTabsViewModel
     /// Snapshots only: draws a bell flash at its peak (a render cannot show the motion).
     var freezesBellFlash = false
+    /// The Maximize Terminal button's state and action; `nil`: no button (a strip shown on its own).
+    var maximize: TerminalMaximizeControl?
+    /// Extra room before the first pill: the traffic lights' width while the terminal is maximized (the header is
+    /// then the window's top row).
+    var leadingInset: CGFloat = 0
 
     @Namespace private var chipNamespace
     @Environment(\.uiScale) private var scale
@@ -20,7 +26,7 @@ struct TerminalTabBarView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let available = proxy.size.width - 2 * scale.length(Layout.terminalHeaderLeadingInset)
+            let available = proxy.size.width - 2 * scale.length(Layout.terminalHeaderLeadingInset) - leadingInset
             tabArea(TerminalTabStripLayout(
                 available: available,
                 count: viewModel.tabs.count,
@@ -30,6 +36,7 @@ struct TerminalTabBarView: View {
                 spacing: scale.length(Layout.terminalPillSpacing)
             ))
             .padding(.horizontal, scale.length(Layout.terminalHeaderLeadingInset))
+            .padding(.leading, leadingInset)
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
         }
         .frame(height: scale.length(Layout.terminalHeaderHeight))
@@ -43,12 +50,10 @@ struct TerminalTabBarView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     tabRow(maxWidth: layout.tabMaximumWidth)
                 }
-                newTabButton
-                newAISessionButton
+                headerButtons
             } else {
                 tabRow(maxWidth: layout.tabMaximumWidth)
-                newTabButton
-                newAISessionButton
+                headerButtons
                 Spacer(minLength: 0)
             }
         }
@@ -73,6 +78,14 @@ struct TerminalTabBarView: View {
         }
         .frame(height: scale.length(Layout.terminalHeaderHeight))
         .animation(Motion.chipMove(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
+    }
+
+    @ViewBuilder private var headerButtons: some View {
+        newTabButton
+        newAISessionButton
+        if let maximize {
+            TerminalMaximizeButton(control: maximize)
+        }
     }
 
     /// The New Tab button (a 24 × 24 icon button with a 14 pt glyph, no separator).

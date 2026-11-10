@@ -30,6 +30,11 @@ extension Layout {
         shellPanelInsets(top: panelGutter / 2, bottom: panelGutter)
     }
 
+    /// Where the terminal (bottom) panel sits while it is maximized (the main panel hidden): a full gutter at the top.
+    static var shellBottomPanelAloneInsets: NSEdgeInsets {
+        shellPanelInsets(top: panelGutter, bottom: panelGutter)
+    }
+
     private static func shellPanelInsets(top: CGFloat, bottom: CGFloat) -> NSEdgeInsets {
         NSEdgeInsets(top: top, left: panelGutter, bottom: bottom, right: panelGutter)
     }
