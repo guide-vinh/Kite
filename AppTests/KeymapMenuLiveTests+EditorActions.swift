@@ -17,6 +17,7 @@ extension KeymapMenuLiveTests {
         case .duplicateLine: String(localized: "editor.menu.duplicateLine", table: "Editor")
         case .moveLineUp: String(localized: "editor.menu.moveLineUp", table: "Editor")
         case .moveLineDown: String(localized: "editor.menu.moveLineDown", table: "Editor")
+        case .selectNextOccurrence: String(localized: "editor.menu.selectNextOccurrence", table: "Editor")
         default: "\(action)"
         }
     }
@@ -53,7 +54,8 @@ extension KeymapMenuLiveTests {
     }
 
     /// Each new Edit menu item has its preset's key on the real `NSMenuItem`, and a real key event of that key (⌥⇧↑ /
-    /// ⌥⇧↓ in JetBrains, ⌥⌘[ / ⌥⌘] in Kite classic, ⌘R / ⌥⌘F, ⌘L, ⌘/, ⌘D) runs that exact item through the main menu.
+    /// ⌥⇧↓ in JetBrains, ⌥⌘[ / ⌥⌘] in Kite classic, ⌘R / ⌥⌘F, ⌘L, ⌘/, ⌘D, ⌃G / ⌥⌘E) runs that exact item through the
+    /// main menu.
     @Test(arguments: KeymapPreset.allCases)
     func newEditItemsMatchTheirRealKeyEvents(preset: KeymapPreset) async throws {
         let original = try await MainMenuProbe.appKeymapSettings().preset
@@ -67,6 +69,7 @@ extension KeymapMenuLiveTests {
             .goToLine,
             .toggleLineComment,
             .duplicateLine,
+            .selectNextOccurrence,
         ]
         for action in actions {
             let shortcut = try #require(keymap.shortcut(for: action), "\(preset) \(action)")

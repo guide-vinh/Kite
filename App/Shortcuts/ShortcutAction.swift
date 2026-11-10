@@ -89,6 +89,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     case moveLineUp
     /// Edit > Move Line Down (`EditorLineCommands`).
     case moveLineDown
+    /// Edit > Select Next Occurrence (`EditorLineCommands`): the word at the caret, then each next occurrence of the
+    /// selection as another caret (multiple carets, step 44 item 4).
+    case selectNextOccurrence
     /// Git > Branches… (`GitCommands`): toggles the branch popup of the key project window.
     case branches
     /// Git > Stage All (`GitCommands`): enabled only while the Changes list has focus.

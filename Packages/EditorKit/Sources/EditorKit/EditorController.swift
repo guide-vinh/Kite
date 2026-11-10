@@ -86,10 +86,10 @@ public final class EditorController: NSObject {
         buffer.storage.removeLayoutManager(layoutManager)
     }
 
-    /// The selection and scroll origin this editor shows now.
+    /// The selection (every caret's) and scroll origin this editor shows now.
     var currentViewState: EditorViewState {
         EditorViewState(
-            selectedRanges: textView.selectedRanges.map(\.rangeValue),
+            selectedRanges: textView.caretSet.ranges,
             scrollOrigin: pendingScrollOrigin ?? scrollView.contentView.leadingOrigin
         )
     }
@@ -140,7 +140,12 @@ public final class EditorController: NSObject {
             scrollView.contentView.scroll(toLeadingOrigin: .zero)
             return
         }
-        textView.selectedRanges = state.clampedRanges(toLength: buffer.storage.length).map { NSValue(range: $0) }
+        let ranges = state.clampedRanges(toLength: buffer.storage.length)
+        if ranges.count > 1 {
+            textView.setCarets(CaretSet(ranges: ranges), scrolls: false) // AppKit would drop the empty carets.
+        } else {
+            textView.selectedRanges = ranges.map { NSValue(range: $0) }
+        }
         pendingScrollOrigin = state.scrollOrigin
         applyPendingScroll()
     }
@@ -268,5 +273,9 @@ extension EditorController: EditorBufferObserver {
 
     func buffer(_: EditorBuffer, perform action: EditorLineAction) -> Bool {
         perform(action)
+    }
+
+    func bufferDidRequestNextOccurrence(_: EditorBuffer) -> Bool {
+        selectNextOccurrence()
     }
 }

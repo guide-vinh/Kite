@@ -11,6 +11,7 @@ struct EditorLineMenuTests {
     private static let editTitles = [
         "editor.menu.replace", "editor.menu.goToLine", "editor.menu.toggleLineComment", "editor.menu.duplicateLine",
         "editor.menu.deleteLine", "editor.menu.moveLineUp", "editor.menu.moveLineDown",
+        "editor.menu.selectNextOccurrence",
     ].map { String(localized: String.LocalizationValue($0), table: "Editor") }
 
     private func item(titled title: String) async throws -> NSMenuItem {

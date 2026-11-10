@@ -56,6 +56,7 @@ extension ShortcutRegistry {
         // ⌥⌘[ / ⌥⌘], Xcode's Move Line Up / Down [design choice].
         case .moveLineUp: Shortcut(key: "[", modifiers: [.option, .command])
         case .moveLineDown: Shortcut(key: "]", modifiers: [.option, .command])
+        case .selectNextOccurrence: selectNextOccurrenceKiteClassic
         case .branches: branches
         case .stageAll: stageAll
         case .unstageAll: unstageAll

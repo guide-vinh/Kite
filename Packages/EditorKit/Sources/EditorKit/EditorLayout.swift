@@ -24,4 +24,10 @@ enum EditorLayout {
     static let bracketBoxLineWidth: CGFloat = 1
     /// Opacity of the Show Whitespace marks, applied to the palette's line-number color so they stay faint.
     static let whitespaceMarkOpacity: CGFloat = 0.55
+    /// Width of an extra caret's bar with several carets (points), as wide as AppKit's own insertion indicator (whose
+    /// ends are rounded the same way).
+    static let extraCaretWidth: CGFloat = 2
+    /// What an extra caret's bar leaves free at the top and bottom of its line, so carets on adjacent lines do not
+    /// join into one line, as AppKit's own indicator (points).
+    static let extraCaretVerticalInset: CGFloat = 1
 }

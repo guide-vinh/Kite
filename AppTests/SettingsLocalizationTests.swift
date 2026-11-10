@@ -48,6 +48,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.goToProject7", "settings.keymap.action.goToProject8",
         "settings.keymap.action.goToProject9",
         "settings.keymap.action.markdownPreview",
+        "settings.keymap.action.selectNextOccurrence",
         "settings.keymap.action.moveLineDown", "settings.keymap.action.moveLineUp",
         "settings.keymap.action.moveToTrash", "settings.keymap.action.moveToTrashAlternate",
         "settings.keymap.action.newTerminalTab", "settings.keymap.action.newAISession",

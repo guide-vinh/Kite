@@ -631,6 +631,24 @@
         }
       }
     },
+    "editor.menu.selectNextOccurrence" : {
+      "comment" : "Edit menu: selects the word at the caret, then adds the next occurrence of the selection as another caret.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Next Occurrence"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn lần xuất hiện tiếp theo"
+          }
+        }
+      }
+    },
     "editor.menu.showWhitespace" : {
       "comment" : "View menu checkmark item: the editor shows spaces and tabs as faint marks.",
       "localizations" : {

@@ -56,6 +56,7 @@ extension ShortcutRegistry {
         // ⌥⇧↑ / ⌥⇧↓, IntelliJ's Move Line Up / Down.
         case .moveLineUp: Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .shift])
         case .moveLineDown: Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .shift])
+        case .selectNextOccurrence: selectNextOccurrenceJetBrains
         case .branches: branches
         case .stageAll: stageAll
         case .unstageAll: unstageAll

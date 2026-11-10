@@ -46,6 +46,7 @@ extension ShortcutAction {
         case .duplicateLine: "settings.keymap.action.duplicateLine"
         case .moveLineUp: "settings.keymap.action.moveLineUp"
         case .moveLineDown: "settings.keymap.action.moveLineDown"
+        case .selectNextOccurrence: "settings.keymap.action.selectNextOccurrence"
         case .branches: "settings.keymap.action.branches"
         case .stageAll: "settings.keymap.action.stageAll"
         case .unstageAll: "settings.keymap.action.unstageAll"

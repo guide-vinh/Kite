@@ -1161,6 +1161,55 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `ImagePreviewFormatTests.swift`; `PreviewLocalizationTests.swift::imageSizeInfoInBothLanguages`;
   `ImageIOImageFileLoaderTests.swift` (all); renders `e44b-image-fit-*`, `e44b-image-zoom-*`.
 
+### FR-EDIT-39 · Multiple carets
+- **Statement:** The editor shall hold several carets and selections (`CaretSet`, EditorKit: sorted, never
+  overlapping; carets that meet merge, two selections that only touch stay apart; the caret added last is the
+  primary). A single click with ⌥ alone adds a caret, or removes the extra caret under it (the only caret is never
+  removed); AppKit's ⌥-drag rectangular selection, and any other selection of several ranges (the find bar's Select
+  All), becomes the carets once the mouse is up. A click without ⌥, Go to Line or the find bar returns to one
+  caret; Escape returns to the primary one (with one caret Escape does what it did before). With several carets:
+  typing, Return (keeping each line's indentation), Tab (each caret's next tab stop), ⇧Tab (each touched line
+  outdented once), Delete and Forward Delete act at every caret as ONE undo step, later carets moved by the earlier
+  edits; Paste gives each caret one line when the clipboard has as many lines as there are carets (one final line
+  break ignored), otherwise the whole text at each; Copy joins the selections with line breaks, Cut also deletes them
+  (one undo step). ← → ↑ ↓, ⌥← ⌥→ and ⌘← ⌘→ (and ⌃A ⌃E), with or without ⇧, move every caret, merging the ones that
+  meet; ↑ ↓ go by visual line. Home and End keep scrolling the document (macOS) and keep the carets. Any other command
+  (e.g. ⌥⌫, Select All, input-method composition) first returns to the primary caret and acts on it alone.
+  [design choices, step 44 Peer 3] Auto-close and type-over (FR-EDIT-30) are skipped with several carets (a bracket is
+  typed as it is). The line actions (FR-EDIT-24..27) return to the primary caret and act on its lines only. The
+  bracket highlight (FR-EDIT-29), the current-line band and the gutter's current number follow the primary caret.
+  Extra carets are drawn as bars in the palette's insertion point color (no blink), extra selections in its selection
+  color, in light and dark themes. A read-only editor accepts and moves carets but refuses every edit. The carets are
+  kept when the tab is switched (the buffer's view state; the last one in the text is primary afterwards). One caret is AppKit's own
+  selection, so single-caret typing runs exactly as before.
+- **Rationale:** Step 44 item 4.
+- **Acceptance:** As stated; 50 carets in a 10k-line file type within `MultiCaretPerformanceTests`' budget (median <
+  60 ms, max < 120 ms per keystroke, Debug, opt-in `KITE_PERF_TESTS=1`).
+- **Source:** `Packages/EditorKit/Sources/EditorKit/Caret.swift`, `CaretSet.swift`, `CaretEditing.swift`,
+  `CaretEdit.swift`, `TextReplacement.swift`, `CaretMotion.swift`, `CaretClipboard.swift`,
+  `EditorTextView+Carets.swift`, `EditorTextView+CaretCommands.swift`.
+- **Verification hint:** `CaretSetTests.swift`, `CaretEditingTests.swift`, `MultiCaretSelectionViewTests.swift`,
+  `MultiCaretEditingViewTests.swift` (all); `MultiCaretPerformanceTests.swift`; renders `e44c-carets-*`.
+
+### FR-EDIT-40 · Select Next Occurrence
+- **Statement:** Edit > Select Next Occurrence (JetBrains ⌃G, Kite classic ⌥⌘E, `ShortcutAction.selectNextOccurrence`;
+  enabled while an editor with a document has keyboard focus, read-only files included) shall, when the primary caret
+  has no selection, select the word each empty caret is in or next to (letters, digits, `_`, non-ASCII); with a
+  selection, add the next occurrence of the primary selection's text (case-sensitive, literal, searching after it and
+  wrapping around to the start, skipping text a caret already holds) as a new selection that becomes primary, and
+  scroll it into view. Nothing changes when there is no word at the caret or no occurrence left.
+- **Rationale:** Step 44 item 4. ⌘D (VS Code's key) is Duplicate Line in both presets, so each preset uses its IDE's
+  key (IntelliJ's Add Selection for Next Occurrence ⌃G, Xcode's ⌥⌘E) [design choice].
+- **Acceptance:** As stated; both keys free in their presets (`Keymap.conflicts()`); the item is in the Edit menu
+  after Move Line Down; EN "Select Next Occurrence", VI "Chọn lần xuất hiện tiếp theo".
+- **Source:** `Packages/EditorKit/Sources/EditorKit/OccurrenceSelector.swift`, `EditorController+Carets.swift`,
+  `EditorBuffer+Requests.swift` (`selectNextOccurrence()`); `App/Commands/EditorLineCommands.swift`;
+  `App/Shortcuts/ShortcutRegistry+Carets.swift`.
+- **Verification hint:** `OccurrenceSelectorTests.swift` (all);
+  `MultiCaretSelectionViewTests.swift::selectNextOccurrenceSelectsTheWordThenAddsTheNextAndScrollsToIt`;
+  `EditorLineMenuTests.swift`; `KeymapMenuLiveTests+EditorActions.swift::newEditItemsMatchTheirRealKeyEvents`;
+  `KeymapPresetTableTests.swift`; renders `e44c-occurrences-*`.
+
 ---
 
 ## GIT — Git panel (read-only)
@@ -2138,6 +2187,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Toggle Line Comment (`toggleLineComment`) | ⌘/ | ⌘/ | G | FR-EDIT-24 |
 | Duplicate Line or Selection (`duplicateLine`) | ⌘D | ⌘D | G | FR-EDIT-25 |
 | Move Line Up / Down (`moveLineUp`, `moveLineDown`) | ⌥⇧↑ / ⌥⇧↓ | ⌥⌘[ / ⌥⌘] | G | C: Xcode [design choice]. FR-EDIT-27 |
+| Select Next Occurrence (`selectNextOccurrence`) | ⌃G | ⌥⌘E | G | J: IntelliJ's Add Selection for Next Occurrence; C: Xcode's; ⌘D is Duplicate Line in both [design choice, step 44 Peer 3]. FR-EDIT-40 |
 | Switch Project… (Window menu, `switchProject`) | ⌃⌘P | ⌃⌘P | G | Project quick switcher (`docs/design/project-switcher/spec.md`): free in both presets and in WebStorm's keymaps (brief 31); again closes the card |
 | Go to Project 1…9 (Window menu, `goToProject1` … `goToProject9`) | ⌥⌘1 … ⌥⌘9 | ⌥⌘1 … ⌥⌘9 | G | Project rail (`docs/design/project-rail/spec.md` §4): the rail position, ⌥⌘9 the last project; added to both presets when main was merged into step 25 |
 | Branches… (Git menu, `branches`) | ⌃⇧` | ⌃⇧` | G | IntelliJ's Branches…; toggles the branch popup (`docs/design/git/spec.md` §1) |

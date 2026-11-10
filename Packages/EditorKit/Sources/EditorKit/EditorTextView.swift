@@ -39,6 +39,15 @@ final class EditorTextView: NSTextView {
     /// Offsets of closers auto-close inserted that typing the same closer types over, and Backspace deletes with
     /// their opener; kept in step with edits, dropped once the caret leaves them.
     var autoClosedOffsets: [Int] = []
+    /// Two or more carets (`EditorTextView+Carets`); `nil` with one, which is AppKit's selection alone.
+    var multiCarets: CaretSet? {
+        didSet { needsDisplay = true }
+    }
+
+    /// Set while the view itself changes the selection for its carets, so the change does not end multi-caret mode.
+    var isApplyingCarets = false
+    /// The pasteboard Copy, Cut and Paste use with several carets (a private one under test).
+    var caretPasteboard = NSPasteboard.general
     private var firstResponderObservation: NSKeyValueObservation?
 
     override init(frame frameRect: NSRect, textContainer container: NSTextContainer?) {
@@ -92,11 +101,69 @@ final class EditorTextView: NSTextView {
         super.drawBackground(in: rect)
         drawCurrentLine(in: rect)
         drawBracketBoxes(in: rect)
+        drawExtraSelections(in: rect)
     }
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         drawWhitespaceMarks(in: dirtyRect)
+        drawExtraCarets(in: dirtyRect)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard Self.addsCaret(event) else {
+            super.mouseDown(with: event)
+            return
+        }
+        let previous = caretSet
+        let offset = characterIndexForInsertion(at: convert(event.locationInWindow, from: nil))
+        super.mouseDown(with: event) // Tracks the mouse: a ⌥-drag makes AppKit's rectangular selection.
+        finishOptionClick(at: offset, previous: previous)
+    }
+
+    override func doCommand(by selector: Selector) {
+        if let carets = multiCarets {
+            if performCaretCommand(selector, on: carets) {
+                return
+            }
+            if !Self.keepsCarets(selector) {
+                collapseCarets()
+            }
+        }
+        super.doCommand(by: selector)
+    }
+
+    override func copy(_ sender: Any?) {
+        guard let carets = multiCarets else {
+            return super.copy(sender)
+        }
+        copyCarets(carets)
+    }
+
+    override func cut(_ sender: Any?) {
+        guard let carets = multiCarets else {
+            return super.cut(sender)
+        }
+        cutCarets(carets)
+    }
+
+    override func paste(_ sender: Any?) {
+        guard let carets = multiCarets else {
+            return super.paste(sender)
+        }
+        pasteAtCarets(carets)
+    }
+
+    override func pasteAsPlainText(_ sender: Any?) {
+        guard let carets = multiCarets else {
+            return super.pasteAsPlainText(sender)
+        }
+        pasteAtCarets(carets)
+    }
+
+    override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        collapseCarets() // The input method composes at the primary caret only.
+        super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
     }
 
     override func setSelectedRanges(
@@ -105,6 +172,7 @@ final class EditorTextView: NSTextView {
         stillSelecting stillSelectingFlag: Bool
     ) {
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
+        adoptSelectionChange(stillSelecting: stillSelectingFlag)
         invalidateCurrentLine()
         pruneAutoClosedOffsets()
         contentsOrSelectionChanged?()
@@ -121,6 +189,10 @@ final class EditorTextView: NSTextView {
     override func insertText(_ string: Any, replacementRange: NSRange) {
         let replacesSelection = replacementRange.location == NSNotFound || replacementRange == selectedRange()
         let typed = (string as? String) ?? (string as? NSAttributedString)?.string
+        if let carets = multiCarets, replacesSelection, !hasMarkedText(), let typed {
+            insertAtCarets(typed, carets: carets) // Refused (nothing typed) when read-only.
+            return
+        }
         if isEditable, replacesSelection, !hasMarkedText(), let typed, insertAutoClosing(typed) {
             return
         }
