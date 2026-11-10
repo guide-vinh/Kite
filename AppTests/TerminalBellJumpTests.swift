@@ -145,6 +145,6 @@ struct TerminalBellJumpTests {
         let vietnamese = try LocalizationBundle.bundle(for: "vi")
         #expect(jump.label(bundle: english, locale: Locale(identifier: "en")) == "Terminal bell in harbor")
         #expect(jump
-            .label(bundle: vietnamese, locale: Locale(identifier: "vi")) == "Chuông Terminal đã reo trong harbor")
+            .label(bundle: vietnamese, locale: Locale(identifier: "vi")) == "Chuông terminal đã reo trong harbor")
     }
 }

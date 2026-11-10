@@ -254,7 +254,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chuông Terminal đã reo trong %@"
+            "value" : "Chuông terminal đã reo trong %@"
           }
         }
       }
@@ -425,6 +425,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tab mới (%@)"
+          }
+        }
+      }
+    },
+    "terminal.overflow.label" : {
+      "comment" : "Tooltip and VoiceOver label of the overflow button in the terminal header (shown when tabs are hidden past the strip's edges; its menu lists them). %lld: the number of hidden tabs.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tab"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tabs"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tab khác"
+                }
+              }
+            }
           }
         }
       }

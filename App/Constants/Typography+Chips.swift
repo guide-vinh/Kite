@@ -42,6 +42,10 @@ extension Typography {
     static let editorTabClose = FontToken.glyph(Layout.editorTabCloseGlyphSize, weight: .semibold)
     /// The terminal header's New Tab glyph.
     static let terminalNewTab = FontToken.glyph(Layout.terminalNewTabGlyphSize)
+    /// The terminal strip's overflow button chevron (semibold).
+    static let terminalOverflowChevron = FontToken.glyph(Layout.terminalOverflowChevronSize, weight: .semibold)
+    /// The terminal strip's overflow button count (10.5 semibold).
+    static let terminalOverflowCount = FontToken(size: TypeRamp.caption, weight: .semibold)
     /// A terminal pill's Claude sparkle (11 pt).
     static let terminalPillClaude = FontToken.glyph(Layout.terminalPillClaudeGlyphSize)
 }
