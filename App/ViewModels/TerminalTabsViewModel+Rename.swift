@@ -1,0 +1,44 @@
+import Foundation
+
+/// Rename Tab (FR-TERM-17): a double-click on a pill, its context menu's "Rename Tab…" or File → "Rename Terminal
+/// Tab…" shows an inline field in the pill (`renamingTabID`). Return or a click elsewhere commits, Escape cancels; an
+/// empty name clears the custom name. The name lives on `TerminalTab.customName`.
+extension TerminalTabsViewModel {
+    /// File → Rename Terminal Tab… is enabled while a tab is selected, its pill is on screen (the Terminal tool window
+    /// is shown) and no field is open.
+    var canRenameSelectedTab: Bool {
+        selectedTab != nil && isPanelShown && renamingTabID == nil
+    }
+
+    /// Selects the tab and shows its rename field (another open field is dropped without committing).
+    func beginRename(id: UUID) {
+        guard tabs.contains(where: { $0.id == id }) else {
+            return
+        }
+        select(id: id)
+        renamingTabID = id
+    }
+
+    func beginRenameSelectedTab() {
+        if canRenameSelectedTab, let selectedTabID {
+            beginRename(id: selectedTabID)
+        }
+    }
+
+    /// Return, or a click elsewhere: gives the tab `name` (empty or blank: back to the automatic title) and closes
+    /// the field. Ignored unless `id`'s field is the open one, so a late focus loss after Escape changes nothing.
+    func commitRename(id: UUID, name: String) {
+        guard renamingTabID == id else {
+            return
+        }
+        renamingTabID = nil
+        tabs.first { $0.id == id }?.rename(to: name)
+    }
+
+    /// Escape: closes the field and keeps the name the tab had.
+    func cancelRename(id: UUID) {
+        if renamingTabID == id {
+            renamingTabID = nil
+        }
+    }
+}

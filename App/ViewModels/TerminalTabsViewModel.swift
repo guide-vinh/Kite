@@ -20,6 +20,8 @@ final class TerminalTabsViewModel {
     private(set) var selectedTabID: UUID?
     /// The tab whose terminal view (or a descendant) is the window's first responder.
     private(set) var focusedTabID: UUID?
+    /// The tab whose pill shows the rename field (`+Rename`); `nil` when none.
+    var renamingTabID: UUID?
     private(set) var isFallbackNoticeDismissed = false
     /// The tabs whose foreground job is Claude Code as of the project rail's last probe round (`+Claude`).
     var claudeTabIDs: Set<UUID> = []
@@ -268,7 +270,7 @@ final class TerminalTabsViewModel {
             tab?.sessionDidExit(sessionID: sessionID, status: status)
         }
         wireBell(of: session, in: tab)
-        tab.attach(session: session, view: view)
+        tab.attach(session: session, view: view, shellName: environment.shell?.lastPathComponent)
         do {
             try session.start()
         } catch {

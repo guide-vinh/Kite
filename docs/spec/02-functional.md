@@ -17,7 +17,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | File tree | `TREE` | 23 |
 | Editor | `EDIT` | 12 |
 | Git panel | `GIT` | 15 |
-| Terminal | `TERM` | 16 |
+| Terminal | `TERM` | 17 |
 | Shell environment | `ENV` | 6 |
 | Settings | `SET` | 18 |
 | Themes and appearance | `THEME` | 5 |
@@ -25,7 +25,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Keyboard shortcuts | `KEY` | 7 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **140** |
+| **Total** | | **141** |
 
 ---
 
@@ -1389,13 +1389,27 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-TERM-08 · Tab title
 - **Statement:** Kite shall title each tab with the session title. It starts as the shell's name and follows
-  OSC 0/2 title changes. A tab without a session shows a default title.
-- **Rationale:** Tabs need to be told apart.
+  OSC 0/2 title changes. A tab without a session shows a default title. The pill (and the overflow menu) shows a
+  *display title*: the tab's custom name (FR-TERM-17) if it has one, else the session title with a leading
+  "<shell> — " removed when <shell> is the tab's own shell name ("zsh — Packages" shows "Packages"; "claude — Kite"
+  stays whole); nothing left shows the shell's name. A long display title is truncated at its tail. The full session
+  title is the pill's tooltip and part of its VoiceOver label (after the custom name, if any). The title text keeps
+  the theme's text contrast in a window that is not key: only the pill's marks and close button dim there, and the
+  selected title steps down from `Label` to `SecondaryLabel`.
+- **Rationale:** Tabs need to be told apart; a repeated shell prefix and pale titles made them hard to tell apart
+  (step 43 A2, A3).
 - **Acceptance:** (1) The initial title is the shell name. (2) An OSC 2 sequence changes it, sanitized and capped
-  (NFR-SEC-11). (3) The tab title follows the session.
-- **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`).
+  (NFR-SEC-11). (3) The tab title follows the session. (4) The display title drops only the tab's own shell prefix
+  (names or paths, unicode) and never shows an empty title. (5) The tooltip shows the full session title. (6) The
+  title reaches 4.5:1 (High Contrast 7:1) on the panel, the hover plate and the selected chip in every theme, light
+  and dark, key and not key.
+- **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`,
+  `App/Models/TerminalTabDisplayTitle.swift`, `App/Models/TerminalPillTitleLook.swift`);
+  `docs/slp/briefs/43-peer-1.md`.
 - **Verification hint:** `SwiftTermSessionViewTests.swift::titleStartsAsShellNameAndFollowsOSCTwo`;
-  `TerminalTitleSequenceTests.swift` (all); `TerminalTabsViewModelTests.swift::titleFollowsSessionTitle`.
+  `TerminalTitleSequenceTests.swift` (all); `TerminalTabsViewModelTests.swift::titleFollowsSessionTitle`;
+  `TerminalTabDisplayTitleTests.swift` (all); `TerminalTabRenameTests.swift::displayTitleDropsTheTabsOwnShellPrefix`;
+  `TerminalPillTitleContrastTests.swift` (all); renders `p-tabs-rename-*`, `p-tabs-*`, `ai-strip-*`.
 
 ### FR-TERM-09 · Exit status and Restart
 - **Statement:** When a tab's shell ends, Kite shall keep the tab and show how it ended: "Process exited with code
@@ -1498,6 +1512,24 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `TerminalCellFittedFallbackTests.swift::cornersReachTheTopOfTheCellInsideItsWidth`;
   `SwiftTermTechnicalSymbolPixelTests.swift::cornerCoversTheBoxCornerRowsWithANamedFont`;
   `AppearanceSettingsViewModelTests.swift::fontSizeIsClampedWhenSetAndWhenRead`.
+
+### FR-TERM-17 · Rename a terminal tab
+- **Statement:** The user shall be able to give a terminal tab a name: a double-click on its pill, the pill's context
+  menu item "Rename Tab…" / "Đổi tên tab…", or File → "Rename Terminal Tab…" / "Đổi tên tab terminal…" (selected
+  tab; no shortcut) shows an inline field in the pill, prefilled with the pill's current name and selected. Return
+  commits, Escape cancels, and a click elsewhere (the field losing the keyboard) commits. An empty or blank name
+  clears the custom name (back to the automatic title, FR-TERM-08). A custom name wins over the shell's title changes
+  until cleared and survives a restart of the shell in that tab. It is a plain value on `TerminalTab.customName`.
+- **Rationale:** Several shells in one project are told apart by purpose ("server", "logs"), not by folder (step 43
+  B2).
+- **Acceptance:** (1) A double-click on a pill shows the field with the whole name selected; it neither closes the
+  tab nor starts a drag. (2) Return commits; Escape keeps the previous name; a focus loss commits. (3) An empty name
+  clears the custom name. (4) OSC title changes do not change a custom name; the tooltip and VoiceOver still follow
+  the session title. (5) The name survives Restart. (6) The termination prompt names the tab by its custom name.
+- **Source:** `docs/slp/briefs/43-peer-1.md` (B2); `App/ViewModels/TerminalTabsViewModel+Rename.swift`,
+  `App/Views/TerminalTabRenameField.swift`.
+- **Verification hint:** `TerminalTabRenameTests.swift` (all); `TerminalTabRenameClickTests.swift` (real double-click
+  through `NSWindow.sendEvent`, Return, Escape, focus loss); render `p-tabs-rename-<size>-<en|vi>-<light|dark>.png`.
 
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see

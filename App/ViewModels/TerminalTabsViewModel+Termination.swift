@@ -24,7 +24,7 @@ extension TerminalTabsViewModel {
                 continue
             }
             let entry = TerminalBusyTab(
-                tabID: tab.id, title: tab.title, processNames: names, includesClaude: includesClaude
+                tabID: tab.id, title: tab.nameForPrompts, processNames: names, includesClaude: includesClaude
             )
             busy.append(entry)
         }

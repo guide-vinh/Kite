@@ -131,11 +131,18 @@ struct TerminalTabBarView: View {
                     isSelected: tab.id == viewModel.selectedTabID,
                     isClaude: viewModel.isClaudeTab(tab.id),
                     freezesBellFlash: freezesBellFlash,
+                    isRenaming: viewModel.renamingTabID == tab.id,
                     chipNamespace: chipNamespace
                 ) {
                     viewModel.select(id: tab.id)
                 } onClose: {
                     viewModel.requestCloseTab(id: tab.id)
+                } onBeginRename: {
+                    viewModel.beginRename(id: tab.id)
+                } onCommitRename: { name in
+                    viewModel.commitRename(id: tab.id, name: name)
+                } onCancelRename: {
+                    viewModel.cancelRename(id: tab.id)
                 }
                 .chipWidth(minimum: scale.length(Layout.terminalTabMinWidth), maximum: maxWidth)
                 .id(tab.id)

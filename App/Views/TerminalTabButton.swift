@@ -2,11 +2,13 @@ import SwiftUI
 
 /// One terminal tab as a Floating Glass pill (spec §9, handoff 5), 24 pt high on the terminal panel's header: its mark
 /// (`TerminalPillMark`: a 7 pt `RunningIndicator` dot while the shell runs, the 11 pt `ClaudeBadge` sparkle while
-/// Claude Code runs, a `stop.circle` once the shell ended), the title (follows the shell's title), the bell mark
-/// (`bell.fill` in `AccentText`, after the title so the state mark keeps its place, Q10), then the close button (shown
-/// on hover and on the selected pill). The bell also flashes the pill (`TerminalBellFlashOverlay`, nothing with
-/// Reduce Motion). Selected = the raised chip with `Label` text at medium weight; hover = `TabStripBackground` (one
-/// step down on the panel); pressed = sunk (`ChipState`).
+/// Claude Code runs, a `stop.circle` once the shell ended), the title (`TerminalTab.displayTitle`: the custom name, or
+/// the shell's title without its "<shell> — " prefix; tooltip: the full session title), the bell mark (`bell.fill` in
+/// `AccentText`, after the title so the state mark keeps its place, Q10), then the close button (shown on hover and on
+/// the selected pill). The bell also flashes the pill (`TerminalBellFlashOverlay`, nothing with Reduce Motion).
+/// Selected = the raised chip with `Label` text at medium weight; hover = `TabStripBackground` (one step down on the
+/// panel); pressed = sunk (`ChipState`). A double-click (or the context menu's Rename Tab…) shows the rename field in
+/// place of the title (`TerminalTabRenameField`, FR-TERM-17).
 struct TerminalTabButton: View {
     let tab: TerminalTab
     let isSelected: Bool
@@ -14,16 +16,24 @@ struct TerminalTabButton: View {
     var isClaude = false
     /// Snapshots only: holds a flash that happened at its peak, because a render cannot show the motion.
     var freezesBellFlash = false
+    /// The pill shows the rename field (FR-TERM-17).
+    var isRenaming = false
     /// Shared by the header's pills so the raised plate moves from pill to pill.
     let chipNamespace: Namespace.ID
     let onSelect: () -> Void
     let onClose: () -> Void
+    /// Double-click and the context menu's Rename Tab… (`onBeginRename`); Return or a click elsewhere
+    /// (`onCommitRename`) and Escape (`onCancelRename`) in the field.
+    var onBeginRename: () -> Void = {}
+    var onCommitRename: (String) -> Void = { _ in }
+    var onCancelRename: () -> Void = {}
 
     @State private var isHovered = false
     @State private var isPressed = false
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
+    @Environment(\.controlActiveState) private var controlActiveState
 
     /// What the pill's plate shows.
     var chipState: ChipState {
@@ -38,7 +48,6 @@ struct TerminalTabButton: View {
         }
         .padding(.horizontal, scale.length(Layout.terminalPillHorizontalPadding))
         .frame(height: scale.length(Layout.terminalPillHeight))
-        .dimmedWhenInactive(.tab(isSelected: isSelected))
         .background {
             ZStack {
                 ChipPlate(state: chipState, isSelected: isSelected, namespace: chipNamespace, surface: .terminalPanel)
@@ -47,6 +56,8 @@ struct TerminalTabButton: View {
         }
         .contentShape(RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous))
         .onTapGesture(perform: onSelect)
+        // Alongside the single tap, so a single click still selects at once (an exclusive double tap would wait).
+        .simultaneousGesture(TapGesture(count: 2).onEnded(onBeginRename), including: isRenaming ? .subviews : .all)
         .chipPressTracking($isPressed)
         .onHover { hovering in
             withAnimation(Motion.hover(isHovering: hovering)) {
@@ -56,19 +67,47 @@ struct TerminalTabButton: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, onSelect)
+        .accessibilityAction(named: Text("terminal.tab.rename", tableName: "Terminal"), onBeginRename)
         .accessibilityAction(named: Text("terminal.menu.closeTab", tableName: "Terminal"), onClose)
+        .contextMenu { contextMenu }
     }
 
+    @ViewBuilder private var contextMenu: some View {
+        Button(action: onBeginRename) {
+            Text("terminal.tab.rename", tableName: "Terminal")
+        }
+        Button(action: onClose) {
+            Text("terminal.menu.closeTab", tableName: "Terminal")
+        }
+    }
+
+    /// The marks dim with the window (`InactiveWindowDimming.tab`); the title text keeps its colour role at full
+    /// contrast (`TerminalPillTitleLook`, brief 43 A2). The tail is truncated: once the shell's prefix is gone, the
+    /// start of the display title is what tells tabs apart. The tooltip keeps the full session title.
     private var title: some View {
-        HStack(spacing: scale.length(Layout.terminalPillInnerGap)) {
+        let look = TerminalPillTitleLook.resolve(isSelected: isSelected, controlActiveState: controlActiveState)
+        return HStack(spacing: scale.length(Layout.terminalPillInnerGap)) {
             mark
-            Text(verbatim: tab.title)
-                .lineLimit(1)
-                .truncationMode(.middle)
+                .dimmedWhenInactive(.tab(isSelected: isSelected))
+            if isRenaming {
+                TerminalTabRenameField(
+                    initialName: tab.displayTitle,
+                    onCommit: onCommitRename,
+                    onCancel: onCancelRename
+                )
+            } else {
+                Text(verbatim: tab.displayTitle)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .accessibilityLabel(Text(verbatim: TerminalTabAccessibilityTitle.text(for: tab)))
+            }
             bellMark
+                .dimmedWhenInactive(.tab(isSelected: isSelected))
         }
         .font(typography.pillTitle(selected: isSelected))
-        .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
+        .foregroundStyle(look.color(in: palette))
+        .opacity(look.opacity)
+        .help(Text(verbatim: tab.title))
     }
 
     @ViewBuilder private var mark: some View {
@@ -112,6 +151,7 @@ struct TerminalTabButton: View {
                 .foregroundStyle(palette.secondaryLabel)
         }
         .buttonStyle(.borderless)
+        .dimmedWhenInactive(.tab(isSelected: isSelected))
         .opacity(showsCloseButton ? Layout.fullOpacity : Layout.hiddenOpacity)
         .allowsHitTesting(showsCloseButton)
         .accessibilityLabel(Text("terminal.menu.closeTab", tableName: "Terminal"))
