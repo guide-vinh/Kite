@@ -225,6 +225,57 @@
         }
       }
     },
+    "terminal.maximize" : {
+      "comment" : "Accessibility label of the terminal header's maximize button (selected while maximized).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximize Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phóng to Terminal"
+          }
+        }
+      }
+    },
+    "terminal.bellJump.help" : {
+      "comment" : "Tooltip and VoiceOver label of the bell button in the maximized terminal's header: another project of the window rang its terminal bell; clicking shows that project. %@ is the project's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal bell in %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuông terminal đã reo trong %@"
+          }
+        }
+      }
+    },
+    "terminal.maximize.help" : {
+      "comment" : "Tooltip of the terminal header's maximize button. %@ is the keyboard shortcut, e.g. ⇧⌘'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximize Terminal (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phóng to Terminal (%@)"
+          }
+        }
+      }
+    },
     "terminal.menu.close" : {
       "comment" : "File menu item that closes the window (⌘W when the terminal does not have focus).",
       "localizations" : {
@@ -378,6 +429,41 @@
         }
       }
     },
+    "terminal.overflow.label" : {
+      "comment" : "Tooltip and VoiceOver label of the overflow button in the terminal header (shown when tabs are hidden past the strip's edges; its menu lists them). %lld: the number of hidden tabs.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tab"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tabs"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tab khác"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "terminal.restart" : {
       "comment" : "Button that starts a new shell in a tab whose shell has ended.",
       "localizations" : {
@@ -391,6 +477,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Khởi động lại"
+          }
+        }
+      }
+    },
+    "terminal.restoreLayout" : {
+      "comment" : "Tooltip of the terminal header's button while the terminal is maximized, without a shortcut.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Layout"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục bố cục"
+          }
+        }
+      }
+    },
+    "terminal.restoreLayout.help" : {
+      "comment" : "Tooltip of the terminal header's button while the terminal is maximized. %@ is the keyboard shortcut.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Layout (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục bố cục (%@)"
           }
         }
       }
@@ -565,6 +685,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ — %2$@: %3$@"
+          }
+        }
+      }
+    },
+    "terminal.terminate.title.project" : {
+      "comment" : "Title of the question shown before Close Project takes one of several projects out of its window while its terminal tabs are busy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to terminate running processes in this project?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có muốn kết thúc các tiến trình đang chạy trong dự án này không?"
           }
         }
       }

@@ -7,6 +7,7 @@ extension WorkspaceViewModel {
     /// loaded twice. Folders open no tab (as a selection). Returns the task (awaited by tests).
     @discardableResult
     func openPermanently(_ url: URL) -> Task<Void, Never> {
+        toolWindows.restoreLayout(restoringFocus: false) // Nothing opens behind a maximized terminal.
         let pending = lastSelectTask
         return Task { [editorTabs] in
             await pending?.value
@@ -19,6 +20,7 @@ extension WorkspaceViewModel {
     /// a double click's pin finds the tab its first click opened. Returns the task (awaited by tests).
     @discardableResult
     func openDiff(of row: GitChangeRow, repository: URL, pinned: Bool) -> Task<Void, Never> {
+        toolWindows.restoreLayout(restoringFocus: false) // Nothing opens behind a maximized terminal.
         let url = row.url(in: repository)
         let pending = lastSelectTask
         let task = Task { [editorTabs] in

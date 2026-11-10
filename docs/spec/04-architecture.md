@@ -267,11 +267,16 @@ Typed errors in CoreKit (all `Error, LocalizedError, Equatable, Sendable`): `Pro
 `App/AppEnvironment.swift` — `@MainActor final class AppEnvironment`, created once as `@State` in
 `App/KiteApp.swift`. It is the only place that builds services. `KiteApp` declares three scenes (the third is
 the `Settings` scene, see "Theming and the Settings window" below): the Welcome
-`Window` (`AppEnvironment.welcomeWindowID = "welcome"`, root `RootView`) and one window per project,
-`WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self)` (`projectWindowID = "project"`, root
-`ProjectWindowView`, value = the project's canonical URL). Every window's `.task` calls `environment.start()`
-(single-flight). All window opening/dismissing goes through `ProjectWindowPresenter` (`openWindow(id:value:)` focuses
-an already open project window instead of creating a second one).
+`Window` (`AppEnvironment.welcomeWindowID = "welcome"`, root `RootView`) and the project windows,
+`WindowGroup(id: AppEnvironment.projectWindowID, for: ProjectWindowID.self)` (`projectWindowID = "project"`, root
+`ProjectWindowView`, value = the window's id). A project window holds the projects `ProjectWindowsModel` lists for its
+id (rail order, one active); a project is never in two windows (until step 42c: one window per project, value = the
+project's URL). Every window's `.task` calls `environment.start()` (single-flight). Every open goes through
+`ProjectWindowRouter.place` (Settings → General → "Open projects in": the current window by default, or a new
+window; a project already open is activated in its window); `ProjectWindowPresenter` opens the windows it asks for
+(`openWindow(id:value:)` focuses an already open window instead of creating a second one). Each workspace's
+background work runs from its window's claim until it closes (`WorkspaceViewModel.startForLifetime()`), not per
+view appearance.
 
 ### Built once per app run (in `AppEnvironment.init`)
 
@@ -383,18 +388,23 @@ Facts behind the diagram: `ProcessKitTiming.loginShellEnvironmentTimeout = .seco
 sequenceDiagram
     autonumber
     actor User
-    participant Cmd as ProjectCommands or WelcomeView
+    participant Cmd as ProjectCommands, rail, WelcomeView or SystemFolderOpener
     participant Picker as ProjectPickerViewModel
     participant Panel as OpenPanelFolderPicker
     participant Val as FileManagerFolderValidator
     participant Store as SettingsStore
     participant Pres as ProjectWindowPresenter
+    participant Router as ProjectWindowRouter
+    participant Win as ProjectWindowsModel
     participant PW as ProjectWindowView
     participant Reg as WorkspaceRegistry
     participant WS as WorkspaceViewModel
 
-    User->>Cmd: Open Folder with Cmd-O, or a recent project
-    Cmd->>Picker: openFolderFromPicker or openRecent, reportingTo the key project window's error reporter or nil
+    User->>Cmd: Open Folder with Cmd-O, a recent project, or a folder from the Dock or open -a
+    opt Dock or open -a
+        Cmd->>Win: restoreIfNeeded - wait for the launch restore first
+    end
+    Cmd->>Picker: openFolderFromPicker, openRecent or open, reportingTo the current project's error reporter or nil
     opt Open Folder
         Picker->>Panel: pickFolder, non-modal NSOpenPanel
         Panel-->>Picker: URL, or nil when cancelled - nothing changes
@@ -407,15 +417,27 @@ sequenceDiagram
         Val-->>Picker: canonical URL
         Picker->>Store: set projects.recent
         Picker-->>Cmd: project
-        Cmd->>Pres: present project - open or focus its window, dismiss Welcome
-        Pres->>PW: WindowGroup value = canonical URL
-        PW->>Picker: project forWindow url - validate again
-        PW->>Reg: workspace for project - existing or new, append to projects.open
-        Reg->>WS: built by the factory closure
-        WS->>WS: start watching, loadRoot, connectGit run concurrently
+        Cmd->>Pres: present project
+        Pres->>Router: place canonical URL
+        alt already in a window
+            Router->>Win: activate it in that window
+        else Open projects in = current window and a current window exists
+            Router->>Win: add it to the current window as its active project
+        else new window, or no project window
+            Router->>Win: makeWindow - a new ProjectWindowID record
+        end
+        Win->>Store: set projects.windows and projects.open
+        Router-->>Pres: shown - window brought forward, or openWindow ProjectWindowID
+        Pres->>PW: WindowGroup value = ProjectWindowID, dismiss Welcome
+        PW->>Win: claim the id - a second view or an unknown id closes
+        PW->>Picker: project forWindow url - validate each project of the window
+        PW->>Reg: claimWorkspace - existing or new, rail order
+        Reg->>WS: built by the factory closure, startForLifetime once
+        PW->>WS: show the active project's views, rebuilt on switch, workspaces kept
     end
-    Note over PW,Reg: Window close (NSWindow.willCloseNotification): Reg.close url ends only this workspace and rewrites projects.open, if no project window remains, Welcome reopens
-    Note over PW,Reg: App quit (willTerminateNotification): Reg.prepareForTermination closes every workspace, keeps projects.open
+    Note over PW,Reg: Window close: windowClosed forgets the record, Reg.close ends the workspaces of all its projects, if no project window remains, Welcome reopens
+    Note over PW,Reg: Close Project on one of several: ProjectWindowCoordinator asks that project alone, removeProject, Reg.close url, the window shows the next project
+    Note over PW,Reg: App quit (willTerminateNotification): Reg and Win prepareForTermination, every workspace closes, projects.windows is kept
 ```
 
 ### 5.3 File system event to tree and git refresh

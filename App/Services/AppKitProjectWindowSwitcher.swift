@@ -1,12 +1,30 @@
 import AppKit
 
-/// `ProjectWindowSwitching` over the real project windows. Each project window registers itself
-/// (`ProjectWindowObserver`), the map holds the windows weakly, so a closed window simply disappears from it. One
-/// instance per app, owned by `AppEnvironment`.
+/// `ProjectWindowSwitching` over the real project windows. Each project window registers itself for each of its
+/// projects and for its own id (`ProjectWindowView`), the maps hold the windows weakly, so a closed window simply
+/// disappears from them. One instance per app, owned by `AppEnvironment`.
 @MainActor
 final class AppKitProjectWindowSwitcher: ProjectWindowSwitching {
     /// Project URL (its absolute string) → its window, held weakly.
     private let windows = NSMapTable<NSString, NSWindow>.strongToWeakObjects()
+    /// Project window id (its UUID string) → its window, held weakly.
+    private let windowsByID = NSMapTable<NSString, NSWindow>.strongToWeakObjects()
+
+    /// `window` is the project window `id`.
+    func register(_ window: NSWindow, forWindow id: ProjectWindowID) {
+        windowsByID.setObject(window, forKey: id.rawValue.uuidString as NSString)
+    }
+
+    /// Brings the project window `id` forward (deminiaturized, key, in front). Unknown ids do nothing.
+    func bringForward(window id: ProjectWindowID) {
+        guard let window = windowsByID.object(forKey: id.rawValue.uuidString as NSString) else {
+            return
+        }
+        if window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
+        window.makeKeyAndOrderFront(nil)
+    }
 
     /// `window` shows the project at `url` (repeated registration of the same pair is harmless).
     func register(_ window: NSWindow, for url: URL) {

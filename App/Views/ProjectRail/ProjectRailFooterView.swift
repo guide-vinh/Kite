@@ -1,11 +1,11 @@
 import SwiftUI
 
 /// The rail's footer, pinned under the tiles (project rail spec §1). Collapsed: a 24 pt hairline, then three 32 × 32
-/// icon buttons: "+" (Open Folder…, the same picker as ⌘O; the project opens in its own window), the recent projects
-/// menu (not-open recents, then Clear Menu) and Expand Rail. Expanded (render 03): a full-width hairline, then 30 pt
-/// rows with glyph, label and a trailing secondary text: "Open Folder…  ⌘O" (the key from the current keymap,
-/// `\.keymap`; none when unbound), "Recent Projects  ›", "Collapse Rail".
-/// Every control has the tiles' hover and pressed plates (`ProjectRailFooterButtonStyle`).
+/// icon buttons: "+" (Open Folder…, the same picker as ⌘O; the project goes where "Open projects in" says), the recent
+/// projects menu (not-open recents, then Clear Menu) and Expand Rail. Expanded (render 03): a full-width hairline, then
+/// 30 pt rows with glyph, label and a trailing secondary text: "Open Folder…  ⌘O" (the key from the current keymap,
+/// `\.keymap`; none when unbound), "Recent Projects  ›", "Collapse Rail". Every control has the tiles' hover and
+/// pressed plates (`ProjectRailFooterButtonStyle`).
 struct ProjectRailFooterView: View {
     private static let table = "ProjectRail"
 
@@ -14,12 +14,13 @@ struct ProjectRailFooterView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.projectWindowRouter) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
 
     private var presenter: ProjectWindowPresenter {
-        ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow)
+        ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow, router: router)
     }
 
     private var isExpanded: Bool {

@@ -62,9 +62,23 @@ extension Layout {
     static let terminalBellFlashPeakOpacity: Double = 0.32
     /// Point size of the New Tab glyph.
     static let terminalNewTabGlyphSize: ScalableLength = 14
-    /// The room the header's two icon buttons take after the pills: "+" and New AI Session, each with its gap.
+    /// The room the header's three icon buttons take after the pills: "+", New AI Session and Maximize Terminal, each
+    /// with its gap.
     static let terminalHeaderButtonsWidth: ScalableLength =
-        iconButtonSize + terminalPillSpacing + iconButtonSize + terminalPillSpacing
+        iconButtonSize + terminalPillSpacing + iconButtonSize + terminalPillSpacing + iconButtonSize
+            + terminalPillSpacing
+    /// The extra room the maximized header's bell button (`TerminalBellJumpButton`) takes after Maximize, with its gap.
+    static let terminalHeaderBellButtonWidth: ScalableLength = iconButtonSize + terminalPillSpacing
+    /// Width of the fade at an edge of the overflowing terminal strip past which pills are hidden
+    /// (`TerminalStripEdgeFade`).
+    static let terminalStripFadeWidth: ScalableLength = 24
+    /// The room the overflowing strip's overflow button (`TerminalTabOverflowMenu`, a 24 × 24 icon button) takes
+    /// right after the pills' viewport, with its gap; it comes out of the viewport.
+    static let terminalHeaderOverflowButtonWidth: ScalableLength = iconButtonSize + terminalPillSpacing
+    /// Point size of the overflow button's chevron.
+    static let terminalOverflowChevronSize: ScalableLength = 8
+    /// The smallest the overflow button's count may shrink to (a long count still fits the 24 pt button).
+    static let terminalOverflowCountMinimumScale: CGFloat = 0.6
 
     // MARK: Sidebar header and navigator
 

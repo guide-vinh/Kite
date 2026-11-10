@@ -8,7 +8,8 @@ import SwiftUI
 /// IntelliJ lists its ⌘3 Find tool window, so the key is found where JetBrains users look for it (step 25 round C2).
 /// Every item is disabled without a key project window (`\.workspace`). As menu key equivalents the keys are handled
 /// by the main menu before the focused view, so the terminal never receives them. JetBrains' second Changes key (⌘9)
-/// is a hidden item next to Changes (`ChangesToolWindowAlias`, installed by the app delegate).
+/// is a hidden item next to Changes (`ChangesToolWindowAlias`, installed by the app delegate). After a divider,
+/// Maximize Terminal (brief 42 A, JetBrains ⇧⌘', Kite classic ⇧⌘↩) is checked while the terminal is maximized.
 ///
 /// Placement: the View menu after Bigger / Smaller / Actual Size (`ViewCommands`), before SwiftUI's toolbar group.
 struct ToolWindowCommands: Commands {
@@ -22,24 +23,43 @@ struct ToolWindowCommands: Commands {
         String(localized: "toolWindow.search", table: "Workspace", bundle: bundle, locale: locale)
     }
 
+    /// The Maximize Terminal item's title (a check mark while maximized).
+    nonisolated static func maximizeTerminalTitle(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        String(localized: "toolWindow.maximizeTerminal", table: "Workspace", bundle: bundle, locale: locale)
+    }
+
     var body: some Commands {
         CommandGroup(before: .toolbar) {
             Menu {
                 toggle(.files)
                 toggle(.changes)
                 Button {
-                    workspace?.showFindInFiles()
+                    workspace?.showSearchToolWindow()
                 } label: {
                     Text(verbatim: Self.searchTitle())
                 }
                 .keyboardShortcut(keymap.shortcut(for: .showSearchToolWindow))
                 .disabled(workspace == nil)
                 toggle(.terminal)
+                Divider()
+                maximizeTerminal
             } label: {
                 Text("menu.view.toolWindows", tableName: "Workspace")
             }
             Divider()
         }
+    }
+
+    /// Maximize Terminal: checked while the key window's terminal is maximized; any change toggles it.
+    private var maximizeTerminal: some View {
+        Toggle(isOn: Binding(
+            get: { workspace?.toolWindows.isTerminalMaximized ?? false },
+            set: { _ in workspace?.toggleTerminalMaximized() }
+        )) {
+            Text(verbatim: Self.maximizeTerminalTitle())
+        }
+        .keyboardShortcut(keymap.shortcut(for: .toggleMaximizeTerminal))
+        .disabled(workspace == nil)
     }
 
     private func toggle(_ toolWindow: ToolWindow) -> some View {

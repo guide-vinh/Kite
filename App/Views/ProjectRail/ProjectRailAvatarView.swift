@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A project's avatar: its fixed fill with the white two-letter initials (13 pt semibold; 12 in a small avatar), minus
-/// its badges' cut-outs
-/// when it carries badges. Decorative for accessibility: the tile or popover around it carries the name.
+/// its badges' cut-outs when it carries badges. Decorative for accessibility: the tile or popover around it carries the
+/// name.
 struct ProjectRailAvatarView: View {
     let initials: String
     let avatar: ProjectAvatarColor
@@ -26,6 +26,9 @@ struct ProjectRailAvatarView: View {
                     .foregroundStyle(palette.onSelection)
                     .lineLimit(1)
                     .minimumScaleFactor(Layout.projectRailInitialsMinimumScale)
+                    // Clipped in the avatar's frame: the cut-outs are in avatar coordinates, and clipping the text's
+                    // own smaller frame put the top-left (bell) hole over the initials (brief 42 Peer 4).
+                    .frame(width: size, height: size)
                     .clipShape(shape)
             }
             .accessibilityHidden(true)

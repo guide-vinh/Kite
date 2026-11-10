@@ -2,7 +2,8 @@ import SwiftUI
 
 /// A tile's status badges over its avatar (project rail spec §1), told apart by position, size and glyph: Claude
 /// running top-right (14 pt `ClaudeBadge` disc with a white sparkle), terminal running bottom-right (9 pt
-/// `RunningIndicator` dot), uncommitted changes bottom-left (8 pt `RailDirty` dot). Only the discs: their 2 pt rings
+/// `RunningIndicator` dot), uncommitted changes bottom-left (8 pt `RailDirty` dot), a terminal bell not looked at yet
+/// top-left (8 pt accent dot, the colour of the tab's bell mark; brief 42c). Only the discs: their 2 pt rings
 /// are holes in the avatar (`ProjectRailAvatarView.cutouts`). Not accessibility elements: the tile's value says the
 /// same.
 struct ProjectRailBadgesView: View {
@@ -43,6 +44,8 @@ struct ProjectRailBadgesView: View {
             palette.runningIndicator
         case .dirty:
             palette.railDirty
+        case .bell:
+            palette.accentText
         }
     }
 }

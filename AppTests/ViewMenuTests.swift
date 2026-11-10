@@ -63,13 +63,15 @@ struct ViewMenuTests {
     }
 
     /// Kite classic's ⌘= key-down offered to a main menu (as AppKit does before the focused view sees it) is handled
-    /// by the alias item installed after a Bigger item: the code font gets bigger.
+    /// by the alias item installed after a Bigger item, which runs Bigger: the code font gets bigger.
     @Test func classicCommandEqualsReachesTheAliasThroughAMainMenu() throws {
         let store = FakeSettingsStore()
         store.set(KeymapPreset.kiteClassic, for: AppSettings.keymapPreset)
         let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
-        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: KeymapSettingsViewModel(store: store))
-        let (mainMenu, _) = Self.menuWithBigger(key: "+", modifiers: .command)
+        let (mainMenu, view) = Self.menuWithBigger(key: "+", modifiers: .command)
+        let bigger = CodeFontZoomItemTarget(appearance: settings)
+        bigger.swap(into: view.items[0])
+        let alias = Self.alias(store, mainMenu: mainMenu)
         #expect(alias.install(in: mainMenu))
         let shortcut = try #require(ShortcutRegistry.keymap(for: .kiteClassic).shortcut(for: .codeFontBiggerAlternate))
 
@@ -96,26 +98,40 @@ struct ViewMenuTests {
         #expect(recorder.calls == 1)
     }
 
-    /// The alias's own action makes the code font bigger, and it validates like Bigger (disabled at the max).
-    @Test func aliasActionMakesTheCodeFontBigger() {
+    /// The alias's own action runs the Bigger item (so it changes the sizes Bigger changes for the focus: here both,
+    /// then the terminal only), and it is enabled exactly when Bigger is (disabled without one).
+    @Test func aliasActionRunsBigger() {
         let store = FakeSettingsStore()
         let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
-        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: KeymapSettingsViewModel(store: store))
+        let (mainMenu, view) = Self.menuWithBigger(key: "=", modifiers: [.control, .shift])
+        let alias = Self.alias(store, mainMenu: mainMenu)
+        let both = CodeFontZoomItemTarget(appearance: settings)
+        both.swap(into: view.items[0])
         #expect(alias.validateMenuItem(alias.item))
         alias.makeCodeFontBigger(nil)
+        #expect(both.calls == 1)
         #expect(settings.terminalFontSize == Layout.terminalDefaultFontSize + Limits.codeFontZoomStep)
         #expect(settings.editorFontSize == Layout.editorDefaultFontSize + Limits.codeFontZoomStep)
-        settings.terminalFontSize = Limits.maxCodeFontSize
+
+        let terminalOnly = CodeFontZoomItemTarget(appearance: settings, target: { .terminal })
+        terminalOnly.swap(into: view.items[0])
+        alias.makeCodeFontBigger(nil)
+        #expect(terminalOnly.calls == 1)
+        #expect(settings.terminalFontSize == Layout.terminalDefaultFontSize + 2 * Limits.codeFontZoomStep)
+        #expect(settings.editorFontSize == Layout.editorDefaultFontSize + Limits.codeFontZoomStep)
+
+        view.items[0].isEnabled = false
         #expect(!alias.validateMenuItem(alias.item))
+        let orphan = Self.alias(store, mainMenu: NSMenu())
+        #expect(!orphan.validateMenuItem(orphan.item), "no Bigger item: disabled")
     }
 
     /// Installing puts the alias right after Bigger once; installing again (every app update) changes nothing, and a
     /// rebuilt menu gets it back. Bigger is found by the current preset's key (JetBrains: ⌃⇧=).
     @Test func installIsIdempotentAndSurvivesARebuiltMenu() {
         let store = FakeSettingsStore()
-        let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
-        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: KeymapSettingsViewModel(store: store))
         let (mainMenu, view) = Self.menuWithBigger(key: "=", modifiers: [.control, .shift])
+        let alias = Self.alias(store, mainMenu: mainMenu)
         #expect(alias.install(in: mainMenu))
         #expect(alias.install(in: mainMenu))
         #expect(view.items.count == 3)
@@ -135,13 +151,17 @@ struct ViewMenuTests {
         let store = FakeSettingsStore()
         store.set(KeymapPreset.kiteClassic, for: AppSettings.keymapPreset)
         let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
-        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: KeymapSettingsViewModel(store: store))
         let (mainMenu, view) = Self.menuWithBigger(key: "+", modifiers: .command)
+        let alias = Self.alias(store, mainMenu: mainMenu)
+        let bigger = CodeFontZoomItemTarget(appearance: settings)
         #expect(alias.install(in: mainMenu))
         view.removeAllItems()
         for (index, (title, key)) in [("Bigger", "+"), ("Smaller", "-")].enumerated() {
             let rebuilt = NSMenuItem(title: title, action: nil, keyEquivalent: key)
             rebuilt.keyEquivalentModifierMask = .command
+            if index == 0 {
+                bigger.swap(into: rebuilt)
+            }
             view.insertItem(rebuilt, at: index)
             alias.menu(view, didAddItemAt: index, mainMenu: mainMenu)
         }
@@ -159,12 +179,11 @@ struct ViewMenuTests {
     /// the Bigger item is then found by the new preset's key.
     @Test func aliasKeyFollowsThePreset() {
         let store = FakeSettingsStore()
-        let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
         let keymap = KeymapSettingsViewModel(store: store)
-        let alias = CodeFontBiggerAlias(appearance: settings, keymapSettings: keymap)
+        let (mainMenu, view) = Self.menuWithBigger(key: "+", modifiers: .command)
+        let alias = CodeFontBiggerAlias(keymapSettings: keymap, mainMenu: { mainMenu })
         #expect(alias.item.keyEquivalent.isEmpty)
         keymap.preset = .kiteClassic
-        let (mainMenu, view) = Self.menuWithBigger(key: "+", modifiers: .command)
         #expect(alias.install(in: mainMenu))
         #expect(alias.item.keyEquivalent == "=")
         #expect(alias.item.keyEquivalentModifierMask == .command)
@@ -172,6 +191,11 @@ struct ViewMenuTests {
         keymap.preset = .jetBrains
         alias.install(in: mainMenu)
         #expect(alias.item.keyEquivalent.isEmpty)
+    }
+
+    /// The alias over `store`'s keymap, finding Bigger in `mainMenu`.
+    private static func alias(_ store: FakeSettingsStore, mainMenu: NSMenu) -> CodeFontBiggerAlias {
+        CodeFontBiggerAlias(keymapSettings: KeymapSettingsViewModel(store: store), mainMenu: { mainMenu })
     }
 
     /// A main menu with a View submenu holding Bigger (with the given key) and Smaller.

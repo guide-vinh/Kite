@@ -12,6 +12,10 @@ import SwiftUI
 /// the height left and clips taller content at its bottom, so the top row and the banners stay in the window at its
 /// minimum size.
 ///
+/// Maximize Terminal (`ToolWindowsViewModel+Maximize`) leaves only the terminal panel: the rail column, the sidebar and
+/// the main panel are hidden, and the terminal header starts after the traffic lights. With the rail hidden, a bell in
+/// another project of the window shows as a bell button after the header's Restore button (`\.terminalBellJump`).
+///
 /// The top row is drawn above the content below it (`zIndex`): that content's backgrounds (`.background(_:)` ignores
 /// safe-area edges by default) reach up into the title-bar row, and as later stack children they would otherwise sit
 /// on top there and take its hit tests, so the row's window-drag view (`WindowDragView`) would never get the click.
@@ -24,6 +28,8 @@ struct WorkspaceView<Banner: View>: View {
     @Environment(\.showsPathBar) private var showsPathBar
     /// The traffic lights' row, as seen from the content after the rail column (`ProjectRailSidebar`).
     @Environment(\.titlebarGeometry) private var titlebarGeometry
+    /// Read here and passed on (the bottom pane is hosted on its own too): the maximized header's bell button.
+    @Environment(\.terminalBellJump) private var bellJump
 
     var body: some View {
         ProjectRailSidebar(workspace: viewModel) {
@@ -52,41 +58,66 @@ struct WorkspaceView<Banner: View>: View {
     }
 
     private var splitView: some View {
-        WorkspaceSplitView(layout: viewModel.layout, toolWindows: viewModel.toolWindows) {
+        WorkspaceSplitView(
+            layout: viewModel.layout,
+            toolWindows: viewModel.toolWindows,
+            onDividerDoubleClick: { [viewModel] in viewModel.toggleTerminalMaximized() }
+        ) {
             if viewModel.toolWindows.isSidebarVisible {
                 SidebarView(viewModel: viewModel)
             } else {
                 Color.clear // Hidden: no list keeps keyboard focus in the collapsed column.
             }
         } main: {
-            VStack(spacing: 0) {
-                topRow
-                    .zIndex(1) // Above the content backgrounds that extend into the row (see the type's comment).
-                pathBar
-                banner
-                WorkspaceMainView(viewModel: viewModel)
-                    // [layout] step 24: the main area takes only the height left under the top row and the banner,
-                    // even when its content (Get Info, the project summary) is taller: that content is cut off at the
-                    // bottom. Without this the column overflowed the pane and, centred in it, pushed the tab strip and
-                    // the banners out of the window at the minimum window size. The mask ignores the safe area, so
-                    // only the bottom overflow is cut: the content's background still reaches up under the top row
-                    // (as `.clipped()` would not allow).
-                    .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
-                    .mask { Rectangle().ignoresSafeArea() }
-            }
-            .ignoresSafeArea(edges: .top)
-            // Floating Glass: the main panel is one surface. The drag row (no tab open) is clear, so without this
-            // the shell's glass showed through the panel's top row.
-            .background(palette.contentBackground.ignoresSafeArea())
+            mainPanel
         } bottom: {
-            TerminalPanelView(
-                viewModel: viewModel.terminal,
-                focusRequest: viewModel.toolWindows.focusRequest(for: .terminal),
-                takeFocusRequest: { [toolWindows = viewModel.toolWindows] in
-                    toolWindows.takeFocusRequest(for: .terminal)
-                }
-            )
+            terminalPanel
         }
+    }
+
+    /// The main panel: the tab band, the path bar, the banner and the main area.
+    private var mainPanel: some View {
+        VStack(spacing: 0) {
+            topRow
+                .zIndex(1) // Above the content backgrounds that extend into the row (see the type's comment).
+            pathBar
+            banner
+            WorkspaceMainView(viewModel: viewModel)
+                // [layout] step 24: the main area takes only the height left under the top row and the banner, even
+                // when its content (Get Info, the project summary) is taller: that content is cut off at the bottom.
+                // Without this the column overflowed the pane and, centred in it, pushed the tab strip and the banners
+                // out of the window at the minimum window size. The mask ignores the safe area, so only the bottom
+                // overflow is cut: the content's background still reaches up under the top row (as `.clipped()` would
+                // not allow).
+                .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+                .mask { Rectangle().ignoresSafeArea() }
+        }
+        .ignoresSafeArea(edges: .top)
+        // Floating Glass: the main panel is one surface. The drag row (no tab open) is clear, so without this the
+        // shell's glass showed through the panel's top row.
+        .background(palette.contentBackground.ignoresSafeArea())
+    }
+
+    /// The bottom panel: the terminal, with its header's Maximize button (and, maximized, the bell button for another
+    /// project of the window that rang).
+    private var terminalPanel: some View {
+        let isMaximized = viewModel.toolWindows.isTerminalMaximized
+        return TerminalPanelView(
+            viewModel: viewModel.terminal,
+            focusRequest: viewModel.toolWindows.focusRequest(for: .terminal),
+            takeFocusRequest: { [toolWindows = viewModel.toolWindows] in
+                toolWindows.takeFocusRequest(for: .terminal)
+            },
+            maximize: TerminalMaximizeControl(
+                isMaximized: isMaximized,
+                toggle: { [viewModel] in viewModel.toggleTerminalMaximized() },
+                bellJump: isMaximized ? bellJump : nil
+            ),
+            headerLeadingInset: isMaximized ? titlebarGeometry.leadingInset : 0
+        )
+        // Maximized, the panel is the window's top row: its header sits beside the traffic lights, as the editor's
+        // tab band does with the sidebar hidden, instead of under an empty title band.
+        .ignoresSafeArea(edges: isMaximized ? .top : [])
     }
 
     /// The tab band, kept with no tab open too (Floating Glass spec §2: the empty editor keeps its band); its empty

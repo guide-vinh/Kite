@@ -15,6 +15,8 @@ struct ProjectRailCommands: Commands {
     let keymap: Keymap
     let rail: ProjectRailViewModel
     let switcher: ProjectSwitcherViewModel
+    /// Where the switcher's recent projects open (`ProjectWindowRouter`).
+    let router: ProjectWindowRouter
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
@@ -49,7 +51,10 @@ struct ProjectRailCommands: Commands {
         }
         ProjectSwitcherOpener(
             switcher: switcher, keyWindow: { NSApp.keyWindow }, modalWindow: { NSApp.modalWindow }
-        ).toggle(in: workspace, presenter: ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow))
+        ).toggle(
+            in: workspace,
+            presenter: ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow, router: router)
+        )
     }
 
     private var expandTitleKey: LocalizedStringKey {

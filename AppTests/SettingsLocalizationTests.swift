@@ -15,6 +15,9 @@ struct SettingsLocalizationTests {
         "settings.editor.showWhitespace", "settings.editor.showWhitespace.note", "settings.editor.autoClose",
         "settings.editor.autoClose.note", "settings.editor.trimTrailingWhitespace", "settings.editor.finalNewline",
         "settings.editor.trimTrailingWhitespace.note",
+        // Settings → General → Open projects in (brief 42c).
+        "settings.general.projects", "settings.general.openProjectsIn",
+        "settings.general.openProjectsIn.currentWindow", "settings.general.openProjectsIn.newWindow",
         "settings.appearance.mode", "settings.appearance.mode.system", "settings.appearance.mode.light",
         "settings.appearance.mode.dark", "settings.appearance.theme", "settings.appearance.theme.card %@",
         "settings.appearance.editorSize", "settings.appearance.transparency", "settings.appearance.transparency.hint",
@@ -63,6 +66,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.showChangesToolWindowAlternate", "settings.keymap.action.showFilesToolWindow",
         "settings.keymap.action.showSearchToolWindow", "settings.keymap.action.showTerminalToolWindow",
         "settings.keymap.action.switchProject", "settings.keymap.action.toggleLineComment",
+        "settings.keymap.action.toggleMaximizeTerminal",
         "settings.keymap.action.useSelectionForFind",
         "settings.keymap.column.action", "settings.keymap.column.shortcut", "settings.keymap.fixed",
         "settings.keymap.fixed.searchEverywhere", "settings.keymap.fixed.settings", "settings.keymap.noMatches",

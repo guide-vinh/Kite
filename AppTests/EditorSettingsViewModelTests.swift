@@ -56,7 +56,10 @@ struct EditorSettingsViewModelTests {
             .usesPreviewTab, .softWrapByDefault, .showsWhitespace, .autoClosesBrackets,
             .trimsTrailingWhitespaceOnSave, .ensuresFinalNewlineOnSave,
         ])
-        #expect(SettingsControl.allCases.filter { $0.tab == .general } == [.showHiddenFiles, .respectGitignore])
+        #expect(
+            SettingsControl.allCases.filter { $0.tab == .general }
+                == [.showHiddenFiles, .respectGitignore, .projectOpenTarget]
+        )
     }
 
     @Test(arguments: ["en", "vi"])

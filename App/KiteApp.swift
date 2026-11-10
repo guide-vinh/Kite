@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Three scenes: the Welcome window (first, so it opens at launch), one window per project, keyed by the project's
-/// canonical folder URL, and the Settings window. The menu commands are added once, for the whole app; they act on
-/// the key window.
+/// Three scenes: the Welcome window (first, so it opens at launch), the project windows, each keyed by its
+/// `ProjectWindowID` (it holds one or more projects, `ProjectWindowsModel`), and the Settings window. The menu commands
+/// are added once, for the whole app; they act on the key window.
 @main
 struct KiteApp: App {
     @State private var environment = AppEnvironment()
@@ -11,6 +11,7 @@ struct KiteApp: App {
     var body: some Scene {
         Window(environment.appName, id: AppEnvironment.welcomeWindowID) {
             RootView(viewModel: environment.projectPicker)
+                .environment(\.projectWindowRouter, environment.projectWindowRouter)
                 .appTheme(environment.appearanceSettings)
                 .keymap(environment.keymapSettings)
                 .task {
@@ -24,7 +25,11 @@ struct KiteApp: App {
         .defaultSize(width: Layout.welcomeWindowWidth.base, height: Layout.welcomeWindowHeight.base)
         .commands {
             let keymap = environment.keymapSettings.keymap // Observed: a new preset rebuilds the commands.
-            ProjectCommands(keymap: keymap, viewModel: environment.projectPicker)
+            ProjectCommands(
+                keymap: keymap,
+                viewModel: environment.projectPicker,
+                router: environment.projectWindowRouter
+            )
             TerminalCommands(keymap: keymap)
             EditorCommands(keymap: keymap)
             EditorTabCommands(keymap: keymap)
@@ -39,15 +44,19 @@ struct KiteApp: App {
             EditorViewCommands(appearance: environment.appearanceSettings)
             ToolWindowCommands(keymap: keymap)
             GitCommands(keymap: keymap)
-            ProjectRailCommands(keymap: keymap, rail: environment.projectRail, switcher: environment.projectSwitcher)
+            ProjectRailCommands(
+                keymap: keymap, rail: environment.projectRail, switcher: environment.projectSwitcher,
+                router: environment.projectWindowRouter
+            )
         }
 
-        WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self) { $url in
+        WindowGroup(id: AppEnvironment.projectWindowID, for: ProjectWindowID.self) { $windowID in
             ProjectWindowView(
-                url: url, picker: environment.projectPicker, workspaces: environment.workspaces,
-                rail: environment.projectRail, windowSwitcher: environment.projectWindowSwitcher,
-                projectSwitcher: environment.projectSwitcher
+                windowID: windowID, windows: environment.projectWindows, picker: environment.projectPicker,
+                workspaces: environment.workspaces, rail: environment.projectRail,
+                windowSwitcher: environment.projectWindowSwitcher, projectSwitcher: environment.projectSwitcher
             )
+            .environment(\.projectWindowRouter, environment.projectWindowRouter)
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
             .task {
@@ -79,10 +88,18 @@ struct KiteApp: App {
     private func startEnvironment() async {
         environment.launchTimer.recordFirstWindow()
         appDelegate.terminationGuard = environment.terminationGuard
+        if appDelegate.openFolders == nil {
+            let environment = environment
+            appDelegate.openFolders = { urls in
+                Task {
+                    await environment.openFolders(urls)
+                }
+            }
+        }
         if appDelegate.menuAliases.isEmpty {
             let keymapSettings = environment.keymapSettings
             appDelegate.menuAliases = [
-                CodeFontBiggerAlias(appearance: environment.appearanceSettings, keymapSettings: keymapSettings),
+                CodeFontBiggerAlias(keymapSettings: keymapSettings, mainMenu: { NSApp.mainMenu }),
                 ChangesToolWindowAlias(keymapSettings: keymapSettings, mainMenu: { NSApp.mainMenu }),
             ]
         }

@@ -17,6 +17,7 @@ extension WorkspaceViewModel {
     /// The discard or the amend card is about to ask: closes every other card, or says no while git runs.
     func makeRoomForDiscardCard() -> Bool {
         guard !branchPopup.isRunning else { return false }
+        toolWindows.restoreLayout(restoringFocus: false) // The cards belong to the Changes list and the editor.
         dismissProjectSwitcher?()
         dismissPopupCards()
         return true

@@ -68,7 +68,7 @@ struct AppEnvironmentIsolationTests {
         environment.settingsStore.set(folder, for: AppSettings.lastOpenedProject)
         #expect(environment.settingsStore.value(for: AppSettings.openProjects) == [folder])
 
-        #expect(await environment.projectPicker.projectsToRestore() == [])
+        #expect(await environment.projectPicker.windowsToRestore().flatMap(\.projects) == [])
         #expect(environment.workspaces.isEmpty)
         #expect(environment.settingsStore.value(for: AppSettings.openProjects) == [folder])
     }

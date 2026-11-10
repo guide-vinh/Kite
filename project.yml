@@ -61,6 +61,13 @@ targets:
         LSApplicationCategoryType: public.app-category.developer-tools
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         NSHumanReadableCopyright: ""
+        # Folders, as a viewer that is never the default app (rank None): a folder dropped on the Dock icon or passed
+        # to `open -a Kite <folder>` opens as a project (`KiteAppDelegate.application(_:open:)`, brief 42c).
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Folder
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: None
+            LSItemContentTypes: [public.folder]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kite.app

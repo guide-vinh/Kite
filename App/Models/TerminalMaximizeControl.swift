@@ -1,0 +1,22 @@
+import SwiftUI
+
+/// What the terminal header's maximize button needs (`TerminalMaximizeButton`): whether the terminal is maximized in
+/// this window and the toggle (`WorkspaceViewModel.toggleTerminalMaximized`), with what the button shows for it (read
+/// by tests too: a hosted window has no accessibility tree without an assistive client).
+struct TerminalMaximizeControl {
+    let isMaximized: Bool
+    let toggle: @MainActor () -> Void
+    /// While maximized: the bell button for another project of the window that rang (`TerminalBellJump`), shown
+    /// right after this button; `nil`: none.
+    var bellJump: TerminalBellJump?
+
+    /// Arrows pointing out (maximize) or, while maximized, in (restore).
+    var symbolName: String {
+        isMaximized ? SymbolName.restoreLayout : SymbolName.maximizeTerminal
+    }
+
+    /// VoiceOver: selected while maximized (the label is the same in both states, `TerminalMaximizeHelpText.label`).
+    var accessibilityTraits: AccessibilityTraits {
+        isMaximized ? .isSelected : []
+    }
+}

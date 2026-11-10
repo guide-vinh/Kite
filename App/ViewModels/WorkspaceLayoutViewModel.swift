@@ -4,7 +4,8 @@ import Observation
 
 /// Sizes of the workspace's sidebar and bottom panel.
 ///
-/// Values are clamped to the `Layout` min/max on load and on every update. Updates are kept in memory at once
+/// Values are clamped to the `Layout` min/max on load and on every update (the bottom panel has only a minimum:
+/// its upper bound is the window's, applied by `WorkspaceSplitCoordinator`). Updates are kept in memory at once
 /// and written to the settings store after `saveDebounce` of idle time; `saveNow()` writes immediately.
 ///
 /// The sidebar follows the UI text size until the user has chosen a width (ADR 0036): a stored value other than
@@ -123,7 +124,12 @@ final class WorkspaceLayoutViewModel {
         min(max(width, sidebarMinimumWidth), Layout.sidebarMaxWidth)
     }
 
+    /// At least `Layout.bottomPanelMinHeight`; no fixed maximum (the split view keeps the main area's minimum in the
+    /// current window, without rewriting the stored height). A non-finite value is not a height: the default.
     private static func clampedBottomPanelHeight(_ height: Double) -> Double {
-        min(max(height, Layout.bottomPanelMinHeight), Layout.bottomPanelMaxHeight)
+        guard height.isFinite else {
+            return Layout.bottomPanelDefaultHeight
+        }
+        return max(height, Layout.bottomPanelMinHeight)
     }
 }

@@ -9,7 +9,8 @@ import TerminalKit
 enum AppSettings {
     /// Recently opened project folders, most recent first.
     static let recentProjects = SettingsKey<[URL]>(name: "projects.recent", defaultValue: [])
-    /// The project folders whose windows are open, in open order; their windows are reopened on launch.
+    /// The open project folders, in rail order (still written by `WorkspaceRegistry`). Launch reads it only to migrate
+    /// it into `projectWindows` when that was never written.
     static let openProjects = SettingsKey<[URL]>(name: "projects.open", defaultValue: [])
     /// Legacy (single-window builds): the project folder opened last. No longer written except to clear it once it
     /// has been migrated into `openProjects` on launch.
@@ -129,4 +130,16 @@ enum AppSettings {
         name: "editor.ensuresFinalNewlineOnSave",
         defaultValue: false
     )
+    /// The projects (canonical folder URLs, as `Project.url`) whose window has the terminal maximized: added on
+    /// maximize, removed on restore; a window opening one of them opens maximized (`ToolWindowsViewModel+Maximize`).
+    static let terminalMaximizedProjects = SettingsKey<[URL]>(name: "toolWindows.terminalMaximized", defaultValue: [])
+    /// Where an opened project goes (Settings → General → Open projects in): the current project window (default,
+    /// user decision 2026-11-11) or a window of its own.
+    static let projectOpenTarget = SettingsKey<ProjectOpenTarget>(
+        name: "projects.openTarget",
+        defaultValue: .currentWindow
+    )
+    /// The open project windows, each with its projects and its active one; their windows are reopened on launch.
+    /// `nil` until first written: launch then migrates `openProjects` into one window (`ProjectWindowRecord.migrated`).
+    static let projectWindows = SettingsKey<[ProjectWindowRecord]?>(name: "projects.windows", defaultValue: nil)
 }

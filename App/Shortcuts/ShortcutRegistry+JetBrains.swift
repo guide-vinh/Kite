@@ -42,6 +42,8 @@ extension ShortcutRegistry {
         case .showSearchToolWindow: showSearchToolWindow
         // ⌥F12, IntelliJ's Terminal tool window.
         case .showTerminalToolWindow: Shortcut(key: functionKey12, modifiers: [.option])
+        // ⇧⌘', IntelliJ's Maximize Tool Window (brief 42 A).
+        case .toggleMaximizeTerminal: Shortcut(key: "'", modifiers: [.command, .shift])
         // ⌃⇧= / ⌃⇧- / ⌃⇧0, IntelliJ's editor zoom keys [requirement]: ⌘0 is the Changes tool window here.
         case .codeFontBigger: Shortcut(key: "=", modifiers: [.control, .shift])
         case .codeFontBiggerAlternate: nil

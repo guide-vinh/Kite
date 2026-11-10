@@ -11,10 +11,12 @@ struct ProjectRailBadgeTests {
     /// The avatar's left edge in the 52 pt tile (centred).
     private static let avatarX = (Layout.projectRailWidth.base - Layout.projectRailAvatarSize.base) / 2
 
-    private func item(changes: Int, terminal: Bool, claude: ProjectClaudeActivity) -> ProjectRailItem {
+    private func item(
+        changes: Int, terminal: Bool, claude: ProjectClaudeActivity, bell: Bool = false
+    ) -> ProjectRailItem {
         ProjectRailItem(
             url: URL(filePath: "/projects/kite", directoryHint: .isDirectory),
-            snapshot: ProjectRailSnapshot(branch: "main", changedFileCount: changes),
+            snapshot: ProjectRailSnapshot(branch: "main", changedFileCount: changes, hasBellMark: bell),
             terminal: ProjectTerminalStatus(isTerminalRunning: terminal, claude: claude)
         )
     }
@@ -24,6 +26,26 @@ struct ProjectRailBadgeTests {
         #expect(all.map(\.kind) == [.claude, .terminal, .dirty])
         #expect(ProjectRailBadge.badges(for: item(changes: 0, terminal: false, claude: .none)).isEmpty)
         #expect(ProjectRailBadge.badges(for: item(changes: 1, terminal: false, claude: .none)).map(\.kind) == [.dirty])
+    }
+
+    /// The bell badge (brief 42 Peer 4): shown with the others, alone, and top-left at 8 pt, scaled at Extra Large.
+    @Test func bellBadgeFollowsTheMarkAndSitsTopLeft() {
+        let all = ProjectRailBadge.badges(for: item(changes: 3, terminal: true, claude: .running, bell: true))
+        #expect(all.map(\.kind) == [.claude, .terminal, .dirty, .bell])
+        #expect(ProjectRailBadge.badges(for: item(changes: 0, terminal: false, claude: .none, bell: true))
+            .map(\.kind) == [.bell])
+        let bell = ProjectRailBadge(kind: .bell)
+        #expect(bell.diameter(at: .medium) == 8)
+        #expect(bell.centre(inAvatarOf: 32, scale: .medium) == CGPoint(x: 2, y: 2))
+        let extraLarge = UITextSize.extraLarge.scale
+        #expect(bell.diameter(at: extraLarge) > bell.diameter(at: .medium))
+        let side = extraLarge.length(Layout.projectRailAvatarSize)
+        let cutouts = all.map { $0.cutout(inAvatarOf: side, scale: extraLarge) }
+        for (index, cutout) in cutouts.enumerated() {
+            for other in cutouts.dropFirst(index + 1) {
+                #expect(!cutout.intersects(other), "badges overlap at Extra Large")
+            }
+        }
     }
 
     @Test func sizesAndCornersMatchTheSpec() {

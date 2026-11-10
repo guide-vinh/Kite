@@ -5,6 +5,8 @@ import Testing
 @MainActor
 struct WorkspaceLayoutViewModelTests {
     private let store = FakeSettingsStore()
+    /// Taller than the old fixed 600 pt maximum.
+    private static let tallPanelHeight: Double = 900
 
     @Test func defaultsWhenNothingStored() {
         let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: .zero)
@@ -26,6 +28,19 @@ struct WorkspaceLayoutViewModelTests {
         let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: .zero)
         #expect(layout.sidebarWidth == Layout.sidebarMaxWidth)
         #expect(layout.bottomPanelHeight == Layout.bottomPanelMinHeight)
+    }
+
+    /// A stored height above the old 600 pt cap is kept as it is (shown clamped by the split view only); a non-finite
+    /// one is not a height and gives the default (set through an update: the fake store's JSON cannot hold it).
+    @Test func tallAndNonFiniteHeights() {
+        store.set(Self.tallPanelHeight, for: AppSettings.bottomPanelHeight)
+        #expect(WorkspaceLayoutViewModel(store: store, saveDebounce: .zero).bottomPanelHeight == Self.tallPanelHeight)
+        let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: .seconds(3600))
+        for height in [Double.infinity, .nan] {
+            layout.updateBottomPanelHeight(height)
+            #expect(layout.bottomPanelHeight == Layout.bottomPanelDefaultHeight, "\(height)")
+        }
+        layout.saveNow()
     }
 
     @Test func updateThenFlushPersists() async {
@@ -53,12 +68,14 @@ struct WorkspaceLayoutViewModelTests {
         #expect(store.value(for: AppSettings.bottomPanelHeight) == Layout.bottomPanelDefaultHeight)
     }
 
+    /// The bottom panel has no fixed maximum (brief 42 B, the split view applies the window's bound); the sidebar
+    /// keeps its own.
     @Test func updatesAreClampedToLayoutBounds() {
         let layout = WorkspaceLayoutViewModel(store: store, saveDebounce: .zero)
         layout.updateSidebarWidth(Layout.sidebarMinWidth - 50)
-        layout.updateBottomPanelHeight(Layout.bottomPanelMaxHeight + 50)
+        layout.updateBottomPanelHeight(Self.tallPanelHeight)
         #expect(layout.sidebarWidth == Layout.sidebarMinWidth)
-        #expect(layout.bottomPanelHeight == Layout.bottomPanelMaxHeight)
+        #expect(layout.bottomPanelHeight == Self.tallPanelHeight)
         layout.updateSidebarWidth(Layout.sidebarMaxWidth + 50)
         layout.updateBottomPanelHeight(Layout.bottomPanelMinHeight - 50)
         #expect(layout.sidebarWidth == Layout.sidebarMaxWidth)

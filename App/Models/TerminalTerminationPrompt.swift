@@ -8,6 +8,8 @@ struct TerminalTerminationPrompt: Sendable, Equatable, Identifiable {
         case tab
         /// The project window is closing.
         case window
+        /// Close Project takes one of several projects out of its window (the window stays).
+        case project
         /// The app is quitting (every window's busy tabs in one question).
         case quit
     }
@@ -20,25 +22,27 @@ struct TerminalTerminationPrompt: Sendable, Equatable, Identifiable {
     let scope: Scope
     let entries: [TerminalBusyTab]
 
-    /// "Do you want to terminate running processes in this tab / this window / all windows?"
+    /// "Do you want to terminate running processes in this tab / this window / this project / all windows?"
     func title(bundle: Bundle = .main, locale: Locale = .current) -> String {
         switch scope {
         case .tab:
             String(localized: "terminal.terminate.title.tab", table: "Terminal", bundle: bundle, locale: locale)
         case .window:
             String(localized: "terminal.terminate.title.window", table: "Terminal", bundle: bundle, locale: locale)
+        case .project:
+            String(localized: "terminal.terminate.title.project", table: "Terminal", bundle: bundle, locale: locale)
         case .quit:
             String(localized: "terminal.terminate.title.quit", table: "Terminal", bundle: bundle, locale: locale)
         }
     }
 
-    /// The tab's process names (`claude, node`); for a window or the quit, one line per busy tab
+    /// The tab's process names (`claude, node`); for a window, a project or the quit, one line per busy tab
     /// (`<tab>: claude, node`, prefixed with `<project> — ` when quitting).
     func message(bundle: Bundle = .main, locale: Locale = .current) -> String {
         switch scope {
         case .tab:
             entries.map { names(of: $0, bundle: bundle, locale: locale) }.joined(separator: Self.lineSeparator)
-        case .window, .quit:
+        case .window, .project, .quit:
             entries.map { line(for: $0, bundle: bundle, locale: locale) }.joined(separator: Self.lineSeparator)
         }
     }

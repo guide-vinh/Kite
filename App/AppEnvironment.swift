@@ -12,7 +12,8 @@ import TerminalKit
 final class AppEnvironment {
     /// Identifier of the Welcome window scene (shown when no project window is open).
     static let welcomeWindowID = "welcome"
-    /// Identifier of the project window scene: one window per project, presenting its canonical folder URL.
+    /// Identifier of the project window scene: each window presents its `ProjectWindowID` (its projects are in
+    /// `projectWindows`).
     static let projectWindowID = "project"
 
     let appName: String
@@ -51,8 +52,12 @@ final class AppEnvironment {
     /// Double-⇧ (the app's one event monitor, ADR 0034); installed by `KiteApp` once a window appears, not here, so
     /// building an environment (e.g. in tests) installs nothing.
     let doubleShiftMonitor: DoubleShiftMonitor
-    /// The project windows by project, for the project rail (each project window registers itself).
+    /// The project windows by project and by id, for the project rail (each project window registers itself).
     let projectWindowSwitcher: AppKitProjectWindowSwitcher
+    /// Which window holds which projects, and the active one of each (persisted for the next launch).
+    let projectWindows: ProjectWindowsModel
+    /// Where every opened project goes (the current window, a new window, or the window that already holds it).
+    let projectWindowRouter: ProjectWindowRouter
     /// The project rail of every project window: one instance, so one terminal poll serves all windows.
     let projectRail: ProjectRailViewModel
     /// The project quick switcher (⌃⌘P): one instance, its card shown in the window that asked. Builds nothing until
@@ -113,42 +118,33 @@ final class AppEnvironment {
         doubleShiftMonitor = Self.doubleShiftMonitor(workspaces: registry)
         let switcher = AppKitProjectWindowSwitcher()
         projectWindowSwitcher = switcher
+        let windows = Self.projectWindows(store: store, logger: logger, picker: picker, registry: registry)
+        projectWindows = windows
+        projectWindowRouter = ProjectWindowRouter(windows: windows, settings: store) {
+            switcher.bringForward(window: $0)
+        }
+        let coordinator = ProjectWindowCoordinator(windows: windows, workspaces: registry, fronting: switcher)
         let rail = ProjectRailViewModel(
-            source: registry, switcher: switcher, revealer: WorkspaceFileRevealer(),
+            source: registry, switcher: coordinator, revealer: WorkspaceFileRevealer(),
             pasteboard: GeneralPasteboardWriter(), opener: picker, settings: store,
             announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
         )
         projectRail = rail
-        projectSwitcher = ProjectSwitcherViewModel(
+        let projectSwitcher = ProjectSwitcherViewModel(
             source: ProjectSwitcherRailSource(rail: rail, opener: picker), rail: rail
         )
+        self.projectSwitcher = projectSwitcher
+        coordinator.didCloseProject = { url in
+            switcher.unregister(url)
+            projectSwitcher.projectClosed(url)
+            rail.projectsDidChange()
+        }
     }
 
     /// Resolves the login-shell environment once. Called from every window's `.task` (the loader is single-flight,
     /// so the login shell runs once per app run); constructing an `AppEnvironment` (e.g. in tests) never spawns it.
     func start() async {
         await shellEnvironmentLoader.load()
-    }
-
-    private static func projectPicker(
-        store: any SettingsStore,
-        appName: String,
-        recentBranches: RecentBranchesViewModel,
-        restoresOpenProjects: Bool,
-        logger: Logger,
-        settingsErrors: SettingsErrorCenter
-    ) -> ProjectPickerViewModel {
-        ProjectPickerViewModel(
-            store: store,
-            picker: OpenPanelFolderPicker(),
-            validator: FileManagerFolderValidator(),
-            appName: appName,
-            logger: logger,
-            restoresOpenProjects: restoresOpenProjects,
-            settingsErrors: settingsErrors,
-            version: AppVersion(bundle: .main),
-            recentBranches: recentBranches
-        )
     }
 
     /// Per window: its own pane sizes (read from the app-wide settings when created), tree, version control panel
@@ -280,16 +276,5 @@ final class AppEnvironment {
                 ProjectFileIndex(gitEnumerator: gitEnumerator, walkEnumerator: walk, loggerFactory: loggerFactory)
             }
         )
-    }
-
-    /// The user-visible app name from the bundle (display name, then bundle name, then process name).
-    private static func appName(from bundle: Bundle) -> String {
-        let keys = ["CFBundleDisplayName", kCFBundleNameKey as String]
-        for key in keys {
-            if let name = bundle.object(forInfoDictionaryKey: key) as? String, !name.isEmpty {
-                return name
-            }
-        }
-        return ProcessInfo.processInfo.processName
     }
 }

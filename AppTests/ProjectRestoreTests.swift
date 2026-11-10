@@ -4,7 +4,8 @@ import Foundation
 import os
 import Testing
 
-/// Launch restore: `ProjectPickerViewModel.projectsToRestore()` over the stored open projects.
+/// Launch restore: `ProjectPickerViewModel.windowsToRestore()` over the stored open projects (migrated into one
+/// window).
 @MainActor
 struct ProjectRestoreTests {
     private let store = FakeSettingsStore()
@@ -33,7 +34,7 @@ struct ProjectRestoreTests {
     @Test func returnsExistingStoredProjectsInOrder() async {
         store.set([projectB, projectA], for: AppSettings.openProjects)
         let viewModel = makeViewModel(validator: validator)
-        #expect(await viewModel.projectsToRestore() == [projectB, projectA])
+        #expect(await viewModel.windowsToRestore().flatMap(\.projects) == [projectB, projectA])
         #expect(store.value(for: AppSettings.openProjects) == [projectB, projectA])
         #expect(viewModel.error == nil)
     }
@@ -41,7 +42,7 @@ struct ProjectRestoreTests {
     @Test func dropsMissingProjectsSilentlyAndRewritesTheList() async {
         store.set([projectA, missing, projectB], for: AppSettings.openProjects)
         let viewModel = makeViewModel(validator: validator)
-        #expect(await viewModel.projectsToRestore() == [projectA, projectB])
+        #expect(await viewModel.windowsToRestore().flatMap(\.projects) == [projectA, projectB])
         #expect(store.value(for: AppSettings.openProjects) == [projectA, projectB])
         #expect(viewModel.error == nil)
     }
@@ -50,7 +51,7 @@ struct ProjectRestoreTests {
         let canonical = URL(filePath: "/real/a", directoryHint: .isDirectory)
         store.set([projectA], for: AppSettings.openProjects)
         let viewModel = makeViewModel(validator: CanonicalizingFolderValidator(canonical: [projectA: canonical]))
-        #expect(await viewModel.projectsToRestore() == [canonical])
+        #expect(await viewModel.windowsToRestore().flatMap(\.projects) == [canonical])
     }
 
     /// The same folder stored in two forms (e.g. `/tmp/x` and `/private/tmp/x`) restores ONE project window, and the
@@ -62,32 +63,32 @@ struct ProjectRestoreTests {
         let viewModel = makeViewModel(validator: CanonicalizingFolderValidator(
             canonical: [projectA: canonical, alias: canonical, projectB: projectB]
         ))
-        #expect(await viewModel.projectsToRestore() == [canonical, projectB])
+        #expect(await viewModel.windowsToRestore().flatMap(\.projects) == [canonical, projectB])
         #expect(store.value(for: AppSettings.openProjects) == [canonical, projectB])
     }
 
     @Test func migratesTheLegacyLastOpenedProjectOnce() async {
         store.set(projectB, for: AppSettings.lastOpenedProject)
         let viewModel = makeViewModel(validator: validator)
-        #expect(await viewModel.projectsToRestore() == [projectB])
+        #expect(await viewModel.windowsToRestore().flatMap(\.projects) == [projectB])
         #expect(store.value(for: AppSettings.openProjects) == [projectB])
         #expect(store.value(for: AppSettings.lastOpenedProject) == nil)
 
         // The next launch after the user closed every window: nothing is restored.
         store.set([], for: AppSettings.openProjects)
-        #expect(await makeViewModel(validator: validator).projectsToRestore() == [])
+        #expect(await makeViewModel(validator: validator).windowsToRestore().flatMap(\.projects) == [])
     }
 
     @Test func storedOpenProjectsWinOverTheLegacyValue() async {
         store.set([projectA], for: AppSettings.openProjects)
         store.set(projectB, for: AppSettings.lastOpenedProject)
-        #expect(await makeViewModel(validator: validator).projectsToRestore() == [projectA])
+        #expect(await makeViewModel(validator: validator).windowsToRestore().flatMap(\.projects) == [projectA])
     }
 
     @Test func missingLegacyProjectRestoresNothingWithoutError() async {
         store.set(missing, for: AppSettings.lastOpenedProject)
         let viewModel = makeViewModel(validator: validator)
-        #expect(await viewModel.projectsToRestore() == [])
+        #expect(await viewModel.windowsToRestore().flatMap(\.projects) == [])
         #expect(store.value(for: AppSettings.openProjects) == [])
         #expect(viewModel.error == nil)
     }
@@ -96,7 +97,7 @@ struct ProjectRestoreTests {
         store.set([projectA], for: AppSettings.openProjects)
         let counting = CanonicalizingFolderValidator(canonical: [projectA: projectA])
         let viewModel = makeViewModel(validator: counting, restoresOpenProjects: false)
-        #expect(await viewModel.projectsToRestore() == [])
+        #expect(await viewModel.windowsToRestore().flatMap(\.projects) == [])
         #expect(counting.validationCount == 0)
         #expect(store.value(for: AppSettings.openProjects) == [projectA])
     }
@@ -105,8 +106,8 @@ struct ProjectRestoreTests {
         store.set([projectA], for: AppSettings.openProjects)
         let counting = CanonicalizingFolderValidator(canonical: [projectA: projectA])
         let viewModel = makeViewModel(validator: counting)
-        #expect(await viewModel.projectsToRestore() == [projectA])
-        #expect(await viewModel.projectsToRestore() == [])
+        #expect(await viewModel.windowsToRestore().flatMap(\.projects) == [projectA])
+        #expect(await viewModel.windowsToRestore().flatMap(\.projects) == [])
         #expect(counting.validationCount == 1)
     }
 
@@ -115,6 +116,6 @@ struct ProjectRestoreTests {
         let viewModel = makeViewModel(validator: validator)
         // The system restored A's window first; the registry wrote only A.
         store.set([projectA], for: AppSettings.openProjects)
-        #expect(await viewModel.projectsToRestore() == [projectA, projectB])
+        #expect(await viewModel.windowsToRestore().flatMap(\.projects) == [projectA, projectB])
     }
 }

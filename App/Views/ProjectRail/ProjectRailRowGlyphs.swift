@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// An expanded row's trailing status glyphs (spec §1, render 03), 13 pt and 6 pt apart, in this order: the dirty dot
-/// (`RailDirty`), the terminal (`RunningIndicator`), the Claude sparkle (`ClaudeBadge`); only the ones that apply. Not
-/// accessibility elements: the row's value says the same. `onSelection` paints all three `OnSelection` for a selected
-/// plate (project switcher spec §2: the status colours fall under 3:1 there; they are told apart by shape).
+/// (`RailDirty`), the terminal (`RunningIndicator`), the Claude sparkle (`ClaudeBadge`), the terminal bell not looked
+/// at yet (`AccentText`, the tab's bell mark; the collapsed tile's top-left badge, brief 42 Peer 4); only the ones that
+/// apply. Not accessibility elements: the row's value says the same. `onSelection` paints them all `OnSelection` for a
+/// selected plate (project switcher spec §2: the status colours fall under 3:1 there; they are told apart by shape).
 struct ProjectRailRowGlyphs: View {
     let item: ProjectRailItem
     var onSelection = false
@@ -25,6 +26,9 @@ struct ProjectRailRowGlyphs: View {
             }
             if item.claude == .running {
                 glyph(SymbolName.claudeSparkle, tint: onSelection ? palette.onSelection : palette.claudeBadge)
+            }
+            if item.hasBellMark {
+                glyph(SymbolName.terminalBell, tint: onSelection ? palette.onSelection : palette.accentText)
             }
         }
         .fixedSize()

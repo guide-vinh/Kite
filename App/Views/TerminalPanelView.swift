@@ -15,6 +15,10 @@ struct TerminalPanelView: View {
     var focusRequest = 0
     /// `true` once per new focus request (`ToolWindowsViewModel.takeFocusRequest(for:)`).
     var takeFocusRequest: @MainActor () -> Bool = { false }
+    /// The header's Maximize Terminal button (`nil`: none, a panel shown on its own).
+    var maximize: TerminalMaximizeControl?
+    /// Room before the header's first pill (the traffic lights while maximized, `TerminalTabBarView.leadingInset`).
+    var headerLeadingInset: CGFloat = 0
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -64,13 +68,13 @@ struct TerminalPanelView: View {
             TerminalLoadingView()
         } else if viewModel.tabs.isEmpty {
             // The empty terminal keeps its header with "+" (spec §2 empty states).
-            TerminalTabBarView(viewModel: viewModel)
+            TerminalTabBarView(viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset)
             TerminalEmptyStateView(canCreateTab: viewModel.canCreateTab) {
                 viewModel.newTab()
             }
         } else {
             // No divider: the header's pills sit on the terminal surface.
-            TerminalTabBarView(viewModel: viewModel)
+            TerminalTabBarView(viewModel: viewModel, maximize: maximize, leadingInset: headerLeadingInset)
             ZStack {
                 ForEach(viewModel.tabs) { tab in
                     let isSelected = tab.id == viewModel.selectedTabID

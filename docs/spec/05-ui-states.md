@@ -12,10 +12,11 @@ the English value from the string catalogs (`App/Resources/Localizable.xcstrings
 
 ## 1. Window and top-level states
 
-One window (`Window` scene, id `main`, `App/KiteApp.swift`). `RootView` shows **Welcome** when
-`ProjectPickerViewModel.workspace == nil`, otherwise **Workspace**. The window title is the open project's folder
-name, or the app name when no project is open (`ProjectPickerViewModel.windowTitle`). Minimum window size:
-`Layout.windowMinWidth` × `Layout.windowMinHeight`.
+The Welcome window (`Window` scene, id `welcome`, root `RootView`) and project windows (`WindowGroup` with a
+`ProjectWindowID` value, root `ProjectWindowView`; `App/KiteApp.swift`). A project window holds one or more projects
+(its rail tiles) and shows its active one; a project is never in two windows (FR-PRJ-08, FR-PRJ-10; until step 42c
+each project had its own window). The window title is the active project's folder name ("<file> — <project>" while a
+file is open). Minimum window size: `Layout.windowMinWidth` × `Layout.windowMinHeight`.
 
 ```mermaid
 stateDiagram-v2
@@ -23,23 +24,23 @@ stateDiagram-v2
     state "Welcome window" as Welcome
     state "One or more project windows" as ProjectWindows
     [*] --> Launching
-    Launching --> ProjectWindows : projects.open has folders that still exist - one window each, Welcome dismissed
+    Launching --> ProjectWindows : projects.windows (or projects.open) has folders that still exist - one window per record, Welcome dismissed
     Launching --> Welcome : nothing to restore, all missing, or running under tests
     Welcome --> ProjectWindows : open succeeds - project window opens, Welcome dismissed
     Welcome --> Welcome : open fails - error banner
-    ProjectWindows --> ProjectWindows : another project opened - new window, or the existing one focused
+    ProjectWindows --> ProjectWindows : another project opened - joins the current window as its active project (Open projects in - New window - a new window), or the window holding it comes forward
     ProjectWindows --> ProjectWindows : open fails - error banner in the window the command came from
-    ProjectWindows --> ProjectWindows : a project window closes - only its workspace closes
+    ProjectWindows --> ProjectWindows : a project window closes - only its projects' workspaces close
     ProjectWindows --> Welcome : the last project window closes
 ```
 
 | Trigger | Behaviour | Source |
 |---|---|---|
-| Launch | The Welcome window's `RootView` task calls `projectsToRestore()` once: the stored `projects.open` list (read at init; when empty, the legacy `projects.lastOpened` is migrated into it once and cleared), keeping only folders that are still directories (missing ones skipped **with no error**, the list rewritten). `ProjectWindowPresenter.present(_:)` opens one project window per URL and dismisses Welcome if any opened. Disabled under tests (`KITE_UNDER_TEST=1`). The Welcome screen re-checks the recents' availability. | `ProjectPickerViewModel.projectsToRestore`, `RootView` |
+| Launch | The Welcome window's `RootView` task and any window the system restores await the same `ProjectWindowsModel.restoreIfNeeded()` (single flight), which takes `ProjectPickerViewModel.windowsToRestore()` once: the stored `projects.windows` records (each window's projects and its active one; when the key was never written, `projects.open` and the legacy `projects.lastOpened` are migrated into one window, `ProjectWindowRecord.migrated`), keeping only folders that are still directories and in no earlier window (missing ones skipped **with no error**; a window left without projects is dropped; the active one is kept if it still exists). One project window opens per record and Welcome is dismissed if any opened (since step 42c; before, one window per project from `projects.open`). Disabled under tests (`KITE_UNDER_TEST=1`). The Welcome screen re-checks the recents' availability. | `ProjectPickerViewModel.windowsToRestore`, `ProjectWindowsModel+Restore`, `RootView` |
 | File > Open Folder… (⌘O) or welcome button | Non-modal folder panel (prompt "Open", message "Choose a project folder"). Cancel changes nothing. | `openFolderFromPicker`, `OpenPanelFolderPicker` |
-| A folder is chosen / a recent is clicked | Validated off the main thread. Success: the folder moves to the top of recents (max `Limits.maxRecentProjects` = 10) and its project window opens (or, if already open, is focused); other project windows are untouched. The window gets its workspace from `WorkspaceRegistry`, which appends it to `projects.open`. Failure: the error is shown in the project window the command came from, or in the Welcome banner, and nothing else changes. | `open(_:reportingTo:)`, `didOpen(_:)`, `ProjectWindowPresenter`, `WorkspaceRegistry.workspace(for:)` |
-| A project window closes | On `NSWindow.willCloseNotification` its workspace closes (pane sizes saved, only its terminal shells ended) and is removed from `projects.open`. If no project window remains, the Welcome window reopens. | `ProjectWindowObserverView` → `WorkspaceRegistry.close(_:)`, `showsWelcome` |
-| App quits | Every workspace saves pane sizes and ends its shells; `projects.open` is kept so relaunch reopens those windows. | `ProjectWindowView` (`willTerminateNotification`) → `WorkspaceRegistry.prepareForTermination()` |
+| A folder is chosen / a recent is clicked | Validated off the main thread. Success: the folder moves to the top of recents (max `Limits.maxRecentProjects` = 10) and goes where Settings → General → "Open projects in" says (`ProjectWindowRouter.place`): by default it joins the current window as its active project, with New window it gets a window; a project already open becomes the active project of its window, which comes forward. Other projects are untouched. The window gets its workspace from `WorkspaceRegistry`, which appends it to `projects.open`. Failure: the error is shown in the project window the command came from, or in the Welcome banner, and nothing else changes. | `open(_:reportingTo:)`, `didOpen(_:)`, `ProjectWindowPresenter`, `WorkspaceRegistry.workspace(for:)` |
+| A project window closes | On `NSWindow.willCloseNotification` the workspaces of its projects close (pane sizes saved, only their terminal shells and file watching ended) and are removed from `projects.open`. If no project window remains, the Welcome window reopens. | `ProjectWindowObserverView` → `WorkspaceRegistry.close(_:)`, `showsWelcome` |
+| App quits | Every workspace saves pane sizes and ends its shells; `projects.windows` (and `projects.open`) are kept so relaunch reopens those windows with their projects and active one. | `ProjectWindowView` (`willTerminateNotification`) → `WorkspaceRegistry.prepareForTermination()` |
 
 ## 2. Error banner
 
@@ -84,7 +85,7 @@ environment is ready — concurrently.
 
 | Behaviour | Detail | Source |
 |---|---|---|
-| Pane sizes | Sidebar width and bottom panel height come from settings (`layout.sidebarWidth`, `layout.bottomPanelHeight`), clamped to `Layout` min/max; dragging updates them and writes them after `Timing.layoutSaveDebounce` idle, or immediately when the workspace disappears / the app quits / another project opens. The main area keeps `Layout.mainAreaMinWidth` / `mainAreaMinHeight` and absorbs window resizes. | `WorkspaceLayoutViewModel`, `WorkspaceSplitCoordinator` |
+| Pane sizes | Sidebar width and bottom panel height come from settings (`layout.sidebarWidth`, `layout.bottomPanelHeight`); the sidebar is clamped to its `Layout` min/max, the bottom panel only to its minimum and to what leaves the main area its minimum height (no panel maximum, step 42 B); dragging updates them and writes them after `Timing.layoutSaveDebounce` idle, or immediately when the workspace's views disappear (a project switch in the window, the window closing) / the app quits. The main area keeps `Layout.mainAreaMinWidth` / `mainAreaMinHeight` and absorbs window resizes. | `WorkspaceLayoutViewModel`, `WorkspaceSplitCoordinator` |
 | App becomes active | The git panel refreshes. | `WorkspaceViewModel.applicationDidBecomeActive` |
 | Watcher could not start | Banner with the watcher error; the tree works without live updates. | `WorkspaceViewModel.startWatching` |
 

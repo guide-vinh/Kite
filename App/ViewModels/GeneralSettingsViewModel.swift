@@ -5,7 +5,8 @@ import Observation
 /// `fileTree.respectGitignore`) and whether a single click opens the editor's preview tab
 /// (`editor.usesPreviewTab`, read by every window at each open). Each window keeps its own tree toggles in its View
 /// Options, and those also write these defaults, so `refresh()` re-reads the store whenever the tab appears. Also holds
-/// the text of the AI Session field (`terminal.aiSessionCommand`).
+/// the text of the AI Session field (`terminal.aiSessionCommand`) and where opened projects go
+/// (`projects.openTarget`, read at each open).
 @MainActor
 @Observable
 final class GeneralSettingsViewModel {
@@ -19,6 +20,11 @@ final class GeneralSettingsViewModel {
 
     var usesPreviewTab: Bool {
         didSet { store.set(usesPreviewTab, for: AppSettings.editorUsesPreviewTab) }
+    }
+
+    /// Where an opened project goes: the current project window (default) or a window of its own.
+    var projectOpenTarget: ProjectOpenTarget {
+        didSet { store.set(projectOpenTarget, for: AppSettings.projectOpenTarget) }
     }
 
     /// The text of the AI Session field. Every valid edit is stored as typed (empty means the default command); an
@@ -40,6 +46,7 @@ final class GeneralSettingsViewModel {
         showHiddenFiles = store.value(for: AppSettings.showHiddenFiles)
         respectGitignore = store.value(for: AppSettings.respectGitignore)
         usesPreviewTab = store.value(for: AppSettings.editorUsesPreviewTab)
+        projectOpenTarget = store.value(for: AppSettings.projectOpenTarget)
     }
 
     /// Re-reads the defaults (a window's View Options may have changed the tree's). A changed value is written back

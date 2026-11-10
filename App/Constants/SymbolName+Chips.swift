@@ -10,4 +10,6 @@ extension SymbolName {
     static let branchLineNotARepository = "folder"
     /// The breadcrumb's separator.
     static let crumbSeparator = "chevron.compact.right"
+    /// The terminal strip's overflow button (before the hidden-tab count).
+    static let terminalOverflow = "chevron.right.2"
 }
