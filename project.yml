@@ -54,6 +54,9 @@ targets:
         # The shown app name; `make build-termrec` overrides KITE_DISPLAY_NAME (brief T16 A4).
         CFBundleDisplayName: $(KITE_DISPLAY_NAME)
         CFBundleName: $(KITE_DISPLAY_NAME)
+        # Version and build number from the settings below; `make release` passes the next build number (brief 41 A1).
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, vi]
         LSApplicationCategoryType: public.app-category.developer-tools
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)

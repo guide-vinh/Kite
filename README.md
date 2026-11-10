@@ -21,6 +21,34 @@ make generate && make build && make run
 `make test` runs every package's tests and the app's tests. `make build` and `make test` fail on any compiler
 warning that is not on the reviewed allowlist.
 
+## Install for daily use
+
+Build a Release app:
+
+```sh
+make generate && make release
+```
+
+This builds `build/release/Kite.app`, checks its signature with `codesign --verify` and prints its version and build
+number. Each release raises the build number in `project.yml` by one; commit that change.
+
+Install it:
+
+```sh
+make install
+```
+
+This copies the app to `~/Applications/Kite.app` (the folder is created if missing) and prints the path. Set
+`KITE_INSTALL_DIR` to install somewhere else. It refuses while Kite is running from there: quit Kite first.
+
+First launch: open Kite from `~/Applications`. The app is signed ad hoc on your Mac, not with a Developer ID, so macOS
+may refuse to open it. If it does, right-click (or Control-click) Kite in Finder and choose Open, or open System
+Settings → Privacy & Security and click Open Anyway next to the message about Kite.
+
+Update: pull the new sources, run `make generate && make release`, quit Kite, then run `make install`.
+
+Not provided: a Developer ID signature, notarization, a DMG and automatic updates.
+
 ## Performance
 
 Measured on 2026-11-02 on one machine: Apple M4 Pro, macOS 27.0.1, Xcode 27.0.

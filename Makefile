@@ -34,7 +34,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
+.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory release install test-release-scripts run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
 	xcodegen generate --quiet
@@ -69,7 +69,7 @@ build: verify-pins
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: verify-pins
+test: verify-pins test-release-scripts
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -230,6 +230,51 @@ perf-launch-release: build-bench
 # repository open and one terminal tab; 3 runs, min/median/max (scripts/measure-idle.sh).
 perf-memory: build-bench
 	scripts/measure-idle.sh $(BENCH_PRODUCT)
+
+# Release app for daily use (brief 41 A1): Release configuration, real bundle id, ad-hoc signed as configured in
+# project.yml, in its own derived data (never replaces the Debug product or the bench build), copied to
+# build/release/Kite.app. Built with the build number from project.yml + 1 (scripts/build-number.py); same zero-warning
+# and recorder gates as `make build`, then `codesign --verify` and an Info.plist read-back (scripts/finish-release.sh).
+# Only when all of that passed is the new build number written into project.yml (one line; commit it). A failed
+# release leaves project.yml unchanged.
+RELEASE_DERIVED_DATA := $(BUILD_DIR)/DerivedData-release
+RELEASE_BUILT        := $(RELEASE_DERIVED_DATA)/Build/Products/Release/Kite.app
+RELEASE_DIR          := $(BUILD_DIR)/release
+RELEASE_APP          := $(RELEASE_DIR)/Kite.app
+BUILD_NUMBER         := python3 -I scripts/build-number.py
+
+release: verify-pins
+	@app_id="$$(sed -n 's/^ *PRODUCT_BUNDLE_IDENTIFIER: *//p' project.yml | head -n 1)"; \
+	version="$$(sed -n 's/^ *MARKETING_VERSION: *//p' project.yml | head -n 1 | tr -d '"')"; \
+	test -n "$$app_id" || { echo "release: no PRODUCT_BUNDLE_IDENTIFIER in project.yml"; exit 1; }; \
+	test -n "$$version" || { echo "release: no MARKETING_VERSION in project.yml"; exit 1; }; \
+	next="$$($(BUILD_NUMBER) next project.yml)" || exit 1; \
+	echo "release: building $$app_id $$version (build $$next)"; \
+	$(RUN_LOGGED) $(LOG_DIR)/release.log -- \
+		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
+		-destination 'platform=macOS' -derivedDataPath $(RELEASE_DERIVED_DATA) \
+		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
+		-disableAutomaticPackageResolution -skipPackagePluginValidation \
+		build CURRENT_PROJECT_VERSION="$$next" || exit 1; \
+	$(CHECK_WARNINGS) $(LOG_DIR)/release.log $(ALLOWED_WARNINGS) || exit 1; \
+	$(CHECK_RECORDER_SYMBOLS) $(RELEASE_BUILT) absent || exit 1; \
+	scripts/finish-release.sh $(RELEASE_BUILT) $(RELEASE_DIR) "$$app_id" "$$version" "$$next" || exit 1; \
+	$(BUILD_NUMBER) write project.yml "$$next" || exit 1; \
+	echo "release: project.yml now has CURRENT_PROJECT_VERSION $$next; commit it"
+
+# Copies build/release/Kite.app (from `make release`; this target never builds, so it never bumps the build number)
+# to $(KITE_INSTALL_DIR) (default ~/Applications, resolved from $HOME at run time, created if missing). Refuses while
+# that copy is running. Agents never run this target (brief 41 A2); `make test-release-scripts` tests the script on
+# temporary folders.
+KITE_INSTALL_DIR ?= $(HOME)/Applications
+
+install:
+	scripts/install-app.sh $(RELEASE_APP) "$(KITE_INSTALL_DIR)"
+
+# Fast self-test of the release scripts (scripts/install-app.sh, scripts/build-number.py) on temporary folders only;
+# part of `make test`. No build, no launch of the app.
+test-release-scripts:
+	scripts/test-release-scripts.sh
 
 run: build
 	open $(APP_PRODUCT)
