@@ -177,15 +177,25 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ### FR-LAY-02 · Resizing with limits
 - **Statement:** Kite shall let the user drag the sidebar width and the bottom panel height within limits:
-  sidebar 160–480 pt, bottom panel 100–600 pt. The main area keeps at least 300 pt width and 120 pt height.
+  sidebar 160–480 pt, bottom panel at least 100 pt. The main area keeps at least 300 pt width and
+  `Layout.mainAreaMinHeight(at:)` height (Medium 144 pt; it follows the UI text size). Since step 42 B the bottom
+  panel (the terminal) has no fixed maximum (was 600 pt): it can be dragged up until the main area is at its minimum
+  height. A stored panel height taller than the current window shows clamped and is not rewritten unless the user
+  drags; it shows in full again in a window tall enough. The default height (`Layout.bottomPanelDefaultHeight`) is
+  unchanged.
 - **Rationale:** The user can resize the panes without making one disappear.
 - **Acceptance:** (1) Drag positions are clamped to `Layout.sidebarMinWidth`/`sidebarMaxWidth`,
-  `bottomPanelMinHeight`/`bottomPanelMaxHeight`, `mainAreaMinWidth`/`mainAreaMinHeight`. (2) Out-of-range stored
-  values are clamped on load.
+  `bottomPanelMinHeight`, `mainAreaMinWidth`/`mainAreaMinHeight(at:)`. (2) Out-of-range stored values are clamped on
+  load (a non-finite panel height gives the default). (3) In a 1100 pt window the panel passes 600 pt and stops with
+  the main area at its minimum, at every UI text size; a stored 900 pt panel in a 720 pt window shows clamped, is not
+  written, and shows 900 pt when the window grows.
 - **Source:** PROMPT "Scope — IN" 7; `App/Constants/Layout.swift`, `App/ViewModels/WorkspaceLayoutViewModel.swift`,
   `App/Views/WorkspaceSplitCoordinator.swift`.
 - **Verification hint:** `WorkspaceLayoutViewModelTests.swift::updatesAreClampedToLayoutBounds`,
-  `::outOfRangeStoredValuesAreClamped`; `WorkspaceSplitCoordinatorTests.swift::dividerMoveIsReportedAndSaved`.
+  `::outOfRangeStoredValuesAreClamped`, `::tallAndNonFiniteHeights`;
+  `WorkspaceSplitCoordinatorTests.swift::dividerMoveIsReportedAndSaved`;
+  `TerminalPanelHeightSplitTests.swift::panelGrowsPastTheOldMaximumUntilTheMainAreaMinimum`,
+  `::tallStoredHeightSurvivesAWindowTooShortToShowIt`; renders `TerminalReadingSnapshotTests` (`read-tallest-*`).
 
 ### FR-LAY-03 · Persisted pane sizes
 - **Statement:** Kite shall persist the sidebar width and the bottom panel height through Settings
@@ -1614,8 +1624,14 @@ Source: `docs/DECISIONS.md` 2026-10-30 "Scope added by the user: adjustable font
 `docs/slp/briefs/22-font-size.md`; ADR `docs/decisions/0028-adjustable-font-size.md`.
 
 ### FR-VIEW-01 · Bigger, Smaller, Actual Size for the code font
-- **Statement:** The View menu shall have Bigger (⌘+, and ⌘= without Shift), Smaller (⌘−) and Actual Size (⌘0). Bigger
-  and Smaller shall move the editor and the terminal font size together by `Limits.codeFontZoomStep` (1 pt), each
+- **Statement:** The View menu shall have Bigger (⌘+, and ⌘= without Shift), Smaller (⌘−) and Actual Size (⌘0).
+  Since step 42 B the key project window's keyboard focus picks the sizes (`CodeFontZoomTarget`): with its terminal
+  focused only the terminal size changes; with an editor focused only the editor size; otherwise (Files, Changes, a
+  popup, the Settings or Welcome window, no window) both, as follows. Enablement follows the same target (e.g. Bigger
+  with the terminal focused is disabled only when the terminal size is at the max), and Actual Size resets only the
+  target's size(s). The untargeted size is stored with its unchanged value, so an editor size never edited does not
+  follow a zoomed terminal size at the next launch. The ⌘= alias runs the Bigger item itself, so it follows the same
+  target. With both targeted, Bigger and Smaller shall move the editor and the terminal font size together by `Limits.codeFontZoomStep` (1 pt), each
   clamped to `Limits.minCodeFontSize` (8) … `maxCodeFontSize` (36); when a whole step would take either size past its
   limit both move by the smaller amount that lands it on the limit, so a difference between the two sizes is always
   kept. Bigger shall be disabled while either size is at the max, Smaller while either is at the min, Actual Size while
@@ -1627,11 +1643,16 @@ Source: `docs/DECISIONS.md` 2026-10-30 "Scope added by the user: adjustable font
 - **Acceptance:** (1) Step, clamp, partial step, kept difference, Actual Size and enablement are table-tested.
   (2) Exactly one menu item per key in the real main menu; ⌘= reaches the hidden alias through
   `NSApp.mainMenu.performKeyEquivalent`, ⌘+ (Shift-=) reaches Bigger. (3) The terminal view declines ⌘+, ⌘=, ⌘−, ⌘0
-  in both keyboard modes. (4) The sizes persist (FR-SET-09, FR-SET-19).
-- **Source:** `App/Models/CodeFontZoom.swift`, `CodeFontSizes.swift`, `App/ViewModels/AppearanceSettingsViewModel+CodeFontZoom.swift`,
+  in both keyboard modes. (4) The sizes persist (FR-SET-09, FR-SET-19). (5) Focus → target, per-target step, partial
+  step, reset and enablement are table-tested; in the hosted app a real zoom key with the terminal view first
+  responder changes only the terminal size and sends no bytes to it, and with an editor focused only the editor size.
+- **Source:** `App/Models/CodeFontZoom.swift`, `CodeFontZoomTarget.swift`, `App/Commands/CodeFontZoomTarget+Workspace.swift`, `CodeFontSizes.swift`, `App/ViewModels/AppearanceSettingsViewModel+CodeFontZoom.swift`,
   `App/Commands/ViewCommands.swift`, `CodeFontBiggerAlias.swift`, `App/KiteAppDelegate.swift`, `App/Shortcuts/ShortcutRegistry.swift`.
-- **Verification hint:** `CodeFontZoomTests.swift`; `AppearanceFontSizeSettingsTests.swift::biggerSmallerAndActualSizeMoveBothSizesAndPersist`,
-  `::menuEnablementAtTheLimitsAndTheDefaults`; `ViewMenuTests.swift`; `TerminalZoomKeyEquivalentTests.swift`.
+- **Verification hint:** `CodeFontZoomTests.swift`; `CodeFontZoomTargetTests.swift`;
+  `CodeFontZoomFocusTests.swift::terminalFocusedZoomsOnlyTheTerminalAndSendsNoBytes`, `::editorFocusedZoomsOnlyTheEditor`,
+  `::noCodeFocusZoomsBoth`; `AppearanceFontSizeSettingsTests.swift::biggerSmallerAndActualSizeMoveBothSizesAndPersist`,
+  `::menuEnablementAtTheLimitsAndTheDefaults`; `ViewMenuTests.swift` (`::aliasActionRunsBigger`);
+  `TerminalZoomKeyEquivalentTests.swift`; renders `TerminalReadingSnapshotTests` (`read-zoomed-*`).
 
 ### FR-VIEW-02 · Size changes apply live to every editor and terminal
 - **Statement:** A code font size change shall reach every open editor and terminal session of every window at once.

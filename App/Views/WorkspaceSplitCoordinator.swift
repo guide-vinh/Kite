@@ -216,10 +216,11 @@ final class WorkspaceSplitCoordinator: NSObject, NSSplitViewDelegate {
         }
     }
 
-    /// Allowed divider positions: the panel's min/max from `Layout`, never squeezing the main area below its min.
+    /// Allowed divider positions: the panel at least `Layout.bottomPanelMinHeight`, and as tall as the window allows
+    /// while the main area keeps its minimum (no fixed panel maximum, brief 42 B).
     private var positionRange: ClosedRange<CGFloat> {
         let available = splitView.bounds.height - splitView.dividerThickness
-        let lower = max(CGFloat(Layout.mainAreaMinHeight(at: scale)), available - CGFloat(Layout.bottomPanelMaxHeight))
+        let lower = CGFloat(Layout.mainAreaMinHeight(at: scale))
         let upper = available - CGFloat(Layout.bottomPanelMinHeight)
         return lower ... max(lower, upper)
     }

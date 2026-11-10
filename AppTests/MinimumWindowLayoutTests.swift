@@ -4,7 +4,7 @@ import CoreKit
 import Testing
 
 /// At the minimum window (`Layout.windowMinWidth` × `Layout.windowMinHeight`), at every sidebar text size and with the
-/// bottom panel at its default and at its maximum stored height, the main column's top row (the editor tab strip)
+/// bottom panel at its default and at a tall stored height, the main column's top row (the editor tab strip)
 /// and the banners under it stay fully inside the window: the file content area under them is what gives way
 /// (brief 24, round A1). Each case shows the error banner and a tab banner under it: the binary-file notice over Get
 /// Info, the read-only notice over the editor, or the "changed on disk" banner over the editor.
@@ -26,8 +26,9 @@ struct MinimumWindowLayoutTests {
     private static let barHeight = Layout.barMinHeight.base - Layout.hairlineWidth - tolerance
     /// The visible height of the path bar under the tab band (Floating Glass): its height less its hairline.
     private static let pathBarHeight = Layout.breadcrumbHeight.base - Layout.hairlineWidth - tolerance
-    /// The stored bottom panel heights checked: none stored (the default) and the maximum.
-    private nonisolated static let panelHeights: [Double?] = [nil, Layout.bottomPanelMaxHeight]
+    /// The stored bottom panel heights checked: none stored (the default) and a tall one (no fixed maximum since
+    /// brief 42 B: 1200 pt is far taller than the minimum window).
+    private nonisolated static let panelHeights: [Double?] = [nil, 1200]
     private static let error = FileSystemError.watchFailed(SnapshotProject.root)
     /// The leading part of the main column whose rows are sampled: the banners' icon and message, not their trailing
     /// buttons. At the minimum width the "changed on disk" banner's Reload and Keep Mine fills cover as many samples of

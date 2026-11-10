@@ -77,7 +77,7 @@ struct KiteApp: App {
         if appDelegate.menuAliases.isEmpty {
             let keymapSettings = environment.keymapSettings
             appDelegate.menuAliases = [
-                CodeFontBiggerAlias(appearance: environment.appearanceSettings, keymapSettings: keymapSettings),
+                CodeFontBiggerAlias(keymapSettings: keymapSettings, mainMenu: { NSApp.mainMenu }),
                 ChangesToolWindowAlias(keymapSettings: keymapSettings, mainMenu: { NSApp.mainMenu }),
             ]
         }

@@ -26,10 +26,9 @@ enum Layout {
     /// Bottom panel height used when nothing is stored (Kite Sky: fits a 16-line session; the 720 pt default window
     /// keeps 376 pt for the main area, above `mainAreaMinHeight`).
     static let bottomPanelDefaultHeight: Double = 344
-    /// Shortest the bottom panel can be dragged.
+    /// Shortest the bottom panel can be dragged. It has no fixed maximum (brief 42 B): it can grow until the main area
+    /// above it is at `mainAreaMinHeight(at:)` (`WorkspaceSplitCoordinator`).
     static let bottomPanelMinHeight: Double = 100
-    /// Tallest the bottom panel can be dragged.
-    static let bottomPanelMaxHeight: Double = 600
     /// Narrowest the main area may become when the sidebar is dragged.
     static let mainAreaMinWidth: Double = 300
     /// The part of `mainAreaMinHeight(at:)` that does not follow the UI text size: the 12 pt of gutters around the
