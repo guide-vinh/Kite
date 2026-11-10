@@ -28,8 +28,8 @@ struct WorkspaceMainView: View {
             DiffTabView(viewModel: viewModel, tab: tab, diff: diff)
                 .id(tab.id)
         } else if let document = tab.editor.document {
-            if let preview = tab.markdownPreview, document.language == .markdown {
-                MarkdownSplitView(preview: preview) {
+            if document.language == .markdown {
+                MarkdownSplitView(preview: tab.markdownPreview) {
                     editorPane(document, of: tab)
                 }
                 .id(tab.id)

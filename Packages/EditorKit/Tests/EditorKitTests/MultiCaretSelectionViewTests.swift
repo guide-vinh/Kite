@@ -8,11 +8,11 @@ import Testing
 struct MultiCaretSelectionViewTests {
     static let text = "alpha\nbeta\ngamma\n"
 
-    /// A ⌥-click at `offset` as `mouseDown` ends it after AppKit placed the caret there.
+    /// A ⌥-click at `offset` through `mouseDown`'s seam; the tracking places AppKit's caret there, as AppKit does.
     private func optionClick(_ harness: EditorHarness, at offset: Int) {
-        let previous = harness.textView.caretSet
-        harness.textView.setSelectedRange(NSRange(location: offset, length: 0))
-        harness.textView.finishOptionClick(at: offset, previous: previous)
+        harness.textView.handleMouseDown(at: offset, modifiers: .option, clickCount: 1) {
+            harness.textView.setSelectedRange(NSRange(location: offset, length: 0))
+        }
     }
 
     private func carets(_ harness: EditorHarness, at offsets: [Int]) {

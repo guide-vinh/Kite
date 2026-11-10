@@ -111,14 +111,13 @@ final class EditorTextView: NSTextView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard Self.addsCaret(event) else {
-            super.mouseDown(with: event)
-            return
+        handleMouseDown(
+            at: characterIndexForInsertion(at: convert(event.locationInWindow, from: nil)),
+            modifiers: event.modifierFlags,
+            clickCount: event.clickCount
+        ) {
+            super.mouseDown(with: event) // Tracks the mouse: a ⌥-drag makes AppKit's rectangular selection.
         }
-        let previous = caretSet
-        let offset = characterIndexForInsertion(at: convert(event.locationInWindow, from: nil))
-        super.mouseDown(with: event) // Tracks the mouse: a ⌥-drag makes AppKit's rectangular selection.
-        finishOptionClick(at: offset, previous: previous)
     }
 
     override func doCommand(by selector: Selector) {

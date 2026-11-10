@@ -56,8 +56,27 @@ extension EditorTextView {
     }
 
     /// Whether a mouse-down adds or removes a caret: a single click with ⌥ alone (⌥-drag still selects a rectangle).
-    static func addsCaret(_ event: NSEvent) -> Bool {
-        event.modifierFlags.intersection(EditorKeyCommand.comparedModifiers) == .option && event.clickCount == 1
+    static func addsCaret(modifiers: NSEvent.ModifierFlags, clickCount: Int) -> Bool {
+        modifiers.intersection(EditorKeyCommand.comparedModifiers) == .option && clickCount == 1
+    }
+
+    /// A mouse-down at the text offset `offset` with `modifiers` and `clickCount`, without the event: `track` runs
+    /// AppKit's own tracking (`super.mouseDown`), which sets the selection (a plain click ends multi-caret mode, a
+    /// ⌥-drag gives several ranges, adopted as the carets). A single ⌥-click then adds a caret at `offset` or removes
+    /// the extra caret there.
+    func handleMouseDown(
+        at offset: Int,
+        modifiers: NSEvent.ModifierFlags,
+        clickCount: Int,
+        track: () -> Void
+    ) {
+        guard Self.addsCaret(modifiers: modifiers, clickCount: clickCount) else {
+            track()
+            return
+        }
+        let previous = caretSet
+        track()
+        finishOptionClick(at: offset, previous: previous)
     }
 
     /// ⌥-click at the text offset `offset` (after AppKit tracked the mouse): adds a caret there, or removes the extra

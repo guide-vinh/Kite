@@ -31,7 +31,9 @@ extension EditorTabsViewModel {
         canToggleMarkdownPreview && activeTab?.markdownPreview != nil
     }
 
-    /// Turns the active tab's preview on or off and remembers the choice.
+    /// Turns the active tab's preview on or off and remembers the choice. Turning it off gives the editor keyboard
+    /// focus (now, or once it is on screen again after a preview shown alone); turning it on leaves focus where it is
+    /// (the editor beside the preview is the same editor, `MarkdownSplitView`).
     func toggleMarkdownPreviewOfActiveTab() {
         guard canToggleMarkdownPreview, let tab = activeTab else {
             return
@@ -41,6 +43,7 @@ extension EditorTabsViewModel {
         } else {
             tab.markdownPreview?.stop()
             tab.markdownPreview = nil
+            focusActiveEditor()
         }
         persist()
     }

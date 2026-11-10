@@ -177,24 +177,11 @@ struct MultiCaretEditingViewTests {
         #expect(harness.buffer.text == Self.text.replacingOccurrences(of: "gamma", with: "egamma"))
     }
 
-    @Test func onlyASingleOptionClickAddsACaret() throws {
-        func event(_ flags: NSEvent.ModifierFlags, clicks: Int) throws -> NSEvent {
-            try #require(NSEvent.mouseEvent(
-                with: .leftMouseDown,
-                location: .zero,
-                modifierFlags: flags,
-                timestamp: 0,
-                windowNumber: 0,
-                context: nil,
-                eventNumber: 0,
-                clickCount: clicks,
-                pressure: 1
-            ))
-        }
-        #expect(try EditorTextView.addsCaret(event(.option, clicks: 1)))
-        #expect(try EditorTextView.addsCaret(event([.option, .capsLock], clicks: 1)))
-        #expect(try !EditorTextView.addsCaret(event(.option, clicks: 2)))
-        #expect(try !EditorTextView.addsCaret(event([.option, .shift], clicks: 1)))
-        #expect(try !EditorTextView.addsCaret(event([], clicks: 1)))
+    @Test func onlyASingleOptionClickAddsACaret() {
+        #expect(EditorTextView.addsCaret(modifiers: .option, clickCount: 1))
+        #expect(EditorTextView.addsCaret(modifiers: [.option, .capsLock], clickCount: 1))
+        #expect(!EditorTextView.addsCaret(modifiers: .option, clickCount: 2))
+        #expect(!EditorTextView.addsCaret(modifiers: [.option, .shift], clickCount: 1))
+        #expect(!EditorTextView.addsCaret(modifiers: [], clickCount: 1))
     }
 }

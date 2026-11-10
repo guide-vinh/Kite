@@ -1087,6 +1087,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   once), the text is parsed off the main actor (EditorKit's pure `MarkdownBlockParser`, then every block's inline
   text, `MarkdownInlineTexts`, so the views only style it), and text over
   `Limits.maxMarkdownPreviewSize` (512 KiB) shows the notice "Larger than 512 KB — not previewed" instead.
+  Turning the preview on beside the editor keeps the same editor (keyboard focus, selection, scroll position);
+  turning it off gives the editor keyboard focus (also a new editor after a preview shown alone).
 - **Rationale:** Step 44 item 7.
 - **Acceptance:** As stated; the menu item sits in the View menu under Show Whitespace.
 - **Source:** `App/Commands/PreviewCommands.swift`; `App/ViewModels/MarkdownPreviewViewModel.swift`,
@@ -1095,8 +1097,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Verification hint:** `MarkdownPreviewViewModelTests.swift` (all, `::theRenderCarriesTheParsedInlineTextSoViewsDoNotParse`);
   `MarkdownPreviewToggleTests.swift` (all, `::renamingAPreviewedFileToAnotherLanguageStopsAndDropsThePreview`,
   `::aRestoredPreviewFlagForAFileThatCannotPreviewIsDropped`);
-  `MarkdownPreviewLayoutTests.swift` (all); `MarkdownPreviewMenuTests.swift` (all); `KeymapPresetTableTests.swift`;
-  renders `e44b-markdown-wide-*`, `e44b-markdown-min-*`.
+  `MarkdownPreviewLayoutTests.swift` (all); `MarkdownPreviewMenuTests.swift` (all); `MarkdownPreviewFocusTests.swift`
+  (all); `KeymapPresetTableTests.swift`; renders `e44b-markdown-wide-*`, `e44b-markdown-min-*`.
 
 ### FR-EDIT-36 · Markdown rendering
 - **Statement:** The preview shall render, natively and locally (no WebKit, no HTML engine, no network): ATX and
@@ -1189,7 +1191,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `CaretEdit.swift`, `TextReplacement.swift`, `CaretMotion.swift`, `CaretClipboard.swift`,
   `EditorTextView+Carets.swift`, `EditorTextView+CaretCommands.swift`.
 - **Verification hint:** `CaretSetTests.swift`, `CaretEditingTests.swift`, `MultiCaretSelectionViewTests.swift`,
-  `MultiCaretEditingViewTests.swift` (all); `MultiCaretPerformanceTests.swift`; renders `e44c-carets-*`.
+  `MultiCaretEditingViewTests.swift`, `MultiCaretMouseTests.swift` (all; the mouse-down seam
+  `handleMouseDown(at:modifiers:clickCount:track:)`); `MultiCaretPerformanceTests.swift`; renders `e44c-carets-*`.
 
 ### FR-EDIT-40 · Select Next Occurrence
 - **Statement:** Edit > Select Next Occurrence (JetBrains ⌃G, Kite classic ⌥⌘E, `ShortcutAction.selectNextOccurrence`;
