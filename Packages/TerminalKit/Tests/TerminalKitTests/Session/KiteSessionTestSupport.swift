@@ -18,7 +18,7 @@ enum KiteSessionTestSupport {
         seams: KiteTerminalSeams = KiteTerminalSeams(),
         pasteboard: NSPasteboard = .general
     ) -> KiteTerminalSession {
-        KiteTerminalSession(
+        let session = KiteTerminalSession(
             configuration: configuration,
             options: options,
             logger: TerminalTestSupport.logger,
@@ -27,6 +27,8 @@ enum KiteSessionTestSupport {
             seams: seams,
             pasteboard: pasteboard
         )
+        ScrollerStylePin.pin(session.gridView)
+        return session
     }
 
     /// A session on the system `sh` in `directory` (not started).

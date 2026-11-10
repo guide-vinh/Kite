@@ -80,12 +80,14 @@ enum TerminalTestSupport {
         _ configuration: TerminalConfiguration,
         linkOpener: SpyLinkOpener = SpyLinkOpener()
     ) -> SwiftTermSession {
-        SwiftTermSession(
+        let session = SwiftTermSession(
             configuration: configuration,
             logger: logger,
             locale: Locale(identifier: "en_US"),
             linkOpener: linkOpener
         )
+        ScrollerStylePin.pin(session.terminalView)
+        return session
     }
 
     /// Polls on the main actor (which lets the main queue deliver SwiftTerm's callbacks) until `condition`, looking at

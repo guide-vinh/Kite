@@ -76,6 +76,7 @@ struct TerminalCursorBlinkTests {
             reduceMotion: { setting.isOn },
             workspaceNotifications: center
         )
+        ScrollerStylePin.pin(view)
         #expect(!view.blink.isReduceMotionOn)
         // Stand-in for a key window (tests never make a real window key).
         view.blink.isWindowKey = true

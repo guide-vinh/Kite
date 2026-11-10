@@ -64,6 +64,7 @@ enum RenderTestSupport {
             reduceMotion: { reduceMotion },
             workspaceNotifications: notifications
         )
+        ScrollerStylePin.pin(view)
         view.setFrameSize(size)
         return view
     }

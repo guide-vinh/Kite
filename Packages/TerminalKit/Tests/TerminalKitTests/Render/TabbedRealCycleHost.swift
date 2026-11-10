@@ -34,6 +34,7 @@ final class TabbedRealCycleHost {
                 reduceMotion: { true },
                 workspaceNotifications: NotificationCenter()
             )
+            ScrollerStylePin.pin(view)
             view.backingScale = { _ in scale }
             view.isWindowVisible = { _ in true } // stands for a window on screen
             let container = NSView(frame: .zero)

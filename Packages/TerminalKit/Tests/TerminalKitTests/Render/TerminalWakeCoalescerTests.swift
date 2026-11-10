@@ -60,6 +60,7 @@ struct TerminalWakeCoalescerTests {
             colors: TerminalRenderColors(theme: KiteSkyTheme.theme(.light)), logger: TerminalTestSupport.logger,
             reduceMotion: { false }, workspaceNotifications: NotificationCenter(), wakeScheduler: counting
         )
+        ScrollerStylePin.pin(view)
         let wakes = Counter()
         view.onWake = { wakes.increment() }
         // The main actor stays busy until the feeding threads finish: no wake can run in between.

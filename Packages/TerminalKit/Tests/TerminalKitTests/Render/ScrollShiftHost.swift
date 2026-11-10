@@ -25,6 +25,7 @@ final class ScrollShiftHost {
             reduceMotion: { true },
             workspaceNotifications: NotificationCenter()
         )
+        ScrollerStylePin.pin(view)
         view.renderer.apply(fonts: RenderTestSupport.fonts(), scale: scale)
         let metrics = view.renderer.metrics
         let size = CGSize(width: CGFloat(columns) * metrics.cellWidth, height: CGFloat(rows) * metrics.cellHeight)

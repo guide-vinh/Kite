@@ -38,6 +38,7 @@ final class GridInputHarness {
             workspaceNotifications: NotificationCenter(),
             pasteboard: pasteboard
         )
+        ScrollerStylePin.pin(view)
         window = NSWindow(contentRect: Self.frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = view

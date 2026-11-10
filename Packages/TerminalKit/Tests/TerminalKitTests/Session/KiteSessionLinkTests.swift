@@ -56,12 +56,14 @@ final class KiteSessionLinkTests {
                 self?.opened.append(link)
             }
         }
-        return try KiteTerminalSession(
+        let session = try KiteTerminalSession(
             configuration: configuration(projectRoot: projectRoot), options: .default,
             logger: TerminalTestSupport.logger, locale: Locale(identifier: "en_US"),
             foregroundInspector: LibprocForegroundProcessInspector(), seams: KiteTerminalSeams(),
             openFileInEditor: opener, linkWorkspace: workspace
         )
+        ScrollerStylePin.pin(session.gridView)
+        return session
     }
 
     /// Hosts the session's view in a window that is never shown, prints an OSC 8 link to `uri` on the first row and

@@ -46,6 +46,7 @@ final class GridMouseHarness {
             pasteConfirmer: confirmer,
             linkHandler: links
         )
+        ScrollerStylePin.pin(view)
         window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: variant == .dark ? .darkAqua : .aqua)
         window.isReleasedWhenClosed = false

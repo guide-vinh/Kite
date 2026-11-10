@@ -29,6 +29,7 @@ final class RealCycleHost {
             reduceMotion: { reduceMotion },
             workspaceNotifications: NotificationCenter()
         )
+        ScrollerStylePin.pin(view)
         window = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         if let scale {

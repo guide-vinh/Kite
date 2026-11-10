@@ -34,6 +34,7 @@ final class CursorOverlayHost {
             reduceMotion: { reduceMotion },
             workspaceNotifications: NotificationCenter()
         )
+        ScrollerStylePin.pin(view)
         // A window that is never ordered on screen, so `needsDisplay` and hit testing behave as in the app.
         _ = NSApplication.shared
         window = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: false)

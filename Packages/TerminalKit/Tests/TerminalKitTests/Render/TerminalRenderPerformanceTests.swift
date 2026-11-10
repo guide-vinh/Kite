@@ -32,6 +32,7 @@ struct TerminalRenderPerformanceTests {
             reduceMotion: { true },
             workspaceNotifications: NotificationCenter()
         )
+        ScrollerStylePin.pin(view)
         view.renderer.apply(fonts: RenderTestSupport.fonts(), scale: scale)
         let metrics = view.renderer.metrics
         view.setFrameSize(CGSize(
