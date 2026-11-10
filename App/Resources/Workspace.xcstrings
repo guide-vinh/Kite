@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "branchAccessory.accessibility.ahead" : {
+      "comment" : "Accessibility label and tooltip of the branch line when the branch is only ahead of its upstream. %1$@: the HEAD description (e.g. \"Branch main\"), %2$@: commits ahead (locale-formatted).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ ahead"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, đi trước %2$@"
+          }
+        }
+      }
+    },
+    "branchAccessory.accessibility.behind" : {
+      "comment" : "Accessibility label and tooltip of the branch line when the branch is only behind its upstream. %1$@: the HEAD description (e.g. \"Branch main\"), %2$@: commits behind (locale-formatted).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ behind"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, đi sau %2$@"
+          }
+        }
+      }
+    },
     "branchAccessory.accessibility.branch" : {
       "comment" : "Accessibility label and tooltip of the terminal strip's branch item. %@ is the branch name.",
       "localizations" : {
@@ -290,6 +324,23 @@
         }
       }
     },
+    "git.ahead" : {
+      "comment" : "Commits ahead of the upstream branch, when none are behind. %@: ahead (locale-formatted).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑%@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑%@"
+          }
+        }
+      }
+    },
     "git.aheadBehind" : {
       "comment" : "Commits ahead and behind the upstream branch. First %lld: ahead, second %lld: behind.",
       "localizations" : {
@@ -439,6 +490,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "U"
+          }
+        }
+      }
+    },
+    "git.behind" : {
+      "comment" : "Commits behind the upstream branch, when none are ahead. %@: behind (locale-formatted).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↓%@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↓%@"
           }
         }
       }

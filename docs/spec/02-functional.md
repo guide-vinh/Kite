@@ -1005,14 +1005,19 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `CLIGitServiceStatusTests.swift::detachedHeadReportsCommitOid`, `::noCommitsYetIsUnborn`.
 
 ### FR-GIT-03 · Ahead / behind
-- **Statement:** Kite shall show "↑ahead ↓behind" when the branch has an upstream, and nothing when there is no
-  upstream or the upstream is gone.
-- **Rationale:** PROMPT: "ahead/behind".
-- **Acceptance:** (1) With an upstream, both counts are shown. (2) Without an upstream, or with a gone upstream,
-  no counts are shown.
-- **Source:** PROMPT "Scope — IN" 6.
+- **Statement:** Kite shall show the non-zero counts of "↑ahead ↓behind" when the branch has an upstream, and
+  nothing when there is no upstream, the upstream is gone, or the branch is in sync with it.
+- **Rationale:** PROMPT: "ahead/behind". Step 41b: the line shows only what needs action, and VoiceOver says what is
+  seen.
+- **Acceptance:** (1) Ahead and behind: "↑1 ↓2", spoken "Branch main, 1 ahead, 2 behind". (2) Ahead only: "↑1",
+  spoken "Branch main, 1 ahead". (3) Behind only: "↓2", spoken "Branch main, 2 behind". (4) In sync (both zero): no
+  counts and no extra spacing, spoken "Branch main". (5) Without an upstream, or with a gone upstream, no counts are
+  shown. Counts are locale-formatted (FR-L10N-02); the tooltip is the spoken text.
+- **Source:** PROMPT "Scope — IN" 6; brief 41b item 3.
 - **Verification hint:** `GitStatusPresentationTests.swift::branchWithUpstreamShowsAheadBehind`, `::branchWithoutUpstreamHasNoAheadBehind`;
-  `GitStatusParserBranchTests.swift::aheadBehindWithUpstream`, `::upstreamGoneHasNoAheadBehind`, `::branchWithoutUpstream`.
+  `GitStatusParserBranchTests.swift::aheadBehindWithUpstream`, `::upstreamGoneHasNoAheadBehind`, `::branchWithoutUpstream`;
+  `AheadBehindVisibilityTests.swift::aheadOnlyShowsTheUpArrow`, `::behindOnlyShowsTheDownArrow`,
+  `::bothShowBothArrows`, `::inSyncShowsNoCounts`, `::singleCountsFollowTheLocale`, `::textIsNilWhenInSync`.
 
 ### FR-GIT-04 · Merge / rebase in progress
 - **Statement:** Kite shall show "Merge in progress" or "Rebase in progress" while a merge or rebase is stopped in

@@ -2,9 +2,9 @@ import CoreKit
 import Foundation
 
 /// What the branch button under the project name shows (git spec §1): a branch in `AccentText` after its glyph, a
-/// detached or unborn HEAD in `SecondaryLabel`, then "↑2 ↓1" in `SecondaryLabel` and the merge / rebase sun pill; or
-/// "Not a git repository" after a folder glyph, which is not a button. `nil` while the status is not known yet (the
-/// line stays empty). Pure; built from the git panel's state.
+/// detached or unborn HEAD in `SecondaryLabel`, then the non-zero counts ("↑2 ↓1", "↑2", "↓1") in `SecondaryLabel`
+/// and the merge / rebase sun pill; or "Not a git repository" after a folder glyph, which is not a button. `nil` while
+/// the status is not known yet (the line stays empty). Pure; built from the git panel's state.
 struct SidebarBranchLine: Sendable, Equatable {
     /// The leading glyph (`SymbolName`).
     let symbolName: String
@@ -18,7 +18,7 @@ struct SidebarBranchLine: Sendable, Equatable {
     let isAccented: Bool
     /// The line opens the branch popup; `false`: the not-a-repository text, which is no button.
     let isInteractive: Bool
-    /// "↑2 ↓1", or `nil` without an upstream.
+    /// "↑2 ↓1", "↑2" or "↓1"; `nil` without an upstream or in sync with it.
     let counts: String?
     /// The sun pill: "Merging" / "Rebasing", or `nil`.
     let operation: String?

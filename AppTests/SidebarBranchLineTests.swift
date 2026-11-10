@@ -74,13 +74,13 @@ struct SidebarBranchLineTests {
         let state = ready(Factory.status(aheadBehind: GitAheadBehind(ahead: 0, behind: 3), operation: .merging))
         let en = try #require(try line(state))
         #expect(en.title == "main")
-        #expect(en.counts == "↑0 ↓3")
+        #expect(en.counts == "↓3")
         #expect(en.operation == "Merging")
         #expect(en.isInteractive)
-        #expect(en.accessibilityLabel == "Branch main, 0 ahead, 3 behind, Merging")
+        #expect(en.accessibilityLabel == "Branch main, 3 behind, Merging")
         let vi = try #require(try line(state, language: "vi"))
         #expect(vi.operation == "Đang merge")
-        #expect(vi.accessibilityLabel == "Nhánh main, đi trước 0, đi sau 3, Đang merge")
+        #expect(vi.accessibilityLabel == "Nhánh main, đi sau 3, Đang merge")
     }
 
     @Test func rebaseInProgressOnADetachedHead() throws {

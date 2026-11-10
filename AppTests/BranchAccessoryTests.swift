@@ -69,8 +69,8 @@ struct BranchAccessoryTests {
             aheadBehind: GitAheadBehind(ahead: 0, behind: 3)
         ))
         let en = try #require(try accessory(state, language: "en"))
-        #expect(en.counts == "↑0 ↓3")
-        #expect(en.accessibilityLabel == "Detached at 1a2b3c4, 0 ahead, 3 behind")
+        #expect(en.counts == "↓3")
+        #expect(en.accessibilityLabel == "Detached at 1a2b3c4, 3 behind")
     }
 
     @Test func unbornBranchSaysNoCommitsYet() throws {

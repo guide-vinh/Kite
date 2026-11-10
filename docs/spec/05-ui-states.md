@@ -184,7 +184,7 @@ Header variants (`GitStatusPresentation`):
 
 | Repository state | Branch line | Extra |
 |---|---|---|
-| On a branch | Branch name | "↑ahead ↓behind" only when an upstream is configured. |
+| On a branch | Branch name | With an upstream, only the non-zero counts: "↑1 ↓2", "↑1" or "↓2"; none in sync (both zero) or without an upstream. |
 | Detached HEAD | "Detached at <first 7 hex digits>" (`Limits.shortObjectIDLength`) | — |
 | Unborn branch (no commits yet) | "<branch> — No commits yet" | — |
 | No branch headers reported | "Unknown branch" | — |
