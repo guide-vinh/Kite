@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The footer's recent projects menu: the recent projects that are not open (missing ones disabled), or "No Recent
-/// Projects", then Clear Menu. The chosen project opens in its own window (or comes forward).
+/// Projects", then Clear Menu. The chosen project goes where "Open projects in" says (the current window by default,
+/// or a new window).
 struct ProjectRailRecentMenuItems: View {
     private static let table = "ProjectRail"
 

@@ -56,7 +56,7 @@ final class AppEnvironment {
     let projectWindowSwitcher: AppKitProjectWindowSwitcher
     /// Which window holds which projects, and the active one of each (persisted for the next launch).
     let projectWindows: ProjectWindowsModel
-    /// Where every opened project goes (the current window, its own window, or the window that already holds it).
+    /// Where every opened project goes (the current window, a new window, or the window that already holds it).
     let projectWindowRouter: ProjectWindowRouter
     /// The project rail of every project window: one instance, so one terminal poll serves all windows.
     let projectRail: ProjectRailViewModel

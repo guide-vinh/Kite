@@ -199,7 +199,8 @@ final class ProjectRailViewModel {
         opener.clearRecents()
     }
 
-    /// "+": the system folder picker (as ⌘O); the chosen project opens in its own window (or comes forward).
+    /// "+": the system folder picker (as ⌘O); the chosen project goes where "Open projects in" says (the current
+    /// window by default, or a new window); one already open becomes active in its window, which comes forward.
     func openFolder(reportingTo errors: WorkspaceErrorReporter?, presenter: some ProjectPresenting) async {
         guard let project = await opener.openFolderFromPicker(reportingTo: errors) else {
             return // Cancelled, or the error is already shown.

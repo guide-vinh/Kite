@@ -52,4 +52,53 @@ struct ProjectWindowSwitchHostedTests {
         #expect(sessions.allSatisfy { $0.terminateCount == 1 })
         #expect(fixture.windows.record(for: id) == nil)
     }
+
+    /// Brief 42 Peer 4: switching harbor → meadow → harbor restarts none of harbor's background work (one root listing,
+    /// one index build, one watcher stream), harbor's watcher keeps feeding its tree while meadow is shown, and closing
+    /// the window ends both projects' streams.
+    @Test func switchingRestartsNoBackgroundWorkAndAHiddenProjectStillWatches() async throws {
+        let fixture = ProjectWindowsFixture()
+        let id = fixture.windows.makeWindow(with: meadow)
+        fixture.windows.add(harbor, to: id) // Harbor active first.
+        let view = ProjectWindowView(
+            windowID: id, windows: fixture.windows, picker: fixture.picker, workspaces: fixture.workspaces
+        )
+        let window = SnapshotRenderer.window(with: ZStack { view }, appearance: .aqua)
+        let lister = fixture.workspace.lister
+        let index = fixture.workspace.fileIndex
+        #expect(await Poll.until { fixture.workspace(harbor)?.fileIndex.isReady == true })
+        let harborWorkspace = try #require(fixture.workspace(harbor))
+        #expect(
+            await Poll.until { fixture.workspace(meadow)?.fileIndex.isReady == true },
+            "meadow started while hidden"
+        )
+        let harborListings = await lister.listCount(of: harbor)
+
+        fixture.windows.activate(meadow, in: id)
+        #expect(await Poll.until { window.title.contains("meadow") }, "meadow is shown")
+        await lister.clearLog()
+        fixture.workspace.watcher.send(Self.change(in: harbor), to: harbor)
+        #expect(
+            await Poll.until { await lister.listedPaths == [FakeDirectoryLister.path(harbor)] },
+            "an event while harbor is hidden reaches its tree"
+        )
+        fixture.windows.activate(harbor, in: id)
+        #expect(await Poll.until { window.title.contains("harbor") }, "harbor is shown again")
+        try await Task.sleep(for: SnapshotRenderer.settleTime) // Room for a restart that must not happen.
+
+        #expect(await lister.listedPaths.count == 1, "no re-listing on switch (\(harborListings) at start)")
+        #expect(await index.rebuildRoots.filter { $0 == harbor }.count == 1, "harbor's index built once")
+        #expect(await index.rebuildRoots.filter { $0 == meadow }.count == 1, "meadow's index built once")
+        #expect(fixture.workspace.watcher.roots.filter { $0 == harbor }.count == 1, "one stream for harbor")
+        #expect(fixture.workspace.watcher.terminatedCount == 0)
+        #expect(fixture.workspace(harbor) === harborWorkspace)
+
+        window.close()
+        #expect(await Poll.until { fixture.workspaces.isEmpty })
+        #expect(await Poll.until { fixture.workspace.watcher.terminatedCount == 2 }, "closing ends both streams")
+    }
+
+    private static func change(in directory: URL) -> FileChangeEvent {
+        FileChangeEvent(directories: [directory], gitMetadataChanged: false, requiresRescan: false)
+    }
 }

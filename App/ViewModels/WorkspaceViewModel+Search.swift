@@ -80,8 +80,8 @@ extension WorkspaceViewModel {
     }
 
     /// Called after the tree's first listing (`start()`): installs the index once git is known (its `ls-files`
-    /// enumerator, or none without git) and rebuilds it with the tree's toggles in a `.utility` task. A later
-    /// `start()` (the window reopened) rebuilds again, picking up changes made while it was closed.
+    /// enumerator, or none without git) and rebuilds it with the tree's toggles in a `.utility` task. Runs once per
+    /// workspace in a project window (`startForLifetime()`); a view hosted on its own rebuilds on each `start()`.
     func startIndexing() async {
         if !fileIndex.isInstalled {
             let gitEnumerator = await resolveGitServices()?.fileEnumerator

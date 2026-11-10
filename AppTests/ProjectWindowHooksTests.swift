@@ -28,12 +28,27 @@ struct ProjectWindowHooksTests {
         workspace.terminal.tabs.first?.bell.isMarked ?? false
     }
 
+    /// The badges of `url`'s rail tile, as the rail builds them from the registry's snapshot.
+    private func railBadges(_ fixture: ProjectWindowsFixture, _ url: URL) -> [ProjectRailBadge.Kind] {
+        guard let snapshot = fixture.workspaces.railSnapshot(for: url) else {
+            return []
+        }
+        let item = ProjectRailItem(
+            url: url,
+            snapshot: snapshot,
+            terminal: ProjectTerminalStatus(isTerminalRunning: false, claude: .none)
+        )
+        return ProjectRailBadge.badges(for: item).map(\.kind)
+    }
+
     @Test func aBellInTheBackgroundProjectMarksItsTabAndItsRailTile() async throws {
         let sessions = [FakeTerminalSession(), FakeTerminalSession()]
         let (fixture, _, background, _) = try await twoProjects(sessions)
         sessions[0].onBell?()
         #expect(isMarked(background))
         #expect(fixture.workspaces.railSnapshot(for: harbor)?.hasBellMark == true)
+        #expect(railBadges(fixture, harbor).contains(.bell))
+        #expect(!railBadges(fixture, meadow).contains(.bell))
         fixture.close()
     }
 
@@ -45,6 +60,19 @@ struct ProjectWindowHooksTests {
         fixture.hooks(id).applyVisibility()
         #expect(!isMarked(background))
         #expect(fixture.workspaces.railSnapshot(for: harbor)?.hasBellMark == false)
+        #expect(!railBadges(fixture, harbor).contains(.bell))
+        fixture.close()
+    }
+
+    /// The other project, now inactive in the same on-screen window, is in the background: its bell marks it.
+    @Test func aBellInTheProjectSwitchedAwayFromMarksIt() async throws {
+        let sessions = [FakeTerminalSession(), FakeTerminalSession()]
+        let (fixture, id, _, active) = try await twoProjects(sessions)
+        fixture.windows.activate(harbor, in: id)
+        fixture.hooks(id).applyVisibility()
+        sessions[1].onBell?()
+        #expect(isMarked(active))
+        #expect(railBadges(fixture, meadow).contains(.bell))
         fixture.close()
     }
 

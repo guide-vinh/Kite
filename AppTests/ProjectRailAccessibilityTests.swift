@@ -11,11 +11,12 @@ struct ProjectRailAccessibilityTests {
         branch: String? = "main",
         changes: Int = 0,
         terminal: Bool = false,
-        claude: ProjectClaudeActivity = .none
+        claude: ProjectClaudeActivity = .none,
+        bell: Bool = false
     ) -> ProjectRailItem {
         ProjectRailItem(
             url: Self.url,
-            snapshot: ProjectRailSnapshot(branch: branch, changedFileCount: changes),
+            snapshot: ProjectRailSnapshot(branch: branch, changedFileCount: changes, hasBellMark: bell),
             terminal: ProjectTerminalStatus(isTerminalRunning: terminal, claude: claude)
         )
     }
@@ -45,6 +46,15 @@ struct ProjectRailAccessibilityTests {
     @Test func vietnameseValueUsesItsCatalog() throws {
         let vietnamese = try value(item(changes: 3, terminal: true), isCurrent: true, language: "vi")
         #expect(vietnamese == "dự án hiện tại, nhánh main, 3 thay đổi chưa commit, terminal đang chạy")
+    }
+
+    /// The bell badge (brief 42 Peer 4) is said last, in both languages.
+    @Test func bellMarkIsSaidLast() throws {
+        let rang = item(changes: 2, terminal: true, bell: true)
+        #expect(try value(rang, isCurrent: false)
+            == "branch main, 2 uncommitted changes, terminal running, terminal bell rang")
+        #expect(try value(item(branch: nil, bell: true), isCurrent: false, language: "vi") == "chuông terminal đã reo")
+        #expect(try !value(item(), isCurrent: false).contains("bell"))
     }
 
     @Test func popoverLines() throws {

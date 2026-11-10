@@ -131,24 +131,35 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `EditorTabsWorkspaceTests.swift::windowTitleNamesTheActiveTab`; live window names (reports 09 and 15 round D:
   "Main.swift — EdProj"). The bundle lookup order of `appName(from:)` (acceptance 2) is untested.
 
-### FR-PRJ-08 · One window per project
-- **Statement:** Kite shall open each project in its own window with its own workspace (file tree, watcher, git
-  panel, terminal tabs, error banner). Opening a project that is already open brings its window to the front
-  instead of opening a second one; projects are told apart by their canonical folder URL. Closing a project window
-  saves its pane sizes and ends that window's terminal sessions and file watching only. When the last project window
-  closes, the Welcome window opens. Menu commands act on the key window.
-- **Rationale:** Work on several projects side by side, like Xcode (user decision 2026-10-30, which replaces the
-  earlier "opening another project replaces the workspace"). Shells must not keep running in a folder whose window
-  is gone.
+### FR-PRJ-08 · One workspace per project, several projects per window
+- **Statement:** Kite shall give each open project its own workspace (file tree, watcher, Quick Open index, git
+  panel, terminal tabs, editor tabs, error banner), one per canonical folder URL. A project window holds one or more
+  projects (its rail tiles) and shows its active one; a project is never in two windows. Where an opened project goes
+  (the current window by default, or a new window) follows FR-PRJ-10 ("Open projects in"); opening a project that is
+  already open makes it the active project of its window and brings that window to the front. A workspace's
+  background work (file watching, the first tree listing and index build, git connection) runs once, from the moment
+  its window claims it until it closes, also while another project of the window is shown. Closing a project window
+  saves pane sizes and ends the terminal sessions and file watching of all its projects only; Close Project ends that
+  one project's. When the last project window closes, the Welcome window opens. Menu commands act on the key
+  window's active project.
+- **Rationale:** Work on several projects side by side (user decision 2026-10-30, ADR 0023, which until step 42c gave
+  each project its own window; since 2026-11-11, brief 42c, a window holds several projects and the rail is
+  app-wide). Shells must not keep running for a project that was closed; a project not shown must stay current.
 - **Acceptance:** (1) The same canonical URL twice gives the same workspace and one entry. (2) Two projects get
   independent workspaces. (3) Closing A terminates A's sessions only; B's keep running. (4) With no project window
-  left, Welcome is shown (not while the app quits).
-- **Source:** user decision 2026-10-30; ADR 0023; `App/ViewModels/WorkspaceRegistry.swift`,
+  left, Welcome is shown (not while the app quits). (5) Switching projects in a window restarts no background work
+  (no re-listing, no index rebuild, one watcher stream) and a project not shown still receives its file events;
+  closing it ends its watcher stream.
+- **Source:** user decision 2026-10-30; ADR 0023; brief 42c and its fix round (brief 42 Peer 4);
+  `App/ViewModels/WorkspaceRegistry.swift`, `App/ViewModels/WorkspaceViewModel+Start.swift`,
   `App/Views/ProjectWindowView.swift`, `App/Views/Window/ProjectWindowPresenter.swift`.
 - **Verification hint:** `WorkspaceRegistryTests.swift::sameURLTwiceReturnsTheSameWorkspaceWithOneEntry`,
   `::twoURLsGetIndependentWorkspaces`, `::closingAEndsOnlyItsTerminalsAndDropsItFromTheList`;
-  `TerminalTabsLifecycleTests.swift::closingOneProjectWindowEndsOnlyItsTerminals`. Live: report 09 (two windows,
-  re-open focuses, close ends only that window's shell).
+  `TerminalTabsLifecycleTests.swift::closingOneProjectWindowEndsOnlyItsTerminals`;
+  `WorkspaceLifetimeTests.swift` (all, criterion 5);
+  `ProjectWindowSwitchHostedTests.swift::switchingRestartsNoBackgroundWorkAndAHiddenProjectStillWatches` (5),
+  `::aRunningTerminalAndEditorTabsSurviveSwitchingAwayAndBack`; FR-PRJ-10's tests for placement. Live: report 09
+  (from before 42c: two windows, re-open focuses, close ends only that window's shell).
 
 ### FR-PRJ-09 · Open errors in the banner
 - **Statement:** Kite shall show a project-open error in an error banner until the user dismisses it or a later
@@ -1310,9 +1321,10 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   closes at once. Window close and quit ask one terminal question listing the busy tabs (quit: of all windows), then
   the unsaved-changes questions (FR-EDIT); Cancel at the terminal question stops the close or quit.
 - **Rationale:** PROMPT: "close ⌘W when terminal focused"; DECISIONS 2026-10-29 "Step 7c" (⌘W clash with the
-  system Close). With one window per project (ADR 0023), the item acts on the key window: its terminal tabs
-  (`\.terminalTabs` is published per project window), else it closes that window, which ends that window's terminal
-  sessions (FR-TERM-15).
+  system Close). With project windows (ADR 0023: one window per project until step 42c; since 42c a window holds
+  several projects, FR-PRJ-10), the item acts on the key window: the terminal tabs of its active project
+  (`\.terminalTabs` is published by the shown project), else it closes that window, which ends the terminal sessions
+  of all its projects (FR-TERM-15).
 - **Acceptance:** (1) The router gives close tab / close window / none as stated. (2) Exactly one ⌘W item. (3)
   Closing calls `terminate()` once. (4) The neighbour is selected; closing an unselected tab keeps the selection.
   (5) After the last tab closes, a new tab can be opened. (6) The route is evaluated again at click time.
@@ -1424,12 +1436,13 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `::regularFileAsWorkingDirectoryThrowsWithoutSpawning`, `::providerMakesSwiftTermSessionWithNSView`.
 
 ### FR-TERM-15 · Session lifetime
-- **Statement:** Kite shall keep terminal sessions running while their tab and their project window exist. When a
-  project window closes (the window's will-close notification, not a view disappearing), it ends every session of
-  that window's workspace and no other. When the app quits, it ends the sessions of every workspace. A session is
+- **Statement:** Kite shall keep terminal sessions running while their tab and their project are open (also while
+  another project of the window is shown). When a project window closes (the window's will-close notification, not a
+  view disappearing), it ends every session of the workspaces of that window's projects and no other; Close Project
+  ends that project's. When the app quits, it ends the sessions of every workspace. A session is
   started at most once; `terminate()` before `start()` does nothing.
-- **Rationale:** User decision 2026-10-30 (one window per project, ADR 0023): a closed window's shells must not keep
-  running unseen. This replaces DECISIONS 2026-10-29 "Step 7c" (closing the single window kept sessions alive).
+- **Rationale:** User decision 2026-10-30 (one window per project, ADR 0023, until step 42c; a window holds several
+  projects since): a closed project's shells must not keep running unseen. This replaces DECISIONS 2026-10-29 "Step 7c" (closing the single window kept sessions alive).
 - **Acceptance:** (1) Workspace teardown terminates every session. (2) Closing window A terminates A's sessions
   only. (3) The app's will-terminate notification closes every workspace (`WorkspaceRegistry.prepareForTermination`).
   (4) A second `start()` spawns no second process.

@@ -3,7 +3,9 @@ import SwiftUI
 
 /// The root of one project window (`WindowGroup` value: the window's `ProjectWindowID`). The window holds the projects
 /// `ProjectWindowsModel` lists for its id and shows the active one (brief 42c); switching rebuilds the shown project's
-/// views from its workspace, whose state (terminal sessions, editor tabs, tree, changes, tool windows) lives on.
+/// views from its workspace, whose state (terminal sessions, editor tabs, tree, changes, tool windows) lives on. Each
+/// claimed workspace's background work (watcher, first listing, index) runs once, from the claim until it closes
+/// (`WorkspaceViewModel.startForLifetime()`), so a switch restarts nothing.
 ///
 /// Once the launch restore ran (`ProjectWindowsModel.restoreIfNeeded()`), the view claims its id: a second view for
 /// the same id, or a view for an id without a record (the system restored a window Kite no longer knows), closes. Then
@@ -148,6 +150,7 @@ struct ProjectWindowView: View {
         }
         switch workspaces.claimWorkspace(for: project, window: windowToken) {
         case let .owner(owned):
+            owned.startForLifetime() // Runs while the project is in the window, shown or not, until it closes.
             claimed[url] = owned
         case .shownElsewhere:
             windows.removeProject(url)

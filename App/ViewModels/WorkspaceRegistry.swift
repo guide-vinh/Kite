@@ -3,16 +3,16 @@ import Foundation
 import Observation
 import os
 
-/// The workspaces of the open project windows, one per canonical project URL.
+/// The workspaces of the open projects, one per canonical project URL. A project window holds one or more projects
+/// (brief 42c, `ProjectWindowsModel`); the rail order is `openProjectURLs`.
 ///
-/// Each project window claims its workspace here (`claimWorkspace(for:window:)`): the first window that claims a
-/// project owns it, and any other window resolving to the same canonical folder is told to close
-/// (`WorkspaceClaim.shownElsewhere`), so a project never has two windows, even when two paths open one (Kite's own
-/// launch restore and the system's window restoration). A window that closes calls `close(_:)`, which ends only that
-/// workspace (its terminal
-/// sessions, its layout save). The list of open projects is persisted (`AppSettings.openProjects`, in open order) on
-/// every open and close, so relaunch reopens those windows; quitting the app (`prepareForTermination()`) closes
-/// every workspace but keeps that list.
+/// A project window claims the workspace of each of its projects here (`claimWorkspace(for:window:)`): the first
+/// window that claims a project owns it, and any other window resolving to the same canonical folder is told to drop it
+/// (`WorkspaceClaim.shownElsewhere`), so a project is never in two windows, even when two paths open one (Kite's own
+/// launch restore and the system's window restoration). Closing a window, or Close Project, calls `close(_:)` for
+/// each project concerned, which ends only that workspace (its background work, its terminal sessions, its layout
+/// save). The list of open projects is persisted (`AppSettings.openProjects`, in rail order) on every open, move and
+/// close; quitting the app (`prepareForTermination()`) closes every workspace but keeps that list.
 @MainActor
 @Observable
 final class WorkspaceRegistry {
@@ -87,8 +87,9 @@ final class WorkspaceRegistry {
         workspaces[url]
     }
 
-    /// The window of `url` closed: closes its workspace (saves the layout, ends its terminal sessions), forgets it
-    /// and persists the list, unless the app is quitting. Unknown URLs are ignored.
+    /// The project `url` closed (its window, or Close Project): closes its workspace (stops its background work, saves
+    /// the layout, ends its terminal sessions), forgets it and persists the list, unless the app is quitting. Unknown
+    /// URLs are ignored.
     func close(_ url: URL) {
         guard let workspace = workspaces.removeValue(forKey: url) else {
             return

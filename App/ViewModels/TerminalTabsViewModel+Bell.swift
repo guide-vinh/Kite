@@ -5,10 +5,12 @@ import TerminalKit
 /// The terminal bell (Q10): one path for both engines (`TerminalSession.onBell` / `onUserInput`) into each tab's
 /// `TerminalBellState`.
 ///
-/// A tab is **in view** when it is selected, the Terminal tool window is shown and its project window is on screen
-/// (`occlusionState` contains `.visible`: a partly covered or merely inactive window counts, a fully covered,
-/// minimised or hidden one does not). A project has its own window, so a project in the background is exactly a window
-/// that is not on screen.
+/// A tab is **in view** when it is selected, the Terminal tool window is shown and its project is the active project
+/// of a window on screen (`occlusionState` contains `.visible`: a partly covered or merely inactive window counts, a
+/// fully covered, minimised or hidden one does not). A window holds several projects (brief 42c), so a project is in
+/// the background when its window is not on screen or another project of that window is shown; the window feeds
+/// `onScreen && active` into `setWindowOnScreen(_:)` (`ProjectWindowHooks.applyVisibility()`) on every switch,
+/// occlusion change and change of its projects.
 extension TerminalTabsViewModel {
     /// Called with whether the Terminal tool window is shown (panel shown again is one way a tab comes into view).
     func setPanelShown(_ isShown: Bool) {
@@ -16,8 +18,8 @@ extension TerminalTabsViewModel {
         updateViewedTab()
     }
 
-    /// Called with whether the project window is on screen (switching back to its project is one way a tab comes into
-    /// view).
+    /// Called with whether this project is shown in a window on screen: the window is on screen and the project is its
+    /// active one (switching back to the project is one way a tab comes into view).
     func setWindowOnScreen(_ isOnScreen: Bool) {
         isWindowOnScreen = isOnScreen
         updateViewedTab()

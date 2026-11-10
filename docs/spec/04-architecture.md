@@ -267,11 +267,16 @@ Typed errors in CoreKit (all `Error, LocalizedError, Equatable, Sendable`): `Pro
 `App/AppEnvironment.swift` — `@MainActor final class AppEnvironment`, created once as `@State` in
 `App/KiteApp.swift`. It is the only place that builds services. `KiteApp` declares three scenes (the third is
 the `Settings` scene, see "Theming and the Settings window" below): the Welcome
-`Window` (`AppEnvironment.welcomeWindowID = "welcome"`, root `RootView`) and one window per project,
-`WindowGroup(id: AppEnvironment.projectWindowID, for: URL.self)` (`projectWindowID = "project"`, root
-`ProjectWindowView`, value = the project's canonical URL). Every window's `.task` calls `environment.start()`
-(single-flight). All window opening/dismissing goes through `ProjectWindowPresenter` (`openWindow(id:value:)` focuses
-an already open project window instead of creating a second one).
+`Window` (`AppEnvironment.welcomeWindowID = "welcome"`, root `RootView`) and the project windows,
+`WindowGroup(id: AppEnvironment.projectWindowID, for: ProjectWindowID.self)` (`projectWindowID = "project"`, root
+`ProjectWindowView`, value = the window's id). A project window holds the projects `ProjectWindowsModel` lists for its
+id (rail order, one active); a project is never in two windows (until step 42c: one window per project, value = the
+project's URL). Every window's `.task` calls `environment.start()` (single-flight). Every open goes through
+`ProjectWindowRouter.place` (Settings → General → "Open projects in": the current window by default, or a new
+window; a project already open is activated in its window); `ProjectWindowPresenter` opens the windows it asks for
+(`openWindow(id:value:)` focuses an already open window instead of creating a second one). Each workspace's
+background work runs from its window's claim until it closes (`WorkspaceViewModel.startForLifetime()`), not per
+view appearance.
 
 ### Built once per app run (in `AppEnvironment.init`)
 
