@@ -113,8 +113,8 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 | ID | Statement | Acceptance | Ver. | Label |
 |---|---|---|---|---|
 | TE-REN-01 | draw with CoreText glyphs at exact cell positions in a layer-backed `NSView` | snapshot PNGs (existing pipeline `TEST_RUNNER_KITE_SNAPSHOT_DIR`) at 100 % and 200 % | A, M | [yêu cầu] |
-| TE-REN-02 | use the font from Settings with the symbol cascade for every weight and italic | `✻` and `⎿` render in bold and regular (glyph's font ≠ LastResort) | I | [yêu cầu] |
-| TE-REN-03 | draw box-drawing and block elements as paths | Claude Code input box joins without gaps at 12–20 pt, 1× and 2× | A, M | [lựa chọn thiết kế] |
+| TE-REN-02 | use the font from Settings with the symbol cascade for every weight and italic; the cascade's first entry draws only `⎾ ⎿`, scaled to the SwiftTerm cell top (step 43) | `✻` and `⎿` render in bold and regular (glyph's font ≠ LastResort); `⎿` in the SwiftTerm engine covers the pixel rows of `└` (± 1 device pixel) in regular, bold and italic with a named font, regular with the system font (`SwiftTermTechnicalSymbolPixelTests`, `TerminalCellFittedFallbackTests`) | I | [yêu cầu] |
+| TE-REN-03 | draw box-drawing and block elements, and the technical line symbols `⎸ ⎹ ⎺ ⎻ ⎼ ⎽ ⎾ ⎿` (U+23B8–U+23BF, step 43), as paths | Claude Code input box joins without gaps at 12–20 pt, 1× and 2×; `⎿` spans the cell top to bottom and covers the rows of `└` in every face (`TerminalTechnicalSymbolTests`) | A, M | [lựa chọn thiết kế] |
 | TE-REN-04 | not clip or overdraw stacked Vietnamese diacritics | snapshot of `Tiếng Việt: Ẫ Ổ Ở Ệ Ự ằ ẫ ộ ữ` in two adjacent rows, light + dark, then one row rewritten | A, M | [yêu cầu] |
 | TE-REN-05 | redraw only dirty rows, on the display link, and run no timer when idle (except cursor blink) | test counts invalidated rects; idle CPU budget TE-PERF-05 | I, P | [yêu cầu] |
 | TE-REN-06 | hold frames during synchronized output (≤ `synchronizedOutputTimeout`) | test: frames between `?2026h` and `?2026l` are not published | U, I | [yêu cầu] |

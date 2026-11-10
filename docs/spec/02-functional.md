@@ -1488,12 +1488,15 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `Limits.minCodeFontSize` (8) … `Limits.maxCodeFontSize` (36).
 - **Rationale:** Supervisor charter step 13 (themes + Settings window): every change applies live, without reopening.
 - **Acceptance:** (1) One change reaches the sessions of two windows. (2) An unchanged font is not re-applied.
-  (3) `apply(fontName:size:)` changes the view's font and keeps the symbol cascade. (4) An unknown name falls back.
+  (3) `apply(fontName:size:)` changes the view's font and keeps the symbol cascade, whose `⎾ ⎿` entry is scaled to the
+  new font's cell (TE-REN-02). (4) An unknown name falls back.
   (5) Sizes outside the limits are clamped.
 - **Source:** `docs/slp/briefs/13-themes.md` Round B item 5; `CoreKit/TerminalSession.swift`.
 - **Verification hint:** `TerminalLiveSettingsTests.swift::fontChangeReachesEveryOpenSessionOfEveryWindow`,
   `::unchangedFontIsNotReapplied`; `SwiftTermFontTests.swift::applyingAFontChangesTheViewsFontAndSize`,
   `::appliedFontKeepsTheSymbolCascade`, `::unknownFontNameFallsBackToTheMonospacedSystemFont`;
+  `TerminalCellFittedFallbackTests.swift::cornersReachTheTopOfTheCellInsideItsWidth`;
+  `SwiftTermTechnicalSymbolPixelTests.swift::cornerCoversTheBoxCornerRowsWithANamedFont`;
   `AppearanceSettingsViewModelTests.swift::fontSizeIsClampedWhenSetAndWhenRead`.
 
 OSC 52 clipboard handling and title reports are security requirements: see

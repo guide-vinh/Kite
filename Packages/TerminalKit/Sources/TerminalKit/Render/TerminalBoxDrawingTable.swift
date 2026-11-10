@@ -14,8 +14,28 @@ enum TerminalBoxDrawingTable {
         if TerminalBoxLayout.blockScalars.contains(value) {
             return blockShapes[Int(value - TerminalBoxLayout.blockScalars.lowerBound)]
         }
+        if TerminalBoxLayout.technicalScalars.contains(value) {
+            return technicalShapes[Int(value - TerminalBoxLayout.technicalScalars.lowerBound)]
+        }
         return nil
     }
+
+    /// `⎸ ⎹` edge lines, the scan lines `⎺ ⎻ ⎼ ⎽`, and the corners `⎾ ⎿`: a stem on the centre line from edge to edge
+    /// with an arm to the right along the top or the bottom edge.
+    private static let technicalShapes: [TerminalBoxShape] = {
+        let edge = TerminalBoxLayout.eighths
+        let stem = TerminalBoxRule(isHorizontal: false, eighths: nil, fromCentre: false)
+        let edges = [0, edge].map {
+            TerminalBoxShape.rules([TerminalBoxRule(isHorizontal: false, eighths: $0, fromCentre: false)])
+        }
+        let scanLines = TerminalBoxLayout.scanLineEighths.map {
+            TerminalBoxShape.rules([TerminalBoxRule(isHorizontal: true, eighths: $0, fromCentre: false)])
+        }
+        let corners = [0, edge].map {
+            TerminalBoxShape.rules([stem, TerminalBoxRule(isHorizontal: true, eighths: $0, fromCentre: true)])
+        }
+        return edges + scanLines + corners
+    }()
 
     private static let lineShapes: [TerminalBoxShape?] = lineCodes.map(parse)
 

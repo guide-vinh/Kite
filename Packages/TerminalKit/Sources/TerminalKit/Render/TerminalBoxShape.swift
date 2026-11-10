@@ -10,4 +10,6 @@ enum TerminalBoxShape: Sendable, Equatable {
     case blocks([TerminalBoxEighths])
     /// The whole cell in the foreground colour at this opacity (`░ ▒ ▓`).
     case shade(opacity: Double)
+    /// Light lines of the technical line symbols (`⎸ ⎹ ⎺ ⎻ ⎼ ⎽ ⎾ ⎿`).
+    case rules([TerminalBoxRule])
 }
