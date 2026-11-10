@@ -14,12 +14,13 @@ struct TerminalTerminationPromptTests {
     @Test func englishTitlesFollowTheScope() throws {
         let bundle = try LocalizationBundle.bundle(for: "en")
         let entries = [Self.tab("zsh", ["claude"])]
-        let titles = [TerminalTerminationPrompt.Scope.tab, .window, .quit].map {
+        let titles = [TerminalTerminationPrompt.Scope.tab, .window, .project, .quit].map {
             TerminalTerminationPrompt(scope: $0, entries: entries).title(bundle: bundle, locale: Self.english)
         }
         #expect(titles == [
             "Do you want to terminate running processes in this tab?",
             "Do you want to terminate running processes in this window?",
+            "Do you want to terminate running processes in this project?",
             "Do you want to terminate running processes in all windows?",
         ])
     }
@@ -27,12 +28,13 @@ struct TerminalTerminationPromptTests {
     @Test func vietnameseTitlesAreTranslated() throws {
         let bundle = try LocalizationBundle.bundle(for: "vi")
         let entries = [Self.tab("zsh", ["claude"])]
-        let titles = [TerminalTerminationPrompt.Scope.tab, .window, .quit].map {
+        let titles = [TerminalTerminationPrompt.Scope.tab, .window, .project, .quit].map {
             TerminalTerminationPrompt(scope: $0, entries: entries).title(bundle: bundle, locale: Self.vietnamese)
         }
         #expect(titles == [
             "Bạn có muốn kết thúc các tiến trình đang chạy trong tab này không?",
             "Bạn có muốn kết thúc các tiến trình đang chạy trong cửa sổ này không?",
+            "Bạn có muốn kết thúc các tiến trình đang chạy trong dự án này không?",
             "Bạn có muốn kết thúc các tiến trình đang chạy trong tất cả cửa sổ không?",
         ])
     }

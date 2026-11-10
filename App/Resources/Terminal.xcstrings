@@ -242,6 +242,23 @@
         }
       }
     },
+    "terminal.bellJump.help" : {
+      "comment" : "Tooltip and VoiceOver label of the bell button in the maximized terminal's header: another project of the window rang its terminal bell; clicking shows that project. %@ is the project's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal bell in %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuông Terminal đã reo trong %@"
+          }
+        }
+      }
+    },
     "terminal.maximize.help" : {
       "comment" : "Tooltip of the terminal header's maximize button. %@ is the keyboard shortcut, e.g. ⇧⌘'.",
       "localizations" : {
@@ -633,6 +650,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ — %2$@: %3$@"
+          }
+        }
+      }
+    },
+    "terminal.terminate.title.project" : {
+      "comment" : "Title of the question shown before Close Project takes one of several projects out of its window while its terminal tabs are busy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to terminate running processes in this project?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có muốn kết thúc các tiến trình đang chạy trong dự án này không?"
           }
         }
       }

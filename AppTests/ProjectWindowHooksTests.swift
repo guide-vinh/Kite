@@ -151,6 +151,9 @@ struct ProjectWindowHooksTests {
         #expect(await Poll.until { background.terminal.terminationPrompter.prompt != nil })
         let prompt = background.terminal.terminationPrompter.prompt
         #expect(prompt?.scope == .window)
+        let english = try LocalizationBundle.bundle(for: "en")
+        #expect(prompt?.title(bundle: english, locale: Locale(identifier: "en"))
+            == "Do you want to terminate running processes in this window?")
         #expect(prompt?.entries.count == 1)
         #expect(fixture.windows.activeProject(in: id) == harbor, "the question shows in its project")
         background.terminal.terminationPrompter.answer(true)

@@ -26,6 +26,8 @@ final class ProjectWindowsModel {
     @ObservationIgnored private let store: (any SettingsStore)?
     @ObservationIgnored let logger: Logger
     @ObservationIgnored var restoreTask: Task<Void, Never>?
+    /// The ids of the windows the launch restore added (`addRestored(_:)`).
+    @ObservationIgnored private var restoredIDs: Set<ProjectWindowID> = []
     /// The windows of the previous run, validated (`ProjectPickerViewModel.windowsToRestore()`).
     @ObservationIgnored let loadRestorable: @MainActor () async -> [ProjectWindowRecord]
 
@@ -65,6 +67,15 @@ final class ProjectWindowsModel {
     /// The window opened projects join: the project window that was key last, while it has a view.
     var currentWindow: ProjectWindowID? {
         keyOrder.first
+    }
+
+    /// At a cold launch, after the restore and before any window has a view: the first restored window still
+    /// waiting for its view (a folder from the Dock or `open -a` joins it, as it would join the current window).
+    var restoredWindowAwaitingView: ProjectWindowID? {
+        guard keyOrder.isEmpty else {
+            return nil
+        }
+        return records.first { restoredIDs.contains($0.id) && !hasView($0.id) }?.id
     }
 
     // MARK: Windows
@@ -111,6 +122,7 @@ final class ProjectWindowsModel {
             let free = record.projects.filter { window(containing: $0) == nil }
             if !free.isEmpty {
                 records.append(ProjectWindowRecord(id: record.id, projects: free, active: record.active))
+                restoredIDs.insert(record.id)
             }
         }
         persist()

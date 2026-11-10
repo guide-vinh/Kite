@@ -59,7 +59,8 @@ struct ProjectWindowCoordinatorTests {
         fixture.close()
     }
 
-    /// The project's own Terminate / Cancel question, asked while it is the shown project; Cancel keeps it.
+    /// The project's own Terminate / Cancel question, asked while it is the shown project, in project wording (the
+    /// window stays); Cancel keeps it.
     @Test func closingABusyProjectAsksInItAndCancelKeepsIt() async throws {
         let busy = FakeTerminalSession()
         busy.foregroundActivityResult = .running(processNames: ["make"])
@@ -70,7 +71,11 @@ struct ProjectWindowCoordinatorTests {
         fixture.coordinator.requestClose(harbor)
         #expect(fixture.windows.activeProject(in: id) == harbor, "the question shows in its own view")
         #expect(await Poll.until { workspace.terminal.terminationPrompter.prompt != nil })
-        #expect(workspace.terminal.terminationPrompter.prompt?.scope == .window)
+        let prompt = try #require(workspace.terminal.terminationPrompter.prompt)
+        #expect(prompt.scope == .project)
+        let english = try LocalizationBundle.bundle(for: "en")
+        #expect(prompt.title(bundle: english, locale: Locale(identifier: "en"))
+            == "Do you want to terminate running processes in this project?")
         workspace.terminal.terminationPrompter.answer(false)
         try await Task.sleep(for: .milliseconds(50))
         #expect(fixture.windows.projects(in: id) == [harbor, meadow])

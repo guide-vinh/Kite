@@ -67,6 +67,8 @@ extension Layout {
     static let terminalHeaderButtonsWidth: ScalableLength =
         iconButtonSize + terminalPillSpacing + iconButtonSize + terminalPillSpacing + iconButtonSize
             + terminalPillSpacing
+    /// The extra room the maximized header's bell button (`TerminalBellJumpButton`) takes after Maximize, with its gap.
+    static let terminalHeaderBellButtonWidth: ScalableLength = iconButtonSize + terminalPillSpacing
 
     // MARK: Sidebar header and navigator
 

@@ -3,7 +3,8 @@ import SwiftUI
 /// The terminal panel's header (Floating Glass spec §2, handoff 5): 36 pt on the terminal surface, no strip fill and no
 /// hairline. Left to right: the pills (`TerminalTabButton`, 24 pt, the first at x 8, 2 pt apart), then the 24 × 24 New
 /// Tab ("+"), New AI Session (sparkle) and Maximize Terminal (`TerminalMaximizeButton`, when `maximize` is given)
-/// buttons right after the last pill. Pills are natural-width up to a maximum
+/// buttons right after the last pill, then (maximized, when another project of the window rang) the bell button
+/// (`TerminalBellJumpButton`). Pills are natural-width up to a maximum
 /// and shrink equally when space runs out; once they reach their minimum width they scroll and the buttons are pinned
 /// at the header's trailing edge (`TerminalTabStripLayout`). The selected pill's raised plate moves to the new pill
 /// over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. The branch is not here: it is in the
@@ -32,7 +33,7 @@ struct TerminalTabBarView: View {
                 count: viewModel.tabs.count,
                 minimumTabWidth: scale.length(Layout.terminalTabMinWidth),
                 maximumTabWidth: scale.length(Layout.terminalTabMaxWidth),
-                newTabWidth: scale.length(Layout.terminalHeaderButtonsWidth),
+                newTabWidth: buttonsWidth,
                 spacing: scale.length(Layout.terminalPillSpacing)
             ))
             .padding(.horizontal, scale.length(Layout.terminalHeaderLeadingInset))
@@ -85,7 +86,16 @@ struct TerminalTabBarView: View {
         newAISessionButton
         if let maximize {
             TerminalMaximizeButton(control: maximize)
+            if let jump = maximize.bellJump {
+                TerminalBellJumpButton(jump: jump)
+            }
         }
+    }
+
+    /// The room the buttons after the pills take (with the maximized header's bell button when it shows).
+    private var buttonsWidth: CGFloat {
+        let bell = maximize?.bellJump == nil ? 0 : scale.length(Layout.terminalHeaderBellButtonWidth)
+        return scale.length(Layout.terminalHeaderButtonsWidth) + bell
     }
 
     /// The New Tab button (a 24 × 24 icon button with a 14 pt glyph, no separator).

@@ -17,7 +17,7 @@ struct TerminalLocalizationTests {
     @Test func vietnameseTerminalTableHasEveryEnglishKey() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        #expect(english.count >= 17)
+        #expect(english.count >= 18)
         #expect(Set(english.keys).subtracting(vietnamese.keys).isEmpty)
         for (key, value) in vietnamese {
             #expect(!value.isEmpty, "empty vi value for \(key)")
@@ -26,7 +26,8 @@ struct TerminalLocalizationTests {
 
     @Test func terminationDialogKeysHaveEnglishAndVietnamese() throws {
         let keys = [
-            "terminal.terminate.title.tab", "terminal.terminate.title.window", "terminal.terminate.title.quit",
+            "terminal.terminate.title.tab", "terminal.terminate.title.window", "terminal.terminate.title.project",
+            "terminal.terminate.title.quit",
             "terminal.terminate.unnamedProcess", "terminal.terminate.line %@ %@",
             "terminal.terminate.lineInProject %@ %@ %@", "terminal.terminate.confirm", "terminal.terminate.cancel",
         ]

@@ -6,6 +6,9 @@ import SwiftUI
 struct TerminalMaximizeControl {
     let isMaximized: Bool
     let toggle: @MainActor () -> Void
+    /// While maximized: the bell button for another project of the window that rang (`TerminalBellJump`), shown
+    /// right after this button; `nil`: none.
+    var bellJump: TerminalBellJump?
 
     /// Arrows pointing out (maximize) or, while maximized, in (restore).
     var symbolName: String {

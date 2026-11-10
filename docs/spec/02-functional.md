@@ -94,25 +94,38 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `::openingMissingRecentShowsNotFoundAndKeepsEntry`.
 
 ### FR-PRJ-06 · Restore the open project windows on launch
-- **Statement:** Kite shall persist the open project windows (setting `projects.open`, canonical URLs in open order,
-  written on every window open and close, but not by the closes of an app quit). On launch it reopens a window for
-  each stored folder that still exists and dismisses the Welcome window if at least one opened; missing folders are
-  skipped without an error and dropped from the list. Migration: when `projects.open` is empty and the legacy
-  `projects.lastOpened` is set, that one folder is restored once and the legacy value is cleared. Under tests
+- **Statement:** Kite shall persist its project windows (setting `projects.windows`): one record per window with its
+  id, its projects (canonical URLs in rail order) and its active project, written on every open, switch, reorder and
+  close, but not by the closes of an app quit. `projects.open` (all projects in rail order) is still written. On
+  launch (`ProjectPickerViewModel.windowsToRestore()`, once per app run, from the values stored at launch) it reopens
+  one window per stored record that still has a folder, with its projects in stored order and its active project
+  (mapped to its canonical URL); when the active folder is gone the window shows its first remaining project. Missing
+  folders are skipped without an error; a folder stored in two records (also in two spellings, e.g. through a
+  symlink) is kept only in the first; a window left without folders is dropped; when anything was dropped,
+  `projects.windows` and `projects.open` are rewritten without it. Migration: when `projects.windows` was never
+  written, the stored `projects.open` becomes one window (active: the legacy `projects.lastOpened` when listed, else
+  the first); when `projects.open` is empty too and `projects.lastOpened` is set, that one folder is restored once and
+  the legacy value is cleared. The Welcome window is dismissed if at least one window opened. Under tests
   (`KITE_UNDER_TEST=1`) it never restores.
 - **Rationale:** Users usually continue where they stopped. A missing folder is not the user's mistake, so no
-  error is shown. Kite keeps its own list because the system's window restoration is off when "Close windows when
-  quitting an application" is on (the macOS default).
-- **Acceptance:** (1) Existing stored projects are reopened at launch, in order. (2) Missing ones are skipped
-  silently and removed from the list. (3) The legacy last project is migrated once. (4) Restoring runs at most once
-  per app run; it reads the list stored at launch. (5) Quitting keeps the list. (6) A project window whose folder is
+  error is shown. Kite keeps its own records because the system's window restoration is off when "Close windows when
+  quitting an application" is on (the macOS default). Brief 42c made the window the restore unit (FR-PRJ-10).
+- **Acceptance:** (1) Each stored window is reopened with its projects in order and its active project. (2) Missing
+  folders are skipped silently and removed from the records; a missing active project falls back to the window's
+  first project; a window without folders is dropped; a folder in two windows stays in the first only. (3) Migration
+  from `projects.open` (one window) and from the legacy last project (once). (4) Restoring runs at most once per app
+  run; it reads the values stored at launch. (5) Quitting keeps the records. (6) A project window whose folder is
   gone (e.g. restored by the system) shows the error in the Welcome window's banner, opens Welcome and closes itself.
-- **Source:** user decision 2026-10-30 (multi-window), ADR 0023; `App/ViewModels/ProjectPickerViewModel.swift`
-  `projectsToRestore()`, `project(forWindow:)`; `App/ViewModels/WorkspaceRegistry.swift`; `App/Views/RootView.swift`.
-- **Verification hint:** `ProjectRestoreTests.swift` (all cases);
+- **Source:** user decision 2026-10-30 (multi-window), ADR 0023, brief 42c; `App/ViewModels/ProjectPickerViewModel.swift`
+  `windowsToRestore()`, `project(forWindow:)`; `App/Models/ProjectWindowRecord.swift`;
+  `App/ViewModels/ProjectWindowsModel+Restore.swift`; `App/Views/RootView.swift`.
+- **Verification hint:** `ProjectWindowRecordsRestoreTests.swift` (all: stored records, real temporary folders);
+  `ProjectRestoreTests.swift` (all: migration from `projects.open` and the legacy value);
+  `ProjectWindowsModelTests.swift::restoreRunsOnceAndSkipsKnownWindowsAndProjects`,
+  `::quittingKeepsTheRecordsForTheNextLaunch`;
   `ProjectPickerViewModelTests.swift::projectWindowWithAMissingFolderReportsToTheWelcomeBanner`;
-  `WorkspaceRegistryTests.swift::terminationEndsEverySessionAndKeepsTheList`;
-  `AppEnvironmentIsolationTests.swift::underTestRestoresNothing`. Live relaunch: report 09.
+  `AppEnvironmentIsolationTests.swift::underTestRestoresNothing`. Live relaunch: report 09 (one window per project,
+  before 42c).
 
 ### FR-PRJ-07 · Window title
 - **Statement:** Kite shall title each project window with its project's folder name, or "<file> — <project>" while
@@ -187,9 +200,12 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   a tile of another window activates it there and brings that window forward (also ⌃⌘P and Go to Project 1–9).
   Closing the window closes all its projects (one Terminate / Cancel question over every project's busy tabs, then
   Save / Don't Save per project, each shown in its project); Close Project on one of several closes only it (its own
-  questions) and the window shows the next. Each window's projects and active one persist (`projects.windows`) and
-  are restored at launch; when that was never written, `projects.open` becomes one window (active
-  `projects.lastOpened` if listed, else the first). `projects.open` is still written (rail order). A bell in a
+  questions, the Terminate / Cancel one worded for the project: "Do you want to terminate running processes in this
+  project?") and the window shows the next. Each window's projects and active one persist (`projects.windows`) and
+  are restored at launch (FR-PRJ-06); when that was never written, `projects.open` becomes one window (active
+  `projects.lastOpened` if listed, else the first). `projects.open` is still written (rail order). A folder from the
+  Dock or `open -a` waits for the launch restore (`SystemFolderOpener`), so at a cold launch it joins the restored
+  window (the first restored window while none has a view yet) instead of getting its own. A bell in a
   project that is not the active project of an on-screen window marks its tab and its rail tile (top-left dot);
   showing that project clears both. Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
   several projects).
@@ -207,7 +223,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Verification hint:** `ProjectWindowRouterTests.swift` (all), `ProjectWindowsModelTests.swift` (all),
   `ProjectWindowCoordinatorTests.swift` (all), `ProjectWindowHooksTests.swift` (all),
   `ProjectWindowSwitchHostedTests.swift::aRunningTerminalAndEditorTabsSurviveSwitchingAwayAndBack`,
-  `OpenProjectsInSettingsTests.swift` (all), `ProjectRestoreTests.swift` (all); renders
+  `OpenProjectsInSettingsTests.swift` (all), `ProjectRestoreTests.swift` (all),
+  `ProjectWindowRecordsRestoreTests.swift` (all), `SystemFolderOpenerTests.swift` (all),
+  `ProjectWindowSwitchMaximizeHostedTests.swift` (all); renders
   `OpenInWindowSnapshotTests` (`general-open-in-*`, `open-in-window-three-projects-*`). The Dock drop and the
   menu/button wiring of each entry point are verified by code review and live check only.
 
@@ -340,16 +358,24 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   the branch popup, Commit… and the discard card restore the layout first; the Terminal key restores and keeps the
   terminal shown and focused. A new terminal tab and closing the last tab keep the maximize. Per project, across
   relaunch: `toolWindows.terminalMaximized` lists the canonical project URLs; a window opening a listed project opens
-  maximized over the stored layout, the terminal focused. macOS full screen is independent of it.
+  maximized over the stored layout, the terminal focused. macOS full screen is independent of it. While maximized the
+  rail is hidden, so when another project of the same window has a bell mark the header shows a 24 pt bell button
+  (`AccentText`) right after Restore Layout, for the first such project in rail order (tooltip and VoiceOver
+  "Terminal bell in <project>"); clicking it makes that project active, as its rail tile does; it disappears when no
+  other project of the window has a mark. Maximize is per project: switching to another project and back keeps it.
 - **Rationale:** Brief 42 A (user, 2026-11-11: mostly terminal work).
 - **Acceptance:** As stated; hosted tests; renders at minimum width and 1600 pt.
 - **Source:** `App/ViewModels/ToolWindowsViewModel+Maximize.swift`, `App/Models/TerminalMaximizeSnapshot.swift`,
   `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/LayoutNotifyingSplitView.swift`,
-  `App/Views/TerminalMaximizeButton.swift`, `App/Commands/ToolWindowCommands.swift`.
+  `App/Views/TerminalMaximizeButton.swift`, `App/Commands/ToolWindowCommands.swift`,
+  `App/Models/TerminalBellJump.swift`, `App/Views/TerminalBellJumpButton.swift`,
+  `App/Views/Window/ProjectWindowHooks+MaximizedBell.swift`.
 - **Verification hint:** `TerminalMaximizeViewModelTests.swift` (all), `TerminalMaximizeWorkspaceTests.swift` (all),
   `TerminalMaximizeSplitTests.swift` (all), `TerminalMaximizeButtonTests.swift` (all),
-  `TerminalMaximizeKeymapTests.swift` (all), `KeymapMenuLiveTests+MaximizeTerminal.swift` (all); renders
-  `TerminalMaximizeSnapshotTests` (`max-<normal|maximized>-<min|1600>-<size>-<en|vi>-<light|dark>.png`). Live (full
+  `TerminalMaximizeKeymapTests.swift` (all), `KeymapMenuLiveTests+MaximizeTerminal.swift` (all),
+  `TerminalBellJumpTests.swift` (all), `ProjectWindowSwitchMaximizeHostedTests.swift` (all); renders
+  `TerminalMaximizeSnapshotTests` (`max-<normal|maximized>-<min|1600>-<size>-<en|vi>-<light|dark>.png`,
+  `max-bell-<medium|extraLarge>-<light|dark>.png`). Live (full
   screen in both orders, real focus moves): pending.
 
 ---
@@ -1316,8 +1342,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   disabled. Each tab also has a close button. Closing a tab terminates its session, and a selected tab passes the
   selection to its neighbour. Closing the last tab shows the "No Terminal Tabs" state with a way to open one.
   Before ending a session whose foreground process is not its idle shell (e.g. `claude`, `npm run dev`), Kite asks
-  "Do you want to terminate running processes in this tab / this window / all windows?" (Terminate / Cancel) when
-  closing a tab (× or ⌘W), closing a project window, or quitting; an idle shell (or a tab without a running shell)
+  "Do you want to terminate running processes in this tab / this window / this project / all windows?" (Terminate /
+  Cancel) when closing a tab (× or ⌘W), closing a project window, Close Project on one of several projects in a
+  window (FR-PRJ-10), or quitting; an idle shell (or a tab without a running shell)
   closes at once. Window close and quit ask one terminal question listing the busy tabs (quit: of all windows), then
   the unsaved-changes questions (FR-EDIT); Cancel at the terminal question stops the close or quit.
 - **Rationale:** PROMPT: "close ⌘W when terminal focused"; DECISIONS 2026-10-29 "Step 7c" (⌘W clash with the

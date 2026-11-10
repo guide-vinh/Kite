@@ -40,16 +40,12 @@ extension AppEnvironment {
         return windows
     }
 
-    /// Folders dropped on the Dock icon or passed to `open -a` (`KiteAppDelegate`): each is validated as Open Folder…
-    /// does (errors in the current window's banner, else the Welcome banner) and goes where the router puts it.
+    /// Folders dropped on the Dock icon or passed to `open -a` (`KiteAppDelegate`), after the launch restore
+    /// (`SystemFolderOpener`).
     func openFolders(_ urls: [URL]) async {
-        for url in urls where url.isFileURL {
-            let current = projectWindows.currentWindow.flatMap(projectWindows.activeProject(in:))
-            let errors = current.flatMap(workspaces.existingWorkspace(for:))?.errors
-            if let project = await projectPicker.open(url, reportingTo: errors) {
-                projectWindowRouter.placeFromSystem(project.url)
-            }
-        }
+        await SystemFolderOpener(
+            windows: projectWindows, picker: projectPicker, workspaces: workspaces, router: projectWindowRouter
+        ).open(urls)
     }
 
     /// The user-visible app name from the bundle (display name, then bundle name, then process name).

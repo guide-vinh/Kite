@@ -85,7 +85,7 @@ environment is ready — concurrently.
 
 | Behaviour | Detail | Source |
 |---|---|---|
-| Pane sizes | Sidebar width and bottom panel height come from settings (`layout.sidebarWidth`, `layout.bottomPanelHeight`), clamped to `Layout` min/max; dragging updates them and writes them after `Timing.layoutSaveDebounce` idle, or immediately when the workspace disappears / the app quits / another project opens. The main area keeps `Layout.mainAreaMinWidth` / `mainAreaMinHeight` and absorbs window resizes. | `WorkspaceLayoutViewModel`, `WorkspaceSplitCoordinator` |
+| Pane sizes | Sidebar width and bottom panel height come from settings (`layout.sidebarWidth`, `layout.bottomPanelHeight`); the sidebar is clamped to its `Layout` min/max, the bottom panel only to its minimum and to what leaves the main area its minimum height (no panel maximum, step 42 B); dragging updates them and writes them after `Timing.layoutSaveDebounce` idle, or immediately when the workspace's views disappear (a project switch in the window, the window closing) / the app quits. The main area keeps `Layout.mainAreaMinWidth` / `mainAreaMinHeight` and absorbs window resizes. | `WorkspaceLayoutViewModel`, `WorkspaceSplitCoordinator` |
 | App becomes active | The git panel refreshes. | `WorkspaceViewModel.applicationDidBecomeActive` |
 | Watcher could not start | Banner with the watcher error; the tree works without live updates. | `WorkspaceViewModel.startWatching` |
 

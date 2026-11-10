@@ -40,8 +40,14 @@ struct ProjectWindowsFixture {
         workspace.sessionProvider
     }
 
-    init(target: ProjectOpenTarget = .currentWindow, sessions: [FakeTerminalSession] = []) {
-        let workspace = WorkspaceFixture(gitResult: .failure(.notARepository))
+    /// `gitResult`: what every project's git status returns; `loadRestorable`: the launch restore's records.
+    init(
+        target: ProjectOpenTarget = .currentWindow,
+        sessions: [FakeTerminalSession] = [],
+        gitResult: Result<GitRepositoryStatus, GitError> = .failure(.notARepository),
+        loadRestorable: @escaping @MainActor () async -> [ProjectWindowRecord] = { [] }
+    ) {
+        let workspace = WorkspaceFixture(gitResult: gitResult)
         workspace.sessionProvider.queued = sessions
         workspace.store.set(target, for: AppSettings.projectOpenTarget)
         let loader = ShellEnvironmentLoader(provider: workspace.provider)
@@ -56,7 +62,9 @@ struct ProjectWindowsFixture {
             workspace.makeWorkspace(project: $0.url, loader: loader)
         }
         workspaces = registry
-        let windows = ProjectWindowsModel(store: workspace.store, logger: WorkspaceFixture.logger)
+        let windows = ProjectWindowsModel(
+            store: workspace.store, logger: WorkspaceFixture.logger, loadRestorable: loadRestorable
+        )
         self.windows = windows
         let fronted = fronted
         router = ProjectWindowRouter(windows: windows, settings: workspace.store) { fronted.record($0) }

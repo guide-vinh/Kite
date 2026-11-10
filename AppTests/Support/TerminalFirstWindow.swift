@@ -26,10 +26,12 @@ struct TerminalFirstWindow {
     private let output: SampleTerminalOutput
     private let rail: ProjectRailFixture
 
-    /// Opens the window. `storedPanelHeight`: the bottom panel height in the settings before the window opens.
+    /// Opens the window. `storedPanelHeight`: the bottom panel height in the settings before the window opens;
+    /// `bellJump`: the maximized header's bell button for another project (as `ProjectWindowView` sets it).
     static func open(
         size: UITextSize, language: String, appearance: NSAppearance.Name,
-        width: Width, height: CGFloat = Layout.windowDefaultHeight, storedPanelHeight: Double? = nil
+        width: Width, height: CGFloat = Layout.windowDefaultHeight, storedPanelHeight: Double? = nil,
+        bellJump: TerminalBellJump? = nil
     ) async -> TerminalFirstWindow {
         let output = SampleTerminalOutput()
         let fixture = makeFixture(sessions: output.sessions(titles: tabTitles))
@@ -47,6 +49,7 @@ struct TerminalFirstWindow {
         let rail = ProjectRailFixture(current: workspace.project.url, projectCount: 2)
         let content = ProjectWindowContent(viewModel: workspace)
             .environment(\.projectRail, rail.rail)
+            .environment(\.terminalBellJump, bellJump)
             .environment(\.locale, Locale(identifier: language))
             .appTheme(TextSizeSnapshotTests.theme(size))
         let windowWidth = switch width {

@@ -6,7 +6,8 @@ import Foundation
 /// `ProjectWindowPresenter`:
 /// - a project already in a window becomes that window's active project and the window comes forward;
 /// - otherwise, with `AppSettings.projectOpenTarget` = current window and a project window on screen, it joins the
-///   current window (the project window that was key last) and becomes its active project;
+///   current window (the project window that was key last; at a cold launch, before any window has a view, the first
+///   restored window) and becomes its active project;
 /// - otherwise it gets a window of its own (also with "current window" when no project window exists).
 @MainActor
 final class ProjectWindowRouter {
@@ -34,7 +35,9 @@ final class ProjectWindowRouter {
             windows.activate(url, in: id)
             return front(id)
         }
-        if settings.value(for: AppSettings.projectOpenTarget) == .currentWindow, let current = windows.currentWindow {
+        if settings.value(for: AppSettings.projectOpenTarget) == .currentWindow,
+           let current = windows.currentWindow ?? windows.restoredWindowAwaitingView
+        {
             windows.add(url, to: current)
             return front(current)
         }

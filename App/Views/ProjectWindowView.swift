@@ -79,6 +79,7 @@ struct ProjectWindowView: View {
                 )
             }
             .environment(\.projectRail, rail)
+            .environment(\.terminalBellJump, hooks?.maximizedBell(rail: rail))
             .environment(\.projectSwitcher, projectSwitcher)
             .task(id: projects) {
                 await resolveWorkspaces()

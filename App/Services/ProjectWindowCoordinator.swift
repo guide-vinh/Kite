@@ -39,7 +39,7 @@ final class ProjectWindowCoordinator: ProjectWindowSwitching {
         let finish: @MainActor () -> Void = { [weak self] in
             self?.finishClosing(url)
         }
-        if workspace.shouldCloseWindow(finish) {
+        if workspace.shouldCloseWindow(scope: .project, finish) {
             finish()
         }
     }
