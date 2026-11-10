@@ -310,6 +310,23 @@
         }
       }
     },
+    "terminal.newAISession.checking" : {
+      "comment" : "Tooltip and VoiceOver value of the New AI Session button while it checks that the AI tool exists in the login shell (up to 5 s); the button is disabled meanwhile. %@ is the first word of the command.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking for “%@”…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang kiểm tra “%@”…"
+          }
+        }
+      }
+    },
     "terminal.newAISession.help" : {
       "comment" : "Tooltip of the New AI Session button. %@ is the keyboard shortcut, e.g. ⇧⌘T.",
       "localizations" : {

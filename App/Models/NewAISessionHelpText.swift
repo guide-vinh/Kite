@@ -16,4 +16,15 @@ enum NewAISessionHelpText {
             locale: locale
         )
     }
+
+    /// While the tool check runs (brief 41 B3): "Checking for “claude”…", the button's tooltip and VoiceOver value.
+    static func checking(toolName: String, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        String(
+            localized: "terminal.newAISession.checking",
+            defaultValue: "Checking for “\(toolName)”…",
+            table: "Terminal",
+            bundle: bundle,
+            locale: locale
+        )
+    }
 }

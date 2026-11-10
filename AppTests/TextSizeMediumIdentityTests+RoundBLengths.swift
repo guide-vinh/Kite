@@ -43,7 +43,7 @@ extension TextSizeMediumIdentityTests {
         ("keyCapVerticalPadding", Layout.keyCapVerticalPadding, 2),
         ("keymapRowHeight", Layout.keymapRowHeight, 28),
         ("keymapShortcutColumnWidth", Layout.keymapShortcutColumnWidth, 72),
-        ("keymapTableHeight", Layout.keymapTableHeight, 392),
+        ("keymapTableHeight", Layout.keymapTableHeight, 320), // Brief 41 B1: 392 → 320, so the pane fits the window.
         ("missingBadgeGlyphSize", Layout.missingBadgeGlyphSize, 8),
         ("missingBadgeSize", Layout.missingBadgeSize, 14),
         ("nameSheetWidth", Layout.nameSheetWidth, 360),

@@ -309,6 +309,7 @@ Start error messages (`TerminalError` via `TerminalPanelError`):
 | Item | Enabled when | Effect |
 |---|---|---|
 | File > New Terminal Tab (⌘T) | A workspace is focused and its environment is ready. | Opens and selects a new tab. |
+| File > New AI Session (⇧⌘T) | Same as New Terminal Tab (`canCreateTab`), and no tool check of an earlier trigger is running (`canStartAISession`; up to 5 s, the sparkle button is disabled too and says "Checking for “<tool>”…"). | Opens and selects a new tab in the project root and types the AI command from Settings → General (empty = `claude`) at the shell's first prompt. If the tool is not found, the tab stays a plain shell and a dismissible notice names the tool. |
 | File > Close Tab / Close (⌘W) — one item | Label "Close Tab" while a terminal view has keyboard focus and a tab exists; otherwise "Close". Disabled when there is no key or main window (its disabled state may not refresh live; the route is re-checked at click time). | Close Tab ends the selected tab's shell; Close closes the window. |
 
 Closing the window (not the app) keeps the workspace and its shells alive until another project opens or the app

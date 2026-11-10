@@ -89,17 +89,21 @@ struct TerminalTabBarView: View {
         .help(NewTabHelpText.text(keymap: keymap))
     }
 
-    /// The New AI Session button: the same 24 × 24 icon button, with the sparkle that marks an AI tab.
+    /// The New AI Session button: the same 24 × 24 icon button, with the sparkle that marks an AI tab. While its tool
+    /// check runs it is disabled (the icon button's disabled look; no layout change) and its tooltip and VoiceOver
+    /// value say what it is checking for (brief 41 B3).
     private var newAISessionButton: some View {
-        Button {
+        let checking = viewModel.aiToolBeingChecked.map { NewAISessionHelpText.checking(toolName: $0) }
+        return Button {
             viewModel.newAISession()
         } label: {
             Image(systemName: SymbolName.claudeSparkle)
                 .uiFont(Typography.terminalNewTab)
         }
         .buttonStyle(IconButtonStyle(surface: .panel))
-        .disabled(!viewModel.canCreateTab)
+        .disabled(!viewModel.canStartAISession)
         .accessibilityLabel(Text("terminal.newAISession", tableName: "Terminal"))
-        .help(NewAISessionHelpText.text(keymap: keymap))
+        .accessibilityValue(Text(verbatim: checking ?? ""))
+        .help(checking ?? NewAISessionHelpText.text(keymap: keymap))
     }
 }

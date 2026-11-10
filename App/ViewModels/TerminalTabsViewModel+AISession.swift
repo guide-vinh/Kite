@@ -8,6 +8,16 @@ import Foundation
 /// The Settings value is the only source of the typed line (brief 40 "Safety"). Order: validate, await the availability
 /// check, then open the tab. A tool that is not found still opens a tab, with no command and a notice.
 extension TerminalTabsViewModel {
+    /// `true` while New AI Session waits for its tool check (brief 41 B3: the busy state).
+    var isCheckingAITool: Bool {
+        aiToolBeingChecked != nil
+    }
+
+    /// Whether the button and the menu item are enabled: a tab can open and no check is running.
+    var canStartAISession: Bool {
+        canCreateTab && !isCheckingAITool
+    }
+
     /// The menu item, the button and the shortcut.
     func newAISession() {
         Task {
@@ -17,7 +27,7 @@ extension TerminalTabsViewModel {
 
     /// Does nothing while new tabs cannot be opened, or while an earlier trigger is still in its check.
     func startAISession() async {
-        guard canCreateTab, !isCheckingAITool else {
+        guard canStartAISession else {
             return
         }
         aiSessionNotice = nil
@@ -29,9 +39,7 @@ extension TerminalTabsViewModel {
             onUserOpenedTab?() // No tab opens, but a hidden panel must come up to show why.
             return
         }
-        isCheckingAITool = true
         let availability = await toolAvailability(of: command)
-        isCheckingAITool = false
         // The window may have closed, or the environment changed, during the await.
         guard canCreateTab, makeRoomForUserTab() else {
             return
@@ -50,11 +58,14 @@ extension TerminalTabsViewModel {
         aiSessionNotice = nil
     }
 
-    /// `.undetermined` when the command cannot be looked up by name: the shell decides what it runs.
+    /// `.undetermined` when the command cannot be looked up by name: the shell decides what it runs. The check (at most
+    /// the locator's timeout) is the only wait, so the busy state covers it and is cleared whatever the answer.
     private func toolAvailability(of command: AISessionCommand) async -> AIToolAvailability {
         guard let name = command.toolNameToCheck, let environment else {
             return .undetermined
         }
+        aiToolBeingChecked = name
+        defer { aiToolBeingChecked = nil }
         return await aiSession.toolLocator.availability(of: name, in: environment)
     }
 

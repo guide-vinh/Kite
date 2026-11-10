@@ -62,6 +62,40 @@ struct AISessionSnapshotTests {
         }
     }
 
+    /// `ai-strip-busy`: one header (three tabs) while New AI Session checks for its tool (brief 41 B3): the sparkle
+    /// button in the icon button's disabled look, "+" enabled beside it.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled)) func headerButtonWhileChecking() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let tabs = 3
+        for size in Self.sizes {
+            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+                let fixture = TerminalTestFixture()
+                fixture.sessionProvider.queued = (1 ... tabs + 1).map { FakeTerminalSession(title: "zsh — tab \($0)") }
+                let terminal = await fixture.makeActivatedViewModel()
+                await SnapshotSessions.openTabs(tabs, in: terminal)
+                fixture.aiToolLocator.hold()
+                let check = Task { await terminal.startAISession() }
+                #expect(await waitUntil { terminal.isCheckingAITool })
+                let strip = TerminalTabBarView(viewModel: terminal)
+                    .padding(.vertical, Self.rowGap)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .background(Palette(theme: AppSettings.appTheme.defaultValue).terminalBackground)
+                    .appTheme(TextSizeSnapshotTests.theme(size))
+                let height = size.scale.length(Layout.terminalHeaderHeight) + 2 * Self.rowGap
+                let window = SnapshotRenderer.window(
+                    with: strip, appearance: appearance, size: NSSize(width: Self.panelSize.width, height: height)
+                )
+                try await SnapshotRenderer.render(
+                    window, name: name("ai-strip-busy", size, "en"), appearance: appearanceName, in: directory
+                )
+                fixture.aiToolLocator.release()
+                await check.value
+                terminal.terminateAll()
+                window.close()
+            }
+        }
+    }
+
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
     func noticeInThePanel(language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())

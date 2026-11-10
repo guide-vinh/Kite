@@ -39,7 +39,7 @@ struct TerminalCommands: Commands {
                 Text("terminal.menu.newAISession", tableName: "Terminal")
             }
             .keyboardShortcut(keymap.shortcut(for: .newAISession))
-            .disabled(!(terminal?.canCreateTab ?? false))
+            .disabled(!Self.isNewAISessionEnabled(terminal))
         }
         CommandGroup(replacing: .saveItem) {
             Button {
@@ -50,6 +50,12 @@ struct TerminalCommands: Commands {
             .keyboardShortcut(keymap.shortcut(for: .closeTerminalTab))
             .disabled(route == CloseCommandRouter.Route.none)
         }
+    }
+
+    /// File → New AI Session: enabled when the key window's terminal can open a tab and no tool check is running (brief
+    /// 41 B3), so ⇧⌘T does nothing during the check, as with any disabled item.
+    static func isNewAISessionEnabled(_ terminal: TerminalTabsViewModel?) -> Bool {
+        terminal?.canStartAISession ?? false
     }
 
     private var route: CloseCommandRouter.Route {

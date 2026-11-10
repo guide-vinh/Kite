@@ -37,8 +37,9 @@ final class TerminalTabsViewModel {
     @ObservationIgnored private let appearanceSync: TerminalAppearanceSync
     @ObservationIgnored private let logger: Logger
     @ObservationIgnored let aiSession: AISessionServices
-    /// `true` while New AI Session waits for its tool check; a second trigger is ignored then (`+AISession`).
-    @ObservationIgnored var isCheckingAITool = false
+    /// The tool New AI Session is looking for in the login shell, from the trigger until the check answers; `nil`
+    /// otherwise. While set, the button and the menu item are disabled and a second trigger is ignored (`+AISession`).
+    var aiToolBeingChecked: String?
     @ObservationIgnored private var didOpenFirstTab = false
     /// Called after the user opened a tab (`newTab`), not for the first tab `activate()` opens.
     @ObservationIgnored var onUserOpenedTab: (@MainActor () -> Void)?

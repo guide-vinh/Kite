@@ -61,8 +61,11 @@ extension Layout {
 
     // MARK: Keymap table
 
-    /// Height of the Keymap tab's scrolling shortcut table (about 14 rows).
-    static let keymapTableHeight: ScalableLength = 392
+    /// Most height of the Keymap tab's scrolling shortcut table (about 11 rows); it is shorter when fewer rows match.
+    /// Brief 41 B1: 320, down from 392, so the whole Keymap pane, the Shortcuts box's bottom edge and padding included,
+    /// fits the window at every text size and the pane itself does not scroll (at Medium it shows 540 pt; with 392 its
+    /// content ran to 604 pt; `KeymapTableFitTests`).
+    static let keymapTableHeight: ScalableLength = 320
     /// Minimum height of one row of the shortcut table.
     static let keymapRowHeight: ScalableLength = 28
     /// Minimum width of the shortcut column (the longest key text, e.g. "⌃⇧⇥", right-aligned).

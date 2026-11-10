@@ -122,12 +122,16 @@ struct KeymapKeyDispatchTests {
         ]
         for action in actions {
             let shortcut = try #require(keymap.shortcut(for: action))
-            let item = try #require(try await MainMenuProbe.items(for: shortcut).first, "\(action)")
+            #expect(try await MainMenuProbe.items(for: shortcut).count == 1, "\(action)")
+            // The item AppKit's search will match: one read before pending SwiftUI menu updates are applied can be
+            // replaced by the search itself, and the recorder then sits on a detached item (brief 41 B2).
+            let item = try MainMenuProbe.upToDateItem(for: shortcut)
             let recorder = MenuActionRecorder()
             let restore = recorder.swap(into: item)
             try NSApp.sendEvent(RealKeyEvent.keyDown(for: shortcut))
             restore()
-            #expect(recorder.calls == 1, "\(action) \(shortcut.displayText())")
+            let detached = item.menu == nil
+            #expect(recorder.calls == 1, "\(engine) \(action) \(shortcut.displayText()), item detached: \(detached)")
             #expect(try !terminal.view.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)), "\(action)")
         }
         #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")

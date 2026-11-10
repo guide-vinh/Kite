@@ -1923,6 +1923,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 |---|---|---|---|---|
 | Open Folder… (`openFolder`) | ⌘O | ⌘O | G | [design choice] IntelliJ's ⌘O is Go to Class; Kite has no symbols, so ⌘O stays Open Folder. FR-PRJ-01 |
 | New Terminal Tab (`newTerminalTab`) | ⌘T | ⌘T | G | FR-TERM-04 |
+| New AI Session (`newAISession`) | ⇧⌘T | ⇧⌘T | G | File menu item right after New Terminal Tab, and the sparkle button right after "+": a new tab in the project root that types the AI command from Settings → General (empty = `claude`) at the shell's first prompt. Step 40, `docs/slp/reports/40-new-ai-session.md` |
 | Close tab (focus-routed ⌘W, `closeTerminalTab`) | ⌘W | ⌘W | G | routing as before (`CloseCommandRouter`), FR-TERM-06 |
 | Rename (tree, `renameItem`) | ⇧F6 | ↩ | T | [design choice] IntelliJ Rename is ⇧F6; under J Return does nothing new in the tree. FR-TREE-23 |
 | Move to Trash (tree, `moveToTrash`, `moveToTrashAlternate`) | ⌘⌫, alt ⌫ | ⌘⌫ | T | [requirement] IntelliJ Delete; ⌫ handled by the tree only (`onKeyPress`), never a menu key |
@@ -2045,7 +2046,8 @@ disjoint (FR-KEY-11).
 
 ### FR-KEY-09 · Keymap presets
 - **Statement:** Kite shall offer two keymap presets, JetBrains (macOS) (the default) and Kite classic, with exactly
-  the keys of the KEY table. Kite classic shall keep every shortcut Kite had before presets. The preset is one typed
+  the keys of the KEY table. Kite classic shall keep every shortcut Kite had before presets. New AI Session
+  (`newAISession`, step 40, next to New Terminal Tab) is ⇧⌘T in both presets. The preset is one typed
   setting (`AppSettings.keymapPreset`, default `.jetBrains`, defined once); one `KeymapSettingsViewModel` in
   `AppEnvironment` holds the current `Keymap`. F-keys and arrows are keys of their own (`NSF12FunctionKey`,
   `KeyEquivalent.upArrow`) and read "F12", "↑", "↓" in hints (EN + VI).
