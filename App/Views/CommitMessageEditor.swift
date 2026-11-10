@@ -10,6 +10,8 @@ struct CommitMessageEditor: NSViewRepresentable {
     let draft: String
     let isEditable: Bool
     let wantsFocus: Bool
+    /// The message is taller than the field (`CommitMessageField`): only then is there a vertical scroller.
+    let showsScroller: Bool
     let theme: ThemeID
     let onContentHeight: (CGFloat) -> Void
     /// Esc: focus the editor; `false` when there is none.
@@ -22,7 +24,7 @@ struct CommitMessageEditor: NSViewRepresentable {
     func makeNSView(context: Context) -> NSScrollView {
         let scrollView = NSScrollView()
         scrollView.drawsBackground = false
-        scrollView.hasVerticalScroller = true
+        scrollView.hasVerticalScroller = showsScroller
         scrollView.autohidesScrollers = true
         scrollView.borderType = .noBorder
         let textView = CommitTextView()
@@ -48,7 +50,10 @@ struct CommitMessageEditor: NSViewRepresentable {
         return scrollView
     }
 
-    func updateNSView(_: NSScrollView, context: Context) {
+    func updateNSView(_ scrollView: NSScrollView, context: Context) {
+        if scrollView.hasVerticalScroller != showsScroller {
+            scrollView.hasVerticalScroller = showsScroller
+        }
         let coordinator = context.coordinator
         coordinator.viewModel = viewModel
         coordinator.onContentHeight = onContentHeight

@@ -17,16 +17,26 @@ struct CommitMessageField: View {
         RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
     }
 
+    private var wantedHeight: CGFloat {
+        contentHeight + scale.length(Layout.commitMetaHeight)
+    }
+
     private var height: CGFloat {
-        let wanted = contentHeight + scale.length(Layout.commitMetaHeight)
-        return min(max(wanted, scale.length(Layout.commitFieldMinHeight)), maxHeight)
+        min(max(wantedHeight, scale.length(Layout.commitFieldMinHeight)), maxHeight)
+    }
+
+    /// Only a message taller than the field gets a scroller. A legacy scroller takes width, so the text rewraps when
+    /// it comes and goes; offered whenever it merely might be needed, it came and went with each rewrap and left the
+    /// text scrolled, the first line cut at the top.
+    private var showsScroller: Bool {
+        wantedHeight > maxHeight
     }
 
     var body: some View {
         VStack(spacing: 0) {
             CommitMessageEditor(
                 viewModel: viewModel, draft: viewModel.draft, isEditable: !viewModel.isCommitting,
-                wantsFocus: viewModel.wantsFieldFocus, theme: palette.theme,
+                wantsFocus: viewModel.wantsFieldFocus, showsScroller: showsScroller, theme: palette.theme,
                 onContentHeight: { contentHeight = $0 }, escape: escape
             )
             .overlay(alignment: .topLeading) {
