@@ -6,6 +6,10 @@ enum TerminalBoxLayout {
     static let lineScalars: ClosedRange<UInt32> = 0x2500 ... 0x257F
     /// Block Elements block, U+2580–U+259F.
     static let blockScalars: ClosedRange<UInt32> = 0x2580 ... 0x259F
+    /// The technical line symbols `⎸ ⎹ ⎺ ⎻ ⎼ ⎽ ⎾ ⎿`, U+23B8–U+23BF (Claude Code marks tool results with `⎿`).
+    static let technicalScalars: ClosedRange<UInt32> = 0x23B8 ... 0x23BF
+    /// Where the scan lines `⎺ ⎻ ⎼ ⎽` (scan lines 1, 3, 7 and 9 of nine) lie, in eighths of the cell from its top.
+    static let scanLineEighths = [0, 2, 6, 8]
     /// Arms per line character (up, right, down, left).
     static let armCount = 4
     /// Block elements are measured in eighths of the cell.

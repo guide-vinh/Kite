@@ -42,6 +42,16 @@ final class DiffColumnController {
         }
     }
 
+    /// As `DiffSplitFinder.detachFinder`, for the column's own finder: it outlives the column when a search is running.
+    func detachFinder() {
+        guard ownsFinder else {
+            return
+        }
+        finder.client = nil
+        finder.findBarContainer = nil
+        matchesObservation = nil
+    }
+
     /// Shows `column`, keeping the scroll position. The finder drops its matches on new text and searches again only
     /// when asked, which gives its bar the keyboard: so only while the bar has it. With the keyboard in the lines the
     /// finder has already ended its marking (measured).

@@ -4,9 +4,9 @@ import SwiftUI
 /// the code colour on the selected chip), the file name (italic for the preview tab), then the close button (on hover
 /// and on the selected chip) or the unsaved-changes dot, which turns into the close button on hover (as in VS Code and
 /// Xcode). Selected = the raised chip with `Label` text at medium weight; hover = `HoverFill`; pressed = sunk
-/// (`ChipState`). Click activates, double-click keeps a preview tab open, middle-click closes, right-click opens the
-/// tab
-/// menu; the tooltip is the project-relative path.
+/// (`ChipState`). In a window that is not key only the marks dim; every title is `SecondaryLabel` at full opacity
+/// (`TerminalPillTitleLook`). Click activates, double-click keeps a preview tab open, middle-click closes, right-click
+/// opens the tab menu; the tooltip is the project-relative path.
 struct EditorTabButton: View {
     let tab: EditorTab
     let isActive: Bool
@@ -24,6 +24,7 @@ struct EditorTabButton: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
+    @Environment(\.controlActiveState) private var controlActiveState
 
     /// What the chip's plate shows.
     var chipState: ChipState {
@@ -31,19 +32,23 @@ struct EditorTabButton: View {
     }
 
     var body: some View {
+        // Only the marks (glyph, diff tag, dot / close button) dim with the window; the title keeps its contrast
+        // (`TerminalPillTitleLook`, brief 43 Peer 5 item 7, the terminal pills' A2 rule).
         HStack(spacing: scale.length(Layout.editorTabChipInnerGap)) {
             glyph
+                .dimmedWhenInactive(.tab(isSelected: isActive))
             title
             if tab.diff != nil {
                 diffTag
+                    .dimmedWhenInactive(.tab(isSelected: isActive))
             }
             Spacer(minLength: 0)
             trailingControl
+                .dimmedWhenInactive(.tab(isSelected: isActive))
         }
         .padding(.leading, scale.length(Layout.editorTabChipLeadingPadding))
         .padding(.trailing, scale.length(Layout.editorTabChipTrailingPadding))
         .frame(height: scale.length(Layout.editorTabChipHeight))
-        .dimmedWhenInactive(.tab(isSelected: isActive))
         .background {
             ChipPlate(state: chipState, isSelected: isActive, namespace: chipNamespace, surface: .band)
         }
@@ -99,10 +104,14 @@ struct EditorTabButton: View {
             .accessibilityHidden(true) // In the chip's label.
     }
 
+    /// `Label` on the selected chip of the key window, `SecondaryLabel` otherwise, at full opacity: a title is never
+    /// faded below the theme's secondary-text contrast in a window that is not key (`TerminalPillTitleLook`).
     private var title: some View {
-        Text(verbatim: tab.fileName)
+        let look = TerminalPillTitleLook.resolve(isSelected: isActive, controlActiveState: controlActiveState)
+        return Text(verbatim: tab.fileName)
             .font(typography.tabTitle(selected: isActive, isPreview: tab.isPreview))
-            .foregroundStyle(isActive ? palette.label : palette.secondaryLabel)
+            .foregroundStyle(look.color(in: palette))
+            .opacity(look.opacity)
             .lineLimit(1)
             .truncationMode(.tail)
     }

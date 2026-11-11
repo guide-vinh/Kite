@@ -62,7 +62,8 @@ struct TerminalTabStripSnapshotTests {
     func overflowAtTheMinimumWidth(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let count = 7
-        let title = language == "vi" ? "zsh — thư mục dự án" : "zsh — tab"
+        // Numbered by `makeStrip` ("thư mục 1" …): a title short enough that each pill's number shows.
+        let title = language == "vi" ? "zsh — thư mục" : "zsh — tab"
         let scale = size.scale
         let width = (Self.minimumHeaderWidth * scale.factor).rounded()
         for (appearanceName, appearance) in SnapshotRenderer.appearances {

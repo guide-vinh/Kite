@@ -11,7 +11,8 @@ struct GitStatusPresentation: Sendable, Equatable {
     let operation: GitOperation
     /// Conflicted, Staged, Changes, Untracked; empty sections are left out.
     let sections: [GitChangeSection]
-    /// Number of distinct changed paths (a file both staged and modified counts once).
+    /// Number of distinct changed paths (a file both staged and modified counts once; paths compared by their
+    /// bytes). The one source for the Changes chip and the rail tile (FR-GIT-07).
     let changedFileCount: Int
     /// The repository's top-level folder; a row's absolute URL is this + its path.
     let repositoryRoot: URL
@@ -33,7 +34,7 @@ struct GitStatusPresentation: Sendable, Equatable {
                 rows: changes.map { GitChangeRow(change: $0, section: kind) }
             )
         }
-        changedFileCount = Set(sections.flatMap { $0.rows.map(\.path) }).count
+        changedFileCount = Set(sections.flatMap { $0.rows.map(\.repositoryPath) }).count
     }
 
     /// No section to show.
@@ -50,11 +51,6 @@ struct GitStatusPresentation: Sendable, Equatable {
         var panel = sections
         panel.insert(GitChangeSection(kind: .staged, rows: []), at: index)
         return panel
-    }
-
-    /// The navigator badge (git spec line 75): every row, so a file both staged and modified counts twice.
-    var rowCount: Int {
-        sections.reduce(0) { $0 + $1.rows.count }
     }
 
     /// The rows of `kind`; empty when the section is not listed.

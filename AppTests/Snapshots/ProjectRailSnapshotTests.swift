@@ -20,9 +20,13 @@ struct ProjectRailSnapshotTests {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let palette = Palette(theme: theme)
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            // Real (unstarted) terminal views with sample output matching the window's status, as `mw-*` (brief 43
+            // Peer 6 item 3: the panel was blank).
+            let output = SampleTerminalOutput()
+            let status = ProjectRailFixture.currentStatus
             let project = SnapshotProject(
-                gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
-                sessions: SnapshotSessions.threeTabs()
+                gitResult: .success(status),
+                sessions: output.sessions(titles: SnapshotSessions.threeTabTitles)
             )
             project.fixture.store.set(theme, for: AppSettings.appTheme) // Read when the workspace is built.
             let workspace = try #require(await project.open())
@@ -35,7 +39,13 @@ struct ProjectRailSnapshotTests {
             let window = SnapshotRenderer.window(with: content, appearance: appearance, size: size)
             await project.expandPackages(in: workspace)
             await SnapshotSessions.openTabs(2, in: workspace.terminal)
-            try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
+            try await Task.sleep(for: SnapshotRenderer.settleTime)
+            output.feedSample(matching: status)
+            try await SnapshotRenderer.render(
+                window, name: name, appearance: appearanceName, in: directory,
+                terminalViews: output.realSessions.compactMap { $0.view as? NSView }
+            )
+            workspace.terminal.terminateAll()
             fixture.stop()
             await project.close()
             window.close()

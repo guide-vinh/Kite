@@ -29,7 +29,8 @@ struct MinimumWindowLayoutTests {
     /// The stored bottom panel heights checked: none stored (the default) and a tall one (no fixed maximum since
     /// brief 42 B: 1200 pt is far taller than the minimum window).
     private nonisolated static let panelHeights: [Double?] = [nil, 1200]
-    private static let error = FileSystemError.watchFailed(SnapshotProject.root)
+    /// The watcher failure as the app reports it (FR-TREE-10: `~` path, Retry button).
+    private static let error = SnapshotProject.watchFailure
     /// The leading part of the main column whose rows are sampled: the banners' icon and message, not their trailing
     /// buttons. At the minimum width the "changed on disk" banner's Reload and Keep Mine fills cover as many samples of
     /// a full-width row as its background (an exact tie, so the run split at random; Floating Glass fix round 1).
@@ -84,7 +85,7 @@ struct MinimumWindowLayoutTests {
     private func check(_ banner: TabBanner, in harness: MinimumWindowHarness, context: String) async throws {
         try await show(banner, in: harness)
         harness.workspace.errors.report(Self.error)
-        let message = try #require(Self.error.errorDescription)
+        let message = Self.error.bannerText() // As the banner draws it (path glued, brief 43 Peer 5 item 1).
         let window = harness.window
         let shown = await Poll.until {
             window.layoutIfNeeded()

@@ -1063,6 +1063,24 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.restoresTerminalTabs" : {
+      "comment" : "Search Everywhere: words that also find the restoresTerminalTabs Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "restore reopen remember terminal tabs shells folders relaunch"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "khôi phục mở lại ghi nhớ tab terminal shell thư mục khởi động lại"
+          }
+        }
+      }
+    },
     "searchEverywhere.settings.keywords.showHiddenFiles" : {
       "comment" : "Search Everywhere: words that also find the showHiddenFiles Settings control (space-separated).",
       "extractionState" : "manual",

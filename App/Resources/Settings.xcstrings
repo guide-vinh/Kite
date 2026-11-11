@@ -736,6 +736,40 @@
         }
       }
     },
+    "settings.general.restoresTerminalTabs" : {
+      "comment" : "Settings > General > Projects: switch that brings back each project's terminal tabs when it opens again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore terminal tabs"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục các tab terminal"
+          }
+        }
+      }
+    },
+    "settings.general.restoresTerminalTabs.note" : {
+      "comment" : "Hint under the Restore terminal tabs switch in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopens each project's terminal tabs with their names and folders, each with a new shell. Commands are not run again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở lại các tab terminal của mỗi dự án với tên và thư mục của chúng, mỗi tab một shell mới. Các lệnh không được chạy lại."
+          }
+        }
+      }
+    },
     "settings.general.showHidden" : {
       "comment" : "Toggle: new windows show hidden files in the file tree.",
       "localizations" : {

@@ -6,7 +6,7 @@ import Observation
 /// (`editor.usesPreviewTab`, read by every window at each open). Each window keeps its own tree toggles in its View
 /// Options, and those also write these defaults, so `refresh()` re-reads the store whenever the tab appears. Also holds
 /// the text of the AI Session field (`terminal.aiSessionCommand`) and where opened projects go
-/// (`projects.openTarget`, read at each open).
+/// (`projects.openTarget`, read at each open) and whether terminal tabs are restored (`terminal.restoresTabs`).
 @MainActor
 @Observable
 final class GeneralSettingsViewModel {
@@ -20,6 +20,12 @@ final class GeneralSettingsViewModel {
 
     var usesPreviewTab: Bool {
         didSet { store.set(usesPreviewTab, for: AppSettings.editorUsesPreviewTab) }
+    }
+
+    /// Whether a project's terminal tabs come back when it opens again (`terminal.restoresTabs`, read at each open
+    /// and each tab change, FR-TERM-18).
+    var restoresTerminalTabs: Bool {
+        didSet { store.set(restoresTerminalTabs, for: AppSettings.restoresTerminalTabs) }
     }
 
     /// Where an opened project goes: the current project window (default) or a window of its own.
@@ -47,6 +53,7 @@ final class GeneralSettingsViewModel {
         respectGitignore = store.value(for: AppSettings.respectGitignore)
         usesPreviewTab = store.value(for: AppSettings.editorUsesPreviewTab)
         projectOpenTarget = store.value(for: AppSettings.projectOpenTarget)
+        restoresTerminalTabs = store.value(for: AppSettings.restoresTerminalTabs)
     }
 
     /// Re-reads the defaults (a window's View Options may have changed the tree's). A changed value is written back

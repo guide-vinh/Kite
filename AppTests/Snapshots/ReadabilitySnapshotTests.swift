@@ -48,7 +48,7 @@ struct ReadabilitySnapshotTests {
             await SnapshotSessions.openTabs(tabTitles.count, in: workspace.terminal)
             await prepare(project, workspace)
             try await Task.sleep(for: SnapshotRenderer.settleTime) // Let the terminal views take their size.
-            output.feedSample()
+            output.feedSample(matching: status) // The window's status (brief 43 Peer 6 item 2).
             try await SnapshotRenderer.render(
                 window, name: name, appearance: appearanceName, in: directory,
                 backdrop: Self.backdrop(appearance)

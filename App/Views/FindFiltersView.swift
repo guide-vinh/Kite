@@ -9,6 +9,7 @@ struct FindFiltersView: View {
     var showsLabel = true
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if fieldsInRow {
@@ -27,6 +28,11 @@ struct FindFiltersView: View {
                 }
             }
         }
+    }
+
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
     }
 
     private var disclosure: some View {
@@ -55,8 +61,13 @@ struct FindFiltersView: View {
     @ViewBuilder private var fields: some View {
         FindPopupTextField(
             text: viewModel.includeText,
-            placeholder: String(localized: "find.include.placeholder", table: "Search"),
-            accessibilityLabel: String(localized: "find.include.label", table: "Search"),
+            placeholder: String(localized: "find.include.placeholder", table: "Search", bundle: bundle, locale: locale),
+            accessibilityLabel: String(
+                localized: "find.include.label",
+                table: "Search",
+                bundle: bundle,
+                locale: locale
+            ),
             font: Typography.body,
             textHeight: Layout.findPopupGlobTextHeight
         ) { text in
@@ -65,8 +76,13 @@ struct FindFiltersView: View {
         .modifier(FindPopupFieldStyle())
         FindPopupTextField(
             text: viewModel.excludeText,
-            placeholder: String(localized: "find.exclude.placeholder", table: "Search"),
-            accessibilityLabel: String(localized: "find.exclude.label", table: "Search"),
+            placeholder: String(localized: "find.exclude.placeholder", table: "Search", bundle: bundle, locale: locale),
+            accessibilityLabel: String(
+                localized: "find.exclude.label",
+                table: "Search",
+                bundle: bundle,
+                locale: locale
+            ),
             font: Typography.body,
             textHeight: Layout.findPopupGlobTextHeight
         ) { text in

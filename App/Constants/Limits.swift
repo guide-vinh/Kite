@@ -27,6 +27,12 @@ enum Limits {
     /// Projects whose editor tabs are remembered (`AppSettings.editorOpenTabs`); the oldest is forgotten beyond this.
     /// As many as the recent projects list keeps.
     static let maxRememberedEditorTabProjects = maxRecentProjects
+    /// Terminal tabs restored when a project opens (the first ones in strip order); more are dropped. Each is a new
+    /// login shell, so this bounds the processes started at launch.
+    static let maxRestoredTerminalTabs = 12
+    /// Projects whose terminal tabs are remembered (`AppSettings.terminalOpenTabs`); the oldest is forgotten beyond
+    /// this. As many as the recent projects list keeps.
+    static let maxRememberedTerminalTabProjects = maxRecentProjects
     /// Smallest code font size (editor and terminal) Settings and View > Smaller accept, in points (smaller values
     /// are clamped to it).
     static let minCodeFontSize: Double = 8

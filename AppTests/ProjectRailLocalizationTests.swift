@@ -25,6 +25,8 @@ struct ProjectRailLocalizationTests {
         "projectRail.menu.color", "projectRail.color.automatic", "projectRail.color.sky", "projectRail.color.fern",
         "projectRail.color.paper", "projectRail.color.dusk", "projectRail.color.violet", "projectRail.color.teal",
         "projectRail.color.graphite",
+        // Brief 43 B3: the bell glyph's tooltip.
+        "projectRail.help.bell",
     ]
 
     private func table(_ type: String, for language: String) throws -> [String: Any] {

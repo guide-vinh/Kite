@@ -164,6 +164,14 @@ final class PseudoTerminal: Sendable {
         return await inspector.activity(shellPID: pid, terminalDescriptor: duplicate)
     }
 
+    /// The shell's current folder (the inspector reads it off the caller's actor); `nil` once the session ended.
+    func shellWorkingDirectory(using inspector: any ForegroundProcessInspecting) async -> URL? {
+        guard lifecycle.isRunning else {
+            return nil
+        }
+        return await inspector.workingDirectory(shellPID: pid)
+    }
+
     /// Logs the PTY failure (call name and `errno` only; never paths, arguments or environment), then maps it.
     private static func mapped(_ error: PTYError, request: PTYSpawnRequest, logger: Logger) -> TerminalError {
         switch error {

@@ -38,6 +38,19 @@ final class KiteTerminalView: LocalProcessTerminalView {
         onOutput?()
     }
 
+    /// SwiftTerm measures the cells once, against the scale it sees when the font is set (see
+    /// `KiteTerminalView+BackingScale`); measured again for the window's scale.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        fitCellsToBackingScale()
+    }
+
+    /// The window moved to a screen of another scale.
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        fitCellsToBackingScale()
+    }
+
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         updateOverlayScroller()

@@ -25,9 +25,30 @@ final class TerminalTab: Identifiable {
     /// stream redraws nothing while it is rate-limited.
     private(set) var bell = TerminalBellState()
 
+    /// The name of the shell the tab runs ("zsh"), recorded at each attach; `nil` before the first session.
+    private(set) var shellName: String?
+    /// The name the user gave the tab (Rename Tab, FR-TERM-17); `nil`: the automatic title. Wins over the session's
+    /// title changes and survives a restart of the shell. A plain value, readable from outside the view (a later step
+    /// persists it).
+    private(set) var customName: String?
+    /// The shell's folder at its last successful read (`TerminalTabsViewModel+Restore`); `nil` until then. Remembered
+    /// for the next launch; nothing on screen reads it.
+    @ObservationIgnored var lastKnownFolder: URL?
+
     /// Follows the session's title (observable, so SwiftUI updates the tab without polling).
     var title: String {
         session?.title ?? String(localized: "terminal.tab.defaultTitle", table: "Terminal")
+    }
+
+    /// What the pill and the overflow menu show: the custom name, else the session title without its leading
+    /// "<shell> — " (`TerminalTabDisplayTitle`).
+    var displayTitle: String {
+        customName ?? TerminalTabDisplayTitle.make(sessionTitle: title, shellName: shellName)
+    }
+
+    /// The custom name if any, else the full session title (prompts that name the tab).
+    var nameForPrompts: String {
+        customName ?? title
     }
 
     var errorMessage: String? {
@@ -52,8 +73,16 @@ final class TerminalTab: Identifiable {
         self.workingDirectory = workingDirectory
     }
 
-    /// Shows `session` in this tab, replacing any previous session, error or exit status.
-    func attach(session: any TerminalSession, view: NSView) {
+    /// Sets (or, with an empty or blank `name`, clears) the tab's custom name.
+    func rename(to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        customName = trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// Shows `session` in this tab, replacing any previous session, error or exit status. The custom name stays.
+    /// - Parameter shellName: the shell the session runs (a name or a path), for the display title's prefix rule.
+    func attach(session: any TerminalSession, view: NSView, shellName: String?) {
+        self.shellName = shellName.map(TerminalTabDisplayTitle.baseName)
         self.session = session
         hostedView = view
         error = nil

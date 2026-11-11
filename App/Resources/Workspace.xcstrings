@@ -1464,6 +1464,42 @@
           }
         }
       }
+    },
+    "workspace.watchFailed" : {
+      "comment" : "Error banner: watching the project folder for changes could not start. %@ = the folder's path, with ~ for the home folder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes in “%@” can’t be watched."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể theo dõi thay đổi trong “%@”."
+          }
+        }
+      }
+    },
+    "workspace.watchFailed.retry" : {
+      "comment" : "Button next to the error banner's close button: starts watching the project folder again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -45,6 +45,8 @@ struct TerminalBoxPainter: Sendable {
         case let .shade(opacity):
             context.setFillColor(colors.color(color, alpha: opacity))
             context.fill(cell)
+        case let .rules(rules):
+            context.fill(rules.map { points($0.pixelRect(x: geometry.x, y: geometry.y), in: cell) })
         }
     }
 

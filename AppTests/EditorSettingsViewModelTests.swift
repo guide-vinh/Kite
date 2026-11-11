@@ -58,7 +58,7 @@ struct EditorSettingsViewModelTests {
         ])
         #expect(
             SettingsControl.allCases.filter { $0.tab == .general }
-                == [.showHiddenFiles, .respectGitignore, .projectOpenTarget]
+                == [.showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs]
         )
     }
 

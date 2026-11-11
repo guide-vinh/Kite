@@ -14,7 +14,7 @@ struct SidebarView: View {
                 projectName: viewModel.projectName, branchLine: viewModel.branchLine,
                 branchPopup: viewModel.branchPopup, toggleBranches: viewModel.toggleBranches, tree: viewModel.tree
             )
-            SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changeRowCount)
+            SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changedFileCount)
                 // At Extra Large and the narrowest sidebar the chips need more room: they must not widen the column.
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             switch viewModel.sidebarTab {

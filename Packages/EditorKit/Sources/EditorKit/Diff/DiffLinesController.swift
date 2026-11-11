@@ -83,15 +83,17 @@ public final class DiffLinesController: NSObject {
         columns.first?.topRow ?? 0
     }
 
-    /// The view is going for good: `detach`, and the split find lets go of its client.
+    /// The view is going for good: `detach`, and the finders let go of their client and container.
     func dismantle() {
         detach()
         splitFinder?.detachFinder()
+        columns.forEach { $0.detachFinder() }
     }
 
     private func rebuildColumns() {
         NotificationCenter.default.removeObserver(self)
         splitFinder?.detachFinder()
+        columns.forEach { $0.detachFinder() }
         didFlashScrollers = false
         columns = switch style {
         case .unified: [DiffColumnController(numbers: .both, configuration: configuration)]

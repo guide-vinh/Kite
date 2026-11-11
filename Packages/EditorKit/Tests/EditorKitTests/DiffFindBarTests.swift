@@ -6,7 +6,7 @@ import Testing
 /// The real system find bar on a hosted diff: text typed into its field, matches, the current match, new text. The bar
 /// writes to the system's find pasteboard, so each test puts the old string back. Serialized: the bars share it.
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .findPasteboard)
 struct DiffFindBarTests {
     static let wait: Duration = .seconds(5)
     /// The bar drops text typed in the instant it opens (measured: no search runs), so a test lets it open first.

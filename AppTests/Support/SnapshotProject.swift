@@ -19,6 +19,33 @@ struct SnapshotProject {
         directoryHint: .notDirectory
     )
 
+    /// A short XcodeGen spec for the renders that open `project.yml` in the editor (`showsProjectYAML()`); without it
+    /// the fake text service loads the file as binary (Get Info under the binary notice).
+    static let projectYAML = """
+    name: Kite
+    options:
+      bundleIdPrefix: app.kite
+      deploymentTarget:
+        macOS: "14.0"
+    settings:
+      SWIFT_VERSION: "6.0"
+      SWIFT_STRICT_CONCURRENCY: complete
+    targets:
+      Kite:
+        type: application
+        platform: macOS
+        sources: [App]
+        dependencies:
+          - package: CoreKit
+          - package: GitKit
+          - package: TerminalKit
+    """
+
+    /// The watcher failure as the app reports it for the sample project (FR-TREE-10: banner with Retry).
+    nonisolated static var watchFailure: WatchFailure {
+        WatchFailure(root: root, error: .watchFailed(root))
+    }
+
     /// The design's project.yml size ("1.8 KB (1,842 bytes)").
     static let selectedFileSize: Int64 = 1842
     /// The design's "Today at 10:42": 10:42 today on the machine's clock (render evidence only; no test asserts it).
@@ -65,6 +92,13 @@ struct SnapshotProject {
         workspaces = WorkspaceRegistry(store: fixture.store, logger: WorkspaceFixture.logger) {
             fixture.makeWorkspace(project: $0.url, loader: loader, branchClock: branchClock)
         }
+    }
+
+    /// `project.yml` holds `projectYAML` (UTF-8 text), so selecting it shows the YAML in the editor.
+    func showsProjectYAML() {
+        fixture.textFiles.setText(
+            Self.projectYAML, at: Self.selectedFile, fingerprint: FakeTextFileService.fingerprint(Self.selectedFileSize)
+        )
     }
 
     /// Fills the fake tree and opens the project; returns its workspace.

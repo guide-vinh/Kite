@@ -8,9 +8,10 @@ import SwiftUI
 /// and shrink equally when space runs out (titles truncated with "…"); once even minimum-width pills do not fit, they
 /// scroll in a viewport exactly a whole number of minimum-width pills wide, coming to rest on pill boundaries, with the
 /// buttons pinned right after it (`TerminalTabStripOverflow`, brief 42 Peer 6): no pill is ever drawn cut at rest.
-/// Between the viewport and "+", the overflow button ("»2", `TerminalTabOverflowMenu`) lists the hidden tabs. An edge
+/// The overflow buttons (`TerminalTabOverflowMenu`) list the hidden tabs on the side they are hidden: "«2" before the
+/// viewport, "»2" between it and "+", or one "»5" after it for both sides when there is no room for two. An edge
 /// past which pills are hidden fades (`TerminalStripEdgeFade`), except where the selected pill sits; the selected pill
-/// is scrolled into view clear of the fades where possible. The
+/// is scrolled into view clear of the fades where possible, already in the strip's first layout pass. The
 /// selected pill's raised plate moves to the new pill
 /// over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. The branch is not here: it is in the
 /// sidebar header.
@@ -25,8 +26,9 @@ struct TerminalTabBarView: View {
     var leadingInset: CGFloat = 0
 
     @Namespace private var chipNamespace
-    /// The overflowing strip's content offset (how far its pills are scrolled), read from the pills' row.
-    @State private var scrollOffset: CGFloat = 0
+    /// The overflowing strip's content offset (how far its pills are scrolled), read from the pills' row; `nil` until
+    /// the row first reports it (the position shown then comes from the selection: `shownFirstIndex(in:)`).
+    @State private var scrollOffset: CGFloat?
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
@@ -56,8 +58,15 @@ struct TerminalTabBarView: View {
     private func tabArea(_ strip: TerminalTabStripOverflow) -> some View {
         HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
             if strip.tabsOverflow {
+                let buttons = strip.overflowButtons(firstIndex: shownFirstIndex(in: strip))
+                if strip.reservesLeadingButton {
+                    // A fixed slot, empty while nothing is hidden on the left, so the pills never move with it.
+                    Color.clear
+                        .frame(width: scale.length(Layout.iconButtonSize), height: scale.length(Layout.iconButtonSize))
+                        .overlay { overflowMenu(buttons.before) }
+                }
                 scroller(strip)
-                overflowMenu(strip)
+                overflowMenu(buttons.after)
             } else {
                 tabRow(maxWidth: strip.layout.tabMaximumWidth)
             }
@@ -69,7 +78,7 @@ struct TerminalTabBarView: View {
     /// The overflowing pills: view-aligned scrolling in a viewport of `strip.visibleCount` whole pills, faded at an
     /// edge past which pills are hidden; the selected pill is scrolled into view when it (or the strip) changes.
     private func scroller(_ strip: TerminalTabStripOverflow) -> some View {
-        let first = strip.restingFirstIndex(offset: scrollOffset)
+        let first = shownFirstIndex(in: strip)
         let selected = index(of: viewModel.selectedTabID)
         return ScrollViewReader { scroller in
             ScrollView(.horizontal, showsIndicators: false) {
@@ -82,6 +91,11 @@ struct TerminalTabBarView: View {
                     }
             }
             .scrollTargetBehavior(.viewAligned)
+            // The first layout pass already rests on the selected pill: a `scrollTo` from `onChange(initial:)` took
+            // effect only in a later pass, if one came (brief 43 Peer 7). After that the default anchor again.
+            .defaultScrollAnchor(
+                scrollOffset == nil ? UnitPoint(x: strip.anchorX(firstIndex: first), y: 0) : nil
+            )
             .frame(width: strip.viewportWidth)
             .mask {
                 TerminalStripEdgeFade(
@@ -91,32 +105,51 @@ struct TerminalTabBarView: View {
             }
             .onChange(of: viewModel.selectedTabID, initial: true) { reveal(in: strip, scroller: scroller) }
             .onChange(of: strip) { reveal(in: strip, scroller: scroller) }
+            // The position drawn by the first pass, kept until the row reports its offset (so a selection made before
+            // then scrolls from where the strip is, not from where the new selection would put it).
+            .onAppear { scrollOffset = scrollOffset ?? strip.offset(firstIndex: first) }
+            .onDisappear { scrollOffset = nil }
         }
     }
 
-    /// The overflow button for the pills hidden at the current resting position (none while all show).
-    @ViewBuilder private func overflowMenu(_ strip: TerminalTabStripOverflow) -> some View {
-        let first = strip.restingFirstIndex(offset: scrollOffset)
-        if strip.showsOverflowButton(firstIndex: first) {
-            TerminalTabOverflowMenu(tabs: strip.hiddenTabs(viewModel.tabs, firstIndex: first)) { id in
+    /// An overflow button for pills hidden at the current resting position (none while that side shows them all).
+    @ViewBuilder private func overflowMenu(_ button: TerminalTabOverflowButton?) -> some View {
+        if let button {
+            TerminalTabOverflowMenu(button: button, tabs: viewModel.tabs) { id in
                 viewModel.select(id: id)
             }
         }
     }
 
     /// Scrolls the least that shows the selected pill clear of the fades where possible (and back within range after
-    /// tabs close), resting with a whole pill at the leading edge.
+    /// tabs close), resting with a whole pill at the leading edge. The scroll is not animated: an animated scroll
+    /// advances only with display frames, and while the display sleeps none come, so the strip stayed where it was
+    /// (brief 43 Peer 11). Without animation it lands in the next layout pass; the selection plate still moves.
     private func reveal(in strip: TerminalTabStripOverflow, scroller: ScrollViewProxy) {
-        let current = strip.restingFirstIndex(offset: scrollOffset)
+        let current = shownFirstIndex(in: strip)
         let selected = index(of: viewModel.selectedTabID) ?? current
         let target = strip.firstIndex(revealing: selected, from: current)
         guard target != current, viewModel.tabs.indices.contains(target) else {
             return
         }
         let id = viewModel.tabs[target].id
-        withAnimation(Motion.chipMove(reduceMotion: reduceMotion)) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true // Also when the selection itself was made inside an animation.
+        withTransaction(transaction) {
             scroller.scrollTo(id, anchor: .leading)
         }
+        // Where the strip now rests, without waiting for the row to report it (it may not for a programmatic
+        // scroll); the overflow buttons and the next reveal read it.
+        scrollOffset = strip.offset(firstIndex: target)
+    }
+
+    /// The resting position shown: where the pills' row is scrolled to, or, before it reports an offset, the one that
+    /// reveals the selected pill (`TerminalTabStripOverflow.shownFirstIndex`), which the first layout pass shows.
+    private func shownFirstIndex(in strip: TerminalTabStripOverflow) -> Int {
+        strip.shownFirstIndex(
+            scrolled: scrollOffset.map { strip.restingFirstIndex(offset: $0) },
+            selected: index(of: viewModel.selectedTabID)
+        )
     }
 
     private func index(of id: UUID?) -> Int? {
@@ -131,11 +164,18 @@ struct TerminalTabBarView: View {
                     isSelected: tab.id == viewModel.selectedTabID,
                     isClaude: viewModel.isClaudeTab(tab.id),
                     freezesBellFlash: freezesBellFlash,
+                    isRenaming: viewModel.renamingTabID == tab.id,
                     chipNamespace: chipNamespace
                 ) {
                     viewModel.select(id: tab.id)
                 } onClose: {
                     viewModel.requestCloseTab(id: tab.id)
+                } onBeginRename: {
+                    viewModel.beginRename(id: tab.id)
+                } onCommitRename: { name in
+                    viewModel.commitRename(id: tab.id, name: name)
+                } onCancelRename: {
+                    viewModel.cancelRename(id: tab.id)
                 }
                 .chipWidth(minimum: scale.length(Layout.terminalTabMinWidth), maximum: maxWidth)
                 .id(tab.id)

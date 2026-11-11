@@ -1,3 +1,5 @@
+import Foundation
+
 /// The sidebar navigator's chips (Floating Glass spec §2): Files and Changes, nothing else (one per `SidebarTab`).
 /// Find in Files is a popup over the window (step 25), so it has no navigator item and no search button (user
 /// decision 2026-11-05).
@@ -18,6 +20,16 @@ enum SidebarNavigatorItem: Sendable, Equatable, CaseIterable {
         switch self {
         case .files: selected ? SymbolName.navigatorFilesSelected : SymbolName.navigatorFiles
         case .changes: SymbolName.navigatorChanges
+        }
+    }
+
+    /// The chip's title ("Files", "Changes") in `locale`'s language: the table comes from that language's `.lproj`
+    /// (`LocalizedBundle`), so the chip follows SwiftUI's `\.locale` like the `Text`s around it (renders, previews).
+    func title(in locale: Locale) -> String {
+        let bundle = LocalizedBundle.bundle(for: locale)
+        return switch self {
+        case .files: String(localized: "sidebar.tab.files", table: "Workspace", bundle: bundle, locale: locale)
+        case .changes: String(localized: "sidebar.tab.changes", table: "Workspace", bundle: bundle, locale: locale)
         }
     }
 

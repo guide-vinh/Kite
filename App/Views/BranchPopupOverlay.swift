@@ -8,6 +8,7 @@ struct BranchPopupOverlay: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.keymap) private var keymap
     @Environment(\.projectRail) private var projectRail
+    @Environment(\.locale) private var locale
 
     var body: some View {
         GeometryReader { proxy in
@@ -30,6 +31,11 @@ struct BranchPopupOverlay: View {
         .ignoresSafeArea()
     }
 
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
     private var footer: [PopupFooterHint] {
         guard viewModel.flow.phase.showsList else {
             return []
@@ -38,7 +44,7 @@ struct BranchPopupOverlay: View {
     }
 
     private var accessibilityLabel: String {
-        String(localized: "git.branch.placeholder", table: "Git")
+        String(localized: "git.branch.placeholder", table: "Git", bundle: bundle, locale: locale)
     }
 
     private var field: some View {

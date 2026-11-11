@@ -34,6 +34,11 @@ struct FindPopupHeader: View {
         }
     }
 
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
     /// Whether the disclosure keeps its label: with the fields open, only while both still fit `*Tests.swift`.
     private var showsDisclosureLabel: Bool {
         guard viewModel.showsFilters else {
@@ -41,7 +46,7 @@ struct FindPopupHeader: View {
         }
         let row = FindPopupFilterRow(
             cardWidth: cardWidth, scale: scale,
-            labelWidth: textWidth(String(localized: "find.filters", table: "Search", locale: locale)),
+            labelWidth: textWidth(String(localized: "find.filters", table: "Search", bundle: bundle, locale: locale)),
             statusWidth: statusText.map(textWidth) ?? 0
         )
         return row.fieldsKeepTheirWidth
@@ -56,15 +61,20 @@ struct FindPopupHeader: View {
     /// The status text, measured the way `status` draws it.
     private var statusText: String? {
         if viewModel.isSearching {
-            return String(localized: "find.searching", table: "Search", locale: locale)
+            return String(localized: "find.searching", table: "Search", bundle: bundle, locale: locale)
         }
         if viewModel.isTruncated {
-            return SearchText.truncatedNotice(limit: viewModel.resultLimit)
+            return SearchText.truncatedNotice(limit: viewModel.resultLimit, bundle: bundle, locale: locale)
         }
         guard !viewModel.groups.isEmpty else {
             return nil
         }
-        return SearchText.popupSummary(matches: viewModel.matchCount, files: viewModel.groups.count)
+        return SearchText.popupSummary(
+            matches: viewModel.matchCount,
+            files: viewModel.groups.count,
+            bundle: bundle,
+            locale: locale
+        )
     }
 
     @ViewBuilder private var status: some View {
@@ -72,11 +82,16 @@ struct FindPopupHeader: View {
             Text("find.searching", tableName: "Search")
                 .foregroundStyle(palette.secondaryLabel)
         } else if viewModel.isTruncated {
-            Text(verbatim: SearchText.truncatedNotice(limit: viewModel.resultLimit))
+            Text(verbatim: SearchText.truncatedNotice(limit: viewModel.resultLimit, bundle: bundle, locale: locale))
                 .foregroundStyle(palette.sunText)
         } else if !viewModel.groups.isEmpty {
-            Text(verbatim: SearchText.popupSummary(matches: viewModel.matchCount, files: viewModel.groups.count))
-                .foregroundStyle(palette.secondaryLabel)
+            Text(verbatim: SearchText.popupSummary(
+                matches: viewModel.matchCount,
+                files: viewModel.groups.count,
+                bundle: bundle,
+                locale: locale
+            ))
+            .foregroundStyle(palette.secondaryLabel)
         }
     }
 }

@@ -5,9 +5,12 @@ import Foundation
 /// Fake terminal sessions for snapshots (their views are blank: no real shell output is drawn).
 @MainActor
 enum SnapshotSessions {
+    /// The design's three tab titles.
+    static let threeTabTitles = ["zsh — Kite", "zsh — Packages", "zsh"]
+
     /// Three sessions titled like the design's tabs.
     static func threeTabs() -> [FakeTerminalSession] {
-        ["zsh — Kite", "zsh — Packages", "zsh"].map { FakeTerminalSession(title: $0) }
+        threeTabTitles.map { FakeTerminalSession(title: $0) }
     }
 
     /// Waits for the panel's first tab, then opens tabs until there are `count`, and selects the first.

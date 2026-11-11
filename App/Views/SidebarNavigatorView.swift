@@ -5,7 +5,7 @@ import SwiftUI
 /// chip of the current sidebar view is raised, with its glyph in `AccentColor`.
 struct SidebarNavigatorView: View {
     @Binding var selection: SidebarTab
-    /// The rows of the Changes list (0: no badge).
+    /// The changed files (a file both staged and modified counts once; 0: no badge), as on the rail tile.
     let changedFileCount: Int
 
     @Environment(\.uiScale) private var scale
@@ -37,8 +37,9 @@ struct SidebarNavigatorView: View {
     /// "Files", "Changes", "Changes (9)".
     private func accessibilityTitle(_ item: SidebarNavigatorItem) -> String {
         switch item {
-        case .files: String(localized: "sidebar.tab.files", table: "Workspace", locale: locale)
-        case .changes: ChangesTabTitle.text(count: changedFileCount, locale: locale)
+        case .files: item.title(in: locale)
+        case .changes:
+            ChangesTabTitle.text(count: changedFileCount, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
         }
     }
 }

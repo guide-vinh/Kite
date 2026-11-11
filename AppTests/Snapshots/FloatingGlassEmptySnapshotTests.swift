@@ -17,7 +17,8 @@ struct FloatingGlassEmptySnapshotTests {
             let project = SnapshotProject(gitResult: .failure(.notARepository), sessions: [FakeTerminalSession()])
             project.fixture.store.set(theme, for: AppSettings.appTheme)
             let workspace = try #require(await project.open())
-            let rail = ProjectRailFixture()
+            // The rail says what the window shows: not a repository, no terminal (brief 43 Peer 5 item 5).
+            let rail = ProjectRailFixture(state: .notARepositoryWithoutTerminals)
             await rail.pollOnce()
             let content = ProjectWindowContent(viewModel: workspace)
                 .environment(\.projectRail, rail.rail)

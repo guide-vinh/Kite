@@ -45,10 +45,17 @@ struct GitChangesViewModelTests {
 
     // MARK: Badge and sections
 
-    @Test func theBadgeCountsRowsAndTheSwitchCardsCountFiles() async throws {
+    /// The Changes chip (what `SidebarView` passes to the navigator) and the rail tile give one number: files, so
+    /// both.txt, listed in Staged and in Changes, counts once.
+    @Test func theChipAndTheRailCountFiles() async throws {
         let (_, workspace) = try await started()
-        #expect(workspace.git.changeRowCount == 7, "both.txt is in Staged and in Changes")
+        guard case let .ready(presentation) = workspace.git.state else {
+            Issue.record("no status shown")
+            return
+        }
+        #expect(presentation.sections.flatMap(\.rows).count == 7, "both.txt is in Staged and in Changes")
         #expect(workspace.git.changedFileCount == 6)
+        #expect(ProjectRailSnapshot(gitState: workspace.git.state).changedFileCount == 6)
     }
 
     @Test func staged0IsListedWhenThereAreOtherRowsAndConflictedComesFirst() {

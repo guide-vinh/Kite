@@ -6,13 +6,19 @@ struct GoToLineOverlay: View {
     let viewModel: GoToLineViewModel
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         QuickOpenCard(accessibilityLabel: accessibilityLabel, dismiss: viewModel.dismiss) {
             PopupFieldRow(symbol: SymbolName.goToLine) {
                 QuickOpenField(
                     viewModel: viewModel,
-                    placeholder: String(localized: "editor.goToLine.placeholder", table: "Editor"),
+                    placeholder: String(
+                        localized: "editor.goToLine.placeholder",
+                        table: "Editor",
+                        bundle: bundle,
+                        locale: locale
+                    ),
                     accessibilityLabel: accessibilityLabel
                 )
             }
@@ -23,14 +29,19 @@ struct GoToLineOverlay: View {
         }
     }
 
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
     private var accessibilityLabel: String {
-        String(localized: "editor.goToLine.accessibility", table: "Editor")
+        String(localized: "editor.goToLine.accessibility", table: "Editor", bundle: bundle, locale: locale)
     }
 
     private var message: String {
         if viewModel.isInvalid {
-            return String(localized: "editor.goToLine.invalid", table: "Editor")
+            return String(localized: "editor.goToLine.invalid", table: "Editor", bundle: bundle, locale: locale)
         }
-        return EditorText.goToLineRange(lineCount: viewModel.lineCount)
+        return EditorText.goToLineRange(lineCount: viewModel.lineCount, bundle: bundle, locale: locale)
     }
 }

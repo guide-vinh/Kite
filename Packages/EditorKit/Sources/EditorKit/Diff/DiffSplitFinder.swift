@@ -35,10 +35,12 @@ final class DiffSplitFinder: NSObject {
         }
     }
 
-    /// The finder goes on after its client does: its indicator's delayed update asks for the client, which it does not
-    /// retain. So whoever drops this object first detaches the finder (the view went away, or the style changed).
+    /// The finder goes on after its client does: its indicator's delayed update asks for the client, and a search
+    /// still running reports its first match to the bar's container, and it retains neither. So whoever drops this
+    /// object first detaches the finder (the view went away, or the style changed).
     func detachFinder() {
         finder.client = nil
+        finder.findBarContainer = nil
         matchesObservation = nil
     }
 

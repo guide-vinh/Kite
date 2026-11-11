@@ -41,7 +41,7 @@ struct GitChangesPointerTests {
         let harness = try await ToolWindowsWindow.make(
             sidebarVisible: true, terminalVisible: false, sessions: [], gitStatus: status
         )
-        #expect(await Poll.until { harness.workspace.git.changeRowCount > 0 })
+        #expect(await Poll.until { harness.workspace.git.changedFileCount > 0 })
         harness.workspace.toggleToolWindow(.changes)
         #expect(await Poll.until { harness.workspace.toolWindows.focusedToolWindow == .changes }, "list focused")
         harness.workspace.changes.onOpen = nil // The fake project has no such files to show.

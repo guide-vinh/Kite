@@ -30,9 +30,6 @@ struct SidebarNavigatorChipLabel: View {
     }
 
     private var title: String {
-        switch item {
-        case .files: String(localized: "sidebar.tab.files", table: "Workspace", locale: locale)
-        case .changes: String(localized: "sidebar.tab.changes", table: "Workspace", locale: locale)
-        }
+        item.title(in: locale)
     }
 }

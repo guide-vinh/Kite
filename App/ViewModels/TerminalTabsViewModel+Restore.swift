@@ -1,0 +1,147 @@
+import CoreKit
+import Foundation
+
+/// Restore terminal tabs per project (FR-TERM-18): the tabs (strip order, custom names, the folder each shell was in,
+/// the selected tab) are written to `AppSettings.terminalOpenTabs` when a tab opens, closes, is renamed or selected,
+/// and when the project closes or the app quits; when the project opens again they come back, each with a **fresh**
+/// login shell in its folder. No command is run again (an AI-session tab comes back as a plain shell) and no
+/// scrollback is kept.
+///
+/// The folder is the shell's own (libproc, both engines), read off the main actor with
+/// `TerminalTabsMemory.folderReadTimeout` after each change and, for close and quit, before the shells end
+/// (`captureFolders()`); a read that fails or times out keeps the last known folder. A panel without a memory (tests,
+/// renders) never reads or writes the setting; with Settings → General → Restore terminal tabs off, nothing is
+/// restored and the project's record is removed.
+extension TerminalTabsViewModel {
+    /// The first tabs once the environment is ready: the remembered ones if any (at most
+    /// `Limits.maxRestoredTerminalTabs`, a missing folder falls back to the project root), else one tab in the root. A
+    /// tab the user opened while the folders were checked wins (nothing is restored then).
+    func openFirstTabs() async {
+        defer {
+            hasSettledFirstTabs = true
+            persistTabs()
+        }
+        let remembered = await rememberedTabs()
+        guard tabs.isEmpty, !isClosed else {
+            logger.debug("A terminal tab opened before the remembered tabs were checked; not restoring")
+            return
+        }
+        if let remembered {
+            openRestoredTabs(remembered.tabs, selectedIndex: remembered.selectedIndex)
+        } else {
+            openTab(workingDirectory: nil)
+        }
+    }
+
+    /// Close and quit, while the shells still run: reads every shell's folder, then writes the tabs.
+    func captureFolders() async {
+        guard memory != nil, hasSettledFirstTabs, !isClosed else {
+            return
+        }
+        folderRefresh?.cancel()
+        await refreshFolders()
+        persistTabs()
+    }
+
+    /// Writes the tabs now (names, order, selection and the last known folders), then reads the folders again and
+    /// writes once more if that read is not overtaken by a newer change.
+    func tabsDidChange() {
+        guard memory != nil, hasSettledFirstTabs, !isClosed else {
+            return
+        }
+        persistTabs()
+        folderRefresh?.cancel()
+        folderRefresh = Task { [weak self] in
+            await self?.refreshFolders()
+            guard !Task.isCancelled else {
+                return
+            }
+            self?.persistTabs()
+        }
+    }
+
+    /// Writes this project's record (removes it while Restore terminal tabs is off). Nothing before the first tabs
+    /// opened, so a panel that never showed keeps what was remembered.
+    func persistTabs() {
+        guard let memory, hasSettledFirstTabs, !isClosed else {
+            return
+        }
+        let isEnabled = memory.store.value(for: AppSettings.restoresTerminalTabs)
+        let record = TerminalTabsRecord(
+            project: projectRoot,
+            tabs: isEnabled ? tabs.map(Self.record(of:)) : [],
+            selectedIndex: tabs.firstIndex { $0.id == selectedTabID }
+        )
+        let stored = memory.store.value(for: AppSettings.terminalOpenTabs)
+        memory.store.set(
+            TerminalTabsRecord.storing(record, in: stored, limit: Limits.maxRememberedTerminalTabProjects),
+            for: AppSettings.terminalOpenTabs
+        )
+    }
+
+    // MARK: Private
+
+    private static func record(of tab: TerminalTab) -> TerminalTabRecord {
+        TerminalTabRecord(customName: tab.customName, folder: tab.lastKnownFolder ?? tab.workingDirectory)
+    }
+
+    /// Reads every running shell's folder at once; an answer replaces the tab's last known folder, a failure or a
+    /// timeout keeps it.
+    private func refreshFolders() async {
+        guard let memory else {
+            return
+        }
+        let reads = tabs.compactMap { tab -> (TerminalTab, Task<URL?, Never>)? in
+            guard tab.isRunning, let session = tab.session else {
+                return nil
+            }
+            return (tab, Task { await TerminalShellFolderRead.folder(of: session, timeout: memory.folderReadTimeout) })
+        }
+        for (tab, read) in reads {
+            if let folder = await read.value {
+                tab.lastKnownFolder = folder
+            }
+        }
+    }
+
+    /// The project's remembered tabs, named and in their folders (not started), and which one to select; `nil` when
+    /// restoring is off or nothing usable is remembered.
+    private func rememberedTabs() async -> (tabs: [TerminalTab], selectedIndex: Int)? {
+        guard let memory, memory.store.value(for: AppSettings.restoresTerminalTabs),
+              let record = TerminalTabsRecord.record(
+                  for: projectRoot, in: memory.store.value(for: AppSettings.terminalOpenTabs)
+              )
+        else {
+            return nil
+        }
+        guard record.version == TerminalTabsRecord.currentVersion else {
+            logger.debug("Remembered terminal tabs have another format version; not restoring")
+            return nil
+        }
+        var restored: [TerminalTab] = []
+        for entry in record.tabs.prefix(Limits.maxRestoredTerminalTabs) {
+            let folder = await existingFolder(entry.folder, memory: memory)
+            let tab = TerminalTab(workingDirectory: folder)
+            tab.lastKnownFolder = folder
+            tab.rename(to: entry.customName ?? "")
+            restored.append(tab)
+        }
+        guard !restored.isEmpty else {
+            return nil
+        }
+        let selected = record.selectedIndex.flatMap { restored.indices.contains($0) ? $0 : nil } ?? 0
+        return (restored, selected)
+    }
+
+    /// `folder` if it is still a folder; `nil` (the project root) otherwise, logged without the path.
+    private func existingFolder(_ folder: URL?, memory: TerminalTabsMemory) async -> URL? {
+        guard let folder else {
+            return nil
+        }
+        guard await memory.folderExists(folder) else {
+            logger.debug("A remembered terminal folder is missing; the tab opens in the project root")
+            return nil
+        }
+        return folder
+    }
+}

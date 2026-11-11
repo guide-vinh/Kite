@@ -124,7 +124,7 @@ struct DiffRealEventTests {
         )
         await harness.project.fixture.diff.setResult(.success(Self.manyHunks))
         harness.workspace.sidebarTab = .changes
-        #expect(await Poll.until { harness.workspace.git.changeRowCount > 0 })
+        #expect(await Poll.until { harness.workspace.git.changedFileCount > 0 })
         harness.workspace.toggleToolWindow(.changes)
         #expect(await Poll.until { harness.workspace.toolWindows.focusedToolWindow == .changes }, "list focused")
         return harness

@@ -14,8 +14,10 @@ actor FakeShellEnvironmentProvider: ShellEnvironmentProvider {
         isHolding = suspendsUntilReleased
     }
 
+    /// The shell is named `zsh` like the fixtures' session titles ("zsh — Kite"), so a tab drops the "zsh — " prefix
+    /// as the app does (`TerminalTab.attach(…, shellName:)`; brief 43 Peer 6 item 1: renders showed "zsh — Kite").
     static let sample = ShellEnvironment(
-        shell: URL(filePath: "/fake/shell"),
+        shell: URL(filePath: "/fake/bin/zsh"),
         variables: ["PATH": "/fake/bin"],
         source: .loginShell
     )
