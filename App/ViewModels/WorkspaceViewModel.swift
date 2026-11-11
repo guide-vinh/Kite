@@ -59,6 +59,8 @@ final class WorkspaceViewModel {
     @ObservationIgnored var isRunning = false
     /// The run owned by the project window for the workspace's lifetime (`startForLifetime()`); cancelled by `close()`.
     @ObservationIgnored var lifetimeTask: Task<Void, Never>?
+    /// The events of a watcher started again by the banner's Retry (`retryWatching()`); cancelled by `close()`.
+    @ObservationIgnored var retriedWatchTask: Task<Void, Never>?
     /// The open started by the latest `select(_:)`: a double click waits for it, so the file opened by its first
     /// click is pinned instead of loaded a second time.
     @ObservationIgnored var lastSelectTask: Task<Void, Never>?
@@ -195,6 +197,7 @@ final class WorkspaceViewModel {
     /// event stream ends), saves pane sizes, ends every session.
     func close() {
         lifetimeTask?.cancel() // Kept (not `nil`): a later `start()` of a closed workspace returns at once.
+        retriedWatchTask?.cancel()
         saveLayout()
         terminal.terminateAll()
     }

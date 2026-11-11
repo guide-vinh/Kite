@@ -206,8 +206,12 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `projects.lastOpened` if listed, else the first). `projects.open` is still written (rail order). A folder from the
   Dock or `open -a` waits for the launch restore (`SystemFolderOpener`), so at a cold launch it joins the restored
   window (the first restored window while none has a view yet) instead of getting its own. A bell in a
-  project that is not the active project of an on-screen window marks its tab and its rail tile (top-left dot);
-  showing that project clears both. Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
+  project that is not the active project of an on-screen window marks its tab, its rail tile (top-left dot), its
+  expanded rail row and its project switcher row (`bell.fill` glyph); showing that project clears them all. The status
+  glyphs have tooltips (brief 43 B3): each glyph of an expanded row and a switcher row says what it means ("12
+  uncommitted changes", "Terminal running", "Claude running", "Terminal bell rang"; VI "12 thay đổi chưa commit",
+  "Terminal đang chạy", "Claude đang chạy", "Chuông terminal đã reo"); a collapsed tile's badges are too small to hover
+  one by one, so the tile's tooltip lists all its states, one per line (none: no tooltip). Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
   several projects).
 - **Rationale:** User, 2026-11-11 (brief 42c): opening a project should load into the current window as the active
   project, not open a second window, unless changed in Settings.
@@ -216,8 +220,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   (4) Records are written on open, switch, close; restore makes one window per record with its active project;
   migration from `projects.open`; a second view for the same window id, or one without a record, closes itself
   (no duplicate window from system restoration). (5) Close window / Close Project behave as above. (6) The row reads
-  "Open projects in: Current window / New window" (VI "Mở dự án trong: Cửa sổ hiện tại / Cửa sổ mới").
-- **Source:** brief 42c; `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
+  "Open projects in: Current window / New window" (VI "Mở dự án trong: Cửa sổ hiện tại / Cửa sổ mới"). (7) A
+  background bell shows in the project's row glyphs and switcher row and clears when the project is shown. (8) The
+  glyph and tile tooltips read as above in EN and VI.
+- **Source:** brief 42c, brief 43 B1/B3 (`App/Models/ProjectRailGlyph.swift`,
+  `App/Views/ProjectRail/ProjectRailRowGlyphs.swift`, `App/Views/ProjectRail/ProjectRailTileView.swift`); `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
   `App/Services/ProjectWindowCoordinator.swift`, `App/Views/ProjectWindowView.swift`,
   `App/Views/Window/ProjectWindowHooks.swift`, `App/KiteAppDelegate.swift` (`application(_:open:)`).
 - **Verification hint:** `ProjectWindowRouterTests.swift` (all), `ProjectWindowsModelTests.swift` (all),
@@ -225,7 +232,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `ProjectWindowSwitchHostedTests.swift::aRunningTerminalAndEditorTabsSurviveSwitchingAwayAndBack`,
   `OpenProjectsInSettingsTests.swift` (all), `ProjectRestoreTests.swift` (all),
   `ProjectWindowRecordsRestoreTests.swift` (all), `SystemFolderOpenerTests.swift` (all),
-  `ProjectWindowSwitchMaximizeHostedTests.swift` (all); renders
+  `ProjectWindowSwitchMaximizeHostedTests.swift` (all), `ProjectBellGlyphTests.swift` (all),
+  `ProjectRailGlyphHelpTests.swift` (all); renders
   `OpenInWindowSnapshotTests` (`general-open-in-*`, `open-in-window-three-projects-*`). The Dock drop and the
   menu/button wiring of each entry point are verified by code review and live check only.
 
@@ -311,7 +319,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 ### FR-LAY-07 · Tool windows: shown or hidden, editor full size
 - **Statement:** Files and Changes (the sidebar's two segments, one column sharing one width) and the
   Terminal (the bottom panel) shall be tool windows that can each be shown or hidden (`ToolWindowsViewModel`). With the
-  sidebar hidden there is no sidebar column and no divider, and the editor tab strip starts after the traffic lights;
+  sidebar hidden there is no sidebar column and no divider, and the editor tab strip starts after the traffic lights
+  (without a rail they sit over the editor panel's top row; when the rail puts the panel's edge after the close
+  button, the panels move right so the panel starts at least `Layout.windowButtonsPanelGap` (12 pt, wider than the
+  9 pt between the buttons) after the zoom button, in every theme and text size, editor or empty state; brief 43 A7);
   with the terminal hidden there is no bottom panel and no divider. With every tool window hidden the editor takes the
   whole content area under the main column's top row. Hiding never stores a pane size; showing again restores the
   stored sidebar width and terminal height. A tab the user opens (⌘T, Open Terminal Here) shows a hidden terminal; the
@@ -321,7 +332,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Acceptance:** As stated; hosted layout tests at the default and the minimum window size.
 - **Source:** `App/ViewModels/ToolWindowsViewModel.swift`, `App/Views/WorkspaceSplitView.swift`,
   `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/WorkspaceView.swift`; ADR 0033.
-- **Verification hint:** `ToolWindowsLayoutTests.swift` (all); `MinimumWindowLayoutTests.swift::
+- **Verification hint:** `ToolWindowsLayoutTests.swift` (all); `SidebarHiddenMainLayoutTests.swift` (all),
+  `SidebarHiddenWindowButtonsGapTests.swift` (all, window frames); `MinimumWindowLayoutTests.swift::
   tabStripAndBannersStayInsideTheWindowWithToolWindowsHidden`; `WorkspaceSplitCoordinatorVisibilityTests.swift` (all);
   `ToolWindowsWorkspaceTests.swift::choosingASegmentShowsItsToolWindowWithoutAFocusRequest`,
   `::findInFilesOpensThePopupAndFocusesItWithoutShowingTheSidebar`, `::revealInFileTreeShowsTheHiddenFilesToolWindow`,
@@ -504,13 +516,22 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ### FR-TREE-10 · Watcher failure
 - **Statement:** If watching the project cannot start, Kite shall report the error in the banner. The tree still
-  loads, without live updates.
-- **Rationale:** A missing live update must not block browsing.
+  loads, without live updates. The banner reads "Changes in “<path>” can’t be watched." (VI "Không thể theo dõi thay
+  đổi trong “<path>”."), the path as everywhere else in the app (`Project.displayPath`: `~` for the home folder, no
+  trailing slash), worded in the window's language; a gone folder keeps the file system's own message. A "Retry"
+  button (VI "Thử lại") next to × starts the watcher again: if it fails again the banner stays (reported again); if
+  it starts, the banner goes (a later, unrelated error stays), the new stream's events are applied until the project
+  closes, and the version control status and the open files catch up.
+- **Rationale:** A missing live update must not block browsing; brief 43 A5 (trailing slash, no `~`, no way to try
+  again).
 - **Acceptance:** (1) `FileWatcher.events` throws `.watchFailed`, `.notFound` or `.notADirectory`. (2) The banner
-  shows the error. (3) The root is still listed.
-- **Source:** `CLAUDE.md §6`; `App/ViewModels/WorkspaceViewModel.swift` `startWatching()`.
+  shows the error, with Retry. (3) The root is still listed. (4) Path formatting and Retry as stated, EN and VI.
+- **Source:** `CLAUDE.md §6`; `App/ViewModels/WorkspaceViewModel+FileEvents.swift` `startWatching()`,
+  `retryWatching()`, `bannerMessage(bundle:locale:)`; `App/Models/WatchFailure.swift`;
+  `App/ViewModels/WorkspaceErrorReporter.swift`; `App/Views/ErrorBannerView.swift`.
 - **Verification hint:** `WorkspaceViewModelTests.swift::watcherFailureGoesToTheBannerAndTheTreeStillLoads`;
-  `FSEventsFileWatcherTests.swift::missingRootThrowsNotFound`, `::fileRootThrowsNotADirectory`.
+  `WatchFailureRetryTests.swift` (all); `FSEventsFileWatcherTests.swift::missingRootThrowsNotFound`,
+  `::fileRootThrowsNotADirectory`; renders `mw-*-min-vi-*` (banner with Retry, VI), `f12-minimumUnderBanner-*`.
 
 ### FR-TREE-11 · Empty folder
 - **Statement:** Kite shall show "This folder is empty." when the project root has no visible entries.

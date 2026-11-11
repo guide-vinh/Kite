@@ -24,7 +24,7 @@ struct ShellSnapshotTests {
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let output = SampleTerminalOutput()
             let project = SnapshotProject(
-                gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
+                gitResult: .success(ProjectRailFixture.currentStatus),
                 sessions: output.sessions(titles: ["claude — Kite", "zsh — Packages"])
             )
             project.fixture.store.set(theme, for: AppSettings.appTheme) // Read when the workspace is built.

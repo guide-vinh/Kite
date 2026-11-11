@@ -2,7 +2,8 @@ import CoreKit
 import Foundation
 import os
 
-/// `FileWatcher` whose stream the test feeds with `send(_:)`. Can be set to fail on start, or to end every stream at
+/// `FileWatcher` whose stream the test feeds with `send(_:)`. Can be set to fail on start (and to start again later,
+/// `setFailure(nil)`: the banner's Retry), or to end every stream at
 /// once (`finishesAtOnce`: `WorkspaceViewModel.start()` then returns once the workspace has loaded, and the test
 /// applies events itself with `handle(_:)`). `send(_:)` feeds the latest stream, `send(_:to:)` the latest stream of one
 /// root (several workspaces sharing the fake).
@@ -13,12 +14,23 @@ final class FakeFileWatcher: FileWatcher {
     )
     private let watchedRoots = OSAllocatedUnfairLock<[URL]>(initialState: [])
     private let terminations = OSAllocatedUnfairLock<Int>(initialState: 0)
-    private let failure: FileSystemError?
+    private let failure: OSAllocatedUnfairLock<FileSystemError?>
+    private let attempts = OSAllocatedUnfairLock<Int>(initialState: 0)
     private let finishesAtOnce: Bool
 
     init(failure: FileSystemError? = nil, finishesAtOnce: Bool = false) {
-        self.failure = failure
+        self.failure = OSAllocatedUnfairLock(initialState: failure)
         self.finishesAtOnce = finishesAtOnce
+    }
+
+    /// The next starts fail with `failure` (`nil`: they succeed).
+    func setFailure(_ failure: FileSystemError?) {
+        self.failure.withLock { $0 = failure }
+    }
+
+    /// How many times a watch was asked for, failed or not.
+    var startAttempts: Int {
+        attempts.withLock { $0 }
     }
 
     var roots: [URL] {
@@ -31,7 +43,8 @@ final class FakeFileWatcher: FileWatcher {
     }
 
     func events(for root: URL, debounce _: Duration) throws(FileSystemError) -> AsyncStream<FileChangeEvent> {
-        if let failure {
+        attempts.withLock { $0 += 1 }
+        if let failure = failure.withLock({ $0 }) {
             throw failure
         }
         watchedRoots.withLock { $0.append(root) }

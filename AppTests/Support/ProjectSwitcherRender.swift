@@ -42,7 +42,11 @@ struct ProjectSwitcherRender {
         current: URL = SnapshotProject.root,
         locale: String = "en"
     ) async throws -> ProjectSwitcherRender {
-        let project = SnapshotProject(gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)))
+        // The window's header names the rail's branch of the shown project (another `current` is a rail sample on
+        // "main").
+        let status = current == SnapshotProject.root
+            ? ProjectRailFixture.currentStatus : GitStatusFactory.status(root: SnapshotProject.root)
+        let project = SnapshotProject(gitResult: .success(status))
         let workspace = try await open(current, in: project)
         let railFixture = ProjectRailFixture(current: current, projectCount: projectCount)
         let opener = railFixture.opener

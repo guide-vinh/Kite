@@ -34,6 +34,7 @@ struct FontSizeSnapshotTests {
                 sessions: SnapshotSessions.threeTabs()
             )
             project.fixture.store.set(sidebarWidth, for: AppSettings.sidebarWidth) // Read at open.
+            project.showsProjectYAML()
             let workspace = try #require(await project.open())
             let content = ProjectWindowContent(viewModel: workspace)
                 .environment(\.sidebarTypography, SidebarTypography.tokens(for: size))

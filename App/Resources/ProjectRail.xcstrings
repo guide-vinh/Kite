@@ -468,6 +468,24 @@
         }
       }
     },
+    "projectRail.help.bell" : {
+      "comment" : "Tooltip of a project's bell badge or glyph (rail, switcher): a terminal tab of the project rang its bell and was not looked at yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal bell rang"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuông terminal đã reo"
+          }
+        }
+      }
+    },
     "projectRail.label" : {
       "comment" : "Accessibility label of the project rail (the column of open projects).",
       "extractionState" : "manual",

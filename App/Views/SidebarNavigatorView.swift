@@ -37,8 +37,9 @@ struct SidebarNavigatorView: View {
     /// "Files", "Changes", "Changes (9)".
     private func accessibilityTitle(_ item: SidebarNavigatorItem) -> String {
         switch item {
-        case .files: String(localized: "sidebar.tab.files", table: "Workspace", locale: locale)
-        case .changes: ChangesTabTitle.text(count: changedFileCount, locale: locale)
+        case .files: item.title(in: locale)
+        case .changes:
+            ChangesTabTitle.text(count: changedFileCount, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
         }
     }
 }

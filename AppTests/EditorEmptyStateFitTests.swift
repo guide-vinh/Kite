@@ -47,7 +47,7 @@ struct EditorEmptyStateFitTests {
         let hosted = try await EmptyStateWindow.make(textSize: textSize, appearance: .aqua) { rail in
             EmptyStateWindow.minimumSize(textSize, rail: rail)
         }
-        hosted.workspace.errors.report(FileSystemError.watchFailed(SnapshotProject.root))
+        hosted.workspace.errors.report(SnapshotProject.watchFailure)
         try await hosted.settle()
         let gaps = try #require(hosted.inkGaps())
         #expect(gaps.bottom > 0, "cut at the panel's bottom under a banner: \(textSize), \(gaps)")

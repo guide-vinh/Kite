@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// A tinted bar with a glyph, a message in the style's font and an optional trailing dismiss button (its title is the
-/// accessibility label). Used by the error banner, the merge/rebase banner and the terminal fallback notice.
+/// A tinted bar with a glyph, a message in the style's font, an optional trailing text button (`action`, e.g. the
+/// watcher's Retry) and an optional trailing dismiss button (its title is the accessibility label). Used by the error
+/// banner, the merge/rebase banner and the terminal fallback notice.
 struct BannerView: View {
     let style: BannerStyle
     let message: Text
     var isSelectable = false
+    var action: LabeledAction?
     var dismiss: LabeledAction?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
@@ -19,6 +21,9 @@ struct BannerView: View {
                 .foregroundStyle(style.textColor ?? palette.label)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            if let action {
+                actionButton(action)
+            }
             if let dismiss {
                 dismissButton(dismiss)
             }
@@ -58,6 +63,19 @@ struct BannerView: View {
                     }
                 }
         }
+    }
+
+    private func actionButton(_ action: LabeledAction) -> some View {
+        Button {
+            action.perform()
+        } label: {
+            action.title
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(palette.accentText)
+        .disabled(!action.isEnabled)
     }
 
     private func dismissButton(_ dismiss: LabeledAction) -> some View {

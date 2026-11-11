@@ -27,9 +27,35 @@ extension WorkspaceViewModel {
             return try services.watcher.events(for: project.url, debounce: Timing.fileEventDebounce)
         } catch {
             services.logger.error("File watching could not start; the tree works without live updates")
-            errors.report(error)
+            errors.report(WatchFailure(root: project.url, error: error))
             return nil
         }
+    }
+
+    /// The banner's Retry (FR-TREE-10): starts the watcher again. If it fails again the banner stays (reported again);
+    /// if it starts, the banner goes, the new stream's events are applied until `close()`, and the version control
+    /// status and the open files catch up with changes made while nothing watched. Returns the catch-up (awaited by
+    /// tests); `nil` when the watcher failed again.
+    @discardableResult
+    func retryWatching() -> Task<Void, Never>? {
+        guard let events = startWatching() else {
+            return nil
+        }
+        errors.watchRecovered()
+        retriedWatchTask?.cancel()
+        retriedWatchTask = Task { [weak self] in
+            await self?.consume(events)
+        }
+        return applicationDidBecomeActive()
+    }
+
+    /// The banner's text in the view's language (`bundle`, `locale`): a watcher failure is worded at display time, any
+    /// other message as it was reported; `nil` without one.
+    func bannerMessage(bundle: Bundle = .main, locale: Locale = .current) -> String? {
+        if let failure = errors.watchFailure {
+            return failure.message(bundle: bundle, locale: locale)
+        }
+        return errorMessage
     }
 
     func consume(_ events: AsyncStream<FileChangeEvent>) async {

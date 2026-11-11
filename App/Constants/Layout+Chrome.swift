@@ -26,8 +26,14 @@ extension Layout {
     /// Right edge (window x) of the zoom button in that window: 72 (buttons 14 pt wide at x 12, 35, 58;
     /// centre y 20), measured with `standardWindowButton(.zoomButton)` converted to window coordinates.
     static let trafficLightsTrailingEdge: CGFloat = 72
+    /// Left edge (window x) of the close button, measured the same way.
+    static let trafficLightsLeadingEdge: CGFloat = 12
     /// Gap between the zoom button and the project name in the sidebar's top row.
     static let titlebarNameGap: CGFloat = 12
+    /// The least gap between the zoom button and a floating panel that starts after the traffic lights (sidebar hidden,
+    /// rail shown: `SidebarHiddenMainLayout`): the gap the title row keeps after the zoom button elsewhere, wider than
+    /// the 9 pt between the buttons themselves.
+    static let windowButtonsPanelGap: CGFloat = titlebarNameGap
 
     // MARK: Sidebar top row
 

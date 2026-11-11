@@ -12,6 +12,15 @@ struct ProjectRailFixture {
         URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
     }
 
+    /// The branch of the snapshot project in the rail and the switcher; a render's workspace shows the same one in its
+    /// header (`currentStatus`), so a render never names two branches for one project.
+    static let currentBranch = "feature/project-rail"
+
+    /// The snapshot project's version control status with `currentBranch` checked out (for the window beside the rail).
+    static var currentStatus: GitRepositoryStatus {
+        GitStatusFactory.status(head: .branch(name: currentBranch, oid: "1a2b3c4d5e6f"), root: SnapshotProject.root)
+    }
+
     let source: FakeProjectRailSource
     let sleeper = FakeSleeper()
     /// The rail's recents (the project switcher's renders fill it).
@@ -30,7 +39,7 @@ struct ProjectRailFixture {
         let urls = Array(([current] + Self.others).prefix(projectCount))
         let source = FakeProjectRailSource(urls)
         source.snapshots = [
-            current: ProjectRailSnapshot(branch: "feature/project-rail", changedFileCount: 12),
+            current: ProjectRailSnapshot(branch: Self.currentBranch, changedFileCount: 12),
             Self.others[0]: ProjectRailSnapshot(branch: "main", changedFileCount: 3),
             Self.others[1]: ProjectRailSnapshot(branch: "main", changedFileCount: 0),
             Self.others[2]: ProjectRailSnapshot(branch: "Detached at 1a2b3c4", changedFileCount: 0),

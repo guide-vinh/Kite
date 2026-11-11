@@ -52,6 +52,18 @@ final class SampleTerminalOutput {
         "\(esc)\(code)m\(text)\(esc)0m"
     }
 
+    /// A build that fails, then the shell exits with code 1 (the exited tab's render): neutral sample text.
+    static var exitedSample: String {
+        let lines = [
+            sgr("1;32", "user@mac") + " " + sgr("1;34", "~/Developer/Kite") + " % make run",
+            "Building Kite (Debug)…",
+            sgr("31", "error:") + " App/Views/SampleView.swift:12: cannot find 'sampleValue' in scope",
+            "make: *** [run] Error 1",
+            "% exit 1",
+        ]
+        return lines.joined(separator: "\r\n")
+    }
+
     /// Typical session output: prompt, `git status`, `ls --color`, a test run, all 16 colors, bold and dim.
     static var sample: String {
         let names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"]

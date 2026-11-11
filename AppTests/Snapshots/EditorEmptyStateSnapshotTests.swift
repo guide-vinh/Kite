@@ -39,7 +39,7 @@ struct EditorEmptyStateSnapshotTests {
             try await hosted.resize(to: EmptyStateWindow.minimumSize(textSize, rail: hosted.rail))
         }
         if path == .minimumUnderBanner {
-            hosted.workspace.errors.report(FileSystemError.watchFailed(SnapshotProject.root))
+            hosted.workspace.errors.report(SnapshotProject.watchFailure)
         }
         let file = "f12-\(path.rawValue)-\(textSize.rawValue)"
         try await SnapshotRenderer.render(hosted.window, name: file, appearance: name, in: directory)
