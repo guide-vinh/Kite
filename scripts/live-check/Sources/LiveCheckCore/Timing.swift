@@ -32,4 +32,8 @@ public enum Timing {
     public static let reactivateWait: Duration = .seconds(3)
     /// `explore`: after the hidden, non-activating launch, how long to wait before checking that focus did not move.
     public static let exploreFocusSettle: Duration = .seconds(1)
+    /// `guard-selftest`: a main-run-loop timer fires after this delay…
+    public static let runLoopProbeDelay: Duration = .milliseconds(50)
+    /// …and must have fired within this bound (else NSWorkspace readings could be stale).
+    public static let runLoopProbeWait: Duration = .seconds(2)
 }

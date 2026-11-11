@@ -15,6 +15,11 @@ struct ExploreCommand {
     let console: Console
 
     func execute(app source: URL) async -> RunExitStatus {
+        guard command.opens.isEmpty else {
+            console.error("explore: --open is refused (Lead, LC1): opening a folder unhides the copy's window on the "
+                + "user's screen; seed the copy's restore state with --default instead; nothing launched")
+            return .setupError
+        }
         guard AXIsProcessTrusted() else {
             console.error("explore: Accessibility permission missing for the calling process; nothing launched")
             return .setupError

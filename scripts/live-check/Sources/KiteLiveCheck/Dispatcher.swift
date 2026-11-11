@@ -16,7 +16,7 @@ struct Dispatcher {
         let tools = ToolBox()
         do {
             if command.subcommand == .guardSelftest {
-                try GuardSelfTest(identity: CopyIdentity(), console: console).run()
+                try await GuardSelfTest(identity: CopyIdentity(), console: console).run()
                 return .success
             }
             let root = try await MainCheckout.resolve(override: command.root, tools: tools)

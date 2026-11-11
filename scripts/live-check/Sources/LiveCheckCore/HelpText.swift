@@ -29,13 +29,14 @@ public enum HelpText {
                               [--out <file>] [--root <main checkout>]
           Exploration for check authors: no input, no activation. Takes <root>/build/live-check/agent/explore.lock
           (refuses if taken), prepares the copy and the fixtures, writes each --default into the copy's domain
-          only (com.kite.app.agentcheck), launches the copy hidden without activating it (opening the --open
-          folders, paths relative to the fixtures folder, e.g. in-sync), and writes an Accessibility dump of every
+          only (com.kite.app.agentcheck), launches the copy hidden without activating it (--open is refused:
+          opening a folder unhides the copy; seed its restore state with --default instead), and writes an Accessibility dump of every
           window and of the whole menu bar (title, enabled, shortcut) plus the window list (id, title, bounds) to
           <file> (default <root>/build/live-check/agent/explore-<yyyyMMdd-HHmmss>.txt). If the copy becomes active
           or visible, or the frontmost app changes, it quits the copy at once and exits 2. Always quits the copy
           and cleans up (also on SIGINT/SIGTERM), then removes the lock.
-          --default value types: a prefix bool:, int: or string: forces the type (bool: takes true/false/yes/no/1/0);
+          --default value types: a prefix bool:, int: or string: forces the type (bool: takes true/false/yes/no/1/0;
+          json: takes JSON text and writes it as -data, Kite's JSON-encoded settings format);
           without a prefix, true/false is -bool, a whole number is -int, anything else is -string.
 
     <root> defaults to the main checkout, from `git rev-parse --path-format=absolute --git-common-dir`.

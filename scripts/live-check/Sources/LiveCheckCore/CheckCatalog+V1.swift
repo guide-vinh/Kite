@@ -14,22 +14,25 @@ extension CheckCatalog {
             relativePath: "recordings/claude/scrubbed",
             missingReason: "no Claude recordings on this Mac: recordings/claude/scrubbed is absent; the user "
                 + "records them with make run-termrec"
-        )),
+        ), timeout: Timing.replayTimeout),
         CheckDefinition(id: "V1.claude", title: "Real claude start and quit", expected: """
-        Start `claude` once in the copy's terminal at a fixture root: its interface shows; quit with /exit or \
-        Ctrl-C. No prompt is sent.
-        """),
+        Start `claude` once in the copy's terminal at a fixture root: its interface shows; quit with Escape on a \
+        folder-trust question, else Ctrl-C twice (never /exit: typing it would be a prompt line). No prompt is sent; \
+        no claude process is left and the shell answers afterwards.
+        """, timeout: Timing.claudeCheckTimeout),
         CheckDefinition(id: "V1.switch8", title: "8 projects, switch under 100 ms", expected: """
         Projects p1…p8 open in one window. Switching by rail click, by the project switcher and by the switcher \
         shortcut is each measured and under 100 ms; terminals keep running and printing; background projects get \
         the bell mark; no screenshot shows an empty frame.
-        """),
+        """, manualParts: [
+            "flicker between frames: a screenshot after each switch cannot show it and drawing is not observable by AX",
+        ], timeout: Timing.switchCheckTimeout),
         CheckDefinition(id: "V1.restore", title: "Relaunch restores projects and tabs", expected: """
         Quit the copy with several projects and tabs open and launch it again: the same projects, the selected \
         project and their tabs come back.
         """),
         CheckDefinition(id: "V1.perf", title: "Launch under 1 s, memory with 8 projects and 20 tabs", expected: """
         Cold launch to a usable window under 1 s; memory measured with 8 projects and 20 terminal tabs open.
-        """),
+        """, timeout: Timing.perfCheckTimeout),
     ]
 }

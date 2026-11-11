@@ -18,7 +18,7 @@ struct DryRun {
             try await FixtureBuilder(paths: paths, tools: tools, console: console).build()
         })
         await results.append(step("guard-selftest") {
-            try GuardSelfTest(identity: paths.identity, console: console).run()
+            try await GuardSelfTest(identity: paths.identity, console: console).run()
         })
         await results.append(step("cleanup") {
             try await CopyCleaner(paths: paths, tools: tools, console: console).clean()

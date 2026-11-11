@@ -22,6 +22,15 @@ enum WindowLocator {
         return all.first
     }
 
+    /// The owner PID of the frontmost on-screen normal-layer window of any app: a fresh window-server reading (the
+    /// list is front to back), not a cached property. Owner PIDs need no Screen Recording permission.
+    static func frontWindowOwnerPID() -> pid_t? {
+        guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+            as? [[String: Any]] else { return nil }
+        let front = info.first { ($0[kCGWindowLayer as String] as? Int) == 0 }
+        return (front?[kCGWindowOwnerPID as String] as? Int).map { pid_t($0) }
+    }
+
     private static func list(_ options: CGWindowListOption, pid: pid_t) -> [CopyWindow] {
         guard let info = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return [] }
         return info.compactMap { entry in window(from: entry, pid: pid) }

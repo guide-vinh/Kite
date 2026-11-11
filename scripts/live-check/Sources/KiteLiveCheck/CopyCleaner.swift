@@ -47,7 +47,7 @@ struct CopyCleaner {
             problems.append("PID file \(pidFile.path) holds no PID")
             return
         }
-        if try await !CopyTerminator(identity: paths.identity, console: console).quit(pid: pid) {
+        if try await !CopyTerminator(identity: paths.identity, console: console).quitForCleanup(pid: pid) {
             problems.append("pid \(pid) is still running")
             return
         }

@@ -51,6 +51,21 @@ struct CopyTerminator {
         return try await Waiter.until(timeout: Timing.forceTerminateWait) { Self.isGone(pid, app) }
     }
 
+    /// Final cleanup: `quit(pid:)` only while the copy is frontmost (a quit question then takes no focus);
+    /// otherwise `forceQuit(pid:)`, since the quit question would call `NSApp.activate()` and take the user's focus.
+    func quitForCleanup(pid: pid_t) async throws -> Bool {
+        guard let app = NSRunningApplication(processIdentifier: pid), !app.isTerminated else {
+            console.line("\(label): pid \(pid) is not running")
+            return true
+        }
+        let front = FrontmostAppReader(identity: identity).frontmostBundleID
+        if app.isActive, identity.isCopy(bundleID: front) {
+            return try await quit(pid: pid)
+        }
+        console.line("\(label): the copy is not frontmost (frontmost \(front ?? "none")); no normal quit")
+        return try await forceQuit(pid: pid)
+    }
+
     /// A fresh lookup as well as the cached instance: `NSRunningApplication` properties may lag a run-loop turn.
     private static func isGone(_ pid: pid_t, _ app: NSRunningApplication) -> Bool {
         app.isTerminated || NSRunningApplication(processIdentifier: pid)?.isTerminated ?? true

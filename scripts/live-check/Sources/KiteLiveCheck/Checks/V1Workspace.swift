@@ -1,0 +1,105 @@
+import ApplicationServices
+import Foundation
+import LiveCheckCore
+
+/// Reading the copy's project window for the V1 checks (no input here; actions are in `V1Workspace+Actions`):
+/// the front project window (title = the project's folder name while no file is open), the project rail (group
+/// "Projects", one button per project labelled with its folder name, value per `V1RailTileState`) and the Kite
+/// terminal's text area ("Terminal", value = the visible text). Elements come from the app source (see the report).
+@MainActor
+struct V1Workspace {
+    let context: CheckContext
+
+    var app: AXElement {
+        context.app
+    }
+
+    /// The project windows (every window but the Welcome window).
+    var projectWindows: [AXElement] {
+        app.windows.filter { $0.identifier != V1Labels.welcomeIdentifier && $0.role == kAXWindowRole }
+    }
+
+    /// The focused window when it is a project window, else the first project window.
+    var frontWindow: AXElement? {
+        if let focused = app.element(kAXFocusedWindowAttribute), focused.identifier != V1Labels.welcomeIdentifier {
+            return focused
+        }
+        return projectWindows.first
+    }
+
+    func rail(in window: AXElement) -> AXElement? {
+        AXSearch.first(AXQuery(label: V1Labels.rail), under: window)
+    }
+
+    /// The rail's project buttons in rail order.
+    func tiles(in window: AXElement) -> [AXElement] {
+        guard let rail = rail(in: window) else { return [] }
+        return AXSearch.all(AXQuery(role: kAXButtonRole), under: rail).filter { $0.label?.isEmpty == false }
+    }
+
+    func tile(_ name: String, in window: AXElement) -> AXElement? {
+        guard let rail = rail(in: window) else { return nil }
+        return AXSearch.first(AXQuery(role: kAXButtonRole, label: name), under: rail)
+    }
+
+    func tileState(_ name: String, in window: AXElement) -> V1RailTileState? {
+        tile(name, in: window).map { V1RailTileState(value: $0.valueText) }
+    }
+
+    func terminal(in window: AXElement) -> AXElement? {
+        AXSearch.first(AXQuery(role: kAXTextAreaRole, label: V1Labels.terminal), under: window)
+    }
+
+    /// The visible text of the front window's Kite terminal ("" when none shows).
+    var terminalText: String {
+        frontWindow.flatMap { terminal(in: $0) }?.valueText ?? ""
+    }
+
+    /// The front window shows `name`: its title is the name and the name's tile says "current project".
+    func isShowing(_ name: String) -> Bool {
+        guard let window = frontWindow, window.title == name else { return false }
+        return tileState(name, in: window)?.isCurrent == true
+    }
+
+    /// The number of terminal tabs of the shown project: elements with the "Close Tab" action outside the editor's
+    /// tab bar (each terminal pill carries that named action, `TerminalTabButton`).
+    func terminalTabCount(in window: AXElement) -> Int {
+        let editorTabs = AXSearch.first(AXQuery(label: V1Labels.editorTabs), under: window)
+        let editorOwned = editorTabs.map { AXSearch.all(AXQuery(), under: $0).map(\.raw) } ?? []
+        return AXSearch.all(AXQuery(role: kAXButtonRole), under: window).filter { element in
+            element.actionNames.contains { V1ActionName.matches($0, V1Labels.closeTabAction) }
+                && !editorOwned.contains { CFEqual($0, element.raw) }
+        }.count
+    }
+
+    /// The centre of an element's Accessibility frame, in global top-left screen coordinates.
+    func centre(of element: AXElement) -> CGPoint? {
+        guard let position = element.attribute(kAXPositionAttribute), let size = element.attribute(kAXSizeAttribute),
+              CFGetTypeID(position) == AXValueGetTypeID(), CFGetTypeID(size) == AXValueGetTypeID()
+        else { return nil }
+        var origin = CGPoint.zero
+        var extent = CGSize.zero
+        guard AXValueGetValue(unsafeDowncast(position, to: AXValue.self), .cgPoint, &origin),
+              AXValueGetValue(unsafeDowncast(size, to: AXValue.self), .cgSize, &extent)
+        else { return nil }
+        return CGPoint(x: origin.x + extent.width / 2, y: origin.y + extent.height / 2)
+    }
+
+    /// The front window's Terminate / Cancel question's Terminate button, if one shows.
+    var terminateButton: AXElement? {
+        for window in app.windows {
+            if let button = AXSearch.first(AXQuery(role: kAXButtonRole, title: V1Labels.terminate), under: window)
+                ?? AXSearch.first(AXQuery(role: kAXButtonRole, label: V1Labels.terminate), under: window)
+            {
+                return button
+            }
+        }
+        return nil
+    }
+
+    /// `ps -axo pid=,ppid=,args=` (read-only).
+    func processTree() async throws -> V1ProcessTree {
+        let result = try await context.tools.shell.run(context.tools.tool("ps"), ["-axo", "pid=,ppid=,args="])
+        return V1ProcessTree(psOutput: result.output)
+    }
+}
