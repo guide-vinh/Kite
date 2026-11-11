@@ -50,7 +50,7 @@ made() { made_files+=("$1"); }
 # Reads the known keys of the config file (KEY=value lines; nothing is executed).
 load_conf() {
     local key value
-    team_id="" notary_profile="" releases_repo="" releases_branch=""
+    team_id="" notary_profile="" releases_repo="" releases_branch="" sparkle_account=""
     [ -f "$conf" ] || die "no config file at $conf"
     while IFS='=' read -r key value; do
         case "$key" in
@@ -58,11 +58,13 @@ load_conf() {
             KITE_NOTARY_PROFILE) notary_profile=$value ;;
             KITE_RELEASES_REPO) releases_repo=$value ;;
             KITE_RELEASES_BRANCH) releases_branch=$value ;;
+            KITE_SPARKLE_ACCOUNT) sparkle_account=$value ;;
         esac
     done < <(grep -E '^[A-Z_]+=' "$conf")
     [ -n "$team_id" ] || die "KITE_TEAM_ID is empty in $conf: set the team id of your Developer ID Application identity"
     [[ "$releases_repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || die "KITE_RELEASES_REPO in $conf must be owner/name"
     [ -n "$releases_branch" ] || die "KITE_RELEASES_BRANCH is empty in $conf"
+    [ -n "$sparkle_account" ] || die "KITE_SPARKLE_ACCOUNT is empty in $conf"
     releases_remote=${KITE_RELEASES_REMOTE:-https://github.com/$releases_repo.git}
     feed_url="https://raw.githubusercontent.com/$releases_repo/$releases_branch/appcast.xml"
 }
@@ -192,7 +194,7 @@ preflight() {
 
 sparkle_signature() {
     local output signature
-    output=$("$SPARKLE_BIN/sign_update" "$zip") || die "sign_update failed for $zip"
+    output=$("$SPARKLE_BIN/sign_update" --account "$sparkle_account" "$zip") || die "sign_update failed for $zip"
     signature=$(printf '%s\n' "$output" | sed -n 's/.*sparkle:edSignature="\([^"]*\)".*/\1/p' | head -n 1)
     [ -n "$signature" ] || die "sign_update printed no sparkle:edSignature"
     echo "$signature"

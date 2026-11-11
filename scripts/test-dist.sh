@@ -161,6 +161,7 @@ KITE_TEAM_ID=AAAAAAAAAA
 KITE_NOTARY_PROFILE=test-profile
 KITE_RELEASES_REPO=example-owner/example-releases
 KITE_RELEASES_BRANCH=main
+KITE_SPARKLE_ACCOUNT=test-account
 EOF
 }
 
@@ -259,7 +260,7 @@ test_first_real_run() {
     STUB_SPCTL=accept run_dist 0 "the first real run exits 0" dist 1.0.0
     check "it signs with the secure timestamp" calls_have '^codesign --force --sign 1{40} --options runtime --timestamp( |$)'
     check "it notarizes with the keychain profile" calls_have '^xcrun notarytool submit .* --keychain-profile test-profile'
-    check "it signs the zip for Sparkle" calls_have '^sign_update .*/build/dist/1.0.0/Kite-1.0.0.zip'
+    check "it signs the zip for Sparkle" calls_have '^sign_update --account test-account .*/build/dist/1.0.0/Kite-1.0.0.zip'
     local start create push
     start=$(call_line '^git .* push --quiet -u origin main')
     create=$(call_line '^gh release create v1.0.0 .* --repo example-owner/example-releases --target main')
