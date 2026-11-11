@@ -52,19 +52,18 @@ public final class SwiftTermSession: TerminalSession {
     /// Set by `start()`, cleared when the natural exit is handled or `terminate()` hands the PID to the reaper.
     @ObservationIgnored private let unreapedPID = OSAllocatedUnfairLock<pid_t?>(initialState: nil)
 
-    /// - Parameters:
-    ///   - locale: used to derive `LANG` when the captured environment has none.
-    ///   - localeAvailability: whether macOS has the locale `LANG` would name.
-    ///   - linkOpener: opens a link the user ⌘-clicked, once `TerminalLinkPolicy` allows it (`http` / `https` only).
-    ///     OSC 52 clipboard reads and writes are always refused; there is no opt-in.
-    ///   - foregroundInspector: reads the pty's foreground process group for `foregroundActivity()`.
-    public init(
+    /// The public convenience initializer is in `SwiftTermSession+Init`.
+    ///
+    /// - Parameter linkWorkspace: where ⌘-clicked files are revealed (a seam: tests pass a fake).
+    init(
         configuration: TerminalConfiguration,
         logger: Logger,
         locale: Locale,
-        localeAvailability: POSIXLocaleAvailability = .live(),
-        linkOpener: any TerminalLinkOpening = WorkspaceLinkOpener(),
-        foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector()
+        localeAvailability: POSIXLocaleAvailability,
+        linkOpener: any TerminalLinkOpening,
+        foregroundInspector: any ForegroundProcessInspecting,
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?,
+        linkWorkspace: any TerminalWorkspace
     ) {
         self.configuration = configuration
         self.foregroundInspector = foregroundInspector
@@ -85,7 +84,14 @@ public final class SwiftTermSession: TerminalSession {
             ?? configuration.workingDirectory.lastPathComponent
         let view = Self.makeView(configuration: configuration, logger: logger)
         terminalView = view
-        delegateProxy = TerminalDelegateProxy(target: view, linkOpener: linkOpener, logger: logger)
+        delegateProxy = TerminalDelegateProxy(
+            target: view, linkOpener: linkOpener, logger: logger,
+            fileLinkHandler: WorkspaceTerminalLinkHandler.forSession(
+                projectRoot: configuration.projectRoot, workspace: linkWorkspace, logger: logger,
+                openFileInEditor: openFileInEditor
+            ),
+            projectRoot: configuration.projectRoot?.path(percentEncoded: false)
+        )
         exitRelay = ProcessExitRelay()
         reaper = ChildProcessReaper(gracePeriod: TerminalKitTiming.terminationGracePeriod)
         startupCommandGate = TerminalStartupCommandGate(command: configuration.startupCommand)
@@ -115,6 +121,9 @@ public final class SwiftTermSession: TerminalSession {
             self?.startupCommandGate.outputReceived()
         }
         registerShellIntegrationHandler(on: view)
+        view.onPathLocationClick = { [weak self] location in
+            self?.delegateProxy.openPathLocation(location) { [weak self] in await self?.shellWorkingDirectory() }
+        }
         startupCommandGate.onDeliver = { [weak self] bytes in
             self?.typeStartupCommand(bytes)
         }

@@ -1,0 +1,71 @@
+import Foundation
+import TerminalCore
+
+/// Turns a ⌘-clicked `path:line[:col]` into a `TerminalLinkAction` (brief 49 P3, FR-TERM-26). Touches the file
+/// system, so `action(for:shellFolder:projectRoot:)` runs off the main actor.
+///
+/// - An absolute path is used as printed. A relative one (`a/b.c`, `./x`, `../x`) is tried against the shell's
+///   current folder, then against the project root (either may be missing; the same folder is tried once).
+/// - The first candidate that is an existing **regular file** after resolving symlinks wins; directories and missing
+///   files are skipped. None → `nil` (the caller does nothing and logs without the path).
+/// - The decision is `TerminalLinkRouting.fileAction`, the one `file://` links get: inside the project (symlinks of
+///   both resolved) → `.openInEditor(url, TerminalFileLine)`; outside or with no project → `.revealInFinder`.
+enum TerminalPathLocationResolver {
+    private static let pathSeparator = "/"
+
+    /// `resolve(_:shellFolder:projectRoot:)` on the global concurrent executor, never on the caller's actor.
+    @concurrent
+    static func action(
+        for location: TerminalPathLocation,
+        shellFolder: URL?,
+        projectRoot: String?
+    ) async -> TerminalLinkAction? {
+        resolve(location, shellFolder: shellFolder, projectRoot: projectRoot)
+    }
+
+    /// The action for `location`, or `nil` when no candidate is an existing regular file. Blocking file system calls.
+    static func resolve(
+        _ location: TerminalPathLocation,
+        shellFolder: URL?,
+        projectRoot: String?
+    ) -> TerminalLinkAction? {
+        let line = TerminalFileLine(line: location.line, column: location.column)
+        for candidate in candidates(for: location.path, shellFolder: shellFolder, projectRoot: projectRoot)
+            where isRegularFile(candidate)
+        {
+            return TerminalLinkRouting.fileAction(path: candidate, line: line, projectRoot: projectRoot)
+        }
+        return nil
+    }
+
+    /// The absolute, lexically standardized paths to try, in order, without repeats.
+    static func candidates(for path: String, shellFolder: URL?, projectRoot: String?) -> [String] {
+        if path.hasPrefix(pathSeparator) {
+            return [standardized(path)]
+        }
+        let bases = [shellFolder?.path(percentEncoded: false), projectRoot].compactMap { base -> String? in
+            guard let base, base.hasPrefix(pathSeparator) else {
+                return nil
+            }
+            return base
+        }
+        var seen: Set<String> = []
+        return bases.compactMap { base in
+            let candidate = URL(filePath: base, directoryHint: .isDirectory).appending(path: path)
+                .standardizedFileURL.path(percentEncoded: false)
+            return seen.insert(candidate).inserted ? candidate : nil
+        }
+    }
+
+    private static func standardized(_ path: String) -> String {
+        URL(filePath: path).standardizedFileURL.path(percentEncoded: false)
+    }
+
+    /// True when `path`, symlinks resolved, is an existing regular file.
+    private static func isRegularFile(_ path: String) -> Bool {
+        let resolved = URL(filePath: path).resolvingSymlinksInPath()
+        // `try?`: an item whose attributes cannot be read is treated as missing (the click then does nothing).
+        let values = try? resolved.resourceValues(forKeys: [.isRegularFileKey])
+        return values?.isRegularFile == true
+    }
+}

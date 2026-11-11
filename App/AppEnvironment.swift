@@ -186,14 +186,16 @@ final class AppEnvironment {
     }
 
     /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
-    /// the engine, and for Kite its options. One foreground inspector serves both. Kite's ⌘-clicked project files go
-    /// to `linkRouter` (it holds the registry weakly; the provider's closure holds the router).
+    /// the engine, and for Kite its options. One foreground inspector serves both. ⌘-clicked project files of both
+    /// engines go to `linkRouter` (it holds the registry weakly; the providers' closures hold the router).
     private static func terminalSessionProvider(
         store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter
     ) -> EngineSwitchingTerminalSessionProvider {
         let inspector = LibprocForegroundProcessInspector()
         return EngineSwitchingTerminalSessionProvider(
-            swiftTerm: SwiftTermSessionProvider(loggerFactory: loggers, foregroundInspector: inspector),
+            swiftTerm: SwiftTermSessionProvider(
+                loggerFactory: loggers, foregroundInspector: inspector, openFileInEditor: { linkRouter.open($0) }
+            ),
             kite: KiteTerminalSessionProvider(
                 loggerFactory: loggers, foregroundInspector: inspector, options: { KiteTerminalOptions(store: store) },
                 openFileInEditor: { linkRouter.open($0) }

@@ -1959,6 +1959,44 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (TerminalCore); `ShellIntegrationEnvironmentTests`, `ShellIntegrationInstallerTests`;
   `AppTests/ShellIntegrationSettingsTests.swift`. Live check (LC1): Claude Code in a tab behaves as before.
 
+### FR-TERM-26 · Clickable `path:line:col` in terminal output
+- **Statement:** On both terminal engines, a ⌘-click on printed text of the form `path:line` or `path:line:col`
+  (compiler, linter, grep and test-runner output) shall open that file in Kite's editor at that line and column when
+  the file is inside the session's project, reveal it in Finder when it is outside, and do nothing when no such
+  regular file exists. A path is relative (`a/b.c`, `./x`, `../x`) or absolute, has no whitespace, and has a `/` or an
+  extension with a letter; line and column are positive ASCII decimals that fit an `Int`; one trailing `:` (as in
+  `a.c:3:5:`) and trailing `.`, `,`, `;`, `!`, `?`, `)`, `]`, `}` are not part of it, and a leading `(`, `[` or `{`
+  the path does not close is dropped. A relative path is tried in the shell's current folder (Kite engine: the OSC 7
+  folder, else the shell process's folder; SwiftTerm engine: the shell process's folder), then in the project root.
+  The file system is checked off the main actor, on the click only. OSC 8 links and `http`/`https`/`file` URLs win
+  over a path on the same cells, and text inside a URL is never a path. On the SwiftTerm engine a ⌘-clicked `file://`
+  link (OSC 8 or SwiftTerm-detected) is routed the same way as on the Kite engine (editor inside the project, Finder
+  outside; never launched); `http(s)` links are unchanged. Not handled: `path(line,col)` (MSBuild/tsc style), paths
+  with spaces, bare paths without a line, `~/`.
+- **Rationale:** Step 49 D6: Claude Code, compilers and test runners print `file:line:col`; jumping to it from the
+  terminal is the main reason to keep Kite's editor next to the terminal. `file://` parity removes an engine
+  difference (SwiftTerm ignored `file` links before).
+- **Acceptance:** (1) The detector finds the forms above and rejects zero or too large numbers, `C:\x`, `host:port`,
+  `scheme://…` and paths inside URLs; wide characters before a match and soft-wrapped lines map to the right cells;
+  its work is linear in the line. (2) Resolution: relative to the shell folder, then the project root; absolute inside
+  → editor, outside → Finder; a symlink out of the project → Finder; missing file or a folder → nothing (a `.debug`
+  log without the path). (3) Kite engine: ⌘-hover underlines the candidate (no file system check) with the
+  `path:line[:col]` tooltip; ⌘-click opens it; a plain click does nothing. (4) SwiftTerm engine: ⌘-click on a path
+  opens it (no selection, no mouse report); a plain click or a drag off the cell does nothing; an OSC 8 cell is not a
+  path. **No hover underline of Kite's own on SwiftTerm:** SwiftTerm's highlight range is internal (no patch);
+  SwiftTerm's own ⌘-hover may still underline text its own detector matches. (5) A `file://` link on SwiftTerm goes to
+  the editor (inside) or Finder (outside); another host is ignored. (6) The editor receives `open(url:line:column:)`
+  with the printed column (1 when none).
+- **Source:** `docs/slp/reports/49-terminal-depth.md` D6; `docs/slp/briefs/49-peer-3.md`;
+  `TerminalPathLocationDetector`, `TerminalPathLocation`, `TerminalLinkHit`, `TerminalPathLocationResolver`,
+  `TerminalLinkDispatch`, `TerminalGridView+LinkClick`, `KiteTerminalView+PathLinks`, `TerminalDelegateProxy`,
+  `SwiftTermSessionProvider`, `App/AppEnvironment.swift`.
+- **Verification hint:** `PathLocationDetectorTests.swift` (all), `LinkHitTests.swift::pathLocationIsATarget`,
+  `::osc8AndURLsWinOverAPath` (1); `PathLocationResolverTests.swift` (all) (2); `GridPathLinkTests.swift` (all) (3);
+  `SwiftTermPathLinkTests.swift` (all) (4); `TerminalDelegateProxyFileLinkTests.swift` (all) (5);
+  `TerminalEditorLinkRouterTests.swift::pathLocationColumnReachesTheEditor`, `::lineAndColumnOpenAtThatPosition` (6).
+  Not checked live.
+
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
