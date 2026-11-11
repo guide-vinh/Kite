@@ -8,14 +8,21 @@ import Testing
 /// Vietnamese, light and dark:
 /// - `p2-history-<state>-<size>-<en|vi>-<light|dark>.png`: the Command History card over a project window: `list`
 ///   (four commands, one failed, two run more than once), `filtered` ("git"), `empty`, `integrationOff`,
-///   `recordingOff` (saved commands with the note) and `error` (an unreadable history);
-/// - `p2-history-settings-<size>-<en|vi>-<light|dark>.png`: Settings → General with Remember terminal commands.
+///   `recordingOff` (saved commands with the note), `error` (an unreadable history) and `integrationUnavailable`
+///   (fix round 2 S2: the install failed; saved commands with the error's note);
+/// - `p2-history-settings-<size>-<en|vi>-<light|dark>.png`: Settings → General with Remember terminal commands;
+///   `p2-history-settings-unavailable-…`: the same with the install error under the Shell integration switch (S2).
 /// Fakes only (in-memory settings and history, no shell is started); a fixed clock for the relative times.
 @MainActor
 struct CommandHistorySnapshotTests {
     enum State: String, CaseIterable {
-        case list, filtered, empty, integrationOff, recordingOff, error
+        case list, filtered, empty, integrationOff, recordingOff, error, integrationUnavailable
     }
+
+    /// The install error of the `integrationUnavailable` state and the Settings render (only the folder's name shows).
+    private static let installError = ShellIntegrationError.cannotWrite(
+        folder: URL(filePath: "/Library/Application Support/app.id/ShellIntegration/zsh", directoryHint: .isDirectory)
+    )
 
     private static let project = URL(filePath: "/projects/maple", directoryHint: .isDirectory)
     private static let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
@@ -66,9 +73,17 @@ struct CommandHistorySnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.small, .extraLarge], ["en", "vi"])
     func settings(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
+        for unavailable in [false, true] {
+            try await renderSettings(size: size, language: language, unavailable: unavailable, in: directory)
+        }
+    }
+
+    private func renderSettings(size: UITextSize, language: String, unavailable: Bool, in directory: URL) async throws {
         let factor = size.scale.factor
+        let name = unavailable ? "p2-history-settings-unavailable" : "p2-history-settings"
+        let error: ShellIntegrationError? = unavailable ? Self.installError : nil
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
-            let view = GeneralSettingsView(viewModel: GeneralSettingsViewModel(store: FakeSettingsStore()))
+            let view = GeneralSettingsView(viewModel: GeneralSettingsViewModel(store: FakeSettingsStore()) { error })
                 .padding(Layout.panelGutter)
                 .background { ShellGlassBackground() }
                 .appTheme(TextSizeSnapshotTests.theme(size))
@@ -82,7 +97,7 @@ struct CommandHistorySnapshotTests {
             )
             try await Task.sleep(for: SnapshotRenderer.settleTime)
             try await SnapshotRenderer.render(
-                window, name: "p2-history-settings-\(size.rawValue)-\(language)", appearance: appearanceName,
+                window, name: "\(name)-\(size.rawValue)-\(language)", appearance: appearanceName,
                 in: directory
             )
             window.close()
@@ -108,6 +123,9 @@ struct CommandHistorySnapshotTests {
         session.simulateShellIntegrationStatus(.active)
         workspace.commandHistory.now = { now }
         workspace.commandHistory.calendar = calendar
+        if state == .integrationUnavailable {
+            workspace.commandHistory.installError = { installError }
+        }
         return workspace
     }
 

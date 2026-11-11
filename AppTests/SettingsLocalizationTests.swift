@@ -24,6 +24,7 @@ struct SettingsLocalizationTests {
         "settings.general.restoresTerminalOutput", "settings.general.restoresTerminalOutput.note %@",
         // Settings → General → Terminal: shell integration and command history (brief 49 Peers 1 and 2).
         "settings.general.terminal", "settings.general.shellIntegration", "settings.general.shellIntegration.note",
+        "settings.general.shellIntegration.unavailable %@", // Fix round 2, S2.
         "settings.general.commandHistory", "settings.general.commandHistory.note",
         // Settings → General → Updates (brief N1b).
         "settings.general.updates", "settings.general.checksForUpdates", "settings.general.checksForUpdates.note",

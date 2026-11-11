@@ -72,7 +72,8 @@ public final class SwiftTermSession: TerminalSession {
         self.logger = logger
         var generator = SystemRandomNumberGenerator()
         let plan = ShellIntegrationLaunch.plan(
-            setup: configuration.shellIntegration, shell: configuration.shellEnvironment.shell, generator: &generator
+            setup: configuration.shellIntegration, failure: configuration.shellIntegrationFailure,
+            shell: configuration.shellEnvironment.shell, generator: &generator
         )
         shellIntegration = ShellIntegrationMonitor(status: plan.status, nonce: plan.launch?.nonce ?? "")
         environment = TerminalEnvironmentBuilder.entries(

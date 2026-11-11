@@ -4,11 +4,13 @@ import Foundation
 ///
 /// - OSC 133 (FinalTerm semantic prompts): `A[;options]`, `C[;options]`, `D[;<exit>]`. Any program may send these;
 ///   they only mark rows.
-/// - OSC 633 (VS Code's shell integration, as Kite's zsh script sends it): `A`, `C`, `D[;<exit>]` and
-///   `E;<escaped command>;<nonce>`. `E` is accepted only with the session's nonce (compared in constant time), so a
-///   program printing marks (`cat` of a recorded session) cannot add commands. Escaping as VS Code: `\\` is a
-///   backslash, `\xHH` the byte `HH`; any other backslash makes the mark malformed. A command of more than
-///   `TerminalLimits.maxShellCommandBytes` bytes, or one that is empty, is dropped.
+/// - OSC 633 (VS Code's marks, as Kite's zsh script sends them): `A`, `C;<nonce>`, `D;[<exit>];<nonce>` and
+///   `E;<escaped command>;<nonce>`. `C`, `D` and `E` are accepted only with the session's nonce (compared in constant
+///   time; brief 49 fix round 2, N1), so a replayed recording (`cat` of a saved session) or a remote shell's own
+///   VS Code marks cannot add, start or finish commands. The nonce is not secret from the user's own processes
+///   (`ps eww` can read the shell's start environment), so this is no defence against a local program. Escaping as
+///   VS Code: `\\` is a backslash, `\xHH` the byte `HH`; any other backslash makes the mark malformed. A command of
+///   more than `TerminalLimits.maxShellCommandBytes` bytes, or one that is empty, is dropped.
 ///
 /// Every other letter, and every malformed payload, decodes to `nil`.
 public struct ShellIntegrationDecoder: Sendable {
@@ -36,14 +38,18 @@ public struct ShellIntegrationDecoder: Sendable {
     public func decode(number: Int, payload: ArraySlice<UInt8>) -> ShellIntegrationMark? {
         switch number {
         case Self.semanticPromptNumber:
-            return Self.semanticPromptMark(payload)
+            Self.semanticPromptMark(payload)
         case Self.shellIntegrationNumber:
-            guard payload.first == Self.commandLineLetter else {
-                return Self.basicMark(payload, allowsOptions: false)
+            switch payload.first ?? 0 {
+            case Self.commandLineLetter:
+                commandLine(payload)
+            case Self.commandStartLetter, Self.commandFinishedLetter:
+                signedMark(payload)
+            default:
+                Self.basicMark(payload, allowsOptions: false)
             }
-            return commandLine(payload)
         default:
-            return nil
+            nil
         }
     }
 
@@ -86,6 +92,16 @@ public struct ShellIntegrationDecoder: Sendable {
             return nil
         }
         return .commandFinished(exit: exit)
+    }
+
+    /// `C;<nonce>` or `D;[<exit>];<nonce>` with the right nonce: the mark without its nonce field.
+    private func signedMark(_ payload: ArraySlice<UInt8>) -> ShellIntegrationMark? {
+        guard let separator = payload.lastIndex(of: Self.separator),
+              Self.constantTimeEqual(payload[payload.index(after: separator)...], nonce)
+        else {
+            return nil
+        }
+        return Self.basicMark(payload[..<separator], allowsOptions: false)
     }
 
     /// `E;<escaped command>;<nonce>` with exactly three fields and the right nonce.

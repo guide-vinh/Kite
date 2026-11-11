@@ -3,8 +3,8 @@
 #
 # After the user's .zshrc it adds hooks that mark prompts and commands: OSC 133 A (prompt start, last precmd hook),
 # C (command start, last preexec hook) and D;<exit> (first precmd hook, so $? is the command's; only after a
-# command ran), each followed by the same OSC 633 mark, and OSC 633 E;<command>;<nonce> with the command line as
-# typed (escaped as VS Code does). A command starting with a space sends no E. PS1, PROMPT, RPROMPT, history
+# command ran), each followed by the same OSC 633 mark (C and D signed: C;<nonce>, D;<exit>;<nonce>), and OSC 633
+# E;<command>;<nonce> with the command line as typed (escaped as VS Code does). A command starting with a space sends no E. PS1, PROMPT, RPROMPT, history
 # variables and options are left as the user's files set them.
 
 __kite_use_user_zdotdir
@@ -40,7 +40,7 @@ __kite_precmd_status() {
     builtin emulate -L zsh
     if [[ -n $__kite_command_ran ]]; then
         __kite_command_ran=
-        builtin printf '\e]133;D;%s\a\e]633;D;%s\a' "$status_value" "$status_value"
+        builtin printf '\e]133;D;%s\a\e]633;D;%s;%s\a' "$status_value" "$status_value" "$__kite_nonce"
     fi
 }
 
@@ -57,7 +57,7 @@ __kite_preexec() {
         __kite_escape "$1"
         builtin printf '\e]633;E;%s;%s\a' "$REPLY" "$__kite_nonce"
     fi
-    builtin printf '\e]133;C\a\e]633;C\a'
+    builtin printf '\e]133;C\a\e]633;C;%s\a' "$__kite_nonce"
 }
 
 # Once per shell, and only with a nonce: a zsh that did not come from Kite gets no hooks.

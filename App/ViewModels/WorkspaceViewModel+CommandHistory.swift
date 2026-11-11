@@ -43,6 +43,9 @@ extension WorkspaceViewModel {
         commandHistory.activeStatus = { [weak self] in
             self?.terminal.selectedTab?.session?.shellIntegrationStatus
         }
+        commandHistory.installError = { [weak self] in
+            self?.environmentLoader.shellIntegrationError
+        }
         commandHistory.onInsert = { [weak self] text in
             self?.insertFromHistory(text)
         }

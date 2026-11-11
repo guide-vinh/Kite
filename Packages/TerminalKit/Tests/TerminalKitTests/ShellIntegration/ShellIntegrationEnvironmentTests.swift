@@ -31,6 +31,18 @@ struct ShellIntegrationEnvironmentTests {
         )
     }
 
+    /// Fix round 2, S2: without a setup because the install failed, the session is `.unavailable`, not `.off`.
+    @Test func aFailedInstallIsUnavailableNotOff() {
+        let error = ShellIntegrationError.cannotWrite(folder: Self.wrapper)
+        var generator = SystemRandomNumberGenerator()
+        for shell in [Self.shell("zsh"), Self.shell("fish")] {
+            let plan = ShellIntegrationLaunch.plan(setup: nil, failure: error, shell: shell, generator: &generator)
+            #expect(plan.launch == nil)
+            #expect(plan.status == .unavailable(error))
+        }
+        #expect(Self.plan(nil, shell: Self.shell("zsh")).1 == .off)
+    }
+
     @Test func zshGetsTheWrapperAndANonce() throws {
         let (launch, status) = Self.plan(Self.setup, shell: Self.shell("zsh"))
         #expect(status == .waiting)

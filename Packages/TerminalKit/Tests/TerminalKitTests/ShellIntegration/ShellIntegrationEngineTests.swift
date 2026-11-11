@@ -150,7 +150,8 @@ struct ShellIntegrationEngineTests {
         let events = Events()
         events.attach(to: session)
         let running = ShellIntegrationStream.promptStart + "% sleep 9\r\n"
-            + ShellIntegrationStream.osc("633;E;sleep 9;" + nonce) + ShellIntegrationStream.osc("633;C")
+            + ShellIntegrationStream.osc("633;E;sleep 9;" + nonce)
+            + ShellIntegrationStream.commandStart(nonce: nonce)
         session.engine.feed(ShellIntegrationStream.bytes(running)) // not taken yet: the exit drains it
         session.finish(with: .signaled(SIGHUP))
         #expect(events.commands.count == 1)

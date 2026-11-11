@@ -98,7 +98,8 @@ public final class KiteTerminalSession: TerminalSession {
         self.seams = seams
         var generator = SystemRandomNumberGenerator()
         let plan = ShellIntegrationLaunch.plan(
-            setup: configuration.shellIntegration, shell: configuration.shellEnvironment.shell, generator: &generator
+            setup: configuration.shellIntegration, failure: configuration.shellIntegrationFailure,
+            shell: configuration.shellEnvironment.shell, generator: &generator
         )
         shellIntegration = ShellIntegrationMonitor(status: plan.status, nonce: plan.launch?.nonce ?? "")
         environment = TerminalEnvironmentBuilder.variables(
@@ -116,7 +117,7 @@ public final class KiteTerminalSession: TerminalSession {
             for: configuration.restoredScrollback, locale: locale
         )
         startupCommandGate = TerminalStartupCommandGate(command: configuration.startupCommand)
-        engine = Self.makeEngine(options: options)
+        engine = Self.makeEngine(options: options, shellIntegrationNonce: plan.launch?.nonce ?? "")
         pump = KiteOutputPump(engine: engine, logger: logger)
         let linkHandler = WorkspaceTerminalLinkHandler.forSession(
             projectRoot: configuration.projectRoot, workspace: linkWorkspace, logger: logger,
@@ -133,13 +134,16 @@ public final class KiteTerminalSession: TerminalSession {
         gridView.tracksPromptMarks = plan.launch != nil // Brief 49 P4: failure marks only with shell integration.
     }
 
-    private static func makeEngine(options: KiteTerminalOptions) -> TerminalEngine {
+    /// The nonce signs the `C` and `D` marks the screen puts on rows (brief 49 fix round 2, N1).
+    private static func makeEngine(options: KiteTerminalOptions, shellIntegrationNonce: String) -> TerminalEngine {
         let range = KiteTerminalOptions.scrollbackLineRange
         return TerminalEngine(
             columns: KiteTerminalDefaults.columns,
             rows: KiteTerminalDefaults.rows,
             scrollbackLines: min(max(options.scrollbackLines, range.lowerBound), range.upperBound),
-            configuration: TerminalEmulatorConfiguration(localHostNames: KiteLocalHostNames.current())
+            configuration: TerminalEmulatorConfiguration(
+                localHostNames: KiteLocalHostNames.current(), shellIntegrationNonce: shellIntegrationNonce
+            )
         )
     }
 

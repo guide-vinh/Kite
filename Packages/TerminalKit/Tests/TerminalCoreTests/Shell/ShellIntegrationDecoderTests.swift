@@ -15,16 +15,25 @@ struct ShellIntegrationDecoderTests {
         decode(633, "E;" + escaped + ";" + nonce)
     }
 
+    /// OSC 133 unsigned; OSC 633 `C` and `D` with the nonce as their last field (brief 49 fix round 2, N1).
     @Test(arguments: [133, 633])
     func basicMarksOfBothNumbers(number: Int) {
+        let signature = number == 633 ? ";" + Self.nonce : ""
         #expect(Self.decode(number, "A") == .promptStart)
-        #expect(Self.decode(number, "C") == .commandStart)
-        #expect(Self.decode(number, "D") == .commandFinished(exit: nil))
-        #expect(Self.decode(number, "D;") == .commandFinished(exit: nil))
-        #expect(Self.decode(number, "D;0") == .commandFinished(exit: 0))
-        #expect(Self.decode(number, "D;1") == .commandFinished(exit: 1))
-        #expect(Self.decode(number, "D;130") == .commandFinished(exit: 130))
-        #expect(Self.decode(number, "D;-1") == .commandFinished(exit: -1))
+        #expect(Self.decode(number, "C" + signature) == .commandStart)
+        #expect(Self.decode(number, "D" + signature) == .commandFinished(exit: nil))
+        #expect(Self.decode(number, "D;" + signature) == .commandFinished(exit: nil))
+        #expect(Self.decode(number, "D;0" + signature) == .commandFinished(exit: 0))
+        #expect(Self.decode(number, "D;1" + signature) == .commandFinished(exit: 1))
+        #expect(Self.decode(number, "D;130" + signature) == .commandFinished(exit: 130))
+        #expect(Self.decode(number, "D;-1" + signature) == .commandFinished(exit: -1))
+    }
+
+    /// N1: a program's own (or a remote shell's) OSC 633 `C` / `D` without this session's nonce decode to nothing.
+    @Test(arguments: ["C", "D", "D;0", "D;1", "C;wrongnonce", "D;1;wrongnonce", "D;1;", "C;"])
+    func unsignedCommandMarksOf633DecodeToNothing(payload: String) {
+        #expect(Self.decode(633, payload) == nil)
+        #expect(ShellIntegrationDecoder(nonce: "").decode(number: 633, payload: Array(payload.utf8)[...]) == nil)
     }
 
     @Test func semanticPromptOptionsAreIgnored() {

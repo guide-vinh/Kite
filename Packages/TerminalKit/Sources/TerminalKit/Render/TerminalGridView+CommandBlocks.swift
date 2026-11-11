@@ -93,18 +93,16 @@ extension TerminalGridView: TerminalLastOutputActions {
     }
 
     /// Shows the failed-command marks of the rows in view (after output, scrolling, a resize or a clear). Reads the
-    /// prompt records only while shell integration is on.
+    /// prompt records only while shell integration is on, and only those of the rows in view, from the engine's mark
+    /// index (no snapshot, no walk over the scrollback; brief 49 fix round 2, S1).
     func updateFailureMarks() {
         failureMarkView.place(beside: self)
         let rowHeight = renderer.metrics.cellHeight
-        let screen = tracksPromptMarks ? engine.snapshot() : nil
-        guard let screen, !screen.isAlternateScreenActive else {
-            failureMarkView.show([], rowHeight: rowHeight) // The program's own screen shows no prompts.
-            return
-        }
         let top = viewport.topLine
         let shown = 0 ..< viewport.lines.rows
-        let marks = TerminalCommandBlocks.failedPrompts(in: screen.shellPromptRecords()).compactMap { failed in
+        let failed = tracksPromptMarks ? engine.failedPrompts(promptLines: top ..< top + shown.count) : nil
+        // The program's own screen shows no prompts.
+        let marks = (failed ?? []).compactMap { failed in
             shown.contains(failed.line - top)
                 ? TerminalFailureMarkView.Mark(row: failed.line - top, exitStatus: failed.exitStatus) : nil
         }

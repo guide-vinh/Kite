@@ -36,10 +36,14 @@ extension SwiftTermSession {
     func wireCommandBlocks(of view: KiteTerminalView, integrated: Bool) {
         guard integrated else {
             view.promptRecords = nil
+            view.hasFinishedCommand = nil
             return
         }
         view.promptRecords = { [weak self] in
             self?.shellPromptRecords() ?? []
+        }
+        view.hasFinishedCommand = { [weak self] in
+            self?.promptLog.hasFinishedCommand ?? false
         }
     }
 }

@@ -40,6 +40,8 @@ public extension TerminalScreen {
             scrollbackLinesAdded += 1
             // The new line took one place; any line fewer than that was dropped by the caps.
             firstLineNumber += countBefore + 1 - scrollback.count
+            scrollbackMarks.append(line: firstLineNumber + scrollback.count - 1, marks: row.shellMarks)
+            scrollbackMarks.dropLines(before: firstLineNumber)
         }
     }
 
@@ -47,6 +49,7 @@ public extension TerminalScreen {
     internal mutating func clearScrollback() {
         firstLineNumber += scrollback.count
         scrollback.removeAll()
+        scrollbackMarks.removeAll()
         scrollbackLinesAdded = 0
         scrollbackCleared = true
     }

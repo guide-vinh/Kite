@@ -9,8 +9,26 @@ import AppKit
 /// stay in place. On screen AppKit draws the terminal's layer into a context of its own, and that layer's backing
 /// store is correct (evidence: `docs/slp/reports/22-font-size.md`, fix round B). A capture of the terminal view alone
 /// is such a fresh context too, so it shows what the screen shows.
+///
+/// Brief 49 fix round 2, R1: the window's pass also lets SwiftTerm draw *outside* its bounds. With more lines than
+/// rows (a restored tab's output, `p5-restored-tab-*`) its upside-down rows land above the view, mirrored, and its
+/// default-background fill (white in that context) covers the panel around it; only the view's own rect was then
+/// covered by the overlay. So the terminal views are hidden while the window draws (`hide` / `show`) and only their
+/// own captures are drawn, as the screen composites their layers.
 @MainActor
 enum TerminalViewCapture {
+    /// Hides each visible view of `views`; returns those it hid.
+    static func hide(_ views: [NSView]) -> [NSView] {
+        let visible = views.filter { !$0.isHidden }
+        visible.forEach { $0.isHidden = true }
+        return visible
+    }
+
+    /// Shows `views` again (after `hide`); showing a shown view does nothing.
+    static func show(_ views: [NSView]) {
+        views.forEach { $0.isHidden = false }
+    }
+
     /// `capture` with each visible view of `views` captured alone, flattened onto its layer's background color
     /// (SwiftTerm leaves default-background cells transparent over that color), and drawn over the view's place.
     static func overlay(_ views: [NSView], on capture: NSBitmapImageRep, frameView: NSView) -> NSBitmapImageRep? {
@@ -20,16 +38,26 @@ enum TerminalViewCapture {
         let scale = CGFloat(image.width) / frameView.bounds.width
         context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         for view in views where view.window === frameView.window && !view.isHiddenOrHasHiddenAncestor {
-            guard let alone = captureAlone(view)?.cgImage else {
-                continue
+            draw(view, into: context, scale: scale, frameView: frameView)
+            // Subviews outside the view's bounds (SwiftTerm's failure marks in the left padding) were hidden with it
+            // during the window's pass (`hide`): each is drawn on its own as well.
+            for subview in view.subviews where !subview.isHidden && !view.bounds.contains(subview.frame) {
+                draw(subview, into: context, scale: scale, frameView: frameView)
             }
-            let rect = frameView.convert(view.bounds, from: view)
-            let flippedY = frameView.isFlipped ? frameView.bounds.height - rect.maxY : rect.minY
-            context.draw(alone, in: CGRect(
-                x: rect.minX * scale, y: flippedY * scale, width: rect.width * scale, height: rect.height * scale
-            ))
         }
         return context.makeImage().map(NSBitmapImageRep.init(cgImage:))
+    }
+
+    /// `view` captured alone and drawn over its place in `context` (a capture of `frameView` at `scale`).
+    private static func draw(_ view: NSView, into context: CGContext, scale: CGFloat, frameView: NSView) {
+        guard let alone = captureAlone(view)?.cgImage else {
+            return
+        }
+        let rect = frameView.convert(view.bounds, from: view)
+        let flippedY = frameView.isFlipped ? frameView.bounds.height - rect.maxY : rect.minY
+        context.draw(alone, in: CGRect(
+            x: rect.minX * scale, y: flippedY * scale, width: rect.width * scale, height: rect.height * scale
+        ))
     }
 
     /// The view drawn on its own, flattened onto its layer's background color when it has one.

@@ -1936,14 +1936,27 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   the exported environment has the user's `ZDOTDIR` (or none) and no integration variable, `HISTFILE` is what zsh
   without Kite has, and `PS1`/`PROMPT`/`RPROMPT`, history variables and options are untouched. After the user's
   `.zshrc` the wrapper adds hooks that send OSC 133 `A` (prompt), `C` (command start), `D;<exit>` (only after a
-  command ran; first precmd hook, so `$?` is the command's), each followed by the same OSC 633 mark, and OSC 633
-  `E;<escaped command>;<nonce>` with the command line as typed (VS Code escaping; none for a line starting with a
-  space). The session reports `shellIntegrationStatus` (`.off`, `.unsupportedShell(name)`, `.waiting`, `.active`) and
-  calls `onShellCommand` once per finished command (text, start, end, exit status; once without status for a command
-  still running when the shell ended); an `E` without the session's nonce is ignored. Prompt rows with their command
+  command ran; first precmd hook, so `$?` is the command's), each followed by the same OSC 633 mark (`C;<nonce>` and
+  `D;<exit>;<nonce>`, signed with the session's nonce, fix round 2 N1), and OSC 633 `E;<escaped command>;<nonce>` with
+  the command line as typed (VS Code escaping; none for a line starting with a space). The session reports
+  `shellIntegrationStatus` (`.off` = turned off in Settings only, `.unavailable(error)` = on but this run's install
+  failed, `.unsupportedShell(name)`, `.waiting`, `.active`) and calls `onShellCommand` once per finished command
+  (text, start, end, exit status; once without status for a command still running when the shell ended); an `E`, `C`
+  or `D` without the session's nonce is ignored, and a `D` counts only after the pending command's own `C` (a forged
+  `D` while a command runs neither finishes it nor, on Kite's engine, paints a failure mark: with a nonce, Kite's
+  screen takes a row's `C` / `D` only from the signed OSC 633 marks). Prompt rows with their command
   rows and exit status are kept per row (Kite's terminal: on the rows; SwiftTerm: by `BufferLine`). Other shells: no
-  injection, status `.unsupportedShell`. An install failure is logged and the run has no integration; terminals
-  still start. `insert(text:)` types text at the cursor as a paste, never adding a newline.
+  injection, status `.unsupportedShell`. An install failure is logged and kept (fix round 2, S2): the run has no
+  integration, terminals still start with status `.unavailable`, and the error's readable message is shown in the
+  Command History note and under the Settings → General "Shell integration" switch. `insert(text:)` types text at the
+  cursor as a paste, never adding a newline.
+- **Known limits (fix round 2):** the nonce stops a *replayed recording* (or a remote shell's own marks) from adding,
+  starting or finishing commands; it is not secret from the user's own processes (`ps eww` reads the shell's start
+  environment, and `set` prints the shell variable), so a local program in the session could sign marks (N2; history
+  only pastes, never runs). The hooks are installed once, at the end of the wrapper's `.zshrc`: a plugin that later
+  reassigns `precmd_functions` / `preexec_functions` (deferred loaders) drops them, and the status stays `.active`
+  with no new commands (N11; LC1 checks oh-my-zsh / powerlevel10k). A user `unsetopt RCS` (in `.zshenv` or
+  `.zprofile`) ends startup before the hooks: status stays `.waiting`, nothing leaks.
 - **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D1, D2, §7.3): command history, command blocks and
   scrollback restore need to know where prompts and commands are; zsh first, correct before broad.
 - **Acceptance:** (1) The user's four files run once each, in order. (2) Commands come back with exact text
@@ -1955,7 +1968,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Source:** `docs/slp/briefs/49-peer-1.md`; `Packages/TerminalKit/Sources/TerminalKit/Resources/ShellIntegration/zsh/`,
   `ShellIntegrationInstaller`, `ShellIntegrationLaunch`, `ShellIntegrationMonitor`, `SwiftTermPromptLog`,
   `TerminalCore/Shell/`, `TerminalScreen+ShellIntegration.swift`; `App/Services/ShellIntegrationPreparer.swift`.
-- **Verification hint:** `ZshIntegrationHostedTests.swift` (real zsh, temp `HOME`); `ShellIntegrationEngineTests.swift`
+- **Verification hint:** `ZshIntegrationHostedTests.swift` (real zsh, temp `HOME`); `ZshStartupCaseHostedTests.swift`
+  (`unsetopt RCS` in `.zshenv` / `.zprofile`, `NO_GLOBAL_RCS`, a `.zshenv` that unsets `ZDOTDIR`, a nested `zsh -i`);
+  `ForgedShellMarkTests.swift`, `ShellMarkSignatureTests` (N1, both engines); `ShellIntegrationEngineTests.swift`
   (both engines, synthetic streams); `ShellIntegrationDecoderTests`, `ShellCommandTrackerTests`, `ShellRowMarkTests`
   (TerminalCore); `ShellIntegrationEnvironmentTests`, `ShellIntegrationInstallerTests`;
   `AppTests/ShellIntegrationSettingsTests.swift`. Live check (LC1): Claude Code in a tab behaves as before.
@@ -1974,6 +1989,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   0600, and flushed at quit and when the project closes. A file that cannot be read (damaged, newer format) is
   reported as an error and never overwritten until the user clears it. Turning the setting off stops recording and
   keeps what is saved (plan 49 §7.2); nothing asks. Command text is never logged.
+- **Known limits (fix round 2):** a command run while zsh's history mechanism is off has an empty `$1` in `preexec`
+  and is not recorded (N3). The project key is `standardizedFileURL`, which does not resolve symbolic links: the same
+  project opened through a symlinked path has a history of its own (N4), as elsewhere for `Project.url`.
 - **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D3, §7.2): the user's example — Kite remembers the
   commands run in each project. A file instead of `UserDefaults`: unbounded user data, one folder to delete.
 - **Acceptance:** (1) Entries survive a new store instance (relaunch). (2) Duplicates collapse to the top with their
@@ -1998,7 +2016,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   case-insensitive, every space-separated word must occur, the order stays. ↑/↓ move, ↩ puts the selected command
   at the active terminal tab's prompt as a paste (`insert(text:)`, never pressing Return) and focuses that tab (one
   is opened first when there is none), Esc or a click outside closes, ⌘⌫ forgets the selected command. Its own texts:
-  no commands yet; no match; shell integration off (Settings); "Command history needs zsh; your shell: <name>";
+  no commands yet; no match; shell integration off (Settings); shell integration on but not set up in this run
+  ("Command history needs shell integration, which could not be set up: <error>", fix round 2 S2); "Command history
+  needs zsh; your shell: <name>";
   waiting for the first prompt; recording off (the list stays, with the note); an unreadable history (its message
   and Clear History…). Footer: "Start a command with a space to keep it out of history." and "Clear History…".
   "Clear Command History…" (the footer, the error state, and the File menu near the terminal items, enabled with a
@@ -2039,7 +2059,10 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `TerminalKitTests/ShellIntegration/KiteCommandBlockTests.swift` and `SwiftTermCommandBlockTests.swift`
   (`previousPromptWalksUpToTheFirstPrompt`, `nextPromptWalksDownAndStopsAtTheLiveBottom`, `noneOfItWritesToTheShell`);
   `TerminalMenuKeyEquivalentTests.swift`, `AppTests/GridTerminalKeymapDeclineTests.swift` (the views decline the keys);
-  `AppTests/TerminalBlockShortcutTests.swift`, `TerminalCommandBlockTests.swift`, `KeymapPresetTableTests.swift`.
+  `AppTests/TerminalBlockShortcutTests.swift`, `TerminalCommandBlockTests.swift`
+  (`availabilityFollowsEveryStatusAndTheFocusedTab`), `KeymapPresetTableTests.swift`;
+  `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift` (fix round 2 S4: the real menu takes ⌘↑ ⌘↓ ⌘K over each engine's
+  terminal view, no byte to the PTY; with no terminal focused it leaves ⌘↑ / ⌘↓ to a text view).
 
 ### FR-TERM-23 · Output of the last command
 - **Statement:** Edit → "Select Output of Last Command" and "Copy Output of Last Command" (no key), and the same two
@@ -2068,7 +2091,10 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   terminal's first column (bar width, inset and gutter in `TerminalFailureMarkLayout`), never over text, with the
   tooltip "Exit status N" (English and Vietnamese). The marks follow scrolling, resizing (reflow) and new output, and
   disappear with prompts trimmed from the scrollback and with Clear Terminal. Only sessions with shell integration
-  read prompt records for them; none on the alternate screen.
+  read prompt records for them; none on the alternate screen. On Kite's engine a mark update reads only the prompts
+  of the rows in view from the screen's scrollback mark index (kept as lines enter and leave the scrollback; rebuilt
+  only on a reflow), never a snapshot or a walk over the scrollback (fix round 2, S1): within the 50 ms main-thread
+  budget at 100,000 scrollback lines. A `D` without its prompt's own signed `C` paints no mark (N1).
 - **Rationale:** Step 49 D4: see failures at a glance in a long scrollback.
 - **Acceptance:** (1) Exit 1 and 130 marked, 0 not. (2) The marks sit on the right view rows after scrolling and
   after a reflowing resize. (3) Trimmed prompts lose their mark. (4) Renders in light and dark (both engines).
@@ -2076,7 +2102,10 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Verification hint:** `TerminalCommandBlocksTests.swift::failedPromptsAreTheNonZeroOnes`,
   `TerminalCommandBlocksScreenTests.swift::failedPromptsAreTheNonZeroExitsAndSurviveReflow`,
   `::trimmedPromptsLoseTheirFailureMarks`; `KiteCommandBlockTests.swift::failureMarksShowTheFailedPromptsInView`,
-  `::failureMarksSurviveAReflowingResize`; `SwiftTermCommandBlockTests.swift` (same names). Render: not yet made.
+  `::failureMarksSurviveAReflowingResize`; `SwiftTermCommandBlockTests.swift` (same names);
+  `KiteFailureMarkCostTests.swift`, `TerminalCoreTests/Shell/ShellPromptIndexTests.swift` (S1);
+  `ForgedShellMarkTests.swift` (N1). Render: `p4-failure-*` (`TerminalFailureMarkSnapshotTests`). The tooltip outside
+  the view's superview bounds (N8) is an LC1 live step.
 
 ### FR-TERM-25 · Restore terminal output
 - **Statement:** While Settings → General → "Restore terminal tabs" (FR-TERM-18) and "Restore terminal output"
@@ -2095,7 +2124,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   count as user input or as a shell-integration mark. A file is deleted when it is read, when the user closes its
   tab, when its record is dropped (project cap, Restore terminal tabs off), and at launch when no record points to it
   (once per run, after the records loaded). Turning Restore terminal output off stops saving and deletes nothing
-  (Supervisor decision 2026-11-11 §7.2). An AI-session tab's output comes back like any other, in a plain shell.
+  (Supervisor decision 2026-11-11 §7.2): output saved before still comes back once, at the next restore, and the
+  switch's hint says so (fix round 2, N6). The saved output is read (and its file deleted) only once the restore goes
+  ahead: when the user opens a tab while the remembered folders are checked, no file is read (N10). The text is fed
+  without stalling the main thread past 50 ms: Kite's engine parses it in bounded lock holds; SwiftTerm gets it in
+  16 KiB slices of whole lines, one per main-actor turn, the shell's output held until the last slice (N5). An AI-session tab's output comes back like any other, in a plain shell.
   Saving or reading failures are logged (typed `TerminalScrollbackError`); the tab then comes back without output.
 - **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D5, §7.2): a relaunch should not lose what the tabs
   showed; plain text because replaying sequences could re-run clipboard writes, titles or links.
@@ -2120,7 +2153,10 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `AppTests/RestoreTerminalOutputSettingsTests.swift`; renders `p5-restored-tab-*`, `p5-output-settings-*`
   (`TerminalScrollbackRestoreSnapshotTests`). Limitation: on SwiftTerm, while the alternate screen is shown, the
   normal buffer is read through `getBufferAsData(kind: .normal)`, so soft-wrapped rows are not joined then. A real
-  relaunch: not live-checked.
+  relaunch: not live-checked. Fix round 2: `RestoredScrollbackFeedTimingTests` (N5),
+  `AppTests/TerminalScrollbackRestoreRaceTests.swift` (N10).
+- **Known limits (fix round 2):** the tab record is version 2; a downgrade to 1.0.0 (which reads version 1 only)
+  restores no tabs and leaves the `Scrollback/*.txt` files (1.0.0 has no orphan cleanup) (N7).
 
 ### FR-TERM-26 · Clickable `path:line:col` in terminal output
 - **Statement:** On both terminal engines, a ⌘-click on printed text of the form `path:line` or `path:line:col`

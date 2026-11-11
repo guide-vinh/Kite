@@ -24,6 +24,9 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// (set by `SwiftTermSession`, only with shell integration on), and an output-driven refresh already queued.
     let failureMarkView = TerminalFailureMarkView(frame: .zero)
     var promptRecords: (() -> [TerminalPromptRecord])?
+    /// Whether a command finished with output lines, without building the records (context menu validation, fix
+    /// round 2 N9); set with `promptRecords`.
+    var hasFinishedCommand: (() -> Bool)?
     var isFailureMarkRefreshQueued = false
 
     override init(frame: CGRect) {
@@ -39,10 +42,29 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// Called on the main actor after each chunk of the shell's output has been fed to the terminal.
     var onOutput: (() -> Void)?
 
+    /// While a restored tab's saved output is still being fed (`SwiftTermSession.feedRestoredScrollback`), the
+    /// shell's output waits in `heldOutput` (fix round 2, N5).
+    var holdsOutput = false
+    private var heldOutput: [[UInt8]] = []
+
     override func dataReceived(slice: ArraySlice<UInt8>) {
+        guard !holdsOutput else {
+            heldOutput.append(Array(slice))
+            return
+        }
         super.dataReceived(slice: slice)
         onOutput?()
         queueFailureMarkRefresh()
+    }
+
+    /// Feeds the shell's output held during the restore, in order, and stops holding.
+    func releaseHeldOutput() {
+        holdsOutput = false
+        let held = heldOutput
+        heldOutput = []
+        for chunk in held {
+            dataReceived(slice: chunk[...])
+        }
     }
 
     /// Brief 49 P3: a ⌘-click on a `path:line[:col]` (`+PathLinks`) is reported here instead of reaching SwiftTerm.
@@ -167,7 +189,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
         switch item.action {
         case TerminalContextMenuAction.selectLastOutput, TerminalContextMenuAction.copyLastOutput:
-            !(lastCommandOutput() ?? "").isEmpty
+            !getTerminal().isCurrentBufferAlternate && hasFinishedCommand?() == true
         default:
             super.validateUserInterfaceItem(item)
         }

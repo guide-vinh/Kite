@@ -25,6 +25,12 @@ enum CommandHistoryText {
             String(localized: "terminal.history.recordingOff", table: "Terminal", bundle: bundle, locale: locale)
         case .integrationOff:
             String(localized: "terminal.history.integrationOff", table: "Terminal", bundle: bundle, locale: locale)
+        case let .integrationUnavailable(reason):
+            String(
+                localized: "terminal.history.integrationUnavailable",
+                defaultValue: "Command history needs shell integration, which could not be set up: \(reason)",
+                table: "Terminal", bundle: bundle, locale: locale
+            )
         case let .unsupportedShell(name):
             String(
                 localized: "terminal.history.unsupportedShell",

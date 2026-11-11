@@ -36,4 +36,7 @@ public enum TerminalKitLimits {
     /// Longest command the history keeps, in UTF-8 bytes (8 KiB, as `TerminalLimits.maxShellCommandBytes`); longer
     /// ones are not stored at all, never cut.
     static let maxCommandHistoryCommandBytes = 8 * 1024
+    /// Most bytes of a restored tab's saved output SwiftTerm parses in one main-actor turn (fix round 2, N5): 16 KiB
+    /// (as `PTYLimits.parseSlice`), about 7 ms in a debug build, so a turn stays far within the 50 ms stall budget.
+    static let maxRestoredFeedSliceBytes = 16 * 1024
 }

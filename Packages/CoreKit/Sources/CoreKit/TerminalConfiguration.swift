@@ -23,6 +23,9 @@ public struct TerminalConfiguration: Sendable, Equatable {
     /// The installed shell integration (FR-TERM-19); `nil` (the default, or turned off in Settings) starts the shell
     /// without it.
     public let shellIntegration: ShellIntegrationSetup?
+    /// Why a session has no shell integration although Settings has it on: this app run's install failed (S2). Only
+    /// read when `shellIntegration` is `nil`.
+    public let shellIntegrationFailure: ShellIntegrationError?
     /// The output a restored tab had (FR-TERM-25), shown read-only above the new shell's first prompt with a dim
     /// "Restored <saved date, time>" line; `nil` (the default) shows nothing. Plain text from a file: the session
     /// removes every control character but `\n` before showing it.
@@ -38,6 +41,7 @@ public struct TerminalConfiguration: Sendable, Equatable {
         projectRoot: URL? = nil,
         startupCommand: String? = nil,
         shellIntegration: ShellIntegrationSetup? = nil,
+        shellIntegrationFailure: ShellIntegrationError? = nil,
         restoredScrollback: TerminalSavedScrollback? = nil
     ) {
         self.workingDirectory = workingDirectory
@@ -49,6 +53,7 @@ public struct TerminalConfiguration: Sendable, Equatable {
         self.projectRoot = projectRoot
         self.startupCommand = startupCommand
         self.shellIntegration = shellIntegration
+        self.shellIntegrationFailure = shellIntegrationFailure
         self.restoredScrollback = restoredScrollback
     }
 }

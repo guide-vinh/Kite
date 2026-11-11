@@ -15,7 +15,8 @@ import Foundation
 extension TerminalTabsViewModel {
     /// The first tabs once the environment is ready: the remembered ones if any (at most
     /// `Limits.maxRestoredTerminalTabs`, a missing folder falls back to the project root), else one tab in the root. A
-    /// tab the user opened while the folders were checked wins (nothing is restored then).
+    /// tab the user opened while the folders were checked wins (nothing is restored then). The saved output is read
+    /// (and its files deleted) only once the restore goes ahead (fix round 2, N10): a skipped restore takes no file.
     func openFirstTabs() async {
         defer {
             hasSettledFirstTabs = true
@@ -28,6 +29,7 @@ extension TerminalTabsViewModel {
             return
         }
         if let remembered {
+            await readSavedScrollback(into: remembered.tabs, from: remembered.records)
             openRestoredTabs(remembered.tabs, selectedIndex: remembered.selectedIndex)
         } else {
             openTab(workingDirectory: nil)
@@ -113,9 +115,9 @@ extension TerminalTabsViewModel {
         }
     }
 
-    /// The project's remembered tabs, named and in their folders (not started), and which one to select; `nil` when
-    /// restoring is off or nothing usable is remembered.
-    private func rememberedTabs() async -> (tabs: [TerminalTab], selectedIndex: Int)? {
+    /// The project's remembered tabs, named and in their folders (not started, no output read yet), their records,
+    /// and which one to select; `nil` when restoring is off or nothing usable is remembered.
+    private func rememberedTabs() async -> (tabs: [TerminalTab], records: [TerminalTabRecord], selectedIndex: Int)? {
         guard let memory, memory.store.value(for: AppSettings.restoresTerminalTabs),
               let record = TerminalTabsRecord.record(
                   for: projectRoot, in: memory.store.value(for: AppSettings.terminalOpenTabs)
@@ -139,9 +141,8 @@ extension TerminalTabsViewModel {
         guard !restored.isEmpty else {
             return nil
         }
-        await readSavedScrollback(into: restored, from: entries)
         let selected = record.selectedIndex.flatMap { restored.indices.contains($0) ? $0 : nil } ?? 0
-        return (restored, selected)
+        return (restored, entries, selected)
     }
 
     /// `folder` if it is still a folder; `nil` (the project root) otherwise, logged without the path.

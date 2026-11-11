@@ -79,7 +79,7 @@ final class TerminalTabsViewModel {
         logger: Logger,
         aiSession: AISessionServices,
         memory: TerminalTabsMemory? = nil,
-        shellIntegration: @escaping @MainActor () -> ShellIntegrationSetup? = { nil }
+        shellIntegration: @escaping @MainActor () -> Result<ShellIntegrationSetup, ShellIntegrationError>? = { nil }
     ) {
         self.loader = loader
         self.memory = memory

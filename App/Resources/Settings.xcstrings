@@ -793,13 +793,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keeps up to %@ lines per tab on this Mac."
+            "value" : "Keeps up to %@ lines per tab on this Mac. Turned off, it saves nothing more, but output saved before comes back once, at the next restore."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lưu tối đa %@ dòng cho mỗi tab trên máy Mac này."
+            "value" : "Lưu tối đa %@ dòng cho mỗi tab trên máy Mac này. Khi tắt, Kite không lưu thêm, nhưng nội dung đã lưu trước đó vẫn hiện lại một lần ở lần khôi phục kế tiếp."
           }
         }
       }
@@ -885,6 +885,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminal"
+          }
+        }
+      }
+    },
+    "settings.general.shellIntegration.unavailable %@" : {
+      "comment" : "Hint under the Shell integration switch in Settings > General when this app run could not install it. %@: the readable error, a full sentence.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available in this run: %@ New tabs start without it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không dùng được trong lần chạy này: %@ Tab mới sẽ mở mà không có tích hợp shell."
           }
         }
       }

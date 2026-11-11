@@ -48,6 +48,10 @@ final class GeneralSettingsViewModel {
         didSet { store.set(shellIntegration, for: AppSettings.terminalShellIntegration) }
     }
 
+    /// Why shell integration is not available in this app run although the switch is on: the install's readable
+    /// error, shown under the switch (S2); `nil` when it installed (or the switch is off). Re-read by `refresh()`.
+    private(set) var shellIntegrationError: String?
+
     /// Whether the terminals' commands are remembered per project (`terminal.commandHistory`, read at each command,
     /// FR-TERM-20). Off keeps what is saved.
     var commandHistory: Bool {
@@ -69,9 +73,13 @@ final class GeneralSettingsViewModel {
     private(set) var aiSessionCommandError: String?
 
     @ObservationIgnored private let store: any SettingsStore
+    @ObservationIgnored private let installError: @MainActor () -> ShellIntegrationError?
 
-    init(store: any SettingsStore) {
+    /// - Parameter installError: this app run's shell integration install error (`ShellEnvironmentLoader`).
+    init(store: any SettingsStore, installError: @escaping @MainActor () -> ShellIntegrationError? = { nil }) {
         self.store = store
+        self.installError = installError
+        shellIntegrationError = installError()?.localizedDescription
         let command = store.value(for: AppSettings.aiSessionCommand)
         aiSessionCommand = command
         aiSessionCommandError = Self.validationError(of: command)
@@ -99,6 +107,10 @@ final class GeneralSettingsViewModel {
         let previewTab = store.value(for: AppSettings.editorUsesPreviewTab)
         if previewTab != usesPreviewTab {
             usesPreviewTab = previewTab
+        }
+        let integrationError = installError()?.localizedDescription
+        if integrationError != shellIntegrationError {
+            shellIntegrationError = integrationError
         }
         let command = store.value(for: AppSettings.aiSessionCommand)
         if command != aiSessionCommand {

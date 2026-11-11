@@ -39,6 +39,30 @@ struct TerminalCommandBlockTests {
         #expect(terminal.commandBlockAvailability == .noFocus)
     }
 
+    /// Fix round 2, S4: every status of the focused tab's fake session, as it changes, and focus moving between tabs.
+    @Test func availabilityFollowsEveryStatusAndTheFocusedTab() async throws {
+        let fixture = WorkspaceFixture()
+        let workspace = await Self.workspace(fixture)
+        defer { workspace.close() }
+        let terminal = workspace.terminal
+        let session = try Self.session(workspace, tab: 0)
+        terminal.updateFocus(tabID: terminal.tabs[0].id, isFocused: true)
+        let statuses: [(ShellIntegrationStatus, TerminalCommandBlockAvailability)] = [
+            (.waiting, .needsShellIntegration), (.active, .available), (.off, .needsShellIntegration),
+            (.unavailable(.cannotWrite(folder: Self.project)), .needsShellIntegration), (.active, .available),
+        ]
+        for (status, expected) in statuses {
+            session.simulateShellIntegrationStatus(status)
+            #expect(terminal.commandBlockAvailability == expected, "\(status)")
+        }
+        terminal.updateFocus(tabID: terminal.tabs[1].id, isFocused: true)
+        #expect(terminal.commandBlockAvailability == .needsShellIntegration, "the other tab has no marks")
+        terminal.updateFocus(tabID: terminal.tabs[0].id, isFocused: true)
+        #expect(terminal.commandBlockAvailability == .available)
+        terminal.updateFocus(tabID: terminal.tabs[0].id, isFocused: false)
+        #expect(terminal.commandBlockAvailability == .noFocus)
+    }
+
     @Test func anotherTabsStatusDoesNotEnableTheFocusedOne() async throws {
         let fixture = WorkspaceFixture()
         let workspace = await Self.workspace(fixture)

@@ -6,8 +6,10 @@ import Foundation
 ///   with a space (zsh's `HIST_IGNORE_SPACE` convention; the script never sends one) is never kept: it clears the
 ///   pending command instead (defence in depth).
 /// - `C` starts the pending command (its start time); without a pending command it does nothing.
-/// - `D` finishes the pending command and returns it with its exit status; without one it does nothing (a command
-///   that sent no `E`, such as one starting with a space, is never reported).
+/// - `D` finishes the pending command and returns it with its exit status, but only once its `C` came (brief 49 fix
+///   round 2, N1): a `D` before that is ignored and the command stays pending. Without a pending command it does
+///   nothing (a command that sent no `E`, such as one starting with a space, is never reported). The decoder only
+///   passes `C` and `D` signed with the session's nonce, so a program's own marks never finish a running command.
 /// - `A` changes nothing.
 /// - When the shell ends with a command pending, that command is returned once, without end time or status.
 public struct ShellCommandTracker: Sendable {
@@ -36,8 +38,11 @@ public struct ShellCommandTracker: Sendable {
             }
             return nil
         case let .commandFinished(exit):
-            defer { pending = nil }
-            return pending.map { record(of: $0, finishedAt: date, exitStatus: exit) }
+            guard let started = pending, started.startedAt != nil else {
+                return nil
+            }
+            pending = nil
+            return record(of: started, finishedAt: date, exitStatus: exit)
         case .promptStart:
             return nil
         }

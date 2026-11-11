@@ -77,11 +77,13 @@ struct ShellCommandTrackerTests {
         #expect(commands.map(\.text) == [text])
     }
 
-    @Test func finishWithoutStartUsesTheLineTimeAsStart() {
+    /// Brief 49 fix round 2, N1 (replaces "a finish without start uses the line time"): a `D` before the pending
+    /// command's own `C` is ignored and the command stays pending; the `D` after its `C` finishes it.
+    @Test func finishBeforeTheCommandStartedIsIgnored() {
         var tracker = ShellCommandTracker()
-        let commands = Self.run([.commandLine("true"), .commandFinished(exit: nil)], tracker: &tracker)
-        #expect(commands == [
-            ShellCommandRecord(text: "true", startedAt: Self.time(0), finishedAt: Self.time(1), exitStatus: nil),
-        ])
+        #expect(Self.run([.commandLine("true"), .commandFinished(exit: 1)], tracker: &tracker).isEmpty)
+        let commands = Self.run([.commandStart, .commandFinished(exit: 0)], tracker: &tracker)
+        #expect(commands.map(\.text) == ["true"])
+        #expect(commands.first?.exitStatus == 0)
     }
 }

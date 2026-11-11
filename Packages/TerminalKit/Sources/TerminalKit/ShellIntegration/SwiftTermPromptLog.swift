@@ -24,7 +24,7 @@ final class SwiftTermPromptLog {
     private var entries: [Entry] = []
 
     /// Notes `mark` at the cursor's line of `terminal`'s normal buffer. A `D` belongs to the newest prompt (the next
-    /// prompt's `A` follows it).
+    /// prompt's `A` follows it), once that prompt's command started.
     func record(_ mark: ShellIntegrationMark, in terminal: Terminal) {
         guard !terminal.isCurrentBufferAlternate, let line = Self.cursorLine(of: terminal) else {
             return
@@ -41,13 +41,24 @@ final class SwiftTermPromptLog {
                 last.commandStart = line
             }
         case let .commandFinished(exit):
-            if let last = entries.last, last.commandFinished == nil {
+            // Only after this prompt's own `C` (brief 49 fix round 2, N1); the decoder passes only signed marks.
+            if let last = entries.last, last.commandStart != nil, last.commandFinished == nil {
                 last.commandFinished = line
                 last.exitStatus = exit
             }
         case .commandLine:
             break
         }
+    }
+
+    /// Whether the newest prompt with a finished command still has its lines and its output spans at least one line
+    /// (what `TerminalCommandBlocks.lastOutputLines` needs). O(prompts), no buffer walk: the context menu asks on every
+    /// validation (brief 49 fix round 2, N9).
+    var hasFinishedCommand: Bool {
+        guard let last = entries.last(where: { $0.commandFinished != nil }) else {
+            return false
+        }
+        return last.prompt != nil && last.commandStart != nil && last.commandStart !== last.commandFinished
     }
 
     /// The prompts still in `terminal`'s normal buffer whose line still carries SwiftTerm's prompt mark (a recycled

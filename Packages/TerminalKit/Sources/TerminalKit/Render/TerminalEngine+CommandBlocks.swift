@@ -12,6 +12,18 @@ extension TerminalEngine {
         hook?()
     }
 
+    /// The failed prompts whose prompt line is in `promptLines` (the rows in view), read under the lock from the
+    /// screen's mark index without a snapshot (brief 49 fix round 2, S1); `nil` while the alternate screen is shown.
+    func failedPrompts(promptLines: Range<Int>) -> [TerminalFailedPrompt]? {
+        withState { state in
+            let screen = state.emulator.screen
+            guard !screen.isAlternateScreenActive else {
+                return nil
+            }
+            return TerminalCommandBlocks.failedPrompts(in: screen.shellPromptRecords(promptLines: promptLines))
+        }
+    }
+
     /// Whether the normal screen or its scrollback holds a prompt mark.
     var hasPromptMarks: Bool {
         withState { !$0.emulator.screen.shellPromptRecords().isEmpty }

@@ -41,6 +41,8 @@ final class CommandHistoryViewModel: QuickOpenFieldModel {
     @ObservationIgnored private let settings: any SettingsStore
     /// The active terminal tab's shell integration status; `nil` without a tab (set by the workspace).
     @ObservationIgnored var activeStatus: @MainActor () -> ShellIntegrationStatus? = { nil }
+    /// This app run's shell integration install error, if the install failed (S2; set by the workspace).
+    @ObservationIgnored var installError: @MainActor () -> ShellIntegrationError? = { nil }
     /// Puts a command at the active tab's prompt and focuses it (set by the workspace).
     @ObservationIgnored var onInsert: (@MainActor (String) -> Void)?
     /// Gives the keyboard back to the view that had it before the card's field took it (set by the field).
@@ -165,6 +167,7 @@ final class CommandHistoryViewModel: QuickOpenFieldModel {
         notice = CommandHistoryNotice.current(
             isRecordingOn: settings.value(for: AppSettings.terminalCommandHistory),
             isIntegrationOn: settings.value(for: AppSettings.terminalShellIntegration),
+            installError: installError(),
             activeStatus: activeStatus()
         )
     }

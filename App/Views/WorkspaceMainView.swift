@@ -82,10 +82,11 @@ struct WorkspaceMainView: View {
         }
     }
 
-    /// Hidden under the discard and amend cards, which would otherwise cover half of it. Only the opacity changes, so
+    /// Hidden under the discard, amend and Command History cards, which would otherwise cover part of it
+    /// (`hidesEditorEmptyState`). Only the opacity changes, so
     /// the state keeps its layout and returns in the same place, fading back with the card (`Motion.popupDismiss`).
     private var emptyState: some View {
-        let isHidden = viewModel.hasGitConfirmationCard
+        let isHidden = viewModel.hidesEditorEmptyState
         return EditorEmptyStateView()
             .opacity(isHidden ? 0 : 1)
             .accessibilityHidden(isHidden)

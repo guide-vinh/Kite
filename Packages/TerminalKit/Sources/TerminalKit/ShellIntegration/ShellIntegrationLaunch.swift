@@ -10,14 +10,19 @@ struct ShellIntegrationLaunch: Sendable, Equatable {
     let wrapperFolder: URL
     let nonce: String
 
-    /// The launch for a session with `setup` and `shell`, and the session's first status: `.off` without a setup
-    /// (or without a shell), `.unsupportedShell` for a shell other than zsh (no launch), else `.waiting`.
+    /// The launch for a session with `setup` and `shell`, and the session's first status: without a setup
+    /// `.unavailable` when the install failed (`failure`), else `.off`; `.off` without a shell; `.unsupportedShell`
+    /// for a shell other than zsh (no launch); else `.waiting`.
     static func plan(
         setup: ShellIntegrationSetup?,
+        failure: ShellIntegrationError? = nil,
         shell: URL?,
         generator: inout some RandomNumberGenerator
     ) -> (launch: ShellIntegrationLaunch?, status: ShellIntegrationStatus) {
-        guard let setup, let shell else {
+        guard let setup else {
+            return (nil, failure.map(ShellIntegrationStatus.unavailable) ?? .off)
+        }
+        guard let shell else {
             return (nil, .off)
         }
         let name = shell.lastPathComponent

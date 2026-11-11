@@ -16,11 +16,14 @@ struct ZshIntegrationHarness {
         case spawnEnvironment
         /// `HOME/.zshenv` exports `ZDOTDIR` (a subfolder); the other files are there.
         case exportedByZshenv
+        /// `ZDOTDIR` in the spawn environment; the `.zshenv` there unsets it, so the other files are in `HOME`
+        /// (fix round 2, S3: a user file that unsets `ZDOTDIR` partway).
+        case unsetByZshenv
     }
 
-    static let prompt = "kite-test> "
+    nonisolated static let prompt = "kite-test> "
     static let dotDirectoryName = "dots"
-    static let startupFiles = ["zshenv", "zprofile", "zshrc", "zlogin"]
+    nonisolated static let startupFiles = ["zshenv", "zprofile", "zshrc", "zlogin"]
 
     let root: URL
     let home: URL
@@ -28,14 +31,17 @@ struct ZshIntegrationHarness {
     let probes: URL
     let shell: URL
     let userDotDirectory: UserDotDirectory
+    /// Lines appended to a user file, by its name without the dot (`zshenv` …).
+    let extraLines: [String: String]
 
-    init(_ userDotDirectory: UserDotDirectory) throws {
+    init(_ userDotDirectory: UserDotDirectory, extraLines: [String: String] = [:]) throws {
         root = try URL(filePath: TerminalTestSupport.physicalPath(of: TerminalTestSupport.makeTemporaryDirectory()))
         home = root.appending(path: "home", directoryHint: .isDirectory)
         wrapper = root.appending(path: "Application Support/test.id/ShellIntegration/zsh", directoryHint: .isDirectory)
         probes = root.appending(path: "probes", directoryHint: .isDirectory)
         shell = try Self.zsh()
         self.userDotDirectory = userDotDirectory
+        self.extraLines = extraLines
         for folder in [home, probes, dotDirectory] {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         }
@@ -50,7 +56,7 @@ struct ZshIntegrationHarness {
 
     /// The history file zsh without Kite uses (`/etc/zshrc`: `${ZDOTDIR:-$HOME}/.zsh_history`).
     var historyFile: URL {
-        dotDirectory.appending(path: ".zsh_history")
+        (userDotDirectory == .unsetByZshenv ? home : dotDirectory).appending(path: ".zsh_history")
     }
 
     var orderFile: URL {
@@ -83,6 +89,11 @@ struct ZshIntegrationHarness {
                 folder = home
                 body += "export ZDOTDIR='\(dotDirectory.path(percentEncoded: false))'\n"
             }
+            if userDotDirectory == .unsetByZshenv {
+                folder = name == "zshenv" ? dotDirectory : home
+                body += name == "zshenv" ? "unset ZDOTDIR\n" : ""
+            }
+            body += extraLines[name].map { $0 + "\n" } ?? ""
             try Data(body.utf8).write(to: folder.appending(path: "." + name))
         }
     }
@@ -93,7 +104,7 @@ struct ZshIntegrationHarness {
             "PATH": TerminalTestSupport.systemDefaultPath(),
             "HOME": home.path(percentEncoded: false),
         ]
-        if userDotDirectory == .spawnEnvironment {
+        if userDotDirectory == .spawnEnvironment || userDotDirectory == .unsetByZshenv {
             variables["ZDOTDIR"] = dotDirectory.path(percentEncoded: false)
         }
         return TerminalConfiguration(
@@ -129,6 +140,12 @@ struct ZshIntegrationHarness {
 
     func probesDone(tag: String) -> Bool {
         FileManager.default.fileExists(atPath: probes.appending(path: "\(tag)-done.txt").path(percentEncoded: false))
+    }
+
+    /// The order file's lines, left in place.
+    func order() -> [String] {
+        let text = (try? String(contentsOf: orderFile, encoding: .utf8)) ?? "" // missing: no file ran yet
+        return text.split(separator: "\n").map(String.init)
     }
 
     /// The order file's lines; empties it.

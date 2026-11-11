@@ -81,7 +81,7 @@ struct ShellIntegrationSettingsTests {
         let store = store
         let factory = TerminalConfigurationFactory(
             appearance: appearance, projectRoot: Self.folder,
-            shellIntegration: { store.value(for: AppSettings.terminalShellIntegration) ? setup : nil }
+            shellIntegration: { store.value(for: AppSettings.terminalShellIntegration) ? .success(setup) : nil }
         )
         let environment = ShellEnvironment(shell: nil, variables: [:], source: .loginShell)
         #expect(factory.configuration(for: environment).shellIntegration == setup)

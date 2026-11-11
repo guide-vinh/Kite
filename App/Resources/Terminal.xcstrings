@@ -380,6 +380,24 @@
         }
       }
     },
+    "terminal.history.integrationUnavailable" : {
+      "comment" : "Command History card note: shell integration is on but could not be set up in this app run. %@: the readable error, a full sentence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command history needs shell integration, which could not be set up: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch sử lệnh cần tích hợp shell, nhưng không thể thiết lập: %@"
+          }
+        }
+      }
+    },
     "terminal.history.noMatches" : {
       "comment" : "Command History card: the filter matches no command.",
       "localizations" : {

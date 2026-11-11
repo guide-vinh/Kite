@@ -23,13 +23,33 @@ extension SwiftTermSession {
     /// into the view before the shell starts. `feed(byteArray:)` is the emulator's input, not the process's output
     /// and not the user's keys, so `onOutput`, `onUserInput` and the startup command gate do not see it; the bytes
     /// hold no sequence that rings, titles or marks. Once; the bytes are dropped afterwards.
+    ///
+    /// SwiftTerm parses on the main actor and 256 KiB take longer than the 50 ms stall budget (fix round 2, N5): the
+    /// bytes go in slices of whole lines (`SwiftTermRestoredFeed`), one per main-actor turn, the first one at once.
+    /// The shell's output that arrives meanwhile is held by the view and fed after the last slice, so the prompt
+    /// still comes below the separator.
     func feedRestoredScrollback() {
         guard !restoredScrollbackBytes.isEmpty else {
             return
         }
-        terminalView.feed(byteArray: restoredScrollbackBytes[...])
+        guard let view = kiteView else {
+            terminalView.feed(byteArray: restoredScrollbackBytes[...]) // Not Kite's view (never in the app): at once.
+            restoredScrollbackBytes = []
+            return
+        }
+        let slices = SwiftTermRestoredFeed.slices(of: restoredScrollbackBytes)
         restoredScrollbackBytes = []
-        logger.debug("Restored a terminal tab's output")
+        view.holdsOutput = true
+        view.feed(byteArray: slices[0])
+        let logger = logger
+        Task { @MainActor [weak view] in
+            for slice in slices.dropFirst() {
+                await Task.yield() // One slice per turn: events and frames run in between.
+                view?.feed(byteArray: slice)
+            }
+            view?.releaseHeldOutput()
+            logger.debug("Restored a terminal tab's output")
+        }
     }
 
     /// The newest physical lines of the normal buffer, oldest first, within what the limits need.

@@ -5,8 +5,7 @@ import Testing
 
 /// The terminal's own keys (brief 49 Peer 4, plan 49 §7.4): ⌘↑ / ⌘↓ / ⌘K in both presets, in the new `.terminal`
 /// context, without conflicts; their Keymap rows; their menu items (Edit and View) and Search Everywhere actions; and
-/// the items' enablement that keeps the keys away from the program while a terminal has focus and leaves them to the
-/// editor otherwise.
+/// what each availability case enables.
 @MainActor
 struct TerminalBlockShortcutTests {
     private static let keys: [(ShortcutAction, Shortcut)] = [
@@ -54,9 +53,10 @@ struct TerminalBlockShortcutTests {
         }
     }
 
-    /// The keyed items act whenever a terminal has focus (the menu takes the key before the terminal view, so the
-    /// program never gets it) and are disabled otherwise (the editor keeps ⌘↑ / ⌘↓); the output items need marks.
-    @Test func enablementKeepsTheKeysFromTheProgramAndLeavesThemToTheEditor() {
+    /// What each availability case lets the items do (the keyed items need focus, the output items marks). The routing
+    /// itself is tested elsewhere (fix round 2, S4): focus and status → availability in `TerminalCommandBlockTests`,
+    /// the real menu and keys in `KeymapMenuLiveTests+TerminalBlocks`.
+    @Test func eachAvailabilityCaseSaysWhetherTheItemsHaveFocusAndMarks() {
         let noFocus = TerminalCommandBlockAvailability.noFocus
         let unmarked = TerminalCommandBlockAvailability.needsShellIntegration
         let marked = TerminalCommandBlockAvailability.available

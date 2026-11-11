@@ -19,6 +19,13 @@ final class ShellEnvironmentLoader {
     /// The installed shell integration once `state` is ready; `nil` before, without an installer, or when the install
     /// failed.
     private(set) var shellIntegration: ShellIntegrationSetup?
+    /// Why the install failed (S2): shown by Command History and Settings → General; `nil` otherwise.
+    private(set) var shellIntegrationError: ShellIntegrationError?
+
+    /// What new tabs get while the setting is on: the setup, or the install's error; `nil` without an installer.
+    var shellIntegrationResult: Result<ShellIntegrationSetup, ShellIntegrationError>? {
+        shellIntegration.map { .success($0) } ?? shellIntegrationError.map { .failure($0) }
+    }
 
     @ObservationIgnored private let provider: any ShellEnvironmentProvider
     @ObservationIgnored private let shellIntegrationPreparer: ShellIntegrationPreparer?
@@ -42,7 +49,14 @@ final class ShellEnvironmentLoader {
         let resolution = Task { [weak self] in
             async let setup = preparer?.prepare()
             let environment = await provider.resolve()
-            self?.shellIntegration = await setup
+            switch await setup {
+            case let .success(installed)?:
+                self?.shellIntegration = installed
+            case let .failure(error)?:
+                self?.shellIntegrationError = error
+            case nil:
+                break // No installer (tests): no shell integration and no error.
+            }
             self?.state = .ready(environment)
         }
         self.resolution = resolution

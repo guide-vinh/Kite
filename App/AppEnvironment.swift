@@ -81,7 +81,6 @@ final class AppEnvironment {
             store: store, appearanceApplier: Self.appearanceApplier(isUnderTest: isUnderTest)
         )
         appearanceSettings = appearance
-        generalSettings = GeneralSettingsViewModel(store: store)
         keymapSettings = KeymapSettingsViewModel(store: store)
         updates = Self.updates(bundle: bundle, isUnderTest: isUnderTest, store: store, logger: logger)
         terminalSettings = TerminalSettingsViewModel(
@@ -95,6 +94,7 @@ final class AppEnvironment {
             )
         )
         shellEnvironmentLoader = loader
+        generalSettings = GeneralSettingsViewModel(store: store) { loader.shellIntegrationError }
         var services = Self.workspaceServices(
             isUnderTest: isUnderTest,
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
@@ -186,7 +186,7 @@ final class AppEnvironment {
                     ),
                     memory: .live(store: store, scrollback: scrollback),
                     shellIntegration: {
-                        store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegration : nil
+                        store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegrationResult : nil
                     }
                 ),
                 searchEverywhere: searchEverywhere,

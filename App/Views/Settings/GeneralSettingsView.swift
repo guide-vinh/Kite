@@ -43,7 +43,7 @@ struct GeneralSettingsView: View {
                 SettingsSwitchRow(
                     isOn: $viewModel.shellIntegration,
                     title: Text("settings.general.shellIntegration", tableName: "Settings"),
-                    hint: Text("settings.general.shellIntegration.note", tableName: "Settings")
+                    hint: shellIntegrationHint
                 )
                 SettingsRowDivider()
                 SettingsSwitchRow(
@@ -66,6 +66,15 @@ struct GeneralSettingsView: View {
         .onAppear {
             viewModel.refresh()
         }
+    }
+
+    /// The Shell integration hint: the install's error while the switch is on and this run could not install it
+    /// (S2), else the usual note.
+    private var shellIntegrationHint: Text {
+        guard viewModel.shellIntegration, let error = viewModel.shellIntegrationError else {
+            return Text("settings.general.shellIntegration.note", tableName: "Settings")
+        }
+        return Text("settings.general.shellIntegration.unavailable \(error)", tableName: "Settings")
     }
 
     /// Restore terminal output (FR-TERM-25), under Restore terminal tabs and disabled while that is off; the

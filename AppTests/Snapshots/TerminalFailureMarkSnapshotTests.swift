@@ -34,8 +34,8 @@ struct TerminalFailureMarkSnapshotTests {
         let osc = { (body: String) in "\u{1B}]" + body + "\u{07}" }
         let prompt = osc("133;A") + osc("633;A")
         func command(_ text: String, _ output: [String], exit: Int) -> String {
-            "% \(text)\r\n" + osc("633;E;\(text);\(nonce)") + osc("133;C") + osc("633;C")
-                + output.map { $0 + "\r\n" }.joined() + osc("133;D;\(exit)") + osc("633;D;\(exit)")
+            "% \(text)\r\n" + osc("633;E;\(text);\(nonce)") + osc("133;C") + osc("633;C;\(nonce)")
+                + output.map { $0 + "\r\n" }.joined() + osc("133;D;\(exit)") + osc("633;D;\(exit);\(nonce)")
         }
         let text = prompt + command("make test", ["Building…", "error: 2 tests failed"], exit: 1)
             + prompt + command("ls", ["notes.md  src  tests"], exit: 0)
