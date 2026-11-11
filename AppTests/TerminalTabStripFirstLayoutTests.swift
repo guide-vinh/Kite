@@ -9,7 +9,7 @@ import Testing
 /// effect only if a later layout pass came (some `p-tabs-overflow-*` runs showed tabs 1–2 with tab 4 or 7 selected);
 /// the overflow buttons read a scroll offset measured after layout, so they lagged too. Here the window is built and
 /// laid out once (`HostingWindowFactory`) and read before any run-loop turn: the pills' scroll view rests where the
-/// strip model says, with the selected pill whole inside it, and the drawn strip (pills, fades and the «N / »N / ‹L›R
+/// strip model says, with the selected pill whole inside it, and the drawn strip (pills, fades and the «N / »N
 /// buttons) is already the one it settles to.
 @MainActor
 @Suite(.serialized)
@@ -37,7 +37,7 @@ struct TerminalTabStripFirstLayoutTests {
         }
     }
 
-    /// The minimum window's terminal header at Medium (one button after the viewport: »N, ‹L›R, «N), and a wide
+    /// The minimum window's terminal header at Medium (one button after the viewport: »N, «N), and a wide
     /// header with room for a button on each side.
     nonisolated static let cases = [
         Case(name: "minimum", width: TerminalTabStripOverflowTests.narrowHeader, count: 7),

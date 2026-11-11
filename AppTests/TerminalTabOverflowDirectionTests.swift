@@ -7,8 +7,9 @@ import Testing
 /// every hidden pill was on the left. Now each button shows the side its pills are hidden on: "«N" for the left, "»N"
 /// for the right; with room for a second button (the space after the viewport's whole pills is at least a button)
 /// the left one has its own slot before the viewport, otherwise one button after the viewport lists both sides
-/// ("‹L›R"). The step 42 geometry is kept: the same viewport of whole pills (`TerminalTabStripOverflowTests`), and with
-/// the extra slot everything still fits the header. VoiceOver labels in English and Vietnamese.
+/// ("»N" with N both sides' pills, brief 43 Peer 8). The step 42 geometry is kept: the same viewport of whole pills
+/// (`TerminalTabStripOverflowTests`), and with the extra slot everything still fits the header. VoiceOver labels in
+/// English and Vietnamese.
 struct TerminalTabOverflowDirectionTests {
     typealias Case = TerminalTabStripOverflowTests.Case
 
@@ -40,6 +41,10 @@ struct TerminalTabOverflowDirectionTests {
         let middle = try #require(strip.overflowButtons(firstIndex: 2).after)
         #expect(middle.direction == .both)
         #expect(middle.leading == [0, 1] && middle.trailing == [4, 5, 6])
+        // Its label is "»5": one number for both sides, chevron to the right (brief 43 Peer 8).
+        #expect(middle.shownCount == 5 && !middle.pointsLeading)
+        #expect(left.shownCount == 5 && left.pointsLeading)
+        #expect(try #require(start.after).shownCount == 5 && !(try #require(start.after).pointsLeading))
     }
 
     @Test func roomyStripShowsAButtonOnEachSide() throws {

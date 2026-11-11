@@ -9,7 +9,7 @@ import SwiftUI
 /// scroll in a viewport exactly a whole number of minimum-width pills wide, coming to rest on pill boundaries, with the
 /// buttons pinned right after it (`TerminalTabStripOverflow`, brief 42 Peer 6): no pill is ever drawn cut at rest.
 /// The overflow buttons (`TerminalTabOverflowMenu`) list the hidden tabs on the side they are hidden: "«2" before the
-/// viewport, "»2" between it and "+", or one "‹2›3" after it when there is no room for two. An edge
+/// viewport, "»2" between it and "+", or one "»5" after it for both sides when there is no room for two. An edge
 /// past which pills are hidden fades (`TerminalStripEdgeFade`), except where the selected pill sits; the selected pill
 /// is scrolled into view clear of the fades where possible, already in the strip's first layout pass. The
 /// selected pill's raised plate moves to the new pill

@@ -1659,22 +1659,29 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   in strip order. The left button has a slot of its own before the viewport only when the room left after the
   viewport's whole pills holds a button (the slot stays while nothing is hidden on the left, so the pills do not
   move); otherwise one button after the viewport serves both sides: "«N" when all hidden tabs are on the left, and
-  "‹L›R" when tabs are hidden on both ("L more tabs on the left and R more tabs on the right"; its menu lists the
-  left tabs, a divider, the right tabs). The strip's first drawing already rests on the selected pill (whole, clear
-  of the fades where possible) with the buttons counting the tabs hidden there; it does not scroll there afterwards.
+  "»N" with N the tabs hidden on both sides when there are some on each (tooltip / VoiceOver "L more tabs on the left
+  and R more tabs on the right", VI "L tab khác bên trái và R tab khác bên phải"; its menu lists the left tabs, a
+  divider, the right tabs). Every button label (one chevron and one number) stays inside its 24 pt slot with at least
+  the strip's pill gap clear on each side at every text size; a two-digit count shrinks to fit. The strip's first
+  drawing already rests on the selected pill (whole, clear of the fades where possible) with the buttons counting the
+  tabs hidden there; it does not scroll there afterwards.
 - **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)".
 - **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
   command is disabled while `canCreateTab` is false. (4) In overflow the buttons list exactly the hidden tabs, each
   on its side, for tabs hidden on the left, on the right and on both sides; the viewport keeps its whole pills
-  (no pill lost to the left slot); labels EN and VI. (5) On its first layout pass (no run-loop turn) an overflowing
-  strip shows the selected pill whole, first, middle or last, at the minimum and a wide header, and draws as it
-  settles; a later selection scrolls to its pill and then draws as a strip first shown with it.
+  (no pill lost to the left slot); labels EN and VI; one button for both sides shows "»N" with N = left + right.
+  (5) On its first layout pass (no run-loop turn) an overflowing strip shows the selected pill whole, first, middle
+  or last, at the minimum and a wide header, and draws as it settles; a later selection scrolls to its pill and then
+  draws as a strip first shown with it. (6) Every label "«N"/"»N" (N 1–99, EN and VI, Small … Extra Large) measures
+  within the slot minus `Layout.terminalOverflowLabelInset` on each side, the slot overlaps no pill, and in the
+  hosted strip the drawn label keeps that inset (one- and two-digit counts, first/middle/last selected).
 - **Source:** PROMPT "Scope — IN" 5; `App/Commands/TerminalCommands.swift`.
 - **Verification hint:** `TerminalTabsViewModelTests.swift::newTabsAreAppendedAndSelected`;
   `TerminalMenuTests.swift::exactlyOneCommandTItem`; `ShortcutRegistryTests.swift::commandTOpensTerminalTab`;
   `TerminalTabStripLayoutTests.swift`; `NewTabHelpTextTests.swift`; `TerminalTabStripOverflowTests.swift`,
   `TerminalTabOverflowButtonTests.swift`, `TerminalTabOverflowDirectionTests.swift`,
-  `TerminalTabStripFirstLayoutTests.swift` (all); renders `p-tabs-overflow-*` (rows: first, middle and last pill
+  `TerminalTabStripFirstLayoutTests.swift`, `TerminalTabOverflowLabelFitTests.swift`,
+  `TerminalTabOverflowLabelInkTests.swift` (all); renders `p-tabs-overflow-*` (rows: first, middle and last pill
   selected; byte-identical across runs).
 
 ### FR-TERM-05 · Switching tabs keeps sessions

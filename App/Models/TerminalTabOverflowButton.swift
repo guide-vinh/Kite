@@ -1,7 +1,8 @@
 /// One overflow button of the overflowing terminal strip (brief 43 Peer 5 item 9): the pills it lists, by the side of
-/// the viewport they are hidden on, in strip order. Its chevron points where they are: "«N" for pills hidden before
-/// (left of) the viewport, "»N" after it, "‹L›R" when one button stands for both sides (`TerminalTabStripOverflow
-/// .overflowButtons(firstIndex:)`: when there is no room for a second button). Pure.
+/// the viewport they are hidden on, in strip order. Its label: "«N" when every listed pill is hidden before (left of)
+/// the viewport, otherwise "»N" with N all the pills it lists, also when one button stands for both sides
+/// (`TerminalTabStripOverflow.overflowButtons(firstIndex:)`: when there is no room for a second button; brief 43
+/// Peer 8: one number, so the label fits its slot). Its menu and VoiceOver label still tell the two sides apart. Pure.
 struct TerminalTabOverflowButton: Equatable {
     /// Where the listed pills are hidden.
     enum Direction: Equatable {
@@ -34,5 +35,15 @@ struct TerminalTabOverflowButton: Equatable {
     /// Every listed pill, in strip order (the menu's items; the left ones first).
     var indices: [Int] {
         leading + trailing
+    }
+
+    /// The number the label shows: every listed pill.
+    var shownCount: Int {
+        leading.count + trailing.count
+    }
+
+    /// `true` when the label's chevron points left ("«N"): every listed pill is hidden on the left.
+    var pointsLeading: Bool {
+        direction == .leading
     }
 }

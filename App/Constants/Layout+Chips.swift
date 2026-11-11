@@ -77,8 +77,17 @@ extension Layout {
     static let terminalHeaderOverflowButtonWidth: ScalableLength = iconButtonSize + terminalPillSpacing
     /// Point size of the overflow button's chevron.
     static let terminalOverflowChevronSize: ScalableLength = 8
-    /// The smallest the overflow button's count may shrink to (a long count still fits the 24 pt button).
+    /// The smallest the overflow button's count may shrink to (a two-digit count still fits the button's label room,
+    /// `terminalOverflowLabelWidth(at:)`).
     static let terminalOverflowCountMinimumScale: CGFloat = 0.6
+    /// The clear space the overflow button's label ("«N" / "»N") keeps from each side of its 24 pt slot: the gap the
+    /// strip keeps between a pill and the next control, so the label never reads as touching a pill (brief 43 Peer 8).
+    static let terminalOverflowLabelInset: ScalableLength = terminalPillSpacing
+
+    /// The width the overflow button's label may take at `scale`: its slot minus the inset on both sides.
+    static func terminalOverflowLabelWidth(at scale: UIScale) -> CGFloat {
+        scale.length(iconButtonSize) - 2 * scale.length(terminalOverflowLabelInset)
+    }
 
     // MARK: Sidebar header and navigator
 
