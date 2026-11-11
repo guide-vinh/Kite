@@ -13,26 +13,8 @@ enum SnapshotRenderer {
     static let windowSize = NSSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight)
     /// Time for SwiftUI to apply state changes and finish implicit animations before a render.
     static let settleTime: Duration = .milliseconds(400)
-
-    /// Time for SwiftUI to apply an appearance change (`remeasure`).
-    static let appearanceUpdateTime: Duration = .milliseconds(50)
-
-    /// Makes SwiftUI update every view of `window` and measure its AppKit-backed controls again, by switching the
-    /// window to the other appearance and back. A plain `TextField` keeps the size SwiftUI measured for it until one
-    /// of its inputs changes; `layoutIfNeeded` does not measure it again. In full render runs the Settings › General
-    /// AI Session field was once kept at the 16 pt height of a 13 pt font while it drew its 17 pt Extra Large text,
-    /// so the text sat 2 pt low (brief N1c). An appearance change is an input change: the field gets its font again
-    /// and is measured with it (`NSTextFieldCell` sizes logged in `docs/slp/reports/N1c-restore-render-flake.md`).
-    static func remeasure(_ window: NSWindow) async throws {
-        let original = window.appearance
-        let isDark = window.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        window.appearance = NSAppearance(named: isDark ? .aqua : .darkAqua)
-        window.layoutIfNeeded()
-        try await Task.sleep(for: appearanceUpdateTime)
-        window.appearance = original
-        window.layoutIfNeeded()
-        try await Task.sleep(for: appearanceUpdateTime)
-    }
+    /// Time between two draws of a window with a popup card that must agree before it is captured (`stableFrame`).
+    static let stableFrameInterval: Duration = .milliseconds(50)
 
     /// The environment variable naming the output directory.
     nonisolated static let outputDirectoryVariable = "KITE_SNAPSHOT_DIR"
@@ -88,19 +70,65 @@ enum SnapshotRenderer {
         try await Task.sleep(for: settleTime)
         let frameView = window.contentView?.superview ?? window.contentView
         if let frameView {
-            #expect(await Poll.until { PopupSettledProbe.isSettled(under: frameView) })
+            #expect(await Poll.until {
+                PopupSettledProbe.isSettled(under: frameView) && !PopupSettledProbe.hasProjectedLayer(under: frameView)
+            })
         }
-        window.layoutIfNeeded()
-        window.displayIfNeeded()
-        guard let frameView, let bitmap = frameView.bitmapImageRepForCachingDisplay(in: frameView.bounds) else {
+        guard let frameView, var bitmap = draw(frameView) else {
             Issue.record("No view to render")
             return nil
         }
-        frameView.cacheDisplay(in: frameView.bounds, to: bitmap)
+        if PopupSettledProbe.hasCard(under: frameView) {
+            bitmap = try await stableFrame(of: frameView, first: bitmap)
+        }
         let flattened = backdrop.flatMap { flatten(bitmap, onto: $0) } ?? bitmap
         return terminalViews.isEmpty
             ? flattened
             : TerminalViewCapture.overlay(terminalViews, on: flattened, frameView: frameView)
+    }
+
+    /// `view` laid out, displayed and drawn into a new bitmap (`nil` when it has no size).
+    private static func draw(_ view: NSView) -> NSBitmapImageRep? {
+        view.window?.layoutIfNeeded()
+        view.window?.displayIfNeeded()
+        guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+            return nil
+        }
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        return bitmap
+    }
+
+    /// A frame of `view` equal to the one drawn `stableFrameInterval` before it, starting from `first`. With a popup
+    /// card, a settled card has once been drawn with its plate and shadow at the window's top-left corner while the
+    /// card itself was in place (brief V1a, `discard-mixed-paper-extraLarge-dark`, 1 of 5 runs). Two equal frames in
+    /// a row are the card at rest. Records an issue if no two frames agree within `Poll`'s deadline.
+    private static func stableFrame(of view: NSView, first: NSBitmapImageRep) async throws -> NSBitmapImageRep {
+        var previous = first
+        let deadline = ContinuousClock.now + Poll.defaultTimeout
+        while ContinuousClock.now < deadline {
+            try await Task.sleep(for: stableFrameInterval)
+            guard let next = draw(view) else {
+                break
+            }
+            if samePixels(previous, next) {
+                return next
+            }
+            print("[SnapshotRenderer] a popup frame changed between two draws; drawing again") // Counted in run logs.
+            previous = next
+        }
+        Issue.record("The popup's frames did not settle")
+        return previous
+    }
+
+    /// Two bitmaps of the same layout with the same bytes.
+    private static func samePixels(_ first: NSBitmapImageRep, _ second: NSBitmapImageRep) -> Bool {
+        guard first.pixelsWide == second.pixelsWide, first.pixelsHigh == second.pixelsHigh,
+              first.bytesPerRow == second.bytesPerRow, first.bitmapFormat == second.bitmapFormat,
+              let lhs = first.bitmapData, let rhs = second.bitmapData
+        else {
+            return false
+        }
+        return memcmp(lhs, rhs, first.bytesPerRow * first.pixelsHigh) == 0
     }
 
     /// Writes `image` as a PNG file at `url`.

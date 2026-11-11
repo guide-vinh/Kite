@@ -8,7 +8,7 @@ struct KeymapSettingsView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.locale) private var locale
     @Environment(\.palette) private var palette
-    @FocusState private var isSearchFocused: Bool
+    @State private var isSearchFocused = false
 
     /// The string tables of the environment's language (action names, glyphs, preset names).
     private var bundle: Bundle {
@@ -45,19 +45,17 @@ struct KeymapSettingsView: View {
 
     private var searchField: some View {
         let plate = RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
-        return TextField(
+        // The group's "Shortcuts" title names it; the label is for VoiceOver.
+        return SettingsTextField(
             text: $viewModel.searchText,
-            prompt: Text("settings.keymap.search.prompt", tableName: "Settings")
-                .foregroundStyle(palette.asset(SettingsControlStyle.textFieldPlaceholder))
-        ) {
-            Text("settings.keymap.search", tableName: "Settings")
-        }
-        .textFieldStyle(.plain)
-        .uiFont(Typography.settingsRowTitle)
-        .foregroundStyle(palette.asset(SettingsControlStyle.textFieldText))
-        .labelsHidden() // The group's "Shortcuts" title names it; the hidden label stays for VoiceOver.
-        .focused($isSearchFocused)
-        .focusEffectDisabled()
+            placeholder: String(
+                localized: "settings.keymap.search.prompt", table: "Settings", bundle: bundle, locale: locale
+            ),
+            accessibilityLabel: String(
+                localized: "settings.keymap.search", table: "Settings", bundle: bundle, locale: locale
+            ),
+            isFocused: $isSearchFocused
+        )
         .settingsControl(.keymapShortcuts)
         .padding(.horizontal, scale.length(Layout.settingsTextFieldHorizontalPadding))
         .frame(height: scale.length(Layout.settingsTextFieldHeight))

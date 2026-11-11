@@ -92,6 +92,11 @@ extension Layout {
 
     /// Height of a Settings text field's plate (the Keymap search field), the segmented track's height.
     static let settingsTextFieldHeight: ScalableLength = 26
+    /// The text line of a Settings text field (`SettingsTextField`; 13 pt at Medium): the default line height of its
+    /// font (`NSLayoutManager.defaultLineHeight(for:)`), the height SwiftUI's `TextField` gave it when it measured
+    /// right (at Large 18, where an `NSTextField` would ask 19), given explicitly so it never goes through SwiftUI's
+    /// `TextField` layout (brief V1a).
+    static let settingsTextFieldTextHeight = FindPopupFieldTextHeight(small: 15, medium: 16, large: 18, extraLarge: 20)
     /// Gap between the AI Session command field and its validation error.
     static let settingsAISessionErrorGap: ScalableLength = 4
     /// Horizontal padding inside a Settings text field's plate.
