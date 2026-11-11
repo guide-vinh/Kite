@@ -29,7 +29,6 @@ struct TerminalBellCheck: Check {
                 "a bell in the tab in view leaves no mark",
                 seen: label(selected)
             )
-            verdict.person("the soft flash: not observable by AX (the flash overlay is hidden from Accessibility)")
             try await driver.workspace.run(Self.delayedBell(Timing.terminalBellDelayArgument))
             try await driver.newTab()
             let marked = try await Waiter.until(timeout: Timing.terminalBellWait) {

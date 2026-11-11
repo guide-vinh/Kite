@@ -30,7 +30,8 @@ struct TerminalDriver {
 
     /// The front window shows `name`: title `name` or "<file> — name", and its tile says "current project".
     func shows(_ name: String) -> Bool {
-        guard let window = workspace.frontWindow, TerminalText.title(window.title, shows: name) else { return false }
+        guard let window = workspace.frontWindow,
+              ProjectWindowTitle.shows(window.title, project: name) else { return false }
         return workspace.tileState(name, in: window)?.isCurrent == true
     }
 

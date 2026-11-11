@@ -7,8 +7,8 @@ import LiveCheckCore
 /// (the system setting is never changed), Settings > Appearance > Text size Extra Large by AXPress, then back to
 /// the starting appearance and text size. Asserts: the dark launch's window screenshot is darker than the light one by
 /// `EditorLimits.darkLuminanceGap`, and Extra Large is selected in each launch. Whether text is cut or overlaps is
-/// drawing (Accessibility keeps the full text of a truncated label): a person judges the screenshots, helped by the
-/// list of static texts that lie partly outside their window.
+/// drawing (Accessibility keeps the full text of a truncated label): the catalog's manual part; a person judges the
+/// screenshots, helped by the list of static texts that lie partly outside their window (noted in the outcome).
 struct EditorAppearanceCheck: Check {
     let id = "K"
 
@@ -43,10 +43,6 @@ struct EditorAppearanceCheck: Check {
                 luminance[appearance] = try await meanLuminance(driver, appearance)
             }
             compare(luminance, &verdict)
-            verdict
-                .needsPerson(
-                    "no text cut or overlapping in Light and Dark at Extra Large (drawing): see the screenshots"
-                )
         }
     }
 
@@ -65,9 +61,7 @@ struct EditorAppearanceCheck: Check {
         }
         if !outside.isEmpty {
             verdict
-                .needsPerson(
-                    "\(appearance.rawValue): texts partly outside their window: \(outside.joined(separator: ", "))"
-                )
+                .note("\(appearance.rawValue): texts partly outside their window: \(outside.joined(separator: ", "))")
         }
     }
 

@@ -119,6 +119,25 @@ final class InputGate {
         }
     }
 
+    /// A drag in global screen coordinates (top-left origin), events per `DragPath`: leftMouseDown, `steps`
+    /// leftMouseDragged, leftMouseUp, each posted to the copy's PID with the focus guard before it (so a focus loss
+    /// mid-drag stops it); the real cursor is not moved. Use only when no Accessibility action does the job, and say
+    /// so in the check's result.
+    func drag(from start: CGPoint, to end: CGPoint, steps: Int) async throws {
+        for step in DragPath.events(from: start, to: end, steps: steps) {
+            let type: CGEventType = switch step.phase {
+            case .down: .leftMouseDown
+            case .dragged: .leftMouseDragged
+            case .up: .leftMouseUp
+            }
+            guard let event = CGEvent(
+                mouseEventSource: nil, mouseType: type, mouseCursorPosition: step.point, mouseButton: .left
+            ) else { throw InputGateError.eventCreationFailed("drag") }
+            try post(event)
+            try await Waiter.pause(Timing.dragEventGap)
+        }
+    }
+
     func scroll(lines: Int32, at point: CGPoint) throws {
         guard let event = CGEvent(
             scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines, wheel2: 0, wheel3: 0

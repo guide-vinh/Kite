@@ -8,7 +8,7 @@ extension CheckCatalog {
         between; type ) → the caret steps over it, no bracket is added. Inside the string "value (in a string)" \
         type ( → it is not closed. Put the caret right after ): both brackets get a frame. Then ⌘Z removes what \
         was typed.
-        """),
+        """, manualParts: ["both brackets get a frame with the caret after ): drawing, not observable by AX"]),
         CheckDefinition(id: "T", title: "Soft wrap", expected: """
         View > Soft Wrap in Sample.swift: the longLine line wraps inside the frame, no text lies under the \
         line-number column. Switch to another tab and back: it is kept. Settings > Editor has a default for Soft wrap.
@@ -16,7 +16,10 @@ extension CheckCatalog {
         CheckDefinition(id: "U", title: "Show whitespace", expected: """
         View > Show Whitespace in Sample.swift: spaces become dots, the tab (the return line) an arrow, dimmed. In \
         Light and Dark: visible in both. Then turn it off.
-        """),
+        """, manualParts: [
+            "spaces as dots and the tab as an arrow, dimmed, visible in Light and Dark: drawing, not observable by AX "
+                + "(screenshots)",
+        ]),
         CheckDefinition(id: "V", title: "Multiple carets", expected: """
         In Sample.swift ⌥-click the start of three lines and type abc: the text shows in all three places; ⌘Z \
         removes it in one step; Escape leaves one caret. Select the word value, press ⌃G (JetBrains) / ⌥⌘E \
@@ -26,7 +29,7 @@ extension CheckCatalog {
         Hover the line-number column of Sample.swift: arrows show. Click the arrow at func describe: the block \
         folds to "⋯"; click "⋯": it opens. Fold All, then Unfold All (JetBrains ⇧⌘- / ⇧⌘=, classic ⌥⇧⌘← / ⌥⇧⌘→) \
         both work. Fold func describe again, ⌘F for hidden: the block opens by itself.
-        """),
+        """, manualParts: ["arrows show while hovering the line-number column: hover needs the real mouse"]),
         CheckDefinition(id: "X", title: "Clean up on save", expected: """
         Settings > Editor: turn on both On save boxes. Add a few spaces at the end of a line in Sample.swift and in \
         README.md, ⌘S each: the Swift file loses the spaces, the Markdown file keeps them; both get a final empty \
@@ -41,7 +44,7 @@ extension CheckCatalog {
         CheckDefinition(id: "Z", title: "Image viewer", expected: """
         Click stripes.png in the file tree: the image fits the frame, with "640 × 400 pixels". Zoom in, zoom out, \
         1:1 and Fit all work; the image is view-only and cannot be edited.
-        """),
+        """, manualParts: ["the image fits the frame: drawing, not observable by AX (screenshot)"]),
     ]
 
     /// Steps 7 and 8 of the step 42 report's live-check steps (A and B there are in-sync and ahead here).

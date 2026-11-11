@@ -3,7 +3,7 @@ import Foundation
 import LiveCheckCore
 
 /// Reading the copy's project window for the V1 checks (no input here; actions are in `V1Workspace+Actions`):
-/// the front project window (title = the project's folder name while no file is open), the project rail (group
+/// the front project window (title = the project's folder name, or "<file> — <folder>"), the project rail (group
 /// "Projects", one button per project labelled with its folder name, value per `V1RailTileState`) and the Kite
 /// terminal's text area ("Terminal", value = the visible text). Elements come from the app source (see the report).
 @MainActor
@@ -14,14 +14,20 @@ struct V1Workspace {
         context.app
     }
 
-    /// The project windows (every window but the Welcome window).
+    /// The project windows: windows that hold the project rail (so the Welcome window, Settings, the About panel and
+    /// open panels are not counted).
     var projectWindows: [AXElement] {
-        app.windows.filter { $0.identifier != V1Labels.welcomeIdentifier && $0.role == kAXWindowRole }
+        app.windows.filter(isProjectWindow)
+    }
+
+    /// A window (not the Welcome window) that holds the project rail.
+    func isProjectWindow(_ window: AXElement) -> Bool {
+        window.role == kAXWindowRole && window.identifier != V1Labels.welcomeIdentifier && rail(in: window) != nil
     }
 
     /// The focused window when it is a project window, else the first project window.
     var frontWindow: AXElement? {
-        if let focused = app.element(kAXFocusedWindowAttribute), focused.identifier != V1Labels.welcomeIdentifier {
+        if let focused = app.element(kAXFocusedWindowAttribute), isProjectWindow(focused) {
             return focused
         }
         return projectWindows.first
@@ -55,9 +61,10 @@ struct V1Workspace {
         frontWindow.flatMap { terminal(in: $0) }?.valueText ?? ""
     }
 
-    /// The front window shows `name`: its title is the name and the name's tile says "current project".
+    /// The front window shows `name`: its title is the name or "<file> — <name>" (`ProjectWindowTitle`) and the
+    /// name's tile says "current project".
     func isShowing(_ name: String) -> Bool {
-        guard let window = frontWindow, window.title == name else { return false }
+        guard let window = frontWindow, ProjectWindowTitle.shows(window.title, project: name) else { return false }
         return tileState(name, in: window)?.isCurrent == true
     }
 

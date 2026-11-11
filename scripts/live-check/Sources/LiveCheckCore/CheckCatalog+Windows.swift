@@ -13,7 +13,7 @@ extension CheckCatalog {
         CheckDefinition(id: "M", title: "Bell on the rail", expected: """
         In in-sync type: sleep 2; printf '\\a' and switch to ahead at once: the in-sync tile on the rail gets a dot \
         in its top-left corner. Click in-sync: the dot and the tab's mark are both gone.
-        """),
+        """, manualParts: ["the bell badge's place (top-left of the tile): drawn, not an AX property (screenshot)"]),
         CheckDefinition(id: "N", title: "Maximize the terminal", expected: """
         In in-sync press the Maximize button next to the sparkle button (or ⇧⌘' JetBrains / ⇧⌘↩ classic): only the \
         terminal is left. Press again: the layout returns exactly as before. Then ⌃⌘F (full screen) → maximize → \
@@ -32,7 +32,9 @@ extension CheckCatalog {
         before "+". Choosing a tab in the "»N" menu scrolls that tab into view. Swipe the strip with the trackpad and \
         with the scroll wheel: it comes to rest on pill edges, no pill is cut. Then close the extra tabs and widen \
         the window again.
-        """),
+        """, manualParts: [
+            "trackpad swipe of the strip: a gesture with phases and momentum cannot be posted to a PID",
+        ]),
         CheckDefinition(id: "R", title: "New window, reopening the app", expected: """
         Settings > General > "Open projects in": choose "New window". ⌘O opens third: a new window. ⌘O opens \
         in-sync again: the first window comes forward with in-sync selected. Switch back to "Current window". ⌘Q, \

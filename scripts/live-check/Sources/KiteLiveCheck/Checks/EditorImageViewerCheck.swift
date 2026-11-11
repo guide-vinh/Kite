@@ -34,7 +34,6 @@ struct EditorImageViewerCheck: Check {
             let save = try driver.isEnabled([EditorLabels.fileMenu, EditorLabels.save])
             verdict.expect(!save, "File > Save disabled for the image")
             try await driver.screenshot("stripes.png fitted")
-            verdict.needsPerson("the striped image fits the frame (drawing): see the screenshot")
         }
     }
 

@@ -24,11 +24,21 @@ final class EvidenceStore {
         return folder.appendingPathComponent(EvidenceNaming.screenshotName(checkID: checkID, index: index))
     }
 
-    func writeResults(_ summary: RunSummary, header: [String]) throws {
-        let text = (header + summary.lines.map(\.text) + [summary.footer]).joined(separator: "\n") + "\n"
+    func writeResults(_ summary: RunSummary, header: [String], exitStatus: RunExitStatus) throws {
+        let footer = summary.footer(exitStatus: exitStatus)
+        let text = (header + summary.lines.map(\.text) + [footer]).joined(separator: "\n") + "\n"
         try Data(text.utf8).write(to: folder.appendingPathComponent(EvidenceNaming.resultsText))
-        let markdown = (["# Live check results", ""] + header.map { "- \($0)" } + [""]
-            + summary.lines.map(\.markdown) + ["", summary.footer]).joined(separator: "\n") + "\n"
+        let shots = Dictionary(summary.lines.map { ($0.id, screenshotPaths(checkID: $0.id)) }) { first, _ in first }
+        let markdown = ResultsMarkdown.render(summary, header: header, screenshots: shots, exitStatus: exitStatus)
         try Data(markdown.utf8).write(to: folder.appendingPathComponent(EvidenceNaming.resultsMarkdown))
+    }
+
+    /// The screenshots of a check that were written (a failed capture leaves its name unused).
+    func screenshotPaths(checkID: String) -> [String] {
+        let count = screenshotCounts[checkID] ?? 0
+        guard count > 0 else { return [] }
+        return (1 ... count).map { index in
+            folder.appendingPathComponent(EvidenceNaming.screenshotName(checkID: checkID, index: index)).path
+        }.filter { FileManager.default.fileExists(atPath: $0) }
     }
 }

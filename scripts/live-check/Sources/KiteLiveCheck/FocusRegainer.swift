@@ -20,6 +20,21 @@ final class FocusRegainer {
         policy.reactivations
     }
 
+    var hasReactivationLeft: Bool {
+        policy.hasReactivationLeft
+    }
+
+    /// Times the run took the user's focus: the launch, plus every re-activation (before a check, or a fresh
+    /// relaunch while the copy was not frontmost). Launches while the copy was frontmost take no focus.
+    var focusTakes: Int {
+        1 + policy.reactivations
+    }
+
+    /// A fresh relaunch that will activate the copy while it is not frontmost takes one re-activation.
+    func useReactivationForRelaunch() -> Bool {
+        policy.useReactivation()
+    }
+
     /// `.proceed`, `.notRun(reason)` (a loss was counted) or `.abortRun(reason)`.
     func ensureFrontmost() async throws -> FocusRegainDecision {
         let frontmost = gate.frontmostBundleID

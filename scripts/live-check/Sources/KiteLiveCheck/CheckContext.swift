@@ -89,14 +89,21 @@ final class CheckContext {
     /// Launches the same prepared copy by path again (quitting it first if it still runs), optionally with another
     /// appearance, extra arguments, and fixture URLs to open (like `open -a <copy> <folder>`). Then the new PID is
     /// used everywhere: this context, the `InputGate`, the PID file, the conflict check and screenshots. The copy is
-    /// activated by this launch (part of the check that asks for it); the guard still checks before every event.
-    func relaunch(appearance: Appearance? = nil, extraArguments: [String] = [], opening urls: [URL] = []) async throws {
+    /// activated by this launch (part of the check that asks for it) unless `activates` is false (the runner's fresh
+    /// relaunch when no re-activation is left); the guard still checks before every event.
+    func relaunch(
+        appearance: Appearance? = nil,
+        extraArguments: [String] = [],
+        opening urls: [URL] = [],
+        activates: Bool = true
+    ) async throws {
         if copyIsAlive {
             log("relaunch: the copy is still running; quitting it first")
             try await quitCopy()
         }
         let chosen = appearance ?? self.appearance
-        let options = LaunchOptions(appearance: chosen, extraArguments: extraArguments, urls: urls)
+        var options = LaunchOptions(appearance: chosen, extraArguments: extraArguments, urls: urls)
+        options.activates = activates
         let newPID = try await launcher.launch(options)
         log("relaunched: pid \(pid) → \(newPID) (\(chosen.rawValue))")
         pid = newPID

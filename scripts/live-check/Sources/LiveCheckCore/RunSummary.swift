@@ -5,11 +5,19 @@ import Foundation
 public struct RunSummary: Sendable, Equatable {
     public private(set) var lines: [ResultLine] = []
     public private(set) var abortReason: String?
+    /// Times the run took the user's focus (the launch plus re-activations), set at the end of the checks.
+    public var focusTakes = 0
+    /// The ids of the checks after which the copy was relaunched fresh (`FreshStartPolicy`), in order.
+    public private(set) var freshRelaunches: [String] = []
 
     public init() {}
 
     public mutating func record(_ line: ResultLine) {
         lines.append(line)
+    }
+
+    public mutating func recordFreshRelaunch(after id: String) {
+        freshRelaunches.append(id)
     }
 
     public mutating func abort(_ reason: String) {
@@ -41,7 +49,12 @@ public struct RunSummary: Sendable, Equatable {
     }
 
     public var footer: String {
+        footer(exitStatus: exitStatus)
+    }
+
+    /// The footer with the process's final exit status (which a failed cleanup or a setup error may change).
+    public func footer(exitStatus status: RunExitStatus) -> String {
         let abort = abortReason.map { "; ABORTED: \($0)" } ?? ""
-        return "\(counts)\(abort); exit \(exitStatus.rawValue)"
+        return "\(counts)\(abort); focus takes \(focusTakes); exit \(status.rawValue)"
     }
 }

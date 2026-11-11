@@ -28,4 +28,7 @@ public extension Limits {
     static let terminalZoomSteps = 2
     /// Q: a width far below any window minimum: the copy clamps it to its own minimum.
     static let narrowestRequestWidth: CGFloat = 1
+    /// 42.7: `leftMouseDragged` events between the press on the divider and the release, when its `AXValue` is
+    /// refused.
+    static let dividerDragSteps = 12
 }

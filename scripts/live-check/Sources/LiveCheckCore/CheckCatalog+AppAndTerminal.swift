@@ -10,7 +10,9 @@ extension CheckCatalog {
         CheckDefinition(id: "B", title: "Keymap has a filter", expected: """
         Settings > Keymap, type "New AI Session": the frame ends right below the one row, with a bottom border. \
         Clear the filter: the whole page does not scroll, the table scrolls inside its frame.
-        """),
+        """, manualParts: [
+            "the filtered box's bottom border: drawn, not an Accessibility element (see the screenshot)",
+        ]),
         CheckDefinition(id: "C", title: "New AI Session", expected: """
         Open project fixtures/in-sync. Settings > General > AI Session: enter the path of fixtures/bin/kite-stand-in \
         (set as the field's value, never through the pasteboard). Press ⇧⌘T: a new tab prints "stand-in running" and \
@@ -24,7 +26,9 @@ extension CheckCatalog {
         """),
         CheckDefinition(id: "E", title: "Branch line", expected: """
         Project in-sync: the branch line has no "↑0 ↓0". Open project ahead: it shows "↑1" (and no "↓0").
-        """),
+        """, manualParts: [
+            "the drawn line shows ↑1 for ahead and no ↑0 ↓0: glyphs are drawn, not observable by AX (screenshots)",
+        ]),
         CheckDefinition(id: "F", title: "Amend in a narrow window", expected: """
         In ahead: drag the window to its narrowest, text size Extra Large, start Amend. The first line of the \
         message shows in full, not cut.
@@ -33,14 +37,17 @@ extension CheckCatalog {
         Settings > Terminal > turn off "Kite terminal (beta)", open a new tab. With OpenKey Telex type (no Enter): \
         tieesng → tiếng, Vieejt → Việt, nguwowif → người, dduwowngf → đường, eej then Backspace → empty. Clear the \
         line, type "git push" very fast 10 times: right every time, never "git puâh".
-        """),
+        """, manualParts: [CheckCatalog.telexPart]),
         CheckDefinition(id: "H", title: "Vietnamese input, Kite terminal", expected: """
         Turn on "Kite terminal (beta)", open a new tab, and repeat exactly what check G does.
-        """),
+        """, manualParts: [CheckCatalog.telexPart]),
         CheckDefinition(id: "I", title: "Terminal bell", expected: """
         Type: printf '\\a' → one soft flash, no sound. In a tab that is not selected: a bell mark; selecting the tab \
         removes the mark.
-        """, manualParts: ["no sound: whether the bell is silent can only be heard by a person"]),
+        """, manualParts: [
+            "no sound: whether the bell is silent can only be heard by a person",
+            "the soft flash: its overlay is hidden from Accessibility",
+        ]),
         CheckDefinition(id: "J", title: "⌘W while typing a commit message", expected: """
         Open a file diff, click in the commit message field, type two letters, press ⌘W: the file tab closes, the \
         caret stays in the message field, and typing continues there.
@@ -49,6 +56,13 @@ extension CheckCatalog {
         Light and Dark appearance (one launch each, with the -AppleInterfaceStyle launch argument; the system \
         setting is never changed), and text size Extra Large in Kite: no text is cut or overlaps on the screens \
         seen so far.
-        """),
+        """, manualParts: [
+            "no text cut or overlapping in Light and Dark at Extra Large: drawing (AX keeps a cut label's full text); "
+                + "see the screenshots and the texts noted as partly outside their window",
+        ]),
     ]
+
+    /// G and H: the part no posted event can produce.
+    static let telexPart = "Vietnamese with OpenKey Telex and fast \"git push\" with Telex on: OpenKey is a global "
+        + "event tap; events posted to the copy's PID bypass it, so a person types on the keyboard"
 }

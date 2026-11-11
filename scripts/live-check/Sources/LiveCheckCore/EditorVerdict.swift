@@ -7,6 +7,8 @@ public struct EditorVerdict: Sendable, Equatable {
     public private(set) var passed: [String] = []
     public private(set) var failed: [String] = []
     public private(set) var personParts: [String] = []
+    /// Values reported for a person (e.g. for a catalog manual part), neither checked facts nor person parts.
+    public private(set) var notes: [String] = []
 
     public init() {}
 
@@ -26,14 +28,20 @@ public struct EditorVerdict: Sendable, Equatable {
         personParts.append(part)
     }
 
+    /// Records a value that is reported but not judged; it does not count as a checked fact.
+    public mutating func note(_ text: String) {
+        notes.append(text)
+    }
+
     public var outcome: CheckOutcome {
-        let checked = passed.isEmpty ? "" : "checked: " + passed.joined(separator: "; ")
+        let noted = notes.isEmpty ? "" : " | noted: " + notes.joined(separator: "; ")
+        let checked = (passed.isEmpty ? "" : "checked: " + passed.joined(separator: "; ")) + noted
         if !failed.isEmpty {
             let failures = "not as expected: " + failed.joined(separator: "; ")
             return .fail(checked.isEmpty ? failures : failures + " | " + checked)
         }
         if passed.isEmpty {
-            return .fail("nothing was checked")
+            return .fail("nothing was checked" + noted)
         }
         if !personParts.isEmpty {
             return .needsPerson(checked + " | needs a person: " + personParts.joined(separator: "; "))

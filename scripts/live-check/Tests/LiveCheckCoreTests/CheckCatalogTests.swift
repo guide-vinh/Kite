@@ -36,7 +36,36 @@ struct CheckCatalogTests {
             #expect(check.requirement == .automated, "\(check.id)")
         }
         let withManualParts = catalog.checks.filter { !$0.manualParts.isEmpty }.map(\.id)
-        #expect(withManualParts == ["V1.switch8", "I", "R"])
+        #expect(withManualParts == ["V1.switch8", "B", "E", "G", "H", "I", "K", "M", "Q", "R", "S", "U", "W", "Z"])
+    }
+
+    /// Brief LC1-p6: the person-only parts named by Peers 3, 4 and 5 are in the catalog.
+    @Test func personOnlyPartsAreInTheCatalog() throws {
+        func parts(_ id: String) throws -> String {
+            try #require(catalog.check(id: id)).manualParts.joined(separator: " ")
+        }
+        #expect(try parts("G").contains("OpenKey") && parts("H") == parts("G"))
+        #expect(try parts("I").contains("no sound") && parts("I").contains("flash"))
+        #expect(try parts("M").contains("badge") && parts("B").contains("bottom border"))
+        #expect(try parts("Q").contains("trackpad") && parts("R").contains("Dock"))
+        #expect(try parts("E").contains("↑1") && parts("K").contains("cut") && parts("S").contains("frame"))
+        #expect(try parts("U").contains("dots") && parts("W").contains("hover") && parts("Z").contains("fits"))
+        #expect(try parts("V1.switch8").contains("flicker"))
+        for id in ["A", "C", "D", "F", "J", "L", "N", "O", "P", "T", "V", "X", "Y", "42.7", "42.8"] {
+            #expect(try parts(id).isEmpty, "\(id) has no person-only part")
+        }
+    }
+
+    /// A manual part does not turn an observed pass into "needs a person": it is shown next to the outcome.
+    @Test func manualPartsKeepTheObservedOutcome() throws {
+        let check = try #require(catalog.check(id: "M"))
+        let line = ResultLine(
+            id: check.id, title: check.title, outcome: .pass("badge seen"), screenshotPath: nil,
+            manualParts: check.manualParts
+        )
+        #expect(line.outcome.status == "PASS")
+        #expect(line.text.hasPrefix("PASS | M |"))
+        #expect(line.reasonText.contains("needs a person: the bell badge's place"))
     }
 
     @Test func replayNeedsAPersonOnlyWithoutRecordings() throws {

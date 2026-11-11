@@ -26,7 +26,6 @@ struct TerminalKeymapCheck: Check {
         verdict.note("filter entered by \(route)")
         _ = await context.screenshot(windowTitle: window.title)
         checkFiltered(window, &verdict)
-        verdict.person("the filtered box's bottom border is drawn (not an Accessibility element): see the screenshot")
         _ = try await driver.enter("", into: field, what: "clearing the Keymap filter") {
             try await Waiter
                 .until(timeout: Timing.terminalUIWait) { (table(in: window).map(rows(of:))?.count ?? 0) > 1 }

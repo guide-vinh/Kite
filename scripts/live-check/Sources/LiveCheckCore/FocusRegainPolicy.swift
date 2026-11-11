@@ -36,6 +36,14 @@ public struct FocusRegainPolicy: Sendable, Equatable {
         return .reactivate(attempt: reactivations, limit: maxReactivations)
     }
 
+    /// A fresh relaunch after a broken check that activates the copy while it was not frontmost
+    /// (`FreshStartPolicy`): takes one re-activation. `false` (nothing taken) when none is left.
+    public mutating func useReactivation() -> Bool {
+        guard hasReactivationLeft else { return false }
+        reactivations += 1
+        return true
+    }
+
     /// After the one `activate()` asked for by `beforeCheck`'s `.reactivate`, and the bounded wait.
     public func afterReactivation(frontmostBundleID: String?, focusGuard: inout FocusGuard) -> FocusRegainDecision {
         if frontmostBundleID == focusGuard.expectedBundleID, !focusGuard.isExhausted {

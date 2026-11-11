@@ -43,7 +43,7 @@ struct TerminalMaximizedBellCheck: Check {
             )
             try context.gate.press(bell)
             let shown = try await Waiter.until(timeout: Timing.switchTimeout) {
-                TerminalText.title(window.title, shows: ahead)
+                ProjectWindowTitle.shows(window.title, project: ahead)
             }
             verdict.require(shown, "pressing it shows ahead", seen: "window title \(window.title ?? "none")")
         })
@@ -52,12 +52,12 @@ struct TerminalMaximizedBellCheck: Check {
     /// Shows in-sync and, if its terminal is maximized, presses Restore.
     private func restore(_ driver: TerminalDriver) async throws {
         let window = try driver.window()
-        if !TerminalText.title(window.title, shows: FixtureContents.inSyncRepo) {
+        if !ProjectWindowTitle.shows(window.title, project: FixtureContents.inSyncRepo) {
             if let tile = driver.workspace.tile(FixtureContents.inSyncRepo, in: window) {
                 try driver.context.gate.press(tile)
             }
             _ = try await Waiter.until(timeout: Timing.switchTimeout) {
-                TerminalText.title(window.title, shows: FixtureContents.inSyncRepo)
+                ProjectWindowTitle.shows(window.title, project: FixtureContents.inSyncRepo)
             }
         }
         if driver.isMaximized(window) {

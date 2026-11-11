@@ -36,11 +36,9 @@ struct LiveRun {
         var summary = RunSummary()
         let status = await runChecks(source: source, evidence: evidence, summary: &summary)
         let cleaned = await cleanUp()
-        writeResults(summary, evidence: evidence, cleaned: cleaned)
-        if !cleaned, status == .success {
-            return .aborted
-        }
-        return status
+        let final: RunExitStatus = !cleaned && status == .success ? .aborted : status
+        writeResults(summary, evidence: evidence, cleaned: cleaned, exitStatus: final)
+        return final
     }
 
     private func runChecks(source: URL, evidence: EvidenceStore, summary: inout RunSummary) async -> RunExitStatus {
@@ -77,12 +75,12 @@ struct LiveRun {
             pid: pid, paths: paths, gate: gate, tools: tools, console: console, evidence: evidence,
             appearance: command.appearance
         )
-        let runner = CheckRunner(
-            registry: CheckRegistry(catalog: catalog), context: context,
-            regainer: FocusRegainer(gate: gate, console: console)
-        )
+        let regainer = FocusRegainer(gate: gate, console: console)
+        let runner = CheckRunner(registry: CheckRegistry(catalog: catalog), context: context, regainer: regainer)
+        let starter = FreshStarter(context: context, regainer: regainer, console: console)
         var summary = RunSummary()
-        for definition in selectedChecks() {
+        let checks = selectedChecks()
+        for (index, definition) in checks.enumerated() {
             if Task.isCancelled {
                 summary.abort("cancelled by a signal")
                 break
@@ -94,8 +92,32 @@ struct LiveRun {
                 summary.abort(reason)
                 break
             }
+            if await !freshStart(starter, after: step, isLast: index == checks.count - 1, &summary) {
+                break
+            }
         }
+        summary.focusTakes = regainer.focusTakes
         return summary
+    }
+
+    /// The clean start after a broken check; `false` (the run stops, the reason recorded) when it fails.
+    private func freshStart(
+        _ starter: FreshStarter,
+        after step: CheckStep,
+        isLast: Bool,
+        _ summary: inout RunSummary
+    ) async -> Bool {
+        do {
+            if try await starter.restartIfNeeded(after: step, isLastCheck: isLast) {
+                summary.recordFreshRelaunch(after: step.line.id)
+            }
+            return true
+        } catch {
+            let reason = "fresh relaunch after \(step.line.id) failed: \(error.localizedDescription)"
+            console.error(reason)
+            summary.abort(reason)
+            return false
+        }
     }
 
     private func selectedChecks() -> [CheckDefinition] {
@@ -121,17 +143,22 @@ struct LiveRun {
         }
     }
 
-    private func writeResults(_ summary: RunSummary, evidence: EvidenceStore, cleaned: Bool) {
+    private func writeResults(
+        _ summary: RunSummary,
+        evidence: EvidenceStore,
+        cleaned: Bool,
+        exitStatus: RunExitStatus
+    ) {
         let header = [
             "app: \(command.app ?? "-")", "copy: \(paths.identity.bundleID)",
             "appearance: \(command.appearance.rawValue)", "cleanup: \(cleaned ? "done" : "INCOMPLETE")",
         ]
         do {
-            try evidence.writeResults(summary, header: header)
+            try evidence.writeResults(summary, header: header, exitStatus: exitStatus)
             console.line("results: \(evidence.folder.path)")
         } catch {
             console.error("results: \(error.localizedDescription)")
         }
-        console.line(summary.footer)
+        console.line(summary.footer(exitStatus: exitStatus))
     }
 }

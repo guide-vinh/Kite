@@ -50,7 +50,6 @@ struct EditorBracketsCheck: Check {
         try await insideString(driver, project, closed, &verdict)
         try driver.placeCaret(start + 5, in: project)
         try await driver.screenshot("caret after the ) of foo()")
-        verdict.needsPerson("both brackets of foo() get a frame with the caret after ) (drawing, not observable by AX)")
         let presses = try await driver.undoUntil(sample, in: project)
         verdict.expect(
             presses != nil,

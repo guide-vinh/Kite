@@ -24,4 +24,6 @@ public extension Timing {
     static let prefsWait: Duration = .seconds(5)
     /// Typing check: until `cat` has written every line.
     static let typedFileWait: Duration = .seconds(10)
+    /// Pause between two posted mouse events of a drag, so the copy's event queue sees each position.
+    static let dragEventGap: Duration = .milliseconds(15)
 }

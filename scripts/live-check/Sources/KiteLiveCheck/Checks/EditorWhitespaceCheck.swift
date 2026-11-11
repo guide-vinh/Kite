@@ -38,10 +38,6 @@ struct EditorWhitespaceCheck: Check {
             try await driver.screenshot("whitespace shown, \(other.rawValue)")
             try driver.gate.pressMenuItem(Self.menu)
             await verdict.expect(try driver.waitForCheck(Self.menu, false), "View > Show Whitespace turned off again")
-            verdict.needsPerson(
-                "spaces drawn as dots and the tab of the return line as an arrow, dimmed, visible in \(original.rawValue) "
-                    + "and \(other.rawValue) (drawing, not observable by AX): see the screenshots"
-            )
         }
     }
 

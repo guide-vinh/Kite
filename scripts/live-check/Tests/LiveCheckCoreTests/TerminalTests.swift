@@ -68,10 +68,10 @@ struct TerminalGeometryTests {
 @Suite("Terminal texts, prefs and verdict")
 struct TerminalTextTests {
     @Test func titlesNameTheProject() {
-        #expect(TerminalText.title("ahead", shows: "ahead"))
-        #expect(TerminalText.title("README.md — ahead", shows: "ahead"))
-        #expect(!TerminalText.title("README.md — in-sync", shows: "ahead"))
-        #expect(!TerminalText.title(nil, shows: "ahead"))
+        #expect(ProjectWindowTitle.shows("ahead", project: "ahead"))
+        #expect(ProjectWindowTitle.shows("README.md — ahead", project: "ahead"))
+        #expect(!ProjectWindowTitle.shows("README.md — in-sync", project: "ahead"))
+        #expect(!ProjectWindowTitle.shows(nil, project: "ahead"))
     }
 
     @Test func aboutVersionAndMenuOrder() {

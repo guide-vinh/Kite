@@ -2,13 +2,6 @@ import Foundation
 
 /// Text decisions of the terminal, window and project checks (pure, tested).
 public enum TerminalText {
-    /// The project window shows `project`: its title is the folder name, or "<file> — <folder>" while a file is open
-    /// (`editor.window.title`).
-    public static func title(_ title: String?, shows project: String) -> Bool {
-        guard let title else { return false }
-        return title == project || title.hasSuffix(" — \(project)")
-    }
-
     /// The standard About panel shows "Version <short version> (<build>)" for the given app.
     public static func aboutShowsVersion(_ texts: [String], version: String, build: String) -> Bool {
         let expected = "Version \(version) (\(build))"

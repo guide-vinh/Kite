@@ -26,7 +26,6 @@ struct TerminalRailBellCheck: Check {
                 seen: driver.workspace.tile(inSync, in: window)?.valueText ?? "no tile"
             )
             _ = await context.screenshot()
-            verdict.person("the badge sits in the tile's top-left corner: drawn, not an AX property (screenshot)")
             try await driver.select(inSync)
             let cleared = try await Waiter.until(timeout: Timing.terminalUIWait) {
                 driver.workspace.tileState(inSync, in: window)?.hasBellMark == false

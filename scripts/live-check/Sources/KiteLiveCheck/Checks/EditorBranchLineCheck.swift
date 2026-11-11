@@ -33,7 +33,6 @@ struct EditorBranchLineCheck: Check {
             )
             try await driver.screenshot("ahead branch line")
             try await driver.closeProject(ahead)
-            verdict.needsPerson("the drawn line shows ↑1 for ahead and no ↑0 ↓0 (glyphs not observable by AX)")
         }
     }
 

@@ -26,7 +26,6 @@ struct EditorFoldingCheck: Check {
             try await markerAndPlaceholder(driver, project, lines, &verdict)
             try await foldAll(driver, project, lines, &verdict)
             try await findOpens(driver, project, lines, &verdict)
-            verdict.needsPerson("chevrons show while hovering the line-number column (needs the real mouse: hover)")
         }
     }
 

@@ -8,15 +8,11 @@ import LiveCheckCore
 /// inside or wholly outside it), and the overflow button "<N> more tabs" (N = pills not shown) sits after the
 /// viewport and before "+". Choosing the first item of its menu (AXPress) brings a pill that was hidden into the
 /// viewport, whole. One PID-posted scroll-wheel event over the strip: afterwards it rests with no cut pill. The
-/// trackpad swipe needs a person. Then the extra tabs are closed (their "Close Tab" action) and the window size put
+/// trackpad swipe is the catalog's manual part. Then the extra tabs are closed (their "Close Tab" action) and the
+/// window size put
 /// back.
 struct TerminalOverflowCheck: Check {
     let id = "Q"
-
-    static let swipePart = """
-    the trackpad swipe of the strip (coming to rest on pill edges): a gesture with phases and momentum cannot be \
-    posted to the copy's PID like a wheel event, so a person swipes it
-    """
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
         let driver = TerminalDriver(context: context)
@@ -44,7 +40,6 @@ struct TerminalOverflowCheck: Check {
             strip.checkAtRest("narrowest window", &verdict)
             try await strip.chooseHiddenTab(&verdict)
             try await strip.scrollWheel(&verdict)
-            verdict.person(Self.swipePart)
         })
     }
 }

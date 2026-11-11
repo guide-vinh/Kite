@@ -8,14 +8,15 @@ import LiveCheckCore
 /// split's splitter (`AXSplitter`, horizontal) gets `AXValue` 0 — moving the divider as far up as it goes, as a drag
 /// to the top would; NSSplitView applies the app's own limits (`WorkspaceSplitCoordinator`). Pass: the terminal
 /// panel is taller than the old 600 pt and the main area stopped at its minimum (144 pt at Medium, plus the
-/// gutters' slack). If the splitter's value cannot be set, the drag needs a person (the gate has no drag). The
-/// divider position and the window size are put back.
+/// gutters' slack). If the splitter's value cannot be set, the splitter is dragged to the window's top by PID-posted
+/// mouse events (`InputGate.drag`, said in the outcome); only if its frame cannot be read does the drag need a
+/// person. The divider position and the window size are put back.
 struct TerminalDividerCheck: Check {
     let id = "42.7"
 
     static let dragPart = """
-    dragging the divider: the splitter's AXValue could not be set, and InputGate posts no mouse drags, so a person \
-    drags it (or the Lead adds a PID-posted drag to InputGate)
+    dragging the divider: the splitter's AXValue could not be set and its frame (or the window's) could not be \
+    read for a PID-posted drag, so a person drags it
     """
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
@@ -49,14 +50,37 @@ struct TerminalDividerCheck: Check {
                 .note("window \(Int(tall.width))×\(Int(tall.height)) pt (screen visible height \(Int(screen.height)))")
             do {
                 try context.gate.setAttribute(kAXValueAttribute, to: NSNumber(value: 0), on: split.splitter)
-            } catch InputGateError.accessibilityFailed {
-                verdict.person(Self.dragPart)
-                return
+                verdict.note("divider moved by setting the splitter's AXValue to 0")
+            } catch let InputGateError.accessibilityFailed(_, code) {
+                guard try await drag(split.splitter, toTopOf: window, context, driver) else {
+                    verdict.person(Self.dragPart)
+                    return
+                }
+                verdict.note(
+                    "the splitter's AXValue was refused (AXError \(code)): dragged it to the window's top by "
+                        + "PID-posted mouse events (InputGate.drag; the real cursor was not moved)"
+                )
             }
             try await Waiter.pause(Timing.stripSettle)
             _ = await context.screenshot()
             measure(driver, window, &verdict)
         })
+    }
+
+    /// Drags the splitter from its centre straight up to the window's top edge (NSSplitView stops it at the app's
+    /// limits). `false` when the splitter's or the window's frame cannot be read (nothing was posted).
+    private func drag(
+        _ splitter: AXElement,
+        toTopOf window: AXElement,
+        _ context: CheckContext,
+        _ driver: TerminalDriver
+    ) async throws -> Bool {
+        guard let start = driver.workspace.centre(of: splitter), let frame = TerminalAX.frame(of: window) else {
+            return false
+        }
+        let end = CGPoint(x: start.x, y: frame.minY)
+        try await context.gate.drag(from: start, to: end, steps: Limits.dividerDragSteps)
+        return true
     }
 
     private func measure(_ driver: TerminalDriver, _ window: AXElement, _ verdict: inout TerminalVerdict) {
