@@ -17,15 +17,15 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | File tree | `TREE` | 23 |
 | Editor | `EDIT` | 12 |
 | Git panel | `GIT` | 15 |
-| Terminal | `TERM` | 17 |
+| Terminal | `TERM` | 18 |
 | Shell environment | `ENV` | 6 |
-| Settings | `SET` | 18 |
+| Settings | `SET` | 20 |
 | Themes and appearance | `THEME` | 5 |
 | Search | `SEARCH` | 8 |
 | Keyboard shortcuts | `KEY` | 7 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **141** |
+| **Total** | | **144** |
 
 ---
 
@@ -1306,12 +1306,15 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-TERM-03 · First tab after the environment is ready
 - **Statement:** Kite shall show "Loading your shell environment…" in the terminal panel until the environment is
-  resolved, then open exactly one first tab automatically.
+  resolved, then open the first tabs automatically, once: the project's remembered tabs (FR-TERM-18), or, when none
+  are remembered or Restore terminal tabs is off, exactly one tab in the project root.
 - **Rationale:** Sessions need the resolved environment (resolved once, DECISIONS 2026-10-29 "Step 2").
 - **Acceptance:** (1) While loading, there are no tabs and the loading state is shown. (2) When ready, exactly one
-  tab opens, even if activation runs again.
-- **Source:** DECISIONS 2026-10-29 "Step 2 ProcessKit accepted"; `App/ViewModels/TerminalTabsViewModel.swift`.
-- **Verification hint:** `TerminalTabsViewModelTests.swift::loadingThenReadyOpensExactlyOneFirstTab`.
+  tab opens (nothing remembered), even if activation runs again. (3) Remembered tabs also wait for the environment.
+- **Source:** DECISIONS 2026-10-29 "Step 2 ProcessKit accepted"; `App/ViewModels/TerminalTabsViewModel.swift`,
+  `App/ViewModels/TerminalTabsViewModel+Restore.swift`.
+- **Verification hint:** `TerminalTabsViewModelTests.swift::loadingThenReadyOpensExactlyOneFirstTab`;
+  `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject`.
 
 ### FR-TERM-04 · New tab (⌘T)
 - **Statement:** Kite shall open a new terminal tab with ⌘T (Terminal menu "New Terminal Tab") and with the tab
@@ -1531,6 +1534,35 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Verification hint:** `TerminalTabRenameTests.swift` (all); `TerminalTabRenameClickTests.swift` (real double-click
   through `NSWindow.sendEvent`, Return, Escape, focus loss); render `p-tabs-rename-<size>-<en|vi>-<light|dark>.png`.
 
+### FR-TERM-18 · Restore terminal tabs per project
+- **Statement:** When a project opens again (relaunch, or reopening a closed project), Kite shall show the terminal tabs
+  it had when it was last closed: the same count and order, the same custom names (FR-TERM-17), each in the folder its
+  shell was last in (inside or outside the project), and the same selected tab. Each is a **fresh** login shell in the
+  resolved environment, started like a new tab; no command is run again and no scrollback is restored. An AI-session
+  tab (New AI Session) comes back as a plain shell in its folder with its name; `claude` is never relaunched
+  automatically. The tabs are stored per project in `terminal.openTabs` (versioned records; at most
+  `Limits.maxRememberedTerminalTabProjects` projects) when a tab opens, closes, is renamed or is selected, and when
+  the project closes or the app quits. The folder is the shell's own (libproc, both engines), read off the main actor
+  within `Timing.terminalFolderReadTimeout` (250 ms) after each change and, for close and quit, while the shells still
+  run; a read that fails or times out keeps the last known folder. At most `Limits.maxRestoredTerminalTabs` (12) tabs
+  are restored (the first in strip order; a selection past them selects the first). A folder that no longer exists
+  falls back to the project root (a `.debug` log without the path). Settings → General → "Restore terminal tabs"
+  (`terminal.restoresTabs`, on by default) turns it off: then one tab opens in the root and the project's record is
+  removed. A tab the user opens while the remembered folders are checked wins (nothing is restored).
+- **Rationale:** Step 43 B4: several named shells per project (FR-TERM-17) should survive a relaunch the way editor
+  tabs do (FR-EDIT-20), without re-running anything the user did not ask for.
+- **Acceptance:** (1) Each change writes the record. (2) Reopening restores order, names, selection and folders, with
+  fresh shells and no startup command. (3) A missing folder opens in the root. (4) The limit holds. (5) Toggle off: one
+  tab, record removed. (6) An AI-session tab returns as a plain shell. (7) A failed or slow folder read keeps the last
+  folder. (8) A panel without a memory (tests, renders) reads and writes nothing; a panel closed before its first
+  tabs opened keeps the record.
+- **Source:** `docs/slp/briefs/43-peer-3.md`; `App/ViewModels/TerminalTabsViewModel+Restore.swift`,
+  `TerminalTabsRecord`, `TerminalTabRecord`, `TerminalTabsMemory`, `TerminalShellFolderRead`,
+  `LibprocForegroundProcessInspector+WorkingDirectory.swift`.
+- **Verification hint:** `TerminalTabsRestoreTests.swift` (all); `RestoreTerminalTabsSettingsTests.swift` (all);
+  `ShellWorkingDirectoryTests.swift` (all, a real shell that `cd`s); renders `p-restore-settings-*`,
+  `p-restore-strip-*` (`TerminalTabsRestoreSnapshotTests`). A real relaunch: not live-checked.
+
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
@@ -1627,7 +1659,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
   `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
 
-### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14)
+### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-22)
 Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
 (copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
 written only through `AppSettings`.
@@ -1648,6 +1680,8 @@ written only through `AppSettings`.
 | FR-SET-14 | the terminal theme: "Match app theme" or a theme, stored as one string | `terminal.theme` | `TerminalThemeChoice` | `.matchAppTheme` | `ThemeSettingsTests.swift::roundTripsEveryTerminalThemeChoice`, `::storedEncodingIsAPlainString`, `::unknownStoredValuesDecodeToTheDefaults`, `::malformedStoredValuesDecodeToTheDefaults` |
 | FR-SET-19 | the editor font size (pt); `nil` = not edited yet, the editor then uses the stored terminal size (migration: no visible change for an existing user); the first edit (Settings stepper, View > Bigger / Smaller / Actual Size) stores a value, clamped to `Limits.minCodeFontSize` … `maxCodeFontSize` | `editor.fontSize` | `Double?` | `nil` (Actual Size: `Layout.editorDefaultFontSize` = 12.5) | `AppearanceFontSizeSettingsTests.swift::defaults`, `::editorAndSidebarSizesRoundTrip`, `::editorSizeFollowsTheStoredTerminalSizeUntilFirstEdited`, `::storedOutOfRangeSizesAreClamped` |
 | FR-SET-20 | the sidebar text size (Small / Medium / Large) | `appearance.sidebarTextSize` | `SidebarTextSize` | `.medium` | `AppearanceFontSizeSettingsTests.swift::defaults`, `::editorAndSidebarSizesRoundTrip` |
+| FR-SET-21 | the terminal tabs open per project (custom names and folders in strip order, selected tab; versioned), most recently written project first (FR-TERM-18) | `terminal.openTabs` | `[TerminalTabsRecord]` | `[]` | `TerminalTabsRestoreTests.swift::recordRoundTripsThroughJSON`, `::everyChangeIsWritten`, `::projectsAreRememberedApartAndCapped` |
+| FR-SET-22 | whether a project's terminal tabs are restored when it opens (Settings → General → Restore terminal tabs) | `terminal.restoresTabs` | `Bool` | `true` | `RestoreTerminalTabsSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject` |
 
 Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
 terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu

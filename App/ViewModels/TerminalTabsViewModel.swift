@@ -6,8 +6,9 @@ import os
 
 /// The terminal panel of one workspace: its tabs, the selected tab and keyboard focus.
 ///
-/// Waits for the app's login-shell environment (`ShellEnvironmentLoader`), then opens the first tab once.
-/// Every session runs the login shell in the project root with that environment. Sessions belong to their tab;
+/// Waits for the app's login-shell environment (`ShellEnvironmentLoader`), then opens the first tabs once: the
+/// project's remembered tabs (`+Restore`, FR-TERM-18) or one tab. Every session runs the login shell with that
+/// environment, in the project root or the tab's folder. Sessions belong to their tab;
 /// switching tabs never recreates a session or its view.
 ///
 /// Observes the shared `AppearanceSettingsViewModel`: a change of the terminal theme (or of the app theme it matches)
@@ -36,8 +37,8 @@ final class TerminalTabsViewModel {
     @ObservationIgnored private let loader: ShellEnvironmentLoader
     @ObservationIgnored private let sessionProvider: any TerminalSessionProvider
     @ObservationIgnored private let configurationFactory: TerminalConfigurationFactory
-    @ObservationIgnored private let appearanceSync: TerminalAppearanceSync
-    @ObservationIgnored private let logger: Logger
+    @ObservationIgnored let appearanceSync: TerminalAppearanceSync
+    @ObservationIgnored let logger: Logger
     @ObservationIgnored let aiSession: AISessionServices
     /// The tool New AI Session is looking for in the login shell, from the trigger until the check answers; `nil`
     /// otherwise. While set, the button and the menu item are disabled and a second trigger is ignored (`+AISession`).
@@ -49,7 +50,7 @@ final class TerminalTabsViewModel {
     @ObservationIgnored var makeRoomForUserTab: @MainActor () -> Bool = { true }
     /// Whether a tab shown on its own (not asked by the user) may take the keyboard: not while a card is open.
     @ObservationIgnored var mayTakeFocusOnShow: @MainActor () -> Bool = { true }
-    @ObservationIgnored private var isClosed = false
+    @ObservationIgnored private(set) var isClosed = false
     /// Whether the Terminal tool window is shown, and the project window is on screen (`+Bell`).
     @ObservationIgnored var isPanelShown = true
     @ObservationIgnored var isWindowOnScreen = true
@@ -61,6 +62,12 @@ final class TerminalTabsViewModel {
     }
 
     @ObservationIgnored var bellClock: @MainActor () -> ContinuousClock.Instant = { ContinuousClock.now }
+    /// Where the tabs are remembered (`+Restore`); `nil` (tests, renders): nothing is read or written.
+    @ObservationIgnored let memory: TerminalTabsMemory?
+    @ObservationIgnored let projectRoot: URL
+    /// Set once the first tabs opened (restored, or one fresh tab); only then are the tabs written (`+Restore`).
+    @ObservationIgnored var hasSettledFirstTabs = false
+    @ObservationIgnored var folderRefresh: Task<Void, Never>?
 
     init(
         loader: ShellEnvironmentLoader,
@@ -68,9 +75,12 @@ final class TerminalTabsViewModel {
         appearance: AppearanceSettingsViewModel,
         projectRoot: URL,
         logger: Logger,
-        aiSession: AISessionServices
+        aiSession: AISessionServices,
+        memory: TerminalTabsMemory? = nil
     ) {
         self.loader = loader
+        self.memory = memory
+        self.projectRoot = projectRoot
         self.sessionProvider = sessionProvider
         self.appearance = appearance
         appearanceSync = TerminalAppearanceSync(appearance: appearance)
@@ -83,43 +93,12 @@ final class TerminalTabsViewModel {
         appearanceSync.startObserving()
     }
 
-    /// The theme of the terminal palette and of the surface around it (observable through the settings model).
-    var terminalThemeID: ThemeID {
-        appearanceSync.terminalThemeID
-    }
-
-    /// The colors for the current appearance, set by the panel; new sessions start with them.
-    var theme: TerminalTheme? {
-        appearanceSync.theme
-    }
-
     /// The resolved environment, or `nil` while it is still loading.
     var environment: ShellEnvironment? {
         guard case let .ready(environment) = loader.state else {
             return nil
         }
         return environment
-    }
-
-    var isLoading: Bool {
-        environment == nil
-    }
-
-    /// New tabs can be opened once the environment is ready and the workspace is open.
-    var canCreateTab: Bool {
-        environment != nil && !isClosed
-    }
-
-    var selectedTab: TerminalTab? {
-        tabs.first { $0.id == selectedTabID }
-    }
-
-    /// `true` while keyboard focus is inside one of this panel's terminal views.
-    var isTerminalFocused: Bool {
-        guard let focusedTabID else {
-            return false
-        }
-        return tabs.contains { $0.id == focusedTabID }
     }
 
     /// Shown when the environment is the app's own one because the login shell could not be captured.
@@ -137,7 +116,7 @@ final class TerminalTabsViewModel {
             return
         }
         didOpenFirstTab = true
-        openTab(workingDirectory: nil)
+        await openFirstTabs()
     }
 
     /// ⌘T: opens a tab at the end, selects it and starts its shell in `workingDirectory` (default: the project root;
@@ -164,15 +143,32 @@ final class TerminalTabsViewModel {
         selectedTabID = tab.id
         updateViewedTab()
         launch(in: tab, environment: environment, startupCommand: startupCommand)
+        tabsDidChange()
         return true
+    }
+
+    /// Appends `restored` (named, each in its folder) in order, selects the one at `selectedIndex` and starts a fresh
+    /// shell in each, as `openTab` does (`+Restore`). Nothing while the environment is loading or after close.
+    func openRestoredTabs(_ restored: [TerminalTab], selectedIndex: Int) {
+        guard let environment, !isClosed, restored.indices.contains(selectedIndex) else {
+            return
+        }
+        tabs += restored
+        selectedTabID = restored[selectedIndex].id
+        updateViewedTab()
+        restored.forEach { launch(in: $0, environment: environment) }
     }
 
     func select(id: UUID) {
         guard tabs.contains(where: { $0.id == id }) else {
             return
         }
+        let isSwitch = selectedTabID != id
         selectedTabID = id
         updateViewedTab()
+        if isSwitch {
+            tabsDidChange()
+        }
     }
 
     /// Ends the tab's shell and removes it; a selected tab passes the selection to its neighbour.
@@ -189,6 +185,7 @@ final class TerminalTabsViewModel {
             selectedTabID = tabs.isEmpty ? nil : tabs[min(index, tabs.count - 1)].id
         }
         updateViewedTab()
+        tabsDidChange()
     }
 
     /// Closes the selected tab without asking (⌘W goes through `requestCloseSelectedTab()`, which asks when busy).
@@ -209,18 +206,6 @@ final class TerminalTabsViewModel {
         launch(in: tab, environment: environment)
     }
 
-    /// Sets the terminal colors (on first appearance and whenever light/dark changes) for every open session and the
-    /// sessions opened later.
-    func apply(theme: TerminalTheme) {
-        appearanceSync.apply(theme: theme)
-    }
-
-    /// The panel's light/dark appearance (on first appearance and on every change): applies the terminal theme's
-    /// palette for it.
-    func applyAppearance(isDark: Bool) {
-        appearanceSync.applyAppearance(isDark: isDark)
-    }
-
     func dismissFallbackNotice() {
         isFallbackNoticeDismissed = true
     }
@@ -236,6 +221,8 @@ final class TerminalTabsViewModel {
 
     /// The workspace is going away: ends every shell and removes all tabs. No tab opens afterwards.
     func terminateAll() {
+        persistTabs() // The last known folders: a close or quit with live shells read them just before.
+        folderRefresh?.cancel()
         isClosed = true
         appearanceSync.stop()
         for tab in tabs {

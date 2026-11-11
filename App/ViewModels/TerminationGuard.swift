@@ -95,6 +95,7 @@ final class TerminationGuard {
         var entries: [TerminalBusyTab] = []
         var asking: WorkspaceViewModel?
         for workspace in workspaces {
+            await workspace.terminal.captureFolders() // The restore's folders, read while the shells still run.
             let busy = await workspace.terminal.busyTabs()
             guard !busy.isEmpty else { continue }
             asking = asking ?? workspace

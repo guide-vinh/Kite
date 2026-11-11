@@ -33,6 +33,7 @@ extension TerminalTabsViewModel {
         }
         renamingTabID = nil
         tabs.first { $0.id == id }?.rename(to: name)
+        tabsDidChange()
     }
 
     /// Escape: closes the field and keeps the name the tab had.

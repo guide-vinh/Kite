@@ -170,7 +170,8 @@ final class AppEnvironment {
                     projectRoot: project.url, logger: logger,
                     aiSession: AISessionServices(
                         toolLocator: services.aiToolLocator, settings: store, announcer: services.announcer
-                    )
+                    ),
+                    memory: .live(store: store)
                 ),
                 searchEverywhere: searchEverywhere,
                 settingsErrors: settingsErrors

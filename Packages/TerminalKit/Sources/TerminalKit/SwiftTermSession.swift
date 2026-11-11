@@ -199,6 +199,14 @@ public final class SwiftTermSession: TerminalSession {
         return await foregroundInspector.activity(shellPID: pid, terminalDescriptor: duplicate)
     }
 
+    /// The shell pid is read here, on the main actor; the inspector reads its folder off the main actor.
+    public func shellWorkingDirectory() async -> URL? {
+        guard case let .running(pid) = state else {
+            return nil
+        }
+        return await foregroundInspector.workingDirectory(shellPID: pid)
+    }
+
     public func apply(theme: TerminalTheme) {
         Self.install(theme, on: terminalView)
     }

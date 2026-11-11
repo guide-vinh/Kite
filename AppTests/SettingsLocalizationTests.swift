@@ -12,6 +12,8 @@ struct SettingsLocalizationTests {
         // Settings → General → Open projects in (brief 42c).
         "settings.general.projects", "settings.general.openProjectsIn",
         "settings.general.openProjectsIn.currentWindow", "settings.general.openProjectsIn.newWindow",
+        // Settings → General → Restore terminal tabs (step 43 B4).
+        "settings.general.restoresTerminalTabs", "settings.general.restoresTerminalTabs.note",
         "settings.appearance.mode", "settings.appearance.mode.system", "settings.appearance.mode.light",
         "settings.appearance.mode.dark", "settings.appearance.theme", "settings.appearance.theme.card %@",
         "settings.appearance.editorSize", "settings.appearance.transparency", "settings.appearance.transparency.hint",

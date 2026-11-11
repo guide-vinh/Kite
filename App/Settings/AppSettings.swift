@@ -107,6 +107,13 @@ enum AppSettings {
         name: "terminal.aiSessionCommand",
         defaultValue: AISessionCommand.defaultCommand
     )
+    /// Whether a project's terminal tabs come back when it opens again (Settings → General; on by default). Off: one
+    /// fresh tab in the project root, and nothing is remembered (FR-TERM-18).
+    static let restoresTerminalTabs = SettingsKey<Bool>(name: "terminal.restoresTabs", defaultValue: true)
+    /// The terminal tabs open per project (custom names and folders in strip order, selected tab), most recently
+    /// written project first; at most `Limits.maxRememberedTerminalTabProjects` projects. Restored when the project
+    /// opens, as fresh shells (FR-TERM-18).
+    static let terminalOpenTabs = SettingsKey<[TerminalTabsRecord]>(name: "terminal.openTabs", defaultValue: [])
     /// Whether the project rail is expanded (212 pt, names and status) instead of collapsed (52 pt avatars). App-wide:
     /// every project window follows it. Default collapsed (user decision 2026-11-03).
     static let projectRailIsExpanded = SettingsKey<Bool>(name: "projectRail.isExpanded", defaultValue: false)

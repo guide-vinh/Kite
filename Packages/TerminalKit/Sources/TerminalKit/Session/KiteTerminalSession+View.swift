@@ -14,6 +14,14 @@ public extension KiteTerminalSession {
         return await terminal.foregroundActivity(using: foregroundInspector)
     }
 
+    /// The shell's folder as the process has it (libproc), whatever OSC 7 reported; `nil` while not running.
+    func shellWorkingDirectory() async -> URL? {
+        guard state == .running, let terminal else {
+            return nil
+        }
+        return await terminal.shellWorkingDirectory(using: foregroundInspector)
+    }
+
     /// The view redraws in the new colours, the find bar's card included; OSC 10/11/12 report them from now on.
     func apply(theme: TerminalTheme) {
         self.theme = theme

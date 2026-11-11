@@ -20,14 +20,15 @@ struct SearchLocalizationTests {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
         #expect(
-            english.count == 72,
+            english.count == 73,
             """
             32 + Recent Files' menu item, placeholder, empty text and label (step 25 A2) + Search Everywhere's 21 (C) \
             + the Find in Files popup's title, summary, preview label, preview line and 6 preview notices (C2a) \
             + Search Everywhere's "Find in Files: …" row - the sidebar Search segment's title (C2b) \
             + the popup footer's 4 key cap hints (step 27 piece E3) + the Text size control's keywords (step 28) \
             - the footer's esc hint (step 31 fix round 1: esc is the field row's cap) \
-            + the "Open projects in" control's keywords (step 42c)
+            + the "Open projects in" control's keywords (step 42c) \
+            + the "Restore terminal tabs" control's keywords (step 43 B4)
             """
         )
         #expect(Set(english.keys) == Set(vietnamese.keys))

@@ -31,6 +31,9 @@ final class TerminalTab: Identifiable {
     /// title changes and survives a restart of the shell. A plain value, readable from outside the view (a later step
     /// persists it).
     private(set) var customName: String?
+    /// The shell's folder at its last successful read (`TerminalTabsViewModel+Restore`); `nil` until then. Remembered
+    /// for the next launch; nothing on screen reads it.
+    @ObservationIgnored var lastKnownFolder: URL?
 
     /// Follows the session's title (observable, so SwiftUI updates the tab without polling).
     var title: String {
