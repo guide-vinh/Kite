@@ -34,6 +34,11 @@ packages:
     path: Packages/TerminalKit
   EditorKit:
     path: Packages/EditorKit
+  # The updater (DECISIONS N1, user-approved second dependency): an exact version; `make verify-pins` also locks its
+  # revision (scripts/app-package-pins.resolved).
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.9.1
 
 targets:
   Kite:
@@ -48,6 +53,7 @@ targets:
       - package: FileSystemKit
       - package: TerminalKit
       - package: EditorKit
+      - package: Sparkle
     info:
       path: build/generated/Info.plist
       properties:
@@ -68,6 +74,13 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: None
             LSItemContentTypes: [public.folder]
+        # Sparkle (DECISIONS N1): the feed and the EdDSA public key come from the build settings below. Empty in Debug,
+        # so the updater never starts there (`AppEnvironment+Updates`). Automatic checks are Kite's own setting
+        # (`updates.checksAutomatically`), written to Sparkle before it starts; this key only stops Sparkle's own
+        # first-launch permission prompt.
+        SUFeedURL: $(KITE_SPARKLE_FEED_URL)
+        SUPublicEDKey: $(KITE_SPARKLE_PUBLIC_KEY)
+        SUEnableAutomaticChecks: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kite.app
@@ -82,6 +95,13 @@ targets:
         # (Color.accentColor, controlAccentColor, selection, focus, prominent buttons) while still letting a
         # user-chosen system accent win. A SwiftUI .tint() would not reach AppKit selection and menus.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # Update feed (Release only, below) and the EdDSA public key of Sparkle's `generate_keys`: paste the printed
+        # public key here (it is public; the private key stays in the user's keychain). Empty key: no updater.
+        KITE_SPARKLE_FEED_URL: ""
+        KITE_SPARKLE_PUBLIC_KEY: ""
+      configs:
+        Release:
+          KITE_SPARKLE_FEED_URL: https://raw.githubusercontent.com/guide-vinh/Kite-releases/main/appcast.xml
 
   KiteTests:
     type: bundle.unit-test

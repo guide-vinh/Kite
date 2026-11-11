@@ -715,6 +715,23 @@
           }
         }
       }
+    },
+    "menu.app.checkForUpdates" : {
+      "comment" : "App menu item after About Kite: checks the release feed for a newer Kite now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra cập nhật…"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

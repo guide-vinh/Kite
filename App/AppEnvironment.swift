@@ -63,6 +63,8 @@ final class AppEnvironment {
     /// The project quick switcher (⌃⌘P): one instance, its card shown in the window that asked. Builds nothing until
     /// it is presented.
     let projectSwitcher: ProjectSwitcherViewModel
+    /// Check for Updates… and the automatic-check setting, over Sparkle when this build has a feed and a key.
+    let updates: UpdatesViewModel
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -81,6 +83,7 @@ final class AppEnvironment {
         appearanceSettings = appearance
         generalSettings = GeneralSettingsViewModel(store: store)
         keymapSettings = KeymapSettingsViewModel(store: store)
+        updates = Self.updates(bundle: bundle, isUnderTest: isUnderTest, store: store, logger: logger)
         terminalSettings = TerminalSettingsViewModel(
             appearance: appearance, fontLister: FontManagerMonospacedFontLister()
         )

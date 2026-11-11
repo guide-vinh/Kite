@@ -14,6 +14,26 @@ enum SnapshotRenderer {
     /// Time for SwiftUI to apply state changes and finish implicit animations before a render.
     static let settleTime: Duration = .milliseconds(400)
 
+    /// Time for SwiftUI to apply an appearance change (`remeasure`).
+    static let appearanceUpdateTime: Duration = .milliseconds(50)
+
+    /// Makes SwiftUI update every view of `window` and measure its AppKit-backed controls again, by switching the
+    /// window to the other appearance and back. A plain `TextField` keeps the size SwiftUI measured for it until one
+    /// of its inputs changes; `layoutIfNeeded` does not measure it again. In full render runs the Settings › General
+    /// AI Session field was once kept at the 16 pt height of a 13 pt font while it drew its 17 pt Extra Large text,
+    /// so the text sat 2 pt low (brief N1c). An appearance change is an input change: the field gets its font again
+    /// and is measured with it (`NSTextFieldCell` sizes logged in `docs/slp/reports/N1c-restore-render-flake.md`).
+    static func remeasure(_ window: NSWindow) async throws {
+        let original = window.appearance
+        let isDark = window.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        window.appearance = NSAppearance(named: isDark ? .aqua : .darkAqua)
+        window.layoutIfNeeded()
+        try await Task.sleep(for: appearanceUpdateTime)
+        window.appearance = original
+        window.layoutIfNeeded()
+        try await Task.sleep(for: appearanceUpdateTime)
+    }
+
     /// The environment variable naming the output directory.
     nonisolated static let outputDirectoryVariable = "KITE_SNAPSHOT_DIR"
 
