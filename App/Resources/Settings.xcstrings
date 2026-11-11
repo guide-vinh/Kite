@@ -685,6 +685,40 @@
         }
       }
     },
+    "settings.general.commandHistory" : {
+      "comment" : "Settings → General → Terminal: switch that remembers the commands run in each project's terminals (FR-TERM-20).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember terminal commands"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi nhớ lệnh terminal"
+          }
+        }
+      }
+    },
+    "settings.general.commandHistory.note" : {
+      "comment" : "Settings → General → Terminal: hint under Remember terminal commands.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved per project on this Mac. Turning it off keeps what is saved."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu theo từng dự án trên máy Mac này. Tắt đi vẫn giữ những gì đã lưu."
+          }
+        }
+      }
+    },
     "settings.general.fileTree" : {
       "comment" : "Label of the file tree defaults in Settings > General.",
       "localizations" : {
@@ -1690,6 +1724,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cửa sổ công cụ Thay đổi, phím thứ hai"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.showCommandHistory" : {
+      "comment" : "Settings → Keymap: name of the showCommandHistory action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command History"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch sử lệnh"
           }
         }
       }

@@ -87,6 +87,9 @@ enum ShortcutRegistry {
     // ⌘W: also the system Close shortcut. The system item is replaced by one routed item, so only one ⌘W
     // menu item exists (see `TerminalCommands`, `CloseCommandRouter`).
     static let closeTerminalTab = Shortcut(key: "w", modifiers: [.command])
+    /// ⇧⌘H, Command History… (FR-TERM-21), the same in both presets [design choice]: free in both (conflict tests);
+    /// never ⌃R, which stays the shell's own history search.
+    static let showCommandHistory = Shortcut(key: "h", modifiers: [.command, .shift])
     /// ⌘⌫, as in Finder (and IntelliJ's Delete). The menu item is disabled unless the tree has focus
     /// (`TrashCommandRouter`).
     static let moveToTrash = Shortcut(key: KeyEquivalent.delete.character, modifiers: [.command])

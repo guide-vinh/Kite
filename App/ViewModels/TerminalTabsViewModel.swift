@@ -68,6 +68,8 @@ final class TerminalTabsViewModel {
     /// Set once the first tabs opened (restored, or one fresh tab); only then are the tabs written (`+Restore`).
     @ObservationIgnored var hasSettledFirstTabs = false
     @ObservationIgnored var folderRefresh: Task<Void, Never>?
+    /// Records every session's commands into the project's command history (FR-TERM-20); set by the workspace.
+    @ObservationIgnored var commandRecorder: CommandHistoryRecorder?
 
     init(
         loader: ShellEnvironmentLoader,
@@ -260,6 +262,7 @@ final class TerminalTabsViewModel {
             tab?.sessionDidExit(sessionID: sessionID, status: status)
         }
         wireBell(of: session, in: tab)
+        commandRecorder?.observe(session)
         tab.attach(session: session, view: view, shellName: environment.shell?.lastPathComponent)
         do {
             try session.start()

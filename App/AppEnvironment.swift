@@ -95,9 +95,12 @@ final class AppEnvironment {
             )
         )
         shellEnvironmentLoader = loader
-        let services = Self.workspaceServices(
+        var services = Self.workspaceServices(
             isUnderTest: isUnderTest,
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
+        )
+        services.commandHistory = Self.commandHistoryStore(
+            bundle: bundle, isUnderTest: isUnderTest, loggerFactory: loggerFactory, logger: logger
         )
         terminalEngineSettings = TerminalEngineSettingsViewModel(store: store)
         let linkRouter = TerminalEditorLinkRouter(logger: logger)
@@ -120,7 +123,9 @@ final class AppEnvironment {
         )
         workspaces = registry
         linkRouter.lookup = registry
-        terminationGuard = TerminationGuard { registry.openWorkspaces }
+        terminationGuard = TerminationGuard(
+            workspaces: { registry.openWorkspaces }, beforeQuit: Self.flushBeforeQuit(services.commandHistory)
+        )
         doubleShiftMonitor = Self.doubleShiftMonitor(workspaces: registry)
         let switcher = AppKitProjectWindowSwitcher()
         projectWindowSwitcher = switcher

@@ -1,0 +1,80 @@
+import AppKit
+import CoreKit
+import SwiftUI
+
+/// One Command History row (FR-TERM-21): the command on one line in the terminal font's family at the UI text size
+/// (tail-truncated; the full text in the tooltip and for VoiceOver), then "exit N" in red when it failed, "×N" when it
+/// ran more than once, and when it last ran ("2 min ago"), secondary. White on the selected row.
+struct CommandHistoryRowView: View {
+    let entry: CommandHistoryEntry
+    let isSelected: Bool
+    let fontName: String?
+    let now: Date
+    let calendar: Calendar
+    @Environment(\.uiScale) private var scale
+    @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
+            Text(verbatim: oneLine)
+                .font(commandFont)
+                .foregroundStyle(isSelected ? palette.onSelection : palette.label)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .layoutPriority(1)
+            Spacer(minLength: scale.length(Layout.spacingMedium))
+            if let status = entry.lastExitStatus, status != 0 {
+                detail(CommandHistoryText.exitStatus(status, bundle: bundle, locale: locale))
+                    .foregroundStyle(isSelected ? palette.onSelection : palette.systemRed)
+            }
+            if entry.runCount > 1 {
+                detail(CommandHistoryText.runCount(entry.runCount, bundle: bundle, locale: locale))
+                    .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
+            }
+            detail(time)
+                .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
+        }
+        .padding(.horizontal, scale.length(Layout.popupRowContentInset))
+        .frame(height: scale.length(Layout.quickOpenRowHeight))
+        .background {
+            PopupSelectionPlate(isSelected: isSelected)
+        }
+        .contentShape(Rectangle())
+        .help(Text(verbatim: entry.command))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: CommandHistoryText.rowLabel(
+            entry, time: time, bundle: bundle, locale: locale
+        )))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
+    private var time: String {
+        BranchRelativeDate.text(entry.lastRunAt, now: now, calendar: calendar, bundle: bundle, locale: locale)
+    }
+
+    /// A multi-line command shown on one line: its line breaks as spaces.
+    private var oneLine: String {
+        entry.command.split(whereSeparator: \.isNewline).joined(separator: " ")
+    }
+
+    /// The terminal font's family at the popup row's text size; the system monospaced font when it is not installed.
+    private var commandFont: Font {
+        let size = scale.textSize(Typography.popupRowTitle.size)
+        if let fontName, NSFont(name: fontName, size: size) != nil {
+            return .custom(fontName, fixedSize: size)
+        }
+        return .system(size: size, design: .monospaced)
+    }
+
+    private func detail(_ text: String) -> some View {
+        Text(verbatim: text)
+            .uiFont(Typography.popupRowDetail)
+            .lineLimit(1)
+            .fixedSize()
+    }
+}

@@ -22,6 +22,9 @@ final class TerminationGuard {
     private let scope: TerminalTerminationPrompt.Scope
     /// What the Save All / Don't Save / Cancel question says is closing.
     private let reason: UnsavedChangesPrompt.Reason
+    /// Runs once the quit is decided, before the app goes (the command history's unsaved commands, FR-TERM-20);
+    /// `nil`: nothing to write, and a quit with nothing to ask is immediate.
+    private let beforeQuit: (@MainActor () async -> Void)?
 
     /// A window whose save question was answered, and its `EditorTabsViewModel.unsavedEdits` after the answer.
     private typealias Answered = (workspace: WorkspaceViewModel, edits: [UUID: Int])
@@ -30,8 +33,10 @@ final class TerminationGuard {
         workspaces: @escaping @MainActor () -> [WorkspaceViewModel],
         bringForward: @escaping @MainActor (WorkspaceViewModel) -> Void = { $0.bringWindowForward() },
         scope: TerminalTerminationPrompt.Scope = .quit,
-        reason: UnsavedChangesPrompt.Reason = .quit
+        reason: UnsavedChangesPrompt.Reason = .quit,
+        beforeQuit: (@MainActor () async -> Void)? = nil
     ) {
+        self.beforeQuit = beforeQuit
         self.workspaces = workspaces
         self.bringForward = bringForward
         self.scope = scope
@@ -49,14 +54,25 @@ final class TerminationGuard {
         let open = workspaces()
         let running = open.filter(\.terminal.hasRunningSessions)
         guard open.contains(where: \.editorTabs.isDirty) || !running.isEmpty else {
-            return .terminateNow
+            guard let beforeQuit else {
+                return .terminateNow
+            }
+            Task {
+                await beforeQuit()
+                reply(true)
+            }
+            return .terminateLater
         }
         Task {
             guard await confirmTerminatingProcesses(in: running) else {
                 reply(false)
                 return
             }
-            await reply(confirmUnsavedChanges())
+            let quits = await confirmUnsavedChanges()
+            if quits {
+                await beforeQuit?()
+            }
+            reply(quits)
         }
         return .terminateLater
     }

@@ -8,6 +8,7 @@ extension ShortcutRegistry {
         case .openFolder: openFolder
         case .newTerminalTab: newTerminalTab
         case .newAISession: newAISession
+        case .showCommandHistory: showCommandHistory
         case .closeTerminalTab: closeTerminalTab
         // Return, as in Finder; local to the focused tree list (`onKeyPress`), never a menu key equivalent.
         case .renameItem: Shortcut(key: KeyEquivalent.return.character, modifiers: [])

@@ -80,6 +80,7 @@ struct KeymapPresetTableTests {
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
+            (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.markdownPreview, Shortcut(key: "v", modifiers: [.command, .shift])),
         ]
         for (action, shortcut) in expected {
@@ -98,6 +99,7 @@ struct KeymapPresetTableTests {
             (.openFolder, Shortcut(key: "o", modifiers: [.command])),
             (.newTerminalTab, Shortcut(key: "t", modifiers: [.command])),
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
+            (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.closeTerminalTab, Shortcut(key: "w", modifiers: [.command])),
             (.renameItem, Shortcut(key: f6, modifiers: [.shift])),
             (.moveToTrash, Shortcut(key: Self.delete, modifiers: [.command])),

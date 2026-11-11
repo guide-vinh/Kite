@@ -12,6 +12,7 @@ extension ShortcutAction {
         case .openFolder: "settings.keymap.action.openFolder"
         case .newTerminalTab: "settings.keymap.action.newTerminalTab"
         case .newAISession: "settings.keymap.action.newAISession"
+        case .showCommandHistory: "settings.keymap.action.showCommandHistory"
         case .closeTerminalTab: "settings.keymap.action.closeTerminalTab"
         case .renameItem: "settings.keymap.action.renameItem"
         case .moveToTrash: "settings.keymap.action.moveToTrash"

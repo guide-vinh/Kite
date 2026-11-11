@@ -17,7 +17,7 @@ extension WorkspaceViewModel {
     /// Whether a card of this window is open (the project switcher included).
     var hasOpenCard: Bool {
         searchEverywhere.isPresented || quickOpen.isPresented || goToLine.isPresented || findPopup.isPresented
-            || branchPopup.isPresented || hasGitConfirmationCard
+            || branchPopup.isPresented || hasGitConfirmationCard || commandHistory.isPresented
             || isProjectSwitcherPresented?() == true
     }
 

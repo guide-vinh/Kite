@@ -9,6 +9,7 @@ extension ShortcutRegistry {
         case .openFolder: openFolder
         case .newTerminalTab: newTerminalTab
         case .newAISession: newAISession
+        case .showCommandHistory: showCommandHistory
         case .closeTerminalTab: closeTerminalTab
         // ⇧F6, IntelliJ's Rename; Return does nothing new in the tree.
         case .renameItem: Shortcut(key: functionKey6, modifiers: [.shift])

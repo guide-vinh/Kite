@@ -27,4 +27,7 @@ enum TerminalKitTiming {
     /// How long after the start a startup command is typed in any case (a shell that prints nothing, or never stops
     /// printing). The terminal keeps it as typeahead until the shell reads its first line.
     static let startupCommandMaximumWait: Duration = .seconds(5)
+    /// How long the command history waits after a recorded command before it writes the file (FR-TERM-20), so a burst
+    /// of commands is one write. `flush()` writes at once (app quit, project close).
+    static let commandHistoryWriteDebounce: Duration = .seconds(1)
 }

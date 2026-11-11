@@ -1959,6 +1959,63 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (TerminalCore); `ShellIntegrationEnvironmentTests`, `ShellIntegrationInstallerTests`;
   `AppTests/ShellIntegrationSettingsTests.swift`. Live check (LC1): Claude Code in a tab behaves as before.
 
+### FR-TERM-20 · Command history store (per project)
+- **Statement:** While Settings → General → "Remember terminal commands" (`terminal.commandHistory`, on by default,
+  FR-SET-26) is on, every command a shell-integrated terminal tab reports (FR-TERM-19, either engine, any folder)
+  shall be remembered in the history of the tab's project (its canonical root), shared by all its tabs and kept
+  across relaunches: one JSON file per project in `Application Support/<bundle id>/CommandHistory/`, named by the
+  SHA-256 (lowercase hex) of the canonical project path, which the file also holds and which is checked on read (a
+  file with another path is not used). The file has a format version; an entry is `{command, lastRunAt,
+  lastExitStatus?, runCount}`, newest first. The same exact text is one entry, moved to the top with `runCount` + 1
+  and the new time and status. Text that starts with a space, is empty or blank, or is longer than 8 KiB (UTF-8) is
+  not kept. At most 1,000 entries per project (the oldest go) and 200 project files (the least recently written
+  go). Writes are debounced 1 s (`TerminalKitTiming.commandHistoryWriteDebounce`), atomic, folder 0700 and files
+  0600, and flushed at quit and when the project closes. A file that cannot be read (damaged, newer format) is
+  reported as an error and never overwritten until the user clears it. Turning the setting off stops recording and
+  keeps what is saved (plan 49 §7.2); nothing asks. Command text is never logged.
+- **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D3, §7.2): the user's example — Kite remembers the
+  commands run in each project. A file instead of `UserDefaults`: unbounded user data, one folder to delete.
+- **Acceptance:** (1) Entries survive a new store instance (relaunch). (2) Duplicates collapse to the top with their
+  count. (3) Leading space, blank and oversize text are dropped. (4) The 1,000-entry and 200-file caps hold. (5) A
+  file holding another project's path is not used. (6) A damaged file throws and is not overwritten by later
+  records. (7) Clear and remove work; permissions are 0700 / 0600. (8) Many records within the debounce are one
+  write; flush writes at once. (9) Tabs of one project share its history; two projects are apart; setting off
+  records nothing and keeps the entries.
+- **Source:** `docs/slp/briefs/49-peer-2.md`; CoreKit `CommandHistoryStore`, `CommandHistoryEntry`,
+  `CommandHistoryError`; TerminalKit `CommandHistory/` (`FileCommandHistoryStore`, `CommandHistoryList`,
+  `CommandHistoryFile`, `CommandHistoryDisk`); `App/Services/CommandHistoryRecorder.swift`,
+  `App/AppEnvironment+CommandHistory.swift`.
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/CommandHistory/` (temp folder only);
+  `AppTests/CommandHistoryRecordingTests.swift`.
+
+### FR-TERM-21 · Command History popup
+- **Statement:** File → "Command History…" (⇧⌘H in both presets; Search Everywhere → Actions; Keymap) shall show a
+  palette card like Quick Open over the key project window, after showing the terminal panel when hidden (a maximized
+  terminal stays maximized), listing the project's remembered commands newest first. A row shows the command on one
+  line in the terminal font's family at the UI text size (tail-truncated; full text in the tooltip and for
+  VoiceOver), when it last ran, "exit N" in red when non-zero and "×N" when it ran more than once. Typing filters:
+  case-insensitive, every space-separated word must occur, the order stays. ↑/↓ move, ↩ puts the selected command
+  at the active terminal tab's prompt as a paste (`insert(text:)`, never pressing Return) and focuses that tab (one
+  is opened first when there is none), Esc or a click outside closes, ⌘⌫ forgets the selected command. Its own texts:
+  no commands yet; no match; shell integration off (Settings); "Command history needs zsh; your shell: <name>";
+  waiting for the first prompt; recording off (the list stays, with the note); an unreadable history (its message
+  and Clear History…). Footer: "Start a command with a space to keep it out of history." and "Clear History…".
+  "Clear Command History…" (the footer, the error state, and the File menu near the terminal items, enabled with a
+  key project window) asks first in a confirmation dialog with a destructive button; only then is the project's
+  history deleted. A failed remove or clear shows an alert. English and Vietnamese ("Lịch sử lệnh").
+- **Rationale:** Step 49 D3: find a past command and put it back at the prompt without running it. ⇧⌘H is free in
+  both presets; ⌃R stays the shell's own search.
+- **Acceptance:** (1) Order and filter words. (2) ↩ inserts the exact text without a newline into the active tab and
+  focuses it; a tab is opened when none exists. (3) Esc closes; ⌘⌫ removes. (4) Every state above has its text.
+  (5) Clear asks first and clears only on confirmation. (6) The key passes the conflict tests in both presets, shows
+  in Keymap, and Search Everywhere finds the item ("history", "command").
+- **Source:** `docs/slp/briefs/49-peer-2.md`; `App/ViewModels/CommandHistoryViewModel.swift`,
+  `WorkspaceViewModel+CommandHistory.swift`, `App/Views/CommandHistory*.swift`, `App/Commands/TerminalCommands.swift`,
+  `ShortcutRegistry` (`showCommandHistory`).
+- **Verification hint:** `AppTests/CommandHistoryViewModelTests.swift`, `CommandHistoryStateTests.swift`,
+  `CommandHistoryShortcutTests.swift`, `KeymapPresetTableTests.swift`; renders `CommandHistorySnapshotTests`
+  (`p2-history-*`). Live check: ⇧⌘H in a zsh tab after a few commands.
+
 ### FR-TERM-26 · Clickable `path:line:col` in terminal output
 - **Statement:** On both terminal engines, a ⌘-click on printed text of the form `path:line` or `path:line:col`
   (compiler, linter, grep and test-runner output) shall open that file in Kite's editor at that line and column when
@@ -2093,7 +2150,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
   `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
 
-### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-23, FR-SET-25)
+### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-23, FR-SET-25, FR-SET-26)
 Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
 (copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
 written only through `AppSettings`.
@@ -2118,6 +2175,7 @@ written only through `AppSettings`.
 | FR-SET-22 | whether a project's terminal tabs are restored when it opens (Settings → General → Restore terminal tabs) | `terminal.restoresTabs` | `Bool` | `true` | `RestoreTerminalTabsSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject` |
 | FR-SET-23 | whether the updater checks the release feed on its own schedule (Settings → General → Check for updates automatically; FR-SET-24) | `updates.checksAutomatically` | `Bool` | `true` | `UpdatesViewModelTests.swift::theSettingIsOnByDefaultUnderItsKey`, `::theSwitchPersistsAndReachesTheUpdater` |
 | FR-SET-25 | whether new terminal tabs start zsh with shell integration (Settings → General → Shell integration (zsh), FR-TERM-19); read at each new tab | `terminal.shellIntegration` | `Bool` | `true` | `ShellIntegrationSettingsTests.swift::theSwitchIsOnByDefaultAndWritesItsKey`, `::newTabsGetTheSetupOnlyWhileTheSettingIsOn` |
+| FR-SET-26 | whether the commands run in each project's terminals are remembered (Settings → General → Remember terminal commands, FR-TERM-20); read at each command; off stops recording and keeps what is saved | `terminal.commandHistory` | `Bool` | `true` | `CommandHistoryRecordingTests.swift::theSettingIsOnByDefault`, `::turningRecordingOffRecordsNothingAndKeepsWhatIsSaved`, `::theGeneralSwitchWritesTheSetting` |
 
 Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
 terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu
@@ -2587,6 +2645,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Open Folder… (`openFolder`) | ⌘O | ⌘O | G | [design choice] IntelliJ's ⌘O is Go to Class; Kite has no symbols, so ⌘O stays Open Folder. FR-PRJ-01 |
 | New Terminal Tab (`newTerminalTab`) | ⌘T | ⌘T | G | FR-TERM-04 |
 | New AI Session (`newAISession`) | ⇧⌘T | ⇧⌘T | G | File menu item right after New Terminal Tab, and the sparkle button right after "+": a new tab in the project root that types the AI command from Settings → General (empty = `claude`) at the shell's first prompt. Step 40, `docs/slp/reports/40-new-ai-session.md` |
+| Command History… (`showCommandHistory`) | ⇧⌘H | ⇧⌘H | G | File menu item after the terminal items; the card of the project's remembered commands, ↩ puts one at the prompt without running it. Never ⌃R (the shell's own search) [design choice]. FR-TERM-21 |
 | Close tab (focus-routed ⌘W, `closeTerminalTab`) | ⌘W | ⌘W | G | routing as before (`CloseCommandRouter`), FR-TERM-06 |
 | Rename (tree, `renameItem`) | ⇧F6 | ↩ | T | [design choice] IntelliJ Rename is ⇧F6; under J Return does nothing new in the tree. FR-TREE-23 |
 | Move to Trash (tree, `moveToTrash`, `moveToTrashAlternate`) | ⌘⌫, alt ⌫ | ⌘⌫ | T | [requirement] IntelliJ Delete; ⌫ handled by the tree only (`onKeyPress`), never a menu key |

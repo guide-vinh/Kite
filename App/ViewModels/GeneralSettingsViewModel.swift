@@ -7,7 +7,8 @@ import Observation
 /// Options, and those also write these defaults, so `refresh()` re-reads the store whenever the tab appears. Also holds
 /// the text of the AI Session field (`terminal.aiSessionCommand`) and where opened projects go
 /// (`projects.openTarget`, read at each open), whether terminal tabs are restored (`terminal.restoresTabs`) and
-/// whether new tabs get shell integration (`terminal.shellIntegration`).
+/// whether new tabs get shell integration (`terminal.shellIntegration`) and whether their commands are remembered
+/// (`terminal.commandHistory`).
 @MainActor
 @Observable
 final class GeneralSettingsViewModel {
@@ -33,6 +34,12 @@ final class GeneralSettingsViewModel {
     /// FR-TERM-19).
     var shellIntegration: Bool {
         didSet { store.set(shellIntegration, for: AppSettings.terminalShellIntegration) }
+    }
+
+    /// Whether the terminals' commands are remembered per project (`terminal.commandHistory`, read at each command,
+    /// FR-TERM-20). Off keeps what is saved.
+    var commandHistory: Bool {
+        didSet { store.set(commandHistory, for: AppSettings.terminalCommandHistory) }
     }
 
     /// Where an opened project goes: the current project window (default) or a window of its own.
@@ -62,6 +69,7 @@ final class GeneralSettingsViewModel {
         projectOpenTarget = store.value(for: AppSettings.projectOpenTarget)
         restoresTerminalTabs = store.value(for: AppSettings.restoresTerminalTabs)
         shellIntegration = store.value(for: AppSettings.terminalShellIntegration)
+        commandHistory = store.value(for: AppSettings.terminalCommandHistory)
     }
 
     /// Re-reads the defaults (a window's View Options may have changed the tree's). A changed value is written back

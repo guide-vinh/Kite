@@ -29,4 +29,11 @@ public enum TerminalKitLimits {
     /// Most prompts a SwiftTerm session tracks by line (brief 49 Peer 1); the oldest go first. More than the largest
     /// scrollback holds prompts of one line each.
     static let maxTrackedPrompts = 10000
+    /// Most commands one project's history keeps (FR-TERM-20); the oldest go first.
+    static let maxCommandHistoryEntries = 1000
+    /// Most project histories kept (FR-TERM-20); the least recently written files go first.
+    static let maxCommandHistoryProjects = 200
+    /// Longest command the history keeps, in UTF-8 bytes (8 KiB, as `TerminalLimits.maxShellCommandBytes`); longer
+    /// ones are not stored at all, never cut.
+    static let maxCommandHistoryCommandBytes = 8 * 1024
 }

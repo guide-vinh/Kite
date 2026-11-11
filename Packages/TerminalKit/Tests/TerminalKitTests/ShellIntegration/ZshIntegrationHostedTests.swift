@@ -68,9 +68,11 @@ struct ZshIntegrationHostedTests {
         #expect(plainCommands.all.isEmpty)
         try? FileManager.default.removeItem(at: harness.historyFile) // the plain session's history; may be absent
 
+        _ = try harness.takeOrder() // the plain probe's child `zsh -c` read the user's .zshenv once more
         let commands = Commands()
         let session = try await Self.start(harness, setup: setup, commands: commands)
-        #expect(try harness.takeOrder() == ZshIntegrationHarness.startupFiles)
+        let order = try harness.takeOrder()
+        #expect(order == ZshIntegrationHarness.startupFiles)
         // Nothing printed before the first prompt: it is on the first row, every other row is blank.
         let lines = KiteSessionTestSupport.screenLines(of: session.gridView)
         #expect(lines.first?.hasPrefix(ZshIntegrationHarness.prompt) == true)

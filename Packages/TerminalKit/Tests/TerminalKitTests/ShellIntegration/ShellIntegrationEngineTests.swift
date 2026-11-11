@@ -36,7 +36,7 @@ struct ShellIntegrationEngineTests {
         let session = KiteSessionTestSupport.makeSession(
             try ShellIntegrationStream.configuration(in: directory), options: options
         )
-        let feed = { (bytes: [UInt8]) in
+        let feed: Feed = { (bytes: [UInt8]) in
             session.engine.feed(bytes)
             session.applyHostChanges()
         }
@@ -52,7 +52,7 @@ struct ShellIntegrationEngineTests {
             }
             return (String(entry[..<separator]), String(entry[entry.index(after: separator)...]))
         }
-        let feed = { (bytes: [UInt8]) in
+        let feed: Feed = { (bytes: [UInt8]) in
             session.terminalView.feed(byteArray: bytes[...])
             session.handlePendingShellMarks()
         }

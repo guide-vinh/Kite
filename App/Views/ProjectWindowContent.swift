@@ -3,7 +3,8 @@ import SwiftUI
 /// A project window's content once its workspace is known: the workspace with its own error banner, titled with the
 /// project's folder name ("<file> — <project>" while a file is open in the editor), with the window's unsaved-changes
 /// dialog and the Search Everywhere card (also Go to File, Find Action), the Recent Files card, the Go to Line card or
-/// the Find in Files popup (centred, `FindInFilesPopup`), the branch popup (`BranchPopupOverlay`) or the discard card
+/// the Find in Files popup (centred, `FindInFilesPopup`), the Command History card (FR-TERM-21) with its Clear
+/// History question (`CommandHistoryDialogs`), the branch popup (`BranchPopupOverlay`) or the discard card
 /// (`GitDiscardOverlay`) or the amend card (`GitAmendOverlay`) over everything, and published to the menu commands as
 /// the key window's workspace
 /// (`\.workspace`).
@@ -29,6 +30,9 @@ struct ProjectWindowContent: View {
                 )
             }
             .terminalTerminationDialog(viewModel.terminal.terminationPrompter)
+        }
+        .background {
+            CommandHistoryDialogs(viewModel: viewModel.commandHistory, projectName: viewModel.projectName)
         }
         .overlay {
             findPopup
@@ -128,11 +132,17 @@ struct ProjectWindowContent: View {
             } else if viewModel.goToLine.isPresented {
                 GoToLineOverlay(viewModel: viewModel.goToLine)
                     .transition(Self.popupTransition)
+            } else if viewModel.commandHistory.isPresented {
+                CommandHistoryOverlay(
+                    viewModel: viewModel.commandHistory, fontName: viewModel.terminal.appearance.terminalFontName
+                )
+                .transition(Self.popupTransition)
             }
         }
         .animation(Motion.popupDismiss, value: viewModel.searchEverywhere.isPresented)
         .animation(Motion.popupDismiss, value: viewModel.quickOpen.isPresented)
         .animation(Motion.popupDismiss, value: viewModel.goToLine.isPresented)
+        .animation(Motion.popupDismiss, value: viewModel.commandHistory.isPresented)
         .animation(Motion.popupDismiss, value: isProjectSwitcherPresented)
     }
 

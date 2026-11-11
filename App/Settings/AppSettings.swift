@@ -114,6 +114,9 @@ enum AppSettings {
     /// Whether new terminal tabs start zsh with Kite's shell integration (Settings → General; on by default,
     /// FR-TERM-19). Read at each new tab; running tabs keep what they started with.
     static let terminalShellIntegration = SettingsKey<Bool>(name: "terminal.shellIntegration", defaultValue: true)
+    /// Whether the commands run in a project's terminals are remembered (Settings → General → Remember terminal
+    /// commands; on by default, FR-TERM-20). Off stops recording and keeps what is saved (plan 49 §7.2).
+    static let terminalCommandHistory = SettingsKey<Bool>(name: "terminal.commandHistory", defaultValue: true)
     /// The terminal tabs open per project (custom names and folders in strip order, selected tab), most recently
     /// written project first; at most `Limits.maxRememberedTerminalTabProjects` projects. Restored when the project
     /// opens, as fresh shells (FR-TERM-18).

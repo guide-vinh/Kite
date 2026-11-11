@@ -1,6 +1,24 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Kite could not delete the command history.": {
+      "comment": "Command history (FR-TERM-20): deleting the history file failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite could not delete the command history."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite không xoá được lịch sử lệnh."
+          }
+        }
+      }
+    },
     "Kite could not read the shell integration script “%@”.": {
       "comment": "Shown when a shell integration script bundled with the app could not be read. %@: the script's file name.",
       "extractionState": "manual",
@@ -15,6 +33,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kite không đọc được tập lệnh tích hợp shell “%@”."
+          }
+        }
+      }
+    },
+    "Kite could not read this project’s command history. Clear it to start a new one.": {
+      "comment": "Command history (FR-TERM-20): the project's saved history file is damaged or unreadable.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite could not read this project’s command history. Clear it to start a new one."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite không đọc được lịch sử lệnh của dự án này. Hãy xoá nó để bắt đầu lịch sử mới."
+          }
+        }
+      }
+    },
+    "Kite could not save the command history.": {
+      "comment": "Command history (FR-TERM-20): writing the history file failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite could not save the command history."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite không lưu được lịch sử lệnh."
           }
         }
       }

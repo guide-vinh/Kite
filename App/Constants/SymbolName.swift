@@ -74,6 +74,10 @@ enum SymbolName {
     static let search = "magnifyingglass"
     /// The Recent Files field.
     static let recentFiles = "clock.arrow.circlepath"
+    /// The Command History field (FR-TERM-21).
+    static let commandHistory = "terminal"
+    /// The note over the Command History list (recording off, shell integration off…).
+    static let commandHistoryNote = "info.circle"
     /// The Go to Line field.
     static let goToLine = "arrow.right.to.line"
     /// A Search Everywhere action row (a main-menu item).
