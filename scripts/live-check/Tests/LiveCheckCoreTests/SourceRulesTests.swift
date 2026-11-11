@@ -1,0 +1,69 @@
+import Foundation
+import Testing
+
+/// Grep-style rules over the package's sources (not the tests): only `InputGate.swift` may send input, and the
+/// CLAUDE.md §6 / brief LC1 forbidden patterns never appear.
+struct SourceRulesTests {
+    static let sources = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("Sources", isDirectory: true)
+
+    static func swiftFiles() throws -> [(name: String, text: String)] {
+        let enumerator = try #require(FileManager.default.enumerator(atPath: sources.path))
+        var files: [(String, String)] = []
+        while let relative = enumerator.nextObject() as? String {
+            guard relative.hasSuffix(".swift") else { continue }
+            let text = try String(contentsOf: sources.appendingPathComponent(relative), encoding: .utf8)
+            files.append((relative, text))
+        }
+        return files
+    }
+
+    /// Lines without `//` comments (documentation may name the APIs).
+    static func code(_ text: String) -> [String] {
+        text.components(separatedBy: "\n").filter {
+            !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//")
+        }
+    }
+
+    @Test func sourcesAreFound() throws {
+        let names = try Self.swiftFiles().map(\.name)
+        #expect(names.contains("KiteLiveCheck/InputGate.swift"))
+        #expect(names.count > 30)
+    }
+
+    @Test func onlyInputGateSendsInput() throws {
+        let inputAPIs = [
+            ".post(tap:", ".postToPid(", ".postToPSN(", "CGEventPost", "AXUIElementPerformAction",
+            "AXUIElementSetAttributeValue", "CGWarpMouseCursorPosition", "CGDisplayMoveCursor",
+        ]
+        for file in try Self.swiftFiles() where file.name != "KiteLiveCheck/InputGate.swift" {
+            for line in Self.code(file.text) {
+                for api in inputAPIs {
+                    #expect(!line.contains(api), "\(file.name) sends input: \(line)")
+                }
+            }
+        }
+    }
+
+    @Test func forbiddenPatternsAreAbsent() throws {
+        let forbidden = [
+            "print(", "try!", "as! ", "fatalError", "/Users/", "/opt/homebrew", "/usr/local", "pkill", "killall",
+            "NSPasteboard", "pbcopy", "pbpaste", "static let shared", "static var shared", "UserDefaults.standard",
+            "System Events", "osascript", "\"open\"", "launchApplication", "~/Applications",
+        ]
+        for file in try Self.swiftFiles() {
+            for line in Self.code(file.text) {
+                for pattern in forbidden {
+                    #expect(!line.contains(pattern), "\(file.name): \(pattern) in \(line)")
+                }
+            }
+        }
+    }
+
+    @Test func filesStayShort() throws {
+        for file in try Self.swiftFiles() {
+            #expect(file.text.components(separatedBy: "\n").count <= 300, "\(file.name) is over 300 lines")
+        }
+    }
+}

@@ -1,0 +1,139 @@
+import ApplicationServices
+import CoreGraphics
+import Foundation
+import LiveCheckCore
+
+/// The ONLY way the harness sends input to anything. Before every single event it asks `FocusGuard` whether the
+/// copy is frontmost and throws `.focusLost` / `.runAborted` otherwise. Key and mouse events are posted to the copy's
+/// PID (`postToPid`), never globally; Accessibility actions only on elements of the copy's PID. No other file may call
+/// `CGEvent…post`, `AXUIElementPerformAction` or `AXUIElementSetAttributeValue` (enforced by `InputGateUsageTests`).
+@MainActor
+final class InputGate {
+    let pid: pid_t
+    let identity: CopyIdentity
+    private let frontmost: FrontmostAppReader
+    private let console: Console
+    private(set) var focusGuard: FocusGuard
+
+    init(pid: pid_t, identity: CopyIdentity, console: Console) {
+        self.pid = pid
+        self.identity = identity
+        self.console = console
+        frontmost = FrontmostAppReader(identity: identity)
+        focusGuard = FocusGuard(identity: identity)
+    }
+
+    // MARK: Accessibility actions
+
+    func press(_ element: AXElement) throws {
+        try perform(kAXPressAction, on: element)
+    }
+
+    func showMenu(_ element: AXElement) throws {
+        try perform(kAXShowMenuAction, on: element)
+    }
+
+    /// Presses the menu item at a title path of the copy's menu bar, e.g. `["File", "New AI Session"]`.
+    func pressMenuItem(_ path: [String]) throws {
+        guard let item = AXSearch.menuItem(path: path, in: .application(pid: pid)) else {
+            throw InputGateError.menuItemNotFound(path)
+        }
+        try press(item)
+    }
+
+    func perform(_ action: String, on element: AXElement) throws {
+        try requireCopy(element)
+        try checkFocus()
+        let result = AXUIElementPerformAction(element.raw, action as CFString)
+        guard result == .success
+        else { throw InputGateError.accessibilityFailed(action: action, code: result.rawValue) }
+    }
+
+    /// Sets a text field's value (`AXValue`); the way settings text goes in (never the pasteboard).
+    func setValue(_ text: String, on element: AXElement) throws {
+        try setAttribute(kAXValueAttribute, to: text as CFString, on: element)
+    }
+
+    func setAttribute(_ name: String, to value: CFTypeRef, on element: AXElement) throws {
+        try requireCopy(element)
+        try checkFocus()
+        let result = AXUIElementSetAttributeValue(element.raw, name as CFString, value)
+        guard result == .success else { throw InputGateError.accessibilityFailed(action: name, code: result.rawValue) }
+    }
+
+    // MARK: Key events (posted to the copy's PID)
+
+    func send(_ stroke: KeyStroke) async throws {
+        for keyDown in [true, false] {
+            guard let event = CGEvent(keyboardEventSource: nil, virtualKey: stroke.key.rawValue, keyDown: keyDown)
+            else { throw InputGateError.eventCreationFailed("\(stroke)") }
+            event.flags = EventFlags.flags(for: stroke.modifiers)
+            try post(event)
+        }
+    }
+
+    /// Types a Unicode string, one key event pair per UTF-16 unit, with `Timing.keyEventGap` between them.
+    func type(_ text: String) async throws {
+        for unit in text.utf16 {
+            for keyDown in [true, false] {
+                guard let event = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: keyDown) else {
+                    throw InputGateError.eventCreationFailed("text")
+                }
+                var character = unit
+                event.keyboardSetUnicodeString(stringLength: 1, unicodeString: &character)
+                try post(event)
+            }
+            try await Waiter.pause(Timing.keyEventGap)
+        }
+    }
+
+    // MARK: Mouse events (posted to the copy's PID; the real cursor is not moved)
+
+    /// A click at a point in global screen coordinates (top-left origin). Use only when no Accessibility action does
+    /// the job, and say so in the check's result.
+    func click(at point: CGPoint, modifiers: KeyModifiers = [], clickCount: Int = 1) async throws {
+        for type in [CGEventType.leftMouseDown, .leftMouseUp] {
+            guard let event = CGEvent(
+                mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left
+            ) else { throw InputGateError.eventCreationFailed("click") }
+            event.flags = EventFlags.flags(for: modifiers)
+            event.setIntegerValueField(.mouseEventClickState, value: Int64(clickCount))
+            try post(event)
+        }
+    }
+
+    func scroll(lines: Int32, at point: CGPoint) throws {
+        guard let event = CGEvent(
+            scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines, wheel2: 0, wheel3: 0
+        ) else { throw InputGateError.eventCreationFailed("scroll") }
+        event.location = point
+        try post(event)
+    }
+
+    // MARK: Guarding
+
+    private func post(_ event: CGEvent) throws {
+        try checkFocus()
+        event.postToPid(pid)
+    }
+
+    private func checkFocus() throws {
+        switch focusGuard.evaluate(frontmostBundleID: frontmost.frontmostBundleID) {
+        case .proceed:
+            return
+        case let .failCheck(reason):
+            console.line("input refused: \(reason)")
+            throw InputGateError.focusLost(reason)
+        case let .abortRun(reason):
+            console.line("input refused, run stops: \(reason)")
+            throw InputGateError.runAborted(reason)
+        }
+    }
+
+    private func requireCopy(_ element: AXElement) throws {
+        guard let owner = element.pid, owner == pid else {
+            throw InputGateError
+                .elementNotInCopy("element pid \(element.pid.map(String.init) ?? "unknown"), copy \(pid)")
+        }
+    }
+}

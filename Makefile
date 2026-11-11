@@ -34,7 +34,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory release install test-release-scripts run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
+.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory release install test-release-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
 	xcodegen generate --quiet
@@ -69,7 +69,7 @@ build: verify-pins
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: verify-pins test-release-scripts
+test: verify-pins test-release-scripts test-live-check
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -275,6 +275,35 @@ install:
 # part of `make test`. No build, no launch of the app.
 test-release-scripts:
 	scripts/test-release-scripts.sh
+
+# Live-check harness (brief LC1, scripts/live-check, `kite-live-check --help`): runs the live checks on a renamed copy
+# of a given Kite.app (bundle id com.kite.app.agentcheck, executable KiteAgentCheck) under
+# <main checkout>/build/live-check/agent/, never on the user's Kite. `test-live-check` runs the pure-part tests (part of
+# `make test`; no launch, no input). `live-check-dry-run APP=<Kite.app>` makes the copy and the fixtures, runs the focus
+# guard self-test and cleans up: it launches nothing and sends no input. `live-check APP=<Kite.app> LOCK_OWNER=<owner>
+# [CHECKS=A,B,...] [APPEARANCE=light|dark]` is the live run: it refuses unless build/heavy.lock/owner equals LOCK_OWNER,
+# launches the copy by path, sends guarded input to it only, writes evidence to build/evidence/LC1/<stamp>/, and always
+# cleans up. Exit: 0 no fail, 1 a check failed, 2 aborted, 3 setup/usage error.
+LIVE_CHECK_PKG   := scripts/live-check
+LIVE_CHECK_BUILD := swift build -c release --package-path $(LIVE_CHECK_PKG)
+
+test-live-check:
+	$(RUN_LOGGED) $(LOG_DIR)/test-live-check.log -- swift test --package-path $(LIVE_CHECK_PKG)
+	$(CHECK_WARNINGS) $(LOG_DIR)/test-live-check.log $(ALLOWED_WARNINGS)
+
+live-check-dry-run:
+	@test -n "$(APP)" || { echo "usage: make live-check-dry-run APP=<path to Kite.app>"; exit 3; }
+	$(RUN_LOGGED) $(LOG_DIR)/build-live-check.log -- $(LIVE_CHECK_BUILD)
+	$(CHECK_WARNINGS) $(LOG_DIR)/build-live-check.log $(ALLOWED_WARNINGS)
+	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" dry-run --app "$(APP)"
+
+live-check:
+	@test -n "$(APP)" -a -n "$(LOCK_OWNER)" \
+		|| { echo "usage: make live-check APP=<Kite.app> LOCK_OWNER=<owner> [CHECKS=A,B] [APPEARANCE=dark]"; exit 3; }
+	$(RUN_LOGGED) $(LOG_DIR)/build-live-check.log -- $(LIVE_CHECK_BUILD)
+	$(CHECK_WARNINGS) $(LOG_DIR)/build-live-check.log $(ALLOWED_WARNINGS)
+	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" run --app "$(APP)" --lock-owner "$(LOCK_OWNER)" \
+		$(if $(CHECKS),--checks "$(CHECKS)") $(if $(APPEARANCE),--appearance "$(APPEARANCE)")
 
 run: build
 	open $(APP_PRODUCT)

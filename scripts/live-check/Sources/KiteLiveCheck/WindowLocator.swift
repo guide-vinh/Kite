@@ -1,0 +1,33 @@
+import CoreGraphics
+import Foundation
+
+/// Finds the copy's windows in `CGWindowListCopyWindowInfo`, filtered by the copy's PID (read-only).
+enum WindowLocator {
+    /// The normal-layer, on-screen windows of `pid`, largest first.
+    static func windows(pid: pid_t) -> [CopyWindow] {
+        guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+            as? [[String: Any]]
+        else { return [] }
+        return info.compactMap { entry in window(from: entry, pid: pid) }
+            .sorted { $0.bounds.width * $0.bounds.height > $1.bounds.width * $1.bounds.height }
+    }
+
+    /// By title when given (titles need Screen Recording permission to be readable), else the largest window.
+    static func window(pid: pid_t, title: String? = nil) -> CopyWindow? {
+        let all = windows(pid: pid)
+        if let title, let match = all.first(where: { $0.title == title }) {
+            return match
+        }
+        return all.first
+    }
+
+    private static func window(from entry: [String: Any], pid: pid_t) -> CopyWindow? {
+        guard let owner = entry[kCGWindowOwnerPID as String] as? Int, owner == Int(pid),
+              let layer = entry[kCGWindowLayer as String] as? Int, layer == 0,
+              let number = entry[kCGWindowNumber as String] as? Int,
+              let boundsInfo = entry[kCGWindowBounds as String] as? NSDictionary,
+              let bounds = CGRect(dictionaryRepresentation: boundsInfo)
+        else { return nil }
+        return CopyWindow(id: CGWindowID(number), title: entry[kCGWindowName as String] as? String, bounds: bounds)
+    }
+}

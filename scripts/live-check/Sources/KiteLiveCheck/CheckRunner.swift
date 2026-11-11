@@ -1,0 +1,89 @@
+import Foundation
+import LiveCheckCore
+
+/// Runs one catalog entry: prerequisite and implementation lookup, the run bounded by the entry's `timeout`, error
+/// mapping (focus lost → fail, too many losses / safety / dead copy / signal → abort), then a window screenshot.
+@MainActor
+struct CheckRunner {
+    let registry: CheckRegistry
+    let context: CheckContext
+
+    func run(_ definition: CheckDefinition) async -> CheckStep {
+        let requirement = definition.effectiveRequirement { relative in
+            FileManager.default.fileExists(atPath: context.paths.root.appendingPathComponent(relative).path)
+        }
+        if case let .needsPerson(reason) = requirement {
+            return step(definition, .needsPerson(reason), screenshot: nil)
+        }
+        guard let check = registry.implementation(for: definition.id) else {
+            return step(definition, .noImplementation, screenshot: nil)
+        }
+        guard context.copyIsAlive else {
+            return step(definition, .notRun("the copy is not running"), screenshot: nil, abort: "the copy died")
+        }
+        context.currentCheckID = definition.id
+        context.log("start: \(definition.title)")
+        let (outcome, abort) = await outcome(of: check, timeout: definition.timeout)
+        let shot = await context.screenshot()
+        return step(
+            definition,
+            outcome,
+            screenshot: shot,
+            abort: abort ?? (context.copyIsAlive ? nil : "the copy died")
+        )
+    }
+
+    private func outcome(of check: any Check, timeout: Duration) async -> (CheckOutcome, String?) {
+        let context = context
+        do {
+            let outcome = try await withThrowingTaskGroup(of: CheckOutcome.self) { group in
+                group.addTask { try await check.run(context) }
+                group.addTask {
+                    try await Task.sleep(for: timeout)
+                    throw CheckTimedOut(timeout: timeout)
+                }
+                defer { group.cancelAll() }
+                guard let first = try await group.next() else { throw CheckTimedOut(timeout: timeout) }
+                return first
+            }
+            return (outcome, nil)
+        } catch let error as InputGateError {
+            if case let .runAborted(reason) = error {
+                return (.fail(reason), reason)
+            }
+            return (.fail(error.localizedDescription), nil)
+        } catch let error as HarnessError where error.isAbort {
+            return (.fail(error.localizedDescription), error.localizedDescription)
+        } catch is CancellationError {
+            return (.notRun("cancelled"), "cancelled by a signal")
+        } catch {
+            return (.fail(error.localizedDescription), nil)
+        }
+    }
+
+    private func step(
+        _ definition: CheckDefinition,
+        _ outcome: CheckOutcome,
+        screenshot: ScreenshotResult?,
+        abort: String? = nil
+    ) -> CheckStep {
+        var final = outcome
+        if let note = screenshot?.note {
+            final = Self.appending(note, to: outcome)
+        }
+        let line = ResultLine(
+            id: definition.id, title: definition.title, outcome: final,
+            screenshotPath: screenshot?.url?.path, manualParts: definition.manualParts
+        )
+        return CheckStep(line: line, abortReason: abort)
+    }
+
+    private static func appending(_ note: String, to outcome: CheckOutcome) -> CheckOutcome {
+        switch outcome {
+        case let .pass(text): .pass("\(text); \(note)")
+        case let .fail(text): .fail("\(text); \(note)")
+        case let .needsPerson(text): .needsPerson("\(text); \(note)")
+        case let .notRun(text): .notRun("\(text); \(note)")
+        }
+    }
+}

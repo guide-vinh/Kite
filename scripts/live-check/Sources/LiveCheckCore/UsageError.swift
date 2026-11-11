@@ -1,0 +1,28 @@
+import Foundation
+
+/// A command line `kite-live-check` does not accept (exit 3).
+public enum UsageError: Error, Sendable, Equatable, LocalizedError {
+    case missingSubcommand
+    case unknownSubcommand(String)
+    case unknownOption(String, Subcommand)
+    case missingValue(String)
+    case missingOption(String, Subcommand)
+    case repeatedOption(String)
+    case unknownChecks([String])
+    case emptyChecks
+    case badAppearance(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .missingSubcommand: "no subcommand given"
+        case let .unknownSubcommand(name): "unknown subcommand \(name)"
+        case let .unknownOption(option, command): "\(command.rawValue) does not take \(option)"
+        case let .missingValue(option): "\(option) needs a value"
+        case let .missingOption(option, command): "\(command.rawValue) needs \(option)"
+        case let .repeatedOption(option): "\(option) is given more than once"
+        case let .unknownChecks(ids): "unknown check ids: \(ids.joined(separator: ", "))"
+        case .emptyChecks: "--checks names no check"
+        case let .badAppearance(value): "--appearance must be light or dark, not \(value)"
+        }
+    }
+}
