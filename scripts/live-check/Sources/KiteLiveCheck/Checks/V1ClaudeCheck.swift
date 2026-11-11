@@ -8,8 +8,8 @@ import LiveCheckCore
 /// recognised screen kind is recorded, never the screen text (it may show account details).
 struct V1ClaudeCheck: Check {
     let id = "V1.claude"
-    private static let project = "p1"
-    private static let executable = "claude"
+    static let project = "p1"
+    static let executable = "claude"
 
     func run(_ context: CheckContext) async throws -> CheckOutcome {
         let workspace = V1Workspace(context: context)
@@ -36,7 +36,7 @@ struct V1ClaudeCheck: Check {
         if screen == .notFound {
             return .fail("the login shell did not find `claude` on its PATH")
         }
-        let exited = try await quitClaude(context, workspace, screen: screen)
+        let exited = try await Self.quitClaude(context, workspace, screen: screen) { try await workspace.interrupt() }
         guard exited else {
             return .fail("`claude` still runs under the copy after Escape/⌃C (screen seen: \(screen))")
         }
@@ -51,38 +51,43 @@ struct V1ClaudeCheck: Check {
         return answers ? .pass(detail) : .fail("the shell did not answer after claude quit | \(detail)")
     }
 
-    /// Escape on the trust question (its "exit" answer), else ⌃C twice; once more ⌃C twice if it still runs.
+    /// Escape on the trust question (its "exit" answer), else ⌃C twice; once more ⌃C twice if it still runs. Also used
+    /// by 43.1, which passes its own `interrupt` (either engine) and project.
     @MainActor
-    private func quitClaude(_ context: CheckContext, _ workspace: V1Workspace, screen: V1ClaudeScreen) async throws
-        -> Bool
-    {
+    static func quitClaude(
+        _ context: CheckContext,
+        _ workspace: V1Workspace,
+        screen: V1ClaudeScreen,
+        project: String = Self.project,
+        interrupt: () async throws -> Void
+    ) async throws -> Bool {
         if screen == .trustQuestion {
             try await context.gate.send(KeyStroke(.escape))
         } else {
-            try await interruptTwice(context, workspace)
+            try await interruptTwice(interrupt)
         }
-        if try await waitForExit(context, workspace) {
+        if try await waitForExit(context, workspace, project: project) {
             return true
         }
         context.log("claude still runs; ⌃C twice")
-        try await interruptTwice(context, workspace)
-        return try await waitForExit(context, workspace)
+        try await interruptTwice(interrupt)
+        return try await waitForExit(context, workspace, project: project)
     }
 
     @MainActor
-    private func interruptTwice(_: CheckContext, _ workspace: V1Workspace) async throws {
-        try await workspace.interrupt()
+    private static func interruptTwice(_ interrupt: () async throws -> Void) async throws {
+        try await interrupt()
         try await Waiter.pause(Timing.claudeInterruptGap)
-        try await workspace.interrupt()
+        try await interrupt()
     }
 
     /// No `claude` process below the copy and the tile no longer says "Claude running".
     @MainActor
-    private func waitForExit(_ context: CheckContext, _ workspace: V1Workspace) async throws -> Bool {
+    static func waitForExit(_ context: CheckContext, _ workspace: V1Workspace, project: String) async throws -> Bool {
         try await Waiter.until(timeout: Timing.claudeExitTimeout) {
             let tree = try await workspace.processTree()
-            let tile = workspace.frontWindow.flatMap { workspace.tileState(Self.project, in: $0) }
-            return !tree.hasDescendant(of: context.pid, named: Self.executable) && tile?.isClaudeRunning != true
+            let tile = workspace.frontWindow.flatMap { workspace.tileState(project, in: $0) }
+            return !tree.hasDescendant(of: context.pid, named: executable) && tile?.isClaudeRunning != true
         }
     }
 }

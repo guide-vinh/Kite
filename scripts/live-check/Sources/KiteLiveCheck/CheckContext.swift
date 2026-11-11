@@ -90,12 +90,14 @@ final class CheckContext {
     /// appearance, extra arguments, and fixture URLs to open (like `open -a <copy> <folder>`). Then the new PID is
     /// used everywhere: this context, the `InputGate`, the PID file, the conflict check and screenshots. The copy is
     /// activated by this launch (part of the check that asks for it) unless `activates` is false (the runner's fresh
-    /// relaunch when no re-activation is left); the guard still checks before every event.
+    /// relaunch when no re-activation is left); the guard still checks before every event. The UI is English unless
+    /// `language` asks otherwise for this launch only (a later relaunch without it is English again).
     func relaunch(
         appearance: Appearance? = nil,
         extraArguments: [String] = [],
         opening urls: [URL] = [],
-        activates: Bool = true
+        activates: Bool = true,
+        language: UILanguage = .english
     ) async throws {
         if copyIsAlive {
             log("relaunch: the copy is still running; quitting it first")
@@ -104,8 +106,9 @@ final class CheckContext {
         let chosen = appearance ?? self.appearance
         var options = LaunchOptions(appearance: chosen, extraArguments: extraArguments, urls: urls)
         options.activates = activates
+        options.language = language
         let newPID = try await launcher.launch(options)
-        log("relaunched: pid \(pid) → \(newPID) (\(chosen.rawValue))")
+        log("relaunched: pid \(pid) → \(newPID) (\(chosen.rawValue), \(language.rawValue))")
         pid = newPID
         self.appearance = chosen
         gate.retarget(pid: newPID)

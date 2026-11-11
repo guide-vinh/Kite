@@ -22,7 +22,9 @@ struct CopyLauncher {
         configuration.activates = options.activates
         configuration.hides = options.hides
         configuration.addsToRecentItems = false
-        configuration.arguments = LaunchArguments.build(appearance: options.appearance, extra: options.extraArguments)
+        configuration.arguments = LaunchArguments.build(
+            appearance: options.appearance, language: options.language, extra: options.extraArguments
+        )
         let app = try await open(options.urls, configuration: configuration)
         let pid = app.processIdentifier
         try Data("\(pid)\n".utf8).write(to: paths.pidFile, options: .atomic)

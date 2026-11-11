@@ -8,8 +8,9 @@ struct CheckCatalogTests {
     let v1 = ["V1.soak", "V1.replay", "V1.claude", "V1.switch8", "V1.restore", "V1.perf"]
 
     @Test func hasEveryIdInRunOrder() {
-        #expect(catalog.ids == v1 + letters + ["42.7", "42.8"])
-        #expect(catalog.ids.count == 34)
+        let step43 = (1 ... 9).map { "43.\($0)" }
+        #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43)
+        #expect(catalog.ids.count == 43)
     }
 
     @Test func idsAreUniqueAndTextsNonEmpty() {
@@ -36,7 +37,10 @@ struct CheckCatalogTests {
             #expect(check.requirement == .automated, "\(check.id)")
         }
         let withManualParts = catalog.checks.filter { !$0.manualParts.isEmpty }.map(\.id)
-        #expect(withManualParts == ["V1.switch8", "B", "E", "G", "H", "I", "K", "M", "Q", "R", "S", "U", "W", "Z"])
+        #expect(withManualParts == [
+            "V1.switch8", "B", "E", "G", "H", "I", "K", "M", "Q", "R", "S", "U", "W", "Z",
+            "43.1", "43.2", "43.6", "43.7", "43.8", "43.9",
+        ])
     }
 
     /// Brief LC1-p6: the person-only parts named by Peers 3, 4 and 5 are in the catalog.
@@ -51,7 +55,12 @@ struct CheckCatalogTests {
         #expect(try parts("E").contains("↑1") && parts("K").contains("cut") && parts("S").contains("frame"))
         #expect(try parts("U").contains("dots") && parts("W").contains("hover") && parts("Z").contains("fits"))
         #expect(try parts("V1.switch8").contains("flicker"))
-        for id in ["A", "C", "D", "F", "J", "L", "N", "O", "P", "T", "V", "X", "Y", "42.7", "42.8"] {
+        #expect(try parts("43.1").contains("⎿") && parts("43.2").contains("frontmost"))
+        #expect(try parts("43.6").contains("chevron") && parts("43.7").contains("quotes"))
+        #expect(try parts("43.8").contains("card"))
+        #expect(try parts("43.9").contains("switcher"))
+        let automatic = ["A", "C", "D", "F", "J", "L", "N", "O", "P", "T", "V", "X", "Y", "42.7", "42.8"]
+        for id in automatic + ["43.3", "43.4", "43.5"] {
             #expect(try parts(id).isEmpty, "\(id) has no person-only part")
         }
     }

@@ -10,7 +10,7 @@ struct CheckRegistry {
     let unknown: [String]
 
     init(catalog: CheckCatalog) {
-        let all = V1Group.checks() + TerminalGroup.checks() + EditorGroup.checks()
+        let all = V1Group.checks() + TerminalGroup.checks() + EditorGroup.checks() + T43Group.checks()
         var map: [String: any Check] = [:]
         var duplicates: [String] = []
         for check in all {

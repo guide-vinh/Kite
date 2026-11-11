@@ -12,6 +12,16 @@ struct SharedRoundTests {
             == english + ["-AppleInterfaceStyle", "Dark", "-x", "1"])
     }
 
+    /// Brief LC1-p7: Vietnamese replaces the English pair for one launch; English stays the default.
+    @Test func aLaunchMayAskForVietnameseInsteadOfEnglish() {
+        let vietnamese = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN"]
+        #expect(LaunchArguments.build(appearance: .light, language: .vietnamese) == vietnamese)
+        #expect(LaunchArguments.build(appearance: .dark, language: .vietnamese, extra: ["-x", "1"])
+            == vietnamese + ["-AppleInterfaceStyle", "Dark", "-x", "1"])
+        #expect(LaunchArguments.build(appearance: .light, language: .english) == LaunchArguments.englishUI)
+        #expect(!LaunchArguments.build(appearance: .light, language: .vietnamese).contains("(en)"))
+    }
+
     @Test func projectWindowTitleAcceptsAnOpenFile() {
         #expect(ProjectWindowTitle.shows("p1", project: "p1"))
         #expect(ProjectWindowTitle.shows("Sample.swift — editor-sample", project: "editor-sample"))

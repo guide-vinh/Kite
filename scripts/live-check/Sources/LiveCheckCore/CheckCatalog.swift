@@ -3,13 +3,14 @@ import Foundation
 /// Every live check, in run order: the V1 checks (Lead, LC1), then A–Z translated from the user's
 /// `build/live-check/kiem-tra.sh` (fixture names of this
 /// harness: `in-sync`, `ahead`, `editor-sample`, `stripes.png`, `open-later/one|two`, `third`, `bin/kite-stand-in`),
-/// then steps 7 and 8 of the step 42 report. Ids are stable; later Peers adjust texts and requirements.
+/// then steps 7 and 8 of the step 42 report, then the nine steps of the step 43 report (43.1–43.9). Ids are stable;
+/// later Peers adjust texts and requirements.
 public struct CheckCatalog: Sendable {
     public let checks: [CheckDefinition]
 
     public init() {
-        checks = Self.v1Checks + Self.appAndTerminalChecks + Self.windowChecks + Self.editorChecks + Self
-            .stepFortyTwoChecks
+        checks = Self.v1Checks + Self.appAndTerminalChecks + Self.windowChecks + Self.editorChecks
+            + Self.stepFortyTwoChecks + Self.stepFortyThreeChecks
     }
 
     public var ids: [String] {
