@@ -1,3 +1,5 @@
+import CoreGraphics
+
 /// Named values TerminalKit puts into the child environment and argv (CLAUDE.md §4: no inline literals).
 enum TerminalKitDefaults {
     /// `TERM` advertised to programs in the terminal.
@@ -21,4 +23,7 @@ enum TerminalKitDefaults {
     static let cellFittedScalars = "\u{23BE}\u{23BF}"
     /// The glyph whose advance is the cell width in SwiftTerm (`computeFontDimensions`).
     static let cellWidthGlyphName = "W"
+    /// Points by which SwiftTerm's cell width may differ from the width snapped to the window's scale before the
+    /// view re-measures it (`KiteTerminalView.fitCellsToBackingScale`); only absorbs floating-point division error.
+    static let cellWidthTolerance: CGFloat = 0.001
 }

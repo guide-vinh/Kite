@@ -1862,14 +1862,17 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** (1) One change reaches the sessions of two windows. (2) An unchanged font is not re-applied.
   (3) `apply(fontName:size:)` changes the view's font and keeps the symbol cascade, whose `⎾ ⎿` entry is scaled to the
   new font's cell (TE-REN-02). (4) An unknown name falls back.
-  (5) Sizes outside the limits are clamped.
+  (5) Sizes outside the limits are clamped. (6) In the SwiftTerm engine the cell width is the base font's `W` advance
+  snapped to the device pixels of the view's window, never of the screen that had keyboard focus when the font was
+  set, and it is measured again when the view moves to a window or screen of another scale (step 43 report 10).
 - **Source:** `docs/slp/briefs/13-themes.md` Round B item 5; `CoreKit/TerminalSession.swift`.
 - **Verification hint:** `TerminalLiveSettingsTests.swift::fontChangeReachesEveryOpenSessionOfEveryWindow`,
   `::unchangedFontIsNotReapplied`; `SwiftTermFontTests.swift::applyingAFontChangesTheViewsFontAndSize`,
   `::appliedFontKeepsTheSymbolCascade`, `::unknownFontNameFallsBackToTheMonospacedSystemFont`;
   `TerminalCellFittedFallbackTests.swift::cornersReachTheTopOfTheCellInsideItsWidth`;
   `SwiftTermTechnicalSymbolPixelTests.swift::cornerCoversTheBoxCornerRowsWithANamedFont`;
-  `AppearanceSettingsViewModelTests.swift::fontSizeIsClampedWhenSetAndWhenRead`.
+  `AppearanceSettingsViewModelTests.swift::fontSizeIsClampedWhenSetAndWhenRead`;
+  `SwiftTermCellWidthTests.swift` (12.5 pt, windows reporting 1× and 2×, 50 sessions after `⎿` was drawn).
 
 ### FR-TERM-17 · Rename a terminal tab
 - **Statement:** The user shall be able to give a terminal tab a name: a double-click on its pill, the pill's context
