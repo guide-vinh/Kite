@@ -55,8 +55,8 @@ public final class KiteTerminalSession: TerminalSession {
     ///   - locale: used to derive `LANG` when the captured environment has none.
     ///   - localeAvailability: whether macOS has the locale `LANG` would name.
     ///   - foregroundInspector: reads the PTY's foreground process group for `foregroundActivity()`.
-    ///   - openFileInEditor: opens a ⌘-clicked `file://` link inside `configuration.projectRoot` in the App's editor.
-    ///     `nil`, or no project root: such files are revealed in Finder.
+    ///   - openFileInEditor: opens a ⌘-clicked `file://` link or `path:line[:col]` inside `configuration.projectRoot`
+    ///     in the App's editor. `nil`, or no project root: such files are revealed in Finder.
     public convenience init(
         configuration: TerminalConfiguration,
         options: KiteTerminalOptions,
@@ -105,7 +105,7 @@ public final class KiteTerminalSession: TerminalSession {
         startupCommandGate = TerminalStartupCommandGate(command: configuration.startupCommand)
         engine = Self.makeEngine(options: options)
         pump = KiteOutputPump(engine: engine, logger: logger)
-        let linkHandler = Self.makeLinkHandler(
+        let linkHandler = WorkspaceTerminalLinkHandler.forSession(
             projectRoot: configuration.projectRoot, workspace: linkWorkspace, logger: logger,
             openFileInEditor: openFileInEditor
         )
@@ -115,6 +115,8 @@ public final class KiteTerminalSession: TerminalSession {
         )
         engine.setReportColors(gridView.renderer.colors.reportColors)
         wireView()
+        // Brief 49 P3: a `path:line[:col]` without an OSC 7 folder resolves against the shell process's folder.
+        gridView.shellFolder = { [weak self] in await self?.shellWorkingDirectory() }
     }
 
     private static func makeEngine(options: KiteTerminalOptions) -> TerminalEngine {
@@ -147,22 +149,6 @@ public final class KiteTerminalSession: TerminalSession {
         view.projectRoot = configuration.projectRoot?.path(percentEncoded: false)
         view.findBarColors = configuration.theme?.findBar
         return view
-    }
-
-    /// The production link handler; project files go to `openFileInEditor` with this session's project root. With no
-    /// opener or no project root its editor hook stays nil, so files are revealed in Finder.
-    private static func makeLinkHandler(
-        projectRoot: URL?,
-        workspace: any TerminalWorkspace,
-        logger: Logger,
-        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?
-    ) -> WorkspaceTerminalLinkHandler {
-        guard let projectRoot, let openFileInEditor else {
-            return WorkspaceTerminalLinkHandler(workspace: workspace, logger: logger)
-        }
-        return WorkspaceTerminalLinkHandler(workspace: workspace, logger: logger) { fileURL, line in
-            openFileInEditor(TerminalEditorLink(fileURL: fileURL, line: line, projectRoot: projectRoot))
-        }
     }
 
     /// Ends the session once: records the status and calls `onExit`. Later calls do nothing.

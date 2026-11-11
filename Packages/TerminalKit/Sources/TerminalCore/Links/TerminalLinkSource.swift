@@ -6,4 +6,7 @@ public enum TerminalLinkSource: Sendable, Equatable {
     case osc8
     /// A URL found in the text by `TerminalURLDetector`.
     case detected
+    /// A `path:line[:col]` found in the text by `TerminalPathLocationDetector` (brief 49 P3); the target's
+    /// `pathLocation` holds it.
+    case pathLocation
 }

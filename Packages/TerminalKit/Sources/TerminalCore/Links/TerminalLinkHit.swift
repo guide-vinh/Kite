@@ -6,7 +6,8 @@ import Foundation
 /// - The OSC 8 range is the run of adjacent cells with an equal link (same URI and `id=`), continuing across soft
 ///   wraps, at most `TerminalLimits.maxLinkDetectionRows` rows each way from the hit. Cells elsewhere with the same
 ///   `id=` are not joined [design choice: only the run under the pointer is underlined].
-/// - Otherwise the URL `TerminalURLDetector` finds over the cell, if any.
+/// - Otherwise the URL `TerminalURLDetector` finds over the cell, if any; then the `path:line[:col]`
+///   `TerminalPathLocationDetector` finds (brief 49 P3), so OSC 8 and URLs win over a path on the same cells.
 /// - A wide tail hits its character; a column past the line's text (or wrap padding) has no detected URL.
 public enum TerminalLinkHit {
     /// The link at `position` in `reader`; `nil` when there is none or the position is outside the buffer.
@@ -19,13 +20,19 @@ public enum TerminalLinkHit {
             return TerminalLinkTarget(uri: link.uri, source: .osc8, cellRanges: ranges)
         }
         let urls = TerminalURLDetector.urls(around: position.line, in: reader)
-        let hit = urls.first { url in
-            url.cellRanges.contains { range in
-                range.lowerBound.line == position.line &&
-                    (range.lowerBound.column ..< range.upperBound.column).contains(position.column)
-            }
+        if let hit = urls.first(where: { covers($0.cellRanges, position) }) {
+            return TerminalLinkTarget(uri: hit.uri, source: .detected, cellRanges: hit.cellRanges)
         }
-        return hit.map { TerminalLinkTarget(uri: $0.uri, source: .detected, cellRanges: $0.cellRanges) }
+        let locations = TerminalPathLocationDetector.locations(around: position.line, in: reader)
+        return locations.first { covers($0.cellRanges, position) }.map(TerminalLinkTarget.init(pathLocation:))
+    }
+
+    /// True when `position` is on one of `ranges`.
+    private static func covers(_ ranges: [Range<TerminalTextPosition>], _ position: TerminalTextPosition) -> Bool {
+        ranges.contains { range in
+            range.lowerBound.line == position.line &&
+                (range.lowerBound.column ..< range.upperBound.column).contains(position.column)
+        }
     }
 
     /// The ranges of the run of `link` through `position`, across soft wraps.

@@ -1,13 +1,16 @@
 import AppKit
 import os
 import SwiftTerm
+import TerminalCore
 
 /// Installed as `TerminalView.terminalDelegate` in place of the `LocalProcessTerminalView` itself.
 ///
 /// Forwards every delegate call to `target` (the view, so input and resize keep working) except:
 /// - `clipboardCopy` (OSC 52 write): dropped — a program can never write the clipboard;
 /// - `clipboardRead` (OSC 52 query): always `nil`, never forwarded — a program can never read the clipboard;
-/// - `requestOpenLink`: never forwarded; `TerminalLinkPolicy` decides, and only `.open` reaches `linkOpener`;
+/// - `requestOpenLink`: never forwarded; on a ⌘-click a `file` link is routed like on the Kite engine
+///   (`TerminalLinkRouting`: inside `projectRoot` → `fileLinkHandler.openInEditor`, else revealed; brief 49 P3),
+///   anything else goes to `TerminalLinkPolicy`, and only `.open` reaches `linkOpener`;
 /// - `setTerminalTitle`: sanitized by `TerminalTitleSanitizer`, also reported to `onTitleChange` (never sent back to
 ///   the process); a title that sanitizes to nothing is dropped, so the tab keeps its current title;
 /// - `bell`: reported to `onBell`, never forwarded: the view's own implementation plays the system beep;
@@ -23,20 +26,37 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
     var onUserInput: (() -> Void)?
     private let linkPolicy = TerminalLinkPolicy()
     private let linkOpener: any TerminalLinkOpening
+    /// Where ⌘-clicked files go (editor or Finder; never launched); `nil`: `file` links are ignored.
+    let fileLinkHandler: (any TerminalLinkHandling)?
+    /// The session's project root (`TerminalConfiguration.projectRoot`), for `file` links and `path:line[:col]`.
+    let projectRoot: String?
+    private let localHostNames: [String]
     private let currentEvent: @MainActor () -> NSEvent?
-    private let logger: Logger
+    let logger: Logger
+    /// The resolve-and-open task of the last ⌘-clicked `path:line[:col]` (`+PathLinks`; tests wait on it).
+    var pathLinkTask: Task<Void, Never>?
+    private static let fileScheme = "file"
+    private static let schemeSeparator: Character = ":"
 
-    /// - Parameter currentEvent: the event being handled when SwiftTerm asks to open a link (production:
-    ///   `NSApplication.shared.currentEvent`). Only a left mouse-up with ⌘ counts as a ⌘-click.
+    /// - Parameters:
+    ///   - fileLinkHandler, projectRoot: brief 49 P3 (see above); `localHostNames` count as this Mac in a `file` link.
+    ///   - currentEvent: the event being handled when SwiftTerm asks to open a link (production:
+    ///     `NSApplication.shared.currentEvent`). Only a left mouse-up with ⌘ counts as a ⌘-click.
     init(
         target: any TerminalViewDelegate,
         linkOpener: any TerminalLinkOpening,
         logger: Logger,
+        fileLinkHandler: (any TerminalLinkHandling)? = nil,
+        projectRoot: String? = nil,
+        localHostNames: [String] = KiteLocalHostNames.current(),
         currentEvent: @escaping @MainActor () -> NSEvent? = { NSApplication.shared.currentEvent }
     ) {
         self.target = target
         self.linkOpener = linkOpener
         self.logger = logger
+        self.fileLinkHandler = fileLinkHandler
+        self.projectRoot = projectRoot
+        self.localHostNames = localHostNames
         self.currentEvent = currentEvent
     }
 
@@ -71,7 +91,12 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
 
     /// Never forwarded: the view's own implementation opens any scheme via `NSWorkspace`.
     func requestOpenLink(source _: TerminalView, link: String, params _: [String: String]) {
-        switch linkPolicy.decide(link: link, isCommandClick: isCommandClick(currentEvent())) {
+        let isCommandClick = isCommandClick(currentEvent())
+        if isCommandClick, isFileLink(link) {
+            openFileLink(link)
+            return
+        }
+        switch linkPolicy.decide(link: link, isCommandClick: isCommandClick) {
         case let .open(url):
             logger.debug("Opening a terminal link on a command-click")
             linkOpener.open(url)
@@ -100,6 +125,25 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
 
     func rangeChanged(source: TerminalView, startY: Int, endY: Int) {
         target?.rangeChanged(source: source, startY: startY, endY: endY)
+    }
+
+    /// True when `link`'s scheme is `file` (any case).
+    private func isFileLink(_ link: String) -> Bool {
+        guard let separator = link.firstIndex(of: Self.schemeSeparator) else {
+            return false
+        }
+        return link[..<separator].lowercased() == Self.fileScheme
+    }
+
+    /// A ⌘-clicked `file` link, decided as on the Kite engine; without a file handler it is ignored.
+    private func openFileLink(_ link: String) {
+        guard let fileLinkHandler else {
+            logger.debug("Ignored a terminal file link: no file handler")
+            return
+        }
+        let action = TerminalLinkRouting.action(for: link, projectRoot: projectRoot, localHostNames: localHostNames)
+        logger.info("Terminal link click: \(action.logLabel, privacy: .public)")
+        TerminalLinkDispatch.perform(action, with: fileLinkHandler)
     }
 
     private func isCommandClick(_ event: NSEvent?) -> Bool {

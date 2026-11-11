@@ -1,5 +1,6 @@
 import AppKit
 import SwiftTerm
+import TerminalCore
 
 /// SwiftTerm's `LocalProcessTerminalView` with two `NSTextInputClient` fixes (vendor code untouched; SwiftTerm
 /// v1.19.0 `MacTerminalView.swift` `insertText(_:replacementRange:isPaste:)`):
@@ -36,6 +37,32 @@ final class KiteTerminalView: LocalProcessTerminalView {
     override func dataReceived(slice: ArraySlice<UInt8>) {
         super.dataReceived(slice: slice)
         onOutput?()
+    }
+
+    /// Brief 49 P3: a ⌘-click on a `path:line[:col]` (`+PathLinks`) is reported here instead of reaching SwiftTerm.
+    var onPathLocationClick: ((TerminalPathLocation) -> Void)?
+    /// The ⌘-press on a `path:line[:col]` this view took, until its release.
+    var pathLinkPress: KiteTerminalPathPress?
+
+    override func mouseDown(with event: NSEvent) {
+        if beginPathLinkClick(with: event) {
+            return
+        }
+        super.mouseDown(with: event)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        if pathLinkPress != nil {
+            return // The press is on a path link: no selection, nothing reported.
+        }
+        super.mouseDragged(with: event)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if finishPathLinkClick(with: event) {
+            return
+        }
+        super.mouseUp(with: event)
     }
 
     /// SwiftTerm measures the cells once, against the scale it sees when the font is set (see

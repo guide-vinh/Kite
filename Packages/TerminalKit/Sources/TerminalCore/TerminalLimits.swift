@@ -61,6 +61,9 @@ public enum TerminalLimits {
     /// above the hit row at most. 128 rows hold a `maxHyperlinkURIBytes` URL on a screen 16 columns wide, and bound
     /// the work of one hover in a soft-wrapped run of millions of cells.
     public static let maxLinkDetectionRows: Int = 128
+    /// Longest path, in UTF-8 bytes, `TerminalPathLocationDetector` reports in a `path:line[:col]` (brief 49 P3): the
+    /// macOS `PATH_MAX`; a longer run cannot name a file.
+    public static let maxPathLocationBytes: Int = 1024
     /// The most times one REP (`CSI n b`) repeats a character on a screen of `columns` × `rows`: one screen of
     /// cells (brief T18 F3, the cap REP had since T5, now named). A larger count only scrolls the same character
     /// through the scrollback, and the parser already clamps the count to `maxParameterValue`.

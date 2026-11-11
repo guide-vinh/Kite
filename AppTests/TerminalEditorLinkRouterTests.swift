@@ -62,6 +62,18 @@ struct TerminalEditorLinkRouterTests {
         #expect(lookup.requested == [Self.root])
     }
 
+    /// Brief 49 P3: a ⌘-clicked `path:line:col` from either engine arrives as a link with both numbers; the column is
+    /// passed through unchanged.
+    @Test func pathLocationColumnReachesTheEditor() {
+        let link = TerminalEditorLink(
+            fileURL: Self.file, line: TerminalFileLine(line: 120, column: 17), projectRoot: Self.root
+        )
+        router.open(link)
+        #expect(workspace.calls == [.open(
+            Self.file, line: 120, column: 17, length: TerminalEditorLinkRouter.selectionLength
+        )])
+    }
+
     @Test func lineWithoutAColumnOpensAtColumnOne() {
         let link = TerminalEditorLink(fileURL: Self.file, line: TerminalFileLine(line: 5), projectRoot: Self.root)
         router.open(link)

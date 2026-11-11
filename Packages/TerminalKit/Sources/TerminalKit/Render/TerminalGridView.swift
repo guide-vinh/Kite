@@ -62,6 +62,10 @@ final class TerminalGridView: NSView {
     var linkHandler: any TerminalLinkHandling
     var projectRoot: String?
     var localHostNames = KiteLocalHostNames.current()
+    /// Brief 49 P3: the shell's folder as the process has it, for a `path:line[:col]` when OSC 7 reported none (set by
+    /// `KiteTerminalSession`); the resolve-and-open task of the last such click (tests wait on it).
+    var shellFolder: (@MainActor () async -> URL?)?
+    var pathLinkTask: Task<Void, Never>?
     var find: TerminalFindController?
     /// The find bar's card colours (`TerminalTheme.findBar`): given to the bar when it is made and on every change.
     var findBarColors: TerminalFindBarColors? {
