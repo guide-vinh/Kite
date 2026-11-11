@@ -1,0 +1,252 @@
+"""Pure helpers of `make dist` (scripts/dist.sh, brief N1a): version checks and the Sparkle appcast. No network, no
+keychain; reads and writes only the files named on the command line.
+
+Usage:
+  python3 -I scripts/dist-tool.py check-version <new> <current>
+      exit 0 if <new> is x.y.z (digits, no leading zeros) and greater than <current> (also x.y.z).
+  python3 -I scripts/dist-tool.py marketing-version <project.yml>
+      prints the value of the one MARKETING_VERSION line.
+  python3 -I scripts/dist-tool.py write-marketing-version <project.yml> <version>
+      writes <version> into that line only (keeping indentation and quoting), only if it is greater than the value.
+  python3 -I scripts/dist-tool.py appcast-new --out <feed> --title <app> --link <feed url>
+      writes a new, empty feed (the first commit of the releases repo); refused if <feed> exists.
+  python3 -I scripts/dist-tool.py appcast-add --out <feed> --item-out <item> --title <app> --link <feed url>
+          --version <x.y.z> --build <n> --url <download url> --length <bytes> --min-system <x.y>
+          (--signature <ed25519 base64> | --unsigned) [--feed <existing feed>] [--pub-date <RFC 822 date>]
+      writes the new <item> to --item-out and the feed with that item added before </channel> to --out. Without
+      --feed (or when that file is missing) the item goes into a new, empty feed. Refused (exit 1, nothing written):
+      a feed that is not an RSS 2.0 feed with one channel, a version already in the feed, a build number not greater
+      than every build in it. --unsigned marks the signature visibly as not signed (dry runs; never publish it).
+
+Exit status: 0 on success, 1 on a refused input, 2 on bad arguments.
+"""
+
+import argparse
+import email.utils
+import os
+import re
+import sys
+import tempfile
+import xml.etree.ElementTree as ElementTree
+from xml.sax.saxutils import escape
+
+SPARKLE_NS = "http://www.andymatuschak.org/xml-namespaces/sparkle"
+VERSION = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+MARKETING = re.compile(r'^(?P<head>\s*MARKETING_VERSION:\s*)(?P<quote>"?)(?P<value>[^"\s#]*)(?P=quote)(?P<tail>\s*)$')
+MARKETING_KEY = re.compile(r"^\s*MARKETING_VERSION:")
+UNSIGNED_SIGNATURE = "NOT-SIGNED-DRY-RUN"
+CHANNEL_END = "</channel>"
+ITEM_INDENT = "        "
+
+
+class DistError(Exception):
+    pass
+
+
+def parse_version(text):
+    match = VERSION.match(text)
+    if not match:
+        raise DistError(f"not an x.y.z version: {text!r}")
+    return tuple(int(part) for part in match.groups())
+
+
+def check_version(new, current):
+    if parse_version(new) <= parse_version(current):
+        raise DistError(f"version {new} is not greater than the current version {current}")
+
+
+def read_text(path):
+    with open(path, encoding="utf-8", newline="") as handle:
+        return handle.read()
+
+
+def write_text(path, text):
+    folder = os.path.dirname(os.path.abspath(path))
+    handle = tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="", dir=folder, delete=False)
+    with handle:
+        handle.write(text)
+    if os.path.exists(path):
+        os.chmod(handle.name, os.stat(path).st_mode & 0o7777)
+    else:
+        os.chmod(handle.name, 0o644)
+    os.replace(handle.name, path)
+
+
+def locate_marketing(lines):
+    indices = [i for i, line in enumerate(lines) if MARKETING_KEY.match(line)]
+    if len(indices) != 1:
+        raise DistError(f"{len(indices)} MARKETING_VERSION lines, expected one")
+    match = MARKETING.match(lines[indices[0]].rstrip("\r\n"))
+    if not match:
+        raise DistError("the MARKETING_VERSION line cannot be read")
+    parse_version(match.group("value"))
+    return indices[0], match
+
+
+def marketing_version(path):
+    _, match = locate_marketing(read_text(path).splitlines(keepends=True))
+    return match.group("value")
+
+
+def write_marketing_version(path, version):
+    lines = read_text(path).splitlines(keepends=True)
+    index, match = locate_marketing(lines)
+    check_version(version, match.group("value"))
+    ending = lines[index][len(lines[index].rstrip("\r\n")):]
+    quote = match.group("quote")
+    lines[index] = f"{match.group('head')}{quote}{version}{quote}{match.group('tail')}{ending}"
+    write_text(path, "".join(lines))
+
+
+def attribute(value):
+    return escape(value, {'"': "&quot;"})
+
+
+def empty_feed(title, link):
+    return (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        f'<rss version="2.0" xmlns:sparkle="{SPARKLE_NS}">\n'
+        "    <channel>\n"
+        f"        <title>{escape(title)}</title>\n"
+        f"        <link>{escape(link)}</link>\n"
+        f"        <description>{escape(title)} updates</description>\n"
+        "        <language>en</language>\n"
+        "    </channel>\n"
+        "</rss>\n"
+    )
+
+
+def appcast_item(args):
+    signature = UNSIGNED_SIGNATURE if args.unsigned else args.signature
+    comment = ["<!-- DRY RUN: not signed with sign_update; never publish this item -->"] if args.unsigned else []
+    pub_date = args.pub_date or email.utils.formatdate(usegmt=True)
+    lines = comment + [
+        "<item>",
+        f"    <title>Version {escape(args.version)}</title>",
+        f"    <pubDate>{escape(pub_date)}</pubDate>",
+        f"    <sparkle:version>{escape(args.build)}</sparkle:version>",
+        f"    <sparkle:shortVersionString>{escape(args.version)}</sparkle:shortVersionString>",
+        f"    <sparkle:minimumSystemVersion>{escape(args.min_system)}</sparkle:minimumSystemVersion>",
+        "    <enclosure",
+        f'        url="{attribute(args.url)}"',
+        f'        sparkle:edSignature="{attribute(signature)}"',
+        f'        length="{attribute(args.length)}"',
+        '        type="application/octet-stream" />',
+        "</item>",
+    ]
+    return "".join(f"{ITEM_INDENT}{line}\n" for line in lines)
+
+
+def existing_releases(feed):
+    """Returns the (versions, builds) already in the feed; refuses anything that is not one RSS 2.0 channel."""
+    try:
+        root = ElementTree.fromstring(feed)
+    except ElementTree.ParseError as error:
+        raise DistError(f"the feed is not well-formed XML: {error}") from error
+    channels = root.findall("channel")
+    if root.tag != "rss" or len(channels) != 1 or feed.count(CHANNEL_END) != 1:
+        raise DistError("the feed is not an RSS 2.0 feed with exactly one channel")
+    versions, builds = set(), []
+    for item in channels[0].findall("item"):
+        versions.add((item.findtext(f"{{{SPARKLE_NS}}}shortVersionString") or "").strip())
+        build = (item.findtext(f"{{{SPARKLE_NS}}}version") or "").strip()
+        if build.isdigit():
+            builds.append(int(build))
+    return versions, builds
+
+
+def insert_item(feed, item):
+    index = feed.rindex(CHANNEL_END)
+    line_start = feed.rfind("\n", 0, index) + 1
+    if feed[line_start:index].strip():
+        line_start = index
+    return feed[:line_start] + item + feed[line_start:]
+
+
+def appcast_add(args):
+    if not args.build.isdigit() or not args.build.isascii() or int(args.build) < 1:
+        raise DistError(f"the build number must be a positive integer: {args.build!r}")
+    if not args.length.isdigit() or not args.length.isascii():
+        raise DistError(f"the length must be a number of bytes: {args.length!r}")
+    if args.feed and os.path.exists(args.feed):
+        feed = read_text(args.feed)
+    else:
+        feed = empty_feed(args.title, args.link)
+    versions, builds = existing_releases(feed)
+    if args.version in versions:
+        raise DistError(f"version {args.version} is already in the feed")
+    if builds and int(args.build) <= max(builds):
+        raise DistError(f"build {args.build} is not greater than build {max(builds)} in the feed")
+    item = appcast_item(args)
+    result = insert_item(feed, item)
+    existing_releases(result)
+    write_text(args.item_out, item)
+    write_text(args.out, result)
+
+
+class UsageError(Exception):
+    pass
+
+
+class QuietParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise UsageError(message)
+
+
+def appcast_parser():
+    parser = QuietParser(prog="dist-tool.py appcast-add", add_help=False)
+    for name in ("--out", "--item-out", "--title", "--link", "--version", "--build", "--url", "--length",
+                 "--min-system"):
+        parser.add_argument(name, required=True)
+    parser.add_argument("--feed")
+    parser.add_argument("--pub-date")
+    signature = parser.add_mutually_exclusive_group(required=True)
+    signature.add_argument("--signature")
+    signature.add_argument("--unsigned", action="store_true")
+    return parser
+
+
+def new_feed_parser():
+    parser = QuietParser(prog="dist-tool.py appcast-new", add_help=False)
+    for name in ("--out", "--title", "--link"):
+        parser.add_argument(name, required=True)
+    return parser
+
+
+def run(argv):
+    command, rest = (argv[1], argv[2:]) if len(argv) > 1 else ("", [])
+    if command == "check-version" and len(rest) == 2:
+        check_version(rest[0], rest[1])
+    elif command == "marketing-version" and len(rest) == 1:
+        print(marketing_version(rest[0]))
+    elif command == "write-marketing-version" and len(rest) == 2:
+        parse_version(rest[1])
+        write_marketing_version(rest[0], rest[1])
+    elif command == "appcast-new":
+        args = new_feed_parser().parse_args(rest)
+        if os.path.exists(args.out):
+            raise DistError(f"{args.out} exists already")
+        write_text(args.out, empty_feed(args.title, args.link))
+    elif command == "appcast-add":
+        args = appcast_parser().parse_args(rest)
+        if args.signature is not None and not args.signature.strip():
+            raise UsageError("--signature is empty")
+        appcast_add(args)
+    else:
+        raise UsageError("unknown command or wrong number of arguments")
+
+
+def main(argv):
+    try:
+        run(argv)
+    except UsageError as error:
+        print(f"dist-tool: {error}\n\n{__doc__.strip()}", file=sys.stderr)
+        return 2
+    except (OSError, UnicodeDecodeError, DistError) as error:
+        print(f"dist-tool: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

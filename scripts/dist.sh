@@ -1,0 +1,317 @@
+#!/bin/bash
+# Developer ID builds and Sparkle releases of Kite on this Mac (brief N1, in the style of Burrow's release.sh).
+# Configuration: scripts/dist.conf (team id, notary profile, releases repo). No certificate name, Apple ID or password
+# is ever stored or printed.
+#
+# Usage:
+#   scripts/dist.sh verify-sign
+#       Release build of project.yml's version and build number (nothing bumped), copied to build/verify-sign/,
+#       Developer ID signed with --timestamp=none (no request to Apple), then checked. No notarization.
+#   scripts/dist.sh dist <x.y.z> [--dry-run]
+#       Release build with MARKETING_VERSION=<x.y.z> and the next build number (same zero-warning and recorder gates
+#       as `make release`), copy, Developer ID sign (secure timestamp), check, zip, notarize (keychain profile),
+#       staple, validate, spctl, re-zip, Sparkle sign_update, appcast item, then publish to the releases repo:
+#       first run only, branch main is created with an empty appcast.xml; then `gh release create` with the zip;
+#       then the appcast with the new item is committed and pushed to main. Only after that are the new version and
+#       build number written into project.yml (commit it). Output in build/dist/<x.y.z>/.
+#       --dry-run: no network at all (no clone, fetch, push, gh, timestamp), no notarization, no sign_update; the
+#       appcast item is marked as not signed, the would-be appcast is written next to the zip, the publish commands
+#       are printed, project.yml is left unchanged.
+# Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), SPARKLE_BIN (folder of sign_update,
+# default the SwiftPM artifact under build/SourcePackages), KITE_RELEASES_REMOTE (clone URL of the releases repo).
+# Exit status: 0 on success, 1 on a failed step, 2 on bad arguments.
+set -u
+
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+root=${KITE_DIST_ROOT:-$(dirname "$script_dir")}
+conf=${KITE_DIST_CONF:-$script_dir/dist.conf}
+
+readonly APP_NAME=Kite
+readonly PROJECT_FILE=project.yml
+readonly BUILD_DIR="$root/build"
+readonly DIST_DIR="$BUILD_DIR/dist"
+readonly DERIVED_DATA="$BUILD_DIR/DerivedData-dist"
+readonly BUILT_APP="$DERIVED_DATA/Build/Products/Release/$APP_NAME.app"
+readonly VERIFY_DIR="$BUILD_DIR/verify-sign"
+readonly CHECKOUT="$DIST_DIR/$APP_NAME-releases"
+readonly SPARKLE_BIN="${SPARKLE_BIN:-$BUILD_DIR/SourcePackages/artifacts/sparkle/Sparkle/bin}"
+readonly DEVELOPER_ID="$script_dir/developer-id.sh"
+readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
+readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
+
+made_files=()
+dry_run=0
+
+die() { echo "dist: $1" >&2; exit "${2:-1}"; }
+usage() { die "$1 (see the usage at the top of $0)" 2; }
+step() { printf '\n==> %s\n' "$*"; }
+made() { made_files+=("$1"); }
+
+# Reads the known keys of the config file (KEY=value lines; nothing is executed).
+load_conf() {
+    local key value
+    team_id="" notary_profile="" releases_repo="" releases_branch=""
+    [ -f "$conf" ] || die "no config file at $conf"
+    while IFS='=' read -r key value; do
+        case "$key" in
+            KITE_TEAM_ID) team_id=$value ;;
+            KITE_NOTARY_PROFILE) notary_profile=$value ;;
+            KITE_RELEASES_REPO) releases_repo=$value ;;
+            KITE_RELEASES_BRANCH) releases_branch=$value ;;
+        esac
+    done < <(grep -E '^[A-Z_]+=' "$conf")
+    [ -n "$team_id" ] || die "KITE_TEAM_ID is empty in $conf: set the team id of your Developer ID Application identity"
+    [[ "$releases_repo" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || die "KITE_RELEASES_REPO in $conf must be owner/name"
+    [ -n "$releases_branch" ] || die "KITE_RELEASES_BRANCH is empty in $conf"
+    releases_remote=${KITE_RELEASES_REMOTE:-https://github.com/$releases_repo.git}
+    feed_url="https://raw.githubusercontent.com/$releases_repo/$releases_branch/appcast.xml"
+}
+
+project_value() { # <key>: the first value of that key in project.yml, without quotes
+    sed -n "s/^ *$1: *//p" "$root/$PROJECT_FILE" | head -n 1 | tr -d '"'
+}
+
+# build_release <version> <build number> <log>: the Release build with the gates of `make release`.
+build_release() {
+    step "Release build $1 (build $2)"
+    "$script_dir/run-logged.sh" "$3" -- \
+        xcodebuild -project "$root/$APP_NAME.xcodeproj" -scheme "$APP_NAME" -configuration Release \
+        -destination 'platform=macOS' -derivedDataPath "$DERIVED_DATA" \
+        -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
+        -disableAutomaticPackageResolution -skipPackagePluginValidation \
+        build MARKETING_VERSION="$1" CURRENT_PROJECT_VERSION="$2" || die "the Release build failed (log: $3)"
+    made "$3"
+    made "$DERIVED_DATA"
+    "$script_dir/check-warnings.sh" "$3" "$script_dir/allowed-warnings.txt" || die "the Release build has warnings"
+    "$script_dir/check-recorder-symbols.sh" "$BUILT_APP" absent || die "the recorder gate failed"
+}
+
+# copy_and_sign <folder> <version> <build number> [--no-timestamp]: copy (verified by finish-release.sh), then the
+# Developer ID signature and its check.
+copy_and_sign() {
+    local app_id
+    app_id=$(project_value PRODUCT_BUNDLE_IDENTIFIER)
+    [ -n "$app_id" ] || die "no PRODUCT_BUNDLE_IDENTIFIER in $PROJECT_FILE"
+    "$script_dir/finish-release.sh" "$BUILT_APP" "$1" "$app_id" "$2" "$3" || die "the copy of the build failed"
+    app="$1/$APP_NAME.app"
+    made "$app"
+    step "Developer ID signature${4:+ (no timestamp)}"
+    "$DEVELOPER_ID" sign "$app" --team-id "$team_id" ${4:+"$4"} || die "signing failed"
+    "$DEVELOPER_ID" check "$app" --developer-id || die "the signature check failed"
+}
+
+cmd_verify_sign() {
+    [ $# -eq 0 ] || usage "verify-sign takes no arguments"
+    load_conf
+    local version build
+    version=$(project_value MARKETING_VERSION)
+    build=$("${BUILD_NUMBER[@]}" current "$root/$PROJECT_FILE") || exit 1
+    [ -n "$version" ] || die "no MARKETING_VERSION in $PROJECT_FILE"
+    build_release "$version" "$build" "$BUILD_DIR/logs/verify-sign.log"
+    copy_and_sign "$VERIFY_DIR" "$version" "$build" --no-timestamp
+    list_files
+    echo "dist: verify-sign passed (not notarized; spctl rejects it until then)"
+}
+
+list_files() {
+    local file
+    echo "dist: files made by this run:"
+    for file in ${made_files[@]+"${made_files[@]}"}; do echo "  ${file#"$root"/}"; done
+}
+
+# act <command...>: runs the command (real run) or appends it, shell-quoted, to the publish plan (dry run), so the
+# plan shows exactly what a real run executes.
+act() {
+    if [ "$dry_run" -eq 1 ]; then
+        printf '  %s\n' "$(printf '%q ' "$@")" >> "$plan"
+        return 0
+    fi
+    "$@"
+}
+plan_note() { [ "$dry_run" -eq 0 ] || printf '  # %s\n' "$1" >> "$plan"; }
+
+# Switches the clean checkout to the releases branch: origin's branch if it exists (remote_has_branch=1), else an
+# unborn branch (remote_has_branch=0, first run).
+use_releases_branch() {
+    local status branch=$releases_branch
+    git -C "$CHECKOUT" ls-remote --exit-code --heads origin "$branch" > /dev/null
+    status=$?
+    if [ "$status" -eq 2 ]; then
+        remote_has_branch=0
+        git -C "$CHECKOUT" rev-parse --verify --quiet HEAD > /dev/null \
+            && die "$CHECKOUT has commits but origin has no branch $branch; remove the checkout and run again"
+        git -C "$CHECKOUT" symbolic-ref HEAD "refs/heads/$branch" || die "cannot start branch $branch"
+        return 0
+    fi
+    [ "$status" -eq 0 ] || die "git ls-remote failed for $releases_remote"
+    remote_has_branch=1
+    if git -C "$CHECKOUT" rev-parse --verify --quiet "refs/heads/$branch" > /dev/null; then
+        { git -C "$CHECKOUT" checkout --quiet "$branch" \
+            && git -C "$CHECKOUT" merge --quiet --ff-only "origin/$branch"; } \
+            || die "cannot fast-forward $branch of $CHECKOUT to origin/$branch"
+    else
+        git -C "$CHECKOUT" checkout --quiet -b "$branch" --track "origin/$branch" || die "cannot check out $branch"
+    fi
+    [ -z "$(git -C "$CHECKOUT" rev-list "origin/$branch..$branch")" ] \
+        || die "$branch of $CHECKOUT has commits that are not on origin; push or remove them first"
+}
+
+# Real run only: a clean clone of the releases repo in build/dist/, up to date with origin.
+prepare_checkout() {
+    step "Releases checkout of $releases_repo"
+    if [ -d "$CHECKOUT/.git" ]; then
+        [ "$(git -C "$CHECKOUT" remote get-url origin)" = "$releases_remote" ] \
+            || die "$CHECKOUT is not a clone of $releases_remote"
+        git -C "$CHECKOUT" fetch --quiet origin || die "git fetch failed in $CHECKOUT"
+    else
+        { mkdir -p "$DIST_DIR" && git clone --quiet "$releases_remote" "$CHECKOUT"; } || die "git clone failed"
+        made "$CHECKOUT"
+    fi
+    [ -z "$(git -C "$CHECKOUT" status --porcelain)" ] || die "$CHECKOUT has local changes"
+    use_releases_branch
+}
+
+# Version and build number; a real run also needs a clean tree, the tools, and no release of that version yet.
+preflight() {
+    local current tree view
+    [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || usage "the version must be x.y.z"
+    current=$("${DIST_TOOL[@]}" marketing-version "$root/$PROJECT_FILE") || exit 1
+    "${DIST_TOOL[@]}" check-version "$version" "$current" || exit 1
+    build=$("${BUILD_NUMBER[@]}" next "$root/$PROJECT_FILE") || exit 1
+    [ "$dry_run" -eq 1 ] && return 0
+    [ -n "$notary_profile" ] || die "KITE_NOTARY_PROFILE is empty in $conf"
+    tree=$(git -C "$root" status --porcelain) || die "git status failed in $root"
+    [ -z "$tree" ] || die "the working tree is not clean; commit first (a real run writes $PROJECT_FILE at the end)"
+    [ -x "$SPARKLE_BIN/sign_update" ] || die "no sign_update in $SPARKLE_BIN (build once, or set SPARKLE_BIN)"
+    prepare_checkout
+    if view=$(gh release view "v$version" --repo "$releases_repo" 2>&1); then
+        die "release v$version exists already in $releases_repo"
+    fi
+    case "$view" in *"release not found"*) ;; *) die "gh release view failed: $view" ;; esac
+}
+
+sparkle_signature() {
+    local output signature
+    output=$("$SPARKLE_BIN/sign_update" "$zip") || die "sign_update failed for $zip"
+    signature=$(printf '%s\n' "$output" | sed -n 's/.*sparkle:edSignature="\([^"]*\)".*/\1/p' | head -n 1)
+    [ -n "$signature" ] || die "sign_update printed no sparkle:edSignature"
+    echo "$signature"
+}
+
+write_appcast() {
+    local min_system length signature feed_args=() signature_args=(--unsigned)
+    min_system=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Contents/Info.plist") \
+        || die "no LSMinimumSystemVersion in $app"
+    length=$(stat -f %z "$zip") || die "cannot read the size of $zip"
+    if [ "$dry_run" -eq 0 ]; then
+        step "Sparkle sign_update"
+        signature=$(sparkle_signature) || exit 1
+        signature_args=(--signature "$signature")
+    fi
+    [ -f "$CHECKOUT/appcast.xml" ] && feed_args=(--feed "$CHECKOUT/appcast.xml")
+    step "Appcast item $version (build $build)"
+    "${DIST_TOOL[@]}" appcast-add ${feed_args[@]+"${feed_args[@]}"} --out "$out/appcast.xml" \
+        --item-out "$out/appcast-item.xml" --title "$APP_NAME" --link "$feed_url" --version "$version" \
+        --build "$build" --url "https://github.com/$releases_repo/releases/download/v$version/$APP_NAME-$version.zip" \
+        --length "$length" --min-system "$min_system" "${signature_args[@]}" || die "the appcast item was refused"
+    made "$out/appcast-item.xml"
+    made "$out/appcast.xml"
+    cat "$out/appcast-item.xml"
+}
+
+# First run only: branch main of the releases repo starts with an empty feed, so `gh release create` can target it
+# and the feed never lists a zip that is not uploaded yet.
+start_feed() {
+    act "${DIST_TOOL[@]}" appcast-new --out "$CHECKOUT/appcast.xml" --title "$APP_NAME" --link "$feed_url" \
+        || die "cannot write the empty feed"
+    act git -C "$CHECKOUT" add appcast.xml || die "git add failed"
+    act git -C "$CHECKOUT" commit --quiet -m "Start the $APP_NAME update feed" || die "git commit failed"
+    act git -C "$CHECKOUT" push --quiet -u origin "$releases_branch" || die "cannot push branch $releases_branch"
+}
+
+publish() {
+    local tag="v$version"
+    step "Publish $tag to $releases_repo"
+    if [ "$dry_run" -eq 1 ]; then
+        [ -d "$CHECKOUT/.git" ] && act git -C "$CHECKOUT" fetch --quiet origin
+        [ -d "$CHECKOUT/.git" ] || act git clone --quiet "$releases_remote" "$CHECKOUT"
+        plan_note "first run only (origin has no branch $releases_branch yet):"
+        start_feed
+        plan_note "every run:"
+    elif [ "$remote_has_branch" -eq 0 ]; then
+        start_feed
+    fi
+    act gh release create "$tag" "$zip" --repo "$releases_repo" --target "$releases_branch" \
+        --title "$APP_NAME $version" --notes "$APP_NAME $version (build $build)" \
+        || die "gh release create failed; the feed was not changed"
+    act cp "$out/appcast.xml" "$CHECKOUT/appcast.xml" || die "cannot copy the appcast"
+    act git -C "$CHECKOUT" add appcast.xml || die "git add failed"
+    act git -C "$CHECKOUT" commit --quiet -m "$APP_NAME $version (build $build)" || die "git commit failed"
+    act git -C "$CHECKOUT" push --quiet origin "$releases_branch" \
+        || die "release $tag exists but the feed is not pushed: git -C $CHECKOUT push origin $releases_branch"
+    act "${BUILD_NUMBER[@]}" write "$root/$PROJECT_FILE" "$build" || die "cannot write the build number"
+    act "${DIST_TOOL[@]}" write-marketing-version "$root/$PROJECT_FILE" "$version" || die "cannot write the version"
+}
+
+cmd_dist() {
+    local arg
+    version=""
+    for arg in "$@"; do
+        case "$arg" in
+            --dry-run) dry_run=1 ;;
+            -*) usage "unknown option $arg" ;;
+            *) [ -z "$version" ] || usage "dist takes one version"; version=$arg ;;
+        esac
+    done
+    [ -n "$version" ] || usage "dist needs a version (x.y.z)"
+    load_conf
+    preflight
+    out="$DIST_DIR/$version"
+    zip="$out/$APP_NAME-$version.zip"
+    { rm -rf "$out" && mkdir -p "$out"; } || die "cannot create $out"
+    build_release "$version" "$build" "$BUILD_DIR/logs/dist.log"
+    if [ "$dry_run" -eq 1 ]; then
+        copy_and_sign "$out" "$version" "$build" --no-timestamp
+        step "Zip (dry run: not notarized)"
+        ditto -c -k --keepParent "$app" "$zip" || die "ditto could not write $zip"
+    else
+        copy_and_sign "$out" "$version" "$build"
+        step "Notarization"
+        "$DEVELOPER_ID" notarize "$app" "$zip" --keychain-profile "$notary_profile" || die "notarization failed"
+        "$DEVELOPER_ID" check "$app" --developer-id --notarized || die "the notarized app failed its check"
+    fi
+    made "$zip"
+    write_appcast
+    plan="$out/publish-plan.txt"
+    if [ "$dry_run" -eq 1 ]; then
+        printf '# Publish commands of a real run (dry run: none of them was run)\n' > "$plan"
+        made "$plan"
+    fi
+    publish
+    finish_dist
+}
+
+finish_dist() {
+    if [ "$dry_run" -eq 1 ]; then
+        cat "$plan"
+        echo "dist: dry run: nothing was notarized, signed for Sparkle or published; $PROJECT_FILE is unchanged"
+    else
+        echo "dist: published v$version; $PROJECT_FILE now has MARKETING_VERSION $version and" \
+            "CURRENT_PROJECT_VERSION $build; commit it"
+    fi
+    list_files
+}
+
+main() {
+    [ $# -ge 1 ] || usage "no command"
+    local command=$1
+    shift
+    cd "$root" || die "cannot enter $root"
+    case "$command" in
+        verify-sign) cmd_verify_sign "$@" ;;
+        dist) cmd_dist "$@" ;;
+        *) usage "unknown command $command" ;;
+    esac
+}
+
+main "$@"

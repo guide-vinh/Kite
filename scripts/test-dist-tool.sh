@@ -1,0 +1,152 @@
+#!/bin/bash
+# Self-test of scripts/dist-tool.py (`make test-dist-scripts`, part of `make test`; pure, temporary files only):
+#   - versions: x.y.z validation and ordering, reading and writing project.yml's MARKETING_VERSION;
+#   - the appcast: a new empty feed, a feed with items, XML escaping of the version and URL, the item lands before
+#     </channel>, the same version twice and a lower build refused, the dry-run marker, argument checks.
+# The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
+
+# shellcheck disable=SC2329  # the predicates below are invoked indirectly, through check()
+set -u
+
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+dist_tool=(python3 -I "$script_dir/dist-tool.py")
+
+work=$(cd "$(mktemp -d)" && pwd -P) || { echo "test-dist-tool: mktemp failed" >&2; exit 1; }
+trap 'rm -rf "$work"' EXIT
+
+failures=0
+pass() { echo "PASS $1"; }
+fail() { echo "FAIL $1${2:+ ($2)}"; failures=$((failures + 1)); }
+check() { # <name> <condition command...>
+    local name=$1
+    shift
+    if "$@"; then pass "$name"; else fail "$name"; fi
+}
+expect_status() { # <expected> <actual> <name>
+    if [ "$2" -eq "$1" ]; then pass "$3"; else fail "$3" "exit $2, expected $1"; fi
+}
+out_has() { grep -q -- "$1" "$work/out"; }
+file_has() { grep -qF -- "$2" "$1"; }
+
+tool() { # <expected status> <name> <dist-tool arguments...>
+    local expected=$1 name=$2 status
+    shift 2
+    "${dist_tool[@]}" "$@" > "$work/out" 2>&1
+    status=$?
+    expect_status "$expected" "$status" "$name"
+}
+
+# py <code> <args...>: a Python check (python3 -I) that exits 0 when it holds.
+py() { python3 -I -c "$1" "${@:2}"; }
+readonly ITEMS='import sys, xml.etree.ElementTree as E
+N = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
+items = E.parse(sys.argv[1]).getroot().find("channel").findall("item")
+print(" ".join(i.findtext(N + "shortVersionString") + "/" + i.findtext(N + "version") for i in items))'
+items_are() { [ "$(py "$ITEMS" "$1")" = "$2" ]; }
+readonly BEFORE_CHANNEL='import sys
+text = open(sys.argv[1]).read()
+tail = text[text.rindex("</item>") + len("</item>"):text.rindex("</channel>")]
+sys.exit(0 if tail.strip() == "" and text.count("</channel>") == 1 else 1)'
+last_item_before_channel() { py "$BEFORE_CHANNEL" "$1"; }
+
+project_yml() { # <file> <version> <build>
+    cat > "$1" <<EOF
+name: Kite
+targets:
+  Kite:
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.kite-test
+        MARKETING_VERSION: "$2"
+        CURRENT_PROJECT_VERSION: "$3"
+EOF
+}
+
+test_versions() {
+    tool 0 "1.0.0 is greater than 0.1.0" check-version 1.0.0 0.1.0
+    tool 0 "0.10.0 is greater than 0.9.0 (numeric, not text)" check-version 0.10.0 0.9.0
+    tool 1 "the same version is refused" check-version 0.1.0 0.1.0
+    tool 1 "a lower version is refused" check-version 0.0.9 0.1.0
+    tool 1 "x.y is refused" check-version 1.0 0.1.0
+    tool 1 "a leading zero is refused" check-version 01.0.0 0.1.0
+    tool 1 "a pre-release suffix is refused" check-version 1.0.0-beta 0.1.0
+    tool 1 "an empty version is refused" check-version "" 0.1.0
+    tool 2 "check-version with one argument is refused" check-version 1.0.0
+    project_yml "$work/project.yml" 0.1.0 2
+    tool 0 "marketing-version reads project.yml" marketing-version "$work/project.yml"
+    check "it prints 0.1.0" test "$(cat "$work/out")" = 0.1.0
+    cp "$work/project.yml" "$work/project-before.yml"
+    tool 0 "write-marketing-version writes a greater version" write-marketing-version "$work/project.yml" 1.0.0
+    check "only that line changed" sh -c "diff '$work/project-before.yml' '$work/project.yml' | grep -c '^[<>]' | grep -qx 2"
+    check "the new line keeps its quotes" file_has "$work/project.yml" '        MARKETING_VERSION: "1.0.0"'
+    tool 1 "write-marketing-version refuses a lower version" write-marketing-version "$work/project.yml" 0.2.0
+    tool 1 "write-marketing-version refuses a bad version" write-marketing-version "$work/project.yml" 2.0
+    printf '        MARKETING_VERSION: "3.0.0"\n' >> "$work/project.yml"
+    tool 1 "two MARKETING_VERSION lines are refused" marketing-version "$work/project.yml"
+    tool 2 "an unknown command is refused" frobnicate
+}
+
+# add <expected> <name> <version> <build> <out> [extra arguments...]: appcast-add with fixed test values.
+add() {
+    local expected=$1 name=$2 version=$3 build=$4 out=$5
+    shift 5
+    tool "$expected" "$name" appcast-add --out "$work/$out" --item-out "$work/$out.item" --title Kite \
+        --link https://example.invalid/appcast.xml --version "$version" --build "$build" \
+        --url "https://example.invalid/v$version/Kite.zip" --length 1234 --min-system 14.0 \
+        --pub-date "Wed, 11 Nov 2026 00:00:00 GMT" "$@"
+}
+
+test_appcast() {
+    add 0 "an item goes into a new, empty feed" 1.0.0 3 one.xml --signature c2lnLW9uZQ==
+    check "the new feed has that one item" items_are "$work/one.xml" "1.0.0/3"
+    check "the item is the last thing before </channel>" last_item_before_channel "$work/one.xml"
+    check "the item carries the signature" file_has "$work/one.xml" 'sparkle:edSignature="c2lnLW9uZQ=="'
+    check "the item carries the minimum system" file_has "$work/one.xml" '<sparkle:minimumSystemVersion>14.0<'
+    check "the item file holds the item alone" sh -c "grep -c '<item>' '$work/one.xml.item' | grep -qx 1"
+    add 0 "a missing --feed file starts a new feed" 1.0.0 3 missing.xml --signature c2ln --feed "$work/none.xml"
+    add 0 "an item goes into a feed with items" 1.1.0 4 two.xml --signature c2lnLXR3bw== --feed "$work/one.xml"
+    check "both items are there, the new one last" items_are "$work/two.xml" "1.0.0/3 1.1.0/4"
+    check "the new item is the last thing before </channel>" last_item_before_channel "$work/two.xml"
+    check "the older item is unchanged" file_has "$work/two.xml" 'sparkle:edSignature="c2lnLW9uZQ=="'
+    add 1 "the same version twice is refused" 1.1.0 5 three.xml --signature c2ln --feed "$work/two.xml"
+    check "nothing is written after a refusal" test ! -e "$work/three.xml"
+    add 1 "a build not greater than the feed's is refused" 1.2.0 4 three.xml --signature c2ln --feed "$work/two.xml"
+    add 0 "a version and URL with XML characters are escaped" '1.0.0<&">' 3 escaped.xml --signature 'a"b<c&'
+    check "the escaped feed parses back to the same values" py 'import sys, xml.etree.ElementTree as E
+N = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
+item = E.parse(sys.argv[1]).getroot().find("channel").find("item")
+url = item.find("enclosure").get("url")
+sig = item.find("enclosure").get(N + "edSignature")
+ok = item.findtext(N + "shortVersionString") == "1.0.0<&\">" and url.endswith("v1.0.0<&\">/Kite.zip")
+sys.exit(0 if ok and sig == "a\"b<c&" else 1)' "$work/escaped.xml"
+    add 0 "--unsigned writes a dry-run item" 1.0.0 3 unsigned.xml --unsigned
+    check "the signature is marked as not signed" file_has "$work/unsigned.xml" 'sparkle:edSignature="NOT-SIGNED-DRY-RUN"'
+    check "a comment says never to publish it" file_has "$work/unsigned.xml" "DRY RUN: not signed"
+    test_appcast_refusals
+}
+
+test_appcast_refusals() {
+    add 2 "--signature and --unsigned together are refused" 1.0.0 3 bad.xml --signature c2ln --unsigned
+    add 2 "no signature option is refused" 1.0.0 3 bad.xml
+    add 2 "an empty signature is refused" 1.0.0 3 bad.xml --signature ""
+    tool 2 "appcast-add without --version is refused" appcast-add --out "$work/bad.xml" --item-out "$work/bad.item"
+    add 1 "a non-numeric build is refused" 1.0.0 three bad.xml --signature c2ln
+    echo "not a feed" > "$work/garbage.xml"
+    add 1 "a feed that is not XML is refused" 1.0.0 3 bad.xml --signature c2ln --feed "$work/garbage.xml"
+    printf '<rss version="2.0"><channel></channel><channel></channel></rss>\n' > "$work/channels.xml"
+    add 1 "a feed with two channels is refused" 1.0.0 3 bad.xml --signature c2ln --feed "$work/channels.xml"
+    check "no output after the refusals" test ! -e "$work/bad.xml"
+    tool 0 "appcast-new writes an empty feed" appcast-new --out "$work/new.xml" --title Kite --link https://example.invalid/a
+    check "the empty feed parses with no item" items_are "$work/new.xml" ""
+    tool 1 "appcast-new refuses an existing file" appcast-new --out "$work/new.xml" --title Kite --link https://e.invalid
+}
+
+test_versions
+test_appcast
+
+if [ "$failures" -eq 0 ]; then
+    echo "test-dist-tool: all cases passed"
+    exit 0
+fi
+echo "test-dist-tool: $failures case(s) failed"
+exit 1
