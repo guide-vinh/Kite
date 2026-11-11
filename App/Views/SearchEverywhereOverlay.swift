@@ -10,6 +10,7 @@ struct SearchEverywhereOverlay: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.locale) private var locale
 
     var body: some View {
         QuickOpenCard(
@@ -37,15 +38,25 @@ struct SearchEverywhereOverlay: View {
         }
     }
 
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
     private var accessibilityLabel: String {
-        String(localized: "searchEverywhere.accessibility.field", table: "Search")
+        String(localized: "searchEverywhere.accessibility.field", table: "Search", bundle: bundle, locale: locale)
     }
 
     private var field: some View {
         PopupFieldRow(symbol: SymbolName.search) {
             QuickOpenField(
                 viewModel: viewModel,
-                placeholder: String(localized: "searchEverywhere.placeholder", table: "Search"),
+                placeholder: String(
+                    localized: "searchEverywhere.placeholder",
+                    table: "Search",
+                    bundle: bundle,
+                    locale: locale
+                ),
                 accessibilityLabel: accessibilityLabel,
                 installFocusRestorer: { restore in
                     viewModel.restoreFocus = restore

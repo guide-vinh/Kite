@@ -19,6 +19,7 @@ struct FindResultsList: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -40,6 +41,11 @@ struct FindResultsList: View {
         }
     }
 
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
     @ViewBuilder
     private func lines(of group: FindResultGroup) -> some View {
         // Identity includes the path: line numbers repeat across files in the one lazy stack.
@@ -48,7 +54,7 @@ struct FindResultsList: View {
             row(match, id: id)
         }
         if group.isCapped {
-            Text(verbatim: SearchText.cappedFileNotice(count: group.matches.count))
+            Text(verbatim: SearchText.cappedFileNotice(count: group.matches.count, bundle: bundle, locale: locale))
                 .font(typography.secondary)
                 .foregroundStyle(palette.secondaryLabel)
                 .padding(.leading, scale.length(Layout.spacingLarge) + scale.length(Layout.findResultIndent))

@@ -518,19 +518,27 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Statement:** If watching the project cannot start, Kite shall report the error in the banner. The tree still
   loads, without live updates. The banner reads "Changes in “<path>” can’t be watched." (VI "Không thể theo dõi thay
   đổi trong “<path>”."), the path as everywhere else in the app (`Project.displayPath`: `~` for the home folder, no
-  trailing slash), worded in the window's language; a gone folder keeps the file system's own message. A "Retry"
-  button (VI "Thử lại") next to × starts the watcher again: if it fails again the banner stays (reported again); if
-  it starts, the banner goes (a later, unrelated error stays), the new stream's events are applied until the project
-  closes, and the version control status and the open files catch up.
+  trailing slash), worded in the window's language; a gone folder keeps the file system's own message. The quoted
+  path is never split across lines: when the banner wraps, the path moves to the next line as a whole (it is glued
+  with word joiners, `LineBreakGlue`). A "Retry" button (VI "Thử lại") next to × starts the watcher again: if it
+  fails again the banner stays (reported again) and nothing is listed; if it starts, the banner goes (a later,
+  unrelated error stays), the new stream's events are applied until the project closes, and everything catches up
+  with the changes made while nothing watched, as after dropped events: the tree lists its loaded folders again,
+  the version control status refreshes, the Quick Open index rebuilds and the open files check the disk.
 - **Rationale:** A missing live update must not block browsing; brief 43 A5 (trailing slash, no `~`, no way to try
-  again).
+  again); brief 43 Peer 5 items 1, 6 (path split after "“/" in Vietnamese; files created while unwatched did not
+  show after Retry).
 - **Acceptance:** (1) `FileWatcher.events` throws `.watchFailed`, `.notFound` or `.notADirectory`. (2) The banner
   shows the error, with Retry. (3) The root is still listed. (4) Path formatting and Retry as stated, EN and VI.
+  (5) At the minimum window, every UI text size, EN and VI, with and without the rail, no line of the banner starts
+  inside the quoted path. (6) A file created while unwatched is in the tree right after a Retry that works.
 - **Source:** `CLAUDE.md §6`; `App/ViewModels/WorkspaceViewModel+FileEvents.swift` `startWatching()`,
-  `retryWatching()`, `bannerMessage(bundle:locale:)`; `App/Models/WatchFailure.swift`;
+  `retryWatching()`, `bannerMessage(bundle:locale:)`; `App/Models/WatchFailure.swift` (`bannerText`),
+  `App/Models/LineBreakGlue.swift`;
   `App/ViewModels/WorkspaceErrorReporter.swift`; `App/Views/ErrorBannerView.swift`.
 - **Verification hint:** `WorkspaceViewModelTests.swift::watcherFailureGoesToTheBannerAndTheTreeStillLoads`;
-  `WatchFailureRetryTests.swift` (all); `FSEventsFileWatcherTests.swift::missingRootThrowsNotFound`,
+  `WatchFailureRetryTests.swift` (all; `::retryThatWorksListsTheTreeAgain`); `WatchBannerPathWrapTests.swift`
+  (all: the drawn banner's lines, and the unglued control); `FSEventsFileWatcherTests.swift::missingRootThrowsNotFound`,
   `::fileRootThrowsNotADirectory`; renders `mw-*-min-vi-*` (banner with Retry, VI), `f12-minimumUnderBanner-*`.
 
 ### FR-TREE-11 · Empty folder
@@ -961,11 +969,19 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   hover / when active, and a dirty dot in place of the × (hover shows ×). Its context menu: Close, Close Others, Close
   Tabs to the Right, Keep Open (preview only), Reveal in File Tree, Reveal in Finder, Copy Path, Copy Relative Path
   (the last and Reveal in File Tree disabled outside the project). Accessibility labels say "preview" / "edited".
-- **Rationale:** User scope change 2026-10-30.
-- **Acceptance:** Menu items per position and preview; layout math; strings EN + VI; renders in three themes.
+  In a window that is not key only a tab's marks (file glyph, diff tag, dirty dot / ×) dim; its title keeps the
+  theme's text contrast, the selected title stepping down from `Label` to `SecondaryLabel` (the terminal pills' rule,
+  FR-TERM-08).
+- **Rationale:** User scope change 2026-10-30; brief 43 Peer 5 item 7 (the whole tab faded to 0.4 / 0.6 in a window
+  that is not key, as the pills did before step 43 A2).
+- **Acceptance:** Menu items per position and preview; layout math; strings EN + VI; renders in three themes. A tab
+  title reaches 4.5:1 (High Contrast 7:1) on the band, the hover plate and the selected chip in every theme, light
+  and dark, key and not key.
 - **Source:** `App/Views/EditorTabBarView.swift`, `EditorTabButton.swift`, `EditorTabContextMenuContent.swift`;
-  `App/Models/EditorTabContextMenu.swift`, `EditorTabLabel.swift`; `TerminalTabStripLayout` (shared, no "+").
+  `App/Models/EditorTabContextMenu.swift`, `EditorTabLabel.swift`, `TerminalPillTitleLook.swift` (shared title
+  rule); `TerminalTabStripLayout` (shared, no "+").
 - **Verification hint:** `EditorTabContextMenuTests.swift` (all); `EditorTabStripLayoutTests.swift` (all);
+  `EditorTabTitleContrastTests.swift` (all);
   `EditorTabsWorkspaceActionsTests.swift::tabMenuActionsUseTheFileAdapters`, `::tabMenuClosesAndKeepsOpen`,
   `::disabledActionDoesNothing`, `::revealInFileTreeShowsTheFilesTabAndSelectsTheFile`;
   `EditorLocalizationTests.swift::tabAccessibilityLabelsReadInBothLanguages`, `::tabTooltipIsTheProjectRelativePath`;
@@ -1633,14 +1649,25 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** Kite shall open a new terminal tab with ⌘T (Terminal menu "New Terminal Tab") and with the tab
   bar's "+" button. The new tab is appended and selected. The command is disabled until the environment is ready.
   The "+" button sits right after the last tab (tooltip "New Tab (⌘T)", shortcut text from `ShortcutRegistry`); when
-  the tabs overflow they scroll and "+" stays visible, pinned just before the branch accessory.
+  the tabs overflow they scroll at their minimum width in a viewport of whole pills and "+" stays visible right after
+  it. Overflow buttons list the hidden tabs on the side they are hidden: "«N" (tooltip / VoiceOver "N more tabs on
+  the left", VI "N tab khác bên trái") and "»N" ("N more tabs", VI "N tab khác"), each menu listing that side's tabs
+  in strip order. The left button has a slot of its own before the viewport only when the room left after the
+  viewport's whole pills holds a button (the slot stays while nothing is hidden on the left, so the pills do not
+  move); otherwise one button after the viewport serves both sides: "«N" when all hidden tabs are on the left, and
+  "‹L›R" when tabs are hidden on both ("L more tabs on the left and R more tabs on the right"; its menu lists the
+  left tabs, a divider, the right tabs).
 - **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)".
 - **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
-  command is disabled while `canCreateTab` is false.
+  command is disabled while `canCreateTab` is false. (4) In overflow the buttons list exactly the hidden tabs, each
+  on its side, for tabs hidden on the left, on the right and on both sides; the viewport keeps its whole pills
+  (no pill lost to the left slot); labels EN and VI.
 - **Source:** PROMPT "Scope — IN" 5; `App/Commands/TerminalCommands.swift`.
 - **Verification hint:** `TerminalTabsViewModelTests.swift::newTabsAreAppendedAndSelected`;
   `TerminalMenuTests.swift::exactlyOneCommandTItem`; `ShortcutRegistryTests.swift::commandTOpensTerminalTab`;
-  `TerminalTabStripLayoutTests.swift`; `NewTabHelpTextTests.swift`.
+  `TerminalTabStripLayoutTests.swift`; `NewTabHelpTextTests.swift`; `TerminalTabStripOverflowTests.swift`,
+  `TerminalTabOverflowButtonTests.swift`, `TerminalTabOverflowDirectionTests.swift` (all); renders
+  `p-tabs-overflow-*` (rows: first, middle and last pill selected).
 
 ### FR-TERM-05 · Switching tabs keeps sessions
 - **Statement:** Kite shall keep every tab's session and view alive while another tab is selected. Only the

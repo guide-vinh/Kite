@@ -109,6 +109,37 @@ struct WatchFailureRetryTests {
         #expect(await Poll.until { watcher.terminatedCount == 1 }, "close() ends the retried stream")
     }
 
+    /// Brief 43 Peer 5 item 6: a file created while nothing watched shows in the tree right after a Retry that works
+    /// (the catch-up lists the loaded folders again), without waiting for the next file system event.
+    @Test func retryThatWorksListsTheTreeAgain() async throws {
+        let watcher = FakeFileWatcher(failure: .watchFailed(root))
+        let started = await started(watcher)
+        let workspace = started.workspace
+        defer { started.task.cancel() }
+        let lister = started.fixture.lister
+        let created = FileNodeFactory.file("CHANGELOG.md", in: root)
+        await lister.setChildren([FileNodeFactory.file("README.md", in: root), created], of: root)
+        #expect(!workspace.tree.rows.contains { $0.node.url == created.url }, "not listed while nothing watched")
+        let listed = await lister.listCount(of: root)
+        watcher.setFailure(nil)
+        let catchUp = try #require(workspace.retryWatching())
+        await catchUp.value
+        #expect(await lister.listCount(of: root) > listed)
+        #expect(workspace.tree.rows.contains { $0.node.url == created.url }, "the catch-up lists the root again")
+        workspace.close()
+    }
+
+    /// A Retry that fails again lists nothing (the banner stays; see `retryThatFailsAgainKeepsTheBanner`).
+    @Test func retryThatFailsDoesNotListTheTree() async {
+        let watcher = FakeFileWatcher(failure: .watchFailed(root))
+        let started = await started(watcher)
+        defer { started.task.cancel() }
+        let lister = started.fixture.lister
+        let listed = await lister.listCount(of: root)
+        #expect(started.workspace.retryWatching() == nil)
+        #expect(await lister.listCount(of: root) == listed)
+    }
+
     /// A later, unrelated error is not cleared by the watcher coming back.
     @Test func retryThatWorksKeepsALaterError() async {
         let watcher = FakeFileWatcher(failure: .watchFailed(root))

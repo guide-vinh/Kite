@@ -17,11 +17,25 @@ struct WatchFailure: Sendable, Equatable {
         bundle: Bundle = .main,
         locale: Locale = .current
     ) -> String {
+        text(home: home, bundle: bundle, locale: locale) { $0 }
+    }
+
+    /// `message` as the banner draws it: the path is glued (`LineBreakGlue`), so a narrow banner moves the quoted
+    /// path to the next line as a whole instead of breaking it after a "/" (brief 43 Peer 5 item 1).
+    func bannerText(
+        home: URL = FileManager.default.homeDirectoryForCurrentUser,
+        bundle: Bundle = .main,
+        locale: Locale = .current
+    ) -> String {
+        text(home: home, bundle: bundle, locale: locale, path: LineBreakGlue.glued)
+    }
+
+    private func text(home: URL, bundle: Bundle, locale: Locale, path shown: (String) -> String) -> String {
         guard case .watchFailed = error else {
             // The folder is gone or no longer a folder: the file system message says which.
             return error.errorDescription ?? error.localizedDescription
         }
-        let path = Project(url: root).displayPath(home: home)
+        let path = shown(Project(url: root).displayPath(home: home))
         return String(
             localized: "workspace.watchFailed",
             defaultValue: "Changes in “\(path)” can’t be watched.",

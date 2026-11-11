@@ -464,6 +464,76 @@
         }
       }
     },
+    "terminal.overflow.label.leading" : {
+      "comment" : "Tooltip and VoiceOver label of the terminal header's overflow button for the tabs hidden before (left of) the visible tabs. %lld: the number of those tabs.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tab on the left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tabs on the left"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tab khác bên trái"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "terminal.overflow.label.trailingSide" : {
+      "comment" : "Part of the overflow button's label when tabs are hidden on both sides: the tabs hidden after (right of) the visible tabs, joined to the left part with the language's list words. %lld: the number of those tabs.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tab on the right"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tabs on the right"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tab khác bên phải"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "terminal.restart" : {
       "comment" : "Button that starts a new shell in a tab whose shell has ended.",
       "localizations" : {

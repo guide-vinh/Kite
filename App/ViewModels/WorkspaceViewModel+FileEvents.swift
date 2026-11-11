@@ -33,9 +33,11 @@ extension WorkspaceViewModel {
     }
 
     /// The banner's Retry (FR-TREE-10): starts the watcher again. If it fails again the banner stays (reported again);
-    /// if it starts, the banner goes, the new stream's events are applied until `close()`, and the version control
-    /// status and the open files catch up with changes made while nothing watched. Returns the catch-up (awaited by
-    /// tests); `nil` when the watcher failed again.
+    /// if it starts, the banner goes, the new stream's events are applied until `close()`, and everything catches up
+    /// with changes made while nothing watched: the event a watcher sends after dropping events (`requiresRescan`), so
+    /// the tree lists every loaded folder again, the version control status refreshes, the Quick Open index rebuilds
+    /// and
+    /// the open files check the disk. Returns the catch-up (awaited by tests); `nil` when the watcher failed again.
     @discardableResult
     func retryWatching() -> Task<Void, Never>? {
         guard let events = startWatching() else {
@@ -46,14 +48,17 @@ extension WorkspaceViewModel {
         retriedWatchTask = Task { [weak self] in
             await self?.consume(events)
         }
-        return applicationDidBecomeActive()
+        let unwatched = FileChangeEvent(directories: [], gitMetadataChanged: true, requiresRescan: true)
+        return Task { [weak self] in
+            await self?.handle(unwatched)
+        }
     }
 
-    /// The banner's text in the view's language (`bundle`, `locale`): a watcher failure is worded at display time, any
-    /// other message as it was reported; `nil` without one.
+    /// The banner's text in the view's language (`bundle`, `locale`): a watcher failure is worded at display time (its
+    /// path kept on one line, `WatchFailure.bannerText`), any other message as it was reported; `nil` without one.
     func bannerMessage(bundle: Bundle = .main, locale: Locale = .current) -> String? {
         if let failure = errors.watchFailure {
-            return failure.message(bundle: bundle, locale: locale)
+            return failure.bannerText(bundle: bundle, locale: locale)
         }
         return errorMessage
     }

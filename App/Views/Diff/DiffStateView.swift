@@ -20,6 +20,11 @@ struct DiffStateView: View {
         }
     }
 
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
     private func state(showsMessage: Bool, showsPlate: Bool) -> some View {
         EmptyStateView(
             style: .compact,
@@ -77,7 +82,12 @@ struct DiffStateView: View {
     }
 
     private func size(_ bytes: Int64?) -> String {
-        bytes.map { DiffText.size($0, locale: locale) } ?? String(localized: "git.diff.size.none", table: "Git")
+        bytes.map { DiffText.size($0, locale: locale) } ?? String(
+            localized: "git.diff.size.none",
+            table: "Git",
+            bundle: bundle,
+            locale: locale
+        )
     }
 
     private var action: LabeledAction? {

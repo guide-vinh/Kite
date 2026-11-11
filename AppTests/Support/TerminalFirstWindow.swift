@@ -46,7 +46,10 @@ struct TerminalFirstWindow {
             FileNodeFactory.file("README.md", in: root),
         ], of: root)
         let workspace = fixture.makeWorkspace(project: root)
-        let rail = ProjectRailFixture(current: workspace.project.url, projectCount: 2)
+        // The rail shows the window's own status (brief 43 Peer 5 item 2).
+        let rail = ProjectRailFixture(
+            current: workspace.project.url, projectCount: 2, state: .repository(GitStatusFactory.status(root: root))
+        )
         let content = ProjectWindowContent(viewModel: workspace)
             .environment(\.projectRail, rail.rail)
             .environment(\.terminalBellJump, bellJump)

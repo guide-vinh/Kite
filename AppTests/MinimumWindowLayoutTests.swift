@@ -85,7 +85,7 @@ struct MinimumWindowLayoutTests {
     private func check(_ banner: TabBanner, in harness: MinimumWindowHarness, context: String) async throws {
         try await show(banner, in: harness)
         harness.workspace.errors.report(Self.error)
-        let message = Self.error.message()
+        let message = Self.error.bannerText() // As the banner draws it (path glued, brief 43 Peer 5 item 1).
         let window = harness.window
         let shown = await Poll.until {
             window.layoutIfNeeded()

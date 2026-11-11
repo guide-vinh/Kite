@@ -48,7 +48,7 @@ struct ProjectSwitcherRender {
             ? ProjectRailFixture.currentStatus : GitStatusFactory.status(root: SnapshotProject.root)
         let project = SnapshotProject(gitResult: .success(status))
         let workspace = try await open(current, in: project)
-        let railFixture = ProjectRailFixture(current: current, projectCount: projectCount)
+        let railFixture = ProjectRailFixture(current: current, projectCount: projectCount, state: .repository(status))
         let opener = railFixture.opener
         opener.recentItems = hasRecents
             ? recents.map { RecentProjectItem(url: $0, isAvailable: $0 != missing) }

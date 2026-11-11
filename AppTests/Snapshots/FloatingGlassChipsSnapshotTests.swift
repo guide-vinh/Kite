@@ -87,7 +87,7 @@ struct FloatingGlassChipsSnapshotTests {
             )
             project.fixture.store.set(theme, for: AppSettings.appTheme)
             let workspace = try #require(await project.open())
-            let rail = ProjectRailFixture()
+            let rail = ProjectRailFixture(state: .repository(Self.status)) // As the window (brief 43 Peer 5 item 2).
             await rail.pollOnce()
             let content = ProjectWindowContent(viewModel: workspace)
                 .environment(\.projectRail, rail.rail)

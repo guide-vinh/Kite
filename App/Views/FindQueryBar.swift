@@ -11,13 +11,19 @@ struct FindQueryBar: View {
     let focusRequest: Int
     let keys: FindPopupKeys
     @Environment(\.uiScale) private var scale
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: scale.length(Layout.spacingXSmall)) {
             FindPopupTextField(
                 text: viewModel.query,
-                placeholder: String(localized: "find.placeholder", table: "Search"),
-                accessibilityLabel: String(localized: "find.field.label", table: "Search"),
+                placeholder: String(localized: "find.placeholder", table: "Search", bundle: bundle, locale: locale),
+                accessibilityLabel: String(
+                    localized: "find.field.label",
+                    table: "Search",
+                    bundle: bundle,
+                    locale: locale
+                ),
                 font: Typography.popupField,
                 textHeight: Layout.findPopupQueryTextHeight,
                 keys: keys,
@@ -28,17 +34,26 @@ struct FindQueryBar: View {
             }
             option(
                 $viewModel.isCaseSensitive, symbol: SymbolName.matchCase,
-                title: String(localized: "find.option.matchCase", table: "Search")
+                title: String(localized: "find.option.matchCase", table: "Search", bundle: bundle, locale: locale)
             )
             option(
                 $viewModel.isWholeWord, symbol: SymbolName.wholeWord,
-                title: String(localized: "find.option.wholeWord", table: "Search")
+                title: String(localized: "find.option.wholeWord", table: "Search", bundle: bundle, locale: locale)
             )
             option(
                 $viewModel.isRegex, symbol: SymbolName.regularExpression,
-                title: String(localized: "find.option.regex", table: "Search"), help: SearchText.regexOptionHelp()
+                title: String(localized: "find.option.regex", table: "Search", bundle: bundle, locale: locale),
+                help: SearchText.regexOptionHelp(
+                    bundle: bundle,
+                    locale: locale
+                )
             )
         }
+    }
+
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
     }
 
     private func option(_ isOn: Binding<Bool>, symbol: String, title: String, help: String? = nil) -> some View {

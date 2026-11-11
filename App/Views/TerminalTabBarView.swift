@@ -8,7 +8,8 @@ import SwiftUI
 /// and shrink equally when space runs out (titles truncated with "…"); once even minimum-width pills do not fit, they
 /// scroll in a viewport exactly a whole number of minimum-width pills wide, coming to rest on pill boundaries, with the
 /// buttons pinned right after it (`TerminalTabStripOverflow`, brief 42 Peer 6): no pill is ever drawn cut at rest.
-/// Between the viewport and "+", the overflow button ("»2", `TerminalTabOverflowMenu`) lists the hidden tabs. An edge
+/// The overflow buttons (`TerminalTabOverflowMenu`) list the hidden tabs on the side they are hidden: "«2" before the
+/// viewport, "»2" between it and "+", or one "‹2›3" after it when there is no room for two. An edge
 /// past which pills are hidden fades (`TerminalStripEdgeFade`), except where the selected pill sits; the selected pill
 /// is scrolled into view clear of the fades where possible. The
 /// selected pill's raised plate moves to the new pill
@@ -56,8 +57,15 @@ struct TerminalTabBarView: View {
     private func tabArea(_ strip: TerminalTabStripOverflow) -> some View {
         HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
             if strip.tabsOverflow {
+                let buttons = strip.overflowButtons(firstIndex: strip.restingFirstIndex(offset: scrollOffset))
+                if strip.reservesLeadingButton {
+                    // A fixed slot, empty while nothing is hidden on the left, so the pills never move with it.
+                    Color.clear
+                        .frame(width: scale.length(Layout.iconButtonSize), height: scale.length(Layout.iconButtonSize))
+                        .overlay { overflowMenu(buttons.before) }
+                }
                 scroller(strip)
-                overflowMenu(strip)
+                overflowMenu(buttons.after)
             } else {
                 tabRow(maxWidth: strip.layout.tabMaximumWidth)
             }
@@ -94,11 +102,10 @@ struct TerminalTabBarView: View {
         }
     }
 
-    /// The overflow button for the pills hidden at the current resting position (none while all show).
-    @ViewBuilder private func overflowMenu(_ strip: TerminalTabStripOverflow) -> some View {
-        let first = strip.restingFirstIndex(offset: scrollOffset)
-        if strip.showsOverflowButton(firstIndex: first) {
-            TerminalTabOverflowMenu(tabs: strip.hiddenTabs(viewModel.tabs, firstIndex: first)) { id in
+    /// An overflow button for pills hidden at the current resting position (none while that side shows them all).
+    @ViewBuilder private func overflowMenu(_ button: TerminalTabOverflowButton?) -> some View {
+        if let button {
+            TerminalTabOverflowMenu(button: button, tabs: viewModel.tabs) { id in
                 viewModel.select(id: id)
             }
         }

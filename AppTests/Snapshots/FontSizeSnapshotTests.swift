@@ -29,9 +29,11 @@ struct FontSizeSnapshotTests {
     ) async throws {
         let directory = try directory()
         for (appearanceName, appearance) in appearances {
+            // Real (unstarted) terminal views with sample output, as `mw-*` (brief 43 Peer 5 item 4: they were blank).
+            let output = SampleTerminalOutput()
             let project = SnapshotProject(
                 gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
-                sessions: SnapshotSessions.threeTabs()
+                sessions: output.sessions(titles: SnapshotSessions.threeTabTitles)
             )
             project.fixture.store.set(sidebarWidth, for: AppSettings.sidebarWidth) // Read at open.
             project.showsProjectYAML()
@@ -43,7 +45,13 @@ struct FontSizeSnapshotTests {
             await project.expandPackages(in: workspace)
             await workspace.select(SnapshotProject.selectedFile).value
             await SnapshotSessions.openTabs(3, in: workspace.terminal)
-            try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
+            try await Task.sleep(for: SnapshotRenderer.settleTime)
+            output.feedSample()
+            try await SnapshotRenderer.render(
+                window, name: name, appearance: appearanceName, in: directory,
+                terminalViews: output.realSessions.compactMap { $0.view as? NSView }
+            )
+            workspace.terminal.terminateAll()
             await project.close()
             window.close()
         }

@@ -22,6 +22,12 @@ struct TerminalTabStripOverflow: Equatable {
     let viewportWidth: CGFloat
     /// A minimum-width pill plus one gap: the distance between two resting positions.
     let step: CGFloat
+    /// In overflow, whether a second overflow button fits before the viewport without hiding one more pill (brief 43
+    /// Peer 5 item 9). The viewport keeps the room of one button (step 42); the space left after its whole pills is
+    /// less than a pill, and when it is at least a button the leading button gets a slot of its own, kept even while
+    /// nothing is hidden on the left so the pills do not move as the strip scrolls. Otherwise one button after the
+    /// viewport stands for both sides.
+    let reservesLeadingButton: Bool
 
     /// - Parameters:
     ///   - available: the width for the pills plus the buttons (the header minus its insets).
@@ -51,12 +57,31 @@ struct TerminalTabStripOverflow: Equatable {
         guard layout.tabsOverflow, step > 0 else {
             visibleCount = self.count
             viewportWidth = 0
+            reservesLeadingButton = false
             return
         }
         let room = available - buttonsWidth - overflowButtonWidth
         let fitting = Int(((room + spacing) / step).rounded(.down))
         visibleCount = min(self.count, max(0, fitting))
         viewportWidth = visibleCount > 0 ? CGFloat(visibleCount) * step - spacing : 0
+        reservesLeadingButton = visibleCount > 0 && room - viewportWidth >= overflowButtonWidth
+    }
+
+    /// The overflow buttons at a resting position: `before` the viewport (only with `reservesLeadingButton`) lists the
+    /// pills hidden on the left, `after` it the pills hidden on the right, or, without a leading slot, those of both
+    /// sides. `nil` where nothing is hidden.
+    func overflowButtons(firstIndex: Int) -> (before: TerminalTabOverflowButton?, after: TerminalTabOverflowButton?) {
+        let visible = visibleRange(firstIndex: firstIndex)
+        let hidden = hiddenIndices(firstIndex: firstIndex)
+        let leading = hidden.filter { $0 < visible.lowerBound }
+        let trailing = hidden.filter { $0 >= visible.upperBound }
+        guard reservesLeadingButton else {
+            return (nil, TerminalTabOverflowButton(leading: leading, trailing: trailing))
+        }
+        return (
+            TerminalTabOverflowButton(leading: leading, trailing: []),
+            TerminalTabOverflowButton(leading: [], trailing: trailing)
+        )
     }
 
     /// `true` when the pills scroll.
