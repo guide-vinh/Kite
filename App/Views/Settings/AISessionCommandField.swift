@@ -9,7 +9,8 @@ struct AISessionCommandField: View {
     let errorMessage: String?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
-    @FocusState private var isFocused: Bool
+    @Environment(\.locale) private var locale
+    @State private var isFocused = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: scale.length(Layout.settingsAISessionErrorGap)) {
@@ -28,20 +29,18 @@ struct AISessionCommandField: View {
 
     private var field: some View {
         let plate = RoundedRectangle(cornerRadius: Layout.Radius.group, style: .continuous)
-        return TextField(
+        // The group's title names it; the label is for VoiceOver.
+        let label = String(
+            localized: "settings.general.aiSession.field", table: "Settings",
+            bundle: LocalizedBundle.bundle(for: locale), locale: locale
+        )
+        return SettingsTextField(
             text: $text,
-            prompt: Text(verbatim: AISessionCommand.defaultCommand)
-                .foregroundStyle(palette.asset(SettingsControlStyle.textFieldPlaceholder))
-        ) {
-            Text("settings.general.aiSession.field", tableName: "Settings")
-        }
-        .textFieldStyle(.plain)
-        .autocorrectionDisabled()
-        .uiFont(Typography.settingsRowTitle)
-        .foregroundStyle(palette.asset(SettingsControlStyle.textFieldText))
-        .labelsHidden() // The group's title names it; the hidden label stays for VoiceOver.
-        .focused($isFocused)
-        .focusEffectDisabled()
+            placeholder: AISessionCommand.defaultCommand,
+            accessibilityLabel: label,
+            isFocused: $isFocused,
+            disablesAutocorrection: true
+        )
         .padding(.horizontal, scale.length(Layout.settingsTextFieldHorizontalPadding))
         .frame(height: scale.length(Layout.settingsTextFieldHeight))
         .background(palette.asset(SettingsControlStyle.textFieldFill), in: plate)
