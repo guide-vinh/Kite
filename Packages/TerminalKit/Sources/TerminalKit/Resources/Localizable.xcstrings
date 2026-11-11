@@ -324,6 +324,24 @@
           }
         }
       }
+    },
+    "terminal.restore.separator" : {
+      "comment" : "Dim line under a restored terminal tab's old output, above the new shell's first prompt (FR-TERM-25). %@: the date and time it was restored.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restored %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã khôi phục %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

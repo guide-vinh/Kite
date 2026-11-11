@@ -51,6 +51,8 @@ public final class KiteTerminalSession: TerminalSession {
     @ObservationIgnored var terminateRequested = false
     /// The theme applied last; `nil` → the system colours, re-resolved when the appearance changes.
     @ObservationIgnored var theme: TerminalTheme?
+    /// The restored output to feed before the shell starts (`+Scrollback`); emptied once fed.
+    @ObservationIgnored var restoredScrollbackBytes: [UInt8]
 
     /// - Parameters:
     ///   - options: Option-as-Meta, scrollback length and scroll-to-bottom-on-input, read once here.
@@ -110,6 +112,9 @@ public final class KiteTerminalSession: TerminalSession {
             ?? configuration.workingDirectory.lastPathComponent
         title = defaultTitle
         theme = configuration.theme
+        restoredScrollbackBytes = TerminalRestoredScrollback.bytes(
+            for: configuration.restoredScrollback, restoredAt: Date(), locale: locale
+        )
         startupCommandGate = TerminalStartupCommandGate(command: configuration.startupCommand)
         engine = Self.makeEngine(options: options)
         pump = KiteOutputPump(engine: engine, logger: logger)

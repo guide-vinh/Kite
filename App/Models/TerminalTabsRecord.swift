@@ -1,10 +1,13 @@
 import Foundation
 
 /// The terminal tabs remembered for one project (`AppSettings.terminalOpenTabs`): the tabs in strip order and which
-/// one was selected. Versioned: a record of another `version` is not restored (a later format may change the fields).
+/// one was selected. Versioned: a record of a `version` outside `readableVersions` is not restored (a later format may
+/// change the fields).
 struct TerminalTabsRecord: Codable, Sendable, Equatable {
-    /// The format written by this build.
-    static let currentVersion = 1
+    /// The format written by this build: 2 added `TerminalTabRecord.scrollbackID` (FR-TERM-25).
+    static let currentVersion = 2
+    /// The formats this build restores: version 1 records decode with no saved output.
+    static let readableVersions = 1 ... currentVersion
 
     let version: Int
     /// The project folder the tabs belong to (the key of the record).
@@ -26,6 +29,11 @@ struct TerminalTabsRecord: Codable, Sendable, Equatable {
         let others = records.filter { $0.project.standardizedFileURL != record.project.standardizedFileURL }
         let updated = record.tabs.isEmpty ? others : [record] + others
         return Array(updated.prefix(limit))
+    }
+
+    /// The ids of the saved outputs `records` point to.
+    static func scrollbackIDs(in records: [Self]) -> Set<UUID> {
+        Set(records.flatMap(\.tabs).compactMap(\.scrollbackID))
     }
 
     /// The record stored for `project`, if any.

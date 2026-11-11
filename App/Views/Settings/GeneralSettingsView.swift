@@ -6,6 +6,7 @@ import SwiftUI
 /// automatically (step N1, `UpdatesSettingsSection`). (The preview tab option moved to Settings > Editor in step 44.)
 struct GeneralSettingsView: View {
     @Bindable var viewModel: GeneralSettingsViewModel
+    @Environment(\.locale) private var locale
 
     var body: some View {
         SettingsPane {
@@ -34,6 +35,8 @@ struct GeneralSettingsView: View {
                     hint: Text("settings.general.restoresTerminalTabs.note", tableName: "Settings"),
                     control: .restoresTerminalTabs
                 )
+                SettingsRowDivider()
+                restoresOutputRow
             }
             SettingsGroup(title: Text("settings.general.terminal", tableName: "Settings")) {
                 SettingsSwitchRow(
@@ -56,6 +59,18 @@ struct GeneralSettingsView: View {
         .onAppear {
             viewModel.refresh()
         }
+    }
+
+    /// Restore terminal output (FR-TERM-25), under Restore terminal tabs and disabled while that is off; the
+    /// footnote's number is `Limits.maxRestoredScrollbackLines`.
+    private var restoresOutputRow: some View {
+        let lines = viewModel.restoredOutputLineCount(locale: locale)
+        return SettingsSwitchRow(
+            isOn: $viewModel.restoresTerminalOutput,
+            title: Text("settings.general.restoresTerminalOutput", tableName: "Settings"),
+            hint: Text("settings.general.restoresTerminalOutput.note \(lines)", tableName: "Settings")
+        )
+        .disabled(!viewModel.restoresTerminalTabs)
     }
 
     private var openProjectsInRow: some View {

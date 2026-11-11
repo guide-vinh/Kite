@@ -116,7 +116,8 @@ final class AppEnvironment {
         projectPicker = picker
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
-            appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors
+            appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors,
+            scrollback: Self.terminalScrollbackStore(bundle: bundle, isUnderTest: isUnderTest, logger: logger)
         )
         workspaces = registry
         linkRouter.lookup = registry
@@ -163,7 +164,8 @@ final class AppEnvironment {
         appearance: AppearanceSettingsViewModel,
         searchEverywhere: SearchEverywhereContext,
         logger: Logger,
-        settingsErrors: SettingsErrorCenter
+        settingsErrors: SettingsErrorCenter,
+        scrollback: (any TerminalScrollbackStoring)?
     ) -> WorkspaceRegistry {
         WorkspaceRegistry(store: store, logger: logger) { project in
             WorkspaceViewModel(
@@ -177,7 +179,7 @@ final class AppEnvironment {
                     aiSession: AISessionServices(
                         toolLocator: services.aiToolLocator, settings: store, announcer: services.announcer
                     ),
-                    memory: .live(store: store),
+                    memory: .live(store: store, scrollback: scrollback),
                     shellIntegration: {
                         store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegration : nil
                     }

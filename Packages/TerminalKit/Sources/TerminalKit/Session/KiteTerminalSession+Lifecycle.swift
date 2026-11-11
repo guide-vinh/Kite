@@ -14,6 +14,7 @@ public extension KiteTerminalSession {
             throw .noUsableShell
         }
         try validateWorkingDirectory()
+        feedRestoredScrollback() // Above the first prompt (FR-TERM-25).
         state = .starting
         let request = PTYSpawnRequest(
             executable: shell,

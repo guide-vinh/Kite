@@ -1,6 +1,24 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Kite could not read the saved terminal output in “%@”.": {
+      "comment": "Logged when a terminal tab's saved output could not be read at restore (FR-TERM-25). %@: the folder's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite could not read the saved terminal output in “%@”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite không đọc được nội dung terminal đã lưu trong “%@”."
+          }
+        }
+      }
+    },
     "Kite could not read the shell integration script “%@”.": {
       "comment": "Shown when a shell integration script bundled with the app could not be read. %@: the script's file name.",
       "extractionState": "manual",
@@ -15,6 +33,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kite không đọc được tập lệnh tích hợp shell “%@”."
+          }
+        }
+      }
+    },
+    "Kite could not save the terminal output in “%@”.": {
+      "comment": "Logged when a terminal tab's output could not be saved for the next launch (FR-TERM-25). %@: the folder's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite could not save the terminal output in “%@”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite không lưu được nội dung terminal trong “%@”."
           }
         }
       }

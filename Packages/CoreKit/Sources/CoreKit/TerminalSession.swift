@@ -48,4 +48,9 @@ public protocol TerminalSession: AnyObject {
     /// Types `text` at the cursor as a paste (bracketed when the program enabled it; otherwise the session's existing
     /// multi-line paste question applies). Never adds a newline or presses Return.
     func insert(text: String)
+    /// The normal buffer's scrollback and screen as plain text (FR-TERM-25): no escape sequences, soft-wrapped rows
+    /// joined into logical lines, blank lines at the end dropped, the **last** lines kept within `maxLines` lines and
+    /// `maxBytes` UTF-8 bytes. Never the alternate screen (a full-screen program's frames). Reads the buffer briefly on
+    /// the main actor (or copies it under its lock) and builds the text off it.
+    func scrollbackText(maxLines: Int, maxBytes: Int) async -> String
 }

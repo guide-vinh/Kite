@@ -23,6 +23,10 @@ public struct TerminalConfiguration: Sendable, Equatable {
     /// The installed shell integration (FR-TERM-19); `nil` (the default, or turned off in Settings) starts the shell
     /// without it.
     public let shellIntegration: ShellIntegrationSetup?
+    /// The output a restored tab had (FR-TERM-25), shown read-only above the new shell's first prompt with a dim
+    /// "Restored" line; `nil` (the default) shows nothing. Plain text from a file: the session removes every control
+    /// character but `\n` before showing it.
+    public let restoredScrollback: String?
 
     public init(
         workingDirectory: URL,
@@ -33,7 +37,8 @@ public struct TerminalConfiguration: Sendable, Equatable {
         theme: TerminalTheme? = nil,
         projectRoot: URL? = nil,
         startupCommand: String? = nil,
-        shellIntegration: ShellIntegrationSetup? = nil
+        shellIntegration: ShellIntegrationSetup? = nil,
+        restoredScrollback: String? = nil
     ) {
         self.workingDirectory = workingDirectory
         self.shellEnvironment = shellEnvironment
@@ -44,5 +49,6 @@ public struct TerminalConfiguration: Sendable, Equatable {
         self.projectRoot = projectRoot
         self.startupCommand = startupCommand
         self.shellIntegration = shellIntegration
+        self.restoredScrollback = restoredScrollback
     }
 }
