@@ -30,4 +30,8 @@ enum TerminalKitTiming {
     /// How long the command history waits after a recorded command before it writes the file (FR-TERM-20), so a burst
     /// of commands is one write. `flush()` writes at once (app quit, project close).
     static let commandHistoryWriteDebounce: Duration = .seconds(1)
+    /// SwiftTerm view: after output, the failed-command marks (FR-TERM-24) are read again once this interval has
+    /// passed, so a stream of output chunks reads the prompt records a few times a second, not once per chunk. A scroll
+    /// or a resize updates them at once.
+    static let failureMarkOutputRefresh: Duration = .milliseconds(100)
 }

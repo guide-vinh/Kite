@@ -98,6 +98,7 @@ public final class SwiftTermSession: TerminalSession {
         view.terminalDelegate = delegateProxy
         view.processDelegate = exitRelay
         wireCallbacks(of: view)
+        wireCommandBlocks(of: view, integrated: plan.launch != nil) // Brief 49 P4.
     }
 
     /// Connects the view's and relay's callbacks; each holds the session weakly.

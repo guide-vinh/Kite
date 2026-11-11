@@ -263,6 +263,7 @@ final class TerminalTabsViewModel {
         }
         wireBell(of: session, in: tab)
         commandRecorder?.observe(session)
+        wireShellIntegrationStatus(of: session, in: tab) // After the recorder: chains its callback.
         tab.attach(session: session, view: view, shellName: environment.shell?.lastPathComponent)
         do {
             try session.start()

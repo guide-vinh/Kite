@@ -587,6 +587,125 @@
         }
       }
     },
+    "terminal.menu.clearTerminal" : {
+      "comment" : "Edit menu item (⌘K, terminal focused): clears the terminal's scrollback and screen, keeping the prompt line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá màn hình Terminal"
+          }
+        }
+      }
+    },
+    "terminal.menu.copyLastOutput" : {
+      "comment" : "Edit menu item (terminal focused): copies the output of the last finished command.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Output of Last Command"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép kết quả của lệnh cuối"
+          }
+        }
+      }
+    },
+    "terminal.menu.needsShellIntegration" : {
+      "comment" : "Help tag of the prompt and output menu items while the focused terminal has no prompt marks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs shell integration (zsh)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần tích hợp shell (zsh)"
+          }
+        }
+      }
+    },
+    "terminal.menu.needsTerminalFocus" : {
+      "comment" : "Help tag of the terminal's prompt, output and clear menu items while no terminal has keyboard focus.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click in a terminal first"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy bấm vào một terminal trước"
+          }
+        }
+      }
+    },
+    "terminal.menu.nextPrompt" : {
+      "comment" : "View menu item (⌘↓, terminal focused): scrolls the terminal to the next prompt.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu nhắc kế tiếp"
+          }
+        }
+      }
+    },
+    "terminal.menu.previousPrompt" : {
+      "comment" : "View menu item (⌘↑, terminal focused): scrolls the terminal to the previous prompt.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu nhắc trước"
+          }
+        }
+      }
+    },
+    "terminal.menu.selectLastOutput" : {
+      "comment" : "Edit menu item (terminal focused): selects the output of the last finished command.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Output of Last Command"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn kết quả của lệnh cuối"
+          }
+        }
+      }
+    },
     "terminal.menu.clearCommandHistory" : {
       "comment" : "File menu item: asks, then deletes the key project's remembered terminal commands.",
       "localizations" : {

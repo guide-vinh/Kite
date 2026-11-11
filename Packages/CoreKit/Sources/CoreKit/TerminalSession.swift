@@ -48,4 +48,23 @@ public protocol TerminalSession: AnyObject {
     /// Types `text` at the cursor as a paste (bracketed when the program enabled it; otherwise the session's existing
     /// multi-line paste question applies). Never adds a newline or presses Return.
     func insert(text: String)
+
+    // MARK: Command blocks (brief 49 Peer 4, FR-TERM-22/23/27)
+
+    /// Whether the normal screen or its scrollback holds at least one prompt the shell marked (OSC 133 `A`).
+    var hasPromptMarks: Bool { get }
+    /// Scrolls the view so the previous or next marked prompt (from the view's top row) is its top row, clamped at the
+    /// bottom of the scrollback. `false`, and nothing moves, when there is no such prompt or the clamp leaves the view
+    /// where it is. Nothing is sent to the shell.
+    func jumpToPrompt(_ direction: TerminalPromptDirection) -> Bool
+    /// The output of the last finished command: its rows from the `C` mark up to, not including, its `D` row (the next
+    /// prompt's row), soft-wrapped rows joined, trailing blank lines dropped; `""` for a command that printed nothing.
+    /// A command still running is not "last": the one before it is. `nil` without such a command (no marks, or its
+    /// rows left the scrollback).
+    func lastCommandOutput() -> String?
+    /// Selects the rows of `lastCommandOutput()` and scrolls them into view; `false` when there is nothing to select.
+    func selectLastCommandOutput() -> Bool
+    /// Clear Terminal (⌘K, FR-TERM-27): the scrollback and the screen are cleared, the current prompt line is kept at
+    /// the top, and the marks above it are dropped. Nothing is sent to the shell.
+    func clearScrollback()
 }

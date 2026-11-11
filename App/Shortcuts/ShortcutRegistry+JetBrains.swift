@@ -45,6 +45,10 @@ extension ShortcutRegistry {
         case .showTerminalToolWindow: Shortcut(key: functionKey12, modifiers: [.option])
         // ⇧⌘', IntelliJ's Maximize Tool Window (brief 42 A).
         case .toggleMaximizeTerminal: Shortcut(key: "'", modifiers: [.command, .shift])
+        // ⌘↑ / ⌘↓ / ⌘K (plan 49 §7.4), the same in both presets; IntelliJ's terminal has no prompt keys.
+        case .jumpToPreviousPrompt: jumpToPreviousPrompt
+        case .jumpToNextPrompt: jumpToNextPrompt
+        case .clearTerminal: clearTerminal
         // ⌃⇧= / ⌃⇧- / ⌃⇧0, IntelliJ's editor zoom keys [requirement]: ⌘0 is the Changes tool window here.
         case .codeFontBigger: Shortcut(key: "=", modifiers: [.control, .shift])
         case .codeFontBiggerAlternate: nil

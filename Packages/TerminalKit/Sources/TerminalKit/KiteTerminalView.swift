@@ -20,6 +20,11 @@ final class KiteTerminalView: LocalProcessTerminalView {
     var isOutputScroll = false
     /// The overlay scroller is attached (SwiftTerm's setup ran); before that there is no terminal to read.
     var isOverlayScrollerReady = false
+    /// Brief 49 P4 (`+CommandBlocks`): the failed-command marks in the left padding, the session's prompt records
+    /// (set by `SwiftTermSession`, only with shell integration on), and an output-driven refresh already queued.
+    let failureMarkView = TerminalFailureMarkView(frame: .zero)
+    var promptRecords: (() -> [TerminalPromptRecord])?
+    var isFailureMarkRefreshQueued = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -37,6 +42,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
     override func dataReceived(slice: ArraySlice<UInt8>) {
         super.dataReceived(slice: slice)
         onOutput?()
+        queueFailureMarkRefresh()
     }
 
     /// Brief 49 P3: a ⌘-click on a `path:line[:col]` (`+PathLinks`) is reported here instead of reaching SwiftTerm.
@@ -81,11 +87,13 @@ final class KiteTerminalView: LocalProcessTerminalView {
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         updateOverlayScroller()
+        updateFailureMarks()
     }
 
     override func bufferActivated(source: Terminal) {
         super.bufferActivated(source: source)
         updateOverlayScroller()
+        updateFailureMarks()
     }
 
     /// Output moved the display (SwiftTerm then reports `scrolled(source:position:)` through its delegate).
@@ -101,6 +109,11 @@ final class KiteTerminalView: LocalProcessTerminalView {
     override func scrolled(source: TerminalView, position: Double) {
         super.scrolled(source: source, position: position)
         updateOverlayScroller()
+        if isOutputScroll {
+            queueFailureMarkRefresh()
+        } else {
+            updateFailureMarks()
+        }
         if !isOutputScroll {
             overlayScroller.noteScrollActivity()
         }

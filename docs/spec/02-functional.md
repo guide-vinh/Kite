@@ -2016,6 +2016,67 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `CommandHistoryShortcutTests.swift`, `KeymapPresetTableTests.swift`; renders `CommandHistorySnapshotTests`
   (`p2-history-*`). Live check: ⇧⌘H in a zsh tab after a few commands.
 
+### FR-TERM-22 · Jump to the previous / next prompt
+- **Statement:** On both engines, View → "Previous Prompt" (⌘↑) and "Next Prompt" (⌘↓), in both presets, shall
+  scroll the focused terminal so the prompt the shell marked (OSC 133 `A`, FR-TERM-19) above / below the view's top
+  row becomes its top row; next is clamped at the live bottom; repeated presses walk on; nothing moves at the first /
+  last prompt. The keys act only while a terminal view has keyboard focus (`ShortcutContext.terminal`) and are then
+  never sent to the running program; with the editor or the tree focused the items are disabled and ⌘↑ / ⌘↓ keep their
+  meaning there. Without prompt marks the items stay enabled for a focused terminal (so the keys still never reach the
+  program) and do nothing; their help tag says "Needs shell integration (zsh)". Nothing is sent to the shell.
+  Search Everywhere → Actions and Settings → Keymap list both. On the alternate screen nothing moves.
+- **Rationale:** Step 49 D4, plan §7.4: move through long output by command, not by page.
+- **Acceptance:** (1) Previous walks every prompt above the top row up to the first, next every prompt below it down
+  to the live bottom (clamped), both engines. (2) The same after a reflowing resize and after the scrollback cap
+  trimmed old prompts. (3) No byte reaches the PTY. (4) Both presets bind ⌘↑ / ⌘↓ in the `.terminal` context, which
+  overlaps only `.global` and itself; no conflict; Keymap rows in English and Vietnamese. (5) The items are disabled
+  without a focused terminal.
+- **Source:** `docs/slp/reports/49-terminal-depth.md` D4 and §7.4; `docs/slp/briefs/49-peer-4.md`;
+  `TerminalCommandBlocks`, `TerminalGridView+CommandBlocks`, `KiteTerminalView+CommandBlocks`,
+  `App/Commands/TerminalBlockCommands.swift`, `TerminalTabsViewModel+CommandBlocks`, `ShortcutRegistry`.
+- **Verification hint:** `TerminalCoreTests/Shell/TerminalCommandBlocksTests.swift` (jump targets);
+  `TerminalKitTests/ShellIntegration/KiteCommandBlockTests.swift` and `SwiftTermCommandBlockTests.swift`
+  (`previousPromptWalksUpToTheFirstPrompt`, `nextPromptWalksDownAndStopsAtTheLiveBottom`, `noneOfItWritesToTheShell`);
+  `TerminalMenuKeyEquivalentTests.swift`, `AppTests/GridTerminalKeymapDeclineTests.swift` (the views decline the keys);
+  `AppTests/TerminalBlockShortcutTests.swift`, `TerminalCommandBlockTests.swift`, `KeymapPresetTableTests.swift`.
+
+### FR-TERM-23 · Output of the last command
+- **Statement:** Edit → "Select Output of Last Command" and "Copy Output of Last Command" (no key), and the same two
+  items in the terminal's context menu (after Copy and Paste) on both engines, shall select / copy the output of the
+  last finished command of the focused (context menu: the clicked) terminal: its rows from the `C` mark up to, not
+  including, the `D` row where the next prompt starts, soft-wrapped rows joined, trailing blanks of each line and
+  trailing blank lines dropped (the Copy rules, TE-IN-10). A command still running is not "last": the one before it
+  is. Select scrolls the rows into view when they are not all shown. Without prompt marks (or without a finished
+  command whose rows are still in the scrollback) the items are disabled (Edit: help tag "Needs shell integration
+  (zsh)"). Copy writes plain text only and never empties the pasteboard for a command that printed nothing. Text is
+  never logged; nothing is sent to the shell.
+- **Rationale:** Step 49 D4: hand a command's output to Claude Code or a bug report without dragging over it.
+- **Acceptance:** (1) Exact text for multi-line, wrapped and empty output and with a running command, both engines.
+  (2) The selection covers the output rows. (3) Context menu: the items target the clicked view and are enabled only
+  with an output. (4) English and Vietnamese titles.
+- **Known limits:** the last line of output that ends without a newline (`printf foo`) is on the `D` row and is not
+  part of the output, on both engines (on Kite's engine it also shares its row with the next prompt, FR-TERM-19).
+- **Source:** as FR-TERM-22; `SwiftTermOutputText`, `TerminalContextMenu`, `WorkspaceViewModel+TerminalOutput`.
+- **Verification hint:** `TerminalCommandBlocksScreenTests.swift` (text, selection); `KiteCommandBlockTests.swift`,
+  `SwiftTermCommandBlockTests.swift` (`lastOutputAndItsSelection` and the Kite equivalent);
+  `TerminalContextMenuTests.swift`; `AppTests/TerminalCommandBlockTests.swift::copyLastOutputWritesTheFocusedOutputOnly`.
+
+### FR-TERM-24 · Failed-command mark
+- **Statement:** On both engines, the prompt row of a command whose exit status is not 0 (130 for ⌃C included) shall
+  carry a red bar (`NSColor.systemRed`, which follows light, dark and Increase Contrast) in the padding left of the
+  terminal's first column (bar width, inset and gutter in `TerminalFailureMarkLayout`), never over text, with the
+  tooltip "Exit status N" (English and Vietnamese). The marks follow scrolling, resizing (reflow) and new output, and
+  disappear with prompts trimmed from the scrollback and with Clear Terminal. Only sessions with shell integration
+  read prompt records for them; none on the alternate screen.
+- **Rationale:** Step 49 D4: see failures at a glance in a long scrollback.
+- **Acceptance:** (1) Exit 1 and 130 marked, 0 not. (2) The marks sit on the right view rows after scrolling and
+  after a reflowing resize. (3) Trimmed prompts lose their mark. (4) Renders in light and dark (both engines).
+- **Source:** as FR-TERM-22; `TerminalFailureMarkView`, `TerminalFailureMarkLayout`, `KiteTerminalView+FailureMarks`.
+- **Verification hint:** `TerminalCommandBlocksTests.swift::failedPromptsAreTheNonZeroOnes`,
+  `TerminalCommandBlocksScreenTests.swift::failedPromptsAreTheNonZeroExitsAndSurviveReflow`,
+  `::trimmedPromptsLoseTheirFailureMarks`; `KiteCommandBlockTests.swift::failureMarksShowTheFailedPromptsInView`,
+  `::failureMarksSurviveAReflowingResize`; `SwiftTermCommandBlockTests.swift` (same names). Render: not yet made.
+
 ### FR-TERM-26 · Clickable `path:line:col` in terminal output
 - **Statement:** On both terminal engines, a ⌘-click on printed text of the form `path:line` or `path:line:col`
   (compiler, linter, grep and test-runner output) shall open that file in Kite's editor at that line and column when
@@ -2053,6 +2114,25 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `SwiftTermPathLinkTests.swift` (all) (4); `TerminalDelegateProxyFileLinkTests.swift` (all) (5);
   `TerminalEditorLinkRouterTests.swift::pathLocationColumnReachesTheEditor`, `::lineAndColumnOpenAtThatPosition` (6).
   Not checked live.
+
+### FR-TERM-27 · Clear Terminal
+- **Statement:** Edit → "Clear Terminal" (⌘K in both presets, `.terminal` context) shall clear the focused terminal's
+  scrollback and screen on both engines, as Terminal.app does: the current prompt line (the idle prompt's first row,
+  else the cursor's row) moves to the top with the cursor, everything above it and the scrollback are dropped with
+  their prompt marks (FR-TERM-22/24), the view returns to the live bottom. The shell is sent nothing (no `clear`, no
+  ⌃L); the screen is changed by the host directly, never by feeding sequences. On the alternate screen (vim, less, a
+  full-screen TUI) only the normal screen's scrollback is dropped. The item is enabled while a terminal has focus
+  (with or without shell integration); the key is then never sent to the program.
+- **Rationale:** Step 49 D7: the most used terminal action missing so far.
+- **Acceptance:** (1) After ⌘K: no scrollback, the prompt line is the top row, the cursor on it, the rows below
+  blank, no prompt mark above it. (2) A running command keeps the cursor's row. (3) The alternate screen is kept.
+  (4) No byte reaches the PTY. (5) Conflict-free in both presets; Keymap rows.
+- **Source:** `docs/slp/reports/49-terminal-depth.md` D7; `TerminalScreen+ClearTerminal`,
+  `TerminalEngine+CommandBlocks`, `KiteTerminalView+ClearTerminal`, `TerminalBlockCommands`.
+- **Verification hint:** `TerminalCommandBlocksScreenTests.swift::clearKeepsThePromptLineAtTheTopAndDropsTheMarksAbove`,
+  `::clearWhileACommandRunsKeepsTheCursorLine`, `::clearOnTheAlternateScreenOnlyDropsTheScrollback`;
+  `KiteCommandBlockTests.swift`, `SwiftTermCommandBlockTests.swift`
+  (`clearKeepsThePromptLineAndDropsTheMarksAbove`); `AppTests/TerminalBlockShortcutTests.swift`.
 
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
@@ -2636,7 +2716,7 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` as two prese
 (`J`, the default) and **Kite classic** (`C`, the shortcuts before presets). The user picks one in Settings → Keymap
 (FR-KEY-10). The table is the spec of both presets (step 25, brief `docs/slp/briefs/25-keymap-search-everywhere.md`);
 "—" = unbound in that preset. Context: `G` global menu item, `E` handled only by the focused editor, `T` only by the
-focused file tree (`ShortcutContext`). Search Everywhere (round C) is FR-SEARCH-09 to FR-SEARCH-13; the Find in Files
+focused file tree, `X` a menu item enabled only while a terminal has focus (`ShortcutContext`). Search Everywhere (round C) is FR-SEARCH-09 to FR-SEARCH-13; the Find in Files
 popup (round C2) is FR-SEARCH-14. The round-A2 actions are FR-EDIT-22 to 28; the
 round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 
@@ -2646,6 +2726,8 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | New Terminal Tab (`newTerminalTab`) | ⌘T | ⌘T | G | FR-TERM-04 |
 | New AI Session (`newAISession`) | ⇧⌘T | ⇧⌘T | G | File menu item right after New Terminal Tab, and the sparkle button right after "+": a new tab in the project root that types the AI command from Settings → General (empty = `claude`) at the shell's first prompt. Step 40, `docs/slp/reports/40-new-ai-session.md` |
 | Command History… (`showCommandHistory`) | ⇧⌘H | ⇧⌘H | G | File menu item after the terminal items; the card of the project's remembered commands, ↩ puts one at the prompt without running it. Never ⌃R (the shell's own search) [design choice]. FR-TERM-21 |
+| Previous / Next Prompt (`jumpToPreviousPrompt`, `jumpToNextPrompt`) | ⌘↑ / ⌘↓ | ⌘↑ / ⌘↓ | X | View menu items enabled only while a terminal has focus: the program never receives the keys; the editor keeps ⌘↑ / ⌘↓ (plan 49 §7.4) [requirement]. FR-TERM-22 |
+| Clear Terminal (`clearTerminal`) | ⌘K | ⌘K | X | Edit menu item, as in Terminal.app; `.terminal` context like the prompt keys. FR-TERM-27 |
 | Close tab (focus-routed ⌘W, `closeTerminalTab`) | ⌘W | ⌘W | G | routing as before (`CloseCommandRouter`), FR-TERM-06 |
 | Rename (tree, `renameItem`) | ⇧F6 | ↩ | T | [design choice] IntelliJ Rename is ⇧F6; under J Return does nothing new in the tree. FR-TREE-23 |
 | Move to Trash (tree, `moveToTrash`, `moveToTrashAlternate`) | ⌘⌫, alt ⌫ | ⌘⌫ | T | [requirement] IntelliJ Delete; ⌫ handled by the tree only (`onKeyPress`), never a menu key |

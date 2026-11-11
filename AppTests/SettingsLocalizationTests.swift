@@ -72,6 +72,9 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.showSearchToolWindow", "settings.keymap.action.showTerminalToolWindow",
         "settings.keymap.action.switchProject", "settings.keymap.action.toggleLineComment",
         "settings.keymap.action.toggleMaximizeTerminal",
+        // Brief 49 Peer 4: the terminal's prompt and clear keys.
+        "settings.keymap.action.jumpToPreviousPrompt", "settings.keymap.action.jumpToNextPrompt",
+        "settings.keymap.action.clearTerminal",
         "settings.keymap.action.useSelectionForFind",
         "settings.keymap.column.action", "settings.keymap.column.shortcut", "settings.keymap.fixed",
         "settings.keymap.fixed.searchEverywhere", "settings.keymap.fixed.settings", "settings.keymap.noMatches",

@@ -923,6 +923,23 @@
         }
       }
     },
+    "settings.keymap.action.clearTerminal" : {
+      "comment" : "Settings → Keymap: name of the clearTerminal action (clears the focused terminal's scrollback and screen).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá màn hình Terminal"
+          }
+        }
+      }
+    },
     "settings.keymap.action.closeTerminalTab" : {
       "comment" : "Settings → Keymap: name of the closeTerminalTab action in the shortcut table.",
       "localizations" : {
@@ -1347,6 +1364,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đi tới dự án 9 (cuối cùng)"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.jumpToNextPrompt" : {
+      "comment" : "Settings → Keymap: name of the jumpToNextPrompt action (the focused terminal scrolls to the next prompt).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu nhắc kế tiếp"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.jumpToPreviousPrompt" : {
+      "comment" : "Settings → Keymap: name of the jumpToPreviousPrompt action (the focused terminal scrolls to the previous prompt).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu nhắc trước"
           }
         }
       }

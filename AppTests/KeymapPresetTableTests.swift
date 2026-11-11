@@ -82,6 +82,9 @@ struct KeymapPresetTableTests {
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
             (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.markdownPreview, Shortcut(key: "v", modifiers: [.command, .shift])),
+            (.jumpToPreviousPrompt, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.command])),
+            (.jumpToNextPrompt, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])),
+            (.clearTerminal, Shortcut(key: "k", modifiers: [.command])),
         ]
         for (action, shortcut) in expected {
             #expect(classic.shortcut(for: action) == shortcut, "\(action)")
@@ -125,6 +128,9 @@ struct KeymapPresetTableTests {
             (.showSearchToolWindow, Shortcut(key: "3", modifiers: [.command])),
             (.showTerminalToolWindow, Shortcut(key: f12, modifiers: [.option])),
             (.toggleMaximizeTerminal, Shortcut(key: "'", modifiers: [.command, .shift])),
+            (.jumpToPreviousPrompt, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.command])),
+            (.jumpToNextPrompt, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])),
+            (.clearTerminal, Shortcut(key: "k", modifiers: [.command])),
             (.codeFontBigger, Shortcut(key: "=", modifiers: [.control, .shift])),
             (.codeFontBiggerAlternate, nil),
             (.codeFontSmaller, Shortcut(key: "-", modifiers: [.control, .shift])),

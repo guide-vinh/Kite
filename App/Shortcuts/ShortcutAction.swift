@@ -73,6 +73,13 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// View > Tool Windows > Maximize Terminal (`ToolWindowCommands`): the terminal takes the whole content area of the
     /// project window, or the layout it replaced comes back (`ToolWindowsViewModel+Maximize`).
     case toggleMaximizeTerminal
+    /// View > Previous Prompt / Next Prompt (`TerminalBlockCommands`, FR-TERM-22): the focused terminal scrolls the
+    /// prompt above / below its top row to the top. `.terminal` context: enabled only while a terminal has focus.
+    case jumpToPreviousPrompt
+    case jumpToNextPrompt
+    /// Edit > Clear Terminal (`TerminalBlockCommands`, FR-TERM-27): the focused terminal's scrollback and screen are
+    /// cleared, its prompt line kept. `.terminal` context.
+    case clearTerminal
     /// View > Bigger (`ViewCommands`): the focused code font (terminal or editor; both otherwise) one step larger.
     case codeFontBigger
     /// The second Bigger key (⌘= in Kite classic, no Shift needed on layouts where + is Shift-=): a menu item has one

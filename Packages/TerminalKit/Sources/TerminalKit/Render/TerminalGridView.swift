@@ -74,6 +74,10 @@ final class TerminalGridView: NSView {
 
     /// T15: the accessibility text, notification limiters, output announcer and their seams (`+Accessibility…`).
     var accessibility = TerminalAccessibilityState()
+    /// Brief 49 P4: the failed-command marks in the left padding (`+CommandBlocks`); read only while the session's
+    /// shell integration is on (`tracksPromptMarks`, set by `KiteTerminalSession`).
+    let failureMarkView = TerminalFailureMarkView(frame: .zero)
+    var tracksPromptMarks = false
 
     /// The rows as last taken from the engine, one per screen row.
     private(set) var rows: [TerminalRenderRow] = []

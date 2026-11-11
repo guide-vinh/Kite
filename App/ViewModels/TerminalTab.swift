@@ -24,6 +24,9 @@ final class TerminalTab: Identifiable {
     /// The visual bell (flash count and mark; rate limit in `TerminalBellState`). Only a change is written, so a bell
     /// stream redraws nothing while it is rate-limited.
     private(set) var bell = TerminalBellState()
+    /// The current session's shell integration status as last reported (brief 49 Peer 4): observable, so the menu's
+    /// prompt and output items follow it.
+    private(set) var shellIntegrationStatus: ShellIntegrationStatus = .off
 
     /// The name of the shell the tab runs ("zsh"), recorded at each attach; `nil` before the first session.
     private(set) var shellName: String?
@@ -88,6 +91,16 @@ final class TerminalTab: Identifiable {
         error = nil
         exitStatus = nil
         bell = TerminalBellState()
+        shellIntegrationStatus = session.shellIntegrationStatus
+    }
+
+    /// Records the shell integration status of the session with `sessionID`; ignored for a session this tab no longer
+    /// shows.
+    func noteShellIntegration(_ status: ShellIntegrationStatus, sessionID: UUID) {
+        guard session?.id == sessionID, status != shellIntegrationStatus else {
+            return
+        }
+        shellIntegrationStatus = status
     }
 
     /// Shows `error` in this tab; the tab then has no session.
@@ -97,6 +110,7 @@ final class TerminalTab: Identifiable {
         exitStatus = nil
         self.error = error
         bell = TerminalBellState()
+        shellIntegrationStatus = .off
     }
 
     /// Records one bell of the current session (see `TerminalBellState.ring`).

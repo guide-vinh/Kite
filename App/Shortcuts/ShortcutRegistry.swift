@@ -41,6 +41,8 @@ enum ShortcutRegistry {
             .changes // Menu items enabled only with the Changes list's focus (`GitCommands`), and the commit key.
         case .nextDiffHunk, .previousDiffHunk:
             .diff // `EditorKeyCommand`s of the focused diff.
+        case .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal:
+            .terminal // Menu items enabled only with a terminal's focus (`TerminalBlockCommands`).
         default:
             .global
         }
@@ -90,6 +92,12 @@ enum ShortcutRegistry {
     /// ⇧⌘H, Command History… (FR-TERM-21), the same in both presets [design choice]: free in both (conflict tests);
     /// never ⌃R, which stays the shell's own history search.
     static let showCommandHistory = Shortcut(key: "h", modifiers: [.command, .shift])
+    // ⌘↑ / ⌘↓, Previous / Next Prompt (FR-TERM-22, plan 49 §7.4), and ⌘K, Clear Terminal (FR-TERM-27, Terminal.app's
+    // key), the same in both presets: `.terminal` menu items, enabled only while a terminal has focus, so the editor
+    // keeps ⌘↑ / ⌘↓ (start / end of the document) and the running program never receives them.
+    static let jumpToPreviousPrompt = Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.command])
+    static let jumpToNextPrompt = Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])
+    static let clearTerminal = Shortcut(key: "k", modifiers: [.command])
     /// ⌘⌫, as in Finder (and IntelliJ's Delete). The menu item is disabled unless the tree has focus
     /// (`TrashCommandRouter`).
     static let moveToTrash = Shortcut(key: KeyEquivalent.delete.character, modifiers: [.command])

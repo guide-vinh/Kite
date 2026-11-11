@@ -125,6 +125,7 @@ public final class KiteTerminalSession: TerminalSession {
         wireView()
         // Brief 49 P3: a `path:line[:col]` without an OSC 7 folder resolves against the shell process's folder.
         gridView.shellFolder = { [weak self] in await self?.shellWorkingDirectory() }
+        gridView.tracksPromptMarks = plan.launch != nil // Brief 49 P4: failure marks only with shell integration.
     }
 
     private static func makeEngine(options: KiteTerminalOptions) -> TerminalEngine {

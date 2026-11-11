@@ -91,6 +91,36 @@ final class FakeTerminalSession: TerminalSession {
         insertedTexts.append(text)
     }
 
+    // MARK: Command blocks (brief 49 Peer 4)
+
+    /// Scripted by the test; `false` by default.
+    @ObservationIgnored var hasPromptMarks = false
+    /// What `jumpToPrompt(_:)` answers, and every direction it was asked for, in order.
+    @ObservationIgnored var jumpResult = true
+    @ObservationIgnored private(set) var jumps: [TerminalPromptDirection] = []
+    /// What `lastCommandOutput()` answers; `selectLastCommandOutput()` answers whether it is non-nil.
+    @ObservationIgnored var lastOutput: String?
+    @ObservationIgnored private(set) var selectOutputCount = 0
+    @ObservationIgnored private(set) var clearCount = 0
+
+    func jumpToPrompt(_ direction: TerminalPromptDirection) -> Bool {
+        jumps.append(direction)
+        return jumpResult
+    }
+
+    func lastCommandOutput() -> String? {
+        lastOutput
+    }
+
+    func selectLastCommandOutput() -> Bool {
+        selectOutputCount += 1
+        return lastOutput != nil
+    }
+
+    func clearScrollback() {
+        clearCount += 1
+    }
+
     func simulateShellIntegrationStatus(_ status: ShellIntegrationStatus) {
         shellIntegrationStatus = status
         onShellIntegrationStatusChange?(status)
