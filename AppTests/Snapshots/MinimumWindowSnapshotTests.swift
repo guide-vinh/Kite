@@ -17,8 +17,9 @@ struct MinimumWindowSnapshotTests {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let output = SampleTerminalOutput()
+            let status = GitStatusFactory.status(root: SnapshotProject.root)
             let project = SnapshotProject(
-                gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
+                gitResult: .success(status),
                 sessions: output.sessions(titles: SnapshotSessions.threeTabTitles)
             )
             project.showsProjectYAML()
@@ -31,7 +32,7 @@ struct MinimumWindowSnapshotTests {
             workspace.errors.report(SnapshotProject.watchFailure)
             await SnapshotSessions.openTabs(3, in: workspace.terminal)
             try await Task.sleep(for: SnapshotRenderer.settleTime)
-            output.feedSample()
+            output.feedSample(matching: status)
             try await SnapshotRenderer.render(
                 window, name: name, appearance: appearanceName, in: directory,
                 terminalViews: output.realSessions.compactMap { $0.view as? NSView }

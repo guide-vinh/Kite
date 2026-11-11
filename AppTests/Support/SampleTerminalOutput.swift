@@ -65,16 +65,46 @@ final class SampleTerminalOutput {
     }
 
     /// Typical session output: prompt, `git status`, `ls --color`, a test run, all 16 colors, bold and dim.
+    /// Shown without a window status beside it (`f-terminal*`, the frame benchmark), so its prompt and listing are
+    /// free.
     static var sample: String {
-        let names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"]
-        let normal = names.enumerated().map { sgr("\(30 + $0.offset)", $0.element) }.joined(separator: " ")
-        let bright = names.enumerated().map { sgr("\(90 + $0.offset)", "br\($0.element)") }.joined(separator: " ")
         let lines = [
-            sgr("1;32", "user@mac") + " " + sgr("1;34", "~/Developer/Kite") + " " + sgr("33", "(main ↑2)")
-                + " % git status -s",
+            prompt("(main ↑2)") + " % git status -s",
             sgr("32", " M") + " App/Views/FileTreeRowView.swift",
             sgr("32", "A ") + " App/Constants/TerminalPalette.swift",
             sgr("31", "??") + " docs/notes.md",
+        ] + body
+        return lines.joined(separator: "\r\n")
+    }
+
+    /// The same session for a window whose version control status is `status`: the prompt's branch, ahead/behind and
+    /// operation and the `git status -s` listing are the ones the window shows (`SampleGitStatusText`; brief 43 Peer 6
+    /// item 2). Colours as git's: index letter green, worktree letter, `??` and `U` red.
+    static func sample(matching status: GitRepositoryStatus) -> String {
+        let changes = SampleGitStatusText.shortLines(for: status).map { line in
+            let indexColour = line.index == "?" || line.index == "U" ? "31" : "32"
+            return sgr(indexColour, line.index) + sgr("31", line.worktree) + " " + line.path
+        }
+        let lines = [prompt(SampleGitStatusText.promptLabel(for: status)) + " % git status -s"] + changes + body
+        return lines.joined(separator: "\r\n")
+    }
+
+    /// Writes `sample(matching: status)` into every real view (see `feedSample(_:)`).
+    func feedSample(matching status: GitRepositoryStatus) {
+        feedSample(Self.sample(matching: status))
+    }
+
+    private static func prompt(_ label: String?) -> String {
+        let base = sgr("1;32", "user@mac") + " " + sgr("1;34", "~/Developer/Kite")
+        return label.map { base + " " + sgr("33", $0) } ?? base
+    }
+
+    /// After the status: `ls --color`, a test run, all 16 colors, bold and dim.
+    private static var body: [String] {
+        let names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"]
+        let normal = names.enumerated().map { sgr("\(30 + $0.offset)", $0.element) }.joined(separator: " ")
+        let bright = names.enumerated().map { sgr("\(90 + $0.offset)", "br\($0.element)") }.joined(separator: " ")
+        return [
             "% ls",
             sgr("1;34", "App") + "  " + sgr("1;34", "Packages") + "  " + sgr("32", "Makefile") + "  project.yml  "
                 + sgr("35", "Kite.xcodeproj"),
@@ -87,6 +117,5 @@ final class SampleTerminalOutput {
             sgr("1", "bold default") + "  " + sgr("2", "dim default (SGR 2)") + "  " + sgr("7", " inverse "),
             "% ",
         ]
-        return lines.joined(separator: "\r\n")
     }
 }

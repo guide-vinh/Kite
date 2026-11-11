@@ -31,8 +31,9 @@ struct FontSizeSnapshotTests {
         for (appearanceName, appearance) in appearances {
             // Real (unstarted) terminal views with sample output, as `mw-*` (brief 43 Peer 5 item 4: they were blank).
             let output = SampleTerminalOutput()
+            let status = GitStatusFactory.status(root: SnapshotProject.root)
             let project = SnapshotProject(
-                gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
+                gitResult: .success(status),
                 sessions: output.sessions(titles: SnapshotSessions.threeTabTitles)
             )
             project.fixture.store.set(sidebarWidth, for: AppSettings.sidebarWidth) // Read at open.
@@ -46,7 +47,7 @@ struct FontSizeSnapshotTests {
             await workspace.select(SnapshotProject.selectedFile).value
             await SnapshotSessions.openTabs(3, in: workspace.terminal)
             try await Task.sleep(for: SnapshotRenderer.settleTime)
-            output.feedSample()
+            output.feedSample(matching: status)
             try await SnapshotRenderer.render(
                 window, name: name, appearance: appearanceName, in: directory,
                 terminalViews: output.realSessions.compactMap { $0.view as? NSView }
@@ -82,8 +83,9 @@ struct FontSizeSnapshotTests {
         let directory = try directory()
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
             let output = SampleTerminalOutput()
+            let status = GitStatusFactory.status(root: SnapshotProject.root)
             let project = SnapshotProject(
-                gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
+                gitResult: .success(status),
                 sessions: output.sessions(titles: Self.terminalTitles),
                 extraInfos: [Self.swiftFile: FileInfo(
                     url: Self.swiftFile, isDirectory: false,
@@ -102,7 +104,7 @@ struct FontSizeSnapshotTests {
             await workspace.select(Self.swiftFile).value
             workspace.terminal.appearance.codeFontSizes = CodeFontSizes(editor: fontSize, terminal: fontSize)
             try await Task.sleep(for: SnapshotRenderer.settleTime)
-            output.feedSample()
+            output.feedSample(matching: status)
             #expect(workspace.editorTabs.activeEditor?.document != nil)
             // The real terminal views are drawn on their own: through the window's capture SwiftTerm's glyphs
             // inherit another view's text matrix and come out upside down (`TerminalViewCapture`).

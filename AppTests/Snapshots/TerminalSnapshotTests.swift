@@ -72,7 +72,7 @@ struct TerminalSnapshotTests {
             return // Opt-in only.
         }
         let environment = ShellEnvironment(
-            shell: URL(filePath: "/fake/shell"), variables: [:], source: .fallback(.markerMissing)
+            shell: URL(filePath: "/fake/bin/zsh"), variables: [:], source: .fallback(.markerMissing)
         )
         try await capture("terminal-fallback", in: directory) { _ in
             SnapshotProject(gitResult: .success(cleanStatus), environment: environment)
