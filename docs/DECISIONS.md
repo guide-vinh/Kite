@@ -971,3 +971,9 @@ The user handed these four to the Supervisor. To be built in step 39.
 - **Known limits (Supervisor):** SwiftTerm draws ⎿ without bold/italic. The find tests still write the machine-wide find pasteboard (the user's own state, `CLAUDE.md` §8); a private pasteboard is queued for after V1.
 - **Supervisor clean gate on main `2725167`** (code as `7238229`): exit 0. App 2587, TerminalKit 816, TerminalCore 572, EditorKit 435, GitKit 305, FileSystemKit 170, CoreKit 110, ProcessKit 95. 0 restarts. `make release` exit 0 (build 3, not committed).
 - **Render check (main):** two runs, 2073 files each, 0 restarts. run1 vs run2: 2012 of 2013 identical. `p-restore-settings-extraLarge-en-light` differs in a 99×30 area: a new step 43 render, not deterministic; it goes to N1 as a fix. Against `reference-r44-run1`: 336 identical, 31 new names (restore, rename, watch-banner), the rest classified by the Lead. Evidence `build/evidence/43/`; render reference is now `build/evidence/43/reference-r43-run1`.
+
+## 2026-11-12 — V1a: deterministic renders, merged at `4337c78`
+- **Product fix:** Settings text fields (the AI Session command and Keymap search) sometimes kept a height measured with a smaller font and drew the text 2 pt low. They are now an `NSTextField` wrapped for SwiftUI with an explicit height per text size, measured with `NSLayoutManager` (the ADR 0040 pattern). N1c's `remeasure` workaround is removed.
+- **Harness fix:** popup and sheet captures wait until no layer still has its appear transform, and popup windows are captured only when two draws 50 ms apart match.
+- **Evidence (Lead):** clean gate on `3fd7733`, App 2612 tests; two full renders, 2025 of 2025 identical. Report `docs/slp/reports/V1a-render-determinism.md`.
+- **Open (Supervisor):** `e44a-softwrap-min-light` differed once in 7 partial runs, never in a full run. This is editor-only and low priority (the terminal comes first); it is watched in the 1.0.0 renders.
