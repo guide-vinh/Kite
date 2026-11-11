@@ -7,8 +7,14 @@ struct SettingsLocalizationTests {
     private static let keys: Set<String> = [
         "settings.tab.general", "settings.tab.appearance", "settings.tab.terminal",
         "settings.general.fileTree", "settings.general.showHidden", "settings.general.respectGitignore",
-        "settings.general.fileTree.note", "settings.general.editor", "settings.general.usesPreviewTab",
+        "settings.general.fileTree.note", "settings.general.usesPreviewTab",
         "settings.general.usesPreviewTab.note",
+        // Settings → Editor (step 44).
+        "settings.tab.editor", "settings.editor.editing", "settings.editor.tabs", "settings.editor.onSave",
+        "settings.editor.onSave.note", "settings.editor.softWrap", "settings.editor.softWrap.note",
+        "settings.editor.showWhitespace", "settings.editor.showWhitespace.note", "settings.editor.autoClose",
+        "settings.editor.autoClose.note", "settings.editor.trimTrailingWhitespace", "settings.editor.finalNewline",
+        "settings.editor.trimTrailingWhitespace.note",
         // Settings → General → Open projects in (brief 42c).
         "settings.general.projects", "settings.general.openProjectsIn",
         "settings.general.openProjectsIn.currentWindow", "settings.general.openProjectsIn.newWindow",
@@ -44,6 +50,10 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.goToProject5", "settings.keymap.action.goToProject6",
         "settings.keymap.action.goToProject7", "settings.keymap.action.goToProject8",
         "settings.keymap.action.goToProject9",
+        "settings.keymap.action.markdownPreview",
+        "settings.keymap.action.selectNextOccurrence",
+        "settings.keymap.action.foldRegion", "settings.keymap.action.unfoldRegion",
+        "settings.keymap.action.foldAll", "settings.keymap.action.unfoldAll",
         "settings.keymap.action.moveLineDown", "settings.keymap.action.moveLineUp",
         "settings.keymap.action.moveToTrash", "settings.keymap.action.moveToTrashAlternate",
         "settings.keymap.action.newTerminalTab", "settings.keymap.action.newAISession",

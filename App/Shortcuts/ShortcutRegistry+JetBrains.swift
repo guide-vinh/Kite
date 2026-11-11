@@ -49,6 +49,7 @@ extension ShortcutRegistry {
         case .codeFontBiggerAlternate: nil
         case .codeFontSmaller: Shortcut(key: "-", modifiers: [.control, .shift])
         case .codeFontActualSize: Shortcut(key: "0", modifiers: [.control, .shift])
+        case .markdownPreview: markdownPreview
         // ⌘⌫, IntelliJ's Delete Line, in the editor only: the same key as the tree's Move to Trash, which acts only
         // with tree focus (contexts disjoint).
         case .deleteLine: moveToTrash
@@ -57,6 +58,11 @@ extension ShortcutRegistry {
         // ⌥⇧↑ / ⌥⇧↓, IntelliJ's Move Line Up / Down.
         case .moveLineUp: Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option, .shift])
         case .moveLineDown: Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option, .shift])
+        case .selectNextOccurrence: selectNextOccurrenceJetBrains
+        case .foldRegion: foldRegionJetBrains
+        case .unfoldRegion: unfoldRegionJetBrains
+        case .foldAll: foldAllJetBrains
+        case .unfoldAll: unfoldAllJetBrains
         case .branches: branches
         case .stageAll: stageAll
         case .unstageAll: unstageAll

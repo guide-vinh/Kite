@@ -3,8 +3,10 @@ import AppKit
 /// The line actions on this editor's selection (`EditorBuffer.perform(_:)`), computed by `LineEditing` and applied
 /// by the text view as one undoable edit.
 extension EditorController {
-    /// Applies `action`; `false` when it changes nothing (an edge, no comment marker, a read-only editor).
+    /// Applies `action`; `false` when it changes nothing (an edge, no comment marker, a read-only editor). With
+    /// several carets it first returns to the primary one and acts on that caret's lines only [design choice].
     func perform(_ action: EditorLineAction) -> Bool {
+        textView.collapseCarets()
         guard let edit = edit(for: action) else {
             return false
         }

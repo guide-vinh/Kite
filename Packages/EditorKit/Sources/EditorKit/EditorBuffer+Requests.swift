@@ -31,6 +31,15 @@ public extension EditorBuffer {
         observer?.buffer(self, perform: action) ?? false
     }
 
+    /// Select Next Occurrence in the editor showing this buffer: with no selection, each caret selects its word; with
+    /// one, the next occurrence of the primary selection's text (case-sensitive, wrapping around, skipping ones already
+    /// selected) is added as another selection and scrolled into view. Returns `false` when nothing changed (no editor
+    /// shows the buffer, no word at the caret, no occurrence left).
+    @discardableResult
+    func selectNextOccurrence() -> Bool {
+        observer?.bufferDidRequestNextOccurrence(self) ?? false
+    }
+
     /// The UTF-16 range for a 1-based `line` and `column` and a `length`, the column and length counted in
     /// characters (grapheme clusters); clamped to the text and to the line (see `TextPosition`).
     func range(line: Int, column: Int, length: Int = 0) -> NSRange {

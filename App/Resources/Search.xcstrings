@@ -1207,20 +1207,92 @@
         }
       }
     },
-    "searchEverywhere.settings.keywords.projectOpenTarget" : {
-      "comment" : "Search Everywhere: words that also find the projectOpenTarget Settings control (space-separated).",
+    "searchEverywhere.settings.keywords.softWrapByDefault" : {
+      "comment" : "Search Everywhere: words that also find the softWrapByDefault Settings control (space-separated).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "open projects in current window new window rail"
+            "value" : "soft wrap line wrapping long lines"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mở dự án trong cửa sổ hiện tại cửa sổ mới thanh dự án"
+            "value" : "ngắt dòng mềm xuống dòng dòng dài"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.showsWhitespace" : {
+      "comment" : "Search Everywhere: words that also find the showsWhitespace Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "whitespace invisibles spaces tabs dots editor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "khoảng trắng ký tự ẩn dấu cách tab chấm trình soạn thảo"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.autoClosesBrackets" : {
+      "comment" : "Search Everywhere: words that also find the autoClosesBrackets Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auto close brackets quotes parentheses pair editor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tự đóng ngoặc dấu nháy cặp trình soạn thảo"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.trimsTrailingWhitespaceOnSave" : {
+      "comment" : "Search Everywhere: words that also find the trimsTrailingWhitespaceOnSave Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trim trailing whitespace spaces save editor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xoá khoảng trắng cuối dòng lưu trình soạn thảo"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.ensuresFinalNewlineOnSave" : {
+      "comment" : "Search Everywhere: words that also find the ensuresFinalNewlineOnSave Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "newline line break eof last line save"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dòng mới cuối tệp xuống dòng lưu"
           }
         }
       }
@@ -1293,6 +1365,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cài đặt"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.projectOpenTarget" : {
+      "comment" : "Search Everywhere: words that also find the projectOpenTarget Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "open projects in current window new window rail"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mở dự án trong cửa sổ hiện tại cửa sổ mới thanh dự án"
           }
         }
       }

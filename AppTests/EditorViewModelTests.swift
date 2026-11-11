@@ -96,7 +96,8 @@ struct EditorViewModelTests {
 
     @Test func configurationComesFromSettings() async throws {
         let fixture = EditorFixture()
-        fixture.store.set(true, for: AppSettings.editorWrapsLines)
+        // Soft wrap by default lives in the shared editor options (live in every window, step 44), like the font.
+        fixture.appearance.editor.wrapsLinesByDefault = true
         fixture.store.set(2, for: AppSettings.editorTabWidth)
         // The font comes from the shared appearance settings (live), not from the store.
         fixture.appearance.terminalFontName = "Menlo"

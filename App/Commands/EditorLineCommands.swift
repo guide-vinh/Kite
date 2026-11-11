@@ -1,8 +1,10 @@
 import EditorKit
 import SwiftUI
 
-/// Edit menu: Go to Line… and the Line group (Toggle Line Comment, Duplicate Line or Selection, Delete Line, Move Line
-/// Up, Move Line Down) for the key project window's active editor; keys from the current keymap.
+/// Edit menu: Go to Line…, the Line group (Toggle Line Comment, Duplicate Line or Selection, Delete Line, Move Line
+/// Up, Move Line Down) and Select Next Occurrence (multiple carets) for the key project window's active editor; keys
+/// from the current keymap. Select Next Occurrence only selects, so it is enabled like Go to Line… (read-only files
+/// too).
 ///
 /// Every item is disabled unless that editor has keyboard focus (`EditorLineCommandRouter`), so the keys reach the
 /// terminal and the tree elsewhere. The line actions edit the editor's selection through EditorKit
@@ -32,6 +34,15 @@ struct EditorLineCommands: Commands {
             lineItem("editor.menu.deleteLine", .deleteLine, shortcut: nil)
             lineItem("editor.menu.moveLineUp", .moveUp, shortcut: .moveLineUp)
             lineItem("editor.menu.moveLineDown", .moveDown, shortcut: .moveLineDown)
+            Divider()
+            Button {
+                guard canGoToLine else { return } // Re-checked at click time, as the line items.
+                tabs?.activeEditor?.document?.buffer.selectNextOccurrence()
+            } label: {
+                Text("editor.menu.selectNextOccurrence", tableName: "Editor")
+            }
+            .keyboardShortcut(keymap.shortcut(for: .selectNextOccurrence))
+            .disabled(!canGoToLine)
         }
     }
 

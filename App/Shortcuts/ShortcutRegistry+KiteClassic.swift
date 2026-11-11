@@ -50,6 +50,7 @@ extension ShortcutRegistry {
         case .codeFontBiggerAlternate: Shortcut(key: "=", modifiers: [.command])
         case .codeFontSmaller: Shortcut(key: "-", modifiers: [.command])
         case .codeFontActualSize: Shortcut(key: "0", modifiers: [.command])
+        case .markdownPreview: markdownPreview
         // Unbound: ⌘⌫ keeps the system "delete to line start" in the editor [design choice].
         case .deleteLine: nil
         case .toggleLineComment: toggleLineComment
@@ -57,6 +58,11 @@ extension ShortcutRegistry {
         // ⌥⌘[ / ⌥⌘], Xcode's Move Line Up / Down [design choice].
         case .moveLineUp: Shortcut(key: "[", modifiers: [.option, .command])
         case .moveLineDown: Shortcut(key: "]", modifiers: [.option, .command])
+        case .selectNextOccurrence: selectNextOccurrenceKiteClassic
+        case .foldRegion: foldRegionKiteClassic
+        case .unfoldRegion: unfoldRegionKiteClassic
+        case .foldAll: foldAllKiteClassic
+        case .unfoldAll: unfoldAllKiteClassic
         case .branches: branches
         case .stageAll: stageAll
         case .unstageAll: unstageAll

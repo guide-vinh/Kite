@@ -7,12 +7,16 @@ import Observation
 /// Every character edit (typing, paste, undo, redo) increments `changeCount`; `markSaved()` records the saved
 /// count and text. The buffer is clean when the count equals the saved one, or when the text equals the saved
 /// text again (e.g. after undoing back to it): the text is compared only when the lengths match, so typing does
-/// not compare whole documents. Only `isDirty` is observable, so observers are not invalidated on every keystroke.
+/// not compare whole documents. Only `isDirty` and `textRevision` are observable, so observers of `isDirty` are not
+/// invalidated on every keystroke.
 @MainActor
 @Observable
 public final class EditorBuffer {
     /// `true` when the text changed since it was loaded, last saved or replaced.
     public private(set) var isDirty = false
+    /// Incremented on every text change (typing, paste, undo, `replaceAll`). Observable, for a live view of the text
+    /// (the Markdown preview); only observers that read it are invalidated per keystroke.
+    public private(set) var textRevision = 0
 
     /// Character edits since the buffer was created (not counting `replaceAll`).
     @ObservationIgnored public private(set) var changeCount = 0
@@ -29,6 +33,12 @@ public final class EditorBuffer {
     /// Font, color and paragraph style of the whole text (set by the editor controller).
     @ObservationIgnored private(set) var baseAttributes: [NSAttributedString.Key: Any] = [:]
     @ObservationIgnored weak var observer: (any EditorBufferObserver)?
+    /// The folded regions (per open document, kept while it is open; never saved): moved with their text on every
+    /// edit, dropped when an edit touches them (`FoldSet.applyEdit`).
+    @ObservationIgnored var folds = FoldSet()
+    /// Ranges (in the current text) of folds an edit dropped that an editor still has to lay out again
+    /// (`EditorFolding.relayoutDroppedFolds`); edits made through the editor unfold before they happen instead.
+    @ObservationIgnored var droppedFoldRanges: [Range<Int>] = []
     @ObservationIgnored private var savedChangeCount = 0
     /// The text as last loaded, saved or replaced; `nil` when unknown (saved at an older change count without it).
     @ObservationIgnored private var savedText: String?
@@ -80,6 +90,7 @@ public final class EditorBuffer {
     /// position clamped to the new length, clears undo, marks the buffer clean.
     public func replaceAll(with newText: String) {
         let views = attachedTextViews
+        folds.removeAll() // A reload shows another text: no fold survives it.
         let selections = views.map { $0.selectedRanges.map(\.rangeValue) }
         let origins = views.map { $0.enclosingScrollView?.contentView.leadingOrigin }
         isReplacingAll = true
@@ -108,17 +119,29 @@ public final class EditorBuffer {
         storage.addAttribute(.foregroundColor, value: color, range: NSRange(location: 0, length: storage.length))
     }
 
-    private var attachedTextViews: [NSTextView] {
+    var attachedTextViews: [NSTextView] {
         storage.layoutManagers.compactMap(\.firstTextView)
     }
 
     private func charactersEdited(range: NSRange, delta: Int) {
         let edit = lineIndex.applyEdit(editedRange: range, changeInLength: delta, in: storage.mutableString)
+        moveFolds(editedRange: range, delta: delta)
         if !isReplacingAll {
             changeCount += 1
             updateDirty()
         }
+        textRevision += 1
         observer?.buffer(self, didEditLines: edit)
+    }
+
+    private func moveFolds(editedRange range: NSRange, delta: Int) {
+        guard !folds.isEmpty else {
+            return
+        }
+        let old = range.location ..< NSMaxRange(range) - delta
+        droppedFoldRanges += folds.applyEdit(replacing: old, newLength: range.length).map {
+            min($0.lowerBound, old.lowerBound) ..< max($0.upperBound + delta, NSMaxRange(range))
+        }
     }
 
     private func updateDirty() {

@@ -246,6 +246,7 @@ final class AppEnvironment {
             watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
             fileInfo: FileManagerFileInfoProvider(),
             textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
+            previews: previewServices(isUnderTest: isUnderTest),
             fileIcons: WorkspaceFileIconProvider(),
             settings: store,
             fileActions: FileActionServices(
@@ -264,13 +265,6 @@ final class AppEnvironment {
             announcer: ProjectRailAccessibilityAnnouncer(),
             logger: logger
         )
-    }
-
-    /// The file operations of every workspace. Under test a move to the Trash refuses: no hosted test reaches the real
-    /// Trash through the composition root.
-    static func fileOperations(isUnderTest: Bool, loggerFactory: LoggerFactory) -> any FileOperating {
-        let fileOperator = FileManagerFileOperator(loggerFactory: loggerFactory)
-        return isUnderTest ? InertTrashFileOperator(base: fileOperator) : fileOperator
     }
 
     /// Find in Files outside a repository and the Quick Open index (git source when available, else the walk).

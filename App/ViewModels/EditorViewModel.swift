@@ -16,16 +16,22 @@ final class EditorViewModel {
     var document: EditorDocument?
     /// Shown instead of the editor when the selected file cannot be shown (binary, too large, not found).
     var notice: EditorNotice?
+    /// The open image (FR-EDIT-38), shown read-only instead of the binary notice; `nil` for any other selection.
+    var image: ImagePreviewViewModel?
     /// A save is writing the file.
     private(set) var isSaving = false
+    /// This tab's soft wrap from View > Soft Wrap; `nil` follows Settings > Editor > Soft wrap by default.
+    var softWrapOverride: Bool?
 
     @ObservationIgnored let service: any TextFileServicing
+    /// Decodes the image formats the editor area previews (`EditorViewModel+Image`).
+    @ObservationIgnored let images: any ImageFileLoading
     @ObservationIgnored let errors: WorkspaceErrorReporter
     @ObservationIgnored let logger: Logger
     @ObservationIgnored private let settings: any SettingsStore
     /// The shared code font settings (observed by the view that builds the configuration, so a size change made in
     /// any window re-renders every open editor).
-    @ObservationIgnored private let appearance: AppearanceSettingsViewModel
+    @ObservationIgnored let appearance: AppearanceSettingsViewModel
     /// Incremented per `open(_:)`, so a slow load for an older selection never overwrites a newer one.
     @ObservationIgnored private var generation = 0
     /// A disk check was requested while a save was writing; it runs once the save has stored its fingerprint.
@@ -33,12 +39,14 @@ final class EditorViewModel {
 
     init(
         service: any TextFileServicing,
+        images: any ImageFileLoading,
         settings: any SettingsStore,
         appearance: AppearanceSettingsViewModel,
         errors: WorkspaceErrorReporter,
         logger: Logger
     ) {
         self.service = service
+        self.images = images
         self.settings = settings
         self.appearance = appearance
         self.errors = errors
@@ -79,6 +87,11 @@ final class EditorViewModel {
         if isOpen(url) {
             return true
         }
+        if let preview = await loadImage(url) {
+            guard current == generation else { return false }
+            show(preview)
+            return true
+        }
         do throws(TextFileError) {
             let result = try await service.load(url, limits: Limits.textFiles)
             guard current == generation else { return false }
@@ -107,6 +120,7 @@ final class EditorViewModel {
             return false
         }
         isSaving = true
+        cleanUpBeforeSaving(document)
         let saved = await write(document)
         isSaving = false
         if needsDiskCheck {
@@ -117,27 +131,30 @@ final class EditorViewModel {
     }
 
     /// The editor configuration for `document`: font family (the terminal's) and editor size from the shared,
-    /// observable `AppearanceSettingsViewModel` (live in every window), tab width and wrapping from Settings,
-    /// editability and highlighting from the document, colors from `palette`.
+    /// observable `AppearanceSettingsViewModel` (live in every window), tab width from Settings, soft wrap from this
+    /// tab (`wrapsLines`), Show Whitespace and auto-close from the shared editor options, editability and
+    /// highlighting from the document, colors from `palette`.
     func configuration(for document: EditorDocument, palette: SyntaxPalette) -> EditorConfiguration {
         EditorConfiguration(
             fontName: appearance.terminalFontName,
             fontSize: appearance.editorFontSize,
             tabWidth: settings.value(for: AppSettings.editorTabWidth),
-            wrapsLines: settings.value(for: AppSettings.editorWrapsLines),
+            wrapsLines: wrapsLines,
             isEditable: !document.isReadOnly,
             language: document.language,
             palette: palette,
-            highlightsSyntax: document.highlightsSyntax
+            highlightsSyntax: document.highlightsSyntax,
+            showsWhitespace: appearance.editor.showsWhitespace,
+            autoClosesBrackets: appearance.editor.autoClosesBrackets
         )
     }
 
-    /// Whether `url` names the open document (standardized, so `a/./b` and `a/b` match).
+    /// Whether `url` names the open document or image (standardized, so `a/./b` and `a/b` match).
     func isOpen(_ url: URL?) -> Bool {
-        guard let url, let document else {
+        guard let url, let openURL = document?.url ?? image?.url else {
             return false
         }
-        return document.url.standardizedFileURL == url.standardizedFileURL
+        return openURL.standardizedFileURL == url.standardizedFileURL
     }
 
     // MARK: Internal (shared with the disk-change extension)
@@ -157,6 +174,7 @@ final class EditorViewModel {
     func show(_ newDocument: EditorDocument?, notice newNotice: EditorNotice?) {
         document = newDocument
         notice = newNotice
+        image = nil
     }
 
     // MARK: Private

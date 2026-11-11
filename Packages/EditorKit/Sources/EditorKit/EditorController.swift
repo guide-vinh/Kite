@@ -7,6 +7,7 @@ public final class EditorController: NSObject {
     let scrollView: NSScrollView
     let textView: EditorTextView
     let gutter: LineNumberGutterView
+    let folding: EditorFolding
     private let layoutManager: NSLayoutManager
     private(set) var buffer: EditorBuffer
     private(set) var configuration: EditorConfiguration
@@ -29,6 +30,7 @@ public final class EditorController: NSObject {
         scrollView = EditorViewFactory.makeScrollView()
         textView = EditorViewFactory.makeTextView(layoutManager: layoutManager, size: scrollView.contentSize)
         gutter = LineNumberGutterView(scrollView: scrollView, textView: textView)
+        folding = EditorFolding(layoutManager: layoutManager)
         highlighter = SyntaxHighlighter(
             buffer: buffer,
             layoutManager: layoutManager,
@@ -37,6 +39,7 @@ public final class EditorController: NSObject {
             isEnabled: configuration.highlightsSyntax
         )
         super.init()
+        connectFolding()
         buffer.storage.addLayoutManager(layoutManager)
         EditorViewFactory.install(textView: textView, gutter: gutter, in: scrollView)
         textView.delegate = self
@@ -58,9 +61,13 @@ public final class EditorController: NSObject {
             let edits = Self.editsTextAttributes(from: configuration, to: newConfiguration)
             let anchor = pendingScrollOrigin == nil && edits ? scrollAnchor() : nil
             let scale = configuration.fontSize > 0 ? newConfiguration.fontSize / configuration.fontSize : 1
+            let rewraps = newConfiguration.wrapsLines != configuration.wrapsLines
             applyConfiguration(newConfiguration, previous: configuration)
             if let anchor {
                 restore(anchor, offsetScale: CGFloat(scale))
+            }
+            if rewraps {
+                revealCaretLine()
             }
         }
     }
@@ -82,18 +89,20 @@ public final class EditorController: NSObject {
         buffer.storage.removeLayoutManager(layoutManager)
     }
 
-    /// The selection and scroll origin this editor shows now.
+    /// The selection (every caret's) and scroll origin this editor shows now.
     var currentViewState: EditorViewState {
         EditorViewState(
-            selectedRanges: textView.selectedRanges.map(\.rangeValue),
+            selectedRanges: textView.caretSet.ranges,
             scrollOrigin: pendingScrollOrigin ?? scrollView.contentView.leadingOrigin
         )
     }
 
     /// Lexes and colors the visible lines; runs before each draw of the text view.
     func updateHighlighting() {
+        folding.relayoutDroppedFolds()
         applyPendingScroll()
         gutter.updateThickness()
+        keepWrapWidth()
         guard let container = textView.textContainer else {
             return
         }
@@ -109,7 +118,9 @@ public final class EditorController: NSObject {
 
     private func attach(_ newBuffer: EditorBuffer) {
         detach()
+        textView.autoClosedOffsets = []
         buffer = newBuffer
+        folding.buffer = newBuffer // Before the layout manager joins the storage: its glyphs hide the new folds.
         newBuffer.storage.addLayoutManager(layoutManager)
         newBuffer.observer = self
         highlighter = SyntaxHighlighter(
@@ -134,7 +145,12 @@ public final class EditorController: NSObject {
             scrollView.contentView.scroll(toLeadingOrigin: .zero)
             return
         }
-        textView.selectedRanges = state.clampedRanges(toLength: buffer.storage.length).map { NSValue(range: $0) }
+        let ranges = state.clampedRanges(toLength: buffer.storage.length)
+        if ranges.count > 1 {
+            textView.setCarets(CaretSet(ranges: ranges), scrolls: false) // AppKit would drop the empty carets.
+        } else {
+            textView.selectedRanges = ranges.map { NSValue(range: $0) }
+        }
         pendingScrollOrigin = state.scrollOrigin
         applyPendingScroll()
     }
@@ -188,6 +204,7 @@ public final class EditorController: NSObject {
         }
         textView.contentsOrSelectionChanged = { [weak self] in
             self?.gutter.needsDisplay = true
+            self?.updateBracketMatch()
         }
         textView.firstResponderChanged = { [weak self] in
             self?.applyBufferRequests() // A focus request made before the editor was in a window.
@@ -218,6 +235,8 @@ public final class EditorController: NSObject {
             palette: newConfiguration.palette,
             isEnabled: newConfiguration.highlightsSyntax
         )
+        applyEditingAids(newConfiguration)
+        applyFolding(newConfiguration, font: font)
         textView.needsDisplay = true
         gutter.needsDisplay = true
     }
@@ -259,6 +278,14 @@ extension EditorController: EditorBufferObserver {
     }
 
     func buffer(_: EditorBuffer, perform action: EditorLineAction) -> Bool {
+        perform(action)
+    }
+
+    func bufferDidRequestNextOccurrence(_: EditorBuffer) -> Bool {
+        selectNextOccurrence()
+    }
+
+    func buffer(_: EditorBuffer, performFold action: EditorFoldAction) -> Bool {
         perform(action)
     }
 }

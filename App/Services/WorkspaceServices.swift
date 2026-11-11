@@ -8,6 +8,8 @@ struct WorkspaceServices: Sendable {
     let fileInfo: any FileInfoProviding
     /// Loads and saves the files opened in the editor; also reads their fingerprints for external changes.
     let textFiles: any TextFileServicing
+    /// The image decoder and external URL opener of the image and Markdown previews.
+    let previews: EditorPreviewServices
     /// Real file icons for the tree, the change rows and the Get Info block.
     let fileIcons: any FileIconProviding
     let settings: any SettingsStore

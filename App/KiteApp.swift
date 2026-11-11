@@ -37,6 +37,11 @@ struct KiteApp: App {
             SearchCommands(keymap: keymap)
             EditorLineCommands(keymap: keymap)
             ViewCommands(keymap: keymap, appearance: environment.appearanceSettings)
+            // Before EditorViewCommands: SwiftUI stacks `before: .toolbar` groups upward (View > Markdown Preview is
+            // shown under Show Whitespace).
+            PreviewCommands(keymap: keymap)
+            EditorFoldCommands(keymap: keymap) // Between them: View > Soft Wrap…, Fold…, Markdown Preview.
+            EditorViewCommands(appearance: environment.appearanceSettings)
             ToolWindowCommands(keymap: keymap)
             GitCommands(keymap: keymap)
             ProjectRailCommands(

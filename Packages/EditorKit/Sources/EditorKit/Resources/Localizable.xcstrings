@@ -53,6 +53,42 @@
           }
         }
       }
+    },
+    "editor.fold.fold" : {
+      "comment" : "Tool tip of an open region's fold marker in the editor's gutter (a click folds the region).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn"
+          }
+        }
+      }
+    },
+    "editor.fold.unfold" : {
+      "comment" : "Tool tip of a folded region's marker in the editor's gutter (a click unfolds it).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfold"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
