@@ -42,12 +42,15 @@ struct ProjectRailSidebar<Content: View>: View {
 
     /// The window geometry as seen from the content, which starts after the rail column.
     private func contentGeometry(_ rail: ProjectRailViewModel) -> TitlebarGeometry {
-        TitlebarGeometry(
+        let column = rail.columnWidth(at: scale)
+        return TitlebarGeometry(
             rowHeight: titlebarGeometry.rowHeight,
             leadingInset: max(
                 scale.length(Layout.projectRailSidebarMinimumLeadingInset),
-                titlebarGeometry.leadingInset - rail.columnWidth(at: scale)
-            )
+                titlebarGeometry.leadingInset - column
+            ),
+            buttonsLeadingEdge: titlebarGeometry.buttonsLeadingEdge - column,
+            buttonsTrailingEdge: titlebarGeometry.buttonsTrailingEdge - column
         )
     }
 }

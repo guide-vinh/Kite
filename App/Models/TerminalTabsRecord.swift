@@ -1,0 +1,35 @@
+import Foundation
+
+/// The terminal tabs remembered for one project (`AppSettings.terminalOpenTabs`): the tabs in strip order and which
+/// one was selected. Versioned: a record of another `version` is not restored (a later format may change the fields).
+struct TerminalTabsRecord: Codable, Sendable, Equatable {
+    /// The format written by this build.
+    static let currentVersion = 1
+
+    let version: Int
+    /// The project folder the tabs belong to (the key of the record).
+    let project: URL
+    let tabs: [TerminalTabRecord]
+    /// Index into `tabs` of the selected tab; `nil` when none was selected.
+    let selectedIndex: Int?
+
+    init(project: URL, tabs: [TerminalTabRecord], selectedIndex: Int?, version: Int = Self.currentVersion) {
+        self.version = version
+        self.project = project
+        self.tabs = tabs
+        self.selectedIndex = selectedIndex
+    }
+
+    /// `records` with `record` stored for its project: moved to the front (most recently written first), other
+    /// projects kept, and the oldest dropped beyond `limit`. A record without tabs only removes the project's entry.
+    static func storing(_ record: Self, in records: [Self], limit: Int) -> [Self] {
+        let others = records.filter { $0.project.standardizedFileURL != record.project.standardizedFileURL }
+        let updated = record.tabs.isEmpty ? others : [record] + others
+        return Array(updated.prefix(limit))
+    }
+
+    /// The record stored for `project`, if any.
+    static func record(for project: URL, in records: [Self]) -> Self? {
+        records.first { $0.project.standardizedFileURL == project.standardizedFileURL }
+    }
+}

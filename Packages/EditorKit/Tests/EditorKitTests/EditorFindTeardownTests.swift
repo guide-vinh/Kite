@@ -6,6 +6,7 @@ import Testing
 /// free dispatch worker the search never runs, and `removeLayoutManager` waited for it on the main thread forever.
 /// The bar searches for the system find string, so the test puts the old one back.
 @MainActor
+@Suite(.findPasteboard)
 struct EditorFindTeardownTests {
     /// When the jam lets go on its own: a close that waits for the search ends then, and fails the limit below.
     private static let jamTimeout: TimeInterval = 4

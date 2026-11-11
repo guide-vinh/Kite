@@ -26,7 +26,7 @@ struct GitChangesKeyTests {
         let harness = try await ToolWindowsWindow.make(
             sidebarVisible: true, terminalVisible: false, sessions: [], gitStatus: Self.status
         )
-        #expect(await Poll.until { harness.workspace.git.changeRowCount > 0 })
+        #expect(await Poll.until { harness.workspace.git.changedFileCount > 0 })
         harness.workspace.toggleToolWindow(.changes)
         #expect(await Poll.until { harness.workspace.toolWindows.focusedToolWindow == .changes }, "list focused")
         harness.workspace.changes.userSelected(selection)

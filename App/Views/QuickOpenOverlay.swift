@@ -9,6 +9,7 @@ struct QuickOpenOverlay: View {
     let icons: FileIconStore
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         QuickOpenCard(
@@ -26,14 +27,19 @@ struct QuickOpenOverlay: View {
         }
     }
 
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
     private var isRecentFiles: Bool {
         viewModel.mode == .recentFiles
     }
 
     private var accessibilityLabel: String {
         isRecentFiles
-            ? String(localized: "recentFiles.accessibility.field", table: "Search")
-            : String(localized: "quickOpen.accessibility.field", table: "Search")
+            ? String(localized: "recentFiles.accessibility.field", table: "Search", bundle: bundle, locale: locale)
+            : String(localized: "quickOpen.accessibility.field", table: "Search", bundle: bundle, locale: locale)
     }
 
     private var field: some View {
@@ -41,8 +47,8 @@ struct QuickOpenOverlay: View {
             QuickOpenField(
                 viewModel: viewModel,
                 placeholder: isRecentFiles
-                    ? String(localized: "recentFiles.placeholder", table: "Search")
-                    : String(localized: "quickOpen.placeholder", table: "Search"),
+                    ? String(localized: "recentFiles.placeholder", table: "Search", bundle: bundle, locale: locale)
+                    : String(localized: "quickOpen.placeholder", table: "Search", bundle: bundle, locale: locale),
                 accessibilityLabel: accessibilityLabel,
                 installFocusRestorer: { restore in
                     viewModel.restoreFocus = restore
@@ -55,16 +61,16 @@ struct QuickOpenOverlay: View {
     /// nothing; "No open files" for Recent Files without tabs.
     private var message: String? {
         if !viewModel.isQueryEmpty, let failure = viewModel.indexFailure {
-            return SearchText.quickOpenIndexFailed(reason: failure.localizedDescription)
+            return SearchText.quickOpenIndexFailed(reason: failure.localizedDescription, bundle: bundle, locale: locale)
         }
         if !viewModel.isQueryEmpty, viewModel.isIndexing {
-            return String(localized: "quickOpen.indexing", table: "Search")
+            return String(localized: "quickOpen.indexing", table: "Search", bundle: bundle, locale: locale)
         }
         if viewModel.showsNoMatches {
-            return String(localized: "quickOpen.noMatches", table: "Search")
+            return String(localized: "quickOpen.noMatches", table: "Search", bundle: bundle, locale: locale)
         }
         if viewModel.showsNoRecentFiles {
-            return String(localized: "recentFiles.empty", table: "Search")
+            return String(localized: "recentFiles.empty", table: "Search", bundle: bundle, locale: locale)
         }
         return nil
     }

@@ -79,7 +79,7 @@ struct TextSizeSnapshotTests {
         railExpanded: Bool
     ) async throws -> NSBitmapImageRep? {
         let project = SnapshotProject(
-            gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
+            gitResult: .success(ProjectRailFixture.currentStatus),
             sessions: SnapshotSessions.threeTabs()
         )
         project.fixture.store.set(ThemeID.kiteSky, for: AppSettings.appTheme)
@@ -102,13 +102,15 @@ struct TextSizeSnapshotTests {
         return image
     }
 
-    /// Two editor tabs (project.yml active, a long name beside it), so the tab band shows its chips.
+    /// Two editor tabs (project.yml active with its YAML, the long-named Swift file beside it), so the tab band shows
+    /// its chips and the active tab shows its own file's text.
     private static func openFiles(in project: SnapshotProject, workspace: WorkspaceViewModel) async {
-        let files = [SnapshotProject.longFile, SnapshotProject.selectedFile]
-        for (index, file) in files.enumerated() {
-            project.fixture.textFiles.setText(
-                EditorSnapshotSample.swiftSource, at: file, fingerprint: FakeTextFileService.fingerprint(Int64(index))
-            )
+        project.fixture.textFiles.setText(
+            EditorSnapshotSample.swiftSource, at: SnapshotProject.longFile,
+            fingerprint: FakeTextFileService.fingerprint(0)
+        )
+        project.showsProjectYAML()
+        for file in [SnapshotProject.longFile, SnapshotProject.selectedFile] {
             await workspace.editorTabs.open(file, mode: .permanent)
         }
     }

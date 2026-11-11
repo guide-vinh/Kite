@@ -18,6 +18,7 @@ struct FindInFilesPopup: View {
     let style: FindPreviewTextStyle
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     private var viewModel: FindInFilesViewModel {
         popup.find
@@ -52,8 +53,13 @@ struct FindInFilesPopup: View {
         }
     }
 
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
     private var title: String {
-        String(localized: "findPopup.title", table: "Search")
+        String(localized: "findPopup.title", table: "Search", bundle: bundle, locale: locale)
     }
 
     /// The 50 pt query row: the field with its option toggles and the esc key cap, then an invalid pattern's message.

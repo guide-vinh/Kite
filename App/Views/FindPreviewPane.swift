@@ -12,6 +12,7 @@ struct FindPreviewPane: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.locale) private var locale
 
     var body: some View {
         let syntax = EditorPaletteMapping.palette(theme: palette.theme, colorScheme: colorScheme)
@@ -35,6 +36,11 @@ struct FindPreviewPane: View {
         .accessibilityLabel(Text("findPopup.preview.label", tableName: "Search"))
     }
 
+    /// The string tables of the view's language (`\.locale`), so strings built in code follow it (renders, previews).
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
+
     private func header(_ excerpt: FindPreviewExcerpt) -> some View {
         let group = FindPreviewPane.pathParts(excerpt.relativePath)
         return HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
@@ -53,7 +59,7 @@ struct FindPreviewPane: View {
                 .lineLimit(1)
                 .truncationMode(.head)
             Spacer(minLength: scale.length(Layout.spacingMedium))
-            Text(verbatim: SearchText.previewLine(excerpt.matchLine))
+            Text(verbatim: SearchText.previewLine(excerpt.matchLine, bundle: bundle, locale: locale))
                 .uiFont(Typography.callout)
                 .foregroundStyle(palette.secondaryLabel)
                 .lineLimit(1)

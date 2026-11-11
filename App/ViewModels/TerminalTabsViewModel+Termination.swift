@@ -24,7 +24,7 @@ extension TerminalTabsViewModel {
                 continue
             }
             let entry = TerminalBusyTab(
-                tabID: tab.id, title: tab.title, processNames: names, includesClaude: includesClaude
+                tabID: tab.id, title: tab.nameForPrompts, processNames: names, includesClaude: includesClaude
             )
             busy.append(entry)
         }
@@ -58,8 +58,12 @@ extension TerminalTabsViewModel {
     }
 
     /// Probes the tabs (all, or those in `ids`) and, when any is busy, asks Terminate / Cancel in this window.
-    /// Returns whether closing may go on (`true` when nothing is busy).
+    /// Returns whether closing may go on (`true` when nothing is busy). Closing the whole panel (no `ids`) first reads
+    /// the shells' folders for the restore (`captureFolders()`), while they still run.
     func confirmTermination(scope: TerminalTerminationPrompt.Scope, ids: [UUID]? = nil) async -> Bool {
+        if ids == nil {
+            await captureFolders()
+        }
         let busy = await busyTabs(ids)
         guard !busy.isEmpty else {
             return true

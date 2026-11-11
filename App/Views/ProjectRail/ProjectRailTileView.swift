@@ -8,6 +8,8 @@ import SwiftUI
 /// menu. One accessibility button per
 /// tile, its badges folded into the value (spec §5). Expanded, the same button draws the row (`ProjectRailRowContent`)
 /// with the same states, popover, menu and accessibility. Dragging it reorders the rail (`ProjectRailDropDelegate`).
+/// Collapsed, the tile's tooltip lists its badges' states (they are too small to hover one by one); expanded, each
+/// trailing glyph has its own (`ProjectRailRowGlyphs`).
 struct ProjectRailTileView: View {
     let viewModel: ProjectRailViewModel
     let item: ProjectRailItem
@@ -20,6 +22,7 @@ struct ProjectRailTileView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     private var isCurrent: Bool {
         item.url == current
@@ -61,10 +64,22 @@ struct ProjectRailTileView: View {
         .contextMenu {
             ProjectRailContextMenu(viewModel: viewModel, item: item, current: current)
         }
+        .help(Text(verbatim: badgesHelp))
         .accessibilityLabel(Text(verbatim: item.name))
         .accessibilityValue(Text(verbatim: ProjectRailAccessibility.value(for: item, isCurrent: isCurrent)))
         .accessibilityHint(Text("projectRail.tile.hint", tableName: "ProjectRail"))
         .modifier(ProjectRailAccessibilityActions(viewModel: viewModel, url: item.url))
+    }
+
+    /// The collapsed tile's tooltip (its badges' states, `ProjectRailGlyph.tileHelp`); empty (no tooltip) when it has
+    /// none or the rail is expanded.
+    private var badgesHelp: String {
+        guard !viewModel.isExpanded else {
+            return ""
+        }
+        return ProjectRailGlyph.tileHelp(
+            for: item, bundle: LocalizedBundle.bundle(for: locale), locale: locale
+        ) ?? ""
     }
 
     private func hoverChanged(_ inside: Bool) {

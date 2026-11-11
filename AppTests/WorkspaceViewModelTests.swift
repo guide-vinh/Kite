@@ -117,7 +117,8 @@ struct WorkspaceViewModelTests {
         let workspace = fixture.makeWorkspace(project: root)
         let task = await started(workspace)
         defer { task.cancel() }
-        #expect(workspace.errorMessage == FileSystemError.watchFailed(root).errorDescription)
+        #expect(workspace.errorMessage == WatchFailure(root: root, error: .watchFailed(root)).message())
+        #expect(workspace.errors.watchFailure == WatchFailure(root: root, error: .watchFailed(root)))
         #expect(workspace.tree.rows.count == 2)
         workspace.dismissError()
         #expect(workspace.errorMessage == nil)

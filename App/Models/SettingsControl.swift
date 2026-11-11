@@ -8,6 +8,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
     case respectGitignore
     case usesPreviewTab
     case projectOpenTarget
+    case restoresTerminalTabs
     case appearanceMode
     case theme
     case editorFontSize
@@ -26,7 +27,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
 
     var tab: SettingsTab {
         switch self {
-        case .showHiddenFiles, .respectGitignore, .projectOpenTarget: .general
+        case .showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs: .general
         case .usesPreviewTab, .softWrapByDefault, .showsWhitespace, .autoClosesBrackets, .trimsTrailingWhitespaceOnSave,
              .ensuresFinalNewlineOnSave: .editor
         case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize: .appearance
@@ -58,6 +59,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .trimsTrailingWhitespaceOnSave: "settings.editor.trimTrailingWhitespace"
         case .ensuresFinalNewlineOnSave: "settings.editor.finalNewline"
         case .projectOpenTarget: "settings.general.openProjectsIn"
+        case .restoresTerminalTabs: "settings.general.restoresTerminalTabs"
         case .appearanceMode: "settings.appearance.mode"
         case .theme: "settings.appearance.theme"
         case .editorFontSize: "settings.appearance.editorSize"
@@ -82,6 +84,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .trimsTrailingWhitespaceOnSave: "searchEverywhere.settings.keywords.trimsTrailingWhitespaceOnSave"
         case .ensuresFinalNewlineOnSave: "searchEverywhere.settings.keywords.ensuresFinalNewlineOnSave"
         case .projectOpenTarget: "searchEverywhere.settings.keywords.projectOpenTarget"
+        case .restoresTerminalTabs: "searchEverywhere.settings.keywords.restoresTerminalTabs"
         case .appearanceMode: "searchEverywhere.settings.keywords.appearanceMode"
         case .theme: "searchEverywhere.settings.keywords.theme"
         case .editorFontSize: "searchEverywhere.settings.keywords.editorFontSize"

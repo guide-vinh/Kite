@@ -127,7 +127,11 @@ struct BranchSnapshotWindow {
             return nil
         }
         self.workspace = workspace
-        rail = ProjectRailFixture()
+        // The rail shows the window's own status (brief 43 Peer 5 item 2).
+        switch options.status {
+        case let .success(status): rail = ProjectRailFixture(state: .repository(status))
+        case .failure: rail = ProjectRailFixture(state: .notARepository)
+        }
         await rail.pollOnce()
         let store = FakeSettingsStore()
         store.set(options.theme, for: AppSettings.appTheme)

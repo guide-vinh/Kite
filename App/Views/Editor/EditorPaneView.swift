@@ -15,11 +15,14 @@ struct EditorPaneView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(spacing: 0) {
             if let notice = document.headerNotice {
-                BannerView(style: noticeStyle(notice), message: Text(verbatim: notice.message()))
+                BannerView(style: noticeStyle(notice), message: Text(verbatim: notice.message(
+                    bundle: LocalizedBundle.bundle(for: locale), locale: locale
+                )))
             }
             if document.pendingExternalChange != nil {
                 ExternalChangeBannerView(

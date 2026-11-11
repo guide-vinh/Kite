@@ -17,11 +17,16 @@ struct ProjectWindowContent: View {
     /// The app-wide project switcher: this window shows its card only while it was presented here.
     @Environment(\.projectSwitcher) private var projectSwitcher
     @Environment(\.uiScale) private var scale
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(spacing: 0) {
             WorkspaceView(viewModel: viewModel) {
-                ErrorBannerView(message: viewModel.errorMessage, dismiss: viewModel.dismissError)
+                ErrorBannerView(
+                    message: viewModel.bannerMessage(bundle: LocalizedBundle.bundle(for: locale), locale: locale),
+                    retry: retry,
+                    dismiss: viewModel.dismissError
+                )
             }
             .terminalTerminationDialog(viewModel.terminal.terminationPrompter)
         }
@@ -47,6 +52,17 @@ struct ProjectWindowContent: View {
         .windowChrome(.workspace, title: viewModel.windowTitle)
         .unsavedChangesDialog(viewModel.unsavedChanges)
         .focusedSceneValue(\.workspace, viewModel)
+    }
+
+    /// The banner's Retry while it shows a watcher failure (FR-TREE-10).
+    private var retry: LabeledAction? {
+        guard viewModel.errors.watchFailure != nil else {
+            return nil
+        }
+        let title = WatchFailure.retryTitle(bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+        return LabeledAction(title: Text(verbatim: title)) { [viewModel] in
+            viewModel.retryWatching()
+        }
     }
 
     /// A popup card is inserted as it is (it runs its own appear animation, `QuickOpenCard`) and fades out over

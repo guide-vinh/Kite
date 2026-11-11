@@ -14,6 +14,7 @@ struct WorkspaceMainView: View {
 
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if let tab = viewModel.editorTabs.activeTab {
@@ -42,7 +43,9 @@ struct WorkspaceMainView: View {
                 .id(tab.id)
         } else if let notice = tab.editor.notice {
             VStack(spacing: 0) {
-                BannerView(style: .notice(palette), message: Text(verbatim: notice.message()))
+                BannerView(style: .notice(palette), message: Text(verbatim: notice.message(
+                    bundle: LocalizedBundle.bundle(for: locale), locale: locale
+                )))
                 details(showsSummary: false)
             }
         } else {

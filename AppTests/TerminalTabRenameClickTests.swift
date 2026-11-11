@@ -1,0 +1,129 @@
+import AppKit
+import CoreKit
+@testable import Kite
+import SwiftUI
+import Testing
+
+/// Real clicks on the terminal header's pills (FR-TERM-17), sent through `NSWindow.sendEvent`: a double-click shows
+/// the rename field with the name selected; Return commits, Escape cancels. (A synthetic single click does not reach
+/// the pill's `onTapGesture` in a test window, with or without the double tap: measured; see the step 43 report.)
+@MainActor
+@Suite(.serialized)
+struct TerminalTabRenameClickTests {
+    private static let size = NSSize(width: 640, height: Layout.terminalHeaderHeight.base)
+    /// How long the synthetic mouse button stays down (its up event's timestamp is after its down event's).
+    private static let pressDuration: TimeInterval = 0.05
+
+    private struct Strip {
+        let terminal: TerminalTabsViewModel
+        let window: NSWindow
+    }
+
+    /// Two pills with short titles, so both are at the minimum pill width.
+    private func strip() async -> Strip {
+        let fixture = TerminalTestFixture()
+        fixture.sessionProvider.queued = [FakeTerminalSession(title: "zsh — a"), FakeTerminalSession(title: "zsh — b")]
+        await fixture.loader.load()
+        let terminal = fixture.makeViewModel()
+        await terminal.activate()
+        await SnapshotSessions.openTabs(2, in: terminal)
+        let content = TerminalTabBarView(viewModel: terminal)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        let window = SnapshotRenderer.window(with: content, appearance: .aqua, size: Self.size)
+        window.orderFront(nil)
+        try? await Task.sleep(for: SnapshotRenderer.settleTime) // Only a pause; a cancelled sleep changes nothing.
+        return Strip(terminal: terminal, window: window)
+    }
+
+    /// The centre of pill `index` in window coordinates (bottom-left origin).
+    private func pillCentre(_ index: Int, in window: NSWindow) throws -> NSPoint {
+        let height = try #require(window.contentView?.bounds.height)
+        let width = Layout.terminalTabMinWidth.base
+        let x = Layout.terminalHeaderLeadingInset.base + CGFloat(index) * (width + Layout.terminalPillSpacing.base)
+        return NSPoint(x: x + width / 2, y: height - Layout.terminalHeaderHeight.base / 2)
+    }
+
+    /// One click: the mouse-up is queued first (it ends the tracking loop the mouse-down starts), then the mouse-down
+    /// goes through `NSWindow.sendEvent` (as `TopRowHarness.click`).
+    private func click(at point: NSPoint, count: Int, in window: NSWindow) throws {
+        let pressed = ProcessInfo.processInfo.systemUptime
+        for type in [NSEvent.EventType.leftMouseUp, .leftMouseDown] {
+            let event = try #require(NSEvent.mouseEvent(
+                with: type, location: point, modifierFlags: [],
+                timestamp: type == .leftMouseUp ? pressed + Self.pressDuration : pressed,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: count,
+                pressure: type == .leftMouseDown ? 1 : 0
+            ))
+            if type == .leftMouseUp {
+                window.postEvent(event, atStart: false)
+            } else {
+                window.sendEvent(event)
+            }
+        }
+    }
+
+    private func doubleClick(pill index: Int, in window: NSWindow) throws {
+        let point = try pillCentre(index, in: window)
+        try click(at: point, count: 1, in: window)
+        try click(at: point, count: 2, in: window)
+    }
+
+    /// The rename field's editor, once it has the keyboard and SwiftUI's focus state has caught up (AppKit's first
+    /// responder changes a run-loop turn before `@FocusState` does; a person never types that fast).
+    private func fieldEditor(in window: NSWindow) async -> NSTextView? {
+        _ = await Poll.until { window.firstResponder is NSTextView }
+        try? await Task.sleep(for: SnapshotRenderer.settleTime) // Only a pause; a cancelled sleep changes nothing.
+        return window.firstResponder as? NSTextView
+    }
+
+    private func close(_ strip: Strip) {
+        strip.terminal.terminateAll()
+        strip.window.close()
+    }
+
+    @Test func doubleClickShowsTheFieldWithTheNameSelectedAndReturnCommits() async throws {
+        let strip = await strip()
+        let second = strip.terminal.tabs[1]
+        try doubleClick(pill: 1, in: strip.window)
+        #expect(await Poll.until { strip.terminal.renamingTabID == second.id }, "the double-click opened the field")
+        #expect(strip.terminal.selectedTabID == second.id)
+        let editor = try #require(await fieldEditor(in: strip.window), "the field has the keyboard")
+        #expect(editor.string == "b")
+        #expect(editor.selectedRange() == NSRange(location: 0, length: (editor.string as NSString).length))
+        editor.insertText("server", replacementRange: editor.selectedRange())
+        editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+        #expect(await Poll.until { strip.terminal.renamingTabID == nil }, "Return closed the field")
+        #expect(second.customName == "server")
+        #expect(strip.terminal.tabs.count == 2) // Not closed by the double-click.
+        close(strip)
+    }
+
+    @Test func escapeCancels() async throws {
+        let strip = await strip()
+        let first = strip.terminal.tabs[0]
+        try doubleClick(pill: 0, in: strip.window)
+        let editor = try #require(await fieldEditor(in: strip.window), "the field has the keyboard")
+        editor.insertText("draft", replacementRange: editor.selectedRange())
+        editor.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+        #expect(await Poll.until { strip.terminal.renamingTabID == nil }, "Escape closed the field")
+        #expect(first.customName == nil)
+        #expect(first.displayTitle == "a")
+        close(strip)
+    }
+
+    /// A click elsewhere takes the keyboard from the field (here: an AppKit text view becomes first responder, as the
+    /// terminal view does on a click in the terminal): the typed name is committed.
+    @Test func losingTheKeyboardCommits() async throws {
+        let strip = await strip()
+        let first = strip.terminal.tabs[0]
+        try doubleClick(pill: 0, in: strip.window)
+        let editor = try #require(await fieldEditor(in: strip.window), "the field has the keyboard")
+        editor.insertText("logs", replacementRange: editor.selectedRange())
+        let terminalStandIn = NSTextView(frame: .zero)
+        strip.window.contentView?.addSubview(terminalStandIn)
+        #expect(strip.window.makeFirstResponder(terminalStandIn))
+        #expect(await Poll.until { strip.terminal.renamingTabID == nil }, "the focus loss closed the field")
+        #expect(first.customName == "logs")
+        close(strip)
+    }
+}

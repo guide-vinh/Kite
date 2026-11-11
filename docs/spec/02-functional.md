@@ -17,15 +17,15 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | File tree | `TREE` | 23 |
 | Editor | `EDIT` | 12 |
 | Git panel | `GIT` | 15 |
-| Terminal | `TERM` | 16 |
+| Terminal | `TERM` | 18 |
 | Shell environment | `ENV` | 6 |
-| Settings | `SET` | 18 |
+| Settings | `SET` | 20 |
 | Themes and appearance | `THEME` | 5 |
 | Search | `SEARCH` | 8 |
 | Keyboard shortcuts | `KEY` | 7 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **140** |
+| **Total** | | **144** |
 
 ---
 
@@ -206,8 +206,12 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `projects.lastOpened` if listed, else the first). `projects.open` is still written (rail order). A folder from the
   Dock or `open -a` waits for the launch restore (`SystemFolderOpener`), so at a cold launch it joins the restored
   window (the first restored window while none has a view yet) instead of getting its own. A bell in a
-  project that is not the active project of an on-screen window marks its tab and its rail tile (top-left dot);
-  showing that project clears both. Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
+  project that is not the active project of an on-screen window marks its tab, its rail tile (top-left dot), its
+  expanded rail row and its project switcher row (`bell.fill` glyph); showing that project clears them all. The status
+  glyphs have tooltips (brief 43 B3): each glyph of an expanded row and a switcher row says what it means ("12
+  uncommitted changes", "Terminal running", "Claude running", "Terminal bell rang"; VI "12 thay đổi chưa commit",
+  "Terminal đang chạy", "Claude đang chạy", "Chuông terminal đã reo"); a collapsed tile's badges are too small to hover
+  one by one, so the tile's tooltip lists all its states, one per line (none: no tooltip). Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
   several projects).
 - **Rationale:** User, 2026-11-11 (brief 42c): opening a project should load into the current window as the active
   project, not open a second window, unless changed in Settings.
@@ -216,8 +220,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   (4) Records are written on open, switch, close; restore makes one window per record with its active project;
   migration from `projects.open`; a second view for the same window id, or one without a record, closes itself
   (no duplicate window from system restoration). (5) Close window / Close Project behave as above. (6) The row reads
-  "Open projects in: Current window / New window" (VI "Mở dự án trong: Cửa sổ hiện tại / Cửa sổ mới").
-- **Source:** brief 42c; `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
+  "Open projects in: Current window / New window" (VI "Mở dự án trong: Cửa sổ hiện tại / Cửa sổ mới"). (7) A
+  background bell shows in the project's row glyphs and switcher row and clears when the project is shown. (8) The
+  glyph and tile tooltips read as above in EN and VI.
+- **Source:** brief 42c, brief 43 B1/B3 (`App/Models/ProjectRailGlyph.swift`,
+  `App/Views/ProjectRail/ProjectRailRowGlyphs.swift`, `App/Views/ProjectRail/ProjectRailTileView.swift`); `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
   `App/Services/ProjectWindowCoordinator.swift`, `App/Views/ProjectWindowView.swift`,
   `App/Views/Window/ProjectWindowHooks.swift`, `App/KiteAppDelegate.swift` (`application(_:open:)`).
 - **Verification hint:** `ProjectWindowRouterTests.swift` (all), `ProjectWindowsModelTests.swift` (all),
@@ -225,7 +232,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `ProjectWindowSwitchHostedTests.swift::aRunningTerminalAndEditorTabsSurviveSwitchingAwayAndBack`,
   `OpenProjectsInSettingsTests.swift` (all), `ProjectRestoreTests.swift` (all),
   `ProjectWindowRecordsRestoreTests.swift` (all), `SystemFolderOpenerTests.swift` (all),
-  `ProjectWindowSwitchMaximizeHostedTests.swift` (all); renders
+  `ProjectWindowSwitchMaximizeHostedTests.swift` (all), `ProjectBellGlyphTests.swift` (all),
+  `ProjectRailGlyphHelpTests.swift` (all); renders
   `OpenInWindowSnapshotTests` (`general-open-in-*`, `open-in-window-three-projects-*`). The Dock drop and the
   menu/button wiring of each entry point are verified by code review and live check only.
 
@@ -311,7 +319,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 ### FR-LAY-07 · Tool windows: shown or hidden, editor full size
 - **Statement:** Files and Changes (the sidebar's two segments, one column sharing one width) and the
   Terminal (the bottom panel) shall be tool windows that can each be shown or hidden (`ToolWindowsViewModel`). With the
-  sidebar hidden there is no sidebar column and no divider, and the editor tab strip starts after the traffic lights;
+  sidebar hidden there is no sidebar column and no divider, and the editor tab strip starts after the traffic lights
+  (without a rail they sit over the editor panel's top row; when the rail puts the panel's edge after the close
+  button, the panels move right so the panel starts at least `Layout.windowButtonsPanelGap` (12 pt, wider than the
+  9 pt between the buttons) after the zoom button, in every theme and text size, editor or empty state; brief 43 A7);
   with the terminal hidden there is no bottom panel and no divider. With every tool window hidden the editor takes the
   whole content area under the main column's top row. Hiding never stores a pane size; showing again restores the
   stored sidebar width and terminal height. A tab the user opens (⌘T, Open Terminal Here) shows a hidden terminal; the
@@ -321,7 +332,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Acceptance:** As stated; hosted layout tests at the default and the minimum window size.
 - **Source:** `App/ViewModels/ToolWindowsViewModel.swift`, `App/Views/WorkspaceSplitView.swift`,
   `App/Views/WorkspaceSplitCoordinator.swift`, `App/Views/WorkspaceView.swift`; ADR 0033.
-- **Verification hint:** `ToolWindowsLayoutTests.swift` (all); `MinimumWindowLayoutTests.swift::
+- **Verification hint:** `ToolWindowsLayoutTests.swift` (all); `SidebarHiddenMainLayoutTests.swift` (all),
+  `SidebarHiddenWindowButtonsGapTests.swift` (all, window frames); `MinimumWindowLayoutTests.swift::
   tabStripAndBannersStayInsideTheWindowWithToolWindowsHidden`; `WorkspaceSplitCoordinatorVisibilityTests.swift` (all);
   `ToolWindowsWorkspaceTests.swift::choosingASegmentShowsItsToolWindowWithoutAFocusRequest`,
   `::findInFilesOpensThePopupAndFocusesItWithoutShowingTheSidebar`, `::revealInFileTreeShowsTheHiddenFilesToolWindow`,
@@ -504,13 +516,30 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ### FR-TREE-10 · Watcher failure
 - **Statement:** If watching the project cannot start, Kite shall report the error in the banner. The tree still
-  loads, without live updates.
-- **Rationale:** A missing live update must not block browsing.
+  loads, without live updates. The banner reads "Changes in “<path>” can’t be watched." (VI "Không thể theo dõi thay
+  đổi trong “<path>”."), the path as everywhere else in the app (`Project.displayPath`: `~` for the home folder, no
+  trailing slash), worded in the window's language; a gone folder keeps the file system's own message. The quoted
+  path is never split across lines: when the banner wraps, the path moves to the next line as a whole (it is glued
+  with word joiners, `LineBreakGlue`). A "Retry" button (VI "Thử lại") next to × starts the watcher again: if it
+  fails again the banner stays (reported again) and nothing is listed; if it starts, the banner goes (a later,
+  unrelated error stays), the new stream's events are applied until the project closes, and everything catches up
+  with the changes made while nothing watched, as after dropped events: the tree lists its loaded folders again,
+  the version control status refreshes, the Quick Open index rebuilds and the open files check the disk.
+- **Rationale:** A missing live update must not block browsing; brief 43 A5 (trailing slash, no `~`, no way to try
+  again); brief 43 Peer 5 items 1, 6 (path split after "“/" in Vietnamese; files created while unwatched did not
+  show after Retry).
 - **Acceptance:** (1) `FileWatcher.events` throws `.watchFailed`, `.notFound` or `.notADirectory`. (2) The banner
-  shows the error. (3) The root is still listed.
-- **Source:** `CLAUDE.md §6`; `App/ViewModels/WorkspaceViewModel.swift` `startWatching()`.
+  shows the error, with Retry. (3) The root is still listed. (4) Path formatting and Retry as stated, EN and VI.
+  (5) At the minimum window, every UI text size, EN and VI, with and without the rail, no line of the banner starts
+  inside the quoted path. (6) A file created while unwatched is in the tree right after a Retry that works.
+- **Source:** `CLAUDE.md §6`; `App/ViewModels/WorkspaceViewModel+FileEvents.swift` `startWatching()`,
+  `retryWatching()`, `bannerMessage(bundle:locale:)`; `App/Models/WatchFailure.swift` (`bannerText`),
+  `App/Models/LineBreakGlue.swift`;
+  `App/ViewModels/WorkspaceErrorReporter.swift`; `App/Views/ErrorBannerView.swift`.
 - **Verification hint:** `WorkspaceViewModelTests.swift::watcherFailureGoesToTheBannerAndTheTreeStillLoads`;
-  `FSEventsFileWatcherTests.swift::missingRootThrowsNotFound`, `::fileRootThrowsNotADirectory`.
+  `WatchFailureRetryTests.swift` (all; `::retryThatWorksListsTheTreeAgain`); `WatchBannerPathWrapTests.swift`
+  (all: the drawn banner's lines, and the unglued control); `FSEventsFileWatcherTests.swift::missingRootThrowsNotFound`,
+  `::fileRootThrowsNotADirectory`; renders `mw-*-min-vi-*` (banner with Retry, VI), `f12-minimumUnderBanner-*`.
 
 ### FR-TREE-11 · Empty folder
 - **Statement:** Kite shall show "This folder is empty." when the project root has no visible entries.
@@ -940,11 +969,19 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   hover / when active, and a dirty dot in place of the × (hover shows ×). Its context menu: Close, Close Others, Close
   Tabs to the Right, Keep Open (preview only), Reveal in File Tree, Reveal in Finder, Copy Path, Copy Relative Path
   (the last and Reveal in File Tree disabled outside the project). Accessibility labels say "preview" / "edited".
-- **Rationale:** User scope change 2026-10-30.
-- **Acceptance:** Menu items per position and preview; layout math; strings EN + VI; renders in three themes.
+  In a window that is not key only a tab's marks (file glyph, diff tag, dirty dot / ×) dim; its title keeps the
+  theme's text contrast, the selected title stepping down from `Label` to `SecondaryLabel` (the terminal pills' rule,
+  FR-TERM-08).
+- **Rationale:** User scope change 2026-10-30; brief 43 Peer 5 item 7 (the whole tab faded to 0.4 / 0.6 in a window
+  that is not key, as the pills did before step 43 A2).
+- **Acceptance:** Menu items per position and preview; layout math; strings EN + VI; renders in three themes. A tab
+  title reaches 4.5:1 (High Contrast 7:1) on the band, the hover plate and the selected chip in every theme, light
+  and dark, key and not key.
 - **Source:** `App/Views/EditorTabBarView.swift`, `EditorTabButton.swift`, `EditorTabContextMenuContent.swift`;
-  `App/Models/EditorTabContextMenu.swift`, `EditorTabLabel.swift`; `TerminalTabStripLayout` (shared, no "+").
+  `App/Models/EditorTabContextMenu.swift`, `EditorTabLabel.swift`, `TerminalPillTitleLook.swift` (shared title
+  rule); `TerminalTabStripLayout` (shared, no "+").
 - **Verification hint:** `EditorTabContextMenuTests.swift` (all); `EditorTabStripLayoutTests.swift` (all);
+  `EditorTabTitleContrastTests.swift` (all);
   `EditorTabsWorkspaceActionsTests.swift::tabMenuActionsUseTheFileAdapters`, `::tabMenuClosesAndKeepsOpen`,
   `::disabledActionDoesNothing`, `::revealInFileTreeShowsTheFilesTabAndSelectsTheFile`;
   `EditorLocalizationTests.swift::tabAccessibilityLabelsReadInBothLanguages`, `::tabTooltipIsTheProjectRelativePath`;
@@ -1459,13 +1496,17 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `GitStatusParserBranchTests.swift::cleanRepoHasBranchAndNoChanges`; the view: manual.
 
 ### FR-GIT-07 · Change count on the Changes tab
-- **Statement:** Kite shall title the sidebar tab "Changes (N)", where N is the number of distinct changed paths. A
-  file that is both staged and modified counts once. With no changes, the title is "Changes".
+- **Statement:** Kite shall title the sidebar tab "Changes (N)" and show N on the Changes chip's badge, where N is
+  the number of distinct changed paths (compared by their bytes). A file that is both staged and modified counts
+  once, so the chip and the project rail tile always show the same number (one source:
+  `GitStatusPresentation.changedFileCount`). With no changes, the title is "Changes" and there is no badge.
 - **Rationale:** DECISIONS 2026-10-29 "Step 7b": "Changes shows the count".
-- **Acceptance:** (1) The count is shown only when N > 0. (2) Each path is counted once.
+- **Acceptance:** (1) The count is shown only when N > 0. (2) Each path is counted once, also for renames (staged and
+  modified), conflicts, untracked files and submodules. (3) Chip == rail tile == N.
 - **Source:** DECISIONS 2026-10-29 "Step 7b file tree + git panel accepted".
 - **Verification hint:** `WorkspaceViewModelTests.swift::changesTabTitleShowsTheCountOnlyWhenThereAreChanges`;
-  `GitStatusPresentationTests.swift::sectionsAreGroupedAndOrdered`. The
+  `GitStatusPresentationTests.swift::sectionsAreGroupedAndOrdered`, `::everyKindOfChangeCountsOncePerFile`;
+  `GitChangesViewModelTests.swift::theChipAndTheRailCountFiles`. The
   locale-aware number formatting asked for by DECISIONS (step 8 clean-ups) is **not built**: the code uses
   `String(format:)` with `%lld`.
 
@@ -1598,25 +1639,53 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-TERM-03 · First tab after the environment is ready
 - **Statement:** Kite shall show "Loading your shell environment…" in the terminal panel until the environment is
-  resolved, then open exactly one first tab automatically.
+  resolved, then open the first tabs automatically, once: the project's remembered tabs (FR-TERM-18), or, when none
+  are remembered or Restore terminal tabs is off, exactly one tab in the project root.
 - **Rationale:** Sessions need the resolved environment (resolved once, DECISIONS 2026-10-29 "Step 2").
 - **Acceptance:** (1) While loading, there are no tabs and the loading state is shown. (2) When ready, exactly one
-  tab opens, even if activation runs again.
-- **Source:** DECISIONS 2026-10-29 "Step 2 ProcessKit accepted"; `App/ViewModels/TerminalTabsViewModel.swift`.
-- **Verification hint:** `TerminalTabsViewModelTests.swift::loadingThenReadyOpensExactlyOneFirstTab`.
+  tab opens (nothing remembered), even if activation runs again. (3) Remembered tabs also wait for the environment.
+- **Source:** DECISIONS 2026-10-29 "Step 2 ProcessKit accepted"; `App/ViewModels/TerminalTabsViewModel.swift`,
+  `App/ViewModels/TerminalTabsViewModel+Restore.swift`.
+- **Verification hint:** `TerminalTabsViewModelTests.swift::loadingThenReadyOpensExactlyOneFirstTab`;
+  `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject`.
 
 ### FR-TERM-04 · New tab (⌘T)
 - **Statement:** Kite shall open a new terminal tab with ⌘T (Terminal menu "New Terminal Tab") and with the tab
   bar's "+" button. The new tab is appended and selected. The command is disabled until the environment is ready.
   The "+" button sits right after the last tab (tooltip "New Tab (⌘T)", shortcut text from `ShortcutRegistry`); when
-  the tabs overflow they scroll and "+" stays visible, pinned just before the branch accessory.
+  the tabs overflow they scroll at their minimum width in a viewport of whole pills and "+" stays visible right after
+  it. Overflow buttons list the hidden tabs on the side they are hidden: "«N" (tooltip / VoiceOver "N more tabs on
+  the left", VI "N tab khác bên trái") and "»N" ("N more tabs", VI "N tab khác"), each menu listing that side's tabs
+  in strip order. The left button has a slot of its own before the viewport only when the room left after the
+  viewport's whole pills holds a button (the slot stays while nothing is hidden on the left, so the pills do not
+  move); otherwise one button after the viewport serves both sides: "«N" when all hidden tabs are on the left, and
+  "»N" with N the tabs hidden on both sides when there are some on each (tooltip / VoiceOver "L more tabs on the left
+  and R more tabs on the right", VI "L tab khác bên trái và R tab khác bên phải"; its menu lists the left tabs, a
+  divider, the right tabs). Every button label (one chevron and one number) stays inside its 24 pt slot with at least
+  the strip's pill gap clear on each side at every text size; a two-digit count shrinks to fit. The strip's first
+  drawing already rests on the selected pill (whole, clear of the fades where possible) with the buttons counting the
+  tabs hidden there; it does not scroll there afterwards. A later selection (a click, the overflow menu, a key)
+  scrolls the strip to its pill in the next layout pass, not animated (an animated scroll advances only with display
+  frames, which stop while the display sleeps); the selection plate still moves to the pill.
 - **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)".
 - **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
-  command is disabled while `canCreateTab` is false.
+  command is disabled while `canCreateTab` is false. (4) In overflow the buttons list exactly the hidden tabs, each
+  on its side, for tabs hidden on the left, on the right and on both sides; the viewport keeps its whole pills
+  (no pill lost to the left slot); labels EN and VI; one button for both sides shows "»N" with N = left + right.
+  (5) On its first layout pass (no run-loop turn) an overflowing strip shows the selected pill whole, first, middle
+  or last, at the minimum and a wide header, and draws as it settles; a later selection scrolls to its pill and then
+  draws as a strip first shown with it; every offset seen on the way is the old or the new resting one (also for a
+  selection made inside an animation). (6) Every label "«N"/"»N" (N 1–99, EN and VI, Small … Extra Large) measures
+  within the slot minus `Layout.terminalOverflowLabelInset` on each side, the slot overlaps no pill, and in the
+  hosted strip the drawn label keeps that inset (one- and two-digit counts, first/middle/last selected).
 - **Source:** PROMPT "Scope — IN" 5; `App/Commands/TerminalCommands.swift`.
 - **Verification hint:** `TerminalTabsViewModelTests.swift::newTabsAreAppendedAndSelected`;
   `TerminalMenuTests.swift::exactlyOneCommandTItem`; `ShortcutRegistryTests.swift::commandTOpensTerminalTab`;
-  `TerminalTabStripLayoutTests.swift`; `NewTabHelpTextTests.swift`.
+  `TerminalTabStripLayoutTests.swift`; `NewTabHelpTextTests.swift`; `TerminalTabStripOverflowTests.swift`,
+  `TerminalTabOverflowButtonTests.swift`, `TerminalTabOverflowDirectionTests.swift`,
+  `TerminalTabStripFirstLayoutTests.swift`, `TerminalTabOverflowLabelFitTests.swift`,
+  `TerminalTabOverflowLabelInkTests.swift` (all); renders `p-tabs-overflow-*` (rows: first, middle and last pill
+  selected; byte-identical across runs).
 
 ### FR-TERM-05 · Switching tabs keeps sessions
 - **Statement:** Kite shall keep every tab's session and view alive while another tab is selected. Only the
@@ -1681,13 +1750,27 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-TERM-08 · Tab title
 - **Statement:** Kite shall title each tab with the session title. It starts as the shell's name and follows
-  OSC 0/2 title changes. A tab without a session shows a default title.
-- **Rationale:** Tabs need to be told apart.
+  OSC 0/2 title changes. A tab without a session shows a default title. The pill (and the overflow menu) shows a
+  *display title*: the tab's custom name (FR-TERM-17) if it has one, else the session title with a leading
+  "<shell> — " removed when <shell> is the tab's own shell name ("zsh — Packages" shows "Packages"; "claude — Kite"
+  stays whole); nothing left shows the shell's name. A long display title is truncated at its tail. The full session
+  title is the pill's tooltip and part of its VoiceOver label (after the custom name, if any). The title text keeps
+  the theme's text contrast in a window that is not key: only the pill's marks and close button dim there, and the
+  selected title steps down from `Label` to `SecondaryLabel`.
+- **Rationale:** Tabs need to be told apart; a repeated shell prefix and pale titles made them hard to tell apart
+  (step 43 A2, A3).
 - **Acceptance:** (1) The initial title is the shell name. (2) An OSC 2 sequence changes it, sanitized and capped
-  (NFR-SEC-11). (3) The tab title follows the session.
-- **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`).
+  (NFR-SEC-11). (3) The tab title follows the session. (4) The display title drops only the tab's own shell prefix
+  (names or paths, unicode) and never shows an empty title. (5) The tooltip shows the full session title. (6) The
+  title reaches 4.5:1 (High Contrast 7:1) on the panel, the hover plate and the selected chip in every theme, light
+  and dark, key and not key.
+- **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`,
+  `App/Models/TerminalTabDisplayTitle.swift`, `App/Models/TerminalPillTitleLook.swift`);
+  `docs/slp/briefs/43-peer-1.md`.
 - **Verification hint:** `SwiftTermSessionViewTests.swift::titleStartsAsShellNameAndFollowsOSCTwo`;
-  `TerminalTitleSequenceTests.swift` (all); `TerminalTabsViewModelTests.swift::titleFollowsSessionTitle`.
+  `TerminalTitleSequenceTests.swift` (all); `TerminalTabsViewModelTests.swift::titleFollowsSessionTitle`;
+  `TerminalTabDisplayTitleTests.swift` (all); `TerminalTabRenameTests.swift::displayTitleDropsTheTabsOwnShellPrefix`;
+  `TerminalPillTitleContrastTests.swift` (all); renders `p-tabs-rename-*`, `p-tabs-*`, `ai-strip-*`.
 
 ### FR-TERM-09 · Exit status and Restart
 - **Statement:** When a tab's shell ends, Kite shall keep the tab and show how it ended: "Process exited with code
@@ -1780,13 +1863,66 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `Limits.minCodeFontSize` (8) … `Limits.maxCodeFontSize` (36).
 - **Rationale:** Supervisor charter step 13 (themes + Settings window): every change applies live, without reopening.
 - **Acceptance:** (1) One change reaches the sessions of two windows. (2) An unchanged font is not re-applied.
-  (3) `apply(fontName:size:)` changes the view's font and keeps the symbol cascade. (4) An unknown name falls back.
-  (5) Sizes outside the limits are clamped.
+  (3) `apply(fontName:size:)` changes the view's font and keeps the symbol cascade, whose `⎾ ⎿` entry is scaled to the
+  new font's cell (TE-REN-02). (4) An unknown name falls back.
+  (5) Sizes outside the limits are clamped. (6) In the SwiftTerm engine the cell width is the base font's `W` advance
+  snapped to the device pixels of the view's window, never of the screen that had keyboard focus when the font was
+  set, and it is measured again when the view moves to a window or screen of another scale (step 43 report 10).
 - **Source:** `docs/slp/briefs/13-themes.md` Round B item 5; `CoreKit/TerminalSession.swift`.
 - **Verification hint:** `TerminalLiveSettingsTests.swift::fontChangeReachesEveryOpenSessionOfEveryWindow`,
   `::unchangedFontIsNotReapplied`; `SwiftTermFontTests.swift::applyingAFontChangesTheViewsFontAndSize`,
   `::appliedFontKeepsTheSymbolCascade`, `::unknownFontNameFallsBackToTheMonospacedSystemFont`;
-  `AppearanceSettingsViewModelTests.swift::fontSizeIsClampedWhenSetAndWhenRead`.
+  `TerminalCellFittedFallbackTests.swift::cornersReachTheTopOfTheCellInsideItsWidth`;
+  `SwiftTermTechnicalSymbolPixelTests.swift::cornerCoversTheBoxCornerRowsWithANamedFont`;
+  `AppearanceSettingsViewModelTests.swift::fontSizeIsClampedWhenSetAndWhenRead`;
+  `SwiftTermCellWidthTests.swift` (12.5 pt, windows reporting 1× and 2×, 50 sessions after `⎿` was drawn).
+
+### FR-TERM-17 · Rename a terminal tab
+- **Statement:** The user shall be able to give a terminal tab a name: a double-click on its pill, the pill's context
+  menu item "Rename Tab…" / "Đổi tên tab…", or File → "Rename Terminal Tab…" / "Đổi tên tab terminal…" (selected
+  tab; no shortcut) shows an inline field in the pill, prefilled with the pill's current name and selected. Return
+  commits, Escape cancels, and a click elsewhere (the field losing the keyboard) commits. An empty or blank name
+  clears the custom name (back to the automatic title, FR-TERM-08). A custom name wins over the shell's title changes
+  until cleared and survives a restart of the shell in that tab. It is a plain value on `TerminalTab.customName`.
+- **Rationale:** Several shells in one project are told apart by purpose ("server", "logs"), not by folder (step 43
+  B2).
+- **Acceptance:** (1) A double-click on a pill shows the field with the whole name selected; it neither closes the
+  tab nor starts a drag. (2) Return commits; Escape keeps the previous name; a focus loss commits. (3) An empty name
+  clears the custom name. (4) OSC title changes do not change a custom name; the tooltip and VoiceOver still follow
+  the session title. (5) The name survives Restart. (6) The termination prompt names the tab by its custom name.
+- **Source:** `docs/slp/briefs/43-peer-1.md` (B2); `App/ViewModels/TerminalTabsViewModel+Rename.swift`,
+  `App/Views/TerminalTabRenameField.swift`.
+- **Verification hint:** `TerminalTabRenameTests.swift` (all); `TerminalTabRenameClickTests.swift` (real double-click
+  through `NSWindow.sendEvent`, Return, Escape, focus loss); render `p-tabs-rename-<size>-<en|vi>-<light|dark>.png`.
+
+### FR-TERM-18 · Restore terminal tabs per project
+- **Statement:** When a project opens again (relaunch, or reopening a closed project), Kite shall show the terminal tabs
+  it had when it was last closed: the same count and order, the same custom names (FR-TERM-17), each in the folder its
+  shell was last in (inside or outside the project), and the same selected tab. Each is a **fresh** login shell in the
+  resolved environment, started like a new tab; no command is run again and no scrollback is restored. An AI-session
+  tab (New AI Session) comes back as a plain shell in its folder with its name; `claude` is never relaunched
+  automatically. The tabs are stored per project in `terminal.openTabs` (versioned records; at most
+  `Limits.maxRememberedTerminalTabProjects` projects) when a tab opens, closes, is renamed or is selected, and when
+  the project closes or the app quits. The folder is the shell's own (libproc, both engines), read off the main actor
+  within `Timing.terminalFolderReadTimeout` (250 ms) after each change and, for close and quit, while the shells still
+  run; a read that fails or times out keeps the last known folder. At most `Limits.maxRestoredTerminalTabs` (12) tabs
+  are restored (the first in strip order; a selection past them selects the first). A folder that no longer exists
+  falls back to the project root (a `.debug` log without the path). Settings → General → "Restore terminal tabs"
+  (`terminal.restoresTabs`, on by default) turns it off: then one tab opens in the root and the project's record is
+  removed. A tab the user opens while the remembered folders are checked wins (nothing is restored).
+- **Rationale:** Step 43 B4: several named shells per project (FR-TERM-17) should survive a relaunch the way editor
+  tabs do (FR-EDIT-20), without re-running anything the user did not ask for.
+- **Acceptance:** (1) Each change writes the record. (2) Reopening restores order, names, selection and folders, with
+  fresh shells and no startup command. (3) A missing folder opens in the root. (4) The limit holds. (5) Toggle off: one
+  tab, record removed. (6) An AI-session tab returns as a plain shell. (7) A failed or slow folder read keeps the last
+  folder. (8) A panel without a memory (tests, renders) reads and writes nothing; a panel closed before its first
+  tabs opened keeps the record.
+- **Source:** `docs/slp/briefs/43-peer-3.md`; `App/ViewModels/TerminalTabsViewModel+Restore.swift`,
+  `TerminalTabsRecord`, `TerminalTabRecord`, `TerminalTabsMemory`, `TerminalShellFolderRead`,
+  `LibprocForegroundProcessInspector+WorkingDirectory.swift`.
+- **Verification hint:** `TerminalTabsRestoreTests.swift` (all); `RestoreTerminalTabsSettingsTests.swift` (all);
+  `ShellWorkingDirectoryTests.swift` (all, a real shell that `cd`s); renders `p-restore-settings-*`,
+  `p-restore-strip-*` (`TerminalTabsRestoreSnapshotTests`). A real relaunch: not live-checked.
 
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
@@ -1884,7 +2020,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
   `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
 
-### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14)
+### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-22)
 Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
 (copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
 written only through `AppSettings`.
@@ -1905,6 +2041,8 @@ written only through `AppSettings`.
 | FR-SET-14 | the terminal theme: "Match app theme" or a theme, stored as one string | `terminal.theme` | `TerminalThemeChoice` | `.matchAppTheme` | `ThemeSettingsTests.swift::roundTripsEveryTerminalThemeChoice`, `::storedEncodingIsAPlainString`, `::unknownStoredValuesDecodeToTheDefaults`, `::malformedStoredValuesDecodeToTheDefaults` |
 | FR-SET-19 | the editor font size (pt); `nil` = not edited yet, the editor then uses the stored terminal size (migration: no visible change for an existing user); the first edit (Settings stepper, View > Bigger / Smaller / Actual Size) stores a value, clamped to `Limits.minCodeFontSize` … `maxCodeFontSize` | `editor.fontSize` | `Double?` | `nil` (Actual Size: `Layout.editorDefaultFontSize` = 12.5) | `AppearanceFontSizeSettingsTests.swift::defaults`, `::editorAndSidebarSizesRoundTrip`, `::editorSizeFollowsTheStoredTerminalSizeUntilFirstEdited`, `::storedOutOfRangeSizesAreClamped` |
 | FR-SET-20 | the sidebar text size (Small / Medium / Large) | `appearance.sidebarTextSize` | `SidebarTextSize` | `.medium` | `AppearanceFontSizeSettingsTests.swift::defaults`, `::editorAndSidebarSizesRoundTrip` |
+| FR-SET-21 | the terminal tabs open per project (custom names and folders in strip order, selected tab; versioned), most recently written project first (FR-TERM-18) | `terminal.openTabs` | `[TerminalTabsRecord]` | `[]` | `TerminalTabsRestoreTests.swift::recordRoundTripsThroughJSON`, `::everyChangeIsWritten`, `::projectsAreRememberedApartAndCapped` |
+| FR-SET-22 | whether a project's terminal tabs are restored when it opens (Settings → General → Restore terminal tabs) | `terminal.restoresTabs` | `Bool` | `true` | `RestoreTerminalTabsSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject` |
 
 Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
 terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu

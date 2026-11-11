@@ -56,6 +56,21 @@ final class FakeTerminalSession: TerminalSession {
         return foregroundActivityResult
     }
 
+    /// What `shellWorkingDirectory()` reports (scripted by the test; `nil`: unreadable).
+    @ObservationIgnored var shellWorkingDirectoryResult: URL?
+    /// When set, `shellWorkingDirectory()` waits this long before answering (a read that hangs past the timeout).
+    @ObservationIgnored var shellWorkingDirectoryDelay: Duration?
+    @ObservationIgnored private(set) var shellWorkingDirectoryReadCount = 0
+
+    func shellWorkingDirectory() async -> URL? {
+        shellWorkingDirectoryReadCount += 1
+        if let shellWorkingDirectoryDelay {
+            // A cancelled sleep only ends the wait early; the scripted answer is returned either way.
+            try? await Task.sleep(for: shellWorkingDirectoryDelay)
+        }
+        return shellWorkingDirectoryResult
+    }
+
     func apply(theme: TerminalTheme) {
         appliedThemes.append(theme)
         onApplyTheme?(theme)

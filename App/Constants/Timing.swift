@@ -19,6 +19,10 @@ enum Timing {
     /// loading rows and the switch's progress card.
     static let gitProgressDelay: Duration = .milliseconds(400)
 
+    /// The longest a terminal shell's folder read (libproc, when tabs are remembered) may take before the tab keeps
+    /// its last known folder. The call answers in microseconds; this only bounds a stalled read.
+    static let terminalFolderReadTimeout: Duration = .milliseconds(250)
+
     /// The commit success toast (git spec §8): fade in, hold, fade out.
     static let commitToastFadeIn: TimeInterval = 0.16
     static let commitToast: Duration = .seconds(4)

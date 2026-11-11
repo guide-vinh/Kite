@@ -32,14 +32,27 @@ struct TerminalTestFixture {
 
     /// - Parameter appearance: the shared settings model (pass one to several view models to model several
     ///   windows); a new one over `settings` when `nil`.
-    func makeViewModel(appearance: AppearanceSettingsViewModel? = nil) -> TerminalTabsViewModel {
+    /// - Parameter memory: where the tabs are remembered (`+Restore`); `nil` (the default): never read or written.
+    func makeViewModel(
+        appearance: AppearanceSettingsViewModel? = nil, memory: TerminalTabsMemory? = nil
+    ) -> TerminalTabsViewModel {
         TerminalTabsViewModel(
             loader: loader,
             sessionProvider: sessionProvider,
             appearance: appearance ?? makeAppearanceSettings(),
             projectRoot: projectRoot,
             logger: Logger(subsystem: "kite.tests", category: "TerminalTabsViewModelTests"),
-            aiSession: AISessionServices(toolLocator: aiToolLocator, settings: settings, announcer: announcer)
+            aiSession: AISessionServices(toolLocator: aiToolLocator, settings: settings, announcer: announcer),
+            memory: memory
+        )
+    }
+
+    /// A memory over `settings` in which only `existingFolders` exist (no file system access).
+    func memory(existingFolders: Set<URL> = [], folderReadTimeout: Duration = .seconds(1)) -> TerminalTabsMemory {
+        TerminalTabsMemory(
+            store: settings,
+            folderExists: { existingFolders.contains($0.standardizedFileURL) },
+            folderReadTimeout: folderReadTimeout
         )
     }
 

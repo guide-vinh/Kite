@@ -27,6 +27,9 @@ public protocol TerminalSession: AnyObject {
     /// group (e.g. `claude`, `npm run dev`) is in the foreground. Never blocks the main actor; `.idle` before
     /// `start()` and after the shell ended.
     func foregroundActivity() async -> TerminalForegroundActivity
+    /// The shell's current folder, read from the process (libproc), so it works whether or not the shell reports
+    /// it (OSC 7). Never blocks the main actor; `nil` before `start()`, after the shell ended or when unreadable.
+    func shellWorkingDirectory() async -> URL?
     /// Applies `theme` to the session's view now (e.g. after the system appearance changed). Text already on
     /// screen is redrawn with the new colors.
     func apply(theme: TerminalTheme)

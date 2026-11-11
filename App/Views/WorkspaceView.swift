@@ -30,10 +30,14 @@ struct WorkspaceView<Banner: View>: View {
     @Environment(\.titlebarGeometry) private var titlebarGeometry
     /// Read here and passed on (the bottom pane is hosted on its own too): the maximized header's bell button.
     @Environment(\.terminalBellJump) private var bellJump
+    /// The window's project rail: with the sidebar hidden, the panels start after the traffic lights when the rail
+    /// would put them under the zoom button (`SidebarHiddenMainLayout`).
+    @Environment(\.projectRail) private var projectRail
 
     var body: some View {
         ProjectRailSidebar(workspace: viewModel) {
             splitView
+                .padding(.leading, sidebarHiddenLayout?.panelShift ?? 0)
         }
         .background {
             ShellGlassBackground() // The one shell under the rail, the sidebar and the panels' gutters.
@@ -141,8 +145,21 @@ struct WorkspaceView<Banner: View>: View {
         }
     }
 
-    /// The traffic lights' width while the sidebar (whose top row holds them otherwise) is hidden.
+    /// The traffic lights' width while the sidebar (whose top row holds them otherwise) is hidden and they sit over the
+    /// main panel's top row.
     private var topRowInset: CGFloat {
-        viewModel.toolWindows.isSidebarVisible ? 0 : titlebarGeometry.leadingInset
+        sidebarHiddenLayout?.tabBandInset ?? 0
+    }
+
+    /// Where the panels and the tab band go while the sidebar is hidden; `nil` while it is shown.
+    private var sidebarHiddenLayout: SidebarHiddenMainLayout? {
+        guard !viewModel.toolWindows.isSidebarVisible else {
+            return nil
+        }
+        let railShown = projectRail != nil && !viewModel.toolWindows.isTerminalMaximized // As `ProjectRailSidebar`.
+        return SidebarHiddenMainLayout.resolve(
+            window: titlebarGeometry,
+            contentLeadingEdge: railShown ? projectRail?.columnWidth(at: scale) ?? 0 : 0
+        )
     }
 }

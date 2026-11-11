@@ -464,6 +464,76 @@
         }
       }
     },
+    "terminal.overflow.label.leading" : {
+      "comment" : "Tooltip and VoiceOver label of the terminal header's overflow button for the tabs hidden before (left of) the visible tabs. %lld: the number of those tabs.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tab on the left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tabs on the left"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tab khác bên trái"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "terminal.overflow.label.trailingSide" : {
+      "comment" : "Part of the overflow button's label when tabs are hidden on both sides: the tabs hidden after (right of) the visible tabs, joined to the left part with the language's list words. %lld: the number of those tabs.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tab on the right"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more tabs on the right"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tab khác bên phải"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "terminal.restart" : {
       "comment" : "Button that starts a new shell in a tab whose shell has ended.",
       "localizations" : {
@@ -775,6 +845,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "một tiến trình đang chạy"
+          }
+        }
+      }
+    },
+    "terminal.tab.rename" : {
+      "comment" : "Context menu item and VoiceOver action of a terminal tab pill: shows a field in the pill to rename the tab.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename Tab…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi tên tab…"
+          }
+        }
+      }
+    },
+    "terminal.menu.renameTab" : {
+      "comment" : "File menu item: renames the selected terminal tab (shows a field in its pill).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename Terminal Tab…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi tên tab terminal…"
+          }
+        }
+      }
+    },
+    "terminal.tab.renameField" : {
+      "comment" : "VoiceOver label of the field shown in a terminal tab pill while it is renamed. Empty name: automatic title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab name"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên tab"
+          }
+        }
+      }
+    },
+    "terminal.tab.renamedLabel" : {
+      "comment" : "VoiceOver name of a renamed terminal tab. %1$@: the name the user gave it; %2$@: the shell's full title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
           }
         }
       }
