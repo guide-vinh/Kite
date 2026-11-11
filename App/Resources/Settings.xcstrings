@@ -2633,6 +2633,74 @@
           }
         }
       }
+    },
+    "settings.general.updates" : {
+      "comment" : "Title of the Updates group in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật"
+          }
+        }
+      }
+    },
+    "settings.general.checksForUpdates" : {
+      "comment" : "Switch in Settings > General > Updates: whether Kite checks for a new version on its own.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for updates automatically"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động kiểm tra cập nhật"
+          }
+        }
+      }
+    },
+    "settings.general.checksForUpdates.note" : {
+      "comment" : "Hint under the Check for updates automatically switch: what the check reads and sends.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once a day, Kite reads its release feed on GitHub. Nothing about you or your projects is sent."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mỗi ngày một lần, Kite đọc danh sách phiên bản của mình trên GitHub. Không gửi gì về bạn hay các dự án của bạn."
+          }
+        }
+      }
+    },
+    "settings.general.checksForUpdates.unavailable" : {
+      "comment" : "Hint under the Check for updates automatically switch in a build that has no updater (a development build).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates are off in this build. The setting is kept for builds that have them."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản dựng này không có cập nhật. Thiết lập vẫn được giữ cho các bản dựng có cập nhật."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

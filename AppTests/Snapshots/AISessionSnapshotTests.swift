@@ -157,6 +157,7 @@ struct AISessionSnapshotTests {
                 // The pane's `refresh()` runs when it appears and takes the field back to the stored value.
                 try await Task.sleep(for: SnapshotRenderer.settleTime)
                 afterShown(general)
+                try await SnapshotRenderer.remeasure(window) // Text fields measured with the current font (brief N1c).
                 try await SnapshotRenderer.render(
                     window, name: name(prefix, size, language), appearance: appearanceName, in: directory
                 )

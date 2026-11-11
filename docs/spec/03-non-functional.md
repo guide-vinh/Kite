@@ -117,11 +117,13 @@ set only in [06-traceability.md](06-traceability.md).
 ## SEC — Security and privacy
 
 ### NFR-SEC-01 · No network calls
-- **Statement:** The Kite app shall make no network calls.
+- **Statement:** The Kite app shall make no network calls, except Sparkle's update check (DECISIONS N1): the release
+  feed and the update download only, in a Release build with a feed and a public key (FR-SET-24).
 - **Rationale:** `CLAUDE.md §6`.
 - **Acceptance:** `App/` and `Packages/*/Sources` contain no networking API (`URLSession`, sockets, `http(s)://`
   literals). The only network use in the repository is the developer-time `make audit` (`curl` to OSV,
-  `git ls-remote`), which is not part of the app. The only dependency is SwiftTerm (see NFR-SEC-09).
+  `git ls-remote`), which is not part of the app. The dependencies are SwiftTerm and, for the updater only, Sparkle
+  (see NFR-SEC-09). The feed URL is a build setting in `project.yml`, never a Swift literal.
 - **Source:** `CLAUDE.md §6`; `Makefile` comment on `audit`.
 - **Verification hint:** code review (grep `URLSession|http` over the sources: no hits in Swift sources). Terminal
   link clicks: see NFR-SEC-10.
@@ -213,7 +215,9 @@ set only in [06-traceability.md](06-traceability.md).
 - **Verification hint:** code review (grep `privacy:` in `App/` and `Packages/*/Sources`).
 
 ### NFR-SEC-09 · Pinned, verified dependency
-- **Statement:** Kite shall depend only on SwiftTerm v1.19.0, pinned by commit `464df5207fc2432e16c9a23abe538187196daf5f`.
+- **Statement:** Kite shall depend only on SwiftTerm v1.19.0, pinned by commit `464df5207fc2432e16c9a23abe538187196daf5f`,
+  and Sparkle 2.9.1 (the updater, DECISIONS N1), exact version in `project.yml`, revision
+  `066e75a8b3e99962685d6a90cdd5293ebffd9261` locked in `scripts/app-package-pins.resolved`.
   Every `make build` and `make test` verifies the pin, and `make audit` re-checks the tag and the known advisories.
 - **Rationale:** `CLAUDE.md §2` (only SwiftTerm, exact version). A tag can be moved; a commit SHA cannot.
 - **Acceptance:**

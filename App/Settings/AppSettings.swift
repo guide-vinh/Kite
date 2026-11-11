@@ -152,4 +152,10 @@ enum AppSettings {
     /// The open project windows, each with its projects and its active one; their windows are reopened on launch.
     /// `nil` until first written: launch then migrates `openProjects` into one window (`ProjectWindowRecord.migrated`).
     static let projectWindows = SettingsKey<[ProjectWindowRecord]?>(name: "projects.windows", defaultValue: nil)
+    /// Whether the updater checks the release feed on its own schedule (Settings → General → Check for updates
+    /// automatically; on by default). Applied to Sparkle at launch and on every change (`UpdatesViewModel`).
+    static let checksForUpdatesAutomatically = SettingsKey<Bool>(
+        name: "updates.checksAutomatically",
+        defaultValue: true
+    )
 }

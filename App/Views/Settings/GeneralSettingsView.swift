@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Settings > General: the file tree defaults for newly opened windows (Show hidden files, Respect .gitignore, with a
 /// footnote), where opened projects go (brief 42c) and whether their terminal tabs are restored (FR-TERM-18), whether
-/// new tabs get shell integration (FR-TERM-19), and the command New AI Session types. (The preview tab option moved
-/// to Settings > Editor in step 44.)
+/// new tabs get shell integration (FR-TERM-19), the command New AI Session types, and whether updates are checked
+/// automatically (step N1, `UpdatesSettingsSection`). (The preview tab option moved to Settings > Editor in step 44.)
 struct GeneralSettingsView: View {
     @Bindable var viewModel: GeneralSettingsViewModel
 
@@ -51,6 +51,7 @@ struct GeneralSettingsView: View {
                     errorMessage: viewModel.aiSessionCommandError
                 )
             }
+            UpdatesSettingsSection()
         }
         .onAppear {
             viewModel.refresh()

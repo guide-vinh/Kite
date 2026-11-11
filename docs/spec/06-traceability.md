@@ -13,11 +13,11 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 109 | 75 | 0 | 1 | 185 |
+| Functional (FR) | 110 | 76 | 0 | 1 | 187 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 147 | 88 | 5 | 3 | 243 |
+| **All** | 148 | 89 | 5 | 3 | 245 |
 
-Rows: 243. Requirement IDs defined in 02 and 03: 243 (185 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
+Rows: 245. Requirement IDs defined in 02 and 03: 245 (187 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
 
 ## How the evidence was checked
 
@@ -68,12 +68,15 @@ Rows: 243. Requirement IDs defined in 02 and 03: 243 (185 FR, 58 NFR); every def
 - **Step 43 Peer 3 rows (2026-11-11, restore terminal tabs):** FR-TERM-18 (Partially), FR-SET-21 and FR-SET-22
   (Verified) were added (totals adjusted by hand: +1 Partially, +2 Verified) and FR-TERM-03 restated (remembered tabs
   or one tab); the tests they name ran in targeted runs (`docs/slp/reports/43-peer-3.md`).
-- **Step 49 Peer 1 rows (2026-11-11, zsh shell integration):** FR-TERM-19 (Partially) and FR-SET-23 (Verified) were
+- **Step 49 Peer 1 rows (2026-11-11, zsh shell integration):** FR-TERM-19 (Partially) and FR-SET-25 (Verified) were
   added (totals adjusted by hand: +1 Partially, +1 Verified) and TE-SEQ-38 restated (OSC 133/633 handled); the tests
   they name ran in targeted runs and the full `make test` of `docs/slp/reports/49-peer-1.md`.
 - **Step 49 Peer 3 rows (2026-11-11, clickable `path:line:col`):** FR-TERM-26 was added (Partially; totals adjusted by
   hand: +1 Partially) and NFR-SEC-10 restated (`file` links on SwiftTerm routed to the editor / Finder); the tests they
   name ran in targeted runs (`docs/slp/reports/49-peer-3.md`). Hosted tests only; nothing was checked live.
+- **N1b rows (2026-11-11, Sparkle updater):** FR-SET-23 (Verified) and FR-SET-24 (Partially) were added (totals
+  adjusted by hand: +1 Verified, +1 Partially) and NFR-SEC-01 / NFR-SEC-09 restated for Sparkle
+  (`docs/slp/reports/N1b-app-updater.md`).
 - **Measurement:** the number and where it is recorded.
 - **Code review:** either a step review file in `docs/slp/reviews/` that records the check, or a grep / read done
   for this matrix on 2026-10-29 (marked "this pass", with the command or the lines). A grep counts as evidence only
@@ -218,7 +221,9 @@ Rows: 243. Requirement IDs defined in 02 and 03: 243 (185 FR, 58 NFR); every def
 | FR-SET-20 | Key `appearance.sidebarTextSize` | Test: `AppTests/AppearanceFontSizeSettingsTests.swift`: `defaults`, `editorAndSidebarSizesRoundTrip`. | Verified |
 | FR-SET-21 | Key `terminal.openTabs` | Test: `AppTests/TerminalTabsRestoreTests.swift`: `recordRoundTripsThroughJSON`, `everyChangeIsWritten`, `projectsAreRememberedApartAndCapped`. | Verified |
 | FR-SET-22 | Key `terminal.restoresTabs` | Test: `AppTests/RestoreTerminalTabsSettingsTests.swift`: `theSwitchReadsAndWritesItsKey`; `AppTests/TerminalTabsRestoreTests.swift`: `recordRoundTripsThroughJSON` (name and default). | Verified |
-| FR-SET-23 | Key `terminal.shellIntegration` | Test: `AppTests/ShellIntegrationSettingsTests.swift`: `theSwitchIsOnByDefaultAndWritesItsKey` (name, default `true`), `newTabsGetTheSetupOnlyWhileTheSettingIsOn`. | Verified |
+| FR-SET-23 | Key `updates.checksAutomatically` | Test: `AppTests/UpdatesViewModelTests.swift`: `theSettingIsOnByDefaultUnderItsKey`, `theSwitchPersistsAndReachesTheUpdater`. | Verified |
+| FR-SET-24 | Updates: Check for Updates… and the automatic check | Test: `AppTests/UpdatesWiringTests.swift` (feed configuration, no real updater under tests or without feed or key, the hosted Debug app's empty keys, the app menu item after About Kite, disabled); `AppTests/UpdatesViewModelTests.swift`. Render: `UpdatesSettingsSnapshotTests.swift` `n1-updates-settings-*`. Missing: a real Sparkle check against the feed (Release with the public key, manual). | Partially |
+| FR-SET-25 | Key `terminal.shellIntegration` | Test: `AppTests/ShellIntegrationSettingsTests.swift`: `theSwitchIsOnByDefaultAndWritesItsKey` (name, default `true`), `newTabsGetTheSetupOnlyWhileTheSettingIsOn`. | Verified |
 | FR-VIEW-01 | Bigger, Smaller, Actual Size for the code font | Test: `AppTests/CodeFontZoomTests.swift` (table-driven); `AppTests/AppearanceFontSizeSettingsTests.swift`: `biggerSmallerAndActualSizeMoveBothSizesAndPersist`, `menuEnablementAtTheLimitsAndTheDefaults`; `AppTests/ViewMenuTests.swift` (hosted main menu: one item per key, ⌘= and ⌘+ key events through `NSApp.mainMenu.performKeyEquivalent`); `Packages/TerminalKit/Tests/TerminalKitTests/TerminalZoomKeyEquivalentTests.swift`. | Verified |
 | FR-VIEW-02 | Size changes apply live | Test: `AppTests/CodeFontLivePropagationTests.swift`; `Packages/TerminalKit/Tests/TerminalKitTests/SwiftTermFontResizeTests.swift` (`TIOCGWINSZ` on a real pty); `Packages/EditorKit/Tests/EditorKitTests/EditorFontChangeTests.swift`. Render: `FontSizeSnapshotTests.swift` `fs-code-min/max`. Missing: several real windows in the running app (manual). | Partially |
 | FR-VIEW-03 | Sidebar text size | Test: `AppTests/SidebarLargeTextLayoutTests.swift` (measured widths at the narrowest sidebar, Medium = original); `AppTests/UIContrastGuardTests.swift`. Render: `FontSizeSnapshotTests.swift` `fs-workspace-small/large`, `fs-workspace-large-min-vi`, `fs-settings-appearance`. Missing: the running app (manual). | Partially |

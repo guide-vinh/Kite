@@ -25,6 +25,7 @@ struct KiteApp: App {
         .defaultSize(width: Layout.welcomeWindowWidth.base, height: Layout.welcomeWindowHeight.base)
         .commands {
             let keymap = environment.keymapSettings.keymap // Observed: a new preset rebuilds the commands.
+            UpdateCommands(updates: environment.updates)
             ProjectCommands(
                 keymap: keymap,
                 viewModel: environment.projectPicker,
@@ -78,6 +79,7 @@ struct KiteApp: App {
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
             .environment(environment.terminalEngineSettings)
+            .environment(environment.updates)
         }
     }
 

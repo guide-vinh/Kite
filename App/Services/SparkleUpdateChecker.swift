@@ -1,0 +1,66 @@
+import CoreKit
+import Foundation
+import os
+import Sparkle
+
+/// The real updater: Sparkle's `SPUUpdater` with its standard user interface (the update alert, progress and release
+/// notes are Sparkle's own windows). Created only by `AppEnvironment` (`AppEnvironment+Updates`), and only when the
+/// build has a feed and a public key; never under tests. Sparkle reads `SUFeedURL` / `SUPublicEDKey` from the bundle's
+/// Info.plist itself.
+@MainActor
+final class SparkleUpdateChecker: UpdateChecking {
+    var canCheckForUpdatesDidChange: (@MainActor (Bool) -> Void)?
+
+    private let updater: SPUUpdater
+    /// Kept alive with the updater: it shows Sparkle's windows.
+    private let userDriver: SPUStandardUserDriver
+    private var observation: NSKeyValueObservation?
+
+    private init(updater: SPUUpdater, userDriver: SPUStandardUserDriver) {
+        self.updater = updater
+        self.userDriver = userDriver
+    }
+
+    /// Starts Sparkle for `bundle` with Kite's setting already applied (written before `start()`, so Sparkle's first
+    /// schedule follows it and Sparkle never asks for permission itself). Returns nil, logged, when Sparkle refuses to
+    /// start (for example an invalid feed or key); the menu item then stays disabled.
+    static func started(
+        bundle: Bundle, automaticallyChecks: Bool, logger: Logger
+    ) -> SparkleUpdateChecker? {
+        let driver = SPUStandardUserDriver(hostBundle: bundle, delegate: nil)
+        let updater = SPUUpdater(hostBundle: bundle, applicationBundle: bundle, userDriver: driver, delegate: nil)
+        updater.automaticallyChecksForUpdates = automaticallyChecks
+        do {
+            try updater.start()
+        } catch {
+            logger.error("Updater did not start: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+        let checker = SparkleUpdateChecker(updater: updater, userDriver: driver)
+        checker.observeCanCheck()
+        return checker
+    }
+
+    var canCheckForUpdates: Bool {
+        updater.canCheckForUpdates
+    }
+
+    var automaticallyChecksForUpdates: Bool {
+        get { updater.automaticallyChecksForUpdates }
+        set { updater.automaticallyChecksForUpdates = newValue }
+    }
+
+    func checkForUpdates() {
+        updater.checkForUpdates()
+    }
+
+    /// Sparkle changes `canCheckForUpdates` on the main thread (it runs there), so the handler runs on the main actor.
+    private func observeCanCheck() {
+        observation = updater.observe(\.canCheckForUpdates, options: [.new]) { [weak self] _, change in
+            let value = change.newValue ?? false
+            MainActor.assumeIsolated {
+                self?.canCheckForUpdatesDidChange?(value)
+            }
+        }
+    }
+}
