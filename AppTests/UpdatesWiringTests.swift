@@ -2,6 +2,7 @@ import AppKit
 import CoreKit
 import Foundation
 @testable import Kite
+import os
 import Testing
 
 /// The updater's wiring (DECISIONS N1): the feed configuration read from Info.plist, the real updater created only
