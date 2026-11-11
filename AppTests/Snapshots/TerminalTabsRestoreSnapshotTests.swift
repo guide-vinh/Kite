@@ -40,7 +40,6 @@ struct TerminalTabsRestoreSnapshotTests {
                 )
             )
             try await Task.sleep(for: SnapshotRenderer.settleTime)
-            try await SnapshotRenderer.remeasure(window) // The AI Session field's height (brief N1c).
             try await SnapshotRenderer.render(
                 window, name: "p-restore-settings-\(size.rawValue)-\(language)", appearance: appearanceName,
                 in: directory
