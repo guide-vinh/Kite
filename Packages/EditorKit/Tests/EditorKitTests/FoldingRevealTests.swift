@@ -4,7 +4,7 @@ import Testing
 
 /// Folds never hide the caret, a selection or a find result, and edits move or unfold them (step 44 item 5).
 @MainActor
-@Suite(.serialized) // The find tests share the system find pasteboard.
+@Suite(.serialized, .findPasteboard) // The find tests share the system find pasteboard.
 struct FoldingRevealTests {
     /// The sample with `first` (line 1) folded, and its region.
     private static func foldedFirst() throws -> (EditorHarness, FoldRegion) {

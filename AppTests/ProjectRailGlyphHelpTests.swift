@@ -8,7 +8,8 @@ struct ProjectRailGlyphHelpTests {
     private static let url = URL(filePath: "/Developer/maple-web", directoryHint: .isDirectory)
 
     private func item(changes: Int = 0, terminal: Bool = false, claude: Bool = false, bell: Bool = false)
-        -> ProjectRailItem {
+        -> ProjectRailItem
+    {
         ProjectRailItem(
             url: Self.url,
             snapshot: ProjectRailSnapshot(branch: "main", changedFileCount: changes, hasBellMark: bell),
@@ -17,7 +18,7 @@ struct ProjectRailGlyphHelpTests {
     }
 
     private func language(_ code: String) throws -> (Bundle, Locale) {
-        (try LocalizationBundle.bundle(for: code), Locale(identifier: code))
+        try (LocalizationBundle.bundle(for: code), Locale(identifier: code))
     }
 
     @Test func glyphsFollowTheDrawingOrderAndOnlyThoseThatApply() {
@@ -40,7 +41,12 @@ struct ProjectRailGlyphHelpTests {
         let (bundle, locale) = try language("vi")
         let all = item(changes: 12, terminal: true, claude: true, bell: true)
         let texts = ProjectRailGlyph.glyphs(for: all).map { $0.help(for: all, bundle: bundle, locale: locale) }
-        #expect(texts == ["12 thay đổi chưa commit", "Terminal đang chạy", "Claude đang chạy", "Chuông terminal đã reo"])
+        #expect(texts == [
+            "12 thay đổi chưa commit",
+            "Terminal đang chạy",
+            "Claude đang chạy",
+            "Chuông terminal đã reo",
+        ])
     }
 
     @Test func aCollapsedTileListsAllItsStatesOnePerLine() throws {

@@ -106,7 +106,8 @@ struct TextSizeSnapshotTests {
     /// its chips and the active tab shows its own file's text.
     private static func openFiles(in project: SnapshotProject, workspace: WorkspaceViewModel) async {
         project.fixture.textFiles.setText(
-            EditorSnapshotSample.swiftSource, at: SnapshotProject.longFile, fingerprint: FakeTextFileService.fingerprint(0)
+            EditorSnapshotSample.swiftSource, at: SnapshotProject.longFile,
+            fingerprint: FakeTextFileService.fingerprint(0)
         )
         project.showsProjectYAML()
         for file in [SnapshotProject.longFile, SnapshotProject.selectedFile] {
