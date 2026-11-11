@@ -1,6 +1,42 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Kite could not read the shell integration script “%@”.": {
+      "comment": "Shown when a shell integration script bundled with the app could not be read. %@: the script's file name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite could not read the shell integration script “%@”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite không đọc được tập lệnh tích hợp shell “%@”."
+          }
+        }
+      }
+    },
+    "Kite could not write the shell integration files in “%@”.": {
+      "comment": "Shown when the shell integration wrapper folder or its files could not be written. %@: the folder's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite could not write the shell integration files in “%@”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite không ghi được các tệp tích hợp shell vào “%@”."
+          }
+        }
+      }
+    },
     "Could not start the shell “%@”.": {
       "comment": "Shown when the terminal could not launch the shell process. %@: shell name (e.g. zsh).",
       "extractionState": "manual",

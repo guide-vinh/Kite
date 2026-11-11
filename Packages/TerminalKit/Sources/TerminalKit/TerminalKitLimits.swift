@@ -26,4 +26,7 @@ public enum TerminalKitLimits {
     /// output is cut at a cluster boundary (brief T15). About half a minute of speech: enough for a few lines of
     /// output, short enough that a flood of output does not keep VoiceOver talking.
     static let maxAccessibilityAnnouncementLength = 500
+    /// Most prompts a SwiftTerm session tracks by line (brief 49 Peer 1); the oldest go first. More than the largest
+    /// scrollback holds prompts of one line each.
+    static let maxTrackedPrompts = 10000
 }

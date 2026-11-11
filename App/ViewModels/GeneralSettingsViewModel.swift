@@ -6,7 +6,8 @@ import Observation
 /// (`editor.usesPreviewTab`, read by every window at each open). Each window keeps its own tree toggles in its View
 /// Options, and those also write these defaults, so `refresh()` re-reads the store whenever the tab appears. Also holds
 /// the text of the AI Session field (`terminal.aiSessionCommand`) and where opened projects go
-/// (`projects.openTarget`, read at each open) and whether terminal tabs are restored (`terminal.restoresTabs`).
+/// (`projects.openTarget`, read at each open), whether terminal tabs are restored (`terminal.restoresTabs`) and
+/// whether new tabs get shell integration (`terminal.shellIntegration`).
 @MainActor
 @Observable
 final class GeneralSettingsViewModel {
@@ -26,6 +27,12 @@ final class GeneralSettingsViewModel {
     /// and each tab change, FR-TERM-18).
     var restoresTerminalTabs: Bool {
         didSet { store.set(restoresTerminalTabs, for: AppSettings.restoresTerminalTabs) }
+    }
+
+    /// Whether new terminal tabs start zsh with shell integration (`terminal.shellIntegration`, read at each new tab,
+    /// FR-TERM-19).
+    var shellIntegration: Bool {
+        didSet { store.set(shellIntegration, for: AppSettings.terminalShellIntegration) }
     }
 
     /// Where an opened project goes: the current project window (default) or a window of its own.
@@ -54,6 +61,7 @@ final class GeneralSettingsViewModel {
         usesPreviewTab = store.value(for: AppSettings.editorUsesPreviewTab)
         projectOpenTarget = store.value(for: AppSettings.projectOpenTarget)
         restoresTerminalTabs = store.value(for: AppSettings.restoresTerminalTabs)
+        shellIntegration = store.value(for: AppSettings.terminalShellIntegration)
     }
 
     /// Re-reads the defaults (a window's View Options may have changed the tree's). A changed value is written back

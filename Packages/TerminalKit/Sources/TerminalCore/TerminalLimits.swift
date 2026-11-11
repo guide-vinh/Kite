@@ -96,4 +96,13 @@ public enum TerminalLimits {
     /// Most matches one find collects (brief T12 A4, TE-IN-12); one more match sets `isTruncated` and stops the
     /// search, so the match list and the highlight work stay bounded.
     public static let maxFindMatches: Int = 10000
+
+    /// Longest command line a shell integration `E` mark may carry, in bytes after unescaping (brief 49 Peer 1);
+    /// a longer one is dropped, never cut. On Kite's own terminal the mark must also fit in `maxOSCPayloadBytes`.
+    public static let maxShellCommandBytes: Int = 8 * bytesPerKiB
+
+    /// Most OSC 633 payloads kept for the host between two takes of the host changes (brief 49 Peer 1); later ones
+    /// are dropped. One command sends four, so this covers far more commands than one wake can see; it bounds what
+    /// a program flooding marks can make the session hold (64 × `maxOSCPayloadBytes`).
+    public static let maxPendingShellIntegrationPayloads: Int = 64
 }

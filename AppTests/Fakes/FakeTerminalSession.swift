@@ -13,6 +13,12 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var onExit: (@MainActor (TerminalExitStatus) -> Void)?
     @ObservationIgnored var onBell: (@MainActor () -> Void)?
     @ObservationIgnored var onUserInput: (@MainActor () -> Void)?
+    /// Scripted by the test (`simulateShellIntegrationStatus`); `.off` by default.
+    private(set) var shellIntegrationStatus: ShellIntegrationStatus = .off
+    @ObservationIgnored var onShellIntegrationStatusChange: (@MainActor (ShellIntegrationStatus) -> Void)?
+    @ObservationIgnored var onShellCommand: (@MainActor (ShellCommand) -> Void)?
+    /// Every text passed to `insert(text:)`, in order.
+    @ObservationIgnored private(set) var insertedTexts: [String] = []
     @ObservationIgnored let view: AnyObject
     /// Thrown by `start()` when set.
     @ObservationIgnored var startError: TerminalError?
@@ -81,7 +87,19 @@ final class FakeTerminalSession: TerminalSession {
         onApplyFont?(fontName, size)
     }
 
-    /// Ends the "shell" as the real session would: sets `exitStatus`, then calls `onExit` once.
+    func insert(text: String) {
+        insertedTexts.append(text)
+    }
+
+    func simulateShellIntegrationStatus(_ status: ShellIntegrationStatus) {
+        shellIntegrationStatus = status
+        onShellIntegrationStatusChange?(status)
+    }
+
+    func simulateShellCommand(_ command: ShellCommand) {
+        onShellCommand?(command)
+    }
+
     func simulateBell() {
         onBell?()
     }
@@ -90,6 +108,7 @@ final class FakeTerminalSession: TerminalSession {
         onUserInput?()
     }
 
+    /// Ends the "shell" as the real session would: sets `exitStatus`, then calls `onExit` once.
     func simulateExit(_ status: TerminalExitStatus) {
         exitStatus = status
         onExit?(status)

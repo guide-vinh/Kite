@@ -19,6 +19,15 @@ public protocol TerminalSession: AnyObject {
     /// Called on the main actor when the user typed or pasted into the session, never for the terminal's own replies
     /// to a program.
     var onUserInput: (@MainActor () -> Void)? { get set }
+    /// Whether the shell reports its prompts and commands (FR-TERM-19): `.off` without
+    /// `TerminalConfiguration.shellIntegration`, `.unsupportedShell` for a shell other than zsh, `.waiting` until the
+    /// first valid mark, `.active` after it.
+    var shellIntegrationStatus: ShellIntegrationStatus { get }
+    /// Called on the main actor each time `shellIntegrationStatus` changes.
+    var onShellIntegrationStatusChange: (@MainActor (ShellIntegrationStatus) -> Void)? { get set }
+    /// Called once per finished command (and once, without exit status, for a command still running when the shell
+    /// ended). Never called for a command without a nonce-signed `E` mark.
+    var onShellCommand: (@MainActor (ShellCommand) -> Void)? { get set }
     /// Spawns the shell. Calling it again after the first successful call does nothing.
     func start() throws(TerminalError)
     /// Ends the shell. Does nothing before `start()` or after the process has ended.
@@ -36,4 +45,7 @@ public protocol TerminalSession: AnyObject {
     /// Sets the session's font now (e.g. after the font changed in Settings). A font that is not installed falls back
     /// to the monospaced system font at `size`.
     func apply(fontName: String, size: Double)
+    /// Types `text` at the cursor as a paste (bracketed when the program enabled it; otherwise the session's existing
+    /// multi-line paste question applies). Never adds a newline or presses Return.
+    func insert(text: String)
 }

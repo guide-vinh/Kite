@@ -107,7 +107,7 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 | TE-SEQ-35 | DCS `$ q` DECRQSS for `m`, `r`, `SP q` | report current state; others "invalid" | vim |
 | TE-SEQ-36 | DCS `+ q` XTGETTCAP | always "not available" (`DCS 0 + r ST`) | vim |
 | TE-SEQ-37 | kitty keyboard `CSI ? u`, `CSI > Ps u`, `CSI < Ps u`, `CSI = Ps ; m u` | [chưa rõ] Q4; until decided: no reply to the query | Claude Code (Shift+Enter?) |
-| TE-SEQ-38 | everything else (sixel, kitty graphics, DECCOLM, DECLRMM, VT52, 1005/1015, OSC 4 set, OSC 133/1337) | ignored safely | — [lựa chọn thiết kế] |
+| TE-SEQ-38 | everything else (sixel, kitty graphics, DECCOLM, DECLRMM, VT52, 1005/1015, OSC 4 set, OSC 1337) | ignored safely. Step 49 (FR-TERM-19): OSC 133 `A`/`C`/`D[;exit]` mark the cursor's row of the normal screen (kept through scrollback, reflow and the cap; cleared with the row or by ED; no fresh line; other letters, malformed payloads and the alternate screen: ignored); OSC 633 is queued whole for the host, which decodes it with the session's nonce | zsh with Kite's shell integration [lựa chọn thiết kế] |
 
 ## 4. Renderer (TE-REN)
 | ID | Statement | Acceptance | Ver. | Label |

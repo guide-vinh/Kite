@@ -1,0 +1,83 @@
+# Kite shell integration for zsh (FR-TERM-19): the wrapper's .zshrc (see this folder's .zshenv). Kite writes this
+# folder at launch; edits are overwritten.
+#
+# After the user's .zshrc it adds hooks that mark prompts and commands: OSC 133 A (prompt start, last precmd hook),
+# C (command start, last preexec hook) and D;<exit> (first precmd hook, so $? is the command's; only after a
+# command ran), each followed by the same OSC 633 mark, and OSC 633 E;<command>;<nonce> with the command line as
+# typed (escaped as VS Code does). A command starting with a space sends no E. PS1, PROMPT, RPROMPT, history
+# variables and options are left as the user's files set them.
+
+__kite_use_user_zdotdir
+# macOS's /etc/zshrc set HISTFILE from ZDOTDIR while it pointed here: point it where zsh without Kite would.
+if [[ ${HISTFILE-} == "${__kite_wrapper_dir}/"* ]]; then
+    HISTFILE="${ZDOTDIR:-$HOME}/${HISTFILE##*/}"
+fi
+if [[ -r "${ZDOTDIR:-$HOME}/.zshrc" ]]; then
+    builtin source "${ZDOTDIR:-$HOME}/.zshrc"
+fi
+__kite_use_wrapper_zdotdir
+
+# REPLY: $1 escaped as VS Code does (backslash, semicolon, control characters and DEL as \xHH).
+__kite_escape() {
+    builtin emulate -L zsh
+    local value="$1" backslash='\' separator=';' character hex
+    local -i code
+    value="${value//$backslash/$backslash$backslash}"
+    value="${value//$separator/${backslash}x3b}"
+    for code in {1..31} 127; do
+        character="${(#)code}"
+        if [[ $value == *$character* ]]; then
+            hex=$(( [##16] code ))
+            hex="${(L)${(l:2::0:)hex}}"
+            value="${value//$character/${backslash}x${hex}}"
+        fi
+    done
+    REPLY="$value"
+}
+
+__kite_precmd_status() {
+    local status_value=$?
+    builtin emulate -L zsh
+    if [[ -n $__kite_command_ran ]]; then
+        __kite_command_ran=
+        builtin printf '\e]133;D;%s\a\e]633;D;%s\a' "$status_value" "$status_value"
+    fi
+}
+
+__kite_precmd_prompt() {
+    builtin emulate -L zsh
+    builtin printf '\e]133;A\a\e]633;A\a'
+}
+
+__kite_preexec() {
+    builtin emulate -L zsh
+    local REPLY
+    __kite_command_ran=1
+    if [[ -n $1 && $1 != ' '* ]] && (( ${#1} <= __kite_max_command_length )); then
+        __kite_escape "$1"
+        builtin printf '\e]633;E;%s;%s\a' "$REPLY" "$__kite_nonce"
+    fi
+    builtin printf '\e]133;C\a\e]633;C\a'
+}
+
+# Once per shell, and only with a nonce: a zsh that did not come from Kite gets no hooks.
+__kite_install_hooks() {
+    builtin emulate -L zsh
+    if [[ -n ${__kite_hooks_installed-} ]]; then
+        return 0
+    fi
+    if [[ -z $__kite_nonce ]]; then
+        builtin unfunction -m '__kite_escape' '__kite_precmd_*' '__kite_preexec'
+        return 0
+    fi
+    builtin typeset -g __kite_hooks_installed=1
+    precmd_functions=(__kite_precmd_status "${(@)precmd_functions:#__kite_*}" __kite_precmd_prompt)
+    preexec_functions=("${(@)preexec_functions:#__kite_*}" __kite_preexec)
+}
+
+__kite_install_hooks
+# The last startup file of a shell that is not a login shell (a login shell reads .zlogin next).
+if [[ ! -o login || ! -o rcs ]]; then
+    __kite_end_startup
+    builtin unfunction -m '__kite_use_*' '__kite_end_startup' '__kite_install_hooks'
+fi

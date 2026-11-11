@@ -20,6 +20,9 @@ public struct TerminalConfiguration: Sendable, Equatable {
     /// The line typed at the shell's first prompt, as if the user typed it, followed by Return; `nil` types nothing.
     /// One line with no control characters (`AISessionCommand`); it is never put on the shell's command line.
     public let startupCommand: String?
+    /// The installed shell integration (FR-TERM-19); `nil` (the default, or turned off in Settings) starts the shell
+    /// without it.
+    public let shellIntegration: ShellIntegrationSetup?
 
     public init(
         workingDirectory: URL,
@@ -29,7 +32,8 @@ public struct TerminalConfiguration: Sendable, Equatable {
         environmentOverrides: [String: String] = [:],
         theme: TerminalTheme? = nil,
         projectRoot: URL? = nil,
-        startupCommand: String? = nil
+        startupCommand: String? = nil,
+        shellIntegration: ShellIntegrationSetup? = nil
     ) {
         self.workingDirectory = workingDirectory
         self.shellEnvironment = shellEnvironment
@@ -39,5 +43,6 @@ public struct TerminalConfiguration: Sendable, Equatable {
         self.theme = theme
         self.projectRoot = projectRoot
         self.startupCommand = startupCommand
+        self.shellIntegration = shellIntegration
     }
 }

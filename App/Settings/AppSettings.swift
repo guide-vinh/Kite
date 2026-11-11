@@ -111,6 +111,9 @@ enum AppSettings {
     /// Whether a project's terminal tabs come back when it opens again (Settings → General; on by default). Off: one
     /// fresh tab in the project root, and nothing is remembered (FR-TERM-18).
     static let restoresTerminalTabs = SettingsKey<Bool>(name: "terminal.restoresTabs", defaultValue: true)
+    /// Whether new terminal tabs start zsh with Kite's shell integration (Settings → General; on by default,
+    /// FR-TERM-19). Read at each new tab; running tabs keep what they started with.
+    static let terminalShellIntegration = SettingsKey<Bool>(name: "terminal.shellIntegration", defaultValue: true)
     /// The terminal tabs open per project (custom names and folders in strip order, selected tab), most recently
     /// written project first; at most `Limits.maxRememberedTerminalTabProjects` projects. Restored when the project
     /// opens, as fresh shells (FR-TERM-18).

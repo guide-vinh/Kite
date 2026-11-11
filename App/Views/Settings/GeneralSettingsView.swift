@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Settings > General: the file tree defaults for newly opened windows (Show hidden files, Respect .gitignore, with a
-/// footnote), where opened projects go (brief 42c) and whether their terminal tabs are restored (FR-TERM-18), and the
-/// command New AI Session types. (The preview tab option moved to Settings > Editor in step 44.)
+/// footnote), where opened projects go (brief 42c) and whether their terminal tabs are restored (FR-TERM-18), whether
+/// new tabs get shell integration (FR-TERM-19), and the command New AI Session types. (The preview tab option moved
+/// to Settings > Editor in step 44.)
 struct GeneralSettingsView: View {
     @Bindable var viewModel: GeneralSettingsViewModel
 
@@ -32,6 +33,13 @@ struct GeneralSettingsView: View {
                     title: Text("settings.general.restoresTerminalTabs", tableName: "Settings"),
                     hint: Text("settings.general.restoresTerminalTabs.note", tableName: "Settings"),
                     control: .restoresTerminalTabs
+                )
+            }
+            SettingsGroup(title: Text("settings.general.terminal", tableName: "Settings")) {
+                SettingsSwitchRow(
+                    isOn: $viewModel.shellIntegration,
+                    title: Text("settings.general.shellIntegration", tableName: "Settings"),
+                    hint: Text("settings.general.shellIntegration.note", tableName: "Settings")
                 )
             }
             SettingsGroup(

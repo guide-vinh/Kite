@@ -41,6 +41,8 @@ public final class KiteTerminalSession: TerminalSession {
     /// The shell's name (or the folder's when there is no shell): the title until a program sets one.
     @ObservationIgnored let defaultTitle: String
     @ObservationIgnored let startupCommandGate: TerminalStartupCommandGate
+    /// Shell integration (brief 49 Peer 1): status, commands from the OSC 633 payloads the engine queues.
+    let shellIntegration: ShellIntegrationMonitor
     /// Observable so that a waiter can follow the start (`.starting` → `.running`) without polling.
     var state: KiteTerminalSessionState = .idle
     /// The running PTY once the spawn returned; kept after the exit (it no longer runs anything then).
@@ -92,11 +94,17 @@ public final class KiteTerminalSession: TerminalSession {
         self.foregroundInspector = foregroundInspector
         self.logger = logger
         self.seams = seams
+        var generator = SystemRandomNumberGenerator()
+        let plan = ShellIntegrationLaunch.plan(
+            setup: configuration.shellIntegration, shell: configuration.shellEnvironment.shell, generator: &generator
+        )
+        shellIntegration = ShellIntegrationMonitor(status: plan.status, nonce: plan.launch?.nonce ?? "")
         environment = TerminalEnvironmentBuilder.variables(
             shellVariables: configuration.shellEnvironment.variables,
             overrides: configuration.environmentOverrides,
             locale: locale,
-            localeAvailability: localeAvailability
+            localeAvailability: localeAvailability,
+            shellIntegration: plan.launch
         )
         defaultTitle = configuration.shellEnvironment.shell?.lastPathComponent
             ?? configuration.workingDirectory.lastPathComponent
@@ -165,11 +173,14 @@ public final class KiteTerminalSession: TerminalSession {
         }
     }
 
-    /// Ends the session once: records the status and calls `onExit`. Later calls do nothing.
+    /// Ends the session once: records the status and calls `onExit`. Later calls do nothing. Marks the engine still
+    /// holds are handled first, so a command that finished just before the exit is reported with its status.
     func finish(with status: TerminalExitStatus) {
         guard exitStatus == nil else {
             return
         }
+        applyHostChanges()
+        shellIntegration.shellEnded()
         state = .exited
         startupCommandGate.cancel()
         exitStatus = status
@@ -193,6 +204,9 @@ public final class KiteTerminalSession: TerminalSession {
         }
         if changes.bellCount > 0 {
             onBell?()
+        }
+        for payload in changes.shellIntegrationPayloads {
+            shellIntegration.receive(payload[...])
         }
     }
 }

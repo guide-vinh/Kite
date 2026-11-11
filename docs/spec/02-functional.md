@@ -1924,6 +1924,41 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `ShellWorkingDirectoryTests.swift` (all, a real shell that `cd`s); renders `p-restore-settings-*`,
   `p-restore-strip-*` (`TerminalTabsRestoreSnapshotTests`). A real relaunch: not live-checked.
 
+### FR-TERM-19 · Shell integration (zsh)
+- **Statement:** When Settings → General → "Shell integration (zsh)" (`terminal.shellIntegration`, on by default) is
+  on and the login shell is zsh, a new terminal tab (either engine) shall start zsh through Kite's wrapper folder
+  `Application Support/<bundle id>/ShellIntegration/zsh` (written at launch in the environment-ready step, only when
+  its content differs; folder 0700, files 0600), without editing any user file: `ZDOTDIR` points at the wrapper,
+  `KITE_USER_ZDOTDIR` carries the user's own `ZDOTDIR` (absent when the user has none) and
+  `KITE_SHELL_INTEGRATION_NONCE` a fresh 128-bit random hex nonce per session. Each wrapper file runs the user's file
+  of the same name with the user's `ZDOTDIR` (a value the user's `.zshenv` sets is followed); at the end of startup
+  the exported environment has the user's `ZDOTDIR` (or none) and no integration variable, `HISTFILE` is what zsh
+  without Kite has, and `PS1`/`PROMPT`/`RPROMPT`, history variables and options are untouched. After the user's
+  `.zshrc` the wrapper adds hooks that send OSC 133 `A` (prompt), `C` (command start), `D;<exit>` (only after a
+  command ran; first precmd hook, so `$?` is the command's), each followed by the same OSC 633 mark, and OSC 633
+  `E;<escaped command>;<nonce>` with the command line as typed (VS Code escaping; none for a line starting with a
+  space). The session reports `shellIntegrationStatus` (`.off`, `.unsupportedShell(name)`, `.waiting`, `.active`) and
+  calls `onShellCommand` once per finished command (text, start, end, exit status; once without status for a command
+  still running when the shell ended); an `E` without the session's nonce is ignored. Prompt rows with their command
+  rows and exit status are kept per row (Kite's terminal: on the rows; SwiftTerm: by `BufferLine`). Other shells: no
+  injection, status `.unsupportedShell`. An install failure is logged and the run has no integration; terminals
+  still start. `insert(text:)` types text at the cursor as a paste, never adding a newline.
+- **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D1, D2, §7.3): command history, command blocks and
+  scrollback restore need to know where prompts and commands are; zsh first, correct before broad.
+- **Acceptance:** (1) The user's four files run once each, in order. (2) Commands come back with exact text
+  (multi-line included) and status; a line starting with a space never does. (3) No leak: a child zsh, `setopt`, the
+  prompt and history variables and `env` match zsh without Kite in the same `HOME` (`ZDOTDIR` unset, from the
+  environment, exported by the user's `.zshenv`); history lands in the user's `HISTFILE`. (4) A forged `E` (wrong
+  nonce) is ignored on both engines. (5) Prompt rows survive reflow and the scrollback cap. (6) Off / not zsh: nothing
+  injected. (7) Installer: four files, permissions, rewrite only on change, typed error.
+- **Source:** `docs/slp/briefs/49-peer-1.md`; `Packages/TerminalKit/Sources/TerminalKit/Resources/ShellIntegration/zsh/`,
+  `ShellIntegrationInstaller`, `ShellIntegrationLaunch`, `ShellIntegrationMonitor`, `SwiftTermPromptLog`,
+  `TerminalCore/Shell/`, `TerminalScreen+ShellIntegration.swift`; `App/Services/ShellIntegrationPreparer.swift`.
+- **Verification hint:** `ZshIntegrationHostedTests.swift` (real zsh, temp `HOME`); `ShellIntegrationEngineTests.swift`
+  (both engines, synthetic streams); `ShellIntegrationDecoderTests`, `ShellCommandTrackerTests`, `ShellRowMarkTests`
+  (TerminalCore); `ShellIntegrationEnvironmentTests`, `ShellIntegrationInstallerTests`;
+  `AppTests/ShellIntegrationSettingsTests.swift`. Live check (LC1): Claude Code in a tab behaves as before.
+
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
@@ -2020,7 +2055,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
   `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
 
-### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-22)
+### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-23)
 Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
 (copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
 written only through `AppSettings`.
@@ -2043,6 +2078,7 @@ written only through `AppSettings`.
 | FR-SET-20 | the sidebar text size (Small / Medium / Large) | `appearance.sidebarTextSize` | `SidebarTextSize` | `.medium` | `AppearanceFontSizeSettingsTests.swift::defaults`, `::editorAndSidebarSizesRoundTrip` |
 | FR-SET-21 | the terminal tabs open per project (custom names and folders in strip order, selected tab; versioned), most recently written project first (FR-TERM-18) | `terminal.openTabs` | `[TerminalTabsRecord]` | `[]` | `TerminalTabsRestoreTests.swift::recordRoundTripsThroughJSON`, `::everyChangeIsWritten`, `::projectsAreRememberedApartAndCapped` |
 | FR-SET-22 | whether a project's terminal tabs are restored when it opens (Settings → General → Restore terminal tabs) | `terminal.restoresTabs` | `Bool` | `true` | `RestoreTerminalTabsSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject` |
+| FR-SET-23 | whether new terminal tabs start zsh with shell integration (Settings → General → Shell integration (zsh), FR-TERM-19); read at each new tab | `terminal.shellIntegration` | `Bool` | `true` | `ShellIntegrationSettingsTests.swift::theSwitchIsOnByDefaultAndWritesItsKey`, `::newTabsGetTheSetupOnlyWhileTheSettingIsOn` |
 
 Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
 terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu

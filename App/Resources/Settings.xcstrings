@@ -770,6 +770,57 @@
         }
       }
     },
+    "settings.general.shellIntegration" : {
+      "comment" : "Settings > General > Terminal: switch that starts zsh in new terminal tabs with Kite's shell integration (prompt and command marks).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell integration (zsh)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tích hợp shell (zsh)"
+          }
+        }
+      }
+    },
+    "settings.general.shellIntegration.note" : {
+      "comment" : "Hint under the Shell integration switch in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets Kite remember commands and mark prompts. New tabs only."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giúp Kite ghi nhớ các lệnh và đánh dấu dấu nhắc lệnh. Chỉ áp dụng cho tab mới."
+          }
+        }
+      }
+    },
+    "settings.general.terminal" : {
+      "comment" : "Label of the terminal options in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
+    },
     "settings.general.showHidden" : {
       "comment" : "Toggle: new windows show hidden files in the file tree.",
       "localizations" : {

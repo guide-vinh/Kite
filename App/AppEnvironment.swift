@@ -86,7 +86,10 @@ final class AppEnvironment {
         )
         let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
         let loader = Self.shellEnvironmentLoader(
-            runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory
+            runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory,
+            shellIntegration: Self.shellIntegrationPreparer(
+                bundle: bundle, isUnderTest: isUnderTest, logger: logger
+            )
         )
         shellEnvironmentLoader = loader
         let services = Self.workspaceServices(
@@ -171,7 +174,10 @@ final class AppEnvironment {
                     aiSession: AISessionServices(
                         toolLocator: services.aiToolLocator, settings: store, announcer: services.announcer
                     ),
-                    memory: .live(store: store)
+                    memory: .live(store: store),
+                    shellIntegration: {
+                        store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegration : nil
+                    }
                 ),
                 searchEverywhere: searchEverywhere,
                 settingsErrors: settingsErrors
@@ -220,7 +226,8 @@ final class AppEnvironment {
     private static func shellEnvironmentLoader(
         runner: FoundationProcessRunner,
         processEnvironment: [String: String],
-        loggerFactory: LoggerFactory
+        loggerFactory: LoggerFactory,
+        shellIntegration: ShellIntegrationPreparer?
     ) -> ShellEnvironmentLoader {
         ShellEnvironmentLoader(provider: LoginShellEnvironmentProvider(
             runner: runner,
@@ -231,7 +238,7 @@ final class AppEnvironment {
             inheritedEnvironment: processEnvironment,
             systemValues: .live(),
             logger: loggerFactory.logger(for: .processKit)
-        ))
+        ), shellIntegrationPreparer: shellIntegration)
     }
 
     private static func workspaceServices(

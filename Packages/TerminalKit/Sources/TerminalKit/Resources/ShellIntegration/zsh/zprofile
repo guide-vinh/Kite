@@ -1,0 +1,14 @@
+# Kite shell integration for zsh (FR-TERM-19): the wrapper's .zprofile (see this folder's .zshenv). Kite writes this
+# folder at launch; edits are overwritten.
+
+__kite_use_user_zdotdir
+if [[ -r "${ZDOTDIR:-$HOME}/.zprofile" ]]; then
+    builtin source "${ZDOTDIR:-$HOME}/.zprofile"
+fi
+__kite_use_wrapper_zdotdir
+
+# The user's file turned startup files off: zsh reads no further one.
+if [[ ! -o rcs ]]; then
+    __kite_end_startup
+    builtin unfunction -m '__kite_*'
+fi

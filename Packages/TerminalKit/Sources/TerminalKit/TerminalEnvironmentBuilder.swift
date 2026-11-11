@@ -5,14 +5,17 @@ import Foundation
 ///
 /// Order: captured shell variables → `TERM`/`COLORTERM` (override captured values) →
 /// `LANG` from the locale only when missing and macOS has it (or `LC_CTYPE` when it does not) →
-/// `overrides` win over everything → the recorder's control variables (`TerminalEnvironmentKey.recorderVariablePrefix`)
-/// are removed, whatever their source, so they never reach the user's shell.
+/// `overrides` win over everything → the recorder's control variables
+/// (`TerminalEnvironmentKey.recorderVariablePrefix`) and the shell integration's own variables are removed, whatever
+/// their source, so they never reach the user's shell → with `shellIntegration`, zsh is pointed at the wrapper
+/// (`ShellIntegrationLaunch.apply`, brief 49 Peer 1).
 enum TerminalEnvironmentBuilder {
     static func variables(
         shellVariables: [String: String],
         overrides: [String: String],
         locale: Locale,
-        localeAvailability: POSIXLocaleAvailability
+        localeAvailability: POSIXLocaleAvailability,
+        shellIntegration: ShellIntegrationLaunch? = nil
     ) -> [String: String] {
         var environment = shellVariables
         environment[TerminalEnvironmentKey.term] = TerminalKitDefaults.termName
@@ -24,7 +27,12 @@ enum TerminalEnvironmentBuilder {
             }
         }
         environment.merge(overrides) { _, override in override }
-        return environment.filter { !$0.key.hasPrefix(TerminalEnvironmentKey.recorderVariablePrefix) }
+        var result = environment.filter { key, _ in
+            !key.hasPrefix(TerminalEnvironmentKey.recorderVariablePrefix)
+                && !TerminalEnvironmentKey.shellIntegrationVariables.contains(key)
+        }
+        shellIntegration?.apply(to: &result)
+        return result
     }
 
     /// The same environment in SwiftTerm's `["KEY=value"]` form, sorted for determinism.
@@ -32,10 +40,12 @@ enum TerminalEnvironmentBuilder {
         shellVariables: [String: String],
         overrides: [String: String],
         locale: Locale,
-        localeAvailability: POSIXLocaleAvailability
+        localeAvailability: POSIXLocaleAvailability,
+        shellIntegration: ShellIntegrationLaunch? = nil
     ) -> [String] {
         let environment = variables(
-            shellVariables: shellVariables, overrides: overrides, locale: locale, localeAvailability: localeAvailability
+            shellVariables: shellVariables, overrides: overrides, locale: locale,
+            localeAvailability: localeAvailability, shellIntegration: shellIntegration
         )
         return environment.map { $0.key + TerminalKitDefaults.environmentAssignment + $0.value }.sorted()
     }

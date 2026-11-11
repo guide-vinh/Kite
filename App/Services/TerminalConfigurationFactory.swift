@@ -11,6 +11,9 @@ import Foundation
 struct TerminalConfigurationFactory {
     let appearance: AppearanceSettingsViewModel
     let projectRoot: URL
+    /// The shell integration of a new session, read at each new tab: the installed setup while the setting is on
+    /// (FR-TERM-19), else `nil`.
+    var shellIntegration: @MainActor () -> ShellIntegrationSetup? = { nil }
 
     /// - Parameters:
     ///   - theme: the terminal colors for the current appearance; `nil` keeps the terminal's defaults.
@@ -29,7 +32,8 @@ struct TerminalConfigurationFactory {
             fontSize: appearance.terminalFontSize,
             theme: theme,
             projectRoot: projectRoot,
-            startupCommand: startupCommand
+            startupCommand: startupCommand,
+            shellIntegration: shellIntegration()
         )
     }
 

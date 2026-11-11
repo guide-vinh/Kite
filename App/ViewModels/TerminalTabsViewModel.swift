@@ -76,7 +76,8 @@ final class TerminalTabsViewModel {
         projectRoot: URL,
         logger: Logger,
         aiSession: AISessionServices,
-        memory: TerminalTabsMemory? = nil
+        memory: TerminalTabsMemory? = nil,
+        shellIntegration: @escaping @MainActor () -> ShellIntegrationSetup? = { nil }
     ) {
         self.loader = loader
         self.memory = memory
@@ -84,7 +85,9 @@ final class TerminalTabsViewModel {
         self.sessionProvider = sessionProvider
         self.appearance = appearance
         appearanceSync = TerminalAppearanceSync(appearance: appearance)
-        configurationFactory = TerminalConfigurationFactory(appearance: appearance, projectRoot: projectRoot)
+        configurationFactory = TerminalConfigurationFactory(
+            appearance: appearance, projectRoot: projectRoot, shellIntegration: shellIntegration
+        )
         self.logger = logger
         self.aiSession = aiSession
         appearanceSync.sessions = { [weak self] in

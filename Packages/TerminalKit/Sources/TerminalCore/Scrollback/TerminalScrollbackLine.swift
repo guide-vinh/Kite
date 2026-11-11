@@ -26,12 +26,16 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
     /// The row's width when the line is soft-wrapped (0 otherwise), so reflow knows how many trimmed default blanks
     /// sat between the stored cells and the next row (brief T13).
     private(set) var wrapColumns: UInt16 = 0
+    /// The row's shell integration marks (brief 49 Peer 1). Declared last: its 4 bytes fill the padding after
+    /// `wrapColumns`, so a line stays 32 bytes.
+    public private(set) var shellMarks = TerminalShellRowMarks()
 
     /// An empty line.
     public init() {}
 
     /// The stored form of `row`, its style ids resolved through `styles` and its link ids through `links`.
     init(row: TerminalRow, styles: TerminalStyleTable, links: TerminalHyperlinkTable = TerminalHyperlinkTable()) {
+        shellMarks = row.shellMarks
         isSoftWrapped = row.isSoftWrapped
         endsWithWrapPadding = row.isSoftWrapped && row.hasWrapPadding
         wrapColumns = row.isSoftWrapped ? UInt16(truncatingIfNeeded: row.columns) : 0
@@ -56,8 +60,10 @@ public struct TerminalScrollbackLine: Sendable, Equatable {
         styleRuns: ContiguousArray<TerminalStyleRun>,
         linkRuns: ContiguousArray<TerminalLinkRun>,
         wrapColumns: Int?,
-        endsWithWrapPadding: Bool
+        endsWithWrapPadding: Bool,
+        shellMarks: TerminalShellRowMarks = TerminalShellRowMarks()
     ) {
+        self.shellMarks = shellMarks
         let isSimple = Self.isSimple(scalarCount: scalars.count, scalarStarts: scalarStarts, widths: widths)
         data = TerminalScrollbackLineData(
             scalars: scalars,

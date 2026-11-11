@@ -17,6 +17,9 @@ public struct TerminalRow: Sendable {
     /// fit there and went to the next row. Set only together with `isSoftWrapped` (print and reflow); any edit that
     /// reaches the last column clears it. Reflow and the scrollback drop that cell when they join the rows.
     var hasWrapPadding = false
+    /// The shell integration marks on this row (OSC 133, brief 49 Peer 1). Not part of `==` (they are not drawn);
+    /// cleared by `reset(blank:)` and by an erase of the whole display (ED), kept by line edits (EL, ECH …).
+    public internal(set) var shellMarks = TerminalShellRowMarks()
 
     /// A row of `columns` copies of `blank` (by default a space with the default style).
     init(columns: Int, blank: TerminalCell = .blank) {
@@ -24,7 +27,7 @@ public struct TerminalRow: Sendable {
     }
 
     /// Makes this row equal to `TerminalRow(columns: columns, blank: blank)` while keeping its cell storage: every
-    /// cell becomes `blank`, the cluster table is emptied and the wrap marks are cleared.
+    /// cell becomes `blank`, the cluster table is emptied and the wrap and shell marks are cleared.
     mutating func reset(blank: TerminalCell) {
         cells.withUnsafeMutableBufferPointer { buffer in
             buffer.update(repeating: blank)
@@ -32,6 +35,7 @@ public struct TerminalRow: Sendable {
         clusters.removeAll()
         isSoftWrapped = false
         hasWrapPadding = false
+        shellMarks = TerminalShellRowMarks()
     }
 
     /// The number of cells.

@@ -17,5 +17,7 @@ extension TerminalHostChanges {
         if let write = later.clipboardWrite {
             clipboardWrite = write
         }
+        let room = max(TerminalLimits.maxPendingShellIntegrationPayloads - shellIntegrationPayloads.count, 0)
+        shellIntegrationPayloads += later.shellIntegrationPayloads.prefix(room)
     }
 }
