@@ -302,7 +302,7 @@ test-release-scripts:
 # runtime, no get-task-allow), then codesign --verify --deep --strict and spctl (printed; it rejects until notarized).
 # Signs with --timestamp=none, so a run sends nothing to Apple's timestamp server; `make dist` uses the secure
 # timestamp. No notarization.
-verify-sign: verify-pins
+verify-sign: generate verify-pins
 	scripts/dist.sh verify-sign
 
 # make dist VERSION=x.y.z: Release build with that version and the next build number (the gates of `make release`),
@@ -310,9 +310,11 @@ verify-sign: verify-pins
 # publish to the releases repo (`gh release create`, appcast.xml pushed to its main; the first run creates main).
 # Refuses a dirty tree and a version not greater than project.yml's; writes the new version and build number into
 # project.yml only after a successful publish (commit it). Output in build/dist/<x.y.z>/.
+# Both targets regenerate the project first, so a key pasted into project.yml reaches the build; a real dist refuses an
+# empty KITE_SPARKLE_PUBLIC_KEY (that release could never update itself).
 # DRY_RUN=1: no network, no notarization, no sign_update, nothing published, project.yml unchanged; prints the publish
 # commands and every file it made. Agents only ever run it with DRY_RUN=1.
-dist: verify-pins
+dist: generate verify-pins
 	@test -n "$(VERSION)" || { echo "usage: make dist VERSION=x.y.z [DRY_RUN=1]"; exit 2; }
 	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "dist: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
 	scripts/dist.sh dist "$(VERSION)" $$flag

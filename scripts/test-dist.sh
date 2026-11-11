@@ -70,6 +70,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.kite-test
         MARKETING_VERSION: "$2"
         CURRENT_PROJECT_VERSION: "$3"
+        KITE_SPARKLE_PUBLIC_KEY: "${4-dGVzdC1wdWJsaWMta2V5}"
 EOF
 }
 
@@ -246,6 +247,10 @@ test_real_run_guards() {
     run_dist 1 "a real run refuses a dirty tree" dist 1.0.0
     check "the refusal says the tree is not clean" out_has "working tree is not clean"
     rm -f "$root/untracked.txt"
+    project_yml "$root/project.yml" 0.1.0 2 ""
+    run_dist 1 "a real run refuses an empty Sparkle public key" dist 1.0.0
+    check "the refusal names KITE_SPARKLE_PUBLIC_KEY" out_has "KITE_SPARKLE_PUBLIC_KEY is empty"
+    "$real_git" -C "$root" checkout --quiet -- project.yml
     TEST_SPARKLE_BIN="$work/nowhere" run_dist 1 "a real run refuses a missing sign_update" dist 1.0.0
     STUB_GH_RELEASE_EXISTS=1 run_dist 1 "a real run refuses an existing release" dist 1.0.0
     check "nothing was built by the refused runs" calls_lack '^xcodebuild'

@@ -180,6 +180,11 @@ preflight() {
     current=$("${DIST_TOOL[@]}" marketing-version "$root/$PROJECT_FILE") || exit 1
     "${DIST_TOOL[@]}" check-version "$version" "$current" || exit 1
     build=$("${BUILD_NUMBER[@]}" next "$root/$PROJECT_FILE") || exit 1
+    if [ -z "$(project_value KITE_SPARKLE_PUBLIC_KEY)" ]; then
+        # A release without the key could never update itself.
+        [ "$dry_run" -eq 1 ] || die "KITE_SPARKLE_PUBLIC_KEY is empty in $PROJECT_FILE: paste the public key first"
+        echo "dist: KITE_SPARKLE_PUBLIC_KEY is empty: this build has no updater (a real run refuses)"
+    fi
     [ "$dry_run" -eq 1 ] && return 0
     [ -n "$notary_profile" ] || die "KITE_NOTARY_PROFILE is empty in $conf"
     tree=$(git -C "$root" status --porcelain) || die "git status failed in $root"
