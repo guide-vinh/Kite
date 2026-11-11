@@ -122,7 +122,9 @@ struct TerminalTabBarView: View {
     }
 
     /// Scrolls the least that shows the selected pill clear of the fades where possible (and back within range after
-    /// tabs close), resting with a whole pill at the leading edge.
+    /// tabs close), resting with a whole pill at the leading edge. The scroll is not animated: an animated scroll
+    /// advances only with display frames, and while the display sleeps none come, so the strip stayed where it was
+    /// (brief 43 Peer 11). Without animation it lands in the next layout pass; the selection plate still moves.
     private func reveal(in strip: TerminalTabStripOverflow, scroller: ScrollViewProxy) {
         let current = shownFirstIndex(in: strip)
         let selected = index(of: viewModel.selectedTabID) ?? current
@@ -131,7 +133,9 @@ struct TerminalTabBarView: View {
             return
         }
         let id = viewModel.tabs[target].id
-        withAnimation(Motion.chipMove(reduceMotion: reduceMotion)) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true // Also when the selection itself was made inside an animation.
+        withTransaction(transaction) {
             scroller.scrollTo(id, anchor: .leading)
         }
         // Where the strip now rests, without waiting for the row to report it (it may not for a programmatic

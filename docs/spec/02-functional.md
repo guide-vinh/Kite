@@ -1664,7 +1664,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   divider, the right tabs). Every button label (one chevron and one number) stays inside its 24 pt slot with at least
   the strip's pill gap clear on each side at every text size; a two-digit count shrinks to fit. The strip's first
   drawing already rests on the selected pill (whole, clear of the fades where possible) with the buttons counting the
-  tabs hidden there; it does not scroll there afterwards.
+  tabs hidden there; it does not scroll there afterwards. A later selection (a click, the overflow menu, a key)
+  scrolls the strip to its pill in the next layout pass, not animated (an animated scroll advances only with display
+  frames, which stop while the display sleeps); the selection plate still moves to the pill.
 - **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)".
 - **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
   command is disabled while `canCreateTab` is false. (4) In overflow the buttons list exactly the hidden tabs, each
@@ -1672,7 +1674,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (no pill lost to the left slot); labels EN and VI; one button for both sides shows "»N" with N = left + right.
   (5) On its first layout pass (no run-loop turn) an overflowing strip shows the selected pill whole, first, middle
   or last, at the minimum and a wide header, and draws as it settles; a later selection scrolls to its pill and then
-  draws as a strip first shown with it. (6) Every label "«N"/"»N" (N 1–99, EN and VI, Small … Extra Large) measures
+  draws as a strip first shown with it; every offset seen on the way is the old or the new resting one (also for a
+  selection made inside an animation). (6) Every label "«N"/"»N" (N 1–99, EN and VI, Small … Extra Large) measures
   within the slot minus `Layout.terminalOverflowLabelInset` on each side, the slot overlaps no pill, and in the
   hosted strip the drawn label keeps that inset (one- and two-digit counts, first/middle/last selected).
 - **Source:** PROMPT "Scope — IN" 5; `App/Commands/TerminalCommands.swift`.

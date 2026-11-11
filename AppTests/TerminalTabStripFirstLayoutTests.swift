@@ -124,7 +124,8 @@ struct TerminalTabStripFirstLayoutTests {
         hosted.terminal.select(id: hosted.terminal.tabs[last].id)
         let expected = model.offset(firstIndex: model.firstIndex(revealing: last, from: 0))
         #expect(expected > 0)
-        #expect(await Poll.until { abs(hosted.scroller.contentView.bounds.minX - expected) < 1 })
+        let reached = await Poll.until { abs(hosted.scroller.contentView.bounds.minX - expected) < 1 }
+        #expect(reached, "\(test.name): rests at \(hosted.scroller.contentView.bounds.minX), expected \(expected)")
         try await Task.sleep(for: SnapshotRenderer.settleTime) // The selection plate's move ends.
         let shownLast = try await self.hosted(test, selected: last)
         defer { shownLast.close() }
@@ -133,6 +134,32 @@ struct TerminalTabStripFirstLayoutTests {
         hosted.terminal.select(id: hosted.terminal.tabs[0].id)
         let back = await Poll.until { hosted.scroller.contentView.bounds.minX < 1 }
         #expect(back, "rests at \(hosted.scroller.contentView.bounds.minX)")
+    }
+
+    /// Brief 43 Peer 11: a later selection's scroll is not an animation, which advances only with display frames (none
+    /// come while the display sleeps, and the clean gate saw the strip stay at 0). Every offset seen on the way is the
+    /// old or the new resting one, also when the selection is made inside an animation (the overflow menu, a key).
+    @Test(arguments: cases, [false, true])
+    func aLaterSelectionLandsWithoutFrames(_ test: Case, insideAnimation: Bool) async throws {
+        let model = strip(test)
+        let hosted = try await hosted(test, selected: 0)
+        defer { hosted.close() }
+        let last = test.count - 1
+        let expected = model.offset(firstIndex: model.firstIndex(revealing: last, from: 0))
+        var seen: Set<CGFloat> = [hosted.scroller.contentView.bounds.minX]
+        if insideAnimation {
+            withAnimation(Motion.chipMove(reduceMotion: false)) {
+                hosted.terminal.select(id: hosted.terminal.tabs[last].id)
+            }
+        } else {
+            hosted.terminal.select(id: hosted.terminal.tabs[last].id)
+        }
+        let reached = await Poll.until {
+            seen.insert(hosted.scroller.contentView.bounds.minX)
+            return abs(hosted.scroller.contentView.bounds.minX - expected) < 1
+        }
+        #expect(reached, "\(test.name): rests at \(hosted.scroller.contentView.bounds.minX), expected \(expected)")
+        #expect(seen == [0, expected], "\(test.name): offsets seen \(seen.sorted())")
     }
 
     /// The position shown before any scroll comes from the selection; once scrolled, from the scroll (in range).
