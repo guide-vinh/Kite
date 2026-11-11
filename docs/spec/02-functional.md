@@ -2043,6 +2043,7 @@ written only through `AppSettings`.
 | FR-SET-20 | the sidebar text size (Small / Medium / Large) | `appearance.sidebarTextSize` | `SidebarTextSize` | `.medium` | `AppearanceFontSizeSettingsTests.swift::defaults`, `::editorAndSidebarSizesRoundTrip` |
 | FR-SET-21 | the terminal tabs open per project (custom names and folders in strip order, selected tab; versioned), most recently written project first (FR-TERM-18) | `terminal.openTabs` | `[TerminalTabsRecord]` | `[]` | `TerminalTabsRestoreTests.swift::recordRoundTripsThroughJSON`, `::everyChangeIsWritten`, `::projectsAreRememberedApartAndCapped` |
 | FR-SET-22 | whether a project's terminal tabs are restored when it opens (Settings → General → Restore terminal tabs) | `terminal.restoresTabs` | `Bool` | `true` | `RestoreTerminalTabsSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject` |
+| FR-SET-23 | whether the updater checks the release feed on its own schedule (Settings → General → Check for updates automatically; FR-SET-24) | `updates.checksAutomatically` | `Bool` | `true` | `UpdatesViewModelTests.swift::theSettingIsOnByDefaultUnderItsKey`, `::theSwitchPersistsAndReachesTheUpdater` |
 
 Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
 terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu
@@ -2122,6 +2123,31 @@ also sets). The pane sizes are still set by dragging only.
   `::matchAppThemeFollowsTheAppThemeAndASpecificThemeWins`;
   `TerminalPreviewSampleTests.swift::everyPreviewColourReadsOnTheTerminalBackground`; render
   `SettingsSnapshotTests.swift::terminalTab`. The real `FontManagerMonospacedFontLister` has no test (machine fonts).
+
+### FR-SET-24 · Updates: Check for Updates… and the automatic check
+- **Statement:** Kite shall check for new versions with Sparkle (DECISIONS N1). The app menu shall have "Check for
+  Updates…" (VI "Kiểm tra cập nhật…") right after About Kite, with no shortcut in either keymap preset; it starts a
+  check whose progress and result are Sparkle's own windows, and it is disabled while a check runs and in a build
+  without an updater. Settings → General shall end with an Updates group holding the "Check for updates
+  automatically" switch (`updates.checksAutomatically`, FR-SET-23, on by default), applied to Sparkle at launch and on
+  every change; its hint says the check reads only the release feed, or that updates are off in this build. The
+  real updater starts only outside tests and only when the build has both a feed URL and a public key (`SUFeedURL`,
+  `SUPublicEDKey` from the build settings `KITE_SPARKLE_FEED_URL`, Release only, and `KITE_SPARKLE_PUBLIC_KEY`);
+  Sparkle never shows its own first-launch permission prompt.
+- **Rationale:** User decision 2026-11-11 (brief N1): 1.0.0 ships with updates from the public releases repo.
+- **Acceptance:** (1) No updater under tests or without a feed or key; the item is then disabled. (2) The item is
+  right after About Kite, without a key equivalent. (3) The switch defaults on, persists and reaches the updater;
+  an equal value is not written again. (4) A check reaches the updater only while it can check. (5) EN and VI, light
+  and dark, Medium and Extra Large render without clipping. (6) A real check against the feed (manual, Release with
+  the key).
+- **Source:** `App/AppEnvironment+Updates.swift`, `App/Services/SparkleUpdateChecker.swift`,
+  `App/ViewModels/UpdatesViewModel.swift`, `App/Models/UpdateFeedConfiguration.swift`,
+  `App/Commands/UpdateCommands.swift`, `App/Views/Settings/UpdatesSettingsSection.swift`,
+  `Packages/CoreKit/Sources/CoreKit/UpdateChecking.swift`; `project.yml`.
+- **Verification hint:** `UpdatesWiringTests.swift::theRealUpdaterIsMadeOnlyOutsideTestsWithACompleteConfiguration`,
+  `::theDebugBuildHasNoFeedNoKeyAndNoUpdater`, `::checkForUpdatesFollowsAboutKiteAndIsDisabledWithoutAnUpdater`,
+  `::aMissingOrUnusableValueIsIncomplete`; `UpdatesViewModelTests.swift`; renders `n1-updates-settings-*`
+  (`UpdatesSettingsSnapshotTests.swift`). Manual: Check for Updates… in a Release build with the key.
 
 ---
 
@@ -2522,6 +2548,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Soft Wrap (View menu; no `ShortcutAction`) | — | — | G | Checkmark item without a default shortcut [design choice, step 44 Lead]; Search Everywhere's Actions list it from the menu. FR-EDIT-31 |
 | Show Whitespace (View menu; no `ShortcutAction`) | — | — | G | Checkmark item without a default shortcut [design choice, step 44 Lead]; Search Everywhere's Actions list it from the menu. FR-EDIT-32 |
 | Markdown Preview (`markdownPreview`) | ⇧⌘V | ⇧⌘V | G | VS Code's key; free in both presets (J: IntelliJ's Paste from History, which Kite lacks); disabled unless the active tab is Markdown [design choice, step 44 Peer 2]. FR-EDIT-35 |
+| Check for Updates… (app menu; no `ShortcutAction`) | — | — | G | Right after About Kite, no default shortcut [brief N1b]; Search Everywhere's Actions list it from the menu. FR-SET-24 |
 | Settings… | ⌘, | ⌘, | fixed | SwiftUI's Settings scene (`FixedShortcut.settings`) |
 
 The ⌘⌫ pair under J (Move to Trash in the tree, Delete Line in the editor) is the only shared key; their contexts are

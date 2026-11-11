@@ -21,6 +21,7 @@ Non-goals: LSP, refactoring, debugger, plugin system, indexing. Keep it small an
   except through protocols in `CoreKit`.
 - Third-party dependencies: only SwiftTerm for now, pinned to an exact version.
   Adding any other dependency requires my explicit approval.
+- Approved 2026-11-11 (DECISIONS N1): Sparkle, the updater, exact version in `project.yml`, revision locked by `make verify-pins`.
 
 ## 3. Architecture rules
 - Every service is defined as a **protocol in CoreKit** and implemented in its kit
@@ -72,6 +73,7 @@ Non-goals: LSP, refactoring, debugger, plugin system, indexing. Keep it small an
   Never log file contents, environment variables, or secrets.
 - App is not sandboxed. The app must make **no network calls**, no telemetry, and must not
   read `~/.ssh`, keychains, or `.env` files except when the user opens them in the editor.
+- Only exception (DECISIONS N1, 2026-11-11): Sparkle's update check, the release feed and the update download only, Release builds only.
 
 ## 7. Performance budgets
 - Cold launch to usable window: < 1s on Apple Silicon.

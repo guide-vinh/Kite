@@ -1,8 +1,10 @@
 # Kite — developer commands (see CLAUDE.md §10).
 SHELL := /bin/bash
-# Package versions are locked: the only lockfile is Packages/TerminalKit/Package.resolved
-# (the only kit with remote dependencies). Every build/test checks Xcode's checkout against it
-# (`verify-pins`). Updating dependencies is an explicit step (`make resolve`), never a side effect.
+# Package versions are locked: Packages/TerminalKit/Package.resolved (the only kit with remote
+# dependencies) and scripts/app-package-pins.resolved (Sparkle, the app target's own package, DECISIONS N1).
+# Every build/test checks Xcode's checkout against both (`verify-pins`). Updating dependencies is an
+# explicit step (`make resolve`; Sparkle: its version in project.yml and its revision in the app lockfile),
+# never a side effect.
 
 PROJECT        := Kite.xcodeproj
 SCHEME         := Kite
@@ -11,6 +13,7 @@ BUILD_DIR      := build
 DERIVED_DATA   := $(BUILD_DIR)/DerivedData
 SOURCE_PKGS    := $(BUILD_DIR)/SourcePackages
 LOCKFILE       := Packages/TerminalKit/Package.resolved
+APP_LOCKFILE   := scripts/app-package-pins.resolved
 WORKSPACE_STATE := $(SOURCE_PKGS)/workspace-state.json
 PACKAGES       := CoreKit ProcessKit GitKit FileSystemKit TerminalKit EditorKit
 APP_PRODUCT    := $(DERIVED_DATA)/Build/Products/$(CONFIGURATION)/Kite.app
@@ -28,6 +31,10 @@ SWIFTTERM_REPO    := https://github.com/migueldeicaza/SwiftTerm.git
 SWIFTTERM_REV     := 464df5207fc2432e16c9a23abe538187196daf5f
 SWIFTTERM_VERSION := 1.19.0
 OSV_QUERY_URL     := https://api.osv.dev/v1/query
+# Sparkle (the updater, DECISIONS N1): exact version in project.yml, revision locked in $(APP_LOCKFILE).
+SPARKLE_REPO      := https://github.com/sparkle-project/Sparkle
+SPARKLE_REV       := 066e75a8b3e99962685d6a90cdd5293ebffd9261
+SPARKLE_VERSION   := 2.9.1
 
 XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(CONFIGURATION) \
 	-destination 'platform=macOS' -derivedDataPath $(DERIVED_DATA) \
@@ -58,10 +65,19 @@ hooks:
 resolve:
 	swift package --package-path Packages/TerminalKit update
 
+# Xcode writes the workspace's pins into the project's own Package.resolved; when the generated project has none, it
+# writes them into the first local package's lockfile (Packages/TerminalKit/Package.resolved), which then gains
+# Sparkle although no kit uses it. So the app lockfile is copied into the project first, and the kit lockfile must
+# come out of the resolve unchanged.
+PROJECT_LOCKFILE := $(PROJECT)/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
 verify-pins:
+	@mkdir -p $(dir $(PROJECT_LOCKFILE)) && cp $(APP_LOCKFILE) $(PROJECT_LOCKFILE)
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 		-resolvePackageDependencies -skipPackagePluginValidation -quiet
-	python3 -I scripts/verify-pins.py $(WORKSPACE_STATE) $(LOCKFILE)
+	@git diff --quiet -- $(LOCKFILE) \
+		|| { echo "verify-pins: the resolve rewrote $(LOCKFILE); restore it (git checkout -- $(LOCKFILE))"; exit 1; }
+	python3 -I scripts/verify-pins.py $(WORKSPACE_STATE) $(LOCKFILE) $(APP_LOCKFILE)
 
 # Zero-warning gate: any "warning:" line outside scripts/allowed-warnings.txt fails the target.
 build: verify-pins
@@ -217,7 +233,7 @@ build-bench: verify-pins
 		-destination 'platform=macOS' -derivedDataPath $(BENCH_DERIVED_DATA) \
 		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 		-disableAutomaticPackageResolution -skipPackagePluginValidation \
-		build PRODUCT_BUNDLE_IDENTIFIER="$$app_id$(BENCH_ID_SUFFIX)"
+		build PRODUCT_BUNDLE_IDENTIFIER="$$app_id$(BENCH_ID_SUFFIX)" KITE_SPARKLE_FEED_URL=
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-bench.log $(ALLOWED_WARNINGS)
 
 # Cold launch to first window of the bench variant (Release): 3 new processes, min/median/max, fails over the 1 s
@@ -405,8 +421,9 @@ lint:
 	scripts/check-no-tracked-recordings.sh
 	python3 -I scripts/generate-unicode-width.py --check
 
-# Dev-time only (the app itself makes no network calls). OSV does not index SwiftTerm by commit,
-# so check (1) the release tag still points at the pinned commit, (2) OSV advisories for that version.
+# Dev-time only (the app's only network use is Sparkle's update check, DECISIONS N1). OSV does not index
+# SwiftTerm or Sparkle by commit, so check for each (1) the release tag still points at the pinned commit,
+# (2) OSV advisories for that version.
 audit:
 	@test "$$(git ls-remote $(SWIFTTERM_REPO) refs/tags/v$(SWIFTTERM_VERSION) | cut -f1)" = "$(SWIFTTERM_REV)" \
 		|| { echo "Tag v$(SWIFTTERM_VERSION) no longer points at $(SWIFTTERM_REV)"; exit 1; }
@@ -415,6 +432,13 @@ audit:
 		| grep -q '"vulns"' \
 		&& { echo "OSV reports vulnerabilities for SwiftTerm $(SWIFTTERM_VERSION)"; exit 1; } \
 		|| echo "audit: tag v$(SWIFTTERM_VERSION) = $(SWIFTTERM_REV); OSV: no known vulnerabilities"
+	@test "$$(git ls-remote $(SPARKLE_REPO) refs/tags/$(SPARKLE_VERSION) | cut -f1)" = "$(SPARKLE_REV)" \
+		|| { echo "Tag $(SPARKLE_VERSION) no longer points at $(SPARKLE_REV)"; exit 1; }
+	@curl -fsS -X POST $(OSV_QUERY_URL) \
+		-d '{"version":"$(SPARKLE_VERSION)","package":{"name":"github.com/sparkle-project/Sparkle","ecosystem":"SwiftURL"}}' \
+		| grep -q '"vulns"' \
+		&& { echo "OSV reports vulnerabilities for Sparkle $(SPARKLE_VERSION)"; exit 1; } \
+		|| echo "audit: tag $(SPARKLE_VERSION) = $(SPARKLE_REV); OSV: no known vulnerabilities"
 
 clean:
 	rm -rf $(BUILD_DIR) $(PROJECT)
