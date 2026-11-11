@@ -40,6 +40,15 @@ struct SettingsAppearanceFitTests {
         try await expectLastRowVisible(in: window, variant: variant)
     }
 
+    /// Step 44: the Editor pane (three groups, the last with a footnote) shows all of it, footnote included, without
+    /// scrolling, at Medium and Extra Large, in English and Vietnamese.
+    @Test(arguments: variants)
+    func wholeEditorPaneIsVisibleWithoutScrolling(_ variant: Variant) async throws {
+        let window = Self.settingsWindow(variant, tab: .editor)
+        defer { window.close() }
+        try await expectLastRowVisible(in: window, variant: variant)
+    }
+
     private func expectLastRowVisible(in window: NSWindow, variant: Variant) async throws {
         let scale = variant.size.scale
         let scrollView = try #require(await Self.paneScrollView(in: window))

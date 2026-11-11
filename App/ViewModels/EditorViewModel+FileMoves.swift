@@ -8,6 +8,10 @@ extension EditorViewModel {
     /// document's new URL, or `nil` when the rename does not affect it.
     @discardableResult
     func documentMoved(from old: URL, to new: URL) -> URL? {
+        if let preview = image, let moved = MovedURL.rebased(preview.url, from: old, to: new) {
+            preview.url = moved // An open image follows like a document.
+            return moved
+        }
         guard let url = document?.url, let moved = MovedURL.rebased(url, from: old, to: new) else {
             return nil
         }

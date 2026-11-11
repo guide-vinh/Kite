@@ -56,7 +56,9 @@ extension ExtraLargeTextLayoutTests {
     @Test func switchRowsFitTheSettingsWindow() throws {
         for key in [
             "settings.appearance.transparency", "settings.appearance.pathBar", "settings.general.showHidden",
-            "settings.general.respectGitignore", "settings.general.usesPreviewTab",
+            "settings.general.respectGitignore", "settings.general.usesPreviewTab", "settings.editor.softWrap",
+            "settings.editor.showWhitespace", "settings.editor.autoClose", "settings.editor.trimTrailingWhitespace",
+            "settings.editor.finalNewline",
         ] {
             let title = try Self.settingsTitle(key)
             let width = Self.fittingSize(of: SettingsRow(title: title) {

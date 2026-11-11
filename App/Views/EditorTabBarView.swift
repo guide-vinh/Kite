@@ -57,10 +57,10 @@ struct EditorTabBarView: View {
         .accessibilityLabel(Text("editor.tabs.label", tableName: "Editor"))
     }
 
-    /// A file tab's text, or a diff tab whose file exists.
+    /// A file tab's text or image, or a diff tab whose file exists.
     private var showsInfoButton: Bool {
         guard let tab = tabs.activeTab else { return false }
-        return tab.diff == nil ? tab.editor.document != nil : tab.showsInfo == true
+        return tab.diff == nil ? tab.editor.document != nil || tab.editor.image != nil : tab.showsInfo == true
     }
 
     private func scroller(available: CGFloat) -> some View {

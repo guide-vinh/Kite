@@ -89,7 +89,7 @@ enum EditorViewFactory {
         textView.isHorizontallyResizable = !wraps
         container.widthTracksTextView = wraps
         if wraps {
-            let width = scrollView.contentSize.width
+            let width = wrapWidth(in: scrollView)
             textView.setFrameSize(NSSize(width: width, height: textView.frame.height))
             container.containerSize = NSSize(width: width, height: CGFloat.greatestFiniteMagnitude)
         } else {
@@ -98,6 +98,13 @@ enum EditorViewFactory {
                 height: CGFloat.greatestFiniteMagnitude
             )
         }
+    }
+
+    /// The width a soft-wrapped text view gets: the clip view's, less the leading inset the overlaid line-number
+    /// gutter takes (`NSClipView+LeadingOrigin`), so no wrapped line runs past the visible edge.
+    static func wrapWidth(in scrollView: NSScrollView) -> CGFloat {
+        let clipView = scrollView.contentView
+        return max(0, clipView.bounds.width - clipView.contentInsets.left)
     }
 
     private static func turnOffSubstitutions(_ textView: NSTextView) {

@@ -505,6 +505,42 @@
         }
       }
     },
+    "editor.menu.fold" : {
+      "comment" : "View menu: folds the code region at the caret (its first line stays, the rest is hidden behind a placeholder).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn"
+          }
+        }
+      }
+    },
+    "editor.menu.foldAll" : {
+      "comment" : "View menu: folds every code region of the editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fold All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu gọn tất cả"
+          }
+        }
+      }
+    },
     "editor.menu.goToLine" : {
       "comment" : "Edit menu: asks for a line number and moves the editor's caret there.",
       "extractionState" : "manual",
@@ -631,6 +667,58 @@
         }
       }
     },
+    "editor.menu.selectNextOccurrence" : {
+      "comment" : "Edit menu: selects the word at the caret, then adds the next occurrence of the selection as another caret.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Next Occurrence"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn lần xuất hiện tiếp theo"
+          }
+        }
+      }
+    },
+    "editor.menu.showWhitespace" : {
+      "comment" : "View menu checkmark item: the editor shows spaces and tabs as faint marks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Whitespace"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện khoảng trắng"
+          }
+        }
+      }
+    },
+    "editor.menu.softWrap" : {
+      "comment" : "View menu checkmark item: the active editor tab wraps long lines at its width.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soft Wrap"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngắt dòng mềm"
+          }
+        }
+      }
+    },
     "editor.menu.toggleLineComment" : {
       "comment" : "Edit menu: comments or uncomments the lines of the editor's selection.",
       "extractionState" : "manual",
@@ -645,6 +733,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bật/tắt chú thích dòng"
+          }
+        }
+      }
+    },
+    "editor.menu.unfold" : {
+      "comment" : "View menu: shows again the folded code on the caret's line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfold"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng"
+          }
+        }
+      }
+    },
+    "editor.menu.unfoldAll" : {
+      "comment" : "View menu: shows every folded code region again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfold All"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở rộng tất cả"
           }
         }
       }

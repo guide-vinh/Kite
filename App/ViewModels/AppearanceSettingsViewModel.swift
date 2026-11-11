@@ -4,7 +4,8 @@ import Observation
 
 /// The app-wide look the user chose: theme, light/dark appearance, transparency, the path bar, terminal theme, the code
 /// fonts
-/// (terminal family, editor and terminal sizes), the UI text size and the sidebar text size.
+/// (terminal family, editor and terminal sizes), the UI text size and the sidebar text size; and the editor options
+/// (`editor`).
 ///
 /// Built once by the composition root and shared by every window (and the Settings window): a change here re-renders
 /// every window through its observation, and every terminal panel observing it re-applies its theme and font. Values
@@ -77,6 +78,9 @@ final class AppearanceSettingsViewModel {
     /// The storage behind `editorFontSize` (observed; always in range).
     private var clampedEditorFontSize: Double
 
+    /// The editor options (Settings > Editor, View > Show Whitespace), shared the same way.
+    let editor: EditorSettingsViewModel
+
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let appearanceApplier: any AppAppearanceApplying
 
@@ -84,6 +88,7 @@ final class AppearanceSettingsViewModel {
     init(store: any SettingsStore, appearanceApplier: any AppAppearanceApplying) {
         self.store = store
         self.appearanceApplier = appearanceApplier
+        editor = EditorSettingsViewModel(store: store)
         appTheme = store.value(for: AppSettings.appTheme)
         appearance = store.value(for: AppSettings.appearance)
         usesTransparency = store.value(for: AppSettings.usesTransparency)

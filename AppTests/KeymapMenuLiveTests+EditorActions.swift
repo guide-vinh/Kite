@@ -17,6 +17,11 @@ extension KeymapMenuLiveTests {
         case .duplicateLine: String(localized: "editor.menu.duplicateLine", table: "Editor")
         case .moveLineUp: String(localized: "editor.menu.moveLineUp", table: "Editor")
         case .moveLineDown: String(localized: "editor.menu.moveLineDown", table: "Editor")
+        case .selectNextOccurrence: String(localized: "editor.menu.selectNextOccurrence", table: "Editor")
+        case .foldRegion: String(localized: "editor.menu.fold", table: "Editor")
+        case .unfoldRegion: String(localized: "editor.menu.unfold", table: "Editor")
+        case .foldAll: String(localized: "editor.menu.foldAll", table: "Editor")
+        case .unfoldAll: String(localized: "editor.menu.unfoldAll", table: "Editor")
         default: "\(action)"
         }
     }
@@ -53,7 +58,8 @@ extension KeymapMenuLiveTests {
     }
 
     /// Each new Edit menu item has its preset's key on the real `NSMenuItem`, and a real key event of that key (⌥⇧↑ /
-    /// ⌥⇧↓ in JetBrains, ⌥⌘[ / ⌥⌘] in Kite classic, ⌘R / ⌥⌘F, ⌘L, ⌘/, ⌘D) runs that exact item through the main menu.
+    /// ⌥⇧↓ in JetBrains, ⌥⌘[ / ⌥⌘] in Kite classic, ⌘R / ⌥⌘F, ⌘L, ⌘/, ⌘D, ⌃G / ⌥⌘E; the View menu's folding keys
+    /// ⌘- / ⌘= / ⇧⌘- / ⇧⌘= and ⌥⌘← / ⌥⌘→ / ⌥⇧⌘← / ⌥⇧⌘→) runs that exact item through the main menu.
     @Test(arguments: KeymapPreset.allCases)
     func newEditItemsMatchTheirRealKeyEvents(preset: KeymapPreset) async throws {
         let original = try await MainMenuProbe.appKeymapSettings().preset
@@ -67,6 +73,11 @@ extension KeymapMenuLiveTests {
             .goToLine,
             .toggleLineComment,
             .duplicateLine,
+            .selectNextOccurrence,
+            .foldRegion,
+            .unfoldRegion,
+            .foldAll,
+            .unfoldAll,
         ]
         for action in actions {
             let shortcut = try #require(keymap.shortcut(for: action), "\(preset) \(action)")

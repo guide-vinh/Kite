@@ -12,6 +12,7 @@ struct EditorFixture {
     static let folderEvent = FileChangeEvent(directories: [folder], gitMetadataChanged: false, requiresRescan: false)
 
     let service = FakeTextFileService()
+    let images = FakeImageFileLoader()
     let errors = WorkspaceErrorReporter()
     let store = FakeSettingsStore()
     let editor: EditorViewModel
@@ -23,7 +24,8 @@ struct EditorFixture {
             ?? AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
         self.appearance = appearance
         editor = EditorViewModel(
-            service: service, settings: store, appearance: appearance, errors: errors, logger: WorkspaceFixture.logger
+            service: service, images: images, settings: store, appearance: appearance, errors: errors,
+            logger: WorkspaceFixture.logger
         )
     }
 

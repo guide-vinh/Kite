@@ -19,10 +19,17 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
     case terminalFontSize
     case keymapPreset
     case keymapShortcuts
+    case softWrapByDefault
+    case showsWhitespace
+    case autoClosesBrackets
+    case trimsTrailingWhitespaceOnSave
+    case ensuresFinalNewlineOnSave
 
     var tab: SettingsTab {
         switch self {
-        case .showHiddenFiles, .respectGitignore, .usesPreviewTab, .projectOpenTarget, .restoresTerminalTabs: .general
+        case .showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs: .general
+        case .usesPreviewTab, .softWrapByDefault, .showsWhitespace, .autoClosesBrackets, .trimsTrailingWhitespaceOnSave,
+             .ensuresFinalNewlineOnSave: .editor
         case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize: .appearance
         case .terminalTheme, .terminalFont, .terminalFontSize: .terminal
         case .keymapPreset, .keymapShortcuts: .keymap
@@ -46,6 +53,11 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .showHiddenFiles: "settings.general.showHidden"
         case .respectGitignore: "settings.general.respectGitignore"
         case .usesPreviewTab: "settings.general.usesPreviewTab"
+        case .softWrapByDefault: "settings.editor.softWrap"
+        case .showsWhitespace: "settings.editor.showWhitespace"
+        case .autoClosesBrackets: "settings.editor.autoClose"
+        case .trimsTrailingWhitespaceOnSave: "settings.editor.trimTrailingWhitespace"
+        case .ensuresFinalNewlineOnSave: "settings.editor.finalNewline"
         case .projectOpenTarget: "settings.general.openProjectsIn"
         case .restoresTerminalTabs: "settings.general.restoresTerminalTabs"
         case .appearanceMode: "settings.appearance.mode"
@@ -66,6 +78,11 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .showHiddenFiles: "searchEverywhere.settings.keywords.showHiddenFiles"
         case .respectGitignore: "searchEverywhere.settings.keywords.respectGitignore"
         case .usesPreviewTab: "searchEverywhere.settings.keywords.usesPreviewTab"
+        case .softWrapByDefault: "searchEverywhere.settings.keywords.softWrapByDefault"
+        case .showsWhitespace: "searchEverywhere.settings.keywords.showsWhitespace"
+        case .autoClosesBrackets: "searchEverywhere.settings.keywords.autoClosesBrackets"
+        case .trimsTrailingWhitespaceOnSave: "searchEverywhere.settings.keywords.trimsTrailingWhitespaceOnSave"
+        case .ensuresFinalNewlineOnSave: "searchEverywhere.settings.keywords.ensuresFinalNewlineOnSave"
         case .projectOpenTarget: "searchEverywhere.settings.keywords.projectOpenTarget"
         case .restoresTerminalTabs: "searchEverywhere.settings.keywords.restoresTerminalTabs"
         case .appearanceMode: "searchEverywhere.settings.keywords.appearanceMode"

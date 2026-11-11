@@ -4,7 +4,9 @@ import Foundation
 import Testing
 
 struct EditorLocalizationTests {
-    static let keys = [EditorStrings.textViewKey, EditorStrings.lineNumbersKey]
+    static let keys = [
+        EditorStrings.textViewKey, EditorStrings.lineNumbersKey, EditorStrings.foldKey, EditorStrings.unfoldKey,
+    ]
 
     private static func text(_ key: String, language: String) throws -> String {
         let path = try #require(Bundle.module.path(forResource: language, ofType: "lproj"))

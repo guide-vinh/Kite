@@ -23,6 +23,8 @@ final class EditorTab: Identifiable {
     let diff: DiffTabViewModel?
     /// Whether Get Info applies to the tab's file (the result of loading it); `nil` until loaded.
     private(set) var showsInfo: Bool?
+    /// The tab's Markdown preview while View > Markdown Preview is on for it (`EditorTabsViewModel+MarkdownPreview`).
+    var markdownPreview: MarkdownPreviewViewModel?
 
     /// The tab became permanent because its text was edited (set by `EditorTabsViewModel` to persist the change).
     @ObservationIgnored var onPinnedByEdit: (@MainActor () -> Void)?

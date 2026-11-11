@@ -122,7 +122,7 @@ struct KeymapMenuLiveTests {
     /// between presses (one main-queue turn, as between typed keys). SwiftUI rebuilds the View menu during the key
     /// search when an update is pending (key events leave one) and drops foreign items; the alias must be back before
     /// AppKit compares key equivalents, not after the event (fix round A1-2: 5 or 6 calls of 8 before the fix, in 11
-    /// of 11 runs). Bigger (⌘+) still works afterwards, and JetBrains gives no item the ⌘= key.
+    /// of 11 runs). Bigger (⌘+) still works afterwards, and JetBrains gives the alias no key (its ⌘= is View > Unfold).
     @Test func everyClassicCommandEqualsPressRunsTheAlias() async throws {
         let original = try await MainMenuProbe.appKeymapSettings().preset
         #expect(try await switchTo(.kiteClassic))
@@ -147,7 +147,9 @@ struct KeymapMenuLiveTests {
 
         #expect(try await switchTo(.jetBrains))
         #expect(ShortcutRegistry.keymap(for: .jetBrains).shortcut(for: .codeFontBiggerAlternate) == nil)
-        #expect(try await MainMenuProbe.items(for: alternate).isEmpty, "JetBrains: no ⌘= item")
+        // JetBrains: the alias has no key; ⌘= is View > Unfold there (IntelliJ's Expand, step 44 item 5).
+        let unfold = String(localized: "editor.menu.unfold", table: "Editor")
+        #expect(try await MainMenuProbe.items(for: alternate).map(\.title) == [unfold], "JetBrains: ⌘= is Unfold only")
         #expect(try await switchTo(original))
     }
 

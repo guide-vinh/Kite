@@ -1,7 +1,9 @@
+import EditorKit
 import SwiftUI
 
 /// Main area, under the main column's top row (the editor tab strip, see `WorkspaceView`): the active tab (the editor
-/// for a text file; Get Info with a notice for a binary, too large or missing file); without an active tab the
+/// for a text file, beside its preview when a Markdown tab's preview is on; the image preview for an image; Get Info
+/// with a notice for a binary, too large or missing file); without an active tab the
 /// selection's Get Info (a folder) or the "No file open" empty state (`EditorEmptyStateView`).
 ///
 /// The editor is identified by its tab (`.id`), so switching tabs builds the editor for the new tab's buffer and the
@@ -27,17 +29,18 @@ struct WorkspaceMainView: View {
             DiffTabView(viewModel: viewModel, tab: tab, diff: diff)
                 .id(tab.id)
         } else if let document = tab.editor.document {
-            let tabs = viewModel.editorTabs
-            let id = tab.id
-            EditorPaneView(
-                document: document,
-                editor: tab.editor,
-                keyCommands: EditorTabKeyCommands.commands(for: tabs, keymap: keymap)
-                    + EditorLineKeyCommands.commands(for: document.buffer, keymap: keymap)
-            ) { isFocused in
-                tabs.updateEditorFocus(tabID: id, isFocused: isFocused)
+            if document.language == .markdown {
+                MarkdownSplitView(preview: tab.markdownPreview) {
+                    editorPane(document, of: tab)
+                }
+                .id(tab.id)
+            } else {
+                editorPane(document, of: tab)
+                    .id(tab.id)
             }
-            .id(tab.id)
+        } else if let image = tab.editor.image {
+            ImagePreviewView(image: image)
+                .id(tab.id)
         } else if let notice = tab.editor.notice {
             VStack(spacing: 0) {
                 BannerView(style: .notice(palette), message: Text(verbatim: notice.message(
@@ -47,6 +50,20 @@ struct WorkspaceMainView: View {
             }
         } else {
             details(showsSummary: false) // Still loading (a restored tab's first activation): no "No file open".
+        }
+    }
+
+    /// The editor of `tab`'s text document, with the tab and line keys.
+    private func editorPane(_ document: EditorDocument, of tab: EditorTab) -> some View {
+        let tabs = viewModel.editorTabs
+        let id = tab.id
+        return EditorPaneView(
+            document: document,
+            editor: tab.editor,
+            keyCommands: EditorTabKeyCommands.commands(for: tabs, keymap: keymap)
+                + EditorLineKeyCommands.commands(for: document.buffer, keymap: keymap)
+        ) { isFocused in
+            tabs.updateEditorFocus(tabID: id, isFocused: isFocused)
         }
     }
 

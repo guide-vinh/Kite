@@ -33,8 +33,8 @@ extension EditorTabsViewModel {
         persist()
     }
 
-    /// Writes the file tabs (strip order, preview flags, active tab) for this project. Diff tabs are not remembered
-    /// (ADR 0039); with one active, the file tab used last is remembered as active.
+    /// Writes the file tabs (strip order, preview flags, soft wrap choices, active tab) for this project. Diff tabs are
+    /// not remembered (ADR 0039); with one active, the file tab used last is remembered as active.
     func persist() {
         let fileTabs = tabs.filter { $0.diff == nil }
         let active = activeTab?.diff == nil ? activeTabID : activationOrder.first { id in
@@ -42,7 +42,12 @@ extension EditorTabsViewModel {
         }
         let record = EditorTabsRecord(
             project: project,
-            tabs: fileTabs.map { EditorTabRecord(url: $0.url, isPreview: $0.isPreview) },
+            tabs: fileTabs.map {
+                EditorTabRecord(
+                    url: $0.url, isPreview: $0.isPreview, wrapsLines: $0.editor.softWrapOverride,
+                    showsMarkdownPreview: $0.markdownPreview == nil ? nil : true
+                )
+            },
             activeIndex: fileTabs.firstIndex { $0.id == active }
         )
         let stored = settings.value(for: AppSettings.editorOpenTabs)
@@ -86,7 +91,13 @@ extension EditorTabsViewModel {
         let restored = entries.map { entry in
             let isPreview = entry.isPreview && !hasPreview
             hasPreview = hasPreview || isPreview
-            return EditorTab(url: entry.url, isPreview: isPreview, editor: makeEditor())
+            let editor = makeEditor()
+            editor.softWrapOverride = entry.wrapsLines
+            let tab = EditorTab(url: entry.url, isPreview: isPreview, editor: editor)
+            if entry.showsMarkdownPreview == true, Self.namesMarkdown(entry.url) {
+                showMarkdownPreview(in: tab)
+            }
+            return tab
         }
         restored.forEach(adopt)
         append(restored)
