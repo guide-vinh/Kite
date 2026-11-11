@@ -155,6 +155,6 @@ extension GitChangesViewModelTests {
         model.stageAll()
         await fixture.git.setResult(.success(Factory.status(changes: [Factory.change("m.txt", index: .modified)])))
         await model.waitUntilIdle()
-        #expect(workspace.git.changeRowCount == 1)
+        #expect(workspace.git.changedFileCount == 1)
     }
 }

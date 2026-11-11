@@ -50,19 +50,11 @@ final class GitPanelViewModel {
         self.logger = logger
     }
 
-    /// The number of changed files for the sidebar tab title; 0 unless a status is shown.
+    /// The number of changed files: the Changes chip's badge and title (FR-GIT-07); the rail tile reads the same
+    /// `GitStatusPresentation.changedFileCount`. 0 unless a status is shown.
     var changedFileCount: Int {
         if case let .ready(presentation) = state {
             return presentation.changedFileCount
-        }
-        return 0
-    }
-
-    /// The navigator's badge: every row of every section (a file both staged and modified counts twice); 0 unless a
-    /// status is shown.
-    var changeRowCount: Int {
-        if case let .ready(presentation) = state {
-            return presentation.rowCount
         }
         return 0
     }

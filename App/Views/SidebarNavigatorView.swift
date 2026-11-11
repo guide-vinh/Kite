@@ -5,7 +5,7 @@ import SwiftUI
 /// chip of the current sidebar view is raised, with its glyph in `AccentColor`.
 struct SidebarNavigatorView: View {
     @Binding var selection: SidebarTab
-    /// The rows of the Changes list (0: no badge).
+    /// The changed files (a file both staged and modified counts once; 0: no badge), as on the rail tile.
     let changedFileCount: Int
 
     @Environment(\.uiScale) private var scale

@@ -39,6 +39,25 @@ struct GitStatusPresentationTests {
         #expect(Set(presentation.sections.map(\.title)).count == 4)
     }
 
+    /// Renames (staged and modified), a conflict, untracked files, a submodule on both sides and a rename whose source
+    /// is now an untracked file: only files listed in two sections are listed twice, and they count once.
+    @Test func everyKindOfChangeCountsOncePerFile() {
+        let status = Factory.status(changes: [
+            Factory.change(
+                "b.swift", index: .renamed, worktree: .modified, kind: .renamedOrCopied, originalPath: "a.swift"
+            ),
+            Factory.change("a.swift", kind: .untracked),
+            Factory.change("c.swift", index: .updatedButUnmerged, worktree: .updatedButUnmerged, kind: .unmerged),
+            Factory.change("Vendor/Lib", index: .modified, worktree: .modified, isSubmodule: true),
+            Factory.change("d.swift", index: .added),
+            Factory.change("e.txt", kind: .untracked),
+        ])
+        let presentation = GitStatusPresentation(status: status)
+        #expect(presentation.sections.flatMap(\.rows).count == 8, "b.swift and Vendor/Lib are in Staged and in Changes")
+        #expect(presentation.changedFileCount == 6)
+        #expect(ProjectRailSnapshot(gitState: .ready(presentation)).changedFileCount == 6)
+    }
+
     @Test func statusLabelsAreLocalizedAndDistinct() {
         let labels = GitChangeStatus.allCases.map(\.label)
         #expect(Set(labels).count == GitChangeStatus.allCases.count)

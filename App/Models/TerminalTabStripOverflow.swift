@@ -112,6 +112,30 @@ struct TerminalTabStripOverflow: Equatable {
         return clamped(firstIndex: Int((offset / step).rounded()))
     }
 
+    /// The resting position the strip shows: `scrolled` (the pill at the leading edge as last scrolled) kept within
+    /// range, or, before anything has scrolled, the position nearest the start that reveals `selected`. The strip's
+    /// scroll position, fades and overflow buttons all read it, so the first layout already shows the selected pill
+    /// and the right counts (brief 43 Peer 7: no scroll after a later run-loop turn).
+    func shownFirstIndex(scrolled: Int?, selected: Int?) -> Int {
+        if let scrolled {
+            return clamped(firstIndex: scrolled)
+        }
+        return firstIndex(revealing: selected ?? 0, from: 0)
+    }
+
+    /// A resting position as the scroll view's anchor along the pills' row (0: the first pill at the leading edge,
+    /// 1: the last pill at the trailing edge): the strip's initial scroll position (`defaultScrollAnchor`), which
+    /// SwiftUI applies in the first layout pass.
+    func anchorX(firstIndex: Int) -> CGFloat {
+        // In overflow every pill is `layout.tabMaximumWidth` (the minimum) wide, `step` apart.
+        let rowWidth = CGFloat(count - 1) * step + layout.tabMaximumWidth
+        let scrollable = rowWidth - viewportWidth
+        guard tabsOverflow, scrollable > 0 else {
+            return 0
+        }
+        return min(1, offset(firstIndex: firstIndex) / scrollable)
+    }
+
     /// The pills shown at a resting position.
     func visibleRange(firstIndex: Int) -> Range<Int> {
         let first = clamped(firstIndex: firstIndex)

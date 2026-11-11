@@ -1496,13 +1496,17 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `GitStatusParserBranchTests.swift::cleanRepoHasBranchAndNoChanges`; the view: manual.
 
 ### FR-GIT-07 · Change count on the Changes tab
-- **Statement:** Kite shall title the sidebar tab "Changes (N)", where N is the number of distinct changed paths. A
-  file that is both staged and modified counts once. With no changes, the title is "Changes".
+- **Statement:** Kite shall title the sidebar tab "Changes (N)" and show N on the Changes chip's badge, where N is
+  the number of distinct changed paths (compared by their bytes). A file that is both staged and modified counts
+  once, so the chip and the project rail tile always show the same number (one source:
+  `GitStatusPresentation.changedFileCount`). With no changes, the title is "Changes" and there is no badge.
 - **Rationale:** DECISIONS 2026-10-29 "Step 7b": "Changes shows the count".
-- **Acceptance:** (1) The count is shown only when N > 0. (2) Each path is counted once.
+- **Acceptance:** (1) The count is shown only when N > 0. (2) Each path is counted once, also for renames (staged and
+  modified), conflicts, untracked files and submodules. (3) Chip == rail tile == N.
 - **Source:** DECISIONS 2026-10-29 "Step 7b file tree + git panel accepted".
 - **Verification hint:** `WorkspaceViewModelTests.swift::changesTabTitleShowsTheCountOnlyWhenThereAreChanges`;
-  `GitStatusPresentationTests.swift::sectionsAreGroupedAndOrdered`. The
+  `GitStatusPresentationTests.swift::sectionsAreGroupedAndOrdered`, `::everyKindOfChangeCountsOncePerFile`;
+  `GitChangesViewModelTests.swift::theChipAndTheRailCountFiles`. The
   locale-aware number formatting asked for by DECISIONS (step 8 clean-ups) is **not built**: the code uses
   `String(format:)` with `%lld`.
 
@@ -1656,18 +1660,22 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   viewport's whole pills holds a button (the slot stays while nothing is hidden on the left, so the pills do not
   move); otherwise one button after the viewport serves both sides: "«N" when all hidden tabs are on the left, and
   "‹L›R" when tabs are hidden on both ("L more tabs on the left and R more tabs on the right"; its menu lists the
-  left tabs, a divider, the right tabs).
+  left tabs, a divider, the right tabs). The strip's first drawing already rests on the selected pill (whole, clear
+  of the fades where possible) with the buttons counting the tabs hidden there; it does not scroll there afterwards.
 - **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)".
 - **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
   command is disabled while `canCreateTab` is false. (4) In overflow the buttons list exactly the hidden tabs, each
   on its side, for tabs hidden on the left, on the right and on both sides; the viewport keeps its whole pills
-  (no pill lost to the left slot); labels EN and VI.
+  (no pill lost to the left slot); labels EN and VI. (5) On its first layout pass (no run-loop turn) an overflowing
+  strip shows the selected pill whole, first, middle or last, at the minimum and a wide header, and draws as it
+  settles; a later selection scrolls to its pill and then draws as a strip first shown with it.
 - **Source:** PROMPT "Scope — IN" 5; `App/Commands/TerminalCommands.swift`.
 - **Verification hint:** `TerminalTabsViewModelTests.swift::newTabsAreAppendedAndSelected`;
   `TerminalMenuTests.swift::exactlyOneCommandTItem`; `ShortcutRegistryTests.swift::commandTOpensTerminalTab`;
   `TerminalTabStripLayoutTests.swift`; `NewTabHelpTextTests.swift`; `TerminalTabStripOverflowTests.swift`,
-  `TerminalTabOverflowButtonTests.swift`, `TerminalTabOverflowDirectionTests.swift` (all); renders
-  `p-tabs-overflow-*` (rows: first, middle and last pill selected).
+  `TerminalTabOverflowButtonTests.swift`, `TerminalTabOverflowDirectionTests.swift`,
+  `TerminalTabStripFirstLayoutTests.swift` (all); renders `p-tabs-overflow-*` (rows: first, middle and last pill
+  selected; byte-identical across runs).
 
 ### FR-TERM-05 · Switching tabs keeps sessions
 - **Statement:** Kite shall keep every tab's session and view alive while another tab is selected. Only the
