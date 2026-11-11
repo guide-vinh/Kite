@@ -18,10 +18,11 @@ public struct CommandLineParser: Sendable {
         if rest.contains("--help") || rest.contains("-h") {
             return ParsedCommand(subcommand: .help)
         }
-        let values = try optionValues(rest, for: subcommand)
-        for required in subcommand.requiredOptions where values[required] == nil {
+        let all = try optionValues(rest, for: subcommand)
+        for required in subcommand.requiredOptions where all[required] == nil {
             throw UsageError.missingOption(required, subcommand)
         }
+        let values = all.compactMapValues(\.last)
         return try ParsedCommand(
             subcommand: subcommand,
             app: values["--app"],
@@ -29,12 +30,17 @@ public struct CommandLineParser: Sendable {
             lockOwner: values["--lock-owner"],
             checks: values["--checks"].map(checkIDs),
             evidence: values["--evidence"],
-            appearance: appearance(values["--appearance"])
+            appearance: appearance(values["--appearance"]),
+            owner: values["--owner"],
+            opens: (all["--open"] ?? []).map(FixturePathPolicy.relativePath),
+            defaults: (all["--default"] ?? []).map(DefaultsEntry.parse),
+            out: values["--out"]
         )
     }
 
-    private func optionValues(_ arguments: [String], for subcommand: Subcommand) throws -> [String: String] {
-        var values: [String: String] = [:]
+    /// Every option's values in order; only `Subcommand.repeatableOptions` may have more than one.
+    private func optionValues(_ arguments: [String], for subcommand: Subcommand) throws -> [String: [String]] {
+        var values: [String: [String]] = [:]
         var index = 0
         while index < arguments.count {
             let option = arguments[index]
@@ -44,8 +50,10 @@ public struct CommandLineParser: Sendable {
             guard index + 1 < arguments.count, !arguments[index + 1].hasPrefix("--") else {
                 throw UsageError.missingValue(option)
             }
-            guard values[option] == nil else { throw UsageError.repeatedOption(option) }
-            values[option] = arguments[index + 1]
+            guard values[option] == nil || subcommand.repeatableOptions.contains(option) else {
+                throw UsageError.repeatedOption(option)
+            }
+            values[option, default: []].append(arguments[index + 1])
             index += 2
         }
         return values

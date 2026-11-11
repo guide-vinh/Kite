@@ -15,11 +15,23 @@ public enum EvidenceNaming {
         return index <= 1 ? "\(base).png" : "\(base)-\(index).png"
     }
 
+    /// `explore`'s dump name, to the second so two explores in one minute do not collide.
+    public static let exploreStampFormat = "yyyyMMdd-HHmmss"
+
     public static func folderName(for date: Date, timeZone: TimeZone) -> String {
+        stamp(date, timeZone: timeZone, format: stampFormat)
+    }
+
+    /// `explore-<yyyyMMdd-HHmmss>.txt`.
+    public static func exploreFileName(for date: Date, timeZone: TimeZone) -> String {
+        "explore-\(stamp(date, timeZone: timeZone, format: exploreStampFormat)).txt"
+    }
+
+    private static func stamp(_ date: Date, timeZone: TimeZone, format: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
-        formatter.dateFormat = stampFormat
+        formatter.dateFormat = format
         return formatter.string(from: date)
     }
 }

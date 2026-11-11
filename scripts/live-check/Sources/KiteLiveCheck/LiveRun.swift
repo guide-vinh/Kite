@@ -77,7 +77,10 @@ struct LiveRun {
             pid: pid, paths: paths, gate: gate, tools: tools, console: console, evidence: evidence,
             appearance: command.appearance
         )
-        let runner = CheckRunner(registry: CheckRegistry(catalog: catalog), context: context)
+        let runner = CheckRunner(
+            registry: CheckRegistry(catalog: catalog), context: context,
+            regainer: FocusRegainer(gate: gate, console: console)
+        )
         var summary = RunSummary()
         for definition in selectedChecks() {
             if Task.isCancelled {

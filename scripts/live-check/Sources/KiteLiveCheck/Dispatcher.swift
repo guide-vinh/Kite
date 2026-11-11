@@ -42,6 +42,9 @@ struct Dispatcher {
         case .run:
             let run = LiveRun(command: command, paths: paths, tools: tools, console: console, catalog: catalog)
             return try await run.execute(app: sourceApp(), lockOwner: command.lockOwner ?? "")
+        case .explore:
+            let explore = ExploreCommand(command: command, paths: paths, tools: tools, console: console)
+            return try await explore.execute(app: sourceApp())
         case .guardSelftest, .help:
             break
         }

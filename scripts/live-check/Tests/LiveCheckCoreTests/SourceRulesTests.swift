@@ -46,6 +46,18 @@ struct SourceRulesTests {
         }
     }
 
+    /// Brief LC1-p2: the copy is activated only by the bounded focus regain (and by the launch configuration).
+    @Test func onlyFocusRegainerActivates() throws {
+        let activationAPIs = [".activate(", "activateIgnoringOtherApps", "NSApp.activate", ".unhide("]
+        for file in try Self.swiftFiles() where file.name != "KiteLiveCheck/FocusRegainer.swift" {
+            for line in Self.code(file.text) {
+                for api in activationAPIs {
+                    #expect(!line.contains(api), "\(file.name) activates an app: \(line)")
+                }
+            }
+        }
+    }
+
     @Test func forbiddenPatternsAreAbsent() throws {
         let forbidden = [
             "print(", "try!", "as! ", "fatalError", "/Users/", "/opt/homebrew", "/usr/local", "pkill", "killall",

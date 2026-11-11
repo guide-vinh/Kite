@@ -5,11 +5,12 @@ import Foundation
 enum WindowLocator {
     /// The normal-layer, on-screen windows of `pid`, largest first.
     static func windows(pid: pid_t) -> [CopyWindow] {
-        guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-            as? [[String: Any]]
-        else { return [] }
-        return info.compactMap { entry in window(from: entry, pid: pid) }
-            .sorted { $0.bounds.width * $0.bounds.height > $1.bounds.width * $1.bounds.height }
+        list([.optionOnScreenOnly, .excludeDesktopElements], pid: pid)
+    }
+
+    /// Every normal-layer window of `pid`, on screen or not (a hidden app's windows too), largest first.
+    static func allWindows(pid: pid_t) -> [CopyWindow] {
+        list([.optionAll, .excludeDesktopElements], pid: pid)
     }
 
     /// By title when given (titles need Screen Recording permission to be readable), else the largest window.
@@ -21,6 +22,12 @@ enum WindowLocator {
         return all.first
     }
 
+    private static func list(_ options: CGWindowListOption, pid: pid_t) -> [CopyWindow] {
+        guard let info = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return [] }
+        return info.compactMap { entry in window(from: entry, pid: pid) }
+            .sorted { $0.bounds.width * $0.bounds.height > $1.bounds.width * $1.bounds.height }
+    }
+
     private static func window(from entry: [String: Any], pid: pid_t) -> CopyWindow? {
         guard let owner = entry[kCGWindowOwnerPID as String] as? Int, owner == Int(pid),
               let layer = entry[kCGWindowLayer as String] as? Int, layer == 0,
@@ -28,6 +35,9 @@ enum WindowLocator {
               let boundsInfo = entry[kCGWindowBounds as String] as? NSDictionary,
               let bounds = CGRect(dictionaryRepresentation: boundsInfo)
         else { return nil }
-        return CopyWindow(id: CGWindowID(number), title: entry[kCGWindowName as String] as? String, bounds: bounds)
+        return CopyWindow(
+            id: CGWindowID(number), title: entry[kCGWindowName as String] as? String, bounds: bounds,
+            isOnScreen: entry[kCGWindowIsOnscreen as String] as? Bool ?? false
+        )
     }
 }

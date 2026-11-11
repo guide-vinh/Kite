@@ -4,6 +4,11 @@ import Foundation
 public enum Limits {
     /// The third focus loss in one run aborts the run (charter: never steal focus repeatedly).
     public static let maxFocusLosses = 3
+    /// Re-activations of the copy before a check, per run (the launch is the first activation; with the
+    /// `maxFocusLosses` abort that is never more than three focus takes).
+    public static let maxReactivations = 2
+    /// Deepest submenu level of the `explore` menu-bar dump.
+    public static let menuDumpMaxDepth = 6
     /// Bounded Accessibility search: deepest level and most elements visited.
     public static let axSearchMaxDepth = 14
     public static let axSearchMaxNodes = 6000

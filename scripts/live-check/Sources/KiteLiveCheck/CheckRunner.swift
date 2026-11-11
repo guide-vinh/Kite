@@ -1,12 +1,14 @@
 import Foundation
 import LiveCheckCore
 
-/// Runs one catalog entry: prerequisite and implementation lookup, the run bounded by the entry's `timeout`, error
-/// mapping (focus lost → fail, too many losses / safety / dead copy / signal → abort), then a window screenshot.
+/// Runs one catalog entry: prerequisite and implementation lookup, the bounded focus regain (`FocusRegainer`), the run
+/// bounded by the entry's `timeout`, error mapping (focus lost → fail, too many losses / safety / dead copy / signal →
+/// abort), then a window screenshot.
 @MainActor
 struct CheckRunner {
     let registry: CheckRegistry
     let context: CheckContext
+    let regainer: FocusRegainer
 
     func run(_ definition: CheckDefinition) async -> CheckStep {
         let requirement = definition.effectiveRequirement { relative in
@@ -22,6 +24,9 @@ struct CheckRunner {
             return step(definition, .notRun("the copy is not running"), screenshot: nil, abort: "the copy died")
         }
         context.currentCheckID = definition.id
+        if let refused = await regainFocus(definition) {
+            return refused
+        }
         context.log("start: \(definition.title)")
         let (outcome, abort) = await outcome(of: check, timeout: definition.timeout)
         let shot = await context.screenshot()
@@ -31,6 +36,31 @@ struct CheckRunner {
             screenshot: shot,
             abort: abort ?? (context.copyIsAlive ? nil : "the copy died")
         )
+    }
+
+    /// `nil` = the copy is frontmost (perhaps after one re-activation); otherwise the check's not-run step.
+    private func regainFocus(_ definition: CheckDefinition) async -> CheckStep? {
+        do {
+            switch try await regainer.ensureFrontmost() {
+            case .proceed, .reactivate:
+                return nil
+            case let .notRun(reason):
+                return step(definition, .notRun(reason), screenshot: nil)
+            case let .abortRun(reason):
+                return step(definition, .notRun(reason), screenshot: nil, abort: reason)
+            }
+        } catch is CancellationError {
+            return step(definition, .notRun("cancelled"), screenshot: nil, abort: "cancelled by a signal")
+        } catch let error as HarnessError where error.isAbort {
+            return step(
+                definition,
+                .notRun(error.localizedDescription),
+                screenshot: nil,
+                abort: error.localizedDescription
+            )
+        } catch {
+            return step(definition, .notRun(error.localizedDescription), screenshot: nil)
+        }
     }
 
     private func outcome(of check: any Check, timeout: Duration) async -> (CheckOutcome, String?) {

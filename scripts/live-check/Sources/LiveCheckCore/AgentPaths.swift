@@ -42,6 +42,15 @@ public struct AgentPaths: Sendable, Equatable {
         agentFolder.appendingPathComponent("copy.pid", isDirectory: false)
     }
 
+    /// `explore`'s lock folder (taken with `mkdir`), holding an `owner` file.
+    public var exploreLock: URL {
+        agentFolder.appendingPathComponent("explore.lock", isDirectory: true)
+    }
+
+    public var exploreLockOwner: URL {
+        exploreLock.appendingPathComponent("owner", isDirectory: false)
+    }
+
     public var evidenceRoot: URL {
         buildFolder.appendingPathComponent("evidence", isDirectory: true)
             .appendingPathComponent("LC1", isDirectory: true)

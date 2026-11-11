@@ -28,4 +28,8 @@ public enum Timing {
     public static let soakTimeout: Duration = .seconds(35 * 60)
     /// Pause after an input event before a screenshot, so the copy has drawn the result.
     public static let settleAfterInput: Duration = .milliseconds(300)
+    /// After one `activate()` of the copy before a check, how long to wait for it to become frontmost.
+    public static let reactivateWait: Duration = .seconds(3)
+    /// `explore`: after the hidden, non-activating launch, how long to wait before checking that focus did not move.
+    public static let exploreFocusSettle: Duration = .seconds(1)
 }

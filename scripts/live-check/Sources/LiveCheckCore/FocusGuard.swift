@@ -23,6 +23,14 @@ public struct FocusGuard: Sendable, Equatable {
         if let frontmostBundleID, frontmostBundleID == expectedBundleID {
             return .proceed
         }
+        return recordLoss(frontmostBundleID: frontmostBundleID)
+    }
+
+    /// Counts one loss without asking whether the copy is frontmost (`FocusRegainPolicy` decided that already).
+    public mutating func recordLoss(frontmostBundleID: String?) -> FocusDecision {
+        if isExhausted {
+            return .abortRun("focus was already lost \(losses) times in this run")
+        }
         losses += 1
         let found = frontmostBundleID ?? "no frontmost app"
         if isExhausted {

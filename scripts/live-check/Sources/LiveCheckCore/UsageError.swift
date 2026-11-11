@@ -11,6 +11,8 @@ public enum UsageError: Error, Sendable, Equatable, LocalizedError {
     case unknownChecks([String])
     case emptyChecks
     case badAppearance(String)
+    case badDefault(String)
+    case badOpenPath(String)
 
     public var errorDescription: String? {
         switch self {
@@ -23,6 +25,8 @@ public enum UsageError: Error, Sendable, Equatable, LocalizedError {
         case let .unknownChecks(ids): "unknown check ids: \(ids.joined(separator: ", "))"
         case .emptyChecks: "--checks names no check"
         case let .badAppearance(value): "--appearance must be light or dark, not \(value)"
+        case let .badDefault(detail): "--default: \(detail)"
+        case let .badOpenPath(path): "--open takes a path relative to the fixtures folder (no /, ~, . or ..), not \(path)"
         }
     }
 }

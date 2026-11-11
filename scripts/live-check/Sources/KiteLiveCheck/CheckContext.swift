@@ -2,17 +2,19 @@ import AppKit
 import LiveCheckCore
 
 /// Everything a check may use: the copy's PID and AX application element (read freely), the `InputGate` (the only
-/// way to send input), the fixtures, screenshots, sampling, and the log. One context per run.
+/// way to send input), the fixtures, screenshots, sampling, the log, and the relaunch hook (quit, relaunch, open
+/// fixtures in the copy). One context per run; after a relaunch `pid` is the new PID everywhere.
 @MainActor
 final class CheckContext {
-    let pid: pid_t
+    private(set) var pid: pid_t
     let identity: CopyIdentity
     let paths: AgentPaths
     let gate: InputGate
     let tools: ToolBox
     let console: Console
     let evidence: EvidenceStore
-    let appearance: Appearance
+    /// The appearance of the current launch (changed by `relaunch(appearance:)`).
+    private(set) var appearance: Appearance
     /// The check being run (set by the runner), for screenshot names.
     var currentCheckID = ""
 
@@ -65,5 +67,46 @@ final class CheckContext {
 
     func log(_ text: String) {
         console.line("[\(currentCheckID)] \(text)")
+    }
+
+    // MARK: Relaunch hook (R, V1.restore, appearance changes)
+
+    private var launcher: CopyLauncher {
+        CopyLauncher(paths: paths, tools: tools, console: console)
+    }
+
+    /// Quits the copy normally (`terminate()`, so it saves its state), waits, and force-quits only if it does not
+    /// exit (said in the log). Preferences and saved state are kept. Throws `HarnessError.quitFailed` (aborts the run).
+    func quitCopy() async throws {
+        let terminator = CopyTerminator(identity: identity, console: console, label: "[\(currentCheckID)] quit")
+        guard try await terminator.quit(pid: pid) else {
+            throw HarnessError.quitFailed("pid \(pid) is still running")
+        }
+        // try?: the PID file may already be gone; the next launch writes a new one.
+        try? FileManager.default.removeItem(at: paths.pidFile)
+    }
+
+    /// Launches the same prepared copy by path again (quitting it first if it still runs), optionally with another
+    /// appearance, extra arguments, and fixture URLs to open (like `open -a <copy> <folder>`). Then the new PID is
+    /// used everywhere: this context, the `InputGate`, the PID file, the conflict check and screenshots. The copy is
+    /// activated by this launch (part of the check that asks for it); the guard still checks before every event.
+    func relaunch(appearance: Appearance? = nil, extraArguments: [String] = [], opening urls: [URL] = []) async throws {
+        if copyIsAlive {
+            log("relaunch: the copy is still running; quitting it first")
+            try await quitCopy()
+        }
+        let chosen = appearance ?? self.appearance
+        let options = LaunchOptions(appearance: chosen, extraArguments: extraArguments, urls: urls)
+        let newPID = try await launcher.launch(options)
+        log("relaunched: pid \(pid) → \(newPID) (\(chosen.rawValue))")
+        pid = newPID
+        self.appearance = chosen
+        gate.retarget(pid: newPID)
+    }
+
+    /// While the copy runs: opens fixture URLs with it (no new instance, no activation).
+    func openWithCopy(_ urls: [URL]) async throws {
+        guard copyIsAlive else { throw HarnessError.copyDied }
+        try await launcher.open(urls, inRunning: pid)
     }
 }

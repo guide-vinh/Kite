@@ -8,6 +8,7 @@ public enum Subcommand: String, Sendable, CaseIterable {
     case dryRun = "dry-run"
     case cleanup
     case run
+    case explore
     case help
 
     /// Options this subcommand accepts (`--help` is accepted everywhere).
@@ -17,6 +18,7 @@ public enum Subcommand: String, Sendable, CaseIterable {
         case .fixtures, .cleanup: ["--root"]
         case .guardSelftest, .help: []
         case .run: ["--app", "--root", "--lock-owner", "--checks", "--evidence", "--appearance"]
+        case .explore: ["--app", "--root", "--owner", "--open", "--default", "--out"]
         }
     }
 
@@ -24,7 +26,13 @@ public enum Subcommand: String, Sendable, CaseIterable {
         switch self {
         case .prepare, .dryRun: ["--app"]
         case .run: ["--app", "--lock-owner"]
+        case .explore: ["--app", "--owner"]
         case .fixtures, .cleanup, .guardSelftest, .help: []
         }
+    }
+
+    /// Options that may be given more than once (their values are kept in order).
+    public var repeatableOptions: Set<String> {
+        self == .explore ? ["--open", "--default"] : []
     }
 }

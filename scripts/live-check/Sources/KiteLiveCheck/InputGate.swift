@@ -9,7 +9,7 @@ import LiveCheckCore
 /// `CGEvent…post`, `AXUIElementPerformAction` or `AXUIElementSetAttributeValue` (enforced by `InputGateUsageTests`).
 @MainActor
 final class InputGate {
-    let pid: pid_t
+    private(set) var pid: pid_t
     let identity: CopyIdentity
     private let frontmost: FrontmostAppReader
     private let console: Console
@@ -21,6 +21,23 @@ final class InputGate {
         self.console = console
         frontmost = FrontmostAppReader(identity: identity)
         focusGuard = FocusGuard(identity: identity)
+    }
+
+    /// The frontmost app's bundle id, combined strictly (see `FrontmostAppReader`).
+    var frontmostBundleID: String? {
+        frontmost.frontmostBundleID
+    }
+
+    /// After a relaunch (`CheckContext.relaunch`): the new PID of the same copy. The focus guard and its loss count
+    /// stay, since they span the run.
+    func retarget(pid newPID: pid_t) {
+        console.line("input gate: pid \(pid) → \(newPID)")
+        pid = newPID
+    }
+
+    /// Lets `FocusRegainer` count a loss on the run's one guard.
+    func updateFocusGuard<Result>(_ body: (inout FocusGuard) -> Result) -> Result {
+        body(&focusGuard)
     }
 
     // MARK: Accessibility actions

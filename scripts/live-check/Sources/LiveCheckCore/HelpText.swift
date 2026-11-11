@@ -23,6 +23,20 @@ public enum HelpText {
           The live run. Refuses unless <root>/build/heavy.lock/owner equals <owner>. Launches the copy by path,
           runs the checks with guarded input, writes results.md, results.txt, a log and one PNG per check to
           <evidence> (default <root>/build/evidence/LC1/<yyyyMMdd-HHmm>/), and always cleans up.
+          Before each implemented check, a copy that is not frontmost is activated once (at most 2 times per run);
+          if it still is not frontmost, the check is NOT RUN "copy not frontmost" and counts as a focus loss.
+      kite-live-check explore --app <Kite.app> --owner <text> [--open <fixture path>]... [--default <key>=<value>]...
+                              [--out <file>] [--root <main checkout>]
+          Exploration for check authors: no input, no activation. Takes <root>/build/live-check/agent/explore.lock
+          (refuses if taken), prepares the copy and the fixtures, writes each --default into the copy's domain
+          only (com.kite.app.agentcheck), launches the copy hidden without activating it (opening the --open
+          folders, paths relative to the fixtures folder, e.g. in-sync), and writes an Accessibility dump of every
+          window and of the whole menu bar (title, enabled, shortcut) plus the window list (id, title, bounds) to
+          <file> (default <root>/build/live-check/agent/explore-<yyyyMMdd-HHmmss>.txt). If the copy becomes active
+          or visible, or the frontmost app changes, it quits the copy at once and exits 2. Always quits the copy
+          and cleans up (also on SIGINT/SIGTERM), then removes the lock.
+          --default value types: a prefix bool:, int: or string: forces the type (bool: takes true/false/yes/no/1/0);
+          without a prefix, true/false is -bool, a whole number is -int, anything else is -string.
 
     <root> defaults to the main checkout, from `git rev-parse --path-format=absolute --git-common-dir`.
 

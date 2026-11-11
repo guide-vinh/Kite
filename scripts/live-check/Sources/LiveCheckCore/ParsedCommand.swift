@@ -10,6 +10,14 @@ public struct ParsedCommand: Sendable, Equatable {
     public let checks: [String]?
     public let evidence: String?
     public let appearance: Appearance
+    /// `explore`: the owner text of its lock.
+    public let owner: String?
+    /// `explore`: fixture paths (relative to the fixtures folder, validated) the copy opens at launch, in order.
+    public let opens: [String]
+    /// `explore`: values written into the copy's preferences domain before the launch, in order.
+    public let defaults: [DefaultsEntry]
+    /// `explore`: the dump file (default `<agent folder>/explore-<stamp>.txt`).
+    public let out: String?
 
     public init(
         subcommand: Subcommand,
@@ -18,7 +26,11 @@ public struct ParsedCommand: Sendable, Equatable {
         lockOwner: String? = nil,
         checks: [String]? = nil,
         evidence: String? = nil,
-        appearance: Appearance = .light
+        appearance: Appearance = .light,
+        owner: String? = nil,
+        opens: [String] = [],
+        defaults: [DefaultsEntry] = [],
+        out: String? = nil
     ) {
         self.subcommand = subcommand
         self.app = app
@@ -27,5 +39,9 @@ public struct ParsedCommand: Sendable, Equatable {
         self.checks = checks
         self.evidence = evidence
         self.appearance = appearance
+        self.owner = owner
+        self.opens = opens
+        self.defaults = defaults
+        self.out = out
     }
 }
