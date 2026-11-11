@@ -2,7 +2,8 @@ import Foundation
 
 /// `results.md` of a run: the header, the exit status, the focus-take count and the fresh relaunches, then three
 /// sections: Ran (pass / fail), Needs a person (whole checks with the PERSON outcome, and every catalog manual part
-/// of the checks in the run, with that check's status), Not run. Each check lists all its screenshot paths.
+/// of the checks in the run, with that check's status), Not run, then Network (the network watch's findings). Each
+/// check lists all its screenshot paths.
 public enum ResultsMarkdown {
     public static let title = "# Live check results"
     public static let ranHeading = "## Ran (pass / fail)"
@@ -11,6 +12,13 @@ public enum ResultsMarkdown {
     public static let manualPartsHeading = "### Manual parts"
     public static let notRunHeading = "## Not run"
     public static let none = "- none"
+    public static let networkHeading = "## Network"
+    public static let networkNote = "Internet sockets of the copy's PID after each check (`lsof -nP -a -p <pid> -i`); "
+        + "listed for review, they fail no check by themselves."
+
+    static func network(_ findings: [NetworkFinding]) -> [String] {
+        findings.isEmpty ? [none] : findings.map(\.markdown)
+    }
 
     /// `screenshots`: check id → the paths of its screenshots, in order; `exitStatus`: the process's final status
     /// (default: the summary's own).
@@ -38,6 +46,7 @@ public enum ResultsMarkdown {
         out += ["", personHeading, "", wholeChecksHeading] + items(person, screenshots)
         out += ["", manualPartsHeading] + manualParts(summary.lines)
         out += ["", notRunHeading] + items(notRun, screenshots)
+        out += ["", networkHeading, networkNote] + network(summary.networkFindings)
         out += ["", summary.footer(exitStatus: status)]
         return out.joined(separator: "\n") + "\n"
     }

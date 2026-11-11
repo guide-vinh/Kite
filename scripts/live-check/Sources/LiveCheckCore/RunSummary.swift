@@ -1,7 +1,8 @@
 import Foundation
 
-/// All result lines of a run plus why it was aborted, if it was. The exit rule: aborted → 2; else any fail → 1;
-/// else 0 (setup errors never reach a summary; they exit 3).
+/// All result lines of a run plus why it was aborted, if it was. The exit rule: aborted, or any check NOT RUN because
+/// the copy was not frontmost or the screen was locked → 2; else any fail → 1; else 0 (setup errors never reach a
+/// summary; they exit 3).
 public struct RunSummary: Sendable, Equatable {
     public private(set) var lines: [ResultLine] = []
     public private(set) var abortReason: String?
@@ -9,8 +10,21 @@ public struct RunSummary: Sendable, Equatable {
     public var focusTakes = 0
     /// The ids of the checks after which the copy was relaunched fresh (`FreshStartPolicy`), in order.
     public private(set) var freshRelaunches: [String] = []
+    /// The run-wide network watch's samples that held a socket or could not be read (`results.md` "Network").
+    public private(set) var networkFindings: [NetworkFinding] = []
+
+    /// NOT RUN reasons that make the run exit 2: the check could not run because the copy was not frontmost or the
+    /// screen was locked, so the run did not do its job.
+    public static let abortingNotRunReasons = [FocusRegainPolicy.notFrontmostReason, SessionLockState.lockedReason]
 
     public init() {}
+
+    /// Keeps a sample only when it holds a socket or was unreadable ("network: none" stays on the result line only).
+    public mutating func recordNetwork(_ reading: NetworkReading, after id: String) {
+        if reading.hasSockets || reading.isUnreadable {
+            networkFindings.append(NetworkFinding(checkID: id, reading: reading))
+        }
+    }
 
     public mutating func record(_ line: ResultLine) {
         lines.append(line)
@@ -31,13 +45,19 @@ public struct RunSummary: Sendable, Equatable {
     }
 
     public var exitStatus: RunExitStatus {
-        if isAborted {
+        if isAborted || lines.contains(where: Self.isAbortingNotRun) {
             return .aborted
         }
         if lines.contains(where: \.outcome.isFailure) {
             return .checkFailed
         }
         return .success
+    }
+
+    /// A NOT RUN line whose reason starts with one of `abortingNotRunReasons`.
+    public static func isAbortingNotRun(_ line: ResultLine) -> Bool {
+        guard case let .notRun(reason) = line.outcome else { return false }
+        return abortingNotRunReasons.contains { reason.hasPrefix($0) }
     }
 
     /// Counts per status, in a fixed order, e.g. `PASS 3, FAIL 1, PERSON 0, NOT RUN 24`.

@@ -59,7 +59,7 @@ struct ResultsMarkdownTests {
         let text = ResultsMarkdown.render(summary(), header: [], screenshots: ["M": ["/e/M.png", "/e/M-2.png"]])
         #expect(text.contains("  - screenshots: `/e/M.png`, `/e/M-2.png`"))
         let empty = ResultsMarkdown.render(RunSummary(), header: [], screenshots: [:])
-        #expect(empty.components(separatedBy: ResultsMarkdown.none + "\n").count - 1 == 4)
+        #expect(empty.components(separatedBy: ResultsMarkdown.none + "\n").count - 1 == 5)
         #expect(empty.contains("- focus takes: 0\n- fresh relaunches: none"))
     }
 }

@@ -5,12 +5,12 @@ struct CheckCatalogTests {
     let catalog = CheckCatalog()
     let letters = (UnicodeScalar("A").value ... UnicodeScalar("Z").value).compactMap { UnicodeScalar($0) }
         .map { String(Character($0)) }
-    let v1 = ["V1.soak", "V1.replay", "V1.claude", "V1.switch8", "V1.restore", "V1.perf"]
+    let v1 = ["V1.soak", "V1.replay", "V1.claude", "V1.switch8", "V1.restore", "V1.perf", "V1.updater"]
 
     @Test func hasEveryIdInRunOrder() {
         let step43 = (1 ... 9).map { "43.\($0)" }
         #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43)
-        #expect(catalog.ids.count == 43)
+        #expect(catalog.ids.count == 44)
     }
 
     @Test func idsAreUniqueAndTextsNonEmpty() {
@@ -99,6 +99,8 @@ struct CheckCatalogTests {
         #expect(v1["V1.replay"] == Timing.replayTimeout && v1["V1.claude"] == Timing.claudeCheckTimeout)
         #expect(v1["V1.switch8"] == Timing.switchCheckTimeout && v1["V1.perf"] == Timing.perfCheckTimeout)
         #expect(v1["V1.restore"] == Timing.checkTimeout)
+        #expect(v1["V1.updater"] == Timing.updaterCheckTimeout && Timing.updaterCheckTimeout > Timing
+            .updaterLaunchQuiet)
     }
 
     @Test func selectionKeepsCatalogOrderAndReportsUnknownIds() {

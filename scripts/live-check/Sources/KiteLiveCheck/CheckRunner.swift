@@ -3,14 +3,28 @@ import LiveCheckCore
 
 /// Runs one catalog entry: prerequisite and implementation lookup, the bounded focus regain (`FocusRegainer`), the run
 /// bounded by the entry's `timeout`, error mapping (focus lost → fail, too many losses / safety / dead copy / signal →
-/// abort), then a window screenshot.
+/// abort), then a window screenshot and a network sample of the copy's PID.
 @MainActor
 struct CheckRunner {
     let registry: CheckRegistry
     let context: CheckContext
     let regainer: FocusRegainer
 
+    /// The check's step, then the run-wide network watch: while the copy runs, one `lsof` sample of its PID whose
+    /// text ("network: none" or the sockets) is appended to the result line and kept in the step.
     func run(_ definition: CheckDefinition) async -> CheckStep {
+        let step = await runCheck(definition)
+        guard context.copyIsAlive else { return step }
+        let reading = await NetworkProbe(tools: context.tools).sample(pid: context.pid)
+        let line = step.line
+        let watched = ResultLine(
+            id: line.id, title: line.title, outcome: Self.appending(reading.summary, to: line.outcome),
+            screenshotPath: line.screenshotPath, manualParts: line.manualParts
+        )
+        return CheckStep(line: watched, abortReason: step.abortReason, network: reading)
+    }
+
+    private func runCheck(_ definition: CheckDefinition) async -> CheckStep {
         let requirement = definition.effectiveRequirement { relative in
             FileManager.default.fileExists(atPath: context.paths.root.appendingPathComponent(relative).path)
         }

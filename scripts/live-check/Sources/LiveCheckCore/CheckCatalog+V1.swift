@@ -34,5 +34,11 @@ extension CheckCatalog {
         CheckDefinition(id: "V1.perf", title: "Launch under 1 s, memory with 8 projects and 20 tabs", expected: """
         Cold launch to a usable window under 1 s; memory measured with 8 projects and 20 terminal tabs open.
         """, timeout: Timing.perfCheckTimeout),
+        CheckDefinition(id: "V1.updater", title: "Updater inert, no network", expected: """
+        The copy's Info.plist has the update feed and no public key, so the updater does not start: the app menu's \
+        Check for Updates… exists and is disabled (read by AX, never pressed), and Settings > General's "Check for \
+        updates automatically" says updates are off in this build. The copy's PID holds no internet socket 10 s \
+        after its launch, after the menu read and at the end.
+        """, timeout: Timing.updaterCheckTimeout),
     ]
 }

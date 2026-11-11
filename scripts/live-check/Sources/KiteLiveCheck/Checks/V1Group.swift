@@ -3,6 +3,14 @@
 @MainActor
 enum V1Group {
     static func checks() -> [any Check] {
-        [V1SoakCheck(), V1ReplayCheck(), V1ClaudeCheck(), V1Switch8Check(), V1RestoreCheck(), V1PerfCheck()]
+        [
+            V1SoakCheck(),
+            V1ReplayCheck(),
+            V1ClaudeCheck(),
+            V1Switch8Check(),
+            V1RestoreCheck(),
+            V1PerfCheck(),
+            V1UpdaterCheck(),
+        ]
     }
 }

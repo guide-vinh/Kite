@@ -2,9 +2,11 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// `run`: the live run. Refuses without the heavy lock. Order: prepare → fixtures → cleanup of stale state → launch
-/// the copy by path → conflict check → each selected check (run, screenshot, result line) → cleanup, always (also
-/// after an abort and on SIGINT/SIGTERM, which cancel the checks).
+/// `run`: the live run. Refuses without the heavy lock, and with the screen locked or the session off the console
+/// (exit 3, nothing launched); a lock seen before a later check stops the run (exit 2, cleanup as on abort).
+/// Order: prepare → fixtures → cleanup of stale state → launch the copy by path → conflict check → each selected
+/// check (run, screenshot, network sample, result line) → cleanup, always (also after an abort and on
+/// SIGINT/SIGTERM, which cancel the checks).
 @MainActor
 struct LiveRun {
     let command: ParsedCommand
@@ -23,6 +25,11 @@ struct LiveRun {
         }
         guard AXIsProcessTrusted() else {
             console.error("Accessibility permission missing for the calling process; nothing launched")
+            return .setupError
+        }
+        let session = SessionReader.current()
+        guard session.isUsable else {
+            console.error("\(SessionLockState.lockedReason) (\(session.summary)); nothing launched")
             return .setupError
         }
         let evidence: EvidenceStore
@@ -85,8 +92,17 @@ struct LiveRun {
                 summary.abort("cancelled by a signal")
                 break
             }
+            let session = SessionReader.current()
+            guard session.isUsable else {
+                console.error("run stops: \(SessionLockState.lockedReason) (\(session.summary))")
+                summary.abort(SessionLockState.lockedReason)
+                break
+            }
             let step = await runner.run(definition)
             summary.record(step.line)
+            if let reading = step.network {
+                summary.recordNetwork(reading, after: step.line.id)
+            }
             console.line(step.line.text)
             if let reason = step.abortReason {
                 summary.abort(reason)

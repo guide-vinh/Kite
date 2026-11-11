@@ -42,7 +42,8 @@ public enum HelpText {
     <root> defaults to the main checkout, from `git rev-parse --path-format=absolute --git-common-dir`.
 
     EXIT STATUS
-      0 no check failed   1 a check failed   2 run aborted (focus lost 3 times, safety refusal, copy died)
+      0 no check failed   1 a check failed   2 run aborted (focus lost 3 times, safety refusal, copy died,
+        screen locked mid-run, or a check NOT RUN because the copy was not frontmost)
       3 setup or usage error
     """
 }
