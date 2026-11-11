@@ -37,6 +37,12 @@ final class TerminalTab: Identifiable {
     /// The shell's folder at its last successful read (`TerminalTabsViewModel+Restore`); `nil` until then. Remembered
     /// for the next launch; nothing on screen reads it.
     @ObservationIgnored var lastKnownFolder: URL?
+    /// The file this tab's output was saved to at the last project close or quit (`+Scrollback`, FR-TERM-25); `nil`
+    /// when none is saved. Remembered in the tab's record; nothing on screen reads it.
+    @ObservationIgnored var scrollbackID: UUID?
+    /// The output read back for this tab at restore, shown above its first shell's prompt and then dropped
+    /// (`takeRestoredScrollback()`): a restart of the shell does not show it again.
+    @ObservationIgnored var restoredScrollback: String?
 
     /// Follows the session's title (observable, so SwiftUI updates the tab without polling).
     var title: String {
@@ -74,6 +80,12 @@ final class TerminalTab: Identifiable {
 
     init(workingDirectory: URL? = nil) {
         self.workingDirectory = workingDirectory
+    }
+
+    /// The restored output, once: later calls return `nil`.
+    func takeRestoredScrollback() -> String? {
+        defer { restoredScrollback = nil }
+        return restoredScrollback
     }
 
     /// Sets (or, with an empty or blank `name`, clears) the tab's custom name.

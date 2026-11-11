@@ -121,6 +121,17 @@ final class FakeTerminalSession: TerminalSession {
         clearCount += 1
     }
 
+    // MARK: Scrollback restore (brief 49 Peer 5)
+
+    /// What `scrollbackText(maxLines:maxBytes:)` returns (scripted by the test), and every limit pair asked for.
+    @ObservationIgnored var scrollbackTextResult = ""
+    @ObservationIgnored private(set) var scrollbackTextRequests: [(maxLines: Int, maxBytes: Int)] = []
+
+    func scrollbackText(maxLines: Int, maxBytes: Int) async -> String {
+        scrollbackTextRequests.append((maxLines, maxBytes))
+        return scrollbackTextResult
+    }
+
     func simulateShellIntegrationStatus(_ status: ShellIntegrationStatus) {
         shellIntegrationStatus = status
         onShellIntegrationStatusChange?(status)

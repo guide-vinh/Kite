@@ -1,4 +1,5 @@
 import CoreKit
+import Foundation
 import Observation
 
 /// Settings > General: the file tree defaults new project windows start with (`fileTree.showHiddenFiles`,
@@ -28,6 +29,17 @@ final class GeneralSettingsViewModel {
     /// and each tab change, FR-TERM-18).
     var restoresTerminalTabs: Bool {
         didSet { store.set(restoresTerminalTabs, for: AppSettings.restoresTerminalTabs) }
+    }
+
+    /// Whether a restored tab also shows the output it had (`terminal.restoresScrollback`, read at each project close
+    /// and quit, FR-TERM-25). Shown disabled while `restoresTerminalTabs` is off.
+    var restoresTerminalOutput: Bool {
+        didSet { store.set(restoresTerminalOutput, for: AppSettings.terminalRestoresScrollback) }
+    }
+
+    /// The Restore terminal output footnote's line count (`Limits.maxRestoredScrollbackLines`), formatted for `locale`.
+    func restoredOutputLineCount(locale: Locale) -> String {
+        Limits.maxRestoredScrollbackLines.formatted(.number.locale(locale))
     }
 
     /// Whether new terminal tabs start zsh with shell integration (`terminal.shellIntegration`, read at each new tab,
@@ -68,6 +80,7 @@ final class GeneralSettingsViewModel {
         usesPreviewTab = store.value(for: AppSettings.editorUsesPreviewTab)
         projectOpenTarget = store.value(for: AppSettings.projectOpenTarget)
         restoresTerminalTabs = store.value(for: AppSettings.restoresTerminalTabs)
+        restoresTerminalOutput = store.value(for: AppSettings.terminalRestoresScrollback)
         shellIntegration = store.value(for: AppSettings.terminalShellIntegration)
         commandHistory = store.value(for: AppSettings.terminalCommandHistory)
     }

@@ -770,6 +770,40 @@
         }
       }
     },
+    "settings.general.restoresTerminalOutput" : {
+      "comment" : "Settings > General > Projects: switch under Restore terminal tabs that also brings back each tab's output (FR-TERM-25).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore terminal output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục nội dung terminal"
+          }
+        }
+      }
+    },
+    "settings.general.restoresTerminalOutput.note %@" : {
+      "comment" : "Hint under the Restore terminal output switch in Settings > General. %@: the most lines kept per tab (a number).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps up to %@ lines per tab on this Mac."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu tối đa %@ dòng cho mỗi tab trên máy Mac này."
+          }
+        }
+      }
+    },
     "settings.general.restoresTerminalTabs" : {
       "comment" : "Settings > General > Projects: switch that brings back each project's terminal tabs when it opens again.",
       "localizations" : {

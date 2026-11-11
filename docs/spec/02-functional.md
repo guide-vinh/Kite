@@ -1899,9 +1899,10 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** When a project opens again (relaunch, or reopening a closed project), Kite shall show the terminal tabs
   it had when it was last closed: the same count and order, the same custom names (FR-TERM-17), each in the folder its
   shell was last in (inside or outside the project), and the same selected tab. Each is a **fresh** login shell in the
-  resolved environment, started like a new tab; no command is run again and no scrollback is restored. An AI-session
-  tab (New AI Session) comes back as a plain shell in its folder with its name; `claude` is never relaunched
-  automatically. The tabs are stored per project in `terminal.openTabs` (versioned records; at most
+  resolved environment, started like a new tab; no command is run again. The output the tab had comes back above the
+  new prompt as read-only text when "Restore terminal output" is on (FR-TERM-25). An AI-session
+  tab (New AI Session) comes back as a plain shell in its folder with its name (and its output, FR-TERM-25); `claude`
+  is never relaunched automatically. The tabs are stored per project in `terminal.openTabs` (versioned records; at most
   `Limits.maxRememberedTerminalTabProjects` projects) when a tab opens, closes, is renamed or is selected, and when
   the project closes or the app quits. The folder is the shell's own (libproc, both engines), read off the main actor
   within `Timing.terminalFolderReadTimeout` (250 ms) after each change and, for close and quit, while the shells still
@@ -1922,7 +1923,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `LibprocForegroundProcessInspector+WorkingDirectory.swift`.
 - **Verification hint:** `TerminalTabsRestoreTests.swift` (all); `RestoreTerminalTabsSettingsTests.swift` (all);
   `ShellWorkingDirectoryTests.swift` (all, a real shell that `cd`s); renders `p-restore-settings-*`,
-  `p-restore-strip-*` (`TerminalTabsRestoreSnapshotTests`). A real relaunch: not live-checked.
+  `p-restore-strip-*` (`TerminalTabsRestoreSnapshotTests`). A real relaunch: not live-checked. Output: FR-TERM-25.
 
 ### FR-TERM-19 · Shell integration (zsh)
 - **Statement:** When Settings → General → "Shell integration (zsh)" (`terminal.shellIntegration`, on by default) is
@@ -2077,6 +2078,48 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `::trimmedPromptsLoseTheirFailureMarks`; `KiteCommandBlockTests.swift::failureMarksShowTheFailedPromptsInView`,
   `::failureMarksSurviveAReflowingResize`; `SwiftTermCommandBlockTests.swift` (same names). Render: not yet made.
 
+### FR-TERM-25 · Restore terminal output
+- **Statement:** While Settings → General → "Restore terminal tabs" (FR-TERM-18) and "Restore terminal output"
+  (`terminal.restoresScrollback`, on by default; shown disabled while Restore terminal tabs is off) are both on, Kite
+  shall save each running tab's output when the project closes or the app quits (the moments FR-TERM-18 writes, while
+  the shells still run), and a tab restored from that record shall show it again, read-only, above its new shell's
+  first prompt, followed by one dim line "Restored <date, time>" (localized; the date and time of the restore). The
+  output is the **normal buffer** only (scrollback and screen; never the alternate screen of a full-screen program) as
+  **plain text** (no escape sequences), soft-wrapped rows joined into logical lines, blank lines at the end dropped,
+  the newest lines kept within `Limits.maxRestoredScrollbackLines` (2,000) and `Limits.maxRestoredScrollbackBytes`
+  (256 KiB of UTF-8). It is stored in `Application Support/<bundle id>/Scrollback/<uuid>.txt` (folder 0700, file
+  0600) and the tab's record (`TerminalTabRecord.scrollbackID`, record version 2; version 1 records still restore,
+  without output) holds the id. Before it is shown, every control character but `\n` is removed (C0 with ESC and CR,
+  DEL, C1) and `\n` becomes `\r\n`, so nothing in the file can run OSC 52, set a title, make a link, ring the bell,
+  count as user input or as a shell-integration mark. A file is deleted when it is read, when the user closes its
+  tab, when its record is dropped (project cap, Restore terminal tabs off), and at launch when no record points to it
+  (once per run, after the records loaded). Turning Restore terminal output off stops saving and deletes nothing
+  (Supervisor decision 2026-11-11 §7.2). An AI-session tab's output comes back like any other, in a plain shell.
+  Saving or reading failures are logged (typed `TerminalScrollbackError`); the tab then comes back without output.
+- **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D5, §7.2): a relaunch should not lose what the tabs
+  showed; plain text because replaying sequences could re-run clipboard writes, titles or links.
+- **Acceptance:** (1) Both engines export joined, trimmed, limited plain text without the alternate screen; wide
+  characters intact. (2) Fed text is sanitized: no bell, title, clipboard, link, user input or mark; the separator is
+  dim and localized (EN/VI). (3) Store: round trip, read once, 0700/0600, orphans once per run, foreign files
+  untouched, a file over the limit or not UTF-8 refused. (4) Close/quit saves while both switches are on; restore
+  gives the text to the new session and deletes the file; a restart does not show it again. (5) Tab closed or record
+  dropped by the cap: its file is deleted. (6) Output off: nothing saved, nothing deleted; Restore terminal tabs off:
+  nothing saved. (7) Version 1 records decode.
+- **Source:** `docs/slp/briefs/49-peer-5.md`; CoreKit `TerminalSession.scrollbackText`,
+  `TerminalConfiguration.restoredScrollback`, `TerminalScrollbackStoring`, `TerminalScrollbackError`; TerminalCore
+  `Restore/` (`TerminalPlainTextExport`, `TerminalScreen+PlainText`, `TerminalRestoredText`); TerminalKit `Restore/`
+  (`TerminalScrollbackStore`, `TerminalRestoredScrollback`, `TerminalRestoreStrings`),
+  `KiteTerminalSession+Scrollback.swift`, `SwiftTermSession+Scrollback.swift`; App
+  `TerminalTabsViewModel+Scrollback.swift`, `AppEnvironment+TerminalScrollback.swift`.
+- **Verification hint:** TerminalCore `Restore/` tests (`TerminalPlainTextExportTests`, `TerminalScreenPlainTextTests`,
+  `TerminalRestoredTextTests`); TerminalKit `Restore/` tests (`ScrollbackExportEngineTests`,
+  `ScrollbackRestoreSessionTests` with a real `sh` in a temp `HOME`, `TerminalScrollbackStoreTests`,
+  `TerminalRestoreStringsTests`); `AppTests/TerminalScrollbackRestoreTests.swift`,
+  `AppTests/RestoreTerminalOutputSettingsTests.swift`; renders `p5-restored-tab-*`, `p5-output-settings-*`
+  (`TerminalScrollbackRestoreSnapshotTests`). Limitation: on SwiftTerm, while the alternate screen is shown, the
+  normal buffer is read through `getBufferAsData(kind: .normal)`, so soft-wrapped rows are not joined then. A real
+  relaunch: not live-checked.
+
 ### FR-TERM-26 · Clickable `path:line:col` in terminal output
 - **Statement:** On both terminal engines, a ⌘-click on printed text of the form `path:line` or `path:line:col`
   (compiler, linter, grep and test-runner output) shall open that file in Kite's editor at that line and column when
@@ -2230,7 +2273,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
   `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
 
-### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-23, FR-SET-25, FR-SET-26)
+### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-23, FR-SET-25 to FR-SET-27)
 Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
 (copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
 written only through `AppSettings`.
@@ -2256,6 +2299,7 @@ written only through `AppSettings`.
 | FR-SET-23 | whether the updater checks the release feed on its own schedule (Settings → General → Check for updates automatically; FR-SET-24) | `updates.checksAutomatically` | `Bool` | `true` | `UpdatesViewModelTests.swift::theSettingIsOnByDefaultUnderItsKey`, `::theSwitchPersistsAndReachesTheUpdater` |
 | FR-SET-25 | whether new terminal tabs start zsh with shell integration (Settings → General → Shell integration (zsh), FR-TERM-19); read at each new tab | `terminal.shellIntegration` | `Bool` | `true` | `ShellIntegrationSettingsTests.swift::theSwitchIsOnByDefaultAndWritesItsKey`, `::newTabsGetTheSetupOnlyWhileTheSettingIsOn` |
 | FR-SET-26 | whether the commands run in each project's terminals are remembered (Settings → General → Remember terminal commands, FR-TERM-20); read at each command; off stops recording and keeps what is saved | `terminal.commandHistory` | `Bool` | `true` | `CommandHistoryRecordingTests.swift::theSettingIsOnByDefault`, `::turningRecordingOffRecordsNothingAndKeepsWhatIsSaved`, `::theGeneralSwitchWritesTheSetting` |
+| FR-SET-27 | whether a restored terminal tab also shows the output it had (Settings → General → Restore terminal output, under Restore terminal tabs, FR-TERM-25); read at each project close and quit; off stops saving and deletes nothing | `terminal.restoresScrollback` | `Bool` | `true` | `RestoreTerminalOutputSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalScrollbackRestoreTests.swift::outputOffSavesNothingAndDeletesNothing` |
 
 Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
 terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu

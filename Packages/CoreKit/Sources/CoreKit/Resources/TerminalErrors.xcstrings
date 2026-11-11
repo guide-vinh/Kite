@@ -1,6 +1,24 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Could not start the shell “%@”.": {
+      "comment": "Shown when the terminal could not launch the shell process. %@: shell name (e.g. zsh).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not start the shell “%@”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể khởi chạy shell “%@”."
+          }
+        }
+      }
+    },
     "Kite could not delete the command history.": {
       "comment": "Command history (FR-TERM-20): deleting the history file failed.",
       "extractionState": "manual",
@@ -15,6 +33,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kite không xoá được lịch sử lệnh."
+          }
+        }
+      }
+    },
+    "Kite could not read the saved terminal output in “%@”.": {
+      "comment": "Logged when a terminal tab's saved output could not be read at restore (FR-TERM-25). %@: the folder's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite could not read the saved terminal output in “%@”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite không đọc được nội dung terminal đã lưu trong “%@”."
           }
         }
       }
@@ -73,6 +109,24 @@
         }
       }
     },
+    "Kite could not save the terminal output in “%@”.": {
+      "comment": "Logged when a terminal tab's output could not be saved for the next launch (FR-TERM-25). %@: the folder's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite could not save the terminal output in “%@”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite không lưu được nội dung terminal trong “%@”."
+          }
+        }
+      }
+    },
     "Kite could not write the shell integration files in “%@”.": {
       "comment": "Shown when the shell integration wrapper folder or its files could not be written. %@: the folder's name.",
       "extractionState": "manual",
@@ -87,24 +141,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kite không ghi được các tệp tích hợp shell vào “%@”."
-          }
-        }
-      }
-    },
-    "Could not start the shell “%@”.": {
-      "comment": "Shown when the terminal could not launch the shell process. %@: shell name (e.g. zsh).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not start the shell “%@”."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không thể khởi chạy shell “%@”."
           }
         }
       }

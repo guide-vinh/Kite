@@ -67,4 +67,9 @@ public protocol TerminalSession: AnyObject {
     /// Clear Terminal (⌘K, FR-TERM-27): the scrollback and the screen are cleared, the current prompt line is kept at
     /// the top, and the marks above it are dropped. Nothing is sent to the shell.
     func clearScrollback()
+    /// The normal buffer's scrollback and screen as plain text (FR-TERM-25): no escape sequences, soft-wrapped rows
+    /// joined into logical lines, blank lines at the end dropped, the **last** lines kept within `maxLines` lines and
+    /// `maxBytes` UTF-8 bytes. Never the alternate screen (a full-screen program's frames). Reads the buffer briefly on
+    /// the main actor (or copies it under its lock) and builds the text off it.
+    func scrollbackText(maxLines: Int, maxBytes: Int) async -> String
 }

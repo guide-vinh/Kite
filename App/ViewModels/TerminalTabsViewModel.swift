@@ -182,6 +182,7 @@ final class TerminalTabsViewModel {
             return
         }
         tabs[index].session?.terminate()
+        forgetSavedScrollback(of: tabs[index]) // FR-TERM-25: a closed tab's saved output goes with it.
         tabs.remove(at: index)
         if focusedTabID == id {
             focusedTabID = nil
@@ -250,7 +251,8 @@ final class TerminalTabsViewModel {
             for: environment,
             theme: theme,
             workingDirectory: tab.workingDirectory,
-            startupCommand: startupCommand
+            startupCommand: startupCommand,
+            restoredScrollback: tab.takeRestoredScrollback()
         ))
         guard let view = session.view as? NSView else {
             logger.error("Terminal session view is not an NSView; not starting it")

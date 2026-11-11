@@ -48,6 +48,8 @@ public final class SwiftTermSession: TerminalSession {
     /// Asks before a multi-line insert while bracketed paste is off (`insert(text:)`).
     @ObservationIgnored let pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer()
     @ObservationIgnored private(set) var state: SwiftTermSessionState = .idle
+    /// The restored output to feed before the shell starts (`+Scrollback`); emptied once fed.
+    @ObservationIgnored var restoredScrollbackBytes: [UInt8] = []
     /// PID of a spawned shell that nobody has reaped or taken over yet; read by the nonisolated `deinit`.
     /// Set by `start()`, cleared when the natural exit is handled or `terminate()` hands the PID to the reaper.
     @ObservationIgnored private let unreapedPID = OSAllocatedUnfairLock<pid_t?>(initialState: nil)
@@ -99,6 +101,9 @@ public final class SwiftTermSession: TerminalSession {
         view.processDelegate = exitRelay
         wireCallbacks(of: view)
         wireCommandBlocks(of: view, integrated: plan.launch != nil) // Brief 49 P4.
+        restoredScrollbackBytes = TerminalRestoredScrollback.bytes(
+            for: configuration.restoredScrollback, restoredAt: Date(), locale: locale
+        )
     }
 
     /// Connects the view's and relay's callbacks; each holds the session weakly.
@@ -160,6 +165,7 @@ public final class SwiftTermSession: TerminalSession {
             throw .noUsableShell
         }
         try validateWorkingDirectory()
+        feedRestoredScrollback() // Above the first prompt (FR-TERM-25).
         terminalView.startProcess(
             executable: shell.path(percentEncoded: false),
             args: [],

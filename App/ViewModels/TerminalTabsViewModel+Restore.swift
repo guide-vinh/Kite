@@ -4,8 +4,8 @@ import Foundation
 /// Restore terminal tabs per project (FR-TERM-18): the tabs (strip order, custom names, the folder each shell was in,
 /// the selected tab) are written to `AppSettings.terminalOpenTabs` when a tab opens, closes, is renamed or selected,
 /// and when the project closes or the app quits; when the project opens again they come back, each with a **fresh**
-/// login shell in its folder. No command is run again (an AI-session tab comes back as a plain shell) and no
-/// scrollback is kept.
+/// login shell in its folder. No command is run again (an AI-session tab comes back as a plain shell); the output the
+/// tab had comes back above the new prompt when Restore terminal output is on (`+Scrollback`, FR-TERM-25).
 ///
 /// The folder is the shell's own (libproc, both engines), read off the main actor with
 /// `TerminalTabsMemory.folderReadTimeout` after each change and, for close and quit, before the shells end
@@ -21,6 +21,7 @@ extension TerminalTabsViewModel {
             hasSettledFirstTabs = true
             persistTabs()
         }
+        await removeOrphanedScrollback()
         let remembered = await rememberedTabs()
         guard tabs.isEmpty, !isClosed else {
             logger.debug("A terminal tab opened before the remembered tabs were checked; not restoring")
@@ -33,13 +34,15 @@ extension TerminalTabsViewModel {
         }
     }
 
-    /// Close and quit, while the shells still run: reads every shell's folder, then writes the tabs.
+    /// Close and quit, while the shells still run: reads every shell's folder and saves their output (`+Scrollback`),
+    /// then writes the tabs.
     func captureFolders() async {
         guard memory != nil, hasSettledFirstTabs, !isClosed else {
             return
         }
         folderRefresh?.cancel()
         await refreshFolders()
+        await saveScrollback()
         persistTabs()
     }
 
@@ -73,16 +76,22 @@ extension TerminalTabsViewModel {
             selectedIndex: tabs.firstIndex { $0.id == selectedTabID }
         )
         let stored = memory.store.value(for: AppSettings.terminalOpenTabs)
-        memory.store.set(
-            TerminalTabsRecord.storing(record, in: stored, limit: Limits.maxRememberedTerminalTabProjects),
-            for: AppSettings.terminalOpenTabs
+        let updated = TerminalTabsRecord.storing(record, in: stored, limit: Limits.maxRememberedTerminalTabProjects)
+        memory.store.set(updated, for: AppSettings.terminalOpenTabs)
+        // Saved outputs no record points to any more (dropped by the cap, closed or restored tabs): deleted.
+        removeSavedScrollback(
+            TerminalTabsRecord.scrollbackIDs(in: stored).subtracting(TerminalTabsRecord.scrollbackIDs(in: updated))
         )
     }
 
     // MARK: Private
 
     private static func record(of tab: TerminalTab) -> TerminalTabRecord {
-        TerminalTabRecord(customName: tab.customName, folder: tab.lastKnownFolder ?? tab.workingDirectory)
+        TerminalTabRecord(
+            customName: tab.customName,
+            folder: tab.lastKnownFolder ?? tab.workingDirectory,
+            scrollbackID: tab.scrollbackID
+        )
     }
 
     /// Reads every running shell's folder at once; an answer replaces the tab's last known folder, a failure or a
@@ -114,12 +123,13 @@ extension TerminalTabsViewModel {
         else {
             return nil
         }
-        guard record.version == TerminalTabsRecord.currentVersion else {
+        guard TerminalTabsRecord.readableVersions.contains(record.version) else {
             logger.debug("Remembered terminal tabs have another format version; not restoring")
             return nil
         }
         var restored: [TerminalTab] = []
-        for entry in record.tabs.prefix(Limits.maxRestoredTerminalTabs) {
+        let entries = Array(record.tabs.prefix(Limits.maxRestoredTerminalTabs))
+        for entry in entries {
             let folder = await existingFolder(entry.folder, memory: memory)
             let tab = TerminalTab(workingDirectory: folder)
             tab.lastKnownFolder = folder
@@ -129,6 +139,7 @@ extension TerminalTabsViewModel {
         guard !restored.isEmpty else {
             return nil
         }
+        await readSavedScrollback(into: restored, from: entries)
         let selected = record.selectedIndex.flatMap { restored.indices.contains($0) ? $0 : nil } ?? 0
         return (restored, selected)
     }
