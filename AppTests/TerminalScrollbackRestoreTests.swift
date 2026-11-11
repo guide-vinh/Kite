@@ -60,8 +60,8 @@ struct TerminalScrollbackRestoreTests {
         let ids = try (stored?.tabs ?? []).map { try #require($0.scrollbackID) }
         #expect(ids.count == 2)
         #expect(await store.files == [ids[0]: Self.output, ids[1]: "second"])
-        #expect(sessions[0].scrollbackTextRequests.map { $0.maxLines } == [Limits.maxRestoredScrollbackLines])
-        #expect(sessions[0].scrollbackTextRequests.map { $0.maxBytes } == [Limits.maxRestoredScrollbackBytes])
+        #expect(sessions[0].scrollbackTextRequests.map(\.maxLines) == [Limits.maxRestoredScrollbackLines])
+        #expect(sessions[0].scrollbackTextRequests.map(\.maxBytes) == [Limits.maxRestoredScrollbackBytes])
     }
 
     @Test func aRestoredTabsSessionIsGivenTheTextAndTheFileIsDeleted() async throws {
@@ -72,7 +72,9 @@ struct TerminalScrollbackRestoreTests {
             TerminalTabRecord(customName: nil, folder: nil),
         ])
         let viewModel = await openPanel(store: store)
-        #expect(fixture.sessionProvider.configurations.map(\.restoredScrollback) == [Self.output, nil])
+        #expect(fixture.sessionProvider.configurations.map(\.restoredScrollback) == [
+            TerminalSavedScrollback(text: Self.output, savedAt: FakeTerminalScrollbackStore.firstSave), nil,
+        ])
         #expect(await store.takenIDs == [id])
         #expect(await store.files.isEmpty)
         #expect(viewModel.tabs.allSatisfy { $0.scrollbackID == nil })
@@ -81,6 +83,21 @@ struct TerminalScrollbackRestoreTests {
         viewModel.restart(id: first.id)
         #expect(fixture.sessionProvider.configurations.last?.restoredScrollback == nil) // Shown once.
         viewModel.terminateAll()
+    }
+
+    /// The separator shows when the output was saved (the close), not when the tab came back (FR-TERM-25).
+    @Test func aRestoredTabKeepsTheTimeOfTheSaveNotOfTheRestore() async throws {
+        let store = FakeTerminalScrollbackStore()
+        let first = await openPanel(store: store)
+        fixture.session(of: first.tabs.first)?.scrollbackTextResult = Self.output
+        let closedAt = FakeTerminalScrollbackStore.firstSave.addingTimeInterval(3600)
+        await store.setNow(closedAt)
+        await close(first)
+        await store.setNow(closedAt.addingTimeInterval(86400)) // Reopened a day later.
+        let reopened = await openPanel(store: store)
+        let configuration = try #require(fixture.sessionProvider.configurations.last)
+        #expect(configuration.restoredScrollback == TerminalSavedScrollback(text: Self.output, savedAt: closedAt))
+        reopened.terminateAll()
     }
 
     @Test func aVersion1RecordDecodesAndRestoresWithoutOutput() async throws {
@@ -130,7 +147,7 @@ struct TerminalScrollbackRestoreTests {
         #expect(await store.removedIDs.isEmpty)
     }
 
-    @Test func restoreTabsOffSavesNothing() async throws {
+    @Test func restoreTabsOffSavesNothing() async {
         let store = FakeTerminalScrollbackStore()
         let viewModel = await openPanel(store: store)
         fixture.session(of: viewModel.tabs.first)?.scrollbackTextResult = "text"
@@ -158,7 +175,7 @@ struct TerminalScrollbackRestoreTests {
         #expect(stored?.tabs.map(\.scrollbackID) == [nil])
     }
 
-    @Test func aRecordDroppedByTheProjectCapDeletesItsFiles() async throws {
+    @Test func aRecordDroppedByTheProjectCapDeletesItsFiles() async {
         let dropped = UUID()
         let oldest = TerminalTabsRecord(
             project: URL(filePath: "/projects/oldest", directoryHint: .isDirectory),
@@ -200,7 +217,7 @@ struct TerminalScrollbackRestoreTests {
         await close(first)
         let reopened = await openPanel(store: store)
         let configuration = try #require(fixture.sessionProvider.configurations.last)
-        #expect(configuration.restoredScrollback == "claude output")
+        #expect(configuration.restoredScrollback?.text == "claude output")
         #expect(configuration.startupCommand == nil)
         reopened.terminateAll()
     }

@@ -27,6 +27,9 @@ struct ScrollbackRestoreSessionTests {
         "\(esc)]633;E;secret;nonce\u{07}\(esc)]133;A\u{07}done",
     ].joined(separator: "\n")
 
+    /// When the restored text was saved (a fixed clock: 11 Nov 2026, 09:41 UTC), long before the test runs.
+    private static let savedAt = Date(timeIntervalSince1970: 1_794_390_060)
+
     private static func configuration(in directory: URL, restored: String?) throws -> TerminalConfiguration {
         let base = try TerminalTestSupport.isolatedConfiguration(
             directory: directory, shell: TerminalTestSupport.systemShell()
@@ -34,7 +37,7 @@ struct ScrollbackRestoreSessionTests {
         return TerminalConfiguration(
             workingDirectory: base.workingDirectory, shellEnvironment: base.shellEnvironment,
             fontName: base.fontName, fontSize: base.fontSize, environmentOverrides: base.environmentOverrides,
-            restoredScrollback: restored
+            restoredScrollback: restored.map { TerminalSavedScrollback(text: $0, savedAt: savedAt) }
         )
     }
 
@@ -69,14 +72,19 @@ struct ScrollbackRestoreSessionTests {
         return await condition()
     }
 
+    /// The separator the sessions (both made with `en_US`) show: dated with the save time, not the restore time.
+    private static var separatorLabel: String {
+        TerminalRestoreStrings.separator(savedAt: savedAt, locale: Locale(identifier: "en_US"))
+    }
+
     private static var separatorPrefix: String {
-        let label = TerminalRestoreStrings.separator(restoredAt: Date(), locale: Locale(identifier: "en_US"))
-        return String(label.prefix { $0 != " " })
+        String(separatorLabel.prefix { $0 != " " })
     }
 
     /// The exported lines once a line below the separator (the shell's prompt) appeared.
     private static func linesOncePromptShows(in session: any TerminalSession, separator: String) async throws
-        -> [String] {
+        -> [String]
+    {
         var lines: [String] = []
         let shown = try await Self.waitUntil {
             lines = await session.scrollbackText(maxLines: 100, maxBytes: 100_000)
@@ -104,6 +112,8 @@ struct ScrollbackRestoreSessionTests {
         let separatorPrefix = Self.separatorPrefix
         let lines = try await Self.linesOncePromptShows(in: session, separator: separatorPrefix)
         let separator = try #require(lines.firstIndex { $0.hasPrefix(separatorPrefix) })
+        #expect(lines[separator] == Self.separatorLabel, "the separator shows the time of the save")
+        #expect(Self.separatorLabel.contains("2026"))
         #expect(Array(lines[..<separator]) == [
             "$ make test",
             "]52;c;aGVsbG8=]0;owned]8;;https://example.invalidTiếng Việt 日本語",

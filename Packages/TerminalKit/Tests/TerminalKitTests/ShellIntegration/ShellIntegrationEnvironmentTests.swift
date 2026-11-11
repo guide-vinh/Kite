@@ -34,7 +34,7 @@ struct ShellIntegrationEnvironmentTests {
     @Test func zshGetsTheWrapperAndANonce() throws {
         let (launch, status) = Self.plan(Self.setup, shell: Self.shell("zsh"))
         #expect(status == .waiting)
-        let environment = Self.build(["PATH": "/bin"], launch: try #require(launch) as ShellIntegrationLaunch)
+        let environment = try Self.build(["PATH": "/bin"], launch: #require(launch) as ShellIntegrationLaunch)
         #expect(environment["ZDOTDIR"] == Self.wrapper.path(percentEncoded: false))
         #expect(environment["KITE_USER_ZDOTDIR"] == nil) // the user has none: absent, not empty
         #expect(environment["KITE_SHELL_INTEGRATION_NONCE"] == launch?.nonce)
@@ -44,7 +44,7 @@ struct ShellIntegrationEnvironmentTests {
     @Test(arguments: ["", "relative/zsh-config", "/folder with space/zsh"])
     func theUsersZDOTDIRIsPassedOnExactly(value: String) throws {
         let (launch, _) = Self.plan(Self.setup, shell: Self.shell("zsh"))
-        let environment = Self.build(["ZDOTDIR": value], launch: try #require(launch) as ShellIntegrationLaunch)
+        let environment = try Self.build(["ZDOTDIR": value], launch: #require(launch) as ShellIntegrationLaunch)
         #expect(environment["KITE_USER_ZDOTDIR"] == value)
         #expect(environment["ZDOTDIR"] == Self.wrapper.path(percentEncoded: false))
     }
@@ -70,8 +70,8 @@ struct ShellIntegrationEnvironmentTests {
 
     @Test func anInheritedUserZDOTDIRNeverOutlivesTheUsersOwnValue() throws {
         let (launch, _) = Self.plan(Self.setup, shell: Self.shell("zsh"))
-        let environment = Self.build(
-            ["KITE_USER_ZDOTDIR": "stale"], launch: try #require(launch) as ShellIntegrationLaunch
+        let environment = try Self.build(
+            ["KITE_USER_ZDOTDIR": "stale"], launch: #require(launch) as ShellIntegrationLaunch
         )
         #expect(environment["KITE_USER_ZDOTDIR"] == nil)
     }

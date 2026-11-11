@@ -22,6 +22,9 @@ struct SettingsLocalizationTests {
         "settings.general.restoresTerminalTabs", "settings.general.restoresTerminalTabs.note",
         // Settings → General → Restore terminal output (brief 49 Peer 5, FR-TERM-25).
         "settings.general.restoresTerminalOutput", "settings.general.restoresTerminalOutput.note %@",
+        // Settings → General → Terminal: shell integration and command history (brief 49 Peers 1 and 2).
+        "settings.general.terminal", "settings.general.shellIntegration", "settings.general.shellIntegration.note",
+        "settings.general.commandHistory", "settings.general.commandHistory.note",
         // Settings → General → Updates (brief N1b).
         "settings.general.updates", "settings.general.checksForUpdates", "settings.general.checksForUpdates.note",
         "settings.general.checksForUpdates.unavailable",
@@ -77,6 +80,8 @@ struct SettingsLocalizationTests {
         // Brief 49 Peer 4: the terminal's prompt and clear keys.
         "settings.keymap.action.jumpToPreviousPrompt", "settings.keymap.action.jumpToNextPrompt",
         "settings.keymap.action.clearTerminal",
+        // Brief 49 Peer 2: the command history popup.
+        "settings.keymap.action.showCommandHistory",
         "settings.keymap.action.useSelectionForFind",
         "settings.keymap.column.action", "settings.keymap.column.shortcut", "settings.keymap.fixed",
         "settings.keymap.fixed.searchEverywhere", "settings.keymap.fixed.settings", "settings.keymap.noMatches",
@@ -117,9 +122,11 @@ struct SettingsLocalizationTests {
     @Test func vietnameseLabelsAreTranslated() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        // Identical by design: the loanword "Terminal", the unit "%@ pt" and the product name "JetBrains (macOS)".
+        // Identical by design: the loanword "Terminal" (the tab and General's Terminal group), the unit "%@ pt" and
+        // the product name "JetBrains (macOS)".
         let sameInBoth: Set = [
-            "settings.tab.terminal", "settings.terminal.size.value %@", "settings.keymap.preset.jetBrains",
+            "settings.tab.terminal", "settings.general.terminal", "settings.terminal.size.value %@",
+            "settings.keymap.preset.jetBrains",
         ]
         for key in Self.keys.subtracting(sameInBoth) {
             #expect(english[key] != vietnamese[key], "\(key)")

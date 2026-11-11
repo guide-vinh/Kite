@@ -1,9 +1,9 @@
 import Foundation
 
 /// The selectors of the terminal context menu's output items (`TerminalContextMenu`), implemented by both terminal
-/// views as `@objc func selectLastCommandOutput(_:)` and `copyLastCommandOutput(_:)`.
+/// views (`TerminalLastOutputActions`).
 @MainActor
 enum TerminalContextMenuAction {
-    static let selectLastOutput = Selector(("selectLastCommandOutput:"))
-    static let copyLastOutput = Selector(("copyLastCommandOutput:"))
+    static let selectLastOutput = #selector(TerminalLastOutputActions.selectLastCommandOutput(_:))
+    static let copyLastOutput = #selector(TerminalLastOutputActions.copyLastCommandOutput(_:))
 }

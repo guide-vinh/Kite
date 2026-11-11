@@ -9,8 +9,8 @@ public enum TerminalRestoreStrings {
     static let keys = [separatorKey]
 
     /// "Restored <date, time>" in the language of `bundle` (TerminalKit's own, or one `.lproj` of it in tests), the
-    /// date and time formatted for `locale`.
-    public static func separator(restoredAt date: Date, locale: Locale, bundle: Bundle? = nil) -> String {
+    /// date and time of the save formatted for `locale`.
+    public static func separator(savedAt date: Date, locale: Locale, bundle: Bundle? = nil) -> String {
         let format = (bundle ?? .module)
             .localizedString(forKey: separatorKey, value: separatorDefault, table: "Localizable")
         let when = date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(locale))

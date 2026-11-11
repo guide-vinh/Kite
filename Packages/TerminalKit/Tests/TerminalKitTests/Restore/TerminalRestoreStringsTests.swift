@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 @testable import TerminalKit
 import Testing
@@ -18,8 +19,8 @@ struct TerminalRestoreStringsTests {
         let vietnamese = Locale(identifier: "vi_VN")
         let enBundle = try Self.bundle("en")
         let viBundle = try Self.bundle("vi")
-        let en = TerminalRestoreStrings.separator(restoredAt: Self.date, locale: english, bundle: enBundle)
-        let vi = TerminalRestoreStrings.separator(restoredAt: Self.date, locale: vietnamese, bundle: viBundle)
+        let en = TerminalRestoreStrings.separator(savedAt: Self.date, locale: english, bundle: enBundle)
+        let vi = TerminalRestoreStrings.separator(savedAt: Self.date, locale: vietnamese, bundle: viBundle)
         #expect(en.hasPrefix("Restored "))
         #expect(vi.hasPrefix("Đã khôi phục "))
         #expect(!en.contains("%"))
@@ -31,7 +32,7 @@ struct TerminalRestoreStringsTests {
     @Test func theDateIsFormattedForTheLocale() throws {
         let english = Locale(identifier: "en_US")
         let bundle = try Self.bundle("en")
-        let label = TerminalRestoreStrings.separator(restoredAt: Self.date, locale: english, bundle: bundle)
+        let label = TerminalRestoreStrings.separator(savedAt: Self.date, locale: english, bundle: bundle)
         let local = Self.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(english))
         #expect(label == "Restored \(local)")
     }
@@ -40,12 +41,15 @@ struct TerminalRestoreStringsTests {
         let vietnamese = Locale(identifier: "vi_VN")
         let bundle = try Self.bundle("vi")
         let bytes = TerminalRestoredScrollback.bytes(
-            for: "xin chào", restoredAt: Self.date, locale: vietnamese, bundle: bundle
+            for: TerminalSavedScrollback(text: "xin chào", savedAt: Self.date), locale: vietnamese, bundle: bundle
         )
+        let when = Self.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(vietnamese))
         let text = String(decoding: bytes, as: UTF8.self)
         #expect(text.hasPrefix("xin chào\r\n\u{1B}[2mĐã khôi phục "))
         #expect(text.hasSuffix("\u{1B}[0m\r\n"))
-        #expect(TerminalRestoredScrollback.bytes(for: nil, restoredAt: Self.date, locale: vietnamese).isEmpty)
-        #expect(TerminalRestoredScrollback.bytes(for: "", restoredAt: Self.date, locale: vietnamese).isEmpty)
+        #expect(text.contains(when), "dated with the save time")
+        #expect(TerminalRestoredScrollback.bytes(for: nil, locale: vietnamese).isEmpty)
+        let empty = TerminalSavedScrollback(text: "", savedAt: Self.date)
+        #expect(TerminalRestoredScrollback.bytes(for: empty, locale: vietnamese).isEmpty)
     }
 }

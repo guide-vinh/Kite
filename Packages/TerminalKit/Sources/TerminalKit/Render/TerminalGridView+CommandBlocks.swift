@@ -4,7 +4,7 @@ import TerminalCore
 /// Command blocks on Kite's own terminal view (brief 49 Peer 4, FR-TERM-22/23/24): jumping between prompts, the last
 /// command's output, and the failed-command marks. Everything reads one engine snapshot, so the prompt records and the
 /// text agree; nothing is written to the PTY.
-extension TerminalGridView {
+extension TerminalGridView: TerminalLastOutputActions {
     /// Scrolls so the previous (`older`) or next marked prompt from the view's top row is the top row, clamped at the
     /// live bottom. `false`, and nothing moves, when there is no such prompt or the clamp keeps the view where it is.
     func jumpToPrompt(older: Bool) -> Bool {
@@ -85,10 +85,17 @@ extension TerminalGridView {
         return viewport.topLine != before
     }
 
+    /// The marks live in the superview (`TerminalFailureMarkView.place(beside:)`): they follow the view into a new
+    /// one and leave with it.
+    override func viewDidMoveToSuperview() {
+        super.viewDidMoveToSuperview()
+        updateFailureMarks()
+    }
+
     /// Shows the failed-command marks of the rows in view (after output, scrolling, a resize or a clear). Reads the
     /// prompt records only while shell integration is on.
     func updateFailureMarks() {
-        failureMarkView.place(in: self)
+        failureMarkView.place(beside: self)
         let rowHeight = renderer.metrics.cellHeight
         let screen = tracksPromptMarks ? engine.snapshot() : nil
         guard let screen, !screen.isAlternateScreenActive else {

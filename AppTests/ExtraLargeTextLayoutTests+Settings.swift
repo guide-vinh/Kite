@@ -68,6 +68,26 @@ extension ExtraLargeTextLayoutTests {
         }
     }
 
+    /// Step 49 fix round 1 item 5: the General rows step 49 added (and Restore terminal tabs above them), in English
+    /// and Vietnamese, with their switch: the title stays on one line in the Extra Large Settings window. Their hints
+    /// wrap by design (`SettingsRow`), so they are never cut.
+    @Test(arguments: ["en", "vi"])
+    func generalTerminalRowsFitTheSettingsWindow(language: String) throws {
+        let bundle = try LocalizationBundle.bundle(for: language)
+        for key in [
+            "settings.general.restoresTerminalTabs", "settings.general.restoresTerminalOutput",
+            "settings.general.shellIntegration", "settings.general.commandHistory",
+        ] {
+            let value = bundle.localizedString(forKey: key, value: nil, table: "Settings")
+            #expect(value != key, "\(language) \(key) is translated")
+            let title = Text(verbatim: value)
+            let width = Self.fittingSize(of: SettingsRow(title: title) {
+                SettingsSwitch(isOn: .constant(true), title: title, control: nil)
+            }).width
+            #expect(width <= Self.settingsRowWidth, "\(language) \(key): \(width) > \(Self.settingsRowWidth)")
+        }
+    }
+
     /// The editor font size row's control as `AppearanceSettingsView` builds it: the value in the row title font,
     /// then the stepper.
     private static var stepperControl: some View {

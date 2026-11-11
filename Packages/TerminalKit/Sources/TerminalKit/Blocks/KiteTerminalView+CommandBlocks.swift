@@ -5,7 +5,7 @@ import TerminalCore
 /// Command blocks on the SwiftTerm view (brief 49 Peer 4, FR-TERM-22/23/24/27), with the rules of Kite's own engine
 /// (`TerminalCommandBlocks`). The prompt records come from the session (`promptRecords`, scroll-invariant lines);
 /// nothing here writes to the PTY.
-extension KiteTerminalView {
+extension KiteTerminalView: TerminalLastOutputActions {
     /// The session's prompt records now; empty without shell integration or on the alternate buffer.
     var currentPromptRecords: [TerminalPromptRecord] {
         promptRecords?() ?? []
@@ -81,14 +81,5 @@ extension KiteTerminalView {
     /// Copy, Paste and the two output items.
     override func menu(for _: NSEvent) -> NSMenu? {
         TerminalContextMenu.make(for: self)
-    }
-
-    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
-        switch item.action {
-        case TerminalContextMenuAction.selectLastOutput, TerminalContextMenuAction.copyLastOutput:
-            !(lastCommandOutput() ?? "").isEmpty
-        default:
-            super.validateUserInterfaceItem(item)
-        }
     }
 }

@@ -102,7 +102,7 @@ public final class SwiftTermSession: TerminalSession {
         wireCallbacks(of: view)
         wireCommandBlocks(of: view, integrated: plan.launch != nil) // Brief 49 P4.
         restoredScrollbackBytes = TerminalRestoredScrollback.bytes(
-            for: configuration.restoredScrollback, restoredAt: Date(), locale: locale
+            for: configuration.restoredScrollback, locale: locale
         )
     }
 

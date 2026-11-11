@@ -130,7 +130,7 @@ struct TerminalCommandBlocksScreenTests {
         #expect(Self.text(of: screen, row: 0) == "%")
         #expect((1 ..< screen.rows).allSatisfy { Self.text(of: screen, row: $0).isEmpty })
         let records = screen.shellPromptRecords()
-        #expect(records.map(\.promptLine) == [promptLine].compactMap { $0 }) // the kept prompt keeps its number
+        #expect(records.map(\.promptLine) == [promptLine].compactMap(\.self)) // the kept prompt keeps its number
         #expect(TerminalCommandBlocks.failedPrompts(in: records).isEmpty)
         #expect(Self.lastOutput(emulator) == nil)
         #expect(emulator.takeReplies().isEmpty)
@@ -149,7 +149,7 @@ struct TerminalCommandBlocksScreenTests {
 
     @Test func clearOnTheAlternateScreenOnlyDropsTheScrollback() {
         let bytes = (0 ..< 5).flatMap { Self.cycle("c\($0)", output: ["out"], exit: 0) }
-            + FixtureBytes.text("\u{1B}[?1049hfull screen")
+            + FixtureBytes.text("\u{1B}[?1049h\u{1B}[Hfull screen") // 1049 keeps the cursor row; programs home it.
         var emulator = Self.emulator(bytes, rows: 4)
         emulator.clearTerminal()
         #expect(emulator.screen.isAlternateScreenActive)

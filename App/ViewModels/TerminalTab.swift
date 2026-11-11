@@ -42,7 +42,7 @@ final class TerminalTab: Identifiable {
     @ObservationIgnored var scrollbackID: UUID?
     /// The output read back for this tab at restore, shown above its first shell's prompt and then dropped
     /// (`takeRestoredScrollback()`): a restart of the shell does not show it again.
-    @ObservationIgnored var restoredScrollback: String?
+    @ObservationIgnored var restoredScrollback: TerminalSavedScrollback?
 
     /// Follows the session's title (observable, so SwiftUI updates the tab without polling).
     var title: String {
@@ -83,7 +83,7 @@ final class TerminalTab: Identifiable {
     }
 
     /// The restored output, once: later calls return `nil`.
-    func takeRestoredScrollback() -> String? {
+    func takeRestoredScrollback() -> TerminalSavedScrollback? {
         defer { restoredScrollback = nil }
         return restoredScrollback
     }

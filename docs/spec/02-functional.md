@@ -2083,12 +2083,13 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (`terminal.restoresScrollback`, on by default; shown disabled while Restore terminal tabs is off) are both on, Kite
   shall save each running tab's output when the project closes or the app quits (the moments FR-TERM-18 writes, while
   the shells still run), and a tab restored from that record shall show it again, read-only, above its new shell's
-  first prompt, followed by one dim line "Restored <date, time>" (localized; the date and time of the restore). The
+  first prompt, followed by one dim line "Restored <date, time>" (localized; the date and time the output was **saved**,
+  read from the file's header line `kite-scrollback 1 <seconds>`, which the importer strips; step 49 fix round 1). The
   output is the **normal buffer** only (scrollback and screen; never the alternate screen of a full-screen program) as
   **plain text** (no escape sequences), soft-wrapped rows joined into logical lines, blank lines at the end dropped,
   the newest lines kept within `Limits.maxRestoredScrollbackLines` (2,000) and `Limits.maxRestoredScrollbackBytes`
   (256 KiB of UTF-8). It is stored in `Application Support/<bundle id>/Scrollback/<uuid>.txt` (folder 0700, file
-  0600) and the tab's record (`TerminalTabRecord.scrollbackID`, record version 2; version 1 records still restore,
+  0600; a file without a well-formed header is refused and deleted) and the tab's record (`TerminalTabRecord.scrollbackID`, record version 2; version 1 records still restore,
   without output) holds the id. Before it is shown, every control character but `\n` is removed (C0 with ESC and CR,
   DEL, C1) and `\n` becomes `\r\n`, so nothing in the file can run OSC 52, set a title, make a link, ring the bell,
   count as user input or as a shell-integration mark. A file is deleted when it is read, when the user closes its
@@ -2101,7 +2102,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** (1) Both engines export joined, trimmed, limited plain text without the alternate screen; wide
   characters intact. (2) Fed text is sanitized: no bell, title, clipboard, link, user input or mark; the separator is
   dim and localized (EN/VI). (3) Store: round trip, read once, 0700/0600, orphans once per run, foreign files
-  untouched, a file over the limit or not UTF-8 refused. (4) Close/quit saves while both switches are on; restore
+  untouched, a file over the limit, not UTF-8 or without the header refused; each save keeps its own time (fixed
+  clock) and the separator shows it, not the restore time. (4) Close/quit saves while both switches are on; restore
   gives the text to the new session and deletes the file; a restart does not show it again. (5) Tab closed or record
   dropped by the cap: its file is deleted. (6) Output off: nothing saved, nothing deleted; Restore terminal tabs off:
   nothing saved. (7) Version 1 records decode.

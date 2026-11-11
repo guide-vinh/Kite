@@ -34,7 +34,8 @@ struct ScrollbackExportEngineTests {
     }
 
     private static func export(_ engine: Engine, _ text: String, maxLines: Int = 100, maxBytes: Int = 100_000)
-        async throws -> String {
+        async throws -> String
+    {
         try await session(engine, fed: text).scrollbackText(maxLines: maxLines, maxBytes: maxBytes)
     }
 
@@ -49,9 +50,13 @@ struct ScrollbackExportEngineTests {
     func limitsKeepTheNewestLines(engine: Engine) async throws {
         let lines = (1 ... 300).map { "line \($0)" }
         let fed = lines.joined(separator: "\r\n")
-        #expect(try await Self.export(engine, fed) == lines.joined(separator: "\n"))
-        #expect(try await Self.export(engine, fed, maxLines: 3) == "line 298\nline 299\nline 300")
-        #expect(try await Self.export(engine, fed, maxBytes: 17) == "line 299\nline 300")
+        // All 300 lines need a line limit above them (the helper's default, 100, would keep the newest 100).
+        let all = try await Self.export(engine, fed, maxLines: lines.count)
+        #expect(all == lines.joined(separator: "\n"))
+        let three = try await Self.export(engine, fed, maxLines: 3)
+        #expect(three == "line 298\nline 299\nline 300")
+        let bytes = try await Self.export(engine, fed, maxBytes: 17)
+        #expect(bytes == "line 299\nline 300")
     }
 
     @Test(arguments: Engine.allCases)

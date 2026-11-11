@@ -131,6 +131,9 @@ final class TerminalGridView: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         layerContentsRedrawPolicy = .onSetNeedsDisplay
+        // The background fill follows the dirty rect, which AppKit may extend past the bounds of a view that does
+        // not clip (the macOS 14 default): it would paint over the failed-command marks beside the view.
+        clipsToBounds = true
         blink.isStyleBlinking = cursorStyle.blinking
         blink.isReduceMotionOn = reduceMotion()
         startDisplayLink()

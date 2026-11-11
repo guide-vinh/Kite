@@ -162,6 +162,17 @@ final class KiteTerminalView: LocalProcessTerminalView {
         return TerminalTextColumns.columns(of: marked?.string ?? "")
     }
 
+    /// The context menu's output items (brief 49 P4) are enabled when the last command printed something; SwiftTerm
+    /// validates the rest. Here, not in `+CommandBlocks`: SwiftTerm's method cannot be overridden from an extension.
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        switch item.action {
+        case TerminalContextMenuAction.selectLastOutput, TerminalContextMenuAction.copyLastOutput:
+            !(lastCommandOutput() ?? "").isEmpty
+        default:
+            super.validateUserInterfaceItem(item)
+        }
+    }
+
     private var cellWidth: CGFloat {
         getOptimalFrameSize().width / CGFloat(getTerminal().cols)
     }

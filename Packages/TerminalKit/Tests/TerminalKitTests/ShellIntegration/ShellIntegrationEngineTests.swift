@@ -33,18 +33,18 @@ struct ShellIntegrationEngineTests {
     /// The Kite session, its nonce, and a function that feeds bytes and lets the session take the host changes.
     private static func kiteSession(in directory: URL) throws -> (KiteTerminalSession, String, Feed) {
         let options = KiteTerminalOptions(scrollbackLines: KiteTerminalOptions.scrollbackLineRange.lowerBound)
-        let session = KiteSessionTestSupport.makeSession(
-            try ShellIntegrationStream.configuration(in: directory), options: options
+        let session = try KiteSessionTestSupport.makeSession(
+            ShellIntegrationStream.configuration(in: directory), options: options
         )
         let feed: Feed = { (bytes: [UInt8]) in
             session.engine.feed(bytes)
             session.applyHostChanges()
         }
-        return (session, try nonce(in: session.environment), feed)
+        return try (session, nonce(in: session.environment), feed)
     }
 
     private static func swiftTermSession(in directory: URL) throws -> (SwiftTermSession, String, Feed) {
-        let session = TerminalTestSupport.makeSession(try ShellIntegrationStream.configuration(in: directory))
+        let session = try TerminalTestSupport.makeSession(ShellIntegrationStream.configuration(in: directory))
         session.terminalView.setFrameSize(viewSize)
         let pairs = session.environment.compactMap { entry -> (String, String)? in
             guard let separator = entry.firstIndex(of: "=") else {
@@ -56,7 +56,7 @@ struct ShellIntegrationEngineTests {
             session.terminalView.feed(byteArray: bytes[...])
             session.handlePendingShellMarks()
         }
-        return (session, try nonce(in: Dictionary(uniqueKeysWithValues: pairs)), feed)
+        return try (session, nonce(in: Dictionary(uniqueKeysWithValues: pairs)), feed)
     }
 
     /// Two commands, then a forged `E` printed by the second command's output with a wrong nonce.
@@ -67,8 +67,13 @@ struct ShellIntegrationEngineTests {
             + ShellIntegrationStream.promptStart
             + ShellIntegrationStream.command("cat log", nonce: nonce, output: ["x" + forged + "y"], exit: 1)
             + ShellIntegrationStream.promptStart
-            + ShellIntegrationStream.command("printf 'a;b'\\\\", escaped: #"printf 'a\x3bb'\\\\"#, nonce: nonce,
-                                             output: [], exit: 0)
+            + ShellIntegrationStream.command(
+                "printf 'a;b'\\\\",
+                escaped: #"printf 'a\x3bb'\\\\"#,
+                nonce: nonce,
+                output: [],
+                exit: 0
+            )
             + ShellIntegrationStream.promptStart
         return ShellIntegrationStream.bytes(stream)
     }

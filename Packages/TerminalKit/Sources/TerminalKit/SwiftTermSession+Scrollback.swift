@@ -44,18 +44,22 @@ extension SwiftTermSession {
         return TerminalPlainTextExport.tail(
             count: SwiftTermPromptLog.lineCount(of: terminal), maxLines: maxLines, maxBytes: maxBytes
         ) { index in
-            Self.plainTextLine(terminal.bufferLine(atRow: index), terminal: terminal)
+            // SwiftTerm marks the continuation row (`isWrapped`), the export the row that continues.
+            let continues = terminal.bufferLine(atRow: index + 1)?.isWrapped ?? false
+            return Self.plainTextLine(terminal.bufferLine(atRow: index), continues: continues, terminal: terminal)
         }
     }
 
     /// One SwiftTerm row as plain text: wide characters once (the empty cell after them skipped), clusters whole,
-    /// empty cells as blanks.
-    private static func plainTextLine(_ line: BufferLine?, terminal: Terminal) -> TerminalPlainTextLine {
+    /// empty cells as blanks. `continues`: autowrap carried it on to the next row (that row's `isWrapped`).
+    private static func plainTextLine(
+        _ line: BufferLine?, continues: Bool, terminal: Terminal
+    ) -> TerminalPlainTextLine {
         guard let line else {
             return TerminalPlainTextLine(text: "", isSoftWrapped: false)
         }
         let text = line.translateToString(
-            trimRight: !line.isWrapped,
+            trimRight: !continues,
             skipNullCellsFollowingWide: true,
             characterProvider: { cell in
                 // An empty cell (code 0, not public in SwiftTerm) reads as U+0000: it is a blank on screen.
@@ -63,7 +67,7 @@ extension SwiftTermSession {
                 return character == Self.emptyCell ? Character(TerminalCell.blankScalar) : character
             }
         )
-        return TerminalPlainTextLine(text: text, isSoftWrapped: line.isWrapped)
+        return TerminalPlainTextLine(text: text, isSoftWrapped: continues)
     }
 
     /// The normal buffer's rows while the alternate buffer is shown, from SwiftTerm's text export; the empty cell

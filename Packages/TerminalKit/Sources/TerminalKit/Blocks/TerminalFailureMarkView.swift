@@ -4,8 +4,10 @@ import AppKit
 /// (`NSColor.systemRed`, which follows light, dark and Increase Contrast) next to the prompt row of each command whose
 /// exit status is not 0, with the tooltip "Exit status N".
 ///
-/// A subview of the terminal view placed in the padding left of its first column (`TerminalFailureMarkLayout`), so it
-/// never covers text; the terminal view does not clip it (`clipsToBounds = false`). The owner passes the marks of the
+/// Placed in the padding left of the terminal's first column (`TerminalFailureMarkLayout`), so it never covers text:
+/// on SwiftTerm a subview of the terminal view, which does not clip it (`place(in:)`); on the Kite engine beside its
+/// grid view in the grid's superview (`place(beside:)`), since the grid clips its own drawing. The owner passes the
+/// marks of the
 /// rows it shows (view rows, top row 0) after each output, scroll and resize; the view redraws only when they change.
 /// It takes no clicks (`hitTest` returns nil).
 @MainActor
@@ -21,8 +23,41 @@ final class TerminalFailureMarkView: NSView {
     /// The tooltip strings, one per mark: AppKit does not retain a tooltip's owner, so they are kept here.
     private var toolTipOwners: [NSString] = []
 
+    /// Its own layer, redrawn only when the marks or its size change (`show`, `place`), not on every display pass of
+    /// the terminal beside it.
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layerContentsRedrawPolicy = .onSetNeedsDisplay
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        nil
+    }
+
     override var isFlipped: Bool {
         true
+    }
+
+    /// Placed beside `view`, left of its first column, in `view`'s superview (behind `view`), as tall as `view`; taken
+    /// out while `view` has no superview. For the Kite engine's grid view: a subview of it outside its bounds is never
+    /// drawn (step 49 fix round 1, found by `TerminalFailureMarkSnapshotTests`' pixel check).
+    func place(beside view: NSView) {
+        guard let host = view.superview else {
+            removeFromSuperview()
+            return
+        }
+        if superview !== host {
+            host.clipsToBounds = false
+            host.addSubview(self, positioned: .below, relativeTo: view)
+        }
+        let width = TerminalFailureMarkLayout.gutterWidth
+        let frame = CGRect(x: view.frame.minX - width, y: view.frame.minY, width: width, height: view.frame.height)
+        if self.frame != frame {
+            self.frame = frame
+            needsDisplay = true
+        }
     }
 
     /// Placed in `superview`'s left padding, as tall as `superview`, behind its other subviews (it overlaps none of
@@ -36,6 +71,9 @@ final class TerminalFailureMarkView: NSView {
         let frame = CGRect(x: -width, y: 0, width: width, height: superview.bounds.height)
         if self.frame != frame {
             self.frame = frame
+            // A layer-backed view is not redrawn on a resize by itself: marks shown while the terminal had no height
+            // yet (the Kite engine's first frame) would stay drawn into an empty strip.
+            needsDisplay = true
         }
     }
 

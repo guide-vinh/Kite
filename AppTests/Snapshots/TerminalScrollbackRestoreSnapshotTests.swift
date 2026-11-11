@@ -16,8 +16,8 @@ import Testing
 @MainActor
 struct TerminalScrollbackRestoreSnapshotTests {
     private static let paneHeight: CGFloat = 900
-    /// 11 Nov 2026, 09:41 UTC.
-    private static let restoredAt = Date(timeIntervalSince1970: 1_794_390_060)
+    /// When the output was saved: 11 Nov 2026, 09:41 UTC (the separator shows it).
+    private static let savedAt = Date(timeIntervalSince1970: 1_794_390_060)
     private static let saved = [
         "user@mac ~/Developer/lumen-notes % swift test",
         "Building for debugging...",
@@ -35,7 +35,8 @@ struct TerminalScrollbackRestoreSnapshotTests {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let bundle = try #require(TerminalRestoreStrings.bundle(forLanguage: language))
         let bytes = TerminalRestoredScrollback.bytes(
-            for: Self.saved, restoredAt: Self.restoredAt, locale: Locale(identifier: language), bundle: bundle
+            for: TerminalSavedScrollback(text: Self.saved, savedAt: Self.savedAt),
+            locale: Locale(identifier: language), bundle: bundle
         )
         let sample = String(decoding: bytes, as: UTF8.self) + Self.prompt
         for (appearanceName, appearance) in SnapshotRenderer.appearances {
@@ -85,7 +86,6 @@ struct TerminalScrollbackRestoreSnapshotTests {
             )
         )
         try await Task.sleep(for: SnapshotRenderer.settleTime)
-        try await SnapshotRenderer.remeasure(window) // The AI Session field's height (brief N1c).
         try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
         window.close()
     }

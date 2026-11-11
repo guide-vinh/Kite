@@ -14,6 +14,7 @@ import Testing
 struct SwiftTermCommandBlockTests {
     private static let viewSize = NSSize(width: 900, height: 420)
 
+    @MainActor
     private struct Fixture {
         let session: SwiftTermSession
         let directory: URL
@@ -33,7 +34,7 @@ struct SwiftTermCommandBlockTests {
     /// `count` commands (`cmd0`… printing `out0`…, odd ones exit 1, every third 130 instead), then an idle prompt.
     private static func fixture(count: Int = 40) throws -> Fixture {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        let session = TerminalTestSupport.makeSession(try ShellIntegrationStream.configuration(in: directory))
+        let session = try TerminalTestSupport.makeSession(ShellIntegrationStream.configuration(in: directory))
         session.terminalView.setFrameSize(viewSize)
         let nonce = try #require(session.environment
             .first { $0.hasPrefix("KITE_SHELL_INTEGRATION_NONCE=") }?

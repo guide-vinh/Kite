@@ -113,7 +113,7 @@ public final class KiteTerminalSession: TerminalSession {
         title = defaultTitle
         theme = configuration.theme
         restoredScrollbackBytes = TerminalRestoredScrollback.bytes(
-            for: configuration.restoredScrollback, restoredAt: Date(), locale: locale
+            for: configuration.restoredScrollback, locale: locale
         )
         startupCommandGate = TerminalStartupCommandGate(command: configuration.startupCommand)
         engine = Self.makeEngine(options: options)

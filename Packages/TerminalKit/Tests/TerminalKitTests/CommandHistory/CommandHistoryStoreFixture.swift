@@ -17,7 +17,10 @@ struct CommandHistoryStoreFixture {
     let beta: URL
 
     init() throws {
-        root = try TerminalTestSupport.makeTemporaryDirectory()
+        // Made here, not with `TerminalTestSupport.makeTemporaryDirectory()`: that helper is main-actor isolated.
+        root = FileManager.default.temporaryDirectory
+            .appending(path: "CommandHistoryTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         folder = root.appending(path: "Support/CommandHistory", directoryHint: .isDirectory)
         alpha = root.appending(path: "projects/alpha", directoryHint: .isDirectory)
         beta = root.appending(path: "projects/beta", directoryHint: .isDirectory)

@@ -62,7 +62,7 @@ public actor ShellIntegrationInstaller: ShellIntegrationInstalling {
 
     private func setPermissions(_ permissions: Int16, of url: URL, _ manager: FileManager) throws {
         let path = url.path(percentEncoded: false)
-        let current = (try manager.attributesOfItem(atPath: path)[.posixPermissions] as? NSNumber)?.int16Value
+        let current = try (manager.attributesOfItem(atPath: path)[.posixPermissions] as? NSNumber)?.int16Value
         if current != permissions {
             try manager.setAttributes([.posixPermissions: permissions], ofItemAtPath: path)
         }

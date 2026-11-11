@@ -19,13 +19,13 @@ struct TerminalConfigurationFactory {
     ///   - theme: the terminal colors for the current appearance; `nil` keeps the terminal's defaults.
     ///   - workingDirectory: where the shell starts; `nil` = the project root.
     ///   - startupCommand: the line typed at the shell's first prompt, New AI Session's only.
-    ///   - restoredScrollback: a restored tab's output, shown above the first prompt (FR-TERM-25).
+    ///   - restoredScrollback: a restored tab's output and its save time, shown above the first prompt (FR-TERM-25).
     func configuration(
         for environment: ShellEnvironment,
         theme: TerminalTheme? = nil,
         workingDirectory: URL? = nil,
         startupCommand: String? = nil,
-        restoredScrollback: String? = nil
+        restoredScrollback: TerminalSavedScrollback? = nil
     ) -> TerminalConfiguration {
         TerminalConfiguration(
             workingDirectory: workingDirectory ?? projectRoot,

@@ -81,7 +81,6 @@ struct CommandHistorySnapshotTests {
                 )
             )
             try await Task.sleep(for: SnapshotRenderer.settleTime)
-            try await SnapshotRenderer.remeasure(window)
             try await SnapshotRenderer.render(
                 window, name: "p2-history-settings-\(size.rawValue)-\(language)", appearance: appearanceName,
                 in: directory

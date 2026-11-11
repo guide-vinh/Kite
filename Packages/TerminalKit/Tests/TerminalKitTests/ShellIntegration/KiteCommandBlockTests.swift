@@ -11,10 +11,13 @@ import Testing
 /// is never started.
 @MainActor
 struct KiteCommandBlockTests {
+    @MainActor
     private struct Fixture {
         let session: KiteTerminalSession
         let directory: URL
         let sent: SentBytes
+        /// The grid's superview, as the App's host container: the failure marks are placed beside the grid in it.
+        let host: NSView
 
         var view: TerminalGridView {
             session.gridView
@@ -29,10 +32,12 @@ struct KiteCommandBlockTests {
     /// A session on 40 × 6 with `count` commands (`cmd0`… printing `out0`…, odd ones exit 1) and an idle prompt.
     private static func fixture(count: Int = 8, command: (Int) -> String = { "cmd\($0)" }) throws -> Fixture {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
-        let session = KiteSessionTestSupport.makeSession(try ShellIntegrationStream.configuration(in: directory))
+        let session = try KiteSessionTestSupport.makeSession(ShellIntegrationStream.configuration(in: directory))
         let nonce = try #require(session.environment["KITE_SHELL_INTEGRATION_NONCE"])
         let sent = SentBytes()
         session.gridView.onInput = { sent.bytes += $0 }
+        let host = NSView()
+        host.addSubview(session.gridView)
         session.engine.resize(columns: 40, rows: 6)
         var stream = ""
         for index in 0 ..< count {
@@ -43,7 +48,7 @@ struct KiteCommandBlockTests {
         session.engine.feed(ShellIntegrationStream.bytes(stream + ShellIntegrationStream.promptStart + "% "))
         session.applyHostChanges()
         session.gridView.renderNextFrame()
-        return Fixture(session: session, directory: directory, sent: sent)
+        return Fixture(session: session, directory: directory, sent: sent, host: host)
     }
 
     private static func finish(_ fixture: Fixture) {
@@ -103,7 +108,8 @@ struct KiteCommandBlockTests {
             exitStatus: 1
         ))
         #expect(marks.toolTip(at: CGPoint(x: 1, y: 0.5 * marks.rowHeight)) == nil)
-        #expect(marks.frame.maxX == 0, "the marks sit in the padding left of the first column")
+        #expect(marks.superview === fixture.host)
+        #expect(marks.frame.maxX == fixture.view.frame.minX, "the marks sit in the padding left of the first column")
     }
 
     @Test func failureMarksSurviveAReflowingResize() throws {

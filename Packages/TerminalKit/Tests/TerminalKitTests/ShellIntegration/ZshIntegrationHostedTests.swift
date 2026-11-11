@@ -25,7 +25,7 @@ struct ZshIntegrationHostedTests {
         setup: ShellIntegrationSetup?,
         commands: Commands
     ) async throws -> KiteTerminalSession {
-        let session = KiteSessionTestSupport.makeSession(try harness.configuration(shellIntegration: setup))
+        let session = try KiteSessionTestSupport.makeSession(harness.configuration(shellIntegration: setup))
         session.onShellCommand = { commands.all.append($0) }
         try await KiteSessionTestSupport.startAndWait(session)
         let prompted = try await KiteSessionTestSupport.waitForScreen(ZshIntegrationHarness.prompt, in: session)
@@ -93,14 +93,14 @@ struct ZshIntegrationHostedTests {
         let history = try String(contentsOf: harness.historyFile, encoding: .utf8)
         #expect(history.contains("echo hi") && history.contains("false"))
         #expect(!FileManager.default.fileExists(atPath: harness.wrapper.appending(path: ".zsh_history")
-            .path(percentEncoded: false)))
+                .path(percentEncoded: false)))
     }
 
     @Test func swiftTermReportsTheSameCommands() async throws {
         let harness = try ZshIntegrationHarness(.unset)
         defer { harness.remove() }
         let setup = try await ShellIntegrationInstaller().install(into: harness.wrapper)
-        let session = TerminalTestSupport.makeSession(try harness.configuration(shellIntegration: setup))
+        let session = try TerminalTestSupport.makeSession(harness.configuration(shellIntegration: setup))
         defer { session.terminate() }
         let commands = Commands()
         session.onShellCommand = { commands.all.append($0) }

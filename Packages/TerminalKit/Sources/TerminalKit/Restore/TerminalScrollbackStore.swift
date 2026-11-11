@@ -3,22 +3,29 @@ import Foundation
 
 /// The saved output of terminal tabs (brief 49 Peer 5, FR-TERM-25): `<uuid>.txt` files in one folder (the App passes
 /// `Application Support/<bundle id>/Scrollback`). The folder is private (0700) and each file 0600. Only files named
-/// `<uuid>.txt` are ever read or deleted; nothing outside the folder is touched. File contents are never logged.
+/// `<uuid>.txt` are ever read or deleted; nothing outside the folder is touched. Each file starts with the time of
+/// its save (`TerminalScrollbackFile`), read back for the restored tab's separator. File contents are never logged.
 public actor TerminalScrollbackStore: TerminalScrollbackStoring {
     static let folderPermissions: Int16 = 0o700
     static let filePermissions: Int16 = 0o600
     static let fileExtension = "txt"
+    /// Room for the header line (`TerminalScrollbackFile`) on top of `maxFileBytes`.
+    static let maxHeaderBytes = 64
 
     private let folder: URL
     private let maxFileBytes: Int
+    private let now: @Sendable () -> Date
     private var didRemoveOrphans = false
 
     /// - Parameters:
     ///   - folder: where the files are kept (created with its parents on the first save).
-    ///   - maxFileBytes: a file larger than this is not read (it was not written by Kite): it is deleted instead.
-    public init(folder: URL, maxFileBytes: Int) {
+    ///   - maxFileBytes: a file whose text is larger than this is not read (it was not written by Kite): it is
+    ///     deleted instead.
+    ///   - now: the clock that dates each save (fixed in tests).
+    public init(folder: URL, maxFileBytes: Int, now: @escaping @Sendable () -> Date = { Date() }) {
         self.folder = folder
         self.maxFileBytes = maxFileBytes
+        self.now = now
     }
 
     public func save(_ text: String, id: UUID) throws(TerminalScrollbackError) {
@@ -30,14 +37,14 @@ public actor TerminalScrollbackStore: TerminalScrollbackStoring {
             )
             try setPermissions(Self.folderPermissions, of: folder, manager)
             let file = fileURL(for: id)
-            try Data(text.utf8).write(to: file, options: .atomic)
+            try TerminalScrollbackFile.encode(text, savedAt: now()).write(to: file, options: .atomic)
             try setPermissions(Self.filePermissions, of: file, manager)
         } catch {
             throw .cannotWrite(folder: folder)
         }
     }
 
-    public func take(id: UUID) throws(TerminalScrollbackError) -> String? {
+    public func take(id: UUID) throws(TerminalScrollbackError) -> TerminalSavedScrollback? {
         let file = fileURL(for: id)
         let manager = FileManager.default
         guard manager.fileExists(atPath: file.path(percentEncoded: false)) else {
@@ -48,13 +55,13 @@ public actor TerminalScrollbackStore: TerminalScrollbackStoring {
             // `removeOrphans` deletes it, so the failure changes nothing the user sees.
             try? manager.removeItem(at: file)
         }
-        guard let size = fileSize(of: file, manager), size <= maxFileBytes,
+        guard let size = fileSize(of: file, manager), size <= maxFileBytes + Self.maxHeaderBytes,
               let data = try? Data(contentsOf: file), // Unreadable reads as nil and is reported below.
-              let text = String(data: data, encoding: .utf8)
+              let saved = TerminalScrollbackFile.decode(data), saved.text.utf8.count <= maxFileBytes
         else {
             throw .cannotRead(folder: folder)
         }
-        return text
+        return saved
     }
 
     public func remove(ids: Set<UUID>) throws(TerminalScrollbackError) {
@@ -118,7 +125,7 @@ public actor TerminalScrollbackStore: TerminalScrollbackStoring {
 
     private func setPermissions(_ permissions: Int16, of url: URL, _ manager: FileManager) throws {
         let path = url.path(percentEncoded: false)
-        let current = (try manager.attributesOfItem(atPath: path)[.posixPermissions] as? NSNumber)?.int16Value
+        let current = try (manager.attributesOfItem(atPath: path)[.posixPermissions] as? NSNumber)?.int16Value
         if current != permissions {
             try manager.setAttributes([.posixPermissions: permissions], ofItemAtPath: path)
         }

@@ -39,14 +39,14 @@ struct TerminalContextMenuTests {
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
         let pasteboard = NSPasteboard(name: NSPasteboard.Name("kite.test.contextMenu.\(UUID().uuidString)"))
         defer { pasteboard.releaseGlobally() }
-        let session = KiteSessionTestSupport.makeSession(
-            try ShellIntegrationStream.configuration(in: directory), pasteboard: pasteboard
+        let session = try KiteSessionTestSupport.makeSession(
+            ShellIntegrationStream.configuration(in: directory), pasteboard: pasteboard
         )
         let view = session.gridView
         let menu = try #require(view.menu(for: Self.rightClick()))
         Self.expectItems(of: menu, target: view)
         #expect(!view.validateUserInterfaceItem(menu.items[3]), "no command yet")
-        session.engine.feed(Self.stream(nonce: try #require(session.environment["KITE_SHELL_INTEGRATION_NONCE"])))
+        try session.engine.feed(Self.stream(nonce: #require(session.environment["KITE_SHELL_INTEGRATION_NONCE"])))
         #expect(view.validateUserInterfaceItem(menu.items[3]))
         #expect(view.validateUserInterfaceItem(menu.items[4]))
         view.copyLastCommandOutput(nil)
@@ -56,7 +56,7 @@ struct TerminalContextMenuTests {
     @Test func swiftTermViewMenuOffersTheOutputItemsOnceACommandFinished() throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        let session = TerminalTestSupport.makeSession(try ShellIntegrationStream.configuration(in: directory))
+        let session = try TerminalTestSupport.makeSession(ShellIntegrationStream.configuration(in: directory))
         session.terminalView.setFrameSize(NSSize(width: 900, height: 420))
         let view = try #require(session.kiteView)
         let menu = try #require(view.menu(for: Self.rightClick()))
