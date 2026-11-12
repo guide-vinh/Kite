@@ -1,4 +1,5 @@
 import AppKit
+import SwiftTerm
 
 /// Draws real SwiftTerm views into a window capture from captures of their own (step 22 fix round B1).
 ///
@@ -15,8 +16,34 @@ import AppKit
 /// default-background fill (white in that context) covers the panel around it; only the view's own rect was then
 /// covered by the overlay. So the terminal views are hidden while the window draws (`hide` / `show`) and only their
 /// own captures are drawn, as the screen composites their layers.
+///
+/// Brief 49 fix round 3: SwiftTerm clips itself (`clipsToBounds = true` in its setup), but the failed-command marks
+/// (`TerminalFailureMarkView.place(in:)`) turn that off so they can sit in the padding left of the view. Renders that
+/// leave their SwiftTerm views to the window's pass (`t-panel`, `f-terminal`, `themes-overview`, …) then got its
+/// background, and in the window's shared context its scrolled-off rows, drawn above the view over the tab strip.
+/// So every SwiftTerm view the window's pass draws is clipped to its bounds for that pass (`clip` / `unclip`), as
+/// SwiftTerm itself sets it; marks of such a view are clipped with it (renders with marks pass `terminalViews`).
 @MainActor
 enum TerminalViewCapture {
+    /// Every SwiftTerm view under `view` (not the subviews of one).
+    static func swiftTermViews(under view: NSView) -> [NSView] {
+        view.subviews.flatMap { subview in
+            subview is TerminalView ? [subview] : swiftTermViews(under: subview)
+        }
+    }
+
+    /// Clips each view of `views` that does not clip to its bounds; returns those it changed.
+    static func clip(_ views: [NSView]) -> [NSView] {
+        let unclipped = views.filter { !$0.clipsToBounds }
+        unclipped.forEach { $0.clipsToBounds = true }
+        return unclipped
+    }
+
+    /// Lets `views` draw outside their bounds again (after `clip`).
+    static func unclip(_ views: [NSView]) {
+        views.forEach { $0.clipsToBounds = false }
+    }
+
     /// Hides each visible view of `views`; returns those it hid.
     static func hide(_ views: [NSView]) -> [NSView] {
         let visible = views.filter { !$0.isHidden }

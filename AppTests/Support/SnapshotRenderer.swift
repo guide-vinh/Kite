@@ -78,6 +78,12 @@ enum SnapshotRenderer {
         // (`TerminalViewCapture.hide`, brief 49 fix round 2, R1).
         let shown = TerminalViewCapture.hide(terminalViews)
         defer { TerminalViewCapture.show(shown) }
+        // The SwiftTerm views the window's pass does draw stay inside their bounds (brief 49 fix round 3).
+        let drawnByWindow = (frameView.map(TerminalViewCapture.swiftTermViews(under:)) ?? []).filter { view in
+            !terminalViews.contains { $0 === view }
+        }
+        let clipped = TerminalViewCapture.clip(drawnByWindow)
+        defer { TerminalViewCapture.unclip(clipped) }
         guard let frameView, var bitmap = draw(frameView) else {
             Issue.record("No view to render")
             return nil

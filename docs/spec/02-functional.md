@@ -2105,7 +2105,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `::failureMarksSurviveAReflowingResize`; `SwiftTermCommandBlockTests.swift` (same names);
   `KiteFailureMarkCostTests.swift`, `TerminalCoreTests/Shell/ShellPromptIndexTests.swift` (S1);
   `ForgedShellMarkTests.swift` (N1). Render: `p4-failure-*` (`TerminalFailureMarkSnapshotTests`). The tooltip outside
-  the view's superview bounds (N8) is an LC1 live step.
+  the view's superview bounds (N8) is an LC1 live step. The marks leave SwiftTerm's view unclipped; the render harness
+  clips it again for the window's pass, guarded by `TerminalStripCaptureTests.swift::stripSurvivesTheCapture` (fix
+  round 3: the tab strip stays in renders).
 
 ### FR-TERM-25 · Restore terminal output
 - **Statement:** While Settings → General → "Restore terminal tabs" (FR-TERM-18) and "Restore terminal output"
