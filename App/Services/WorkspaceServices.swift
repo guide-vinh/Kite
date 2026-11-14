@@ -25,4 +25,6 @@ struct WorkspaceServices: Sendable {
     let announcer: any ProjectRailAnnouncing
     /// The app's logger (`LogCategory.app`).
     let logger: Logger
+    /// The terminals' command history (FR-TERM-20); `nil` (the app under test, most tests): nothing is remembered.
+    var commandHistory: (any CommandHistoryStore)?
 }

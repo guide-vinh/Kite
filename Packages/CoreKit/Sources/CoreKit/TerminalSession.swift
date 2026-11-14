@@ -19,6 +19,15 @@ public protocol TerminalSession: AnyObject {
     /// Called on the main actor when the user typed or pasted into the session, never for the terminal's own replies
     /// to a program.
     var onUserInput: (@MainActor () -> Void)? { get set }
+    /// Whether the shell reports its prompts and commands (FR-TERM-19): `.off` without
+    /// `TerminalConfiguration.shellIntegration`, `.unsupportedShell` for a shell other than zsh, `.waiting` until the
+    /// first valid mark, `.active` after it.
+    var shellIntegrationStatus: ShellIntegrationStatus { get }
+    /// Called on the main actor each time `shellIntegrationStatus` changes.
+    var onShellIntegrationStatusChange: (@MainActor (ShellIntegrationStatus) -> Void)? { get set }
+    /// Called once per finished command (and once, without exit status, for a command still running when the shell
+    /// ended). Never called for a command without a nonce-signed `E` mark.
+    var onShellCommand: (@MainActor (ShellCommand) -> Void)? { get set }
     /// Spawns the shell. Calling it again after the first successful call does nothing.
     func start() throws(TerminalError)
     /// Ends the shell. Does nothing before `start()` or after the process has ended.
@@ -36,4 +45,31 @@ public protocol TerminalSession: AnyObject {
     /// Sets the session's font now (e.g. after the font changed in Settings). A font that is not installed falls back
     /// to the monospaced system font at `size`.
     func apply(fontName: String, size: Double)
+    /// Types `text` at the cursor as a paste (bracketed when the program enabled it; otherwise the session's existing
+    /// multi-line paste question applies). Never adds a newline or presses Return.
+    func insert(text: String)
+
+    // MARK: Command blocks (brief 49 Peer 4, FR-TERM-22/23/27)
+
+    /// Whether the normal screen or its scrollback holds at least one prompt the shell marked (OSC 133 `A`).
+    var hasPromptMarks: Bool { get }
+    /// Scrolls the view so the previous or next marked prompt (from the view's top row) is its top row, clamped at the
+    /// bottom of the scrollback. `false`, and nothing moves, when there is no such prompt or the clamp leaves the view
+    /// where it is. Nothing is sent to the shell.
+    func jumpToPrompt(_ direction: TerminalPromptDirection) -> Bool
+    /// The output of the last finished command: its rows from the `C` mark up to, not including, its `D` row (the next
+    /// prompt's row), soft-wrapped rows joined, trailing blank lines dropped; `""` for a command that printed nothing.
+    /// A command still running is not "last": the one before it is. `nil` without such a command (no marks, or its
+    /// rows left the scrollback).
+    func lastCommandOutput() -> String?
+    /// Selects the rows of `lastCommandOutput()` and scrolls them into view; `false` when there is nothing to select.
+    func selectLastCommandOutput() -> Bool
+    /// Clear Terminal (⌘K, FR-TERM-27): the scrollback and the screen are cleared, the current prompt line is kept at
+    /// the top, and the marks above it are dropped. Nothing is sent to the shell.
+    func clearScrollback()
+    /// The normal buffer's scrollback and screen as plain text (FR-TERM-25): no escape sequences, soft-wrapped rows
+    /// joined into logical lines, blank lines at the end dropped, the **last** lines kept within `maxLines` lines and
+    /// `maxBytes` UTF-8 bytes. Never the alternate screen (a full-screen program's frames). Reads the buffer briefly on
+    /// the main actor (or copies it under its lock) and builds the text off it.
+    func scrollbackText(maxLines: Int, maxBytes: Int) async -> String
 }

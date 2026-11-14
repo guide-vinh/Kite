@@ -66,6 +66,7 @@ extension TerminalGridView {
         refreshLinkHover()
         findOutputDidChange()
         updateOverlayScroller()
+        updateFailureMarks() // Brief 49 P4.
         // The frame's invalidation ran before the viewport took this frame's lines (the first frame sets them).
         updateCursorOverlay(invalidated: lastInvalidatedRects)
     }
@@ -80,6 +81,7 @@ extension TerminalGridView {
         invalidate([bounds])
         refreshLinkHover()
         revealOverlayScroller()
+        updateFailureMarks() // Brief 49 P4.
         accessibilityValueDidChange()
     }
 
@@ -92,6 +94,7 @@ extension TerminalGridView {
         invalidate([bounds])
         refreshLinkHover()
         revealOverlayScroller()
+        updateFailureMarks() // Brief 49 P4.
         accessibilityValueDidChange()
     }
 

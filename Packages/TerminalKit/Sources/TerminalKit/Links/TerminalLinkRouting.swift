@@ -8,8 +8,9 @@ import TerminalCore
 ///    policy decides again on the resolved file URI and root, by whole path components. So a link inside the project
 ///    that points outside it is **revealed**, not opened, and a project reached through a symlinked folder still
 ///    counts as inside [design choice: the resolved decision is the one used]. The resolved URL is what is acted on.
-/// 3. A file opened in the editor keeps the line target of the URI fragment (`TerminalFileLine`, brief T12w B2);
-///    plain `path:12` suffixes are not parsed.
+/// 3. A file opened in the editor keeps the line target of the URI fragment (`TerminalFileLine`, brief T12w B2).
+///    Plain `path:12:3` text is found by `TerminalPathLocationDetector` and resolved by
+///    `TerminalPathLocationResolver`, which ends in the same `fileAction` (brief 49 P3).
 enum TerminalLinkRouting {
     static func action(for uri: String, projectRoot: String?, localHostNames: [String]) -> TerminalLinkAction {
         let decision = HyperlinkOpenPolicy.decide(
@@ -27,7 +28,7 @@ enum TerminalLinkRouting {
     }
 
     /// The decision for a standardized local `path`, made again after resolving symlinks of it and of the root.
-    private static func fileAction(path: String, line: TerminalFileLine?, projectRoot: String?) -> TerminalLinkAction {
+    static func fileAction(path: String, line: TerminalFileLine?, projectRoot: String?) -> TerminalLinkAction {
         let resolved = URL(filePath: path).resolvingSymlinksInPath()
         guard let projectRoot, !projectRoot.isEmpty else {
             return .revealInFinder(resolved)

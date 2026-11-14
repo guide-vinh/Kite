@@ -17,7 +17,7 @@ extension WorkspaceViewModel {
     /// Whether a card of this window is open (the project switcher included).
     var hasOpenCard: Bool {
         searchEverywhere.isPresented || quickOpen.isPresented || goToLine.isPresented || findPopup.isPresented
-            || branchPopup.isPresented || hasGitConfirmationCard
+            || branchPopup.isPresented || hasGitConfirmationCard || commandHistory.isPresented
             || isProjectSwitcherPresented?() == true
     }
 
@@ -35,6 +35,13 @@ extension WorkspaceViewModel {
     /// makes way for them (step 37 item 2, `WorkspaceMainView`).
     var hasGitConfirmationCard: Bool {
         changes.discardCard != nil || commit.amendCard != nil
+    }
+
+    /// Whether the editor's "No file open" state makes way: under the discard and amend cards, and under the Command
+    /// History card, which covers most of it and left one letter of its last hint peeking out at its right edge
+    /// (brief 49 fix round 2, R2).
+    var hidesEditorEmptyState: Bool {
+        hasGitConfirmationCard || commandHistory.isPresented
     }
 
     /// Wires the terminal to the rules above (called once from `init`, with the tool windows).

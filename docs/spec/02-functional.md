@@ -1899,9 +1899,10 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** When a project opens again (relaunch, or reopening a closed project), Kite shall show the terminal tabs
   it had when it was last closed: the same count and order, the same custom names (FR-TERM-17), each in the folder its
   shell was last in (inside or outside the project), and the same selected tab. Each is a **fresh** login shell in the
-  resolved environment, started like a new tab; no command is run again and no scrollback is restored. An AI-session
-  tab (New AI Session) comes back as a plain shell in its folder with its name; `claude` is never relaunched
-  automatically. The tabs are stored per project in `terminal.openTabs` (versioned records; at most
+  resolved environment, started like a new tab; no command is run again. The output the tab had comes back above the
+  new prompt as read-only text when "Restore terminal output" is on (FR-TERM-25). An AI-session
+  tab (New AI Session) comes back as a plain shell in its folder with its name (and its output, FR-TERM-25); `claude`
+  is never relaunched automatically. The tabs are stored per project in `terminal.openTabs` (versioned records; at most
   `Limits.maxRememberedTerminalTabProjects` projects) when a tab opens, closes, is renamed or is selected, and when
   the project closes or the app quits. The folder is the shell's own (libproc, both engines), read off the main actor
   within `Timing.terminalFolderReadTimeout` (250 ms) after each change and, for close and quit, while the shells still
@@ -1922,7 +1923,299 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `LibprocForegroundProcessInspector+WorkingDirectory.swift`.
 - **Verification hint:** `TerminalTabsRestoreTests.swift` (all); `RestoreTerminalTabsSettingsTests.swift` (all);
   `ShellWorkingDirectoryTests.swift` (all, a real shell that `cd`s); renders `p-restore-settings-*`,
-  `p-restore-strip-*` (`TerminalTabsRestoreSnapshotTests`). A real relaunch: not live-checked.
+  `p-restore-strip-*` (`TerminalTabsRestoreSnapshotTests`). A real relaunch: not live-checked. Output: FR-TERM-25.
+
+### FR-TERM-19 · Shell integration (zsh)
+- **Statement:** When Settings → General → "Shell integration (zsh)" (`terminal.shellIntegration`, on by default) is
+  on and the login shell is zsh, a new terminal tab (either engine) shall start zsh through Kite's wrapper folder
+  `Application Support/<bundle id>/ShellIntegration/zsh` (written at launch in the environment-ready step, only when
+  its content differs; folder 0700, files 0600), without editing any user file: `ZDOTDIR` points at the wrapper,
+  `KITE_USER_ZDOTDIR` carries the user's own `ZDOTDIR` (absent when the user has none) and
+  `KITE_SHELL_INTEGRATION_NONCE` a fresh 128-bit random hex nonce per session. Each wrapper file runs the user's file
+  of the same name with the user's `ZDOTDIR` (a value the user's `.zshenv` sets is followed); at the end of startup
+  the exported environment has the user's `ZDOTDIR` (or none) and no integration variable, `HISTFILE` is what zsh
+  without Kite has, and `PS1`/`PROMPT`/`RPROMPT`, history variables and options are untouched. After the user's
+  `.zshrc` the wrapper adds hooks that send OSC 133 `A` (prompt), `C` (command start), `D;<exit>` (only after a
+  command ran; first precmd hook, so `$?` is the command's), each followed by the same OSC 633 mark (`C;<nonce>` and
+  `D;<exit>;<nonce>`, signed with the session's nonce, fix round 2 N1), and OSC 633 `E;<escaped command>;<nonce>` with
+  the command line as typed (VS Code escaping; none for a line starting with a space). The session reports
+  `shellIntegrationStatus` (`.off` = turned off in Settings only, `.unavailable(error)` = on but this run's install
+  failed, `.unsupportedShell(name)`, `.waiting`, `.active`) and calls `onShellCommand` once per finished command
+  (text, start, end, exit status; once without status for a command still running when the shell ended); an `E`, `C`
+  or `D` without the session's nonce is ignored, and a `D` counts only after the pending command's own `C` (a forged
+  `D` while a command runs neither finishes it nor, on Kite's engine, paints a failure mark: with a nonce, Kite's
+  screen takes a row's `C` / `D` only from the signed OSC 633 marks). Prompt rows with their command
+  rows and exit status are kept per row (Kite's terminal: on the rows; SwiftTerm: by `BufferLine`). Other shells: no
+  injection, status `.unsupportedShell`. An install failure is logged and kept (fix round 2, S2): the run has no
+  integration, terminals still start with status `.unavailable`, and the error's readable message is shown in the
+  Command History note and under the Settings → General "Shell integration" switch. `insert(text:)` types text at the
+  cursor as a paste, never adding a newline.
+- **Known limits (fix round 2):** the nonce stops a *replayed recording* (or a remote shell's own marks) from adding,
+  starting or finishing commands; it is not secret from the user's own processes (`ps eww` reads the shell's start
+  environment, and `set` prints the shell variable), so a local program in the session could sign marks (N2; history
+  only pastes, never runs). The hooks are installed once, at the end of the wrapper's `.zshrc`: a plugin that later
+  reassigns `precmd_functions` / `preexec_functions` (deferred loaders) drops them, and the status stays `.active`
+  with no new commands (N11; LC1 checks oh-my-zsh / powerlevel10k). A user `unsetopt RCS` (in `.zshenv` or
+  `.zprofile`) ends startup before the hooks: status stays `.waiting`, nothing leaks.
+- **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D1, D2, §7.3): command history, command blocks and
+  scrollback restore need to know where prompts and commands are; zsh first, correct before broad.
+- **Acceptance:** (1) The user's four files run once each, in order. (2) Commands come back with exact text
+  (multi-line included) and status; a line starting with a space never does. (3) No leak: a child zsh, `setopt`, the
+  prompt and history variables and `env` match zsh without Kite in the same `HOME` (`ZDOTDIR` unset, from the
+  environment, exported by the user's `.zshenv`); history lands in the user's `HISTFILE`. (4) A forged `E` (wrong
+  nonce) is ignored on both engines. (5) Prompt rows survive reflow and the scrollback cap. (6) Off / not zsh: nothing
+  injected. (7) Installer: four files, permissions, rewrite only on change, typed error.
+- **Source:** `docs/slp/briefs/49-peer-1.md`; `Packages/TerminalKit/Sources/TerminalKit/Resources/ShellIntegration/zsh/`,
+  `ShellIntegrationInstaller`, `ShellIntegrationLaunch`, `ShellIntegrationMonitor`, `SwiftTermPromptLog`,
+  `TerminalCore/Shell/`, `TerminalScreen+ShellIntegration.swift`; `App/Services/ShellIntegrationPreparer.swift`.
+- **Verification hint:** `ZshIntegrationHostedTests.swift` (real zsh, temp `HOME`); `ZshStartupCaseHostedTests.swift`
+  (`unsetopt RCS` in `.zshenv` / `.zprofile`, `NO_GLOBAL_RCS`, a `.zshenv` that unsets `ZDOTDIR`, a nested `zsh -i`);
+  `ForgedShellMarkTests.swift`, `ShellMarkSignatureTests` (N1, both engines); `ShellIntegrationEngineTests.swift`
+  (both engines, synthetic streams); `ShellIntegrationDecoderTests`, `ShellCommandTrackerTests`, `ShellRowMarkTests`
+  (TerminalCore); `ShellIntegrationEnvironmentTests`, `ShellIntegrationInstallerTests`;
+  `AppTests/ShellIntegrationSettingsTests.swift`. Live check (LC1): Claude Code in a tab behaves as before.
+
+### FR-TERM-20 · Command history store (per project)
+- **Statement:** While Settings → General → "Remember terminal commands" (`terminal.commandHistory`, on by default,
+  FR-SET-26) is on, every command a shell-integrated terminal tab reports (FR-TERM-19, either engine, any folder)
+  shall be remembered in the history of the tab's project (its canonical root), shared by all its tabs and kept
+  across relaunches: one JSON file per project in `Application Support/<bundle id>/CommandHistory/`, named by the
+  SHA-256 (lowercase hex) of the canonical project path, which the file also holds and which is checked on read (a
+  file with another path is not used). The file has a format version; an entry is `{command, lastRunAt,
+  lastExitStatus?, runCount}`, newest first. The same exact text is one entry, moved to the top with `runCount` + 1
+  and the new time and status. Text that starts with a space, is empty or blank, or is longer than 8 KiB (UTF-8) is
+  not kept. At most 1,000 entries per project (the oldest go) and 200 project files (the least recently written
+  go). Writes are debounced 1 s (`TerminalKitTiming.commandHistoryWriteDebounce`), atomic, folder 0700 and files
+  0600, and flushed at quit and when the project closes. A file that cannot be read (damaged, newer format) is
+  reported as an error and never overwritten until the user clears it. Turning the setting off stops recording and
+  keeps what is saved (plan 49 §7.2); nothing asks. Command text is never logged.
+- **Known limits (fix round 2):** a command run while zsh's history mechanism is off has an empty `$1` in `preexec`
+  and is not recorded (N3). The project key is `standardizedFileURL`, which does not resolve symbolic links: the same
+  project opened through a symlinked path has a history of its own (N4), as elsewhere for `Project.url`.
+- **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D3, §7.2): the user's example — Kite remembers the
+  commands run in each project. A file instead of `UserDefaults`: unbounded user data, one folder to delete.
+- **Acceptance:** (1) Entries survive a new store instance (relaunch). (2) Duplicates collapse to the top with their
+  count. (3) Leading space, blank and oversize text are dropped. (4) The 1,000-entry and 200-file caps hold. (5) A
+  file holding another project's path is not used. (6) A damaged file throws and is not overwritten by later
+  records. (7) Clear and remove work; permissions are 0700 / 0600. (8) Many records within the debounce are one
+  write; flush writes at once. (9) Tabs of one project share its history; two projects are apart; setting off
+  records nothing and keeps the entries.
+- **Source:** `docs/slp/briefs/49-peer-2.md`; CoreKit `CommandHistoryStore`, `CommandHistoryEntry`,
+  `CommandHistoryError`; TerminalKit `CommandHistory/` (`FileCommandHistoryStore`, `CommandHistoryList`,
+  `CommandHistoryFile`, `CommandHistoryDisk`); `App/Services/CommandHistoryRecorder.swift`,
+  `App/AppEnvironment+CommandHistory.swift`.
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/CommandHistory/` (temp folder only);
+  `AppTests/CommandHistoryRecordingTests.swift`.
+
+### FR-TERM-21 · Command History popup
+- **Statement:** File → "Command History…" (⇧⌘H in both presets; Search Everywhere → Actions; Keymap) shall show a
+  palette card like Quick Open over the key project window, after showing the terminal panel when hidden (a maximized
+  terminal stays maximized), listing the project's remembered commands newest first. A row shows the command on one
+  line in the terminal font's family at the UI text size (tail-truncated; full text in the tooltip and for
+  VoiceOver), when it last ran, "exit N" in red when non-zero and "×N" when it ran more than once. Typing filters:
+  case-insensitive, every space-separated word must occur, the order stays. ↑/↓ move, ↩ puts the selected command
+  at the active terminal tab's prompt as a paste (`insert(text:)`, never pressing Return) and focuses that tab (one
+  is opened first when there is none), Esc or a click outside closes, ⌘⌫ forgets the selected command. Its own texts:
+  no commands yet; no match; shell integration off (Settings); shell integration on but not set up in this run
+  ("Command history needs shell integration, which could not be set up: <error>", fix round 2 S2); "Command history
+  needs zsh; your shell: <name>";
+  waiting for the first prompt; recording off (the list stays, with the note); an unreadable history (its message
+  and Clear History…). Footer: "Start a command with a space to keep it out of history." and "Clear History…".
+  "Clear Command History…" (the footer, the error state, and the File menu near the terminal items, enabled with a
+  key project window) asks first in a confirmation dialog with a destructive button; only then is the project's
+  history deleted. A failed remove or clear shows an alert. English and Vietnamese ("Lịch sử lệnh").
+- **Rationale:** Step 49 D3: find a past command and put it back at the prompt without running it. ⇧⌘H is free in
+  both presets; ⌃R stays the shell's own search.
+- **Acceptance:** (1) Order and filter words. (2) ↩ inserts the exact text without a newline into the active tab and
+  focuses it; a tab is opened when none exists. (3) Esc closes; ⌘⌫ removes. (4) Every state above has its text.
+  (5) Clear asks first and clears only on confirmation. (6) The key passes the conflict tests in both presets, shows
+  in Keymap, and Search Everywhere finds the item ("history", "command").
+- **Source:** `docs/slp/briefs/49-peer-2.md`; `App/ViewModels/CommandHistoryViewModel.swift`,
+  `WorkspaceViewModel+CommandHistory.swift`, `App/Views/CommandHistory*.swift`, `App/Commands/TerminalCommands.swift`,
+  `ShortcutRegistry` (`showCommandHistory`).
+- **Verification hint:** `AppTests/CommandHistoryViewModelTests.swift`, `CommandHistoryStateTests.swift`,
+  `CommandHistoryShortcutTests.swift`, `KeymapPresetTableTests.swift`; renders `CommandHistorySnapshotTests`
+  (`p2-history-*`). Live check: ⇧⌘H in a zsh tab after a few commands.
+
+### FR-TERM-22 · Jump to the previous / next prompt
+- **Statement:** On both engines, View → "Previous Prompt" (⌘↑) and "Next Prompt" (⌘↓), in both presets, shall
+  scroll the focused terminal so the prompt the shell marked (OSC 133 `A`, FR-TERM-19) above / below the view's top
+  row becomes its top row; next is clamped at the live bottom; repeated presses walk on; nothing moves at the first /
+  last prompt. The keys act only while a terminal view has keyboard focus (`ShortcutContext.terminal`) and are then
+  never sent to the running program; with the editor or the tree focused the items are disabled and ⌘↑ / ⌘↓ keep their
+  meaning there. Without prompt marks the items stay enabled for a focused terminal (so the keys still never reach the
+  program) and do nothing; their help tag says "Needs shell integration (zsh)". Nothing is sent to the shell.
+  Search Everywhere → Actions and Settings → Keymap list both. On the alternate screen nothing moves.
+- **Rationale:** Step 49 D4, plan §7.4: move through long output by command, not by page.
+- **Acceptance:** (1) Previous walks every prompt above the top row up to the first, next every prompt below it down
+  to the live bottom (clamped), both engines. (2) The same after a reflowing resize and after the scrollback cap
+  trimmed old prompts. (3) No byte reaches the PTY. (4) Both presets bind ⌘↑ / ⌘↓ in the `.terminal` context, which
+  overlaps only `.global` and itself; no conflict; Keymap rows in English and Vietnamese. (5) The items are disabled
+  without a focused terminal.
+- **Source:** `docs/slp/reports/49-terminal-depth.md` D4 and §7.4; `docs/slp/briefs/49-peer-4.md`;
+  `TerminalCommandBlocks`, `TerminalGridView+CommandBlocks`, `KiteTerminalView+CommandBlocks`,
+  `App/Commands/TerminalBlockCommands.swift`, `TerminalTabsViewModel+CommandBlocks`, `ShortcutRegistry`.
+- **Verification hint:** `TerminalCoreTests/Shell/TerminalCommandBlocksTests.swift` (jump targets);
+  `TerminalKitTests/ShellIntegration/KiteCommandBlockTests.swift` and `SwiftTermCommandBlockTests.swift`
+  (`previousPromptWalksUpToTheFirstPrompt`, `nextPromptWalksDownAndStopsAtTheLiveBottom`, `noneOfItWritesToTheShell`);
+  `TerminalMenuKeyEquivalentTests.swift`, `AppTests/GridTerminalKeymapDeclineTests.swift` (the views decline the keys);
+  `AppTests/TerminalBlockShortcutTests.swift`, `TerminalCommandBlockTests.swift`
+  (`availabilityFollowsEveryStatusAndTheFocusedTab`), `KeymapPresetTableTests.swift`;
+  `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift` (fix round 2 S4: the real menu takes ⌘↑ ⌘↓ ⌘K over each engine's
+  terminal view, no byte to the PTY; with no terminal focused it leaves ⌘↑ / ⌘↓ to a text view).
+
+### FR-TERM-23 · Output of the last command
+- **Statement:** Edit → "Select Output of Last Command" and "Copy Output of Last Command" (no key), and the same two
+  items in the terminal's context menu (after Copy and Paste) on both engines, shall select / copy the output of the
+  last finished command of the focused (context menu: the clicked) terminal: its rows from the `C` mark up to, not
+  including, the `D` row where the next prompt starts, soft-wrapped rows joined, trailing blanks of each line and
+  trailing blank lines dropped (the Copy rules, TE-IN-10). A command still running is not "last": the one before it
+  is. Select scrolls the rows into view when they are not all shown. Without prompt marks (or without a finished
+  command whose rows are still in the scrollback) the items are disabled (Edit: help tag "Needs shell integration
+  (zsh)"). Copy writes plain text only and never empties the pasteboard for a command that printed nothing. Text is
+  never logged; nothing is sent to the shell.
+- **Rationale:** Step 49 D4: hand a command's output to Claude Code or a bug report without dragging over it.
+- **Acceptance:** (1) Exact text for multi-line, wrapped and empty output and with a running command, both engines.
+  (2) The selection covers the output rows. (3) Context menu: the items target the clicked view and are enabled only
+  with an output. (4) English and Vietnamese titles.
+- **Known limits:** the last line of output that ends without a newline (`printf foo`) is on the `D` row and is not
+  part of the output, on both engines (on Kite's engine it also shares its row with the next prompt, FR-TERM-19).
+- **Source:** as FR-TERM-22; `SwiftTermOutputText`, `TerminalContextMenu`, `WorkspaceViewModel+TerminalOutput`.
+- **Verification hint:** `TerminalCommandBlocksScreenTests.swift` (text, selection); `KiteCommandBlockTests.swift`,
+  `SwiftTermCommandBlockTests.swift` (`lastOutputAndItsSelection` and the Kite equivalent);
+  `TerminalContextMenuTests.swift`; `AppTests/TerminalCommandBlockTests.swift::copyLastOutputWritesTheFocusedOutputOnly`.
+
+### FR-TERM-24 · Failed-command mark
+- **Statement:** On both engines, the prompt row of a command whose exit status is not 0 (130 for ⌃C included) shall
+  carry a red bar (`NSColor.systemRed`, which follows light, dark and Increase Contrast) in the padding left of the
+  terminal's first column (bar width, inset and gutter in `TerminalFailureMarkLayout`), never over text, with the
+  tooltip "Exit status N" (English and Vietnamese). The marks follow scrolling, resizing (reflow) and new output, and
+  disappear with prompts trimmed from the scrollback and with Clear Terminal. Only sessions with shell integration
+  read prompt records for them; none on the alternate screen. On Kite's engine a mark update reads only the prompts
+  of the rows in view from the screen's scrollback mark index (kept as lines enter and leave the scrollback; rebuilt
+  only on a reflow), never a snapshot or a walk over the scrollback (fix round 2, S1): within the 50 ms main-thread
+  budget at 100,000 scrollback lines. A `D` without its prompt's own signed `C` paints no mark (N1).
+- **Rationale:** Step 49 D4: see failures at a glance in a long scrollback.
+- **Acceptance:** (1) Exit 1 and 130 marked, 0 not. (2) The marks sit on the right view rows after scrolling and
+  after a reflowing resize. (3) Trimmed prompts lose their mark. (4) Renders in light and dark (both engines).
+- **Source:** as FR-TERM-22; `TerminalFailureMarkView`, `TerminalFailureMarkLayout`, `KiteTerminalView+FailureMarks`.
+- **Verification hint:** `TerminalCommandBlocksTests.swift::failedPromptsAreTheNonZeroOnes`,
+  `TerminalCommandBlocksScreenTests.swift::failedPromptsAreTheNonZeroExitsAndSurviveReflow`,
+  `::trimmedPromptsLoseTheirFailureMarks`; `KiteCommandBlockTests.swift::failureMarksShowTheFailedPromptsInView`,
+  `::failureMarksSurviveAReflowingResize`; `SwiftTermCommandBlockTests.swift` (same names);
+  `KiteFailureMarkCostTests.swift`, `TerminalCoreTests/Shell/ShellPromptIndexTests.swift` (S1);
+  `ForgedShellMarkTests.swift` (N1). Render: `p4-failure-*` (`TerminalFailureMarkSnapshotTests`). The tooltip outside
+  the view's superview bounds (N8) is an LC1 live step. The marks leave SwiftTerm's view unclipped; the render harness
+  clips it again for the window's pass, guarded by `TerminalStripCaptureTests.swift::stripSurvivesTheCapture` (fix
+  round 3: the tab strip stays in renders).
+
+### FR-TERM-25 · Restore terminal output
+- **Statement:** While Settings → General → "Restore terminal tabs" (FR-TERM-18) and "Restore terminal output"
+  (`terminal.restoresScrollback`, on by default; shown disabled while Restore terminal tabs is off) are both on, Kite
+  shall save each running tab's output when the project closes or the app quits (the moments FR-TERM-18 writes, while
+  the shells still run), and a tab restored from that record shall show it again, read-only, above its new shell's
+  first prompt, followed by one dim line "Restored <date, time>" (localized; the date and time the output was **saved**,
+  read from the file's header line `kite-scrollback 1 <seconds>`, which the importer strips; step 49 fix round 1). The
+  output is the **normal buffer** only (scrollback and screen; never the alternate screen of a full-screen program) as
+  **plain text** (no escape sequences), soft-wrapped rows joined into logical lines, blank lines at the end dropped,
+  the newest lines kept within `Limits.maxRestoredScrollbackLines` (2,000) and `Limits.maxRestoredScrollbackBytes`
+  (256 KiB of UTF-8). It is stored in `Application Support/<bundle id>/Scrollback/<uuid>.txt` (folder 0700, file
+  0600; a file without a well-formed header is refused and deleted) and the tab's record (`TerminalTabRecord.scrollbackID`, record version 2; version 1 records still restore,
+  without output) holds the id. Before it is shown, every control character but `\n` is removed (C0 with ESC and CR,
+  DEL, C1) and `\n` becomes `\r\n`, so nothing in the file can run OSC 52, set a title, make a link, ring the bell,
+  count as user input or as a shell-integration mark. A file is deleted when it is read, when the user closes its
+  tab, when its record is dropped (project cap, Restore terminal tabs off), and at launch when no record points to it
+  (once per run, after the records loaded). Turning Restore terminal output off stops saving and deletes nothing
+  (Supervisor decision 2026-11-11 §7.2): output saved before still comes back once, at the next restore, and the
+  switch's hint says so (fix round 2, N6). The saved output is read (and its file deleted) only once the restore goes
+  ahead: when the user opens a tab while the remembered folders are checked, no file is read (N10). The text is fed
+  without stalling the main thread past 50 ms: Kite's engine parses it in bounded lock holds; SwiftTerm gets it in
+  16 KiB slices of whole lines, one per main-actor turn, the shell's output held until the last slice (N5). An AI-session tab's output comes back like any other, in a plain shell.
+  Saving or reading failures are logged (typed `TerminalScrollbackError`); the tab then comes back without output.
+- **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D5, §7.2): a relaunch should not lose what the tabs
+  showed; plain text because replaying sequences could re-run clipboard writes, titles or links.
+- **Acceptance:** (1) Both engines export joined, trimmed, limited plain text without the alternate screen; wide
+  characters intact. (2) Fed text is sanitized: no bell, title, clipboard, link, user input or mark; the separator is
+  dim and localized (EN/VI). (3) Store: round trip, read once, 0700/0600, orphans once per run, foreign files
+  untouched, a file over the limit, not UTF-8 or without the header refused; each save keeps its own time (fixed
+  clock) and the separator shows it, not the restore time. (4) Close/quit saves while both switches are on; restore
+  gives the text to the new session and deletes the file; a restart does not show it again. (5) Tab closed or record
+  dropped by the cap: its file is deleted. (6) Output off: nothing saved, nothing deleted; Restore terminal tabs off:
+  nothing saved. (7) Version 1 records decode.
+- **Source:** `docs/slp/briefs/49-peer-5.md`; CoreKit `TerminalSession.scrollbackText`,
+  `TerminalConfiguration.restoredScrollback`, `TerminalScrollbackStoring`, `TerminalScrollbackError`; TerminalCore
+  `Restore/` (`TerminalPlainTextExport`, `TerminalScreen+PlainText`, `TerminalRestoredText`); TerminalKit `Restore/`
+  (`TerminalScrollbackStore`, `TerminalRestoredScrollback`, `TerminalRestoreStrings`),
+  `KiteTerminalSession+Scrollback.swift`, `SwiftTermSession+Scrollback.swift`; App
+  `TerminalTabsViewModel+Scrollback.swift`, `AppEnvironment+TerminalScrollback.swift`.
+- **Verification hint:** TerminalCore `Restore/` tests (`TerminalPlainTextExportTests`, `TerminalScreenPlainTextTests`,
+  `TerminalRestoredTextTests`); TerminalKit `Restore/` tests (`ScrollbackExportEngineTests`,
+  `ScrollbackRestoreSessionTests` with a real `sh` in a temp `HOME`, `TerminalScrollbackStoreTests`,
+  `TerminalRestoreStringsTests`); `AppTests/TerminalScrollbackRestoreTests.swift`,
+  `AppTests/RestoreTerminalOutputSettingsTests.swift`; renders `p5-restored-tab-*`, `p5-output-settings-*`
+  (`TerminalScrollbackRestoreSnapshotTests`). Limitation: on SwiftTerm, while the alternate screen is shown, the
+  normal buffer is read through `getBufferAsData(kind: .normal)`, so soft-wrapped rows are not joined then. A real
+  relaunch: not live-checked. Fix round 2: `RestoredScrollbackFeedTimingTests` (N5),
+  `AppTests/TerminalScrollbackRestoreRaceTests.swift` (N10).
+- **Known limits (fix round 2):** the tab record is version 2; a downgrade to 1.0.0 (which reads version 1 only)
+  restores no tabs and leaves the `Scrollback/*.txt` files (1.0.0 has no orphan cleanup) (N7).
+
+### FR-TERM-26 · Clickable `path:line:col` in terminal output
+- **Statement:** On both terminal engines, a ⌘-click on printed text of the form `path:line` or `path:line:col`
+  (compiler, linter, grep and test-runner output) shall open that file in Kite's editor at that line and column when
+  the file is inside the session's project, reveal it in Finder when it is outside, and do nothing when no such
+  regular file exists. A path is relative (`a/b.c`, `./x`, `../x`) or absolute, has no whitespace, and has a `/` or an
+  extension with a letter; line and column are positive ASCII decimals that fit an `Int`; one trailing `:` (as in
+  `a.c:3:5:`) and trailing `.`, `,`, `;`, `!`, `?`, `)`, `]`, `}` are not part of it, and a leading `(`, `[` or `{`
+  the path does not close is dropped. A relative path is tried in the shell's current folder (Kite engine: the OSC 7
+  folder, else the shell process's folder; SwiftTerm engine: the shell process's folder), then in the project root.
+  The file system is checked off the main actor, on the click only. OSC 8 links and `http`/`https`/`file` URLs win
+  over a path on the same cells, and text inside a URL is never a path. On the SwiftTerm engine a ⌘-clicked `file://`
+  link (OSC 8 or SwiftTerm-detected) is routed the same way as on the Kite engine (editor inside the project, Finder
+  outside; never launched); `http(s)` links are unchanged. Not handled: `path(line,col)` (MSBuild/tsc style), paths
+  with spaces, bare paths without a line, `~/`.
+- **Rationale:** Step 49 D6: Claude Code, compilers and test runners print `file:line:col`; jumping to it from the
+  terminal is the main reason to keep Kite's editor next to the terminal. `file://` parity removes an engine
+  difference (SwiftTerm ignored `file` links before).
+- **Acceptance:** (1) The detector finds the forms above and rejects zero or too large numbers, `C:\x`, `host:port`,
+  `scheme://…` and paths inside URLs; wide characters before a match and soft-wrapped lines map to the right cells;
+  its work is linear in the line. (2) Resolution: relative to the shell folder, then the project root; absolute inside
+  → editor, outside → Finder; a symlink out of the project → Finder; missing file or a folder → nothing (a `.debug`
+  log without the path). (3) Kite engine: ⌘-hover underlines the candidate (no file system check) with the
+  `path:line[:col]` tooltip; ⌘-click opens it; a plain click does nothing. (4) SwiftTerm engine: ⌘-click on a path
+  opens it (no selection, no mouse report); a plain click or a drag off the cell does nothing; an OSC 8 cell is not a
+  path. **No hover underline of Kite's own on SwiftTerm:** SwiftTerm's highlight range is internal (no patch);
+  SwiftTerm's own ⌘-hover may still underline text its own detector matches. (5) A `file://` link on SwiftTerm goes to
+  the editor (inside) or Finder (outside); another host is ignored. (6) The editor receives `open(url:line:column:)`
+  with the printed column (1 when none).
+- **Source:** `docs/slp/reports/49-terminal-depth.md` D6; `docs/slp/briefs/49-peer-3.md`;
+  `TerminalPathLocationDetector`, `TerminalPathLocation`, `TerminalLinkHit`, `TerminalPathLocationResolver`,
+  `TerminalLinkDispatch`, `TerminalGridView+LinkClick`, `KiteTerminalView+PathLinks`, `TerminalDelegateProxy`,
+  `SwiftTermSessionProvider`, `App/AppEnvironment.swift`.
+- **Verification hint:** `PathLocationDetectorTests.swift` (all), `LinkHitTests.swift::pathLocationIsATarget`,
+  `::osc8AndURLsWinOverAPath` (1); `PathLocationResolverTests.swift` (all) (2); `GridPathLinkTests.swift` (all) (3);
+  `SwiftTermPathLinkTests.swift` (all) (4); `TerminalDelegateProxyFileLinkTests.swift` (all) (5);
+  `TerminalEditorLinkRouterTests.swift::pathLocationColumnReachesTheEditor`, `::lineAndColumnOpenAtThatPosition` (6).
+  Not checked live.
+
+### FR-TERM-27 · Clear Terminal
+- **Statement:** Edit → "Clear Terminal" (⌘K in both presets, `.terminal` context) shall clear the focused terminal's
+  scrollback and screen on both engines, as Terminal.app does: the current prompt line (the idle prompt's first row,
+  else the cursor's row) moves to the top with the cursor, everything above it and the scrollback are dropped with
+  their prompt marks (FR-TERM-22/24), the view returns to the live bottom. The shell is sent nothing (no `clear`, no
+  ⌃L); the screen is changed by the host directly, never by feeding sequences. On the alternate screen (vim, less, a
+  full-screen TUI) only the normal screen's scrollback is dropped. The item is enabled while a terminal has focus
+  (with or without shell integration); the key is then never sent to the program.
+- **Rationale:** Step 49 D7: the most used terminal action missing so far.
+- **Acceptance:** (1) After ⌘K: no scrollback, the prompt line is the top row, the cursor on it, the rows below
+  blank, no prompt mark above it. (2) A running command keeps the cursor's row. (3) The alternate screen is kept.
+  (4) No byte reaches the PTY. (5) Conflict-free in both presets; Keymap rows.
+- **Source:** `docs/slp/reports/49-terminal-depth.md` D7; `TerminalScreen+ClearTerminal`,
+  `TerminalEngine+CommandBlocks`, `KiteTerminalView+ClearTerminal`, `TerminalBlockCommands`.
+- **Verification hint:** `TerminalCommandBlocksScreenTests.swift::clearKeepsThePromptLineAtTheTopAndDropsTheMarksAbove`,
+  `::clearWhileACommandRunsKeepsTheCursorLine`, `::clearOnTheAlternateScreenOnlyDropsTheScrollback`;
+  `KiteCommandBlockTests.swift`, `SwiftTermCommandBlockTests.swift`
+  (`clearKeepsThePromptLineAndDropsTheMarksAbove`); `AppTests/TerminalBlockShortcutTests.swift`.
 
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
@@ -2020,7 +2313,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
   `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
 
-### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-22)
+### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-23, FR-SET-25 to FR-SET-27)
 Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
 (copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
 written only through `AppSettings`.
@@ -2044,6 +2337,9 @@ written only through `AppSettings`.
 | FR-SET-21 | the terminal tabs open per project (custom names and folders in strip order, selected tab; versioned), most recently written project first (FR-TERM-18) | `terminal.openTabs` | `[TerminalTabsRecord]` | `[]` | `TerminalTabsRestoreTests.swift::recordRoundTripsThroughJSON`, `::everyChangeIsWritten`, `::projectsAreRememberedApartAndCapped` |
 | FR-SET-22 | whether a project's terminal tabs are restored when it opens (Settings → General → Restore terminal tabs) | `terminal.restoresTabs` | `Bool` | `true` | `RestoreTerminalTabsSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject` |
 | FR-SET-23 | whether the updater checks the release feed on its own schedule (Settings → General → Check for updates automatically; FR-SET-24) | `updates.checksAutomatically` | `Bool` | `true` | `UpdatesViewModelTests.swift::theSettingIsOnByDefaultUnderItsKey`, `::theSwitchPersistsAndReachesTheUpdater` |
+| FR-SET-25 | whether new terminal tabs start zsh with shell integration (Settings → General → Shell integration (zsh), FR-TERM-19); read at each new tab | `terminal.shellIntegration` | `Bool` | `true` | `ShellIntegrationSettingsTests.swift::theSwitchIsOnByDefaultAndWritesItsKey`, `::newTabsGetTheSetupOnlyWhileTheSettingIsOn` |
+| FR-SET-26 | whether the commands run in each project's terminals are remembered (Settings → General → Remember terminal commands, FR-TERM-20); read at each command; off stops recording and keeps what is saved | `terminal.commandHistory` | `Bool` | `true` | `CommandHistoryRecordingTests.swift::theSettingIsOnByDefault`, `::turningRecordingOffRecordsNothingAndKeepsWhatIsSaved`, `::theGeneralSwitchWritesTheSetting` |
+| FR-SET-27 | whether a restored terminal tab also shows the output it had (Settings → General → Restore terminal output, under Restore terminal tabs, FR-TERM-25); read at each project close and quit; off stops saving and deletes nothing | `terminal.restoresScrollback` | `Bool` | `true` | `RestoreTerminalOutputSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalScrollbackRestoreTests.swift::outputOffSavesNothingAndDeletesNothing` |
 
 Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
 terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu
@@ -2504,7 +2800,7 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` as two prese
 (`J`, the default) and **Kite classic** (`C`, the shortcuts before presets). The user picks one in Settings → Keymap
 (FR-KEY-10). The table is the spec of both presets (step 25, brief `docs/slp/briefs/25-keymap-search-everywhere.md`);
 "—" = unbound in that preset. Context: `G` global menu item, `E` handled only by the focused editor, `T` only by the
-focused file tree (`ShortcutContext`). Search Everywhere (round C) is FR-SEARCH-09 to FR-SEARCH-13; the Find in Files
+focused file tree, `X` a menu item enabled only while a terminal has focus (`ShortcutContext`). Search Everywhere (round C) is FR-SEARCH-09 to FR-SEARCH-13; the Find in Files
 popup (round C2) is FR-SEARCH-14. The round-A2 actions are FR-EDIT-22 to 28; the
 round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 
@@ -2513,6 +2809,9 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Open Folder… (`openFolder`) | ⌘O | ⌘O | G | [design choice] IntelliJ's ⌘O is Go to Class; Kite has no symbols, so ⌘O stays Open Folder. FR-PRJ-01 |
 | New Terminal Tab (`newTerminalTab`) | ⌘T | ⌘T | G | FR-TERM-04 |
 | New AI Session (`newAISession`) | ⇧⌘T | ⇧⌘T | G | File menu item right after New Terminal Tab, and the sparkle button right after "+": a new tab in the project root that types the AI command from Settings → General (empty = `claude`) at the shell's first prompt. Step 40, `docs/slp/reports/40-new-ai-session.md` |
+| Command History… (`showCommandHistory`) | ⇧⌘H | ⇧⌘H | G | File menu item after the terminal items; the card of the project's remembered commands, ↩ puts one at the prompt without running it. Never ⌃R (the shell's own search) [design choice]. FR-TERM-21 |
+| Previous / Next Prompt (`jumpToPreviousPrompt`, `jumpToNextPrompt`) | ⌘↑ / ⌘↓ | ⌘↑ / ⌘↓ | X | View menu items enabled only while a terminal has focus: the program never receives the keys; the editor keeps ⌘↑ / ⌘↓ (plan 49 §7.4) [requirement]. FR-TERM-22 |
+| Clear Terminal (`clearTerminal`) | ⌘K | ⌘K | X | Edit menu item, as in Terminal.app; `.terminal` context like the prompt keys. FR-TERM-27 |
 | Close tab (focus-routed ⌘W, `closeTerminalTab`) | ⌘W | ⌘W | G | routing as before (`CloseCommandRouter`), FR-TERM-06 |
 | Rename (tree, `renameItem`) | ⇧F6 | ↩ | T | [design choice] IntelliJ Rename is ⇧F6; under J Return does nothing new in the tree. FR-TREE-23 |
 | Move to Trash (tree, `moveToTrash`, `moveToTrashAlternate`) | ⌘⌫, alt ⌫ | ⌘⌫ | T | [requirement] IntelliJ Delete; ⌫ handled by the tree only (`onKeyPress`), never a menu key |

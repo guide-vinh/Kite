@@ -685,6 +685,40 @@
         }
       }
     },
+    "settings.general.commandHistory" : {
+      "comment" : "Settings → General → Terminal: switch that remembers the commands run in each project's terminals (FR-TERM-20).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember terminal commands"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi nhớ lệnh terminal"
+          }
+        }
+      }
+    },
+    "settings.general.commandHistory.note" : {
+      "comment" : "Settings → General → Terminal: hint under Remember terminal commands.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved per project on this Mac. Turning it off keeps what is saved."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu theo từng dự án trên máy Mac này. Tắt đi vẫn giữ những gì đã lưu."
+          }
+        }
+      }
+    },
     "settings.general.fileTree" : {
       "comment" : "Label of the file tree defaults in Settings > General.",
       "localizations" : {
@@ -736,6 +770,40 @@
         }
       }
     },
+    "settings.general.restoresTerminalOutput" : {
+      "comment" : "Settings > General > Projects: switch under Restore terminal tabs that also brings back each tab's output (FR-TERM-25).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore terminal output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục nội dung terminal"
+          }
+        }
+      }
+    },
+    "settings.general.restoresTerminalOutput.note %@" : {
+      "comment" : "Hint under the Restore terminal output switch in Settings > General. %@: the most lines kept per tab (a number).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps up to %@ lines per tab on this Mac. Turned off, it saves nothing more, but output saved before comes back once, at the next restore."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu tối đa %@ dòng cho mỗi tab trên máy Mac này. Khi tắt, Kite không lưu thêm, nhưng nội dung đã lưu trước đó vẫn hiện lại một lần ở lần khôi phục kế tiếp."
+          }
+        }
+      }
+    },
     "settings.general.restoresTerminalTabs" : {
       "comment" : "Settings > General > Projects: switch that brings back each project's terminal tabs when it opens again.",
       "localizations" : {
@@ -766,6 +834,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở lại các tab terminal của mỗi dự án với tên và thư mục của chúng, mỗi tab một shell mới. Các lệnh không được chạy lại."
+          }
+        }
+      }
+    },
+    "settings.general.shellIntegration" : {
+      "comment" : "Settings > General > Terminal: switch that starts zsh in new terminal tabs with Kite's shell integration (prompt and command marks).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell integration (zsh)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tích hợp shell (zsh)"
+          }
+        }
+      }
+    },
+    "settings.general.shellIntegration.note" : {
+      "comment" : "Hint under the Shell integration switch in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets Kite remember commands and mark prompts. New tabs only."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giúp Kite ghi nhớ các lệnh và đánh dấu dấu nhắc lệnh. Chỉ áp dụng cho tab mới."
+          }
+        }
+      }
+    },
+    "settings.general.terminal" : {
+      "comment" : "Label of the terminal options in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
+    },
+    "settings.general.shellIntegration.unavailable %@" : {
+      "comment" : "Hint under the Shell integration switch in Settings > General when this app run could not install it. %@: the readable error, a full sentence.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available in this run: %@ New tabs start without it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không dùng được trong lần chạy này: %@ Tab mới sẽ mở mà không có tích hợp shell."
           }
         }
       }
@@ -834,6 +970,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nhánh…"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.clearTerminal" : {
+      "comment" : "Settings → Keymap: name of the clearTerminal action (clears the focused terminal's scrollback and screen).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá màn hình Terminal"
           }
         }
       }
@@ -1266,6 +1419,40 @@
         }
       }
     },
+    "settings.keymap.action.jumpToNextPrompt" : {
+      "comment" : "Settings → Keymap: name of the jumpToNextPrompt action (the focused terminal scrolls to the next prompt).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu nhắc kế tiếp"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.jumpToPreviousPrompt" : {
+      "comment" : "Settings → Keymap: name of the jumpToPreviousPrompt action (the focused terminal scrolls to the previous prompt).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu nhắc trước"
+          }
+        }
+      }
+    },
     "settings.keymap.action.markdownPreview" : {
       "comment" : "Settings → Keymap: name of the markdownPreview action in the shortcut table.",
       "localizations" : {
@@ -1639,6 +1826,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cửa sổ công cụ Thay đổi, phím thứ hai"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.showCommandHistory" : {
+      "comment" : "Settings → Keymap: name of the showCommandHistory action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command History"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch sử lệnh"
           }
         }
       }

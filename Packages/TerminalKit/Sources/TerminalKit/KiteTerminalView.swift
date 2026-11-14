@@ -1,5 +1,6 @@
 import AppKit
 import SwiftTerm
+import TerminalCore
 
 /// SwiftTerm's `LocalProcessTerminalView` with two `NSTextInputClient` fixes (vendor code untouched; SwiftTerm
 /// v1.19.0 `MacTerminalView.swift` `insertText(_:replacementRange:isPaste:)`):
@@ -19,6 +20,14 @@ final class KiteTerminalView: LocalProcessTerminalView {
     var isOutputScroll = false
     /// The overlay scroller is attached (SwiftTerm's setup ran); before that there is no terminal to read.
     var isOverlayScrollerReady = false
+    /// Brief 49 P4 (`+CommandBlocks`): the failed-command marks in the left padding, the session's prompt records
+    /// (set by `SwiftTermSession`, only with shell integration on), and an output-driven refresh already queued.
+    let failureMarkView = TerminalFailureMarkView(frame: .zero)
+    var promptRecords: (() -> [TerminalPromptRecord])?
+    /// Whether a command finished with output lines, without building the records (context menu validation, fix
+    /// round 2 N9); set with `promptRecords`.
+    var hasFinishedCommand: (() -> Bool)?
+    var isFailureMarkRefreshQueued = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -33,9 +42,55 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// Called on the main actor after each chunk of the shell's output has been fed to the terminal.
     var onOutput: (() -> Void)?
 
+    /// While a restored tab's saved output is still being fed (`SwiftTermSession.feedRestoredScrollback`), the
+    /// shell's output waits in `heldOutput` (fix round 2, N5).
+    var holdsOutput = false
+    private var heldOutput: [[UInt8]] = []
+
     override func dataReceived(slice: ArraySlice<UInt8>) {
+        guard !holdsOutput else {
+            heldOutput.append(Array(slice))
+            return
+        }
         super.dataReceived(slice: slice)
         onOutput?()
+        queueFailureMarkRefresh()
+    }
+
+    /// Feeds the shell's output held during the restore, in order, and stops holding.
+    func releaseHeldOutput() {
+        holdsOutput = false
+        let held = heldOutput
+        heldOutput = []
+        for chunk in held {
+            dataReceived(slice: chunk[...])
+        }
+    }
+
+    /// Brief 49 P3: a ⌘-click on a `path:line[:col]` (`+PathLinks`) is reported here instead of reaching SwiftTerm.
+    var onPathLocationClick: ((TerminalPathLocation) -> Void)?
+    /// The ⌘-press on a `path:line[:col]` this view took, until its release.
+    var pathLinkPress: KiteTerminalPathPress?
+
+    override func mouseDown(with event: NSEvent) {
+        if beginPathLinkClick(with: event) {
+            return
+        }
+        super.mouseDown(with: event)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        if pathLinkPress != nil {
+            return // The press is on a path link: no selection, nothing reported.
+        }
+        super.mouseDragged(with: event)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if finishPathLinkClick(with: event) {
+            return
+        }
+        super.mouseUp(with: event)
     }
 
     /// SwiftTerm measures the cells once, against the scale it sees when the font is set (see
@@ -54,11 +109,13 @@ final class KiteTerminalView: LocalProcessTerminalView {
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         updateOverlayScroller()
+        updateFailureMarks()
     }
 
     override func bufferActivated(source: Terminal) {
         super.bufferActivated(source: source)
         updateOverlayScroller()
+        updateFailureMarks()
     }
 
     /// Output moved the display (SwiftTerm then reports `scrolled(source:position:)` through its delegate).
@@ -74,6 +131,11 @@ final class KiteTerminalView: LocalProcessTerminalView {
     override func scrolled(source: TerminalView, position: Double) {
         super.scrolled(source: source, position: position)
         updateOverlayScroller()
+        if isOutputScroll {
+            queueFailureMarkRefresh()
+        } else {
+            updateFailureMarks()
+        }
         if !isOutputScroll {
             overlayScroller.noteScrollActivity()
         }
@@ -120,6 +182,17 @@ final class KiteTerminalView: LocalProcessTerminalView {
         let length = min(max(location, 0), markedRange().length)
         let marked = attributedSubstring(forProposedRange: NSRange(location: 0, length: length), actualRange: nil)
         return TerminalTextColumns.columns(of: marked?.string ?? "")
+    }
+
+    /// The context menu's output items (brief 49 P4) are enabled when the last command printed something; SwiftTerm
+    /// validates the rest. Here, not in `+CommandBlocks`: SwiftTerm's method cannot be overridden from an extension.
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        switch item.action {
+        case TerminalContextMenuAction.selectLastOutput, TerminalContextMenuAction.copyLastOutput:
+            !getTerminal().isCurrentBufferAlternate && hasFinishedCommand?() == true
+        default:
+            super.validateUserInterfaceItem(item)
+        }
     }
 
     private var cellWidth: CGFloat {

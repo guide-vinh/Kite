@@ -81,7 +81,6 @@ final class AppEnvironment {
             store: store, appearanceApplier: Self.appearanceApplier(isUnderTest: isUnderTest)
         )
         appearanceSettings = appearance
-        generalSettings = GeneralSettingsViewModel(store: store)
         keymapSettings = KeymapSettingsViewModel(store: store)
         updates = Self.updates(bundle: bundle, isUnderTest: isUnderTest, store: store, logger: logger)
         terminalSettings = TerminalSettingsViewModel(
@@ -89,12 +88,19 @@ final class AppEnvironment {
         )
         let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
         let loader = Self.shellEnvironmentLoader(
-            runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory
+            runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory,
+            shellIntegration: Self.shellIntegrationPreparer(
+                bundle: bundle, isUnderTest: isUnderTest, logger: logger
+            )
         )
         shellEnvironmentLoader = loader
-        let services = Self.workspaceServices(
+        generalSettings = GeneralSettingsViewModel(store: store) { loader.shellIntegrationError }
+        var services = Self.workspaceServices(
             isUnderTest: isUnderTest,
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
+        )
+        services.commandHistory = Self.commandHistoryStore(
+            bundle: bundle, isUnderTest: isUnderTest, loggerFactory: loggerFactory, logger: logger
         )
         terminalEngineSettings = TerminalEngineSettingsViewModel(store: store)
         let linkRouter = TerminalEditorLinkRouter(logger: logger)
@@ -113,11 +119,14 @@ final class AppEnvironment {
         projectPicker = picker
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
-            appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors
+            appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors,
+            scrollback: Self.terminalScrollbackStore(bundle: bundle, isUnderTest: isUnderTest, logger: logger)
         )
         workspaces = registry
         linkRouter.lookup = registry
-        terminationGuard = TerminationGuard { registry.openWorkspaces }
+        terminationGuard = TerminationGuard(
+            workspaces: { registry.openWorkspaces }, beforeQuit: Self.flushBeforeQuit(services.commandHistory)
+        )
         doubleShiftMonitor = Self.doubleShiftMonitor(workspaces: registry)
         let switcher = AppKitProjectWindowSwitcher()
         projectWindowSwitcher = switcher
@@ -160,7 +169,8 @@ final class AppEnvironment {
         appearance: AppearanceSettingsViewModel,
         searchEverywhere: SearchEverywhereContext,
         logger: Logger,
-        settingsErrors: SettingsErrorCenter
+        settingsErrors: SettingsErrorCenter,
+        scrollback: (any TerminalScrollbackStoring)?
     ) -> WorkspaceRegistry {
         WorkspaceRegistry(store: store, logger: logger) { project in
             WorkspaceViewModel(
@@ -174,7 +184,10 @@ final class AppEnvironment {
                     aiSession: AISessionServices(
                         toolLocator: services.aiToolLocator, settings: store, announcer: services.announcer
                     ),
-                    memory: .live(store: store)
+                    memory: .live(store: store, scrollback: scrollback),
+                    shellIntegration: {
+                        store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegrationResult : nil
+                    }
                 ),
                 searchEverywhere: searchEverywhere,
                 settingsErrors: settingsErrors
@@ -183,14 +196,16 @@ final class AppEnvironment {
     }
 
     /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
-    /// the engine, and for Kite its options. One foreground inspector serves both. Kite's ⌘-clicked project files go
-    /// to `linkRouter` (it holds the registry weakly; the provider's closure holds the router).
+    /// the engine, and for Kite its options. One foreground inspector serves both. ⌘-clicked project files of both
+    /// engines go to `linkRouter` (it holds the registry weakly; the providers' closures hold the router).
     private static func terminalSessionProvider(
         store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter
     ) -> EngineSwitchingTerminalSessionProvider {
         let inspector = LibprocForegroundProcessInspector()
         return EngineSwitchingTerminalSessionProvider(
-            swiftTerm: SwiftTermSessionProvider(loggerFactory: loggers, foregroundInspector: inspector),
+            swiftTerm: SwiftTermSessionProvider(
+                loggerFactory: loggers, foregroundInspector: inspector, openFileInEditor: { linkRouter.open($0) }
+            ),
             kite: KiteTerminalSessionProvider(
                 loggerFactory: loggers, foregroundInspector: inspector, options: { KiteTerminalOptions(store: store) },
                 openFileInEditor: { linkRouter.open($0) }
@@ -223,7 +238,8 @@ final class AppEnvironment {
     private static func shellEnvironmentLoader(
         runner: FoundationProcessRunner,
         processEnvironment: [String: String],
-        loggerFactory: LoggerFactory
+        loggerFactory: LoggerFactory,
+        shellIntegration: ShellIntegrationPreparer?
     ) -> ShellEnvironmentLoader {
         ShellEnvironmentLoader(provider: LoginShellEnvironmentProvider(
             runner: runner,
@@ -234,7 +250,7 @@ final class AppEnvironment {
             inheritedEnvironment: processEnvironment,
             systemValues: .live(),
             logger: loggerFactory.logger(for: .processKit)
-        ))
+        ), shellIntegrationPreparer: shellIntegration)
     }
 
     private static func workspaceServices(

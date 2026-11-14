@@ -74,6 +74,16 @@ enum SnapshotRenderer {
                 PopupSettledProbe.isSettled(under: frameView) && !PopupSettledProbe.hasProjectedLayer(under: frameView)
             })
         }
+        // The terminal views are left out of the window's own pass and drawn from captures of their own below
+        // (`TerminalViewCapture.hide`, brief 49 fix round 2, R1).
+        let shown = TerminalViewCapture.hide(terminalViews)
+        defer { TerminalViewCapture.show(shown) }
+        // The SwiftTerm views the window's pass does draw stay inside their bounds (brief 49 fix round 3).
+        let drawnByWindow = (frameView.map(TerminalViewCapture.swiftTermViews(under:)) ?? []).filter { view in
+            !terminalViews.contains { $0 === view }
+        }
+        let clipped = TerminalViewCapture.clip(drawnByWindow)
+        defer { TerminalViewCapture.unclip(clipped) }
         guard let frameView, var bitmap = draw(frameView) else {
             Issue.record("No view to render")
             return nil
@@ -81,6 +91,7 @@ enum SnapshotRenderer {
         if PopupSettledProbe.hasCard(under: frameView) {
             bitmap = try await stableFrame(of: frameView, first: bitmap)
         }
+        TerminalViewCapture.show(shown)
         let flattened = backdrop.flatMap { flatten(bitmap, onto: $0) } ?? bitmap
         return terminalViews.isEmpty
             ? flattened

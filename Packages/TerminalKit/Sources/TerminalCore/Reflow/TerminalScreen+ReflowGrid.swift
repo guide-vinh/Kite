@@ -26,6 +26,7 @@ extension TerminalScreen {
         var row = TerminalRow(columns: columns)
         row.isSoftWrapped = source.isSoftWrapped
         row.hasWrapPadding = source.hasWrapPadding
+        row.shellMarks = source.shellMarks
         var column = 0
         for cell in source.cells {
             if cell.style != lastStyle.style {

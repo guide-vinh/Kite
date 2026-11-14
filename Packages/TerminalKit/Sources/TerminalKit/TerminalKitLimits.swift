@@ -26,4 +26,17 @@ public enum TerminalKitLimits {
     /// output is cut at a cluster boundary (brief T15). About half a minute of speech: enough for a few lines of
     /// output, short enough that a flood of output does not keep VoiceOver talking.
     static let maxAccessibilityAnnouncementLength = 500
+    /// Most prompts a SwiftTerm session tracks by line (brief 49 Peer 1); the oldest go first. More than the largest
+    /// scrollback holds prompts of one line each.
+    static let maxTrackedPrompts = 10000
+    /// Most commands one project's history keeps (FR-TERM-20); the oldest go first.
+    static let maxCommandHistoryEntries = 1000
+    /// Most project histories kept (FR-TERM-20); the least recently written files go first.
+    static let maxCommandHistoryProjects = 200
+    /// Longest command the history keeps, in UTF-8 bytes (8 KiB, as `TerminalLimits.maxShellCommandBytes`); longer
+    /// ones are not stored at all, never cut.
+    static let maxCommandHistoryCommandBytes = 8 * 1024
+    /// Most bytes of a restored tab's saved output SwiftTerm parses in one main-actor turn (fix round 2, N5): 16 KiB
+    /// (as `PTYLimits.parseSlice`), about 7 ms in a debug build, so a turn stays far within the 50 ms stall budget.
+    static let maxRestoredFeedSliceBytes = 16 * 1024
 }

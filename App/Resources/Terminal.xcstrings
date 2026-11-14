@@ -208,6 +208,335 @@
         }
       }
     },
+    "terminal.history.clear" : {
+      "comment" : "Command History card: the button that asks to delete the project's remembered commands.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear History…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá lịch sử…"
+          }
+        }
+      }
+    },
+    "terminal.history.clear.cancel" : {
+      "comment" : "Clear Command History confirmation: cancel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "terminal.history.clear.confirm" : {
+      "comment" : "Clear Command History confirmation: the destructive button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear History"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá lịch sử"
+          }
+        }
+      }
+    },
+    "terminal.history.clear.message" : {
+      "comment" : "Clear Command History confirmation message.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every command remembered for this project is deleted from this Mac. This cannot be undone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mọi lệnh đã ghi nhớ cho dự án này sẽ bị xoá khỏi máy Mac này. Không thể hoàn tác."
+          }
+        }
+      }
+    },
+    "terminal.history.clear.title" : {
+      "comment" : "Clear Command History confirmation title. %@: the project's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear the command history of “%@”?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá lịch sử lệnh của “%@”?"
+          }
+        }
+      }
+    },
+    "terminal.history.empty" : {
+      "comment" : "Command History card: the project has no remembered command yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No commands yet. Commands you run in this project’s terminals appear here."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có lệnh nào. Các lệnh bạn chạy trong terminal của dự án này sẽ hiện ở đây."
+          }
+        }
+      }
+    },
+    "terminal.history.exit" : {
+      "comment" : "Command History row: the last run failed. %lld: its exit status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "exit %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "thoát %lld"
+          }
+        }
+      }
+    },
+    "terminal.history.failure.ok" : {
+      "comment" : "Command History alert (a failed remove or clear): the button that closes it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "terminal.history.footer" : {
+      "comment" : "Command History card footer: how to keep a command out of the history.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a command with a space to keep it out of history."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu lệnh bằng dấu cách để không lưu vào lịch sử."
+          }
+        }
+      }
+    },
+    "terminal.history.integrationOff" : {
+      "comment" : "Command History card note: shell integration is off, so no command is reported.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell integration is off. Turn it on in Settings → General to remember commands."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tích hợp shell đang tắt. Bật trong Cài đặt → Chung để ghi nhớ lệnh."
+          }
+        }
+      }
+    },
+    "terminal.history.integrationUnavailable" : {
+      "comment" : "Command History card note: shell integration is on but could not be set up in this app run. %@: the readable error, a full sentence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command history needs shell integration, which could not be set up: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch sử lệnh cần tích hợp shell, nhưng không thể thiết lập: %@"
+          }
+        }
+      }
+    },
+    "terminal.history.noMatches" : {
+      "comment" : "Command History card: the filter matches no command.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching commands"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có lệnh phù hợp"
+          }
+        }
+      }
+    },
+    "terminal.history.placeholder" : {
+      "comment" : "Command History card: placeholder of the filter field.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter commands"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lọc lệnh"
+          }
+        }
+      }
+    },
+    "terminal.history.recordingOff" : {
+      "comment" : "Command History card note: Settings → General → Remember terminal commands is off; saved commands are still listed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording is off. Turn on “Remember terminal commands” in Settings → General."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tắt ghi lệnh. Bật “Ghi nhớ lệnh terminal” trong Cài đặt → Chung."
+          }
+        }
+      }
+    },
+    "terminal.history.runCount" : {
+      "comment" : "Command History row: how often the command ran. %lld: the count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "×%lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "×%lld"
+          }
+        }
+      }
+    },
+    "terminal.history.runCount.accessibility" : {
+      "comment" : "Command History row, VoiceOver: how often the command ran. %lld: the count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "run %lld times"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "đã chạy %lld lần"
+          }
+        }
+      }
+    },
+    "terminal.history.title" : {
+      "comment" : "Command History card (FR-TERM-21): its name for VoiceOver and the title of its alerts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command History"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch sử lệnh"
+          }
+        }
+      }
+    },
+    "terminal.history.unsupportedShell" : {
+      "comment" : "Command History card note: the active tab's shell is not zsh. %@: the shell's name, e.g. fish.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command history needs zsh; your shell: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch sử lệnh cần zsh; shell của bạn: %@"
+          }
+        }
+      }
+    },
+    "terminal.history.waiting" : {
+      "comment" : "Command History card note: the active tab's shell has not shown its first integrated prompt yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the shell’s first prompt…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ dấu nhắc đầu tiên của shell…"
+          }
+        }
+      }
+    },
     "terminal.loading" : {
       "comment" : "Bottom panel while the login-shell environment is being loaded.",
       "localizations" : {
@@ -276,6 +605,142 @@
         }
       }
     },
+    "terminal.menu.clearTerminal" : {
+      "comment" : "Edit menu item (⌘K, terminal focused): clears the terminal's scrollback and screen, keeping the prompt line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá màn hình Terminal"
+          }
+        }
+      }
+    },
+    "terminal.menu.copyLastOutput" : {
+      "comment" : "Edit menu item (terminal focused): copies the output of the last finished command.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Output of Last Command"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép kết quả của lệnh cuối"
+          }
+        }
+      }
+    },
+    "terminal.menu.needsShellIntegration" : {
+      "comment" : "Help tag of the prompt and output menu items while the focused terminal has no prompt marks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs shell integration (zsh)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần tích hợp shell (zsh)"
+          }
+        }
+      }
+    },
+    "terminal.menu.needsTerminalFocus" : {
+      "comment" : "Help tag of the terminal's prompt, output and clear menu items while no terminal has keyboard focus.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click in a terminal first"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy bấm vào một terminal trước"
+          }
+        }
+      }
+    },
+    "terminal.menu.nextPrompt" : {
+      "comment" : "View menu item (⌘↓, terminal focused): scrolls the terminal to the next prompt.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu nhắc kế tiếp"
+          }
+        }
+      }
+    },
+    "terminal.menu.previousPrompt" : {
+      "comment" : "View menu item (⌘↑, terminal focused): scrolls the terminal to the previous prompt.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu nhắc trước"
+          }
+        }
+      }
+    },
+    "terminal.menu.selectLastOutput" : {
+      "comment" : "Edit menu item (terminal focused): selects the output of the last finished command.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Output of Last Command"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn kết quả của lệnh cuối"
+          }
+        }
+      }
+    },
+    "terminal.menu.clearCommandHistory" : {
+      "comment" : "File menu item: asks, then deletes the key project's remembered terminal commands.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Command History…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá lịch sử lệnh…"
+          }
+        }
+      }
+    },
     "terminal.menu.close" : {
       "comment" : "File menu item that closes the window (⌘W when the terminal does not have focus).",
       "localizations" : {
@@ -306,6 +771,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đóng tab"
+          }
+        }
+      }
+    },
+    "terminal.menu.commandHistory" : {
+      "comment" : "File menu item: opens the Command History card of the key project window (FR-TERM-21).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command History…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch sử lệnh…"
           }
         }
       }

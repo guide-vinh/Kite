@@ -107,7 +107,7 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 | TE-SEQ-35 | DCS `$ q` DECRQSS for `m`, `r`, `SP q` | report current state; others "invalid" | vim |
 | TE-SEQ-36 | DCS `+ q` XTGETTCAP | always "not available" (`DCS 0 + r ST`) | vim |
 | TE-SEQ-37 | kitty keyboard `CSI ? u`, `CSI > Ps u`, `CSI < Ps u`, `CSI = Ps ; m u` | [chưa rõ] Q4; until decided: no reply to the query | Claude Code (Shift+Enter?) |
-| TE-SEQ-38 | everything else (sixel, kitty graphics, DECCOLM, DECLRMM, VT52, 1005/1015, OSC 4 set, OSC 133/1337) | ignored safely | — [lựa chọn thiết kế] |
+| TE-SEQ-38 | everything else (sixel, kitty graphics, DECCOLM, DECLRMM, VT52, 1005/1015, OSC 4 set, OSC 1337) | ignored safely. Step 49 (FR-TERM-19): OSC 133 `A`/`C`/`D[;exit]` mark the cursor's row of the normal screen (kept through scrollback, reflow and the cap; cleared with the row or by ED; no fresh line; other letters, malformed payloads and the alternate screen: ignored); OSC 633 is queued whole for the host, which decodes it with the session's nonce | zsh with Kite's shell integration [lựa chọn thiết kế] |
 
 ## 4. Renderer (TE-REN)
 | ID | Statement | Acceptance | Ver. | Label |
@@ -156,7 +156,7 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 |---|---|---|---|---|
 | TE-SEC-01 | OSC 52 write is denied by default; an opt-in exists only per Q2 | spy clipboard: 0 writes by default | U, I | [yêu cầu]; opt-in form [chưa rõ] Q2 |
 | TE-SEC-02 | never read the clipboard for a program; `52;c;?` gives 0 bytes | spy writer sees 0 bytes; positive control DSR 6n sees a reply | U, I | [yêu cầu] |
-| TE-SEC-03 | open links only on ⌘-click, only `http`/`https`/`file`; `file` never launches an app or script | unit tests on the link policy (javascript:, data:, ssh:, x-man-page:, `FILE:` case, spaces, IDN); fake opener records calls | U, I | [yêu cầu]; file action [chưa rõ] Q5 |
+| TE-SEC-03 | open links only on ⌘-click, only `http`/`https`/`file` and printed `path:line[:col]` (FR-TERM-26, both engines); `file` and paths never launch an app or script (editor or Finder only) | unit tests on the link policy (javascript:, data:, ssh:, x-man-page:, `FILE:` case, spaces, IDN); fake opener records calls | U, I | [yêu cầu]; file action [chưa rõ] Q5 |
 | TE-SEC-04 | sanitize titles: strip C0/C1/DEL/bidi controls, collapse whitespace, cap 256 chars | unit tests | U | [yêu cầu] |
 | TE-SEC-05 | never reply with program-supplied bytes; CSI 20t/21t send nothing | a test sets a secret title, sends every report query, asserts no reply contains it and 20t/21t give 0 bytes | U | [yêu cầu] |
 | TE-SEC-06 | bound every resource: sequence lengths, params, REP, clusters, hyperlinks, title stack, scrollback lines + bytes, pending input, bell rate | unit tests at each limit; fuzz memory invariant | U, Z | [yêu cầu] |

@@ -47,6 +47,8 @@ final class WorkspaceViewModel {
     let findPopup: FindInFilesPopupViewModel
     /// The Files, Changes and Terminal tool windows: shown / hidden, focus, their keys.
     let toolWindows: ToolWindowsViewModel
+    /// The Command History card (⇧⌘H) over the project's remembered terminal commands (FR-TERM-21).
+    let commandHistory: CommandHistoryViewModel
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
     private(set) var selection: URL?
 
@@ -123,6 +125,7 @@ final class WorkspaceViewModel {
         )
         icons = FileIconStore(provider: services.fileIcons)
         toolWindows = ToolWindowsViewModel(store: services.settings, projectURL: project.url)
+        commandHistory = Self.makeCommandHistory(project: project, services: services, terminal: terminal)
         actions = FileTreeActionsViewModel(
             projectRoot: project.url, tree: tree, terminal: terminal,
             services: services.fileActions, errors: errors, logger: services.logger
@@ -133,6 +136,7 @@ final class WorkspaceViewModel {
         connectSearch()
         connectEditorActions()
         connectToolWindows()
+        connectCommandHistory()
     }
 
     var projectName: String {
@@ -200,6 +204,7 @@ final class WorkspaceViewModel {
         retriedWatchTask?.cancel()
         saveLayout()
         terminal.terminateAll()
+        terminal.commandRecorder?.flush()
     }
 
     /// A quit question is about to be asked in this window: brings it forward (`windowActivator`).

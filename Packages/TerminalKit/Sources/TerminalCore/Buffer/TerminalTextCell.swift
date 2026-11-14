@@ -2,15 +2,23 @@ import Foundation
 
 /// One character of a line as find and link detection read it (brief T12 A2/A4): its absolute line, the column of
 /// its head cell, the column after it, and its scalars (a whole cluster; a wide character once, over two columns).
-struct TerminalTextCell: Sendable, Equatable {
-    /// Absolute line number (`TerminalBufferReader`).
-    let line: Int
+/// Public so that the SwiftTerm engine can hand its own buffer's text to `TerminalPathLocationDetector` (brief 49 P3).
+public struct TerminalTextCell: Sendable, Equatable {
+    /// Absolute line number (`TerminalBufferReader`, or the other engine's buffer row).
+    public let line: Int
     /// The head column.
-    let column: Int
+    public let column: Int
     /// The column after the character (exclusive): `column + 2` for a wide character, `column + 1` otherwise.
-    let end: Int
+    public let end: Int
     /// The character or whole cluster.
-    let scalars: [Unicode.Scalar]
+    public let scalars: [Unicode.Scalar]
+
+    public init(line: Int, column: Int, end: Int, scalars: [Unicode.Scalar]) {
+        self.line = line
+        self.column = column
+        self.end = end
+        self.scalars = scalars
+    }
 
     /// The cells `cells` cover, one half-open range per line (reading order): from the first cell's column to the
     /// column after the last cell on that line. `cells` must be in reading order.

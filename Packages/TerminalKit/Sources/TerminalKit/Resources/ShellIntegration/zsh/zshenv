@@ -1,0 +1,71 @@
+# Kite shell integration for zsh (FR-TERM-19): the wrapper's .zshenv. Kite writes this folder at launch; edits are
+# overwritten.
+#
+# Kite starts zsh with ZDOTDIR pointing at this folder, KITE_USER_ZDOTDIR holding the user's own ZDOTDIR (absent
+# when the user has none) and KITE_SHELL_INTEGRATION_NONCE. Each wrapper file runs the user's file of the same name
+# with the user's ZDOTDIR, then points ZDOTDIR back here (not exported) for zsh's next stage; the last stage gives
+# the user's ZDOTDIR back, so child processes see the user's normal setup. Both KITE_ variables are removed before
+# any user file runs. Nothing is printed while zsh starts.
+
+builtin typeset -g __kite_wrapper_dir="${ZDOTDIR-}"
+if (( ${+KITE_USER_ZDOTDIR} )); then
+    builtin typeset -g __kite_user_zdotdir_set=1 __kite_user_zdotdir_export=1 __kite_user_zdotdir="${KITE_USER_ZDOTDIR}"
+else
+    builtin typeset -g __kite_user_zdotdir_set=0 __kite_user_zdotdir_export=0 __kite_user_zdotdir=
+fi
+builtin typeset -g __kite_nonce="${KITE_SHELL_INTEGRATION_NONCE-}"
+builtin typeset -g __kite_command_ran=
+# Longest command line sent as a mark, in characters (TerminalLimits.maxShellCommandBytes drops longer ones).
+builtin typeset -g __kite_max_command_length=8192
+builtin unset KITE_USER_ZDOTDIR KITE_SHELL_INTEGRATION_NONCE
+
+# ZDOTDIR as the user has it (unset when the user has none), exported only if the user's was.
+__kite_use_user_zdotdir() {
+    builtin emulate -L zsh
+    builtin unset ZDOTDIR
+    if (( __kite_user_zdotdir_set )); then
+        builtin typeset -g ZDOTDIR="$__kite_user_zdotdir"
+        if (( __kite_user_zdotdir_export )); then
+            builtin export ZDOTDIR
+        fi
+    fi
+}
+
+# After a user file: its ZDOTDIR is the user's from now on (as in zsh without Kite); ZDOTDIR points back here.
+__kite_use_wrapper_zdotdir() {
+    builtin emulate -L zsh
+    if (( ${+ZDOTDIR} )); then
+        __kite_user_zdotdir_set=1
+        __kite_user_zdotdir="$ZDOTDIR"
+        if [[ ${(t)ZDOTDIR} == *-export* ]]; then
+            __kite_user_zdotdir_export=1
+        else
+            __kite_user_zdotdir_export=0
+        fi
+    else
+        __kite_user_zdotdir_set=0
+        __kite_user_zdotdir=
+        __kite_user_zdotdir_export=0
+    fi
+    builtin unset ZDOTDIR
+    builtin typeset -g ZDOTDIR="$__kite_wrapper_dir"
+}
+
+# The end of startup: the user's ZDOTDIR is back and the startup variables are gone.
+__kite_end_startup() {
+    builtin emulate -L zsh
+    __kite_use_user_zdotdir
+    builtin unset __kite_user_zdotdir_set __kite_user_zdotdir_export __kite_user_zdotdir __kite_wrapper_dir
+}
+
+__kite_use_user_zdotdir
+if [[ -r "${ZDOTDIR:-$HOME}/.zshenv" ]]; then
+    builtin source "${ZDOTDIR:-$HOME}/.zshenv"
+fi
+__kite_use_wrapper_zdotdir
+
+# zsh reads no further startup file: the user's setup is complete now.
+if [[ ! -o rcs ]] || [[ ! -o login && ! -o interactive ]]; then
+    __kite_end_startup
+    builtin unfunction -m '__kite_*'
+fi

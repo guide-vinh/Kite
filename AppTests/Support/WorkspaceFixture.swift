@@ -36,6 +36,8 @@ struct WorkspaceFixture {
     let announcer = FakeProjectRailAnnouncer()
     /// The Quick Open index every workspace of this fixture gets (unless `search` is given).
     let fileIndex = FakeFileIndex()
+    /// The terminals' command history (FR-TERM-20) every workspace of this fixture shares.
+    let commandHistory = FakeCommandHistoryStore()
     /// Find in Files inside a repository (`git grep`) and outside one (the walk), unless replaced.
     let gitSearcher: any ContentSearching
     let folderSearcher = FakeContentSearcher()
@@ -87,7 +89,8 @@ struct WorkspaceFixture {
             makeGitServices: { _ in gitServices },
             aiToolLocator: FakeAIToolLocator(),
             announcer: announcer,
-            logger: Self.logger
+            logger: Self.logger,
+            commandHistory: commandHistory
         )
     }
 

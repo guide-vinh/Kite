@@ -6,6 +6,7 @@ extension ReflowLine {
     /// Appends the cells of the grid row `row`, resolving its style ids through `styles`; a grid cell's link key is
     /// its link id. A wide head and its tail become one wide cell; a tail without its head (never expected) a blank.
     mutating func append(row: TerminalRow, styles: TerminalStyleTable) {
+        merge(row.shellMarks)
         let cells = row.cells
         var end = cells.count
         if row.isSoftWrapped, row.hasWrapPadding, end > 0, cells[end - 1].isDefaultBlank {
@@ -43,6 +44,7 @@ extension ReflowLine {
     /// line also adds the default blanks trimmed from its end, up to its row's width less any padding.
     mutating func append(scrollbackLine line: TerminalScrollbackLine, keys: inout ReflowLinkKeys) {
         let start = columns
+        merge(line.shellMarks)
         line.appendCells(to: &self, keys: &keys)
         if line.isSoftWrapped {
             let padding = line.endsWithWrapPadding ? 1 : 0

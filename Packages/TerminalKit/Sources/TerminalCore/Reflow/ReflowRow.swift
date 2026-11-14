@@ -10,4 +10,6 @@ struct ReflowRow: Sendable {
     var hasWrapPadding = false
     /// True when the row holds a cell before the end of its line's content (not only blanks kept for a cursor).
     var hasContent = false
+    /// The logical line's shell marks, on its first row only (brief 49 Peer 1).
+    var shellMarks = TerminalShellRowMarks()
 }

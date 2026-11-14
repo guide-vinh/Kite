@@ -8,6 +8,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// File > New AI Session (`TerminalCommands`): a new terminal tab in the project root that starts the AI
     /// command-line tool (`TerminalTabsViewModel+AISession`).
     case newAISession
+    /// File > Command History… (`TerminalCommands`, FR-TERM-21): the key project window's card of the commands run in
+    /// its terminals; Return puts one at the active tab's prompt without running it.
+    case showCommandHistory
     /// The single ⌘W item: closes the current terminal tab while the terminal has keyboard focus, the active editor
     /// tab while an editor has focus or the keyboard is outside both, otherwise the window (see `CloseCommandRouter`
     /// and `TerminalCommands`).
@@ -70,6 +73,13 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// View > Tool Windows > Maximize Terminal (`ToolWindowCommands`): the terminal takes the whole content area of the
     /// project window, or the layout it replaced comes back (`ToolWindowsViewModel+Maximize`).
     case toggleMaximizeTerminal
+    /// View > Previous Prompt / Next Prompt (`TerminalBlockCommands`, FR-TERM-22): the focused terminal scrolls the
+    /// prompt above / below its top row to the top. `.terminal` context: enabled only while a terminal has focus.
+    case jumpToPreviousPrompt
+    case jumpToNextPrompt
+    /// Edit > Clear Terminal (`TerminalBlockCommands`, FR-TERM-27): the focused terminal's scrollback and screen are
+    /// cleared, its prompt line kept. `.terminal` context.
+    case clearTerminal
     /// View > Bigger (`ViewCommands`): the focused code font (terminal or editor; both otherwise) one step larger.
     case codeFontBigger
     /// The second Bigger key (⌘= in Kite classic, no Shift needed on layouts where + is Shift-=): a menu item has one

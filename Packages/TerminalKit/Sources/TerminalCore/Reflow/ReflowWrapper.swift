@@ -16,6 +16,7 @@ enum ReflowWrapper {
         var rows: [ReflowRow] = []
         var positions = [ReflowPosition?](repeating: nil, count: targets.count)
         var row = ReflowRow()
+        row.shellMarks = line.shellMarks
         var column = 0
         var offset = 0
         let kept = line.keptLength

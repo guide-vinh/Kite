@@ -69,6 +69,14 @@ struct TerminalHostState: Sendable, Equatable {
         changes.workingDirectoryChanged = true
     }
 
+    /// An OSC 633 payload for the host; dropped once `TerminalLimits.maxPendingShellIntegrationPayloads` wait.
+    mutating func queueShellIntegration(_ payload: [UInt8]) {
+        guard changes.shellIntegrationPayloads.count < TerminalLimits.maxPendingShellIntegrationPayloads else {
+            return
+        }
+        changes.shellIntegrationPayloads.append(payload)
+    }
+
     mutating func noteBell() {
         changes.bellCount += 1
     }

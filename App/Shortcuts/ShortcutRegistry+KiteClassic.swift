@@ -8,6 +8,7 @@ extension ShortcutRegistry {
         case .openFolder: openFolder
         case .newTerminalTab: newTerminalTab
         case .newAISession: newAISession
+        case .showCommandHistory: showCommandHistory
         case .closeTerminalTab: closeTerminalTab
         // Return, as in Finder; local to the focused tree list (`onKeyPress`), never a menu key equivalent.
         case .renameItem: Shortcut(key: KeyEquivalent.return.character, modifiers: [])
@@ -44,6 +45,10 @@ extension ShortcutRegistry {
         case .showTerminalToolWindow: Shortcut(key: "`", modifiers: [.control])
         // ⇧⌘↩ (brief 42 A): free next to the commit key ⌘↩, which acts only in the Changes list and its field.
         case .toggleMaximizeTerminal: Shortcut(key: KeyEquivalent.return.character, modifiers: [.command, .shift])
+        // ⌘↑ / ⌘↓ / ⌘K (plan 49 §7.4): Terminal.app's and VS Code's terminal keys.
+        case .jumpToPreviousPrompt: jumpToPreviousPrompt
+        case .jumpToNextPrompt: jumpToNextPrompt
+        case .clearTerminal: clearTerminal
         // ⌘+ / ⌘= / ⌘- / ⌘0, the zoom keys of Xcode, Terminal.app and browsers. They reach the main menu before the
         // terminal, which declines them (`TerminalZoomKeyEquivalentTests`). ⌘= needs no Shift on US layouts.
         case .codeFontBigger: Shortcut(key: "+", modifiers: [.command])

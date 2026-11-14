@@ -36,7 +36,16 @@ public enum TerminalURLDetector {
 
     /// `urls(in:)`, adding to `steps` the cells trimming looked at (tests: trimming is linear in the URL, SEC-01).
     static func urls(in cells: [TerminalTextCell], steps: inout Int) -> [TerminalDetectedURL] {
-        var found: [TerminalDetectedURL] = []
+        matches(in: cells, steps: &steps).map(\.url)
+    }
+
+    /// The URLs in `cells` with the indices of `cells` each one covers (`TerminalPathLocationDetector` skips a path
+    /// inside a URL).
+    static func matches(
+        in cells: [TerminalTextCell],
+        steps: inout Int
+    ) -> [(indices: Range<Int>, url: TerminalDetectedURL)] {
+        var found: [(indices: Range<Int>, url: TerminalDetectedURL)] = []
         var index = 0
         while index < cells.count {
             guard let bodyStart = bodyStart(ofSchemeAt: index, in: cells) else {
@@ -45,7 +54,7 @@ public enum TerminalURLDetector {
             }
             let end = trimmedEnd(of: bodyStart ..< runEnd(from: bodyStart, in: cells), in: cells, steps: &steps)
             if end > bodyStart, let url = url(of: cells[index ..< end]) {
-                found.append(url)
+                found.append((index ..< end, url))
             }
             index = max(end, bodyStart)
         }

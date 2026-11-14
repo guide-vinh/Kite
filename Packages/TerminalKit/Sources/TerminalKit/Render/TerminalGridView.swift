@@ -62,6 +62,10 @@ final class TerminalGridView: NSView {
     var linkHandler: any TerminalLinkHandling
     var projectRoot: String?
     var localHostNames = KiteLocalHostNames.current()
+    /// Brief 49 P3: the shell's folder as the process has it, for a `path:line[:col]` when OSC 7 reported none (set by
+    /// `KiteTerminalSession`); the resolve-and-open task of the last such click (tests wait on it).
+    var shellFolder: (@MainActor () async -> URL?)?
+    var pathLinkTask: Task<Void, Never>?
     var find: TerminalFindController?
     /// The find bar's card colours (`TerminalTheme.findBar`): given to the bar when it is made and on every change.
     var findBarColors: TerminalFindBarColors? {
@@ -70,6 +74,10 @@ final class TerminalGridView: NSView {
 
     /// T15: the accessibility text, notification limiters, output announcer and their seams (`+Accessibility…`).
     var accessibility = TerminalAccessibilityState()
+    /// Brief 49 P4: the failed-command marks in the left padding (`+CommandBlocks`); read only while the session's
+    /// shell integration is on (`tracksPromptMarks`, set by `KiteTerminalSession`).
+    let failureMarkView = TerminalFailureMarkView(frame: .zero)
+    var tracksPromptMarks = false
 
     /// The rows as last taken from the engine, one per screen row.
     private(set) var rows: [TerminalRenderRow] = []
@@ -123,6 +131,9 @@ final class TerminalGridView: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         layerContentsRedrawPolicy = .onSetNeedsDisplay
+        // The background fill follows the dirty rect, which AppKit may extend past the bounds of a view that does
+        // not clip (the macOS 14 default): it would paint over the failed-command marks beside the view.
+        clipsToBounds = true
         blink.isStyleBlinking = cursorStyle.blinking
         blink.isReduceMotionOn = reduceMotion()
         startDisplayLink()
