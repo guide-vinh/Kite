@@ -28,7 +28,7 @@ public final class SwiftTermSession: TerminalSession {
         terminalView
     }
 
-    @ObservationIgnored let terminalView: LocalProcessTerminalView
+    @ObservationIgnored let terminalView: KiteTerminalView
     /// Retained here because `terminalDelegate` and `processDelegate` are weak.
     @ObservationIgnored let delegateProxy: TerminalDelegateProxy
     @ObservationIgnored private let exitRelay: ProcessExitRelay

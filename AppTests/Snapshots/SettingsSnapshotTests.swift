@@ -47,6 +47,7 @@ struct SettingsSnapshotTests {
                 .environment(\.reducesTransparency, variant.reducesTransparency)
                 .appTheme(settings)
                 .environment(TerminalEngineSettingsViewModel(store: store))
+                .environment(TerminalBehaviorSettingsViewModel(store: store))
                 .environment(\.locale, Locale(identifier: language))
                 let window = SnapshotRenderer.window(with: view, appearance: appearance, size: Self.contentSize)
                 let name = "fgD-settings-\(tab.rawValue)-\(variant.theme.rawValue)\(variant.suffix)-\(language)"
@@ -85,6 +86,7 @@ struct SettingsSnapshotTests {
             .background { ShellGlassBackground() }
             .appTheme(settings)
             .environment(TerminalEngineSettingsViewModel(store: store))
+            .environment(TerminalBehaviorSettingsViewModel(store: store))
             .environment(\.locale, Locale(identifier: language))
             let window = SnapshotRenderer.window(with: view, appearance: appearance, size: Self.fullPaneSize)
             let name = "fgD-settings-\(tab.rawValue)-full-\(language)"

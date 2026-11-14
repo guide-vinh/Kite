@@ -36,7 +36,7 @@ struct SwiftTermCellWidthTests {
     }
 
     private static func cellWidth(of session: SwiftTermSession) throws -> CGFloat {
-        try #require(session.terminalView as? KiteTerminalView).currentCellWidth
+        session.terminalView.currentCellWidth
     }
 
     @Test func theSizeUnderTestSnapsDifferentlyAtEachScale() {

@@ -130,6 +130,7 @@ struct TextSizeSnapshotTests {
         )
         .appTheme(settings)
         .environment(TerminalEngineSettingsViewModel(store: store))
+        .environment(TerminalBehaviorSettingsViewModel(store: store))
         .environment(\.locale, Locale(identifier: "en"))
         let scale = size.scale
         let contentSize = NSSize(

@@ -68,6 +68,10 @@ final class TerminalTabsViewModel {
     /// Set once the first tabs opened (restored, or one fresh tab); only then are the tabs written (`+Restore`).
     @ObservationIgnored var hasSettledFirstTabs = false
     @ObservationIgnored var folderRefresh: Task<Void, Never>?
+    /// Where ⌘T and "+" start their shell (`+NewTabFolder`); `nil` (tests, renders): always the project root.
+    @ObservationIgnored let newTabPlacement: TerminalNewTabPlacement?
+    /// The ⌘T tab waiting for the selected shell's folder (`+NewTabFolder`); tests await it.
+    @ObservationIgnored var pendingNewTab: Task<Void, Never>?
 
     init(
         loader: ShellEnvironmentLoader,
@@ -76,10 +80,12 @@ final class TerminalTabsViewModel {
         projectRoot: URL,
         logger: Logger,
         aiSession: AISessionServices,
-        memory: TerminalTabsMemory? = nil
+        memory: TerminalTabsMemory? = nil,
+        newTabPlacement: TerminalNewTabPlacement? = nil
     ) {
         self.loader = loader
         self.memory = memory
+        self.newTabPlacement = newTabPlacement
         self.projectRoot = projectRoot
         self.sessionProvider = sessionProvider
         self.appearance = appearance
@@ -117,18 +123,6 @@ final class TerminalTabsViewModel {
         }
         didOpenFirstTab = true
         await openFirstTabs()
-    }
-
-    /// ⌘T: opens a tab at the end, selects it and starts its shell in `workingDirectory` (default: the project root;
-    /// Open Terminal Here passes a folder). Then calls `onUserOpenedTab` (the workspace shows the Terminal tool
-    /// window).
-    func newTab(workingDirectory: URL? = nil) {
-        guard canCreateTab, makeRoomForUserTab() else {
-            return
-        }
-        if openTab(workingDirectory: workingDirectory) {
-            onUserOpenedTab?()
-        }
     }
 
     /// Opens and selects a tab; `false` while the environment is loading or the workspace is closed.
@@ -223,6 +217,7 @@ final class TerminalTabsViewModel {
     func terminateAll() {
         persistTabs() // The last known folders: a close or quit with live shells read them just before.
         folderRefresh?.cancel()
+        pendingNewTab?.cancel()
         isClosed = true
         appearanceSync.stop()
         for tab in tabs {

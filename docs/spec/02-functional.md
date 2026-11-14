@@ -1924,6 +1924,63 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `ShellWorkingDirectoryTests.swift` (all, a real shell that `cd`s); renders `p-restore-settings-*`,
   `p-restore-strip-*` (`TerminalTabsRestoreSnapshotTests`). A real relaunch: not live-checked.
 
+### FR-TERM-28 · Shift-Return inserts a new line
+- **Statement:** With Settings → Terminal → Behavior → "Shift-Return inserts a new line" on
+  (`terminal.shiftReturnSendsNewline`, on by default), Shift-Return (the main Return key with Shift as the only one of Shift, Control, Option and Command;
+  Caps Lock does not count) in a terminal tab sends ESC CR (`1B 0D`), which Claude Code reads as "new line in the
+  prompt". Return, keypad Enter and Return with Control or Option are unchanged. While an input method composes,
+  Shift-Return belongs to the composition and ESC CR is not sent. With the switch off, Shift-Return sends what the
+  engine sends by itself: a plain CR on Kite's engine (it has no kitty keyboard mode) and on SwiftTerm in legacy mode;
+  `CSI 13 ; 2 u` on SwiftTerm after a program pushed a kitty keyboard mode (Claude Code pushes `CSI > 5 u`). With the
+  switch on, ESC CR is sent in every keyboard mode. Both engines read the switch at each key, so a change applies to
+  open tabs at once. The hint names Claude Code-style multi-line prompts.
+- **Rationale:** Step 50 C3 and Supervisor decision 2026-11-14 (3): multi-line prompts in Claude Code out of the box,
+  without `/terminal-setup`; a shell reads ESC CR as Meta-Return, usually harmless.
+- **Acceptance:** (1) On: ESC CR on both engines, in every keyboard mode on SwiftTerm. (2) Off: the engine's own bytes
+  (recorded per engine and mode). (3) Return unchanged; Option / Control / keypad Enter are not the new line key.
+  (4) While composing, no ESC CR. (5) A switch change reaches an open tab at the next key.
+- **Source:** `docs/slp/briefs/50-peer-1.md`; `Packages/TerminalKit/Sources/TerminalKit/Input/TerminalShiftReturn.swift`,
+  `TerminalInputBehavior.swift`, `TerminalGridView+KeyInput.swift`, `KiteTerminalView.swift`
+  (`interpretKeyEvents`), `KiteTerminalView+InputBehavior.swift`; `App/Settings/TerminalInputBehavior+Settings.swift`.
+- **Verification hint:** `GridShiftReturnTests.swift` (all, Kite engine, real `keyDown`); `SwiftTermShiftReturnTests.swift`
+  (all, SwiftTerm, real `keyDown`); `TerminalBehaviorSettingsTests.swift`; render `s50-terminal-behavior-*`. Live:
+  LC1 steps 1 and 2 (`docs/slp/reports/50-terminal-comfort.md` §9).
+
+### FR-TERM-29 · New tabs open in the current tab's folder
+- **Statement:** Settings → Terminal → Behavior → "New tabs open in" (`terminal.newTabFolder`): "Project folder" (the
+  default) or "Current tab's folder". With the latter, ⌘T, the "+" button and the empty state's New Terminal start the
+  new shell in the selected tab's current folder: the shell's own (libproc, both engines), read off the main actor
+  within `Timing.terminalFolderReadTimeout`. The new tab opens in the project root when there is no selected tab, its
+  shell has ended, or the folder is unreadable, too slow or no longer a folder. Any existing folder is used, also one
+  outside the project. Open Terminal Here (FR-TREE-21) and New AI Session keep their own folders. Read at each new tab.
+  Folder paths are never logged.
+- **Rationale:** Step 50 C1: a new tab where you are working.
+- **Acceptance:** (1) Project folder: the root, the selected shell is not asked. (2) Current: the selected tab's
+  folder, inside or outside the project, the selected tab and not the first. (3) Fallback to the root for: unknown
+  folder, a folder that no longer exists, a slow read, an exited tab, no selected tab. (4) Open Terminal Here keeps its
+  folder. (5) A panel closed while the folder is read opens no tab.
+- **Source:** `docs/slp/briefs/50-peer-1.md`; `App/ViewModels/TerminalTabsViewModel+NewTabFolder.swift`,
+  `App/Services/TerminalNewTabPlacement.swift`, `TerminalShellFolderRead`.
+- **Verification hint:** `TerminalNewTabFolderTests.swift` (all; the folder read is faked through the session
+  protocol, `FakeTerminalSession.shellWorkingDirectoryResult`); `ShellWorkingDirectoryTests.swift` (the libproc read,
+  a real shell); render `s50-terminal-behavior-*`. Live: LC1 step 3.
+
+### FR-TERM-30 · Copy on select
+- **Statement:** With Settings → Terminal → Behavior → "Copy on select" on (`terminal.copiesOnSelect`, off by default),
+  finishing a mouse selection in a terminal (the release after a drag, a double or triple click, a Shift-click that
+  extends the selection) with a non-empty selection copies it to the general pasteboard, exactly what Copy (⌘C)
+  copies: plain text only. A plain click (which clears the selection), keyboard Select All and a mouse press reported
+  to a program copy nothing. Both engines read the switch at each selection, so a change applies to open tabs at once.
+  Copied text is never logged.
+- **Rationale:** Step 50 C5: one step fewer for people used to it.
+- **Acceptance:** (1) On: drag, double and triple click copy Copy's text on both engines (Shift-click too on Kite's
+  engine). (2) A plain click does not copy. (3) Off: nothing is copied. (4) Select All does not copy, on or off.
+  (5) A switch change reaches an open tab.
+- **Source:** `docs/slp/briefs/50-peer-1.md`; `TerminalGridView+Mouse.swift` (Kite engine),
+  `KiteTerminalView.swift` and `KiteTerminalView+InputBehavior.swift`, `TerminalSelectionPress.swift` (SwiftTerm).
+- **Verification hint:** `GridCopyOnSelectTests.swift` (all, private pasteboard); `SwiftTermCopyOnSelectTests.swift`
+  (all, private pasteboard); `TerminalBehaviorSettingsTests.swift`; render `s50-terminal-behavior-*`. Live: LC1 step 4.
+
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
@@ -2044,6 +2101,9 @@ written only through `AppSettings`.
 | FR-SET-21 | the terminal tabs open per project (custom names and folders in strip order, selected tab; versioned), most recently written project first (FR-TERM-18) | `terminal.openTabs` | `[TerminalTabsRecord]` | `[]` | `TerminalTabsRestoreTests.swift::recordRoundTripsThroughJSON`, `::everyChangeIsWritten`, `::projectsAreRememberedApartAndCapped` |
 | FR-SET-22 | whether a project's terminal tabs are restored when it opens (Settings → General → Restore terminal tabs) | `terminal.restoresTabs` | `Bool` | `true` | `RestoreTerminalTabsSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject` |
 | FR-SET-23 | whether the updater checks the release feed on its own schedule (Settings → General → Check for updates automatically; FR-SET-24) | `updates.checksAutomatically` | `Bool` | `true` | `UpdatesViewModelTests.swift::theSettingIsOnByDefaultUnderItsKey`, `::theSwitchPersistsAndReachesTheUpdater` |
+| FR-SET-28 | whether Shift-Return in a terminal sends ESC CR, a new line in Claude Code's prompt (Settings → Terminal → Behavior; FR-TERM-28) | `terminal.shiftReturnSendsNewline` | `Bool` | `true` | `TerminalBehaviorSettingsTests.swift::keysAndDefaults`, `::eachControlWritesOnlyItsKey`, `::roundTripsThroughUserDefaults` |
+| FR-SET-29 | where ⌘T and "+" start a new terminal tab: the project folder or the current tab's folder (FR-TERM-29) | `terminal.newTabFolder` | `TerminalNewTabFolder` | `.projectFolder` | `TerminalBehaviorSettingsTests.swift::keysAndDefaults`, `::roundTripsThroughUserDefaults`, `::unknownStoredFolderReadsAsTheProjectFolder` |
+| FR-SET-30 | whether finishing a mouse selection in a terminal copies it (FR-TERM-30) | `terminal.copiesOnSelect` | `Bool` | `false` | `TerminalBehaviorSettingsTests.swift::keysAndDefaults`, `::eachControlWritesOnlyItsKey`, `::roundTripsThroughUserDefaults` |
 
 Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
 terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu

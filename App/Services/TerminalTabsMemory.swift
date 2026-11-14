@@ -16,8 +16,9 @@ struct TerminalTabsMemory: Sendable {
         Self(store: store, folderExists: { url in await Self.directoryExists(url) })
     }
 
+    /// Whether `url` is an existing folder, checked off the main actor (also used by `TerminalNewTabPlacement`).
     @concurrent
-    private static func directoryExists(_ url: URL) async -> Bool {
+    static func directoryExists(_ url: URL) async -> Bool {
         var isDirectory: ObjCBool = false
         let exists = FileManager.default.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isDirectory)
         return exists && isDirectory.boolValue

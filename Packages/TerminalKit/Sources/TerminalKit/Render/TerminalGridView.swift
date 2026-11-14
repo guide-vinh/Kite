@@ -30,6 +30,9 @@ final class TerminalGridView: NSView {
     var onInput: ((_ bytes: [UInt8]) -> Void)?
     /// Which Option key acts as Meta (DECISIONS 2026-11-04 Q3: left by default; T10/Settings set it).
     var optionAsMeta: OptionAsMeta = .left
+    /// Shift-Return as a new line and copy on select (`+KeyInput`, `+Mouse`), read when they apply so Settings changes
+    /// reach open tabs; the session provider sets it.
+    var inputBehavior: @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() }
     /// Whether the view's window is key. A test seam: a test host cannot make a real window key.
     var isWindowKey: @MainActor (NSWindow?) -> Bool = { $0?.isKeyWindow ?? false }
     /// The window's backing scale (fonts, backing store). A test seam: a test cannot move a window to another screen.

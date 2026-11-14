@@ -33,8 +33,10 @@ struct TerminalTestFixture {
     /// - Parameter appearance: the shared settings model (pass one to several view models to model several
     ///   windows); a new one over `settings` when `nil`.
     /// - Parameter memory: where the tabs are remembered (`+Restore`); `nil` (the default): never read or written.
+    /// - Parameter newTabPlacement: where ⌘T starts its shell (`+NewTabFolder`); `nil` (the default): the root.
     func makeViewModel(
-        appearance: AppearanceSettingsViewModel? = nil, memory: TerminalTabsMemory? = nil
+        appearance: AppearanceSettingsViewModel? = nil, memory: TerminalTabsMemory? = nil,
+        newTabPlacement: TerminalNewTabPlacement? = nil
     ) -> TerminalTabsViewModel {
         TerminalTabsViewModel(
             loader: loader,
@@ -43,13 +45,25 @@ struct TerminalTestFixture {
             projectRoot: projectRoot,
             logger: Logger(subsystem: "kite.tests", category: "TerminalTabsViewModelTests"),
             aiSession: AISessionServices(toolLocator: aiToolLocator, settings: settings, announcer: announcer),
-            memory: memory
+            memory: memory,
+            newTabPlacement: newTabPlacement
         )
     }
 
     /// A memory over `settings` in which only `existingFolders` exist (no file system access).
     func memory(existingFolders: Set<URL> = [], folderReadTimeout: Duration = .seconds(1)) -> TerminalTabsMemory {
         TerminalTabsMemory(
+            store: settings,
+            folderExists: { existingFolders.contains($0.standardizedFileURL) },
+            folderReadTimeout: folderReadTimeout
+        )
+    }
+
+    /// A placement over `settings` in which only `existingFolders` exist (no file system access).
+    func newTabPlacement(
+        existingFolders: Set<URL> = [], folderReadTimeout: Duration = .seconds(1)
+    ) -> TerminalNewTabPlacement {
+        TerminalNewTabPlacement(
             store: settings,
             folderExists: { existingFolders.contains($0.standardizedFileURL) },
             folderReadTimeout: folderReadTimeout

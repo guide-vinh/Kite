@@ -102,6 +102,21 @@ enum AppSettings {
         name: "terminal.scrollToBottomOnInput",
         defaultValue: true
     )
+    /// Whether Shift-Return in a terminal sends ESC CR, the new line of Claude Code's prompt (on by default, Supervisor
+    /// decision 2026-11-14); off: Shift-Return sends a plain Return. Both engines, read at each key, so open tabs follow.
+    static let terminalShiftReturnSendsNewline = SettingsKey<Bool>(
+        name: "terminal.shiftReturnSendsNewline",
+        defaultValue: true
+    )
+    /// Whether finishing a mouse selection in a terminal copies it (off by default). Both engines, read at each
+    /// selection, so open tabs follow.
+    static let terminalCopiesOnSelect = SettingsKey<Bool>(name: "terminal.copiesOnSelect", defaultValue: false)
+    /// Where ⌘T and "+" start a new tab's shell: the project root (default) or the selected tab's current folder.
+    /// Read at each new tab.
+    static let terminalNewTabFolder = SettingsKey<TerminalNewTabFolder>(
+        name: "terminal.newTabFolder",
+        defaultValue: .projectFolder
+    )
     /// The line New AI Session types at the shell's first prompt (Settings → General), stored as the raw text of the
     /// field: an empty value means the default command, which `AISessionCommand` alone defines.
     static let aiSessionCommand = SettingsKey<String>(

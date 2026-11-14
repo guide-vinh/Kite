@@ -2650,6 +2650,159 @@
           }
         }
       }
+    },
+    "settings.terminal.behavior" : {
+      "comment" : "Label of the terminal behavior group in Settings > Terminal (Shift-Return, new tab folder, copy on select).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behavior"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hành vi"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.shiftReturn" : {
+      "comment" : "Label and switch: Shift-Return in a terminal inserts a new line instead of running the line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift-Return inserts a new line"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift-Return chèn dòng mới"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.shiftReturn.note" : {
+      "comment" : "Hint under the Shift-Return switch: what it is for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For multi-line prompts in Claude Code and similar tools. Return still sends the line."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng cho lời nhắc nhiều dòng trong Claude Code và các công cụ tương tự. Return vẫn gửi dòng."
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.newTabFolder" : {
+      "comment" : "Label of the control choosing where new terminal tabs (⌘T, +) start.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tabs open in"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab mới mở trong"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.newTabFolder.note" : {
+      "comment" : "Hint under the New tabs open in control: the fallback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project folder when the current tab's folder is unknown."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục dự án khi không biết thư mục của tab hiện tại."
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.newTabFolder.project" : {
+      "comment" : "New tabs open in choice: the project root folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục dự án"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.newTabFolder.current" : {
+      "comment" : "New tabs open in choice: the selected terminal tab's current folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current tab's folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục tab hiện tại"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.copyOnSelect" : {
+      "comment" : "Label and switch: selecting text with the mouse in a terminal copies it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy on select"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép khi chọn"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.copyOnSelect.note" : {
+      "comment" : "Hint under the Copy on select switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text selected with the mouse is copied to the clipboard."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Văn bản chọn bằng chuột được sao chép vào bộ nhớ tạm."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

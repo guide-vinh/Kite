@@ -37,6 +37,12 @@ struct SettingsLocalizationTests {
         "settings.terminal.theme", "settings.terminal.theme.matchApp", "settings.terminal.font",
         "settings.terminal.font.system", "settings.terminal.size", "settings.terminal.size.value %@",
         "settings.terminal.preview", "settings.terminal.preview.accessibility",
+        // Settings → Terminal → Behavior (step 50 W1, FR-SET-28–30).
+        "settings.terminal.behavior", "settings.terminal.behavior.shiftReturn",
+        "settings.terminal.behavior.shiftReturn.note", "settings.terminal.behavior.newTabFolder",
+        "settings.terminal.behavior.newTabFolder.note", "settings.terminal.behavior.newTabFolder.project",
+        "settings.terminal.behavior.newTabFolder.current", "settings.terminal.behavior.copyOnSelect",
+        "settings.terminal.behavior.copyOnSelect.note",
         // Settings → Keymap (step 25 round A1).
         "settings.keymap.action.branches",
         "settings.keymap.action.stageAll",

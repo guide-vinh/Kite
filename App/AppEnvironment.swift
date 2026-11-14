@@ -36,6 +36,8 @@ final class AppEnvironment {
     let terminalSettings: TerminalSettingsViewModel
     /// Settings > Terminal, Kite terminal section: the engine of new tabs, Option as Meta, scrollback.
     let terminalEngineSettings: TerminalEngineSettingsViewModel
+    /// Settings > Terminal, Behaviour section: Shift-Return new line, folder of new tabs, copy on select.
+    let terminalBehaviorSettings: TerminalBehaviorSettingsViewModel
     /// Creates every terminal session: SwiftTerm or Kite's own, per `terminal.engine` at each new tab.
     /// Exposed for tests.
     let terminalSessionProvider: EngineSwitchingTerminalSessionProvider
@@ -97,6 +99,7 @@ final class AppEnvironment {
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
         )
         terminalEngineSettings = TerminalEngineSettingsViewModel(store: store)
+        terminalBehaviorSettings = TerminalBehaviorSettingsViewModel(store: store)
         let linkRouter = TerminalEditorLinkRouter(logger: logger)
         let sessionProvider = Self.terminalSessionProvider(store: store, loggers: loggerFactory, linkRouter: linkRouter)
         terminalSessionProvider = sessionProvider
@@ -174,7 +177,7 @@ final class AppEnvironment {
                     aiSession: AISessionServices(
                         toolLocator: services.aiToolLocator, settings: store, announcer: services.announcer
                     ),
-                    memory: .live(store: store)
+                    memory: .live(store: store), newTabPlacement: .live(store: store)
                 ),
                 searchEverywhere: searchEverywhere,
                 settingsErrors: settingsErrors
@@ -183,17 +186,21 @@ final class AppEnvironment {
     }
 
     /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
-    /// the engine, and for Kite its options. One foreground inspector serves both. Kite's ⌘-clicked project files go
+    /// the engine, and for Kite its options; both views read the input behaviour from `store` when it applies. One
+    /// foreground inspector serves both. Kite's ⌘-clicked project files go
     /// to `linkRouter` (it holds the registry weakly; the provider's closure holds the router).
     private static func terminalSessionProvider(
         store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter
     ) -> EngineSwitchingTerminalSessionProvider {
         let inspector = LibprocForegroundProcessInspector()
+        let behavior = { @MainActor in TerminalInputBehavior(store: store) }
         return EngineSwitchingTerminalSessionProvider(
-            swiftTerm: SwiftTermSessionProvider(loggerFactory: loggers, foregroundInspector: inspector),
+            swiftTerm: SwiftTermSessionProvider(
+                loggerFactory: loggers, foregroundInspector: inspector, inputBehavior: behavior
+            ),
             kite: KiteTerminalSessionProvider(
                 loggerFactory: loggers, foregroundInspector: inspector, options: { KiteTerminalOptions(store: store) },
-                openFileInEditor: { linkRouter.open($0) }
+                inputBehavior: behavior, openFileInEditor: { linkRouter.open($0) }
             ),
             engine: { store.value(for: AppSettings.terminalEngine) }
         )

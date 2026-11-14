@@ -33,6 +33,40 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// Called on the main actor after each chunk of the shell's output has been fed to the terminal.
     var onOutput: (() -> Void)?
 
+    /// Shift-Return as a new line and copy on select (`+InputBehavior`), read when they apply so Settings changes reach
+    /// open tabs; the session provider sets it.
+    var inputBehavior: @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() }
+    /// Where copy on select writes; the general pasteboard, as SwiftTerm's Copy. A test seam.
+    var selectionPasteboard: NSPasteboard = .general
+    /// The press under way (`mouseDown` to `mouseUp`) and whether SwiftTerm changed the selection during it.
+    var selectionPress = TerminalSelectionPress()
+
+    /// SwiftTerm's `keyDown` is not open; every key it does not send itself comes here (Return included), after any
+    /// composition has had its turn in `hasMarkedText()`.
+    override func interpretKeyEvents(_ eventArray: [NSEvent]) {
+        if sendsShiftReturnNewline(for: eventArray) {
+            return
+        }
+        super.interpretKeyEvents(eventArray)
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        selectionPress = TerminalSelectionPress(isPressed: true, clickCount: event.clickCount)
+        super.mouseDown(with: event)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        super.mouseUp(with: event)
+        finishSelectionPress()
+    }
+
+    override func selectionChanged(source: Terminal) {
+        super.selectionChanged(source: source)
+        if selectionPress.isPressed {
+            selectionPress.changedSelection = true
+        }
+    }
+
     override func dataReceived(slice: ArraySlice<UInt8>) {
         super.dataReceived(slice: slice)
         onOutput?()
