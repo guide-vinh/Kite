@@ -984,3 +984,7 @@ The user handed these four to the Supervisor. To be built in step 39.
 - **Version:** no version commit. `make dist VERSION=1.0.0` sets the version and build number at build time and writes them into `project.yml` afterwards. Pasting the Sparkle public key into `project.yml` is a configuration change only; it is checked by `make verify-sign` and the dist run, not by a new gate.
 - **Visible defect, not blocking:** in a build without an updater (no key), the "Check for updates automatically" switch looks enabled. 1.0.0 has a key, so this does not show there. Fixed in step 49 with the disabled-row style.
 - **Still open for V1:** LC1 live run (needs an unlocked Mac), the user's one-time notarytool and Sparkle key steps, then `make dist VERSION=1.0.0`.
+
+## 2026-11-14 — First release is 0.1.0
+- **Decision (user):** the first public release is 0.1.0, not 1.0.0. `make dist VERSION=0.1.0` is accepted: `check-version` now requires the new version to be not lower than `MARKETING_VERSION`, and `write-marketing-version` is a no-op when equal.
+- **Reason:** `project.yml` already has 0.1.0 and nothing was released; requiring a strictly greater version would have forced a bump past the user's chosen number. Duplicates stay blocked by `gh release view v<version>` in `dist.sh` and by `appcast-add` refusing a version already in the feed.

@@ -186,8 +186,7 @@ test_dist_arguments() {
     run_dist 2 "dist with two versions is refused" dist 1.0.0 1.0.1 --dry-run
     run_dist 2 "dist with an unknown option is refused" dist 1.0.0 --force
     run_dist 2 "verify-sign with an argument is refused" verify-sign 1.0.0
-    run_dist 1 "the current version is refused" dist 0.1.0 --dry-run
-    run_dist 1 "a lower version is refused" dist 0.0.9 --dry-run
+        run_dist 1 "a lower version is refused" dist 0.0.9 --dry-run
     grep -v KITE_TEAM_ID "$work/dist.conf" > "$work/no-team.conf"
     TEST_CONF="$work/no-team.conf" run_dist 1 "an empty team id is refused" dist 1.0.0 --dry-run
     check "the refusal names KITE_TEAM_ID" out_has "KITE_TEAM_ID is empty"
@@ -224,6 +223,13 @@ test_dry_run() {
     check "the plan pushes the feed" file_has "$out/publish-plan.txt" "push --quiet origin main"
     check "the plan writes project.yml last" sh -c "tail -n 1 '$out/publish-plan.txt' | grep -q write-marketing-version"
     check "the plan is printed" out_has "gh release create v1.0.0"
+}
+
+test_dry_run_current_version() {
+    rm -f "$work/calls"
+    run_dist 0 "the dry run of the current version 0.1.0 exits 0" dist 0.1.0 --dry-run
+    check "it builds 0.1.0 with the next build number" calls_have '^xcodebuild .*MARKETING_VERSION=0.1.0 CURRENT_PROJECT_VERSION=3'
+    rm -rf "$root/build/dist/0.1.0"
 }
 
 test_dry_run_with_checkout() {
@@ -313,6 +319,7 @@ guard_stubs
 setup_repos || { echo "test-dist: cannot set up the fake repos" >&2; exit 1; }
 test_dist_arguments
 test_dry_run
+test_dry_run_current_version
 test_dry_run_with_checkout
 test_real_run_guards
 test_first_real_run

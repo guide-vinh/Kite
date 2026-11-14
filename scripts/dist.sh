@@ -8,7 +8,8 @@
 #       Release build of project.yml's version and build number (nothing bumped), copied to build/verify-sign/,
 #       Developer ID signed with --timestamp=none (no request to Apple), then checked. No notarization.
 #   scripts/dist.sh dist <x.y.z> [--dry-run]
-#       Release build with MARKETING_VERSION=<x.y.z> and the next build number (same zero-warning and recorder gates
+#       Release build with MARKETING_VERSION=<x.y.z> (not lower than project.yml's; equal is fine for the first
+#       release; a version already released or in the feed is refused) and the next build number (same zero-warning and recorder gates
 #       as `make release`), copy, Developer ID sign (secure timestamp), check, zip, notarize (keychain profile),
 #       staple, validate, spctl, re-zip, Sparkle sign_update, appcast item, then publish to the releases repo:
 #       first run only, branch main is created with an empty appcast.xml; then `gh release create` with the zip;
