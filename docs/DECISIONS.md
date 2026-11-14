@@ -1016,3 +1016,16 @@ The user handed these four to the Supervisor. To be built in step 39.
 - **Render harness.** `SnapshotRenderer` hides terminal views during the window pass and draws their own captures,
   because SwiftTerm drew outside its bounds with scrollback (ghost rows). The 52 `max-*`/`read-*` renders stayed
   pixel-identical to `reference-v1-run1`.
+
+## 2026-11-14 — Step 49 merged to main (`5fa90fd`), main gate on `833d752`
+- **Gate (clean, main `833d752`):** generate, build, test, lint, verify-pins exit 0, 0 `Restarting after`. Tests: CoreKit 113,
+  ProcessKit 95, GitKit 305, FileSystemKit 170, TerminalKit 940 + 670, EditorKit 435, App 2703. The Release build has the
+  Sparkle feed and public key (Release only; Debug has neither, `UpdatesWiringTests`).
+- **Earlier run, not counted:** the gate before had one red test, `ToolWindowKeyOverCardTests` (searchEverywhere card,
+  terminal focus), while test windows were being quit by hand; the suite passed 3 of 3 alone and the full rerun passed.
+- **Renders:** two full runs, 0 restarts, 2121 files each; 2120 identical. The one difference,
+  `popup-min-quickopen-extraLarge-dark`, is the editor tab strip scrolled one tab short in run1 (run2 matches the
+  reference); an editor-area render flake like `e44a-softwrap`, queued with it, not from step 49. Against
+  `reference-v1-run1`: 1929 identical, the rest the step 49 expected list (as the Lead's runs). New reference:
+  `build/evidence/49main/reference-m49-run2`.
+- **Also on main:** first release 0.1.0 (`make dist` accepts the current version), `make notarize`, the Sparkle public key.
