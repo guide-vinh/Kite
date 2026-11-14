@@ -23,6 +23,7 @@ final class SampleTerminalOutput {
             let fake = FakeTerminalSession(title: title, view: real.view)
             fake.onApplyTheme = { theme in real.apply(theme: theme) }
             fake.onApplyFont = { name, size in real.apply(fontName: name, size: size) }
+            fake.onApplyCursor = { cursor in real.apply(cursor: cursor) }
             fakes.append(fake)
             return fake
         }
@@ -34,6 +35,9 @@ final class SampleTerminalOutput {
         for (fake, real) in zip(fakes, realSessions) {
             if let theme = fake.configuration?.theme {
                 real.apply(theme: theme)
+            }
+            if let cursor = fake.configuration?.cursor {
+                real.apply(cursor: cursor)
             }
             (real.view as? TerminalView)?.feed(text: text)
         }

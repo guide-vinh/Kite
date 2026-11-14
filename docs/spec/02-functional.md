@@ -1980,6 +1980,45 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `KiteTerminalView.swift` and `KiteTerminalView+InputBehavior.swift`, `TerminalSelectionPress.swift` (SwiftTerm).
 - **Verification hint:** `GridCopyOnSelectTests.swift` (all, private pasteboard); `SwiftTermCopyOnSelectTests.swift`
   (all, private pasteboard); `TerminalBehaviorSettingsTests.swift`; render `s50-terminal-behavior-*`. Live: LC1 step 4.
+### FR-TERM-31 · Cursor shape and blink
+- **Statement:** Every terminal tab, on both engines, shall show a cursor at the prompt: a fresh tab that has the
+  keyboard focus in the key window draws it solid after the shell's first prompt. Settings → Terminal → Cursor
+  chooses its shape (`terminal.cursorShape`: Block (default), Bar, Underline) and whether it blinks
+  (`terminal.cursorBlinks`, on by default); a change applies at once to every open tab of every window and to new
+  tabs. A program's own style (DECSCUSR `CSI 1–6 SP q`) wins until the program sends DECSCUSR 0 or a full reset (RIS),
+  which return to the setting. Reduce Motion stops every blink (the setting's and a program's) and is followed live.
+  The Kite engine blinks with `TerminalKitTiming.cursorBlinkInterval`; SwiftTerm keeps its own blink animation (a
+  0.7 s fade it does not expose). The Settings preview ends at a prompt with the chosen shape.
+- **Rationale:** Step 50 W3 (L2): users pick the cursor they are used to, and Claude Code's input line shows a clear
+  caret. The reference renders showed no cursor; that was the render harness (SwiftTerm draws its cursor only in a
+  layer `cacheDisplay` leaves out), not the app.
+- **Acceptance:** (1) A real shell's first prompt shows a solid cursor in a focused tab, both engines. (2) Each shape
+  and blink setting is drawn on both engines. (3) A Settings change reaches open tabs; new tabs start with it. (4) A
+  program's DECSCUSR stays over a setting change; DECSCUSR 0 and RIS return to the setting (also when split over two
+  reads). (5) Reduce Motion: no blink, for the setting and for a program's blinking style. (6) Settings rows and
+  preview in EN and VI.
+- **Source:** `docs/slp/briefs/50-peer-2.md`; `TerminalCursorSetting`, `TerminalCursorShape` (CoreKit),
+  `TerminalCursorStyleMapping`, `TerminalCursorStyleScanner`, `KiteTerminalView+Cursor.swift`,
+  `TerminalEngine.setDefaultCursorStyle`, `App/Views/Settings/TerminalCursorSettingsSection.swift`,
+  `TerminalPreviewCursor.swift`, `TerminalAppearanceSync.swift`.
+- **Verification hint:** `TerminalPromptCursorTests.swift` (1, real shells); `SwiftTermCursorTests.swift`,
+  `KiteCursorTests.swift`, `TerminalCursorStyleMappingTests.swift` (2–5); `TerminalCursorStyleScannerTests.swift` (4);
+  `AppTests/TerminalCursorSettingsTests.swift` (3); renders `cursor-<engine>-<shape>-*`,
+  `cursor-settings-terminal-*` (`TerminalCursorSnapshotTests`, 6). Live: LC1 step 5.
+
+### FR-TERM-32 · Hollow cursor without focus
+- **Statement:** While a terminal view is not its window's first responder (focus in the file tree, the editor, a
+  field) or its window is not key (another window or app in front), its cursor shall be drawn as an outline of the
+  cell in every shape setting and shall not blink; it turns solid (and blinks again, if it blinks) as soon as the view
+  has the keys again. Both engines (SwiftTerm: its own caret focus tracking; Kite: `TerminalCursorBlink.isFocused`).
+- **Rationale:** Step 50 W3 (L3): you see at a glance where typing goes.
+- **Acceptance:** (1) Another first responder: hollow, steady; back: solid. (2) Window not key: hollow, steady; key
+  again: solid. Each for Block, Bar and Underline, on both engines.
+- **Source:** `docs/slp/briefs/50-peer-2.md`; `TerminalCursorBlink.swift`, `TerminalGridView+Focus.swift`,
+  `TerminalGridRenderer+Cursor.swift`; SwiftTerm `CaretView` (`caretViewTracksFocus`, on by default).
+- **Verification hint:** `SwiftTermCursorTests.swift` and `KiteCursorTests.swift`:
+  `anotherFirstResponderMakesItHollowAndSteady`, `aWindowThatIsNotKeyMakesItHollowAndSteady`;
+  `KiteCursorTests.theHollowCursorIsAnOutline`; renders `cursor-<engine>-hollow-*`. Live: LC1 step 5.
 
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
@@ -2208,6 +2247,21 @@ also sets). The pane sizes are still set by dragging only.
   `::theDebugBuildHasNoFeedNoKeyAndNoUpdater`, `::checkForUpdatesFollowsAboutKiteAndIsDisabledWithoutAnUpdater`,
   `::aMissingOrUnusableValueIsIncomplete`; `UpdatesViewModelTests.swift`; renders `n1-updates-settings-*`
   (`UpdatesSettingsSnapshotTests.swift`). Manual: Check for Updates… in a Release build with the key.
+
+### FR-SET-31 · Terminal cursor settings
+- **Statement:** Settings → Terminal shall have a Cursor group under the font group: "Cursor shape" (Block, Bar,
+  Underline; `terminal.cursorShape`, default Block) with the hint that a program can pick its own until it resets,
+  and "Blink cursor" (`terminal.cursorBlinks`, default on) with the hint that it is steady with Reduce Motion or
+  without focus. Both keys are typed `SettingsKey`s with their defaults in `AppSettings` (built from
+  `TerminalCursorSetting.default`), stored on every change and applied live (FR-TERM-31). The terminal preview ends
+  at a prompt with the chosen shape.
+- **Rationale:** Step 50 W3 (L2).
+- **Acceptance:** (1) Defaults Block and on. (2) Changes are stored and read back. (3) The pane edits the shared
+  model. (4) EN and VI, light and dark, Small and Extra Large render without clipping.
+- **Source:** `App/Settings/AppSettings.swift`, `AppearanceSettingsViewModel.swift`, `TerminalSettingsViewModel.swift`,
+  `App/Views/Settings/TerminalCursorSettingsSection.swift`, `TerminalPreviewView.swift`, `TerminalPreviewCursor.swift`.
+- **Verification hint:** `AppTests/TerminalCursorSettingsTests.swift` (1–3); renders `cursor-settings-terminal-*`
+  (`TerminalCursorSnapshotTests.swift`, 4).
 
 ---
 

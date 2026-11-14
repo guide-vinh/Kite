@@ -2803,6 +2803,142 @@
           }
         }
       }
+    },
+    "settings.terminal.cursor" : {
+      "comment" : "Title of the Settings > Terminal group with the cursor shape and blink.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con trỏ"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.shape" : {
+      "comment" : "Label of the terminal cursor shape control (Block, Bar, Underline).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursor shape"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hình con trỏ"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.shape.hint" : {
+      "comment" : "Note under the cursor shape: a program running in the terminal may pick its own cursor until it resets it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A program can pick its own until it resets"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chương trình có thể tự chọn kiểu riêng cho đến khi đặt lại"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.shape.block" : {
+      "comment" : "Cursor shape option: a filled cell.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khối"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.shape.bar" : {
+      "comment" : "Cursor shape option: a thin vertical line before the character.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanh dọc"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.shape.underline" : {
+      "comment" : "Cursor shape option: a thin line under the character.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underline"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gạch dưới"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.blink" : {
+      "comment" : "Switch: whether the terminal cursor blinks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blink cursor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con trỏ nhấp nháy"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.blink.hint" : {
+      "comment" : "Note under Blink cursor: it never blinks with the Reduce Motion accessibility setting, nor while the terminal does not have the keyboard focus (it is then drawn as an outline).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steady with Reduce Motion or when the terminal is not focused"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đứng yên khi bật Giảm chuyển động hoặc khi terminal không được chọn"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

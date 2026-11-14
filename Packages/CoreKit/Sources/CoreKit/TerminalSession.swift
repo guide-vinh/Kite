@@ -36,4 +36,7 @@ public protocol TerminalSession: AnyObject {
     /// Sets the session's font now (e.g. after the font changed in Settings). A font that is not installed falls back
     /// to the monospaced system font at `size`.
     func apply(fontName: String, size: Double)
+    /// Sets the cursor's shape and blink now (e.g. after the cursor changed in Settings). A style the running program
+    /// chose (DECSCUSR) stays until the program resets it; Reduce Motion stops the blink whatever is chosen.
+    func apply(cursor: TerminalCursorSetting)
 }

@@ -117,6 +117,18 @@ enum AppSettings {
         name: "terminal.newTabFolder",
         defaultValue: .projectFolder
     )
+    /// The terminal cursor's shape (Settings → Terminal → Cursor), both engines; a program's DECSCUSR wins until it
+    /// resets. Applied to open tabs at once.
+    static let terminalCursorShape = SettingsKey<TerminalCursorShape>(
+        name: "terminal.cursorShape",
+        defaultValue: TerminalCursorSetting.default.shape
+    )
+    /// Whether the terminal cursor blinks (on by default; never with Reduce Motion or without focus). Both engines,
+    /// applied to open tabs at once.
+    static let terminalCursorBlinks = SettingsKey<Bool>(
+        name: "terminal.cursorBlinks",
+        defaultValue: TerminalCursorSetting.default.blinks
+    )
     /// The line New AI Session types at the shell's first prompt (Settings → General), stored as the raw text of the
     /// field: an empty value means the default command, which `AISessionCommand` alone defines.
     static let aiSessionCommand = SettingsKey<String>(

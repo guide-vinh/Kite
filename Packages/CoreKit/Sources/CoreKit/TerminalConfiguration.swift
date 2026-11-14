@@ -20,6 +20,8 @@ public struct TerminalConfiguration: Sendable, Equatable {
     /// The line typed at the shell's first prompt, as if the user typed it, followed by Return; `nil` types nothing.
     /// One line with no control characters (`AISessionCommand`); it is never put on the shell's command line.
     public let startupCommand: String?
+    /// The cursor's shape and blink from Settings; a program's DECSCUSR overrides it until it resets.
+    public let cursor: TerminalCursorSetting
 
     public init(
         workingDirectory: URL,
@@ -29,7 +31,8 @@ public struct TerminalConfiguration: Sendable, Equatable {
         environmentOverrides: [String: String] = [:],
         theme: TerminalTheme? = nil,
         projectRoot: URL? = nil,
-        startupCommand: String? = nil
+        startupCommand: String? = nil,
+        cursor: TerminalCursorSetting = .default
     ) {
         self.workingDirectory = workingDirectory
         self.shellEnvironment = shellEnvironment
@@ -39,5 +42,6 @@ public struct TerminalConfiguration: Sendable, Equatable {
         self.theme = theme
         self.projectRoot = projectRoot
         self.startupCommand = startupCommand
+        self.cursor = cursor
     }
 }

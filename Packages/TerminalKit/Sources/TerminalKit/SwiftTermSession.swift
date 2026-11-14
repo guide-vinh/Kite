@@ -121,6 +121,7 @@ public final class SwiftTermSession: TerminalSession {
         if let theme = configuration.theme {
             install(theme, on: view)
         }
+        view.apply(cursor: configuration.cursor)
         return view
     }
 
@@ -215,6 +216,11 @@ public final class SwiftTermSession: TerminalSession {
     /// and redraws.
     public func apply(fontName: String, size: Double) {
         terminalView.font = TerminalFontResolver.font(name: fontName, size: size, logger: logger)
+    }
+
+    /// The cursor's shape and blink from Settings; a program's DECSCUSR style stays until it resets (`+Cursor`).
+    public func apply(cursor: TerminalCursorSetting) {
+        terminalView.apply(cursor: cursor)
     }
 
     /// Default colors first: SwiftTerm derives the extended palette from them when the 16 ANSI colors are installed.

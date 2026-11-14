@@ -8,8 +8,8 @@ import Observation
 /// (`editor`).
 ///
 /// Built once by the composition root and shared by every window (and the Settings window): a change here re-renders
-/// every window through its observation, and every terminal panel observing it re-applies its theme and font. Values
-/// are read from the store once, at init, and written through to it on every change.
+/// every window through its observation, and every terminal panel observing it re-applies its theme, font and cursor.
+/// Values are read from the store once, at init, and written through to it on every change.
 @MainActor
 @Observable
 final class AppearanceSettingsViewModel {
@@ -63,6 +63,15 @@ final class AppearanceSettingsViewModel {
         }
     }
 
+    /// The terminal cursor's shape and blink (Settings → Terminal → Cursor); every open terminal follows them.
+    var terminalCursorShape: TerminalCursorShape {
+        didSet { store.set(terminalCursorShape, for: AppSettings.terminalCursorShape) }
+    }
+
+    var terminalCursorBlinks: Bool {
+        didSet { store.set(terminalCursorBlinks, for: AppSettings.terminalCursorBlinks) }
+    }
+
     /// The text size of the sidebar lists and the tab strip labels.
     var sidebarTextSize: SidebarTextSize {
         didSet { store.set(sidebarTextSize, for: AppSettings.sidebarTextSize) }
@@ -98,6 +107,8 @@ final class AppearanceSettingsViewModel {
         let terminalSize = store.value(for: AppSettings.terminalFontSize)
         clampedTerminalFontSize = Self.clampedFontSize(terminalSize)
         clampedEditorFontSize = Self.clampedFontSize(store.value(for: AppSettings.editorFontSize) ?? terminalSize)
+        terminalCursorShape = store.value(for: AppSettings.terminalCursorShape)
+        terminalCursorBlinks = store.value(for: AppSettings.terminalCursorBlinks)
         sidebarTextSize = store.value(for: AppSettings.sidebarTextSize)
         uiTextSize = store.value(for: AppSettings.uiTextSize)
         appearanceApplier.apply(appearance)
@@ -116,6 +127,11 @@ final class AppearanceSettingsViewModel {
     /// The font family the terminals use: the chosen one, or the monospaced system font's.
     var resolvedTerminalFontName: String {
         terminalFontName ?? TerminalConfigurationFactory.systemMonospacedFontName(size: terminalFontSize)
+    }
+
+    /// The cursor every terminal draws.
+    var terminalCursor: TerminalCursorSetting {
+        TerminalCursorSetting(shape: terminalCursorShape, blinks: terminalCursorBlinks)
     }
 
     private static func clampedFontSize(_ size: Double) -> Double {

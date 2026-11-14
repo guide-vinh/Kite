@@ -100,7 +100,8 @@ struct SettingsLocalizationTests {
     @Test(arguments: ["en", "vi"])
     func everyKeyHasANonEmptyValue(language: String) throws {
         let table = try table(for: language)
-        #expect(Set(table.keys) == Self.keys.union(TerminalEngineSettingsLocalizationTests.keys))
+        #expect(Set(table.keys) == Self.keys.union(TerminalEngineSettingsLocalizationTests.keys)
+            .union(TerminalCursorSettingsTests.localizationKeys))
         for (key, value) in table {
             #expect(!value.isEmpty, "\(language) \(key)")
             #expect(value != key, "\(language) \(key)")

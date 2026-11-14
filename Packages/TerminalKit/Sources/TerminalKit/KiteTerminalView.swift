@@ -1,4 +1,5 @@
 import AppKit
+import CoreKit
 import SwiftTerm
 
 /// SwiftTerm's `LocalProcessTerminalView` with two `NSTextInputClient` fixes (vendor code untouched; SwiftTerm
@@ -20,9 +21,17 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// The overlay scroller is attached (SwiftTerm's setup ran); before that there is no terminal to read.
     var isOverlayScrollerReady = false
 
+    /// The user's cursor (Settings) and the DECSCUSR style the running program chose instead; `+Cursor`.
+    var cursorSetting = TerminalCursorSetting.default
+    var programCursorStyle: CursorStyle?
+    var cursorStyleScanner = TerminalCursorStyleScanner()
+    /// Whether Reduce Motion is on (no blink). A test seam, with `observeReduceMotion(_:)` for its changes.
+    var reduceMotion: @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         installOverlayScroller()
+        observeReduceMotion(NSWorkspace.shared.notificationCenter)
     }
 
     @available(*, unavailable)
@@ -67,9 +76,19 @@ final class KiteTerminalView: LocalProcessTerminalView {
         }
     }
 
+    /// DECSCUSR 0 and RIS go back to the user's cursor, which SwiftTerm does not know (`+Cursor`).
     override func dataReceived(slice: ArraySlice<UInt8>) {
+        let cursorEvent = cursorStyleScanner.scan(slice)
         super.dataReceived(slice: slice)
+        if let cursorEvent {
+            noteProgramCursorStyle(cursorEvent)
+        }
         onOutput?()
+    }
+
+    /// Every style SwiftTerm shows goes through here: steady while Reduce Motion is on (`+Cursor`).
+    override func cursorStyleChanged(source: Terminal, newStyle: CursorStyle) {
+        super.cursorStyleChanged(source: source, newStyle: displayedCursorStyle(newStyle))
     }
 
     /// SwiftTerm measures the cells once, against the scale it sees when the font is set (see

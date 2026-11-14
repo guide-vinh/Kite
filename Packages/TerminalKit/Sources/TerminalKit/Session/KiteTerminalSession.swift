@@ -103,7 +103,7 @@ public final class KiteTerminalSession: TerminalSession {
         title = defaultTitle
         theme = configuration.theme
         startupCommandGate = TerminalStartupCommandGate(command: configuration.startupCommand)
-        engine = Self.makeEngine(options: options)
+        engine = Self.makeEngine(options: options, cursor: configuration.cursor)
         pump = KiteOutputPump(engine: engine, logger: logger)
         let linkHandler = Self.makeLinkHandler(
             projectRoot: configuration.projectRoot, workspace: linkWorkspace, logger: logger,
@@ -117,13 +117,16 @@ public final class KiteTerminalSession: TerminalSession {
         wireView()
     }
 
-    private static func makeEngine(options: KiteTerminalOptions) -> TerminalEngine {
+    private static func makeEngine(options: KiteTerminalOptions, cursor: TerminalCursorSetting) -> TerminalEngine {
         let range = KiteTerminalOptions.scrollbackLineRange
         return TerminalEngine(
             columns: KiteTerminalDefaults.columns,
             rows: KiteTerminalDefaults.rows,
             scrollbackLines: min(max(options.scrollbackLines, range.lowerBound), range.upperBound),
-            configuration: TerminalEmulatorConfiguration(localHostNames: KiteLocalHostNames.current())
+            configuration: TerminalEmulatorConfiguration(
+                localHostNames: KiteLocalHostNames.current(),
+                defaultCursorStyle: TerminalCursorStyleMapping.screenStyle(cursor)
+            )
         )
     }
 

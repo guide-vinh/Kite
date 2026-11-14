@@ -92,6 +92,15 @@ final class TerminalEngine: Sendable {
         withState { $0.emulator.configuration.reportColors = colors }
     }
 
+    /// Sets the user's cursor style (Settings), which DECSCUSR 0 returns to; a cursor still in the old default takes
+    /// it at once (`TerminalScreen.updateConfiguration`), and the next frame draws it.
+    func setDefaultCursorStyle(_ style: ScreenCursorStyle) {
+        let hook: (@Sendable () -> Void)? = withState { state in
+            state.update { $0.configuration.defaultCursorStyle = style } ? state.onChange : nil
+        }
+        hook?()
+    }
+
     /// A copy of the emulator's modes (input encoding reads DECCKM, keypad, LNM, 1004 and 2004 per keystroke).
     var modes: TerminalModes {
         withState { $0.emulator.screen.modes }

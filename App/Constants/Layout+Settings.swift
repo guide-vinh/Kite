@@ -160,4 +160,6 @@ extension Layout {
     static let terminalPreviewPadding: CGFloat = 12
     /// Extra space between the preview's lines.
     static let terminalPreviewLineSpacing: CGFloat = 2
+    /// Width of the preview's bar cursor and height of its underline cursor (the terminal's thin cursor, in points).
+    static let terminalPreviewCursorThickness: CGFloat = 2
 }

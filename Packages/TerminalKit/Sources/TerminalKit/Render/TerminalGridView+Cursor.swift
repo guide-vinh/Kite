@@ -11,7 +11,7 @@ extension TerminalGridView {
         let position = TerminalCursorPosition(
             row: cursor.row, column: cursor.column + TerminalTextColumns.columns(of: input.markedText)
         )
-        return TerminalCursorDrawState(position: position, shape: cursorStyle.shape, isHollow: !blink.isWindowKey)
+        return TerminalCursorDrawState(position: position, shape: cursorStyle.shape, isHollow: !blink.isFocused)
     }
 
     /// Leaving the window also drops the backing store (its memory); the next window draws a new one in full.

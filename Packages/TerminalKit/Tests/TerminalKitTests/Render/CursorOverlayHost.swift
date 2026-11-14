@@ -45,6 +45,8 @@ final class CursorOverlayHost {
         size = CGSize(width: CGFloat(columns) * metrics.cellWidth, height: CGFloat(rows) * metrics.cellHeight)
         window.setContentSize(size)
         self.scale = scale
+        // Focused as in the app: the blink runs only while the view has the keys (brief 50 W3, L3).
+        window.makeFirstResponder(view)
         setWindowKey(true)
     }
 

@@ -1,3 +1,4 @@
+import CoreKit
 import Foundation
 import Observation
 
@@ -50,6 +51,23 @@ final class TerminalSettingsViewModel {
     var fontSize: Double {
         get { appearance.terminalFontSize }
         set { appearance.terminalFontSize = newValue }
+    }
+
+    /// The cursor shape every terminal draws (Settings → Terminal → Cursor).
+    var cursorShape: TerminalCursorShape {
+        get { appearance.terminalCursorShape }
+        set { appearance.terminalCursorShape = newValue }
+    }
+
+    /// Whether the cursor blinks.
+    var cursorBlinks: Bool {
+        get { appearance.terminalCursorBlinks }
+        set { appearance.terminalCursorBlinks = newValue }
+    }
+
+    /// The choices of the cursor shape control, in display order.
+    var cursorShapeChoices: [TerminalCursorShape] {
+        TerminalCursorShape.allCases
     }
 
     /// The range of the size stepper.

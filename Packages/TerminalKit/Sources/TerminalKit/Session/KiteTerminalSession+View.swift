@@ -33,6 +33,12 @@ public extension KiteTerminalSession {
     func apply(fontName: String, size: Double) {
         gridView.apply(fontName: fontName, size: size)
     }
+
+    /// The user's cursor becomes the engine's default style (DECSCUSR 0 returns to it); a style the program chose
+    /// stays. Blink and Reduce Motion are the view's (`TerminalCursorBlink`).
+    func apply(cursor: TerminalCursorSetting) {
+        engine.setDefaultCursorStyle(TerminalCursorStyleMapping.screenStyle(cursor))
+    }
 }
 
 extension KiteTerminalSession {

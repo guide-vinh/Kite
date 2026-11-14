@@ -26,4 +26,7 @@ public enum TerminalKitLimits {
     /// output is cut at a cluster boundary (brief T15). About half a minute of speech: enough for a few lines of
     /// output, short enough that a flood of output does not keep VoiceOver talking.
     static let maxAccessibilityAnnouncementLength = 500
+    /// Largest DECSCUSR parameter `TerminalCursorStyleScanner` keeps; longer digit runs stay at it (only 0–6 mean a
+    /// style), so a flood of digits cannot overflow.
+    static let maxScannedCursorStyleParameter = 9999
 }

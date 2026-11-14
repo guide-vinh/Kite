@@ -50,7 +50,8 @@ struct TerminalPolishSnapshotTests {
             try await Task.sleep(for: SnapshotRenderer.settleTime)
             output.feedSample(text)
             try await SnapshotRenderer.render(
-                window, name: name, appearance: appearanceName, in: directory, backdrop: Self.backdrop(appearance)
+                window, name: name, appearance: appearanceName, in: directory, backdrop: Self.backdrop(appearance),
+                terminalViews: output.realSessions.compactMap { $0.view as? NSView } // with the cursor (step 50)
             )
             terminal.terminateAll()
             window.close()

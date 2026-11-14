@@ -29,7 +29,7 @@ extension TerminalGridView {
         return TerminalCursorDrawState(
             position: TerminalCursorPosition(row: row, column: column),
             shape: cursorStyle.shape,
-            isHollow: !blink.isWindowKey
+            isHollow: !blink.isFocused
         )
     }
 

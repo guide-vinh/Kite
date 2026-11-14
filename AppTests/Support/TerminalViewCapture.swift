@@ -32,16 +32,18 @@ enum TerminalViewCapture {
         return context.makeImage().map(NSBitmapImageRep.init(cgImage:))
     }
 
-    /// The view drawn on its own, flattened onto its layer's background color when it has one.
-    private static func captureAlone(_ view: NSView) -> NSBitmapImageRep? {
+    /// The view drawn on its own with SwiftTerm's cursor, flattened onto its layer's background color when it has one.
+    static func captureAlone(_ view: NSView) -> NSBitmapImageRep? {
         guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
             return nil
         }
         view.cacheDisplay(in: view.bounds, to: bitmap)
+        // The cursor, which `cacheDisplay` leaves out (`TerminalCaretCapture`).
+        let drawn = TerminalCaretCapture.withCaret(of: view, over: bitmap)
         guard let background = view.layer?.backgroundColor else {
-            return bitmap
+            return drawn
         }
-        return SnapshotRenderer.flatten(bitmap, onto: background)
+        return SnapshotRenderer.flatten(drawn, onto: background)
     }
 
     private static func makeContext(width: Int, height: Int) -> CGContext? {
