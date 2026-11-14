@@ -95,13 +95,14 @@ targets:
         # (Color.accentColor, controlAccentColor, selection, focus, prominent buttons) while still letting a
         # user-chosen system accent win. A SwiftUI .tint() would not reach AppKit selection and menus.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        # Update feed (Release only, below) and the EdDSA public key of Sparkle's `generate_keys`: paste the printed
-        # public key here (it is public; the private key stays in the user's keychain). Empty key: no updater.
+        # Update feed and the EdDSA public key of Sparkle's `generate_keys`, both Release only (below; the key is public,
+        # the private key stays in the user's keychain). Empty in Debug: no updater there (UpdatesWiringTests).
         KITE_SPARKLE_FEED_URL: ""
-        KITE_SPARKLE_PUBLIC_KEY: "yQI+uYLQVVYSFc7OwV07KxoI9uQJgZyu1ZdUOBhWop4="
+        KITE_SPARKLE_PUBLIC_KEY: ""
       configs:
         Release:
           KITE_SPARKLE_FEED_URL: https://raw.githubusercontent.com/guide-vinh/Kite-releases/main/appcast.xml
+          KITE_SPARKLE_PUBLIC_KEY: "yQI+uYLQVVYSFc7OwV07KxoI9uQJgZyu1ZdUOBhWop4="
 
   KiteTests:
     type: bundle.unit-test
