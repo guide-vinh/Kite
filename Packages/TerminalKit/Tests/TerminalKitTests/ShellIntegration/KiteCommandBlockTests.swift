@@ -110,6 +110,7 @@ struct KiteCommandBlockTests {
         #expect(marks.toolTip(at: CGPoint(x: 1, y: 0.5 * marks.rowHeight)) == nil)
         #expect(marks.superview === fixture.host)
         #expect(marks.frame.maxX == fixture.view.frame.minX, "the marks sit in the padding left of the first column")
+        #expect(fixture.view.clipsToBounds, "the grid draws only inside its bounds")
     }
 
     @Test func failureMarksSurviveAReflowingResize() throws {

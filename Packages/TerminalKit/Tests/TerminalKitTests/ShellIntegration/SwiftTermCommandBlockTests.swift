@@ -121,6 +121,28 @@ struct SwiftTermCommandBlockTests {
         ])
     }
 
+    /// The marks sit beside the SwiftTerm view in its superview, and SwiftTerm keeps clipping its own drawing (step 49
+    /// Lead check: with `clipsToBounds` off, a window showed its scrolled-off rows over the terminal tab strip).
+    @Test func failureMarksAreHostedBesideAClippedTerminalView() throws {
+        let fixture = try Self.fixture()
+        defer { Self.cleanUp(fixture) }
+        let host = NSView(frame: CGRect(origin: .zero, size: Self.viewSize))
+        host.addSubview(fixture.view)
+        fixture.view.updateFailureMarks()
+        let marks = fixture.view.failureMarkView
+        #expect(fixture.view.clipsToBounds, "SwiftTerm draws only inside its bounds")
+        #expect(!marks.marks.isEmpty)
+        #expect(marks.superview === host)
+        #expect(marks.frame.maxX == fixture.view.frame.minX, "the marks sit in the padding left of the first column")
+        #expect(marks.frame.height == fixture.view.frame.height)
+        fixture.view.removeFromSuperview()
+        #expect(marks.superview == nil, "the marks leave with the view")
+        let other = NSView(frame: host.frame)
+        other.addSubview(fixture.view)
+        #expect(marks.superview === other, "the marks follow the view")
+        #expect(fixture.view.clipsToBounds)
+    }
+
     @Test func failureMarksSurviveAReflowingResize() throws {
         let fixture = try Self.fixture(count: 6)
         defer { Self.cleanUp(fixture) }

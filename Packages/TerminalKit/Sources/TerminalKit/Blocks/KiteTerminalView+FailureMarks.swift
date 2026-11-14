@@ -5,13 +5,25 @@ import TerminalCore
 /// The failed-command marks on the SwiftTerm view (brief 49 Peer 4, FR-TERM-24): updated at once on a scroll, a resize
 /// and a buffer switch, and at most every `TerminalKitTiming.failureMarkOutputRefresh` while output arrives.
 extension KiteTerminalView {
+    /// The marks live in the superview (`TerminalFailureMarkView.place(beside:)`), so SwiftTerm keeps clipping its own
+    /// drawing (step 49 Lead check: unclipped, its scrolled-off rows drew over the terminal tab strip on screen). They
+    /// follow the view into a new superview and leave with it.
+    override func viewDidMoveToSuperview() {
+        super.viewDidMoveToSuperview()
+        guard superview != nil else {
+            failureMarkView.removeFromSuperview()
+            return
+        }
+        updateFailureMarks()
+    }
+
     /// Shows the marks of the prompts in view whose command failed. Nothing before SwiftTerm's setup ran, nothing
     /// without shell integration (`promptRecords` unset), nothing on the alternate buffer.
     func updateFailureMarks() {
         guard isOverlayScrollerReady else {
             return
         }
-        failureMarkView.place(in: self)
+        failureMarkView.place(beside: self)
         let terminal = getTerminal()
         let rowHeight = getOptimalFrameSize().height / CGFloat(max(terminal.rows, 1))
         guard promptRecords != nil, !terminal.isCurrentBufferAlternate else {

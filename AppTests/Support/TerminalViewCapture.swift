@@ -18,7 +18,8 @@ import SwiftTerm
 /// own captures are drawn, as the screen composites their layers.
 ///
 /// Brief 49 fix round 3: SwiftTerm clips itself (`clipsToBounds = true` in its setup), but the failed-command marks
-/// (`TerminalFailureMarkView.place(in:)`) turn that off so they can sit in the padding left of the view. Renders that
+/// then turned that off so they could sit in the padding left of the view (since the Lead's fix they sit beside it, in
+/// its superview, and SwiftTerm stays clipped; the clip below is kept as a guard). Renders that
 /// leave their SwiftTerm views to the window's pass (`t-panel`, `f-terminal`, `themes-overview`, …) then got its
 /// background, and in the window's shared context its scrolled-off rows, drawn above the view over the tab strip.
 /// So every SwiftTerm view the window's pass draws is clipped to its bounds for that pass (`clip` / `unclip`), as

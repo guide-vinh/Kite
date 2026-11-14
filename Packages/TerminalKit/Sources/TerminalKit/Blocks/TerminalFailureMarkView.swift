@@ -5,10 +5,10 @@ import AppKit
 /// exit status is not 0, with the tooltip "Exit status N".
 ///
 /// Placed in the padding left of the terminal's first column (`TerminalFailureMarkLayout`), so it never covers text:
-/// on SwiftTerm a subview of the terminal view, which does not clip it (`place(in:)`); on the Kite engine beside its
-/// grid view in the grid's superview (`place(beside:)`), since the grid clips its own drawing. The owner passes the
-/// marks of the
-/// rows it shows (view rows, top row 0) after each output, scroll and resize; the view redraws only when they change.
+/// beside the terminal view in that view's superview (`place(beside:)`) on both engines, since both views clip their
+/// own drawing (SwiftTerm must: unclipped, it draws its scrolled-off rows above itself, over the tab strip). The owner
+/// passes the marks of the rows it shows (view rows, top row 0) after each output, scroll and resize; the view redraws
+/// only when they change.
 /// It takes no clicks (`hitTest` returns nil).
 @MainActor
 final class TerminalFailureMarkView: NSView {
@@ -41,8 +41,8 @@ final class TerminalFailureMarkView: NSView {
     }
 
     /// Placed beside `view`, left of its first column, in `view`'s superview (behind `view`), as tall as `view`; taken
-    /// out while `view` has no superview. For the Kite engine's grid view: a subview of it outside its bounds is never
-    /// drawn (step 49 fix round 1, found by `TerminalFailureMarkSnapshotTests`' pixel check).
+    /// out while `view` has no superview. A subview of a clipping view outside its bounds is never drawn (step 49 fix
+    /// round 1, found by `TerminalFailureMarkSnapshotTests`' pixel check).
     func place(beside view: NSView) {
         guard let host = view.superview else {
             removeFromSuperview()
@@ -54,21 +54,6 @@ final class TerminalFailureMarkView: NSView {
         }
         let width = TerminalFailureMarkLayout.gutterWidth
         let frame = CGRect(x: view.frame.minX - width, y: view.frame.minY, width: width, height: view.frame.height)
-        if self.frame != frame {
-            self.frame = frame
-            needsDisplay = true
-        }
-    }
-
-    /// Placed in `superview`'s left padding, as tall as `superview`, behind its other subviews (it overlaps none of
-    /// them; the overlay scroller and the cursor overlay stay the topmost).
-    func place(in superview: NSView) {
-        if self.superview !== superview {
-            superview.clipsToBounds = false
-            superview.addSubview(self, positioned: .below, relativeTo: nil)
-        }
-        let width = TerminalFailureMarkLayout.gutterWidth
-        let frame = CGRect(x: -width, y: 0, width: width, height: superview.bounds.height)
         if self.frame != frame {
             self.frame = frame
             // A layer-backed view is not redrawn on a resize by itself: marks shown while the terminal had no height
