@@ -988,3 +988,7 @@ The user handed these four to the Supervisor. To be built in step 39.
 ## 2026-11-14 — First release is 0.1.0
 - **Decision (user):** the first public release is 0.1.0, not 1.0.0. `make dist VERSION=0.1.0` is accepted: `check-version` now requires the new version to be not lower than `MARKETING_VERSION`, and `write-marketing-version` is a no-op when equal.
 - **Reason:** `project.yml` already has 0.1.0 and nothing was released; requiring a strictly greater version would have forced a bump past the user's chosen number. Duplicates stay blocked by `gh release view v<version>` in `dist.sh` and by `appcast-add` refusing a version already in the feed.
+
+## 2026-11-14 — Separate `make notarize`
+- **Decision (user asked):** `make notarize [DRY_RUN=1]` (`scripts/dist.sh notarize`) builds, signs, notarizes and staples the current version into `build/notarize/<version>/`, without Sparkle signing, appcast, gh, git or any write to `project.yml`. `dist` and `notarize` share `build_sign_notarize`.
+- **Reason:** notarization could only be tried inside a full release; this tests the credentials without publishing.
