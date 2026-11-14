@@ -14,18 +14,23 @@ public struct TerminalHostChanges: Sendable, Equatable {
     public var bellCount: Int
     /// Text a program wrote to the clipboard with OSC 52, only under `OSC52WritePolicy.allow`; the last write wins.
     public var clipboardWrite: String?
+    /// OSC 633 payloads (the bytes after `633;`) in arrival order, at most
+    /// `TerminalLimits.maxPendingShellIntegrationPayloads` (brief 49 Peer 1). Not decoded: the host holds the nonce.
+    public var shellIntegrationPayloads: [[UInt8]]
 
     public init(
         title: String? = nil,
         titleCleared: Bool = false,
         workingDirectoryChanged: Bool = false,
         bellCount: Int = 0,
-        clipboardWrite: String? = nil
+        clipboardWrite: String? = nil,
+        shellIntegrationPayloads: [[UInt8]] = []
     ) {
         self.title = title
         self.titleCleared = titleCleared
         self.workingDirectoryChanged = workingDirectoryChanged
         self.bellCount = bellCount
         self.clipboardWrite = clipboardWrite
+        self.shellIntegrationPayloads = shellIntegrationPayloads
     }
 }

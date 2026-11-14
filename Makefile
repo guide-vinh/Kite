@@ -295,7 +295,7 @@ test-release-scripts:
 # Developer ID builds and Sparkle releases on this Mac (brief N1; scripts/dist.sh, configuration in scripts/dist.conf:
 # team id, notary profile, releases repo). The signing identity is resolved at run time from
 # `security find-identity -v -p codesigning` by the team id; no certificate name or Apple ID is stored.
-.PHONY: verify-sign dist test-dist-scripts
+.PHONY: verify-sign dist notarize test-dist-scripts
 
 # Release build of project.yml's version and build number (nothing bumped, project.yml unchanged) in
 # build/DerivedData-dist, copied to build/verify-sign/Kite.app, Developer ID signed (nested code inside-out, hardened
@@ -318,6 +318,14 @@ dist: generate verify-pins
 	@test -n "$(VERSION)" || { echo "usage: make dist VERSION=x.y.z [DRY_RUN=1]"; exit 2; }
 	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "dist: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
 	scripts/dist.sh dist "$(VERSION)" $$flag
+
+# make notarize [DRY_RUN=1]: a notarized local build without publishing. Release build of project.yml's current version
+# with the next build number (same gates as `make dist`), Developer ID signature, notarization, staple, validate, spctl,
+# zip; no sign_update, appcast, gh or git push, project.yml unchanged. Output in build/notarize/<version>/.
+# DRY_RUN=1: no network; prints the notarize and staple commands instead of running them.
+notarize: generate verify-pins
+	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "notarize: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
+	scripts/dist.sh notarize $$flag
 
 # Fast self-test of scripts/developer-id.sh, scripts/dist-tool.py and scripts/dist.sh on temporary folders with stubs
 # (no build, no network, no keychain); part of `make test`.

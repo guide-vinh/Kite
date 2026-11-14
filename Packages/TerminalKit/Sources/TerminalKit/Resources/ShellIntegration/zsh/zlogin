@@ -1,0 +1,10 @@
+# Kite shell integration for zsh (FR-TERM-19): the wrapper's .zlogin, the last startup file of a login shell (see
+# this folder's .zshenv). Kite writes this folder at launch; edits are overwritten.
+
+__kite_use_user_zdotdir
+if [[ -r "${ZDOTDIR:-$HOME}/.zlogin" ]]; then
+    builtin source "${ZDOTDIR:-$HOME}/.zlogin"
+fi
+__kite_use_wrapper_zdotdir
+__kite_end_startup
+builtin unfunction -m '__kite_use_*' '__kite_end_startup' '__kite_install_hooks'

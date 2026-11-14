@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Terminal menu items: New Terminal Tab (⌘T), New AI Session (⇧⌘T), Rename Terminal Tab… (no shortcut, FR-TERM-17)
-/// and the single ⌘W item.
+/// Terminal menu items: New Terminal Tab (⌘T), New AI Session (⇧⌘T), Rename Terminal Tab… (no shortcut, FR-TERM-17),
+/// Command History… (⇧⌘H) and Clear Command History… (asks first; FR-TERM-21), and the single ⌘W item.
 ///
 /// Shortcut conflicts with system items (documented here and in `docs/slp/reports/07c-terminal-ui.md`):
 /// - ⌘W is the system File > Close (window) shortcut. Two items with the same key equivalent would compete, so the
@@ -47,6 +47,19 @@ struct TerminalCommands: Commands {
                 Text("terminal.menu.renameTab", tableName: "Terminal")
             }
             .disabled(!(terminal?.canRenameSelectedTab ?? false))
+            Button {
+                workspace?.showCommandHistory()
+            } label: {
+                Text("terminal.menu.commandHistory", tableName: "Terminal")
+            }
+            .keyboardShortcut(keymap.shortcut(for: .showCommandHistory))
+            .disabled(workspace == nil)
+            Button {
+                workspace?.commandHistory.requestClear()
+            } label: {
+                Text("terminal.menu.clearCommandHistory", tableName: "Terminal")
+            }
+            .disabled(workspace == nil)
         }
         CommandGroup(replacing: .saveItem) {
             Button {

@@ -43,6 +43,8 @@ struct KiteApp: App {
             PreviewCommands(keymap: keymap)
             EditorFoldCommands(keymap: keymap) // Between them: View > Soft Wrap…, Fold…, Markdown Preview.
             EditorViewCommands(appearance: environment.appearanceSettings)
+            // Between them: View > Previous / Next Prompt sits under Tool Windows, above Soft Wrap (brief 49 P4).
+            TerminalBlockCommands(keymap: keymap)
             ToolWindowCommands(keymap: keymap)
             GitCommands(keymap: keymap)
             ProjectRailCommands(

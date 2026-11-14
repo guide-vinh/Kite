@@ -23,6 +23,12 @@ final class UpdatesViewModel {
         checker != nil
     }
 
+    /// Whether the Settings switch can be changed: only with an updater. Without one the row is disabled (switch,
+    /// title and hint dimmed, step 49 fix round 1) and keeps the stored value.
+    var isSwitchEnabled: Bool {
+        isAvailable
+    }
+
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let checker: (any UpdateChecking)?
 

@@ -141,9 +141,12 @@ extension TerminalScreen {
         markDirty(row - 1)
     }
 
+    /// ED's whole rows: also their shell marks (`clear` must not leave old prompts behind). EL keeps them, since
+    /// prompts redraw their own row with it.
     private mutating func eraseRows(_ range: Range<Int>, blank: TerminalCell) {
         for row in range {
             eraseCells(row: row, 0 ..< columns, blank: blank)
+            grid[row].shellMarks = TerminalShellRowMarks()
         }
     }
 }

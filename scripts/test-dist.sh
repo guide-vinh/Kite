@@ -186,8 +186,7 @@ test_dist_arguments() {
     run_dist 2 "dist with two versions is refused" dist 1.0.0 1.0.1 --dry-run
     run_dist 2 "dist with an unknown option is refused" dist 1.0.0 --force
     run_dist 2 "verify-sign with an argument is refused" verify-sign 1.0.0
-    run_dist 1 "the current version is refused" dist 0.1.0 --dry-run
-    run_dist 1 "a lower version is refused" dist 0.0.9 --dry-run
+        run_dist 1 "a lower version is refused" dist 0.0.9 --dry-run
     grep -v KITE_TEAM_ID "$work/dist.conf" > "$work/no-team.conf"
     TEST_CONF="$work/no-team.conf" run_dist 1 "an empty team id is refused" dist 1.0.0 --dry-run
     check "the refusal names KITE_TEAM_ID" out_has "KITE_TEAM_ID is empty"
@@ -224,6 +223,13 @@ test_dry_run() {
     check "the plan pushes the feed" file_has "$out/publish-plan.txt" "push --quiet origin main"
     check "the plan writes project.yml last" sh -c "tail -n 1 '$out/publish-plan.txt' | grep -q write-marketing-version"
     check "the plan is printed" out_has "gh release create v1.0.0"
+}
+
+test_dry_run_current_version() {
+    rm -f "$work/calls"
+    run_dist 0 "the dry run of the current version 0.1.0 exits 0" dist 0.1.0 --dry-run
+    check "it builds 0.1.0 with the next build number" calls_have '^xcodebuild .*MARKETING_VERSION=0.1.0 CURRENT_PROJECT_VERSION=3'
+    rm -rf "$root/build/dist/0.1.0"
 }
 
 test_dry_run_with_checkout() {
@@ -308,16 +314,46 @@ test_verify_sign() {
     check "project.yml is unchanged by verify-sign" cmp -s "$work/project-before.yml" "$root/project.yml"
 }
 
+test_notarize() {
+    local out="$root/build/notarize/1.1.0"
+    cp "$root/project.yml" "$work/project-before.yml"
+    run_dist 2 "notarize with an extra argument is refused" notarize 1.0.0
+    run_dist 2 "notarize with an unknown option is refused" notarize --force
+    rm -f "$work/calls"
+    run_dist 0 "notarize --dry-run exits 0" notarize --dry-run
+    check "it builds the current version with the next build number" \
+        calls_have '^xcodebuild .*MARKETING_VERSION=1.1.0 CURRENT_PROJECT_VERSION=5'
+    check "it made Kite.app" test -e "$out/Kite.app"
+    check "it made the zip" test -e "$out/Kite-1.1.0.zip"
+    check "it prints the notarize command" out_has "notarize $out/Kite.app $out/Kite-1.1.0.zip --keychain-profile test-profile"
+    check "it prints the staple command" out_has "xcrun stapler staple $out/Kite.app"
+    check "it runs no notarytool or stapler" calls_lack '^xcrun (notarytool|stapler)'
+    check "it runs no gh, git or sign_update" calls_lack '^(gh |git |sign_update)'
+    check "project.yml is unchanged by the dry run" cmp -s "$work/project-before.yml" "$root/project.yml"
+    rm -f "$work/calls"
+    STUB_SPCTL=accept run_dist 0 "notarize exits 0" notarize
+    check "it signs with the secure timestamp" calls_have '^codesign --force --sign 1{40} --options runtime --timestamp( |$)'
+    check "it submits to notarytool with the keychain profile" \
+        calls_have '^xcrun notarytool submit .* --keychain-profile test-profile'
+    check "it staples" calls_have '^xcrun stapler staple '
+    check "it validates the staple" calls_have '^xcrun stapler validate '
+    check "it made the final zip" test -e "$out/Kite-1.1.0.zip"
+    check "it runs no gh, git or sign_update (real run)" calls_lack '^(gh |git |sign_update)'
+    check "project.yml is unchanged by the real run" cmp -s "$work/project-before.yml" "$root/project.yml"
+}
+
 write_stubs
 guard_stubs
 setup_repos || { echo "test-dist: cannot set up the fake repos" >&2; exit 1; }
 test_dist_arguments
 test_dry_run
+test_dry_run_current_version
 test_dry_run_with_checkout
 test_real_run_guards
 test_first_real_run
 test_second_real_run
 test_verify_sign
+test_notarize
 
 if [ "$failures" -eq 0 ]; then
     echo "test-dist: all cases passed"

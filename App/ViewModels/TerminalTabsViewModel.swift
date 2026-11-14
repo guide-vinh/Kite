@@ -72,6 +72,8 @@ final class TerminalTabsViewModel {
     @ObservationIgnored let newTabPlacement: TerminalNewTabPlacement?
     /// The ⌘T tab waiting for the selected shell's folder (`+NewTabFolder`); tests await it.
     @ObservationIgnored var pendingNewTab: Task<Void, Never>?
+    /// Records every session's commands into the project's command history (FR-TERM-20); set by the workspace.
+    @ObservationIgnored var commandRecorder: CommandHistoryRecorder?
 
     init(
         loader: ShellEnvironmentLoader,
@@ -81,7 +83,8 @@ final class TerminalTabsViewModel {
         logger: Logger,
         aiSession: AISessionServices,
         memory: TerminalTabsMemory? = nil,
-        newTabPlacement: TerminalNewTabPlacement? = nil
+        newTabPlacement: TerminalNewTabPlacement? = nil,
+        shellIntegration: @escaping @MainActor () -> Result<ShellIntegrationSetup, ShellIntegrationError>? = { nil }
     ) {
         self.loader = loader
         self.memory = memory
@@ -90,7 +93,9 @@ final class TerminalTabsViewModel {
         self.sessionProvider = sessionProvider
         self.appearance = appearance
         appearanceSync = TerminalAppearanceSync(appearance: appearance)
-        configurationFactory = TerminalConfigurationFactory(appearance: appearance, projectRoot: projectRoot)
+        configurationFactory = TerminalConfigurationFactory(
+            appearance: appearance, projectRoot: projectRoot, shellIntegration: shellIntegration
+        )
         self.logger = logger
         self.aiSession = aiSession
         appearanceSync.sessions = { [weak self] in
@@ -171,6 +176,7 @@ final class TerminalTabsViewModel {
             return
         }
         tabs[index].session?.terminate()
+        forgetSavedScrollback(of: tabs[index]) // FR-TERM-25: a closed tab's saved output goes with it.
         tabs.remove(at: index)
         if focusedTabID == id {
             focusedTabID = nil
@@ -240,7 +246,8 @@ final class TerminalTabsViewModel {
             for: environment,
             theme: theme,
             workingDirectory: tab.workingDirectory,
-            startupCommand: startupCommand
+            startupCommand: startupCommand,
+            restoredScrollback: tab.takeRestoredScrollback()
         ))
         guard let view = session.view as? NSView else {
             logger.error("Terminal session view is not an NSView; not starting it")
@@ -252,6 +259,8 @@ final class TerminalTabsViewModel {
             tab?.sessionDidExit(sessionID: sessionID, status: status)
         }
         wireBell(of: session, in: tab)
+        commandRecorder?.observe(session)
+        wireShellIntegrationStatus(of: session, in: tab) // After the recorder: chains its callback.
         tab.attach(session: session, view: view, shellName: environment.shell?.lastPathComponent)
         do {
             try session.start()

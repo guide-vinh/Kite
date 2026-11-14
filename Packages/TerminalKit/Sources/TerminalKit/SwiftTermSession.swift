@@ -4,6 +4,7 @@ import Darwin
 import Observation
 import os
 import SwiftTerm
+import TerminalCore
 
 /// A terminal session backed by SwiftTerm's `LocalProcessTerminalView`, running the user's login shell.
 ///
@@ -33,50 +34,77 @@ public final class SwiftTermSession: TerminalSession {
     @ObservationIgnored let delegateProxy: TerminalDelegateProxy
     @ObservationIgnored private let exitRelay: ProcessExitRelay
     @ObservationIgnored private let configuration: TerminalConfiguration
-    @ObservationIgnored private let environment: [String]
+    @ObservationIgnored let environment: [String]
     @ObservationIgnored private let reaper: ChildProcessReaper
     @ObservationIgnored private let foregroundInspector: any ForegroundProcessInspecting
-    @ObservationIgnored private let logger: Logger
+    @ObservationIgnored let logger: Logger
     @ObservationIgnored let startupCommandGate: TerminalStartupCommandGate
+    /// Shell integration (brief 49 Peer 1): status and commands from the OSC 633 marks (`+ShellIntegration`).
+    let shellIntegration: ShellIntegrationMonitor
+    /// The prompts by `BufferLine` identity, with their command rows and exit status.
+    @ObservationIgnored let promptLog = SwiftTermPromptLog()
+    /// Marks decoded during SwiftTerm's feed, handled once the chunk is fed (never from inside SwiftTerm's parser).
+    @ObservationIgnored var pendingShellMarks: [ShellIntegrationMark] = []
+    /// Asks before a multi-line insert while bracketed paste is off (`insert(text:)`).
+    @ObservationIgnored let pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer()
     @ObservationIgnored private(set) var state: SwiftTermSessionState = .idle
+    /// The restored output to feed before the shell starts (`+Scrollback`); emptied once fed.
+    @ObservationIgnored var restoredScrollbackBytes: [UInt8] = []
     /// PID of a spawned shell that nobody has reaped or taken over yet; read by the nonisolated `deinit`.
     /// Set by `start()`, cleared when the natural exit is handled or `terminate()` hands the PID to the reaper.
     @ObservationIgnored private let unreapedPID = OSAllocatedUnfairLock<pid_t?>(initialState: nil)
 
-    /// - Parameters:
-    ///   - locale: used to derive `LANG` when the captured environment has none.
-    ///   - localeAvailability: whether macOS has the locale `LANG` would name.
-    ///   - linkOpener: opens a link the user ⌘-clicked, once `TerminalLinkPolicy` allows it (`http` / `https` only).
-    ///     OSC 52 clipboard reads and writes are always refused; there is no opt-in.
-    ///   - foregroundInspector: reads the pty's foreground process group for `foregroundActivity()`.
-    public init(
+    /// The public convenience initializer is in `SwiftTermSession+Init`.
+    ///
+    /// - Parameter linkWorkspace: where ⌘-clicked files are revealed (a seam: tests pass a fake).
+    init(
         configuration: TerminalConfiguration,
         logger: Logger,
         locale: Locale,
-        localeAvailability: POSIXLocaleAvailability = .live(),
-        linkOpener: any TerminalLinkOpening = WorkspaceLinkOpener(),
-        foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector()
+        localeAvailability: POSIXLocaleAvailability,
+        linkOpener: any TerminalLinkOpening,
+        foregroundInspector: any ForegroundProcessInspecting,
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?,
+        linkWorkspace: any TerminalWorkspace
     ) {
         self.configuration = configuration
         self.foregroundInspector = foregroundInspector
         self.logger = logger
+        var generator = SystemRandomNumberGenerator()
+        let plan = ShellIntegrationLaunch.plan(
+            setup: configuration.shellIntegration, failure: configuration.shellIntegrationFailure,
+            shell: configuration.shellEnvironment.shell, generator: &generator
+        )
+        shellIntegration = ShellIntegrationMonitor(status: plan.status, nonce: plan.launch?.nonce ?? "")
         environment = TerminalEnvironmentBuilder.entries(
             shellVariables: configuration.shellEnvironment.variables,
             overrides: configuration.environmentOverrides,
             locale: locale,
-            localeAvailability: localeAvailability
+            localeAvailability: localeAvailability,
+            shellIntegration: plan.launch
         )
         title = configuration.shellEnvironment.shell?.lastPathComponent
             ?? configuration.workingDirectory.lastPathComponent
         let view = Self.makeView(configuration: configuration, logger: logger)
         terminalView = view
-        delegateProxy = TerminalDelegateProxy(target: view, linkOpener: linkOpener, logger: logger)
+        delegateProxy = TerminalDelegateProxy(
+            target: view, linkOpener: linkOpener, logger: logger,
+            fileLinkHandler: WorkspaceTerminalLinkHandler.forSession(
+                projectRoot: configuration.projectRoot, workspace: linkWorkspace, logger: logger,
+                openFileInEditor: openFileInEditor
+            ),
+            projectRoot: configuration.projectRoot?.path(percentEncoded: false)
+        )
         exitRelay = ProcessExitRelay()
         reaper = ChildProcessReaper(gracePeriod: TerminalKitTiming.terminationGracePeriod)
         startupCommandGate = TerminalStartupCommandGate(command: configuration.startupCommand)
         view.terminalDelegate = delegateProxy
         view.processDelegate = exitRelay
         wireCallbacks(of: view)
+        wireCommandBlocks(of: view, integrated: plan.launch != nil) // Brief 49 P4.
+        restoredScrollbackBytes = TerminalRestoredScrollback.bytes(
+            for: configuration.restoredScrollback, locale: locale
+        )
     }
 
     /// Connects the view's and relay's callbacks; each holds the session weakly.
@@ -96,7 +124,12 @@ public final class SwiftTermSession: TerminalSession {
             self?.handleProcessTerminated(rawStatus: rawStatus)
         }
         view.onOutput = { [weak self] in
+            self?.handlePendingShellMarks()
             self?.startupCommandGate.outputReceived()
+        }
+        registerShellIntegrationHandler(on: view)
+        view.onPathLocationClick = { [weak self] location in
+            self?.delegateProxy.openPathLocation(location) { [weak self] in await self?.shellWorkingDirectory() }
         }
         startupCommandGate.onDeliver = { [weak self] bytes in
             self?.typeStartupCommand(bytes)
@@ -134,6 +167,7 @@ public final class SwiftTermSession: TerminalSession {
             throw .noUsableShell
         }
         try validateWorkingDirectory()
+        feedRestoredScrollback() // Above the first prompt (FR-TERM-25).
         terminalView.startProcess(
             executable: shell.path(percentEncoded: false),
             args: [],
@@ -208,36 +242,6 @@ public final class SwiftTermSession: TerminalSession {
         return await foregroundInspector.workingDirectory(shellPID: pid)
     }
 
-    public func apply(theme: TerminalTheme) {
-        Self.install(theme, on: terminalView)
-    }
-
-    /// Replaces the view's font (with the symbol cascade of `TerminalFontResolver`); SwiftTerm re-measures its cells
-    /// and redraws.
-    public func apply(fontName: String, size: Double) {
-        terminalView.font = TerminalFontResolver.font(name: fontName, size: size, logger: logger)
-    }
-
-    /// The cursor's shape and blink from Settings; a program's DECSCUSR style stays until it resets (`+Cursor`).
-    public func apply(cursor: TerminalCursorSetting) {
-        terminalView.apply(cursor: cursor)
-    }
-
-    /// Default colors first: SwiftTerm derives the extended palette from them when the 16 ANSI colors are installed.
-    /// Selected text and the text under the block cursor keep a readable color (SwiftTerm's defaults are fixed
-    /// black, and the foreground on the cursor fill).
-    private static func install(_ theme: TerminalTheme, on view: LocalProcessTerminalView) {
-        view.nativeForegroundColor = TerminalThemeMapping.nsColor(theme.foreground)
-        view.nativeBackgroundColor = TerminalThemeMapping.nsColor(theme.background)
-        view.installColors(TerminalThemeMapping.swiftTermPalette(theme.ansi))
-        view.caretColor = TerminalThemeMapping.nsColor(theme.cursor)
-        view.caretTextColor = TerminalThemeMapping.nsColor(theme.background)
-        view.selectedTextBackgroundColor = TerminalThemeMapping.nsColor(theme.selection)
-        view.selectedTextForegroundColor = TerminalThemeMapping.nsColor(theme.foreground)
-        view.getTerminal().updateFullScreen() // Redraw the rows already on screen with the new colors.
-        view.needsDisplay = true
-    }
-
     /// The PID `deinit` would still have to end and reap (`nil` when there is nothing to clean up).
     var pidPendingCleanup: pid_t? {
         unreapedPID.withLock { $0 }
@@ -282,6 +286,8 @@ public final class SwiftTermSession: TerminalSession {
         guard exitStatus == nil else {
             return
         }
+        handlePendingShellMarks()
+        shellIntegration.shellEnded()
         state = .exited
         startupCommandGate.cancel()
         unreapedPID.withLock { $0 = nil }

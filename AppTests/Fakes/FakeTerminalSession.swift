@@ -13,6 +13,12 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var onExit: (@MainActor (TerminalExitStatus) -> Void)?
     @ObservationIgnored var onBell: (@MainActor () -> Void)?
     @ObservationIgnored var onUserInput: (@MainActor () -> Void)?
+    /// Scripted by the test (`simulateShellIntegrationStatus`); `.off` by default.
+    private(set) var shellIntegrationStatus: ShellIntegrationStatus = .off
+    @ObservationIgnored var onShellIntegrationStatusChange: (@MainActor (ShellIntegrationStatus) -> Void)?
+    @ObservationIgnored var onShellCommand: (@MainActor (ShellCommand) -> Void)?
+    /// Every text passed to `insert(text:)`, in order.
+    @ObservationIgnored private(set) var insertedTexts: [String] = []
     @ObservationIgnored let view: AnyObject
     /// Thrown by `start()` when set.
     @ObservationIgnored var startError: TerminalError?
@@ -90,7 +96,60 @@ final class FakeTerminalSession: TerminalSession {
         onApplyCursor?(cursor)
     }
 
-    /// Ends the "shell" as the real session would: sets `exitStatus`, then calls `onExit` once.
+    func insert(text: String) {
+        insertedTexts.append(text)
+    }
+
+    // MARK: Command blocks (brief 49 Peer 4)
+
+    /// Scripted by the test; `false` by default.
+    @ObservationIgnored var hasPromptMarks = false
+    /// What `jumpToPrompt(_:)` answers, and every direction it was asked for, in order.
+    @ObservationIgnored var jumpResult = true
+    @ObservationIgnored private(set) var jumps: [TerminalPromptDirection] = []
+    /// What `lastCommandOutput()` answers; `selectLastCommandOutput()` answers whether it is non-nil.
+    @ObservationIgnored var lastOutput: String?
+    @ObservationIgnored private(set) var selectOutputCount = 0
+    @ObservationIgnored private(set) var clearCount = 0
+
+    func jumpToPrompt(_ direction: TerminalPromptDirection) -> Bool {
+        jumps.append(direction)
+        return jumpResult
+    }
+
+    func lastCommandOutput() -> String? {
+        lastOutput
+    }
+
+    func selectLastCommandOutput() -> Bool {
+        selectOutputCount += 1
+        return lastOutput != nil
+    }
+
+    func clearScrollback() {
+        clearCount += 1
+    }
+
+    // MARK: Scrollback restore (brief 49 Peer 5)
+
+    /// What `scrollbackText(maxLines:maxBytes:)` returns (scripted by the test), and every limit pair asked for.
+    @ObservationIgnored var scrollbackTextResult = ""
+    @ObservationIgnored private(set) var scrollbackTextRequests: [(maxLines: Int, maxBytes: Int)] = []
+
+    func scrollbackText(maxLines: Int, maxBytes: Int) async -> String {
+        scrollbackTextRequests.append((maxLines, maxBytes))
+        return scrollbackTextResult
+    }
+
+    func simulateShellIntegrationStatus(_ status: ShellIntegrationStatus) {
+        shellIntegrationStatus = status
+        onShellIntegrationStatusChange?(status)
+    }
+
+    func simulateShellCommand(_ command: ShellCommand) {
+        onShellCommand?(command)
+    }
+
     func simulateBell() {
         onBell?()
     }
@@ -99,6 +158,7 @@ final class FakeTerminalSession: TerminalSession {
         onUserInput?()
     }
 
+    /// Ends the "shell" as the real session would: sets `exitStatus`, then calls `onExit` once.
     func simulateExit(_ status: TerminalExitStatus) {
         exitStatus = status
         onExit?(status)

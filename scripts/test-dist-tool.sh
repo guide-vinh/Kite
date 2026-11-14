@@ -65,7 +65,7 @@ EOF
 test_versions() {
     tool 0 "1.0.0 is greater than 0.1.0" check-version 1.0.0 0.1.0
     tool 0 "0.10.0 is greater than 0.9.0 (numeric, not text)" check-version 0.10.0 0.9.0
-    tool 1 "the same version is refused" check-version 0.1.0 0.1.0
+    tool 0 "the same version is accepted" check-version 0.1.0 0.1.0
     tool 1 "a lower version is refused" check-version 0.0.9 0.1.0
     tool 1 "x.y is refused" check-version 1.0 0.1.0
     tool 1 "a leading zero is refused" check-version 01.0.0 0.1.0
@@ -79,6 +79,9 @@ test_versions() {
     tool 0 "write-marketing-version writes a greater version" write-marketing-version "$work/project.yml" 1.0.0
     check "only that line changed" sh -c "diff '$work/project-before.yml' '$work/project.yml' | grep -c '^[<>]' | grep -qx 2"
     check "the new line keeps its quotes" file_has "$work/project.yml" '        MARKETING_VERSION: "1.0.0"'
+    cp "$work/project.yml" "$work/project-same.yml"
+    tool 0 "write-marketing-version with the same version succeeds" write-marketing-version "$work/project.yml" 1.0.0
+    check "and leaves the file untouched" cmp -s "$work/project-same.yml" "$work/project.yml"
     tool 1 "write-marketing-version refuses a lower version" write-marketing-version "$work/project.yml" 0.2.0
     tool 1 "write-marketing-version refuses a bad version" write-marketing-version "$work/project.yml" 2.0
     printf '        MARKETING_VERSION: "3.0.0"\n' >> "$work/project.yml"

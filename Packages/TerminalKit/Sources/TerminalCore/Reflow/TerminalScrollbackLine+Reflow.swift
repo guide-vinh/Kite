@@ -75,7 +75,8 @@ extension TerminalScrollbackLine {
             styleRuns: parts.hasStyle ? parts.styleRuns : [],
             linkRuns: parts.linkRuns,
             wrapColumns: row.isSoftWrapped ? columns : nil,
-            endsWithWrapPadding: row.hasWrapPadding
+            endsWithWrapPadding: row.hasWrapPadding,
+            shellMarks: row.shellMarks
         )
     }
 }

@@ -115,4 +115,10 @@ final class TerminalEngine: Sendable {
     var scrollbackCount: Int {
         withState { $0.emulator.scrollbackCount }
     }
+
+    /// The prompts the shell marked (OSC 133) on the normal screen and its scrollback, oldest first, in absolute line
+    /// numbers (brief 49 Peer 1; `TerminalScreen.shellPromptRecords()`).
+    func shellPromptRecords() -> [TerminalPromptRecord] {
+        withState { $0.emulator.screen.shellPromptRecords() }
+    }
 }

@@ -24,6 +24,9 @@ final class TerminalTab: Identifiable {
     /// The visual bell (flash count and mark; rate limit in `TerminalBellState`). Only a change is written, so a bell
     /// stream redraws nothing while it is rate-limited.
     private(set) var bell = TerminalBellState()
+    /// The current session's shell integration status as last reported (brief 49 Peer 4): observable, so the menu's
+    /// prompt and output items follow it.
+    private(set) var shellIntegrationStatus: ShellIntegrationStatus = .off
 
     /// The name of the shell the tab runs ("zsh"), recorded at each attach; `nil` before the first session.
     private(set) var shellName: String?
@@ -34,6 +37,12 @@ final class TerminalTab: Identifiable {
     /// The shell's folder at its last successful read (`TerminalTabsViewModel+Restore`); `nil` until then. Remembered
     /// for the next launch; nothing on screen reads it.
     @ObservationIgnored var lastKnownFolder: URL?
+    /// The file this tab's output was saved to at the last project close or quit (`+Scrollback`, FR-TERM-25); `nil`
+    /// when none is saved. Remembered in the tab's record; nothing on screen reads it.
+    @ObservationIgnored var scrollbackID: UUID?
+    /// The output read back for this tab at restore, shown above its first shell's prompt and then dropped
+    /// (`takeRestoredScrollback()`): a restart of the shell does not show it again.
+    @ObservationIgnored var restoredScrollback: TerminalSavedScrollback?
 
     /// Follows the session's title (observable, so SwiftUI updates the tab without polling).
     var title: String {
@@ -73,6 +82,12 @@ final class TerminalTab: Identifiable {
         self.workingDirectory = workingDirectory
     }
 
+    /// The restored output, once: later calls return `nil`.
+    func takeRestoredScrollback() -> TerminalSavedScrollback? {
+        defer { restoredScrollback = nil }
+        return restoredScrollback
+    }
+
     /// Sets (or, with an empty or blank `name`, clears) the tab's custom name.
     func rename(to name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -88,6 +103,16 @@ final class TerminalTab: Identifiable {
         error = nil
         exitStatus = nil
         bell = TerminalBellState()
+        shellIntegrationStatus = session.shellIntegrationStatus
+    }
+
+    /// Records the shell integration status of the session with `sessionID`; ignored for a session this tab no longer
+    /// shows.
+    func noteShellIntegration(_ status: ShellIntegrationStatus, sessionID: UUID) {
+        guard session?.id == sessionID, status != shellIntegrationStatus else {
+            return
+        }
+        shellIntegrationStatus = status
     }
 
     /// Shows `error` in this tab; the tab then has no session.
@@ -97,6 +122,7 @@ final class TerminalTab: Identifiable {
         exitStatus = nil
         self.error = error
         bell = TerminalBellState()
+        shellIntegrationStatus = .off
     }
 
     /// Records one bell of the current session (see `TerminalBellState.ring`).

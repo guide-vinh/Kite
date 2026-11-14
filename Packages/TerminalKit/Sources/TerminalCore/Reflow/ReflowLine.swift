@@ -10,6 +10,13 @@ struct ReflowLine: Sendable {
     private(set) var contentColumns = 0
     /// Columns that trimming must keep because a cursor stands after them.
     private var keptColumns = 0
+    /// The shell marks of every source row, merged (brief 49 Peer 1); the line's first wrapped row gets them.
+    private(set) var shellMarks = TerminalShellRowMarks()
+
+    /// Adds a source row's shell marks.
+    mutating func merge(_ marks: TerminalShellRowMarks) {
+        shellMarks = shellMarks.merged(with: marks)
+    }
 
     /// The columns wrapped again: the content, and any blanks before a cursor's offset. The cursor's own blank is
     /// not placed: the cursor goes just after the kept cells, which is that blank's column when it fits on the row,

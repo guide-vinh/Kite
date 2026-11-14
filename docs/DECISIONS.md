@@ -985,6 +985,38 @@ The user handed these four to the Supervisor. To be built in step 39.
 - **Visible defect, not blocking:** in a build without an updater (no key), the "Check for updates automatically" switch looks enabled. 1.0.0 has a key, so this does not show there. Fixed in step 49 with the disabled-row style.
 - **Still open for V1:** LC1 live run (needs an unlocked Mac), the user's one-time notarytool and Sparkle key steps, then `make dist VERSION=1.0.0`.
 
+## 2026-11-14 — First release is 0.1.0
+- **Decision (user):** the first public release is 0.1.0, not 1.0.0. `make dist VERSION=0.1.0` is accepted: `check-version` now requires the new version to be not lower than `MARKETING_VERSION`, and `write-marketing-version` is a no-op when equal.
+- **Reason:** `project.yml` already has 0.1.0 and nothing was released; requiring a strictly greater version would have forced a bump past the user's chosen number. Duplicates stay blocked by `gh release view v<version>` in `dist.sh` and by `appcast-add` refusing a version already in the feed.
+
+## 2026-11-14 — Separate `make notarize`
+- **Decision (user asked):** `make notarize [DRY_RUN=1]` (`scripts/dist.sh notarize`) builds, signs, notarizes and staples the current version into `build/notarize/<version>/`, without Sparkle signing, appcast, gh, git or any write to `project.yml`. `dist` and `notarize` share `build_sign_notarize`.
+- **Reason:** notarization could only be tried inside a full release; this tests the credentials without publishing.
+
+## 2026-11-12 — Step 49: terminal depth (decisions taken during the step; merge entry follows the gate)
+- **Shell integration (zsh only).** A `ZDOTDIR` wrapper in `Application Support/<bundle id>/ShellIntegration/zsh`
+  sources the user's own files; after startup the user's `ZDOTDIR` (or its absence) is back, no `KITE_*` variable is
+  left, `HISTFILE`, history options and prompt are untouched (hosted real-zsh tests compare with a plain session in six
+  startup cases). Marks: OSC 133 A/C/D for row marks, plus OSC 633 A/C/D/E; the tracker reads 633 only. Reason:
+  SwiftTerm (pinned, unpatched) keeps its own 133 parser and exposes neither exit code nor command text. Accepted
+  side effect on SwiftTerm: a prompt always starts on a new line (zsh's `%` end-of-line mark no longer shows).
+- **Signed marks.** OSC 633 C, D and E carry a per-session nonce (unset from the environment before any user file
+  runs); unsigned 633 C/D/E are ignored, and a D only counts after the session's own C. Reason: a program that prints
+  marks (a `cat` of a log, a remote shell with its own integration) must not add commands, finish a running one or
+  paint failure bars. Limit: a same-user process can still read the nonce from the shell's initial environment.
+- **Keys.** ⌘↑/⌘↓ (previous/next prompt) and ⌘K (Clear Terminal) in a new `.terminal` shortcut context, enabled
+  whenever a terminal has focus (even without marks), so they never reach the running program; ⇧⌘H Command History
+  is global; ⌃R stays the shell's.
+- **Storage.** Command history: one JSON file per project (SHA-256 of the path) under Application Support, not
+  UserDefaults (unbounded user data, one folder to delete); turning it off stops recording and keeps what is saved
+  (Supervisor). Scrollback restore: plain text only, so no escape sequence can be replayed; the save time is kept in a
+  header; off stops saving and deletes nothing.
+- **Restore race (N10).** A tab the user opens while a restore is being checked wins (FR-TERM-18); the project's old
+  record, and its saved output, go away with it.
+- **Render harness.** `SnapshotRenderer` hides terminal views during the window pass and draws their own captures,
+  because SwiftTerm drew outside its bounds with scrollback (ghost rows). The 52 `max-*`/`read-*` renders stayed
+  pixel-identical to `reference-v1-run1`.
+
 ## 2026-11-14 — Step 50: Settings → Terminal split into "Terminal" and "Shell" (Supervisor decision)
 - **Decision:** Settings gets a new tab "Shell" next to "Terminal". "Terminal" keeps the looks: theme, font, cursor (step 50 W3), preview. "Shell" takes the behaviour: engine, Option as Meta, scrollback, scroll to bottom on input, ⇧↩ newline, new-tab folder, copy on select (step 50 W1). Existing Settings key names stay. The Shell tab has its own SF Symbol, EN and VI title, and a place in the Settings tab order.
 - **Reason:** the user's 2026-11-09 criterion (the Terminal pane's last row is whole at Extra Large without scrolling) failed once the Cursor group was added: the last row ended at 914 pt and the pane shows 718 pt. The W1 rows would add about 150 pt more. Splitting keeps the criterion instead of relaxing it. Each tab has its own whole-last-row-at-Extra-Large test (en, vi).

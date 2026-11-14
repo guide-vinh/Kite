@@ -8,7 +8,8 @@
 #       Release build of project.yml's version and build number (nothing bumped), copied to build/verify-sign/,
 #       Developer ID signed with --timestamp=none (no request to Apple), then checked. No notarization.
 #   scripts/dist.sh dist <x.y.z> [--dry-run]
-#       Release build with MARKETING_VERSION=<x.y.z> and the next build number (same zero-warning and recorder gates
+#       Release build with MARKETING_VERSION=<x.y.z> (not lower than project.yml's; equal is fine for the first
+#       release; a version already released or in the feed is refused) and the next build number (same zero-warning and recorder gates
 #       as `make release`), copy, Developer ID sign (secure timestamp), check, zip, notarize (keychain profile),
 #       staple, validate, spctl, re-zip, Sparkle sign_update, appcast item, then publish to the releases repo:
 #       first run only, branch main is created with an empty appcast.xml; then `gh release create` with the zip;
@@ -17,6 +18,13 @@
 #       --dry-run: no network at all (no clone, fetch, push, gh, timestamp), no notarization, no sign_update; the
 #       appcast item is marked as not signed, the would-be appcast is written next to the zip, the publish commands
 #       are printed, project.yml is left unchanged.
+#   scripts/dist.sh notarize [--dry-run]
+#       Notarized local build without publishing: Release build of project.yml's current version with the next build
+#       number (same gates as `dist`), copy, Developer ID sign (secure timestamp), check, zip, notarize (keychain
+#       profile), staple, validate, spctl, re-zip. No Sparkle sign_update, no appcast, no gh, no git clone or push;
+#       project.yml is left unchanged. Output in build/notarize/<version>/ (Kite.app, Kite-<version>.zip).
+#       --dry-run: everything up to notarization (signed with --timestamp=none), then the notarize and staple
+#       commands are printed instead of run (no network).
 # Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), SPARKLE_BIN (folder of sign_update,
 # default the SwiftPM artifact under build/SourcePackages), KITE_RELEASES_REMOTE (clone URL of the releases repo).
 # Exit status: 0 on success, 1 on a failed step, 2 on bad arguments.
@@ -32,6 +40,7 @@ readonly BUILD_DIR="$root/build"
 readonly DIST_DIR="$BUILD_DIR/dist"
 readonly DERIVED_DATA="$BUILD_DIR/DerivedData-dist"
 readonly BUILT_APP="$DERIVED_DATA/Build/Products/Release/$APP_NAME.app"
+readonly NOTARIZE_DIR="$BUILD_DIR/notarize"
 readonly VERIFY_DIR="$BUILD_DIR/verify-sign"
 readonly CHECKOUT="$DIST_DIR/$APP_NAME-releases"
 readonly SPARKLE_BIN="${SPARKLE_BIN:-$BUILD_DIR/SourcePackages/artifacts/sparkle/Sparkle/bin}"
@@ -260,6 +269,23 @@ publish() {
     act "${DIST_TOOL[@]}" write-marketing-version "$root/$PROJECT_FILE" "$version" || die "cannot write the version"
 }
 
+# build_sign_notarize <version> <build number> <log>: the steps dist and notarize share, into $out, $zip and $app. A dry
+# run signs without a timestamp and only zips; a real run signs with the secure timestamp, notarizes and staples.
+build_sign_notarize() {
+    build_release "$1" "$2" "$3"
+    if [ "$dry_run" -eq 1 ]; then
+        copy_and_sign "$out" "$1" "$2" --no-timestamp
+        step "Zip (dry run: not notarized)"
+        ditto -c -k --keepParent "$app" "$zip" || die "ditto could not write $zip"
+    else
+        copy_and_sign "$out" "$1" "$2"
+        step "Notarization"
+        "$DEVELOPER_ID" notarize "$app" "$zip" --keychain-profile "$notary_profile" || die "notarization failed"
+        "$DEVELOPER_ID" check "$app" --developer-id --notarized || die "the notarized app failed its check"
+    fi
+    made "$zip"
+}
+
 cmd_dist() {
     local arg
     version=""
@@ -276,18 +302,7 @@ cmd_dist() {
     out="$DIST_DIR/$version"
     zip="$out/$APP_NAME-$version.zip"
     { rm -rf "$out" && mkdir -p "$out"; } || die "cannot create $out"
-    build_release "$version" "$build" "$BUILD_DIR/logs/dist.log"
-    if [ "$dry_run" -eq 1 ]; then
-        copy_and_sign "$out" "$version" "$build" --no-timestamp
-        step "Zip (dry run: not notarized)"
-        ditto -c -k --keepParent "$app" "$zip" || die "ditto could not write $zip"
-    else
-        copy_and_sign "$out" "$version" "$build"
-        step "Notarization"
-        "$DEVELOPER_ID" notarize "$app" "$zip" --keychain-profile "$notary_profile" || die "notarization failed"
-        "$DEVELOPER_ID" check "$app" --developer-id --notarized || die "the notarized app failed its check"
-    fi
-    made "$zip"
+    build_sign_notarize "$version" "$build" "$BUILD_DIR/logs/dist.log"
     write_appcast
     plan="$out/publish-plan.txt"
     if [ "$dry_run" -eq 1 ]; then
@@ -296,6 +311,35 @@ cmd_dist() {
     fi
     publish
     finish_dist
+}
+
+cmd_notarize() {
+    local arg
+    for arg in "$@"; do
+        case "$arg" in
+            --dry-run) dry_run=1 ;;
+            *) usage "notarize takes only --dry-run, not $arg" ;;
+        esac
+    done
+    load_conf
+    [ "$dry_run" -eq 1 ] || [ -n "$notary_profile" ] || die "KITE_NOTARY_PROFILE is empty in $conf"
+    version=$(project_value MARKETING_VERSION)
+    [ -n "$version" ] || die "no MARKETING_VERSION in $PROJECT_FILE"
+    build=$("${BUILD_NUMBER[@]}" next "$root/$PROJECT_FILE") || exit 1
+    out="$NOTARIZE_DIR/$version"
+    zip="$out/$APP_NAME-$version.zip"
+    { rm -rf "$out" && mkdir -p "$out"; } || die "cannot create $out"
+    build_sign_notarize "$version" "$build" "$BUILD_DIR/logs/notarize.log"
+    if [ "$dry_run" -eq 1 ]; then
+        step "Notarize and staple commands of a real run (dry run: none of them was run)"
+        printf '  %s\n' "$(printf '%q ' "$DEVELOPER_ID" notarize "$app" "$zip" --keychain-profile "$notary_profile")"
+        printf '  %s\n' "$(printf '%q ' xcrun stapler staple "$app")"
+        printf '  %s\n' "$(printf '%q ' xcrun stapler validate "$app")"
+        echo "dist: dry run: nothing was notarized; $PROJECT_FILE is unchanged"
+    else
+        echo "dist: notarized and stapled $app (build $build); nothing was published; $PROJECT_FILE is unchanged"
+    fi
+    list_files
 }
 
 finish_dist() {
@@ -317,6 +361,7 @@ main() {
     case "$command" in
         verify-sign) cmd_verify_sign "$@" ;;
         dist) cmd_dist "$@" ;;
+        notarize) cmd_notarize "$@" ;;
         *) usage "unknown command $command" ;;
     esac
 }

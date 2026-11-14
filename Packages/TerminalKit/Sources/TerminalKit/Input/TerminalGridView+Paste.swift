@@ -49,6 +49,8 @@ extension TerminalGridView: NSUserInterfaceValidations {
             true
         case #selector(performTextFinderAction(_:)):
             validateFindAction(tag: item.tag)
+        case #selector(selectLastCommandOutput(_:)), #selector(copyLastCommandOutput(_:)):
+            !(lastCommandOutput() ?? "").isEmpty // Brief 49 P4: the context menu's output items.
         default:
             false
         }

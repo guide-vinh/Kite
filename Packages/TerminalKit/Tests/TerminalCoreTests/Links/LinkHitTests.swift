@@ -121,4 +121,24 @@ struct LinkHitTests {
         #expect(Self.hit(bytes, line: 9, column: 0) == nil)
         #expect(Self.hit(bytes, column: 15) == nil)
     }
+
+    /// Brief 49 P3: a `path:line[:col]` is a link target of its own source, after OSC 8 and URLs.
+    @Test func pathLocationIsATarget() throws {
+        let target = try #require(Self.hit(Input.text("at src/a.c:3:4 x"), columns: 30, column: 6))
+        let location = TerminalPathLocation(
+            path: "src/a.c", line: 3, column: 4, cellRanges: [LinkInput.cells(0, 3, 14)]
+        )
+        #expect(target == TerminalLinkTarget(pathLocation: location))
+        #expect(target.source == .pathLocation)
+        #expect(target.uri == "src/a.c:3:4")
+        #expect(Self.hit(Input.text("at src/a.c:3:4 x"), columns: 30, column: 14) == nil)
+    }
+
+    @Test func osc8AndURLsWinOverAPath() {
+        let osc = LinkInput.open("https://osc.example/") + Input.text("src/a.c:3") + LinkInput.close
+        #expect(Self.hit(osc, columns: 30, column: 2)?.source == .osc8)
+        let url = Self.hit(Input.text("http://x.example/a.c:3"), columns: 30, column: 18)
+        #expect(url?.source == .detected)
+        #expect(url?.uri == "http://x.example/a.c:3")
+    }
 }

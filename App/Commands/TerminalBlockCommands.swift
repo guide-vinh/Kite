@@ -1,0 +1,73 @@
+import CoreKit
+import SwiftUI
+
+/// The terminal's command-block items (brief 49 Peer 4, FR-TERM-22/23/27), acting on the key window's focused terminal
+/// (`TerminalTabsViewModel+CommandBlocks`):
+/// - Edit: Clear Terminal (⌘K), Select Output of Last Command, Copy Output of Last Command (no keys);
+/// - View: Previous Prompt (⌘↑), Next Prompt (⌘↓).
+///
+/// The keyed items are `.terminal` shortcuts (`ShortcutContext`): enabled exactly while a terminal has keyboard focus,
+/// so the menu takes ⌘↑ ⌘↓ ⌘K before the terminal view and the running program never receives them (plan 49 §7.4,
+/// both engines); with the editor or the tree focused they are disabled and the key keeps its usual meaning there.
+/// Without prompt marks a prompt item stays enabled for that reason and does nothing; its help tag says why
+/// ("Needs shell integration (zsh)"). The output items have no key and are disabled without marks, with that tag.
+/// Search Everywhere's Actions tab lists all five from the menu.
+///
+/// Placement: Edit after the pasteboard group; View in a `before: .toolbar` group declared between
+/// `EditorViewCommands` and `ToolWindowCommands` in `KiteApp` (later groups show higher), so it sits under Tool
+/// Windows and above Soft Wrap.
+struct TerminalBlockCommands: Commands {
+    /// The current keymap (passed by value so a new preset rebuilds the items' key equivalents).
+    let keymap: Keymap
+    @FocusedValue(\.terminalTabs) private var terminal: TerminalTabsViewModel?
+    @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
+
+    var body: some Commands {
+        let availability = terminal?.commandBlockAvailability ?? .noFocus
+        CommandGroup(after: .pasteboard) {
+            Divider()
+            Button {
+                terminal?.clearFocusedTerminal()
+            } label: {
+                Text("terminal.menu.clearTerminal", tableName: "Terminal")
+            }
+            .keyboardShortcut(keymap.shortcut(for: .clearTerminal))
+            .disabled(!availability.hasFocus)
+            .help(availability.reasonWithoutFocus() ?? "")
+            Button {
+                terminal?.selectLastCommandOutput()
+            } label: {
+                Text("terminal.menu.selectLastOutput", tableName: "Terminal")
+            }
+            .disabled(!availability.hasPromptMarks)
+            .help(availability.reasonWithoutMarks() ?? "")
+            Button {
+                workspace?.copyLastTerminalOutput()
+            } label: {
+                Text("terminal.menu.copyLastOutput", tableName: "Terminal")
+            }
+            .disabled(!availability.hasPromptMarks)
+            .help(availability.reasonWithoutMarks() ?? "")
+        }
+        CommandGroup(before: .toolbar) {
+            promptItem(.previous)
+            promptItem(.next)
+            Divider()
+        }
+    }
+
+    private func promptItem(_ direction: TerminalPromptDirection) -> some View {
+        let availability = terminal?.commandBlockAvailability ?? .noFocus
+        return Button {
+            terminal?.jumpToPrompt(direction)
+        } label: {
+            switch direction {
+            case .previous: Text("terminal.menu.previousPrompt", tableName: "Terminal")
+            case .next: Text("terminal.menu.nextPrompt", tableName: "Terminal")
+            }
+        }
+        .keyboardShortcut(keymap.shortcut(for: direction == .previous ? .jumpToPreviousPrompt : .jumpToNextPrompt))
+        .disabled(!availability.hasFocus)
+        .help(availability.reasonWithoutMarks() ?? "")
+    }
+}

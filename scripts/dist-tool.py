@@ -3,11 +3,12 @@ keychain; reads and writes only the files named on the command line.
 
 Usage:
   python3 -I scripts/dist-tool.py check-version <new> <current>
-      exit 0 if <new> is x.y.z (digits, no leading zeros) and greater than <current> (also x.y.z).
+      exit 0 if <new> is x.y.z (digits, no leading zeros) and not lower than <current> (also x.y.z; equal is
+      accepted, so the first release can ship the version already in project.yml).
   python3 -I scripts/dist-tool.py marketing-version <project.yml>
       prints the value of the one MARKETING_VERSION line.
   python3 -I scripts/dist-tool.py write-marketing-version <project.yml> <version>
-      writes <version> into that line only (keeping indentation and quoting), only if it is greater than the value.
+      writes <version> into that line only (keeping indentation and quoting), only if it is not lower than the value (equal: no-op).
   python3 -I scripts/dist-tool.py appcast-new --out <feed> --title <app> --link <feed url>
       writes a new, empty feed (the first commit of the releases repo); refused if <feed> exists.
   python3 -I scripts/dist-tool.py appcast-add --out <feed> --item-out <item> --title <app> --link <feed url>
@@ -51,8 +52,8 @@ def parse_version(text):
 
 
 def check_version(new, current):
-    if parse_version(new) <= parse_version(current):
-        raise DistError(f"version {new} is not greater than the current version {current}")
+    if parse_version(new) < parse_version(current):
+        raise DistError(f"version {new} is lower than the current version {current}")
 
 
 def read_text(path):
@@ -92,6 +93,8 @@ def write_marketing_version(path, version):
     lines = read_text(path).splitlines(keepends=True)
     index, match = locate_marketing(lines)
     check_version(version, match.group("value"))
+    if version == match.group("value"):
+        return
     ending = lines[index][len(lines[index].rstrip("\r\n")):]
     quote = match.group("quote")
     lines[index] = f"{match.group('head')}{quote}{version}{quote}{match.group('tail')}{ending}"

@@ -4,7 +4,8 @@ import TerminalCore
 /// ⌘-click on links (brief T12 B2, TE-SEC-03, ADR 0031 D9, Q5). A left press with ⌘ over a link takes the gesture
 /// before mouse reporting and selection, so nothing is reported or selected; the link opens on the release when the
 /// pointer is still on the pressed cell (no drag). ⌘-click elsewhere behaves as without the link layer. What opens
-/// is decided by `TerminalLinkRouting` and done by the injected `linkHandler`; only the decision kind is logged.
+/// is decided by `TerminalLinkRouting` (a `path:line[:col]`: `TerminalPathLocationResolver`, off the main actor) and
+/// done by the injected `linkHandler`; only the decision kind is logged.
 extension TerminalGridView {
     /// Starts a link gesture for a ⌘-press over a link; false when the press is not on one (or ⌘ is not held).
     func beginLinkClick(with event: NSEvent, at point: CGPoint) -> Bool {
@@ -25,22 +26,35 @@ extension TerminalGridView {
             logger.debug("Terminal link click dropped: the pointer moved off the link")
             return
         }
-        openLink(target.uri)
+        if let location = target.pathLocation {
+            openPathLocation(location)
+        } else {
+            openLink(target.uri)
+        }
     }
 
     /// Decides what `uri` does (`TerminalLinkRouting`) and hands it to `linkHandler`.
     func openLink(_ uri: String) {
         let action = TerminalLinkRouting.action(for: uri, projectRoot: projectRoot, localHostNames: localHostNames)
         logger.info("Terminal link click: \(action.logLabel, privacy: .public)")
-        switch action {
-        case let .openWeb(url):
-            linkHandler.openWeb(url)
-        case let .openInEditor(fileURL, line):
-            linkHandler.openInEditor(fileURL, line: line)
-        case let .revealInFinder(fileURL):
-            linkHandler.revealInFinder(fileURL)
-        case .ignore:
-            break
-        }
+        TerminalLinkDispatch.perform(action, with: linkHandler)
+    }
+
+    /// A `path:line[:col]` (brief 49 P3): relative to the shell's folder (OSC 7, else the process's, through
+    /// `shellFolder`), then the project root; resolved off the main actor, then handed to `linkHandler`. The task is
+    /// kept in `pathLinkTask` (tests wait on it).
+    func openPathLocation(_ location: TerminalPathLocation) {
+        let engineFolder = engine.workingDirectory.map { URL(filePath: $0, directoryHint: .isDirectory) }
+        let shellFolder = shellFolder
+        pathLinkTask = TerminalLinkDispatch.openPathLocation(
+            location, projectRoot: projectRoot,
+            shellFolder: {
+                if let engineFolder {
+                    return engineFolder
+                }
+                return await shellFolder?()
+            },
+            handler: linkHandler, logger: logger
+        )
     }
 }

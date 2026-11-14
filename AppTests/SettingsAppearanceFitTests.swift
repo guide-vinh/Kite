@@ -49,6 +49,34 @@ struct SettingsAppearanceFitTests {
         try await expectLastRowVisible(in: window, variant: variant)
     }
 
+    /// Step 49 fix round 1 item 5: the General pane, with the Terminal group (shell integration, remember commands)
+    /// and Restore terminal output, fits the Extra Large window or scrolls (the pane's `ScrollView`, as every pane):
+    /// shown from its top, never wider than the pane, and its last row comes whole into view at the end of the
+    /// scroll.
+    @Test(arguments: ["en", "vi"])
+    func generalPaneScrollsToItsLastRowAtExtraLarge(_ locale: String) async throws {
+        let variant = Variant(size: .extraLarge, locale: locale)
+        let window = Self.settingsWindow(variant, tab: .general)
+        defer { window.close() }
+        let scale = variant.size.scale
+        let scrollView = try #require(await Self.paneScrollView(in: window))
+        try await Task.sleep(for: SnapshotRenderer.settleTime) // Let the first layout settle before measuring.
+        let document = try #require(scrollView.documentView)
+        #expect(document.bounds.width <= scrollView.contentView.bounds.width + 0.5, "no horizontal overflow")
+        let visible = scrollView.documentVisibleRect
+        #expect((document.isFlipped ? visible.minY : document.bounds.height - visible.maxY) == 0, "shown from the top")
+        let end = document.isFlipped ? max(0, document.bounds.height - visible.height) : 0
+        scrollView.contentView.scroll(to: NSPoint(x: 0, y: end))
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+        let scrolled = scrollView.documentVisibleRect
+        let lastRowBottom = document.bounds.height - scale.length(Layout.settingsBodyVerticalPadding)
+        let shownBottom = document.isFlipped ? scrolled.maxY : document.bounds.height - scrolled.minY
+        #expect(
+            lastRowBottom <= shownBottom + 0.5,
+            "\(variant.testDescription): the last row ends at \(lastRowBottom), scrolled to \(shownBottom)"
+        )
+    }
+
     private func expectLastRowVisible(in window: NSWindow, variant: Variant) async throws {
         let scale = variant.size.scale
         let scrollView = try #require(await Self.paneScrollView(in: window))

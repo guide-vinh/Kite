@@ -67,7 +67,8 @@ struct ColorReportTests {
         #expect(emulator.ignoredSequenceCount == 0)
     }
 
-    @Test(arguments: ["4;1;?", "4;1;#ff0000", "5;0;?", "13;?", "17;?", "19;?", "105", "117", "133;A", "1337;x"])
+    /// OSC 133 left this list by design in step 49 (shell integration marks rows; `ShellRowMarkTests`).
+    @Test(arguments: ["4;1;?", "4;1;#ff0000", "5;0;?", "13;?", "17;?", "19;?", "105", "117", "1337;x"])
     func otherColourAndKnownOSCsAreIgnoredWithoutReply(body: String) {
         var emulator = OSCInput.emulator(OSCInput.bel(body))
         #expect(emulator.takeReplies().isEmpty)

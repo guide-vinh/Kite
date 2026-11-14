@@ -33,6 +33,12 @@ enum Limits {
     /// Projects whose terminal tabs are remembered (`AppSettings.terminalOpenTabs`); the oldest is forgotten beyond
     /// this. As many as the recent projects list keeps.
     static let maxRememberedTerminalTabProjects = maxRecentProjects
+    /// Lines of output a restored terminal tab shows again (FR-TERM-25): the newest ones, per tab. Also the number in
+    /// the Restore terminal output footnote.
+    static let maxRestoredScrollbackLines = 2000
+    /// Bytes of output kept per terminal tab for the next launch (FR-TERM-25), 256 KiB of UTF-8 text: the newest lines
+    /// that fit. A saved file larger than this is not read.
+    static let maxRestoredScrollbackBytes = 256 * 1024
     /// Smallest code font size (editor and terminal) Settings and View > Smaller accept, in points (smaller values
     /// are clamped to it).
     static let minCodeFontSize: Double = 8

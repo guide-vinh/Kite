@@ -10,10 +10,13 @@ struct TerminalTabsMemory: Sendable {
     let folderExists: @Sendable (URL) async -> Bool
     /// The longest one shell folder read may take (`Timing.terminalFolderReadTimeout` in the app).
     var folderReadTimeout: Duration = Timing.terminalFolderReadTimeout
+    /// Where the tabs' output is saved for the next launch (FR-TERM-25); `nil` (tests that do not need it, and the app
+    /// when Application Support is unknown or under tests): output is neither saved nor restored.
+    var scrollback: (any TerminalScrollbackStoring)?
 
-    /// The app's memory: `store`, and the file system checked off the main actor.
-    static func live(store: any SettingsStore) -> Self {
-        Self(store: store, folderExists: { url in await Self.directoryExists(url) })
+    /// The app's memory: `store`, the file system checked off the main actor, and the saved output in `scrollback`.
+    static func live(store: any SettingsStore, scrollback: (any TerminalScrollbackStoring)? = nil) -> Self {
+        Self(store: store, folderExists: { url in await Self.directoryExists(url) }, scrollback: scrollback)
     }
 
     /// Whether `url` is an existing folder, checked off the main actor (also used by `TerminalNewTabPlacement`).

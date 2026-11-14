@@ -98,7 +98,7 @@ targets:
         # Update feed (Release only, below) and the EdDSA public key of Sparkle's `generate_keys`: paste the printed
         # public key here (it is public; the private key stays in the user's keychain). Empty key: no updater.
         KITE_SPARKLE_FEED_URL: ""
-        KITE_SPARKLE_PUBLIC_KEY: ""
+        KITE_SPARKLE_PUBLIC_KEY: "yQI+uYLQVVYSFc7OwV07KxoI9uQJgZyu1ZdUOBhWop4="
       configs:
         Release:
           KITE_SPARKLE_FEED_URL: https://raw.githubusercontent.com/guide-vinh/Kite-releases/main/appcast.xml
