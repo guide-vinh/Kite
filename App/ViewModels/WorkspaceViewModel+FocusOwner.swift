@@ -28,7 +28,8 @@ extension WorkspaceViewModel {
     /// This project is shown again: asks its kept owner (or the fallback) to take the keyboard. Nothing the first time
     /// the project is shown: its terminal takes the keyboard as its first tab appears. Nothing either while a card of
     /// the project is still open (⌥⌘N does not close it): its field takes the keyboard back as it is shown
-    /// (`FocusOnAppearTextField`), and the card gives it to the owner when it closes (review A M1).
+    /// (`FocusOnAppearTextField`, Find in Files' query `FindPopupNativeField`; review C M1 covers every card
+    /// `hasOpenCard` counts), and the card gives it to the owner when it closes (review A M1).
     func projectDidShow() {
         let shown = focusMemory.show()
         guard shown.wasHidden, !hasOpenCard else { return }
