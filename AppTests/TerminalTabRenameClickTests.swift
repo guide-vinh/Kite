@@ -27,8 +27,11 @@ struct TerminalTabRenameClickTests {
         let terminal = fixture.makeViewModel()
         await terminal.activate()
         await SnapshotSessions.openTabs(2, in: terminal)
+        // A key window's double click: both clicks ordinary. The test app is never active, so without this every click
+        // would be a window-activating one, which the pills take (UX1-12) but SwiftUI never counts as a double tap.
         let content = TerminalTabBarView(viewModel: terminal)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .environment(\.takesFirstClicks, false)
         let window = SnapshotRenderer.window(with: content, appearance: .aqua, size: Self.size)
         window.orderFront(nil)
         try? await Task.sleep(for: SnapshotRenderer.settleTime) // Only a pause; a cancelled sleep changes nothing.

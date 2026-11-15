@@ -34,6 +34,7 @@ struct ProjectRailSidebar<Content: View>: View {
                 .frame(height: titlebarGeometry.rowHeight)
             ProjectRailView(viewModel: rail, current: workspace.project.url, errors: workspace.errors)
                 .frame(width: rail.railWidth(at: scale))
+                .takesFirstClick() // UX1-12: its tiles are buttons, which already do; also the rest of the rail.
         }
         .frame(width: rail.columnWidth(at: scale))
         .frame(maxHeight: .infinity)

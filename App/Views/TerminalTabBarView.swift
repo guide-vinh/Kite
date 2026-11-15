@@ -205,6 +205,7 @@ struct TerminalTabBarView: View {
                     viewModel.cancelRename(id: tab.id)
                 }
                 .chipWidth(minimum: kept ?? minimum, maximum: kept ?? maxWidth) // One modifier: the pill keeps state.
+                .takesFirstClick() // UX1-12.
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.size.width
                 } action: { width in
@@ -244,6 +245,7 @@ struct TerminalTabBarView: View {
                 .uiFont(Typography.terminalNewTab)
         }
         .buttonStyle(IconButtonStyle(surface: .panel))
+        .takesFirstClick() // UX1-12 (a SwiftUI button already does; said here so it stays so).
         .disabled(!viewModel.canCreateTab)
         .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
         .help(NewTabHelpText.text(keymap: keymap))

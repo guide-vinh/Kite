@@ -103,6 +103,7 @@ struct GitChangesListView: View {
                 changes.perform(action, on: [row])
             }, isForcedHover: isForcedHover)
         }
+        .takesFirstClick() // UX1-12.
         .tag(row.rowID)
         .simultaneousGesture(TapGesture(count: 2).onEnded {
             changes.openPermanently(row)
