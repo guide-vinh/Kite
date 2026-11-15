@@ -72,7 +72,7 @@ print_command() { # [app]
 # is the copy's executable; delete the copy's preferences and saved state; remove the work folders. Never com.kite.app.
 emergency_cleanup() {
     local work pid comm
-    for work in "$WORK_PREFIX"*; do
+    for work in "${WORK_PREFIX:?}"*; do
         [ -d "$work" ] || continue
         if [ -f "$work/pid" ]; then
             pid=$(tr -cd '0-9' < "$work/pid")
@@ -81,10 +81,10 @@ emergency_cleanup() {
                 kill -TERM "$pid" 2>/dev/null && echo "cleanup: asked the copy (pid $pid) to quit"
             fi
         fi
-        rm -rf -- "$work"
+        rm -rf -- "${work:?}"
     done
     defaults delete "$COPY_ID" >/dev/null 2>&1
-    rm -rf -- "$HOME/Library/Saved Application State/$COPY_ID.savedState" "$HOME/Library/Application Support/$COPY_ID"
+    rm -rf -- "${HOME:?}/Library/Saved Application State/${COPY_ID:?}.savedState" "${HOME:?}/Library/Application Support/${COPY_ID:?}"
 }
 
 mode=${1:-}
