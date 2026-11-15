@@ -725,6 +725,78 @@
         }
       }
     },
+    "git.commit.blocked.conflicts %lld" : {
+      "comment" : "Commit button tooltip and the line under it: why it is disabled. %lld: conflicted files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Resolve %lld conflict first."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Resolve %lld conflicts first."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hãy giải quyết %lld xung đột trước."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.commit.blocked.emptySummary" : {
+      "comment" : "Commit button tooltip: why it is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a summary line to commit."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy viết dòng tóm tắt để commit."
+          }
+        }
+      }
+    },
+    "git.commit.blocked.nothingStaged" : {
+      "comment" : "Commit button tooltip and the line under it: why it is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage a change to commit."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy stage một thay đổi để commit."
+          }
+        }
+      }
+    },
     "git.commit.committing" : {
       "comment" : "Commit button while git runs.",
       "extractionState" : "manual",

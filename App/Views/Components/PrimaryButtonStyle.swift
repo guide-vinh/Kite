@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The Floating Glass primary button (spec §9): `PrimaryButtonFill`, white 12.5 semibold title, the chip shadow;
-/// pressed = `SelectionFill` without the shadow; disabled at 0.4. 28 pt tall with radius `Layout.Radius.chip` unless
-/// given (the Welcome button: 36 pt, radius `Layout.Radius.group`).
+/// pressed = `SelectionFill` without the shadow; disabled = the neutral plate (`PrimaryButtonLook`, UX2-24). 28 pt
+/// tall with radius `Layout.Radius.chip` unless given (the Welcome button: 36 pt, radius `Layout.Radius.group`).
 struct PrimaryButtonStyle: ButtonStyle {
     var height: ScalableLength = Layout.emptyStateButtonHeight
     var cornerRadius: CGFloat = Layout.Radius.chip
@@ -11,22 +11,27 @@ struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let look = PrimaryButtonLook(isEnabled: isEnabled, isPressed: configuration.isPressed)
+        return configuration.label
             .uiFont(Typography.primaryButton)
-            .foregroundStyle(palette.onSelection)
+            .foregroundStyle(look.usesDisabledText ? palette.disabledLabel : palette.onSelection)
             .padding(.horizontal, scale.length(Layout.emptyStateButtonPadding))
             .frame(height: scale.length(height))
             .background {
                 shape
-                    .fill(configuration.isPressed ? palette.selectionFill : palette.primaryButtonFill)
+                    .fill(palette.asset(look.fill))
+                    .overlay {
+                        if let edge = look.edge {
+                            shape.strokeBorder(palette.asset(edge), lineWidth: Layout.hairlineWidth)
+                        }
+                    }
                     .shadow(
-                        color: configuration.isPressed ? palette.clear : palette.chipShadow,
+                        color: look.castsShadow ? palette.chipShadow : palette.clear,
                         radius: Elevation.chip.layerRadius,
                         y: Elevation.chip.offsetY
                     )
             }
             .contentShape(shape)
-            .opacity(isEnabled ? Layout.fullOpacity : Layout.primaryButtonDisabledOpacity)
     }
 
     private var shape: RoundedRectangle {

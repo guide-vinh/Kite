@@ -87,6 +87,13 @@ final class CommitViewModel: QuickOpenFieldModel {
         CommitMessageMetrics(message: draft)
     }
 
+    /// Why the button is disabled (its tooltip, and a line under it for conflicts and nothing staged); `nil` while a
+    /// commit runs or when it can commit (UX2-24).
+    var blocker: CommitBlocker? {
+        guard !isCommitting else { return nil }
+        return CommitBlocker(metrics: metrics, presentation: presentation, isAmending: amend.amended != nil)
+    }
+
     var canCommit: Bool {
         !isCommitting && CommitEnablement.canCommit(
             metrics: metrics, presentation: presentation, isAmending: amend.amended != nil
