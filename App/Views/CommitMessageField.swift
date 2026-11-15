@@ -66,7 +66,7 @@ struct CommitMessageField: View {
 
     @ViewBuilder private var placeholder: some View {
         if viewModel.draft.isEmpty {
-            CommitHintView(font: Typography.commitSummary)
+            CommitHintView(font: Typography.commitSummary, fallback: "git.commit.placeholder")
                 .padding(.top, scale.length(Layout.commitFieldTopPadding))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)

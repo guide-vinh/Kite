@@ -44,6 +44,19 @@ struct CommitFieldTextFitTests {
         #expect(twoLines.height <= room, "\(twoLines.height) in \(room)")
     }
 
+    /// Review B-m8: where the hint would need three lines, the field shows the short placeholder on one line instead of
+    /// nothing.
+    @Test(arguments: [UITextSize.medium, .extraLarge], ["en", "vi"])
+    func theFieldFallsBackToTheShortPlaceholder(text: UITextSize, locale: String) {
+        let hint = CommitHintView(font: Typography.commitSummary, fallback: "git.commit.placeholder")
+        let oneLine = size(of: hint, in: 1000, text, locale: locale)
+        let tooNarrow = size(of: hint, in: oneLine.width * 0.2, text, locale: locale)
+        let font = NSFont.systemFont(ofSize: text.scale.textSize(Typography.commitSummary.size))
+        let line = NSLayoutManager().defaultLineHeight(for: font)
+        #expect(tooNarrow.height > 0, "a placeholder still shows")
+        #expect(tooNarrow.height < 1.5 * line, "on one line")
+    }
+
     @Test(arguments: [UITextSize.medium, .extraLarge], ["en", "vi"])
     func theHintShowsWholeOrNotAtAll(text: UITextSize, locale: String) {
         let hint = CommitHintView()

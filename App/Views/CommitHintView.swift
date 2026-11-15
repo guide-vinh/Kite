@@ -7,6 +7,9 @@ import SwiftUI
 /// the top and this hint at the bottom at once).
 struct CommitHintView: View {
     var font: FontToken = Typography.commitHint
+    /// Shown on one line when the hint does not fit (review B-m8: at a large text size or in Vietnamese in a narrow
+    /// sidebar, the empty field showed no placeholder at all); `nil` drops to nothing.
+    var fallback: LocalizedStringKey?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -17,6 +20,12 @@ struct CommitHintView: View {
                     .uiFont(font)
                     .foregroundStyle(palette.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
+                if let fallback {
+                    Text(fallback, tableName: "Git")
+                        .uiFont(font)
+                        .foregroundStyle(palette.secondaryLabel)
+                        .lineLimit(1)
+                }
                 Color.clear
                     .frame(width: 0, height: 0)
             }
