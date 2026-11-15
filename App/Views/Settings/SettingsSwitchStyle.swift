@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The Floating Glass switch (spec §9): an `AccentColor` track when on, the neutral off track when off or disabled
-/// (`SettingsControlStyle.switchTrack`), a white knob with the chip shadow; disabled at 0.5. The label is not drawn (the row shows the title); it stays the accessibility
-/// label, and the control reads as a switch with its on / off value.
+/// (`SettingsControlStyle.switchTrack`), a white knob with the chip shadow; disabled at 0.5. The label is not drawn
+/// (the row shows the title); it stays the accessibility label, and the control reads as a switch with its on / off
+/// value.
 struct SettingsSwitchStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         SettingsSwitchBody(configuration: configuration)

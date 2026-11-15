@@ -15,7 +15,8 @@ struct SettingsControlStyleTests {
         #expect(SettingsControlStyle.switchTrackOpacity(isOn: false) == Layout.switchOffTrackOpacity)
         for isOn in [false, true] {
             #expect(SettingsControlStyle.switchTrack(isOn: isOn, isEnabled: false) == .secondaryLabel)
-            #expect(SettingsControlStyle.switchTrackOpacity(isOn: isOn, isEnabled: false) == Layout.switchOffTrackOpacity)
+            let opacity = SettingsControlStyle.switchTrackOpacity(isOn: isOn, isEnabled: false)
+            #expect(opacity == Layout.switchOffTrackOpacity)
             #expect(SettingsControlStyle.switchTrack(isOn: isOn) != .selectionUnfocused)
         }
     }

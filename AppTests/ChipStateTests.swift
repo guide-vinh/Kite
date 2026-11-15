@@ -63,8 +63,9 @@ struct ChipStateTests {
         }
     }
 
-    /// UX2-51: High Contrast hovers with `HoverFill` on every surface (the terminal panel's `TabStripBackground` was near
-    /// black on black) and fills the pressed chip with `PressedFill`, so pressed differs from the outlined selected chip.
+    /// UX2-51: High Contrast hovers with `HoverFill` on every surface (the terminal panel's `TabStripBackground` was
+    /// near black on black) and fills the pressed chip with `PressedFill`, so pressed differs from the outlined
+    /// selected chip.
     @Test func highContrastHoverShowsAndPressedIsFilled() {
         for surface in [ChipSurface.glass, .band, .terminalPanel] {
             #expect(ChipState.hover.fill(on: surface, theme: .highContrast) == .hoverFill)

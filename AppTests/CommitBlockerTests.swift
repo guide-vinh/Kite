@@ -62,7 +62,8 @@ struct CommitBlockerTests {
         #expect(CommitBlocker.noStatus.reason(bundle: english, locale: locale) == nil)
         let vi = Locale(identifier: "vi")
         #expect(CommitBlocker.conflicts(2).reason(bundle: vietnamese, locale: vi) == "Hãy giải quyết 2 xung đột trước.")
-        #expect(CommitBlocker.nothingStaged.reason(bundle: vietnamese, locale: vi) == "Hãy stage một thay đổi để commit.")
+        let nothingStaged = CommitBlocker.nothingStaged.reason(bundle: vietnamese, locale: vi)
+        #expect(nothingStaged == "Hãy stage một thay đổi để commit.")
     }
 
     /// Conflicts and nothing staged also show under the button; an empty summary is the tooltip only.
@@ -84,7 +85,8 @@ struct CommitBlockerTests {
         #expect(disabled.usesDisabledText)
         #expect(!disabled.castsShadow)
         let normal = PrimaryButtonLook(isEnabled: true, isPressed: false)
-        #expect(normal.fill == .primaryButtonFill && normal.edge == nil && normal.castsShadow && !normal.usesDisabledText)
+        #expect(normal.fill == .primaryButtonFill && normal.edge == nil)
+        #expect(normal.castsShadow && !normal.usesDisabledText)
         let pressed = PrimaryButtonLook(isEnabled: true, isPressed: true)
         #expect(pressed.fill == .selectionFill && !pressed.castsShadow)
     }

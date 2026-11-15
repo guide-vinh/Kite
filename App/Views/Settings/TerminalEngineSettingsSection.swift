@@ -3,8 +3,8 @@ import TerminalKit
 
 /// Settings > Terminal, Kite terminal group: the "Kite terminal (beta)" switch for new tabs, the Option-as-Meta
 /// segmented control, the scrollback stepper and the scroll-to-bottom-on-input switch (all three Kite terminal only,
-/// said in their hints, and disabled while new tabs use SwiftTerm, UX2-35). The view model comes from the environment (set by the Settings scene); without one the group
-/// is not shown.
+/// said in their hints, and disabled while new tabs use SwiftTerm, UX2-35). The view model comes from the environment
+/// (set by the Settings scene); without one the group is not shown.
 struct TerminalEngineSettingsSection: View {
     @Environment(\.uiScale) private var scale
     @Environment(TerminalEngineSettingsViewModel.self) private var viewModel: TerminalEngineSettingsViewModel?
