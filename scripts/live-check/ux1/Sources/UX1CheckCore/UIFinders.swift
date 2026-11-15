@@ -50,6 +50,15 @@ public enum UIFinders {
         }
     }
 
+    /// The editor tab of `file` and whether it is the preview tab (`EditorTabLabel`: "<name>, preview"; a permanent
+    /// tab is the bare name, an edited one "<name>, edited").
+    public static func editorTab(_ nodes: [AXNode], file: String) -> (index: Int, isPreview: Bool)? {
+        nodes.indices.first { index in
+            nodes[index].role == "AXButton"
+                && [file, file + ", preview", file + ", edited"].contains(nodes[index].label)
+        }.map { ($0, nodes[$0].label == file + ", preview") }
+    }
+
     /// The nearest ancestor of `index` with `role`.
     public static func ancestor(_ nodes: [AXNode], of index: Int, role: String) -> Int? {
         var current = nodes[index].parent

@@ -22,6 +22,8 @@ public enum Timing {
     public static let titleRewriteSeconds = "0.3"
     /// The L10 fixture's post-checkout hook holds the branch switch this long.
     public static let heldSwitchSeconds = 3
+    /// A person's normal pace between clicks on successive rows (L15).
+    public static let normalPace = 0.6
     /// Waits for slower things: launch, project open, git end, AI tool probe, commit.
     public static let launchTimeout = 20.0
     public static let projectOpenTimeout = 15.0

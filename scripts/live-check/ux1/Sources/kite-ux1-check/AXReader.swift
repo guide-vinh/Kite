@@ -169,6 +169,13 @@ struct AXReader {
         Self.element(Self.attribute(app, kAXFocusedUIElementAttribute)).map { Self.node($0, depth: 0, parent: nil) }
     }
 
+    /// The focused element's selected text and selected range (as AX describes it), for "selected / caret moved".
+    func focusedSelection() -> (text: String?, range: String?) {
+        guard let element = Self.element(Self.attribute(app, kAXFocusedUIElementAttribute)) else { return (nil, nil) }
+        let range = Self.attribute(element, kAXSelectedTextRangeAttribute).map { String(describing: $0) }
+        return (Self.string(element, kAXSelectedTextAttribute), range)
+    }
+
     func focusOwner() -> FocusOwner {
         FocusClassifier.classify(focusedNode())
     }

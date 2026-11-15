@@ -12,9 +12,9 @@ enum SelfTestPlan {
     )
 
     static let cases: [SelfTest.Case] = [
-        .init(name: "catalog: L1–L14, unique, each with covers, steps and a pass rule") { f in
+        .init(name: "catalog: L1–L16, unique, each with covers, steps and a pass rule") { f in
             let ids = CheckCatalog.all.map(\.id)
-            expect(ids == (1 ... 14).map { "L\($0)" }, "\(ids)", &f)
+            expect(ids == (1 ... 16).map { "L\($0)" }, "\(ids)", &f)
             for spec in CheckCatalog.all {
                 expect(!spec.covers.isEmpty && !spec.steps.isEmpty && !spec.pass.isEmpty, "\(spec.id) incomplete", &f)
             }

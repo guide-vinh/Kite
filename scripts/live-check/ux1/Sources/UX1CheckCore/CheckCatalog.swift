@@ -1,13 +1,17 @@
 import Foundation
 
-/// L1–L14: the audit's plan (L1–L9) with the pass rules the Peer reports updated, plus their new rows (L10–L14;
-/// L14 holds P4's tooltip and cursor rows).
+/// L1–L16: the audit's plan (L1–L9) with the pass rules the Peer reports updated, plus their new rows (L10–L16;
+/// L14 holds P4's and P6's tooltip rows, L15 and L16 P6's rows).
 public enum CheckCatalog {
     public static let budget = "\(Int(Limits.clickBudgetMillis)) ms"
     public static let flickerNeed = "a person or a 60 fps window recording to see a blank or default-layout frame"
         + " (the tool does not record video)"
     public static let editorCloseNeed = "a person for the editor strip's repeated × clicks: the editor tab's close "
         + "button is hidden from AX (EditorTabButton, the tab's named Close action), so its point is not readable"
+    public static let narrowNeed = "a person to narrow the sidebar or a card until a row's name is cut, and see "
+        + "that its tooltip then shows (the tool reads only the full-text case)"
+    public static let chevronNeed = "a person for the folder chevron double click (the chevron's hit area is not in "
+        + "AX): it must only expand"
     public static let cursorNeed = "a person to see the cursor shape and the hover highlight (not in AX)"
 
     public static let all: [CheckSpec] = [
@@ -60,9 +64,12 @@ public enum CheckCatalog {
         ),
         CheckSpec(
             id: "L6", title: "first click after an app switch", covers: ["UX1-12"], session: .oneWindow,
-            steps: "The tool activates itself (the other app), then clicks a non-selected pill once; again for a "
-                + "tree row.",
-            pass: "Selected with one click."
+            steps: "The tool activates itself (the other app), then one click each on: a non-selected pill, \"+\", "
+                + "a rail tile, a tree row (and the empty right part of a row), a Changes row; then on the terminal and "
+                + "on the editor text (P6, L-P6-1).",
+            pass: "Pill selected, tab opened, project switched, rows selected with one click; a click on the terminal "
+                + "or the editor only brings the window forward: no typed text, no caret move, no selection. macOS 15 or "
+                + "later (on macOS 14 the chrome rows are recorded, not judged)."
         ),
         CheckSpec(
             id: "L7", title: "stage latency and rollback; Find in Files", covers: ["UX1-09", "UX1-19"],
@@ -115,10 +122,28 @@ public enum CheckCatalog {
         CheckSpec(
             id: "L14", title: "tooltips only when they add; branch cursor", covers: ["UX1-15", "UX1-13"],
             session: .oneWindow,
-            steps: "Read AX help (the native tooltip) of short pills, the branch button, Changes rows and a root-level "
-                + "editor tab; then give the selected pill a long title (printf in its shell) and read it again.",
-            pass: "No help on text shown in full; help on the truncated long pill title.",
-            needs: [cursorNeed]
+            steps: "Read AX help (the native tooltip) of short pills, the branch button, Changes rows, a root-level "
+                + "editor tab, a tree row, a Quick Open row, a branch popup row and a Command History row; give the "
+                + "selected pill a long title (printf in its shell) and read it again; run a two-line command and read "
+                + "its Command History row (P4, P6 L-P6-3).",
+            pass: "No help on text shown in full; help on the truncated long pill title and on the multi-line command.",
+            needs: [cursorNeed, narrowNeed]
+        ),
+        CheckSpec(
+            id: "L15", title: "row click to selection, no gesture delay", covers: ["UX1-14"], session: .oneWindow,
+            steps: "In the key window click \(Limits.paceRows) tree rows, then the \(FixturePlan.changedFiles.count) Changes rows, one after "
+                + "another at a normal pace (\(Timing.normalPace) s); each timed to the row's AX selection. Double click a "
+                + "tree file row and a Changes row (P6, L-P6-2; hosted test: about 42 ms).",
+            pass: "Median \(budget) or less per list, every click selects; each double click leaves a permanent editor tab "
+                + "(not \", preview\").",
+            needs: [chevronNeed]
+        ),
+        CheckSpec(
+            id: "L16", title: "pill double click renames", covers: ["UX1-12"], session: .oneWindow,
+            steps: "In the key window double click a pill; then, with the tool frontmost (another app), double click "
+                + "a pill (P6, L-P6-4).",
+            pass: "Key window: the rename field shows with the name selected. From another app: renames or only "
+                + "selects, both accepted; the tool records which."
         ),
     ]
 

@@ -86,5 +86,13 @@ enum SelfTestFinders {
             expect(UIFinders.contains(changes, text: "Modified"), "contains", &f)
             expect(AXNode(role: "AXButton", title: "T", description: "").label == "T", "empty description skipped", &f)
         },
+        .init(name: "editor tab: preview vs permanent from its AX label (EditorTabLabel)") { f in
+            let tabs = [AXNode(role: "AXRow", description: "a.md"), button("a.md, preview", 0, 80),
+                        button("b.md", 90, 80), button("c.md, edited", 180, 80)]
+            expect(UIFinders.editorTab(tabs, file: "a.md").map { $0.index == 1 && $0.isPreview } == true, "preview", &f)
+            expect(UIFinders.editorTab(tabs, file: "b.md").map { !$0.isPreview } == true, "permanent", &f)
+            expect(UIFinders.editorTab(tabs, file: "c.md").map { !$0.isPreview } == true, "edited = pinned", &f)
+            expect(UIFinders.editorTab(tabs, file: "d.md") == nil, "absent", &f)
+        },
     ]
 }

@@ -36,4 +36,8 @@ public enum Limits {
     public static let treeScrollLines: Int32 = -15
     /// The second window of L13 is made this much smaller than the first.
     public static let resizeDelta = 120.0
+    /// Rows clicked one after another in L15.
+    public static let paceRows = 5
+    /// A click on "the empty right part" of a row lands this far inside its right edge (L6).
+    public static let rowRightInset = 8.0
 }

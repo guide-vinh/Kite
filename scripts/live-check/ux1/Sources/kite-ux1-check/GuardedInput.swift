@@ -45,6 +45,23 @@ final class GuardedInput {
         }
     }
 
+    /// Two clicks at one point within the double-click interval (click states 1 then 2), each event guarded.
+    func doubleClick(at point: CGPoint) throws(FocusLost) {
+        for state in [Int64(1), 2] {
+            for type in [CGEventType.leftMouseDown, .leftMouseUp] {
+                try check(point: point)
+                let event = CGEvent(
+                    mouseEventSource: nil,
+                    mouseType: type,
+                    mouseCursorPosition: point,
+                    mouseButton: .left
+                )
+                event?.setIntegerValueField(.mouseEventClickState, value: state)
+                post(event)
+            }
+        }
+    }
+
     /// Wheel scroll at the point (lines; negative = content moves up).
     func scroll(at point: CGPoint, lines: Int32) throws(FocusLost) {
         try move(to: point)

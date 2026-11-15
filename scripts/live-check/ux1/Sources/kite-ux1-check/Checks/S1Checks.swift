@@ -14,6 +14,8 @@ enum S1Checks {
         runner.run("L5", live: live) { try L5MovingTargetsCheck.run(live, runner.log("L5")) }
         runner.run("L14", live: live) { try L14TooltipCheck.run(live, runner.log("L14")) }
         runner.run("L6", live: live) { try L6FirstClickCheck.run(live, runner.log("L6")) }
+        runner.run("L16", live: live) { try L16PillRenameCheck.run(live, runner.log("L16")) }
+        runner.run("L15", live: live) { try L15RowPaceCheck.run(live, runner.log("L15")) }
         runner.run("L9", live: live) { try L9InfoCardCheck.run(live, runner.log("L9")) }
         if shellsOK {
             runner.run("L8", live: live) { try L8AISessionCheck.run(live, runner.log("L8"), toolExists: true) }

@@ -36,6 +36,8 @@ enum L14TooltipCheck {
         try editorTab(live, log)
         try longPill(live, log)
         log.add(.needs("L14d", CheckCatalog.cursorNeed))
+        try listRows(live, log)
+        log.add(.needs("L14l", CheckCatalog.narrowNeed))
     }
 
     /// A root-level file's editor tab shows its whole name: no tooltip.
