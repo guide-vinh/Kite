@@ -30,4 +30,10 @@ final class FocusRestoringAnchorView: NSView {
         }
         window.makeFirstResponder(previous)
     }
+
+    /// It never takes a click: it lies under the whole Find in Files layer, so while the dismissed card fades out and
+    /// its scrim lets clicks through (UX1-06) it would otherwise swallow them.
+    override func hitTest(_: NSPoint) -> NSView? {
+        nil
+    }
 }

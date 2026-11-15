@@ -7,7 +7,9 @@ import SwiftUI
 /// History question (`CommandHistoryDialogs`), the branch popup (`BranchPopupOverlay`) or the discard card
 /// (`GitDiscardOverlay`) or the amend card (`GitAmendOverlay`) over everything, and published to the menu commands as
 /// the key window's workspace
-/// (`\.workspace`).
+/// (`\.workspace`). Each card's scrim reads the card's live presented state and what an outside click does
+/// (`\.popupScrimBehavior`): the branch popup and Command History let the click through, the other cards are modal
+/// (UX1-05); every scrim is inert from the moment its card is dismissed (UX1-06).
 ///
 /// The terminal's Terminate / Cancel dialog sits on the inner workspace view, inside a container that carries the
 /// unsaved-changes dialog, so two confirmation dialogs never sit on the same view.
@@ -79,6 +81,7 @@ struct ProjectWindowContent: View {
         ZStack {
             if viewModel.findPopup.isPresented {
                 FindInFilesPopup(popup: viewModel.findPopup, icons: viewModel.icons, style: viewModel.findPreviewStyle)
+                    .environment(\.popupScrimBehavior, .modal { [popup = viewModel.findPopup] in popup.isPresented })
                     .transition(Self.popupTransition)
             }
         }
@@ -90,6 +93,9 @@ struct ProjectWindowContent: View {
         ZStack {
             if viewModel.branchPopup.isPresented {
                 BranchPopupOverlay(viewModel: viewModel.branchPopup)
+                    .environment(
+                        \.popupScrimBehavior, .passesThrough { [popup = viewModel.branchPopup] in popup.isPresented }
+                    )
                     .transition(Self.popupTransition)
             }
         }
@@ -101,6 +107,9 @@ struct ProjectWindowContent: View {
         ZStack {
             if let card = viewModel.changes.discardCard {
                 GitDiscardOverlay(viewModel: viewModel.changes, card: card)
+                    .environment(\.popupScrimBehavior, .modal { [changes = viewModel.changes] in
+                        changes.discardCard != nil
+                    })
                     .transition(Self.popupTransition)
             }
         }
@@ -112,6 +121,9 @@ struct ProjectWindowContent: View {
         ZStack {
             if let card = viewModel.commit.amendCard {
                 GitAmendOverlay(viewModel: viewModel.commit, card: card)
+                    .environment(\.popupScrimBehavior, .modal { [commit = viewModel.commit] in
+                        commit.amendCard != nil
+                    })
                     .transition(Self.popupTransition)
             }
         }
@@ -122,20 +134,35 @@ struct ProjectWindowContent: View {
         ZStack(alignment: .top) {
             if let projectSwitcher, isProjectSwitcherPresented {
                 ProjectSwitcherOverlay(viewModel: projectSwitcher)
+                    .environment(\.popupScrimBehavior, .modal { [url = viewModel.project.url] in
+                        projectSwitcher.isPresented(in: url)
+                    })
                     .transition(Self.popupTransition)
             } else if viewModel.searchEverywhere.isPresented {
                 SearchEverywhereOverlay(viewModel: viewModel.searchEverywhere, icons: viewModel.icons)
+                    .environment(\.popupScrimBehavior, .modal { [search = viewModel.searchEverywhere] in
+                        search.isPresented
+                    })
                     .transition(Self.popupTransition)
             } else if viewModel.quickOpen.isPresented {
                 QuickOpenOverlay(viewModel: viewModel.quickOpen, icons: viewModel.icons)
+                    .environment(\.popupScrimBehavior, .modal { [quickOpen = viewModel.quickOpen] in
+                        quickOpen.isPresented
+                    })
                     .transition(Self.popupTransition)
             } else if viewModel.goToLine.isPresented {
                 GoToLineOverlay(viewModel: viewModel.goToLine)
+                    .environment(\.popupScrimBehavior, .modal { [goToLine = viewModel.goToLine] in
+                        goToLine.isPresented
+                    })
                     .transition(Self.popupTransition)
             } else if viewModel.commandHistory.isPresented {
                 CommandHistoryOverlay(
                     viewModel: viewModel.commandHistory, fontName: viewModel.terminal.appearance.terminalFontName
                 )
+                .environment(\.popupScrimBehavior, .passesThrough { [history = viewModel.commandHistory] in
+                    history.isPresented
+                })
                 .transition(Self.popupTransition)
             }
         }
