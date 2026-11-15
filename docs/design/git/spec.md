@@ -72,6 +72,7 @@ On the glass, under the navigator row (y 134). Sections in order: **Conflicted**
 | Selected (focused list) | `SelectionFill`, white text, white letter. Opens the diff tab (single click = same tab, reused per ADR 0026 preview rules; double click pins). |
 | Selected (unfocused) | `PressedFill` + 1 pt `PanelStroke` + `ChipShadow` (Floating Glass rule). |
 | Keyboard | ↑↓ move; **Space** toggles stage/unstage of the focused row (and of a multi-selection); **⌫** opens Discard…; ↩ opens the diff; ⌘A selects all in the section; ⌥⌘S / ⌥⌘U = Stage all / Unstage all (menu items, Changes context). |
+| Stage / unstage latency (UX1-09) | One plain row's stage or unstage moves the row at once, before git runs; a failure moves it back and shows the error. Multi-row, conflicted and discard operations read the status first, as before. |
 | Drag | none (no reordering). |
 | Count badge | navigator "Changes" badge = staged + unstaged + untracked + conflicted. |
 | Empty | existing "No changes" state; with a repo but clean tree, the commit area still shows (disabled). |
