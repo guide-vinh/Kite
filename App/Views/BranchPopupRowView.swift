@@ -3,8 +3,8 @@ import SwiftUI
 /// One branch row (git spec §2): the 24 pt plate (branch glyph; a check mark in `AccentText` on the current branch),
 /// the name with the query bold and underlined, the "current" pill, the last commit's subject (one line,
 /// middle-truncated) and the trailing relative date. Selected: `SelectionFill`, white text; during a merge or rebase
-/// `BranchPopupRowLook` says otherwise. Hovered with the mouse: `CardBackground`. The name's tooltip shows only while
-/// the name is truncated (`ListRowTooltip`, UX1-15).
+/// `BranchPopupRowLook` says otherwise. Hovered with the mouse: `CardBackground` (not while blocked, UX2-43). The
+/// name's tooltip shows only while the name is truncated (`ListRowTooltip`, UX1-15).
 struct BranchPopupRowView: View {
     let row: BranchPopupRow
     let isSelected: Bool
@@ -111,7 +111,7 @@ struct BranchPopupRowView: View {
         case .unfocused:
             cursorPlate
         case .none:
-            if isHovered {
+            if isHovered, look.showsHoverPlate {
                 plateShape
                     .fill(palette.cardBackground)
                     .padding(.horizontal, scale.length(Layout.popupRowInset))

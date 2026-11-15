@@ -29,12 +29,19 @@ struct BranchPopupRowLookTests {
     func whileBlockedOtherRowsDim(isSelected: Bool) {
         let look = BranchPopupRowLook(isSelected: isSelected, isCurrent: false, isBlocked: true)
         #expect(look.contentOpacity == Layout.branchBlockedRowOpacity)
-        #expect(Layout.branchBlockedRowOpacity == 0.6)
+        #expect(Layout.branchBlockedRowOpacity == 0.4, "UX2-43: clearly dimmed")
     }
 
     @Test(arguments: [true, false])
     func whileBlockedTheCurrentRowStaysWhole(isSelected: Bool) {
         let look = BranchPopupRowLook(isSelected: isSelected, isCurrent: true, isBlocked: true)
         #expect(look.contentOpacity == Layout.fullOpacity)
+    }
+
+    /// UX2-43: a click on a row cannot switch during a merge, so no row lights up under the pointer.
+    @Test(arguments: [true, false])
+    func whileBlockedNoRowShowsTheHoverPlate(isCurrent: Bool) {
+        #expect(!BranchPopupRowLook(isSelected: false, isCurrent: isCurrent, isBlocked: true).showsHoverPlate)
+        #expect(BranchPopupRowLook(isSelected: false, isCurrent: isCurrent, isBlocked: false).showsHoverPlate)
     }
 }

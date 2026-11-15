@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The branch popup's list (git spec §2): the section header, the error row, the rows or the loading rows or the empty
-/// block, the limit line, the create row with its validation line, and the reason during a merge or rebase. The rows
+/// block, the limit line, the create row with its validation line. During a merge or rebase the reason sits above the
+/// rows (`BranchPopupBlockedNote`, UX2-43). The rows
 /// scroll past `Layout.branchPopupVisibleRows`, or sooner when the parts beside them leave less of `room`.
 struct BranchPopupListView: View {
     let viewModel: BranchPopupViewModel
@@ -18,18 +19,20 @@ struct BranchPopupListView: View {
     var body: some View {
         VStack(spacing: 0) {
             sectionHeader
+            if let reason = viewModel.context?.blockedReason() {
+                BranchPopupBlockedNote(text: reason) // UX2-43: above the rows it explains.
+            }
             if case let .failed(message) = viewModel.loading {
                 BranchPopupErrorRow(message: message, retry: { viewModel.load() })
             }
             rows
             if content.isLimited {
-                note(BranchPopupText.limit(content.matchCount))
+                note(BranchPopupText.limitNote(
+                    query: viewModel.query, shown: content.rows.count, matches: content.matchCount
+                ))
             }
             if let row = content.createRow {
                 create(row)
-            }
-            if let reason = viewModel.context?.blockedReason() {
-                note(reason) // A state, not a validation error.
             }
         }
         .popupHeightChange { fit.content = $0 }

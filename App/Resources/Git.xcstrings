@@ -271,6 +271,24 @@
         }
       }
     },
+    "git.branch.limit.filtered" : {
+      "comment" : "Branch popup: under a filtered list cut at its limit. %1$lld: the rows shown, %2$lld: the branches that match the typed filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing %1$lld of %2$lld matches"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang hiện %1$lld trên %2$lld nhánh khớp"
+          }
+        }
+      }
+    },
     "git.branch.open" : {
       "comment" : "Git menu item: opens the branch popup.",
       "extractionState" : "manual",

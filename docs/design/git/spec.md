@@ -34,7 +34,7 @@ The duplicate branch line in Changes is removed [yêu cầu]; the only branch UI
 | Shortcut | **⌃⇧`** in both presets (IntelliJ "Branches…" is ⌃⇧`; not bound in either Kite preset — the ADR 0030 tables bind ⌃` (Kite classic terminal), ⌘` / ⌘⇧` (reserved system window cycling), ⌃⇧= − 0 (JetBrains zoom) — so no conflict; contexts: global). Menu item: **Git ▸ Branches…** (new Git menu also holds Stage All, Unstage All, Commit…, Discard Changes…). | [lựa chọn thiết kế] |
 | Detached HEAD | glyph `smallcircle.filled.circle`, label "Detached at 1a2b3c4" in `SecondaryLabel` (existing `git.head.detached`), no ↑↓; popup opens, "current" row is the detached commit. | [yêu cầu] states |
 | No commits yet | glyph `arrow.triangle.branch`, "main — No commits yet" `SecondaryLabel` (existing `git.head.unborn`); popup lists only the unborn branch + Create; switching disabled. | |
-| Merge / rebase in progress | branch (or detached) + sun pill "Merging" / "Rebasing" (`SunFill` 16 pt r8, `SunText` 10.5 semibold); popup opens but Switch is disabled with the reason "Finish or abort the merge first." | |
+| Merge / rebase in progress | branch (or detached) + sun pill "Merging" / "Rebasing" (`SunFill` 16 pt r8, `SunText` 10.5 semibold); popup opens but Switch is disabled with the reason "Finish or abort the merge first.", shown above the rows on a `SunFill` plate with `exclamationmark.triangle.fill` in `SunText`; the other rows dim to 0.4 and no row shows the hover plate (UX2-43) | |
 | Not a repository | glyph `folder`, "Not a git repository" `SecondaryLabel`; not a button (no hover, no chevron). | |
 | Inactive window | 0.6 opacity, as the header. | |
 

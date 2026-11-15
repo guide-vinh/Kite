@@ -82,8 +82,9 @@ extension Layout {
     static let branchCreateDisabledOpacity: Double = 0.45
     /// The selected row's trailing date (spec: white @ 0.80).
     static let branchSelectedDateOpacity: Double = 0.80
-    /// A row that cannot be switched to during a merge or rebase.
-    static let branchBlockedRowOpacity: Double = 0.6
+    /// A row that cannot be switched to during a merge or rebase (UX2-43: 0.6 read as enabled; 0.4 reads as blocked
+    /// and still names the branch).
+    static let branchBlockedRowOpacity: Double = 0.4
 
     // MARK: Switch cards
 
