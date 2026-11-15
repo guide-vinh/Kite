@@ -65,6 +65,8 @@ extension Layout {
 
     // MARK: Popover
 
+    /// Space between a tile's trailing edge (the rail's) and its hover hint (spec §1: 8 pt right of the rail).
+    static let projectRailHintGap: ScalableLength = 8
     /// Width of the hover popover.
     static let projectRailPopoverWidth: ScalableLength = 290
     /// Padding inside the popover, the same on all four sides (spec 12/14; Supervisor, brief 28 fix round 3).
