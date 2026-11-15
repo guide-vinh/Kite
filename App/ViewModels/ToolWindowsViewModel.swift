@@ -6,8 +6,9 @@ import Observation
 /// IntelliJ-style toggle of their keys.
 ///
 /// - A tool window's key (`toggle(_:)`) shows and focuses it; pressed while it has focus, it hides it and gives the
-///   editor focus; pressed while it is shown but not focused, it only focuses it.
-/// - Esc in Files or Changes (`returnFocusToEditor()`) focuses the editor; with no editor tab it does nothing.
+///   keyboard to `focusFallback()` (the editor, else the terminal, else the shown sidebar tool window); pressed while
+///   it is shown but not focused, it only focuses it.
+/// - Esc in Files or Changes (`returnFocusToEditor()`) gives the keyboard to `focusFallback()` too.
 /// - The sidebar tool windows are segments of one column: showing one selects its segment and shows the column;
 ///   hiding the shown one hides the column. The terminal is the bottom panel.
 ///
@@ -75,8 +76,8 @@ final class ToolWindowsViewModel {
         return sidebar
     }
 
-    /// The tool window's key (View > Tool Windows): hidden → show and focus; shown → focus; focused → hide and focus
-    /// the editor.
+    /// The tool window's key (View > Tool Windows): hidden → show and focus; shown → focus; focused → hide, and the
+    /// keyboard goes to `focusFallback()` (so with no editor tab it is not left with nobody, UX1-03).
     func toggle(_ toolWindow: ToolWindow) {
         guard !isTerminalMaximized else {
             toggleWhileMaximized(toolWindow)
@@ -91,8 +92,8 @@ final class ToolWindowsViewModel {
             requestFocus(toolWindow)
             return
         }
-        _ = focusEditor()
         hide(toolWindow)
+        focusFallback()
     }
 
     /// Shows the tool window without moving focus (a segment click). While maximized a sidebar tool window restores
@@ -134,11 +135,12 @@ final class ToolWindowsViewModel {
         }
     }
 
-    /// Esc in Files or Changes: focuses the editor. Returns `false` (the key is not used) without an editor
-    /// tab.
+    /// Esc in Files or Changes: the keyboard goes to `focusFallback()`, the editor when it has a tab, else the
+    /// terminal, else the shown sidebar tool window. Returns `false` (the key is not used) only when nothing could
+    /// take it.
     @discardableResult
     func returnFocusToEditor() -> Bool {
-        focusEditor()
+        focusFallback() != nil
     }
 
     /// A sidebar tool window's list or field gained (`true`) or lost (`false`) keyboard focus. The terminal's focus
