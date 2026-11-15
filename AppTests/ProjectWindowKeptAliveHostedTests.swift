@@ -99,6 +99,46 @@ struct ProjectWindowKeptAliveHostedTests {
         #expect(await Poll.until { fixture.workspaces.isEmpty })
     }
 
+    /// Fix round: while meadow is shown, harbor's editor text view and terminal view are hidden at the AppKit level
+    /// (so their cursor rects, tracking areas and tooltips are out of effect), and a hit test at their place reaches
+    /// meadow's views, nothing of harbor's. Shown again, they are visible and take the hit.
+    @Test func aHiddenProjectsViewsAreHiddenInAppKitAndTakeNoHit() async throws {
+        let terminal = FocusableView()
+        let fixture = ProjectWindowsFixture(sessions: [FakeTerminalSession(title: "harbor", view: terminal)])
+        let file = harbor.appending(path: "notes.md", directoryHint: .notDirectory)
+        fixture.workspace.textFiles.setText("# Notes\n", at: file, fingerprint: FakeTextFileService.fingerprint(8))
+        let id = fixture.windows.makeWindow(with: meadow)
+        fixture.windows.add(harbor, to: id) // Harbor active first.
+        let view = ProjectWindowView(
+            windowID: id, windows: fixture.windows, picker: fixture.picker, workspaces: fixture.workspaces
+        )
+        let window = SnapshotRenderer.window(with: ZStack { view }, appearance: .aqua)
+        let workspace = try #require(await waitForWorkspace(harbor, in: fixture))
+        await workspace.editorTabs.open(file, mode: .permanent)
+        #expect(await Poll
+            .until { terminal.window != nil && window.contentView.flatMap(HostedEditor.firstTextView) != nil })
+        let editor = try #require(window.contentView.flatMap(HostedEditor.firstTextView(in:)))
+        let points = [editor, terminal].map { $0.convert(NSPoint(x: $0.bounds.midX, y: $0.bounds.midY), to: nil) }
+
+        await show(meadow, in: id, fixture, window)
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        #expect(editor.isHiddenOrHasHiddenAncestor && terminal.isHiddenOrHasHiddenAncestor, "hidden in AppKit")
+        #expect(editor.window != nil && terminal.window != nil, "kept in the window")
+        for point in points {
+            let hit = window.contentView?.hitTest(point) // The frame view's coordinates are the window's.
+            #expect(hit != nil, "meadow's views take the hit")
+            #expect(hit.map { !$0.isDescendant(of: editor) && !$0.isDescendant(of: terminal) } ?? true)
+            #expect(hit?.isHiddenOrHasHiddenAncestor == false)
+        }
+
+        await show(harbor, in: id, fixture, window)
+        #expect(await Poll.until { !editor.isHiddenOrHasHiddenAncestor && !terminal.isHiddenOrHasHiddenAncestor })
+        let back = window.contentView?.hitTest(points[1])
+        #expect(back.map { $0.isDescendant(of: terminal) } == true, "harbor's terminal takes the hit again")
+        window.close()
+        #expect(await Poll.until { fixture.workspaces.isEmpty })
+    }
+
     private func waitForWorkspace(_ url: URL, in fixture: ProjectWindowsFixture) async -> WorkspaceViewModel? {
         _ = await Poll.until { fixture.workspace(url) != nil }
         return fixture.workspace(url)
