@@ -6,6 +6,7 @@ struct ProjectRailStatusLine: Sendable, Equatable, Identifiable {
         case terminalRunning
         case noTerminal
         case claudeRunning
+        case bellRang
     }
 
     let kind: Kind

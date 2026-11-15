@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A tile's hover popover (project rail spec §3, render 04): avatar, name and `~`-abbreviated path; the branch; one
-/// line per status ("12 uncommitted changes", "Terminal running" / "No terminal running", "Claude running"); then
+/// line per status ("12 uncommitted changes", "Terminal running" / "No terminal running", "Claude running", "Terminal
+/// bell rang"); then
 /// "Click to switch" (or "Current project") with the ⌥⌘N key caps from the current keymap (`\.keymap`).
 struct ProjectRailPopoverView: View {
     private static let table = "ProjectRail"
@@ -64,6 +65,8 @@ struct ProjectRailPopoverView: View {
             line(glyph: Image(systemName: SymbolName.railTerminal), text: status.text)
         case .claudeRunning:
             line(glyph: Image(systemName: SymbolName.claudeSparkle), text: status.text, tint: palette.claudeBadge)
+        case .bellRang:
+            line(glyph: Image(systemName: SymbolName.terminalBell), text: status.text, tint: palette.accentText)
         }
     }
 

@@ -210,8 +210,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   expanded rail row and its project switcher row (`bell.fill` glyph); showing that project clears them all. The status
   glyphs have tooltips (brief 43 B3): each glyph of an expanded row and a switcher row says what it means ("12
   uncommitted changes", "Terminal running", "Claude running", "Terminal bell rang"; VI "12 thay đổi chưa commit",
-  "Terminal đang chạy", "Claude đang chạy", "Chuông terminal đã reo"); a collapsed tile's badges are too small to hover
-  one by one, so the tile's tooltip lists all its states, one per line (none: no tooltip). Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
+  "Terminal đang chạy", "Claude đang chạy", "Chuông terminal đã reo"). A collapsed tile has no tooltip (report R1,
+  2026-11-15): its hover hint (after 0.5 s of rest) names every state, the bell included, in a card beside the tile
+  that never takes the pointer or the keyboard and goes at once on mouse-down or exit, so one click on a tile always
+  switches. Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
   several projects).
 - **Rationale:** User, 2026-11-11 (brief 42c): opening a project should load into the current window as the active
   project, not open a second window, unless changed in Settings.
@@ -222,7 +224,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   (no duplicate window from system restoration). (5) Close window / Close Project behave as above. (6) The row reads
   "Open projects in: Current window / New window" (VI "Mở dự án trong: Cửa sổ hiện tại / Cửa sổ mới"). (7) A
   background bell shows in the project's row glyphs and switcher row and clears when the project is shown. (8) The
-  glyph and tile tooltips read as above in EN and VI.
+  glyph tooltips and the hint's lines read as above in EN and VI. (9) One click on a tile switches while its hint
+  shows; the hint covers no tile.
 - **Source:** brief 42c, brief 43 B1/B3 (`App/Models/ProjectRailGlyph.swift`,
   `App/Views/ProjectRail/ProjectRailRowGlyphs.swift`, `App/Views/ProjectRail/ProjectRailTileView.swift`); `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
   `App/Services/ProjectWindowCoordinator.swift`, `App/Views/ProjectWindowView.swift`,
@@ -233,7 +236,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `OpenProjectsInSettingsTests.swift` (all), `ProjectRestoreTests.swift` (all),
   `ProjectWindowRecordsRestoreTests.swift` (all), `SystemFolderOpenerTests.swift` (all),
   `ProjectWindowSwitchMaximizeHostedTests.swift` (all), `ProjectBellGlyphTests.swift` (all),
-  `ProjectRailGlyphHelpTests.swift` (all); renders
+  `ProjectRailGlyphHelpTests.swift` (all), `ProjectRailAccessibilityTests.swift::popoverLines`,
+  `ProjectRailHintStateTests.swift` (all), `ProjectRailHoverClickTests.swift` (all; live: report R1); renders
   `OpenInWindowSnapshotTests` (`general-open-in-*`, `open-in-window-three-projects-*`). The Dock drop and the
   menu/button wiring of each entry point are verified by code review and live check only.
 
