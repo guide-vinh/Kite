@@ -50,6 +50,9 @@ extension Layout {
     static let terminalHeaderLeadingInset: ScalableLength = 8
     /// Space between two pills, and between the last pill and "+".
     static let terminalPillSpacing: ScalableLength = 2
+    /// The floor of an inline pill's width (UX2-02): a short title ("zsh", "tab 2") keeps its natural width instead of
+    /// being padded to `terminalTabMinWidth`, which still decides when the strip overflows and sizes scrolling pills.
+    static let terminalTabInlineMinWidth: ScalableLength = 64
     /// Horizontal padding inside a pill.
     static let terminalPillHorizontalPadding: ScalableLength = 10
     /// Gap between a pill's marker, title and close button.

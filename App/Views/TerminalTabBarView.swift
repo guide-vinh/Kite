@@ -5,7 +5,9 @@ import SwiftUI
 /// Tab ("+"), New AI Session (sparkle) and Maximize Terminal (`TerminalMaximizeButton`, when `maximize` is given)
 /// buttons right after the last pill, then (maximized, when another project of the window rang) the bell button
 /// (`TerminalBellJumpButton`). Pills are natural-width up to a maximum
-/// and shrink equally when space runs out (titles truncated with "…"); once even minimum-width pills do not fit, they
+/// (short titles are not padded: `Layout.terminalTabInlineMinWidth`, UX2-02; an inactive pill shows its extent
+/// with a faint outline, `TerminalPillRestEdge`) and shrink equally when space runs out (titles truncated with "…");
+/// once even minimum-width pills do not fit, they
 /// scroll in a viewport exactly a whole number of minimum-width pills wide, coming to rest on pill boundaries, with the
 /// buttons pinned right after it (`TerminalTabStripOverflow`, brief 42 Peer 6): no pill is ever drawn cut at rest.
 /// While the pointer is in the header, the inline pills keep their widths (`TabStripWidthFreeze`, UX1-07, UX1-08): a
@@ -73,7 +75,11 @@ struct TerminalTabBarView: View {
                 scroller(strip)
                 overflowMenu(buttons.after)
             } else {
-                tabRow(maxWidth: strip.layout.tabMaximumWidth, frozen: frozenWidths(room: room))
+                tabRow(
+                    minWidth: scale.length(Layout.terminalTabInlineMinWidth),
+                    maxWidth: strip.layout.tabMaximumWidth,
+                    frozen: frozenWidths(room: room)
+                )
             }
             headerButtons
             Spacer(minLength: 0)
@@ -106,13 +112,17 @@ struct TerminalTabBarView: View {
         let selected = index(of: viewModel.selectedTabID)
         return ScrollViewReader { scroller in
             ScrollView(.horizontal, showsIndicators: false) {
-                tabRow(maxWidth: strip.layout.tabMaximumWidth, frozen: nil)
-                    .scrollTargetLayout()
-                    .onGeometryChange(for: CGFloat.self) { proxy in
-                        -proxy.frame(in: .scrollView).minX
-                    } action: { offset in
-                        scrollOffset = offset
-                    }
+                tabRow(
+                    minWidth: scale.length(Layout.terminalTabMinWidth),
+                    maxWidth: strip.layout.tabMaximumWidth,
+                    frozen: nil
+                )
+                .scrollTargetLayout()
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    -proxy.frame(in: .scrollView).minX
+                } action: { offset in
+                    scrollOffset = offset
+                }
             }
             .scrollTargetBehavior(.viewAligned)
             // The first layout pass already rests on the selected pill: a `scrollTo` from `onChange(initial:)` took
@@ -180,10 +190,10 @@ struct TerminalTabBarView: View {
         id.flatMap { id in viewModel.tabs.firstIndex { $0.id == id } }
     }
 
-    /// The pills; `frozen` holds the kept width of each slot (`nil`: its natural width).
-    private func tabRow(maxWidth: CGFloat, frozen: [CGFloat?]?) -> some View {
-        let minimum = scale.length(Layout.terminalTabMinWidth)
-        return HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
+    /// The pills, each at its natural width within `minWidth` … `maxWidth` (inline: short titles are not padded,
+    /// UX2-02; scrolling: all at the minimum); `frozen` holds the kept width of each slot (`nil`: its natural width).
+    private func tabRow(minWidth minimum: CGFloat, maxWidth: CGFloat, frozen: [CGFloat?]?) -> some View {
+        HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
             ForEach(Array(viewModel.tabs.enumerated()), id: \.element.id) { slot, tab in
                 let kept = frozen.flatMap { slot < $0.count ? $0[slot] : nil }
                 TerminalTabButton(

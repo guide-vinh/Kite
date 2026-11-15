@@ -8,7 +8,8 @@ import SwiftUI
 /// the state mark keeps its place, Q10), then the close button (shown on hover and on the selected pill; the hover is
 /// rechecked when the strip's tabs change under a still pointer, UX1-08). The bell also flashes the pill
 /// (`TerminalBellFlashOverlay`, nothing with Reduce Motion).
-/// Selected = the raised chip with `Label` text at medium weight; hover = `TabStripBackground` (one step down on the
+/// Selected = the raised chip with `Label` text at medium weight; rest = a faint `PanelStroke` outline
+/// (`TerminalPillRestEdge`, UX2-02); hover = `TabStripBackground` (one step down on the
 /// panel); pressed = sunk (`ChipState`). A double-click (or the context menu's Rename Tab…) shows the rename field in
 /// place of the title (`TerminalTabRenameField`, FR-TERM-17).
 struct TerminalTabButton: View {
@@ -55,6 +56,7 @@ struct TerminalTabButton: View {
         .background {
             ZStack {
                 ChipPlate(state: chipState, isSelected: isSelected, namespace: chipNamespace, surface: .terminalPanel)
+                restEdge
                 TerminalBellFlashOverlay(generation: tab.bell.flashGeneration, freezesAtPeak: freezesBellFlash)
             }
         }
@@ -141,6 +143,14 @@ struct TerminalTabButton: View {
                 .accessibilityLabel(Text("terminal.tab.running", tableName: "Terminal"))
         case .none:
             EmptyView()
+        }
+    }
+
+    /// The faint outline of a pill at rest, so an inactive tab shows its extent (UX2-02); none in the other states.
+    @ViewBuilder private var restEdge: some View {
+        if let edge = TerminalPillRestEdge.edge(for: chipState) {
+            RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous)
+                .strokeBorder(palette.asset(edge), lineWidth: Layout.chipEdgeWidth)
         }
     }
 

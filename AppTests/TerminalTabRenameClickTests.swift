@@ -19,7 +19,7 @@ struct TerminalTabRenameClickTests {
         let window: NSWindow
     }
 
-    /// Two pills with short titles, so both are at the minimum pill width.
+    /// Two pills with short titles, each at its natural width (UX2-02).
     private func strip() async -> Strip {
         let fixture = TerminalTestFixture()
         fixture.sessionProvider.queued = [FakeTerminalSession(title: "zsh — a"), FakeTerminalSession(title: "zsh — b")]
@@ -38,12 +38,17 @@ struct TerminalTabRenameClickTests {
         return Strip(terminal: terminal, window: window)
     }
 
-    /// The centre of pill `index` in window coordinates (bottom-left origin).
+    /// The centre of pill `index` in window coordinates (bottom-left origin): the pills are natural-width (UX2-02), so
+    /// their frames are read from each pill's hover probe (`HoverRecheckView`, one behind every pill).
     private func pillCentre(_ index: Int, in window: NSWindow) throws -> NSPoint {
-        let height = try #require(window.contentView?.bounds.height)
-        let width = Layout.terminalTabMinWidth.base
-        let x = Layout.terminalHeaderLeadingInset.base + CGFloat(index) * (width + Layout.terminalPillSpacing.base)
-        return NSPoint(x: x + width / 2, y: height - Layout.terminalHeaderHeight.base / 2)
+        let root = try #require(window.contentView)
+        let pills = probes(in: root).map { $0.convert($0.bounds, to: nil) }.sorted { $0.minX < $1.minX }
+        let pill = try #require(pills.indices.contains(index) ? pills[index] : nil)
+        return NSPoint(x: pill.midX, y: pill.midY)
+    }
+
+    private func probes(in view: NSView) -> [NSView] {
+        (view is HoverRecheckView ? [view] : []) + view.subviews.flatMap(probes(in:))
     }
 
     /// One click: the mouse-up is queued first (it ends the tracking loop the mouse-down starts), then the mouse-down
