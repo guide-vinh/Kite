@@ -39,6 +39,11 @@ final class SampleTerminalOutput {
         }
     }
 
+    /// Each real view's column count (SwiftTerm's grid, from the view's laid-out width and the cell width).
+    var columns: [Int] {
+        realSessions.compactMap { ($0.view as? TerminalView)?.getTerminal().cols }
+    }
+
     private static let configuration = TerminalConfiguration(
         workingDirectory: FileManager.default.temporaryDirectory,
         shellEnvironment: ShellEnvironment(shell: nil, variables: [:], source: .loginShell),

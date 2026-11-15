@@ -34,7 +34,7 @@ struct ProjectRailViewModelTests {
     @Test func itemsFollowTheSourceOrder() {
         let viewModel = makeViewModel()
         #expect(viewModel.items.map(\.url) == [Self.kite, Self.web, Self.term])
-        #expect(viewModel.items.map(\.initials) == ["Ki", "MW", "ST"])
+        #expect(viewModel.items.map(\.initials) == ["KI", "MW", "ST"])
         #expect(viewModel.items.map(\.avatar) == [.violet, .violet, .teal])
         source.openProjectURLs = [Self.term, Self.kite]
         #expect(viewModel.items.map(\.url) == [Self.term, Self.kite])

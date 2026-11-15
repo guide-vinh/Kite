@@ -15,6 +15,12 @@ enum FindPreviewNotice: Equatable, Sendable {
     /// Reading the file failed; `reason` is the error's description.
     case failed(reason: String)
 
+    /// Whether the pane shows the message: "Select a result to preview it" only while there is a result to select
+    /// (UX2-33: under an empty list, or an invalid pattern, it pointed at nothing); the pane stays, blank.
+    func isShown(hasResults: Bool) -> Bool {
+        self != .noSelection || hasResults
+    }
+
     /// The message (`Search` table).
     func text(bundle: Bundle = .main, locale: Locale = .current) -> String {
         let table = "Search"

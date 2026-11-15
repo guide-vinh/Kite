@@ -21,17 +21,21 @@ struct RowSelectionStyleTests {
     }
 
     /// Floating Glass (handoff item 7): hover `HoverFill`; focused `SelectionFill`; unfocused the `PressedFill` chip
-    /// with `PanelStroke` and the chip shadow. `SelectionUnfocused` is never drawn in lists.
+    /// with `PanelStroke` and the chip shadow. `SelectionUnfocused` is drawn in lists only as High Contrast's unfocused
+    /// chip (UX2-52).
     @Test func plates() {
-        #expect(RowSelectionStyle.none.fill(isHovered: false) == nil)
-        #expect(RowSelectionStyle.none.fill(isHovered: true) == .hoverFill)
-        #expect(RowSelectionStyle.focused.fill(isHovered: true) == .selectionFill)
-        #expect(RowSelectionStyle.unfocused.fill(isHovered: false) == .pressedFill)
+        let theme = ThemeID.kiteSky
+        #expect(RowSelectionStyle.none.fill(isHovered: false, theme: theme) == nil)
+        #expect(RowSelectionStyle.none.fill(isHovered: true, theme: theme) == .hoverFill)
+        #expect(RowSelectionStyle.focused.fill(isHovered: true, theme: theme) == .selectionFill)
+        #expect(RowSelectionStyle.unfocused.fill(isHovered: false, theme: theme) == .pressedFill)
         #expect(RowSelectionStyle.unfocused.castsShadow)
         #expect(!RowSelectionStyle.focused.castsShadow)
-        for style in [RowSelectionStyle.none, .focused, .unfocused] {
-            for hovered in [false, true] {
-                #expect(style.fill(isHovered: hovered) != .selectionUnfocused)
+        for theme in ThemeID.allCases where theme != .highContrast {
+            for style in [RowSelectionStyle.none, .focused, .unfocused] {
+                for hovered in [false, true] {
+                    #expect(style.fill(isHovered: hovered, theme: theme) != .selectionUnfocused)
+                }
             }
         }
         for theme in ThemeID.allCases {
@@ -51,6 +55,19 @@ struct RowSelectionStyleTests {
                 #expect(edge == (expected ? .panelStroke : nil), "\(theme) dark: \(isDark)")
             }
         }
+    }
+
+    /// UX2-52: in High Contrast the unfocused chip is the tinted `SelectionUnfocused` (opaque, no base), so it is not
+    /// mistaken for the grey hover plate; the hover and focused plates do not change.
+    @Test func highContrastUnfocusedChipIsTinted() {
+        let theme = ThemeID.highContrast
+        #expect(RowSelectionStyle.unfocused.fill(isHovered: false, theme: theme) == .selectionUnfocused)
+        #expect(RowSelectionStyle.unfocused.fill(isHovered: false, theme: theme) != RowSelectionStyle.none.fill(
+            isHovered: true, theme: theme
+        ))
+        #expect(RowSelectionStyle.unfocused.base(theme: theme) == nil)
+        #expect(RowSelectionStyle.none.fill(isHovered: true, theme: theme) == .hoverFill)
+        #expect(RowSelectionStyle.focused.fill(isHovered: false, theme: theme) == .selectionFill)
     }
 
     @Test func onlyTheFocusedSelectionRaisesProminence() {

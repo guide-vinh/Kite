@@ -23,6 +23,11 @@ final class GoToLineViewModel: QuickOpenFieldModel {
     /// The number of lines of the file the card was shown for (the card's range hint).
     private(set) var lineCount = 1
 
+    /// The line under the field: the range, the invalid-text hint, or the past-the-end hint while typing (UX2-55).
+    var hint: GoToLineHint {
+        GoToLineHint(query: query, isInvalid: isInvalid, lineCount: lineCount)
+    }
+
     /// Moves the active editor's caret to the target (set by the workspace).
     @ObservationIgnored var onGoTo: (@MainActor (LineColumnQuery) -> Void)?
     /// The card closed without going anywhere (set by the workspace: the editor takes its focus back).

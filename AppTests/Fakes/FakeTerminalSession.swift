@@ -19,6 +19,10 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var onShellCommand: (@MainActor (ShellCommand) -> Void)?
     /// Every text passed to `insert(text:)`, in order.
     @ObservationIgnored private(set) var insertedTexts: [String] = []
+    /// `holdStartupCommand()` is in effect.
+    @ObservationIgnored private(set) var isStartupCommandHeld = false
+    /// Every `releaseStartupCommand(typing:)`, in order.
+    @ObservationIgnored private(set) var startupCommandReleases: [Bool] = []
     @ObservationIgnored let view: AnyObject
     /// Thrown by `start()` when set.
     @ObservationIgnored var startError: TerminalError?
@@ -89,6 +93,20 @@ final class FakeTerminalSession: TerminalSession {
 
     func insert(text: String) {
         insertedTexts.append(text)
+    }
+
+    func holdStartupCommand() {
+        isStartupCommandHeld = true
+    }
+
+    func releaseStartupCommand(typing: Bool) {
+        isStartupCommandHeld = false
+        startupCommandReleases.append(typing)
+    }
+
+    /// Whether the startup command would be typed: there is one, and no hold dropped it (or holds it still).
+    var typesStartupCommand: Bool {
+        configuration?.startupCommand != nil && !isStartupCommandHeld && startupCommandReleases.last != false
     }
 
     // MARK: Command blocks (brief 49 Peer 4)

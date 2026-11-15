@@ -3,10 +3,9 @@ import TerminalKit
 
 /// Settings > Terminal, Kite terminal group: the "Kite terminal (beta)" switch for new tabs, the Option-as-Meta
 /// segmented control, the scrollback stepper and the scroll-to-bottom-on-input switch (all three Kite terminal only,
-/// said in their hints). The view model comes from the environment (set by the Settings scene); without one the group
-/// is not shown.
+/// said in their hints, and disabled while new tabs use SwiftTerm, UX2-35). The view model comes from the environment
+/// (set by the Settings scene); without one the group is not shown.
 struct TerminalEngineSettingsSection: View {
-    @Environment(\.uiScale) private var scale
     @Environment(TerminalEngineSettingsViewModel.self) private var viewModel: TerminalEngineSettingsViewModel?
     @Environment(\.locale) private var locale
 
@@ -20,14 +19,17 @@ struct TerminalEngineSettingsSection: View {
                 )
                 SettingsRowDivider()
                 optionAsMetaRow(viewModel)
+                    .disabled(!viewModel.areKiteOnlySettingsEnabled)
                 SettingsRowDivider()
                 scrollbackRow(viewModel)
+                    .disabled(!viewModel.areKiteOnlySettingsEnabled)
                 SettingsRowDivider()
                 SettingsSwitchRow(
                     isOn: Bindable(viewModel).scrollsToBottomOnInput,
                     title: Text("settings.terminal.engine.scrollToBottomOnInput", tableName: "Settings"),
                     hint: kiteOnly
                 )
+                .disabled(!viewModel.areKiteOnlySettingsEnabled)
             }
         }
     }
@@ -49,21 +51,13 @@ struct TerminalEngineSettingsSection: View {
         let lines = viewModel.scrollbackText(locale: locale)
         let value = Text("settings.terminal.engine.scrollback.value \(lines)", tableName: "Settings")
         return SettingsRow(title: title, hint: kiteOnly) {
-            HStack(spacing: scale.length(Layout.settingsStepperGap)) {
-                value
-                    .uiFont(Typography.settingsRowTitle)
-                    .monospacedDigit()
-                Stepper(
-                    value: Bindable(viewModel).scrollbackLines,
-                    in: viewModel.scrollbackRange,
-                    step: Limits.scrollbackStepperStep
-                ) {
-                    title
-                }
-                .labelsHidden()
-                .accessibilityLabel(title)
-                .accessibilityValue(value)
-            }
+            SettingsStepperControl(
+                value: value,
+                title: title,
+                number: Bindable(viewModel).scrollbackLines,
+                range: viewModel.scrollbackRange,
+                step: Limits.scrollbackStepperStep
+            )
         }
     }
 

@@ -100,6 +100,49 @@ struct DiffTabViewModelTests {
         #expect(DiffChipAction(side: side) == action)
     }
 
+    /// UX2-42, review B-m7: while the file's content still has conflict regions the chip names them and still runs (the
+    /// Changes model asks first); once they are gone it names nothing.
+    @Test func markResolvedNamesTheMarkersLeftAndStillRuns() async {
+        let url = URL(filePath: "/p/a.swift")
+        let text = FakeTextFileService()
+        let conflicted = "<<<<<<< HEAD\na\n=======\nb\n>>>>>>> x\n"
+        text.setText(conflicted, at: url, fingerprint: FakeTextFileService.fingerprint(1))
+        let loader = DiffTabLoader(diff: FakeGitDiffService(), text: text, repository: URL(filePath: "/p"))
+        let model = DiffTabViewModel(
+            key: DiffTabKey(path: GitRepositoryPath("a.swift"), side: .conflicted), url: url, loader: loader
+        )
+        var ran: [DiffChipAction] = []
+        model.onChip = { action, _ in ran.append(action) }
+        await model.reload()
+        #expect(model.chip == .markResolved)
+        #expect(model.content.remainingConflicts == 1)
+        #expect(model.conflictsBeforeMarking == 1)
+        model.performChip()
+        #expect(ran == [.markResolved])
+
+        text.setText("a\n", at: url, fingerprint: FakeTextFileService.fingerprint(2))
+        await model.reload()
+        #expect(model.conflictsBeforeMarking == nil)
+    }
+
+    @Test(arguments: ["en", "vi"])
+    func theMarkResolvedTextsCountTheConflicts(language: String) throws {
+        let bundle = try LocalizationBundle.bundle(for: language)
+        let locale = Locale(identifier: language)
+        let tooltip = DiffChipText.markResolvedBlocked(3, bundle: bundle, locale: locale)
+        let message = DiffChipText.confirmMessage(3, bundle: bundle, locale: locale)
+        let title = DiffChipText.confirmTitle(bundle: bundle, locale: locale)
+        #expect(tooltip.contains("3") && message.contains("3"))
+        if language == "en" {
+            #expect(DiffChipText.markResolvedBlocked(1, bundle: bundle, locale: locale)
+                == "1 conflict remains in this file.")
+            #expect(title == "Mark resolved anyway?")
+        } else {
+            #expect(tooltip == "Tệp còn 3 xung đột.")
+            #expect(title == "Vẫn đánh dấu đã xử lý?")
+        }
+    }
+
     @Test func noChipWithNoChanges() async {
         let service = FakeGitDiffService()
         let model = model(service)

@@ -5,8 +5,40 @@ import CoreKit
 /// show. Regions whose context touches share a hunk. The stats then count the region's lines. Line numbers on the new
 /// side are the file's; the old side counts only the lines outside the regions.
 public enum ConflictDiffBuilder {
-    private static let openMarker = "<<<<<<<"
-    private static let closeMarker = ">>>>>>>"
+    private static let openMarker = ConflictRowKinds.openMarker
+    private static let closeMarker = ConflictRowKinds.closeMarker
+
+    /// The conflict's rows: the hunks of `hunks(text:context:)` with each region line in its own look
+    /// (`ConflictRowKinds`) in place of an added line. `nil` when the file has no regions.
+    public static func document(
+        text: String,
+        language: SyntaxLanguage,
+        context: Int = DiffLimits.conflictContextLines
+    ) -> DiffDocument? {
+        let hunks = hunks(text: text, context: context)
+        guard !hunks.isEmpty else {
+            return nil
+        }
+        let kinds = ConflictRowKinds.kinds(of: fileLines(of: text))
+        let plain = DiffRowBuilder.document(hunks: hunks, language: language)
+        let restyle = { (column: DiffColumn) in
+            DiffColumn(rows: column.rows.map { row in
+                guard row.kind == .added, let number = row.newNumber, let kind = kinds[number] else {
+                    return row
+                }
+                return row.with(kind: kind)
+            })
+        }
+        return DiffDocument(
+            unified: restyle(plain.unified), splitOld: restyle(plain.splitOld), splitNew: restyle(plain.splitNew),
+            stats: plain.stats
+        )
+    }
+
+    /// The number of conflict regions (`<<<<<<<` … `>>>>>>>`) left in `text`: what Mark resolved waits for.
+    public static func regionCount(text: String) -> Int {
+        ConflictRowKinds.regionCount(of: fileLines(of: text))
+    }
 
     public static func hunks(text: String, context: Int = DiffLimits.conflictContextLines) -> [GitDiffHunk] {
         let lines = fileLines(of: text)

@@ -169,7 +169,7 @@ extension TextSizeMediumIdentityTests {
         ("welcomeWindowHeight", Layout.welcomeWindowHeight, 460),
         ("welcomeWindowWidth", Layout.welcomeWindowWidth, 740),
         ("windowMinHeight", Layout.windowMinHeight, 420),
-        ("windowMinWidth", Layout.windowMinWidth, 640),
+        ("windowMinWidth", Layout.windowMinWidth, 720),
         ("projectRailRowInset", Layout.projectRailRowInset, 6),
         ("projectRailRowAvatarInset", Layout.projectRailRowAvatarInset, 4),
         ("Typography.settingsTabGlyphSize", Typography.settingsTabGlyphSize, 18),

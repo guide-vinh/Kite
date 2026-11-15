@@ -46,6 +46,13 @@ final class TerminalEngineSettingsViewModel {
         scrollsToBottomOnInput = store.value(for: AppSettings.terminalScrollToBottomOnInput)
     }
 
+    /// The Kite-terminal-only rows (Option as Meta, scrollback, scroll to bottom on input) can be changed only while
+    /// new tabs use the Kite terminal: running tabs keep their settings, so with SwiftTerm the rows would change
+    /// nothing (UX2-35).
+    var areKiteOnlySettingsEnabled: Bool {
+        usesKiteTerminal
+    }
+
     /// The choices of the Option-as-Meta picker, in menu order.
     var optionAsMetaChoices: [KiteOptionAsMeta] {
         KiteOptionAsMeta.allCases

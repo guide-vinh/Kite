@@ -10,7 +10,8 @@ import SwiftUI
 /// `Elevation.popover`). `content` is the card's inside; `footer` hints, if any, sit in a 34 pt `CardBackground`
 /// footer with key caps. With `size` (Find in Files) the card has that size and sits at the window's centre. With
 /// `placement` (the branch popup, ADR 0037) it sits where that says, measured from the window's top-leading corner.
-/// `scrimCutout`, in the same coordinates, is left undimmed (the branch button's open chip).
+/// `scrimCutout`, in the same coordinates, is left undimmed (the branch button's open chip). What a click outside the
+/// card does, and when the scrim goes inert, comes from `\.popupScrimBehavior` (UX1-05, UX1-06).
 ///
 /// It appears over `Timing.popupAppear` (scale 0.98 → 1 and fade; fade only with Reduce Motion, `Motion`); the
 /// overlay that removes it fades it out (`PopupDismissTransition`).
@@ -26,7 +27,9 @@ struct QuickOpenCard<Content: View>: View {
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.popupCardFrameProbe) private var frameProbe
+    @Environment(\.popupScrimBehavior) private var scrimBehavior
     @State private var hasAppeared = false
+    @State private var cardFrame = PopupCardFrameHolder()
     @State private var hasSettled = false
 
     private var shape: RoundedRectangle {
@@ -46,7 +49,9 @@ struct QuickOpenCard<Content: View>: View {
             scrim
                 .allowsHitTesting(false)
                 .overlay {
-                    QuickOpenScrim(dismiss: dismiss)
+                    QuickOpenScrim(
+                        dismiss: dismiss, behavior: scrimBehavior, cardFrame: cardFrame, cutout: scrimCutout
+                    )
                 }
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
@@ -126,6 +131,7 @@ struct QuickOpenCard<Content: View>: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: accessibilityLabel))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            cardFrame.frame = frame
             frameProbe?.placed(frame)
         }
     }

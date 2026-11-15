@@ -94,7 +94,8 @@ struct AppearanceSettingsView: View {
 
     private var sidebarSizeRow: some View {
         let title = Text("settings.appearance.sidebarSize", tableName: "Settings")
-        return SettingsRow(title: title) {
+        // UX2-36: the hint says how it relates to the interface text size above it.
+        return SettingsRow(title: title, hint: Text("settings.appearance.sidebarSize.note", tableName: "Settings")) {
             SettingsSegmentedControl(
                 selection: $appearance.sidebarTextSize,
                 options: SidebarTextSize.allCases,

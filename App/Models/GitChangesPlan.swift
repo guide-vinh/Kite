@@ -3,6 +3,10 @@ import CoreKit
 /// What an operation really does, decided against a status read just before it runs (pure). This is where the safety
 /// rules live: a path acts only if the fresh status still lists it in the expected state, so a stale list can never
 /// resolve a conflict or send a file that has since been added to the Trash.
+///
+/// One exception: a single plain row's stage or unstage (UX1-09, `GitOptimisticMove`) is planned against the status on
+/// screen, with no read first. Only stage and unstage take it, never a discard, the Trash or Mark resolved. If its git
+/// step fails, one fresh read decides whether the error is shown (review B-m1, `GitChangesViewModel+Operations`).
 struct GitChangesPlan: Sendable, Equatable {
     enum Step: Sendable, Equatable {
         case stage([GitRepositoryPath])

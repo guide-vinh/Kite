@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// The Command History card's commands (FR-TERM-21): at most Quick Open's budget high, or what the window leaves room
-/// for (`PopupGeometry`), scrolled to the selection. A click puts the command at the prompt.
+/// The Command History card's commands (FR-TERM-21): at most Quick Open's budget high, or the room the card's place
+/// leaves (`room`, `CommandHistoryCardGeometry`), scrolled to the selection. A click puts the command at the prompt.
 struct CommandHistoryResults: View {
     let viewModel: CommandHistoryViewModel
     let fontName: String?
+    /// The room under the card's field and above its footer and the window's bottom margin.
+    let room: CGFloat
     @Environment(\.uiScale) private var scale
-    @Environment(\.popupContentHeight) private var contentHeight
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -38,10 +39,8 @@ struct CommandHistoryResults: View {
         }
     }
 
-    /// Quick Open's budget, or the room the window leaves under the field and above the footer.
+    /// Quick Open's budget, or the room the card's place leaves.
     private var listMaxHeight: CGFloat {
-        PopupGeometry.listMaxHeight(
-            contentHeight: contentHeight, fixedHeight: PopupGeometry.fixedHeight(scale: scale), scale: scale
-        )
+        min(PopupGeometry.listBudget(scale: scale), room)
     }
 }

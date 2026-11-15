@@ -43,6 +43,12 @@ final class DiffTabViewModel {
         }
     }
 
+    /// The conflict regions the chip's tooltip names: Mark resolved while some remain (UX2-42). The chip stays enabled
+    /// and the click asks first (review B-m7, `GitChangesViewModel+MarkResolved`, the same rule as the row's action).
+    var conflictsBeforeMarking: Int? {
+        chip == .markResolved && content.remainingConflicts > 0 ? content.remainingConflicts : nil
+    }
+
     /// The tab was shown: loads when it has never loaded or went stale meanwhile.
     func showed() async {
         guard isStale else {

@@ -74,6 +74,11 @@ enum ProjectRailAccessibility {
                 localized: "projectRail.popover.claudeRunning", table: table, bundle: bundle, locale: locale
             )))
         }
+        if item.hasBellMark {
+            lines.append(.init(kind: .bellRang, text: String(
+                localized: "projectRail.help.bell", table: table, bundle: bundle, locale: locale
+            )))
+        }
         return lines
     }
 }

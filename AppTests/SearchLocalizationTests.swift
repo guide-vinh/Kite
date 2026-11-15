@@ -20,7 +20,7 @@ struct SearchLocalizationTests {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
         #expect(
-            english.count == 78,
+            english.count == 79,
             """
             32 + Recent Files' menu item, placeholder, empty text and label (step 25 A2) + Search Everywhere's 21 (C) \
             + the Find in Files popup's title, summary, preview label, preview line and 6 preview notices (C2a) \
@@ -29,7 +29,8 @@ struct SearchLocalizationTests {
             - the footer's esc hint (step 31 fix round 1: esc is the field row's cap) \
             + the "Open projects in" control's keywords (step 42c) \
             + the keywords of the five Settings > Editor controls (step 44) \
-            + the "Restore terminal tabs" control's keywords (step 43 B4)
+            + the "Restore terminal tabs" control's keywords (step 43 B4) \
+            + Search Everywhere's "Unavailable" row hint (UX2-31)
             """
         )
         #expect(Set(english.keys) == Set(vietnamese.keys))

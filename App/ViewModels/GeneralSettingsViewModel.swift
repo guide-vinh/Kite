@@ -37,6 +37,13 @@ final class GeneralSettingsViewModel {
         didSet { store.set(restoresTerminalOutput, for: AppSettings.terminalRestoresScrollback) }
     }
 
+    /// What the Restore terminal output switch shows (UX2-38): off while `restoresTerminalTabs` is off, because no
+    /// output is restored then; the stored choice is kept and comes back with the tabs. Setting it stores the choice.
+    var showsTerminalOutputRestored: Bool {
+        get { restoresTerminalTabs && restoresTerminalOutput }
+        set { restoresTerminalOutput = newValue }
+    }
+
     /// The Restore terminal output footnote's line count (`Limits.maxRestoredScrollbackLines`), formatted for `locale`.
     func restoredOutputLineCount(locale: Locale) -> String {
         Limits.maxRestoredScrollbackLines.formatted(.number.locale(locale))

@@ -34,7 +34,7 @@ The duplicate branch line in Changes is removed [yêu cầu]; the only branch UI
 | Shortcut | **⌃⇧`** in both presets (IntelliJ "Branches…" is ⌃⇧`; not bound in either Kite preset — the ADR 0030 tables bind ⌃` (Kite classic terminal), ⌘` / ⌘⇧` (reserved system window cycling), ⌃⇧= − 0 (JetBrains zoom) — so no conflict; contexts: global). Menu item: **Git ▸ Branches…** (new Git menu also holds Stage All, Unstage All, Commit…, Discard Changes…). | [lựa chọn thiết kế] |
 | Detached HEAD | glyph `smallcircle.filled.circle`, label "Detached at 1a2b3c4" in `SecondaryLabel` (existing `git.head.detached`), no ↑↓; popup opens, "current" row is the detached commit. | [yêu cầu] states |
 | No commits yet | glyph `arrow.triangle.branch`, "main — No commits yet" `SecondaryLabel` (existing `git.head.unborn`); popup lists only the unborn branch + Create; switching disabled. | |
-| Merge / rebase in progress | branch (or detached) + sun pill "Merging" / "Rebasing" (`SunFill` 16 pt r8, `SunText` 10.5 semibold); popup opens but Switch is disabled with the reason "Finish or abort the merge first." | |
+| Merge / rebase in progress | branch (or detached) + sun pill "Merging" / "Rebasing" (`SunFill` 16 pt r8, `SunText` 10.5 semibold); popup opens but Switch is disabled with the reason "Finish or abort the merge first.", shown above the rows on a `SunFill` plate with `exclamationmark.triangle.fill` in `SunText`; the other rows dim to 0.4 and no row shows the hover plate (UX2-43) | |
 | Not a repository | glyph `folder`, "Not a git repository" `SecondaryLabel`; not a button (no hover, no chevron). | |
 | Inactive window | 0.6 opacity, as the header. | |
 
@@ -53,6 +53,7 @@ Same card as Quick Open (`QuickOpenCard`): `ContentBackground`, radius 12, 1 pt 
 | Error (git failed) | `ErrorBannerBackground` row r8 with the first stderr line in 11.5 `Label` and a "Retry" `AccentText` link; the list stays. |
 | Loading | Rows skeleton: 3 rows of `CardBackground` bars at 0.6, 400 ms before showing. |
 | Keyboard | ↑↓ move, ↩ switch (or create when on the create row), ⌘↩ create from the typed name, esc close, ⌃⇧` toggles. Footer 34 pt on `CardBackground`: keycaps "↑↓ Navigate · ↩ Switch · ⌘↩ Create… · ⌃⇧` Branches". |
+| Click outside | Closes the popup, and the same click goes on to what is under it (a terminal pill, the terminal, a tree row): no second click (UX1-05). In the title-bar row and on the branch button it only closes. While a switch or stash runs it does nothing (Cancel only). From the moment the popup is dismissed its scrim takes no click, also during the fade-out (UX1-06). `PopupClickThroughTests`, `PopupScrimClickRouteTests`. |
 | Limits | `Limits.branchPopupRows` 200 (more → "Type to filter 412 branches"); `git for-each-ref --sort=-committerdate refs/heads --format=%(refname:short)%00%(committerdate:unix)%00%(subject)` with `-z`-safe NUL separators. |
 
 ## 3. Switching with uncommitted changes [yêu cầu]
@@ -67,10 +68,11 @@ On the glass, under the navigator row (y 134). Sections in order: **Conflicted**
 | Row (24 pt, r6, padding 0/6/0/8, gap 6) | Spec |
 |---|---|
 | Content | status letter 11 bold (12 pt column, `Status*Text`; conflicted = 16 pt `StatusConflictedBadge` square r4 with white "!"), file glyph 15, name 13 `Label`, path 11 `SecondaryLabel` (clipped, trailing). |
-| Hover | `HoverFill`; trailing **row actions** appear: `arrow.uturn.backward` (Discard…) `SecondaryLabel`, then `plus` (Stage) / `minus` (Unstage) in `AccentColor`; each 20 × 20 r5, 13 pt glyph; pressed = `AccentSoft` plate. Conflicted rows show `checkmark` "Mark resolved" (stages the file). Untracked rows: `plus` stages (`git add`), discard = Move to Trash (§5 dialog). |
+| Hover | `HoverFill`; trailing **row actions** appear: `arrow.uturn.backward` (Discard…) `SecondaryLabel`, then `plus` (Stage) / `minus` (Unstage) in `AccentColor`; each 20 × 20 r5, 13 pt glyph; pressed = `AccentSoft` plate. Conflicted rows show `checkmark` "Mark resolved" (stages the file). Row and header chip share one rule (review B-m7): the files are read at the click; with conflict regions (`<<<<<<<` … `>>>>>>>`) left, a dialog asks "Mark resolved anyway?" (Mark Resolved / Cancel; Esc cancels), otherwise it marks at once. Untracked rows: `plus` stages (`git add`), discard = Move to Trash (§5 dialog). |
 | Selected (focused list) | `SelectionFill`, white text, white letter. Opens the diff tab (single click = same tab, reused per ADR 0026 preview rules; double click pins). |
 | Selected (unfocused) | `PressedFill` + 1 pt `PanelStroke` + `ChipShadow` (Floating Glass rule). |
 | Keyboard | ↑↓ move; **Space** toggles stage/unstage of the focused row (and of a multi-selection); **⌫** opens Discard…; ↩ opens the diff; ⌘A selects all in the section; ⌥⌘S / ⌥⌘U = Stage all / Unstage all (menu items, Changes context). |
+| Stage / unstage latency (UX1-09) | One plain row's stage or unstage moves the row at once, before git runs; a failure moves it back and shows the error. Multi-row, conflicted and discard operations read the status first, as before. |
 | Drag | none (no reordering). |
 | Count badge | navigator "Changes" badge = staged + unstaged + untracked + conflicted. |
 | Empty | existing "No changes" state; with a repo but clean tree, the commit area still shows (disabled). |
@@ -87,7 +89,7 @@ Pinned to the bottom of the Changes panel (`Layout.commitAreaHeight` 150; 160+ w
 | Counter colours | ≤ 50 `SecondaryLabel`; 51–72 `CommitLengthWarn` semibold ("71/50"); > 72 `CommitLengthOver` semibold + the summary gets a dotted underline. Soft limits only — never blocks. |
 | Commit button | Primary 28 pt r7, "Commit" 12.5 semibold + keycap "⌘↩" (white@0.20 plate); **disabled at 0.4** when nothing is staged or the summary is empty; "Committing…" with spinner while running. ⌘↩ works with focus in the field or in the Changes list. |
 | Amend toggle | 26 × 16 switch + "Amend" 11.5; on = `SunFill` plate r6, knob track `SunText`, label `SunText`. Turning it on is **confirm-level**: card "Amend the last commit?" (`history` plate `SunText`) with the hash + subject being replaced and "The branch is N commits ahead, so nothing published changes." Cancel / **Amend** (⌘↩). Refused (toggle disabled, hint "The last commit is already pushed.") when ahead = 0 and an upstream exists. With amend on, the field is prefilled with the last message and the button reads "Amend". |
-| Success | Toast only (decision of 2026-11-09): a 32 pt chip at the panel bottom, `checkmark.circle` 13 `StatusAddedText` + "Committed a9f3c1e · feat(git): branch popup" 11.5 medium, 4 s then fades. There is no line under the bar, so the commit area keeps its height, and no Undo (Amend fixes a commit). VoiceOver speaks the same text once. Field clears; Staged empties. |
+| Success | Toast only (decision of 2026-11-09): a 32 pt chip at the panel bottom, `checkmark.circle` 13 `StatusAddedText` + "Committed a9f3c1e · feat(git): branch popup" 11.5 medium, 4 s then fades. There is no line under the bar, so the commit area keeps its height, and no Undo (Amend fixes a commit). VoiceOver speaks the same text once. Field clears; Staged empties. The keyboard, when the field still has it, goes back to the view the field took it from (usually the terminal), else to the focus fallback (editor, terminal, shown sidebar tool window); a failed commit keeps it in the field (UX1-17, `CommitFocusReturnTests`, `CommitFocusReturnWindowTests`). |
 | Hook failure | `commit-msg` (or any) hook non-zero: an `ErrorBannerBackground` card r8 above the field: `xmark.circle` + "commit-msg hook rejected the commit" 12 semibold; the hook's stdout+stderr verbatim in SF Mono 11 `Label` on a `ContentBackground` r5 box (max 8 lines, scrolls; `Limits.hookOutputBytes` 16 KiB); links "Edit message" (focus the field) and "Copy output". The message is **kept** in the field. Card dismisses when the next commit succeeds or on its × . |
 | Other commit errors | same card with the git stderr (e.g. "nothing to commit", identity not set → "Set user.name and user.email in git config"). |
 
@@ -106,7 +108,7 @@ Opened by clicking a Changes row; it is an `EditorTab` kind `.diff(path, side)` 
 | Large file (> `Limits.maxEditableFileSize`) | note "4.2 MB"; empty state `doc.badge.ellipsis`: "Diff not shown for files over 2 MB" / "Open the file read-only, or use git diff in the terminal." chip "Open read-only". |
 | Rename | header "Old.swift → Renamed.swift" (`arrow.right` 10 `StatusRenamedText`) + note "Renamed · 96%"; body = diff of the new path (empty body when 100%: "Renamed without changes"). |
 | Mode change | note "Mode 100644 → 100755"; empty state `terminal`: "File mode changed" / "The file became executable. Its contents are unchanged." |
-| Conflict | note "Conflict"; markers shown as plain added lines (`<<<<<<<`, `=======`, `>>>>>>>`); no emphasis; header chip reads "Mark resolved". |
+| Conflict | note "Conflict"; no sign, no emphasis. Rows in their own look (UX2-42, `git.py`): marker lines (`<<<<<<<`, `\|\|\|\|\|\|\|`, `=======`, `>>>>>>>`) on `DiffConflictMarkerBackground` with a `DiffGutterConflictMarker` bar, our side on `DiffConflictOursBackground` / `DiffGutterOurs`, their side on `DiffConflictTheirsBackground` / `DiffGutterTheirs`; a diff3 base section looks like context. Header chip reads "Mark resolved", always enabled; while the file's content still has a `<<<<<<<` region its tooltip says "3 conflicts remain in this file." and the click asks first (review B-m7, below). |
 | Deleted file | all lines removed, header note "Deleted"; untracked file: all lines added, note "Untracked". |
 | Empty diff | "No changes" empty state (file unchanged since the list refreshed). |
 | Keyboard | ⌥↓ / ⌥↑ next / previous hunk [chưa rõ — see Q3]; ⌘↩ with a hunk focused = stage hunk (when shipped); the editor's find bar works on the diff text. In a split diff it searches both columns: matches run in reading order, top to bottom and left before right on a row; a context or hunk row counts once per column; the count and next or previous cover both columns. |
@@ -198,6 +200,9 @@ Existing tokens reused: `Status*Text` letters (M = `StatusModifiedText`), `Statu
 | git.changes.unstage | Unstage | Bỏ stage |
 | git.changes.discard | Discard… | Bỏ thay đổi… |
 | git.changes.markResolved | Mark resolved | Đánh dấu đã xử lý |
+| git.markResolved.confirm.title | Mark resolved anyway? | Vẫn đánh dấu đã xử lý? |
+| git.markResolved.confirm.message | %lld conflict regions (<<<<<<< to >>>>>>>) are still there. Git will take the content as it is. | Vẫn còn %lld vùng xung đột (<<<<<<< đến >>>>>>>). Git sẽ nhận nội dung như hiện tại. |
+| git.markResolved.confirm.button | Mark Resolved | Đánh dấu đã xử lý |
 | git.changes.nothingStaged | Nothing staged | Chưa stage gì |
 | git.discard.title | Discard changes to %@? | Bỏ thay đổi ở %@? |
 | git.discard.title.many | Discard changes to %lld files? | Bỏ thay đổi ở %lld tệp? |

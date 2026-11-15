@@ -20,9 +20,10 @@ struct TerminalNewAISessionTests {
         return fixture.session(of: viewModel.selectedTab)
     }
 
+    /// Nothing is typed: no command, or one New AI Session held and then dropped (UX1-10).
     private func expectNoCommand(_ session: FakeTerminalSession?) {
         #expect(session?.startCount == 1)
-        #expect(session?.configuration?.startupCommand == nil)
+        #expect(session?.typesStartupCommand == false)
     }
 
     // MARK: The command
@@ -123,15 +124,23 @@ struct TerminalNewAISessionTests {
         #expect(viewModel.aiSessionNotice == nil)
     }
 
-    @Test func noRoomForTheTabOpensNothing() async {
+    /// While git runs there is no room: nothing opens now, and the trigger waits for git as ⌘T does (review B-m4).
+    @Test func noRoomForTheTabWaitsAndOpensAfterwards() async {
         let viewModel = await makeViewModel()
         let before = viewModel.tabs.count
         viewModel.makeRoomForUserTab = { false }
+        var deferred: [@MainActor () -> Void] = []
+        viewModel.deferUserTab = { deferred.append($0) }
         var opened = 0
         viewModel.onUserOpenedTab = { opened += 1 }
         await viewModel.startAISession()
         #expect(viewModel.tabs.count == before)
         #expect(opened == 0)
+        #expect(deferred.count == 1, "handed to the queue that runs when git ends")
+        viewModel.makeRoomForUserTab = { true }
+        deferred.forEach { $0() }
+        #expect(await Poll.until { viewModel.tabs.count == before + 1 })
+        #expect(opened == 1)
     }
 
     @Test func aTabOpenedByTheActionTellsTheWorkspace() async {
@@ -155,18 +164,20 @@ struct TerminalNewAISessionTests {
         #expect(viewModel.selectedTabID == nil)
     }
 
-    @Test func aSecondTriggerDuringTheCheckIsIgnored() async {
+    /// UX1-10: the check no longer blocks New AI Session; each trigger opens its own tab at once.
+    @Test func aSecondTriggerDuringTheCheckOpensItsOwnTab() async {
         let viewModel = await makeViewModel()
         let before = viewModel.tabs.count
         fixture.aiToolLocator.hold()
         let first = Task { await viewModel.startAISession() }
         #expect(await waitUntil { fixture.aiToolLocator.checkedNames.count == 1 })
-        await viewModel.startAISession() // Returns at once.
         viewModel.newAISession()
+        #expect(await waitUntil { fixture.aiToolLocator.checkedNames.count == 2 })
+        #expect(viewModel.tabs.count == before + 2)
         fixture.aiToolLocator.release()
         await first.value
-        #expect(fixture.aiToolLocator.checkedNames.count == 1)
-        #expect(viewModel.tabs.count == before + 1)
+        #expect(await waitUntil { !viewModel.isCheckingAITool })
+        #expect(viewModel.tabs.count == before + 2)
     }
 
     // MARK: Restart

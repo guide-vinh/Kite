@@ -34,6 +34,14 @@ final class FakeAIToolLocator: AIToolLocating, @unchecked Sendable {
         released.forEach { $0.resume() }
     }
 
+    /// Answers the oldest waiting check only; the others keep waiting.
+    func releaseFirst() {
+        let first: CheckedContinuation<Void, Never>? = lock.withLock {
+            waiters.isEmpty ? nil : waiters.removeFirst()
+        }
+        first?.resume()
+    }
+
     func availability(of toolName: String, in _: ShellEnvironment) async -> AIToolAvailability {
         lock.withLock { names.append(toolName) }
         await withCheckedContinuation { continuation in

@@ -6,8 +6,9 @@ import os
 /// The staging side of the Changes panel of one workspace (git spec §4, §5): the selection, the row and section
 /// actions and the discard card. `GitPanelViewModel` keeps reading the status; this model changes the repository.
 ///
-/// Operations run one at a time (`+Operations`), each against a status read just before it (`GitChangesPlan`); the
-/// list refreshes after every one, success or failure. Nothing is discarded or trashed before the card's destructive
+/// Operations run one at a time (`+Operations`), each against a status read just before it (`GitChangesPlan`; one
+/// plain row's stage or unstage uses the status on screen, UX1-09); the list refreshes after every one, success or
+/// failure. Nothing is discarded or trashed before the card's destructive
 /// button (`+Discard`). Selection identity is `GitChangeRowID`: one file can be in Staged and in Changes.
 @MainActor
 @Observable
@@ -15,6 +16,8 @@ final class GitChangesViewModel: QuickOpenFieldModel {
     private(set) var selection: Set<GitChangeRowID> = []
     /// The discard confirmation (`+Discard`).
     var discard = GitDiscardFlow()
+    /// "Mark resolved anyway?" while conflict regions remain (`+MarkResolved`); `nil` otherwise.
+    var markResolvedQuestion: GitMarkResolvedQuestion?
 
     /// The selection was cleared (`nil`), or a file should show; set by `WorkspaceViewModel`.
     @ObservationIgnored var onOpen: (@MainActor (URL?) -> Void)?
@@ -27,6 +30,10 @@ final class GitChangesViewModel: QuickOpenFieldModel {
     @ObservationIgnored var confirmTrashingItem: (@MainActor (URL) async -> Bool)?
     /// An untracked file went to the Trash (set by `WorkspaceViewModel`).
     @ObservationIgnored var onItemTrashed: (@MainActor (URL) async -> Void)?
+    /// The conflict regions left in a file on disk (`ConflictRegionCounter`, set by `WorkspaceViewModel`).
+    @ObservationIgnored var countConflicts: (@Sendable (URL) async -> Int)?
+    /// Mark resolved's count under way (`+MarkResolved`); `waitUntilIdle` waits for it.
+    @ObservationIgnored var markResolvedCheck: Task<Void, Never>?
     /// Gives the keyboard back to the view that had it before the card (set by the card's hidden field).
     @ObservationIgnored var restoreFocus: (@MainActor () -> Void)?
 
@@ -126,7 +133,7 @@ final class GitChangesViewModel: QuickOpenFieldModel {
         switch action {
         case .stage: enqueue(.stage([path]))
         case .unstage: enqueue(.unstage([path]))
-        case .markResolved: enqueue(.markResolved([path]))
+        case .markResolved: markResolved([path])
         }
     }
 
@@ -196,6 +203,19 @@ final class GitChangesViewModel: QuickOpenFieldModel {
         chipMove = nil
     }
 
+    /// The selection and its section, saved before an optimistic move (review B-M2).
+    var selectionMemo: (selection: Set<GitChangeRowID>, anchor: GitSectionKind?) {
+        (selection, anchorSection)
+    }
+
+    /// A failed optimistic move: the rows are back, so the selection made before it is too. A chip's move is
+    /// forgotten (its file stays on its side), so the list and the diff tab stay on the same file.
+    func restoreSelection(_ memo: (selection: Set<GitChangeRowID>, anchor: GitSectionKind?)) {
+        chipMove = nil
+        selection = memo.selection
+        anchorSection = memo.anchor
+    }
+
     // MARK: Actions
 
     /// Whether Git > Stage All has something to do.
@@ -247,7 +267,7 @@ final class GitChangesViewModel: QuickOpenFieldModel {
         switch action {
         case .stage: enqueue(.stage(paths))
         case .unstage: enqueue(.unstage(paths))
-        case .markResolved: enqueue(.markResolved(paths))
+        case .markResolved: markResolved(paths)
         case .discard: requestDiscard(matching)
         }
     }

@@ -1,8 +1,10 @@
 import CoreKit
 import SwiftUI
 
-/// The Command History card (brief 49 Peer 2, FR-TERM-21) at the top centre of the project window, in the Quick Open
-/// card (`QuickOpenCard`): the filter field (⌘⌫ forgets the selected command), a note when no new command can come,
+/// The Command History card (brief 49 Peer 2, FR-TERM-21) on the terminal panel, just under its header and at most the
+/// panel's width (`CommandHistoryCardGeometry`, UX2-06; Quick Open's place while the panel is not measured), in the
+/// Quick Open card (`QuickOpenCard`): the filter field (⌘⌫ forgets the selected command), a note when no new command
+/// can come,
 /// then the commands (`CommandHistoryResults`) or the card's message (empty, no match, why none can come, or the
 /// history's error with Clear History…), and the footer (`CommandHistoryFooter`). Colours come from the palette.
 struct CommandHistoryOverlay: View {
@@ -14,7 +16,14 @@ struct CommandHistoryOverlay: View {
     @Environment(\.locale) private var locale
 
     var body: some View {
-        QuickOpenCard(accessibilityLabel: title, dismiss: viewModel.dismiss) {
+        GeometryReader { proxy in
+            card(placement(in: proxy.size))
+        }
+        .ignoresSafeArea()
+    }
+
+    private func card(_ placement: PopupCardPlacement) -> some View {
+        QuickOpenCard(accessibilityLabel: title, placement: placement, dismiss: viewModel.dismiss) {
             field
             if let notice = viewModel.listNotice {
                 CommandHistoryNoteRow(text: CommandHistoryText.notice(notice, bundle: bundle, locale: locale))
@@ -22,10 +31,33 @@ struct CommandHistoryOverlay: View {
             if let message = viewModel.message {
                 messageView(message)
             } else if !viewModel.rows.isEmpty {
-                CommandHistoryResults(viewModel: viewModel, fontName: fontName)
+                CommandHistoryResults(viewModel: viewModel, fontName: fontName, room: placement.maxHeight)
             }
-            CommandHistoryFooter(clear: viewModel.requestClear)
+            CommandHistoryFooter(clear: footerClear)
         }
+    }
+
+    /// The footer's Clear History… action, `nil` when it offers none (UX2-07, UX2-08).
+    private var footerClear: (@MainActor () -> Void)? {
+        guard viewModel.footerOffersClear else {
+            return nil
+        }
+        return { [viewModel] in viewModel.requestClear() }
+    }
+
+    /// Read at every layout of the window, so a resize while the card is open keeps it on the panel.
+    private func placement(in window: CGSize) -> PopupCardPlacement {
+        let rows = scale.length(Layout.quickOpenRowHeight) * Layout.commandHistoryMinimumVisibleRows
+        return CommandHistoryCardGeometry(
+            window: window,
+            panel: viewModel.panelFrameProvider?(),
+            preferredWidth: scale.length(Layout.quickOpenWidth),
+            headerHeight: scale.length(Layout.terminalHeaderHeight),
+            fixedHeight: PopupGeometry.fixedHeight(scale: scale),
+            minimumListHeight: rows + 2 * scale.length(Layout.popupRowInset),
+            fallbackTop: Layout.popupTopFromWindowTop,
+            edgeMargin: Layout.popupHorizontalWindowMargin
+        ).placement
     }
 
     private var bundle: Bundle {

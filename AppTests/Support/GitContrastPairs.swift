@@ -33,8 +33,28 @@ enum GitContrastPairs {
         .syntaxComment,
     ]
 
+    /// A conflicted file's rows (UX2-42): name, band, gutter bar.
+    private static let conflictBands: [(name: String, band: ColorAssetName, gutter: ColorAssetName)] = [
+        ("conflict marker", .diffConflictMarkerBackground, .diffGutterConflictMarker),
+        ("ours", .diffConflictOursBackground, .diffGutterOurs),
+        ("theirs", .diffConflictTheirsBackground, .diffGutterTheirs),
+    ]
+
     static var all: [ContrastPair] {
-        sides.flatMap(sidePairs) + commitPairs + sharedPairs
+        sides.flatMap(sidePairs) + conflictBands.flatMap(conflictPairs) + commitPairs + sharedPairs
+    }
+
+    private static func conflictPairs(
+        _ conflict: (name: String, band: ColorAssetName, gutter: ColorAssetName)
+    ) -> [ContrastPair] {
+        let band: [ColorAssetName] = [.contentBackground, conflict.band]
+        let texts = editorTexts.map {
+            pair("\($0.rawValue) on the \(conflict.name) band", WCAGContrast.text, $0, band)
+        }
+        let gutter = pair(
+            "\(conflict.gutter.rawValue) on the editor", WCAGContrast.nonText, conflict.gutter, [.contentBackground]
+        )
+        return texts + [gutter]
     }
 
     private static func pair(

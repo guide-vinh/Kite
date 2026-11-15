@@ -68,5 +68,9 @@ struct ProjectRailAccessibilityTests {
         #expect(lines(item(branch: nil)) == ["No terminal running"])
         #expect(ProjectRailAccessibility.popoverLines(for: item(changes: 2), bundle: bundle, locale: english)
             .map(\.kind) == [.changes, .noTerminal])
+        // The hint is the collapsed tile's only description (no tooltip, report R1), so it names the bell too.
+        #expect(lines(item(bell: true)) == ["No uncommitted changes", "No terminal running", "Terminal bell rang"])
+        #expect(ProjectRailAccessibility.popoverLines(for: item(bell: true), bundle: bundle, locale: english)
+            .last?.kind == .bellRang)
     }
 }

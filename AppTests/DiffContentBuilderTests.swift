@@ -108,10 +108,14 @@ struct DiffContentBuilderTests {
         )
         #expect(result.notes == [.conflict])
         #expect(result.stats == DiffStats(added: 5, removed: 0))
+        #expect(result.remainingConflicts == 1)
+        #expect(result.document?.unified.rows.contains { $0.kind == .added } == false) // UX2-42: own look.
     }
 
     @Test func aConflictedFileWithoutMarkersSaysSo() {
-        #expect(DiffContentBuilder.conflict(text: "fixed\n", fileName: "a").body == .noConflictMarkers)
+        let result = DiffContentBuilder.conflict(text: "fixed\n", fileName: "a")
+        #expect(result.body == .noConflictMarkers)
+        #expect(result.remainingConflicts == 0)
     }
 
     @Test func theLimitInTheTitleComesFromTheConstant() {

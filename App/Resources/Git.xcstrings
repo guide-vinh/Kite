@@ -271,6 +271,24 @@
         }
       }
     },
+    "git.branch.limit.filtered" : {
+      "comment" : "Branch popup: under a filtered list cut at its limit. %1$lld: the rows shown, %2$lld: the branches that match the typed filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing %1$lld of %2$lld matches"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang hiện %1$lld trên %2$lld nhánh khớp"
+          }
+        }
+      }
+    },
     "git.branch.open" : {
       "comment" : "Git menu item: opens the branch popup.",
       "extractionState" : "manual",
@@ -725,6 +743,78 @@
         }
       }
     },
+    "git.commit.blocked.conflicts %lld" : {
+      "comment" : "Commit button tooltip and the line under it: why it is disabled. %lld: conflicted files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Resolve %lld conflict first."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Resolve %lld conflicts first."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hãy giải quyết %lld xung đột trước."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.commit.blocked.emptySummary" : {
+      "comment" : "Commit button tooltip: why it is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a summary line to commit."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy viết dòng tóm tắt để commit."
+          }
+        }
+      }
+    },
+    "git.commit.blocked.nothingStaged" : {
+      "comment" : "Commit button tooltip and the line under it: why it is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage a change to commit."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy stage một thay đổi để commit."
+          }
+        }
+      }
+    },
     "git.commit.committing" : {
       "comment" : "Commit button while git runs.",
       "extractionState" : "manual",
@@ -1031,6 +1121,24 @@
         }
       }
     },
+    "git.diff.empty.message" : {
+      "comment" : "Diff tab of a file git lists as changed but whose diff is empty (UX2-48): why it may be listed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The content is the same as git's copy. Only line endings or file details may differ, or the change was undone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nội dung giống bản của git. Có thể chỉ khác kiểu xuống dòng hoặc thông tin tệp, hoặc thay đổi đã được hoàn tác."
+          }
+        }
+      }
+    },
     "git.diff.emptyFile" : {
       "comment" : "Diff tab (git spec §7).",
       "extractionState" : "manual",
@@ -1153,6 +1261,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diff này quá lớn để hiển thị"
+          }
+        }
+      }
+    },
+    "git.diff.markResolved.blocked" : {
+      "comment" : "Tooltip of the Mark resolved chip of a conflicted file's diff while conflict regions remain (clicking it asks first). %lld: the conflict regions (<<<<<<< … >>>>>>>) still in the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflict remains in this file."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflicts remain in this file."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tệp còn %lld xung đột."
+                }
+              }
+            }
           }
         }
       }
@@ -1963,6 +2107,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kite không bỏ stage được các tệp này. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.markResolved.confirm.button" : {
+      "comment" : "Button of the Mark resolved question that marks the files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark Resolved"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đánh dấu đã xử lý"
+          }
+        }
+      }
+    },
+    "git.markResolved.confirm.cancel" : {
+      "comment" : "Cancel button of the Mark resolved question.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "git.markResolved.confirm.message" : {
+      "comment" : "Message of the Mark resolved question. %lld: the conflict regions (<<<<<<< … >>>>>>>) left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflict region (<<<<<<< to >>>>>>>) is still there. Git will take the content as it is."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflict regions (<<<<<<< to >>>>>>>) are still there. Git will take the content as it is."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vẫn còn %lld vùng xung đột (<<<<<<< đến >>>>>>>). Git sẽ nhận nội dung như hiện tại."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.markResolved.confirm.title" : {
+      "comment" : "Title of the question before Mark resolved on files that still hold conflict markers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark resolved anyway?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vẫn đánh dấu đã xử lý?"
           }
         }
       }

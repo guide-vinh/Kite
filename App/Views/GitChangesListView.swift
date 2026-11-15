@@ -68,9 +68,15 @@ struct GitChangesListView: View {
         .environment(\.defaultMinListHeaderHeight, scale.length(Layout.changeSectionHeaderHeight))
         .environment(\.sidebarRowSize, .small) // The medium sidebar default is taller than 24 pt.
         .animation(Motion.changeRowMove(reduceMotion: reduceMotion), value: presentation.sections)
+        // Rows recheck their hover when rows move under a still pointer (UX1-08).
+        .environment(\.hoverRecheckToken, rowsToken)
         .onChange(of: selectedURL, initial: true) { _, url in
             changes.follow(url)
         }
+    }
+
+    private var rowsToken: HoverRecheckToken {
+        HoverRecheckToken(presentation.panelSections.flatMap { $0.rows.map(\.rowID) })
     }
 
     private var listSelection: Binding<Set<GitChangeRowID>> {
@@ -97,6 +103,7 @@ struct GitChangesListView: View {
                 changes.perform(action, on: [row])
             }, isForcedHover: isForcedHover)
         }
+        .takesFirstClick() // UX1-12.
         .tag(row.rowID)
         .simultaneousGesture(TapGesture(count: 2).onEnded {
             changes.openPermanently(row)

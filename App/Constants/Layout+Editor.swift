@@ -13,6 +13,9 @@ extension Layout {
     static let editorInfoPopoverWidth: ScalableLength = 420
     /// Padding around the Get Info block inside that popover.
     static let editorInfoPopoverPadding: ScalableLength = 16
+    /// Gap between the Info button and its Get Info card, and the card's least distance from the window's side edges
+    /// (`ClickPanelPresenter`, UX1-11).
+    static let editorInfoPanelGap: ScalableLength = 6
 
     // MARK: Editor tab strip (styled like the terminal strip)
 

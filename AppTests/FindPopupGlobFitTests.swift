@@ -9,6 +9,9 @@ import Testing
 struct FindPopupGlobFitTests {
     private static let sample = "*Tests.swift"
 
+    /// The window width whose card puts the label before the fields (the minimum window before UX2-01).
+    private static let narrowWindowWidth: ScalableLength = 640
+
     private func minimumWindow(at scale: UIScale) -> NSSize {
         NSSize(width: scale.length(Layout.windowMinWidth), height: scale.length(Layout.windowMinHeight))
     }
@@ -33,9 +36,10 @@ struct FindPopupGlobFitTests {
     func labelGoesBeforeAFieldGetsNarrow(size: UITextSize) {
         let scale = size.scale
         let label: CGFloat = 200
-        // A typical status ("Matches: 12 · Files: 3"), measured at Medium; the fields keep their width beside it.
+        // A typical status ("Matches: 12 · Files: 3"), measured at Medium; the fields keep their width beside it. The
+        // narrow card is the one the 640 pt minimum window gave (UX2-01 raised the minimum to 720 pt).
         let narrowCard = FindPopupFilterRow(
-            cardWidth: minimumWindow(at: scale).width - 2 * Layout.findPopupWindowMargin, scale: scale,
+            cardWidth: scale.length(Self.narrowWindowWidth) - 2 * Layout.findPopupWindowMargin, scale: scale,
             labelWidth: label, statusWidth: 110
         )
         #expect(!narrowCard.fieldsKeepTheirWidth, "\(size)")

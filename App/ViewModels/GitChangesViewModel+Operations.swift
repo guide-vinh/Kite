@@ -4,6 +4,9 @@ import Foundation
 /// Runs the Changes panel's operations: one at a time, in order, so a burst of Space presses cannot race. Each reads
 /// the status first and acts on what it says now (`GitChangesPlan`); the list refreshes after each (`requestRefresh`
 /// is coalesced), whether it worked or not. All git and file work is `async`, off the main thread.
+///
+/// The exception is one plain row's stage or unstage (`GitOptimisticMove`, UX1-09): its row moves at once, before
+/// git runs, and it plans against the status on screen; a failure moves the row back.
 extension GitChangesViewModel {
     /// Queues `operation`.
     func enqueue(_ operation: GitChangesOperation) {
@@ -16,6 +19,7 @@ extension GitChangesViewModel {
 
     /// Waits until every queued operation has run and the list has refreshed (tests).
     func waitUntilIdle() async {
+        await markResolvedCheck?.value
         while let worker {
             await worker.value
         }
@@ -35,6 +39,10 @@ extension GitChangesViewModel {
         guard let services else { return }
         // The question about unsaved edits comes first: the status must be the last thing read before the move.
         let operation = await afterAskingAboutUnsavedFiles(requested)
+        if let shown = git.shownStatus, let moved = GitOptimisticMove.status(after: operation, in: shown) {
+            await runOptimistically(operation, shown: shown, moved: moved, services: services)
+            return
+        }
         do throws(GitError) {
             let status = try await services.status.status(at: projectRoot)
             let plan = GitChangesPlan(operation, status: status)
@@ -50,32 +58,82 @@ extension GitChangesViewModel {
         }
     }
 
-    /// `true` when the next step may run.
-    private func execute(_ step: GitChangesPlan.Step, index: any GitIndexManaging, root: URL) async -> Bool {
+    /// One plain row (UX1-09): the row moves at once and git runs against the status on screen, with no status read
+    /// first. A failure puts the row and the selection back (review B-M2), then reports the error unless a fresh read
+    /// shows the row changed meanwhile; either way the refresh that follows reconciles.
+    private func runOptimistically(
+        _ operation: GitChangesOperation,
+        shown: GitRepositoryStatus,
+        moved: GitRepositoryStatus,
+        services: GitServices
+    ) async {
+        let selectedBefore = selectionMemo
+        git.showOptimisticStatus(moved)
+        var failure: (error: GitError, step: BranchGitStep)?
+        for step in GitChangesPlan(operation, status: shown).steps where failure == nil {
+            _ = await execute(step, index: services.index, root: shown.root) { failure = ($0, $1) }
+        }
+        git.endOptimisticStatus(restoring: failure == nil ? nil : shown)
+        guard let failure else { return }
+        restoreSelection(selectedBefore)
+        await reportUnlessChanged(failure.error, during: failure.step, of: operation, status: services.status)
+    }
+
+    /// The optimistic plan used the list on screen, not a status read just before (review B-m1). One read now: when
+    /// it has nothing left for the operation to do (the file was deleted or staged meanwhile, say by a command in
+    /// the terminal), nothing is reported, as the status-first path skips such a file. A failed read reports the error.
+    private func reportUnlessChanged(
+        _ error: GitError, during step: BranchGitStep, of operation: GitChangesOperation, status: any GitService
+    ) async {
+        do throws(GitError) {
+            let fresh = try await status.status(at: projectRoot)
+            if GitChangesPlan(operation, status: fresh).steps.isEmpty {
+                logger.info("Skipped a file whose state changed before git ran")
+                forgetChipMove()
+                return
+            }
+        } catch {
+            logger.error("The status read after a failed operation failed too")
+        }
+        report(error, during: step)
+    }
+
+    /// `true` when the next step may run. A failure goes to `onFailure`, or by default to the error banner.
+    private func execute(
+        _ step: GitChangesPlan.Step,
+        index: any GitIndexManaging,
+        root: URL,
+        onFailure: ((GitError, BranchGitStep) -> Void)? = nil
+    ) async -> Bool {
+        let failed = onFailure ?? { [weak self] error, step in self?.report(error, during: step) }
         switch step {
         case let .stage(paths):
-            await attempt(.staging) { () throws(GitError) in try await index.stage(paths, in: root) }
+            return await attempt(.staging, failed) { () throws(GitError) in try await index.stage(paths, in: root) }
         case let .unstage(paths):
-            await attempt(.unstaging) { () throws(GitError) in try await index.unstage(paths, in: root) }
+            return await attempt(.unstaging, failed) { () throws(GitError) in try await index.unstage(paths, in: root) }
         case .stageAll:
-            await attempt(.staging) { () throws(GitError) in try await index.stageAll(in: root) }
+            return await attempt(.staging, failed) { () throws(GitError) in try await index.stageAll(in: root) }
         case .unstageAll:
-            await attempt(.unstaging) { () throws(GitError) in try await index.unstageAll(in: root) }
+            return await attempt(.unstaging, failed) { () throws(GitError) in try await index.unstageAll(in: root) }
         case let .discard(paths):
-            await attempt(.discarding) { () throws(GitError) in
+            return await attempt(.discarding, failed) { () throws(GitError) in
                 try await index.discardWorktreeChangesDestructively(paths, in: root)
             }
         case let .trash(paths):
-            await moveToTrash(paths, root: root)
+            return await moveToTrash(paths, root: root)
         }
     }
 
-    private func attempt(_ step: BranchGitStep, _ work: () async throws(GitError) -> Void) async -> Bool {
+    private func attempt(
+        _ step: BranchGitStep,
+        _ failed: (GitError, BranchGitStep) -> Void,
+        _ work: () async throws(GitError) -> Void
+    ) async -> Bool {
         do throws(GitError) {
             try await work()
             return true
         } catch {
-            report(error, during: step)
+            failed(error, step)
             return false
         }
     }
@@ -121,7 +179,7 @@ extension GitChangesViewModel {
     }
 
     /// `nil` for a path that is not valid UTF-8: no URL could be trusted to name that file.
-    private static func url(of path: GitRepositoryPath, in root: URL) -> URL? {
+    static func url(of path: GitRepositoryPath, in root: URL) -> URL? {
         path.utf8String.map { root.appending(path: $0, directoryHint: .notDirectory) }
     }
 }

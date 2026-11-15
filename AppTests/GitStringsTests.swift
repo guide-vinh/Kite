@@ -20,7 +20,7 @@ struct GitStringsTests {
         "git.menu.commit", "git.commit.placeholder", "git.commit.hint", "git.commit.action", "git.commit.committing",
         "git.commit.amend", "git.commit.amend.confirm.title", "git.commit.amend.pushed", "git.commit.amend.stale",
         "git.commit.hook.title", "git.commit.hook.edit", "git.commit.hook.copy", "git.commit.hook.dismiss",
-        "git.commit.error.identity",
+        "git.commit.error.identity", "git.diff.empty.message",
     ]
 
     @Test(arguments: keys, ["en", "vi"])

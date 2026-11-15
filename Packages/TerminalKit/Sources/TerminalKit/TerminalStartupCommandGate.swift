@@ -4,6 +4,8 @@
 /// After the shell started, the command is delivered once the shell has printed something and then stayed quiet for
 /// `quietInterval`. If that never happens, it is delivered `maximumWait` after the start anyway: the terminal keeps it
 /// as typeahead until the shell reads it. It is delivered exactly once and then forgotten, and never after `cancel()`.
+/// While held (`hold()`), nothing is delivered; `release(typing:)` delivers a command that came due meanwhile, or
+/// forgets it.
 @MainActor
 final class TerminalStartupCommandGate {
     /// Runs `action` on the main actor after `delay`. Timers are not cancelled: a stale one finds nothing to do.
@@ -33,6 +35,10 @@ final class TerminalStartupCommandGate {
     private var hasOutput = false
     /// Which quiet timer is the current one; each new output makes the earlier timers stale.
     private var quietTimerGeneration = 0
+    /// `hold()` is in effect.
+    private var isHeld = false
+    /// A timer fired during the hold: the command is typed as soon as it is released.
+    private var isDue = false
 
     /// Whether a command is still waiting to be delivered.
     var isPending: Bool {
@@ -92,7 +98,32 @@ final class TerminalStartupCommandGate {
         }
     }
 
+    /// Keeps the command from being typed until `release(typing:)` (New AI Session checks its tool meanwhile, UX1-10).
+    /// The timers run on: a command that came due while held is typed at the release.
+    func hold() {
+        guard isPending else {
+            return
+        }
+        isHeld = true
+    }
+
+    /// Ends `hold()`: `typing` types a command that is already due now (else at its usual time); `false` forgets it.
+    func release(typing: Bool) {
+        guard typing else {
+            cancel()
+            return
+        }
+        isHeld = false
+        if isDue {
+            deliver()
+        }
+    }
+
     private func deliver() {
+        guard !isHeld else {
+            isDue = isPending
+            return
+        }
         guard let bytes = pendingBytes else {
             return
         }

@@ -196,7 +196,16 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   projects in" = Current window (default, setting `projects.openTarget`), it joins the current window (the project
   window that was key last) and becomes active; with New window, or when no project window exists, it gets a window
   of its own. Switching projects keeps each project's workspace (running shells, terminal and editor tabs, tree,
-  Changes, tool windows) and rebuilds only the views. The rail stays app-wide: a tile of this window switches here,
+  Changes, tool windows) and its views: a project's views are built the first time it is shown and then kept,
+  invisible, not hit-testable and publishing nothing to the menus while another project is shown, so a switch rebuilds
+  nothing and the tree and Changes keep their scroll positions and selection (UX1-01). The keyboard goes back to the
+  part of the shown project that had it (the editor, Files, Changes, the commit field or the terminal), or to the
+  focus fallback (FR-KEY-13) when that part is gone or nothing had it; a hidden project's terminal never takes the
+  keyboard (UX1-02). A card still open in the project (⌥⌘N leaves it open) gets the keyboard back for its field; no
+  view of a hidden project (its terminal, a card's field, a list) takes the keyboard, also when a key that waited for
+  git (FR-KEY-13) ends while another project is shown: that key is dropped (review A M1, M2). The editor's Get Info
+  card and a rail tile's hover hint close when their project is hidden (review A M3, m1). A switch to a project of another window moves that window onto the source window's frame only
+  when the frames differ, without a synchronous draw (UX1-04). The rail stays app-wide: a tile of this window switches here,
   a tile of another window activates it there and brings that window forward (also ⌃⌘P and Go to Project 1–9).
   Closing the window closes all its projects (one Terminate / Cancel question over every project's busy tabs, then
   Save / Don't Save per project, each shown in its project); Close Project on one of several closes only it (its own
@@ -210,8 +219,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   expanded rail row and its project switcher row (`bell.fill` glyph); showing that project clears them all. The status
   glyphs have tooltips (brief 43 B3): each glyph of an expanded row and a switcher row says what it means ("12
   uncommitted changes", "Terminal running", "Claude running", "Terminal bell rang"; VI "12 thay đổi chưa commit",
-  "Terminal đang chạy", "Claude đang chạy", "Chuông terminal đã reo"); a collapsed tile's badges are too small to hover
-  one by one, so the tile's tooltip lists all its states, one per line (none: no tooltip). Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
+  "Terminal đang chạy", "Claude đang chạy", "Chuông terminal đã reo"). A collapsed tile has no tooltip (report R1,
+  2026-11-15): its hover hint (after 0.5 s of rest) names every state, the bell included, in a card beside the tile
+  that never takes the pointer or the keyboard and goes at once on mouse-down or exit, so one click on a tile always
+  switches, also the click that brings the window back from another app (UX1-12). Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
   several projects).
 - **Rationale:** User, 2026-11-11 (brief 42c): opening a project should load into the current window as the active
   project, not open a second window, unless changed in Settings.
@@ -222,7 +233,15 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   (no duplicate window from system restoration). (5) Close window / Close Project behave as above. (6) The row reads
   "Open projects in: Current window / New window" (VI "Mở dự án trong: Cửa sổ hiện tại / Cửa sổ mới"). (7) A
   background bell shows in the project's row glyphs and switcher row and clears when the project is shown. (8) The
-  glyph and tile tooltips read as above in EN and VI.
+  glyph tooltips and the hint's lines read as above in EN and VI. (9) One click on a tile switches while its hint
+  shows; the hint covers no tile. (10) A switch rebuilds no view of either project: the tree keeps its scroll
+  position and selection, and a hidden, idle project is not re-rendered by the other projects' switches. (11) Focus
+  the editor, Files or the terminal, switch away and back: the same part has the keyboard, and the terminal never took
+  it on the way; with that part hidden meanwhile, the fallback has it. (12) A cross-window switch between equal frames
+  sets no frame; between different frames it sets the source's frame with `display: false`. (13) A card open when
+  its project hid has the keyboard when the project is shown again; the hidden card's field never took it from the
+  shown project. (14) A tool-window key that waited for git, whose git ends while another project is shown, focuses
+  nothing of the hidden project.
 - **Source:** brief 42c, brief 43 B1/B3 (`App/Models/ProjectRailGlyph.swift`,
   `App/Views/ProjectRail/ProjectRailRowGlyphs.swift`, `App/Views/ProjectRail/ProjectRailTileView.swift`); `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
   `App/Services/ProjectWindowCoordinator.swift`, `App/Views/ProjectWindowView.swift`,
@@ -233,7 +252,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `OpenProjectsInSettingsTests.swift` (all), `ProjectRestoreTests.swift` (all),
   `ProjectWindowRecordsRestoreTests.swift` (all), `SystemFolderOpenerTests.swift` (all),
   `ProjectWindowSwitchMaximizeHostedTests.swift` (all), `ProjectBellGlyphTests.swift` (all),
-  `ProjectRailGlyphHelpTests.swift` (all); renders
+  `ProjectRailGlyphHelpTests.swift` (all), `ProjectRailAccessibilityTests.swift::popoverLines`,
+  `ProjectRailHintStateTests.swift` (all), `ProjectRailHoverClickTests.swift` (all; live: report R1);
+  `ProjectWindowKeptAliveHostedTests.swift` (all, 10), `ProjectSwitchFocusHostedTests.swift` (all) and
+  `WorkspaceFocusOwnerTests.swift` (all) (11), `ProjectWindowFrameMatchTests.swift` (all, 12); switch cost:
+  `ProjectSwitchCostTests.swift` (opt-in, `KITE_PERF_TESTS=1`; report UX1-peer-1); renders
   `OpenInWindowSnapshotTests` (`general-open-in-*`, `open-in-window-three-projects-*`). The Dock drop and the
   menu/button wiring of each entry point are verified by code review and live check only.
 
@@ -252,7 +275,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 ### FR-LAY-02 · Resizing with limits
 - **Statement:** Kite shall let the user drag the sidebar width and the bottom panel height within limits:
   sidebar 160–480 pt, bottom panel at least 100 pt. The main area keeps at least 300 pt width and
-  `Layout.mainAreaMinHeight(at:)` height (Medium 144 pt; it follows the UI text size). Since step 42 B the bottom
+  `Layout.mainAreaMinHeight(at:)` height (Medium 144 pt; it follows the UI text size). Since UX2-01 the sidebar gives
+  way first: on a drag and on a window resize it may take only what leaves the main area
+  `Layout.mainAreaTerminalWidth` (680 pt: 80 terminal columns at the default 12.5 pt terminal font), never less than
+  its own minimum (`SidebarWidthRule`); a width it gives up is not stored and comes back when the window has room. Its
+  480 pt maximum is therefore reached from a 1212 pt window (with the collapsed rail). Since step 42 B the bottom
   panel (the terminal) has no fixed maximum (was 600 pt): it can be dragged up until the main area is at its minimum
   height. A stored panel height taller than the current window shows clamped and is not rewritten unless the user
   drags; it shows in full again in a window tall enough. The default height (`Layout.bottomPanelDefaultHeight`) is
@@ -265,7 +292,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   written, and shows 900 pt when the window grows.
 - **Source:** PROMPT "Scope — IN" 7; `App/Constants/Layout.swift`, `App/ViewModels/WorkspaceLayoutViewModel.swift`,
   `App/Views/WorkspaceSplitCoordinator.swift`.
-- **Verification hint:** `WorkspaceLayoutViewModelTests.swift::updatesAreClampedToLayoutBounds`,
+- **Verification hint:** `SidebarWidthRuleTests.swift` (all), `TerminalMinimumWindowColumnsTests.swift` (all,
+  real SwiftTerm columns), `WorkspaceLayoutViewModelTests.swift::updatesAreClampedToLayoutBounds`,
   `::outOfRangeStoredValuesAreClamped`, `::tallAndNonFiniteHeights`;
   `WorkspaceSplitCoordinatorTests.swift::dividerMoveIsReportedAndSaved`;
   `TerminalPanelHeightSplitTests.swift::panelGrowsPastTheOldMaximumUntilTheMainAreaMinimum`,
@@ -297,10 +325,12 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ### FR-LAY-05 · Window size
 - **Statement:** Kite shall open the Welcome window and each project window at 1100 × 720 pt by default; no window
-  can be made smaller than 640 × 420 pt.
-- **Rationale:** The minimum leaves room for every pane's minimum size.
+  can be made smaller than 720 × 420 pt (640 before UX2-01; scaled with the UI text size, plus the expanded rail).
+- **Rationale:** The minimum leaves room for every pane's minimum size and a usable terminal: at the minimum the
+  terminal shows 53 columns at Medium (79 with the sidebar hidden; 37 / 68 before), 71 at Extra Large (108; 50 / 94
+  before). 720 is half of a 1440 pt display, so side-by-side tiling still fits.
 - **Acceptance:** `Layout.windowDefaultWidth`/`Height` = 1100/720 on both scenes; `Layout.windowMinWidth`/`Height`
-  = 640/420, applied in `RootView` (Welcome) and `ProjectWindowContent` / `ProjectWindowView` (project windows).
+  = 720/420, applied in `RootView` (Welcome) and `ProjectWindowContent` / `ProjectWindowView` (project windows).
 - **Source:** as built (`App/KiteApp.swift`, `App/Views/RootView.swift`, `App/Views/ProjectWindowContent.swift`,
   `App/Constants/Layout.swift`).
 - **Verification hint:** code review of the named files; manual.
@@ -460,7 +490,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   area: a text file opens in the editor (FR-EDIT-01); a folder, a binary or too-large file shows its details (name,
   path, size for files, modification date and kind, formatted for the user's locale), the last two with a notice
   (FR-EDIT-02). With nothing selected, the main area shows the project summary (name and path). The details of an
-  open text file are in the editor header's Info popover.
+  open text file are in the editor header's Info popover. One click on a tree or Changes row selects it, also the
+  click that brings the window back from another app (UX1-12, macOS 15 and later; on macOS 14 that click only
+  activates the window); the rows' double-click gesture does not hold a single click back (UX1-14: the selection
+  comes in about 45 ms in a hosted window, far under the double-click interval). A tree row's tooltip (its name) shows
+  only while the name is truncated (UX1-15).
 - **Rationale:** PROMPT: "No editor yet (selecting a file only shows its path/info)", changed by the user on
   2026-10-30 (DECISIONS "Scope added by the user": a code viewer/editor).
 - **Acceptance:** (1) Selecting a text file opens it in the editor; a folder shows its details without size. (2)
@@ -473,7 +507,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`, `::folderShowsGetInfoWithoutNoticeOrBanner`,
   `::staleLoadNeverReplacesANewerSelection`, `::loadErrorGoesToTheBanner`;
   `FileManagerFileInfoProviderTests.swift::readsSizeAndModificationDateOfAFile`, `::folderIsReportedAsDirectory`,
-  `::missingFileIsUnreadable`.
+  `::missingFileIsUnreadable`; first click and click latency: `FirstClickChromeHostedTests.swift::aTreeRowTakesTheFirstClickAndSelects`,
+  `::aChangesRowTakesTheFirstClickAndSelects`, `::aRailTileTakesTheFirstClick`, `ListRowClickLatencyHostedTests.swift` (all);
+  tooltip: `ListRowTooltipTests.swift::aTreeRowShowsItsNameOnlyWhileTruncated`.
 
 ### FR-TREE-07 · Live updates, debounced, affected folders only
 - **Statement:** Kite shall watch the project with FSEvents and apply changes after a trailing debounce of
@@ -720,7 +756,12 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 ### FR-EDIT-01 · Open a text file in the editor
 - **Statement:** Selecting a text file in the tree or a Changes row shall open it in the main area's editor, directly
   under the editor tab strip (name and unsaved-changes dot in the tab; Info button with the Get Info block in a
-  popover at the strip's trailing end; no header row since step 21). Reselecting the open file keeps its buffer.
+  card under it at the strip's trailing end; no header row since step 21). Reselecting the open file keeps its buffer.
+  The Get Info card is a non-activating panel (UX1-11): the editor keeps the keyboard while it shows; a click elsewhere
+  closes it and still does what it does (one click places the caret); a click on Info while it shows, or Esc, closes
+  it; it also closes when the window stops being key, when the window's keyboard moves to another view (a card
+  opening, so the next Esc is the card's), and when its project is hidden by a switch (review A M3). Its Esc is only
+  its own window's (review A m2).
 - **Rationale:** User scope change 2026-10-30: "a native code editor".
 - **Acceptance:** (1) A text file opens with its language, format (encoding, BOM, line endings) and fingerprint.
   (2) A Changes row opens the repository root + its path. (3) A stale load never replaces a newer selection. (4)
@@ -729,7 +770,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `App/Views/Editor/EditorPaneView.swift`, `EditorInfoButton.swift`, `App/Views/EditorTabBarView.swift`.
 - **Verification hint:** `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`,
   `::staleLoadNeverReplacesANewerSelection`, `::reselectingTheOpenFileKeepsItsBuffer`, `::loadErrorGoesToTheBanner`;
-  `EditorTabsWorkspaceTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`;
+  `EditorTabsWorkspaceTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`; Get Info card (UX1-11):
+  `EditorInfoPanelTests.swift`, `ClickPanelEventRouteTests.swift`, `EditorInfoPanelProjectTests.swift` (review A M3);
   `TextFileServiceLoadTests.swift::loadsTextWithFormatAndFingerprint`; live (report 15 round D).
 
 ### FR-EDIT-02 · Files the editor does not show
@@ -965,8 +1007,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 ### FR-EDIT-18 · Tab strip and tab menu
 - **Statement:** The tab strip shall show above the editor whenever tabs exist (also over a folder's Get Info), styled
   like the terminal strip in every theme, scrolling horizontally when the tabs overflow with the active tab scrolled
-  into view. A tab shows the file name (italic for the preview), the project-relative path as its tooltip, a × on
-  hover / when active, and a dirty dot in place of the × (hover shows ×). Its context menu: Close, Close Others, Close
+  into view. A tab shows the file name (italic for the preview), the project-relative path as its tooltip (only
+  while it says more than the name or the name is truncated, UX1-15), a × on hover / when active, and a dirty dot in
+  place of the × (hover shows ×). While the pointer is over the tabs they keep their widths (UX1-08, the Chrome rule
+  of FR-TERM-04): after a close the next tab takes the closed tab's slot, and its hover is re-evaluated from the
+  pointer's location, so a second click without moving closes it. Its context menu: Close, Close Others, Close
   Tabs to the Right, Keep Open (preview only), Reveal in File Tree, Reveal in Finder, Copy Path, Copy Relative Path
   (the last and Reveal in File Tree disabled outside the project). Accessibility labels say "preview" / "edited".
   In a window that is not key only a tab's marks (file glyph, diff tag, dirty dot / ×) dim; its title keeps the
@@ -985,8 +1030,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `EditorTabsWorkspaceActionsTests.swift::tabMenuActionsUseTheFileAdapters`, `::tabMenuClosesAndKeepsOpen`,
   `::disabledActionDoesNothing`, `::revealInFileTreeShowsTheFilesTabAndSelectsTheFile`;
   `EditorLocalizationTests.swift::tabAccessibilityLabelsReadInBothLanguages`, `::tabTooltipIsTheProjectRelativePath`;
-  opt-in renders `et-kitesky-light/dark`, `et-dusk-dark` (report 18). Hover, tooltips, the open menu and VoiceOver
-  in a real window: not live-checked.
+  opt-in renders `et-kitesky-light/dark`, `et-dusk-dark` (report 18); frozen widths, hover recheck and the tooltip
+  rule (UX1-08, UX1-15): `TabStripWidthFreezeTests.swift` (all), `HoverRecheckViewTests.swift` (all),
+  `HoverTooltipTests.swift` (all). Hover, tooltips, the open menu and VoiceOver in a real window: not live-checked.
 
 ### FR-EDIT-19 · Tabs follow renames and trashes
 - **Statement:** A rename in the tree (of the file or a folder above it) shall re-point every affected tab, keeping
@@ -1050,7 +1096,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   or `N:C` (1-based, positive). Return moves the active editor's caret there, scrolls the line into view and gives the
   editor keyboard focus; a line past the end goes to the last line and a column past the line's end to its end. Other
   text keeps the card open with a hint; Esc or a click outside closes it and returns focus to the editor. The card
-  shows the file's line range. Enabled only while the editor has keyboard focus.
+  shows the file's line range; while the typed line is past the end it says so and that Return goes to the last line
+  (both hints in `SunText`, UX2-55). Enabled only while the editor has keyboard focus.
 - **Rationale:** Step 25 round A2.
 - **Acceptance:** As stated. EditorKit API: `EditorBuffer.goTo(line:column:)`.
 - **Source:** `App/Models/LineColumnQuery.swift`, `App/ViewModels/GoToLineViewModel.swift`,
@@ -1058,7 +1105,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `App/Commands/EditorLineCommands.swift`; `Packages/EditorKit/Sources/EditorKit/EditorBuffer+Requests.swift`.
 - **Verification hint:** `GoToLineTests.swift` (all); `EditorActionsWorkspaceTests.swift::goToLineMovesTheActiveEditorsCaret`,
   `::goToLinePastTheEndGoesToTheLastLine`, `::goToLineNeedsAnOpenDocument`; `EditorLineActionTests.swift::goToLineMovesTheCaretScrollsAndFocuses`,
-  `::goToLineClampsToTheLastLineAndTheLineEnd`.
+  `::goToLineClampsToTheLastLineAndTheLineEnd`; `GoToLineHintTests.swift` (all, UX2-55).
 
 ### FR-EDIT-24 · Toggle Line Comment
 - **Statement:** Edit > Toggle Line Comment (⌘/) shall comment the lines the selection touches with the language's
@@ -1302,17 +1349,21 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   The image is fitted to the area by default (never enlarged above 100 %), zoom steps are `Limits.imageZoomSteps`,
   pinching zooms freely within them, and no zoom shows the image's longest side above
   `Limits.imagePreviewMaxShownSide` (8192 pt). Transparency shows over a checkerboard of theme colors (a plain neutral
-  fill above `Limits.imagePreviewCheckerboardMaxArea`). The tab is never dirty, Save is disabled, the Info button
+  fill above `Limits.imagePreviewCheckerboardMaxArea`). While the image is larger than the area, its scrollers stay
+  on screen (legacy style whatever the system's scroll bar setting) and a drag pans it with the open / closed hand
+  (UX2-57). The tab is never dirty, Save is disabled, the Info button
   shows its Get Info, and it opens, closes, follows renames and is remembered like any tab (FR-EDIT-13..20). A file
   that does not decode, or is over the limits, opens as before (FR-EDIT-02).
 - **Rationale:** Step 44 item 8.
 - **Acceptance:** As stated.
 - **Source:** `App/ViewModels/EditorViewModel+Image.swift`, `ImagePreviewViewModel.swift`; `App/Models/ImageZoom.swift`,
   `ImagePreviewFormat.swift`, `ImagePreviewText.swift`; `App/Views/Editor/ImagePreviewView.swift`,
-  `ImagePreviewToolbar.swift`, `CheckerboardView.swift`; `Packages/FileSystemKit/Sources/FileSystemKit/ImageIOImageFileLoader.swift`.
+  `ImagePreviewToolbar.swift`, `CheckerboardView.swift`, `ImagePanView.swift`, `ImagePanScrollView.swift`,
+  `ImagePanDocumentView.swift`; `Packages/FileSystemKit/Sources/FileSystemKit/ImageIOImageFileLoader.swift`.
 - **Verification hint:** `EditorImagePreviewTests.swift` (all); `ImageZoomTests.swift` (all);
   `ImagePreviewFormatTests.swift`; `PreviewLocalizationTests.swift::imageSizeInfoInBothLanguages`;
-  `ImageIOImageFileLoaderTests.swift` (all); renders `e44b-image-fit-*`, `e44b-image-zoom-*`.
+  `ImageIOImageFileLoaderTests.swift` (all); `ImagePanScrollViewTests.swift` (all, UX2-57); renders
+  `e44b-image-fit-*`, `e44b-image-zoom-*`.
 
 ### FR-EDIT-39 · Multiple carets
 - **Statement:** The editor shall hold several carets and selections (`CaretSet`, EditorKit: sorted, never
@@ -1455,7 +1506,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** (1) Ahead and behind: "↑1 ↓2", spoken "Branch main, 1 ahead, 2 behind". (2) Ahead only: "↑1",
   spoken "Branch main, 1 ahead". (3) Behind only: "↓2", spoken "Branch main, 2 behind". (4) In sync (both zero): no
   counts and no extra spacing, spoken "Branch main". (5) Without an upstream, or with a gone upstream, no counts are
-  shown. Counts are locale-formatted (FR-L10N-02); the tooltip is the spoken text.
+  shown. Counts are locale-formatted (FR-L10N-02); the tooltip is the spoken text, only while the line gives part
+  of itself up (a count, the phrase, the pill or the name's middle, UX1-15). The pointing hand over the button comes
+  from a cursor rect, never the cursor stack (UX1-13).
 - **Source:** PROMPT "Scope — IN" 6; brief 41b item 3.
 - **Verification hint:** `GitStatusPresentationTests.swift::branchWithUpstreamShowsAheadBehind`, `::branchWithoutUpstreamHasNoAheadBehind`;
   `GitStatusParserBranchTests.swift::aheadBehindWithUpstream`, `::upstreamGoneHasNoAheadBehind`, `::branchWithoutUpstream`;
@@ -1476,8 +1529,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** Kite shall list changed files in four sections, in this order: Conflicted, Staged, Changes
   (unstaged), Untracked. Empty sections are hidden. A file that is both staged and modified appears in both Staged
   and Changes. A rename or copy shows "original → path". Each row has a localized status label (modified, added,
-  deleted, renamed, copied, type changed, conflicted, untracked). Ignored entries appear in no section.
-- **Rationale:** PROMPT: "list of staged / unstaged / untracked / conflicted files".
+  deleted, renamed, copied, type changed, conflicted, untracked). Ignored entries appear in no section. A row's full
+  path is its tooltip only while the row cuts or drops its name or folder (UX1-15). When rows move under a still
+  pointer (a stage, an unstage), the hover is re-evaluated from the pointer's location, so the row now under it shows
+  its actions and a second click without moving acts on it (UX1-08).
+- **Rationale:** PROMPT: "list of staged / unstaged / untracked / conflicted files"; UX1-08, UX1-15.
 - **Acceptance:** (1) The section order is as stated, with empty sections omitted. (2) Within a section, rows keep
   git's order. (3) Conflicted entries are only in Conflicted. (4) The status labels are distinct and localized.
 - **Source:** PROMPT "Scope — IN" 6; `Packages/CoreKit/Sources/CoreKit/GitStatus+Groups.swift`, `App/Models/GitStatusPresentation.swift`.
@@ -1666,8 +1722,17 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   drawing already rests on the selected pill (whole, clear of the fades where possible) with the buttons counting the
   tabs hidden there; it does not scroll there afterwards. A later selection (a click, the overflow menu, a key)
   scrolls the strip to its pill in the next layout pass, not animated (an animated scroll advances only with display
-  frames, which stop while the display sleeps); the selection plate still moves to the pill.
-- **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)".
+  frames, which stop while the display sleeps); the selection plate still moves to the pill. While the pointer is in
+  the header, the inline pills keep the widths they had when it came in (the Chrome rule, UX1-07, UX1-08): a title
+  change does not re-flow the strip (a longer title truncates in its slot), and after a close the next pill moves into
+  the closed pill's slot at its width, so its × lands under the still pointer; its hover is re-evaluated from the
+  pointer's location, so a second click without moving closes it. A tab opened meanwhile takes its natural width; the
+  widths are released (one smooth re-flow) when the pointer leaves the header or the kept widths no longer fit.
+  A click on a pill or on "+" acts also when it brings the window back from another app (UX1-12, macOS 15 and
+  later); a click in the terminal itself then only activates the window, so it never types, places a caret or
+  selects.
+- **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)"; UX1-07 (pills and buttons moved under an aimed click while
+  Claude Code rewrote a title).
 - **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
   command is disabled while `canCreateTab` is false. (4) In overflow the buttons list exactly the hidden tabs, each
   on its side, for tabs hidden on the left, on the right and on both sides; the viewport keeps its whole pills
@@ -1685,7 +1750,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `TerminalTabOverflowButtonTests.swift`, `TerminalTabOverflowDirectionTests.swift`,
   `TerminalTabStripFirstLayoutTests.swift`, `TerminalTabOverflowLabelFitTests.swift`,
   `TerminalTabOverflowLabelInkTests.swift` (all); renders `p-tabs-overflow-*` (rows: first, middle and last pill
-  selected; byte-identical across runs).
+  selected; byte-identical across runs); first click (UX1-12):
+  `FirstClickChromeHostedTests.swift::thePillsAndNewTabTakeTheFirstClickAndThePillSelects`,
+  `::theTerminalDoesNotTakeTheFirstClick`, `::theEditorTextDoesNotTakeTheFirstClick`.
 
 ### FR-TERM-05 · Switching tabs keeps sessions
 - **Statement:** Kite shall keep every tab's session and view alive while another tab is selected. Only the
@@ -1754,14 +1821,15 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   *display title*: the tab's custom name (FR-TERM-17) if it has one, else the session title with a leading
   "<shell> — " removed when <shell> is the tab's own shell name ("zsh — Packages" shows "Packages"; "claude — Kite"
   stays whole); nothing left shows the shell's name. A long display title is truncated at its tail. The full session
-  title is the pill's tooltip and part of its VoiceOver label (after the custom name, if any). The title text keeps
+  title is the pill's tooltip while it says more than the pill (a dropped prefix, a custom name) or the title is
+  truncated; a title shown in full gets no tooltip (UX1-15). It is always part of its VoiceOver label (after the custom name, if any). The title text keeps
   the theme's text contrast in a window that is not key: only the pill's marks and close button dim there, and the
   selected title steps down from `Label` to `SecondaryLabel`.
 - **Rationale:** Tabs need to be told apart; a repeated shell prefix and pale titles made them hard to tell apart
   (step 43 A2, A3).
 - **Acceptance:** (1) The initial title is the shell name. (2) An OSC 2 sequence changes it, sanitized and capped
   (NFR-SEC-11). (3) The tab title follows the session. (4) The display title drops only the tab's own shell prefix
-  (names or paths, unicode) and never shows an empty title. (5) The tooltip shows the full session title. (6) The
+  (names or paths, unicode) and never shows an empty title. (5) The tooltip shows the full session title, only when it adds to what the pill shows (UX1-15). (6) The
   title reaches 4.5:1 (High Contrast 7:1) on the panel, the hover plate and the selected chip in every theme, light
   and dark, key and not key.
 - **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`,
@@ -2010,17 +2078,22 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 ### FR-TERM-21 · Command History popup
 - **Statement:** File → "Command History…" (⇧⌘H in both presets; Search Everywhere → Actions; Keymap) shall show a
   palette card like Quick Open over the key project window, after showing the terminal panel when hidden (a maximized
-  terminal stays maximized), listing the project's remembered commands newest first. A row shows the command on one
-  line in the terminal font's family at the UI text size (tail-truncated; full text in the tooltip and for
-  VoiceOver), when it last ran, "exit N" in red when non-zero and "×N" when it ran more than once. Typing filters:
+  terminal stays maximized), on the terminal panel just under its tab strip, centred on it and at most its width
+  less 16 pt a side (moved up when the panel is too short for three rows; Quick Open's place while the panel is not
+  measured, UX2-06), listing the project's remembered commands newest first. A row shows the command on one
+  line in the terminal font's family at the UI text size (tail-truncated; full text for VoiceOver, and in the tooltip
+  only while the line is cut or the command has several lines, UX1-15), when it last ran, "exit N" in red with a
+  failure mark (UX2-09) when non-zero and "×N" when it ran more than once. Typing filters:
   case-insensitive, every space-separated word must occur, the order stays. ↑/↓ move, ↩ puts the selected command
   at the active terminal tab's prompt as a paste (`insert(text:)`, never pressing Return) and focuses that tab (one
-  is opened first when there is none), Esc or a click outside closes, ⌘⌫ forgets the selected command. Its own texts:
+  is opened first when there is none), Esc or a click outside closes (a click outside also reaches what is under it,
+  e.g. the terminal, UX1-05), ⌘⌫ forgets the selected command. Its own texts:
   no commands yet; no match; shell integration off (Settings); shell integration on but not set up in this run
   ("Command history needs shell integration, which could not be set up: <error>", fix round 2 S2); "Command history
   needs zsh; your shell: <name>";
   waiting for the first prompt; recording off (the list stays, with the note); an unreadable history (its message
-  and Clear History…). Footer: "Start a command with a space to keep it out of history." and "Clear History…".
+  and Clear History…). Footer: "Start a command with a space to keep it out of history." and "Clear History…" (only
+  with commands to clear and no error, whose message offers it already; UX2-07, UX2-08).
   "Clear Command History…" (the footer, the error state, and the File menu near the terminal items, enabled with a
   key project window) asks first in a confirmation dialog with a destructive button; only then is the project's
   history deleted. A failed remove or clear shows an alert. English and Vietnamese ("Lịch sử lệnh").
@@ -2033,7 +2106,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Source:** `docs/slp/briefs/49-peer-2.md`; `App/ViewModels/CommandHistoryViewModel.swift`,
   `WorkspaceViewModel+CommandHistory.swift`, `App/Views/CommandHistory*.swift`, `App/Commands/TerminalCommands.swift`,
   `ShortcutRegistry` (`showCommandHistory`).
-- **Verification hint:** `AppTests/CommandHistoryViewModelTests.swift`, `CommandHistoryStateTests.swift`,
+- **Verification hint:** `ListRowTooltipTests.swift::aCommandHistoryRowShowsTheCommandWhenCutOrOnSeveralLines`;
+  `AppTests/CommandHistoryViewModelTests.swift`, `CommandHistoryStateTests.swift`,
   `CommandHistoryShortcutTests.swift`, `KeymapPresetTableTests.swift`; renders `CommandHistorySnapshotTests`
   (`p2-history-*`). Live check: ⇧⌘H in a zsh tab after a few commands.
 
@@ -2111,7 +2185,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-TERM-25 · Restore terminal output
 - **Statement:** While Settings → General → "Restore terminal tabs" (FR-TERM-18) and "Restore terminal output"
-  (`terminal.restoresScrollback`, on by default; shown disabled while Restore terminal tabs is off) are both on, Kite
+  (`terminal.restoresScrollback`, on by default; shown disabled and off while Restore terminal tabs is off, the stored
+  choice kept, UX2-38) are both on, Kite
   shall save each running tab's output when the project closes or the app quits (the moments FR-TERM-18 writes, while
   the shells still run), and a tab restored from that record shall show it again, read-only, above its new shell's
   first prompt, followed by one dim line "Restored <date, time>" (localized; the date and time the output was **saved**,
@@ -2592,13 +2667,15 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 - **Statement:** ⌘P (File > Open Quickly…) shall show a card at the top centre of the project window. Typing ranks the
   project's files and folders by fuzzy match on their relative path (contiguous runs, word starts and basename matches
   score higher); each row shows the real icon, the name and its folder with the matched characters highlighted.
+  The row's relative path is its tooltip only while the name or the folder is cut (UX1-15).
   Each query change cancels the previous search; the first row is selected. An empty query lists the open editor
   tabs (strip order). "Indexing…" shows until the index is built, "No matches" for a query that found nothing.
 - **Rationale:** User scope 2026-10-30.
 - **Acceptance:** (1) Rows with highlights split between folder and name. (2) A stale search never replaces a newer
   one's rows. (3) Empty query → open tabs. (4) Indexing / No matches states.
 - **Source:** `App/ViewModels/QuickOpenViewModel.swift`, `App/Models/QuickOpenRow.swift`, `App/Views/QuickOpenOverlay.swift`.
-- **Verification hint:** `QuickOpenViewModelTests.swift::queryShowsRowsWithHighlightsAndSelectsTheFirst`,
+- **Verification hint:** `ListRowTooltipTests.swift::aQuickOpenRowShowsThePathOnlyWhileANameOrFolderIsCut`,
+  `::aRootLevelQuickOpenRowShowsNothingWhenWhole`; `QuickOpenViewModelTests.swift::queryShowsRowsWithHighlightsAndSelectsTheFirst`,
   `::staleSearchResultsAreDropped`, `::emptyQueryShowsTheOpenTabsOrNothing`,
   `::indexingThenNoMatchesThenResultsAfterTheIndexChanges`; `SearchPresentationTests.swift::quickOpenRowSplitsHighlightsBetweenFolderAndName`;
   render `s-quickopen-{light,dark}.png`.
@@ -2629,14 +2706,16 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 - **Statement:** ⇧⌘F (Edit > Find in Files…) shall open the Find in Files popup (FR-SEARCH-14) and focus its query
   field. The
   query is searched with Match Case, Match Whole Word and Use Regular Expression toggles and optional comma-separated
-  include / exclude globs; typing is debounced (`Timing.findInFilesDebounce`), each change cancels the previous search,
-  Return searches at once. Ignored and hidden files follow the tree's toggles.
-- **Rationale:** User scope 2026-10-30.
+  include / exclude globs; typing is debounced (`Timing.findInFilesDebounce`, 150 ms since UX1-19), each change
+  cancels the previous search and shows "Searching…" at once (through the debounce), Return searches at once. Ignored
+  and hidden files follow the tree's toggles.
+- **Rationale:** User scope 2026-10-30; UX1-19 (Supervisor decision 2026-11-15: 150 ms, "searching" at once).
 - **Acceptance:** As stated.
 - **Source:** `App/ViewModels/FindInFilesViewModel.swift`, `App/Views/FindInFilesPopup.swift`, `FindQueryBar.swift`.
 - **Verification hint:** `FindInFilesViewModelTests.swift::typingIsDebouncedIntoOneSearch`,
   `::aNewChangeCancelsTheRunningSearch`, `::optionsAndScopeAreMappedToTheQuery`, `::returnSearchesWithoutWaitingForTheDebounce`;
-  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandOpensThePopupAndRequestsFocus`.
+  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandOpensThePopupAndRequestsFocus`;
+  `FindInFilesLatencyTests.swift` (all, UX1-19).
 
 ### FR-SEARCH-05 · Find in Files searcher
 - **Statement:** Inside a git repository Find in Files shall use `git grep` (machine-readable flags, CLAUDE.md §5
@@ -2705,7 +2784,9 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   tabs All / Files / Actions / Settings. Go to File opens it on Files, Find Action (⇧⌘A J / ⇧⌘P C, File menu) on
   Actions, double-⇧ on All. Files is Quick Open (same index, async search, rows); an empty query lists the open tabs
   most recently used first. ↑/↓ move, Return runs, Tab / ⇧Tab switch tabs (wrapping) [design choice: IntelliJ's
-  keys], Esc closes and gives the keyboard back to the view that had it. All groups the kinds under headers
+  keys], Esc closes and gives the keyboard back to the view that had it. A click outside the card only closes it (the
+  centred cards are modal, UX1-05); from the moment the card is dismissed, also by Esc, its scrim takes no click while
+  the card fades out (UX1-06). All groups the kinds under headers
   (`Limits.searchEverywhereAllTabRowsPerKind` each) and, for a query that is not blank, ends with a "Find in Files:
   <query>" row (also under "No matches"); running it closes the card and opens the Find in Files popup searching the
   query (FR-SEARCH-14).
@@ -2717,7 +2798,9 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `FindInFilesPopupWorkspaceTests.swift::searchEverywheresFindInFilesRowOpensThePopupWithTheQuery`;
   `KeymapMenuLiveTests+SearchEverywhere.swift::goToFileAndFindActionCarryThePresetKeys`;
   `KeymapKeyDispatchTests.swift::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes` (⇧⌘A / ⇧⌘P);
-  `QuickOpenScrimClickTests.swift`, `QuickOpenTopRowHitTests.swift` (card opened as Go to File); renders `k-se-all-*`.
+  `QuickOpenScrimClickTests.swift`, `QuickOpenTopRowHitTests.swift` (card opened as Go to File);
+  `PopupClickThroughTests.swift::theScrimIsInertWhileTheDismissedCardFadesOut`, `PopupScrimClickRouteTests.swift`;
+  renders `k-se-all-*`.
 
 ### FR-SEARCH-10 · Double-⇧
 - **Statement:** Two Shift taps (Shift down and up with no other key or modifier between, each shorter than
@@ -2734,13 +2817,15 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 ### FR-SEARCH-11 · Actions from the main menu
 - **Statement:** The Actions tab shall list every main-menu action with its key, read when the card opens; skipped:
   separators, submenu parents, hidden items and the hidden aliases (by identifier), items with a view, the Services
-  menu, the Window menu's window list and Search Everywhere's own items. A disabled action is dimmed and does not run.
+  menu, the system's own Edit items (Writing Tools, Start Dictation, Emoji & Symbols, by action selector, UX2-31), the
+  Window menu's window list and Search Everywhere's own items. A disabled action's icon, title and key take the
+  disabled text colour with an "Unavailable" hint, the selected row stays at full contrast, and it does not run.
   Running one closes the card and performs the item, found again by its title path, on the window that was key; it is
   remembered as recent for this app run.
 - **Rationale:** Brief 25 round C item 2; SwiftUI replaces menu items when it updates a menu.
 - **Acceptance:** As stated.
 - **Source:** `App/Services/MainMenuActionProvider.swift`, `App/ViewModels/SearchEverywhereContext.swift`.
-- **Verification hint:** `MainMenuActionProviderTests.swift` (all);
+- **Verification hint:** `MainMenuActionProviderTests.swift` (all); `MainMenuSystemItemsTests.swift` (all, UX2-31);
   `KeymapMenuLiveTests+SearchEverywhere.swift::anActionRunsItsRealItemAfterSwiftUIReplacedIt`;
   `SearchEverywhereViewModelTests.swift::runningAnActionClosesFirstThenRunsAndRemembersIt`, `::aDisabledActionDoesNotRun`;
   render `k-se-actions-*`. Not live-checked: an action run on a real key project window.
@@ -2759,18 +2844,23 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 
 ### FR-SEARCH-13 · Query syntax and ranking
 - **Statement:** `>` as the first character shall switch to Actions (consumed); `name:N` / `name:N:C` on Files / All
-  shall open the chosen file at that line (column). Names are ranked fuzzily with Quick Open's matcher; an empty query
-  lists recent items first (recent files; actions run this app run).
+  shall open the chosen file at that line (column). Names are ranked fuzzily with Quick Open's matcher; an action or
+  setting whose match has more than `Limits.searchEverywhereMaxMidWordRuns` (1) runs starting inside a word is dropped
+  (UX2-31: "view" no longer lists "Move Line Down"); an empty query lists recent items first (recent files; actions run
+  this app run).
 - **Rationale:** Brief 25 round C item 2.
 - **Acceptance:** As stated.
 - **Source:** `App/Models/SearchEverywhereQuery.swift`, `App/Models/SearchEverywhereRanking.swift`.
 - **Verification hint:** `SearchEverywhereQueryTests.swift` (all); `SearchEverywhereRankingTests.swift` (all);
+  `SearchEverywhereScatterTests.swift` (all, UX2-31);
   `SearchEverywhereViewModelTests.swift::nameColonLineOpensTheFileAtThatLine`, `::aLeadingGreaterThanSwitchesToActionsAndIsConsumed`.
 
 ### FR-SEARCH-14 · Find in Files popup
 - **Statement:** Find in Files shall be a JetBrains-style popup centred over the project window on the Quick Open card
   chrome (scrim, theme tokens), `Layout` fractions of the window with a minimum: the query field with its three
-  toggles and the include / exclude globs on top, the results grouped by file in the middle, and a read-only preview
+  toggles (regex is ".*", UX2-32) and the include / exclude globs (led by a + and a − glyph, UX2-32) on top, the
+  results grouped by file in the middle (with no result line, the preview pane stays blank, UX2-33), and a read-only
+  preview
   of the selected match with the theme's syntax colours at the bottom (whole lines filling the pane, the match line
   centred; files the search would not read are never previewed; the editor's size limits apply; nothing is written).
   ⇧⌘F, View → Tool Windows → Search (⌘3, a plain item without a check mark) and Search Everywhere's "Find in Files: …"
@@ -2786,6 +2876,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `WorkspaceViewModel+Search.swift`, `App/Views/ProjectWindowContent.swift`, `App/Commands/ToolWindowCommands.swift`;
   ADR 0034.
 - **Verification hint:** `FindInFilesPopupWorkspaceTests.swift` (all); `FindInFilesPopupKeyTests.swift` (all);
+  `FindFilterGlyphsTests.swift` (all, UX2-32, UX2-33);
   `ToolWindowsFocusTests.swift::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`;
   `FindResultSelectionTests.swift`, `FindPreviewExcerptTests.swift`, `FindPreviewWindowTests.swift`,
   `FindPreviewViewModelTests.swift`, `FindPopupGeometryTests.swift` (all); `KeymapMenuLiveTests+ToolWindows.swift::
@@ -3007,7 +3098,11 @@ disjoint (FR-KEY-11).
   (J ⌘1 / ⌘0 (+ hidden ⌘9 alias) / ⌘3 / ⌥F12; C ⌘1 / ⌘2 / ⌘3 / ⌃`); Files, Changes and Terminal carry a check mark
   while shown; the items act on the key project window and are disabled otherwise. The key of a hidden tool window
   shows and focuses it (tree, Changes list, active terminal); of a shown but unfocused one only focuses it; of the
-  focused one hides it and focuses the editor. Search (⌘3) is a plain item without a check mark since round C2: like
+  focused one hides it and gives the keyboard to the focus fallback: the editor when it has a tab, else the terminal
+  when shown, else the sidebar's shown tool window, never nobody (UX1-03, `ToolWindowsViewModel.focusFallback()`).
+  While a branch switch or a stash runs, a tool window key (and Maximize Terminal, ⌘T, Open Terminal Here) is queued
+  and performed when git ends, the last one asked winning; when git ends on a card that must be read (a refusal, an
+  error, the stash question) the queued move is dropped (UX1-18). Search (⌘3) is a plain item without a check mark since round C2: like
   Find in Files (⇧⌘F) it opens the Find in Files popup with its query focused (FR-SEARCH-14). The keys are menu key
   equivalents, so the terminal never receives them.
 - **Rationale:** Brief 25 round B items 2, 6, 7.
@@ -3015,14 +3110,16 @@ disjoint (FR-KEY-11).
 - **Source:** `App/Commands/ToolWindowCommands.swift`, `ChangesToolWindowAlias.swift`, `HiddenMenuAlias.swift`,
   `App/ViewModels/ToolWindowsViewModel.swift`; ADR 0033.
 - **Verification hint:** `ToolWindowsViewModelTests.swift` (toggle cases); `ToolWindowsFocusTests.swift` (all);
+  `ToolWindowsFocusFallbackTests.swift`, `ToolWindowsFocusFallbackWindowTests.swift` (all, UX1-03);
+  `RunningGitKeepsItsCardTests.swift` (tool window keys and ⌘T queued, UX1-18), `FocusMoveQueueTests.swift` (all);
   `KeymapMenuLiveTests+ToolWindows.swift` (all: keys live in both presets, ⌥F12 / ⌃` through `NSApp.sendEvent` with a
   terminal first responder, 8 × ⌘9); `ChangesToolWindowAliasTests.swift` (all);
   `KeymapMenuLiveTests.swift::noTwoMenuItemsShareAKeyEquivalent`. Live keys: pending.
 
 ### FR-KEY-14 · Esc returns to the editor
 - **Statement:** Esc in Files or Changes (tree, list) shall give the editor keyboard focus,
-  unless an input method is composing text (Esc then cancels the composition). With no editor tab open Esc does
-  nothing. In the Terminal Esc goes to the shell (vim, Claude Code); the terminal is left with its tool window key.
+  unless an input method is composing text (Esc then cancels the composition). With no editor tab open Esc gives the
+  keyboard to the terminal when it is shown, else to the sidebar's shown tool window (the focus fallback, UX1-03). In the Terminal Esc goes to the shell (vim, Claude Code); the terminal is left with its tool window key.
   Rename fields and sheets keep their own Esc. Esc in the Find in Files popup closes it and gives the keyboard back to
   the view that had it before (FR-SEARCH-14), which may be the terminal.
 - **Rationale:** Brief 25 round B item 3 (IntelliJ's default); round C2.
@@ -3030,8 +3127,8 @@ disjoint (FR-KEY-11).
 - **Source:** `App/Views/ToolWindowFocusModifier.swift`, `App/Models/TextInputComposition.swift`.
 - **Verification hint:** `ToolWindowsFocusTests.swift::escapeInTheTreeReturnsFocusToTheEditor`,
   `::changesKeyFocusesTheListAndEscapeReturnsToTheEditor`, `::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`,
-  `::hidingTheFocusedTerminalWithoutAnEditorLeavesNoFocusInIt`; `TextInputCompositionTests.swift` (both);
-  `ToolWindowsViewModelTests.swift::escapeFocusesTheEditorAndIsUnusedWithoutAnEditorTab`. Esc during a real IME
+  `ToolWindowsFocusFallbackWindowTests.swift` (all, no editor tab); `ToolWindowsFocusFallbackTests.swift` (all);
+  `TextInputCompositionTests.swift` (both); `ToolWindowsViewModelTests.swift::escapeFocusesTheEditorElseTheTerminal`. Esc during a real IME
   composition: pending (live).
 
 ---

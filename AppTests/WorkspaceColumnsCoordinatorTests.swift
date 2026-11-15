@@ -23,10 +23,10 @@ struct WorkspaceColumnsCoordinatorTests {
         Layout.sidebarDefaultWidth + storedOffset
     }
 
-    /// A window narrower than the stored sidebar plus the main area's minimum, but wide enough for the sidebar's
+    /// A window narrower than the stored sidebar plus the main area's terminal width, but wide enough for the sidebar's
     /// minimum.
     private var narrowWidth: CGFloat {
-        CGFloat(Layout.sidebarMinWidth + Layout.mainAreaMinWidth + storedOffset / 2)
+        CGFloat(Layout.sidebarMinWidth + Layout.mainAreaTerminalWidth + storedOffset / 2)
     }
 
     @MainActor private struct Harness {
@@ -85,12 +85,13 @@ struct WorkspaceColumnsCoordinatorTests {
         await expectNoStoreWrites(harness.layout)
     }
 
-    /// The step-25 retry: a stored width that does not fit the window is clamped (the main area keeps its minimum),
+    /// The step-25 retry: a stored width that does not fit the window is clamped (the main area keeps its terminal
+    /// width, UX2-01),
     /// not stored, and applied once the window has widened.
     @Test func aWidthThatDoesNotFitIsAppliedOnceTheWindowWidens() async {
         let harness = makeHarness(width: narrowWidth)
         defer { harness.window.close() }
-        let room = Double(harness.split.bounds.width) - Layout.mainAreaMinWidth
+        let room = Double(harness.split.bounds.width) - Layout.mainAreaTerminalWidth
         #expect(isClose(harness.sidebar.frame.width, room), "clamped: \(harness.sidebar.frame.width)")
         harness.resize(width: Layout.windowDefaultWidth)
         #expect(isClose(harness.sidebar.frame.width, storedWidth), "widened: \(harness.sidebar.frame.width)")

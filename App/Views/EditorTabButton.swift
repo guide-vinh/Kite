@@ -6,7 +6,9 @@ import SwiftUI
 /// Xcode). Selected = the raised chip with `Label` text at medium weight; hover = `HoverFill`; pressed = sunk
 /// (`ChipState`). In a window that is not key only the marks dim; every title is `SecondaryLabel` at full opacity
 /// (`TerminalPillTitleLook`). Click activates, double-click keeps a preview tab open, middle-click closes, right-click
-/// opens the tab menu; the tooltip is the project-relative path.
+/// opens the tab menu; the tooltip is the project-relative path, only while it says more than the chip or the name is
+/// truncated (`HoverTooltip`, UX1-15). The hover is rechecked when the strip's tabs change under a still pointer
+/// (UX1-08).
 struct EditorTabButton: View {
     let tab: EditorTab
     let isActive: Bool
@@ -21,6 +23,8 @@ struct EditorTabButton: View {
 
     @State private var isHovered = false
     @State private var isPressed = false
+    /// The file name is cut at the chip's width.
+    @State private var isTitleTruncated = false
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
@@ -56,6 +60,7 @@ struct EditorTabButton: View {
         .onTapGesture(perform: onSelect)
         .simultaneousGesture(TapGesture(count: 2).onEnded(onKeepOpen))
         .chipPressTracking($isPressed)
+        .rechecksHover($isHovered)
         .overlay {
             MiddleClickArea(action: onClose)
         }
@@ -67,7 +72,7 @@ struct EditorTabButton: View {
         .contextMenu {
             EditorTabContextMenuContent(menu: menu, perform: perform)
         }
-        .help(Text(verbatim: help))
+        .help(Text(verbatim: HoverTooltip.text(help, shown: tab.fileName, isTruncated: isTitleTruncated) ?? ""))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: accessibilityLabel))
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
@@ -108,12 +113,14 @@ struct EditorTabButton: View {
     /// faded below the theme's secondary-text contrast in a window that is not key (`TerminalPillTitleLook`).
     private var title: some View {
         let look = TerminalPillTitleLook.resolve(isSelected: isActive, controlActiveState: controlActiveState)
+        let font = typography.tabTitle(selected: isActive, isPreview: tab.isPreview)
         return Text(verbatim: tab.fileName)
-            .font(typography.tabTitle(selected: isActive, isPreview: tab.isPreview))
+            .font(font)
             .foregroundStyle(look.color(in: palette))
             .opacity(look.opacity)
             .lineLimit(1)
             .truncationMode(.tail)
+            .readsTruncation(ideal: Text(verbatim: tab.fileName).font(font), into: $isTitleTruncated)
     }
 
     /// The close button, or the unsaved-changes dot in its place (the dot gives way to the button on hover).

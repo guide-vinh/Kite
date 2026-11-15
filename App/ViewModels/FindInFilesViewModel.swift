@@ -7,7 +7,8 @@ import os
 /// the grouped results.
 ///
 /// Every change of the query, an option or a glob field schedules a search after `debounce` (`Timing
-/// .findInFilesDebounce`), cancelling the scheduled or running one; Return searches at once. The searcher is the
+/// .findInFilesDebounce`), cancelling the scheduled or running one, and shows "Searching…" at once; Return searches at
+/// once. The searcher is the
 /// workspace's choice (`git grep` inside a repository, the folder walk otherwise); ignored and hidden files follow the
 /// tree's toggles (`scope`). At most `Limits.findInFilesResultLimit` lines are kept ("Showing first N results").
 /// An invalid regular expression shows under the field; other failures go to the window's error banner. A click on a
@@ -177,6 +178,7 @@ final class FindInFilesViewModel {
             clear()
             return Task {}
         }
+        isSearching = true // "Searching…" from the change on, through the debounce (UX1-19).
         let task = Task { [weak self, sleep, debounce] in
             if debounced {
                 do {
@@ -193,8 +195,10 @@ final class FindInFilesViewModel {
     }
 
     private func run(_ query: ContentSearchQuery, generation current: Int) async {
-        guard let makeSearcher = searcher, let searcher = makeSearcher() else { return }
-        isSearching = true
+        guard let makeSearcher = searcher, let searcher = makeSearcher() else {
+            isSearching = false // No searcher yet: nothing runs.
+            return
+        }
         let result: ContentSearchResult
         do throws(SearchError) {
             result = try await searcher.search(query, in: projectRoot, limit: resultLimit)

@@ -121,11 +121,13 @@ struct ToolWindowsViewModelTests {
         #expect(harness.editorFocusCalls == 0)
     }
 
-    @Test func escapeFocusesTheEditorAndIsUnusedWithoutAnEditorTab() {
+    @Test func escapeFocusesTheEditorElseTheTerminal() {
         let harness = Harness()
         #expect(harness.toolWindows.returnFocusToEditor())
+        #expect(harness.toolWindows.focusRequest(for: .terminal) == 0)
         harness.hasEditorTab = false
-        #expect(!harness.toolWindows.returnFocusToEditor())
+        #expect(harness.toolWindows.returnFocusToEditor())
+        #expect(harness.toolWindows.focusRequest(for: .terminal) == 1, "no editor tab: the terminal (UX1-03)")
         #expect(harness.editorFocusCalls == 2)
         #expect(harness.toolWindows.isSidebarVisible, "Esc hides nothing")
     }

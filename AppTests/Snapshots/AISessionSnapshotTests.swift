@@ -62,8 +62,8 @@ struct AISessionSnapshotTests {
         }
     }
 
-    /// `ai-strip-busy`: one header (three tabs) while New AI Session checks for its tool (brief 41 B3): the sparkle
-    /// button in the icon button's disabled look, "+" enabled beside it.
+    /// `ai-strip-busy`: one header while New AI Session checks for its tool: since UX1-10 its tab is already open (four
+    /// tabs) and the sparkle button stays enabled (brief 41 B3's disabled look is gone), "+" beside it.
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func headerButtonWhileChecking() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let tabs = 3

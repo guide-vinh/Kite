@@ -37,6 +37,7 @@ struct SettingsLocalizationTests {
         "settings.terminal.group.font",
         "settings.appearance.sidebarSize", "settings.appearance.sidebarSize.small",
         "settings.appearance.sidebarSize.medium", "settings.appearance.sidebarSize.large",
+        "settings.appearance.sidebarSize.note",
         "settings.appearance.textSize", "settings.appearance.textSize.hint", "settings.appearance.textSize.small",
         "settings.appearance.textSize.medium", "settings.appearance.textSize.large",
         "settings.appearance.textSize.extraLarge",

@@ -1,9 +1,9 @@
 import Foundation
 
 /// A project's status glyphs in an expanded rail row and a project switcher row (`ProjectRailRowGlyphs`), in their
-/// order, with the tooltip each shows (FR-PRJ-10). A collapsed tile's badges are too small to hover one by one: the
-/// tile's tooltip lists them all (`tileHelp`). `bundle` selects the string table (the view passes its `\.locale`'s
-/// `.lproj`, `LocalizedBundle`); `locale` formats the count.
+/// order, with the tooltip each shows (FR-PRJ-10). A collapsed tile has no tooltip: its hover hint lists the states
+/// (`ProjectRailAccessibility.popoverLines`, report R1). `bundle` selects the string table (the view passes its
+/// `\.locale`'s `.lproj`, `LocalizedBundle`); `locale` formats the count.
 enum ProjectRailGlyph: Sendable, Equatable, CaseIterable {
     /// Uncommitted changes (the dirty dot).
     case dirty
@@ -19,13 +19,6 @@ enum ProjectRailGlyph: Sendable, Equatable, CaseIterable {
     /// The glyphs that apply to `item`, in drawing order.
     static func glyphs(for item: ProjectRailItem) -> [Self] {
         allCases.filter { $0.applies(to: item) }
-    }
-
-    /// The tooltip of a collapsed tile: one line per state that applies ("12 uncommitted changes", "Terminal
-    /// running", "Claude running", "Terminal bell rang"); `nil` when none does.
-    static func tileHelp(for item: ProjectRailItem, bundle: Bundle = .main, locale: Locale = .current) -> String? {
-        let lines = glyphs(for: item).map { $0.help(for: item, bundle: bundle, locale: locale) }
-        return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
     /// What the glyph means for `item` ("12 uncommitted changes", "Terminal bell rang").

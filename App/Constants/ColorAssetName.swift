@@ -118,6 +118,14 @@ enum ColorAssetName: String, Sendable, CaseIterable {
     /// A hunk header.
     case diffHunkBackground = "DiffHunkBackground"
     case diffHunkText = "DiffHunkText"
+    /// A conflicted file's rows (UX2-42): the `<<<<<<<` / `=======` / `>>>>>>>` lines, our side and their side, each
+    /// with its gutter bar.
+    case diffConflictMarkerBackground = "DiffConflictMarkerBackground"
+    case diffConflictOursBackground = "DiffConflictOursBackground"
+    case diffConflictTheirsBackground = "DiffConflictTheirsBackground"
+    case diffGutterConflictMarker = "DiffGutterConflictMarker"
+    case diffGutterOurs = "DiffGutterOurs"
+    case diffGutterTheirs = "DiffGutterTheirs"
     /// The commit message field, and its counter past 50 and past 72 characters.
     case commitFieldBackground = "CommitFieldBackground"
     case commitLengthWarn = "CommitLengthWarn"

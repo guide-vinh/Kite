@@ -4,7 +4,8 @@ import AppKit
 ///
 /// Listed: every visible item that runs something. Skipped: separators, submenu parents (their items are listed),
 /// hidden items (AppKit's alternate key items, the hidden aliases — also skipped by identifier, `skippedIdentifiers`),
-/// items with a custom view, the Services menu, the Window menu's window list and Search Everywhere's own items
+/// items with a custom view, the Services menu, the system's own Edit items (Writing Tools, Start Dictation, Emoji &
+/// Symbols: `SystemMenuActions`, UX2-31), the Window menu's window list and Search Everywhere's own items
 /// (`skippedTitles`: Go to File and Find Action open this card). Each menu is updated first as AppKit does before it
 /// shows one (`menuNeedsUpdate`, then validation), so keys and enabled states are current.
 ///
@@ -55,8 +56,12 @@ final class MainMenuActionProvider: MenuActionProviding {
 
     private func entries(in menu: NSMenu, path: [String], skippedTitles: Set<String>) -> [MenuActionEntry] {
         Self.refresh(menu)
+        // A nested system submenu (Writing Tools) is skipped whole; a top-level menu never is.
+        if path.count > 1, SystemMenuActions.isSystemSubmenu(menu.items.map(\.action)) {
+            return []
+        }
         var result: [MenuActionEntry] = []
-        for item in menu.items where isListed(item) {
+        for item in menu.items where isListed(item) && !SystemMenuActions.isSystemItem(item.action) {
             let itemPath = path + [item.title]
             if let submenu = item.submenu {
                 if submenu !== servicesMenu() {

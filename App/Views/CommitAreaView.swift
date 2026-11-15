@@ -12,6 +12,7 @@ struct CommitAreaView: View {
     @State private var fit = CommitAreaFit()
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
     @Environment(\.keymap) private var keymap
 
     var body: some View {
@@ -94,23 +95,36 @@ struct CommitAreaView: View {
             isAmending: viewModel.isAmending, isCommitting: viewModel.isCommitting, isEnabled: viewModel.canCommit,
             showsKeyCap: showsKeyCap, commit: viewModel.commit
         )
+        .help(Text(verbatim: blockerReason ?? ""))
     }
 
     private var amendHint: Text {
         viewModel.amendAvailability == .pushed ? Text("git.commit.amend.pushed", tableName: "Git") : Text(verbatim: "")
     }
 
+    /// The disabled button's reason (UX2-24), from the view's language.
+    private var blockerReason: String? {
+        viewModel.blocker?.reason(bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+    }
+
+    /// Why the button is disabled when the field does not show it (conflicts, nothing staged), else why Amend is.
     /// A commit's success does not touch this line (the toast says it), so the area keeps its height through one.
     private var line: some View {
         ZStack {
-            if viewModel.amendAvailability == .pushed {
-                Text("git.commit.amend.pushed", tableName: "Git")
-                    .uiFont(Typography.commitBarHint)
-                    .foregroundStyle(palette.secondaryLabel)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            if let blocker = viewModel.blocker, blocker.showsLine, let reason = blockerReason {
+                lineText(Text(verbatim: reason))
+            } else if viewModel.amendAvailability == .pushed {
+                lineText(Text("git.commit.amend.pushed", tableName: "Git"))
             }
         }
+    }
+
+    private func lineText(_ text: Text) -> some View {
+        text
+            .uiFont(Typography.commitBarHint)
+            .foregroundStyle(palette.secondaryLabel)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

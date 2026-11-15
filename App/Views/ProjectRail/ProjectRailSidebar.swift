@@ -14,6 +14,10 @@ struct ProjectRailSidebar<Content: View>: View {
     @Environment(\.titlebarGeometry) private var titlebarGeometry
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.projectSwitcher) private var projectSwitcher
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.projectWindowRouter) private var router
 
     var body: some View {
         if let rail, !workspace.toolWindows.isTerminalMaximized {
@@ -32,12 +36,31 @@ struct ProjectRailSidebar<Content: View>: View {
         VStack(spacing: 0) {
             Color.clear
                 .frame(height: titlebarGeometry.rowHeight)
-            ProjectRailView(viewModel: rail, current: workspace.project.url, errors: workspace.errors)
-                .frame(width: rail.railWidth(at: scale))
+            ProjectRailView(
+                viewModel: rail, current: workspace.project.url, errors: workspace.errors,
+                showAllProjects: showAllProjects
+            )
+            .frame(width: rail.railWidth(at: scale))
+            .takesFirstClick() // UX1-12: its tiles are buttons, which already do; also the rest of the rail.
         }
         .frame(width: rail.columnWidth(at: scale))
         .frame(maxHeight: .infinity)
         .ignoresSafeArea(edges: .top)
+    }
+
+    /// The overflowing rail's "+N": the project switcher in this window, which lists every open project (UX2-16).
+    /// Through ⌃⌘P's checks (`ProjectSwitcherOpener`, review A m5): not over a sheet or a modal window, not while the
+    /// branch popup's git runs; it never closes an open switcher.
+    private func showAllProjects() {
+        guard let projectSwitcher else {
+            return
+        }
+        ProjectSwitcherOpener(
+            switcher: projectSwitcher, keyWindow: { NSApp.keyWindow }, modalWindow: { NSApp.modalWindow }
+        ).present(
+            in: workspace,
+            presenter: ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow, router: router)
+        )
     }
 
     /// The window geometry as seen from the content, which starts after the rail column.

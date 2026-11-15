@@ -224,6 +224,23 @@
         }
       }
     },
+    "settings.appearance.sidebarSize.note" : {
+      "comment" : "Hint under the sidebar text size picker: how it relates to the interface text size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjusts the sidebar lists and tabs, on top of the interface text size."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉnh danh sách thanh bên và các tab, dựa trên cỡ chữ giao diện."
+          }
+        }
+      }
+    },
     "settings.appearance.sidebarSize.small" : {
       "comment" : "Sidebar text size option.",
       "localizations" : {

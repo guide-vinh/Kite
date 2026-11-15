@@ -7,11 +7,12 @@ import SwiftUI
 /// (`FindInFilesPopup`).
 struct SidebarView: View {
     @Bindable var viewModel: WorkspaceViewModel
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(spacing: 0) {
             SidebarHeaderView(
-                projectName: viewModel.projectName, branchLine: viewModel.branchLine,
+                projectName: viewModel.projectName, branchLine: viewModel.branchLine(locale: locale),
                 branchPopup: viewModel.branchPopup, toggleBranches: viewModel.toggleBranches, tree: viewModel.tree
             )
             SidebarNavigatorView(selection: $viewModel.sidebarTab, changedFileCount: viewModel.git.changedFileCount)

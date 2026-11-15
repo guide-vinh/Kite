@@ -47,6 +47,10 @@ final class WorkspaceViewModel {
     let findPopup: FindInFilesPopupViewModel
     /// The Files, Changes and Terminal tool windows: shown / hidden, focus, their keys.
     let toolWindows: ToolWindowsViewModel
+    /// A tool window key or ⌘T waiting for a running branch switch to end (`+CardYield`, UX1-18).
+    let focusMoves = FocusMoveQueue()
+    /// The part of this project's views that had the keyboard, kept across an in-window project switch (UX1-02).
+    let focusMemory = WorkspaceFocusMemory()
     /// The Command History card (⇧⌘H) over the project's remembered terminal commands (FR-TERM-21).
     let commandHistory: CommandHistoryViewModel
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
@@ -136,6 +140,7 @@ final class WorkspaceViewModel {
         connectSearch()
         connectEditorActions()
         connectToolWindows()
+        connectFocusMemory()
         connectCommandHistory()
     }
 
@@ -161,6 +166,12 @@ final class WorkspaceViewModel {
     /// progress, or "Not a git repository"; `nil` (an empty line) while the status is not known.
     var branchLine: SidebarBranchLine? {
         SidebarBranchLine(state: git.state)
+    }
+
+    /// The branch line in `locale`'s language (the view's `\.locale`, UX2-30: built with the system's language, "Not
+    /// a git repository" stayed English in a Vietnamese window).
+    func branchLine(locale: Locale) -> SidebarBranchLine? {
+        SidebarBranchLine(state: git.state, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
     }
 
     /// Dismisses the message `errorMessage` currently shows.
