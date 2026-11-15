@@ -16,6 +16,11 @@ struct ClickPanelEventRouteTests {
         #expect(ClickPanelEventRoute.route(for: .escape, onCard: false, onAnchor: false) == .closesAndConsumes)
     }
 
+    /// Review A m2: Esc in another window (Settings, another project window) is that window's.
+    @Test func escapeInAnotherWindowKeepsTheCardAndGoesOn() {
+        #expect(ClickPanelEventRoute.route(for: .escape, onCard: false, onAnchor: false, inWindow: false) == .keeps)
+    }
+
     @Test func otherKeysGoToTheEditor() {
         #expect(ClickPanelEventRoute.route(for: .otherKey, onCard: false, onAnchor: false) == .keeps)
     }

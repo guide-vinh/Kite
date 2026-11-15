@@ -17,12 +17,14 @@ enum ClickPanelEventRoute: Sendable, Equatable {
         case otherKey
     }
 
-    static func route(for event: Event, onCard: Bool, onAnchor: Bool) -> Self {
+    /// `inWindow`: the event is for the card's window or the card itself. Esc in another window (Settings, another
+    /// project window) is that window's and keeps the card (review A m2).
+    static func route(for event: Event, onCard: Bool, onAnchor: Bool, inWindow: Bool = true) -> Self {
         switch event {
         case .mouseDown:
             onCard || onAnchor ? .keeps : .closesAndPassesOn
         case .escape:
-            .closesAndConsumes
+            inWindow ? .closesAndConsumes : .keeps
         case .otherKey:
             .keeps
         }

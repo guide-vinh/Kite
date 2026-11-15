@@ -5,10 +5,12 @@ import SwiftUI
 /// anchor (the button): the panel can never become key, so the editor keeps the keyboard and its first responder while
 /// the card shows, and no click is eaten. The 0db39ed rail hint pattern (`ProjectRailHintPresenter`), for content a
 /// click opens: a local event monitor closes the card on a mouse-down anywhere but the card or its button and lets that
-/// click go on (one click places the caret), and closes it on Esc (`ClickPanelEventRoute`); the button's own action
-/// closes it when it is open. It also closes when its window stops being key. `onDismiss` hears every close the
-/// presenter makes itself, so the button's state follows. An `NSPopover` (SwiftUI's `.popover`) instead took key, and
-/// the next click outside it only closed it.
+/// click go on (one click places the caret), and closes it on Esc in its own window (`ClickPanelEventRoute`); the
+/// button's own action closes it when it is open. It also closes when its window stops being key, when the window's
+/// keyboard moves to another view (a card opening takes it for its field, so the card's Esc is the card's, review A
+/// M3), and when its anchor is hidden (`close()`). `onDismiss` hears every close the presenter makes itself, so the
+/// button's state follows. An `NSPopover` (SwiftUI's `.popover`) instead took key, and the next click outside it only
+/// closed it.
 @MainActor
 final class ClickPanelPresenter {
     /// The panel's identifier (tests find the card's window by it).
@@ -20,32 +22,44 @@ final class ClickPanelPresenter {
     private weak var anchor: NSView?
     private var monitor: Any?
     private var resignObserver: NSObjectProtocol?
+    private var responderObservation: NSKeyValueObservation?
+    /// The window's first responder when the card opened.
+    private weak var openingResponder: NSResponder?
 
     var isShown: Bool {
         panel?.isVisible ?? false
     }
 
-    /// Shows `content` `gap` below `anchor`, centred on it and kept inside its window, or updates it when shown.
+    /// Shows `content` `gap` below `anchor`, centred on it and kept inside its window, or updates it when shown. An
+    /// update replaces the content and moves the panel only when its frame changed, without a synchronous redraw
+    /// (review A m3).
     func show(_ content: AnyView, below anchor: NSView, gap: CGFloat) {
         guard let window = anchor.window else {
             return
         }
+        let wasShown = isShown
         let panel = panel ?? makePanel()
-        let host = host ?? NSHostingView(rootView: content)
+        let host = host ?? makeHost(content, in: panel)
         host.rootView = content
-        panel.contentView = host
         panel.appearance = window.effectiveAppearance
-        panel.setFrame(Self.frame(size: host.fittingSize, below: anchor, in: window, gap: gap), display: true)
+        let frame = Self.frame(size: host.fittingSize, below: anchor, in: window, gap: gap)
+        if panel.frame != frame {
+            panel.setFrame(frame, display: false)
+        }
         if panel.parent !== window {
             panel.parent?.removeChildWindow(panel)
             window.addChildWindow(panel, ordered: .above)
             observeResignKey(of: window)
         }
-        panel.orderFront(nil)
         self.panel = panel
         self.host = host
         self.anchor = anchor
+        guard !wasShown else {
+            return
+        }
+        panel.orderFront(nil)
         installMonitor()
+        observeFirstResponder(of: window)
     }
 
     func hide() {
@@ -54,11 +68,24 @@ final class ClickPanelPresenter {
             NotificationCenter.default.removeObserver(resignObserver)
         }
         resignObserver = nil
+        responderObservation = nil
         guard let panel else {
             return
         }
         panel.parent?.removeChildWindow(panel)
         panel.orderOut(nil)
+    }
+
+    /// Closes the card from outside the panel's own events (its anchor was hidden): at once, and `onDismiss` after
+    /// the current view update (the anchor is hidden from inside one).
+    func close() {
+        guard isShown else {
+            return
+        }
+        hide()
+        Task { @MainActor [weak self] in
+            self?.onDismiss?()
+        }
     }
 
     /// Under the anchor, centred on it, inside the window's frame horizontally (`gap` from its edges).
@@ -67,6 +94,12 @@ final class ClickPanelPresenter {
         let bounds = window.frame
         let x = min(max(button.midX - size.width / 2, bounds.minX + gap), bounds.maxX - gap - size.width)
         return NSRect(origin: NSPoint(x: x, y: button.minY - gap - size.height), size: size)
+    }
+
+    private func makeHost(_ content: AnyView, in panel: NSPanel) -> NSHostingView<AnyView> {
+        let host = NSHostingView(rootView: content)
+        panel.contentView = host
+        return host
     }
 
     private func makePanel() -> NSPanel {
@@ -108,8 +141,9 @@ final class ClickPanelPresenter {
         guard isShown else {
             return event
         }
+        let inWindow = event.window != nil && (event.window === anchor?.window || event.window === panel)
         let route = ClickPanelEventRoute.route(
-            for: kind(of: event), onCard: event.window === panel, onAnchor: isOnAnchor(event)
+            for: kind(of: event), onCard: event.window === panel, onAnchor: isOnAnchor(event), inWindow: inWindow
         )
         switch route {
         case .keeps:
@@ -153,6 +187,24 @@ final class ClickPanelPresenter {
                 self?.dismiss()
             }
         }
+    }
+
+    /// Closes the card once the window's keyboard moves to another responder than the one it had when the card
+    /// opened: a card's field taking it (Quick Open, Go to Line, ...), a tool window key, a project switch.
+    private func observeFirstResponder(of window: NSWindow) {
+        openingResponder = window.firstResponder
+        responderObservation = window.observe(\.firstResponder, options: [.new]) { [weak self] window, _ in
+            MainActor.assumeIsolated {
+                self?.firstResponderChanged(in: window)
+            }
+        }
+    }
+
+    private func firstResponderChanged(in window: NSWindow) {
+        guard window.firstResponder !== openingResponder else {
+            return
+        }
+        dismiss()
     }
 
     private func dismiss() {
