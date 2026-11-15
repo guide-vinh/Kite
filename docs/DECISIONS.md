@@ -1020,3 +1020,17 @@ The user handed these four to the Supervisor. To be built in step 39.
 ## 2026-11-14 — Step 50: Settings → Terminal split into "Terminal" and "Shell" (Supervisor decision)
 - **Decision:** Settings gets a new tab "Shell" next to "Terminal". "Terminal" keeps the looks: theme, font, cursor (step 50 W3), preview. "Shell" takes the behaviour: engine, Option as Meta, scrollback, scroll to bottom on input, ⇧↩ newline, new-tab folder, copy on select (step 50 W1). Existing Settings key names stay. The Shell tab has its own SF Symbol, EN and VI title, and a place in the Settings tab order.
 - **Reason:** the user's 2026-11-09 criterion (the Terminal pane's last row is whole at Extra Large without scrolling) failed once the Cursor group was added: the last row ended at 914 pt and the pane shows 718 pt. The W1 rows would add about 150 pt more. Splitting keeps the criterion instead of relaxing it. Each tab has its own whole-last-row-at-Extra-Large test (en, vi).
+
+## 2026-11-15 — Step 50: AI agent fidelity (Supervisor decisions on plan 50 §7.5)
+- **Terminal identity.** Tabs get `TERM_PROGRAM=Kite` and `TERM_PROGRAM_VERSION` from `Bundle.main`; inherited
+  terminal variables (`TERM_PROGRAM*`, `LC_TERMINAL*`, `ITERM_*`, `KITTY_*`, `WEZTERM_*` and similar) are stripped.
+  Reason: Claude Code and Codex choose notification channels and key setups from these; Kite must never be taken for
+  iTerm2 or kitty.
+- **Progress.** OSC 9;4 drives Kite's own "working" mark on both engines; SwiftTerm's built-in progress bar is not
+  shown. Reason: one look on both engines, one agent-state model for tabs, notifications and step 51.
+- **Image paste.** With the foreground process `claude` or `codex`, ⌘V with only an image on the pasteboard sends ⌃V
+  so the agent attaches the image; elsewhere a short hint. Settings switch, on by default.
+- **Scrollback default.** 50,000 lines only if a measurement shows under about 50 MB extra per tab with a long Claude
+  transcript on both engines; otherwise 20,000. Numbers recorded in the step 50 report.
+- **New AI Session.** The sparkle is one click for the last-used agent; a chevron or right-click opens Claude Code,
+  Codex, Custom; Settings sets the default.
