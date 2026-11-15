@@ -1,15 +1,24 @@
 import AppKit
 
-/// The commit message's text view: it reports the keyboard's coming and going, and its width changing.
+/// The commit message's text view: it reports the keyboard's coming and going, and its width changing. It remembers
+/// the responder it took the keyboard from, so a commit that succeeds can give it back (`restorePreviousFocus()`,
+/// UX1-17).
 final class CommitTextView: NSTextView {
     var onFocusChange: ((Bool) -> Void)?
     var onWidthChange: (() -> Void)?
     /// A focus request that came before the view joined a window.
     var wantsFocus = false
+    private weak var previousResponder: NSResponder?
+    /// The last responder other than this view that had the window's keyboard. Watched on the window
+    /// (`firstResponder` is key-value observable): by the time `becomeFirstResponder` runs, the window no longer names
+    /// the responder that resigned.
+    private weak var lastOtherResponder: NSResponder?
+    private var responderObservation: NSKeyValueObservation?
 
     override func becomeFirstResponder() -> Bool {
         let accepted = super.becomeFirstResponder()
         if accepted {
+            previousResponder = lastOtherResponder
             onFocusChange?(true)
         }
         return accepted
@@ -25,6 +34,7 @@ final class CommitTextView: NSTextView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        watchFirstResponder(of: window)
         if window == nil {
             onFocusChange?(false) // Left with the tab: no `resignFirstResponder` is promised.
         }
@@ -39,6 +49,42 @@ final class CommitTextView: NSTextView {
         super.setFrameSize(newSize)
         if widthChanged {
             onWidthChange?()
+        }
+    }
+
+    /// Gives the keyboard back to the responder the field took it from: only while the field still has it, and only
+    /// to a view still shown in this window. `false` when it did not (the caller then picks another owner).
+    func restorePreviousFocus() -> Bool {
+        guard let window, window.firstResponder === self, let previous = previousResponder else {
+            return false
+        }
+        if let view = previous as? NSView, view.window !== window || view.isHiddenOrHasHiddenAncestor {
+            return false
+        }
+        return window.makeFirstResponder(previous)
+    }
+
+    private func watchFirstResponder(of window: NSWindow?) {
+        responderObservation = window?.observe(\.firstResponder, options: [.initial, .new]) { [weak self] window, _ in
+            MainActor.assumeIsolated {
+                self?.noteFirstResponder(window.firstResponder, in: window)
+            }
+        }
+    }
+
+    /// Remembers `responder` as the one to give the keyboard back to. Not this view, not the window itself (nobody had
+    /// the keyboard), not a card's field (the amend card hands the keyboard back to this view): those keep the one
+    /// before. Behind a field editor, the field it edits.
+    private func noteFirstResponder(_ responder: NSResponder?, in window: NSWindow) {
+        guard let responder, responder !== self, responder !== window else { return }
+        guard let editor = responder as? NSTextView, editor.isFieldEditor else {
+            lastOtherResponder = responder
+            return
+        }
+        // The field being edited is the field editor's delegate (an NSTextField, typed only as the delegate protocol).
+        let edited = editor.delegate as AnyObject?
+        if !(edited is FocusOnAppearTextField), let field = edited as? NSResponder {
+            lastOtherResponder = field
         }
     }
 }

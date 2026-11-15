@@ -29,6 +29,10 @@ final class CommitViewModel: QuickOpenFieldModel {
     @ObservationIgnored var makeRoomForCard: (@MainActor () -> Bool)?
     /// Gives the keyboard back to the view that had it before the card (set by the card's hidden field).
     @ObservationIgnored var restoreFocus: (@MainActor () -> Void)?
+    /// Gives the keyboard back to the view the message field took it from; `false` when it cannot (set by the field).
+    @ObservationIgnored var returnFieldFocus: (@MainActor () -> Bool)?
+    /// Where the keyboard goes when the field cannot give it back (the workspace: the tool windows' `focusFallback`).
+    @ObservationIgnored var focusFallback: (@MainActor () -> Void)?
     @ObservationIgnored var log: @MainActor (CommitLogEvent) -> Void
 
     @ObservationIgnored let git: GitPanelViewModel
@@ -154,6 +158,7 @@ final class CommitViewModel: QuickOpenFieldModel {
         amend.apply(.finish)
         prefilledMessage = nil
         draft = ""
+        returnKeyboardAfterCommit()
         let summary = CommitMessageMetrics(message: message).summary
         let shortOID = String(result.oid.prefix(Limits.shortObjectIDLength))
         showSuccess(CommitSuccess(
@@ -161,6 +166,16 @@ final class CommitViewModel: QuickOpenFieldModel {
             lead: GitCommitText.successLead(shortOID),
             tail: GitCommitText.successTail(summary)
         ))
+    }
+
+    /// UX1-17: the emptied field gives the keyboard back to the view it took it from (in the Claude Code loop, the
+    /// terminal), else to the focus fallback. Only while the field still has it: a user who moved on during the commit
+    /// keeps that focus. A failed commit keeps the keyboard in the field, with the draft, to fix the message.
+    private func returnKeyboardAfterCommit() {
+        guard isFieldFocused else { return }
+        if returnFieldFocus?() != true {
+            focusFallback?()
+        }
     }
 
     private func failed(_ error: GitError, service: any GitCommitting, root: URL) async {

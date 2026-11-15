@@ -10,19 +10,21 @@ extension WorkspaceViewModel {
 
     /// View > Tool Windows and the tool windows' keys: show and focus, focus, or hide (`ToolWindowsViewModel.toggle`).
     /// Every key moves the keyboard, so like every card opener it first closes the open card (the keyboard never
-    /// goes to a tool window behind a card); while git runs it does nothing and the card stays
-    /// (`makeRoomForToolWindowFocus`).
+    /// goes to a tool window behind a card); while git runs the card stays and the key waits until git ends
+    /// (`performToolWindowFocusMove`, UX1-18).
     func toggleToolWindow(_ toolWindow: ToolWindow) {
-        guard makeRoomForToolWindowFocus() else { return }
-        toolWindows.toggle(toolWindow)
+        performToolWindowFocusMove { [weak self] in
+            self?.toolWindows.toggle(toolWindow)
+        }
     }
 
     /// View > Tool Windows > Maximize Terminal, its key, the terminal header's button and a double click on the
     /// editor / terminal divider. Maximizing moves the keyboard to the terminal, so like a tool window key it first
-    /// closes the open card, and does nothing while git runs (`makeRoomForToolWindowFocus`).
+    /// closes the open card, and waits while git runs (`performToolWindowFocusMove`).
     func toggleTerminalMaximized() {
-        guard makeRoomForToolWindowFocus() else { return }
-        toolWindows.toggleTerminalMaximized()
+        performToolWindowFocusMove { [weak self] in
+            self?.toolWindows.toggleTerminalMaximized()
+        }
     }
 
     /// Wires the tool windows to the editor and the terminal (called once from `init`).
@@ -36,6 +38,9 @@ extension WorkspaceViewModel {
             }
             editorTabs.focusActiveEditor()
             return true
+        }
+        commit.focusFallback = { [weak self] in
+            self?.toolWindows.focusFallback() // A commit that succeeded, its field's previous owner gone (UX1-17).
         }
         terminal.onUserOpenedTab = { [weak self] in
             self?.toolWindows.showAndFocus(.terminal) // ⌘T or Open Terminal Here with the panel hidden.

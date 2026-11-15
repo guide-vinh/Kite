@@ -47,6 +47,9 @@ struct CommitMessageEditor: NSViewRepresentable {
         textView.onWidthChange = { [weak coordinator] in coordinator?.reportHeight() }
         scrollView.documentView = textView
         coordinator.textView = textView
+        viewModel.returnFieldFocus = { [weak textView] in
+            textView?.restorePreviousFocus() ?? false
+        }
         return scrollView
     }
 
