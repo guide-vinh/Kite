@@ -76,8 +76,8 @@ final class ClickPanelPresenter {
         panel.orderOut(nil)
     }
 
-    /// Closes the card from outside the panel's own events (its anchor was hidden): at once, and `onDismiss` after
-    /// the current view update (the anchor is hidden from inside one).
+    /// Closes the card from outside the panel's own events (its anchor was hidden, the keyboard moved): at once, and
+    /// `onDismiss` after the current view update (both happen from inside one).
     func close() {
         guard isShown else {
             return
@@ -204,7 +204,9 @@ final class ClickPanelPresenter {
         guard window.firstResponder !== openingResponder else {
             return
         }
-        dismiss()
+        // A project switch drops the responder from inside a view update (`ProjectSlotHost`): `onDismiss` writes
+        // SwiftUI state, so it waits until after the update (review C m1).
+        close()
     }
 
     private func dismiss() {
