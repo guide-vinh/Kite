@@ -30,7 +30,6 @@ dist_script=${KITE_PUBLISH_DIST:-$script_dir/dist.sh}
 readonly APP_NAME=Kite
 readonly PROJECT_FILE=project.yml
 readonly MAX_TRIES=3
-readonly DESIGN_DIR=docs/design/
 readonly APPCAST="$root/build/dist/$APP_NAME-releases/appcast.xml"
 readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
 readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
@@ -54,14 +53,6 @@ next_patch() {
 
 # higher <a> <b>: the higher of two x.y.z versions.
 higher() { if "${DIST_TOOL[@]}" check-version "$1" "$2" > /dev/null 2>&1; then echo "$1"; else echo "$2"; fi; }
-
-# Lines of `git status --porcelain` for paths outside docs/design/.
-dirty_paths() {
-    local line
-    git -C "$root" status --porcelain | while IFS= read -r line; do
-        case "${line:3}" in "$DESIGN_DIR"*) ;; *) printf '%s\n' "$line" ;; esac
-    done
-}
 
 # ask <prompt>: prints the prompt, reads one line into $answer; false at end of input.
 ask() {
@@ -112,8 +103,8 @@ main() {
         suggested=$current
     fi
     choose_version "$current" "$suggested"
-    dirty=$(dirty_paths) || die "git status failed in $root"
-    [ -z "$dirty" ] || die "the working tree has changes outside $DESIGN_DIR; commit them first:
+    dirty=$("$script_dir/dirty-paths.sh" "$root") || die "git status failed in $root"
+    [ -z "$dirty" ] || die "the working tree has changes outside docs/design/ (scripts/dirty-paths.sh); commit them first:
 $dirty"
     build=$("${BUILD_NUMBER[@]}" next "$root/$PROJECT_FILE") || exit 1
     repo=$(sed -n 's/^KITE_RELEASES_REPO=//p' "$conf" | head -n 1)

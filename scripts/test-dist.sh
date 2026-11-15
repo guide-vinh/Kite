@@ -39,6 +39,7 @@ expect_status() { # <expected> <actual> <name>
     if [ "$2" -eq "$1" ]; then pass "$3"; else fail "$3" "exit $2, expected $1"; fi
 }
 out_has() { grep -q -- "$1" "$work/out"; }
+out_lacks() { ! out_has "$1"; }
 calls_have() { grep -qE -- "$1" "$work/calls" 2>/dev/null; }
 calls_lack() { ! calls_have "$1"; }
 file_has() { grep -qF -- "$2" "$1"; }
@@ -253,6 +254,12 @@ test_real_run_guards() {
     run_dist 1 "a real run refuses a dirty tree" dist 1.0.0
     check "the refusal says the tree is not clean" out_has "working tree is not clean"
     rm -f "$root/untracked.txt"
+    mkdir -p "$root/docs/design"
+    echo design > "$root/docs/design/a.pen"
+    STUB_GH_RELEASE_EXISTS=1 run_dist 1 "a dirty file under docs/design passes the tree check" dist 1.0.0
+    check "it got past the tree check" out_lacks "working tree is not clean"
+    check "it reached the release check" out_has "exists already"
+    rm -rf "$root/docs"
     project_yml "$root/project.yml" 0.1.0 2 ""
     run_dist 1 "a real run refuses an empty Sparkle public key" dist 1.0.0
     check "the refusal names KITE_SPARKLE_PUBLIC_KEY" out_has "KITE_SPARKLE_PUBLIC_KEY is empty"

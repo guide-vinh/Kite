@@ -182,7 +182,8 @@ prepare_checkout() {
     use_releases_branch
 }
 
-# Version and build number; a real run also needs a clean tree, the tools, and no release of that version yet.
+# Version and build number; a real run also needs a clean tree (docs/design/ may be dirty), the tools, and no
+# release of that version yet.
 preflight() {
     local current tree view
     [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || usage "the version must be x.y.z"
@@ -196,7 +197,7 @@ preflight() {
     fi
     [ "$dry_run" -eq 1 ] && return 0
     [ -n "$notary_profile" ] || die "KITE_NOTARY_PROFILE is empty in $conf"
-    tree=$(git -C "$root" status --porcelain) || die "git status failed in $root"
+    tree=$("$script_dir/dirty-paths.sh" "$root") || die "git status failed in $root"
     [ -z "$tree" ] || die "the working tree is not clean; commit first (a real run writes $PROJECT_FILE at the end)"
     [ -x "$SPARKLE_BIN/sign_update" ] || die "no sign_update in $SPARKLE_BIN (build once, or set SPARKLE_BIN)"
     prepare_checkout
