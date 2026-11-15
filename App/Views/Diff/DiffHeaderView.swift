@@ -48,8 +48,14 @@ struct DiffHeaderView: View {
                 DiffStyleToggle(style: Bindable(viewModel.editorTabs).diffViewStyle)
             }
             if let chip = diff.chip {
-                DiffChipButton(action: chip, showsTitle: chipShowsTitle, perform: diff.performChip)
+                DiffChipButton(
+                    action: chip, showsTitle: chipShowsTitle, blockedReason: blockedReason, perform: diff.performChip
+                )
             }
         }
+    }
+
+    private var blockedReason: String? {
+        diff.isChipEnabled ? nil : DiffChipText.markResolvedBlocked(diff.content.remainingConflicts)
     }
 }

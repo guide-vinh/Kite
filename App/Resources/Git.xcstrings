@@ -1121,6 +1121,24 @@
         }
       }
     },
+    "git.diff.empty.message" : {
+      "comment" : "Diff tab of a file git lists as changed but whose diff is empty (UX2-48): why it may be listed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The content is the same as git's copy. Only line endings or file details may differ, or the change was undone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nội dung giống bản của git. Có thể chỉ khác kiểu xuống dòng hoặc thông tin tệp, hoặc thay đổi đã được hoàn tác."
+          }
+        }
+      }
+    },
     "git.diff.emptyFile" : {
       "comment" : "Diff tab (git spec §7).",
       "extractionState" : "manual",
@@ -1243,6 +1261,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diff này quá lớn để hiển thị"
+          }
+        }
+      }
+    },
+    "git.diff.markResolved.blocked" : {
+      "comment" : "Tooltip of the disabled Mark resolved chip of a conflicted file's diff. %lld: the conflict regions (<<<<<<< … >>>>>>>) still in the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflict remains in this file. Resolve it first."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflicts remain in this file. Resolve them first."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tệp còn %lld xung đột. Hãy xử lý trước."
+                }
+              }
+            }
           }
         }
       }

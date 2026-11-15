@@ -5,6 +5,9 @@ struct DiffChipButton: View {
     let action: DiffChipAction
     /// `false` in a narrow header: the glyph alone, the title still read by VoiceOver and the tooltip.
     let showsTitle: Bool
+    /// Why the chip is disabled (Mark resolved while conflicts remain, UX2-42); `nil` when it can run. Shown as the
+    /// tooltip in place of the title.
+    var blockedReason: String?
     let perform: () -> Void
 
     @Environment(\.uiScale) private var scale
@@ -15,12 +18,12 @@ struct DiffChipButton: View {
             HStack(spacing: scale.length(Layout.diffChipGap)) {
                 Image(systemName: glyph)
                     .uiFont(Typography.diffChipGlyph)
-                    .foregroundStyle(palette.asset(.accentColor))
+                    .foregroundStyle(isBlocked ? palette.disabledLabel : palette.asset(.accentColor))
                     .accessibilityHidden(true)
                 if showsTitle {
                     Text(title, tableName: "Git")
                         .uiFont(Typography.diffControl)
-                        .foregroundStyle(palette.label)
+                        .foregroundStyle(isBlocked ? palette.disabledLabel : palette.label)
                 }
             }
             .padding(.horizontal, scale.length(Layout.diffChipPadding))
@@ -32,8 +35,14 @@ struct DiffChipButton: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .help(Text(title, tableName: "Git"))
+        .disabled(isBlocked)
+        .help(blockedReason.map { Text(verbatim: $0) } ?? Text(title, tableName: "Git"))
         .accessibilityLabel(Text(title, tableName: "Git"))
+        .accessibilityHint(blockedReason.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
+    }
+
+    private var isBlocked: Bool {
+        blockedReason != nil
     }
 
     private var title: LocalizedStringKey {

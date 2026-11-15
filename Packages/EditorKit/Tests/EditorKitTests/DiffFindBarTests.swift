@@ -28,7 +28,11 @@ struct DiffFindBarTests {
             colors: DiffPalette(
                 addedBackground: color, removedBackground: color, addedEmphasis: color, removedEmphasis: color,
                 addedText: color, removedText: color, gutterAdded: color, gutterRemoved: color,
-                hunkBackground: color, hunkText: color, filler: color, separator: color
+                hunkBackground: color, hunkText: color, filler: color, separator: color,
+                conflict: DiffConflictColors(
+                    markerBackground: color, oursBackground: color, theirsBackground: color, markerBar: color,
+                    oursBar: color, theirsBar: color
+                )
             )
         )
     }

@@ -209,7 +209,8 @@ struct DiffStoryTests {
         }
     }
 
-    @Test func aConflictShowsItsMarkersAsAddedLines() async throws {
+    /// UX2-42: markers, ours and theirs in their own rows; Mark resolved waits for the markers to go.
+    @Test func aConflictShowsItsMarkersOursAndTheirs() async throws {
         try await withRepository { repository in
             try await base(repository)
             try await repository.run(["switch", "--quiet", "--create", "other"])
@@ -222,10 +223,16 @@ struct DiffStoryTests {
             let live = await started(repository)
             let diff = try await open("a.txt", .conflicted, live)
             #expect(diff.content.notes == [.conflict])
-            #expect(texts(diff, .added).first?.hasPrefix("<<<<<<<") == true)
-            #expect(texts(diff, .added).last?.hasPrefix(">>>>>>>") == true)
+            let markers = texts(diff, .conflictMarker)
+            #expect(markers.count == 3)
+            #expect(markers.first?.hasPrefix("<<<<<<<") == true)
+            #expect(markers.last?.hasPrefix(">>>>>>>") == true)
+            #expect(texts(diff, .conflictOurs) == ["main"])
+            #expect(texts(diff, .conflictTheirs) == ["other"])
+            #expect(texts(diff, .added).isEmpty)
             #expect(texts(diff, .context) == ["one", "three"])
             #expect(diff.chip == .markResolved)
+            #expect(!diff.isChipEnabled)
         }
     }
 

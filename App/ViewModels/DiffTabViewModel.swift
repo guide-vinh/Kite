@@ -43,6 +43,11 @@ final class DiffTabViewModel {
         }
     }
 
+    /// Whether the chip can run: Mark resolved waits until the file's content has no conflict regions left (UX2-42).
+    var isChipEnabled: Bool {
+        chip != .markResolved || content.remainingConflicts == 0
+    }
+
     /// The tab was shown: loads when it has never loaded or went stale meanwhile.
     func showed() async {
         guard isStale else {
@@ -118,7 +123,7 @@ final class DiffTabViewModel {
     }
 
     func performChip() {
-        if let chip {
+        if let chip, isChipEnabled {
             onChip?(chip, key.path)
         }
     }

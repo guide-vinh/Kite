@@ -11,6 +11,9 @@ Rules:
   the editor, the band and the emphasis.
 - DiffGutterAdded / DiffGutterRemoved: the status hue moved until >= 3.0 on the editor (non-text).
 - DiffHunkBackground = AccentSoft; DiffHunkText = AccentText moved until it reaches the target on the hunk band.
+- Conflict rows (UX2-42): DiffConflictMarkerBackground / DiffConflictOursBackground / DiffConflictTheirsBackground are
+  CONFLICT_HUE (orange, teal, purple: apart from the added green, the removed red and the hunk blue) solved like the
+  Added band; DiffGutterConflictMarker / DiffGutterOurs / DiffGutterTheirs the same hue moved until >= 3.0 on the editor.
 - CommitFieldBackground = CardBackground; CommitLengthWarn = SunText, CommitLengthOver = StatusDeletedText, both moved until
   they reach the target on the field.
 """
@@ -27,6 +30,12 @@ PREFERRED = {'light': (0.16, 0.36), 'dark': (0.20, 0.42)}  # (band, emphasis) al
 FLOOR = {'band': 1.06, 'emphasis': 1.10}  # band vs editor, emphasis vs band
 ALPHA_STEP = 0.01
 SIDES = (('add', 'Added', 'StatusAddedText'), ('del', 'Removed', 'StatusDeletedText'))
+# A conflicted file's rows (UX2-42): the marker lines, our side (HEAD) and their side, each its own hue.
+CONFLICT_HUE = {
+    'light': {'ConflictMarker': '#FF9500', 'Ours': '#30B0C7', 'Theirs': '#AF52DE'},
+    'dark': {'ConflictMarker': '#FF9F0A', 'Ours': '#40C8E0', 'Theirs': '#BF5AF2'},
+}
+CONFLICT_BANDS = (('ConflictMarker', 'conflict marker'), ('Ours', 'ours'), ('Theirs', 'theirs'))
 WHITE = '#FFFFFF'
 # Corrections to the solved values, applied by this file and by docs/design/git/tokens.py, so tokens.json carries them too.
 # The solver measures on a backdrop rounded to 8 bits between layers, which is not the backdrop that is drawn:
@@ -71,8 +80,13 @@ def solve_band(hue, preferred, base, floor, target, texts):
     raise ValueError('git: no band alpha')
 
 
+def conflict_band(name):
+    """DiffConflictMarkerBackground, DiffConflictOursBackground, DiffConflictTheirsBackground."""
+    return 'DiffConflictMarkerBackground' if name == 'ConflictMarker' else f'DiffConflict{name}Background'
+
+
 def solve_git(th, m, t):
-    """Adds the 13 git tokens to `t` (after `_shared` and the editor tokens are set)."""
+    """Adds the 19 git tokens to `t` (after `_shared` and the editor tokens are set)."""
     dark = m == 'dark'; target = th.get('text', 4.5) + TEXT_MARGIN
     editor = t['ContentBackground']; shared = t['_shared']; card = t['CardBackground']; g = {}; bands = {}
     for key, name, _ in SIDES:
@@ -86,6 +100,10 @@ def solve_git(th, m, t):
         surfaces = (editor,) + bands[key]
         g[f'Diff{name}Text'] = move(shared[status], lambda c: min(cr(c, s) for s in surfaces) >= target, dark)
         g[f'DiffGutter{name}'] = move(HUE[m][key], lambda c: cr(c, editor) >= NON_TEXT + TEXT_MARGIN, dark)
+    for name, _ in CONFLICT_BANDS:
+        hue = CONFLICT_HUE[m][name]
+        g[conflict_band(name)], _ = solve_band(hue, PREFERRED[m][0], editor, FLOOR['band'], target, editor_texts(t))
+        g[f'DiffGutter{name}'] = move(hue, lambda c: cr(c, editor) >= NON_TEXT + TEXT_MARGIN, dark)
     g['DiffHunkBackground'] = t['AccentSoft']
     hunk = flatten([editor, t['AccentSoft']])
     g['DiffHunkText'] = move(t['AccentText'], lambda c: cr(c, hunk) >= target, dark)
@@ -107,6 +125,11 @@ def git_pairs(t, txt, p):
         p('text', f'Diff{name}Text on editor', txt, t[f'Diff{name}Text'], [editor])
         p('text', f'Diff{name}Text on {name} band', txt, t[f'Diff{name}Text'], band)
         p('text', f'Diff{name}Text on {name} emphasis', txt, t[f'Diff{name}Text'], emphasis)
+        p('nontext', f'DiffGutter{name} on editor', NON_TEXT, t[f'DiffGutter{name}'], [editor])
+    for name, label in CONFLICT_BANDS:
+        band = [editor, t[conflict_band(name)]]
+        for role in ['Label', 'SecondaryLabel'] + ['Syntax' + r for r in SYNTAX_ROLES]:
+            p('text', f'{role} on {label} band', txt, t[role], band)
         p('nontext', f'DiffGutter{name} on editor', NON_TEXT, t[f'DiffGutter{name}'], [editor])
     hunk = [editor, t['DiffHunkBackground']]
     p('text', 'DiffHunkText on hunk header', txt, t['DiffHunkText'], hunk)

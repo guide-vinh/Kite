@@ -94,6 +94,12 @@
    "DiffGutterAdded": "#21A936",
    "DiffRemovedText": "#9B000F",
    "DiffGutterRemoved": "#FF3B30",
+   "DiffConflictMarkerBackground": "#FF9500@0.16",
+   "DiffGutterConflictMarker": "#D67D00",
+   "DiffConflictOursBackground": "#30B0C7@0.16",
+   "DiffGutterOurs": "#2B9FB4",
+   "DiffConflictTheirsBackground": "#AF52DE@0.16",
+   "DiffGutterTheirs": "#AF52DE",
    "DiffHunkBackground": "#1877D2@0.12",
    "DiffHunkText": "#1563B4",
    "CommitFieldBackground": "#F3F8FD",
@@ -1130,6 +1136,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    4.5,
+    13.48
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    4.5,
+    5.55
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    4.5,
+    5.93
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    4.5,
+    5.46
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    4.5,
+    7.52
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    4.5,
+    5.51
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    4.5,
+    9.28
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    4.5,
+    5.47
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    3.03
+   ],
+   [
+    "text",
+    "Label on ours band",
+    4.5,
+    13.34
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    4.5,
+    5.49
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    4.5,
+    5.87
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    4.5,
+    5.41
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    4.5,
+    7.44
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    4.5,
+    5.45
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    4.5,
+    9.19
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    4.5,
+    5.42
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    3.06
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    4.5,
+    12.6
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    4.5,
+    5.19
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    4.5,
+    5.54
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    4.5,
+    5.11
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    4.5,
+    7.03
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    4.5,
+    5.15
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    4.5,
+    8.68
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    4.5,
+    5.12
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    4.05
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     4.5,
     5.08
@@ -2058,6 +2226,12 @@
    "DiffGutterAdded": "#32D74B",
    "DiffRemovedText": "#FFB7B4",
    "DiffGutterRemoved": "#FF453A",
+   "DiffConflictMarkerBackground": "#FF9F0A@0.20",
+   "DiffGutterConflictMarker": "#FF9F0A",
+   "DiffConflictOursBackground": "#40C8E0@0.18",
+   "DiffGutterOurs": "#40C8E0",
+   "DiffConflictTheirsBackground": "#BF5AF2@0.20",
+   "DiffGutterTheirs": "#BF5AF2",
    "DiffHunkBackground": "#4AA6F0@0.18",
    "DiffHunkText": "#6DB8F5",
    "CommitFieldBackground": "#1C2938",
@@ -3094,6 +3268,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    4.5,
+    9.48
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    4.5,
+    5.11
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    4.5,
+    4.59
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    4.5,
+    4.56
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    4.5,
+    6.73
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    4.5,
+    5.37
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    4.5,
+    6.66
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    4.5,
+    4.55
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    7.9
+   ],
+   [
+    "text",
+    "Label on ours band",
+    4.5,
+    9.57
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    4.5,
+    5.16
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    4.5,
+    4.63
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    4.5,
+    4.6
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    4.5,
+    6.8
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    4.5,
+    5.43
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    4.5,
+    6.72
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    4.5,
+    4.6
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    8.17
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    4.5,
+    10.79
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    4.5,
+    5.82
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    4.5,
+    5.22
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    4.5,
+    5.19
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    4.5,
+    7.66
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    4.5,
+    6.12
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    4.5,
+    7.58
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    4.5,
+    5.18
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    4.61
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     4.5,
     5.57
@@ -4027,6 +4363,12 @@
    "DiffGutterAdded": "#21AA36",
    "DiffRemovedText": "#9D000F",
    "DiffGutterRemoved": "#FF3B30",
+   "DiffConflictMarkerBackground": "#FF9500@0.16",
+   "DiffGutterConflictMarker": "#D87E00",
+   "DiffConflictOursBackground": "#30B0C7@0.16",
+   "DiffGutterOurs": "#2CA1B7",
+   "DiffConflictTheirsBackground": "#AF52DE@0.16",
+   "DiffGutterTheirs": "#AF52DE",
    "DiffHunkBackground": "#0A72E0@0.12",
    "DiffHunkText": "#0C5FBE",
    "CommitFieldBackground": "#F5F5F7",
@@ -5063,6 +5405,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    4.5,
+    14.79
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    4.5,
+    5.93
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    4.5,
+    6.04
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    4.5,
+    5.57
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    4.5,
+    7.66
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    4.5,
+    5.62
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    4.5,
+    9.46
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    4.5,
+    5.58
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    3.04
+   ],
+   [
+    "text",
+    "Label on ours band",
+    4.5,
+    14.54
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    4.5,
+    5.82
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    4.5,
+    5.94
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    4.5,
+    5.47
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    4.5,
+    7.53
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    4.5,
+    5.52
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    4.5,
+    9.3
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    4.5,
+    5.48
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    3.05
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    4.5,
+    13.74
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    4.5,
+    5.51
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    4.5,
+    5.61
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    4.5,
+    5.17
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    4.5,
+    7.12
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    4.5,
+    5.22
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    4.5,
+    8.79
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    4.5,
+    5.18
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    4.13
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     4.5,
     5.26
@@ -5848,8 +6352,8 @@
     4.53
    ],
    "nontext": [
-    "DiffGutterAdded on editor",
-    3.06
+    "DiffGutterConflictMarker on editor",
+    3.04
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -5991,6 +6495,12 @@
    "DiffGutterAdded": "#32D74B",
    "DiffRemovedText": "#FFB9B6",
    "DiffGutterRemoved": "#FF453A",
+   "DiffConflictMarkerBackground": "#FF9F0A@0.20",
+   "DiffGutterConflictMarker": "#FF9F0A",
+   "DiffConflictOursBackground": "#40C8E0@0.20",
+   "DiffGutterOurs": "#40C8E0",
+   "DiffConflictTheirsBackground": "#BF5AF2@0.20",
+   "DiffGutterTheirs": "#BF5AF2",
    "DiffHunkBackground": "#3D95F5@0.18",
    "DiffHunkText": "#60A5F5",
    "CommitFieldBackground": "#28282B",
@@ -7027,6 +7537,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    4.5,
+    9.55
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    4.5,
+    4.77
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    4.5,
+    4.7
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    4.5,
+    4.71
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    4.5,
+    6.77
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    4.5,
+    5.4
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    4.5,
+    6.69
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    4.5,
+    4.71
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    8.1
+   ],
+   [
+    "text",
+    "Label on ours band",
+    4.5,
+    9.46
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    4.5,
+    4.73
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    4.5,
+    4.65
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    4.5,
+    4.66
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    4.5,
+    6.7
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    4.5,
+    5.35
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    4.5,
+    6.63
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    4.5,
+    4.66
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    8.37
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    4.5,
+    10.99
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    4.5,
+    5.49
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    4.5,
+    5.41
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    4.5,
+    5.42
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    4.5,
+    7.79
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    4.5,
+    6.22
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    4.5,
+    7.7
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    4.5,
+    5.42
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    4.72
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     4.5,
     5.01
@@ -7960,6 +8632,12 @@
    "DiffGutterAdded": "#20A534",
    "DiffRemovedText": "#99000F",
    "DiffGutterRemoved": "#FF3B30",
+   "DiffConflictMarkerBackground": "#FF9500@0.16",
+   "DiffGutterConflictMarker": "#D17A00",
+   "DiffConflictOursBackground": "#30B0C7@0.16",
+   "DiffGutterOurs": "#2B9CB1",
+   "DiffConflictTheirsBackground": "#AF52DE@0.16",
+   "DiffGutterTheirs": "#AF52DE",
    "DiffHunkBackground": "#C0602A@0.14",
    "DiffHunkText": "#9B471E",
    "CommitFieldBackground": "#F6EFE1",
@@ -8996,6 +9674,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    4.5,
+    12.69
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    4.5,
+    5.85
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    4.5,
+    5.74
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    4.5,
+    5.37
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    4.5,
+    7.28
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    4.5,
+    5.41
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    4.5,
+    8.99
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    4.5,
+    5.41
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    3.05
+   ],
+   [
+    "text",
+    "Label on ours band",
+    4.5,
+    12.44
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    4.5,
+    5.74
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    4.5,
+    5.62
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    4.5,
+    5.27
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    4.5,
+    7.14
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    4.5,
+    5.3
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    4.5,
+    8.81
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    4.5,
+    5.3
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    3.05
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    4.5,
+    11.78
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    4.5,
+    5.43
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    4.5,
+    5.33
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    4.5,
+    4.99
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    4.5,
+    6.75
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    4.5,
+    5.02
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    4.5,
+    8.34
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    4.5,
+    5.02
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    3.9
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     4.5,
     5.07
@@ -9781,7 +10621,7 @@
     4.54
    ],
    "nontext": [
-    "DiffGutterAdded on editor",
+    "DiffGutterConflictMarker on editor",
     3.05
    ],
    "selection": [
@@ -9924,6 +10764,12 @@
    "DiffGutterAdded": "#32D74B",
    "DiffRemovedText": "#FFB6B3",
    "DiffGutterRemoved": "#FF453A",
+   "DiffConflictMarkerBackground": "#FF9F0A@0.20",
+   "DiffGutterConflictMarker": "#FF9F0A",
+   "DiffConflictOursBackground": "#40C8E0@0.20",
+   "DiffGutterOurs": "#40C8E0",
+   "DiffConflictTheirsBackground": "#BF5AF2@0.20",
+   "DiffGutterTheirs": "#BF5AF2",
    "DiffHunkBackground": "#E4895A@0.18",
    "DiffHunkText": "#E28F65",
    "CommitFieldBackground": "#2A221A",
@@ -10960,6 +11806,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    4.5,
+    9.56
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    4.5,
+    5.42
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    4.5,
+    4.87
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    4.5,
+    4.84
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    4.5,
+    7.15
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    4.5,
+    5.71
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    4.5,
+    7.07
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    4.5,
+    4.64
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    8.55
+   ],
+   [
+    "text",
+    "Label on ours band",
+    4.5,
+    9.62
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    4.5,
+    5.46
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    4.5,
+    4.9
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    4.5,
+    4.87
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    4.5,
+    7.2
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    4.5,
+    5.75
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    4.5,
+    7.12
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    4.5,
+    4.67
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    8.83
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    4.5,
+    11.03
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    4.5,
+    6.25
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    4.5,
+    5.62
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    4.5,
+    5.59
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    4.5,
+    8.25
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    4.5,
+    6.59
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    4.5,
+    8.16
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    4.5,
+    5.36
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    4.99
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     4.5,
     5.18
@@ -11893,6 +12901,12 @@
    "DiffGutterAdded": "#21A835",
    "DiffRemovedText": "#9A000F",
    "DiffGutterRemoved": "#FF3B30",
+   "DiffConflictMarkerBackground": "#FF9500@0.16",
+   "DiffGutterConflictMarker": "#D47C00",
+   "DiffConflictOursBackground": "#30B0C7@0.16",
+   "DiffGutterOurs": "#2B9FB4",
+   "DiffConflictTheirsBackground": "#AF52DE@0.16",
+   "DiffGutterTheirs": "#AF52DE",
    "DiffHunkBackground": "#258A55@0.13",
    "DiffHunkText": "#1A6F45",
    "CommitFieldBackground": "#EEF6F0",
@@ -12929,6 +13943,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    4.5,
+    13.16
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    4.5,
+    5.76
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    4.5,
+    5.89
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    4.5,
+    5.43
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    4.5,
+    7.47
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    4.5,
+    5.39
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    4.5,
+    9.23
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    4.5,
+    5.44
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    3.06
+   ],
+   [
+    "text",
+    "Label on ours band",
+    4.5,
+    13.03
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    4.5,
+    5.7
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    4.5,
+    5.83
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    4.5,
+    5.38
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    4.5,
+    7.4
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    4.5,
+    5.34
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    4.5,
+    9.13
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    4.5,
+    5.39
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    3.04
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    4.5,
+    12.3
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    4.5,
+    5.38
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    4.5,
+    5.5
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    4.5,
+    5.07
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    4.5,
+    6.98
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    4.5,
+    5.04
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    4.5,
+    8.62
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    4.5,
+    5.09
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    4.02
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     4.5,
     5.12
@@ -13714,8 +14890,8 @@
     4.55
    ],
    "nontext": [
-    "DiffGutterAdded on editor",
-    3.05
+    "DiffGutterOurs on editor",
+    3.04
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -13857,6 +15033,12 @@
    "DiffGutterAdded": "#32D74B",
    "DiffRemovedText": "#FFB6B3",
    "DiffGutterRemoved": "#FF453A",
+   "DiffConflictMarkerBackground": "#FF9F0A@0.20",
+   "DiffGutterConflictMarker": "#FF9F0A",
+   "DiffConflictOursBackground": "#40C8E0@0.20",
+   "DiffGutterOurs": "#40C8E0",
+   "DiffConflictTheirsBackground": "#BF5AF2@0.20",
+   "DiffGutterTheirs": "#BF5AF2",
    "DiffHunkBackground": "#4CC38A@0.18",
    "DiffHunkText": "#2CBE75",
    "CommitFieldBackground": "#1C2B23",
@@ -14893,6 +16075,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    4.5,
+    9.47
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    4.5,
+    5.57
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    4.5,
+    4.64
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    4.5,
+    4.64
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    4.5,
+    6.8
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    4.5,
+    5.43
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    4.5,
+    6.73
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    4.5,
+    4.67
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    8.06
+   ],
+   [
+    "text",
+    "Label on ours band",
+    4.5,
+    9.26
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    4.5,
+    5.45
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    4.5,
+    4.54
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    4.5,
+    4.54
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    4.5,
+    6.65
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    4.5,
+    5.31
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    4.5,
+    6.58
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    4.5,
+    4.57
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    8.33
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    4.5,
+    10.96
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    4.5,
+    6.45
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    4.5,
+    5.37
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    4.5,
+    5.37
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    4.5,
+    7.87
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    4.5,
+    6.29
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    4.5,
+    7.79
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    4.5,
+    5.41
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    4.7
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     4.5,
     4.87
@@ -15826,6 +17170,12 @@
    "DiffGutterAdded": "#21A835",
    "DiffRemovedText": "#9B000F",
    "DiffGutterRemoved": "#FF3B30",
+   "DiffConflictMarkerBackground": "#FF9500@0.16",
+   "DiffGutterConflictMarker": "#D47C00",
+   "DiffConflictOursBackground": "#30B0C7@0.16",
+   "DiffGutterOurs": "#2B9FB4",
+   "DiffConflictTheirsBackground": "#AF52DE@0.16",
+   "DiffGutterTheirs": "#AF52DE",
    "DiffHunkBackground": "#C8457A@0.12",
    "DiffHunkText": "#B32A5C",
    "CommitFieldBackground": "#FAF0F4",
@@ -16862,6 +18212,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    4.5,
+    14.0
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    4.5,
+    6.11
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    4.5,
+    5.92
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    4.5,
+    5.59
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    4.5,
+    7.51
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    4.5,
+    5.58
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    4.5,
+    9.27
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    4.5,
+    5.58
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    3.06
+   ],
+   [
+    "text",
+    "Label on ours band",
+    4.5,
+    13.75
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    4.5,
+    6.0
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    4.5,
+    5.81
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    4.5,
+    5.49
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    4.5,
+    7.37
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    4.5,
+    5.48
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    4.5,
+    9.11
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    4.5,
+    5.48
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    3.04
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    4.5,
+    12.99
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    4.5,
+    5.67
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    4.5,
+    5.49
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    4.5,
+    5.18
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    4.5,
+    6.97
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    4.5,
+    5.18
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    4.5,
+    8.6
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    4.5,
+    5.18
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    4.02
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     4.5,
     5.12
@@ -17647,8 +19159,8 @@
     4.54
    ],
    "nontext": [
-    "DiffGutterAdded on editor",
-    3.05
+    "DiffGutterOurs on editor",
+    3.04
    ],
    "selection": [
     "Unfocused selection vs sidebar",
@@ -17790,6 +19302,12 @@
    "DiffGutterAdded": "#32D74B",
    "DiffRemovedText": "#FFB6B3",
    "DiffGutterRemoved": "#FF453A",
+   "DiffConflictMarkerBackground": "#FF9F0A@0.20",
+   "DiffGutterConflictMarker": "#FF9F0A",
+   "DiffConflictOursBackground": "#40C8E0@0.20",
+   "DiffGutterOurs": "#40C8E0",
+   "DiffConflictTheirsBackground": "#BF5AF2@0.20",
+   "DiffGutterTheirs": "#BF5AF2",
    "DiffHunkBackground": "#F07AA8@0.18",
    "DiffHunkText": "#E386A8",
    "CommitFieldBackground": "#2A1E2B",
@@ -18826,6 +20344,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    4.5,
+    9.94
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    4.5,
+    5.39
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    4.5,
+    4.92
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    4.5,
+    4.89
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    4.5,
+    7.22
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    4.5,
+    5.77
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    4.5,
+    7.14
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    4.5,
+    4.89
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    8.56
+   ],
+   [
+    "text",
+    "Label on ours band",
+    4.5,
+    9.87
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    4.5,
+    5.36
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    4.5,
+    4.89
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    4.5,
+    4.86
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    4.5,
+    7.17
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    4.5,
+    5.72
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    4.5,
+    7.09
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    4.5,
+    4.86
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    8.84
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    4.5,
+    11.21
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    4.5,
+    6.09
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    4.5,
+    5.55
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    4.5,
+    5.52
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    4.5,
+    8.15
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    4.5,
+    6.51
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    4.5,
+    8.06
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    4.5,
+    5.52
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    4.99
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     4.5,
     5.11
@@ -19759,6 +21439,12 @@
    "DiffGutterAdded": "#21AA36",
    "DiffRemovedText": "#66000A",
    "DiffGutterRemoved": "#FF3B30",
+   "DiffConflictMarkerBackground": "#FF9500@0.16",
+   "DiffGutterConflictMarker": "#D87E00",
+   "DiffConflictOursBackground": "#30B0C7@0.16",
+   "DiffGutterOurs": "#2CA1B7",
+   "DiffConflictTheirsBackground": "#AF52DE@0.16",
+   "DiffGutterTheirs": "#AF52DE",
    "DiffHunkBackground": "#0047CC@0.14",
    "DiffHunkText": "#003BA2",
    "CommitFieldBackground": "#F2F2F2",
@@ -20789,6 +22475,168 @@
    ],
    [
     "text",
+    "Label on conflict marker band",
+    7.0,
+    18.45
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    7.0,
+    11.1
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    7.0,
+    9.02
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    7.0,
+    9.03
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    7.0,
+    9.03
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    7.0,
+    9.06
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    7.0,
+    9.46
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    7.0,
+    9.11
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    3.04
+   ],
+   [
+    "text",
+    "Label on ours band",
+    7.0,
+    18.14
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    7.0,
+    10.91
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    7.0,
+    8.87
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    7.0,
+    8.88
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    7.0,
+    8.87
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    7.0,
+    8.91
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    7.0,
+    9.3
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    7.0,
+    8.96
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    3.05
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    7.0,
+    17.14
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    7.0,
+    10.31
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    7.0,
+    8.38
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    7.0,
+    8.39
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    7.0,
+    8.39
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    7.0,
+    8.42
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    7.0,
+    8.79
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    7.0,
+    8.46
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    4.13
+   ],
+   [
+    "text",
     "DiffHunkText on hunk header",
     7.0,
     7.72
@@ -21573,6 +23421,12 @@
    "DiffGutterAdded": "#32D74B",
    "DiffRemovedText": "#FFDCDB",
    "DiffGutterRemoved": "#FF453A",
+   "DiffConflictMarkerBackground": "#FF9F0A@0.20",
+   "DiffGutterConflictMarker": "#FF9F0A",
+   "DiffConflictOursBackground": "#40C8E0@0.20",
+   "DiffGutterOurs": "#40C8E0",
+   "DiffConflictTheirsBackground": "#BF5AF2@0.20",
+   "DiffGutterTheirs": "#BF5AF2",
    "DiffHunkBackground": "#5CB0FF@0.22",
    "DiffHunkText": "#AFCDFF",
    "CommitFieldBackground": "#141414",
@@ -22600,6 +24454,168 @@
     "DiffGutterRemoved on editor",
     3.0,
     6.16
+   ],
+   [
+    "text",
+    "Label on conflict marker band",
+    7.0,
+    15.58
+   ],
+   [
+    "text",
+    "SecondaryLabel on conflict marker band",
+    7.0,
+    10.72
+   ],
+   [
+    "text",
+    "SyntaxKeyword on conflict marker band",
+    7.0,
+    7.72
+   ],
+   [
+    "text",
+    "SyntaxString on conflict marker band",
+    7.0,
+    7.71
+   ],
+   [
+    "text",
+    "SyntaxType on conflict marker band",
+    7.0,
+    9.44
+   ],
+   [
+    "text",
+    "SyntaxFunction on conflict marker band",
+    7.0,
+    7.73
+   ],
+   [
+    "text",
+    "SyntaxNumber on conflict marker band",
+    7.0,
+    9.34
+   ],
+   [
+    "text",
+    "SyntaxComment on conflict marker band",
+    7.0,
+    7.68
+   ],
+   [
+    "nontext",
+    "DiffGutterConflictMarker on editor",
+    3.0,
+    10.22
+   ],
+   [
+    "text",
+    "Label on ours band",
+    7.0,
+    15.46
+   ],
+   [
+    "text",
+    "SecondaryLabel on ours band",
+    7.0,
+    10.64
+   ],
+   [
+    "text",
+    "SyntaxKeyword on ours band",
+    7.0,
+    7.66
+   ],
+   [
+    "text",
+    "SyntaxString on ours band",
+    7.0,
+    7.65
+   ],
+   [
+    "text",
+    "SyntaxType on ours band",
+    7.0,
+    9.37
+   ],
+   [
+    "text",
+    "SyntaxFunction on ours band",
+    7.0,
+    7.67
+   ],
+   [
+    "text",
+    "SyntaxNumber on ours band",
+    7.0,
+    9.27
+   ],
+   [
+    "text",
+    "SyntaxComment on ours band",
+    7.0,
+    7.62
+   ],
+   [
+    "nontext",
+    "DiffGutterOurs on editor",
+    3.0,
+    10.56
+   ],
+   [
+    "text",
+    "Label on theirs band",
+    7.0,
+    17.33
+   ],
+   [
+    "text",
+    "SecondaryLabel on theirs band",
+    7.0,
+    11.93
+   ],
+   [
+    "text",
+    "SyntaxKeyword on theirs band",
+    7.0,
+    8.59
+   ],
+   [
+    "text",
+    "SyntaxString on theirs band",
+    7.0,
+    8.58
+   ],
+   [
+    "text",
+    "SyntaxType on theirs band",
+    7.0,
+    10.51
+   ],
+   [
+    "text",
+    "SyntaxFunction on theirs band",
+    7.0,
+    8.6
+   ],
+   [
+    "text",
+    "SyntaxNumber on theirs band",
+    7.0,
+    10.4
+   ],
+   [
+    "text",
+    "SyntaxComment on theirs band",
+    7.0,
+    8.55
+   ],
+   [
+    "nontext",
+    "DiffGutterTheirs on editor",
+    3.0,
+    5.96
    ],
    [
     "text",

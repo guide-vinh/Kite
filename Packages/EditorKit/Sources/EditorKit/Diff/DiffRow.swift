@@ -8,6 +8,12 @@ public struct DiffRow: Sendable, Equatable {
         case hunk
         /// A blank row that keeps split pairs aligned.
         case filler
+        /// A conflicted file's `<<<<<<<`, `|||||||`, `=======` or `>>>>>>>` line (`ConflictRowKinds`).
+        case conflictMarker
+        /// A line of our side of a conflict (between `<<<<<<<` and `=======`).
+        case conflictOurs
+        /// A line of their side of a conflict (between `=======` and `>>>>>>>`).
+        case conflictTheirs
     }
 
     public let kind: Kind
@@ -33,5 +39,12 @@ public struct DiffRow: Sendable, Equatable {
         self.newNumber = newNumber
         self.tokens = tokens
         self.emphasis = emphasis
+    }
+
+    /// The same row as another kind.
+    func with(kind: Kind) -> DiffRow {
+        DiffRow(
+            kind: kind, text: text, oldNumber: oldNumber, newNumber: newNumber, tokens: tokens, emphasis: emphasis
+        )
     }
 }

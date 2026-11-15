@@ -100,6 +100,40 @@ struct DiffTabViewModelTests {
         #expect(DiffChipAction(side: side) == action)
     }
 
+    /// UX2-42: Mark resolved is disabled, and does nothing, while the file's content still has conflict regions; it
+    /// runs once they are gone.
+    @Test func markResolvedWaitsForTheMarkersToGo() async {
+        let url = URL(filePath: "/p/a.swift")
+        let text = FakeTextFileService()
+        let conflicted = "<<<<<<< HEAD\na\n=======\nb\n>>>>>>> x\n"
+        text.setText(conflicted, at: url, fingerprint: FakeTextFileService.fingerprint(1))
+        let loader = DiffTabLoader(diff: FakeGitDiffService(), text: text, repository: URL(filePath: "/p"))
+        let model = DiffTabViewModel(
+            key: DiffTabKey(path: GitRepositoryPath("a.swift"), side: .conflicted), url: url, loader: loader
+        )
+        var ran: [DiffChipAction] = []
+        model.onChip = { action, _ in ran.append(action) }
+        await model.reload()
+        #expect(model.chip == .markResolved)
+        #expect(model.content.remainingConflicts == 1)
+        #expect(!model.isChipEnabled)
+        model.performChip()
+        #expect(ran.isEmpty)
+
+        text.setText("a\n", at: url, fingerprint: FakeTextFileService.fingerprint(2))
+        await model.reload()
+        #expect(model.isChipEnabled)
+        model.performChip()
+        #expect(ran == [.markResolved])
+    }
+
+    @Test func theBlockedTooltipCountsTheConflicts() {
+        let english = Locale(identifier: "en")
+        let one = DiffChipText.markResolvedBlocked(1, locale: english)
+        #expect(one == "1 conflict remains in this file. Resolve it first.")
+        #expect(DiffChipText.markResolvedBlocked(3, locale: english).hasPrefix("3 conflicts remain"))
+    }
+
     @Test func noChipWithNoChanges() async {
         let service = FakeGitDiffService()
         let model = model(service)

@@ -66,7 +66,15 @@ enum DiffConfigurationMapping {
             hunkBackground: color(.diffHunkBackground),
             hunkText: color(.diffHunkText),
             filler: color(.tabStripBackground),
-            separator: color(.separator)
+            separator: color(.separator),
+            conflict: DiffConflictColors(
+                markerBackground: color(.diffConflictMarkerBackground),
+                oursBackground: color(.diffConflictOursBackground),
+                theirsBackground: color(.diffConflictTheirsBackground),
+                markerBar: color(.diffGutterConflictMarker),
+                oursBar: color(.diffGutterOurs),
+                theirsBar: color(.diffGutterTheirs)
+            )
         )
     }
 }
