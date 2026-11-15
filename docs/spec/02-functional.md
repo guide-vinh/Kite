@@ -1081,7 +1081,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   or `N:C` (1-based, positive). Return moves the active editor's caret there, scrolls the line into view and gives the
   editor keyboard focus; a line past the end goes to the last line and a column past the line's end to its end. Other
   text keeps the card open with a hint; Esc or a click outside closes it and returns focus to the editor. The card
-  shows the file's line range. Enabled only while the editor has keyboard focus.
+  shows the file's line range; while the typed line is past the end it says so and that Return goes to the last line
+  (both hints in `SunText`, UX2-55). Enabled only while the editor has keyboard focus.
 - **Rationale:** Step 25 round A2.
 - **Acceptance:** As stated. EditorKit API: `EditorBuffer.goTo(line:column:)`.
 - **Source:** `App/Models/LineColumnQuery.swift`, `App/ViewModels/GoToLineViewModel.swift`,
@@ -1089,7 +1090,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `App/Commands/EditorLineCommands.swift`; `Packages/EditorKit/Sources/EditorKit/EditorBuffer+Requests.swift`.
 - **Verification hint:** `GoToLineTests.swift` (all); `EditorActionsWorkspaceTests.swift::goToLineMovesTheActiveEditorsCaret`,
   `::goToLinePastTheEndGoesToTheLastLine`, `::goToLineNeedsAnOpenDocument`; `EditorLineActionTests.swift::goToLineMovesTheCaretScrollsAndFocuses`,
-  `::goToLineClampsToTheLastLineAndTheLineEnd`.
+  `::goToLineClampsToTheLastLineAndTheLineEnd`; `GoToLineHintTests.swift` (all, UX2-55).
 
 ### FR-EDIT-24 · Toggle Line Comment
 - **Statement:** Edit > Toggle Line Comment (⌘/) shall comment the lines the selection touches with the language's
@@ -2793,13 +2794,15 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 ### FR-SEARCH-11 · Actions from the main menu
 - **Statement:** The Actions tab shall list every main-menu action with its key, read when the card opens; skipped:
   separators, submenu parents, hidden items and the hidden aliases (by identifier), items with a view, the Services
-  menu, the Window menu's window list and Search Everywhere's own items. A disabled action is dimmed and does not run.
+  menu, the system's own Edit items (Writing Tools, Start Dictation, Emoji & Symbols, by action selector, UX2-31), the
+  Window menu's window list and Search Everywhere's own items. A disabled action's icon, title and key take the
+  disabled text colour with an "Unavailable" hint, the selected row stays at full contrast, and it does not run.
   Running one closes the card and performs the item, found again by its title path, on the window that was key; it is
   remembered as recent for this app run.
 - **Rationale:** Brief 25 round C item 2; SwiftUI replaces menu items when it updates a menu.
 - **Acceptance:** As stated.
 - **Source:** `App/Services/MainMenuActionProvider.swift`, `App/ViewModels/SearchEverywhereContext.swift`.
-- **Verification hint:** `MainMenuActionProviderTests.swift` (all);
+- **Verification hint:** `MainMenuActionProviderTests.swift` (all); `MainMenuSystemItemsTests.swift` (all, UX2-31);
   `KeymapMenuLiveTests+SearchEverywhere.swift::anActionRunsItsRealItemAfterSwiftUIReplacedIt`;
   `SearchEverywhereViewModelTests.swift::runningAnActionClosesFirstThenRunsAndRemembersIt`, `::aDisabledActionDoesNotRun`;
   render `k-se-actions-*`. Not live-checked: an action run on a real key project window.
@@ -2818,18 +2821,23 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 
 ### FR-SEARCH-13 · Query syntax and ranking
 - **Statement:** `>` as the first character shall switch to Actions (consumed); `name:N` / `name:N:C` on Files / All
-  shall open the chosen file at that line (column). Names are ranked fuzzily with Quick Open's matcher; an empty query
-  lists recent items first (recent files; actions run this app run).
+  shall open the chosen file at that line (column). Names are ranked fuzzily with Quick Open's matcher; an action or
+  setting whose match has more than `Limits.searchEverywhereMaxMidWordRuns` (1) runs starting inside a word is dropped
+  (UX2-31: "view" no longer lists "Move Line Down"); an empty query lists recent items first (recent files; actions run
+  this app run).
 - **Rationale:** Brief 25 round C item 2.
 - **Acceptance:** As stated.
 - **Source:** `App/Models/SearchEverywhereQuery.swift`, `App/Models/SearchEverywhereRanking.swift`.
 - **Verification hint:** `SearchEverywhereQueryTests.swift` (all); `SearchEverywhereRankingTests.swift` (all);
+  `SearchEverywhereScatterTests.swift` (all, UX2-31);
   `SearchEverywhereViewModelTests.swift::nameColonLineOpensTheFileAtThatLine`, `::aLeadingGreaterThanSwitchesToActionsAndIsConsumed`.
 
 ### FR-SEARCH-14 · Find in Files popup
 - **Statement:** Find in Files shall be a JetBrains-style popup centred over the project window on the Quick Open card
   chrome (scrim, theme tokens), `Layout` fractions of the window with a minimum: the query field with its three
-  toggles and the include / exclude globs on top, the results grouped by file in the middle, and a read-only preview
+  toggles (regex is ".*", UX2-32) and the include / exclude globs (led by a + and a − glyph, UX2-32) on top, the
+  results grouped by file in the middle (with no result line, the preview pane stays blank, UX2-33), and a read-only
+  preview
   of the selected match with the theme's syntax colours at the bottom (whole lines filling the pane, the match line
   centred; files the search would not read are never previewed; the editor's size limits apply; nothing is written).
   ⇧⌘F, View → Tool Windows → Search (⌘3, a plain item without a check mark) and Search Everywhere's "Find in Files: …"
@@ -2845,6 +2853,7 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `WorkspaceViewModel+Search.swift`, `App/Views/ProjectWindowContent.swift`, `App/Commands/ToolWindowCommands.swift`;
   ADR 0034.
 - **Verification hint:** `FindInFilesPopupWorkspaceTests.swift` (all); `FindInFilesPopupKeyTests.swift` (all);
+  `FindFilterGlyphsTests.swift` (all, UX2-32, UX2-33);
   `ToolWindowsFocusTests.swift::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`;
   `FindResultSelectionTests.swift`, `FindPreviewExcerptTests.swift`, `FindPreviewWindowTests.swift`,
   `FindPreviewViewModelTests.swift`, `FindPopupGeometryTests.swift` (all); `KeymapMenuLiveTests+ToolWindows.swift::
