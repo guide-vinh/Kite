@@ -19,7 +19,7 @@ struct BranchPopupRowLookTests {
     @Test func whileBlockedTheCursorIsTheUnfocusedChipWithLabelText() {
         let look = BranchPopupRowLook(isSelected: true, isCurrent: false, isBlocked: true)
         #expect(look.selection == .unfocused)
-        #expect(look.selection.fill(isHovered: false) == .pressedFill)
+        #expect(look.selection.fill(isHovered: false, theme: .kiteSky) == .pressedFill)
         #expect(look.selection.edge(theme: .kiteSky, isDark: false) == .panelStroke)
         #expect(look.selection.castsShadow)
         #expect(!look.usesSelectionColors)
