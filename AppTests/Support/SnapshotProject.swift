@@ -19,8 +19,8 @@ struct SnapshotProject {
         directoryHint: .notDirectory
     )
 
-    /// A short XcodeGen spec for the renders that open `project.yml` in the editor (`showsProjectYAML()`); without it
-    /// the fake text service loads the file as binary (Get Info under the binary notice).
+    /// A short XcodeGen spec: `project.yml`'s text in every render (`showsProjectYAML()`, called by `init`); without it
+    /// the fake text service would load the file as binary (Get Info under the binary notice).
     static let projectYAML = """
     name: Kite
     options:
@@ -92,6 +92,9 @@ struct SnapshotProject {
         workspaces = WorkspaceRegistry(store: fixture.store, logger: WorkspaceFixture.logger) {
             fixture.makeWorkspace(project: $0.url, loader: loader, branchClock: branchClock)
         }
+        // UX2 binary check: `project.yml` is text in every render, so it never shows "Binary file — not shown in the
+        // editor" (the fake service's default load is binary).
+        showsProjectYAML()
     }
 
     /// `project.yml` holds `projectYAML` (UTF-8 text), so selecting it shows the YAML in the editor.

@@ -22,6 +22,13 @@ struct TextFileDecoderTests {
         #expect(result == .text("héllo 👋\nworld", format))
     }
 
+    /// UX2 binary check: an XcodeGen `project.yml` (UTF-8, quotes, colons, indentation) is text.
+    @Test func yamlIsText() {
+        let yaml = "name: Kite\noptions:\n  deploymentTarget:\n    macOS: \"14.0\"\ntargets:\n  Kite:\n    type: application\n"
+        let format = TextFileFormat(encoding: .utf8, hasByteOrderMark: false, lineEnding: .lf)
+        #expect(decoded(Array(yaml.utf8)) == .text(yaml, format))
+    }
+
     @Test func utf8WithBOMDropsTheMark() {
         let result = decoded([0xEF, 0xBB, 0xBF] + Array("a\nb".utf8))
         let format = TextFileFormat(encoding: .utf8, hasByteOrderMark: true, lineEnding: .lf)
