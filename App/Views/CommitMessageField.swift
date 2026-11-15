@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The message field (git spec §6): 76 pt with one line, growing with its text to `maxHeight`, on
-/// `CommitFieldBackground`; the summary and body (`CommitMessageEditor`), the placeholder and the meta row with the
-/// hint, or "Amending a1b2c3d", and the 50/72 counter. The focus ring sits outside the plate.
+/// `CommitFieldBackground`; the summary and body (`CommitMessageEditor`), the one placeholder (the hint
+/// `CommitHintView`, UX2-25) and the meta row with "Amending a1b2c3d" and the 50/72 counter. The focus ring sits
+/// outside the plate.
 struct CommitMessageField: View {
     let viewModel: CommitViewModel
     /// The most the field may take in its panel (`CommitAreaFit`).
@@ -65,9 +66,7 @@ struct CommitMessageField: View {
 
     @ViewBuilder private var placeholder: some View {
         if viewModel.draft.isEmpty {
-            Text(verbatim: GitCommitText.placeholder())
-                .uiFont(Typography.commitSummary)
-                .foregroundStyle(palette.secondaryLabel.opacity(Layout.commitPlaceholderOpacity))
+            CommitHintView(font: Typography.commitSummary)
                 .padding(.top, scale.length(Layout.commitFieldTopPadding))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)

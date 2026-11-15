@@ -25,6 +25,14 @@ struct CommitMessageMetricsTests {
         #expect(metrics.hasDottedUnderline == (tier == .tooLong))
     }
 
+    /// UX2-26: only the characters past 72 are underlined, counted as a person counts them (UTF-16 range for AppKit).
+    @Test func onlyTheOverflowIsUnderlined() {
+        #expect(CommitMessageMetrics(message: text(72)).overflowRange == nil)
+        #expect(CommitMessageMetrics(message: text(80) + "\n\nBody").overflowRange == NSRange(location: 72, length: 8))
+        let emoji = String(repeating: "🪁", count: 73)
+        #expect(CommitMessageMetrics(message: emoji).overflowRange == NSRange(location: 144, length: 2))
+    }
+
     @Test func charactersAreCountedAsAPersonCountsThem() {
         #expect(CommitMessageMetrics(message: "Sửa lỗi 🪁").length == 9)
         #expect(CommitMessageMetrics(message: "e\u{301}").length == 1)

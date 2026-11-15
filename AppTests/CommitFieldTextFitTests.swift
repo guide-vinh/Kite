@@ -30,6 +30,20 @@ struct CommitFieldTextFitTests {
         #expect(narrow > oidWidth, "the glyph and the whole id stay")
     }
 
+    /// UX2-25: the hint is the field's one placeholder, in the summary's font; wrapped to its two lines it still fits
+    /// above the meta row of the field at its minimum height.
+    @Test(arguments: [UITextSize.medium, .extraLarge], ["en", "vi"])
+    func thePlaceholderHintFitsTheEmptyField(text: UITextSize, locale: String) {
+        let hint = CommitHintView(font: Typography.commitSummary)
+        let oneLine = size(of: hint, in: 1000, text, locale: locale)
+        let twoLines = size(of: hint, in: oneLine.width * 0.7, text, locale: locale)
+        let scale = text.scale
+        let room = scale.length(Layout.commitFieldMinHeight) - scale.length(Layout.commitMetaHeight)
+            - scale.length(Layout.commitFieldTopPadding)
+        #expect(twoLines.height > oneLine.height, "it wraps")
+        #expect(twoLines.height <= room, "\(twoLines.height) in \(room)")
+    }
+
     @Test(arguments: [UITextSize.medium, .extraLarge], ["en", "vi"])
     func theHintShowsWholeOrNotAtAll(text: UITextSize, locale: String) {
         let hint = CommitHintView()

@@ -15,8 +15,6 @@ extension Layout {
     static let commitMetaBottomPadding: ScalableLength = 6
     /// The focus ring outside the field (spec: 2 pt `AccentColor`).
     static let commitFieldFocusRingWidth: CGFloat = 2
-    /// The placeholder's opacity (spec: `SecondaryLabel`@0.8).
-    static let commitPlaceholderOpacity: Double = 0.8
     /// Above the area's first part, under the hairline (spec: 8).
     static let commitAreaTopPadding: ScalableLength = 8
     /// Left and right of the area, so its edges meet the rows' plates.
