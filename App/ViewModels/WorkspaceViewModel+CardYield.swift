@@ -1,8 +1,10 @@
 import Foundation
 
 /// How keyboard moves into a tool window yield to the window's cards (brief 33, ADR 0037).
-/// - A user action that moves the keyboard there (a tool window key, ⌘T, Open Terminal Here) is an opener: it closes
-///   every card first, and while git runs it does nothing (`makeRoomForToolWindowFocus()`).
+/// - A user action that moves the keyboard there (a tool window key, Maximize Terminal, ⌘T, Open Terminal Here) is an
+///   opener: it closes every card first. While git runs (a branch switch or a stash, whose card must stay) it waits in
+///   `focusMoves` and runs when git ends, the last one asked winning (UX1-18); if git ended on a card the user must
+///   read (a refusal, an error, the stash question), the waiting move is dropped.
 /// - A terminal tab that becomes visible on its own (the first tab, a closed tab's neighbour, a restarted session)
 ///   does not take the keyboard while a card is open (`hasOpenCard`).
 extension WorkspaceViewModel {
@@ -12,6 +14,15 @@ extension WorkspaceViewModel {
         dismissProjectSwitcher?()
         dismissPopupCards()
         return true
+    }
+
+    /// Runs `move` (an opener that moves the keyboard into a tool window) once the cards made room: now, or when the
+    /// running git command ends (`focusMoves`).
+    func performToolWindowFocusMove(_ move: @escaping @MainActor () -> Void) {
+        focusMoves.perform { [weak self] in
+            guard self?.makeRoomForToolWindowFocus() == true else { return }
+            move()
+        }
     }
 
     /// Whether a card of this window is open (the project switcher included).
@@ -44,10 +55,20 @@ extension WorkspaceViewModel {
         hasGitConfirmationCard || commandHistory.isPresented
     }
 
-    /// Wires the terminal to the rules above (called once from `init`, with the tool windows).
+    /// Wires the terminal and the waiting focus moves to the rules above (called once from `init`, with the tool
+    /// windows).
     func connectCardYield() {
+        focusMoves.isBlocked = { [weak self] in
+            self?.branchPopup.isRunning ?? false
+        }
+        focusMoves.mayRun = { [weak self] in
+            !(self?.branchPopup.isPresented ?? true)
+        }
         terminal.makeRoomForUserTab = { [weak self] in
             self?.makeRoomForToolWindowFocus() ?? true
+        }
+        terminal.deferUserTab = { [weak self] retry in
+            self?.focusMoves.enqueue(retry)
         }
         terminal.mayTakeFocusOnShow = { [weak self] in
             !(self?.hasOpenCard ?? false)

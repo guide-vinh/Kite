@@ -48,6 +48,8 @@ final class TerminalTabsViewModel {
     @ObservationIgnored var onUserOpenedTab: (@MainActor () -> Void)?
     /// Asked before the user opens a tab (`newTab`): the workspace closes its cards; `false` (no tab) while git runs.
     @ObservationIgnored var makeRoomForUserTab: @MainActor () -> Bool = { true }
+    /// Given the retry of a `newTab` that `makeRoomForUserTab` refused: the workspace runs it when git ends (UX1-18).
+    @ObservationIgnored var deferUserTab: @MainActor (@escaping @MainActor () -> Void) -> Void = { _ in }
     /// Whether a tab shown on its own (not asked by the user) may take the keyboard: not while a card is open.
     @ObservationIgnored var mayTakeFocusOnShow: @MainActor () -> Bool = { true }
     @ObservationIgnored private(set) var isClosed = false
@@ -126,9 +128,11 @@ final class TerminalTabsViewModel {
 
     /// ⌘T: opens a tab at the end, selects it and starts its shell in `workingDirectory` (default: the project root;
     /// Open Terminal Here passes a folder). Then calls `onUserOpenedTab` (the workspace shows the Terminal tool
-    /// window).
+    /// window). Refused room (git runs) hands the retry to `deferUserTab`.
     func newTab(workingDirectory: URL? = nil) {
-        guard canCreateTab, makeRoomForUserTab() else {
+        guard canCreateTab else { return }
+        guard makeRoomForUserTab() else {
+            deferUserTab { [weak self] in self?.newTab(workingDirectory: workingDirectory) }
             return
         }
         if openTab(workingDirectory: workingDirectory) {

@@ -47,6 +47,8 @@ final class WorkspaceViewModel {
     let findPopup: FindInFilesPopupViewModel
     /// The Files, Changes and Terminal tool windows: shown / hidden, focus, their keys.
     let toolWindows: ToolWindowsViewModel
+    /// A tool window key or ⌘T waiting for a running branch switch to end (`+CardYield`, UX1-18).
+    let focusMoves = FocusMoveQueue()
     /// The Command History card (⇧⌘H) over the project's remembered terminal commands (FR-TERM-21).
     let commandHistory: CommandHistoryViewModel
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).

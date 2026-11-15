@@ -3020,7 +3020,11 @@ disjoint (FR-KEY-11).
   (J ⌘1 / ⌘0 (+ hidden ⌘9 alias) / ⌘3 / ⌥F12; C ⌘1 / ⌘2 / ⌘3 / ⌃`); Files, Changes and Terminal carry a check mark
   while shown; the items act on the key project window and are disabled otherwise. The key of a hidden tool window
   shows and focuses it (tree, Changes list, active terminal); of a shown but unfocused one only focuses it; of the
-  focused one hides it and focuses the editor. Search (⌘3) is a plain item without a check mark since round C2: like
+  focused one hides it and gives the keyboard to the focus fallback: the editor when it has a tab, else the terminal
+  when shown, else the sidebar's shown tool window, never nobody (UX1-03, `ToolWindowsViewModel.focusFallback()`).
+  While a branch switch or a stash runs, a tool window key (and Maximize Terminal, ⌘T, Open Terminal Here) is queued
+  and performed when git ends, the last one asked winning; when git ends on a card that must be read (a refusal, an
+  error, the stash question) the queued move is dropped (UX1-18). Search (⌘3) is a plain item without a check mark since round C2: like
   Find in Files (⇧⌘F) it opens the Find in Files popup with its query focused (FR-SEARCH-14). The keys are menu key
   equivalents, so the terminal never receives them.
 - **Rationale:** Brief 25 round B items 2, 6, 7.
@@ -3028,14 +3032,16 @@ disjoint (FR-KEY-11).
 - **Source:** `App/Commands/ToolWindowCommands.swift`, `ChangesToolWindowAlias.swift`, `HiddenMenuAlias.swift`,
   `App/ViewModels/ToolWindowsViewModel.swift`; ADR 0033.
 - **Verification hint:** `ToolWindowsViewModelTests.swift` (toggle cases); `ToolWindowsFocusTests.swift` (all);
+  `ToolWindowsFocusFallbackTests.swift`, `ToolWindowsFocusFallbackWindowTests.swift` (all, UX1-03);
+  `RunningGitKeepsItsCardTests.swift` (tool window keys and ⌘T queued, UX1-18), `FocusMoveQueueTests.swift` (all);
   `KeymapMenuLiveTests+ToolWindows.swift` (all: keys live in both presets, ⌥F12 / ⌃` through `NSApp.sendEvent` with a
   terminal first responder, 8 × ⌘9); `ChangesToolWindowAliasTests.swift` (all);
   `KeymapMenuLiveTests.swift::noTwoMenuItemsShareAKeyEquivalent`. Live keys: pending.
 
 ### FR-KEY-14 · Esc returns to the editor
 - **Statement:** Esc in Files or Changes (tree, list) shall give the editor keyboard focus,
-  unless an input method is composing text (Esc then cancels the composition). With no editor tab open Esc does
-  nothing. In the Terminal Esc goes to the shell (vim, Claude Code); the terminal is left with its tool window key.
+  unless an input method is composing text (Esc then cancels the composition). With no editor tab open Esc gives the
+  keyboard to the terminal when it is shown, else to the sidebar's shown tool window (the focus fallback, UX1-03). In the Terminal Esc goes to the shell (vim, Claude Code); the terminal is left with its tool window key.
   Rename fields and sheets keep their own Esc. Esc in the Find in Files popup closes it and gives the keyboard back to
   the view that had it before (FR-SEARCH-14), which may be the terminal.
 - **Rationale:** Brief 25 round B item 3 (IntelliJ's default); round C2.
@@ -3043,8 +3049,8 @@ disjoint (FR-KEY-11).
 - **Source:** `App/Views/ToolWindowFocusModifier.swift`, `App/Models/TextInputComposition.swift`.
 - **Verification hint:** `ToolWindowsFocusTests.swift::escapeInTheTreeReturnsFocusToTheEditor`,
   `::changesKeyFocusesTheListAndEscapeReturnsToTheEditor`, `::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`,
-  `::hidingTheFocusedTerminalWithoutAnEditorLeavesNoFocusInIt`; `TextInputCompositionTests.swift` (both);
-  `ToolWindowsViewModelTests.swift::escapeFocusesTheEditorAndIsUnusedWithoutAnEditorTab`. Esc during a real IME
+  `ToolWindowsFocusFallbackWindowTests.swift` (all, no editor tab); `ToolWindowsFocusFallbackTests.swift` (all);
+  `TextInputCompositionTests.swift` (both); `ToolWindowsViewModelTests.swift::escapeFocusesTheEditorElseTheTerminal`. Esc during a real IME
   composition: pending (live).
 
 ---
