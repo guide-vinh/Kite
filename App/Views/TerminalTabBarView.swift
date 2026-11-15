@@ -14,7 +14,8 @@ import SwiftUI
 /// title change or a close re-flows nothing until it leaves. The overflow buttons (`TerminalTabOverflowMenu`) list
 /// the hidden tabs on the side they are hidden: "«2" before the viewport, "»2" between it and "+", or one "»5" after it
 /// for both sides when there is no room for two. An edge
-/// past which pills are hidden fades (`TerminalStripEdgeFade`), except where the selected pill sits; the selected pill
+/// past which pills are hidden fades (`TerminalStripEdgeFade`) while the strip scrolls, never at rest (every shown pill
+/// is then whole, UX2-02 review), and never where the selected pill sits; the selected pill
 /// is scrolled into view clear of the fades where possible, already in the strip's first layout pass. The
 /// selected pill's raised plate moves to the new pill
 /// over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. The branch is not here: it is in the
@@ -132,9 +133,11 @@ struct TerminalTabBarView: View {
             )
             .frame(width: strip.viewportWidth)
             .mask {
+                // Only between resting positions: at rest every shown pill is whole and unfaded (UX2-02 review).
+                let scrolling = !strip.isResting(offset: scrollOffset)
                 TerminalStripEdgeFade(
-                    leading: strip.fadesLeadingEdge(firstIndex: first, selected: selected),
-                    trailing: strip.fadesTrailingEdge(firstIndex: first, selected: selected)
+                    leading: scrolling && strip.fadesLeadingEdge(firstIndex: first, selected: selected),
+                    trailing: scrolling && strip.fadesTrailingEdge(firstIndex: first, selected: selected)
                 )
             }
             .onChange(of: viewModel.selectedTabID, initial: true) { reveal(in: strip, scroller: scroller) }
