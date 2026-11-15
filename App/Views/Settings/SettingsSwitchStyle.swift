@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The Floating Glass switch (spec §9): an `AccentColor` track when on, the neutral off track when off or disabled
-/// (`SettingsControlStyle.switchTrack`), a white knob with the chip shadow; disabled at 0.5. The label is not drawn
+/// (`SettingsControlStyle.switchTrack`), a white knob with the chip shadow. Disabled, it shows off with the track at
+/// its usual neutral strength and only the knob dimmed (review B-m6; the row's title dims too). The label is not drawn
 /// (the row shows the title); it stays the accessibility label, and the control reads as a switch with its on / off
 /// value.
 struct SettingsSwitchStyle: ToggleStyle {
@@ -20,17 +21,18 @@ private struct SettingsSwitchBody: View {
     var body: some View {
         let isOn = configuration.isOn
         let knob = scale.length(Layout.switchHeight) - 2 * scale.length(Layout.switchKnobInset)
+        let showsOn = SettingsControlStyle.switchShowsOn(isOn: isOn, isEnabled: isEnabled)
         Capsule()
             .fill(track(isOn: isOn))
             .frame(width: scale.length(Layout.switchWidth), height: scale.length(Layout.switchHeight))
-            .overlay(alignment: isOn ? .trailing : .leading) {
+            .overlay(alignment: showsOn ? .trailing : .leading) {
                 Circle()
                     .fill(palette.onSelection)
                     .shadow(color: palette.chipShadow, radius: Elevation.chip.layerRadius, y: Elevation.chip.offsetY)
                     .frame(width: knob, height: knob)
                     .padding(scale.length(Layout.switchKnobInset))
+                    .opacity(SettingsControlStyle.switchKnobOpacity(isEnabled: isEnabled))
             }
-            .opacity(isEnabled ? Layout.fullOpacity : Layout.iconButtonDisabledOpacity)
             .contentShape(Capsule())
             .onTapGesture {
                 withAnimation(Motion.chipPress(reduceMotion: reduceMotion)) {

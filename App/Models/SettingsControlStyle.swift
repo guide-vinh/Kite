@@ -7,9 +7,27 @@ enum SettingsControlStyle {
         isOn && isEnabled ? .accentColor : .secondaryLabel
     }
 
-    /// The opacity of the track colour: full for the accent, `Layout.switchOffTrackOpacity` for the neutral track.
+    /// The opacity of the track colour: full for the accent, `Layout.switchOffTrackOpacity` for the neutral track. It
+    /// is not dimmed again when disabled (review B-m6: 0.4 × 0.5 left a track close to invisible).
     static func switchTrackOpacity(isOn: Bool, isEnabled: Bool = true) -> Double {
         isOn && isEnabled ? Layout.fullOpacity : Layout.switchOffTrackOpacity
+    }
+
+    /// Whether the knob sits on the "on" side. A disabled switch shows off, whatever is stored (review B-m6, the
+    /// UX2-38 rule): the setting does nothing now. The stored value is kept, and shows again once enabled.
+    static func switchShowsOn(isOn: Bool, isEnabled: Bool) -> Bool {
+        isOn && isEnabled
+    }
+
+    /// The knob: full while enabled, `Layout.settingsDisabledControlOpacity` while disabled, next to the dimmed title.
+    static func switchKnobOpacity(isEnabled: Bool) -> Double {
+        isEnabled ? Layout.fullOpacity : Layout.settingsDisabledControlOpacity
+    }
+
+    /// A system control in a disabled Settings row (the scrollback stepper), and its value text's colour, which
+    /// `SettingsRowTextColors.title` gives: dimmed with the row (review B-m6).
+    static func systemControlOpacity(isEnabled: Bool) -> Double {
+        isEnabled ? Layout.fullOpacity : Layout.settingsDisabledControlOpacity
     }
 
     /// A segmented control's track: `TabStripBackground` with a `Separator` edge (Fable's piece D review: the white

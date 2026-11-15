@@ -21,6 +21,19 @@ struct SettingsControlStyleTests {
         }
     }
 
+    /// Review B-m6: a disabled switch shows off (knob on the off side) whatever is stored; its track keeps the off
+    /// track's strength (not dimmed a second time), and only the knob dims. A disabled system control dims too.
+    @Test func aDisabledSwitchShowsOffWithAVisibleTrack() {
+        #expect(SettingsControlStyle.switchShowsOn(isOn: true, isEnabled: true))
+        #expect(!SettingsControlStyle.switchShowsOn(isOn: true, isEnabled: false))
+        #expect(!SettingsControlStyle.switchShowsOn(isOn: false, isEnabled: false))
+        #expect(SettingsControlStyle.switchTrackOpacity(isOn: true, isEnabled: false) == Layout.switchOffTrackOpacity)
+        #expect(SettingsControlStyle.switchKnobOpacity(isEnabled: true) == Layout.fullOpacity)
+        #expect(SettingsControlStyle.switchKnobOpacity(isEnabled: false) < Layout.fullOpacity)
+        #expect(SettingsControlStyle.systemControlOpacity(isEnabled: false) < Layout.fullOpacity)
+        #expect(SettingsControlStyle.systemControlOpacity(isEnabled: true) == Layout.fullOpacity)
+    }
+
     /// The off track is neutral: in every theme and mode it is far less saturated than the accent (the theme's grey,
     /// not a tint of the on colour), and it is visible on the group box.
     @Test(arguments: ContrastScope.all)
