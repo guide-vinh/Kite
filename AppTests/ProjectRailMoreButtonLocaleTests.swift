@@ -4,6 +4,7 @@ import Testing
 
 /// Review B m10: the overflowing rail's "+N" titles follow the view's locale (a Vietnamese render shows Vietnamese),
 /// not only the process's language.
+@MainActor
 struct ProjectRailMoreButtonLocaleTests {
     @Test func theTitlesFollowTheLocale() {
         let vietnamese = Locale(identifier: "vi")
