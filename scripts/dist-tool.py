@@ -9,6 +9,9 @@ Usage:
       prints the value of the one MARKETING_VERSION line.
   python3 -I scripts/dist-tool.py write-marketing-version <project.yml> <version>
       writes <version> into that line only (keeping indentation and quoting), only if it is not lower than the value (equal: no-op).
+  python3 -I scripts/dist-tool.py latest-tag
+      reads `git ls-remote --tags --refs` output on stdin and prints the highest vX.Y.Z tag as x.y.z (nothing if
+      there is none; tags that are not exactly v + x.y.z are ignored).
   python3 -I scripts/dist-tool.py appcast-new --out <feed> --title <app> --link <feed url>
       writes a new, empty feed (the first commit of the releases repo); refused if <feed> exists.
   python3 -I scripts/dist-tool.py appcast-add --out <feed> --item-out <item> --title <app> --link <feed url>
@@ -54,6 +57,18 @@ def parse_version(text):
 def check_version(new, current):
     if parse_version(new) < parse_version(current):
         raise DistError(f"version {new} is lower than the current version {current}")
+
+
+def latest_tag(listing):
+    best = None
+    for line in listing.splitlines():
+        ref = line.split("\t")[-1].strip()
+        if not ref.startswith("refs/tags/v"):
+            continue
+        text = ref[len("refs/tags/v"):]
+        if VERSION.match(text) and (best is None or parse_version(text) > parse_version(best)):
+            best = text
+    return best
 
 
 def read_text(path):
@@ -225,6 +240,10 @@ def run(argv):
     elif command == "write-marketing-version" and len(rest) == 2:
         parse_version(rest[1])
         write_marketing_version(rest[0], rest[1])
+    elif command == "latest-tag" and not rest:
+        best = latest_tag(sys.stdin.read())
+        if best:
+            print(best)
     elif command == "appcast-new":
         args = new_feed_parser().parse_args(rest)
         if os.path.exists(args.out):

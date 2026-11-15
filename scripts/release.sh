@@ -5,10 +5,14 @@
 # Usage:
 #   scripts/release.sh [--dry-run]
 #       1. Prints the version in project.yml and the latest released version, and suggests the next one.
-#          Rule (no network): the latest released version is the highest version in the local clone of the releases
-#          repo, build/dist/Kite-releases/appcast.xml, which dist.sh keeps up to date. No clone or no item in it
-#          means nothing was released from this Mac yet, and the suggestion is project.yml's version (first
-#          release). Otherwise the suggestion is the next patch of the higher of the two (0.1.0 -> 0.1.1).
+#          The latest released version is the highest vX.Y.Z tag of the releases repo (KITE_RELEASES_REPO in
+#          dist.conf), read online and read-only with `git ls-remote --tags --refs` (15 s timeout, no prompt).
+#          If that fails (offline) it prints "could not reach <repo>; using the local copy" and uses the highest
+#          version in the local clone, build/dist/Kite-releases/appcast.xml. No tag and no item means nothing was
+#          released yet ("none yet"), and the suggestion is project.yml's version (first release). Otherwise the
+#          suggestion is the next patch of the higher of the two (0.1.2 -> 0.1.3). If the latest release is higher
+#          than project.yml, it says project.yml is behind (commit the last release's project.yml).
+#          This is a script on your Mac, not the app: the app's no-network rule is unchanged.
 #       2. Prompts `Version [suggested]:` (Enter accepts); the version must pass dist-tool.py check-version (x.y.z,
 #          not lower than project.yml's). Three bad answers end the run with status 2.
 #       3. Refuses a working tree with changes outside docs/design/ (dist.sh writes project.yml at the end).
@@ -18,7 +22,8 @@
 #          `chore(release): Kite <v> (build <n>)`. It does not push; the source repo is yours to push.
 #       --dry-run: passed to dist.sh (no network, nothing notarized or published); no commit.
 #   Answers are read from stdin, so piped input works when stdin is not a terminal.
-# Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), KITE_RELEASE_DIST (the dist script).
+# Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), KITE_RELEASE_DIST (the dist script),
+# KITE_RELEASE_LS_REMOTE (a script run as `<script> <repo url>` instead of git ls-remote; tests never use the network).
 # Exit status: 0 on success, 1 on a refusal or a failed step, 2 on bad arguments or three bad versions.
 set -u
 
@@ -32,6 +37,7 @@ readonly PROJECT_FILE=project.yml
 readonly MAX_TRIES=3
 readonly APPCAST="$root/build/dist/$APP_NAME-releases/appcast.xml"
 readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
+readonly LS_REMOTE_TIMEOUT=15
 readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
 
 die() { echo "release: $1" >&2; exit "${2:-1}"; }
@@ -41,6 +47,29 @@ latest_released() {
     [ -f "$APPCAST" ] || return 0
     sed -n 's/.*<sparkle:shortVersionString>\([0-9][0-9.]*\)<\/sparkle:shortVersionString>.*/\1/p' "$APPCAST" \
         | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1
+}
+
+# remote_latest <repo>: prints the highest released version from the repo's tags, nothing if there is no version
+# tag; false if the repo cannot be reached within LS_REMOTE_TIMEOUT seconds.
+remote_latest() {
+    local url="https://github.com/$1.git" listing="$TMPDIR_RELEASE/tags" waited=0 pid
+    if [ -n "${KITE_RELEASE_LS_REMOTE:-}" ]; then
+        "$KITE_RELEASE_LS_REMOTE" "$url" > "$listing" 2> /dev/null &
+    else
+        GIT_TERMINAL_PROMPT=0 git ls-remote --tags --refs "$url" > "$listing" 2> /dev/null &
+    fi
+    pid=$!
+    while kill -0 "$pid" 2> /dev/null; do
+        if [ "$waited" -ge "$((LS_REMOTE_TIMEOUT * 10))" ]; then
+            kill "$pid" 2> /dev/null
+            wait "$pid" 2> /dev/null
+            return 1
+        fi
+        sleep 0.1
+        waited=$((waited + 1))
+    done
+    wait "$pid" || return 1
+    "${DIST_TOOL[@]}" latest-tag < "$listing"
 }
 
 # next_patch <x.y.z>
@@ -93,13 +122,25 @@ main() {
         *) die "unknown argument $1 (see the usage at the top of $0)" 2 ;;
     esac
     current=$("${DIST_TOOL[@]}" marketing-version "$root/$PROJECT_FILE") || exit 1
-    latest=$(latest_released)
+    repo=$(sed -n 's/^KITE_RELEASES_REPO=//p' "$conf" | head -n 1)
+    [ -n "$repo" ] || die "no KITE_RELEASES_REPO in $conf"
+    TMPDIR_RELEASE=$(mktemp -d) || die "mktemp failed"
+    trap 'rm -rf "$TMPDIR_RELEASE"' EXIT
     echo "Current version (project.yml): $current"
+    if latest=$(remote_latest "$repo"); then
+        :
+    else
+        echo "release: could not reach $repo; using the local copy"
+        latest=$(latest_released)
+    fi
     if [ -n "$latest" ]; then
-        echo "Latest released version: $latest"
+        echo "Latest release ($repo): $latest"
+        if ! "${DIST_TOOL[@]}" check-version "$current" "$latest" > /dev/null 2>&1; then
+            echo "release: project.yml ($current) is behind the latest release ($latest); commit the last release's project.yml"
+        fi
         suggested=$(next_patch "$(higher "$latest" "$current")")
     else
-        echo "Latest released version: none known on this Mac"
+        echo "Latest release ($repo): none yet"
         suggested=$current
     fi
     choose_version "$current" "$suggested"
@@ -107,8 +148,6 @@ main() {
     [ -z "$dirty" ] || die "the working tree has changes outside docs/design/ (scripts/dirty-paths.sh); commit them first:
 $dirty"
     build=$("${BUILD_NUMBER[@]}" next "$root/$PROJECT_FILE") || exit 1
-    repo=$(sed -n 's/^KITE_RELEASES_REPO=//p' "$conf" | head -n 1)
-    [ -n "$repo" ] || die "no KITE_RELEASES_REPO in $conf"
     printf '\nVersion:       %s\nBuild number:  %s\nReleases repo: %s%s\n\n' "$version" "$build" "$repo" \
         "${dry_flag:+  (dry run)}"
     ask "Publish $APP_NAME $version to $repo? [y/N] " || die "no answer; nothing published"

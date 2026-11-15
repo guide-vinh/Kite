@@ -4,7 +4,7 @@
 # writes the version and the next build number into project.yml, as the real dist.sh does after a release.
 # Cases: the suggestion (first release, next patch), Enter accepts it, a bad version re-prompts and ends with
 # status 2, a lower version is refused, a dirty tree is refused (docs/design/ may be dirty), answering N publishes
-# nothing, y runs dist and commits project.yml only, --dry-run passes through and does not commit.
+# nothing, the online latest tag (stub KITE_RELEASE_LS_REMOTE), the offline fallback, project.yml behind, y runs dist and commits project.yml only, --dry-run passes through and does not commit.
 # The temp folder is always removed. Exit status: 0 if every case passes, 1 otherwise.
 set -u
 
@@ -52,6 +52,12 @@ python3 -I "$script_dir/dist-tool.py" write-marketing-version "$root/project.yml
 EOF
 chmod +x "$work/dist-stub"
 
+# ls-remote stubs: no tags (reachable repo), tags, failure.
+printf '#!/bin/bash\nexit 0\n' > "$work/ls-none"
+printf '#!/bin/bash\nprintf "a\\trefs/tags/v0.1.0\\nb\\trefs/tags/v0.1.2\\nc\\trefs/tags/junk\\n"\n' > "$work/ls-tags"
+printf '#!/bin/bash\necho "fatal: unable to access" >&2\nexit 128\n' > "$work/ls-fail"
+chmod +x "$work/ls-none" "$work/ls-tags" "$work/ls-fail"
+
 # new_repo <marketing version> <build>: a fresh repo with one commit; no appcast clone.
 new_repo() {
     rm -rf "$root" "$work/calls"
@@ -77,19 +83,20 @@ run() {
     local input=$1
     shift
     printf '%b' "$input" | KITE_DIST_ROOT="$root" KITE_DIST_CONF="$work/dist.conf" KITE_RELEASE_DIST="$work/dist-stub" \
+        KITE_RELEASE_LS_REMOTE="${LS_STUB:-$work/ls-fail}" \
         "$release" "$@" > "$work/out" 2>&1
     status=$?
 }
 
 new_repo 0.1.0 2
-run '\nn\n'
+LS_STUB="$work/ls-none" run '\nn\n'
 out_has 'Version [0.1.0]:' && pass "first release suggests the current version" || fail "first release suggests the current version"
-out_has 'Latest released version: none' && pass "no release known is reported" || fail "no release known is reported"
+out_has 'Latest release (example-owner/example-releases): none yet' && pass "no release known is reported" || fail "no release known is reported"
 
 new_repo 0.1.0 2; feed 0.0.9 0.1.0
 run '\nn\n'
 out_has 'Version [0.1.1]:' && pass "next patch is suggested" || fail "next patch is suggested"
-out_has 'Latest released version: 0.1.0' && pass "latest released version is shown" || fail "latest released version is shown"
+out_has 'Latest release (example-owner/example-releases): 0.1.0' && pass "latest released version is shown" || fail "latest released version is shown"
 
 new_repo 0.1.0 2; feed 0.1.9 0.1.10
 run '\nn\n'
@@ -103,6 +110,31 @@ check "project.yml was committed" test "$(head_subject)" = 'chore(release): Kite
 out_has 'releases/tag/v0.1.1' && pass "the release URL is printed" || fail "the release URL is printed"
 out_has 'git push' && pass "the push reminder is printed" || fail "the push reminder is printed"
 check "only project.yml is in the commit" test "$(git -C "$root" show --name-only --format= HEAD)" = project.yml
+
+new_repo 0.1.0 2
+LS_STUB="$work/ls-tags" run '\nn\n'
+out_has 'Version [0.1.3]:' && pass "online tags 0.1.0, 0.1.2, junk suggest 0.1.3" || fail "online tags suggest 0.1.3"
+out_has 'Latest release (example-owner/example-releases): 0.1.2' && pass "the online latest is shown" || fail "the online latest is shown"
+out_has 'is behind' && pass "project.yml behind the release is warned about" || fail "project.yml behind warning"
+
+new_repo 0.1.2 2
+LS_STUB="$work/ls-tags" run '\nn\n'
+out_has 'Version [0.1.3]:' && pass "project.yml equal to the release suggests the next patch" || fail "equal suggests next patch"
+out_lacks 'is behind' && pass "no warning when project.yml is up to date" || fail "no warning when up to date"
+
+new_repo 0.1.0 2
+LS_STUB="$work/ls-none" run '\nn\n'
+out_has 'Version [0.1.0]:' && pass "no online tags suggest project.yml's version" || fail "no tags suggests project.yml"
+out_has ': none yet' && pass "no online tags say none yet" || fail "none yet"
+
+new_repo 0.1.0 2; feed 0.1.0
+LS_STUB="$work/ls-fail" run '\nn\n'
+out_has 'could not reach example-owner/example-releases; using the local copy' && pass "a failed fetch says so" || fail "failed fetch message"
+out_has 'Version [0.1.1]:' && pass "a failed fetch falls back to the local appcast" || fail "fallback to appcast"
+
+new_repo 0.1.0 2
+LS_STUB="$work/ls-fail" run '\nn\n'
+out_has 'none yet' && out_has 'Version [0.1.0]:' && pass "a failed fetch without a local copy suggests project.yml" || fail "failed fetch, no copy"
 
 new_repo 0.1.0 2
 run 'abc\n1.2\n01.0.0\n'
