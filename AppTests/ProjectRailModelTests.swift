@@ -6,10 +6,10 @@ import Testing
 /// The rail's pure models: initials, avatar colours, terminal status, git snapshot and the ⌥⌘ slots.
 struct ProjectRailModelTests {
     @Test(arguments: [
-        ("maple-web", "MW"), ("SwiftTerm", "ST"), ("api-gateway", "AG"), ("Kite", "Ki"), ("dotfiles", "Do"),
-        ("snake_case_name", "SC"), ("my project", "MP"), ("  spaced  out  ", "SO"), ("_private", "Pr"),
+        ("maple-web", "MW"), ("SwiftTerm", "ST"), ("api-gateway", "AG"), ("Kite", "KI"), ("dotfiles", "DO"),
+        ("snake_case_name", "SC"), ("my project", "MP"), ("  spaced  out  ", "SO"), ("_private", "PR"),
         ("", ""), ("a", "A"), ("x-", "X"), ("2048", "20"), ("web3-app", "WA"), ("3d-viewer", "3V"),
-        ("🚀rocket", "🚀r"), ("🚀-🛸", "🚀🛸"), ("đồ-án", "ĐÁ"), ("élan", "Él"), ("e\u{301}cole", "E\u{301}c"),
+        ("🚀rocket", "🚀R"), ("🚀-🛸", "🚀🛸"), ("đồ-án", "ĐÁ"), ("élan", "ÉL"), ("e\u{301}cole", "E\u{301}C"),
         ("APIGateway", "AP"), ("mapleWeb", "MW"),
     ])
     func initials(name: String, expected: String) {
@@ -20,7 +20,7 @@ struct ProjectRailModelTests {
         for name in ["a-b-c-d", "OneTwoThree", "x y z", "👨‍👩‍👧‍👦family", "ab"] {
             #expect(ProjectInitials.make(from: name).count <= 2, "\(name)")
         }
-        #expect(ProjectInitials.make(from: "👨‍👩‍👧‍👦family") == "👨‍👩‍👧‍👦f") // One grapheme, not its scalars.
+        #expect(ProjectInitials.make(from: "👨‍👩‍👧‍👦family") == "👨‍👩‍👧‍👦F") // One grapheme, not its scalars.
     }
 
     /// Fixed expectations (FNV-1a 64 of the path, mod 7): the same on every launch and machine.

@@ -41,7 +41,7 @@ S = `/private/tmp/claude-501/-Users-<user>-Documents-GitHub-Kite/9ae9dd18-8aa2-4
   `sky #1872CC` (4.86), `fern #1F7A4B` (5.32), `paper #A8521F` (5.40), `dusk #B0386A` (5.80), `violet #6B4FBB` (6.07), `teal #0F7280` (5.62), `graphite #5A5F6B` (6.39). [yêu cầu] stable colour from the accent palette.
 - The same fills are used in light and dark mode, so a project is recognisable in both. [lựa chọn thiết kế]
 - The colour is `hash(canonical path) % 7`. The user can override it in the context menu (Color ▸), and the override is stored per path. [lựa chọn thiết kế]
-- Initials are two characters: the first letter of each of the first two words, splitting on `-`, `_`, space and camelCase (maple-web → MW, SwiftTerm → ST, api-gateway → AG). A single word gives the first two letters (Kite → Ki, dotfiles → Do). [lựa chọn thiết kế]
+- Initials are two characters: the first letter of each of the first two words, splitting on `-`, `_`, space and camelCase (maple-web → MW, SwiftTerm → ST, api-gateway → AG). A single word gives the first two letters (Kite → KI, dotfiles → DO); initials are always uppercase (UX2-17). [lựa chọn thiết kế]
 - [chưa rõ] Should the user be able to pick a custom image or emoji, or edit the initials? This is not designed yet.
 
 ### Badges (collapsed rail)
@@ -54,7 +54,7 @@ S = `/private/tmp/claude-501/-Users-<user>-Documents-GitHub-Kite/9ae9dd18-8aa2-4
 
 - All badges have a 2 pt outer ring in the colour behind them (`RailBackground`, or `RailActive` / `RailHover` when the plate is shown), so they look cut out of the tile. [yêu cầu] small badges / [lựa chọn thiết kế] the form
 - Badges are told apart by **position, size and glyph**, not by colour alone. [lựa chọn thiết kế]
-- In the expanded rail and the quick switcher, the badges become trailing glyphs: dirty dot, `apple.terminal`, `sparkle` / `bell.fill`.
+- In the expanded rail and the quick switcher, the badges become trailing glyphs: dirty dot, the terminal dot (the tile's 9 pt `RunningIndicator` dot, a ring on a selected plate; it was `apple.terminal` before UX2-15, so one state had two symbols), `sparkle` / `bell.fill`. The hover hint's "Terminal running" line uses the same dot.
 
 ## 2. States
 | State | Visual | Label |
@@ -66,7 +66,7 @@ S = `/private/tmp/claude-501/-Users-<user>-Documents-GitHub-Kite/9ae9dd18-8aa2-4
 | Keyboard focus | 2 pt `AccentColor` ring on the plate (system focus-ring style) | [lựa chọn thiết kế] |
 | Dragging | Tile lifted to 1.06× with a shadow (y 4, blur 10, 25 %). A 32 × 2 accent insertion line shows the drop slot, and the other tiles slide apart (180 ms). | [yêu cầu] drag to reorder |
 | Missing folder (moved or deleted) | Avatar at 40 % opacity with an `exclamationmark.triangle.fill` badge. Clicking it offers Locate… or Remove. | [lựa chọn thiết kế], not drawn |
-| Many projects (overflow) | The rail scrolls, and the footer stays pinned. The top and bottom edges fade over 8 pt. | [lựa chọn thiết kế], not drawn |
+| Many projects (overflow) | The rail scrolls, and the footer stays pinned. The top and bottom edges fade over 8 pt. Under the tiles a "+N" control (collapsed: the count in a 32 × 32 footer button; expanded: "N more projects") counts the tiles not shown in full and opens the project switcher (UX2-16, `ProjectRailOverflowTests`). | [lựa chọn thiết kế], not drawn |
 
 ## 3. Interactions
 - **Click a tile:** switch to that project. [yêu cầu]

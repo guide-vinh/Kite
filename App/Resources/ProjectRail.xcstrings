@@ -630,6 +630,78 @@
         }
       }
     },
+    "projectRail.more.count" : {
+      "comment" : "Overflowing collapsed rail: the control under the tiles. %lld: the number of open projects not shown in full. Opens the project switcher.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        }
+      }
+    },
+    "projectRail.more.expanded" : {
+      "comment" : "Overflowing expanded rail: the row under the tiles; also the control's VoiceOver label. %lld: the number of open projects not shown in full.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more project"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more projects"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dự án khác"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "projectRail.more.help" : {
+      "comment" : "Tooltip and VoiceOver hint of the overflowing rail's +N control: opens the project switcher.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all open projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện tất cả dự án đang mở"
+          }
+        }
+      }
+    },
     "projectRail.popover.claudeRunning" : {
       "comment" : "Rail popover line: Claude Code runs in a terminal.",
       "extractionState" : "manual",

@@ -27,6 +27,8 @@ struct ProjectRailLocalizationTests {
         "projectRail.color.graphite",
         // Brief 43 B3: the bell glyph's tooltip.
         "projectRail.help.bell",
+        // UX2-16: the overflowing rail's "+N" control.
+        "projectRail.more.count", "projectRail.more.expanded", "projectRail.more.help",
     ]
 
     private func table(_ type: String, for language: String) throws -> [String: Any] {
