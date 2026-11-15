@@ -20,9 +20,10 @@ struct TerminalNewAISessionTests {
         return fixture.session(of: viewModel.selectedTab)
     }
 
+    /// Nothing is typed: no command, or one New AI Session held and then dropped (UX1-10).
     private func expectNoCommand(_ session: FakeTerminalSession?) {
         #expect(session?.startCount == 1)
-        #expect(session?.configuration?.startupCommand == nil)
+        #expect(session?.typesStartupCommand == false)
     }
 
     // MARK: The command
@@ -155,18 +156,20 @@ struct TerminalNewAISessionTests {
         #expect(viewModel.selectedTabID == nil)
     }
 
-    @Test func aSecondTriggerDuringTheCheckIsIgnored() async {
+    /// UX1-10: the check no longer blocks New AI Session; each trigger opens its own tab at once.
+    @Test func aSecondTriggerDuringTheCheckOpensItsOwnTab() async {
         let viewModel = await makeViewModel()
         let before = viewModel.tabs.count
         fixture.aiToolLocator.hold()
         let first = Task { await viewModel.startAISession() }
         #expect(await waitUntil { fixture.aiToolLocator.checkedNames.count == 1 })
-        await viewModel.startAISession() // Returns at once.
         viewModel.newAISession()
+        #expect(await waitUntil { fixture.aiToolLocator.checkedNames.count == 2 })
+        #expect(viewModel.tabs.count == before + 2)
         fixture.aiToolLocator.release()
         await first.value
-        #expect(fixture.aiToolLocator.checkedNames.count == 1)
-        #expect(viewModel.tabs.count == before + 1)
+        #expect(await waitUntil { !viewModel.isCheckingAITool })
+        #expect(viewModel.tabs.count == before + 2)
     }
 
     // MARK: Restart

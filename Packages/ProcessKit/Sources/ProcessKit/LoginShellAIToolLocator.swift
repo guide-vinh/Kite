@@ -2,8 +2,9 @@ import CoreKit
 import Foundation
 import os
 
-/// Decides whether the user's shell can run a tool: first by `PATH`, then by asking a login shell, which also knows the
-/// user's aliases and functions.
+/// Decides whether the user's shell can run a tool: first by `PATH` (every time: it is a file check), then by asking a
+/// login shell, which also knows the user's aliases and functions; that answer is cached per environment
+/// (`AIToolProbeCache`).
 ///
 /// The name reaches the probe only as an environment variable, never as text the shell parses, and the probe's output
 /// is neither read nor logged.
@@ -23,6 +24,9 @@ public struct LoginShellAIToolLocator: AIToolLocating {
     private let runner: any ProcessRunner
     private let logger: Logger
     private let timeout: Duration
+    /// The probe's answers (UX1-10): one login shell per tool and environment, not one per New AI Session. Shared by
+    /// copies of this locator.
+    private let probeCache = AIToolProbeCache()
 
     public init(
         executableLocator: any ExecutableLocating,
@@ -43,7 +47,9 @@ public struct LoginShellAIToolLocator: AIToolLocating {
         if executableLocator.locate(toolName, in: environment) != nil {
             return .found
         }
-        return await probe(toolName, in: environment)
+        return await probeCache.availability(of: toolName, in: environment) { [self] in
+            await probe(toolName, in: environment)
+        }
     }
 
     /// A file check for an absolute path. A relative path is undetermined: it depends on the session's folder.

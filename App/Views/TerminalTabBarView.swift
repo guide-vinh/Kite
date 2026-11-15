@@ -217,8 +217,8 @@ struct TerminalTabBarView: View {
     }
 
     /// The New AI Session button: the same 24 × 24 icon button, with the sparkle that marks an AI tab. While its tool
-    /// check runs it is disabled (the icon button's disabled look; no layout change) and its tooltip and VoiceOver
-    /// value say what it is checking for (brief 41 B3).
+    /// check runs its tooltip and VoiceOver value say what it is checking for (brief 41 B3); it stays enabled, as the
+    /// tab is already open and a second click opens another (UX1-10).
     private var newAISessionButton: some View {
         let checking = viewModel.aiToolBeingChecked.map { NewAISessionHelpText.checking(toolName: $0) }
         return Button {

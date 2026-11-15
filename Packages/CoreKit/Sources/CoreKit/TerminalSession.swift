@@ -48,6 +48,12 @@ public protocol TerminalSession: AnyObject {
     /// Types `text` at the cursor as a paste (bracketed when the program enabled it; otherwise the session's existing
     /// multi-line paste question applies). Never adds a newline or presses Return.
     func insert(text: String)
+    /// Keeps `TerminalConfiguration.startupCommand` from being typed until `releaseStartupCommand(typing:)`: New AI
+    /// Session opens its tab at once and checks its tool meanwhile. Does nothing once the command was typed or dropped.
+    func holdStartupCommand()
+    /// Ends `holdStartupCommand()`: `typing` types the command now if its first prompt has already come (else at its
+    /// usual time); `false` forgets it, so nothing is typed.
+    func releaseStartupCommand(typing: Bool)
 
     // MARK: Command blocks (brief 49 Peer 4, FR-TERM-22/23/27)
 
