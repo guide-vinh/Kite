@@ -1341,17 +1341,21 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   The image is fitted to the area by default (never enlarged above 100 %), zoom steps are `Limits.imageZoomSteps`,
   pinching zooms freely within them, and no zoom shows the image's longest side above
   `Limits.imagePreviewMaxShownSide` (8192 pt). Transparency shows over a checkerboard of theme colors (a plain neutral
-  fill above `Limits.imagePreviewCheckerboardMaxArea`). The tab is never dirty, Save is disabled, the Info button
+  fill above `Limits.imagePreviewCheckerboardMaxArea`). While the image is larger than the area, its scrollers stay
+  on screen (legacy style whatever the system's scroll bar setting) and a drag pans it with the open / closed hand
+  (UX2-57). The tab is never dirty, Save is disabled, the Info button
   shows its Get Info, and it opens, closes, follows renames and is remembered like any tab (FR-EDIT-13..20). A file
   that does not decode, or is over the limits, opens as before (FR-EDIT-02).
 - **Rationale:** Step 44 item 8.
 - **Acceptance:** As stated.
 - **Source:** `App/ViewModels/EditorViewModel+Image.swift`, `ImagePreviewViewModel.swift`; `App/Models/ImageZoom.swift`,
   `ImagePreviewFormat.swift`, `ImagePreviewText.swift`; `App/Views/Editor/ImagePreviewView.swift`,
-  `ImagePreviewToolbar.swift`, `CheckerboardView.swift`; `Packages/FileSystemKit/Sources/FileSystemKit/ImageIOImageFileLoader.swift`.
+  `ImagePreviewToolbar.swift`, `CheckerboardView.swift`, `ImagePanView.swift`, `ImagePanScrollView.swift`,
+  `ImagePanDocumentView.swift`; `Packages/FileSystemKit/Sources/FileSystemKit/ImageIOImageFileLoader.swift`.
 - **Verification hint:** `EditorImagePreviewTests.swift` (all); `ImageZoomTests.swift` (all);
   `ImagePreviewFormatTests.swift`; `PreviewLocalizationTests.swift::imageSizeInfoInBothLanguages`;
-  `ImageIOImageFileLoaderTests.swift` (all); renders `e44b-image-fit-*`, `e44b-image-zoom-*`.
+  `ImageIOImageFileLoaderTests.swift` (all); `ImagePanScrollViewTests.swift` (all, UX2-57); renders
+  `e44b-image-fit-*`, `e44b-image-zoom-*`.
 
 ### FR-EDIT-39 · Multiple carets
 - **Statement:** The editor shall hold several carets and selections (`CaretSet`, EditorKit: sorted, never
