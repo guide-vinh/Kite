@@ -2,38 +2,44 @@ import CoreGraphics
 @testable import Kite
 import Testing
 
-/// The overflowing rail's "+N" count (UX2-16): the tiles not shown in full in the scroll view's visible band.
+/// The overflowing rail's split (UX2-16): only whole tiles, then "+N" for every open project not shown. Collapsed
+/// metrics: 8 pt top padding, 40 pt tiles, 4 pt gaps, 10 pt bottom padding.
 struct ProjectRailOverflowTests {
-    /// Six collapsed rows: 8 pt top padding, 40 pt rows, 4 pt gaps → rows at 8…48, 52…92, 96…136, 140…180, …
-    private let frames = ProjectRailDropTarget.rowFrames(count: 6, top: 8, rowHeight: 40, gap: 4)
-
-    @Test func everyRowFitsCountsNone() {
-        #expect(ProjectRailOverflow.hiddenCount(rowFrames: frames, visibleTop: 0, visibleHeight: 400) == 0)
+    private static func split(total: Int = 6, available: CGFloat) -> ProjectRailOverflow {
+        ProjectRailOverflow(total: total, available: available, top: 8, rowHeight: 40, gap: 4, bottom: 10)
     }
 
-    /// The `rail-overflow` render's case: room for three tiles at the top, three more below.
-    @Test func rowsBelowTheBandAreHidden() {
-        #expect(ProjectRailOverflow.hiddenCount(rowFrames: frames, visibleTop: 0, visibleHeight: 140) == 3)
+    /// The tiles' bottom edge for `count` shown tiles, padding included.
+    private static func needed(_ count: Int) -> CGFloat {
+        8 + CGFloat(count) * 40 + CGFloat(max(count - 1, 0)) * 4 + 10
     }
 
-    @Test func aRowCutByTheBottomEdgeCountsAsHidden() {
-        #expect(ProjectRailOverflow.hiddenCount(rowFrames: frames, visibleTop: 0, visibleHeight: 120) == 4)
+    /// The `rail-overflow` render's case: room for two whole tiles and a part of a third. The third is not shown.
+    @Test func aTileThatWouldBeCutIsNotShownAndCounts() {
+        let split = Self.split(available: Self.needed(2) + 30)
+        #expect(split == ProjectRailOverflow(shownCount: 2, hiddenCount: 4))
     }
 
-    @Test func aRowEndingOnTheEdgeAfterRoundingCountsAsShown() {
-        #expect(ProjectRailOverflow.hiddenCount(rowFrames: frames, visibleTop: 0, visibleHeight: 135.7) == 3)
+    @Test func everyShownTileIsWholeAndEveryProjectIsCounted() {
+        for available in stride(from: CGFloat(0), through: 320, by: 0.5) {
+            let split = Self.split(available: available)
+            #expect(split.shownCount + split.hiddenCount == 6)
+            #expect(Self.needed(split.shownCount) <= available + 0.5 || split.shownCount == 0, "\(available)")
+            if split.shownCount < 6 {
+                #expect(Self.needed(split.shownCount + 1) > available + 0.5, "one more would be cut at \(available)")
+            }
+        }
     }
 
-    @Test func afterScrollingDownTheRowsAboveAreHidden() {
-        // Scrolled 92 pt: the band 92…232 shows rows 3, 4 and 5 (96…136, 140…180, 184…224).
-        #expect(ProjectRailOverflow.hiddenCount(rowFrames: frames, visibleTop: 92, visibleHeight: 140) == 3)
-        // Scrolled 60 pt (band 60…200): row 0 above, row 1 (52…92) cut at the top, row 4 (184…224) cut at the
-        // bottom, row 5 below; rows 2 and 3 shown.
-        #expect(ProjectRailOverflow.hiddenCount(rowFrames: frames, visibleTop: 60, visibleHeight: 140) == 4)
+    @Test func anExactFitShowsTheTile() {
+        #expect(Self.split(available: Self.needed(3)).shownCount == 3)
+        #expect(Self.split(available: Self.needed(3) - 0.3).shownCount == 3, "rounding")
+        #expect(Self.split(available: Self.needed(3) - 1).shownCount == 2)
     }
 
-    @Test func noViewportYetHidesEveryRow() {
-        #expect(ProjectRailOverflow.hiddenCount(rowFrames: frames, visibleTop: 0, visibleHeight: 0) == 6)
-        #expect(ProjectRailOverflow.hiddenCount(rowFrames: [], visibleTop: 0, visibleHeight: 100) == 0)
+    @Test func noRoomYetShowsNoneAndCountsAll() {
+        #expect(Self.split(available: 0) == ProjectRailOverflow(shownCount: 0, hiddenCount: 6))
+        #expect(Self.split(total: 0, available: 100) == ProjectRailOverflow(shownCount: 0, hiddenCount: 0))
+        #expect(Self.split(total: 2, available: 1000) == ProjectRailOverflow(shownCount: 2, hiddenCount: 0))
     }
 }

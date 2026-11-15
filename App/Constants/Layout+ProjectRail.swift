@@ -11,8 +11,6 @@ extension Layout {
     static let projectRailTopPadding: ScalableLength = 8
     /// Space below the last tile, and below the footer's last button.
     static let projectRailBottomPadding: ScalableLength = 10
-    /// How far the scrolling tiles fade out at the top and bottom edges (spec §2, overflow).
-    static let projectRailScrollFadeHeight: CGFloat = 8
 
     // MARK: Tile
 

@@ -66,7 +66,7 @@ S = `/private/tmp/claude-501/-Users-<user>-Documents-GitHub-Kite/9ae9dd18-8aa2-4
 | Keyboard focus | 2 pt `AccentColor` ring on the plate (system focus-ring style) | [lựa chọn thiết kế] |
 | Dragging | Tile lifted to 1.06× with a shadow (y 4, blur 10, 25 %). A 32 × 2 accent insertion line shows the drop slot, and the other tiles slide apart (180 ms). | [yêu cầu] drag to reorder |
 | Missing folder (moved or deleted) | Avatar at 40 % opacity with an `exclamationmark.triangle.fill` badge. Clicking it offers Locate… or Remove. | [lựa chọn thiết kế], not drawn |
-| Many projects (overflow) | The rail scrolls, and the footer stays pinned. The top and bottom edges fade over 8 pt. Under the tiles a "+N" control (collapsed: the count in a 32 × 32 footer button; expanded: "N more projects") counts the tiles not shown in full and opens the project switcher (UX2-16, `ProjectRailOverflowTests`). | [lựa chọn thiết kế], not drawn |
+| Many projects (overflow) | The rail shows the first tiles in rail order that fit whole (never a tile cut by the edge), the footer stays pinned, and under the tiles a "+N" control (collapsed: the count in a 32 × 32 footer button; expanded: "N more projects") counts every other open project and opens the project switcher (UX2-16, Lead review; `ProjectRailOverflowTests`). The rail no longer scrolls. | [lựa chọn thiết kế], not drawn |
 
 ## 3. Interactions
 - **Click a tile:** switch to that project. [yêu cầu]

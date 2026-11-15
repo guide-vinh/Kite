@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// The project rail (project rail spec §1): one tile per open project in rail order, scrolling when they do not fit,
-/// with the footer pinned at the bottom. Collapsed: 52 pt avatar tiles. Expanded (`viewModel.isExpanded`): the
+/// The project rail (project rail spec §1): one tile per open project in rail order, with the footer pinned at the
+/// bottom. Collapsed: 52 pt avatar tiles. Expanded (`viewModel.isExpanded`): the
 /// "Projects · N open" header, then 212 pt rows with names and status. `current` is this window's project (the active
 /// tile). Starts the app-wide terminal poll when it appears (so never before the first project window).
 ///
-/// The tiles sit in a plain stack while they fit and in a scroll view only when they overflow (`ViewThatFits`): a
-/// scroll view in the split view's sidebar column rendered blank in the hosted window captures (brief 28 report). The
-/// scroll view's top and bottom 8 pt fade out (spec §2, overflow), and a "+N" control under it counts the tiles not
-/// shown in full and opens the project switcher (UX2-16, `ProjectRailMoreButton`). Dragging a tile shows the insertion
-/// line at the drop slot (`ProjectRailDropDelegate`).
+/// The tiles sit in a plain stack while they fit (`ViewThatFits`). When they do not, the rail shows the first tiles in
+/// rail order that fit whole, and a "+N" control under them counts the rest and opens the project switcher (UX2-16,
+/// `ProjectRailOverflow`, `ProjectRailMoreButton`); it never shows a tile cut by the edge. Dragging a tile shows the
+/// insertion line at the drop slot (`ProjectRailDropDelegate`); the shown tiles are a prefix of the rail order, so
+/// their slots are the rail's.
 struct ProjectRailView: View {
     let viewModel: ProjectRailViewModel
     let current: URL
@@ -19,9 +19,8 @@ struct ProjectRailView: View {
     let showAllProjects: (() -> Void)?
     /// The slot a dragged tile would drop into (the insertion line), `nil` when no rail tile hovers the rail.
     @State private var dropSlot: Int?
-    /// The overflowing scroll view's visible band, in the tiles' coordinates (for the "+N" count).
-    @State private var scrollTop: CGFloat = 0
-    @State private var viewportHeight: CGFloat = 0
+    /// The height the overflowing rail has for its tiles (above "+N").
+    @State private var overflowHeight: CGFloat = 0
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -47,15 +46,10 @@ struct ProjectRailView: View {
             }
             ViewThatFits(in: .vertical) {
                 VStack(spacing: 0) {
-                    tiles
+                    tiles(viewModel.items)
                     Spacer(minLength: 0)
                 }
-                VStack(spacing: 0) {
-                    scrollingTiles
-                    ProjectRailMoreButton(hiddenCount: hiddenCount, isExpanded: viewModel.isExpanded) {
-                        showAllProjects?()
-                    }
-                }
+                overflowingTiles
             }
             ProjectRailFooterView(viewModel: viewModel, errors: errors)
         }
@@ -66,32 +60,32 @@ struct ProjectRailView: View {
         }
     }
 
-    private var scrollingTiles: some View {
-        ScrollView(.vertical) {
-            tiles
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.frame(in: .named(Self.scrollSpace)).minY
-                } action: { minY in
-                    scrollTop = -minY
+    /// Only whole tiles, then "+N" for the rest.
+    private var overflowingTiles: some View {
+        let items = viewModel.items
+        let split = overflow(total: items.count)
+        return VStack(spacing: 0) {
+            Color.clear
+                .frame(maxHeight: .infinity)
+                .overlay(alignment: .top) {
+                    tiles(Array(items.prefix(split.shownCount)))
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { overflowHeight = $0 }
+            ProjectRailMoreButton(hiddenCount: split.hiddenCount, isExpanded: viewModel.isExpanded) {
+                showAllProjects?()
+            }
         }
-        .coordinateSpace(.named(Self.scrollSpace))
-        .scrollIndicators(.never)
-        .mask { ProjectRailScrollFade() }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
     }
 
-    private nonisolated static let scrollSpace = "projectRail.scroll"
-
-    /// The tiles the scroll view does not show in full.
-    private var hiddenCount: Int {
-        ProjectRailOverflow.hiddenCount(
-            rowFrames: rowFrames(count: viewModel.items.count), visibleTop: scrollTop, visibleHeight: viewportHeight
+    private func overflow(total: Int) -> ProjectRailOverflow {
+        ProjectRailOverflow(
+            total: total, available: overflowHeight, top: topPadding,
+            rowHeight: scale.length(Layout.projectRailTileHeight), gap: rowGap,
+            bottom: scale.length(Layout.projectRailBottomPadding)
         )
     }
 
-    private var tiles: some View {
-        let items = viewModel.items
+    private func tiles(_ items: [ProjectRailItem]) -> some View {
         let frames = rowFrames(count: items.count)
         return VStack(spacing: rowGap) {
             ForEach(items) { item in
