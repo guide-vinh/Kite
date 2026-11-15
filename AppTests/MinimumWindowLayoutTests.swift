@@ -123,7 +123,7 @@ struct MinimumWindowLayoutTests {
         let workspace = harness.workspace
         switch banner {
         case .binaryNotice:
-            await workspace.select(SnapshotProject.selectedFile).value // Binary in the fake: the notice over Get Info.
+            await workspace.select(SnapshotProject.binaryFile).value // Binary in the fixture: the notice over Get Info.
             #expect(workspace.editorTabs.activeTab?.editor.notice != nil)
         case .readOnlyNotice, .changedOnDisk:
             let file = MinimumWindowHarness.swiftFile

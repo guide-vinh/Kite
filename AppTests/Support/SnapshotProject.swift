@@ -11,6 +11,9 @@ struct SnapshotProject {
     nonisolated static let root = URL(filePath: "/Developer/Kite", directoryHint: .isDirectory)
     static let packages = root.appending(path: "Packages", directoryHint: .isDirectory)
     static let selectedFile = root.appending(path: "project.yml", directoryHint: .notDirectory)
+    /// A binary file (not listed in the tree) for the binary notice over Get Info; `project.yml` is text.
+    static let binaryFile = root.appending(path: "AppIcon.png", directoryHint: .notDirectory)
+    static let binaryFileSize: Int64 = 48213
     /// The file of the diff renders (`GitDiffSnapshotTests`).
     static let diffFile = root.appending(path: GitChangesSample.wordCounter, directoryHint: .notDirectory)
     /// A long name for the tree's tail truncation and the Get Info title wrap.
@@ -73,6 +76,9 @@ struct SnapshotProject {
             ),
             Self.longFile: FileInfo(url: Self.longFile, isDirectory: false, size: 18432, modificationDate: nil),
             Self.diffFile: FileInfo(url: Self.diffFile, isDirectory: false, size: 1000, modificationDate: nil),
+            Self.binaryFile: FileInfo(
+                url: Self.binaryFile, isDirectory: false, size: Self.binaryFileSize, modificationDate: Self.todayAt1042
+            ),
         ]) { extra, _ in extra })
         // Real system icons, so the evidence shows what the app shows.
         let fixture = WorkspaceFixture(gitResult: gitResult, fileInfo: fileInfo, fileIcons: WorkspaceFileIconProvider())
@@ -93,8 +99,9 @@ struct SnapshotProject {
             fixture.makeWorkspace(project: $0.url, loader: loader, branchClock: branchClock)
         }
         // UX2 binary check: `project.yml` is text in every render, so it never shows "Binary file — not shown in the
-        // editor" (the fake service's default load is binary).
+        // editor" (the fake service's default load is binary); `binaryFile` is the binary one.
         showsProjectYAML()
+        fixture.textFiles.setLoad(.success(.binary(size: Self.binaryFileSize)), for: Self.binaryFile)
     }
 
     /// `project.yml` holds `projectYAML` (UTF-8 text), so selecting it shows the YAML in the editor.
