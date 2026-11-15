@@ -83,6 +83,29 @@ struct HoverRecheckViewTests {
         #expect(!result)
     }
 
+    /// Review B-m5: a recheck that says "inside" watches for the exit AppKit would not report to SwiftUI, and the exit
+    /// clears the hover; a recheck that says "outside" leaves nothing behind.
+    @Test func aHoverFoundByARecheckEndsOnTheNextExit() async throws {
+        let window = makeWindow()
+        let probe = try makeProbe(in: window, pointer: NSPoint(x: 150, y: 30))
+        var results: [Bool] = []
+        probe.onResult = { results.append($0) }
+        probe.recheck(after: .zero)
+        #expect(await Poll.until { results == [true] })
+        #expect(probe.isWatchingForExit)
+        let exit = try #require(NSEvent.enterExitEvent(
+            with: .mouseExited, location: NSPoint(x: 390, y: 90), modifierFlags: [], timestamp: 0,
+            windowNumber: window.windowNumber, context: nil, eventNumber: 0, trackingNumber: 0, userData: nil
+        ))
+        probe.mouseExited(with: exit)
+        #expect(results == [true, false])
+        #expect(!probe.isWatchingForExit)
+        probe.pointerInWindow = { _ in NSPoint(x: 50, y: 30) }
+        probe.recheck(after: .zero)
+        #expect(await Poll.until { results == [true, false, false] })
+        #expect(!probe.isWatchingForExit)
+    }
+
     @Test func theViewTakesNoClick() {
         #expect(HoverRecheckView(frame: Self.pillFrame).hitTest(NSPoint(x: 150, y: 30)) == nil)
     }

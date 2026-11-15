@@ -14,6 +14,7 @@ final class HoverRecheckView: NSView {
     var onResult: @MainActor (Bool) -> Void = { _ in }
 
     private var pending: Task<Void, Never>?
+    private var exitWatch: NSTrackingArea?
 
     override func hitTest(_: NSPoint) -> NSView? {
         nil
@@ -23,6 +24,7 @@ final class HoverRecheckView: NSView {
         super.viewDidMoveToWindow()
         if window == nil {
             pending?.cancel()
+            watchForExit(false)
         }
     }
 
@@ -59,10 +61,41 @@ final class HoverRecheckView: NSView {
         }
     }
 
+    /// The pointer leaving this view after a recheck said "inside" (review B-m5): AppKit never sent an enter there, so
+    /// SwiftUI's `onHover` may miss the exit and leave the close button or the row actions shown.
+    override func mouseExited(with _: NSEvent) {
+        watchForExit(false)
+        onResult(false)
+    }
+
+    /// Only the exit watch's own enter, which carries nothing to do.
+    override func mouseEntered(with _: NSEvent) {}
+
     private func report() {
         if let inside = pointerIsInside() {
+            watchForExit(inside)
             onResult(inside)
         }
+    }
+
+    /// While a recheck says "inside", a tracking area that assumes so sends this view the exit, on the next move out.
+    private func watchForExit(_ inside: Bool) {
+        if let exitWatch {
+            removeTrackingArea(exitWatch)
+            self.exitWatch = nil
+        }
+        guard inside else {
+            return
+        }
+        let options: NSTrackingArea.Options = [.mouseEnteredAndExited, .activeAlways, .inVisibleRect, .assumeInside]
+        let area = NSTrackingArea(rect: .zero, options: options, owner: self, userInfo: nil)
+        addTrackingArea(area)
+        exitWatch = area
+    }
+
+    /// The exit watch, while one is set (tests).
+    var isWatchingForExit: Bool {
+        exitWatch.map(trackingAreas.contains) ?? false
     }
 
     /// The real pointer, when this window is the one under it.
