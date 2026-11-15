@@ -361,6 +361,24 @@
         }
       }
     },
+    "editor.goToLine.pastEnd" : {
+      "comment" : "Go to Line card, while the typed line is past the file's end. %1$@: the typed line, %2$@: the last line (both formatted, e.g. 1,250). Return (the key) moves the caret to the last line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line %1$@ is past the end. Return goes to the last line, %2$@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dòng %1$@ vượt quá cuối tệp. Return sẽ đến dòng cuối, %2$@."
+          }
+        }
+      }
+    },
     "editor.goToLine.placeholder" : {
       "comment" : "Placeholder of the Go to Line field: a line number, or a line and a column separated by a colon.",
       "extractionState" : "manual",

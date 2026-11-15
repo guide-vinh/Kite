@@ -13,4 +13,17 @@ enum EditorText {
             table: table, bundle: bundle, locale: locale
         )
     }
+
+    /// "Line 42 is past the end. Return goes to the last line, 34." under the Go to Line field (UX2-55).
+    static func goToLinePastEnd(
+        line: Int, lineCount: Int, bundle: Bundle = .main, locale: Locale = .current
+    ) -> String {
+        let target = CountFormatting.text(line, locale: locale)
+        let last = CountFormatting.text(lineCount, locale: locale)
+        return String(
+            localized: "editor.goToLine.pastEnd",
+            defaultValue: "Line \(target) is past the end. Return goes to the last line, \(last).",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
 }
