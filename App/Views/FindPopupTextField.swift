@@ -34,6 +34,8 @@ struct FindPopupTextField: NSViewRepresentable {
         field.cell?.isScrollable = true
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        field.takesFocusOnUnhide = keys != nil // The query field (review C M1).
+        field.mayTakeFocus = context.environment.popupScrimBehavior.isActive
         if keys != nil, let cell = field.cell as? FindPopupFieldCell {
             cell.fieldEditor = context.coordinator.makeFieldEditor()
         }

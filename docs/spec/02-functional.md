@@ -239,9 +239,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   the editor, Files or the terminal, switch away and back: the same part has the keyboard, and the terminal never took
   it on the way; with that part hidden meanwhile, the fallback has it. (12) A cross-window switch between equal frames
   sets no frame; between different frames it sets the source's frame with `display: false`. (13) A card open when
-  its project hid has the keyboard when the project is shown again; the hidden card's field never took it from the
-  shown project. (14) A tool-window key that waited for git, whose git ends while another project is shown, focuses
-  nothing of the hidden project.
+  its project hid (Quick Open, Search Everywhere, Go to Line, Find in Files, Command History, the branch popup, the
+  discard and amend cards, the project switcher) has the keyboard in its field when the project is shown again; the
+  hidden card's field never took it from the shown project. (14) A tool-window key that waited for git, whose git
+  ends while another project is shown, focuses nothing of the hidden project.
 - **Source:** brief 42c, brief 43 B1/B3 (`App/Models/ProjectRailGlyph.swift`,
   `App/Views/ProjectRail/ProjectRailRowGlyphs.swift`, `App/Views/ProjectRail/ProjectRailTileView.swift`); `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
   `App/Services/ProjectWindowCoordinator.swift`, `App/Views/ProjectWindowView.swift`,

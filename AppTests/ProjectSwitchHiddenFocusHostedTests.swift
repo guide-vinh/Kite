@@ -13,9 +13,6 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct ProjectSwitchHiddenFocusHostedTests {
-    /// Room for a late focus (an editor or terminal request taken on a later update, a card field joining late).
-    private static let lateFocusRoom: Duration = .milliseconds(300)
-
     /// A git command that ends when the test says (`FocusMoveQueue.isBlocked` reads it).
     @MainActor
     @Observable
@@ -48,16 +45,15 @@ struct ProjectSwitchHiddenFocusHostedTests {
         let log = ProjectSwitchFocusHostedTests.ResponderLog(hosted.window)
 
         await hosted.showMeadow()
+        // Review C m9: wait for the hide to reach the card's field (where the late focus came from), not a fixed time.
+        #expect(await Poll.until { field.isHiddenOrHasHiddenAncestor }, "harbor's card field is hidden")
         #expect(await Poll.until { hosted.window.firstResponder === hosted.meadowTerminal }, "meadow's terminal")
-        try await Task.sleep(for: Self.lateFocusRoom)
-        #expect(hosted.window.firstResponder === hosted.meadowTerminal, "meadow keeps the keyboard")
         #expect(!log.responders.contains { isHidden($0) }, "hidden harbor's card field never took it")
         log.clear()
 
         await hosted.showHarbor()
         #expect(hosted.harbor.goToLine.isPresented, "the card stayed open")
-        try await Task.sleep(for: Self.lateFocusRoom)
-        #expect(hosted.focusedCardField === field, "the card's field has the keyboard back")
+        #expect(await Poll.until { hosted.focusedCardField === field }, "the card's field has the keyboard back")
         #expect(!isHidden(hosted.window.firstResponder))
         #expect(!log.responders.contains { isBehindTheCard($0, in: hosted) }, "not the editor or the terminal")
         await hosted.close()
@@ -76,9 +72,12 @@ struct ProjectSwitchHiddenFocusHostedTests {
         await hosted.showMeadow()
         #expect(await Poll.until { hosted.window.firstResponder === hosted.meadowTerminal }, "meadow's terminal")
         log.clear()
+        let requests = hosted.harbor.toolWindows.focusRequest(for: toolWindow)
         gate.isRunning = false
         #expect(await Poll.until { !hosted.harbor.focusMoves.hasPendingMove }, "git ended")
-        try await Task.sleep(for: Self.lateFocusRoom) // Room for the move's focus request to be taken.
+        // Review C m9: no fixed wait for a late focus. The move asks the view for the keyboard synchronously when it
+        // runs; no new request means no view of harbor's can take it later.
+        #expect(hosted.harbor.toolWindows.focusRequest(for: toolWindow) == requests, "the dropped move asked nothing")
         #expect(hosted.window.firstResponder === hosted.meadowTerminal, "meadow keeps the keyboard")
         #expect(!log.responders.contains { isHidden($0) }, "no view of hidden harbor took the keyboard")
         await hosted.close()

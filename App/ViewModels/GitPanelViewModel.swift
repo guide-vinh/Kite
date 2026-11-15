@@ -20,6 +20,7 @@ final class GitPanelViewModel {
             // An optimistic status (and its rollback) is for the list only: git has not run yet, so a diff tab that
             // followed it would read the new side too early (review B-M1). The refresh after the operation tells all.
             guard !isSettingOptimisticStatus else { return }
+            othersAreBehind = false
             onCommitStateChange?(state)
             onDiffStateChange?(state)
         }
@@ -55,6 +56,9 @@ final class GitPanelViewModel {
     @ObservationIgnored private var optimisticEpoch = 0
     /// While `state` is set to an optimistic status or its rollback: only `onStateChange` (the list) is told.
     @ObservationIgnored private var isSettingOptimisticStatus = false
+    /// A move worked, so the list shows a status the diff tabs and the commit area have not heard yet; the refresh
+    /// after it tells them, and so does a failed one (review C-m4).
+    @ObservationIgnored private var othersAreBehind = false
 
     init(projectRoot: URL, errors: WorkspaceErrorReporter, logger: Logger) {
         self.projectRoot = projectRoot
@@ -117,13 +121,24 @@ final class GitPanelViewModel {
     }
 
     /// The operation ended. On failure `restoring` is the status from before it, shown again at once (the row goes
-    /// back); either way the caller then requests the refresh that shows what git really says.
+    /// back); either way the caller then requests the refresh that shows what git really says. A rollback is not news
+    /// to the diff tabs and the commit area (they never saw the move); a success is, until a refresh tells them.
     func endOptimisticStatus(restoring previous: GitRepositoryStatus?) {
         isHoldingOptimisticStatus = false
         optimisticEpoch += 1
         if let previous {
             showForListOnly(previous)
+        } else {
+            othersAreBehind = true
         }
+    }
+
+    /// A failed read keeps the shown status: the diff tabs and the commit area hear it if a move left them behind.
+    private func tellOthersIfBehind() {
+        guard othersAreBehind else { return }
+        othersAreBehind = false
+        onCommitStateChange?(state)
+        onDiffStateChange?(state)
     }
 
     /// The diff tabs and the commit area never saw the optimistic status, so its rollback is not theirs either.
@@ -169,6 +184,7 @@ final class GitPanelViewModel {
             guard mayShow(readStartedAt: epoch) else { return }
             errors.report(error)
             if case .ready = state {
+                tellOthersIfBehind()
                 return // Keep showing the last good status.
             }
             shownStatus = nil

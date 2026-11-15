@@ -59,8 +59,9 @@ extension GitChangesViewModel {
     }
 
     /// One plain row (UX1-09): the row moves at once and git runs against the status on screen, with no status read
-    /// first. A failure puts the row and the selection back (review B-M2), then reports the error unless a fresh read
-    /// shows the row changed meanwhile; either way the refresh that follows reconciles.
+    /// first. A failure puts the row back, and the selection too unless the user selected another row meanwhile
+    /// (review B-M2, C-m2), then reports the error unless a fresh read shows the row changed meanwhile; either way the
+    /// refresh that follows reconciles. A click on the moved row opens its diff only once git has run (C-m3).
     private func runOptimistically(
         _ operation: GitChangesOperation,
         shown: GitRepositoryStatus,
@@ -69,13 +70,18 @@ extension GitChangesViewModel {
     ) async {
         let selectedBefore = selectionMemo
         git.showOptimisticStatus(moved)
+        beginOptimisticHold(of: operation)
         var failure: (error: GitError, step: BranchGitStep)?
         for step in GitChangesPlan(operation, status: shown).steps where failure == nil {
             _ = await execute(step, index: services.index, root: shown.root) { failure = ($0, $1) }
         }
+        let held = endOptimisticHold() // Before the rollback, whose status may move the selection.
         git.endOptimisticStatus(restoring: failure == nil ? nil : shown)
+        if failure != nil {
+            held.isSelectionUntouched ? restoreSelection(selectedBefore) : forgetChipMove()
+        }
+        openDeferredDiff(of: held.hold)
         guard let failure else { return }
-        restoreSelection(selectedBefore)
         await reportUnlessChanged(failure.error, during: failure.step, of: operation, status: services.status)
     }
 

@@ -32,6 +32,12 @@ final class GitChangesViewModel: QuickOpenFieldModel {
     @ObservationIgnored var onItemTrashed: (@MainActor (URL) async -> Void)?
     /// The conflict regions left in a file on disk (`ConflictRegionCounter`, set by `WorkspaceViewModel`).
     @ObservationIgnored var countConflicts: (@Sendable (URL) async -> Int)?
+    /// Save / Don't Save / Cancel for Mark resolved's files open with unsaved edits; `false` stops it (review C-m5).
+    @ObservationIgnored var confirmMarkingResolved: (@MainActor ([URL]) async -> Bool)?
+    /// Whether the project is shown in its window: a count that ends while it is hidden asks nothing (review C-m5).
+    @ObservationIgnored var isProjectShown: (@MainActor () -> Bool)?
+    /// While an optimistic move holds (`+OptimisticHold`, review C-m2, C-m3).
+    @ObservationIgnored var optimisticHold: GitOptimisticHold?
     /// Mark resolved's count under way (`+MarkResolved`); `waitUntilIdle` waits for it.
     @ObservationIgnored var markResolvedCheck: Task<Void, Never>?
     /// Gives the keyboard back to the view that had it before the card (set by the card's hidden field).
@@ -99,7 +105,7 @@ final class GitChangesViewModel: QuickOpenFieldModel {
         if ids.isEmpty {
             onOpen?(nil)
         } else if ids.count == 1, let row = selectedRows.first, let root = presentation?.repositoryRoot {
-            onOpenDiff?(row, root, false)
+            openDiff(of: row, in: root, pinned: false)
         }
     }
 
@@ -113,7 +119,7 @@ final class GitChangesViewModel: QuickOpenFieldModel {
     /// A double click on a row, or ↩: its diff in a permanent tab.
     func openPermanently(_ row: GitChangeRow) {
         if let root = presentation?.repositoryRoot {
-            onOpenDiff?(row, root, true)
+            openDiff(of: row, in: root, pinned: true)
         }
     }
 

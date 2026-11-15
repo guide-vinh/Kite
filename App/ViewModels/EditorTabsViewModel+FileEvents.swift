@@ -44,6 +44,16 @@ extension EditorTabsViewModel {
         return await resolveUnsaved(dirty, reason: .moveToTrash) == .proceed
     }
 
+    /// Before Mark resolved reads and stages `files`: asks once about their tabs with unsaved changes (Save / Don't
+    /// Save / Cancel; review C-m5), as git takes the file on disk. Returns whether marking may go on.
+    func confirmMarkingResolved(_ files: [URL]) async -> Bool {
+        let dirty = tabs.filter { tab in tab.isDirty && files.contains { tab.isAtOrInside($0) } }
+        guard !dirty.isEmpty else {
+            return true
+        }
+        return await resolveUnsaved(dirty, reason: .markResolved) == .proceed
+    }
+
     /// `item` was moved to the Trash: the tabs at or under it check the disk (and show "deleted on disk", keeping
     /// their text).
     func trashed(_ item: URL) async {

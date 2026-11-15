@@ -24,19 +24,27 @@ struct TwoProjectWindow {
     let harborTerminal: NSView
     let meadowTerminal: NSView
 
-    static func make() async throws -> TwoProjectWindow {
+    /// `gitResult`: what both projects' git status returns; `switcher`: the app-wide project switcher the window can
+    /// show (none by default).
+    static func make(
+        gitResult: Result<GitRepositoryStatus, GitError> = .failure(.notARepository),
+        switcher: ProjectSwitcherViewModel? = nil
+    ) async throws -> TwoProjectWindow {
         let views = [FocusableView(), FocusableView()]
         let sessions = [FakeTerminalSession(title: "harbor", view: views[0]), .init(title: "meadow", view: views[1])]
         let file = harbor.appending(path: "notes.md", directoryHint: .notDirectory)
         let info = FileInfo(url: file, isDirectory: false, size: Int64(note.utf8.count), modificationDate: nil)
-        let fixture = ProjectWindowsFixture(sessions: sessions, fileInfo: FakeFileInfoProvider(infos: [file: info]))
+        let fixture = ProjectWindowsFixture(
+            sessions: sessions, gitResult: gitResult, fileInfo: FakeFileInfoProvider(infos: [file: info])
+        )
         fixture.workspace.textFiles.setText(note, at: file, fingerprint: FakeTextFileService.fingerprint(8))
         await fixture.workspace.lister.setChildren([FileNodeFactory.file("notes.md", in: harbor)], of: harbor)
         let id = fixture.windows.makeWindow(with: meadow)
         fixture.windows.add(harbor, to: id) // Harbor active first.
-        let view = ProjectWindowView(
+        var view = ProjectWindowView(
             windowID: id, windows: fixture.windows, picker: fixture.picker, workspaces: fixture.workspaces
         )
+        view.projectSwitcher = switcher
         let window = SnapshotRenderer.window(with: ZStack { view }, appearance: .aqua)
         window.orderFront(nil)
         #expect(await Poll.until { fixture.workspace(harbor)?.terminal.tabs.count == 1 })
@@ -79,16 +87,22 @@ struct TwoProjectWindow {
 
     /// The card field (`FocusOnAppearTextField`) whose field editor, or which itself, has the keyboard, if any.
     var focusedCardField: FocusOnAppearTextField? {
+        focusedTextField as? FocusOnAppearTextField
+    }
+
+    /// The text field (a card's, or Find in Files' `FindPopupNativeField`) whose field editor, or which itself, has
+    /// the keyboard, if any.
+    var focusedTextField: NSTextField? {
         guard let responder = window.firstResponder else {
             return nil
         }
-        if let field = responder as? FocusOnAppearTextField {
+        if let field = responder as? NSTextField {
             return field
         }
         guard let editor = responder as? NSTextView, editor.isFieldEditor else {
             return nil
         }
-        return (editor.delegate as AnyObject?) as? FocusOnAppearTextField
+        return (editor.delegate as AnyObject?) as? NSTextField
     }
 
     /// One click (as `EditorInfoPanelTests`): the mouse-up queued first, the mouse-down through `NSApp.sendEvent`
