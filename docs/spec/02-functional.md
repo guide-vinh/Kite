@@ -196,7 +196,13 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   projects in" = Current window (default, setting `projects.openTarget`), it joins the current window (the project
   window that was key last) and becomes active; with New window, or when no project window exists, it gets a window
   of its own. Switching projects keeps each project's workspace (running shells, terminal and editor tabs, tree,
-  Changes, tool windows) and rebuilds only the views. The rail stays app-wide: a tile of this window switches here,
+  Changes, tool windows) and its views: a project's views are built the first time it is shown and then kept,
+  invisible, not hit-testable and publishing nothing to the menus while another project is shown, so a switch rebuilds
+  nothing and the tree and Changes keep their scroll positions and selection (UX1-01). The keyboard goes back to the
+  part of the shown project that had it (the editor, Files, Changes, the commit field or the terminal), or to the
+  focus fallback (FR-KEY-13) when that part is gone or nothing had it; a hidden project's terminal never takes the
+  keyboard (UX1-02). A switch to a project of another window moves that window onto the source window's frame only
+  when the frames differ, without a synchronous draw (UX1-04). The rail stays app-wide: a tile of this window switches here,
   a tile of another window activates it there and brings that window forward (also ⌃⌘P and Go to Project 1–9).
   Closing the window closes all its projects (one Terminate / Cancel question over every project's busy tabs, then
   Save / Don't Save per project, each shown in its project); Close Project on one of several closes only it (its own
@@ -225,7 +231,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   "Open projects in: Current window / New window" (VI "Mở dự án trong: Cửa sổ hiện tại / Cửa sổ mới"). (7) A
   background bell shows in the project's row glyphs and switcher row and clears when the project is shown. (8) The
   glyph tooltips and the hint's lines read as above in EN and VI. (9) One click on a tile switches while its hint
-  shows; the hint covers no tile.
+  shows; the hint covers no tile. (10) A switch rebuilds no view of either project: the tree keeps its scroll
+  position and selection, and a hidden, idle project is not re-rendered by the other projects' switches. (11) Focus
+  the editor, Files or the terminal, switch away and back: the same part has the keyboard, and the terminal never took
+  it on the way; with that part hidden meanwhile, the fallback has it. (12) A cross-window switch between equal frames
+  sets no frame; between different frames it sets the source's frame with `display: false`.
 - **Source:** brief 42c, brief 43 B1/B3 (`App/Models/ProjectRailGlyph.swift`,
   `App/Views/ProjectRail/ProjectRailRowGlyphs.swift`, `App/Views/ProjectRail/ProjectRailTileView.swift`); `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
   `App/Services/ProjectWindowCoordinator.swift`, `App/Views/ProjectWindowView.swift`,
@@ -237,7 +247,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `ProjectWindowRecordsRestoreTests.swift` (all), `SystemFolderOpenerTests.swift` (all),
   `ProjectWindowSwitchMaximizeHostedTests.swift` (all), `ProjectBellGlyphTests.swift` (all),
   `ProjectRailGlyphHelpTests.swift` (all), `ProjectRailAccessibilityTests.swift::popoverLines`,
-  `ProjectRailHintStateTests.swift` (all), `ProjectRailHoverClickTests.swift` (all; live: report R1); renders
+  `ProjectRailHintStateTests.swift` (all), `ProjectRailHoverClickTests.swift` (all; live: report R1);
+  `ProjectWindowKeptAliveHostedTests.swift` (all, 10), `ProjectSwitchFocusHostedTests.swift` (all) and
+  `WorkspaceFocusOwnerTests.swift` (all) (11), `ProjectWindowFrameMatchTests.swift` (all, 12); switch cost:
+  `ProjectSwitchCostTests.swift` (opt-in, `KITE_PERF_TESTS=1`; report UX1-peer-1); renders
   `OpenInWindowSnapshotTests` (`general-open-in-*`, `open-in-window-three-projects-*`). The Dock drop and the
   menu/button wiring of each entry point are verified by code review and live check only.
 

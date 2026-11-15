@@ -13,18 +13,33 @@ import SwiftUI
 ///
 /// The terminal's Terminate / Cancel dialog sits on the inner workspace view, inside a container that carries the
 /// unsaved-changes dialog, so two confirmation dialogs never sit on the same view.
+///
+/// In a project window's stack (`ProjectWindowSlot`, UX1-01, `standsAlone` off) the window applies the chrome itself,
+/// once for the shown project, and the shown project's slot publishes it to the menus: nothing here depends on
+/// whether the project is shown, so a switch does not re-render it.
 struct ProjectWindowContent: View {
     let viewModel: WorkspaceViewModel
+    /// Applies the window's chrome and title and publishes the workspace to the menus here (a window holding this
+    /// content alone).
+    var standsAlone = true
     /// The project rail: its width sets the window's minimum width.
     @Environment(\.projectRail) private var projectRail
     /// The app-wide project switcher: this window shows its card only while it was presented here.
     @Environment(\.projectSwitcher) private var projectSwitcher
     @Environment(\.uiScale) private var scale
     @Environment(\.locale) private var locale
+    @Environment(\.projectContentRenderLog) private var renderLog
 
     var body: some View {
+        renderLog?.record(viewModel.project.url)
+        return withWindowChrome(layers)
+            .unsavedChangesDialog(viewModel.unsavedChanges)
+            .modifier(WorkspacePublisher(workspace: standsAlone ? viewModel : nil))
+    }
+
+    private var layers: some View {
         VStack(spacing: 0) {
-            WorkspaceView(viewModel: viewModel) {
+            WorkspaceView(viewModel: viewModel, publishesToMenus: standsAlone) {
                 ErrorBannerView(
                     message: viewModel.bannerMessage(bundle: LocalizedBundle.bundle(for: locale), locale: locale),
                     retry: retry,
@@ -55,9 +70,15 @@ struct ProjectWindowContent: View {
             minWidth: projectRail?.windowMinWidth(at: scale) ?? scale.length(Layout.windowMinWidth),
             minHeight: scale.length(Layout.windowMinHeight)
         )
-        .windowChrome(.workspace, title: viewModel.windowTitle)
-        .unsavedChangesDialog(viewModel.unsavedChanges)
-        .focusedSceneValue(\.workspace, viewModel)
+    }
+
+    @ViewBuilder
+    private func withWindowChrome(_ content: some View) -> some View {
+        if standsAlone {
+            content.windowChrome(.workspace, title: viewModel.windowTitle)
+        } else {
+            content
+        }
     }
 
     /// The banner's Retry while it shows a watcher failure (FR-TREE-10).

@@ -6,7 +6,8 @@ import Foundation
 ///   `focusMoves` and runs when git ends, the last one asked winning (UX1-18); if git ended on a card the user must
 ///   read (a refusal, an error, the stash question), the waiting move is dropped.
 /// - A terminal tab that becomes visible on its own (the first tab, a closed tab's neighbour, a restarted session)
-///   does not take the keyboard while a card is open (`hasOpenCard`).
+///   does not take the keyboard while a card is open (`hasOpenCard`), nor when a project switch gives the keyboard
+///   back to another part of the project (`focusMemory`, UX1-02).
 extension WorkspaceViewModel {
     /// Closes every card so a tool window can take the keyboard; `false` (nothing closed) while git runs.
     func makeRoomForToolWindowFocus() -> Bool {
@@ -71,7 +72,8 @@ extension WorkspaceViewModel {
             self?.focusMoves.enqueue(retry)
         }
         terminal.mayTakeFocusOnShow = { [weak self] in
-            !(self?.hasOpenCard ?? false)
+            guard let self else { return true }
+            return !hasOpenCard && !focusMemory.blocksTerminalSelfFocus // UX1-02: not over a kept focus owner.
         }
     }
 }

@@ -21,6 +21,9 @@ import SwiftUI
 /// on top there and take its hit tests, so the row's window-drag view (`WindowDragView`) would never get the click.
 struct WorkspaceView<Banner: View>: View {
     let viewModel: WorkspaceViewModel
+    /// Publishes the terminal to the menus (`\.terminalTabs`); off in a window's stack of projects, where only the
+    /// shown project's slot publishes (`ProjectWindowSlot`, UX1-01).
+    var publishesToMenus = true
     @ViewBuilder let banner: Banner
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
@@ -43,7 +46,7 @@ struct WorkspaceView<Banner: View>: View {
             ShellGlassBackground() // The one shell under the rail, the sidebar and the panels' gutters.
                 .ignoresSafeArea()
         }
-        .focusedSceneValue(\.terminalTabs, viewModel.terminal)
+        .modifier(TerminalTabsPublisher(terminal: publishesToMenus ? viewModel.terminal : nil))
         // Whether the Terminal tool window is shown, for the bell's "in view" (`TerminalTabsViewModel+Bell`).
         .onChange(of: viewModel.toolWindows.isTerminalVisible, initial: true) { _, isVisible in
             viewModel.terminal.setPanelShown(isVisible)
