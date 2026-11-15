@@ -4,7 +4,9 @@ import SwiftUI
 /// editor panel with a `Separator` hairline at its bottom, holding the tabs as chips (`EditorTabButton`, 28 pt, the
 /// first at x 8, 2 pt apart). Chips are content-sized between `Layout.editorTabMinWidth` and `editorTabMaxWidth`; they
 /// shrink equally when space runs out and, at their minimum width, the band scrolls (`TerminalTabStripLayout` with no
-/// "+" width); the active chip is scrolled into view when it changes. The selected chip's raised plate moves to the new
+/// "+" width); the active chip is scrolled into view when it changes. While the pointer is over the chips, they keep
+/// their widths (`TabStripWidthFreeze`, UX1-08): a close moves the next chip into the closed one's slot, its "×" under
+/// the still pointer, and nothing re-flows until the pointer leaves. The selected chip's raised plate moves to the new
 /// tab over 180 ms (`Motion.chipMove`), cross-fading in place with Reduce Motion. The Info button (Get Info popover)
 /// sits at the trailing end while the active tab shows a text file.
 ///
@@ -20,6 +22,8 @@ struct EditorTabBarView: View {
     var leadingInset: CGFloat = 0
 
     @Namespace private var chipNamespace
+    /// The chips' widths, kept while the pointer is over them.
+    @State private var widthFreeze = TabStripWidthFreeze<UUID>()
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
@@ -74,7 +78,10 @@ struct EditorTabBarView: View {
         )
         return ScrollViewReader { scroller in
             ScrollView(.horizontal, showsIndicators: false) {
-                tabRow(maxWidth: layout.tabMaximumWidth)
+                tabRow(
+                    maxWidth: layout.tabMaximumWidth,
+                    frozen: layout.tabsOverflow ? nil : frozenWidths(room: available)
+                )
             }
             .scrollDisabled(!layout.tabsOverflow)
             // Without overflow the scroll view hugs its tabs, leaving the rest of the band to the drag strip.
@@ -84,17 +91,45 @@ struct EditorTabBarView: View {
                     scroller.scrollTo(id)
                 }
             }
+            .onHover { inside in
+                withAnimation(Motion.chipMove(reduceMotion: reduceMotion)) { // A release re-flows smoothly, once.
+                    if inside {
+                        widthFreeze.pointerEntered(order: tabs.tabs.map(\.id))
+                    } else {
+                        widthFreeze.pointerExited()
+                    }
+                }
+            }
         }
     }
 
-    private func tabRow(maxWidth: CGFloat) -> some View {
-        HStack(spacing: scale.length(Layout.editorTabChipSpacing)) {
-            ForEach(tabs.tabs) { tab in
+    /// The kept widths of the chips, or `nil` (natural widths).
+    private func frozenWidths(room: CGFloat) -> [CGFloat?]? {
+        widthFreeze.widths(
+            count: tabs.tabs.count,
+            room: room - Layout.editorTabStripNewTabWidth,
+            spacing: scale.length(Layout.editorTabChipSpacing),
+            minimumWidth: scale.length(Layout.editorTabMinWidth)
+        )
+    }
+
+    /// The chips; `frozen` holds the kept width of each slot (`nil`: its natural width).
+    private func tabRow(maxWidth: CGFloat, frozen: [CGFloat?]?) -> some View {
+        let minimum = scale.length(Layout.editorTabMinWidth)
+        return HStack(spacing: scale.length(Layout.editorTabChipSpacing)) {
+            ForEach(Array(tabs.tabs.enumerated()), id: \.element.id) { slot, tab in
+                let kept = frozen.flatMap { slot < $0.count ? $0[slot] : nil }
                 button(for: tab)
-                    .chipWidth(minimum: scale.length(Layout.editorTabMinWidth), maximum: maxWidth)
+                    .chipWidth(minimum: kept ?? minimum, maximum: kept ?? maxWidth) // One modifier: state is kept.
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.size.width
+                    } action: { width in
+                        widthFreeze.measured(width, for: tab.id)
+                    }
                     .id(tab.id)
             }
         }
+        .environment(\.hoverRecheckToken, HoverRecheckToken(tabs.tabs.map(\.id)))
         .frame(height: height)
         .animation(Motion.chipMove(reduceMotion: reduceMotion), value: tabs.activeTabID)
     }

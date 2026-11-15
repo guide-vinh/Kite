@@ -128,4 +128,10 @@ extension Layout {
 
     /// A chip's 1 pt inner edge (`ChipHighlight` raised, `PanelStroke` sunk, `Separator` in High Contrast).
     static let chipEdgeWidth: CGFloat = 1
+
+    // MARK: Measuring
+
+    /// Half a point: what layout rounding may add to a measured width. Below it, two widths count as equal (a frozen
+    /// strip still fits, a text is not truncated).
+    static let measureTolerance: CGFloat = 0.5
 }
