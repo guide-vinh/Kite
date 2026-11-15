@@ -96,6 +96,9 @@ enum Limits {
     static let searchEverywhereAllTabRowsPerKind = 4
     /// Actions run this app session that Search Everywhere lists first for an empty query (most recent first).
     static let searchEverywhereRecentActions = 10
+    /// Search Everywhere (UX2-31): an action or setting matches only when at most this many of its matched runs start
+    /// inside a word. "chg" still finds "Changes" (one), "view" no longer finds "Move Line Down" (three).
+    static let searchEverywhereMaxMidWordRuns = 1
     /// Matching lines Find in Files keeps per search; beyond it the sidebar shows "Showing first N results".
     static let findInFilesResultLimit = 2000
     /// Characters of a long result line kept before its first match (the rest of the head is replaced by "…").
