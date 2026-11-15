@@ -4,6 +4,9 @@ import Foundation
 /// Runs the Changes panel's operations: one at a time, in order, so a burst of Space presses cannot race. Each reads
 /// the status first and acts on what it says now (`GitChangesPlan`); the list refreshes after each (`requestRefresh`
 /// is coalesced), whether it worked or not. All git and file work is `async`, off the main thread.
+///
+/// The exception is one plain row's stage or unstage (`GitOptimisticMove`, UX1-09): its row moves at once, before
+/// git runs, and it plans against the status on screen; a failure moves the row back.
 extension GitChangesViewModel {
     /// Queues `operation`.
     func enqueue(_ operation: GitChangesOperation) {
@@ -35,6 +38,10 @@ extension GitChangesViewModel {
         guard let services else { return }
         // The question about unsaved edits comes first: the status must be the last thing read before the move.
         let operation = await afterAskingAboutUnsavedFiles(requested)
+        if let shown = git.shownStatus, let moved = GitOptimisticMove.status(after: operation, in: shown) {
+            await runOptimistically(operation, shown: shown, moved: moved, index: services.index)
+            return
+        }
         do throws(GitError) {
             let status = try await services.status.status(at: projectRoot)
             let plan = GitChangesPlan(operation, status: status)
@@ -48,6 +55,22 @@ extension GitChangesViewModel {
         } catch {
             report(error, during: operation.failureStep)
         }
+    }
+
+    /// One plain row (UX1-09): the row moves at once and git runs against the status on screen, with no status read
+    /// first. A failure puts the row back and shows the error; either way the refresh that follows reconciles.
+    private func runOptimistically(
+        _ operation: GitChangesOperation,
+        shown: GitRepositoryStatus,
+        moved: GitRepositoryStatus,
+        index: any GitIndexManaging
+    ) async {
+        git.showOptimisticStatus(moved)
+        var succeeded = true
+        for step in GitChangesPlan(operation, status: shown).steps where succeeded {
+            succeeded = await execute(step, index: index, root: shown.root)
+        }
+        git.endOptimisticStatus(restoring: succeeded ? nil : shown)
     }
 
     /// `true` when the next step may run.

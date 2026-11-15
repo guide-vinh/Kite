@@ -43,6 +43,13 @@ final class GitPanelViewModel {
     @ObservationIgnored private var needsFollowUp = false
     @ObservationIgnored private var repositoryRoot: URL?
     @ObservationIgnored private var hasReportedRoot = false
+    /// The status the panel shows (`.ready`), optimistic moves included; `nil` otherwise. A single plain row's stage
+    /// or unstage plans against it instead of reading the status first (UX1-09).
+    @ObservationIgnored private(set) var shownStatus: GitRepositoryStatus?
+    /// While an optimistic move's operation runs, refresh results wait (`mayShow`).
+    @ObservationIgnored private var isHoldingOptimisticStatus = false
+    /// Changes when a move starts or ends, so a read that overlapped either is recognised.
+    @ObservationIgnored private var optimisticEpoch = 0
 
     init(projectRoot: URL, errors: WorkspaceErrorReporter, logger: Logger) {
         self.projectRoot = projectRoot
@@ -94,25 +101,64 @@ final class GitPanelViewModel {
         refreshTask = nil
     }
 
+    // MARK: Optimistic moves (UX1-09)
+
+    /// Shows `status` now, before the operation that makes it true has run. Until `endOptimisticStatus`, no refresh
+    /// result is shown: one read before the operation finished would put the row back for a moment.
+    func showOptimisticStatus(_ status: GitRepositoryStatus) {
+        isHoldingOptimisticStatus = true
+        optimisticEpoch += 1
+        shownStatus = status
+        state = .ready(GitStatusPresentation(status: status))
+    }
+
+    /// The operation ended. On failure `restoring` is the status from before it, shown again at once (the row goes
+    /// back); either way the caller then requests the refresh that shows what git really says.
+    func endOptimisticStatus(restoring previous: GitRepositoryStatus?) {
+        isHoldingOptimisticStatus = false
+        optimisticEpoch += 1
+        if let previous {
+            shownStatus = previous
+            state = .ready(GitStatusPresentation(status: previous))
+        }
+    }
+
+    /// `false` for a read that overlapped an optimistic move: it may predate the operation, so it is dropped and a
+    /// later refresh (requested when the operation ends) shows the real status.
+    private func mayShow(readStartedAt epoch: Int) -> Bool {
+        guard !isHoldingOptimisticStatus, epoch == optimisticEpoch else {
+            needsFollowUp = needsFollowUp || !isHoldingOptimisticStatus
+            return false
+        }
+        return true
+    }
+
     private func refreshOnce() async {
         guard let service else { return }
         let started = ContinuousClock.now
+        let epoch = optimisticEpoch
         do throws(GitError) {
             let status = try await service.status(at: projectRoot)
+            guard mayShow(readStartedAt: epoch) else { return }
+            shownStatus = status
             state = .ready(GitStatusPresentation(status: status))
             let elapsed = (ContinuousClock.now - started).inMilliseconds
             logger.debug("Git status refreshed in \(elapsed, format: .fixed(precision: 1), privacy: .public) ms")
             await updateRepositoryRoot(status.root)
         } catch .notARepository {
+            guard mayShow(readStartedAt: epoch) else { return }
             logger.info("Project folder is not a git repository")
+            shownStatus = nil
             state = .notARepository
             await updateRepositoryRoot(nil)
         } catch {
+            guard mayShow(readStartedAt: epoch) else { return }
             logger.error("Git status failed: \(String(describing: error), privacy: .private)")
             errors.report(error)
             if case .ready = state {
                 return // Keep showing the last good status.
             }
+            shownStatus = nil
             state = .unavailable
             await updateRepositoryRoot(nil)
         }
