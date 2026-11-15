@@ -12,6 +12,10 @@ struct BannerView: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
+    /// The dismiss "×" is grey like every other close glyph (tabs, editor), not the borderless button's accent
+    /// (UX2-13).
+    static let dismissGlyphColor = ColorAssetName.secondaryLabel
+
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: scale.length(Layout.spacingMedium)) {
             Image(systemName: style.systemImage)
@@ -83,6 +87,7 @@ struct BannerView: View {
             dismiss.perform()
         } label: {
             Image(systemName: dismiss.systemImage ?? SymbolName.dismiss)
+                .foregroundStyle(palette.asset(Self.dismissGlyphColor))
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(dismiss.title)

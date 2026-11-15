@@ -4,7 +4,8 @@ import SwiftUI
 
 /// One Command History row (FR-TERM-21): the command on one line in the terminal font's family at the UI text size
 /// (tail-truncated; the full text for VoiceOver, and in the tooltip while the line is cut or the command has several
-/// lines, `ListRowTooltip`, UX1-15), then "exit N" in red when it failed, "×N" when it
+/// lines, `ListRowTooltip`, UX1-15), then "exit N" in red with a failure mark (`SymbolName.commandFailed`, so the
+/// selected row, white on the accent, still shows it by shape; UX2-09) when it failed, "×N" when it
 /// ran more than once, and when it last ran ("2 min ago"), secondary. White on the selected row.
 struct CommandHistoryRowView: View {
     let entry: CommandHistoryEntry
@@ -27,9 +28,14 @@ struct CommandHistoryRowView: View {
                 .layoutPriority(1)
                 .readsTruncation(ideal: Text(verbatim: oneLine).font(commandFont), into: $isTruncated)
             Spacer(minLength: scale.length(Layout.spacingMedium))
-            if let status = entry.lastExitStatus, status != 0 {
-                detail(CommandHistoryText.exitStatus(status, bundle: bundle, locale: locale))
-                    .foregroundStyle(isSelected ? palette.onSelection : palette.systemRed)
+            if let status = Self.failedStatus(of: entry) {
+                HStack(spacing: scale.length(Layout.spacingXSmall)) {
+                    Image(systemName: SymbolName.commandFailed)
+                        .uiFont(Typography.popupRowDetail)
+                        .accessibilityHidden(true)
+                    detail(CommandHistoryText.exitStatus(status, bundle: bundle, locale: locale))
+                }
+                .foregroundStyle(isSelected ? palette.onSelection : palette.systemRed)
             }
             if entry.runCount > 1 {
                 detail(CommandHistoryText.runCount(entry.runCount, bundle: bundle, locale: locale))
@@ -52,6 +58,14 @@ struct CommandHistoryRowView: View {
             entry, time: time, bundle: bundle, locale: locale
         )))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// The exit status shown as a failure: any status but 0 (none while unknown).
+    static func failedStatus(of entry: CommandHistoryEntry) -> Int32? {
+        guard let status = entry.lastExitStatus, status != 0 else {
+            return nil
+        }
+        return status
     }
 
     private var bundle: Bundle {
