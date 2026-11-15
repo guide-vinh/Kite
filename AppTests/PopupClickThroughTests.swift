@@ -69,6 +69,17 @@ struct PopupClickThroughTests {
         try await Task.sleep(for: SnapshotRenderer.settleTime)
     }
 
+    /// Opens the branch popup and waits, bounded, until its card is on screen and settled (a person sees it before
+    /// clicking outside it; in the loaded full run the card can come several frames after `present()`).
+    private func openSettled(_ shot: BranchSnapshotWindow) async throws {
+        await shot.open()
+        let root = try #require(shot.window.contentView)
+        let settled = await Poll.until(timeout: .seconds(3)) {
+            PopupSettledProbe.hasCard(under: root) && PopupSettledProbe.isSettled(under: root)
+        }
+        #expect(settled, "the popup's card is on screen")
+    }
+
     /// The frame of the selected tab's terminal host in window coordinates.
     private func terminalFrame(_ view: NSView) throws -> NSRect {
         let host = try #require(view.superview)
@@ -102,7 +113,7 @@ struct PopupClickThroughTests {
     @Test func oneClickOnTheTerminalClosesTheBranchPopupAndReachesTheTerminal() async throws {
         let terminal = RecordingTerminalView()
         let shot = try await shot(terminal: terminal)
-        await shot.open()
+        try await openSettled(shot)
         #expect(shot.popup.isPresented)
         let frame = try terminalFrame(terminal)
         try await click(at: NSPoint(x: frame.midX, y: frame.midY), in: shot.window)
@@ -120,7 +131,7 @@ struct PopupClickThroughTests {
         let terminal = RecordingTerminalView()
         let shot = try await shot(terminal: terminal)
         let point = try firstPillPoint(above: terminalFrame(terminal))
-        await shot.open()
+        try await openSettled(shot)
         let scrim = try #require(TopRowHarness.firstView(of: QuickOpenScrimView.self, in: shot.window))
         #expect(hit(at: point, in: shot.window) !== scrim)
         try await click(at: point, in: shot.window)
@@ -132,7 +143,7 @@ struct PopupClickThroughTests {
 
     @Test func aClickOnTheBranchButtonOnlyClosesThePopup() async throws {
         let shot = try await shot(terminal: RecordingTerminalView())
-        await shot.open()
+        try await openSettled(shot)
         let button = try branchButtonCentre(shot)
         try await click(at: button, in: shot.window)
         #expect(!shot.popup.isPresented)
@@ -145,7 +156,7 @@ struct PopupClickThroughTests {
     /// this host; see the P3 report).
     @Test func aClickOnTheCardDoesNotCloseIt() async throws {
         let shot = try await shot(terminal: RecordingTerminalView())
-        await shot.open()
+        try await openSettled(shot)
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         let field = try #require(TopRowHarness.firstView(of: FocusOnAppearTextField.self, in: shot.window))
         let fieldFrame = field.convert(field.bounds, to: nil)

@@ -16,6 +16,10 @@ final class FocusOnAppearTextField: NSTextField {
     /// The card uses ⌘⌫ itself: the key goes to the field editor before any main-menu item (File > Move to Trash) can
     /// match it, so it can never act on what had the keyboard before the card.
     var claimsCommandDelete = false
+    /// Whether the field's card is still presented (`PopupScrimBehavior.isActive`). A card dismissed before SwiftUI
+    /// put its field in the window (open, then a click or a key at once, under load) still adds the field for its
+    /// fade-out; that field must not take the keyboard from what the click or key gave it to (UX1 fix round).
+    var mayTakeFocus: @MainActor () -> Bool = { true }
     private weak var previousResponder: NSResponder?
 
     /// ⌘↩ is not a command of the field editor, so it arrives here, on its way to the menu.
@@ -37,7 +41,7 @@ final class FocusOnAppearTextField: NSTextField {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        guard let window else {
+        guard let window, mayTakeFocus() else {
             return
         }
         let current = window.firstResponder
