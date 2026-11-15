@@ -3,9 +3,11 @@ import SwiftUI
 /// One terminal tab as a Floating Glass pill (spec §9, handoff 5), 24 pt high on the terminal panel's header: its mark
 /// (`TerminalPillMark`: a 7 pt `RunningIndicator` dot while the shell runs, the 11 pt `ClaudeBadge` sparkle while
 /// Claude Code runs, a `stop.circle` once the shell ended), the title (`TerminalTab.displayTitle`: the custom name, or
-/// the shell's title without its "<shell> — " prefix; tooltip: the full session title), the bell mark (`bell.fill` in
-/// `AccentText`, after the title so the state mark keeps its place, Q10), then the close button (shown on hover and on
-/// the selected pill). The bell also flashes the pill (`TerminalBellFlashOverlay`, nothing with Reduce Motion).
+/// the shell's title without its "<shell> — " prefix; tooltip: the full session title, only while it says more than
+/// the pill or the title is truncated, `HoverTooltip`), the bell mark (`bell.fill` in `AccentText`, after the title so
+/// the state mark keeps its place, Q10), then the close button (shown on hover and on the selected pill; the hover is
+/// rechecked when the strip's tabs change under a still pointer, UX1-08). The bell also flashes the pill
+/// (`TerminalBellFlashOverlay`, nothing with Reduce Motion).
 /// Selected = the raised chip with `Label` text at medium weight; hover = `TabStripBackground` (one step down on the
 /// panel); pressed = sunk (`ChipState`). A double-click (or the context menu's Rename Tab…) shows the rename field in
 /// place of the title (`TerminalTabRenameField`, FR-TERM-17).
@@ -30,6 +32,8 @@ struct TerminalTabButton: View {
 
     @State private var isHovered = false
     @State private var isPressed = false
+    /// The title is cut at the pill's width.
+    @State private var isTitleTruncated = false
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
@@ -59,6 +63,7 @@ struct TerminalTabButton: View {
         // Alongside the single tap, so a single click still selects at once (an exclusive double tap would wait).
         .simultaneousGesture(TapGesture(count: 2).onEnded(onBeginRename), including: isRenaming ? .subviews : .all)
         .chipPressTracking($isPressed)
+        .rechecksHover($isHovered)
         .onHover { hovering in
             withAnimation(Motion.hover(isHovering: hovering)) {
                 isHovered = hovering
@@ -83,7 +88,7 @@ struct TerminalTabButton: View {
 
     /// The marks dim with the window (`InactiveWindowDimming.tab`); the title text keeps its colour role at full
     /// contrast (`TerminalPillTitleLook`, brief 43 A2). The tail is truncated: once the shell's prefix is gone, the
-    /// start of the display title is what tells tabs apart. The tooltip keeps the full session title.
+    /// start of the display title is what tells tabs apart. The tooltip keeps the full session title (`tooltip`).
     private var title: some View {
         let look = TerminalPillTitleLook.resolve(isSelected: isSelected, controlActiveState: controlActiveState)
         return HStack(spacing: scale.length(Layout.terminalPillInnerGap)) {
@@ -99,6 +104,7 @@ struct TerminalTabButton: View {
                 Text(verbatim: tab.displayTitle)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .readsTruncation(ideal: Text(verbatim: tab.displayTitle), into: $isTitleTruncated)
                     .accessibilityLabel(Text(verbatim: TerminalTabAccessibilityTitle.text(for: tab)))
             }
             bellMark
@@ -107,7 +113,12 @@ struct TerminalTabButton: View {
         .font(typography.pillTitle(selected: isSelected))
         .foregroundStyle(look.color(in: palette))
         .opacity(look.opacity)
-        .help(Text(verbatim: tab.title))
+        .help(Text(verbatim: tooltip))
+    }
+
+    /// The full session title, while it says more than the pill shows (UX1-15). Empty: no tooltip.
+    private var tooltip: String {
+        HoverTooltip.text(tab.title, shown: tab.displayTitle, isTruncated: isTitleTruncated && !isRenaming) ?? ""
     }
 
     @ViewBuilder private var mark: some View {

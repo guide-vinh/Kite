@@ -986,8 +986,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 ### FR-EDIT-18 · Tab strip and tab menu
 - **Statement:** The tab strip shall show above the editor whenever tabs exist (also over a folder's Get Info), styled
   like the terminal strip in every theme, scrolling horizontally when the tabs overflow with the active tab scrolled
-  into view. A tab shows the file name (italic for the preview), the project-relative path as its tooltip, a × on
-  hover / when active, and a dirty dot in place of the × (hover shows ×). Its context menu: Close, Close Others, Close
+  into view. A tab shows the file name (italic for the preview), the project-relative path as its tooltip (only
+  while it says more than the name or the name is truncated, UX1-15), a × on hover / when active, and a dirty dot in
+  place of the × (hover shows ×). While the pointer is over the tabs they keep their widths (UX1-08, the Chrome rule
+  of FR-TERM-04): after a close the next tab takes the closed tab's slot, and its hover is re-evaluated from the
+  pointer's location, so a second click without moving closes it. Its context menu: Close, Close Others, Close
   Tabs to the Right, Keep Open (preview only), Reveal in File Tree, Reveal in Finder, Copy Path, Copy Relative Path
   (the last and Reveal in File Tree disabled outside the project). Accessibility labels say "preview" / "edited".
   In a window that is not key only a tab's marks (file glyph, diff tag, dirty dot / ×) dim; its title keeps the
@@ -1006,8 +1009,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `EditorTabsWorkspaceActionsTests.swift::tabMenuActionsUseTheFileAdapters`, `::tabMenuClosesAndKeepsOpen`,
   `::disabledActionDoesNothing`, `::revealInFileTreeShowsTheFilesTabAndSelectsTheFile`;
   `EditorLocalizationTests.swift::tabAccessibilityLabelsReadInBothLanguages`, `::tabTooltipIsTheProjectRelativePath`;
-  opt-in renders `et-kitesky-light/dark`, `et-dusk-dark` (report 18). Hover, tooltips, the open menu and VoiceOver
-  in a real window: not live-checked.
+  opt-in renders `et-kitesky-light/dark`, `et-dusk-dark` (report 18); frozen widths, hover recheck and the tooltip
+  rule (UX1-08, UX1-15): `TabStripWidthFreezeTests.swift` (all), `HoverRecheckViewTests.swift` (all),
+  `HoverTooltipTests.swift` (all). Hover, tooltips, the open menu and VoiceOver in a real window: not live-checked.
 
 ### FR-EDIT-19 · Tabs follow renames and trashes
 - **Statement:** A rename in the tree (of the file or a folder above it) shall re-point every affected tab, keeping
@@ -1476,7 +1480,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** (1) Ahead and behind: "↑1 ↓2", spoken "Branch main, 1 ahead, 2 behind". (2) Ahead only: "↑1",
   spoken "Branch main, 1 ahead". (3) Behind only: "↓2", spoken "Branch main, 2 behind". (4) In sync (both zero): no
   counts and no extra spacing, spoken "Branch main". (5) Without an upstream, or with a gone upstream, no counts are
-  shown. Counts are locale-formatted (FR-L10N-02); the tooltip is the spoken text.
+  shown. Counts are locale-formatted (FR-L10N-02); the tooltip is the spoken text, only while the line gives part
+  of itself up (a count, the phrase, the pill or the name's middle, UX1-15). The pointing hand over the button comes
+  from a cursor rect, never the cursor stack (UX1-13).
 - **Source:** PROMPT "Scope — IN" 6; brief 41b item 3.
 - **Verification hint:** `GitStatusPresentationTests.swift::branchWithUpstreamShowsAheadBehind`, `::branchWithoutUpstreamHasNoAheadBehind`;
   `GitStatusParserBranchTests.swift::aheadBehindWithUpstream`, `::upstreamGoneHasNoAheadBehind`, `::branchWithoutUpstream`;
@@ -1497,8 +1503,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** Kite shall list changed files in four sections, in this order: Conflicted, Staged, Changes
   (unstaged), Untracked. Empty sections are hidden. A file that is both staged and modified appears in both Staged
   and Changes. A rename or copy shows "original → path". Each row has a localized status label (modified, added,
-  deleted, renamed, copied, type changed, conflicted, untracked). Ignored entries appear in no section.
-- **Rationale:** PROMPT: "list of staged / unstaged / untracked / conflicted files".
+  deleted, renamed, copied, type changed, conflicted, untracked). Ignored entries appear in no section. A row's full
+  path is its tooltip only while the row cuts or drops its name or folder (UX1-15). When rows move under a still
+  pointer (a stage, an unstage), the hover is re-evaluated from the pointer's location, so the row now under it shows
+  its actions and a second click without moving acts on it (UX1-08).
+- **Rationale:** PROMPT: "list of staged / unstaged / untracked / conflicted files"; UX1-08, UX1-15.
 - **Acceptance:** (1) The section order is as stated, with empty sections omitted. (2) Within a section, rows keep
   git's order. (3) Conflicted entries are only in Conflicted. (4) The status labels are distinct and localized.
 - **Source:** PROMPT "Scope — IN" 6; `Packages/CoreKit/Sources/CoreKit/GitStatus+Groups.swift`, `App/Models/GitStatusPresentation.swift`.
@@ -1687,8 +1696,14 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   drawing already rests on the selected pill (whole, clear of the fades where possible) with the buttons counting the
   tabs hidden there; it does not scroll there afterwards. A later selection (a click, the overflow menu, a key)
   scrolls the strip to its pill in the next layout pass, not animated (an animated scroll advances only with display
-  frames, which stop while the display sleeps); the selection plate still moves to the pill.
-- **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)".
+  frames, which stop while the display sleeps); the selection plate still moves to the pill. While the pointer is in
+  the header, the inline pills keep the widths they had when it came in (the Chrome rule, UX1-07, UX1-08): a title
+  change does not re-flow the strip (a longer title truncates in its slot), and after a close the next pill moves into
+  the closed pill's slot at its width, so its × lands under the still pointer; its hover is re-evaluated from the
+  pointer's location, so a second click without moving closes it. A tab opened meanwhile takes its natural width; the
+  widths are released (one smooth re-flow) when the pointer leaves the header or the kept widths no longer fit.
+- **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)"; UX1-07 (pills and buttons moved under an aimed click while
+  Claude Code rewrote a title).
 - **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
   command is disabled while `canCreateTab` is false. (4) In overflow the buttons list exactly the hidden tabs, each
   on its side, for tabs hidden on the left, on the right and on both sides; the viewport keeps its whole pills
@@ -1775,14 +1790,15 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   *display title*: the tab's custom name (FR-TERM-17) if it has one, else the session title with a leading
   "<shell> — " removed when <shell> is the tab's own shell name ("zsh — Packages" shows "Packages"; "claude — Kite"
   stays whole); nothing left shows the shell's name. A long display title is truncated at its tail. The full session
-  title is the pill's tooltip and part of its VoiceOver label (after the custom name, if any). The title text keeps
+  title is the pill's tooltip while it says more than the pill (a dropped prefix, a custom name) or the title is
+  truncated; a title shown in full gets no tooltip (UX1-15). It is always part of its VoiceOver label (after the custom name, if any). The title text keeps
   the theme's text contrast in a window that is not key: only the pill's marks and close button dim there, and the
   selected title steps down from `Label` to `SecondaryLabel`.
 - **Rationale:** Tabs need to be told apart; a repeated shell prefix and pale titles made them hard to tell apart
   (step 43 A2, A3).
 - **Acceptance:** (1) The initial title is the shell name. (2) An OSC 2 sequence changes it, sanitized and capped
   (NFR-SEC-11). (3) The tab title follows the session. (4) The display title drops only the tab's own shell prefix
-  (names or paths, unicode) and never shows an empty title. (5) The tooltip shows the full session title. (6) The
+  (names or paths, unicode) and never shows an empty title. (5) The tooltip shows the full session title, only when it adds to what the pill shows (UX1-15). (6) The
   title reaches 4.5:1 (High Contrast 7:1) on the panel, the hover plate and the selected chip in every theme, light
   and dark, key and not key.
 - **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`,
