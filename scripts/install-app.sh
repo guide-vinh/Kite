@@ -19,8 +19,8 @@ name=$(basename "$source_app")
 
 fail() { echo "install: $1" >&2; exit 1; }
 
-[ -d "$source_app/Contents/MacOS" ] || fail "no app at $source_app; run make release first"
-codesign --verify --deep --strict "$source_app" 2>/dev/null || fail "$source_app is not validly signed; run make release again"
+[ -d "$source_app/Contents/MacOS" ] || fail "no app at $source_app; run make release-build first"
+codesign --verify --deep --strict "$source_app" 2>/dev/null || fail "$source_app is not validly signed; run make release-build again"
 mkdir -p "$dest_dir" || fail "cannot create $dest_dir"
 dest_dir=$(cd "$dest_dir" && pwd -P) || fail "cannot open $dest_dir"
 target="$dest_dir/$name"

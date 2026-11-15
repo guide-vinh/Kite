@@ -1,10 +1,11 @@
-import AppKit
 import SwiftUI
 
 /// The branch under the project name, the one way to the branch popup (git spec §1): 22 pt, `BranchButtonContent` on
 /// the plate of `BranchButtonPlateState`. Space or ↩ opens it with keyboard focus. Not a repository: the same line, but
 /// no button. While the status is unknown (`nil`) it keeps its height, empty, so the navigator does not move when it
-/// arrives. One accessibility element; the full text is also the tooltip. Dims to 0.6 in an inactive window.
+/// arrives. One accessibility element; the full text is also the tooltip, only while the line gives something up
+/// (`HoverTooltip`, UX1-15). The pointing hand comes from a cursor rect (`PointingHandCursorArea`, UX1-13). Dims to 0.6
+/// in an inactive window.
 struct SidebarBranchButton: View {
     let line: SidebarBranchLine?
     let popup: BranchPopupViewModel
@@ -12,6 +13,8 @@ struct SidebarBranchButton: View {
     let toggle: @MainActor () -> Void
     @FocusState private var isFocused: Bool
     @State private var isHovered = false
+    /// The line shows less than all of itself (`BranchLineFit` gave something up).
+    @State private var isTruncated = false
     @Environment(\.branchButtonPlateOverride) private var plateOverride
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -21,8 +24,8 @@ struct SidebarBranchButton: View {
             if let line, line.isInteractive {
                 button(line)
             } else if let line {
-                BranchButtonContent(line: line, isSwitching: false)
-                    .help(Text(verbatim: line.accessibilityLabel))
+                content(line, isSwitching: false)
+                    .help(Text(verbatim: tooltip(line)))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: line.accessibilityLabel))
             }
@@ -33,7 +36,7 @@ struct SidebarBranchButton: View {
 
     private func button(_ line: SidebarBranchLine) -> some View {
         Button(action: toggle) {
-            BranchButtonContent(line: line, isSwitching: popup.flow.phase.showsProgress)
+            content(line, isSwitching: popup.flow.phase.showsProgress)
         }
         .buttonStyle(BranchButtonStyle(
             isOpen: popup.isPresented, isFocused: isFocused, isHovered: isHovered, override: plateOverride
@@ -48,22 +51,34 @@ struct SidebarBranchButton: View {
         .onHover(perform: hover)
         .background {
             WindowFrameProbe { popup.buttonFrameProvider = $0 }
+            PointingHandCursorArea()
         }
-        .help(Text(verbatim: line.accessibilityLabel))
+        .help(Text(verbatim: tooltip(line)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: line.accessibilityLabel))
         .accessibilityHint(Text("git.branch.open.hint", tableName: "Git"))
         .accessibilityAddTraits(.isButton)
     }
 
+    /// The line, measured against all of it (the first `BranchLineFit`) so the tooltip knows when something gave way.
+    private func content(_ line: SidebarBranchLine, isSwitching: Bool) -> some View {
+        BranchButtonContent(line: line, isSwitching: isSwitching)
+            .readsTruncation(
+                ideal: BranchButtonContent(line: line, isSwitching: isSwitching)
+                    .environment(\.branchLineFitProbe, nil), // Only the line on screen tells the tests its fit.
+                into: $isTruncated
+            )
+    }
+
+    /// The whole line spelled out, only while the line on screen gives part of it up; the spoken form of what is
+    /// shown in full adds nothing (UX1-15). Empty: no tooltip.
+    private func tooltip(_ line: SidebarBranchLine) -> String {
+        HoverTooltip.text(line.accessibilityLabel, addsInformation: false, isTruncated: isTruncated) ?? ""
+    }
+
     private func hover(_ hovering: Bool) {
         withAnimation(Motion.branchButtonHover(isHovering: hovering, reduceMotion: reduceMotion)) {
             isHovered = hovering
-        }
-        if hovering {
-            NSCursor.pointingHand.push()
-        } else {
-            NSCursor.pop()
         }
     }
 }

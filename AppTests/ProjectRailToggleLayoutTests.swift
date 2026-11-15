@@ -146,14 +146,20 @@ struct ProjectRailToggleLayoutTests {
         window \(window.contentLayoutRect.width), column \(String(describing: sidebarColumnWidth(in: window))), \
         main \(String(describing: mainSplit(in: window).map { $0.convert($0.bounds, to: nil) }))
         """)
-        // The sidebar keeps its stored width beside the rail once the window has widened.
-        let expandedColumn = CGFloat(Layout.sidebarDefaultWidth)
+        // At the expanded rail's minimum the sidebar gives way to its minimum so the terminal keeps its width (UX2-01);
+        // the stored width is untouched.
         #expect(
-            await waitForColumn(expandedColumn, in: window),
+            await waitForColumn(CGFloat(Layout.sidebarMinWidth), in: window),
             "expanded: \(String(describing: sidebarColumnWidth(in: window)))"
         )
         await workspace.layout.flushPendingSave()
         #expect(abs(workspace.layout.sidebarWidth - Layout.sidebarDefaultWidth) <= Self.tolerance)
+        // With room for the stored width, a drag beyond it and the terminal's width, the sidebar is back and moves.
+        let roomy = CGFloat(rail.rail.columnWidth(at: .medium) + Layout.sidebarDefaultWidth + Layout
+            .mainAreaTerminalWidth)
+            + Self.dividerMove + Self.tolerance
+        window.setContentSize(NSSize(width: roomy, height: window.contentLayoutRect.height))
+        #expect(await waitForColumn(CGFloat(Layout.sidebarDefaultWidth), in: window))
         #expect(await dividerMovesAreStored(in: window, workspace: workspace))
         rail.rail.setExpanded(false)
         #expect(await Poll.until { window.contentMinSize.width <= Layout.windowMinWidth.base + Self.tolerance })

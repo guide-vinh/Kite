@@ -38,7 +38,7 @@ struct SettingsSegmentedTrack<Value: Hashable>: View {
             .padding(.horizontal, scale.length(Layout.segmentedItemPadding))
             .frame(maxHeight: .infinity)
             .background {
-                if isSelected, let fill = SettingsControlStyle.segmentedChip.fill(on: .band) {
+                if isSelected, let fill = SettingsControlStyle.segmentedChip.fill(on: .band, theme: palette.theme) {
                     chip
                         .fill(palette.asset(fill))
                         .overlay { chipEdge(chip) }

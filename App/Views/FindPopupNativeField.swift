@@ -3,7 +3,14 @@ import AppKit
 /// The `NSTextField` of a Find in Files popup field. `requestFocus()` takes the keyboard now or, for a field still on
 /// its way into the window, just after it joined: the popup's `FocusRestoringAnchorView` joins in the same pass and has
 /// to see the responder the keyboard is taken from.
+///
+/// The query field (`takesFocusOnUnhide`) takes the keyboard back when its project is shown again with the popup still
+/// open, and no field takes it while its project is hidden (review C M1, as `FocusOnAppearTextField`).
 final class FindPopupNativeField: NSTextField {
+    /// Whether the field takes the keyboard when its project is shown again (the query field).
+    var takesFocusOnUnhide = false
+    /// Whether the popup is still presented (`PopupScrimBehavior.isActive`): a field fading out takes nothing.
+    var mayTakeFocus: @MainActor () -> Bool = { true }
     private var wantsFocus = false
 
     override class var cellClass: AnyClass? {
@@ -34,9 +41,17 @@ final class FindPopupNativeField: NSTextField {
         }
     }
 
-    /// A field that already edits keeps its selection.
+    override func viewDidUnhide() {
+        super.viewDidUnhide()
+        guard takesFocusOnUnhide, mayTakeFocus() else {
+            return
+        }
+        takeFocus()
+    }
+
+    /// A field that already edits keeps its selection; a field inside a hidden project takes nothing.
     private func takeFocus() {
-        guard let window else {
+        guard let window, !isHiddenOrHasHiddenAncestor else {
             return
         }
         if let editor = currentEditor(), window.firstResponder === editor {

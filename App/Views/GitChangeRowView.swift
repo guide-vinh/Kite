@@ -5,8 +5,9 @@ import SwiftUI
 /// status letter (`StatusBadgeView`), the file type's SF Symbol (`FileTypeSymbol`), the file name (primary; renames
 /// "old → new") and the folder (secondary, clipped at its trailing end). With `perform`, the row's actions appear at
 /// the trailing end while the pointer is over it. `GitChangeRowLine` decides what gives way (`GitChangeRowFit`): the
-/// name goes last. The full path is the tooltip. VoiceOver reads `accessibilityLabel`, whatever is on screen, and
-/// offers the actions as custom actions.
+/// name goes last. The full path is the tooltip, only while the name or the folder is cut or gone (`HoverTooltip`,
+/// UX1-15); the hover is rechecked when the list's rows change under a still pointer (UX1-08). VoiceOver reads
+/// `accessibilityLabel`, whatever is on screen, and offers the actions as custom actions.
 struct GitChangeRowView: View {
     let row: GitChangeRow
     /// Runs a row action; `nil`: a row that only shows.
@@ -20,6 +21,8 @@ struct GitChangeRowView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.changesRowFitProbe) private var fitProbe
     @State private var isHovered = false
+    @State private var isNameTruncated = false
+    @State private var isPathTruncated = false
 
     var body: some View {
         HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
@@ -35,12 +38,13 @@ struct GitChangeRowView: View {
         }
         .frame(minHeight: typography.changeRowHeight)
         .contentShape(Rectangle())
+        .rechecksHover($isHovered)
         .onHover { hovering in
             withAnimation(Motion.changeRowActions(reduceMotion: reduceMotion)) {
                 isHovered = hovering
             }
         }
-        .help(Text(verbatim: row.displayPath))
+        .help(Text(verbatim: tooltip))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: row.accessibilityLabel))
         .accessibilityActions {
@@ -61,12 +65,18 @@ struct GitChangeRowView: View {
             rowID: row.rowID,
             probe: fitProbe
         ) {
-            droppable(Text(verbatim: row.fileName).font(typography.body), color: palette.label, part: .name)
+            droppable(
+                Text(verbatim: row.fileName).font(typography.body),
+                color: palette.label,
+                part: .name,
+                isTruncated: $isNameTruncated
+            )
             if !row.directory.isEmpty {
                 droppable(
                     Text(verbatim: row.directory).font(typography.secondary),
                     color: palette.secondaryLabel,
-                    part: .path
+                    part: .path,
+                    isTruncated: $isPathTruncated
                 )
                 Text(verbatim: row.directoryFloor)
                     .font(typography.secondary)
@@ -91,14 +101,28 @@ struct GitChangeRowView: View {
     }
 
     /// One line of `text`, tail-truncated. It clips, so that at no width nothing of it shows, not even an ellipsis.
-    private func droppable(_ text: some View, color: Color, part: GitChangeRowPart) -> some View {
+    /// With `isTruncated`, it reports whether it is cut or gone (placed narrower than the text).
+    private func droppable(
+        _ text: some View,
+        color: Color,
+        part: GitChangeRowPart,
+        isTruncated: Binding<Bool>? = nil
+    ) -> some View {
         text
             .foregroundStyle(isSelected ? palette.onSelection : color)
             .lineLimit(1)
             .truncationMode(.tail)
             .frame(minWidth: 0, alignment: .leading)
             .clipped()
+            .readsTruncation(ideal: text, into: isTruncated ?? .constant(false))
             .layoutValue(key: GitChangeRowPart.self, value: part)
+    }
+
+    /// The full path, while the row cuts or drops its name or folder; what the row shows in full it does not repeat
+    /// (UX1-15). Empty: no tooltip.
+    private var tooltip: String {
+        let isTruncated = isNameTruncated || isPathTruncated
+        return HoverTooltip.text(row.displayPath, addsInformation: false, isTruncated: isTruncated) ?? ""
     }
 
     private var isSelected: Bool {

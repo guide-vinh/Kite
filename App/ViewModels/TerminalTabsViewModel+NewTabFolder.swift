@@ -11,8 +11,13 @@ extension TerminalTabsViewModel {
     /// ⌘T: opens a tab at the end, selects it and starts its shell in `workingDirectory` (Open Terminal Here passes a
     /// folder) or, without one, where the setting says. Then calls `onUserOpenedTab` (the workspace shows the
     /// Terminal tool window). A tab that waits for the selected shell's folder opens once it is read (`pendingNewTab`).
+    /// Refused room (git runs) hands the retry to `deferUserTab`.
     func newTab(workingDirectory: URL? = nil) {
-        guard canCreateTab, makeRoomForUserTab() else {
+        guard canCreateTab else {
+            return
+        }
+        guard makeRoomForUserTab() else {
+            deferUserTab { [weak self] in self?.newTab(workingDirectory: workingDirectory) }
             return
         }
         if workingDirectory == nil, let placement = newTabPlacement, placement.choice == .currentTabFolder,

@@ -7,7 +7,7 @@ import Testing
 /// The real project window (`ProjectWindowContent`, fakes only) at the minimum window size
 /// (`Layout.windowMinWidth` × `Layout.windowMinHeight`), drawn with one sidebar text size and a stored bottom panel
 /// height, for the layout checks of the main column's top row and banners. With `railExpanded` the rail starts expanded
-/// and the window is the expanded rail's minimum width (`ProjectRailViewModel.windowMinWidth`, 800 pt). Frames are in
+/// and the window is the expanded rail's minimum width (`ProjectRailViewModel.windowMinWidth`, 880 pt). Frames are in
 /// window coordinates.
 @MainActor
 struct MinimumWindowHarness {

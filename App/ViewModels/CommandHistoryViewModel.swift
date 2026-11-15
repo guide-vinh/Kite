@@ -35,6 +35,9 @@ final class CommandHistoryViewModel: QuickOpenFieldModel {
     /// A failed remove or clear, shown in an alert until dismissed.
     private(set) var failureMessage: String?
 
+    /// The terminal panel's frame in the window (set by its probe, `WindowFrameProbe`; `nil` while it is not shown):
+    /// the card sits on it (UX2-06).
+    @ObservationIgnored var panelFrameProvider: (@MainActor () -> CGRect?)?
     /// `nil` (the app under test): an empty history that records nothing.
     @ObservationIgnored let store: (any CommandHistoryStore)?
     @ObservationIgnored let project: URL
@@ -75,6 +78,12 @@ final class CommandHistoryViewModel: QuickOpenFieldModel {
             return notice.map(CommandHistoryMessage.notice) ?? .empty
         }
         return rows.isEmpty ? .noMatches : nil
+    }
+
+    /// The footer offers Clear History… only with commands to clear and no error, whose message already offers it
+    /// (UX2-07, UX2-08).
+    var footerOffersClear: Bool {
+        loadError == nil && !entries.isEmpty
     }
 
     /// The note shown over the list (when the list or "no match" is shown).

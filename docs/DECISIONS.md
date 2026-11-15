@@ -1017,6 +1017,122 @@ The user handed these four to the Supervisor. To be built in step 39.
   because SwiftTerm drew outside its bounds with scrollback (ghost rows). The 52 `max-*`/`read-*` renders stayed
   pixel-identical to `reference-v1-run1`.
 
+## 2026-11-14 — Step 49 merged to main (`5fa90fd`), main gate on `833d752`
+- **Gate (clean, main `833d752`):** generate, build, test, lint, verify-pins exit 0, 0 `Restarting after`. Tests: CoreKit 113,
+  ProcessKit 95, GitKit 305, FileSystemKit 170, TerminalKit 940 + 670, EditorKit 435, App 2703. The Release build has the
+  Sparkle feed and public key (Release only; Debug has neither, `UpdatesWiringTests`).
+- **Earlier run, not counted:** the gate before had one red test, `ToolWindowKeyOverCardTests` (searchEverywhere card,
+  terminal focus), while test windows were being quit by hand; the suite passed 3 of 3 alone and the full rerun passed.
+- **Renders:** two full runs, 0 restarts, 2121 files each; 2120 identical. The one difference,
+  `popup-min-quickopen-extraLarge-dark`, is the editor tab strip scrolled one tab short in run1 (run2 matches the
+  reference); an editor-area render flake like `e44a-softwrap`, queued with it, not from step 49. Against
+  `reference-v1-run1`: 1929 identical, the rest the step 49 expected list (as the Lead's runs). New reference:
+  `build/evidence/49main/reference-m49-run2`.
+- **Also on main:** first release 0.1.0 (`make dist` accepts the current version), `make notarize`, the Sparkle public key.
+- 2026-11-15: `make publish` (scripts/publish.sh; renamed `make release`, see the follow-up below) is the normal release: it prompts for the version, suggests the next patch from the local appcast clone (no network), checks the tree, confirms, runs `dist.sh dist` and commits `project.yml`. Reason: one command, no version typed into a Makefile variable. `make dist` stays for scripted use.
+- 2026-11-15 (follow-up): the interactive release is `make release` (scripts/release.sh, tested by scripts/test-release.sh, override variable `KITE_RELEASE_DIST`); there is no `publish` target. The local Release build that `make release` used to be is now `make release-build` (`make install` still reads its `build/release/Kite.app`), and its script test is `make test-release-build-scripts` (scripts/test-release-build-scripts.sh), so the names do not clash. Reason: the user wants the short name for the command they type for a release.
+- 2026-11-15: `make release` (scripts/release.sh) reads the latest released version online: the highest `vX.Y.Z` tag of the releases repo (`KITE_RELEASES_REPO`), via read-only `git ls-remote --tags --refs`, 15 s timeout, and suggests the next patch of the higher of that and project.yml; offline it says so and uses the local appcast clone. This is a script on the user's Mac, not the app: the app's no-network rule (section 6) is unchanged. Reason: the local clone was stale or missing on a fresh Mac. Tests use a stub (`KITE_RELEASE_LS_REMOTE`), never the network.
+
+## 2026-11-15 — UX1 interaction fixes (audit `docs/slp/reports/UX1-interaction-audit.md`, report `docs/slp/reports/UX1-fixes.md`)
+Budget for every click: about 100 ms to a visible result, no click eaten, no focus stolen or lost.
+- **Supervisor decisions.**
+  - UX1-17: after a successful commit, the keyboard goes back to the responder the commit field took it from (usually
+    the terminal; else the focus fallback). A failed commit keeps the field focused.
+  - UX1-19: the Find in Files debounce is 150 ms (`Timing`), and "Searching…" shows as soon as the query changes.
+  - UX1-12: `acceptsFirstMouse` only on chrome that is clicked when coming back from another app: terminal pills, "+",
+    the rail, tree rows and Changes rows. Never on the terminal or the editor text, where a first click must not type,
+    place a caret or select.
+  - UX1-14: fix only if a test shows the delay; otherwise it goes to the live check.
+  - UX1-15: a tooltip that only repeats text shown in full is dropped. A tooltip stays when the text is truncated, or
+    when it adds information (for example a path); icon-only buttons keep theirs.
+- **Lead decisions.**
+  - UX1-01: measured first. The `.id` rebuild of a project switch took about 162 ms in a hosted Debug window. Each
+    claimed project's content is now kept alive in its own `NSHostingView` (`ProjectSlotHost`), with AppKit `isHidden`
+    on every project except the shown one. A hidden project therefore has no hit testing, cursor rects, tracking areas
+    or tooltips. The switch takes 88.8 ms (median, hosted Debug); an opacity-only version took 112 ms. Two extra kept
+    projects cost about 23 MB resident. Scroll, selection and split sizes survive a switch.
+  - UX1-02: each workspace records its focus owner (editor, Files, Changes, commit field or terminal) and restores it
+    after a switch; when that owner is gone, `focusFallback()` is used instead.
+  - UX1-03: one focus fallback (`ToolWindowsViewModel.focusFallback()`): the editor if it has a tab, else the terminal
+    if shown, else the shown sidebar tool window. It is used by hide, Esc and maximize restore.
+  - UX1-18: a tool-window key, ⌘T or Maximize pressed during a branch switch or stash is queued, and the last one runs
+    when git ends. It is dropped if git ends on a card the user must read.
+  - UX1-05: the anchored branch popup and Command History let an outside click through: the card closes and the click
+    reaches the view under it. Centred, dimmed cards stay modal. UX1-06: a scrim is inert from the moment its card is
+    dismissed. A dismissed card's late field never takes the keyboard (a real race, found through a flaky test).
+  - UX1-11: the editor Info card is shown in a non-activating child panel (the 0db39ed pattern). It is an opaque card
+    with no arrow; the editor keeps the keyboard, and a click elsewhere both closes the card and places the caret.
+  - UX1-07/08: the Chrome rule. While the pointer is in a tab strip, widths stay fixed per slot; after a close or a
+    stage, hover is rechecked from the real mouse location. A "+" clicked twice still moves by the new pill's width,
+    as in Chrome.
+  - UX1-09: stage or unstage of one plain row moves the row before git runs; a failure moves it back. Multi-row,
+    conflicted and discard operations still read the status first.
+  - UX1-10: New AI Session opens its tab at once and holds the command until the tool check answers. If the tool is
+    not found, nothing is typed. The probe's answer is cached per tool and environment.
+  - UX1-12, as built: SwiftUI's `allowsWindowActivationEvents`, behind `.takesFirstClick()`, on the pills, "+", the
+    rail, tree rows and Changes rows; the terminal and the editor are untouched. An AppKit wrapper was rejected because
+    the window hit-tests SwiftUI's own row cells, so a wrapper would have to take the rows' clicks, drags and menus.
+    The API exists on macOS 15 and later only; on macOS 14 these views keep activate-only (the old behaviour).
+  - UX1-14: no delay was found. A single click selects in about 42 ms on the tree and on Changes, against a 500 ms
+    double-click interval. Nothing was changed; the test stays as a guard, and the live check repeats the measurement.
+
+## 2026-11-16 — UX2 visual fixes (review `docs/slp/reports/UX2-visual-review.md`, report in `docs/slp/reports/UX1-fixes.md` §6)
+- **UX2-01, minimum window [Lead, with Q2].** The sidebar gives way first (`SidebarWidthRule`, the same rule for drags
+  and window resizes): it keeps the main area at 680 pt (80 terminal columns at the default font) and never goes
+  below its own minimum. The minimum window width goes from 640 to 720 pt (half of a 1440 pt screen). Real terminal
+  columns at the minimum: Medium 37 → 53, Extra Large 50 → 71. The sidebar's 480 pt maximum is now reached only from a
+  1212 pt window.
+- **UX2-22.** An unfocused selected row is an opaque chip: `PressedFill` composited on `ChipFill`. In High Contrast
+  it is a tinted `SelectionUnfocused` chip. The native unemphasized selection no longer shows through.
+- **UX2-23/38/27.** A switch that is off, or disabled, has a neutral track; the accent is kept for on. A switch
+  disabled by a parent setting shows off.
+- **UX2-35.** The "Kite terminal only" rows are disabled while the engine is SwiftTerm; their values are kept.
+- **UX2-24.** The disabled Commit button is a neutral plate. The reason is in its tooltip and, for conflicts or nothing
+  staged, on a line under the button.
+- **UX2-51/52.** High Contrast gets a visible hover fill and a filled pressed state.
+- **UX2-02.** Inactive pills are outlined, and short titles are not padded to the minimum width.
+- **UX2-06.** Command History is anchored to the terminal panel, and its width is capped to the panel.
+- **UX2-16.** The rail shows only whole tiles, then a "+N" control (it opens the project switcher) that counts every
+  other open project. The scroll view and its fade are gone.
+- **UX2-15.** One dot glyph per state in the tile and in the rows (a ring on a selected switcher row). The badge
+  positions on the avatar corner are unchanged: they are rail spec cutouts, and the hover hint explains them.
+- **UX2-31.** Search Everywhere rows are at full contrast; only unavailable actions dim. System menu items (Writing
+  Tools, Character Viewer) are not listed. A match with more than one run starting mid-word is dropped
+  (`Limits.searchEverywhereMaxMidWordRuns`).
+- **UX2-43.** During a merge, the branch popup shows the block reason above the rows (the "Merging" pill colours), and
+  the rows dim to 0.4 with no hover.
+- **UX2-55.** Go to Line past the end shows "past the end, Return goes to the last line" in `SunText`.
+- **Deferred.** UX2-34 (Kite's own find bar is an editor feature). The Low items not done are listed with reasons in
+  the report.
+- **Harness, not app.** The English `TerminalErrors` strings in VI renders: CoreKit follows the process language, and
+  the app ships vi.lproj. The project.yml "Binary file" banner came from the fixture's `.binary` default, now text.
+
+## 2026-11-16 — UX1/UX2 review fixes (`docs/slp/reports/UX1-fixes.md` §7)
+- **Disabled switches (B-m6).** A switch disabled by another setting shows off, with a visible neutral track, whatever
+  value is stored. The stored value is kept and comes back when the row is enabled again. The disabled stepper row
+  dims its value too.
+- **Mark resolved (B-m7).** While conflict markers remain in the file on disk, Mark resolved (the header chip and the
+  row action alike) asks "Mark resolved anyway?" instead of being disabled, so a file that really contains
+  marker-like lines can still be marked.
+- **Hidden projects never take the keyboard (A-M1/M2).** A card field, a queued tool-window move or ⌘T, and the
+  terminal or list focus takers act only in the shown project. On return, an open card gets the keyboard back.
+- **Get Info (A-M3).** The card closes when its project hides or when a card opens; Esc goes to the card.
+- **Deferred:** A-m9 (pause hidden terminals' display links: measure two busy projects live first), B-m9 (sidebar
+  rule from the terminal font setting), B-m12 (truncation reader cost: measure first), `HostingWindowFactory`
+  teardown (it would drop closed test windows' controllers; it changes every hosted test, so it is left for a
+  separate step).
+
+## 2026-11-16 — Review C fixes (`docs/slp/reports/UX1-review-C.md`, report `UX1-fixes.md` §8)
+- **Mark resolved reads conflicted files (CLAUDE.md §6).** To count the remaining markers, Mark resolved reads only a
+  file that git lists as conflicted, only after an explicit click, and only after the unsaved-edits question. It never
+  logs the contents. A conflicted `.env` is therefore read for the count, as the user asked to resolve that very file.
+  No skip list.
+- **Window teardown (C-m8).** The app's window teardown is not changed before the release. The as-shipped release of
+  a closed window's root view stays a known issue in `ProjectWindowReleaseTests`; the controller-drop runs are
+  diagnostics, named as such.
+- **Card focus after a switch (C-M1).** Every card that `hasOpenCard` counts gets the keyboard back when its project
+  is shown again. Find in Files' query field does it on unhide, like `FocusOnAppearTextField`.
+
 ## 2026-11-14 — Step 50: Settings → Terminal split into "Terminal" and "Shell" (Supervisor decision)
 - **Decision:** Settings gets a new tab "Shell" next to "Terminal". "Terminal" keeps the looks: theme, font, cursor (step 50 W3), preview. "Shell" takes the behaviour: engine, Option as Meta, scrollback, scroll to bottom on input, ⇧↩ newline, new-tab folder, copy on select (step 50 W1). Existing Settings key names stay. The Shell tab has its own SF Symbol, EN and VI title, and a place in the Settings tab order.
 - **Reason:** the user's 2026-11-09 criterion (the Terminal pane's last row is whole at Extra Large without scrolling) failed once the Cursor group was added: the last row ended at 914 pt and the pane shows 718 pt. The W1 rows would add about 150 pt more. Splitting keeps the criterion instead of relaxing it. Each tab has its own whole-last-row-at-Extra-Large test (en, vi).

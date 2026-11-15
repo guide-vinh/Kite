@@ -187,6 +187,16 @@ struct TerminalTabStripOverflow: Equatable {
         tabsOverflow && clamped(firstIndex: firstIndex) + visibleCount < count
     }
 
+    /// Whether a content `offset` is a resting position: there every shown pill is whole, so neither edge fades (a fade
+    /// over a whole, outlined pill read as a cut pill, UX2-02 review); the fades show only while the strip scrolls
+    /// between two resting positions. `nil` (no offset reported yet) is the first layout's resting position.
+    func isResting(offset: CGFloat?) -> Bool {
+        guard let offset else {
+            return true
+        }
+        return abs(offset - self.offset(firstIndex: restingFirstIndex(offset: offset))) < Layout.measureTolerance
+    }
+
     /// Whether the leading edge fades: pills are hidden before it and its pill is not the selected one.
     func fadesLeadingEdge(firstIndex: Int, selected: Int?) -> Bool {
         hidesLeadingEdge(firstIndex: firstIndex) && !isLeadingPill(selected, firstIndex: firstIndex)

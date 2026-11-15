@@ -8,6 +8,8 @@ struct DiffContent: Sendable, Equatable {
     var stats: DiffStats?
     /// The old path of a rename, for "Old.swift → Renamed.swift".
     var renamedFrom: String?
+    /// A conflicted file's `<<<<<<<` … `>>>>>>>` regions still in its content; Mark resolved waits for 0 (UX2-42).
+    var remainingConflicts = 0
 
     static let loading = DiffContent(body: .loading)
 

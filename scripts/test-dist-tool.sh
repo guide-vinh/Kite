@@ -144,8 +144,19 @@ test_appcast_refusals() {
     tool 1 "appcast-new refuses an existing file" appcast-new --out "$work/new.xml" --title Kite --link https://e.invalid
 }
 
+test_latest_tag() {
+    local out
+    out=$(printf 'a1\trefs/tags/v0.1.0\nb2\trefs/tags/v0.1.10\nc3\trefs/tags/v0.1.9\nd4\trefs/tags/junk\ne5\trefs/tags/v1.0\nf6\trefs/tags/v01.0.0\ng7\trefs/tags/v0.1.2-beta\n' | "${dist_tool[@]}" latest-tag)
+    check "latest-tag picks the highest x.y.z numerically" test "$out" = 0.1.10
+    out=$(printf 'a1\trefs/tags/junk\n' | "${dist_tool[@]}" latest-tag)
+    check "latest-tag prints nothing without a version tag" test -z "$out"
+    out=$(printf '' | "${dist_tool[@]}" latest-tag)
+    check "latest-tag accepts empty input" test -z "$out"
+}
+
 test_versions
 test_appcast
+test_latest_tag
 
 if [ "$failures" -eq 0 ]; then
     echo "test-dist-tool: all cases passed"

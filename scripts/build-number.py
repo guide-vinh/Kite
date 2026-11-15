@@ -1,4 +1,4 @@
-"""Read and bump the app's build number (CURRENT_PROJECT_VERSION) in project.yml for `make release`.
+"""Read and bump the app's build number (CURRENT_PROJECT_VERSION) in project.yml for `make release-build`.
 
 Usage:
   python3 -I scripts/build-number.py current <project.yml>    prints the number

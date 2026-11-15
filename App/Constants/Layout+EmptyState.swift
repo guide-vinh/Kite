@@ -37,8 +37,6 @@ extension Layout {
 }
 
 extension Layout {
-    /// A disabled primary button (spec §9: 0.4).
-    static let primaryButtonDisabledOpacity: Double = 0.4
     /// A disabled secondary button or link (spec §9: 0.45).
     static let secondaryButtonDisabledOpacity: Double = 0.45
 }

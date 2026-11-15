@@ -8,8 +8,9 @@ enum Timing {
     /// visible in both well within a second (FSEvents latency + this + one listing + one `git status`).
     static let fileEventDebounce: Duration = .milliseconds(200)
     /// Idle time after the last change of the Find in Files query or options before the search runs: one `git grep`
-    /// per pause in typing, not per keystroke.
-    static let findInFilesDebounce: Duration = .milliseconds(300)
+    /// per pause in typing, not per keystroke. Short, so the results follow a pause quickly (UX1-19); "Searching…"
+    /// shows from the keystroke on.
+    static let findInFilesDebounce: Duration = .milliseconds(150)
     /// Search Everywhere's double-⇧ (`DoubleShiftDetector`): each Shift tap must be shorter than this, and the second
     /// tap must start within this after the first one ended. IntelliJ's double-modifier window is about as long; a
     /// Shift held for a capital letter takes longer.

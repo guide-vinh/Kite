@@ -15,4 +15,6 @@ extension SymbolName {
     static let railToggle = "sidebar.leading"
     /// The trailing chevron of the expanded footer's Recent Projects row (it opens a menu).
     static let railMenuChevron = "chevron.right"
+    /// The expanded overflowing rail's "N more projects" row (it opens the project switcher, UX2-16).
+    static let railMoreProjects = "ellipsis.circle"
 }

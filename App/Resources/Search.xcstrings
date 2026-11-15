@@ -1404,6 +1404,24 @@
           }
         }
       }
+    },
+    "searchEverywhere.row.unavailable" : {
+      "comment" : "Search Everywhere: trailing hint (and VoiceOver value) of an action row that cannot run now, e.g. an editor action with no file open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không khả dụng"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

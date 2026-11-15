@@ -15,6 +15,8 @@ struct UnsavedChangesPrompt: Sendable, Equatable, Identifiable {
         case quit
         /// The file (or a folder containing it) is about to be moved to the Trash.
         case moveToTrash
+        /// Mark resolved is about to stage the file as it is on disk (review C-m5).
+        case markResolved
     }
 
     let id = UUID()
@@ -58,15 +60,18 @@ struct UnsavedChangesPrompt: Sendable, Equatable, Identifiable {
         return (fileNames + ["", warning]).joined(separator: "\n")
     }
 
-    /// Moving to the Trash keeps a dirty tab open with its text after Don't Save, so its text says so instead of
-    /// warning that the changes will be lost.
+    /// Moving to the Trash and Mark resolved keep a dirty tab open with its text after Don't Save, so their text says
+    /// so instead of warning that the changes will be lost.
     private func warningText(bundle: Bundle, locale: Locale) -> String {
-        guard reason == .moveToTrash else {
-            return String(localized: "editor.dialog.message", table: "Editor", bundle: bundle, locale: locale)
+        let key: String.LocalizationValue = switch reason {
+        case .moveToTrash:
+            isMultiple ? "editor.dialog.messageTrashMultiple" : "editor.dialog.messageTrash"
+        case .markResolved:
+            isMultiple ? "editor.dialog.messageMarkResolvedMultiple" : "editor.dialog.messageMarkResolved"
+        case .closeTab, .closeWindow, .quit:
+            "editor.dialog.message"
         }
-        return isMultiple
-            ? String(localized: "editor.dialog.messageTrashMultiple", table: "Editor", bundle: bundle, locale: locale)
-            : String(localized: "editor.dialog.messageTrash", table: "Editor", bundle: bundle, locale: locale)
+        return String(localized: key, table: "Editor", bundle: bundle, locale: locale)
     }
 
     /// The default button: Save, or Save All for several files.

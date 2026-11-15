@@ -1,5 +1,5 @@
 #!/bin/bash
-# Self-test of the release scripts (`make test-release-scripts`, part of `make test`; a few seconds, no build):
+# Self-test of the release scripts (`make test-release-build-scripts`, part of `make test`; a few seconds, no build):
 #   - scripts/install-app.sh with fake, ad-hoc signed app bundles in a fresh temporary folder: install into a missing
 #     destination folder, replace an older copy, refuse while a process runs from the installed copy (a copy of
 #     /bin/sleep, started and killed by this test), refuse a missing source app;
@@ -15,7 +15,7 @@ repo_dir=$(dirname "$script_dir")
 install_app="$script_dir/install-app.sh"
 build_number=(python3 -I "$script_dir/build-number.py")
 
-work=$(cd "$(mktemp -d)" && pwd -P) || { echo "test-release-scripts: mktemp failed" >&2; exit 1; }
+work=$(cd "$(mktemp -d)" && pwd -P) || { echo "test-release-build-scripts: mktemp failed" >&2; exit 1; }
 sleeper_pid=""
 cleanup() {
     [ -n "$sleeper_pid" ] && kill "$sleeper_pid" 2>/dev/null
@@ -98,7 +98,7 @@ test_install() {
     "$install_app" "$work/missing/Kite.app" "$dest" > "$work/install4.out" 2>&1
     status=$?
     check "install refuses a missing source app" test "$status" -ne 0
-    check "the refusal says to run make release" grep -q "run make release first" "$work/install4.out"
+    check "the refusal says to run make release" grep -q "run make release-build first" "$work/install4.out"
     check "the installed copy stays after a missing source" marker_is "$dest" v2
 }
 
@@ -156,8 +156,8 @@ test_install
 test_build_number
 
 if [ "$failures" -eq 0 ]; then
-    echo "test-release-scripts: all cases passed"
+    echo "test-release-build-scripts: all cases passed"
     exit 0
 fi
-echo "test-release-scripts: $failures case(s) failed"
+echo "test-release-build-scripts: $failures case(s) failed"
 exit 1

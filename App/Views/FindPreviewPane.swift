@@ -9,6 +9,8 @@ struct FindPreviewPane: View {
     let preview: FindPreviewViewModel
     let icons: FileIconStore
     let style: FindPreviewTextStyle
+    /// Whether the results list has a line to select (the "Select a result" notice shows only then, UX2-33).
+    var hasResults = true
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.colorScheme) private var colorScheme
@@ -23,7 +25,7 @@ struct FindPreviewPane: View {
                 Divider()
                 FindPreviewCode(excerpt: excerpt, syntax: syntax, style: style)
             case let .notice(notice):
-                Text(verbatim: notice.text())
+                Text(verbatim: notice.isShown(hasResults: hasResults) ? notice.text() : "")
                     .uiFont(Typography.callout)
                     .foregroundStyle(palette.secondaryLabel)
                     .multilineTextAlignment(.center)

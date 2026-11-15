@@ -5,6 +5,9 @@ struct DiffChipButton: View {
     let action: DiffChipAction
     /// `false` in a narrow header: the glyph alone, the title still read by VoiceOver and the tooltip.
     let showsTitle: Bool
+    /// What to know before clicking (Mark resolved while conflicts remain: the count, UX2-42); shown as the tooltip in
+    /// place of the title and read as the VoiceOver hint. The chip stays enabled: the click asks first (review B-m7).
+    var detail: String?
     let perform: () -> Void
 
     @Environment(\.uiScale) private var scale
@@ -32,8 +35,9 @@ struct DiffChipButton: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .help(Text(title, tableName: "Git"))
+        .help(detail.map { Text(verbatim: $0) } ?? Text(title, tableName: "Git"))
         .accessibilityLabel(Text(title, tableName: "Git"))
+        .accessibilityHint(detail.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
     }
 
     private var title: LocalizedStringKey {

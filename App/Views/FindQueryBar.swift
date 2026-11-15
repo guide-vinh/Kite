@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Find in Files' query field and its three option toggles (Match Case, Match Whole Word, Use Regular Expression):
-/// SF Symbol toggle buttons with a tooltip and a VoiceOver label each (the regex tooltip adds that case-insensitive
-/// regex is ASCII-only inside a repository). Return in the field searches at once.
+/// glyph toggle buttons (regex is ".*") with a tooltip and a VoiceOver label each (the regex tooltip adds that
+/// case-insensitive regex is ASCII-only inside a repository). Return in the field searches at once.
 ///
 /// The field takes its keys (`keys`): ↑/↓ move the selection over the results, Return opens the selected line (⌘↩ / ⇧↩
 /// keep the popup open), Esc closes, and the keyboard when `focusRequest` changes.
@@ -33,15 +33,15 @@ struct FindQueryBar: View {
                 viewModel.query = text
             }
             option(
-                $viewModel.isCaseSensitive, symbol: SymbolName.matchCase,
+                $viewModel.isCaseSensitive, glyph: .matchCase,
                 title: String(localized: "find.option.matchCase", table: "Search", bundle: bundle, locale: locale)
             )
             option(
-                $viewModel.isWholeWord, symbol: SymbolName.wholeWord,
+                $viewModel.isWholeWord, glyph: .wholeWord,
                 title: String(localized: "find.option.wholeWord", table: "Search", bundle: bundle, locale: locale)
             )
             option(
-                $viewModel.isRegex, symbol: SymbolName.regularExpression,
+                $viewModel.isRegex, glyph: .regularExpression,
                 title: String(localized: "find.option.regex", table: "Search", bundle: bundle, locale: locale),
                 help: SearchText.regexOptionHelp(
                     bundle: bundle,
@@ -56,7 +56,9 @@ struct FindQueryBar: View {
         LocalizedBundle.bundle(for: locale)
     }
 
-    private func option(_ isOn: Binding<Bool>, symbol: String, title: String, help: String? = nil) -> some View {
-        FindOptionToggle(isOn: isOn, symbol: symbol, title: title, help: help)
+    private func option(
+        _ isOn: Binding<Bool>, glyph: FindOptionGlyph, title: String, help: String? = nil
+    ) -> some View {
+        FindOptionToggle(isOn: isOn, glyph: glyph, title: title, help: help)
     }
 }

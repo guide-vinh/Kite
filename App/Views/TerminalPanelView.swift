@@ -55,9 +55,13 @@ struct TerminalPanelView: View {
         }
     }
 
-    /// Makes the selected tab's terminal view the window's first responder (nothing without a tab or a window).
+    /// Makes the selected tab's terminal view the window's first responder (nothing without a tab or a window, and
+    /// nothing while the view is hidden: a hidden project's terminal stays in the window, and would take the keys typed
+    /// in the shown project, review A M2).
     private func focusSelectedTab() {
-        guard let view = viewModel.selectedTab?.hostedView, let window = view.window else {
+        guard let view = viewModel.selectedTab?.hostedView, let window = view.window,
+              !view.isHiddenOrHasHiddenAncestor
+        else {
             return
         }
         window.makeFirstResponder(view)

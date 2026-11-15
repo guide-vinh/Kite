@@ -16,12 +16,13 @@ struct ProjectWindowSwitchMaximizeHostedTests {
     /// Allowed difference between frames (pixel rounding).
     private let tolerance: CGFloat = 1
 
-    /// The main area's split view (main over bottom panel) of the window's shown project.
+    /// The main area's split view (main over bottom panel) of the window's shown project (a hidden project's views
+    /// stay in the window, hidden in AppKit, UX1-01).
     private func mainSplit(in window: NSWindow) -> NSSplitView? {
         var pending = window.contentView.map { [$0] } ?? []
         while !pending.isEmpty {
             let view = pending.removeFirst()
-            if let split = view as? LayoutNotifyingSplitView {
+            if let split = view as? LayoutNotifyingSplitView, !split.isHiddenOrHasHiddenAncestor {
                 return split
             }
             pending += view.subviews

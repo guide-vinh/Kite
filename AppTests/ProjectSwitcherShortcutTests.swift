@@ -97,4 +97,28 @@ struct ProjectSwitcherShortcutTests {
         #expect(!hosted.viewModel.isPresented)
         await hosted.close()
     }
+
+    /// Review A m5: the rail's "+N" opens the card through the same opener, and never closes it.
+    @Test func theRailsMoreButtonOnlyOpensTheCard() async throws {
+        let hosted = try await hosted()
+        let opener = opener(hosted, key: hosted.window)
+        #expect(opener.present(in: hosted.workspace, presenter: hosted.fixture.presenter))
+        #expect(hosted.viewModel.isPresented(in: SnapshotProject.root))
+        #expect(!opener.present(in: hosted.workspace, presenter: hosted.fixture.presenter))
+        #expect(hosted.viewModel.isPresented(in: SnapshotProject.root), "a second click keeps it open")
+        await hosted.close()
+    }
+
+    /// Review A m5: "+N" checked nothing but git before; now no modal window, no sheet and the key window.
+    @Test func theRailsMoreButtonNeverOpensOverAModalWindowOrASheet() async throws {
+        let hosted = try await hosted()
+        let other = NSWindow(contentRect: .zero, styleMask: .titled, backing: .buffered, defer: true)
+        other.isReleasedWhenClosed = false
+        defer { other.close() }
+        let presenter = hosted.fixture.presenter
+        #expect(!opener(hosted, key: hosted.window, modal: other).present(in: hosted.workspace, presenter: presenter))
+        #expect(!opener(hosted, key: other).present(in: hosted.workspace, presenter: presenter), "a sheet is key")
+        #expect(!hosted.viewModel.isPresented)
+        await hosted.close()
+    }
 }

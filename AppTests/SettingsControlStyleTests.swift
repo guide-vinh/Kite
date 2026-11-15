@@ -6,9 +6,49 @@ import Testing
 /// colour rules, and their contrast in every theme × mode.
 @MainActor
 struct SettingsControlStyleTests {
-    @Test func switchTrackIsAccentWhenOn() {
+    /// UX2-23: on is the accent; off is a neutral grey (`SecondaryLabel` at `switchOffTrackOpacity`), not the
+    /// blue-tinted `SelectionUnfocused` that made an off switch look half on. UX2-38: disabled never shows the accent.
+    @Test func switchTrackIsAccentOnlyWhenOnAndEnabled() {
         #expect(SettingsControlStyle.switchTrack(isOn: true) == .accentColor)
-        #expect(SettingsControlStyle.switchTrack(isOn: false) == .selectionUnfocused)
+        #expect(SettingsControlStyle.switchTrackOpacity(isOn: true) == Layout.fullOpacity)
+        #expect(SettingsControlStyle.switchTrack(isOn: false) == .secondaryLabel)
+        #expect(SettingsControlStyle.switchTrackOpacity(isOn: false) == Layout.switchOffTrackOpacity)
+        for isOn in [false, true] {
+            #expect(SettingsControlStyle.switchTrack(isOn: isOn, isEnabled: false) == .secondaryLabel)
+            let opacity = SettingsControlStyle.switchTrackOpacity(isOn: isOn, isEnabled: false)
+            #expect(opacity == Layout.switchOffTrackOpacity)
+            #expect(SettingsControlStyle.switchTrack(isOn: isOn) != .selectionUnfocused)
+        }
+    }
+
+    /// Review B-m6: a disabled switch shows off (knob on the off side) whatever is stored; its track keeps the off
+    /// track's strength (not dimmed a second time), and only the knob dims. A disabled system control dims too.
+    @Test func aDisabledSwitchShowsOffWithAVisibleTrack() {
+        #expect(SettingsControlStyle.switchShowsOn(isOn: true, isEnabled: true))
+        #expect(!SettingsControlStyle.switchShowsOn(isOn: true, isEnabled: false))
+        #expect(!SettingsControlStyle.switchShowsOn(isOn: false, isEnabled: false))
+        #expect(SettingsControlStyle.switchTrackOpacity(isOn: true, isEnabled: false) == Layout.switchOffTrackOpacity)
+        #expect(SettingsControlStyle.switchKnobOpacity(isEnabled: true) == Layout.fullOpacity)
+        #expect(SettingsControlStyle.switchKnobOpacity(isEnabled: false) < Layout.fullOpacity)
+        #expect(SettingsControlStyle.systemControlOpacity(isEnabled: false) < Layout.fullOpacity)
+        #expect(SettingsControlStyle.systemControlOpacity(isEnabled: true) == Layout.fullOpacity)
+    }
+
+    /// The off track is neutral: in every theme and mode it is far less saturated than the accent (the theme's grey,
+    /// not a tint of the on colour), and it is visible on the group box.
+    @Test(arguments: ContrastScope.all)
+    func offTrackIsNeutralAndVisible(scope: ContrastScope) throws {
+        let card = try UIContrastBackdrops.asset(.cardBackground, scope)
+        var secondary = try UIContrastBackdrops.asset(.secondaryLabel, scope)
+        secondary.alpha *= Layout.switchOffTrackOpacity
+        let off = WCAGContrast.composite(secondary, over: card)
+        let accent = try UIContrastBackdrops.asset(.accentColor, scope)
+        #expect(spread(off) < spread(accent) / 2, "\(scope) off track \(off) is grey next to the accent \(accent)")
+        #expect(WCAGContrast.ratio(off, card) > 1.25, "\(scope) off track on the box: \(WCAGContrast.ratio(off, card))")
+    }
+
+    private func spread(_ color: RGBA) -> Double {
+        max(color.red, color.green, color.blue) - min(color.red, color.green, color.blue)
     }
 
     @Test func textFieldUsesTheSegmentedPlateAndLabelColors() {

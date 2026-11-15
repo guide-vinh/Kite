@@ -6,8 +6,8 @@ import Foundation
 /// windows are unaffected. The project is remembered in `AppSettings.terminalMaximizedProjects` across relaunch.
 ///
 /// Focus: maximizing asks the terminal for keyboard focus (its active tab); restoring gives it back to the tool window
-/// or the editor that had it, or the terminal when that is gone. A tool window key while maximized restores the layout
-/// and then shows and focuses that tool window (the Terminal key keeps the terminal shown).
+/// or the editor that had it, or to `focusFallback()` when that is gone. A tool window key while maximized restores
+/// the layout and then shows and focuses that tool window (the Terminal key keeps the terminal shown).
 extension ToolWindowsViewModel {
     /// The toggle (View > Tool Windows > Maximize Terminal, its key, the header button, a double click on the divider).
     func toggleTerminalMaximized() {
@@ -67,18 +67,14 @@ extension ToolWindowsViewModel {
         requestFocus(.terminal)
     }
 
-    /// Focus after restoring: the owner when it is shown, else the editor, else the terminal (when shown).
+    /// Focus after restoring: the owner when it is shown, else `focusFallback()` (the editor, else the terminal, else
+    /// the shown sidebar tool window).
     private func restoreFocus(to owner: ToolWindow?) {
         if let owner, isVisible(owner) {
             requestFocus(owner)
             return
         }
-        if owner == nil || !isTerminalVisible, focusEditor() {
-            return
-        }
-        if isTerminalVisible {
-            requestFocus(.terminal)
-        }
+        focusFallback()
     }
 
     /// Adds this window's project to, or removes it from, `AppSettings.terminalMaximizedProjects`.

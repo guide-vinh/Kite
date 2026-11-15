@@ -136,19 +136,4 @@ struct ToolWindowsFocusTests {
         #expect(await Poll.until { terminalView.isHiddenOrHasHiddenAncestor }, "the panel is hidden")
         await harness.close()
     }
-
-    /// Without an editor tab, hiding the focused terminal leaves focus to the window, never to the hidden terminal.
-    @Test func hidingTheFocusedTerminalWithoutAnEditorLeavesNoFocusInIt() async throws {
-        let harness = try await make()
-        await harness.workspace.editorTabs.closeActive()
-        #expect(harness.workspace.editorTabs.tabs.isEmpty)
-        let terminalView = try #require(harness.workspace.terminal.selectedTab?.hostedView)
-        #expect(harness.window.makeFirstResponder(terminalView))
-        #expect(await Poll.until { harness.workspace.toolWindows.focusedToolWindow == .terminal })
-        harness.workspace.toggleToolWindow(.terminal)
-        harness.window.layoutIfNeeded()
-        #expect(await Poll.until { harness.window.firstResponder !== terminalView })
-        #expect(!harness.workspace.toolWindows.returnFocusToEditor(), "no editor tab: Esc does nothing")
-        await harness.close()
-    }
 }

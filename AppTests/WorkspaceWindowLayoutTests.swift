@@ -114,6 +114,9 @@ struct WorkspaceWindowLayoutTests {
         #expect(await Poll.until { !harness.sidebar.isHiddenOrHasHiddenAncestor })
         #expect(await waitForWidth(Layout.sidebarMinWidth, of: harness))
         #expect(harness.layout.sidebarWidth == Layout.sidebarMinWidth)
+        // The sidebar reaches its maximum only where the main area keeps its terminal width (UX2-01).
+        let roomy = Layout.sidebarMaxWidth + Layout.mainAreaTerminalWidth + overshoot
+        harness.window.setContentSize(NSSize(width: CGFloat(roomy), height: windowSize.height))
         split?.setPosition(CGFloat(Layout.sidebarMaxWidth + overshoot), ofDividerAt: 0)
         #expect(await waitForWidth(Layout.sidebarMaxWidth, of: harness))
         #expect(await Poll.until { harness.layout.sidebarWidth == Layout.sidebarMaxWidth })

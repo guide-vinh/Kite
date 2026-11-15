@@ -22,7 +22,7 @@ and the shipped card differ, the shipped card wins [requirement]. Every size bel
 | Section header | ~11 semibold secondary | Search Everywhere: `sectionHeader` 11 semibold, 24 pt, inset 16 | shipped |
 | Footer | 36 | `popupFooterHeight` 34 on `CardBackground`, `KeyCapView` + 11.5 hint | shipped |
 | List height | — | 10 × 36 + 2 × 8 inset | **same pixel budget** (≈ 8 switcher rows + headers before scrolling), no new constant [design choice] |
-| Trailing status | dirty dot, terminal, **bell**, ⌥⌘N | — | dirty dot, `apple.terminal`, `sparkle` (the expanded rail's `ProjectRailRowGlyphs`), then ⌥⌘N. No bell [requirement] |
+| Trailing status | dirty dot, terminal, **bell**, ⌥⌘N | — | dirty dot, the terminal dot (a ring when selected; `apple.terminal` before UX2-15), `sparkle` (the expanded rail's `ProjectRailRowGlyphs`), then ⌥⌘N. No bell [requirement] |
 | Footer keys | ↩ Switch, ⌘↩ New Window, ⌘⌫ Close, esc | ↑↓ ↩ esc | ↑↓, ↩, plus ⌘⌫ Remove on a recent (§4). **esc is the field row's cap only** (Floating Glass mock 08), not a footer hint. ⌘↩ and ⌘⌫ Close are rail step B [requirement] |
 
 ## 2. Rows

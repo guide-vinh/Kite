@@ -35,14 +35,17 @@ enum DiffContentBuilder {
         }
     }
 
-    /// A conflicted working file (`ConflictDiffBuilder`).
+    /// A conflicted working file (`ConflictDiffBuilder`): markers, ours and theirs each in their own look, and the
+    /// number of regions left, which keeps Mark resolved disabled (UX2-42).
     static func conflict(text: String, fileName: String) -> DiffContent {
-        let hunks = ConflictDiffBuilder.hunks(text: text)
-        guard !hunks.isEmpty else {
+        let firstLine = text.prefix { $0 != "\n" }
+        let language = SyntaxLanguage.detect(fileName: fileName, firstLine: String(firstLine))
+        guard let document = ConflictDiffBuilder.document(text: text, language: language) else {
             return DiffContent(body: .noConflictMarkers, notes: [.conflict])
         }
-        let document = document(hunks: hunks, fileName: fileName)
-        return DiffContent(body: .lines(document), notes: [.conflict], stats: document.stats)
+        var content = DiffContent(body: .lines(document), notes: [.conflict], stats: document.stats)
+        content.remainingConflicts = ConflictDiffBuilder.regionCount(text: text)
+        return content
     }
 
     static func large(exceedsLimit: Bool, size: Int64) -> DiffContent {

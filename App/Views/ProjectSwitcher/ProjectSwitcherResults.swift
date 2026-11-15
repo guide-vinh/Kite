@@ -1,12 +1,14 @@
 import SwiftUI
 
 /// The project quick switcher's list: each section under its header, scrolled to the selection, at most as tall as
-/// the window leaves room for (`PopupGeometry`). A click confirms a row; a recent row's context menu removes it.
+/// the window leaves room for (`PopupGeometry`), its bottom edge faded so a cut row does not end in a hard half line
+/// (UX2-19). A click confirms a row; a recent row's context menu removes it.
 /// VoiceOver: `ProjectSwitcherAccessibility`.
 struct ProjectSwitcherResults: View {
     let viewModel: ProjectSwitcherViewModel
     let sections: [ProjectSwitcherSection]
     @Environment(\.uiScale) private var scale
+    @Environment(\.palette) private var palette
     @Environment(\.popupContentHeight) private var contentHeight
 
     var body: some View {
@@ -25,11 +27,21 @@ struct ProjectSwitcherResults: View {
             }
             .frame(maxHeight: listMaxHeight)
             .fixedSize(horizontal: false, vertical: true)
+            .mask { bottomFade }
             .popupSelectionScroll(following: selectedID) { id in
                 if let id {
                     proxy.scrollTo(id)
                 }
             }
+        }
+    }
+
+    /// The list's alpha mask: opaque, fading out over the bottom `Layout.projectSwitcherListFadeHeight` (UX2-19).
+    private var bottomFade: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+            LinearGradient(colors: [palette.label, palette.clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: scale.length(Layout.projectSwitcherListFadeHeight))
         }
     }
 

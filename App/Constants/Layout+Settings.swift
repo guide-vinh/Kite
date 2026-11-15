@@ -126,6 +126,11 @@ extension Layout {
     static let switchHeight: ScalableLength = 20
     /// Inset of the knob inside the track.
     static let switchKnobInset: ScalableLength = 2
+    /// The off (and disabled) switch track: `SecondaryLabel` at this opacity, a neutral grey in every theme and mode
+    /// (UX2-23); also the Amend toggle's off track.
+    static let switchOffTrackOpacity: Double = 0.4
+    /// A disabled Settings switch's knob and a disabled system control (the scrollback stepper) (review B-m6).
+    static let settingsDisabledControlOpacity: Double = 0.5
 
     // MARK: Theme swatches (one row of six)
 

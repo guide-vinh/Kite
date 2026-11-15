@@ -16,6 +16,10 @@ final class FocusOnAppearTextField: NSTextField {
     /// The card uses ⌘⌫ itself: the key goes to the field editor before any main-menu item (File > Move to Trash) can
     /// match it, so it can never act on what had the keyboard before the card.
     var claimsCommandDelete = false
+    /// Whether the field's card is still presented (`PopupScrimBehavior.isActive`). A card dismissed before SwiftUI
+    /// put its field in the window (open, then a click or a key at once, under load) still adds the field for its
+    /// fade-out; that field must not take the keyboard from what the click or key gave it to (UX1 fix round).
+    var mayTakeFocus: @MainActor () -> Bool = { true }
     private weak var previousResponder: NSResponder?
 
     /// ⌘↩ is not a command of the field editor, so it arrives here, on its way to the menu.
@@ -37,11 +41,30 @@ final class FocusOnAppearTextField: NSTextField {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        guard let window else {
+        takeFocusIfShown()
+    }
+
+    /// The card's project is shown again in its window (review A M1): the card is still open, so its field takes the
+    /// keyboard back, not the part of the project behind the card.
+    override func viewDidUnhide() {
+        super.viewDidUnhide()
+        takeFocusIfShown()
+    }
+
+    /// Takes the keyboard while the card is presented and the field is on screen: never inside a hidden project (its
+    /// views stay in the window, invisible), whose keys would then go to a card nobody sees (review A M1). The first
+    /// responder it takes the keyboard from is kept once, when the card appears: a project shown again must not
+    /// replace it with the other project's view.
+    private func takeFocusIfShown() {
+        guard let window, !isHiddenOrHasHiddenAncestor, mayTakeFocus() else {
             return
         }
         let current = window.firstResponder
-        if current !== self, current !== currentEditor() {
+        let isEditing = currentEditor().map { $0 === current } ?? false
+        guard current !== self, !isEditing else {
+            return // It has the keyboard already: taking it again would select the typed text.
+        }
+        if previousResponder == nil {
             previousResponder = Self.responder(behind: current)
         }
         window.makeFirstResponder(self)

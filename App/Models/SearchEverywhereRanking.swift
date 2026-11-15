@@ -82,8 +82,10 @@ enum SearchEverywhereRanking {
         .setting(candidate.control, title: candidate.title, tabTitle: candidate.tabTitle, highlights: highlights)
     }
 
+    /// A fuzzy match of `text`, unless its characters are scattered over the middle of words (`FuzzyMatchSpread`).
     private static func match(_ text: String, _ matcher: FuzzyMatcher) -> FuzzyMatch? {
         matcher.match(FuzzyCandidate(entry: IndexedEntry(relativePath: text, isDirectory: false)))
+            .flatMap { FuzzyMatchSpread.isScattered(text, offsets: $0.matchedOffsets) ? nil : $0 }
     }
 
     /// Best score first; equal scores keep their input order.

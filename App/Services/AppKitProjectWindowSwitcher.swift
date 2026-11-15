@@ -48,12 +48,20 @@ final class AppKitProjectWindowSwitcher: ProjectWindowSwitching {
         if targetWindow.isMiniaturized {
             targetWindow.deminiaturize(nil)
         }
-        if let sourceWindow = window(for: source), sourceWindow !== targetWindow,
-           !Self.isFullScreen(sourceWindow), !Self.isFullScreen(targetWindow)
-        {
-            targetWindow.setFrame(sourceWindow.frame, display: true)
+        if let sourceWindow = window(for: source), sourceWindow !== targetWindow {
+            Self.matchFrame(of: targetWindow, to: sourceWindow)
         }
         targetWindow.makeKeyAndOrderFront(nil)
+    }
+
+    /// Moves `target` onto `source`'s frame (UX1-04): nothing when the frames are already equal (no layout, no
+    /// terminal resize, so no TUI redraw), and without a synchronous draw otherwise (`display: false`): the window
+    /// draws once, as it comes forward. Full-screen windows keep their own frame.
+    static func matchFrame(of target: NSWindow, to source: NSWindow) {
+        guard !isFullScreen(source), !isFullScreen(target), target.frame != source.frame else {
+            return
+        }
+        target.setFrame(source.frame, display: false)
     }
 
     func requestClose(_ url: URL) {

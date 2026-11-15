@@ -193,6 +193,17 @@ struct WorkspaceViewModelTests {
         #expect(workspace.branchLine?.symbolName == SymbolName.branchLineNotARepository)
     }
 
+    /// UX2-30: the line follows the view's language, not the system's ("Not a git repository" stayed English in VI).
+    @Test func branchLineFollowsTheViewsLanguage() async {
+        let fixture = WorkspaceFixture(gitResult: .failure(.notARepository))
+        let workspace = fixture.makeWorkspace(project: root)
+        let task = await started(workspace)
+        defer { task.cancel() }
+        #expect(await Poll.until { workspace.git.state == .notARepository })
+        #expect(workspace.branchLine(locale: Locale(identifier: "vi"))?.title == "Không phải kho git")
+        #expect(workspace.branchLine(locale: Locale(identifier: "en"))?.title == "Not a git repository")
+    }
+
     // MARK: Restart after the window closes and reopens
 
     /// Waits until a restarted run has listed the root again and read git again, so later counts are stable.

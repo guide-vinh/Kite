@@ -18,6 +18,8 @@ enum SymbolName {
     static let terminalBell = "bell.fill"
     /// A terminal tab whose shell has ended (tab marker and exit bar).
     static let exited = "stop.circle"
+    /// The mark before a failed command's "exit N" in Command History (UX2-09).
+    static let commandFailed = "xmark.circle.fill"
     /// Empty state of a terminal tab whose shell could not be started.
     static let terminalUnavailable = "exclamationmark.triangle"
     /// Restart action of a terminal tab whose shell has ended.

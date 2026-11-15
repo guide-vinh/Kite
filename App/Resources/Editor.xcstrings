@@ -127,6 +127,42 @@
         }
       }
     },
+    "editor.dialog.messageMarkResolved" : {
+      "comment" : "Unsaved changes dialog message before Mark resolved stages one conflicted file as it is on disk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save writes your changes before Git marks the file resolved. Don't Save marks the saved version; your changes stay open in the editor tab."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu sẽ ghi các thay đổi trước khi Git đánh dấu tệp đã xử lý. Không lưu sẽ đánh dấu phiên bản đã lưu; các thay đổi vẫn mở trong tab trình soạn thảo."
+          }
+        }
+      }
+    },
+    "editor.dialog.messageMarkResolvedMultiple" : {
+      "comment" : "Unsaved changes dialog message before Mark resolved stages several conflicted files as they are on disk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save All writes your changes before Git marks the files resolved. Don't Save marks the saved versions; your changes stay open in the editor tabs."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu tất cả sẽ ghi các thay đổi trước khi Git đánh dấu các tệp đã xử lý. Không lưu sẽ đánh dấu các phiên bản đã lưu; các thay đổi vẫn mở trong các tab trình soạn thảo."
+          }
+        }
+      }
+    },
     "editor.dialog.messageTrash" : {
       "comment" : "Unsaved changes dialog message before one file is moved to the Trash.",
       "extractionState" : "manual",
@@ -357,6 +393,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hãy nhập số dòng, hoặc dòng:cột."
+          }
+        }
+      }
+    },
+    "editor.goToLine.pastEnd" : {
+      "comment" : "Go to Line card, while the typed line is past the file's end. %1$@: the typed line, %2$@: the last line (both formatted, e.g. 1,250). Return (the key) moves the caret to the last line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line %1$@ is past the end. Return goes to the last line, %2$@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dòng %1$@ vượt quá cuối tệp. Return sẽ đến dòng cuối, %2$@."
           }
         }
       }

@@ -57,7 +57,7 @@ final class ProjectRailViewModel {
         isExpanded = settings.value(for: AppSettings.projectRailIsExpanded)
         colorOverrides = settings.value(for: AppSettings.projectRailAvatarColors)
         poller = ProjectRailActivityPoller(source: source, interval: pollInterval, sleep: sleep) { [weak self] in
-            self?.terminalActivities = $0
+            self?.updateTerminalActivities($0)
         }
     }
 
@@ -112,7 +112,15 @@ final class ProjectRailViewModel {
     func projectsDidChange() {
         if source.openProjectURLs.isEmpty {
             poller?.stop()
-            terminalActivities = [:]
+            updateTerminalActivities([:])
+        }
+    }
+
+    /// Assigns only a changed value (UX1-16): an equal assignment would still invalidate every window's rail (and a
+    /// shown hint panel) on each poll round.
+    private func updateTerminalActivities(_ activities: [URL: ProjectRailTerminalActivity]) {
+        if activities != terminalActivities {
+            terminalActivities = activities
         }
     }
 

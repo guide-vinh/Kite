@@ -58,6 +58,7 @@ struct FileTreeView: View {
                         Task { await viewModel.toggleExpansion(of: row.node) }
                     }
                 }
+                .takesFirstClick() // UX1-12.
                 .tag(row.id)
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
                     if !row.node.isExpandable {

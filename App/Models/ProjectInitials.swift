@@ -1,9 +1,10 @@
 import Foundation
 
 /// The two-character initials on a project's rail avatar (project rail spec §1): the first letter of each of the first
-/// two words ("maple-web" → "MW", "SwiftTerm" → "ST"), or the first two letters of a single word with the first one
-/// uppercased ("Kite" → "Ki", "dotfiles" → "Do"). Words are split on `-`, `_`, spaces and camelCase humps. Works on
-/// grapheme clusters, so emoji and combining marks are never cut in half.
+/// two words ("maple-web" → "MW", "SwiftTerm" → "ST"), or the first two letters of a single word ("Kite" → "KI",
+/// "dotfiles" → "DO"), always uppercased so the tiles read alike (UX2-17: "Ki" beside "MW" looked mixed). Words are
+/// split on `-`, `_`, spaces and camelCase humps. Works on grapheme clusters, so emoji and combining marks are never
+/// cut in half.
 enum ProjectInitials {
     /// The characters that separate words in a folder name.
     private static let separators: Set<Character> = ["-", "_", " "]
@@ -13,20 +14,17 @@ enum ProjectInitials {
     static func make(from name: String) -> String {
         let words = words(in: name)
         if words.count >= length {
-            return words.prefix(length).map { uppercasedFirst(of: $0, count: 1) }.joined()
+            return words.prefix(length).map { uppercasedPrefix(of: $0, count: 1) }.joined()
         }
         guard let word = words.first else {
             return ""
         }
-        return uppercasedFirst(of: word, count: length)
+        return uppercasedPrefix(of: word, count: length)
     }
 
-    /// The first `count` characters of `word`, the first one uppercased.
-    private static func uppercasedFirst(of word: String, count: Int) -> String {
-        guard let first = word.first else {
-            return ""
-        }
-        return String(first).uppercased() + String(word.dropFirst().prefix(count - 1))
+    /// The first `count` characters of `word`, uppercased (each grapheme on its own, so none is cut or grows).
+    private static func uppercasedPrefix(of word: String, count: Int) -> String {
+        word.prefix(count).map { String($0).uppercased() }.joined()
     }
 
     /// The words of `name`: separated by `separators`, and a new word at each lowercase-to-uppercase step.
