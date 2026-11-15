@@ -20,6 +20,9 @@ extension Layout {
     static let quickOpenRowHeight: ScalableLength = 36
     /// Rows visible before the result list scrolls.
     static let quickOpenVisibleRows: CGFloat = 10
+    /// Command History rows the card keeps visible when it moves up from a short terminal panel
+    /// (`CommandHistoryCardGeometry`, UX2-06).
+    static let commandHistoryMinimumVisibleRows: CGFloat = 3
     /// Height of the "Indexing…" / "No matches" line under the field.
     static let quickOpenMessageHeight: ScalableLength = 40
     /// Side inset of a result row's rounded plate inside the card.

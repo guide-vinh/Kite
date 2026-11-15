@@ -122,6 +122,8 @@ struct WorkspaceView<Banner: View>: View {
             ),
             headerLeadingInset: isMaximized ? titlebarGeometry.leadingInset : 0
         )
+        // Where the Command History card sits (UX2-06).
+        .background(WindowFrameProbe { [history = viewModel.commandHistory] in history.panelFrameProvider = $0 })
         // Maximized, the panel is the window's top row: its header sits beside the traffic lights, as the editor's
         // tab band does with the sidebar hidden, instead of under an empty title band.
         .ignoresSafeArea(edges: isMaximized ? .top : [])
