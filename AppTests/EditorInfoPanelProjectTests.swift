@@ -26,7 +26,8 @@ struct EditorInfoPanelProjectTests {
         await hosted.showMeadow()
         #expect(await Poll.until { cards.isEmpty }, "harbor's card does not float over meadow")
         await hosted.showHarbor()
-        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        // Review C m9: wait until the Info button is shown again (where the card would show from), not a fixed time.
+        #expect(await Poll.until { hosted.shownView(of: ClickPanelAnchorView.self) != nil }, "harbor's Info button")
         #expect(cards.isEmpty, "it does not come back on its own")
         await hosted.close()
     }

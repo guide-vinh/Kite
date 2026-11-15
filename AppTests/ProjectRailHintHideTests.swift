@@ -43,7 +43,10 @@ struct ProjectRailHintHideTests {
         let tile = Tile()
         let window = HostingWindowFactory.makeWindow(with: TileView(tile: tile), size: Self.size)
         window.orderFront(nil)
-        try await Task.sleep(for: SnapshotRenderer.settleTime) // The tile is in the window, as after the delay.
+        // The tile is in the window, as after the delay (review C m9: a wait on it, not a fixed time).
+        #expect(await Poll.until {
+            TopRowHarness.firstView(of: ProjectRailHintAnchorView.self, in: window) != nil
+        }, "the tile's hint anchor is in the window")
         tile.showsHint = true
         #expect(await Poll.until { !hints.isEmpty }, "the hint shows")
         let host = try #require(window.contentView)
@@ -52,7 +55,6 @@ struct ProjectRailHintHideTests {
         #expect(hints.isEmpty, "gone at once with its tile")
         #expect(await Poll.until { tile.hides == 1 }, "the tile was told")
         host.isHidden = false
-        try await Task.sleep(for: SnapshotRenderer.settleTime)
         window.close()
     }
 }
