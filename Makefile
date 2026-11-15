@@ -295,7 +295,7 @@ test-release-scripts:
 # Developer ID builds and Sparkle releases on this Mac (brief N1; scripts/dist.sh, configuration in scripts/dist.conf:
 # team id, notary profile, releases repo). The signing identity is resolved at run time from
 # `security find-identity -v -p codesigning` by the team id; no certificate name or Apple ID is stored.
-.PHONY: verify-sign dist notarize test-dist-scripts
+.PHONY: verify-sign dist notarize publish test-dist-scripts
 
 # Release build of project.yml's version and build number (nothing bumped, project.yml unchanged) in
 # build/DerivedData-dist, copied to build/verify-sign/Kite.app, Developer ID signed (nested code inside-out, hardened
@@ -327,12 +327,19 @@ notarize: generate verify-pins
 	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "notarize: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
 	scripts/dist.sh notarize $$flag
 
+# make publish [DRY_RUN=1]: the interactive release (scripts/publish.sh): asks for the version (suggests the next patch),
+# checks the tree, confirms, runs scripts/dist.sh dist, then commits project.yml. Does not push the source repo.
+publish: generate verify-pins
+	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "publish: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
+	scripts/publish.sh $$flag
+
 # Fast self-test of scripts/developer-id.sh, scripts/dist-tool.py and scripts/dist.sh on temporary folders with stubs
 # (no build, no network, no keychain); part of `make test`.
 test-dist-scripts:
 	scripts/test-developer-id.sh
 	scripts/test-dist-tool.sh
 	scripts/test-dist.sh
+	scripts/test-publish.sh
 
 run: build
 	open $(APP_PRODUCT)

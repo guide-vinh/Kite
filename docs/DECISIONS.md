@@ -1029,3 +1029,4 @@ The user handed these four to the Supervisor. To be built in step 39.
   `reference-v1-run1`: 1929 identical, the rest the step 49 expected list (as the Lead's runs). New reference:
   `build/evidence/49main/reference-m49-run2`.
 - **Also on main:** first release 0.1.0 (`make dist` accepts the current version), `make notarize`, the Sparkle public key.
+- 2026-11-15: `make publish` (scripts/publish.sh) is the normal release: it prompts for the version, suggests the next patch from the local appcast clone (no network), checks the tree, confirms, runs `dist.sh dist` and commits `project.yml`. Reason: one command, no version typed into a Makefile variable. `make dist` stays for scripted use.
