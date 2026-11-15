@@ -2161,7 +2161,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ### FR-TERM-25 · Restore terminal output
 - **Statement:** While Settings → General → "Restore terminal tabs" (FR-TERM-18) and "Restore terminal output"
-  (`terminal.restoresScrollback`, on by default; shown disabled while Restore terminal tabs is off) are both on, Kite
+  (`terminal.restoresScrollback`, on by default; shown disabled and off while Restore terminal tabs is off, the stored
+  choice kept, UX2-38) are both on, Kite
   shall save each running tab's output when the project closes or the app quits (the moments FR-TERM-18 writes, while
   the shells still run), and a tab restored from that record shall show it again, read-only, above its new shell's
   first prompt, followed by one dim line "Restored <date, time>" (localized; the date and time the output was **saved**,

@@ -27,6 +27,22 @@ struct GeneralSettingsViewModelTests {
         #expect(store.value(for: AppSettings.respectGitignore) == false)
     }
 
+    /// UX2-38: with Restore terminal tabs off, Restore terminal output shows off (nothing is restored), and the stored
+    /// choice is kept for when tabs are restored again; the switch writes the stored choice.
+    @Test func restoredOutputShowsOffWhileTabsAreNotRestored() {
+        let viewModel = GeneralSettingsViewModel(store: store)
+        viewModel.restoresTerminalTabs = true
+        viewModel.restoresTerminalOutput = true
+        #expect(viewModel.showsTerminalOutputRestored)
+        viewModel.restoresTerminalTabs = false
+        #expect(!viewModel.showsTerminalOutputRestored)
+        #expect(store.value(for: AppSettings.terminalRestoresScrollback) == true)
+        viewModel.restoresTerminalTabs = true
+        #expect(viewModel.showsTerminalOutputRestored)
+        viewModel.showsTerminalOutputRestored = false
+        #expect(store.value(for: AppSettings.terminalRestoresScrollback) == false)
+    }
+
     @Test func refreshShowsAChangeMadeByAWindow() {
         let viewModel = GeneralSettingsViewModel(store: store)
         store.set(true, for: AppSettings.showHiddenFiles) // A window's View Options.

@@ -1,8 +1,15 @@
 /// The colours of the Floating Glass Settings controls (spec §9). Pure (`SettingsControlStyleTests`).
 enum SettingsControlStyle {
-    /// A switch's track: `AccentColor` when on, `SelectionUnfocused` when off (the knob is white).
-    static func switchTrack(isOn: Bool) -> ColorAssetName {
-        isOn ? .accentColor : .selectionUnfocused
+    /// A switch's track: `AccentColor` when on and enabled; otherwise the neutral off track, `SecondaryLabel` at
+    /// `switchTrackOpacity` (UX2-23: the blue-tinted `SelectionUnfocused` made an off switch look half on; UX2-38: a
+    /// disabled switch never shows the accent). The knob is white.
+    static func switchTrack(isOn: Bool, isEnabled: Bool = true) -> ColorAssetName {
+        isOn && isEnabled ? .accentColor : .secondaryLabel
+    }
+
+    /// The opacity of the track colour: full for the accent, `Layout.switchOffTrackOpacity` for the neutral track.
+    static func switchTrackOpacity(isOn: Bool, isEnabled: Bool = true) -> Double {
+        isOn && isEnabled ? Layout.fullOpacity : Layout.switchOffTrackOpacity
     }
 
     /// A segmented control's track: `TabStripBackground` with a `Separator` edge (Fable's piece D review: the white

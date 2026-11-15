@@ -77,12 +77,12 @@ struct GeneralSettingsView: View {
         return Text("settings.general.shellIntegration.unavailable \(error)", tableName: "Settings")
     }
 
-    /// Restore terminal output (FR-TERM-25), under Restore terminal tabs and disabled while that is off; the
-    /// footnote's number is `Limits.maxRestoredScrollbackLines`.
+    /// Restore terminal output (FR-TERM-25), under Restore terminal tabs and disabled, shown off, while that is off
+    /// (UX2-38); the footnote's number is `Limits.maxRestoredScrollbackLines`.
     private var restoresOutputRow: some View {
         let lines = viewModel.restoredOutputLineCount(locale: locale)
         return SettingsSwitchRow(
-            isOn: $viewModel.restoresTerminalOutput,
+            isOn: $viewModel.showsTerminalOutputRestored,
             title: Text("settings.general.restoresTerminalOutput", tableName: "Settings"),
             hint: Text("settings.general.restoresTerminalOutput.note \(lines)", tableName: "Settings")
         )
