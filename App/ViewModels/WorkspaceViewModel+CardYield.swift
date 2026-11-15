@@ -4,7 +4,8 @@ import Foundation
 /// - A user action that moves the keyboard there (a tool window key, Maximize Terminal, ⌘T, Open Terminal Here) is an
 ///   opener: it closes every card first. While git runs (a branch switch or a stash, whose card must stay) it waits in
 ///   `focusMoves` and runs when git ends, the last one asked winning (UX1-18); if git ended on a card the user must
-///   read (a refusal, an error, the stash question), the waiting move is dropped.
+///   read (a refusal, an error, the stash question), or while another project of the window is shown, the waiting
+///   move is dropped (review A M2: a hidden project's views must never take the keyboard).
 /// - A terminal tab that becomes visible on its own (the first tab, a closed tab's neighbour, a restarted session)
 ///   does not take the keyboard while a card is open (`hasOpenCard`), nor when a project switch gives the keyboard
 ///   back to another part of the project (`focusMemory`, UX1-02).
@@ -63,7 +64,9 @@ extension WorkspaceViewModel {
             self?.branchPopup.isRunning ?? false
         }
         focusMoves.mayRun = { [weak self] in
-            !(self?.branchPopup.isPresented ?? true)
+            guard let self else { return false }
+            // Review A M2: not in a hidden project, whose invisible views would take the keys typed in the shown one.
+            return !branchPopup.isPresented && focusMemory.isShown
         }
         terminal.makeRoomForUserTab = { [weak self] in
             self?.makeRoomForToolWindowFocus() ?? true

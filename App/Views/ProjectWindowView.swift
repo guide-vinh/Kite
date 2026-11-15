@@ -197,8 +197,12 @@ struct ProjectWindowView: View {
         if let url {
             keptAlive.insert(url) // Its views are built now: kept from here on.
         }
-        if let previous, previous != url, let hidden = claimed[previous], hidden.projectWillHide() {
-            screen.window?.makeFirstResponder(nil)
+        if let previous, previous != url, let hidden = claimed[previous], hidden.projectWillHide(),
+           let window = screen.window, (window.firstResponder as? NSView)?.isHiddenOrHasHiddenAncestor ?? false
+        {
+            // Only a responder left inside the hidden project: the shown project's card field may have taken the
+            // keyboard already, as its views were shown (review A M1).
+            window.makeFirstResponder(nil)
         }
         hooks?.applyVisibility()
         if let url, let shown = claimed[url] {
