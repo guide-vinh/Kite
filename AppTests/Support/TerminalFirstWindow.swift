@@ -84,6 +84,21 @@ struct TerminalFirstWindow {
         window.close()
     }
 
+    /// The real terminal views' column counts once the layout has settled (UX2-01: the width rule's measure).
+    func settledTerminalColumns() async throws -> [Int] {
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        window.layoutIfNeeded()
+        return output.columns
+    }
+
+    /// Closes everything without rendering.
+    func close() {
+        rail.stop()
+        workspace.terminal.terminateAll()
+        workspace.close()
+        window.close()
+    }
+
     private static func makeFixture(sessions: [FakeTerminalSession]) -> WorkspaceFixture {
         let info = FileInfo(url: file, isDirectory: false, size: 2048, modificationDate: nil)
         let fixture = WorkspaceFixture(

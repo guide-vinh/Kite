@@ -4,7 +4,7 @@ import CoreKit
 import SwiftUI
 import Testing
 
-/// The tool windows (step 25 round B) with the project rail extras (expanded rail, its 800 pt minimum window): every
+/// The tool windows (step 25 round B) with the project rail extras (expanded rail, its 880 pt minimum window): every
 /// tool window hidden still gives the editor the whole window after the rail (which stays visible), a rail toggled
 /// while the sidebar is hidden does not change the stored sidebar width once the sidebar is shown again, and the Find
 /// in Files popup fits the expanded rail's minimum window.
@@ -100,7 +100,12 @@ struct ToolWindowsRailLayoutTests {
         }
         #expect(!reopened, "the hidden column opened: \(String(describing: sidebarColumnWidth(in: window)))")
         workspace.toolWindows.show(.files)
-        let expected = dragged // The rail is its own shell column, outside the split view (step 27).
+        // The rail is its own shell column, outside the split view (step 27); beside the expanded rail the sidebar
+        // gives
+        // way so the main area keeps `Layout.mainAreaTerminalWidth` (UX2-01), never below its minimum.
+        let room = Double(window.contentLayoutRect.width) - rail.rail.columnWidth(at: .medium)
+            - Layout.mainAreaTerminalWidth
+        let expected = min(dragged, max(Layout.sidebarMinWidth, room))
         #expect(
             await waitForColumn(expected, in: window),
             "column \(String(describing: sidebarColumnWidth(in: window))), expected \(expected)"

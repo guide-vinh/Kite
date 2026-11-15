@@ -9,11 +9,13 @@ import SwiftUI
 /// - **Width.** The sidebar opens at the stored width, applied after the first layout pass in a window. Afterwards only
 ///   divider moves are reported: a resize notification counts as a divider move only when the split view's own size is
 ///   unchanged. When the split view itself is resized (window resize, the rail column expanding or collapsing), the
-///   stored width is applied again, clamped so the main area keeps `Layout.mainAreaMinWidth`: a clamp forced by a
-///   narrow window is never stored, and the sidebar regrows to the stored width once the window has the room (the
+///   stored width is applied again, clamped so the main area keeps `Layout.mainAreaTerminalWidth` while the sidebar is
+///   above its minimum (`SidebarWidthRule`, UX2-01: the sidebar gives way first): a clamp forced by a narrow window
+///   is never stored, and the sidebar regrows to the stored width once the window has the room (the
 ///   request that did not fit is in effect retried at each width change of the split view).
 /// - **Limits.** A drag stays within the scaled minimum (`Layout.sidebarMinimumWidth(at:)`) … `Layout.sidebarMaxWidth`
-///   and never squeezes the main area below its minimum; the sidebar cannot be collapsed by a drag.
+///   and never squeezes the main area below `Layout.mainAreaTerminalWidth` (the same rule); the sidebar cannot be
+///   collapsed by a drag.
 /// - **Text size.** A change of the UI text size re-applies the width the view model now holds (a following sidebar
 ///   moves; a user's width stays, clamped to the new minimum). It is not reported as a drag.
 /// - **Tool windows.** `setSidebarVisible(_:)` hides the sidebar pane (a hidden arranged subview is collapsed: no
@@ -150,7 +152,7 @@ final class WorkspaceColumnsCoordinator: NSObject, NSSplitViewDelegate {
         laidOutSize = splitView.bounds.size
         guard splitView.bounds.size == previousSize else {
             // The split view itself was resized (window or rail column), not a divider move: re-apply the stored
-            // width, clamped so the main area keeps its minimum (the sidebar regrows when the window does).
+            // width, clamped so the main area keeps its terminal width (the sidebar regrows when the window does).
             applyStoredWidth()
             return
         }
@@ -159,12 +161,15 @@ final class WorkspaceColumnsCoordinator: NSObject, NSSplitViewDelegate {
 
     // MARK: Private
 
-    /// Allowed sidebar widths: `Layout`'s min/max, never squeezing the main area below its min.
+    /// Allowed sidebar widths (`SidebarWidthRule`, UX2-01): `Layout`'s min/max, giving way so the main area keeps
+    /// `Layout.mainAreaTerminalWidth` while the sidebar is above its minimum.
     private var widthRange: ClosedRange<CGFloat> {
-        let available = splitView.bounds.width - splitView.dividerThickness
-        let lower = CGFloat(layout.sidebarMinimumWidth)
-        let upper = min(CGFloat(Layout.sidebarMaxWidth), available - CGFloat(Layout.mainAreaMinWidth))
-        return lower ... max(lower, upper)
+        let rule = SidebarWidthRule(
+            minimum: CGFloat(layout.sidebarMinimumWidth),
+            maximum: CGFloat(Layout.sidebarMaxWidth),
+            mainPreferred: CGFloat(Layout.mainAreaTerminalWidth)
+        )
+        return rule.range(available: splitView.bounds.width - splitView.dividerThickness)
     }
 
     /// Sets the sidebar from the stored width once, after the split view's first layout pass in a window with a real

@@ -64,7 +64,7 @@ struct MinimumWindowLayoutTests {
         }
     }
 
-    /// The same checks with the rail expanded at its own minimum window (800 pt, rail extras), with every tool window
+    /// The same checks with the rail expanded at its own minimum window (880 pt, rail extras), with every tool window
     /// shown, the sidebar hidden, and every tool window hidden.
     @Test(arguments: [(true, true), (false, true), (false, false)])
     func tabStripAndBannersStayInsideTheExpandedRailMinimumWindow(sidebarVisible: Bool, terminalVisible: Bool)
