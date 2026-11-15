@@ -12,6 +12,7 @@ struct DiffHeaderView: View {
 
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -48,14 +49,15 @@ struct DiffHeaderView: View {
                 DiffStyleToggle(style: Bindable(viewModel.editorTabs).diffViewStyle)
             }
             if let chip = diff.chip {
-                DiffChipButton(
-                    action: chip, showsTitle: chipShowsTitle, blockedReason: blockedReason, perform: diff.performChip
-                )
+                DiffChipButton(action: chip, showsTitle: chipShowsTitle, detail: detail, perform: diff.performChip)
             }
         }
     }
 
-    private var blockedReason: String? {
-        diff.isChipEnabled ? nil : DiffChipText.markResolvedBlocked(diff.content.remainingConflicts)
+    /// In the view's language (review B-m10).
+    private var detail: String? {
+        diff.conflictsBeforeMarking.map {
+            DiffChipText.markResolvedBlocked($0, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+        }
     }
 }

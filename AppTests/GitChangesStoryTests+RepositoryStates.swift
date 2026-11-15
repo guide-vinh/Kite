@@ -88,6 +88,11 @@ extension GitChangesStoryTests {
         #expect(rows(.conflicted, live) == ["c.txt"], "Space never resolves")
         model.perform(.markResolved, on: model.selectedRows)
         await model.waitUntilIdle()
+        #expect(rows(.conflicted, live) == ["c.txt"], "the markers are still in the file: it asks first (review B-m7)")
+        let question = try #require(model.markResolvedQuestion)
+        #expect(question.remaining == 1)
+        model.confirmMarkResolved(question)
+        await model.waitUntilIdle()
         #expect(rows(.conflicted, live).isEmpty)
         #expect(rows(.staged, live).contains("c.txt"))
     }

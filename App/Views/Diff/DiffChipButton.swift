@@ -5,9 +5,9 @@ struct DiffChipButton: View {
     let action: DiffChipAction
     /// `false` in a narrow header: the glyph alone, the title still read by VoiceOver and the tooltip.
     let showsTitle: Bool
-    /// Why the chip is disabled (Mark resolved while conflicts remain, UX2-42); `nil` when it can run. Shown as the
-    /// tooltip in place of the title.
-    var blockedReason: String?
+    /// What to know before clicking (Mark resolved while conflicts remain: the count, UX2-42); shown as the tooltip in
+    /// place of the title and read as the VoiceOver hint. The chip stays enabled: the click asks first (review B-m7).
+    var detail: String?
     let perform: () -> Void
 
     @Environment(\.uiScale) private var scale
@@ -18,12 +18,12 @@ struct DiffChipButton: View {
             HStack(spacing: scale.length(Layout.diffChipGap)) {
                 Image(systemName: glyph)
                     .uiFont(Typography.diffChipGlyph)
-                    .foregroundStyle(isBlocked ? palette.disabledLabel : palette.asset(.accentColor))
+                    .foregroundStyle(palette.asset(.accentColor))
                     .accessibilityHidden(true)
                 if showsTitle {
                     Text(title, tableName: "Git")
                         .uiFont(Typography.diffControl)
-                        .foregroundStyle(isBlocked ? palette.disabledLabel : palette.label)
+                        .foregroundStyle(palette.label)
                 }
             }
             .padding(.horizontal, scale.length(Layout.diffChipPadding))
@@ -35,14 +35,9 @@ struct DiffChipButton: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .disabled(isBlocked)
-        .help(blockedReason.map { Text(verbatim: $0) } ?? Text(title, tableName: "Git"))
+        .help(detail.map { Text(verbatim: $0) } ?? Text(title, tableName: "Git"))
         .accessibilityLabel(Text(title, tableName: "Git"))
-        .accessibilityHint(blockedReason.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
-    }
-
-    private var isBlocked: Bool {
-        blockedReason != nil
+        .accessibilityHint(detail.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
     }
 
     private var title: LocalizedStringKey {

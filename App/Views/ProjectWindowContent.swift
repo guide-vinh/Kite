@@ -50,6 +50,7 @@ struct ProjectWindowContent: View {
         }
         .background {
             CommandHistoryDialogs(viewModel: viewModel.commandHistory, projectName: viewModel.projectName)
+            GitMarkResolvedDialog(changes: viewModel.changes)
         }
         .overlay {
             findPopup

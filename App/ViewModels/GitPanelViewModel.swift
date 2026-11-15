@@ -17,6 +17,9 @@ final class GitPanelViewModel {
                 treeStatusLetters = letters
             }
             onStateChange?(state)
+            // An optimistic status (and its rollback) is for the list only: git has not run yet, so a diff tab that
+            // followed it would read the new side too early (review B-M1). The refresh after the operation tells all.
+            guard !isSettingOptimisticStatus else { return }
             onCommitStateChange?(state)
             onDiffStateChange?(state)
         }
@@ -50,6 +53,8 @@ final class GitPanelViewModel {
     @ObservationIgnored private var isHoldingOptimisticStatus = false
     /// Changes when a move starts or ends, so a read that overlapped either is recognised.
     @ObservationIgnored private var optimisticEpoch = 0
+    /// While `state` is set to an optimistic status or its rollback: only `onStateChange` (the list) is told.
+    @ObservationIgnored private var isSettingOptimisticStatus = false
 
     init(projectRoot: URL, errors: WorkspaceErrorReporter, logger: Logger) {
         self.projectRoot = projectRoot
@@ -108,8 +113,7 @@ final class GitPanelViewModel {
     func showOptimisticStatus(_ status: GitRepositoryStatus) {
         isHoldingOptimisticStatus = true
         optimisticEpoch += 1
-        shownStatus = status
-        state = .ready(GitStatusPresentation(status: status))
+        showForListOnly(status)
     }
 
     /// The operation ended. On failure `restoring` is the status from before it, shown again at once (the row goes
@@ -118,9 +122,16 @@ final class GitPanelViewModel {
         isHoldingOptimisticStatus = false
         optimisticEpoch += 1
         if let previous {
-            shownStatus = previous
-            state = .ready(GitStatusPresentation(status: previous))
+            showForListOnly(previous)
         }
+    }
+
+    /// The diff tabs and the commit area never saw the optimistic status, so its rollback is not theirs either.
+    private func showForListOnly(_ status: GitRepositoryStatus) {
+        isSettingOptimisticStatus = true
+        defer { isSettingOptimisticStatus = false }
+        shownStatus = status
+        state = .ready(GitStatusPresentation(status: status))
     }
 
     /// `false` for a read that overlapped an optimistic move: it may predate the operation, so it is dropped and a
@@ -152,8 +163,10 @@ final class GitPanelViewModel {
             state = .notARepository
             await updateRepositoryRoot(nil)
         } catch {
-            guard mayShow(readStartedAt: epoch) else { return }
             logger.error("Git status failed: \(String(describing: error), privacy: .private)")
+            // Not reported when the read overlapped an optimistic move (review B-m2): it is dropped like a good read
+            // would be. The read after the move (requested when it ends, or by `mayShow`) reports it if it lasts.
+            guard mayShow(readStartedAt: epoch) else { return }
             errors.report(error)
             if case .ready = state {
                 return // Keep showing the last good status.

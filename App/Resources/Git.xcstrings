@@ -1266,7 +1266,7 @@
       }
     },
     "git.diff.markResolved.blocked" : {
-      "comment" : "Tooltip of the disabled Mark resolved chip of a conflicted file's diff. %lld: the conflict regions (<<<<<<< … >>>>>>>) still in the file.",
+      "comment" : "Tooltip of the Mark resolved chip of a conflicted file's diff while conflict regions remain (clicking it asks first). %lld: the conflict regions (<<<<<<< … >>>>>>>) still in the file.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1275,13 +1275,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld conflict remains in this file. Resolve it first."
+                  "value" : "%lld conflict remains in this file."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld conflicts remain in this file. Resolve them first."
+                  "value" : "%lld conflicts remain in this file."
                 }
               }
             }
@@ -1293,7 +1293,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tệp còn %lld xung đột. Hãy xử lý trước."
+                  "value" : "Tệp còn %lld xung đột."
                 }
               }
             }
@@ -2107,6 +2107,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kite không bỏ stage được các tệp này. Hãy kiểm tra kho git trong terminal rồi thử lại."
+          }
+        }
+      }
+    },
+    "git.markResolved.confirm.button" : {
+      "comment" : "Button of the Mark resolved question that marks the files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark Resolved"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đánh dấu đã xử lý"
+          }
+        }
+      }
+    },
+    "git.markResolved.confirm.cancel" : {
+      "comment" : "Cancel button of the Mark resolved question.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "git.markResolved.confirm.message" : {
+      "comment" : "Message of the Mark resolved question. %lld: the conflict regions (<<<<<<< … >>>>>>>) left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflict region (<<<<<<< to >>>>>>>) is still there. Git will take the content as it is."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld conflict regions (<<<<<<< to >>>>>>>) are still there. Git will take the content as it is."
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vẫn còn %lld vùng xung đột (<<<<<<< đến >>>>>>>). Git sẽ nhận nội dung như hiện tại."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "git.markResolved.confirm.title" : {
+      "comment" : "Title of the question before Mark resolved on files that still hold conflict markers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark resolved anyway?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vẫn đánh dấu đã xử lý?"
           }
         }
       }

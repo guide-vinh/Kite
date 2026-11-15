@@ -73,7 +73,8 @@ struct GitChangesOptimisticTests {
         await model.waitUntilIdle()
     }
 
-    /// The fake status keeps the refresh from finishing, so what shows is the rollback itself.
+    /// The fake status is held, so what shows first is the rollback itself; the error waits for one fresh read that
+    /// still lists the row (review B-m1), and the refresh after it shows what git says (review B-m13).
     @Test func aFailureMovesTheRowBackAndShowsTheError() async throws {
         let (fixture, workspace) = await started()
         let model = workspace.changes
@@ -84,13 +85,16 @@ struct GitChangesOptimisticTests {
         #expect(paths(.staged, in: model).contains("m.txt"))
         await fixture.git.hold()
         await fixture.index.release()
-        #expect(await Poll.until { workspace.errorMessage != nil })
-        #expect(paths(.unstaged, in: model) == ["m.txt", "n.txt"], "back where it was")
+        #expect(await Poll.until { paths(.unstaged, in: model) == ["m.txt", "n.txt"] }, "back where it was")
         #expect(paths(.staged, in: model) == ["s.txt"])
-        #expect(workspace.errorMessage == BranchPopupText.failure(.commandFailed(exitCode: 128), during: .staging))
+        #expect(workspace.errorMessage == nil, "not before the fresh read")
+        let elsewhere = Self.changes.filter { $0.path != "n.txt" } // Changed meanwhile, outside Kite.
+        await fixture.git.setResult(.success(Factory.status(changes: elsewhere)))
         await fixture.git.release()
+        #expect(await Poll.until { workspace.errorMessage != nil })
+        #expect(workspace.errorMessage == BranchPopupText.failure(.commandFailed(exitCode: 128), during: .staging))
         await model.waitUntilIdle()
-        #expect(paths(.unstaged, in: model) == ["m.txt", "n.txt"])
+        #expect(paths(.unstaged, in: model) == ["m.txt"], "the refresh after the failure shows git's status")
     }
 
     /// A refresh that reads while `git add` runs may predate it: it must not put the row back for a moment.

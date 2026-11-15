@@ -209,7 +209,7 @@ struct DiffStoryTests {
         }
     }
 
-    /// UX2-42: markers, ours and theirs in their own rows; Mark resolved waits for the markers to go.
+    /// UX2-42: markers, ours and theirs in their own rows; Mark resolved names the markers left (review B-m7).
     @Test func aConflictShowsItsMarkersOursAndTheirs() async throws {
         try await withRepository { repository in
             try await base(repository)
@@ -232,7 +232,7 @@ struct DiffStoryTests {
             #expect(texts(diff, .added).isEmpty)
             #expect(texts(diff, .context) == ["one", "three"])
             #expect(diff.chip == .markResolved)
-            #expect(!diff.isChipEnabled)
+            #expect(diff.conflictsBeforeMarking == 1, "the chip names what remains; the click asks first")
         }
     }
 

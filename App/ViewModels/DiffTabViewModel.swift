@@ -43,9 +43,10 @@ final class DiffTabViewModel {
         }
     }
 
-    /// Whether the chip can run: Mark resolved waits until the file's content has no conflict regions left (UX2-42).
-    var isChipEnabled: Bool {
-        chip != .markResolved || content.remainingConflicts == 0
+    /// The conflict regions the chip's tooltip names: Mark resolved while some remain (UX2-42). The chip stays enabled
+    /// and the click asks first (review B-m7, `GitChangesViewModel+MarkResolved`, the same rule as the row's action).
+    var conflictsBeforeMarking: Int? {
+        chip == .markResolved && content.remainingConflicts > 0 ? content.remainingConflicts : nil
     }
 
     /// The tab was shown: loads when it has never loaded or went stale meanwhile.
@@ -123,7 +124,7 @@ final class DiffTabViewModel {
     }
 
     func performChip() {
-        if let chip, isChipEnabled {
+        if let chip {
             onChip?(chip, key.path)
         }
     }
