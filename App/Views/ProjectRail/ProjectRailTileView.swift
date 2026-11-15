@@ -51,7 +51,8 @@ struct ProjectRailTileView: View {
         .animation(Motion.railHover(reduceMotion: reduceMotion), value: isHovered)
         .animation(Motion.railSelection(reduceMotion: reduceMotion), value: isCurrent)
         .background(ProjectRailHintAnchor(
-            isPresented: hint.isShown, gap: scale.length(Layout.projectRailHintGap), content: hintContent
+            isPresented: hint.isShown, gap: scale.length(Layout.projectRailHintGap), content: hintContent,
+            onHide: tileHidden
         ))
         .contextMenu {
             ProjectRailContextMenu(viewModel: viewModel, item: item, current: current)
@@ -88,6 +89,15 @@ struct ProjectRailTileView: View {
         isHovered = inside
         hint.hoverChanged(inside)
         scheduleHint()
+    }
+
+    /// Hidden by a project switch: no hover exit will come, so the tile forgets the pointer (review A m1). Nothing to
+    /// do for a tile the pointer is not on (most of them).
+    private func tileHidden() {
+        guard isHovered || hint.isShown else {
+            return
+        }
+        hoverChanged(false)
     }
 
     private func pressed() {

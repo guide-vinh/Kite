@@ -11,6 +11,9 @@ struct ProjectRailDropDelegate: DropDelegate {
     let rowFrames: [CGRect]
     @Binding var slot: Int?
     let reduceMotion: Bool
+    /// The rail's slot for a slot between the stack's rows: the same slot, unless the overflowing rail shows the
+    /// current tile out of rail order (`ProjectRailOverflow.railSlot`, review A m4).
+    var railSlot: (Int) -> Int = { $0 }
 
     func validateDrop(info: DropInfo) -> Bool {
         viewModel.draggedProject != nil && info.hasItemsConforming(to: [ProjectRailDragItem.type])
@@ -32,7 +35,7 @@ struct ProjectRailDropDelegate: DropDelegate {
     /// Accepts the drop while a rail drag is in flight, then loads the item's text off the main actor and hands it to
     /// the view model, which moves the tile only if the text is the dragged tile's path key (brief 28b fix round 3).
     func performDrop(info: DropInfo) -> Bool {
-        let target = ProjectRailDropTarget.slot(forY: info.location.y, rowFrames: rowFrames)
+        let target = railSlot(ProjectRailDropTarget.slot(forY: info.location.y, rowFrames: rowFrames))
         slot = nil
         guard viewModel.draggedProject != nil,
               let provider = info.itemProviders(for: [ProjectRailDragItem.type]).first

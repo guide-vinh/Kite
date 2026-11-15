@@ -42,4 +42,21 @@ struct ProjectRailOverflowTests {
         #expect(Self.split(total: 0, available: 100) == ProjectRailOverflow(shownCount: 0, hiddenCount: 0))
         #expect(Self.split(total: 2, available: 1000) == ProjectRailOverflow(shownCount: 2, hiddenCount: 0))
     }
+
+    /// Review A m4: the current project's tile always shows, in the last place when it is behind "+N".
+    @Test func theCurrentTileAlwaysShows() {
+        let split = ProjectRailOverflow(shownCount: 3, hiddenCount: 3)
+        #expect(split.shownIndices(currentIndex: 1) == [0, 1, 2], "already shown")
+        #expect(split.shownIndices(currentIndex: 4) == [0, 1, 4], "in the last place, still in rail order")
+        #expect(split.shownIndices(currentIndex: nil) == [0, 1, 2])
+        #expect(ProjectRailOverflow(shownCount: 0, hiddenCount: 6).shownIndices(currentIndex: 4).isEmpty, "no room")
+    }
+
+    /// A drop between the shown tiles lands at the rail's slot of the tile after it.
+    @Test func aDropSlotMapsToTheRailsSlot() {
+        let shown = [0, 1, 4]
+        let slots = (0 ... 3).map { ProjectRailOverflow.railSlot(forShownSlot: $0, shownIndices: shown) }
+        #expect(slots == [0, 1, 4, 5])
+        #expect(ProjectRailOverflow.railSlot(forShownSlot: 2, shownIndices: [0, 1, 2]) == 2, "a prefix keeps its slots")
+    }
 }

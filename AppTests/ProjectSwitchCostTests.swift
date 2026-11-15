@@ -12,13 +12,16 @@ import Testing
 /// (harbor → meadow → harbor, `runs` times) is timed from `ProjectWindowsModel.activate` until the window's title
 /// names the other project and the window has drawn (`displayIfNeeded`): SwiftUI applies the switch in one main-thread
 /// update, so the title changes when the views are ready. Prints `KITE-SWITCH` lines: every switch, then min / median
-/// / max. The budget is the brief's one click to a visible result in about 100 ms. Numbers in
+/// / max, and expects the median within the brief's budget of one click to a visible result in about 100 ms
+/// (`budgetMilliseconds`, review A m8). Numbers in
 /// `docs/slp/reports/UX1-peer-1.md` (before UX1-01: about 160 ms, Debug).
 @MainActor
 @Suite(.serialized)
 struct ProjectSwitchCostTests {
     nonisolated static let isEnabled = ProcessInfo.processInfo.environment["KITE_PERF_TESTS"] != nil
     private static let runs = 10
+    /// The brief's budget for one click to a visible result.
+    private static let budgetMilliseconds = 100.0
     private static let treeFiles = 400
     private static let changedFiles = 150
     private static let sourceRepeats = 60
@@ -55,7 +58,9 @@ struct ProjectSwitchCostTests {
         for (index, time) in times.enumerated() {
             print(String(format: "KITE-SWITCH switch %d: %.1f ms", index + 1, time))
         }
-        print("KITE-SWITCH switch shown and drawn (ms): \(Self.spread(times)), budget about 100 ms")
+        print("KITE-SWITCH switch shown and drawn (ms): \(Self.spread(times)), budget \(Self.budgetMilliseconds) ms")
+        let median = try #require(Self.median(times))
+        #expect(median < Self.budgetMilliseconds, "median \(median) ms")
         window.close()
         #expect(await Poll.until { fixture.workspaces.isEmpty })
     }
@@ -119,18 +124,17 @@ struct ProjectSwitchCostTests {
             + Double(duration.components.attoseconds) / attosecondsPerMillisecond
     }
 
+    private static func median(_ values: [Double]) -> Double? {
+        let sorted = values.sorted()
+        return sorted.isEmpty ? nil : sorted[sorted.count / 2]
+    }
+
     private static func spread(_ values: [Double]) -> String {
         let sorted = values.sorted()
-        guard let low = sorted.first, let high = sorted.last else {
+        guard let low = sorted.first, let high = sorted.last, let median = median(values) else {
             return "none"
         }
-        return String(
-            format: "min %.1f, median %.1f, max %.1f, n %d",
-            low,
-            sorted[sorted.count / 2],
-            high,
-            sorted.count
-        )
+        return String(format: "min %.1f, median %.1f, max %.1f, n %d", low, median, high, sorted.count)
     }
 
     private static func name(_ index: Int) -> String {

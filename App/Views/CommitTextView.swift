@@ -74,17 +74,39 @@ final class CommitTextView: NSTextView {
 
     /// Remembers `responder` as the one to give the keyboard back to. Not this view, not the window itself (nobody had
     /// the keyboard), not a card's field (the amend card hands the keyboard back to this view): those keep the one
-    /// before. Behind a field editor, the field it edits.
+    /// before. Behind a field editor, the field it edits. Only a view of this field's own project: every project kept
+    /// in the window has a commit field watching the same window, and a hidden project's field must not remember the
+    /// shown project's views (review A m6).
     private func noteFirstResponder(_ responder: NSResponder?, in window: NSWindow) {
         guard let responder, responder !== self, responder !== window else { return }
         guard let editor = responder as? NSTextView, editor.isFieldEditor else {
-            lastOtherResponder = responder
+            remember(responder)
             return
         }
         // The field being edited is the field editor's delegate (an NSTextField, typed only as the delegate protocol).
         let edited = editor.delegate as AnyObject?
         if !(edited is FocusOnAppearTextField), let field = edited as? NSResponder {
-            lastOtherResponder = field
+            remember(field)
         }
+    }
+
+    private func remember(_ responder: NSResponder) {
+        guard let view = responder as? NSView, let project = projectHost else {
+            lastOtherResponder = responder
+            return
+        }
+        if view.isDescendant(of: project) {
+            lastOtherResponder = responder
+        }
+    }
+
+    /// The host of this field's project in a window that keeps several (`ProjectSlotHost`); `nil` in a window that
+    /// shows one project alone.
+    private var projectHost: NSView? {
+        var ancestor = superview
+        while let view = ancestor, view.identifier != ProjectSlotHost.hostIdentifier {
+            ancestor = view.superview
+        }
+        return ancestor
     }
 }

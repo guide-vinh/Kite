@@ -11,11 +11,15 @@ import SwiftUI
 /// hides, it takes the keyboard from its own views (`makeFirstResponder(nil)`): left to AppKit, hiding the first
 /// responder's ancestor walks the key view loop during this update (see `TerminalHostContainerView.releaseFocus()`).
 struct ProjectSlotHost: NSViewRepresentable {
+    /// The host's identifier: a view finds its own project's host by it (`CommitTextView`, review A m6).
+    static let hostIdentifier = NSUserInterfaceItemIdentifier("projectSlot.host")
+
     let workspace: WorkspaceViewModel
     let isShown: Bool
 
     func makeNSView(context: Context) -> NSHostingView<AnyView> {
         let host = NSHostingView(rootView: content(in: context.environment))
+        host.identifier = Self.hostIdentifier
         host.sizingOptions = [] // Sized by SwiftUI's proposal (the window's content area), not by its content.
         host.isHidden = !isShown
         return host

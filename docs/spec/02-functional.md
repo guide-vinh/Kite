@@ -201,7 +201,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   nothing and the tree and Changes keep their scroll positions and selection (UX1-01). The keyboard goes back to the
   part of the shown project that had it (the editor, Files, Changes, the commit field or the terminal), or to the
   focus fallback (FR-KEY-13) when that part is gone or nothing had it; a hidden project's terminal never takes the
-  keyboard (UX1-02). A switch to a project of another window moves that window onto the source window's frame only
+  keyboard (UX1-02). A card still open in the project (⌥⌘N leaves it open) gets the keyboard back for its field; no
+  view of a hidden project (its terminal, a card's field, a list) takes the keyboard, also when a key that waited for
+  git (FR-KEY-13) ends while another project is shown: that key is dropped (review A M1, M2). The editor's Get Info
+  card and a rail tile's hover hint close when their project is hidden (review A M3, m1). A switch to a project of another window moves that window onto the source window's frame only
   when the frames differ, without a synchronous draw (UX1-04). The rail stays app-wide: a tile of this window switches here,
   a tile of another window activates it there and brings that window forward (also ⌃⌘P and Go to Project 1–9).
   Closing the window closes all its projects (one Terminate / Cancel question over every project's busy tabs, then
@@ -235,7 +238,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   position and selection, and a hidden, idle project is not re-rendered by the other projects' switches. (11) Focus
   the editor, Files or the terminal, switch away and back: the same part has the keyboard, and the terminal never took
   it on the way; with that part hidden meanwhile, the fallback has it. (12) A cross-window switch between equal frames
-  sets no frame; between different frames it sets the source's frame with `display: false`.
+  sets no frame; between different frames it sets the source's frame with `display: false`. (13) A card open when
+  its project hid has the keyboard when the project is shown again; the hidden card's field never took it from the
+  shown project. (14) A tool-window key that waited for git, whose git ends while another project is shown, focuses
+  nothing of the hidden project.
 - **Source:** brief 42c, brief 43 B1/B3 (`App/Models/ProjectRailGlyph.swift`,
   `App/Views/ProjectRail/ProjectRailRowGlyphs.swift`, `App/Views/ProjectRail/ProjectRailTileView.swift`); `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
   `App/Services/ProjectWindowCoordinator.swift`, `App/Views/ProjectWindowView.swift`,
@@ -753,7 +759,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   card under it at the strip's trailing end; no header row since step 21). Reselecting the open file keeps its buffer.
   The Get Info card is a non-activating panel (UX1-11): the editor keeps the keyboard while it shows; a click elsewhere
   closes it and still does what it does (one click places the caret); a click on Info while it shows, or Esc, closes
-  it; it also closes when the window stops being key.
+  it; it also closes when the window stops being key, when the window's keyboard moves to another view (a card
+  opening, so the next Esc is the card's), and when its project is hidden by a switch (review A M3). Its Esc is only
+  its own window's (review A m2).
 - **Rationale:** User scope change 2026-10-30: "a native code editor".
 - **Acceptance:** (1) A text file opens with its language, format (encoding, BOM, line endings) and fingerprint.
   (2) A Changes row opens the repository root + its path. (3) A stale load never replaces a newer selection. (4)
@@ -763,7 +771,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Verification hint:** `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`,
   `::staleLoadNeverReplacesANewerSelection`, `::reselectingTheOpenFileKeepsItsBuffer`, `::loadErrorGoesToTheBanner`;
   `EditorTabsWorkspaceTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`; Get Info card (UX1-11):
-  `EditorInfoPanelTests.swift`, `ClickPanelEventRouteTests.swift`;
+  `EditorInfoPanelTests.swift`, `ClickPanelEventRouteTests.swift`, `EditorInfoPanelProjectTests.swift` (review A M3);
   `TextFileServiceLoadTests.swift::loadsTextWithFormatAndFingerprint`; live (report 15 round D).
 
 ### FR-EDIT-02 · Files the editor does not show

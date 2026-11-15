@@ -26,4 +26,27 @@ struct ProjectRailOverflow: Equatable {
         shownCount = min(count, max(fitting, 0))
         hiddenCount = count - shownCount
     }
+
+    /// The rail-order indices of the shown tiles: the first `shownCount`, except that the current project's tile
+    /// (`currentIndex`) always shows, in the last place when it is not among them, so the rail keeps its current
+    /// marker (review A m4). Still in rail order.
+    func shownIndices(currentIndex: Int?) -> [Int] {
+        var indices = Array(0 ..< shownCount)
+        if let currentIndex, currentIndex >= shownCount, currentIndex < shownCount + hiddenCount, !indices.isEmpty {
+            indices[indices.count - 1] = currentIndex
+        }
+        return indices
+    }
+
+    /// The rail's drop slot for a slot between the shown tiles (`shownIndices`): before the shown tile at `slot`, or
+    /// after the last shown one.
+    static func railSlot(forShownSlot slot: Int, shownIndices: [Int]) -> Int {
+        guard let last = shownIndices.last else {
+            return slot
+        }
+        guard slot < shownIndices.count else {
+            return last + 1
+        }
+        return shownIndices[max(slot, 0)]
+    }
 }

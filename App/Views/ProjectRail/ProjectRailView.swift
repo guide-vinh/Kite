@@ -7,9 +7,11 @@ import SwiftUI
 ///
 /// The tiles sit in a plain stack while they fit (`ViewThatFits`). When they do not, the rail shows the first tiles in
 /// rail order that fit whole, and a "+N" control under them counts the rest and opens the project switcher (UX2-16,
-/// `ProjectRailOverflow`, `ProjectRailMoreButton`); it never shows a tile cut by the edge. Dragging a tile shows the
-/// insertion line at the drop slot (`ProjectRailDropDelegate`); the shown tiles are a prefix of the rail order, so
-/// their slots are the rail's.
+/// `ProjectRailOverflow`, `ProjectRailMoreButton`); it never shows a tile cut by the edge. The current project's tile
+/// always shows (in the last place when it is not among the first), and nothing shows until the rail's height is
+/// known, so no first frame has "+N" alone (review A m4). Dragging a tile shows the insertion line at the drop slot
+/// (`ProjectRailDropDelegate`); the shown tiles are in rail order, and their slots map to the rail's
+/// (`ProjectRailOverflow.railSlot`).
 struct ProjectRailView: View {
     let viewModel: ProjectRailViewModel
     let current: URL
@@ -19,8 +21,8 @@ struct ProjectRailView: View {
     let showAllProjects: (() -> Void)?
     /// The slot a dragged tile would drop into (the insertion line), `nil` when no rail tile hovers the rail.
     @State private var dropSlot: Int?
-    /// The height the overflowing rail has for its tiles (above "+N").
-    @State private var overflowHeight: CGFloat = 0
+    /// The height the overflowing rail has for its tiles (above "+N"); `nil` until it was measured.
+    @State private var overflowHeight: CGFloat?
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -64,28 +66,33 @@ struct ProjectRailView: View {
     private var overflowingTiles: some View {
         let items = viewModel.items
         let split = overflow(total: items.count)
+        let shown = split.shownIndices(currentIndex: items.firstIndex { $0.url == current })
         return VStack(spacing: 0) {
             Color.clear
                 .frame(maxHeight: .infinity)
                 .overlay(alignment: .top) {
-                    tiles(Array(items.prefix(split.shownCount)))
+                    tiles(shown.map { items[$0] }) {
+                        ProjectRailOverflow.railSlot(forShownSlot: $0, shownIndices: shown)
+                    }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { overflowHeight = $0 }
             ProjectRailMoreButton(hiddenCount: split.hiddenCount, isExpanded: viewModel.isExpanded) {
                 showAllProjects?()
             }
         }
+        .opacity(overflowHeight == nil ? Layout.hiddenOpacity : Layout.fullOpacity)
     }
 
     private func overflow(total: Int) -> ProjectRailOverflow {
         ProjectRailOverflow(
-            total: total, available: overflowHeight, top: topPadding,
+            total: total, available: overflowHeight ?? 0, top: topPadding,
             rowHeight: scale.length(Layout.projectRailTileHeight), gap: rowGap,
             bottom: scale.length(Layout.projectRailBottomPadding)
         )
     }
 
-    private func tiles(_ items: [ProjectRailItem]) -> some View {
+    /// `railSlot`: the rail's drop slot for a slot between these tiles (the same slot when they are the whole rail).
+    private func tiles(_ items: [ProjectRailItem], railSlot: @escaping (Int) -> Int = { $0 }) -> some View {
         let frames = rowFrames(count: items.count)
         return VStack(spacing: rowGap) {
             ForEach(items) { item in
@@ -100,7 +107,8 @@ struct ProjectRailView: View {
         .onDrop(
             of: [ProjectRailDragItem.type],
             delegate: ProjectRailDropDelegate(
-                viewModel: viewModel, rowFrames: frames, slot: $dropSlot, reduceMotion: reduceMotion
+                viewModel: viewModel, rowFrames: frames, slot: $dropSlot, reduceMotion: reduceMotion,
+                railSlot: railSlot
             )
         )
     }

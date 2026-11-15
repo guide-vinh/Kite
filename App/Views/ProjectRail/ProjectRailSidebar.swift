@@ -49,15 +49,18 @@ struct ProjectRailSidebar<Content: View>: View {
     }
 
     /// The overflowing rail's "+N": the project switcher in this window, which lists every open project (UX2-16).
-    /// Like ⌃⌘P it does not open while the branch popup's git runs; it never closes an open switcher.
+    /// Through ⌃⌘P's checks (`ProjectSwitcherOpener`, review A m5): not over a sheet or a modal window, not while the
+    /// branch popup's git runs; it never closes an open switcher.
     private func showAllProjects() {
-        guard let projectSwitcher, !workspace.branchPopup.isRunning,
-              !projectSwitcher.isPresented(in: workspace.project.url)
-        else {
+        guard let projectSwitcher else {
             return
         }
-        let presenter = ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow, router: router)
-        projectSwitcher.present(workspace.projectSwitcherContext(presenter: presenter))
+        ProjectSwitcherOpener(
+            switcher: projectSwitcher, keyWindow: { NSApp.keyWindow }, modalWindow: { NSApp.modalWindow }
+        ).present(
+            in: workspace,
+            presenter: ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow, router: router)
+        )
     }
 
     /// The window geometry as seen from the content, which starts after the rail column.
