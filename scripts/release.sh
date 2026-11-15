@@ -1,9 +1,9 @@
 #!/bin/bash
-# Interactive release of Kite (`make publish`): asks for the version, then runs scripts/dist.sh dist and commits the
+# Interactive release of Kite (`make release`): asks for the version, then runs scripts/dist.sh dist and commits the
 # version and build number that dist writes into project.yml. Style of Burrow's release.sh; all the real work is dist.sh.
 #
 # Usage:
-#   scripts/publish.sh [--dry-run]
+#   scripts/release.sh [--dry-run]
 #       1. Prints the version in project.yml and the latest released version, and suggests the next one.
 #          Rule (no network): the latest released version is the highest version in the local clone of the releases
 #          repo, build/dist/Kite-releases/appcast.xml, which dist.sh keeps up to date. No clone or no item in it
@@ -18,14 +18,14 @@
 #          `chore(release): Kite <v> (build <n>)`. It does not push; the source repo is yours to push.
 #       --dry-run: passed to dist.sh (no network, nothing notarized or published); no commit.
 #   Answers are read from stdin, so piped input works when stdin is not a terminal.
-# Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), KITE_PUBLISH_DIST (the dist script).
+# Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), KITE_RELEASE_DIST (the dist script).
 # Exit status: 0 on success, 1 on a refusal or a failed step, 2 on bad arguments or three bad versions.
 set -u
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=${KITE_DIST_ROOT:-$(dirname "$script_dir")}
 conf=${KITE_DIST_CONF:-$script_dir/dist.conf}
-dist_script=${KITE_PUBLISH_DIST:-$script_dir/dist.sh}
+dist_script=${KITE_RELEASE_DIST:-$script_dir/dist.sh}
 
 readonly APP_NAME=Kite
 readonly PROJECT_FILE=project.yml
@@ -34,7 +34,7 @@ readonly APPCAST="$root/build/dist/$APP_NAME-releases/appcast.xml"
 readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
 readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
 
-die() { echo "publish: $1" >&2; exit "${2:-1}"; }
+die() { echo "release: $1" >&2; exit "${2:-1}"; }
 
 # The highest shortVersionString in the local appcast, or nothing.
 latest_released() {
@@ -78,8 +78,8 @@ commit_release() { # <version> <repo>
     git -C "$root" add "$PROJECT_FILE" || die "git add failed"
     git -C "$root" commit --quiet -m "chore(release): $APP_NAME $1 (build $build)" \
         || die "dist succeeded but the commit of $PROJECT_FILE failed; commit it by hand"
-    echo "publish: released $tag: https://github.com/$2/releases/tag/$tag"
-    echo "publish: committed $PROJECT_FILE; run git push to publish the source"
+    echo "release: released $tag: https://github.com/$2/releases/tag/$tag"
+    echo "release: committed $PROJECT_FILE; run git push to publish the source"
 }
 
 main() {
@@ -115,7 +115,7 @@ $dirty"
     case "$answer" in y | Y | yes | YES | Yes) ;; *) die "not confirmed; nothing published" ;; esac
     "$dist_script" dist "$version" $dry_flag || die "dist failed; nothing was committed"
     if [ -n "$dry_flag" ]; then
-        echo "publish: dry run: nothing published, nothing committed"
+        echo "release: dry run: nothing published, nothing committed"
         return 0
     fi
     commit_release "$version" "$repo"

@@ -10,7 +10,7 @@
 #   scripts/dist.sh dist <x.y.z> [--dry-run]
 #       Release build with MARKETING_VERSION=<x.y.z> (not lower than project.yml's; equal is fine for the first
 #       release; a version already released or in the feed is refused) and the next build number (same zero-warning and recorder gates
-#       as `make release`), copy, Developer ID sign (secure timestamp), check, zip, notarize (keychain profile),
+#       as `make release-build`), copy, Developer ID sign (secure timestamp), check, zip, notarize (keychain profile),
 #       staple, validate, spctl, re-zip, Sparkle sign_update, appcast item, then publish to the releases repo:
 #       first run only, branch main is created with an empty appcast.xml; then `gh release create` with the zip;
 #       then the appcast with the new item is committed and pushed to main. Only after that are the new version and
@@ -82,7 +82,7 @@ project_value() { # <key>: the first value of that key in project.yml, without q
     sed -n "s/^ *$1: *//p" "$root/$PROJECT_FILE" | head -n 1 | tr -d '"'
 }
 
-# build_release <version> <build number> <log>: the Release build with the gates of `make release`.
+# build_release <version> <build number> <log>: the Release build with the gates of `make release-build`.
 build_release() {
     step "Release build $1 (build $2)"
     "$script_dir/run-logged.sh" "$3" -- \

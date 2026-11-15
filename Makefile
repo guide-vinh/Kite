@@ -41,7 +41,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory release install test-release-scripts run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
+.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
 	xcodegen generate --quiet
@@ -85,7 +85,7 @@ build: verify-pins
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: verify-pins test-release-scripts test-dist-scripts
+test: verify-pins test-release-build-scripts test-dist-scripts
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -252,35 +252,35 @@ perf-memory: build-bench
 # build/release/Kite.app. Built with the build number from project.yml + 1 (scripts/build-number.py); same zero-warning
 # and recorder gates as `make build`, then `codesign --verify` and an Info.plist read-back (scripts/finish-release.sh).
 # Only when all of that passed is the new build number written into project.yml (one line; commit it). A failed
-# release leaves project.yml unchanged.
+# release-build leaves project.yml unchanged.
 RELEASE_DERIVED_DATA := $(BUILD_DIR)/DerivedData-release
 RELEASE_BUILT        := $(RELEASE_DERIVED_DATA)/Build/Products/Release/Kite.app
 RELEASE_DIR          := $(BUILD_DIR)/release
 RELEASE_APP          := $(RELEASE_DIR)/Kite.app
 BUILD_NUMBER         := python3 -I scripts/build-number.py
 
-release: verify-pins
+release-build: verify-pins
 	@app_id="$$(sed -n 's/^ *PRODUCT_BUNDLE_IDENTIFIER: *//p' project.yml | head -n 1)"; \
 	version="$$(sed -n 's/^ *MARKETING_VERSION: *//p' project.yml | head -n 1 | tr -d '"')"; \
-	test -n "$$app_id" || { echo "release: no PRODUCT_BUNDLE_IDENTIFIER in project.yml"; exit 1; }; \
-	test -n "$$version" || { echo "release: no MARKETING_VERSION in project.yml"; exit 1; }; \
+	test -n "$$app_id" || { echo "release-build: no PRODUCT_BUNDLE_IDENTIFIER in project.yml"; exit 1; }; \
+	test -n "$$version" || { echo "release-build: no MARKETING_VERSION in project.yml"; exit 1; }; \
 	next="$$($(BUILD_NUMBER) next project.yml)" || exit 1; \
-	echo "release: building $$app_id $$version (build $$next)"; \
-	$(RUN_LOGGED) $(LOG_DIR)/release.log -- \
+	echo "release-build: building $$app_id $$version (build $$next)"; \
+	$(RUN_LOGGED) $(LOG_DIR)/release-build.log -- \
 		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
 		-destination 'platform=macOS' -derivedDataPath $(RELEASE_DERIVED_DATA) \
 		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 		-disableAutomaticPackageResolution -skipPackagePluginValidation \
 		build CURRENT_PROJECT_VERSION="$$next" || exit 1; \
-	$(CHECK_WARNINGS) $(LOG_DIR)/release.log $(ALLOWED_WARNINGS) || exit 1; \
+	$(CHECK_WARNINGS) $(LOG_DIR)/release-build.log $(ALLOWED_WARNINGS) || exit 1; \
 	$(CHECK_RECORDER_SYMBOLS) $(RELEASE_BUILT) absent || exit 1; \
 	scripts/finish-release.sh $(RELEASE_BUILT) $(RELEASE_DIR) "$$app_id" "$$version" "$$next" || exit 1; \
 	$(BUILD_NUMBER) write project.yml "$$next" || exit 1; \
-	echo "release: project.yml now has CURRENT_PROJECT_VERSION $$next; commit it"
+	echo "release-build: project.yml now has CURRENT_PROJECT_VERSION $$next; commit it"
 
-# Copies build/release/Kite.app (from `make release`; this target never builds, so it never bumps the build number)
+# Copies build/release/Kite.app (from `make release-build`; this target never builds, so it never bumps the build number)
 # to $(KITE_INSTALL_DIR) (default ~/Applications, resolved from $HOME at run time, created if missing). Refuses while
-# that copy is running. Agents never run this target (brief 41 A2); `make test-release-scripts` tests the script on
+# that copy is running. Agents never run this target (brief 41 A2); `make test-release-build-scripts` tests the script on
 # temporary folders.
 KITE_INSTALL_DIR ?= $(HOME)/Applications
 
@@ -289,13 +289,13 @@ install:
 
 # Fast self-test of the release scripts (scripts/install-app.sh, scripts/build-number.py) on temporary folders only;
 # part of `make test`. No build, no launch of the app.
-test-release-scripts:
-	scripts/test-release-scripts.sh
+test-release-build-scripts:
+	scripts/test-release-build-scripts.sh
 
 # Developer ID builds and Sparkle releases on this Mac (brief N1; scripts/dist.sh, configuration in scripts/dist.conf:
 # team id, notary profile, releases repo). The signing identity is resolved at run time from
 # `security find-identity -v -p codesigning` by the team id; no certificate name or Apple ID is stored.
-.PHONY: verify-sign dist notarize publish test-dist-scripts
+.PHONY: verify-sign dist notarize release test-dist-scripts
 
 # Release build of project.yml's version and build number (nothing bumped, project.yml unchanged) in
 # build/DerivedData-dist, copied to build/verify-sign/Kite.app, Developer ID signed (nested code inside-out, hardened
@@ -305,7 +305,7 @@ test-release-scripts:
 verify-sign: generate verify-pins
 	scripts/dist.sh verify-sign
 
-# make dist VERSION=x.y.z: Release build with that version and the next build number (the gates of `make release`),
+# make dist VERSION=x.y.z: Release build with that version and the next build number (the gates of `make release-build`),
 # Developer ID signature, notarization (notarytool keychain profile), staple, Sparkle sign_update, appcast item, then
 # publish to the releases repo (`gh release create`, appcast.xml pushed to its main; the first run creates main).
 # Refuses a dirty tree and a version not greater than project.yml's; writes the new version and build number into
@@ -327,11 +327,11 @@ notarize: generate verify-pins
 	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "notarize: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
 	scripts/dist.sh notarize $$flag
 
-# make publish [DRY_RUN=1]: the interactive release (scripts/publish.sh): asks for the version (suggests the next patch),
+# make release [DRY_RUN=1]: the interactive release (scripts/release.sh): asks for the version (suggests the next patch),
 # checks the tree, confirms, runs scripts/dist.sh dist, then commits project.yml. Does not push the source repo.
-publish: generate verify-pins
-	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "publish: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
-	scripts/publish.sh $$flag
+release: generate verify-pins
+	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "release: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
+	scripts/release.sh $$flag
 
 # Fast self-test of scripts/developer-id.sh, scripts/dist-tool.py and scripts/dist.sh on temporary folders with stubs
 # (no build, no network, no keychain); part of `make test`.
@@ -339,7 +339,7 @@ test-dist-scripts:
 	scripts/test-developer-id.sh
 	scripts/test-dist-tool.sh
 	scripts/test-dist.sh
-	scripts/test-publish.sh
+	scripts/test-release.sh
 
 run: build
 	open $(APP_PRODUCT)

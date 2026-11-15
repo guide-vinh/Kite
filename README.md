@@ -26,7 +26,7 @@ warning that is not on the reviewed allowlist.
 Build a Release app:
 
 ```sh
-make generate && make release
+make generate && make release-build
 ```
 
 This builds `build/release/Kite.app`, checks its signature with `codesign --verify` and prints its version and build
@@ -45,7 +45,7 @@ First launch: open Kite from `~/Applications`. The app is signed ad hoc on your 
 may refuse to open it. If it does, right-click (or Control-click) Kite in Finder and choose Open, or open System
 Settings → Privacy & Security and click Open Anyway next to the message about Kite.
 
-Update: pull the new sources, run `make generate && make release`, quit Kite, then run `make install`.
+Update: pull the new sources, run `make generate && make release-build`, quit Kite, then run `make install`.
 
 Not provided: a Developer ID signature, notarization, a DMG and automatic updates.
 

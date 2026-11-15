@@ -1,6 +1,6 @@
 #!/bin/bash
-# Self-test of scripts/publish.sh (`make test-dist-scripts`, part of `make test`; no build, no network, no keychain):
-# publish.sh on a temporary git repo whose dist script is a stub (KITE_PUBLISH_DIST) that logs its arguments and
+# Self-test of scripts/release.sh (`make test-dist-scripts`, part of `make test`; no build, no network, no keychain):
+# release.sh on a temporary git repo whose dist script is a stub (KITE_RELEASE_DIST) that logs its arguments and
 # writes the version and the next build number into project.yml, as the real dist.sh does after a release.
 # Cases: the suggestion (first release, next patch), Enter accepts it, a bad version re-prompts and ends with
 # status 2, a lower version is refused, a dirty tree is refused (docs/design/ may be dirty), answering N publishes
@@ -9,9 +9,9 @@
 set -u
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-publish="$script_dir/publish.sh"
+release="$script_dir/release.sh"
 
-work=$(cd "$(mktemp -d)" && pwd -P) || { echo "test-publish: mktemp failed" >&2; exit 1; }
+work=$(cd "$(mktemp -d)" && pwd -P) || { echo "test-release: mktemp failed" >&2; exit 1; }
 trap 'rm -rf "$work"' EXIT
 root="$work/root"
 export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1
@@ -72,12 +72,12 @@ feed() {
       echo '</channel></rss>'; } > "$root/build/dist/Kite-releases/appcast.xml"
 }
 
-# run <input> [publish.sh arguments...]: output in $work/out, status in $status.
+# run <input> [release.sh arguments...]: output in $work/out, status in $status.
 run() {
     local input=$1
     shift
-    printf '%b' "$input" | KITE_DIST_ROOT="$root" KITE_DIST_CONF="$work/dist.conf" KITE_PUBLISH_DIST="$work/dist-stub" \
-        "$publish" "$@" > "$work/out" 2>&1
+    printf '%b' "$input" | KITE_DIST_ROOT="$root" KITE_DIST_CONF="$work/dist.conf" KITE_RELEASE_DIST="$work/dist-stub" \
+        "$release" "$@" > "$work/out" 2>&1
     status=$?
 }
 
@@ -161,6 +161,6 @@ new_repo 0.1.0 2
 run '' --bogus
 expect_status 2 "$status" "an unknown argument is refused"
 
-[ "$failures" -eq 0 ] && { echo "test-publish: all passed"; exit 0; }
-echo "test-publish: $failures failed"
+[ "$failures" -eq 0 ] && { echo "test-release: all passed"; exit 0; }
+echo "test-release: $failures failed"
 exit 1
