@@ -103,7 +103,7 @@ selected segment starts at Files for each workspace and is not persisted.
 |---|---|---|
 | **Not yet listed** | Root listing has not completed (`isRootLoaded == false`). | Options row and an empty list. There is no spinner or "loading" text. |
 | **Empty folder** | Root listed and no visible rows. | "This folder is empty." |
-| **Rows** | Root listed with entries. | Flat list of visible rows: indent per depth, a disclosure chevron for expandable folders, an icon (symlink, package, folder or file) and the name. Order comes from the lister: folders first, then Finder-like name order. |
+| **Rows** | Root listed with entries. | Flat list of visible rows: indent per depth, a disclosure chevron for expandable folders, an icon (symlink, package, folder or file) and the name. Order comes from the lister: folders first, then Finder-like name order. The name's tooltip shows only while the name is truncated (UX1-15). A row takes the click that brings the window back from another app (UX1-12). |
 | **Listing error** | A listing fails. | Banner with the `FileSystemError` message. For the root, the tree keeps whatever it showed before (an empty list if the root was never listed — not the empty-folder text). For a subfolder, its loaded children and expansion are dropped (it shows collapsed). A loaded subfolder that no longer exists (`notFound`) is dropped silently, no banner. |
 | **Ignore check error** | `.gitignore` filtering fails for a folder. | Banner; that folder is shown unfiltered. |
 

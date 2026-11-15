@@ -219,7 +219,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   "Terminal đang chạy", "Claude đang chạy", "Chuông terminal đã reo"). A collapsed tile has no tooltip (report R1,
   2026-11-15): its hover hint (after 0.5 s of rest) names every state, the bell included, in a card beside the tile
   that never takes the pointer or the keyboard and goes at once on mouse-down or exit, so one click on a tile always
-  switches. Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
+  switches, also the click that brings the window back from another app (UX1-12). Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
   several projects).
 - **Rationale:** User, 2026-11-11 (brief 42c): opening a project should load into the current window as the active
   project, not open a second window, unless changed in Settings.
@@ -477,7 +477,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   area: a text file opens in the editor (FR-EDIT-01); a folder, a binary or too-large file shows its details (name,
   path, size for files, modification date and kind, formatted for the user's locale), the last two with a notice
   (FR-EDIT-02). With nothing selected, the main area shows the project summary (name and path). The details of an
-  open text file are in the editor header's Info popover.
+  open text file are in the editor header's Info popover. One click on a tree or Changes row selects it, also the
+  click that brings the window back from another app (UX1-12, macOS 15 and later; on macOS 14 that click only
+  activates the window); the rows' double-click gesture does not hold a single click back (UX1-14: the selection
+  comes in about 45 ms in a hosted window, far under the double-click interval). A tree row's tooltip (its name) shows
+  only while the name is truncated (UX1-15).
 - **Rationale:** PROMPT: "No editor yet (selecting a file only shows its path/info)", changed by the user on
   2026-10-30 (DECISIONS "Scope added by the user": a code viewer/editor).
 - **Acceptance:** (1) Selecting a text file opens it in the editor; a folder shows its details without size. (2)
@@ -490,7 +494,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`, `::folderShowsGetInfoWithoutNoticeOrBanner`,
   `::staleLoadNeverReplacesANewerSelection`, `::loadErrorGoesToTheBanner`;
   `FileManagerFileInfoProviderTests.swift::readsSizeAndModificationDateOfAFile`, `::folderIsReportedAsDirectory`,
-  `::missingFileIsUnreadable`.
+  `::missingFileIsUnreadable`; first click and click latency: `FirstClickChromeHostedTests.swift::aTreeRowTakesTheFirstClickAndSelects`,
+  `::aChangesRowTakesTheFirstClickAndSelects`, `::aRailTileTakesTheFirstClick`, `ListRowClickLatencyHostedTests.swift` (all);
+  tooltip: `ListRowTooltipTests.swift::aTreeRowShowsItsNameOnlyWhileTruncated`.
 
 ### FR-TREE-07 · Live updates, debounced, affected folders only
 - **Statement:** Kite shall watch the project with FSEvents and apply changes after a trailing debounce of
@@ -1702,6 +1708,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   the closed pill's slot at its width, so its × lands under the still pointer; its hover is re-evaluated from the
   pointer's location, so a second click without moving closes it. A tab opened meanwhile takes its natural width; the
   widths are released (one smooth re-flow) when the pointer leaves the header or the kept widths no longer fit.
+  A click on a pill or on "+" acts also when it brings the window back from another app (UX1-12, macOS 15 and
+  later); a click in the terminal itself then only activates the window, so it never types, places a caret or
+  selects.
 - **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)"; UX1-07 (pills and buttons moved under an aimed click while
   Claude Code rewrote a title).
 - **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
@@ -1721,7 +1730,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `TerminalTabOverflowButtonTests.swift`, `TerminalTabOverflowDirectionTests.swift`,
   `TerminalTabStripFirstLayoutTests.swift`, `TerminalTabOverflowLabelFitTests.swift`,
   `TerminalTabOverflowLabelInkTests.swift` (all); renders `p-tabs-overflow-*` (rows: first, middle and last pill
-  selected; byte-identical across runs).
+  selected; byte-identical across runs); first click (UX1-12):
+  `FirstClickChromeHostedTests.swift::thePillsAndNewTabTakeTheFirstClickAndThePillSelects`,
+  `::theTerminalDoesNotTakeTheFirstClick`, `::theEditorTextDoesNotTakeTheFirstClick`.
 
 ### FR-TERM-05 · Switching tabs keeps sessions
 - **Statement:** Kite shall keep every tab's session and view alive while another tab is selected. Only the
@@ -2048,8 +2059,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** File → "Command History…" (⇧⌘H in both presets; Search Everywhere → Actions; Keymap) shall show a
   palette card like Quick Open over the key project window, after showing the terminal panel when hidden (a maximized
   terminal stays maximized), listing the project's remembered commands newest first. A row shows the command on one
-  line in the terminal font's family at the UI text size (tail-truncated; full text in the tooltip and for
-  VoiceOver), when it last ran, "exit N" in red when non-zero and "×N" when it ran more than once. Typing filters:
+  line in the terminal font's family at the UI text size (tail-truncated; full text for VoiceOver, and in the tooltip
+  only while the line is cut or the command has several lines, UX1-15), when it last ran, "exit N" in red when non-zero and "×N" when it ran more than once. Typing filters:
   case-insensitive, every space-separated word must occur, the order stays. ↑/↓ move, ↩ puts the selected command
   at the active terminal tab's prompt as a paste (`insert(text:)`, never pressing Return) and focuses that tab (one
   is opened first when there is none), Esc or a click outside closes (a click outside also reaches what is under it,
@@ -2071,7 +2082,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Source:** `docs/slp/briefs/49-peer-2.md`; `App/ViewModels/CommandHistoryViewModel.swift`,
   `WorkspaceViewModel+CommandHistory.swift`, `App/Views/CommandHistory*.swift`, `App/Commands/TerminalCommands.swift`,
   `ShortcutRegistry` (`showCommandHistory`).
-- **Verification hint:** `AppTests/CommandHistoryViewModelTests.swift`, `CommandHistoryStateTests.swift`,
+- **Verification hint:** `ListRowTooltipTests.swift::aCommandHistoryRowShowsTheCommandWhenCutOrOnSeveralLines`;
+  `AppTests/CommandHistoryViewModelTests.swift`, `CommandHistoryStateTests.swift`,
   `CommandHistoryShortcutTests.swift`, `KeymapPresetTableTests.swift`; renders `CommandHistorySnapshotTests`
   (`p2-history-*`). Live check: ⇧⌘H in a zsh tab after a few commands.
 
@@ -2630,13 +2642,15 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 - **Statement:** ⌘P (File > Open Quickly…) shall show a card at the top centre of the project window. Typing ranks the
   project's files and folders by fuzzy match on their relative path (contiguous runs, word starts and basename matches
   score higher); each row shows the real icon, the name and its folder with the matched characters highlighted.
+  The row's relative path is its tooltip only while the name or the folder is cut (UX1-15).
   Each query change cancels the previous search; the first row is selected. An empty query lists the open editor
   tabs (strip order). "Indexing…" shows until the index is built, "No matches" for a query that found nothing.
 - **Rationale:** User scope 2026-10-30.
 - **Acceptance:** (1) Rows with highlights split between folder and name. (2) A stale search never replaces a newer
   one's rows. (3) Empty query → open tabs. (4) Indexing / No matches states.
 - **Source:** `App/ViewModels/QuickOpenViewModel.swift`, `App/Models/QuickOpenRow.swift`, `App/Views/QuickOpenOverlay.swift`.
-- **Verification hint:** `QuickOpenViewModelTests.swift::queryShowsRowsWithHighlightsAndSelectsTheFirst`,
+- **Verification hint:** `ListRowTooltipTests.swift::aQuickOpenRowShowsThePathOnlyWhileANameOrFolderIsCut`,
+  `::aRootLevelQuickOpenRowShowsNothingWhenWhole`; `QuickOpenViewModelTests.swift::queryShowsRowsWithHighlightsAndSelectsTheFirst`,
   `::staleSearchResultsAreDropped`, `::emptyQueryShowsTheOpenTabsOrNothing`,
   `::indexingThenNoMatchesThenResultsAfterTheIndexChanges`; `SearchPresentationTests.swift::quickOpenRowSplitsHighlightsBetweenFolderAndName`;
   render `s-quickopen-{light,dark}.png`.
