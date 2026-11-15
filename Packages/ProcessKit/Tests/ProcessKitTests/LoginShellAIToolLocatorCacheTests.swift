@@ -1,5 +1,6 @@
 import CoreKit
 import Foundation
+import os
 @testable import ProcessKit
 import Testing
 

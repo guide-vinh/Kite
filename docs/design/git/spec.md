@@ -68,7 +68,7 @@ On the glass, under the navigator row (y 134). Sections in order: **Conflicted**
 | Row (24 pt, r6, padding 0/6/0/8, gap 6) | Spec |
 |---|---|
 | Content | status letter 11 bold (12 pt column, `Status*Text`; conflicted = 16 pt `StatusConflictedBadge` square r4 with white "!"), file glyph 15, name 13 `Label`, path 11 `SecondaryLabel` (clipped, trailing). |
-| Hover | `HoverFill`; trailing **row actions** appear: `arrow.uturn.backward` (Discard…) `SecondaryLabel`, then `plus` (Stage) / `minus` (Unstage) in `AccentColor`; each 20 × 20 r5, 13 pt glyph; pressed = `AccentSoft` plate. Conflicted rows show `checkmark` "Mark resolved" (stages the file). Untracked rows: `plus` stages (`git add`), discard = Move to Trash (§5 dialog). |
+| Hover | `HoverFill`; trailing **row actions** appear: `arrow.uturn.backward` (Discard…) `SecondaryLabel`, then `plus` (Stage) / `minus` (Unstage) in `AccentColor`; each 20 × 20 r5, 13 pt glyph; pressed = `AccentSoft` plate. Conflicted rows show `checkmark` "Mark resolved" (stages the file). Row and header chip share one rule (review B-m7): the files are read at the click; with conflict regions (`<<<<<<<` … `>>>>>>>`) left, a dialog asks "Mark resolved anyway?" (Mark Resolved / Cancel; Esc cancels), otherwise it marks at once. Untracked rows: `plus` stages (`git add`), discard = Move to Trash (§5 dialog). |
 | Selected (focused list) | `SelectionFill`, white text, white letter. Opens the diff tab (single click = same tab, reused per ADR 0026 preview rules; double click pins). |
 | Selected (unfocused) | `PressedFill` + 1 pt `PanelStroke` + `ChipShadow` (Floating Glass rule). |
 | Keyboard | ↑↓ move; **Space** toggles stage/unstage of the focused row (and of a multi-selection); **⌫** opens Discard…; ↩ opens the diff; ⌘A selects all in the section; ⌥⌘S / ⌥⌘U = Stage all / Unstage all (menu items, Changes context). |
@@ -108,7 +108,7 @@ Opened by clicking a Changes row; it is an `EditorTab` kind `.diff(path, side)` 
 | Large file (> `Limits.maxEditableFileSize`) | note "4.2 MB"; empty state `doc.badge.ellipsis`: "Diff not shown for files over 2 MB" / "Open the file read-only, or use git diff in the terminal." chip "Open read-only". |
 | Rename | header "Old.swift → Renamed.swift" (`arrow.right` 10 `StatusRenamedText`) + note "Renamed · 96%"; body = diff of the new path (empty body when 100%: "Renamed without changes"). |
 | Mode change | note "Mode 100644 → 100755"; empty state `terminal`: "File mode changed" / "The file became executable. Its contents are unchanged." |
-| Conflict | note "Conflict"; no sign, no emphasis. Rows in their own look (UX2-42, `git.py`): marker lines (`<<<<<<<`, `\|\|\|\|\|\|\|`, `=======`, `>>>>>>>`) on `DiffConflictMarkerBackground` with a `DiffGutterConflictMarker` bar, our side on `DiffConflictOursBackground` / `DiffGutterOurs`, their side on `DiffConflictTheirsBackground` / `DiffGutterTheirs`; a diff3 base section looks like context. Header chip reads "Mark resolved", disabled while the file's content still has a `<<<<<<<` region, tooltip "3 conflicts remain in this file. Resolve them first." |
+| Conflict | note "Conflict"; no sign, no emphasis. Rows in their own look (UX2-42, `git.py`): marker lines (`<<<<<<<`, `\|\|\|\|\|\|\|`, `=======`, `>>>>>>>`) on `DiffConflictMarkerBackground` with a `DiffGutterConflictMarker` bar, our side on `DiffConflictOursBackground` / `DiffGutterOurs`, their side on `DiffConflictTheirsBackground` / `DiffGutterTheirs`; a diff3 base section looks like context. Header chip reads "Mark resolved", always enabled; while the file's content still has a `<<<<<<<` region its tooltip says "3 conflicts remain in this file." and the click asks first (review B-m7, below). |
 | Deleted file | all lines removed, header note "Deleted"; untracked file: all lines added, note "Untracked". |
 | Empty diff | "No changes" empty state (file unchanged since the list refreshed). |
 | Keyboard | ⌥↓ / ⌥↑ next / previous hunk [chưa rõ — see Q3]; ⌘↩ with a hunk focused = stage hunk (when shipped); the editor's find bar works on the diff text. In a split diff it searches both columns: matches run in reading order, top to bottom and left before right on a row; a context or hunk row counts once per column; the count and next or previous cover both columns. |
@@ -200,6 +200,9 @@ Existing tokens reused: `Status*Text` letters (M = `StatusModifiedText`), `Statu
 | git.changes.unstage | Unstage | Bỏ stage |
 | git.changes.discard | Discard… | Bỏ thay đổi… |
 | git.changes.markResolved | Mark resolved | Đánh dấu đã xử lý |
+| git.markResolved.confirm.title | Mark resolved anyway? | Vẫn đánh dấu đã xử lý? |
+| git.markResolved.confirm.message | %lld conflict regions (<<<<<<< to >>>>>>>) are still there. Git will take the content as it is. | Vẫn còn %lld vùng xung đột (<<<<<<< đến >>>>>>>). Git sẽ nhận nội dung như hiện tại. |
+| git.markResolved.confirm.button | Mark Resolved | Đánh dấu đã xử lý |
 | git.changes.nothingStaged | Nothing staged | Chưa stage gì |
 | git.discard.title | Discard changes to %@? | Bỏ thay đổi ở %@? |
 | git.discard.title.many | Discard changes to %lld files? | Bỏ thay đổi ở %lld tệp? |
