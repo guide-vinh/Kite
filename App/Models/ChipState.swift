@@ -4,7 +4,9 @@
 /// on the terminal panel, `ChipSurface`); selected is the
 /// raised chip (`ChipFill`, a 1 pt `ChipHighlight` inner edge, `ChipShadow`); pressed "sinks" (`ChipFill` with a
 /// `PanelStroke` edge and no shadow). In High Contrast the raised chip's edge is `Separator` (its highlight and shadow
-/// tokens are transparent there). Pure; the views draw what it says (`ChipPlate`).
+/// tokens are transparent there). High Contrast also (UX2-51): hover is `HoverFill` on every surface (the terminal
+/// panel's `TabStripBackground` is near black on black there), and pressed is filled with `PressedFill`, so it no
+/// longer looks the same as the black outlined selected chip. Pure; the views draw what it says (`ChipPlate`).
 enum ChipState: Sendable, Equatable {
     case rest
     case hover
@@ -22,12 +24,15 @@ enum ChipState: Sendable, Equatable {
         return isHovered ? .hover : .rest
     }
 
-    /// The plate's fill on `surface`, or `nil` for none (the hover plate depends on the surface, `ChipSurface`).
-    func fill(on surface: ChipSurface) -> ColorAssetName? {
+    /// The plate's fill on `surface` in `theme`, or `nil` for none (the hover plate depends on the surface,
+    /// `ChipSurface`, except in High Contrast).
+    func fill(on surface: ChipSurface, theme: ThemeID) -> ColorAssetName? {
+        let isHighContrast = theme == .highContrast
         switch self {
-        case .rest: nil
-        case .hover: surface.hoverFill
-        case .selected, .pressed: .chipFill
+        case .rest: return nil
+        case .hover: return isHighContrast ? .hoverFill : surface.hoverFill
+        case .selected: return .chipFill
+        case .pressed: return isHighContrast ? .pressedFill : .chipFill
         }
     }
 

@@ -22,7 +22,7 @@ struct ChipPlate: View {
     static let matchedID = "selectedChip"
 
     var body: some View {
-        if let fill = state.fill(on: surface) {
+        if let fill = state.fill(on: surface, theme: palette.theme) {
             let plate = shape
                 .fill(palette.asset(fill))
                 .overlay { edge }
