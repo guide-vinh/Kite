@@ -53,6 +53,7 @@ Same card as Quick Open (`QuickOpenCard`): `ContentBackground`, radius 12, 1 pt 
 | Error (git failed) | `ErrorBannerBackground` row r8 with the first stderr line in 11.5 `Label` and a "Retry" `AccentText` link; the list stays. |
 | Loading | Rows skeleton: 3 rows of `CardBackground` bars at 0.6, 400 ms before showing. |
 | Keyboard | ↑↓ move, ↩ switch (or create when on the create row), ⌘↩ create from the typed name, esc close, ⌃⇧` toggles. Footer 34 pt on `CardBackground`: keycaps "↑↓ Navigate · ↩ Switch · ⌘↩ Create… · ⌃⇧` Branches". |
+| Click outside | Closes the popup, and the same click goes on to what is under it (a terminal pill, the terminal, a tree row): no second click (UX1-05). In the title-bar row and on the branch button it only closes. While a switch or stash runs it does nothing (Cancel only). From the moment the popup is dismissed its scrim takes no click, also during the fade-out (UX1-06). `PopupClickThroughTests`, `PopupScrimClickRouteTests`. |
 | Limits | `Limits.branchPopupRows` 200 (more → "Type to filter 412 branches"); `git for-each-ref --sort=-committerdate refs/heads --format=%(refname:short)%00%(committerdate:unix)%00%(subject)` with `-z`-safe NUL separators. |
 
 ## 3. Switching with uncommitted changes [yêu cầu]

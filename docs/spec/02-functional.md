@@ -724,7 +724,10 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 ### FR-EDIT-01 · Open a text file in the editor
 - **Statement:** Selecting a text file in the tree or a Changes row shall open it in the main area's editor, directly
   under the editor tab strip (name and unsaved-changes dot in the tab; Info button with the Get Info block in a
-  popover at the strip's trailing end; no header row since step 21). Reselecting the open file keeps its buffer.
+  card under it at the strip's trailing end; no header row since step 21). Reselecting the open file keeps its buffer.
+  The Get Info card is a non-activating panel (UX1-11): the editor keeps the keyboard while it shows; a click elsewhere
+  closes it and still does what it does (one click places the caret); a click on Info while it shows, or Esc, closes
+  it; it also closes when the window stops being key.
 - **Rationale:** User scope change 2026-10-30: "a native code editor".
 - **Acceptance:** (1) A text file opens with its language, format (encoding, BOM, line endings) and fingerprint.
   (2) A Changes row opens the repository root + its path. (3) A stale load never replaces a newer selection. (4)
@@ -733,7 +736,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `App/Views/Editor/EditorPaneView.swift`, `EditorInfoButton.swift`, `App/Views/EditorTabBarView.swift`.
 - **Verification hint:** `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`,
   `::staleLoadNeverReplacesANewerSelection`, `::reselectingTheOpenFileKeepsItsBuffer`, `::loadErrorGoesToTheBanner`;
-  `EditorTabsWorkspaceTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`;
+  `EditorTabsWorkspaceTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`; Get Info card (UX1-11):
+  `EditorInfoPanelTests.swift`, `ClickPanelEventRouteTests.swift`;
   `TextFileServiceLoadTests.swift::loadsTextWithFormatAndFingerprint`; live (report 15 round D).
 
 ### FR-EDIT-02 · Files the editor does not show
@@ -2019,7 +2023,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   VoiceOver), when it last ran, "exit N" in red when non-zero and "×N" when it ran more than once. Typing filters:
   case-insensitive, every space-separated word must occur, the order stays. ↑/↓ move, ↩ puts the selected command
   at the active terminal tab's prompt as a paste (`insert(text:)`, never pressing Return) and focuses that tab (one
-  is opened first when there is none), Esc or a click outside closes, ⌘⌫ forgets the selected command. Its own texts:
+  is opened first when there is none), Esc or a click outside closes (a click outside also reaches what is under it,
+  e.g. the terminal, UX1-05), ⌘⌫ forgets the selected command. Its own texts:
   no commands yet; no match; shell integration off (Settings); shell integration on but not set up in this run
   ("Command history needs shell integration, which could not be set up: <error>", fix round 2 S2); "Command history
   needs zsh; your shell: <name>";
@@ -2709,7 +2714,9 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   tabs All / Files / Actions / Settings. Go to File opens it on Files, Find Action (⇧⌘A J / ⇧⌘P C, File menu) on
   Actions, double-⇧ on All. Files is Quick Open (same index, async search, rows); an empty query lists the open tabs
   most recently used first. ↑/↓ move, Return runs, Tab / ⇧Tab switch tabs (wrapping) [design choice: IntelliJ's
-  keys], Esc closes and gives the keyboard back to the view that had it. All groups the kinds under headers
+  keys], Esc closes and gives the keyboard back to the view that had it. A click outside the card only closes it (the
+  centred cards are modal, UX1-05); from the moment the card is dismissed, also by Esc, its scrim takes no click while
+  the card fades out (UX1-06). All groups the kinds under headers
   (`Limits.searchEverywhereAllTabRowsPerKind` each) and, for a query that is not blank, ends with a "Find in Files:
   <query>" row (also under "No matches"); running it closes the card and opens the Find in Files popup searching the
   query (FR-SEARCH-14).
@@ -2721,7 +2728,9 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `FindInFilesPopupWorkspaceTests.swift::searchEverywheresFindInFilesRowOpensThePopupWithTheQuery`;
   `KeymapMenuLiveTests+SearchEverywhere.swift::goToFileAndFindActionCarryThePresetKeys`;
   `KeymapKeyDispatchTests.swift::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes` (⇧⌘A / ⇧⌘P);
-  `QuickOpenScrimClickTests.swift`, `QuickOpenTopRowHitTests.swift` (card opened as Go to File); renders `k-se-all-*`.
+  `QuickOpenScrimClickTests.swift`, `QuickOpenTopRowHitTests.swift` (card opened as Go to File);
+  `PopupClickThroughTests.swift::theScrimIsInertWhileTheDismissedCardFadesOut`, `PopupScrimClickRouteTests.swift`;
+  renders `k-se-all-*`.
 
 ### FR-SEARCH-10 · Double-⇧
 - **Statement:** Two Shift taps (Shift down and up with no other key or modifier between, each shorter than

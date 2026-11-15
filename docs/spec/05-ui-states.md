@@ -203,7 +203,8 @@ Refreshes are coalesced: one in flight, at most one follow-up. When a refresh re
 | State | Condition | Shown |
 |---|---|---|
 | **Project summary** | Nothing selected (`.none`). | Project folder name and full path (selectable). |
-| **Editor** | A text file is selected (tree or Changes row) and loaded. | Directly under the editor tab strip (§4.5; no header row: the name and unsaved dot are in the tab, the Info button → Get Info popover at the strip's trailing end), the editor: line-number gutter, highlighted text in the app theme's colours, current-line band. Window title "<file> — <project>". |
+| **Editor** | A text file is selected (tree or Changes row) and loaded. | Directly under the editor tab strip (§4.5; no header row: the name and unsaved dot are in the tab, the Info button → Get Info card under it at the strip's trailing end, a non-activating panel that never takes the
+keyboard, UX1-11), the editor: line-number gutter, highlighted text in the app theme's colours, current-line band. Window title "<file> — <project>". |
 | **Editor, unsaved changes** | The buffer differs from the saved text. | The dot in the file's tab (§4.5); the close button's edited dot. File > Save (⌘S) enabled. |
 | **Editor, read-only** | Over 2 MiB (also no highlighting) or not writable. | Slim notice bar (lock glyph) with the reason under the tab strip, above the changed-on-disk bar; text selectable, not editable; Save disabled. |
 | **Editor, changed on disk** | Another program changed the file while it has unsaved changes. | Calm notice bar "This file changed on disk." with Reload and Keep Mine above the editor. (While clean, the file reloads silently.) |
