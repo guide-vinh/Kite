@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Find in Files' optional include / exclude fields (comma-separated `fnmatch` patterns), behind a disclosure button:
-/// under it in the sidebar, beside it on one row in the popup (`fieldsInRow`). The sidebar branch has no caller left.
+/// Find in Files' optional include / exclude fields (comma-separated `fnmatch` patterns, led by a + and a − glyph),
+/// behind a disclosure button: under it in the sidebar, beside it on one row in the popup (`fieldsInRow`). The sidebar
+/// branch has no caller left.
 struct FindFiltersView: View {
     @Bindable var viewModel: FindInFilesViewModel
     var fieldsInRow = false
@@ -59,6 +60,31 @@ struct FindFiltersView: View {
     }
 
     @ViewBuilder private var fields: some View {
+        field(symbol: SymbolName.findIncludeField, label: "find.include.label") {
+            includeField
+        }
+        field(symbol: SymbolName.findExcludeField, label: "find.exclude.label") {
+            excludeField
+        }
+    }
+
+    /// A glob field with its leading glyph (UX2-32: + include, − exclude, so a filled pair still says which is which;
+    /// the glyph's tooltip names the field).
+    private func field(
+        symbol: String, label: LocalizedStringKey, @ViewBuilder content: () -> some View
+    ) -> some View {
+        HStack(spacing: scale.length(Layout.spacingXSmall)) {
+            Image(systemName: symbol)
+                .uiFont(Typography.callout)
+                .foregroundStyle(palette.secondaryLabel)
+                .help(Text(label, tableName: "Search"))
+                .accessibilityHidden(true)
+            content()
+        }
+        .modifier(FindPopupFieldStyle())
+    }
+
+    private var includeField: some View {
         FindPopupTextField(
             text: viewModel.includeText,
             placeholder: String(localized: "find.include.placeholder", table: "Search", bundle: bundle, locale: locale),
@@ -73,7 +99,9 @@ struct FindFiltersView: View {
         ) { text in
             viewModel.includeText = text
         }
-        .modifier(FindPopupFieldStyle())
+    }
+
+    private var excludeField: some View {
         FindPopupTextField(
             text: viewModel.excludeText,
             placeholder: String(localized: "find.exclude.placeholder", table: "Search", bundle: bundle, locale: locale),
@@ -88,6 +116,5 @@ struct FindFiltersView: View {
         ) { text in
             viewModel.excludeText = text
         }
-        .modifier(FindPopupFieldStyle())
     }
 }
