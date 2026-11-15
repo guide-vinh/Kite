@@ -2638,14 +2638,16 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 - **Statement:** ⇧⌘F (Edit > Find in Files…) shall open the Find in Files popup (FR-SEARCH-14) and focus its query
   field. The
   query is searched with Match Case, Match Whole Word and Use Regular Expression toggles and optional comma-separated
-  include / exclude globs; typing is debounced (`Timing.findInFilesDebounce`), each change cancels the previous search,
-  Return searches at once. Ignored and hidden files follow the tree's toggles.
-- **Rationale:** User scope 2026-10-30.
+  include / exclude globs; typing is debounced (`Timing.findInFilesDebounce`, 150 ms since UX1-19), each change
+  cancels the previous search and shows "Searching…" at once (through the debounce), Return searches at once. Ignored
+  and hidden files follow the tree's toggles.
+- **Rationale:** User scope 2026-10-30; UX1-19 (Supervisor decision 2026-11-15: 150 ms, "searching" at once).
 - **Acceptance:** As stated.
 - **Source:** `App/ViewModels/FindInFilesViewModel.swift`, `App/Views/FindInFilesPopup.swift`, `FindQueryBar.swift`.
 - **Verification hint:** `FindInFilesViewModelTests.swift::typingIsDebouncedIntoOneSearch`,
   `::aNewChangeCancelsTheRunningSearch`, `::optionsAndScopeAreMappedToTheQuery`, `::returnSearchesWithoutWaitingForTheDebounce`;
-  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandOpensThePopupAndRequestsFocus`.
+  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandOpensThePopupAndRequestsFocus`;
+  `FindInFilesLatencyTests.swift` (all, UX1-19).
 
 ### FR-SEARCH-05 · Find in Files searcher
 - **Statement:** Inside a git repository Find in Files shall use `git grep` (machine-readable flags, CLAUDE.md §5
