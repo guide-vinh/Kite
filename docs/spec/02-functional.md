@@ -269,7 +269,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 ### FR-LAY-02 · Resizing with limits
 - **Statement:** Kite shall let the user drag the sidebar width and the bottom panel height within limits:
   sidebar 160–480 pt, bottom panel at least 100 pt. The main area keeps at least 300 pt width and
-  `Layout.mainAreaMinHeight(at:)` height (Medium 144 pt; it follows the UI text size). Since step 42 B the bottom
+  `Layout.mainAreaMinHeight(at:)` height (Medium 144 pt; it follows the UI text size). Since UX2-01 the sidebar gives
+  way first: on a drag and on a window resize it may take only what leaves the main area
+  `Layout.mainAreaTerminalWidth` (680 pt: 80 terminal columns at the default 12.5 pt terminal font), never less than
+  its own minimum (`SidebarWidthRule`); a width it gives up is not stored and comes back when the window has room. Its
+  480 pt maximum is therefore reached from a 1212 pt window (with the collapsed rail). Since step 42 B the bottom
   panel (the terminal) has no fixed maximum (was 600 pt): it can be dragged up until the main area is at its minimum
   height. A stored panel height taller than the current window shows clamped and is not rewritten unless the user
   drags; it shows in full again in a window tall enough. The default height (`Layout.bottomPanelDefaultHeight`) is
@@ -282,7 +286,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   written, and shows 900 pt when the window grows.
 - **Source:** PROMPT "Scope — IN" 7; `App/Constants/Layout.swift`, `App/ViewModels/WorkspaceLayoutViewModel.swift`,
   `App/Views/WorkspaceSplitCoordinator.swift`.
-- **Verification hint:** `WorkspaceLayoutViewModelTests.swift::updatesAreClampedToLayoutBounds`,
+- **Verification hint:** `SidebarWidthRuleTests.swift` (all), `TerminalMinimumWindowColumnsTests.swift` (all,
+  real SwiftTerm columns), `WorkspaceLayoutViewModelTests.swift::updatesAreClampedToLayoutBounds`,
   `::outOfRangeStoredValuesAreClamped`, `::tallAndNonFiniteHeights`;
   `WorkspaceSplitCoordinatorTests.swift::dividerMoveIsReportedAndSaved`;
   `TerminalPanelHeightSplitTests.swift::panelGrowsPastTheOldMaximumUntilTheMainAreaMinimum`,
@@ -314,10 +319,12 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ### FR-LAY-05 · Window size
 - **Statement:** Kite shall open the Welcome window and each project window at 1100 × 720 pt by default; no window
-  can be made smaller than 640 × 420 pt.
-- **Rationale:** The minimum leaves room for every pane's minimum size.
+  can be made smaller than 720 × 420 pt (640 before UX2-01; scaled with the UI text size, plus the expanded rail).
+- **Rationale:** The minimum leaves room for every pane's minimum size and a usable terminal: at the minimum the
+  terminal shows 53 columns at Medium (79 with the sidebar hidden; 37 / 68 before), 71 at Extra Large (108; 50 / 94
+  before). 720 is half of a 1440 pt display, so side-by-side tiling still fits.
 - **Acceptance:** `Layout.windowDefaultWidth`/`Height` = 1100/720 on both scenes; `Layout.windowMinWidth`/`Height`
-  = 640/420, applied in `RootView` (Welcome) and `ProjectWindowContent` / `ProjectWindowView` (project windows).
+  = 720/420, applied in `RootView` (Welcome) and `ProjectWindowContent` / `ProjectWindowView` (project windows).
 - **Source:** as built (`App/KiteApp.swift`, `App/Views/RootView.swift`, `App/Views/ProjectWindowContent.swift`,
   `App/Constants/Layout.swift`).
 - **Verification hint:** code review of the named files; manual.
@@ -2059,9 +2066,12 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 ### FR-TERM-21 · Command History popup
 - **Statement:** File → "Command History…" (⇧⌘H in both presets; Search Everywhere → Actions; Keymap) shall show a
   palette card like Quick Open over the key project window, after showing the terminal panel when hidden (a maximized
-  terminal stays maximized), listing the project's remembered commands newest first. A row shows the command on one
+  terminal stays maximized), on the terminal panel just under its tab strip, centred on it and at most its width
+  less 16 pt a side (moved up when the panel is too short for three rows; Quick Open's place while the panel is not
+  measured, UX2-06), listing the project's remembered commands newest first. A row shows the command on one
   line in the terminal font's family at the UI text size (tail-truncated; full text for VoiceOver, and in the tooltip
-  only while the line is cut or the command has several lines, UX1-15), when it last ran, "exit N" in red when non-zero and "×N" when it ran more than once. Typing filters:
+  only while the line is cut or the command has several lines, UX1-15), when it last ran, "exit N" in red with a
+  failure mark (UX2-09) when non-zero and "×N" when it ran more than once. Typing filters:
   case-insensitive, every space-separated word must occur, the order stays. ↑/↓ move, ↩ puts the selected command
   at the active terminal tab's prompt as a paste (`insert(text:)`, never pressing Return) and focuses that tab (one
   is opened first when there is none), Esc or a click outside closes (a click outside also reaches what is under it,
@@ -2070,7 +2080,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   ("Command history needs shell integration, which could not be set up: <error>", fix round 2 S2); "Command history
   needs zsh; your shell: <name>";
   waiting for the first prompt; recording off (the list stays, with the note); an unreadable history (its message
-  and Clear History…). Footer: "Start a command with a space to keep it out of history." and "Clear History…".
+  and Clear History…). Footer: "Start a command with a space to keep it out of history." and "Clear History…" (only
+  with commands to clear and no error, whose message offers it already; UX2-07, UX2-08).
   "Clear Command History…" (the footer, the error state, and the File menu near the terminal items, enabled with a
   key project window) asks first in a confirmation dialog with a destructive button; only then is the project's
   history deleted. A failed remove or clear shows an alert. English and Vietnamese ("Lịch sử lệnh").
