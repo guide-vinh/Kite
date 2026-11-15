@@ -168,6 +168,12 @@ final class WorkspaceViewModel {
         SidebarBranchLine(state: git.state)
     }
 
+    /// The branch line in `locale`'s language (the view's `\.locale`, UX2-30: built with the system's language, "Not
+    /// a git repository" stayed English in a Vietnamese window).
+    func branchLine(locale: Locale) -> SidebarBranchLine? {
+        SidebarBranchLine(state: git.state, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+    }
+
     /// Dismisses the message `errorMessage` currently shows.
     func dismissError() {
         if errors.message != nil {
