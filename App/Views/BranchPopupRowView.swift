@@ -3,12 +3,14 @@ import SwiftUI
 /// One branch row (git spec §2): the 24 pt plate (branch glyph; a check mark in `AccentText` on the current branch),
 /// the name with the query bold and underlined, the "current" pill, the last commit's subject (one line,
 /// middle-truncated) and the trailing relative date. Selected: `SelectionFill`, white text; during a merge or rebase
-/// `BranchPopupRowLook` says otherwise. Hovered with the mouse: `CardBackground`.
+/// `BranchPopupRowLook` says otherwise. Hovered with the mouse: `CardBackground`. The name's tooltip shows only while
+/// the name is truncated (`ListRowTooltip`, UX1-15).
 struct BranchPopupRowView: View {
     let row: BranchPopupRow
     let isSelected: Bool
     let isBlocked: Bool
     @State private var isHovered = false
+    @State private var isNameTruncated = false
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -55,7 +57,7 @@ struct BranchPopupRowView: View {
         .background { plate }
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
-        .help(Text(verbatim: row.title))
+        .help(Text(verbatim: ListRowTooltip.branchRow(name: row.title, isNameTruncated: isNameTruncated) ?? ""))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: row.accessibilityLabel))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
@@ -73,14 +75,20 @@ struct BranchPopupRowView: View {
     }
 
     private var name: some View {
+        nameText
+            .foregroundStyle(isOnFill ? palette.onSelection : palette.label)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .readsTruncation(ideal: nameText, into: $isNameTruncated)
+    }
+
+    /// The name as set, before its line limit (also its natural width for the tooltip).
+    private var nameText: some View {
         var highlight = AttributeContainer()
         highlight.font = scale.font(Typography.branchRowName).bold()
         highlight.underlineStyle = .single
         return Text(HighlightedText.attributed(row.title, utf16Ranges: row.highlights, highlight: highlight))
             .uiFont(Typography.branchRowName)
-            .foregroundStyle(isOnFill ? palette.onSelection : palette.label)
-            .lineLimit(1)
-            .truncationMode(.middle)
     }
 
     private var currentPill: some View {

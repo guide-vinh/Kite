@@ -3,7 +3,8 @@ import CoreKit
 import SwiftUI
 
 /// One Command History row (FR-TERM-21): the command on one line in the terminal font's family at the UI text size
-/// (tail-truncated; the full text in the tooltip and for VoiceOver), then "exit N" in red when it failed, "×N" when it
+/// (tail-truncated; the full text for VoiceOver, and in the tooltip while the line is cut or the command has several
+/// lines, `ListRowTooltip`, UX1-15), then "exit N" in red when it failed, "×N" when it
 /// ran more than once, and when it last ran ("2 min ago"), secondary. White on the selected row.
 struct CommandHistoryRowView: View {
     let entry: CommandHistoryEntry
@@ -11,6 +12,7 @@ struct CommandHistoryRowView: View {
     let fontName: String?
     let now: Date
     let calendar: Calendar
+    @State private var isTruncated = false
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.locale) private var locale
@@ -23,6 +25,7 @@ struct CommandHistoryRowView: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .layoutPriority(1)
+                .readsTruncation(ideal: Text(verbatim: oneLine).font(commandFont), into: $isTruncated)
             Spacer(minLength: scale.length(Layout.spacingMedium))
             if let status = entry.lastExitStatus, status != 0 {
                 detail(CommandHistoryText.exitStatus(status, bundle: bundle, locale: locale))
@@ -41,7 +44,9 @@ struct CommandHistoryRowView: View {
             PopupSelectionPlate(isSelected: isSelected)
         }
         .contentShape(Rectangle())
-        .help(Text(verbatim: entry.command))
+        .help(Text(verbatim: ListRowTooltip.commandHistoryRow(
+            command: entry.command, shown: oneLine, isTruncated: isTruncated
+        ) ?? ""))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: CommandHistoryText.rowLabel(
             entry, time: time, bundle: bundle, locale: locale
