@@ -40,10 +40,10 @@ final class TerminalTabsViewModel {
     @ObservationIgnored let appearanceSync: TerminalAppearanceSync
     @ObservationIgnored let logger: Logger
     @ObservationIgnored let aiSession: AISessionServices
-    /// The tool New AI Session is looking for in the login shell, from the trigger until the check answers; `nil`
-    /// otherwise. The tab is already open while it is set; the button stays enabled and its help names the tool
-    /// (`+AISession`, UX1-10).
-    var aiToolBeingChecked: String?
+    /// The tools New AI Session is looking for in the login shell, one entry per check still running (review B-m3).
+    /// The tabs are already open meanwhile; the button stays enabled and its help names the tool (`+AISession`,
+    /// UX1-10).
+    var aiToolsBeingChecked: [String] = []
     @ObservationIgnored private var didOpenFirstTab = false
     /// Called after the user opened a tab (`newTab`), not for the first tab `activate()` opens.
     @ObservationIgnored var onUserOpenedTab: (@MainActor () -> Void)?

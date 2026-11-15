@@ -11,7 +11,12 @@ import Foundation
 extension TerminalTabsViewModel {
     /// `true` while a New AI Session's tool check runs (the button's help text names the tool).
     var isCheckingAITool: Bool {
-        aiToolBeingChecked != nil
+        !aiToolsBeingChecked.isEmpty
+    }
+
+    /// The tool of the latest check still running; `nil` when none runs.
+    var aiToolBeingChecked: String? {
+        aiToolsBeingChecked.last
     }
 
     /// Whether the button and the menu item are enabled: a tab can open. A running check does not disable them: the
@@ -27,8 +32,9 @@ extension TerminalTabsViewModel {
         }
     }
 
-    /// Does nothing while new tabs cannot be opened. Returns once the tool check has answered (tests await it); the
-    /// tab is open before the check starts.
+    /// Does nothing while new tabs cannot be opened. While git runs, the trigger waits for it, as ⌘T does (UX1-18,
+    /// review B-m4). Returns once the tool check has answered (tests await it); the tab is open before the check
+    /// starts.
     func startAISession() async {
         guard canStartAISession else {
             return
@@ -42,18 +48,24 @@ extension TerminalTabsViewModel {
             onUserOpenedTab?() // No tab opens, but a hidden panel must come up to show why.
             return
         }
-        guard makeRoomForUserTab(), openTab(workingDirectory: nil, startupCommand: command.line) else {
+        guard makeRoomForUserTab() else {
+            deferUserTab { [weak self] in self?.newAISession() }
+            return
+        }
+        guard openTab(workingDirectory: nil, startupCommand: command.line) else {
             return
         }
         onUserOpenedTab?()
-        guard let name = command.toolNameToCheck, let environment, let session = selectedTab?.session else {
+        guard let name = command.toolNameToCheck, let environment, let tab = selectedTab, let session = tab.session
+        else {
             return // Undetermined: the shell decides what the line runs; it is typed as usual.
         }
         // Same main-actor turn as the start: no prompt can have been seen yet, so nothing is typed before the answer.
         session.holdStartupCommand()
         let isFound = await toolAvailability(of: name, in: environment) != .notFound
         session.releaseStartupCommand(typing: isFound)
-        if !isFound, !isClosed {
+        // Not for a tab closed meanwhile (nor a closed window): the notice would explain a tab that is gone.
+        if !isFound, !isClosed, tabs.contains(where: { $0.id == tab.id }) {
             showAISessionNotice(.toolNotFound(name: name))
         }
     }
@@ -65,8 +77,12 @@ extension TerminalTabsViewModel {
     /// The check (at most the locator's timeout, its answer cached per environment by the locator) runs while the tab
     /// is already open; the help text names the tool meanwhile.
     private func toolAvailability(of name: String, in environment: ShellEnvironment) async -> AIToolAvailability {
-        aiToolBeingChecked = name
-        defer { aiToolBeingChecked = nil }
+        aiToolsBeingChecked.append(name)
+        defer {
+            if let index = aiToolsBeingChecked.firstIndex(of: name) {
+                aiToolsBeingChecked.remove(at: index)
+            }
+        }
         return await aiSession.toolLocator.availability(of: name, in: environment)
     }
 

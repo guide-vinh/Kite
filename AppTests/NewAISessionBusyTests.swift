@@ -85,6 +85,34 @@ struct NewAISessionBusyTests {
         #expect(viewModel.tabs.count == before + 2)
     }
 
+    /// Review B-m3: the first check to end does not clear the state while the second still runs.
+    @Test func theStateLastsUntilTheLastCheckEnds() async {
+        let viewModel = await makeViewModel(command: "kite-tool")
+        let first = await startHeld(in: viewModel)
+        let second = await startHeld(in: viewModel)
+        fixture.aiToolLocator.releaseFirst()
+        await first.value
+        #expect(viewModel.isCheckingAITool, "the second check still runs")
+        #expect(viewModel.aiToolBeingChecked == "kite-tool")
+        fixture.aiToolLocator.release()
+        await second.value
+        expectIdle(viewModel)
+    }
+
+    /// Review B-m3: the AI tab closed during the check: nothing is typed, and no notice explains a tab that is gone.
+    @Test func closingTheTabDuringTheCheckShowsNoNotice() async throws {
+        fixture.aiToolLocator.result = .notFound
+        let viewModel = await makeViewModel()
+        let task = await startHeld(in: viewModel)
+        let tab = try #require(viewModel.selectedTab)
+        viewModel.closeTab(id: tab.id)
+        fixture.aiToolLocator.release()
+        await task.value
+        expectIdle(viewModel)
+        #expect(!viewModel.tabs.contains { $0.id == tab.id })
+        #expect(viewModel.aiSessionNotice == nil)
+    }
+
     @Test func anInvalidSettingIsNeverBusy() async {
         let viewModel = await makeViewModel(command: "tool\nrm")
         await viewModel.startAISession()

@@ -124,15 +124,23 @@ struct TerminalNewAISessionTests {
         #expect(viewModel.aiSessionNotice == nil)
     }
 
-    @Test func noRoomForTheTabOpensNothing() async {
+    /// While git runs there is no room: nothing opens now, and the trigger waits for git as ⌘T does (review B-m4).
+    @Test func noRoomForTheTabWaitsAndOpensAfterwards() async {
         let viewModel = await makeViewModel()
         let before = viewModel.tabs.count
         viewModel.makeRoomForUserTab = { false }
+        var deferred: [@MainActor () -> Void] = []
+        viewModel.deferUserTab = { deferred.append($0) }
         var opened = 0
         viewModel.onUserOpenedTab = { opened += 1 }
         await viewModel.startAISession()
         #expect(viewModel.tabs.count == before)
         #expect(opened == 0)
+        #expect(deferred.count == 1, "handed to the queue that runs when git ends")
+        viewModel.makeRoomForUserTab = { true }
+        deferred.forEach { $0() }
+        #expect(await Poll.until { viewModel.tabs.count == before + 1 })
+        #expect(opened == 1)
     }
 
     @Test func aTabOpenedByTheActionTellsTheWorkspace() async {
