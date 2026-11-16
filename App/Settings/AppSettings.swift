@@ -103,7 +103,8 @@ enum AppSettings {
         defaultValue: true
     )
     /// Whether Shift-Return in a terminal sends ESC CR, the new line of Claude Code's prompt (on by default, Supervisor
-    /// decision 2026-11-14); off: Shift-Return sends a plain Return. Both engines, read at each key, so open tabs follow.
+    /// decision 2026-11-14); off: Shift-Return sends a plain Return. Both engines, read at each key, so open tabs
+    /// follow.
     static let terminalShiftReturnSendsNewline = SettingsKey<Bool>(
         name: "terminal.shiftReturnSendsNewline",
         defaultValue: true

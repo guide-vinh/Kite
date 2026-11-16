@@ -34,6 +34,9 @@ final class KiteTerminalView: LocalProcessTerminalView {
     var cursorSetting = TerminalCursorSetting.default
     var programCursorStyle: CursorStyle?
     var cursorStyleScanner = TerminalCursorStyleScanner()
+    /// Takes the kitty keyboard protocol's sequences out of the output, so SwiftTerm keeps legacy key encoding and
+    /// Control-C stays 0x03 (step 50 x1a2).
+    var kittyKeyboardFilter = TerminalKittyKeyboardFilter()
     /// Whether Reduce Motion is on (no blink). A test seam, with `observeReduceMotion(_:)` for its changes.
     var reduceMotion: @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
@@ -68,16 +71,6 @@ final class KiteTerminalView: LocalProcessTerminalView {
         super.interpretKeyEvents(eventArray)
     }
 
-    override func mouseDown(with event: NSEvent) {
-        selectionPress = TerminalSelectionPress(isPressed: true, clickCount: event.clickCount)
-        super.mouseDown(with: event)
-    }
-
-    override func mouseUp(with event: NSEvent) {
-        super.mouseUp(with: event)
-        finishSelectionPress()
-    }
-
     override func selectionChanged(source: Terminal) {
         super.selectionChanged(source: source)
         if selectionPress.isPressed {
@@ -90,14 +83,19 @@ final class KiteTerminalView: LocalProcessTerminalView {
     var holdsOutput = false
     private var heldOutput: [[UInt8]] = []
 
-    /// DECSCUSR 0 and RIS go back to the user's cursor, which SwiftTerm does not know (`+Cursor`).
+    /// DECSCUSR 0 and RIS go back to the user's cursor, which SwiftTerm does not know (`+Cursor`). The kitty keyboard
+    /// protocol's sequences never reach SwiftTerm (`kittyKeyboardFilter`).
     override func dataReceived(slice: ArraySlice<UInt8>) {
         guard !holdsOutput else {
             heldOutput.append(Array(slice))
             return
         }
-        let cursorEvent = cursorStyleScanner.scan(slice)
-        super.dataReceived(slice: slice)
+        let output = kittyKeyboardFilter.filter(slice)
+        guard !output.isEmpty else {
+            return // Only a kitty keyboard sequence, or the start of one held for the next chunk.
+        }
+        let cursorEvent = cursorStyleScanner.scan(output)
+        super.dataReceived(slice: output)
         if let cursorEvent {
             noteProgramCursorStyle(cursorEvent)
         }
@@ -120,10 +118,13 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// The ⌘-press on a `path:line[:col]` this view took, until its release.
     var pathLinkPress: KiteTerminalPathPress?
 
+    /// A ⌘-press on a path link is taken first (`+PathLinks`); any other press is tracked for copy on select
+    /// (`+InputBehavior`) and goes to SwiftTerm.
     override func mouseDown(with event: NSEvent) {
         if beginPathLinkClick(with: event) {
             return
         }
+        selectionPress = TerminalSelectionPress(isPressed: true, clickCount: event.clickCount)
         super.mouseDown(with: event)
     }
 
@@ -139,6 +140,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
             return
         }
         super.mouseUp(with: event)
+        finishSelectionPress()
     }
 
     /// Every style SwiftTerm shows goes through here: steady while Reduce Motion is on (`+Cursor`).

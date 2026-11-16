@@ -2299,15 +2299,15 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   Caps Lock does not count) in a terminal tab sends ESC CR (`1B 0D`), which Claude Code reads as "new line in the
   prompt". Return, keypad Enter and Return with Control or Option are unchanged. While an input method composes,
   Shift-Return belongs to the composition and ESC CR is not sent. With the switch off, Shift-Return sends what the
-  engine sends by itself: a plain CR on Kite's engine (it has no kitty keyboard mode) and on SwiftTerm in legacy mode;
-  `CSI 13 ; 2 u` on SwiftTerm after a program pushed a kitty keyboard mode (Claude Code pushes `CSI > 5 u`). With the
-  switch on, ESC CR is sent in every keyboard mode. Both engines read the switch at each key, so a change applies to
-  open tabs at once. The hint names Claude Code-style multi-line prompts.
+  engine sends by itself: a plain CR on both engines, which keep the kitty keyboard protocol off (FR-TERM-33). With
+  the switch on, ESC CR is sent. (Should kitty flags ever be set on SwiftTerm, the key is SwiftTerm's: `CSI 13 ; 2 u`.)
+  Both engines read the switch at each key, so a change applies to open tabs at once. The hint names Claude
+  Code-style multi-line prompts.
 - **Rationale:** Step 50 C3 and Supervisor decision 2026-11-14 (3): multi-line prompts in Claude Code out of the box,
   without `/terminal-setup`; a shell reads ESC CR as Meta-Return, usually harmless.
-- **Acceptance:** (1) On: ESC CR on both engines, in every keyboard mode on SwiftTerm. (2) Off: the engine's own bytes
-  (recorded per engine and mode). (3) Return unchanged; Option / Control / keypad Enter are not the new line key.
-  (4) While composing, no ESC CR. (5) A switch change reaches an open tab at the next key.
+- **Acceptance:** (1) On: ESC CR on both engines (SwiftTerm: without kitty flags, FR-TERM-33). (2) Off: the
+  engine's own bytes (recorded per engine and mode). (3) Return unchanged; Option / Control / keypad Enter are not the
+  new line key. (4) While composing, no ESC CR. (5) A switch change reaches an open tab at the next key.
 - **Source:** `docs/slp/briefs/50-peer-1.md`; `Packages/TerminalKit/Sources/TerminalKit/Input/TerminalShiftReturn.swift`,
   `TerminalInputBehavior.swift`, `TerminalGridView+KeyInput.swift`, `KiteTerminalView.swift`
   (`interpretKeyEvents`), `KiteTerminalView+InputBehavior.swift`; `App/Settings/TerminalInputBehavior+Settings.swift`.
@@ -2388,6 +2388,54 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Verification hint:** `SwiftTermCursorTests.swift` and `KiteCursorTests.swift`:
   `anotherFirstResponderMakesItHollowAndSteady`, `aWindowThatIsNotKeyMakesItHollowAndSteady`;
   `KiteCursorTests.theHollowCursorIsAnOutline`; renders `cursor-<engine>-hollow-*`. Live: LC1 step 5.
+
+### FR-TERM-33 · The kitty keyboard protocol stays off on SwiftTerm
+- **Statement:** Kite shall keep the kitty keyboard protocol's sequences in a program's output from reaching SwiftTerm:
+  push `CSI > n u`, pop `CSI < n u`, set `CSI = n ; m u` and query `CSI ? u` are removed before SwiftTerm parses the
+  output (also when split over chunks); every other sequence, `CSI u` (restore cursor) included, passes unchanged.
+  So SwiftTerm's flags stay empty, the query gets no `CSI ? flags u` reply (a program's DA1-based check finds no
+  support, as on Kite's engine, which has no kitty keyboard protocol), and keys keep their legacy bytes: ⌃C is 0x03,
+  so the pty's line discipline raises SIGINT for a cooked-mode child; Shift-Return is FR-TERM-28's ESC CR (switch on)
+  or CR (off). Measured before this rule (SwiftTerm 1.19 with flags 1, 5 or 31 pushed): ⌃C went out as `CSI 99 ; 5 u`
+  (`1B 5B 39 39 3B 35 75`), which no line discipline turns into SIGINT (a `sleep` under `stty isig` kept running),
+  and Shift-Return as `CSI 13 ; 2 u`. Should flags still be set on SwiftTerm by other means, Kite leaves Shift-Return
+  to SwiftTerm (`CSI 13 ; 2 u`). While an input method composes, Kite sends no ESC CR. Kite's engine swallows
+  `CSI > u`, `CSI < u`, `CSI ? u` itself: ESC CR on, CR off, before a push, after it and after the pop.
+- **Rationale:** Step 50 A1 and Supervisor decision x1a2 (kitty flags risk): ⌃C must always interrupt and Shift-Return
+  must stay a key the program reads, on both engines alike.
+- **Acceptance:** (1) A push from the program's output (flags 1, 5, 31; whole or split) leaves SwiftTerm's flags
+  empty. (2) `CSI ? u` gets no reply. (3) Look-alike sequences pass unchanged. (4) ⌃C sends 0x03 and SIGINT ends a
+  cooked-mode child after a push. (5) Shift-Return after a push: ESC CR on, CR off, in the real tab too. (6) Flags set
+  straight into SwiftTerm: ⇧↩ `CSI 13 ; 2 u` with the switch on or off, ESC CR / CR again after the pop or on the
+  alternate screen, no ESC CR while composing. (7) Kite engine: ESC CR / CR before a push, after it and after the pop.
+- **Source:** `docs/slp/briefs/50-peer-x1a.md`, `50-peer-x1a2.md`;
+  `Packages/TerminalKit/Sources/TerminalKit/TerminalKittyKeyboardFilter.swift`, `KiteTerminalView.swift`
+  (`dataReceived`), `KiteTerminalView+InputBehavior.swift` (`sendsShiftReturnNewline`).
+- **Verification hint:** `TerminalKittyKeyboardFilterTests.swift` (1–3), `SwiftTermKittyPushFilterTests.swift` (1, 2,
+  4, 5), `SwiftTermKittyInterruptTests.swift` (4, real pty), `SwiftTermKittyControlCTests.swift`,
+  `SwiftTermShiftReturnKittyTests.swift` (6), `Input/GridShiftReturnKittyTests.swift` (7),
+  `AppTests/TerminalShiftReturnTabTests.swift` (5). Live: LC1 A-2 (Codex and Claude Code in a renamed copy).
+
+### FR-TERM-34 · Agent keys reach the program
+- **Statement:** No main-menu key without ⌘ shall act while a terminal view has keyboard focus, except ⌃Tab, ⌃⇧Tab,
+  ⌃` (Kite classic Terminal), ⌃⇧` (Branches…) and ⌥F12 (JetBrains Terminal). The bindings that did
+  (JetBrains ⌃⇧= / ⌃⇧- / ⌃⇧0 View > Bigger / Smaller / Actual Size, ⌃G Select Next Occurrence, ⌥⇧↑ / ⌥⇧↓ Move Line
+  Up / Down) are `.globalExceptTerminal`: with a terminal focused their items have no key equivalent (the items stay;
+  zoom stays clickable), elsewhere they keep it; their ⌘ keys (Kite classic ⌘+ / ⌘- / ⌘0) are not affected. So ⌃_
+  (⌃⇧-, Claude Code's undo) reaches the program. The keys Claude Code and Codex read (Esc, ⌃C, ⌃V, ⌃_, ⌃G, ⌃O, ⌃R,
+  ⌃T, ⌃J, ⌥↩, ⌥← / ⌥→, ⌥⌫, ⇧Tab) reach the program on both engines with the bytes of the parity table, also with the
+  find bar open, in the project window's tab and with the terminal maximized.
+- **Rationale:** Step 50 A7: a main-menu key equivalent is offered to the menu before the terminal's `keyDown`.
+- **Acceptance:** (1) Both presets: every `.global` binding without ⌘ is on the allowlist. (2) The former offenders
+  keep their keys outside a focused terminal, lose them (no ⌘) inside it, and pass the conflict tests. (3) Each agent
+  key sends the table's bytes on each engine in a window, with the find bar open and maximized; no view takes it as a
+  key equivalent.
+- **Source:** `docs/slp/briefs/50-peer-x1a.md`; `App/Shortcuts/ShortcutContext.swift`, `ShortcutRegistry.swift`,
+  `Keymap.swift` (`menuShortcut(for:terminalFocused:)`), `App/Commands/ViewCommands.swift`,
+  `EditorLineCommands.swift`.
+- **Verification hint:** `AppTests/TerminalControlKeyAuditTests.swift` (1, 2), `AppTests/TerminalAgentKeyParityTests.swift`
+  (3, real key-downs from the keyboard layout); report `docs/slp/reports/50-peer-x1a2.md` (bytes per engine). Live:
+  LC1 (⌃_ in Claude Code with the JetBrains preset).
 
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see

@@ -12,10 +12,11 @@ import Testing
 /// `KeymapKeyDispatchTests`): the test host has no key window, so the terminal half is the view's own
 /// `performKeyEquivalent`.
 extension KeymapMenuLiveTests {
-    /// Every global (main-menu) binding of `preset` held with Option.
+    /// Every global (main-menu) binding of `preset` held with Option, `.globalExceptTerminal` ones included (step 50
+    /// A7 moved ⌥⇧↑ / ⌥⇧↓ there; still main-menu keys).
     private static func optionMenuShortcuts(_ preset: KeymapPreset) -> [Shortcut] {
         ShortcutRegistry.keymap(for: preset).bindings
-            .filter { $0.context == .global && $0.shortcut.modifiers.contains(.option) }
+            .filter { [.global, .globalExceptTerminal].contains($0.context) && $0.shortcut.modifiers.contains(.option) }
             .map(\.shortcut)
     }
 

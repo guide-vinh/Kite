@@ -10,6 +10,7 @@ import Testing
 /// model), so the hosted app's own settings are untouched. With the terminal focused only the terminal size changes
 /// and the terminal gets no bytes; with an editor focused only the editor size changes.
 @MainActor
+@Suite(.serialized) // One test switches the hosted app's preset (x1a2); the others read its keys meanwhile.
 struct CodeFontZoomFocusTests {
     private static let root = URL(filePath: "/tmp/kite-zoom-focus", directoryHint: .isDirectory)
     private static let file = root.appending(path: "Notes.swift", directoryHint: .notDirectory)
@@ -41,8 +42,13 @@ struct CodeFontZoomFocusTests {
         return item.calls == calls + 1
     }
 
+    /// On Kite classic (x1a2): its zoom keys have ⌘, so they stay on the items while a terminal has focus; JetBrains'
+    /// ⌃⇧= / ⌃⇧- do not (FR-TERM-34, `TerminalControlKeyAuditTests`).
     @Test(arguments: TerminalEngineChoice.allCases)
     func terminalFocusedZoomsOnlyTheTerminalAndSendsNoBytes(engine: TerminalEngineChoice) async throws {
+        let original = try await MainMenuProbe.usePreset(.kiteClassic)
+        let biggerKey = try await MainMenuProbe.appKeymap().shortcut(for: .codeFontBigger)
+        #expect(biggerKey?.modifiers.contains(.command) == true)
         let fixture = WorkspaceFixture()
         let workspace = try await makeWorkspace(fixture)
         let appearance = workspace.terminal.appearance
@@ -68,6 +74,7 @@ struct CodeFontZoomFocusTests {
         )
         #expect(terminal.sentBytes.isEmpty, "\(engine) bytes: \(terminal.sentBytes)")
         workspace.close()
+        try await MainMenuProbe.usePreset(original)
     }
 
     @Test func editorFocusedZoomsOnlyTheEditor() async throws {

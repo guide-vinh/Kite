@@ -4,7 +4,8 @@ import Foundation
 
 /// Creates `KiteTerminalSession`s (Kite's own terminal, ADR 0031 D11). `options` is read for every new session, so a
 /// Settings change applies to the next tab; running sessions keep theirs. Each session gets its configuration's
-/// `projectRoot` and `openFileInEditor` for ⌘-clicked project files (brief T12w B2), and `inputBehavior`, which its view
+/// `projectRoot` and `openFileInEditor` for ⌘-clicked project files (brief T12w B2), and `inputBehavior`, which its
+/// view
 /// reads at each Shift-Return and each finished selection (so a change reaches running sessions too).
 @MainActor
 public struct KiteTerminalSessionProvider: TerminalSessionProvider {

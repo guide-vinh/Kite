@@ -42,4 +42,7 @@ public enum TerminalKitLimits {
     /// Most bytes of a restored tab's saved output SwiftTerm parses in one main-actor turn (fix round 2, N5): 16 KiB
     /// (as `PTYLimits.parseSlice`), about 7 ms in a debug build, so a turn stays far within the 50 ms stall budget.
     static let maxRestoredFeedSliceBytes = 16 * 1024
+    /// Most bytes `TerminalKittyKeyboardFilter` holds while a possible kitty keyboard sequence is still open (step 50
+    /// x1a2): `ESC [ = 31 ; 3` is 7, so 32 covers any real one; a longer run of digits passes on unchanged.
+    static let maxHeldKittyKeyboardSequenceBytes = 32
 }

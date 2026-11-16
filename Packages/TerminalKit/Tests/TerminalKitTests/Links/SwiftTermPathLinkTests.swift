@@ -58,7 +58,7 @@ final class SwiftTermPathLinkTests {
             foregroundInspector: LibprocForegroundProcessInspector(),
             openFileInEditor: { [weak self] link in self?.opened.append(link) }, linkWorkspace: workspace
         )
-        let view = try #require(session.terminalView as? KiteTerminalView)
+        let view = session.terminalView
         ScrollerStylePin.pin(view)
         let window = FixedScaleWindow(scale: 2, size: Self.viewSize)
         view.setFrameSize(Self.viewSize)

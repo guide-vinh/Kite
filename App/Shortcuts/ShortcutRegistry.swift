@@ -43,6 +43,10 @@ enum ShortcutRegistry {
             .diff // `EditorKeyCommand`s of the focused diff.
         case .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal:
             .terminal // Menu items enabled only with a terminal's focus (`TerminalBlockCommands`).
+        case .codeFontBigger, .codeFontSmaller, .codeFontActualSize, .selectNextOccurrence, .moveLineUp, .moveLineDown:
+            // Step 50 A7: JetBrains ⌃⇧= / ⌃⇧- / ⌃⇧0, ⌃G, ⌥⇧↑ / ⌥⇧↓ have no ⌘; with a terminal focused their items lose
+            // the key, so Claude Code and Codex get ⌃_ and ⌃G (`ViewCommands`, `EditorLineCommands`).
+            .globalExceptTerminal
         default:
             .global
         }

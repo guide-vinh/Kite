@@ -4,11 +4,15 @@ import SwiftTerm
 /// `TerminalInputBehavior` on the SwiftTerm view (vendor code untouched): Shift-Return as a new line and copy on
 /// select. Typed and copied text is never logged.
 extension KiteTerminalView {
-    /// Shift-Return with the setting on and no composition under way: ESC CR goes out through SwiftTerm's own input
-    /// path (`send`), as a typed key does. Otherwise `false`, and SwiftTerm handles the key (a plain CR).
+    /// Shift-Return with the setting on, no composition under way and no kitty keyboard flags pushed by the program:
+    /// ESC CR goes out through SwiftTerm's own input path (`send`), as a typed key does. Otherwise `false`, and
+    /// SwiftTerm handles the key: a plain CR, or with flags pushed its kitty encoding `CSI 13 ; 2 u`, which a
+    /// kitty-aware TUI (Codex) reads as Shift+Enter (step 50 A1, FR-TERM-33). A program cannot set the flags through
+    /// its output (`TerminalKittyKeyboardFilter`, x1a2), so in the app this guard only matters if they are set some
+    /// other way.
     func sendsShiftReturnNewline(for events: [NSEvent]) -> Bool {
         guard events.count == 1, let event = events.first, !hasMarkedText(), TerminalShiftReturn.matches(event),
-              inputBehavior().shiftReturnSendsNewline
+              getTerminal().keyboardEnhancementFlags.isEmpty, inputBehavior().shiftReturnSendsNewline
         else {
             return false
         }

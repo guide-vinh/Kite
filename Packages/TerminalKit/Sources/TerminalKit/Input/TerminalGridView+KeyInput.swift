@@ -3,7 +3,8 @@ import TerminalCore
 
 /// Keyboard input of the own terminal view (ADR 0031 D7, TE-IN-01/05/06): ⌘ keys are never sent and are left to the
 /// main menu; keys the input method never composes are encoded at once; everything else goes through
-/// `interpretKeyEvents` so IMEs (OpenKey, Telex, dead keys, Press-and-Hold) work as in an AppKit text view. Shift-Return
+/// `interpretKeyEvents` so IMEs (OpenKey, Telex, dead keys, Press-and-Hold) work as in an AppKit text view.
+/// Shift-Return
 /// sends ESC CR when `inputBehavior` says so and nothing is being composed (FR-TERM-28). Every byte leaves through
 /// `onInput`; typed text is never logged.
 extension TerminalGridView {

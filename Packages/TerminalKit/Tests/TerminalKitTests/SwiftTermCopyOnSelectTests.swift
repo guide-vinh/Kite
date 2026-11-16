@@ -62,15 +62,30 @@ struct SwiftTermCopyOnSelectTests {
             from start: (Double, Double), through points: [(Double, Double)], clickCount: Int = 1,
             modifiers: NSEvent.ModifierFlags = []
         ) throws {
-            try view.mouseDown(with: event(.leftMouseDown, column: start.0, row: start.1, clickCount: clickCount,
-                                           modifiers: modifiers))
+            try view.mouseDown(with: event(
+                .leftMouseDown,
+                column: start.0,
+                row: start.1,
+                clickCount: clickCount,
+                modifiers: modifiers
+            ))
             for point in points {
-                try view.mouseDragged(with: event(.leftMouseDragged, column: point.0, row: point.1,
-                                                  clickCount: clickCount, modifiers: modifiers))
+                try view.mouseDragged(with: event(
+                    .leftMouseDragged,
+                    column: point.0,
+                    row: point.1,
+                    clickCount: clickCount,
+                    modifiers: modifiers
+                ))
             }
             let end = points.last ?? start
-            try view.mouseUp(with: event(.leftMouseUp, column: end.0, row: end.1, clickCount: clickCount,
-                                         modifiers: modifiers))
+            try view.mouseUp(with: event(
+                .leftMouseUp,
+                column: end.0,
+                row: end.1,
+                clickCount: clickCount,
+                modifiers: modifiers
+            ))
         }
 
         /// A press and release at one point; `clicks` > 1 plays the whole series (1, 2, …) as AppKit delivers it.

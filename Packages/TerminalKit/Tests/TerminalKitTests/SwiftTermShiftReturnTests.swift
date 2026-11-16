@@ -6,8 +6,9 @@ import Testing
 
 /// Shift-Return as a new line on the SwiftTerm view (FR-TERM-28), through the real key path (SwiftTerm's `keyDown` →
 /// `interpretKeyEvents`, overridden by `KiteTerminalView`) with every byte recorded by `TerminalInputHarness`: ESC CR
-/// with the setting on in every keyboard mode, SwiftTerm's own bytes with it off (recorded per mode), Return
-/// unchanged, nothing while an input method composes.
+/// with the setting on and no kitty keyboard flags pushed, SwiftTerm's own bytes with it off (recorded per mode),
+/// Return unchanged, nothing while an input method composes. With kitty flags pushed: `SwiftTermShiftReturnKittyTests`
+/// (FR-TERM-33).
 @MainActor
 struct SwiftTermShiftReturnTests {
     private static let escapeReturn: [UInt8] = [0x1B, 0x0D]
@@ -21,9 +22,10 @@ struct SwiftTermShiftReturnTests {
         return harness
     }
 
-    @Test(arguments: TerminalKeyboardMode.allCases)
-    func shiftReturnSendsEscapeReturnWhenOn(mode: TerminalKeyboardMode) throws {
-        let harness = try harness(mode, shiftReturn: true)
+    /// No kitty flags (legacy mode): ESC CR. With flags pushed SwiftTerm encodes the key itself
+    /// (`SwiftTermShiftReturnKittyTests`).
+    @Test func shiftReturnSendsEscapeReturnWhenOn() throws {
+        let harness = try harness(.legacy, shiftReturn: true)
         try harness.keyDown("\r", keyCode: Self.returnKey, modifiers: .shift)
         #expect(harness.bytes == Self.escapeReturn)
     }
@@ -49,7 +51,8 @@ struct SwiftTermShiftReturnTests {
         #expect(harness.bytes == Self.carriageReturn)
     }
 
-    /// Control- and Option-Shift-Return are not the new-line key: SwiftTerm's own bytes, the same with the setting on as
+    /// Control- and Option-Shift-Return are not the new-line key: SwiftTerm's own bytes, the same with the setting on
+    /// as
     /// off (Option-Shift-Return is Meta-Return with Option as Meta, ESC CR anyway; SwiftTerm sends nothing for
     /// Control-Shift-Return).
     @Test(arguments: [NSEvent.ModifierFlags([.shift, .option]), [.shift, .control]])

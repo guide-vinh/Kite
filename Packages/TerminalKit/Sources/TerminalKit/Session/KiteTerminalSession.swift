@@ -146,8 +146,9 @@ public final class KiteTerminalSession: TerminalSession {
             rows: KiteTerminalDefaults.rows,
             scrollbackLines: min(max(options.scrollbackLines, range.lowerBound), range.upperBound),
             configuration: TerminalEmulatorConfiguration(
-                localHostNames: KiteLocalHostNames.current(), shellIntegrationNonce: shellIntegrationNonce,
-                defaultCursorStyle: TerminalCursorStyleMapping.screenStyle(cursor)
+                localHostNames: KiteLocalHostNames.current(),
+                defaultCursorStyle: TerminalCursorStyleMapping.screenStyle(cursor),
+                shellIntegrationNonce: shellIntegrationNonce
             )
         )
     }

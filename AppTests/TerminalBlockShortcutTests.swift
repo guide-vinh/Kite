@@ -28,7 +28,7 @@ struct TerminalBlockShortcutTests {
 
     @Test func theTerminalContextOverlapsOnlyGlobalAndItself() {
         for context in ShortcutContext.allCases {
-            let expected = context == .global || context == .terminal
+            let expected = context == .global || context == .globalExceptTerminal || context == .terminal
             #expect(ShortcutContext.terminal.overlaps(context) == expected, "\(context)")
             #expect(context.overlaps(.terminal) == expected, "\(context)")
         }

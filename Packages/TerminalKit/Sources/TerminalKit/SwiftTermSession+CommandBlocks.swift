@@ -26,9 +26,10 @@ public extension SwiftTermSession {
 }
 
 extension SwiftTermSession {
-    /// The session's view as Kite's subclass (always, `makeView`).
+    /// The session's view, Kite's subclass (`terminalView` is typed `KiteTerminalView` since step 50; optional for the
+    /// step 49 callers).
     var kiteView: KiteTerminalView? {
-        terminalView as? KiteTerminalView
+        terminalView
     }
 
     /// Gives the view this session's prompt records, only when shell integration was set up (the failure marks and
