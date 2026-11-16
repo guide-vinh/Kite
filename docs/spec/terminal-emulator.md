@@ -51,7 +51,7 @@ choice (reason in ADR 0031) · [chưa rõ] open, see the plan's questions (Qn).
 | ID | Statement | Acceptance | Ver. | Label |
 |---|---|---|---|---|
 | TE-SCR-01 | keep a grid of cells (scalar or cluster, width, style, hyperlink) | snapshot tests | U, F | [yêu cầu] |
-| TE-SCR-02 | give wide characters (East Asian W/F, emoji presentation) two cells and keep them whole on overwrite, erase, insert and delete | fixtures: overwrite the head or the tail of a wide char blanks both halves | U | [yêu cầu]; width data [chưa rõ] Q6 |
+| TE-SCR-02 | give wide characters (East Asian W/F, emoji presentation, a text-default emoji + VS16 per FR-TERM-50) two cells and keep them whole on overwrite, erase, insert and delete | fixtures: overwrite the head or the tail of a wide char blanks both halves | U | [yêu cầu]; width data [chưa rõ] Q6 |
 | TE-SCR-03 | attach combining marks to the previous cell (cap 8 scalars) | `e` U+0302 U+0301 renders one cell "ế"; 20 marks keep 8 | U | [yêu cầu] |
 | TE-SCR-04 | implement autowrap with the pending-wrap flag and mark soft wraps | a full-width line + one char wraps once; CR at the last column does not wrap | U | [yêu cầu] |
 | TE-SCR-05 | implement scroll regions, origin mode, IL/DL/SU/SD inside the region | fixtures from the vttest-style list (written by us) | U, F | [yêu cầu] |
@@ -113,7 +113,7 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 | ID | Statement | Acceptance | Ver. | Label |
 |---|---|---|---|---|
 | TE-REN-01 | draw with CoreText glyphs at exact cell positions in a layer-backed `NSView` | snapshot PNGs (existing pipeline `TEST_RUNNER_KITE_SNAPSHOT_DIR`) at 100 % and 200 % | A, M | [yêu cầu] |
-| TE-REN-02 | use the font from Settings with the symbol cascade for every weight and italic; the cascade's first entry draws only `⎾ ⎿`, scaled to the SwiftTerm cell top (step 43) | `✻` and `⎿` render in bold and regular (glyph's font ≠ LastResort); `⎿` in the SwiftTerm engine covers the pixel rows of `└` (± 1 device pixel) in regular, bold and italic with a named font, regular with the system font (`SwiftTermTechnicalSymbolPixelTests`, `TerminalCellFittedFallbackTests`) | I | [yêu cầu] |
+| TE-REN-02 | use the font from Settings with the symbol cascade for every weight and italic; the cascade's first entry draws only `⎾ ⎿`, scaled to the SwiftTerm cell top (step 43); then Menlo, Apple Symbols, Zapf Dingbats; a one-cell scalar never draws from a colour emoji font when a text font has it (FR-TERM-51, step 50 X4) | `✻` and `⎿` render in bold and regular (glyph's font ≠ LastResort); `⎿` in the SwiftTerm engine covers the pixel rows of `└` (± 1 device pixel) in regular, bold and italic with a named font, regular with the system font (`SwiftTermTechnicalSymbolPixelTests`, `TerminalCellFittedFallbackTests`) | I | [yêu cầu] |
 | TE-REN-03 | draw box-drawing and block elements, and the technical line symbols `⎸ ⎹ ⎺ ⎻ ⎼ ⎽ ⎾ ⎿` (U+23B8–U+23BF, step 43), as paths | Claude Code input box joins without gaps at 12–20 pt, 1× and 2×; `⎿` spans the cell top to bottom and covers the rows of `└` in every face (`TerminalTechnicalSymbolTests`) | A, M | [lựa chọn thiết kế] |
 | TE-REN-04 | not clip or overdraw stacked Vietnamese diacritics | snapshot of `Tiếng Việt: Ẫ Ổ Ở Ệ Ự ằ ẫ ộ ữ` in two adjacent rows, light + dark, then one row rewritten | A, M | [yêu cầu] |
 | TE-REN-05 | redraw only dirty rows, on the display link, and run no timer when idle (except cursor blink) | test counts invalidated rects; idle CPU budget TE-PERF-05 | I, P | [yêu cầu] |

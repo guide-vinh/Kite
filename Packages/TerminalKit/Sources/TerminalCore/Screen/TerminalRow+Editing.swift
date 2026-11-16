@@ -75,6 +75,22 @@ extension TerminalRow {
         cells[column].setClusterIndex(index)
     }
 
+    /// Makes the one-column character at `column` the head of a wide pair (VS16, FR-TERM-50): `column + 1` becomes its
+    /// tail with the same style and link; a wide character that cell started is blanked. `column + 1` must be inside
+    /// the row.
+    mutating func widen(at column: Int) {
+        blankCutPairs(first: column + 1, end: column + UnicodeWidth.wide, blank: .blank)
+        let head = cells[column]
+        cells[column].width = .wideHead
+        cells[column + 1] = TerminalCell(
+            scalar: TerminalCell.blankScalar,
+            width: .wideTail,
+            styleID: head.styleID,
+            linkID: head.linkID
+        )
+        clearWrapPadding(ifReaching: column + UnicodeWidth.wide)
+    }
+
     /// Sets `range` (clamped to the row) to `blank`; a wide character the range cuts is blanked whole.
     mutating func erase(_ range: Range<Int>, blank: TerminalCell) {
         let clamped = range.clamped(to: 0 ..< cells.count)
