@@ -2,7 +2,8 @@
 import Testing
 
 /// `TerminalPathLocationDetector` (brief 49 P3, FR-TERM-26): the forms, trailing punctuation, URLs, rejected
-/// numbers and paths, wide characters, wraps and the linear work bound.
+/// numbers and paths, wide characters, wraps and the linear work bound. `src/a.c` (a bare path) moved to
+/// `PathLocationAgentFormTests` in step 50 X4b, which made bare paths a form (FR-TERM-55).
 struct PathLocationDetectorTests {
     private typealias Input = ScreenInput
     private typealias Probe = BufferProbe
@@ -41,7 +42,7 @@ struct PathLocationDetectorTests {
     }
 
     @Test(arguments: [
-        "Makefile:3", ".env:2", "1.2:3", "127.0.0.1:8080", "localhost:3000", "a.c", "a.c:", "a.c:x", "src/a.c",
+        "Makefile:3", ".env:2", "1.2:3", "127.0.0.1:8080", "localhost:3000", "a.c", "a.c:", "a.c:x",
         "a.c:0", "a.c:3:0", "a.c:0:4", "C:\\x\\y.c:3", "C:/x/y.c:3", "a/b.c:-3", "a/b.c:+3", "a/b.c:٣",
         "a/b.c:99999999999999999999", "a/b.c:3:99999999999999999999", "src/a.ts(3,5)", "", ":3", "/:x",
         "http://x/a.c:3", "https://h.example/src/a.c:3:5", "file:///p/a.c:3", "ssh://h/a.c:3", "x=http://h/a.c:3",

@@ -2,8 +2,12 @@ import CoreGraphics
 
 /// Sizes and opacities of the drop highlight and the image paste hint (step 50 W2, A8; CLAUDE.md §4).
 enum TerminalTransferLayout {
-    /// The drop highlight: an accent-coloured edge inside the view's bounds over a faint accent wash.
+    /// The drop highlight: an accent-coloured edge over a faint accent wash, in the content padding around the view
+    /// (step 50 X4b). `highlightOutset` is how far it reaches past the view's frame: the edge then lies 1 pt clear of
+    /// the first column and of the failed-command bars (`TerminalFailureMarkLayout`: from 4 pt left of the first
+    /// column), inside the App's 12 pt vertical and 16 pt horizontal padding.
     static let highlightBorderWidth: CGFloat = 2
+    static let highlightOutset: CGFloat = 3
     static let highlightCornerRadius: CGFloat = 4
     static let highlightFillOpacity: CGFloat = 0.08
     /// The hint card: its distance from the view's bottom edge and sides, its padding and corner radius (a small

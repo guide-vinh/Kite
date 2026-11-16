@@ -34,4 +34,21 @@ struct TerminalFileLineTests {
     @Test func columnDefaultsToNil() {
         #expect(TerminalFileLine(line: 4).column == nil)
     }
+
+    /// Step 50 X4b (FR-TERM-55): a `:line[:col]` ending a `file://` link's path.
+    @Test(arguments: [
+        ("/p/a.swift:12", "/p/a.swift", TerminalFileLine(line: 12)),
+        ("/p/a.swift:12:3", "/p/a.swift", TerminalFileLine(line: 12, column: 3)),
+        ("/p/v1:2/a.c:4", "/p/v1:2/a.c", TerminalFileLine(line: 4)),
+    ])
+    func lineSuffixIsSplitOff(path: String, rest: String, line: TerminalFileLine) {
+        let split = TerminalFileLine.splitLineSuffix(of: path)
+        #expect(split?.path == rest)
+        #expect(split?.line == line)
+    }
+
+    @Test(arguments: ["/p/a.swift", "/p/a.swift:", "/p/a.swift:0", "/p/a.swift:x", "/p/:12", ":12", "/p/a:-1", "/"])
+    func noLineSuffix(path: String) {
+        #expect(TerminalFileLine.splitLineSuffix(of: path) == nil)
+    }
 }

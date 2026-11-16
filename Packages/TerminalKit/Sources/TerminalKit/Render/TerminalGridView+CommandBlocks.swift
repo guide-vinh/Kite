@@ -90,6 +90,7 @@ extension TerminalGridView: TerminalLastOutputActions {
     override func viewDidMoveToSuperview() {
         super.viewDidMoveToSuperview()
         updateFailureMarks()
+        transfer.layout() // The drop highlight lives in the superview too (step 50 X4b).
     }
 
     /// Shows the failed-command marks of the rows in view (after output, scrolling, a resize or a clear). Reads the

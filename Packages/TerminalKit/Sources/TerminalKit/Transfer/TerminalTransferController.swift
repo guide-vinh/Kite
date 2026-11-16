@@ -2,8 +2,9 @@ import AppKit
 
 /// Drops and ⌘V of files and images on one terminal view, shared by both engines' views (step 50 W2, A8). The view
 /// forwards its drag-destination calls and its image pastes here; this decides what to type and shows the drop
-/// highlight and the image hint (both on top of the view, neither ever taking a click or focus). Nothing it handles is
-/// logged.
+/// highlight and the image hint (neither ever taking a click or focus). The hint sits on top of the view; the highlight
+/// sits in the content padding around it, in the view's superview, so it never covers a cell (step 50 X4b). Nothing
+/// it handles is logged.
 @MainActor
 final class TerminalTransferController {
     /// ⌃V: Claude Code and Codex read an image from the pasteboard on it.
@@ -27,20 +28,20 @@ final class TerminalTransferController {
     /// The operation the drag hovering over the view gets (`[]`: not one the terminal takes).
     private var hoverOperation: NSDragOperation = []
 
-    /// Adds the (hidden) highlight and hint on top of `host`.
+    /// Adds the (hidden) hint on top of `host`; the highlight goes beside it in `layout()`.
     func install(in host: NSView) {
         self.host = host
-        host.addSubview(highlightView)
         host.addSubview(hintView)
         layout()
     }
 
-    /// Fits the highlight to the host's bounds and places the hint; the host calls it when its size changes.
+    /// Places the highlight around the host in its superview (`TerminalDropHighlightView.place(around:)`; taken out
+    /// while the host has none) and the hint; the host calls it when its size or superview changes.
     func layout() {
         guard let host else {
             return
         }
-        highlightView.frame = host.bounds
+        highlightView.place(around: host)
         hintView.place(in: host.bounds, flipped: host.isFlipped)
     }
 
@@ -91,6 +92,9 @@ final class TerminalTransferController {
     func setHighlighted(_ highlighted: Bool) {
         guard highlightView.isHidden == highlighted else {
             return
+        }
+        if highlighted {
+            layout()
         }
         highlightView.isHidden = !highlighted
         highlightView.needsDisplay = highlighted

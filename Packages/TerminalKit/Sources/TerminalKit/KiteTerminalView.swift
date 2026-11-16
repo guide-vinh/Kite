@@ -44,9 +44,12 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// session's `insert(text:)`).
     let transfer = TerminalTransferController()
     var onInsertText: ((String) -> Void)?
+    /// ⌘-hover over path links (step 50 X4b): Kite's own underline, since SwiftTerm's highlight is internal.
+    let pathHover = KiteTerminalPathHover()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        pathHover.install(in: self)
         installTransfer() // Under the overlay scroller, which stays the topmost subview.
         installOverlayScroller()
         observeReduceMotion(NSWorkspace.shared.notificationCenter)
@@ -105,6 +108,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
         if let cursorEvent {
             noteProgramCursorStyle(cursorEvent)
         }
+        refreshPathHover()
         onOutput?()
         queueFailureMarkRefresh()
     }
@@ -159,6 +163,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         fitCellsToBackingScale()
+        pathHover.windowDidChange(window)
     }
 
     /// The window moved to a screen of another scale.
@@ -172,6 +177,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
         updateOverlayScroller()
         updateFailureMarks()
         transfer.layout()
+        refreshPathHover()
     }
 
     /// ⌘V: files, text or an image (`+Transfer`). Here, not in `+Transfer`: SwiftTerm's method cannot be overridden
@@ -207,6 +213,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
         if !isOutputScroll {
             overlayScroller.noteScrollActivity()
         }
+        refreshPathHover()
     }
 
     /// `true` while SwiftTerm hands a reply of the terminal itself (not user input) to the delegate.

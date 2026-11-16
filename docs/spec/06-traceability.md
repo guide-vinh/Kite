@@ -13,11 +13,11 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 118 | 98 | 0 | 1 | 217 |
+| Functional (FR) | 118 | 101 | 0 | 1 | 220 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 156 | 111 | 5 | 3 | 275 |
+| **All** | 156 | 114 | 5 | 3 | 278 |
 
-Rows: 274. Requirement IDs defined in 02 and 03: 274 (216 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
+Rows: 277. Requirement IDs defined in 02 and 03: 277 (219 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
 
 ## How the evidence was checked
 
@@ -114,6 +114,10 @@ Rows: 274. Requirement IDs defined in 02 and 03: 274 (216 FR, 58 NFR); every def
 - **Step 50 X3c rows (2026-11-16, Settings fit after X3):** FR-SET-33 and FR-SET-35 now name Settings → General's
   new AI agents group (moved from Settings → Shell → Behavior, whose last row ended at 763 pt in a 718 pt pane at
   Extra Large; now 544 pt); statuses unchanged. FR-SET-32 notes the move. Report `docs/slp/reports/50-peer-x3c.md`.
+- **Step 50 X4b rows (2026-11-16, agent paths and `file://` links, drop highlight):** FR-TERM-55, FR-TERM-56 and
+  FR-TERM-57 were added, all Partially (live checks LC1 A-9 and A-7 pending; totals adjusted by hand: +3 Partially).
+  FR-TERM-26 notes the SwiftTerm hover underline and the bare paths FR-TERM-55 added. Report
+  `docs/slp/reports/50-peer-x4b.md`.
 - **Measurement:** the number and where it is recorded.
 - **Code review:** either a step review file in `docs/slp/reviews/` that records the check, or a grep / read done
   for this matrix on 2026-10-29 (marked "this pass", with the command or the lines). A grep counts as evidence only
@@ -251,6 +255,9 @@ Rows: 274. Requirement IDs defined in 02 and 03: 274 (216 FR, 58 NFR); every def
 | FR-TERM-45 | Drop files and text on a terminal | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Transfer/TerminalShellEscapingTests.swift` (1), `TerminalTransferContentTests.swift`, `TerminalDropTests.swift` (2, both engines), `TerminalTransferSessionTests.swift` (3, real `sh`); `AppTests/TerminalTransferAppTests.swift::treeRowDragCarriesTheFileURL` (4); renders `s50-drop-{kite,swiftterm}-{light,dark}` (5). Missing: a live drop from Finder (LC1 A-7). | Partially |
 | FR-TERM-46 | ⌘V of copied files and of images | Test: `Transfer/TerminalPasteTransferTests.swift` (both engines), `Transfer/CodexExecutableRuleTests.swift`; renders `s50-imagehint-{en,vi}-{kite,swiftterm}-{light,dark}`. Missing: the real agents (LC1 A-7). | Partially |
 | FR-TERM-47 | The terminal's identity in the shell environment | Test: `TerminalEnvironmentIdentityTests.swift`; `AppTests/TerminalTransferAppTests.swift::identityComesFromTheBundle`, `::bundleWithoutANameGivesNoIdentity`. Missing: which channel each agent picks (LC1 A-4). | Partially |
+| FR-TERM-55 | Agent tool paths and bare paths open in the editor | Test: `Packages/TerminalKit/Tests/TerminalCoreTests/Links/PathLocationAgentFormTests.swift` (all, 1); `Packages/TerminalKit/Tests/TerminalKitTests/Links/AgentPathResolverTests.swift` (all, 2); `GridAgentPathLinkTests.swift`, `SwiftTermAgentPathLinkTests.swift` (3, each engine); renders `s50-agentlink-{kite,swiftterm}-{light,dark}` (4). Missing: ⌘-click on Claude Code's and Codex's real output (LC1 A-9). | Partially |
+| FR-TERM-56 | `file://` links name their line with a `:line` suffix too | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Links/TerminalFileLineTests.swift`: `lineSuffixIsSplitOff`, `noLineSuffix` (1); `GridAgentPathLinkTests.swift`: `osc8FileLinkWithALineSuffixOpensAtThatLine`, `osc8FileLinkFragmentStillWins`; `SwiftTermAgentPathLinkTests.swift`: `osc8FileLinkWithALineSuffixOpensAtThatLine` (2). Missing: a real program printing such a link (LC1 A-9). | Partially |
+| FR-TERM-57 | The drop highlight never covers a cell | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Transfer/TerminalDropTests.swift`: `highlightIsDrawnAroundTheTerminalNeverOverItsCells` (1, both engines); renders `s50-drop-{kite,swiftterm}-{light,dark}` (2). Missing: a live drop from Finder (LC1 A-7). | Partially |
 | FR-ENV-01 | Resolve the login shell | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellResolverTests.swift`: `usesShellVariableWhenExecutable`, `fallsBackToAccountShellWhenShellVariableMissing`, `fallsBackToAccountShellWhenShellVariableNotExecutable`, `fallsBackWhenShellVariableIsMissingFileOrRelative`, `bothInvalidReturnsNil`, `directoryIsRejected`, `accountShellPathReadsUserDatabase`. | Verified |
 | FR-ENV-02 | Capture the environment once at startup | Test: `AppTests/ShellEnvironmentLoaderTests.swift`: `concurrentAndRepeatedLoadsResolveExactlyOnce`, `loadBecomesReadyWithTheProvidersEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `successReturnsParsedLoginEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/EnvironmentOutputParserTests.swift`: `ignoresNoiseBeforeMarker`, `usesFirstMarkerOccurrence`, `valueMayContainEquals`, `valueMayContainNewline`, `unicodeNameAndValue`, `duplicateNameLastWins`, `invalidUTF8EntryIsSkipped`; real shell in a temp HOME: `AppTests/TerminalEnvironmentMatchTests.swift`: `inAppTerminalMatchesLoginShell`. | Verified |
 | FR-ENV-03 | Timeout and fallback with a logged warning | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `timeoutFallsBack`, `unsuccessfulExitFallsBack`, `missingMarkerFallsBack`, `markerWithoutEntriesFallsBackAsUnparsable`, `noUsableShellFallsBackWithoutRunning`; `Packages/CoreKit/Tests/CoreKitTests/ShellEnvironmentTests.swift`: `fallbackReasonsAreDistinguished`. Review: the warning logs only the shell path and the reason (`docs/slp/reviews/02-processkit.md` "Checked and fine"). Missing: the launch-failure and cancellation fallbacks have no provider test. | Partially |
