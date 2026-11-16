@@ -7,7 +7,8 @@ import Testing
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`), step 50 W1 and the Settings split: the whole Settings → Shell pane (the real
 /// `ShellSettingsView`: the Behaviour group, then the Kite terminal group) at Small and Extra Large, in English and
 /// Vietnamese, light and dark, as `s50-settings-shell-<size>-<locale>-<light|dark>.png`. Copy on select is on and new
-/// tabs open in the current tab's folder, so both states of the controls show. Fakes only.
+/// tabs open in the current tab's folder, so both states of the controls show. Fakes only. (The ⌘V image switch is in
+/// Settings → General's AI agents group since step 50 X3c: `s50-notify-*`.)
 @MainActor
 struct TerminalBehaviorSnapshotTests {
     /// The host: the Settings width at the size, tall enough for the whole pane at Extra Large.

@@ -2510,7 +2510,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 ### FR-TERM-46 · ⌘V of copied files and of images
 - **Statement:** ⌘V in a terminal shall paste, in this order of what the pasteboard holds: file URLs (⌘C on files in
   Finder) as their escaped full paths (FR-TERM-45's text), not the file name Finder adds as text; else text, as before;
-  else, with only an image and Settings → Shell → "⌘V pastes images into AI agents" on (FR-SET-35), ⌃V (0x16) when
+  else, with only an image and Settings → General → AI agents → "⌘V pastes images into AI agents" on (FR-SET-35),
+  ⌃V (0x16) when
   Claude Code or Codex runs in the tab's foreground (`TerminalForegroundActivity.runsAIAgent`: a resolved executable
   path component `claude` or `codex`, the latter covering the npm vendor and Homebrew layouts), so the agent reads the
   image itself; anywhere else a short localized hint at the bottom of the terminal ("Images can only be pasted into
@@ -2572,7 +2573,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `AppTests/TerminalAgentTrackerTests.swift`, `TerminalAgentStateTests.swift` (4). Live: LC1 A-4, A-5.
 
 ### FR-TERM-38 · A background tab that needs you notifies, and one click brings you to it
-- **Statement:** While Settings → Shell → Notify when a background tab needs attention is on (FR-SET-33) and macOS
+- **Statement:** While Settings → General → AI agents → Notify when a background tab needs attention is on (FR-SET-33)
+  and macOS
   allows it, a tab that becomes "needs attention" (FR-TERM-37) shall post a local notification: title "<project> —
   <tab>", subtitle OSC 777's title, body the program's text, "Bell", or "Command finished (exit N) after M s" for a
   command at an integrated shell's prompt that ran at least the threshold (off without shell integration); never
@@ -2848,7 +2850,9 @@ also sets). The pane sizes are still set by dragging only.
   FR-SET-28 to FR-SET-30) and the Kite terminal group last (engine switch, Option as Meta, scrollback, scroll to bottom
   on input). Settings keys, defaults and stored values are unchanged. Search Everywhere's settings catalog lists
   Cursor shape and Blink cursor (opening Terminal) and the three Behavior rows (opening Shell), each focusing its
-  control. Each of Terminal and Shell shows its last row whole at Extra Large without scrolling, in EN and VI.
+  control. Each of Terminal and Shell shows its last row whole at Extra Large without scrolling, in EN and VI. (Step 50
+  X3c: the ⌘V image switch, FR-SET-35, and the background notification rows, FR-SET-33, are in Settings → General's AI
+  agents group; in Shell's Behavior group they pushed its last row to 763 pt in a 718 pt pane at Extra Large.)
 - **Rationale:** DECISIONS 2026-11-14 "Step 50: Settings → Terminal split" (the Cursor group pushed Terminal's last
   row to 914 pt in a 718 pt pane at Extra Large; the user's 2026-11-09 criterion is kept, not relaxed).
 - **Acceptance:** (1) Tab order General, Editor, Appearance, Terminal, Shell, Keymap; one glyph per tab. (2) Shell's
@@ -2868,36 +2872,43 @@ also sets). The pane sizes are still set by dragging only.
 
 
 ### FR-SET-35 · ⌘V pastes images into AI agents
-- **Statement:** Settings → Shell → Behavior shall have a switch "⌘V pastes images into AI agents" (VI "⌘V dán ảnh
-  vào tác tử AI"), last in the group, with a hint line, stored as `terminal.pastesImagesIntoAgents` (default on), read
-  by both engines at each ⌘V (open tabs follow at once; FR-TERM-46). Search Everywhere finds it and opens Shell with it
-  focused.
+- **Statement:** Settings → General shall have an "AI agents" group (VI "Tác tử AI", right after the AI Session
+  group; step 50 X3c, moved from Settings → Shell → Behavior) whose first row is a switch "⌘V pastes images into AI
+  agents" (VI "⌘V dán ảnh vào tác tử AI") with a hint line, stored as `terminal.pastesImagesIntoAgents` (default on;
+  key and stored value unchanged by the move), read by both engines at each ⌘V (open tabs follow at once;
+  FR-TERM-46). Search Everywhere finds it and opens General with it focused.
 - **Acceptance:** key and default; the view model writes only its key; round trip through `UserDefaults`; the input
-  behaviour follows the switch at once; the catalog puts it on Shell; the Shell pane's last row stays whole at Extra
-  Large (EN, VI); renders at Small and Extra Large, EN and VI, light and dark.
+  behaviour follows the switch at once; the catalog puts it on General and choosing it from another tab opens General
+  with the switch focused (Space flips it); the Shell pane's last row is whole at Extra Large and the General pane
+  scrolls to its last row at Extra Large (EN, VI); renders at Small and Extra Large, EN and VI, light and dark.
 - **Source:** `AppSettings.terminalPastesImagesIntoAgents`, `TerminalBehaviorSettingsViewModel`,
-  `TerminalBehaviorSettingsSection`, `SettingsControl.terminalPastesImagesIntoAgents`, `Settings.xcstrings`,
-  `Search.xcstrings`. (FR-SET-33 and FR-SET-34 are left to the parallel Peer x3a.)
-- **Verification hint:** `AppTests/TerminalBehaviorSettingsTests.swift`, `SettingsShellTabTests.swift`,
-  `SettingsAppearanceFitTests.swift::lastShellRowIsWholeAtExtraLarge`; renders `s50-settings-shell-*`.
+  `AIAgentsSettingsSection`, `GeneralSettingsView`, `SettingsControl.terminalPastesImagesIntoAgents`,
+  `Settings.xcstrings`, `Search.xcstrings`. (FR-SET-33 and FR-SET-34 are left to the parallel Peer x3a.)
+- **Verification hint:** `AppTests/TerminalBehaviorSettingsTests.swift`, `SettingsShellTabTests.swift::
+  catalogPutsTheLooksOnTerminalAndTheBehaviourOnShell`, `::navigationOpensGeneralAndSpaceFlipsPasteImages`,
+  `EditorSettingsViewModelTests.swift::theEditorTabFollowsGeneralAndHoldsTheEditorControls`,
+  `SettingsAppearanceFitTests.swift::lastShellRowIsWholeAtExtraLarge`, `::generalPaneScrollsToItsLastRowAtExtraLarge`;
+  renders `s50-notify-*` (General), `s50-settings-shell-*`.
 
 ### FR-SET-33 · Background notification settings
-- **Statement:** Settings → Shell's Behavior group shall end with two rows (a group of their own pushed the pane's
-  last row 20 pt past the window at Extra Large): the switch
+- **Statement:** Settings → General's AI agents group (FR-SET-35; step 50 X3c, moved from the end of Settings →
+  Shell's Behavior group, which they pushed 45 pt past the window at Extra Large) shall end with two rows: the switch
   "Notify when a background tab needs attention" (off by default, `terminal.notifiesInBackground`) and the stepper
   "Notify after commands longer than" (default 30 s, 10–600 s in steps of 10, `terminal.longCommandSeconds`; disabled
   while the switch is off; hint: needs shell integration). Turning the switch on asks macOS for permission once (only
   while never asked; never at launch). When macOS does not allow notifications, the switch stays on but inert, its
   hint says so and an "Open System Settings" button opens System Settings → Notifications. A failure to ask is shown
-  in the hint. EN and VI; the Shell pane's last row stays whole at Extra Large.
+  in the hint. EN and VI; the General pane scrolls to its last row at Extra Large and Shell's last row is whole.
 - **Rationale:** Supervisor decision 2026-11-14 item 2 (off by default, permission on first switch-on).
 - **Acceptance:** (1) Defaults, no question at launch. (2) Granted, denied, not determined, failure. (3) The denied
-  hint and button. (4) Threshold stored and clamped. (5) Shell's last row whole at Extra Large, EN and VI.
+  hint and button. (4) Threshold stored and clamped. (5) At Extra Large, EN and VI: Shell's last row whole, General
+  scrolls to its last row.
   (6) Renders: off, on, denied at Small and Extra Large, EN and VI, light and dark.
 - **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/TerminalNotificationSettingsViewModel.swift`,
-  `App/Views/Settings/TerminalNotificationSettingsRows.swift`, `TerminalBehaviorSettingsSection.swift`.
+  `App/Views/Settings/TerminalNotificationSettingsRows.swift`, `AIAgentsSettingsSection.swift`.
 - **Verification hint:** `AppTests/TerminalNotificationSettingsTests.swift` (1–4),
-  `SettingsAppearanceFitTests.swift::lastShellRowIsWholeAtExtraLarge` (5); renders `s50-notify-*` (6).
+  `SettingsAppearanceFitTests.swift::lastShellRowIsWholeAtExtraLarge`, `::generalPaneScrollsToItsLastRowAtExtraLarge`
+  (5); renders `s50-notify-*` (the General pane; 6).
 
 ---
 

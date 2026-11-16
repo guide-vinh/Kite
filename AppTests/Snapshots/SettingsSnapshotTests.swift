@@ -48,6 +48,7 @@ struct SettingsSnapshotTests {
                 .appTheme(settings)
                 .environment(TerminalEngineSettingsViewModel(store: store))
                 .environment(TerminalBehaviorSettingsViewModel(store: store))
+                .environment(Self.notifications(store)) // General's AI agents group (step 50 X3c).
                 .environment(\.locale, Locale(identifier: language))
                 let window = SnapshotRenderer.window(with: view, appearance: appearance, size: Self.contentSize)
                 let name = "fgD-settings-\(tab.rawValue)-\(variant.theme.rawValue)\(variant.suffix)-\(language)"
@@ -88,12 +89,20 @@ struct SettingsSnapshotTests {
             .appTheme(settings)
             .environment(TerminalEngineSettingsViewModel(store: store))
             .environment(TerminalBehaviorSettingsViewModel(store: store))
+            .environment(Self.notifications(store))
             .environment(\.locale, Locale(identifier: language))
             let window = SnapshotRenderer.window(with: view, appearance: appearance, size: Self.fullPaneSize)
             let name = "fgD-settings-\(tab.rawValue)-full-\(language)"
             try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
             window.close()
         }
+    }
+
+    /// The background notification rows' view model over fakes (macOS not asked yet).
+    private static func notifications(_ store: FakeSettingsStore) -> TerminalNotificationSettingsViewModel {
+        TerminalNotificationSettingsViewModel(
+            store: store, poster: FakeLocalNotificationPoster(status: .notDetermined), opener: FakeExternalURLOpener()
+        )
     }
 
     /// The host of the `-full` renders: the Settings width, tall enough for the longest pane.

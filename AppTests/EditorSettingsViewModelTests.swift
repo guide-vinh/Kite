@@ -58,7 +58,8 @@ struct EditorSettingsViewModelTests {
         ])
         #expect(
             SettingsControl.allCases.filter { $0.tab == .general }
-                == [.showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs]
+                == [.showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs,
+                    .terminalPastesImagesIntoAgents] // Step 50 X3c: the ⌘V image switch is in General's AI agents.
         )
     }
 

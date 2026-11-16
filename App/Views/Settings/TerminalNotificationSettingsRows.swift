@@ -1,8 +1,8 @@
 import CoreKit
 import SwiftUI
 
-/// Settings → Shell, the notification rows at the end of the Behavior group (step 50 W4; a group of their own pushed
-/// the pane's last row 20 pt past the window at Extra Large): "Notify when a background tab needs attention" and the
+/// Settings → General, the notification rows at the end of the AI agents group (`AIAgentsSettingsSection`; step 50 W4,
+/// moved from Settings → Shell in X3c): "Notify when a background tab needs attention" and the
 /// long-command threshold stepper (disabled while the switch is off; its hint says it needs shell integration). When
 /// macOS does not allow notifications, the switch's hint says so and a button opens System Settings → Notifications.
 /// The view model comes from the environment (set by the Settings scene); without one the rows are not shown.

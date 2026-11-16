@@ -651,6 +651,23 @@
         }
       }
     },
+    "settings.general.aiAgents" : {
+      "comment" : "Settings → General: title of the group with the ⌘V image switch and the background notification rows (after the AI Session group).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI agents"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tác tử AI"
+          }
+        }
+      }
+    },
     "settings.general.aiSession" : {
       "comment" : "Settings → General: title of the group with the New AI Session command.",
       "localizations" : {
