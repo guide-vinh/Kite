@@ -10,6 +10,7 @@ extension KiteTerminalView {
     /// follow the view into a new superview and leave with it.
     override func viewDidMoveToSuperview() {
         super.viewDidMoveToSuperview()
+        transfer.layout() // The drop highlight lives in the superview too (step 50 X4b).
         guard superview != nil else {
             failureMarkView.removeFromSuperview()
             return

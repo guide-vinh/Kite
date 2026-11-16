@@ -2249,7 +2249,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   over a path on the same cells, and text inside a URL is never a path. On the SwiftTerm engine a ⌘-clicked `file://`
   link (OSC 8 or SwiftTerm-detected) is routed the same way as on the Kite engine (editor inside the project, Finder
   outside; never launched); `http(s)` links are unchanged. Not handled: `path(line,col)` (MSBuild/tsc style), paths
-  with spaces, bare paths without a line, `~/`.
+  with spaces, bare paths without a line (added by FR-TERM-55), `~/`.
 - **Rationale:** Step 49 D6: Claude Code, compilers and test runners print `file:line:col`; jumping to it from the
   terminal is the main reason to keep Kite's editor next to the terminal. `file://` parity removes an engine
   difference (SwiftTerm ignored `file` links before).
@@ -2261,7 +2261,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `path:line[:col]` tooltip; ⌘-click opens it; a plain click does nothing. (4) SwiftTerm engine: ⌘-click on a path
   opens it (no selection, no mouse report); a plain click or a drag off the cell does nothing; an OSC 8 cell is not a
   path. **No hover underline of Kite's own on SwiftTerm:** SwiftTerm's highlight range is internal (no patch);
-  SwiftTerm's own ⌘-hover may still underline text its own detector matches. (5) A `file://` link on SwiftTerm goes to
+  SwiftTerm's own ⌘-hover may still underline text its own detector matches. (Step 50 X4b, FR-TERM-55: Kite now
+  draws its own ⌘-hover underline on SwiftTerm too, for these paths at once.) (5) A `file://` link on SwiftTerm goes to
   the editor (inside) or Finder (outside); another host is ignored. (6) The editor receives `open(url:line:column:)`
   with the printed column (1 when none).
 - **Source:** `docs/slp/reports/49-terminal-depth.md` D6; `docs/slp/briefs/49-peer-3.md`;
@@ -2644,6 +2645,67 @@ OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
 
 ---
+
+### FR-TERM-55 · Agent tool paths and bare paths open in the editor
+- **Statement:** On both terminal engines, a ⌘-click on a path an agent printed shall open that file in Kite's
+  editor, as `path:line:col` does (FR-TERM-26): an agent tool line `Verb(path)` or `Verb(path:line[:col])` (Claude
+  Code's `Update(App/Foo.swift)`, `Read(src/a.ts)`; a verb is an ASCII letter then ASCII letters, digits or `_`;
+  only the path inside the parentheses is the link), and a bare path without a line that has a `/` and a last
+  component with an extension of ASCII letters and digits with a letter (`a/b.swift`, `./x.ts`, `/abs/x.c`), which
+  opens at line 1. Such a path opens **only** when it resolves (shell folder, then project root, symlinks resolved)
+  to an existing regular file inside the session's project; outside the project, with no project, or when missing,
+  nothing happens (no Finder, nothing launched). While ⌘ is held over one, its cells are underlined (with the path
+  as tooltip on the Kite engine) only once that check, off the main actor, found it; the check runs again after
+  the pointer leaves. Every FR-TERM-26 rule stays; URLs and OSC 8 links win; paths with spaces, `1.2.3` and `.env`
+  are not links; the detector's work stays linear. On the SwiftTerm engine Kite draws the ⌘-hover underline itself
+  (also for `path:line[:col]`, at once, as the Kite engine does).
+- **Rationale:** Step 50 A6: Claude Code and Codex print the files they touch without a line; ⌘-click on them is the
+  shortest way from the agent's work to the code. Bare paths match plain text often, so only real project files
+  become links.
+- **Acceptance:** (1) detector fixtures: `Verb(path)`, `Verb(path:12)`, `Verb(path:3:7)`, bare `a/b.swift`,
+  `./x.ts`, `/abs/in/project.swift`, NFC and NFD Vietnamese names, a path with spaces not read as one path, `1.2.3`,
+  `.env`, `a.ts(3,5)` and URLs not matched, the cells of the path only, linear work; (2) resolution: inside → editor
+  at line 1 (or the printed line), outside / no project / missing / a folder → nothing, a shell folder outside the
+  project falls back to the root, `path:line` outside is still revealed; (3) per engine (Kite engine and SwiftTerm,
+  spy handler or opener): ⌘-click inside → editor, outside → nothing, missing → nothing; the ⌘-hover underline only
+  after the check, under the path's cells, gone with ⌘ up, none for a file that would not open, checked again after
+  leaving; the underline takes no click; (4) renders `s50-agentlink-{kite,swiftterm}-{light,dark}`.
+- **Source:** plan `docs/slp/reports/50-terminal-comfort.md` §7.2 A6; brief `docs/slp/briefs/50-peer-x4b.md` items
+  1, 2, 4; `TerminalPathLocationDetector+Forms`, `TerminalPathLocationForm`, `TerminalPathLocationResolver`,
+  `TerminalPathLinkVerifier`, `TerminalGridView+LinkHover`, `KiteTerminalPathHover`, `KiteTerminalView+PathHover`,
+  `TerminalLinkUnderlineView`.
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalCoreTests/Links/PathLocationAgentFormTests.swift` (1);
+  `Packages/TerminalKit/Tests/TerminalKitTests/Links/AgentPathResolverTests.swift` (2);
+  `GridAgentPathLinkTests.swift`, `SwiftTermAgentPathLinkTests.swift` (3); `AppTests/Snapshots/
+  TerminalAgentLinkSnapshotTests.swift` (4). Live: LC1 A-9.
+
+### FR-TERM-56 · `file://` links name their line with a `:line` suffix too
+- **Statement:** On both engines, a ⌘-clicked OSC 8 `file://` link (empty host, `localhost` or this Mac's host name)
+  inside the project shall open in the editor at the line of its `#L<n>` fragment (FR-TERM-26, T12w) or, without a
+  line fragment, of a `:line` or `:line:col` ending its path (`file:///p/a.swift:12`), unless a file whose name
+  really ends that way exists. Outside the project the link is revealed in Finder as before (DECISIONS Q5); another
+  host is ignored.
+- **Rationale:** Step 50 A6: some tools print `file://` links with the line appended to the path.
+- **Acceptance:** (1) `TerminalFileLine.splitLineSuffix` fixtures; (2) per engine: `:12` and `:12:4` open at that
+  line; a fragment still wins.
+- **Source:** brief `docs/slp/briefs/50-peer-x4b.md` item 3; `TerminalLinkRouting`, `TerminalFileLine`.
+- **Verification hint:** `TerminalFileLineTests.swift::lineSuffixIsSplitOff`, `::noLineSuffix` (1);
+  `GridAgentPathLinkTests.swift::osc8FileLinkWithALineSuffixOpensAtThatLine`, `::osc8FileLinkFragmentStillWins`,
+  `SwiftTermAgentPathLinkTests.swift::osc8FileLinkWithALineSuffixOpensAtThatLine` (2). Live: LC1 A-9.
+
+### FR-TERM-57 · The drop highlight never covers a cell
+- **Statement:** The drop highlight of FR-TERM-45 shall be drawn in the content padding around the terminal view,
+  on both engines: its 2 pt accent edge and wash lie in a band `TerminalTransferLayout.highlightOutset` (3 pt) wide
+  outside the view's frame (1 pt clear of the first column and of the failed-command bars), and nothing is painted
+  over the view's cells. It follows the view into another superview and leaves with it; it never takes a click.
+- **Rationale:** Step 50 X3b finding: the 2 pt edge drawn inside the view covered the first column's glyphs.
+- **Acceptance:** (1) per engine: the highlight sits in the terminal's superview, its frame is the view's frame
+  outset by 3 pt, its own drawing paints no pixel inside the view's frame and some in the band; (2) renders
+  `s50-drop-{kite,swiftterm}-{light,dark}`.
+- **Source:** brief `docs/slp/briefs/50-peer-x4b.md` item 5; report `docs/slp/reports/50-peer-x3b.md`;
+  `TerminalDropHighlightView`, `TerminalTransferController`, `TerminalTransferLayout`.
+- **Verification hint:** `TerminalDropTests.swift::highlightIsDrawnAroundTheTerminalNeverOverItsCells` (1);
+  `AppTests/Snapshots/TerminalTransferSnapshotTests.swift` (2). Live: LC1 A-7.
 
 ## ENV — Shell environment
 

@@ -9,7 +9,8 @@ import Testing
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), step 50 W2 and A8: a real terminal view of each engine, hosted as the
 /// panel hosts it, with a prompt and a command on screen, (1) while a file drag hovers (the drop highlight) and (2)
 /// after ⌘V of an image outside Claude Code and Codex (the hint at the bottom), in English and Vietnamese, in the Kite
-/// Sky terminal theme. Light and dark: `s50-drop-<kite|swiftterm>-<light|dark>.png`,
+/// Sky terminal theme. The drop highlight sits in the padding around the terminal (step 50 X4b), so the Kite engine's
+/// image keeps a margin of the panel around the grid. Light and dark: `s50-drop-<kite|swiftterm>-<light|dark>.png`,
 /// `s50-imagehint-<en|vi>-<kite|swiftterm>-<light|dark>.png`. The shell is never started. The Kite engine draws its
 /// text into layer surfaces a window capture cannot read, so its image is the terminal alone: its own `draw(_:)` with
 /// the highlight or hint drawn over it at their frames (as `TerminalCursorSnapshotTests` does for the grid).
@@ -140,10 +141,14 @@ struct TerminalTransferSnapshotTests {
         }
     }
 
-    /// The grid's own `draw(_:)` into a flipped bitmap at 2×, then each visible overlay's own drawing at its frame.
-    private static func drawDirectly(_ view: TerminalGridView, overlays: [NSView]) throws -> NSBitmapImageRep {
+    /// The grid's own `draw(_:)` into a flipped bitmap at 2×, with `margin` of the panel's background around it (the
+    /// drop highlight lies in that padding, step 50 X4b), then each visible overlay's own drawing at its frame.
+    static func drawDirectly(
+        _ view: TerminalGridView, overlays: [NSView], margin: CGFloat = 8
+    ) throws -> NSBitmapImageRep {
         let scale: CGFloat = 2
-        let width = Int(view.bounds.width * scale), height = Int(view.bounds.height * scale)
+        let canvas = view.bounds.insetBy(dx: -margin, dy: -margin)
+        let width = Int(canvas.width * scale), height = Int(canvas.height * scale)
         let context = try #require(CGContext(
             data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
@@ -154,6 +159,9 @@ struct TerminalTransferSnapshotTests {
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
         view.effectiveAppearance.performAsCurrentDrawingAppearance {
+            NSColor.textBackgroundColor.setFill()
+            CGRect(origin: .zero, size: canvas.size).fill()
+            context.translateBy(x: margin, y: margin)
             view.draw(view.bounds)
             for overlay in overlays where !overlay.isHidden {
                 guard let bitmap = overlay.bitmapImageRepForCachingDisplay(in: overlay.bounds) else {
@@ -161,7 +169,7 @@ struct TerminalTransferSnapshotTests {
                 }
                 overlay.cacheDisplay(in: overlay.bounds, to: bitmap)
                 bitmap.draw(
-                    in: overlay.frame,
+                    in: overlay.convert(overlay.bounds, to: view),
                     from: .zero,
                     operation: .sourceOver,
                     fraction: 1,

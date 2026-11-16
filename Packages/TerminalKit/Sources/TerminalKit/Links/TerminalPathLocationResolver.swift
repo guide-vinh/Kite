@@ -10,6 +10,9 @@ import TerminalCore
 ///   files are skipped. None → `nil` (the caller does nothing and logs without the path).
 /// - The decision is `TerminalLinkRouting.fileAction`, the one `file://` links get: inside the project (symlinks of
 ///   both resolved) → `.openInEditor(url, TerminalFileLine)`; outside or with no project → `.revealInFinder`.
+/// - Step 50 X4b (FR-TERM-55): an agent tool path or a bare path (`TerminalPathLocationForm.requiresProjectFile`)
+///   takes the first candidate that opens in the editor; outside the project, or with no project, it gives `nil`
+///   (never Finder). It opens at line 1 when no line was printed.
 enum TerminalPathLocationResolver {
     private static let pathSeparator = "/"
 
@@ -33,7 +36,13 @@ enum TerminalPathLocationResolver {
         for candidate in candidates(for: location.path, shellFolder: shellFolder, projectRoot: projectRoot)
             where isRegularFile(candidate)
         {
-            return TerminalLinkRouting.fileAction(path: candidate, line: line, projectRoot: projectRoot)
+            let action = TerminalLinkRouting.fileAction(path: candidate, line: line, projectRoot: projectRoot)
+            guard location.form.requiresProjectFile else {
+                return action
+            }
+            if case .openInEditor = action {
+                return action
+            }
         }
         return nil
     }

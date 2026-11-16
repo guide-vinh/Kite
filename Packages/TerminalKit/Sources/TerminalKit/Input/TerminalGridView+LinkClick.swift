@@ -44,17 +44,20 @@ extension TerminalGridView {
     /// `shellFolder`), then the project root; resolved off the main actor, then handed to `linkHandler`. The task is
     /// kept in `pathLinkTask` (tests wait on it).
     func openPathLocation(_ location: TerminalPathLocation) {
+        pathLinkTask = TerminalLinkDispatch.openPathLocation(
+            location, projectRoot: projectRoot, shellFolder: pathLinkFolder, handler: linkHandler, logger: logger
+        )
+    }
+
+    /// The folder a relative path is tried in first: the OSC 7 folder as of now, else the shell's (`shellFolder`).
+    var pathLinkFolder: @MainActor () async -> URL? {
         let engineFolder = engine.workingDirectory.map { URL(filePath: $0, directoryHint: .isDirectory) }
         let shellFolder = shellFolder
-        pathLinkTask = TerminalLinkDispatch.openPathLocation(
-            location, projectRoot: projectRoot,
-            shellFolder: {
-                if let engineFolder {
-                    return engineFolder
-                }
-                return await shellFolder?()
-            },
-            handler: linkHandler, logger: logger
-        )
+        return {
+            if let engineFolder {
+                return engineFolder
+            }
+            return await shellFolder?()
+        }
     }
 }

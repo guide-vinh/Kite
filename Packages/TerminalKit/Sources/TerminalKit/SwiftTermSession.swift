@@ -137,9 +137,7 @@ public final class SwiftTermSession: TerminalSession {
         }
         registerShellIntegrationHandler(on: view)
         registerAgentSignalHandlers(on: view)
-        view.onPathLocationClick = { [weak self] location in
-            self?.delegateProxy.openPathLocation(location) { [weak self] in await self?.shellWorkingDirectory() }
-        }
+        wirePathLinks(of: view) // Brief 49 P3; step 50 X4b.
         startupCommandGate.onDeliver = { [weak self] bytes in
             self?.typeStartupCommand(bytes)
         }

@@ -7,7 +7,8 @@ import TerminalCore
 /// path the view takes the gesture (no selection, no mouse report); the release over the same cell reports it to
 /// `onPathLocationClick`. The logical line is read from SwiftTerm's public buffer API (`bufferLine(atRow:)`,
 /// `isWrapped`, `getCharacter(for:)`), over the same window as the Kite engine, and run through
-/// `TerminalPathLocationDetector`. No hover underline: SwiftTerm's highlight range is not public (no patch).
+/// `TerminalPathLocationDetector`. The ⌘-hover underline is Kite's own (`KiteTerminalPathHover`, step 50 X4b):
+/// SwiftTerm's highlight range is not public (no patch).
 extension KiteTerminalView {
     /// Takes a ⌘-press over a path location; false otherwise.
     func beginPathLinkClick(with event: NSEvent) -> Bool {
@@ -46,20 +47,31 @@ extension KiteTerminalView {
     /// The cell under `event`: its column and absolute buffer row (SwiftTerm's own hit rule, without BiDi
     /// reordering); `nil` outside the grid or before the cells are measured.
     func bufferCell(of event: NSEvent) -> (column: Int, row: Int)? {
+        bufferCell(at: convert(event.locationInWindow, from: nil))
+    }
+
+    /// The cell at `point` (view coordinates), as `bufferCell(of:)`.
+    func bufferCell(at point: CGPoint) -> (column: Int, row: Int)? {
         let terminal = getTerminal()
-        let size = getOptimalFrameSize().size
-        guard terminal.cols > 0, terminal.rows > 0, size.width > 0, size.height > 0 else {
+        guard let (cellWidth, cellHeight) = cellSize else {
             return nil
         }
-        let point = convert(event.locationInWindow, from: nil)
-        let cellWidth = size.width / CGFloat(terminal.cols)
-        let cellHeight = size.height / CGFloat(terminal.rows)
         let row = Int((frame.height - point.y) / cellHeight)
         guard point.x >= 0, row >= 0, row < terminal.rows else {
             return nil
         }
         let column = min(Int(point.x / cellWidth), terminal.cols - 1)
         return (column, row + terminal.getTopVisibleRow())
+    }
+
+    /// SwiftTerm's cell width and height; `nil` before the cells are measured.
+    var cellSize: (width: CGFloat, height: CGFloat)? {
+        let terminal = getTerminal()
+        let size = getOptimalFrameSize().size
+        guard terminal.cols > 0, terminal.rows > 0, size.width > 0, size.height > 0 else {
+            return nil
+        }
+        return (size.width / CGFloat(terminal.cols), size.height / CGFloat(terminal.rows))
     }
 
     /// The characters of the logical line holding `row`, cut to `TerminalLimits.maxLinkDetectionRows` rows (half

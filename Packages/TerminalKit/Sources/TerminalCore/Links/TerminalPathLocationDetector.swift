@@ -14,16 +14,24 @@ import Foundation
 /// - The path is not empty, holds no `:` and no `\` (so `C:\x` and `host:port` forms are not paths), is at most
 ///   `TerminalLimits.maxPathLocationBytes` UTF-8 bytes, and has a `/` or an extension: a `.` inside its last
 ///   component followed by a part with an ASCII letter (`a.c`, not `1.2` or `.env`).
-/// - Not handled: `path(line,col)`, paths with spaces, bare paths without a line.
+/// - Step 50 X4b (FR-TERM-55, `+Forms`), tried first and last around the rule above:
+///   - an agent tool line `Verb(path)` or `Verb(path:line[:col])` (`Update(App/Foo.swift)`): an ASCII letter, then
+///     ASCII letters, digits or `_`, then `(`, the path and the closing `)` (trailing punctuation after it as above);
+///     the location is the path and its numbers only. The path follows the rules above (a `/` or an extension).
+///   - a bare path, with no line: after the trimming above it has a `/`, no `:` and no `\`, and its last component
+///     has an extension of ASCII letters and digits with at least one letter (`a/b.swift`, `./x.ts`, `/abs/x.c`;
+///     not `1.2.3`, `.env` or `a.ts(3,5`). It opens at line 1.
+///   Both forms open only inside the project (`TerminalPathLocationForm.requiresProjectFile`).
+/// - Not handled: `path(line,col)`, paths with spaces, `~/`.
 /// - Linear in the cells: each cell is looked at a bounded number of times (`steps`, as SEC-01 for URLs).
 public enum TerminalPathLocationDetector {
     private static let stoppers: Set<Unicode.Scalar> = ["<", ">", "\"", "'", "`"]
     private static let trailingPunctuation: Set<Unicode.Scalar> = [".", ",", ";", "!", "?", ")", "]", "}"]
     private static let closerOfOpener: [Unicode.Scalar: Unicode.Scalar] = ["(": ")", "[": "]", "{": "}"]
-    private static let colon: Unicode.Scalar = ":"
-    private static let separator: Unicode.Scalar = "/"
+    static let colon: Unicode.Scalar = ":"
+    static let separator: Unicode.Scalar = "/"
     private static let backslash: Unicode.Scalar = "\\"
-    private static let dot: Unicode.Scalar = "."
+    static let dot: Unicode.Scalar = "."
 
     /// The locations in the logical line holding line `number` of `reader`, over the same bounded window as
     /// `TerminalURLDetector`, in reading order.
@@ -79,15 +87,18 @@ public enum TerminalPathLocationDetector {
         return found
     }
 
-    /// The location a run ends with, if any.
+    /// The location a run ends with, if any: an agent tool line, else `path:line[:col]`, else a bare path.
     private static func location(
         in run: Range<Int>,
         of cells: [TerminalTextCell],
         steps: inout Int
     ) -> TerminalPathLocation? {
         let end = trimmedEnd(of: run, in: cells, steps: &steps)
+        if let agent = agentToolLocation(in: run, end: end, of: cells, steps: &steps) {
+            return agent
+        }
         guard let numbers = lineAndColumn(endingAt: end, from: run.lowerBound, in: cells, steps: &steps) else {
-            return nil
+            return bareLocation(in: run.lowerBound ..< end, of: cells, steps: &steps)
         }
         let start = pathStart(of: run.lowerBound ..< numbers.pathEnd, in: cells, steps: &steps)
         guard let path = validPath(cells[start ..< numbers.pathEnd]) else {
@@ -100,7 +111,7 @@ public enum TerminalPathLocationDetector {
     }
 
     /// The end of `run` after dropping trailing punctuation and closers, and at most one `:` among them.
-    private static func trimmedEnd(of run: Range<Int>, in cells: [TerminalTextCell], steps: inout Int) -> Int {
+    static func trimmedEnd(of run: Range<Int>, in cells: [TerminalTextCell], steps: inout Int) -> Int {
         var end = run.upperBound
         var droppedColon = false
         while end > run.lowerBound, let last = asciiScalar(cells[end - 1]) {
@@ -116,7 +127,7 @@ public enum TerminalPathLocationDetector {
     }
 
     /// `:line` or `:line:col` just before `end`: the numbers and where the path ends (its `:`).
-    private static func lineAndColumn(
+    static func lineAndColumn(
         endingAt end: Int,
         from lower: Int,
         in cells: [TerminalTextCell],
@@ -158,7 +169,7 @@ public enum TerminalPathLocationDetector {
     }
 
     /// `range.lowerBound`, moved past leading openers the path does not close.
-    private static func pathStart(of range: Range<Int>, in cells: [TerminalTextCell], steps: inout Int) -> Int {
+    static func pathStart(of range: Range<Int>, in cells: [TerminalTextCell], steps: inout Int) -> Int {
         var counts: [Unicode.Scalar: Int] = [:]
         for cell in cells[range] {
             steps += 1
@@ -178,7 +189,7 @@ public enum TerminalPathLocationDetector {
     }
 
     /// The path of `cells` when it follows the rules above.
-    private static func validPath(_ cells: ArraySlice<TerminalTextCell>) -> String? {
+    static func validPath(_ cells: ArraySlice<TerminalTextCell>) -> String? {
         var scalars = String.UnicodeScalarView()
         for cell in cells {
             scalars.append(contentsOf: cell.scalars)
@@ -210,7 +221,7 @@ public enum TerminalPathLocationDetector {
     }
 
     /// The cell's scalar when it is a single ASCII scalar.
-    private static func asciiScalar(_ cell: TerminalTextCell) -> Unicode.Scalar? {
+    static func asciiScalar(_ cell: TerminalTextCell) -> Unicode.Scalar? {
         guard cell.scalars.count == 1, let scalar = cell.scalars.first, scalar.isASCII else {
             return nil
         }

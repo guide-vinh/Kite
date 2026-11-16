@@ -5,7 +5,8 @@ import TerminalCore
 /// detected URL, the link's cells are underlined, the cursor is the pointing hand and the tooltip shows the target
 /// (cut to `TerminalKitLimits.maxLinkToolTipLength`; never logged). Without ⌘ nothing is shown [design choice: a
 /// plain click never opens a link]. Re-checked on `mouseMoved`, `flagsChanged`, scrolling and new output; only the
-/// rows of the old and new link are redrawn.
+/// rows of the old and new link are redrawn. An agent tool path or a bare path is underlined only once it is known to
+/// open in the editor (step 50 X4b, FR-TERM-55; `TerminalPathLinkVerifier`).
 extension TerminalGridView {
     override func flagsChanged(with event: NSEvent) {
         linkHover.isCommandHeld = event.modifierFlags.contains(.command)
@@ -46,14 +47,22 @@ extension TerminalGridView {
         invalidate(rowRects(rows))
     }
 
-    /// The link under the pointer while ⌘ is held and no button is pressed; nil otherwise.
+    /// The link under the pointer while ⌘ is held and no button is pressed; nil otherwise. An agent tool path or a
+    /// bare path (step 50 X4b) counts only once `pathLinkVerifier` found it opens in the editor.
     func hoveredLinkTarget() -> TerminalLinkTarget? {
         guard linkHover.isCommandHeld, mouse.gesture == nil, let point = linkHover.pointer, bounds.contains(point),
-              !drawnRows.isEmpty
+              !drawnRows.isEmpty,
+              let target = TerminalLinkHit.link(at: textPosition(at: point, granularity: .word), in: engine.reader())
         else {
+            pathLinkVerifier.reset()
             return nil
         }
-        return TerminalLinkHit.link(at: textPosition(at: point, granularity: .word), in: engine.reader())
+        guard let location = target.pathLocation, location.form.requiresProjectFile else {
+            pathLinkVerifier.reset()
+            return target
+        }
+        let opens = pathLinkVerifier.opensInEditor(location, projectRoot: projectRoot, shellFolder: pathLinkFolder)
+        return opens ? target : nil
     }
 
     /// The rects (view coordinates) of the hovered link's visible cells, where the cursor is the pointing hand.
