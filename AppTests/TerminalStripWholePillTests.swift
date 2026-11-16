@@ -16,8 +16,9 @@ struct TerminalStripWholePillTests {
             let offset = strip.offset(firstIndex: first)
             #expect(strip.isResting(offset: offset), "\(test.name) \(count) at \(first)")
             for index in strip.visibleRange(firstIndex: first) {
-                let leading = CGFloat(index) * strip.step - offset
-                let trailing = leading + test.minimum
+                // Pills of their own widths (step 50 W5); here all at the overflow width.
+                let leading = strip.pillStart(index) - offset
+                let trailing = leading + strip.pillWidth(index)
                 #expect(leading >= -Layout.measureTolerance, "\(test.name) pill \(index) cut on the leading side")
                 #expect(trailing <= strip.viewportWidth + Layout.measureTolerance, "pill \(index) cut: \(trailing)")
             }
@@ -31,7 +32,7 @@ struct TerminalStripWholePillTests {
         guard strip.tabsOverflow, strip.maximumFirstIndex > 0 else {
             return
         }
-        #expect(!strip.isResting(offset: strip.step / 2))
+        #expect(!strip.isResting(offset: strip.pillStart(1) / 2))
         #expect(!strip.isResting(offset: strip.offset(firstIndex: 1) + 3))
     }
 }

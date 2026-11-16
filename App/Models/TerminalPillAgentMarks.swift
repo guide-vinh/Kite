@@ -58,6 +58,11 @@ enum TerminalPillAgentMarks {
         )
     }
 
+    /// Whether the pill shows the bell mark after its title: the tab needs the user, or its bell rang.
+    static func showsAttentionMark(bellMarked: Bool, state: TerminalAgentState) -> Bool {
+        state == .needsAttention || bellMarked
+    }
+
     /// The bell mark's label: "Needs you" while the tab needs the user, "Bell rang" for a bell mark alone; `nil`: no
     /// mark.
     static func attentionLabel(

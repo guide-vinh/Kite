@@ -18,3 +18,11 @@ extension Timing {
     /// The ring redraws at most this often while it turns (a quiet mark does not need the display's rate).
     static let terminalWorkingRingFrameInterval: TimeInterval = 1.0 / 30
 }
+
+/// The pills' widths (step 50 W5).
+extension Timing {
+    /// A pill takes a new width (its title or mark changed) at most once per this interval; changes inside it are
+    /// folded into one applied when it ends, so a title that changes while a program runs (Claude Code sets its task
+    /// as the title) does not make the strip jitter.
+    static let terminalPillWidthInterval: Duration = .seconds(2)
+}

@@ -1,16 +1,17 @@
 import SwiftUI
 
 /// The terminal panel's header (Floating Glass spec §2, handoff 5): 36 pt on the terminal surface, no strip fill and no
-/// hairline. Left to right: the pills (`TerminalTabButton`, 24 pt, the first at x 8, 2 pt apart), then the 24 × 24 New
-/// Tab ("+"), New AI Session (sparkle and agent chevron, `TerminalNewAISessionButton`) and Maximize Terminal
-/// (`TerminalMaximizeButton`, when `maximize` is given)
-/// buttons right after the last pill, then (maximized, when another project of the window rang) the bell button
-/// (`TerminalBellJumpButton`). Pills are natural-width up to a maximum
-/// (short titles are not padded: `Layout.terminalTabInlineMinWidth`, UX2-02; an inactive pill shows its extent
-/// with a faint outline, `TerminalPillRestEdge`) and shrink equally when space runs out (titles truncated with "…");
-/// once even minimum-width pills do not fit, they
-/// scroll in a viewport exactly a whole number of minimum-width pills wide, coming to rest on pill boundaries, with the
-/// buttons pinned right after it (`TerminalTabStripOverflow`, brief 42 Peer 6): no pill is ever drawn cut at rest.
+/// hairline. Left to right: the pills (`TerminalTabButton`, 24 pt, the first at x 8, 2 pt apart), then the header's
+/// buttons right after the last pill (`TerminalHeaderButtons`: "+", New AI Session with its agent chevron, Maximize
+/// Terminal when `maximize` is given, and the maximized header's bell button). Pills fit their titles (step 50 W5):
+/// each is its natural width (`TerminalPillMeasure`: title, marks and close button) within a floor
+/// (`Layout.terminalTabInlineMinWidth`) and a maximum; an inactive pill shows its extent with a faint outline
+/// (`TerminalPillRestEdge`, UX2-02). When space runs out the long titles shrink, truncated with "…", down to
+/// `Layout.terminalTabMinWidth`; once even that does not fit, the pills scroll at those widths in a viewport of whole
+/// pills, coming to rest on pill boundaries, with the buttons pinned right after it and the agent chevron hidden
+/// (`TerminalTabStripOverflow`, brief 42 Peer 6): no pill is ever drawn cut at rest. A pill's width change (its title
+/// or mark changed) is applied without animation and at most once per `Timing.terminalPillWidthInterval`
+/// (`TerminalPillWidthThrottle`), so a title that changes while a program runs does not make the strip jitter.
 /// While the pointer is in the header, the inline pills keep their widths (`TabStripWidthFreeze`, UX1-07, UX1-08): a
 /// title change or a close re-flows nothing until it leaves. The overflow buttons (`TerminalTabOverflowMenu`) list
 /// the hidden tabs on the side they are hidden: "«2" before the viewport, "»2" between it and "+", or one "»5" after it
@@ -37,34 +38,48 @@ struct TerminalTabBarView: View {
     @State private var scrollOffset: CGFloat?
     /// The pills' widths, kept while the pointer is in the header.
     @State private var widthFreeze = TabStripWidthFreeze<UUID>()
+    /// The pills' natural widths as laid out: each changes at most once per interval.
+    @State private var pillWidths = TerminalPillWidthThrottle<UUID>()
+    @Environment(\.sidebarTypography) private var typography
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
-    @Environment(\.keymap) private var keymap
 
     var body: some View {
         GeometryReader { proxy in
             let available = proxy.size.width - 2 * scale.length(Layout.terminalHeaderLeadingInset) - leadingInset
-            let strip = TerminalTabStripOverflow(
-                available: available,
-                count: viewModel.tabs.count,
-                minimumTabWidth: scale.length(Layout.terminalTabMinWidth),
-                maximumTabWidth: scale.length(Layout.terminalTabMaxWidth),
-                buttonsWidth: buttonsWidth,
-                overflowButtonWidth: scale.length(Layout.terminalHeaderOverflowButtonWidth),
-                spacing: scale.length(Layout.terminalPillSpacing)
+            let targets = naturalWidths()
+            let naturals = viewModel.tabs.map { pillWidths.applied[$0.id] ?? targets[$0.id] ?? 0 }
+            let strip = stripModel(available: available, naturalWidths: naturals)
+            tabArea(
+                strip,
+                widths: naturals.map(strip.width(ofNatural:)),
+                room: available - buttonsWidth(compact: false)
             )
-            tabArea(strip, room: available - buttonsWidth)
-                .padding(.horizontal, scale.length(Layout.terminalHeaderLeadingInset))
-                .padding(.leading, leadingInset)
-                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
+            .padding(.horizontal, scale.length(Layout.terminalHeaderLeadingInset))
+            .padding(.leading, leadingInset)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .leading)
+            .onChange(of: targets, initial: true) { _, targets in
+                updatePillWidths { $0.update(targets, now: .now) }
+            }
+            .task(id: pillWidths.nextDeadline) {
+                guard let deadline = pillWidths.nextDeadline else {
+                    return
+                }
+                // `try?`: the sleep throws only when cancelled (a newer deadline replaced this one), checked next.
+                try? await Task.sleep(until: deadline, clock: .continuous)
+                guard !Task.isCancelled else {
+                    return
+                }
+                updatePillWidths { $0.flush(now: .now) }
+            }
         }
         .frame(height: scale.length(Layout.terminalHeaderHeight))
     }
 
     /// The pills and the buttons: inline while they fit; otherwise the pills scroll in a viewport of whole pills and
     /// the overflow button and the buttons stay right after it.
-    private func tabArea(_ strip: TerminalTabStripOverflow, room: CGFloat) -> some View {
+    private func tabArea(_ strip: TerminalTabStripOverflow, widths: [CGFloat], room: CGFloat) -> some View {
         HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
             if strip.tabsOverflow {
                 let buttons = strip.overflowButtons(firstIndex: shownFirstIndex(in: strip))
@@ -74,16 +89,12 @@ struct TerminalTabBarView: View {
                         .frame(width: scale.length(Layout.iconButtonSize), height: scale.length(Layout.iconButtonSize))
                         .overlay { overflowMenu(buttons.before) }
                 }
-                scroller(strip)
+                scroller(strip, widths: widths)
                 overflowMenu(buttons.after)
             } else {
-                tabRow(
-                    minWidth: scale.length(Layout.terminalTabInlineMinWidth),
-                    maxWidth: strip.layout.tabMaximumWidth,
-                    frozen: frozenWidths(room: room)
-                )
+                tabRow(widths: widths, frozen: frozenWidths(room: room))
             }
-            headerButtons
+            TerminalHeaderButtons(viewModel: viewModel, maximize: maximize, showsAgentChevron: !strip.tabsOverflow)
             Spacer(minLength: 0)
         }
         .onHover { inside in
@@ -97,7 +108,7 @@ struct TerminalTabBarView: View {
         }
     }
 
-    /// The kept widths of the inline pills, or `nil` (natural widths; the scrolling pills are all at the minimum).
+    /// The kept widths of the inline pills, or `nil` (each pill its own width; the scrolling pills are never kept).
     private func frozenWidths(room: CGFloat) -> [CGFloat?]? {
         widthFreeze.widths(
             count: viewModel.tabs.count,
@@ -109,22 +120,20 @@ struct TerminalTabBarView: View {
 
     /// The overflowing pills: view-aligned scrolling in a viewport of `strip.visibleCount` whole pills, faded at an
     /// edge past which pills are hidden; the selected pill is scrolled into view when it (or the strip) changes.
-    private func scroller(_ strip: TerminalTabStripOverflow) -> some View {
+    private func scroller(_ strip: TerminalTabStripOverflow, widths: [CGFloat]) -> some View {
         let first = shownFirstIndex(in: strip)
         let selected = index(of: viewModel.selectedTabID)
         return ScrollViewReader { scroller in
             ScrollView(.horizontal, showsIndicators: false) {
-                tabRow(
-                    minWidth: scale.length(Layout.terminalTabMinWidth),
-                    maxWidth: strip.layout.tabMaximumWidth,
-                    frozen: nil
-                )
-                .scrollTargetLayout()
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    -proxy.frame(in: .scrollView).minX
-                } action: { offset in
-                    scrollOffset = offset
-                }
+                tabRow(widths: widths, frozen: nil)
+                    .scrollTargetLayout()
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        -proxy.frame(in: .scrollView).minX
+                    } action: { offset in
+                        scrollOffset = offset
+                    }
+                    // So the last resting position brings its pill to the leading edge (pills differ in width).
+                    .padding(.trailing, strip.trailingPadding)
             }
             .scrollTargetBehavior(.viewAligned)
             // The first layout pass already rests on the selected pill: a `scrollTo` from `onChange(initial:)` took
@@ -133,13 +142,15 @@ struct TerminalTabBarView: View {
                 scrollOffset == nil ? UnitPoint(x: strip.anchorX(firstIndex: first), y: 0) : nil
             )
             .frame(width: strip.viewportWidth)
-            .mask {
-                // Only between resting positions: at rest every shown pill is whole and unfaded (UX2-02 review).
+            .mask(alignment: .leading) {
+                // Only between resting positions: at rest every shown pill is whole and unfaded (UX2-02 review), and
+                // the room after the last whole pill (pills differ in width) shows nothing.
                 let scrolling = !strip.isResting(offset: scrollOffset)
                 TerminalStripEdgeFade(
                     leading: scrolling && strip.fadesLeadingEdge(firstIndex: first, selected: selected),
                     trailing: scrolling && strip.fadesTrailingEdge(firstIndex: first, selected: selected)
                 )
+                .frame(width: scrolling ? strip.viewportWidth : strip.shownWidth(firstIndex: first))
             }
             .onChange(of: viewModel.selectedTabID, initial: true) { reveal(in: strip, scroller: scroller) }
             .onChange(of: strip) { reveal(in: strip, scroller: scroller) }
@@ -194,12 +205,13 @@ struct TerminalTabBarView: View {
         id.flatMap { id in viewModel.tabs.firstIndex { $0.id == id } }
     }
 
-    /// The pills, each at its natural width within `minWidth` … `maxWidth` (inline: short titles are not padded,
-    /// UX2-02; scrolling: all at the minimum); `frozen` holds the kept width of each slot (`nil`: its natural width).
-    private func tabRow(minWidth minimum: CGFloat, maxWidth: CGFloat, frozen: [CGFloat?]?) -> some View {
+    /// The pills, each `widths[slot]` wide (its natural width within the strip's bounds); `frozen` holds the kept
+    /// width of each slot (`nil`: its own width).
+    private func tabRow(widths: [CGFloat], frozen: [CGFloat?]?) -> some View {
         HStack(spacing: scale.length(Layout.terminalPillSpacing)) {
             ForEach(Array(viewModel.tabs.enumerated()), id: \.element.id) { slot, tab in
                 let kept = frozen.flatMap { slot < $0.count ? $0[slot] : nil }
+                let width = kept ?? (slot < widths.count ? widths[slot] : 0)
                 TerminalTabButton(
                     tab: tab,
                     isSelected: tab.id == viewModel.selectedTabID,
@@ -218,7 +230,7 @@ struct TerminalTabBarView: View {
                 } onCancelRename: {
                     viewModel.cancelRename(id: tab.id)
                 }
-                .chipWidth(minimum: kept ?? minimum, maximum: kept ?? maxWidth) // One modifier: the pill keeps state.
+                .chipWidth(minimum: width, maximum: width) // One modifier: the pill keeps state.
                 .takesFirstClick() // UX1-12.
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.size.width
@@ -233,35 +245,46 @@ struct TerminalTabBarView: View {
         .animation(Motion.chipMove(reduceMotion: reduceMotion), value: viewModel.selectedTabID)
     }
 
-    @ViewBuilder private var headerButtons: some View {
-        newTabButton
-        TerminalNewAISessionButton(viewModel: viewModel)
-        if let maximize {
-            TerminalMaximizeButton(control: maximize)
-            if let jump = maximize.bellJump {
-                TerminalBellJumpButton(jump: jump)
-            }
+    /// The strip's geometry for pills of `naturalWidths` in `available` (the header minus its insets).
+    private func stripModel(available: CGFloat, naturalWidths: [CGFloat]) -> TerminalTabStripOverflow {
+        TerminalTabStripOverflow(
+            available: available,
+            naturalWidths: naturalWidths,
+            floor: scale.length(Layout.terminalTabInlineMinWidth),
+            minimumTabWidth: scale.length(Layout.terminalTabMinWidth),
+            maximumTabWidth: scale.length(Layout.terminalTabMaxWidth),
+            buttonsWidth: buttonsWidth(compact: false),
+            compactButtonsWidth: buttonsWidth(compact: true),
+            overflowButtonWidth: scale.length(Layout.terminalHeaderOverflowButtonWidth),
+            spacing: scale.length(Layout.terminalPillSpacing)
+        )
+    }
+
+    /// Each tab's pill at its natural width (title, marks, close button), measured in this pass.
+    private func naturalWidths() -> [UUID: CGFloat] {
+        let measure = TerminalPillMeasure(scale: scale, titlePointSize: typography.pillTitlePointSize)
+        return Dictionary(uniqueKeysWithValues: viewModel.tabs.map { tab in
+            let mark = TerminalPillMark.resolve(
+                hasExited: tab.hasExited, isRunning: tab.isRunning, isClaude: viewModel.agentKind(ofTab: tab.id) != nil
+            )
+            return (tab.id, measure.naturalWidth(of: tab, mark: mark))
+        })
+    }
+
+    /// Changes the laid-out pill widths without animation (a width change never slides the strip).
+    private func updatePillWidths(_ change: (inout TerminalPillWidthThrottle<UUID>) -> Void) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            change(&pillWidths)
         }
     }
 
-    /// The room the buttons after the pills take (with the maximized header's bell button when it shows).
-    private var buttonsWidth: CGFloat {
+    /// The room the buttons after the pills take: with the agent chevron (inline pills) or without it (`compact`,
+    /// scrolling pills), and the maximized header's bell button when it shows.
+    private func buttonsWidth(compact: Bool) -> CGFloat {
         let bell = maximize?.bellJump == nil ? 0 : scale.length(Layout.terminalHeaderBellButtonWidth)
-        return scale.length(Layout.terminalHeaderButtonsWidth) + bell
-    }
-
-    /// The New Tab button (a 24 × 24 icon button with a 14 pt glyph, no separator).
-    private var newTabButton: some View {
-        Button {
-            viewModel.newTab()
-        } label: {
-            Image(systemName: SymbolName.newTab)
-                .uiFont(Typography.terminalNewTab)
-        }
-        .buttonStyle(IconButtonStyle(surface: .panel))
-        .takesFirstClick() // UX1-12 (a SwiftUI button already does; said here so it stays so).
-        .disabled(!viewModel.canCreateTab)
-        .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
-        .help(NewTabHelpText.text(keymap: keymap))
+        let buttons = compact ? Layout.terminalHeaderCompactButtonsWidth : Layout.terminalHeaderButtonsWidth
+        return scale.length(buttons) + bell
     }
 }

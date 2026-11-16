@@ -50,8 +50,8 @@ extension Layout {
     static let terminalHeaderLeadingInset: ScalableLength = 8
     /// Space between two pills, and between the last pill and "+".
     static let terminalPillSpacing: ScalableLength = 2
-    /// The floor of an inline pill's width (UX2-02): a short title ("zsh", "tab 2") keeps its natural width instead of
-    /// being padded to `terminalTabMinWidth`, which still decides when the strip overflows and sizes scrolling pills.
+    /// The floor of every pill's width (UX2-02, step 50 W5): a short title ("zsh", "tab 2") keeps its natural width
+    /// instead of being padded to `terminalTabMinWidth`, inline and while the strip scrolls.
     static let terminalTabInlineMinWidth: ScalableLength = 64
     /// Horizontal padding inside a pill.
     static let terminalPillHorizontalPadding: ScalableLength = 10
@@ -65,11 +65,19 @@ extension Layout {
     static let terminalBellFlashPeakOpacity: Double = 0.32
     /// Point size of the New Tab glyph.
     static let terminalNewTabGlyphSize: ScalableLength = 14
-    /// The room the header's buttons take after the pills: "+", New AI Session with its agent chevron (step 50 A2)
-    /// and Maximize Terminal, each with its gap.
-    static let terminalHeaderButtonsWidth: ScalableLength =
-        iconButtonSize + terminalPillSpacing + iconButtonSize + terminalAgentChevronWidth + terminalPillSpacing
-            + iconButtonSize + terminalPillSpacing
+    /// The room the header's buttons take after the pills while the strip scrolls: "+", New AI Session without its
+    /// agent chevron (hidden then, step 50 W5; a right-click on the sparkle still opens the agent menu) and Maximize
+    /// Terminal, each with its gap.
+    static let terminalHeaderCompactButtonsWidth: ScalableLength =
+        iconButtonSize + terminalPillSpacing + iconButtonSize + terminalPillSpacing + iconButtonSize +
+        terminalPillSpacing
+    /// The room the header's buttons take after the inline pills: the compact buttons plus the agent chevron right
+    /// after the sparkle (step 50 A2).
+    static let terminalHeaderButtonsWidth: ScalableLength = terminalHeaderCompactButtonsWidth +
+        terminalAgentChevronWidth
+    /// Added to a pill's measured natural width (`TerminalPillMeasure`) so that rounding in the drawn text never
+    /// truncates a title that fits.
+    static let terminalPillWidthSlack: CGFloat = 1
     /// The extra room the maximized header's bell button (`TerminalBellJumpButton`) takes after Maximize, with its gap.
     static let terminalHeaderBellButtonWidth: ScalableLength = iconButtonSize + terminalPillSpacing
     /// Width of the fade at an edge of the overflowing terminal strip past which pills are hidden

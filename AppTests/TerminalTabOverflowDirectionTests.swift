@@ -91,7 +91,8 @@ struct TerminalTabOverflowDirectionTests {
         }
         let available = (test.headerWidth * test.scale.factor).rounded()
             - 2 * test.scale.length(Layout.terminalHeaderLeadingInset)
-        let used = strip.viewportWidth + 2 * test.overflowButton + test.scale.length(Layout.terminalHeaderButtonsWidth)
+        // While the pills scroll the header buttons take their compact room (no agent chevron, step 50 W5).
+        let used = strip.viewportWidth + 2 * test.overflowButton + test.compactButtons
         #expect(used <= available, "\(test.name), \(count): \(used) > \(available)")
     }
 

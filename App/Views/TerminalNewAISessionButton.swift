@@ -5,10 +5,14 @@ import SwiftUI
 /// (`TerminalAgentMenuItems`: Claude Code, Codex, Custom); a right-click on the sparkle opens the same menu. While a
 /// start's tool check runs, the sparkle's tooltip and VoiceOver value say what it is checking for (brief 41 B3); it
 /// stays enabled, as the tab is already open and a second click opens another (UX1-10). Otherwise its tooltip names
-/// the agent it starts. The login shell is asked which agents it can run when the strip appears; the pointer coming
+/// the agent it starts. While the strip's pills scroll the chevron hides (`showsChevron`, step 50 W5: its room goes to
+/// the pills); the right-click menu stays. The sparkle comes first, so the chevron coming or going never moves it.
+/// The login shell is asked which agents it can run when the strip appears; the pointer coming
 /// to the control re-reads the Settings values, so a change in Settings → General shows before the click.
 struct TerminalNewAISessionButton: View {
     let viewModel: TerminalTabsViewModel
+    /// The chevron shows (the strip's pills fit inline).
+    var showsChevron = true
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
@@ -17,7 +21,9 @@ struct TerminalNewAISessionButton: View {
     var body: some View {
         HStack(spacing: 0) {
             sparkle
-            chevron
+            if showsChevron {
+                chevron
+            }
         }
         .onHover { inside in
             if inside {

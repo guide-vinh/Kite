@@ -11,6 +11,7 @@ import SwiftUI
 /// and on the selected pill; the hover is
 /// rechecked when the strip's tabs change under a still pointer, UX1-08). The bell also flashes the pill
 /// (`TerminalBellFlashOverlay`, nothing with Reduce Motion).
+/// The strip sets its width: its natural width (`TerminalPillMeasure`) within a floor and a maximum (step 50 W5).
 /// Selected = the raised chip with `Label` text at medium weight; rest = a faint `PanelStroke` outline
 /// (`TerminalPillRestEdge`, UX2-02); hover = `TabStripBackground` (one step down on the
 /// panel); pressed = sunk (`ChipState`). A double-click (or the context menu's Rename Tab…) shows the rename field in
@@ -52,8 +53,9 @@ struct TerminalTabButton: View {
 
     var body: some View {
         HStack(spacing: scale.length(Layout.terminalPillInnerGap)) {
+            // Room the strip gives beyond the title goes after it, before the close button (`TerminalPillMeasure`).
             title
-            Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
             closeButton
         }
         .padding(.horizontal, scale.length(Layout.terminalPillHorizontalPadding))

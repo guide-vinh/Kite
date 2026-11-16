@@ -93,8 +93,8 @@ struct TerminalTabOverflowLabelFitTests {
         }
         for first in 0 ... strip.maximumFirstIndex {
             let pills = strip.visibleRange(firstIndex: first).map { index in
-                let start = viewportStart + CGFloat(index - first) * strip.step
-                return start ..< start + test.minimum
+                let start = viewportStart + strip.pillStart(index) - strip.pillStart(first)
+                return start ..< start + strip.pillWidth(index)
             }
             for slot in slots {
                 let label = slot.lowerBound + inset ..< slot.upperBound - inset

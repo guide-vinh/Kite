@@ -2850,6 +2850,60 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 2; report `docs/slp/reports/50-peer-x3a.md`.
 - **Verification hint:** `TerminalKitTests/Agent/TerminalAgentSignalBidiTests.swift`.
 
+### FR-TERM-80 · Terminal pills fit their titles
+- **Statement:** A terminal pill shall be as wide as its content: the display title (tail-truncated as before), the
+  state mark (running dot, sparkle, or exited mark), the bell / "needs you" mark and the close button's room, with
+  the pill's insets (`TerminalPillMeasure`, measured in the strip's own layout pass, the title at the selected
+  weight), kept within `Layout.terminalTabInlineMinWidth` and `Layout.terminalTabMaxWidth`. While space runs out, the
+  pills with long titles shrink equally (the short ones keep their width) down to `Layout.terminalTabMinWidth`; the
+  strip scrolls only once even that does not fit. The selected pill keeps its raised plate, the others their faint
+  outline and hover plate. All sizes scale with the UI text size.
+- **Rationale:** Step 50 L1 / W5: fixed-width slots left dead room after short titles ("Kite", "Tests") and fewer tabs
+  fit before the overflow.
+- **Acceptance:** (1) a short title is not padded beyond the floor, a long one is capped and truncated; (2) the long
+  titles share the room the short ones leave; (3) with every title long the rule is the step 42 one; (4) the measure
+  covers the pill SwiftUI draws (no title that fits is truncated) at Small, Medium and Extra Large, with every mark;
+  (5) inline pills are drawn at those widths; (6) renders light and dark, Small and Extra Large, EN and VI.
+- **Source:** brief `docs/slp/briefs/50-peer-x5b.md` item 1; plan `docs/slp/reports/50-terminal-comfort.md` §2 L1;
+  `TerminalPillMeasure`, `TerminalTabWidth.cap`, `TerminalTabStripLayout`, `TerminalTabBarView`, `TerminalTabButton`.
+- **Verification hint:** `AppTests/TerminalPillFitTests.swift` (inline cases); `AppTests/TerminalPillFitHostedTests.swift::theMeasureCoversTheDrawnPill`,
+  `::inlinePillsAreDrawnAtTheirFittedWidths`; `AppTests/TerminalPillExtentTests.swift`; renders `fit-strip-*`,
+  `p-tabs-*`.
+
+### FR-TERM-81 · The overflowing strip shows whole fitted pills; the agent chevron hides
+- **Statement:** While the pills scroll, each keeps its fitted width (at most `Layout.terminalTabMinWidth`) in a
+  viewport as wide as the widest run of whole pills; scrolling rests on pill boundaries, each resting position shows
+  as many whole pills as fit, and the room after them at rest draws nothing (`TerminalPillRow`). The overflow buttons,
+  the edge fades, scroll-to-selected and the first layout (no later jump) work as before (the step 42 and 43
+  rules). The New AI Session chevron hides while the pills scroll (its room goes to the pills; a right-click on the
+  sparkle still opens the agent menu), so the minimum window still shows two whole pills.
+- **Rationale:** Step 50 W5 item 2; x5a blocker (Lead decision 2026-11-16, option b).
+- **Acceptance:** (1) every shown pill whole at every resting position, every pill revealable; (2) at least two
+  whole pills at 362 pt (Medium and Extra Large, EN and VI titles); (3) the hosted strip's viewport is the model's and
+  the room after the whole pills is blank; (4) the first layout already rests on the selected pill; (5) the control
+  is the sparkle alone while scrolling, and a right-click on it opens the agent menu.
+- **Source:** brief `docs/slp/briefs/50-peer-x5b.md` items 0 and 2; `TerminalPillRow`, `TerminalTabStripOverflow`,
+  `TerminalHeaderButtons`, `TerminalNewAISessionButton`.
+- **Verification hint:** `AppTests/TerminalPillFitTests.swift` (overflow cases);
+  `AppTests/TerminalPillFitHostedTests.swift::theOverflowingStripShowsOnlyWholePills`, `::theChevronHidesWhileThePillsScroll`;
+  `AppTests/TerminalPillInteractionHostedTests.swift::whileThePillsScrollARightClickOnTheSparkleOpensTheAgentMenu`;
+  `TerminalTabStripOverflowTests`, `TerminalTabStripFirstLayoutTests`, `TerminalTabOverflowLabelInkTests`; renders
+  `p-tabs-overflow-*`, `fit-strip-*`.
+
+### FR-TERM-82 · A changing title does not make the strip jitter
+- **Statement:** A pill's width change (its title or a mark changed) shall be applied without animation and at most
+  once per `Timing.terminalPillWidthInterval` (2 s) per pill: a change after a quiet interval applies at once, later
+  ones in the interval fold into one applied when it ends (`TerminalPillWidthThrottle`). A new pill takes its width
+  at once. While the pointer is in the strip, the inline widths stay frozen as before (UX1-07).
+- **Rationale:** Step 50 W5 item 3: Claude Code sets its task (with a spinner) as the title several times a second.
+- **Acceptance:** (1) pure: new pills at once, one change per interval, the last value at its end, per pill;
+  (2) hosted: a title changing every 100 ms moves the next pill at most twice in 2.8 s, never through in-between
+  positions, ending at the last title's width.
+- **Source:** brief `docs/slp/briefs/50-peer-x5b.md` item 3; `TerminalPillWidthThrottle`, `TerminalTabBarView`.
+- **Verification hint:** `AppTests/TerminalPillWidthThrottleTests.swift`;
+  `AppTests/TerminalPillFitHostedTests.swift::aChangingTitleMovesTheStripAtMostOncePerInterval`. Live: a real Claude
+  Code session's title (LC1).
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell

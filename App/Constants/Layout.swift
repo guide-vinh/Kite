@@ -61,9 +61,10 @@ enum Layout {
 
     /// Terminal font size used when nothing is stored.
     static let terminalDefaultFontSize: Double = 12.5
-    /// Narrowest a terminal tab may become; with more tabs than fit, the tab strip scrolls.
+    /// The width a long-titled terminal pill shrinks to before the strip scrolls, and the widest a pill is while it
+    /// scrolls (step 50 W5: pills fit their titles, `terminalTabInlineMinWidth` is the floor of every pill).
     static let terminalTabMinWidth: ScalableLength = 120
-    /// Widest a terminal tab may become (tabs are natural-width and left-aligned up to this).
+    /// Widest a terminal tab may become (tabs fit their titles and are left-aligned up to this).
     static let terminalTabMaxWidth: ScalableLength = 220
     /// Vertical padding around the terminal view inside its panel.
     static let terminalContentVerticalPadding: CGFloat = 12

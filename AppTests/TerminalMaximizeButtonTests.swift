@@ -56,10 +56,13 @@ struct TerminalMaximizeButtonTests {
     }
 
     /// The header keeps room for three icon buttons after the pills: tabs that would reach under the maximize button
-    /// scroll instead.
+    /// scroll instead. Step 50: with the inline pills the agent chevron follows the sparkle (A2); while the pills
+    /// scroll it hides, and the buttons take only the three icon buttons' room (W5).
     @Test func theHeaderReservesRoomForTheMaximizeButton() {
+        let compact = Layout.terminalHeaderCompactButtonsWidth.base
+        #expect(compact == 3 * (Layout.iconButtonSize.base + Layout.terminalPillSpacing.base))
         let buttons = Layout.terminalHeaderButtonsWidth.base
-        #expect(buttons == 3 * (Layout.iconButtonSize.base + Layout.terminalPillSpacing.base))
+        #expect(buttons == compact + Layout.terminalAgentChevronWidth.base)
         let available = buttons + 3 * Layout.terminalTabMinWidth.base
         #expect(!TerminalTabStripLayout(available: available, count: 3).tabsOverflow)
         #expect(TerminalTabStripLayout(available: available - 1, count: 3).tabsOverflow)
