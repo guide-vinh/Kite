@@ -85,7 +85,7 @@ build: verify-pins
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: verify-pins test-release-build-scripts test-dist-scripts
+test: verify-pins test-release-build-scripts test-dist-scripts test-render-scripts
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -341,6 +341,33 @@ test-dist-scripts:
 	scripts/test-dist-tool.sh
 	scripts/test-dist.sh
 	scripts/test-release.sh
+
+# Render tools (brief RV1-P2): developer tools, no build of the app.
+.PHONY: render-suites render-diff test-render-scripts
+RENDER_DIFF_PACKAGE := scripts/render-diff
+BASE ?= main
+TOLERANCE ?= 0
+
+# make render-suites [BASE=rev]: the snapshot suites that host the code changed since the merge base of BASE and HEAD
+# (committed, uncommitted and untracked), a reason line each, then the scripts/render/run-renders.sh command (with
+# KITE_RENDER_FULL=1 when shared chrome changed). Selects every suite when unsure (a non-Swift change, a file without
+# a type); docs alone select none.
+render-suites:
+	python3 -I scripts/render/suites-for-changes.py --base "$(BASE)" --full-matrix-hint
+
+# make render-diff A=<dir> B=<dir> [TOLERANCE=n]: compares two render folders (release build of scripts/render-diff):
+# counts, one line per cluster of changed images (same region, or same screen nearby), outliers, text and one-sided
+# files. Succeeds also when the folders differ (the tool exits 1 then); fails on a usage or folder error.
+render-diff:
+	@test -n "$(A)" -a -n "$(B)" || { echo "usage: make render-diff A=<dir> B=<dir> [TOLERANCE=n]"; exit 2; }
+	swift build -c release --package-path $(RENDER_DIFF_PACKAGE) --product render-diff
+	"$$(swift build -c release --package-path $(RENDER_DIFF_PACKAGE) --show-bin-path)/render-diff" "$(A)" "$(B)" \
+		--tolerance "$(TOLERANCE)" || [ $$? -eq 1 ]
+
+# Fast self-test of the render tools on temporary folders (a fake git repository, a stub xcodebuild) and the
+# render-diff package's Swift tests; part of `make test`. Reads no global git configuration and renders nothing.
+test-render-scripts:
+	scripts/test-render-scripts.sh
 
 run: build
 	open $(APP_PRODUCT)
