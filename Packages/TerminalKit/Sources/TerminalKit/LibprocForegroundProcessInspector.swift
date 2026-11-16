@@ -7,8 +7,8 @@ import TerminalCore
 /// The shell's own group (or no readable group, e.g. a descriptor that is not a terminal) is `.idle`. Another group is
 /// `.running` with the names of its processes (`proc_pidpath` last component, else `proc_name`), unique and in pid
 /// order. If the group's members cannot be listed, the group leader (pid = pgid) is named. `includesClaude` is set
-/// when a member's resolved executable path (or, unreadable, its short name) passes `ClaudeExecutableRule`; the path
-/// is read once per process and never logged.
+/// when a member's resolved executable path (or, unreadable, its short name) passes `ClaudeExecutableRule`, and
+/// `includesCodex` when one passes `CodexExecutableRule`; the path is read once per process and never logged.
 ///
 /// Known limitations:
 /// - `exec program` in the shell replaces the shell in place (same pid and group), so it reads as idle.
@@ -34,24 +34,29 @@ public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
             return .idle
         }
         let processes = Self.processes(inGroup: group)
-        return .running(processNames: processes.names, includesClaude: processes.includesClaude)
+        return .running(
+            processNames: processes.names, includesClaude: processes.includesClaude,
+            includesCodex: processes.includesCodex
+        )
     }
 
     /// Names of the processes in `group`, unique, in pid order (empty when none could be read), and whether one of
-    /// them is the Claude Code CLI (`ClaudeExecutableRule`).
-    static func processes(inGroup group: pid_t) -> (names: [String], includesClaude: Bool) {
+    /// them is the Claude Code CLI (`ClaudeExecutableRule`) or the Codex CLI (`CodexExecutableRule`).
+    static func processes(inGroup group: pid_t) -> (names: [String], includesClaude: Bool, includesCodex: Bool) {
         let members = processIDs(inGroup: group) ?? [group]
         var seen: Set<String> = []
         var names: [String] = []
         var includesClaude = false
+        var includesCodex = false
         for executable in members.sorted().compactMap(executable(of:)) {
             includesClaude = includesClaude || ClaudeExecutableRule.isClaude(executablePath: executable.path)
+            includesCodex = includesCodex || CodexExecutableRule.isCodex(executablePath: executable.path)
             let name = displayName(executable.name)
             if !name.isEmpty, seen.insert(name).inserted {
                 names.append(name)
             }
         }
-        return (names, includesClaude)
+        return (names, includesClaude, includesCodex)
     }
 
     /// `name` as the quit dialog may show it (SEC-11): controls and bidi controls removed (a file name may hold any

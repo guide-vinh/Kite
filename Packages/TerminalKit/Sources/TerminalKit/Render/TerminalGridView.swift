@@ -59,6 +59,8 @@ final class TerminalGridView: NSView {
     var mouse = TerminalMouseState()
     var scrollsToBottomOnInput = true
     let pasteConfirmer: any TerminalPasteConfirming
+    /// Drops and ⌘V of files and images (step 50 W2, A8; `+Drop`, `+Paste`).
+    let transfer = TerminalTransferController()
     /// T12: ⌘-hover, ⌘-click, find (`+LinkHover`, `+LinkClick`, `+Find`). `KiteTerminalSession` sets `linkHandler`
     /// and `projectRoot` (its `file://` links open in the editor, Q5; T12w); `localHostNames` keeps its default.
     var linkHover = TerminalLinkHoverState()
@@ -141,6 +143,7 @@ final class TerminalGridView: NSView {
         blink.isReduceMotionOn = reduceMotion()
         startDisplayLink()
         installCursorOverlay()
+        installTransfer()
         observeReduceMotion(workspaceNotifications)
         let coalescer = wakeCoalescer
         engine.setOnChange { [weak self] in
@@ -156,6 +159,7 @@ final class TerminalGridView: NSView {
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         recomputeGrid()
+        transfer.layout()
     }
 
     override func viewDidChangeBackingProperties() {

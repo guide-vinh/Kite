@@ -107,7 +107,10 @@ final class AppEnvironment {
         terminalEngineSettings = TerminalEngineSettingsViewModel(store: store)
         terminalBehaviorSettings = TerminalBehaviorSettingsViewModel(store: store)
         let linkRouter = TerminalEditorLinkRouter(logger: logger)
-        let sessionProvider = Self.terminalSessionProvider(store: store, loggers: loggerFactory, linkRouter: linkRouter)
+        let sessionProvider = Self.terminalSessionProvider(
+            store: store, loggers: loggerFactory, linkRouter: linkRouter,
+            program: TerminalProgramIdentity(bundle: bundle)
+        )
         terminalSessionProvider = sessionProvider
         self.appName = appName
         let navigation = SettingsNavigationViewModel()
@@ -202,20 +205,21 @@ final class AppEnvironment {
     /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
     /// the engine, and for Kite its options; both views read the input behaviour from `store` when it applies. One
     /// foreground inspector serves both. ⌘-clicked project files of both engines go to `linkRouter` (it holds the
-    /// registry weakly; the providers' closures hold the router).
+    /// registry weakly; the providers' closures hold the router). Both give every shell `program` (step 50 A10).
     private static func terminalSessionProvider(
-        store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter
+        store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter,
+        program: TerminalProgramIdentity?
     ) -> EngineSwitchingTerminalSessionProvider {
         let inspector = LibprocForegroundProcessInspector()
         let behavior = { @MainActor in TerminalInputBehavior(store: store) }
         return EngineSwitchingTerminalSessionProvider(
             swiftTerm: SwiftTermSessionProvider(
                 loggerFactory: loggers, foregroundInspector: inspector, openFileInEditor: { linkRouter.open($0) },
-                inputBehavior: behavior
+                inputBehavior: behavior, program: program
             ),
             kite: KiteTerminalSessionProvider(
                 loggerFactory: loggers, foregroundInspector: inspector, options: { KiteTerminalOptions(store: store) },
-                inputBehavior: behavior, openFileInEditor: { linkRouter.open($0) }
+                inputBehavior: behavior, openFileInEditor: { linkRouter.open($0) }, program: program
             ),
             engine: { store.value(for: AppSettings.terminalEngine) }
         )

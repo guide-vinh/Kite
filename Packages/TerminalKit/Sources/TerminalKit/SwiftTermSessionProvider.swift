@@ -10,19 +10,24 @@ public struct SwiftTermSessionProvider: TerminalSessionProvider {
     private let foregroundInspector: any ForegroundProcessInspecting
     private let inputBehavior: @MainActor () -> TerminalInputBehavior
     private let openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?
+    private let program: TerminalProgramIdentity?
 
-    /// - Parameter openFileInEditor: opens a ⌘-clicked `file` link or `path:line[:col]` inside a session's project
-    ///   root in the App's editor (brief 49 P3, as `KiteTerminalSessionProvider`); `nil`: revealed in Finder.
+    /// - Parameters:
+    ///   - openFileInEditor: opens a ⌘-clicked `file` link or `path:line[:col]` inside a session's project root in
+    ///     the App's editor (brief 49 P3, as `KiteTerminalSessionProvider`); `nil`: revealed in Finder.
+    ///   - program: `TERM_PROGRAM` and its version for every shell (step 50 A10); `nil` sets neither.
     public init(
         loggerFactory: LoggerFactory,
         foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector(),
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
-        inputBehavior: @escaping @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() }
+        inputBehavior: @escaping @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() },
+        program: TerminalProgramIdentity? = nil
     ) {
         self.loggerFactory = loggerFactory
         self.foregroundInspector = foregroundInspector
         self.openFileInEditor = openFileInEditor
         self.inputBehavior = inputBehavior
+        self.program = program
     }
 
     public func makeSession(configuration: TerminalConfiguration) -> any TerminalSession {
@@ -31,7 +36,8 @@ public struct SwiftTermSessionProvider: TerminalSessionProvider {
             logger: loggerFactory.logger(for: .terminalKit),
             locale: .current,
             foregroundInspector: foregroundInspector,
-            openFileInEditor: openFileInEditor
+            openFileInEditor: openFileInEditor,
+            program: program
         )
         session.terminalView.inputBehavior = inputBehavior
         return session

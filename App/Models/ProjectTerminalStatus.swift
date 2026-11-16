@@ -27,7 +27,7 @@ struct ProjectTerminalStatus: Sendable, Equatable {
         var running = false
         var isClaude = false
         for activity in activities {
-            if case let .running(processNames, includesClaude) = activity {
+            if case let .running(processNames, includesClaude, _) = activity {
                 running = true
                 isClaude = isClaude || includesClaude || processNames.contains(where: Self.isClaudeName)
             }

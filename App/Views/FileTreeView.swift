@@ -12,7 +12,7 @@ import SwiftUI
 /// A single click selects the row (the file opens in the preview tab); a double click on a file row opens it in a
 /// permanent tab (`onOpenPermanently`). The double click is a pointer gesture (`TapGesture(count: 2)`), so Return
 /// stays Rename (`contextMenu(forSelectionType:primaryAction:)` is not used: its primary action can also fire on
-/// Return).
+/// Return). A row drags its file URL (`FileTreeDragItem`), e.g. onto a terminal, which types its path.
 struct FileTreeView: View {
     let viewModel: FileTreeViewModel
     let selection: Binding<URL?>
@@ -60,6 +60,7 @@ struct FileTreeView: View {
                 }
                 .takesFirstClick() // UX1-12.
                 .tag(row.id)
+                .onDrag { FileTreeDragItem.provider(for: row.node.url) } // Step 50 W2: onto a terminal.
                 .simultaneousGesture(TapGesture(count: 2).onEnded {
                     if !row.node.isExpandable {
                         onOpenPermanently(row.node.url)

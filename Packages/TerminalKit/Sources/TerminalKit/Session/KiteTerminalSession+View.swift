@@ -70,6 +70,13 @@ extension KiteTerminalSession {
         gridView.onEffectiveAppearanceChange = { [weak self] in
             self?.followAppearance()
         }
+        // Step 50 W2, A8: drops and image pastes only while the shell runs; ⌃V only for Claude Code or Codex.
+        gridView.transfer.isAccepting = { [weak self] in
+            self?.state == .running
+        }
+        gridView.transfer.agentInForeground = { [weak self] in
+            await self?.foregroundActivity().runsAIAgent ?? false
+        }
     }
 
     /// Writes input to the PTY. Input before the spawn returned is dropped (logged); a refused write

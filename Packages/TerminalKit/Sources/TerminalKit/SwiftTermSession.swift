@@ -56,7 +56,9 @@ public final class SwiftTermSession: TerminalSession {
 
     /// The public convenience initializer is in `SwiftTermSession+Init`.
     ///
-    /// - Parameter linkWorkspace: where ⌘-clicked files are revealed (a seam: tests pass a fake).
+    /// - Parameters:
+    ///   - linkWorkspace: where ⌘-clicked files are revealed (a seam: tests pass a fake).
+    ///   - program: `TERM_PROGRAM` and its version for the shell (step 50 A10); `nil` sets neither.
     init(
         configuration: TerminalConfiguration,
         logger: Logger,
@@ -65,7 +67,8 @@ public final class SwiftTermSession: TerminalSession {
         linkOpener: any TerminalLinkOpening,
         foregroundInspector: any ForegroundProcessInspecting,
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?,
-        linkWorkspace: any TerminalWorkspace
+        linkWorkspace: any TerminalWorkspace,
+        program: TerminalProgramIdentity? = nil
     ) {
         self.configuration = configuration
         self.foregroundInspector = foregroundInspector
@@ -81,7 +84,8 @@ public final class SwiftTermSession: TerminalSession {
             overrides: configuration.environmentOverrides,
             locale: locale,
             localeAvailability: localeAvailability,
-            shellIntegration: plan.launch
+            shellIntegration: plan.launch,
+            program: program
         )
         title = configuration.shellEnvironment.shell?.lastPathComponent
             ?? configuration.workingDirectory.lastPathComponent
@@ -102,6 +106,7 @@ public final class SwiftTermSession: TerminalSession {
         view.processDelegate = exitRelay
         wireCallbacks(of: view)
         wireCommandBlocks(of: view, integrated: plan.launch != nil) // Brief 49 P4.
+        wireTransfer(of: view) // Step 50 W2, A8.
         restoredScrollbackBytes = TerminalRestoredScrollback.bytes(
             for: configuration.restoredScrollback, locale: locale
         )

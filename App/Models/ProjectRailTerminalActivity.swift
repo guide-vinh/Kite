@@ -24,7 +24,7 @@ struct ProjectRailTerminalActivity: Sendable, Equatable {
             return
         }
         foregroundProcess = activities.lazy.compactMap { activity -> String? in
-            guard case let .running(processNames, _) = activity else {
+            guard case let .running(processNames, _, _) = activity else {
                 return nil
             }
             return processNames.first

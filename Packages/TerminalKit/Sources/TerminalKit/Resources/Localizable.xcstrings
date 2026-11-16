@@ -361,6 +361,24 @@
         }
       }
     },
+    "terminal.paste.imageHint" : {
+      "comment" : "Short note at the bottom of the terminal after Command-V with only an image, in a tab where neither Claude Code nor Codex runs. ⌃V is Control-V.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images can only be pasted into Claude Code or Codex: press ⌃V there"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ có thể dán ảnh vào Claude Code hoặc Codex: hãy nhấn ⌃V ở đó"
+          }
+        }
+      }
+    },
     "terminal.paste.tooLarge.message" : {
       "comment" : "Message of the paste-too-large alert. %1$@: the size of the text; %2$@: the limit.",
       "extractionState" : "manual",

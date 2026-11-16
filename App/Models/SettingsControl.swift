@@ -22,6 +22,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
     case shiftReturnSendsNewline
     case terminalNewTabFolder
     case terminalCopiesOnSelect
+    case terminalPastesImagesIntoAgents
     case keymapPreset
     case keymapShortcuts
     case softWrapByDefault
@@ -37,7 +38,8 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
              .ensuresFinalNewlineOnSave: .editor
         case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize: .appearance
         case .terminalTheme, .terminalFont, .terminalFontSize, .terminalCursorShape, .terminalCursorBlinks: .terminal
-        case .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect: .shell
+        case .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalPastesImagesIntoAgents:
+            .shell
         case .keymapPreset, .keymapShortcuts: .keymap
         }
     }
@@ -79,6 +81,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .shiftReturnSendsNewline: "settings.terminal.behavior.shiftReturn"
         case .terminalNewTabFolder: "settings.terminal.behavior.newTabFolder"
         case .terminalCopiesOnSelect: "settings.terminal.behavior.copyOnSelect"
+        case .terminalPastesImagesIntoAgents: "settings.terminal.behavior.pasteImages"
         case .keymapPreset: "settings.keymap.preset"
         case .keymapShortcuts: "settings.keymap.shortcuts"
         }
@@ -109,6 +112,7 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .shiftReturnSendsNewline: "searchEverywhere.settings.keywords.shiftReturnSendsNewline"
         case .terminalNewTabFolder: "searchEverywhere.settings.keywords.terminalNewTabFolder"
         case .terminalCopiesOnSelect: "searchEverywhere.settings.keywords.terminalCopiesOnSelect"
+        case .terminalPastesImagesIntoAgents: "searchEverywhere.settings.keywords.terminalPastesImagesIntoAgents"
         case .keymapPreset: "searchEverywhere.settings.keywords.keymapPreset"
         case .keymapShortcuts: "searchEverywhere.settings.keywords.keymapShortcuts"
         }

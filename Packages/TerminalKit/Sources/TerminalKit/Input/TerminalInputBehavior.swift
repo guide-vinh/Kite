@@ -1,6 +1,6 @@
-/// Input conveniences of a terminal view that the App chooses (Settings → Terminal → Behaviour). Both engines read it
-/// at the moment it matters (a Shift-Return key-down, the end of a mouse selection), so a Settings change applies to
-/// open tabs at once. Both are off here, the engines' plain behaviour; the App's defaults live in its settings.
+/// Input conveniences of a terminal view that the App chooses (Settings → Shell → Behaviour). Both engines read it at
+/// the moment it matters (a Shift-Return key-down, the end of a mouse selection, a ⌘V), so a Settings change applies
+/// to open tabs at once. All are off here, the engines' plain behaviour; the App's defaults live in its settings.
 public struct TerminalInputBehavior: Sendable, Equatable {
     /// Shift-Return sends ESC CR (`TerminalShiftReturn.newlineBytes`), the sequence Claude Code reads as "new line in
     /// the prompt", instead of the plain Return the engine would send.
@@ -8,9 +8,16 @@ public struct TerminalInputBehavior: Sendable, Equatable {
     /// Finishing a mouse selection (release after a drag, a double or triple click, a Shift-click) copies the selected
     /// text to the pasteboard, exactly as Copy does. Select All from the keyboard does not.
     public var copiesOnSelect: Bool
+    /// ⌘V with only an image on the pasteboard (step 50 A8): sends ⌃V when Claude Code or Codex runs in the tab's
+    /// foreground (the agent reads the image from the pasteboard itself), else shows a short hint. Off: such a paste
+    /// does nothing, as before.
+    public var pastesImagesIntoAgents: Bool
 
-    public init(shiftReturnSendsNewline: Bool = false, copiesOnSelect: Bool = false) {
+    public init(
+        shiftReturnSendsNewline: Bool = false, copiesOnSelect: Bool = false, pastesImagesIntoAgents: Bool = false
+    ) {
         self.shiftReturnSendsNewline = shiftReturnSendsNewline
         self.copiesOnSelect = copiesOnSelect
+        self.pastesImagesIntoAgents = pastesImagesIntoAgents
     }
 }

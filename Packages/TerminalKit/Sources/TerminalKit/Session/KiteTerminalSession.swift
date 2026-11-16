@@ -72,18 +72,21 @@ public final class KiteTerminalSession: TerminalSession {
         locale: Locale,
         localeAvailability: POSIXLocaleAvailability = .live(),
         foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector(),
-        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
+        program: TerminalProgramIdentity? = nil
     ) {
         self.init(
             configuration: configuration, options: options, logger: logger, locale: locale,
             localeAvailability: localeAvailability,
-            foregroundInspector: foregroundInspector, seams: KiteTerminalSeams(), openFileInEditor: openFileInEditor
+            foregroundInspector: foregroundInspector, seams: KiteTerminalSeams(), openFileInEditor: openFileInEditor,
+            program: program
         )
     }
 
     /// - Parameters:
     ///   - linkWorkspace: where web links open and files are revealed (a seam: tests pass a fake).
     ///   - pasteboard: the grid view's pasteboard for Copy and Paste (a seam: tests pass a private named one).
+    ///   - program: `TERM_PROGRAM` and its version for the shell (step 50 A10); `nil` sets neither.
     init(
         configuration: TerminalConfiguration,
         options: KiteTerminalOptions,
@@ -94,7 +97,8 @@ public final class KiteTerminalSession: TerminalSession {
         seams: KiteTerminalSeams,
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
         linkWorkspace: any TerminalWorkspace = NSWorkspace.shared,
-        pasteboard: NSPasteboard = .general
+        pasteboard: NSPasteboard = .general,
+        program: TerminalProgramIdentity? = nil
     ) {
         self.configuration = configuration
         self.foregroundInspector = foregroundInspector
@@ -111,7 +115,8 @@ public final class KiteTerminalSession: TerminalSession {
             overrides: configuration.environmentOverrides,
             locale: locale,
             localeAvailability: localeAvailability,
-            shellIntegration: plan.launch
+            shellIntegration: plan.launch,
+            program: program
         )
         defaultTitle = configuration.shellEnvironment.shell?.lastPathComponent
             ?? configuration.workingDirectory.lastPathComponent
