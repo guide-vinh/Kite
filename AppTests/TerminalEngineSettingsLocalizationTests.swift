@@ -11,7 +11,8 @@ struct TerminalEngineSettingsLocalizationTests {
         "settings.terminal.engine.kiteOnly", "settings.terminal.engine.optionAsMeta",
         "settings.terminal.engine.optionAsMeta.off", "settings.terminal.engine.optionAsMeta.left",
         "settings.terminal.engine.optionAsMeta.right", "settings.terminal.engine.optionAsMeta.both",
-        "settings.terminal.engine.scrollback", "settings.terminal.engine.scrollback.value %@",
+        "settings.terminal.engine.scrollback", "settings.terminal.engine.scrollback.hint",
+        "settings.terminal.engine.scrollback.value %@",
         "settings.terminal.engine.scrollToBottomOnInput",
     ]
 
