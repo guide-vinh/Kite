@@ -1233,3 +1233,14 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **Clustering (P2).** Single linkage within one image size: boxes with IoU ≥ 0.5, or the same screen family with a
   gap ≤ 3 % of the longer side. An image near a same-family change is clustered, not an outlier.
 - **Interaction defects stay in LC1** (`scripts/live-check/`); renders cannot show them.
+- **Snapshot-fixture windows drop their content controller after close (P3).** Only for windows opened while a test
+  declared under `AppTests/Snapshots/` runs; every other test keeps the shipped teardown that
+  `ProjectWindowReleaseTests` documents (UX1 review C m8). Reason: hosting every fixture in one `make test` process
+  ran AttributeGraph out of data space (`GitCommitSnapshotTests`), as in the step 50 renders.
+- **`SidebarSelectionStateTests`' opt-in probe stays render-only** (`isRendering`). Reason: in audit mode it would
+  activate the app and steal focus in every `make test`.
+- **Always-full suites:** `TextSizeSnapshotTests`, `ThemesOverviewSnapshotTests`, `SettingsSnapshotTests`
+  (`RenderMatrix.alwaysFullSuites`), in renders only.
+- **`make test` audits the worst variant only** (dark, Vietnamese, Extra Large, Kite Sky); renders audit everything
+  they render (normal and worst by default). Reason: auditing both in `make test` doubled it (16 → 32 min); the
+  normal variant of changed screens is audited by the gate's targeted render.
