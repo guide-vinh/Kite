@@ -17,12 +17,23 @@ struct LayoutElementCollector {
         let path: [String]
         let depth: Int
         let isInScrollingAncestor: Bool
+        /// What the scrolling ancestors show (window coordinates), `nil` when none scrolls.
+        var visibleRect: CGRect?
+        /// The view that draws the elements found here: the view itself, or the hosting view of SwiftUI elements.
+        var owner: NSView?
+
+        /// `visibleRect` narrowed to `rect`, the visible part of a scrolling element.
+        func clipped(to rect: CGRect) -> CGRect {
+            visibleRect.map { $0.intersection(rect) } ?? rect
+        }
     }
 
     /// The window's elements, parents before children.
     private(set) var elements: [LayoutElement] = []
     /// The walk stopped at `LayoutAuditLimits.maximumElements` or `maximumDepth`.
     private(set) var reachedLimit = false
+    /// The view that draws each element (by id): an AppKit element's own view, a SwiftUI element's hosting view.
+    private(set) var owners: [Int: NSView] = [:]
 
     private let window: NSWindow
     /// Views and SwiftUI elements already collected: SwiftUI lists the same elements as accessibility children of
@@ -38,16 +49,18 @@ struct LayoutElementCollector {
     /// Path components kept in an element's readable path (the root and the last ones).
     private static let pathComponents = 5
 
-    /// The elements of `window` and whether the walk reached a limit.
-    static func collect(in window: NSWindow) -> (elements: [LayoutElement], reachedLimit: Bool) {
+    /// The elements of `window`, whether the walk reached a limit, and the view that draws each element.
+    static func collect(in window: NSWindow) -> (elements: [LayoutElement], reachedLimit: Bool, owners: [Int: NSView]) {
         enableAccessibility()
         window.layoutIfNeeded()
         var collector = LayoutElementCollector(window: window)
         if let content = window.contentView {
-            let root = Context(parentID: nil, path: [], depth: 0, isInScrollingAncestor: false)
+            let root = Context(
+                parentID: nil, path: [], depth: 0, isInScrollingAncestor: false, visibleRect: nil, owner: content
+            )
             collector.visit(view: content, context: root)
         }
-        return (collector.elements, collector.reachedLimit)
+        return (collector.elements, collector.reachedLimit, collector.owners)
     }
 
     /// Asks SwiftUI to build its accessibility trees (see the type's comment). Idempotent.
@@ -75,12 +88,15 @@ struct LayoutElementCollector {
             frame: windowFrame(ofWindowRect: view.convert(view.bounds, to: nil)), isEnabled: text.isEnabled,
             context: context, path: path, text: text
         )
+        owners[id] = view
         guard !Self.isLeaf(view) else {
             return
         }
+        let scrolls = view is NSScrollView || view is NSClipView
         let inner = Context(
             parentID: id, path: path, depth: context.depth + 1,
-            isInScrollingAncestor: context.isInScrollingAncestor || view is NSScrollView || view is NSClipView
+            isInScrollingAncestor: context.isInScrollingAncestor || scrolls,
+            visibleRect: scrolls ? context.clipped(to: visibleRect(of: view)) : context.visibleRect, owner: view
         )
         for child in view.accessibilityChildren() ?? [] {
             if let node = child as? NSObject, Self.isSwiftUINode(node) {
@@ -107,13 +123,18 @@ struct LayoutElementCollector {
         let info = AccessibilityNodeInfo(node: node)
         let role = info.role ?? AppKitRole.unknown
         let path = context.path + [role]
+        let frame = windowFrame(ofScreenRect: info.screenFrame)
         let id = add(
-            source: .swiftUI, role: role, label: info.label, frame: windowFrame(ofScreenRect: info.screenFrame),
-            isEnabled: info.isEnabled, context: context, path: path, text: nil
+            source: .swiftUI, role: role, label: info.label, frame: frame, isEnabled: info.isEnabled,
+            context: context, path: path, text: nil
         )
+        owners[id] = context.owner
+        let scrolls = role == NSAccessibility.Role.scrollArea.rawValue
         let inner = Context(
             parentID: id, path: path, depth: context.depth + 1,
-            isInScrollingAncestor: context.isInScrollingAncestor || role == NSAccessibility.Role.scrollArea.rawValue
+            isInScrollingAncestor: context.isInScrollingAncestor || scrolls,
+            visibleRect: scrolls && !frame.isEmpty ? context.clipped(to: frame) : context.visibleRect,
+            owner: context.owner
         )
         // A child that is a view is a subview of the hosting view too; the view walk reaches it.
         for child in info.children {
@@ -146,7 +167,8 @@ struct LayoutElementCollector {
         let id = elements.count
         elements.append(LayoutElement(
             id: id, parentID: context.parentID, source: source, role: role, label: label, frame: frame,
-            isEnabled: isEnabled, isInScrollingAncestor: context.isInScrollingAncestor, fontSize: text?.fontSize,
+            isEnabled: isEnabled, isInScrollingAncestor: context.isInScrollingAncestor,
+            visibleRect: context.visibleRect, fontSize: text?.fontSize,
             fontWeight: text?.fontWeight, fittingSize: text?.fittingSize, path: Self.readable(path)
         ))
         return id
@@ -155,6 +177,13 @@ struct LayoutElementCollector {
     /// A rect in the window's base coordinates (origin bottom-left) as window coordinates (origin top-left).
     private func windowFrame(ofWindowRect rect: CGRect) -> CGRect {
         CGRect(x: rect.minX, y: window.frame.height - rect.maxY, width: rect.width, height: rect.height)
+    }
+
+    /// The part of a scroll view's document it shows: its clip view's bounds (a clip view: its own), in window
+    /// coordinates.
+    private func visibleRect(of view: NSView) -> CGRect {
+        let clip = (view as? NSScrollView)?.contentView ?? view
+        return windowFrame(ofWindowRect: clip.convert(clip.bounds, to: nil))
     }
 
     private func windowFrame(ofScreenRect rect: CGRect) -> CGRect {

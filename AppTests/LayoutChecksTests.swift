@@ -18,13 +18,15 @@ struct LayoutChecksTests {
         source: LayoutElement.Source = .swiftUI,
         isEnabled: Bool = true,
         scrolled: Bool = false,
+        visibleRect: CGRect? = nil,
         fontSize: Double? = nil,
         fontWeight: Double? = nil,
         fittingSize: CGSize? = nil
     ) -> LayoutElement {
         LayoutElement(
             id: id, parentID: parent, source: source, role: role.rawValue, label: label, frame: frame,
-            isEnabled: isEnabled, isInScrollingAncestor: scrolled, fontSize: fontSize, fontWeight: fontWeight,
+            isEnabled: isEnabled, isInScrollingAncestor: scrolled || visibleRect != nil, visibleRect: visibleRect,
+            fontSize: fontSize, fontWeight: fontWeight,
             fittingSize: fittingSize, path: "Test > \(role.rawValue)"
         )
     }
@@ -127,9 +129,11 @@ struct LayoutChecksTests {
         ]).isEmpty)
     }
 
+    /// The inner control is more than `1 / nestedControlAreaRatio` of the outer one: not a nested control
+    /// (`LayoutFalseAlarmTests` has the nested case, RV1-P4).
     @Test func containmentOfADifferentRoleIsNotAnOverlapButOfTheSameRoleIs() {
         let outer = CGRect(x: 0, y: 0, width: 200, height: 40)
-        let inner = CGRect(x: 10, y: 10, width: 40, height: 20)
+        let inner = CGRect(x: 10, y: 5, width: 150, height: 30)
         let differentRoles = LayoutChecks.overlaps([
             Self.element(1, role: .button, label: "Row", frame: outer),
             Self.element(2, role: .checkBox, label: "On", frame: inner),

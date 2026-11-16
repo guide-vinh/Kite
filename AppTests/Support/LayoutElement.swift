@@ -21,6 +21,10 @@ struct LayoutElement: Equatable, Sendable {
     let isEnabled: Bool
     /// An ancestor scrolls (`NSScrollView`, `AXScrollArea`): its content may lie outside the window by design.
     let isInScrollingAncestor: Bool
+    /// The part of the window its scrolling ancestors show (their visible rects intersected, window coordinates);
+    /// `nil` when no ancestor scrolls. A frame outside it is not on screen: a row scrolled away or a lazy row SwiftUI
+    /// keeps unplaced (RV1-P4 pattern 2).
+    let visibleRect: CGRect?
     /// The font's point size, when known (AppKit text; SwiftUI does not expose it).
     let fontSize: Double?
     /// The font's weight (`NSFont.Weight` raw value), when known.
@@ -39,6 +43,7 @@ struct LayoutElement: Equatable, Sendable {
         frame: CGRect,
         isEnabled: Bool = true,
         isInScrollingAncestor: Bool = false,
+        visibleRect: CGRect? = nil,
         fontSize: Double? = nil,
         fontWeight: Double? = nil,
         fittingSize: CGSize? = nil,
@@ -52,6 +57,7 @@ struct LayoutElement: Equatable, Sendable {
         self.frame = frame
         self.isEnabled = isEnabled
         self.isInScrollingAncestor = isInScrollingAncestor
+        self.visibleRect = visibleRect
         self.fontSize = fontSize
         self.fontWeight = fontWeight
         self.fittingSize = fittingSize

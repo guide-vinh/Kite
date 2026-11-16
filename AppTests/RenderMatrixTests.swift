@@ -10,6 +10,12 @@ struct RenderMatrixTests {
     private let sizes: [UITextSize] = [.medium, .extraLarge]
     private let languages = ["en", "vi"]
     private let themes: [ThemeID] = [.kiteSky, .highContrast]
+    /// A render's environment (`KITE_SNAPSHOT_DIR` set); without it the fixtures run in audit mode.
+    private static let rendering = ["KITE_SNAPSHOT_DIR": "renders"]
+
+    private static func rendering(_ extra: [String: String]) -> [String: String] {
+        rendering.merging(extra) { _, new in new }
+    }
 
     @Test func oneAxisKeepsNormalAndWorst() {
         #expect(reduced.appearances().map(\.name) == ["light", "dark"])
@@ -70,19 +76,40 @@ struct RenderMatrixTests {
     }
 
     @Test func fullFlagComesFromTheEnvironment() {
-        #expect(RenderMatrix(suiteName: "GitDiffSnapshotTests", environment: [:]).isFull == false)
-        #expect(RenderMatrix(suiteName: "GitDiffSnapshotTests", environment: ["KITE_RENDER_FULL": "1"]).isFull)
-        #expect(!RenderMatrix(suiteName: "GitDiffSnapshotTests", environment: ["KITE_RENDER_FULL": "0"]).isFull)
-        #expect(!RenderMatrix(suiteName: "GitDiffSnapshotTests", environment: ["KITE_RENDER_FULL": ""]).isFull)
+        let suite = "GitDiffSnapshotTests"
+        #expect(RenderMatrix(suiteName: suite, environment: Self.rendering).isFull == false)
+        #expect(RenderMatrix(suiteName: suite, environment: Self.rendering(["KITE_RENDER_FULL": "1"])).isFull)
+        #expect(!RenderMatrix(suiteName: suite, environment: Self.rendering(["KITE_RENDER_FULL": "0"])).isFull)
+        #expect(!RenderMatrix(suiteName: suite, environment: Self.rendering(["KITE_RENDER_FULL": ""])).isFull)
+        #expect(RenderMatrix(suiteName: suite, environment: Self.rendering).levels == .both)
     }
 
     @Test func alwaysFullSuitesIgnoreTheFlag() {
         for suite in ["TextSizeSnapshotTests", "ThemesOverviewSnapshotTests", "SettingsSnapshotTests"] {
             #expect(RenderMatrix.alwaysFullSuites.contains(suite))
-            #expect(RenderMatrix(suiteName: suite, environment: [:]).isFull)
+            #expect(RenderMatrix(suiteName: suite, environment: Self.rendering).isFull)
         }
-        #expect(RenderMatrix(suite: SettingsSnapshotTests.self, environment: [:]).isFull)
-        #expect(!RenderMatrix(suite: GitDiffSnapshotTests.self, environment: [:]).isFull)
+        #expect(RenderMatrix(suite: SettingsSnapshotTests.self, environment: Self.rendering).isFull)
+        #expect(!RenderMatrix(suite: GitDiffSnapshotTests.self, environment: Self.rendering).isFull)
+    }
+
+    /// Audit mode (`make test`, no `KITE_SNAPSHOT_DIR`): the worst combination only, for every suite, whatever the
+    /// full flag says (brief RV1-P4 C).
+    @Test func auditModeKeepsOnlyTheWorstCombination() {
+        let environments: [[String: String]] = [[:], ["KITE_RENDER_FULL": "1"]]
+        for environment in environments {
+            for suite in ["GitDiffSnapshotTests", "TextSizeSnapshotTests", "SettingsSnapshotTests"] {
+                let audit = RenderMatrix(suiteName: suite, environment: environment)
+                #expect(!audit.isFull)
+                #expect(audit.levels == .worst)
+                #expect(cells(of: audit, themes: ThemeID.allCases) == ["kiteSky-extraLarge-vi-dark"])
+                #expect(audit.pairs([.small, .extraLarge], languages).map { "\($0.0.rawValue)-\($0.1)" } == [
+                    "extraLarge-vi",
+                ])
+            }
+        }
+        #expect(RenderMatrix.isRendering(in: Self.rendering))
+        #expect(!RenderMatrix.isRendering(in: [:]))
     }
 
     /// `[theme-]size-language-appearance` of every cell `matrix` keeps when a test loops themes (if more than one),

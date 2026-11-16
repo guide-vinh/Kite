@@ -1,9 +1,10 @@
-import CoreGraphics
+import AppKit
 
 extension LayoutChecks {
     /// Interactive elements and static texts that stick out, by more than `LayoutAuditLimits.outsideTolerance`, of
     /// the window's content (`contentRect`, window coordinates) or of their nearest ancestor with a frame. Elements
-    /// under a scrolling ancestor are skipped: a scroll view shows part of its content by design.
+    /// under a scrolling ancestor are skipped: a scroll view shows part of its content by design. A text field may
+    /// reach `LayoutAuditLimits.textFieldOutsetAllowance` further (its alignment-rect insets).
     static func outOfBounds(_ elements: [LayoutElement], contentRect: CGRect) -> [LayoutFinding] {
         let byID = Dictionary(uniqueKeysWithValues: elements.map { ($0.id, $0) })
         return elements.compactMap { element in
@@ -12,18 +13,24 @@ extension LayoutChecks {
             else {
                 return nil
             }
+            let allowed = allowedOutset(of: element)
             let outsideWindow = distance(of: element.frame, outside: contentRect)
-            if outsideWindow > LayoutAuditLimits.outsideTolerance {
-                return outside(element, by: outsideWindow, of: "the window's content")
+            if outsideWindow > allowed {
+                return outside(element, by: outsideWindow, allowed: allowed, of: "the window's content")
             }
             guard let parent = framedAncestor(of: element, in: byID) else {
                 return nil
             }
             let outsideParent = distance(of: element.frame, outside: parent.frame)
-            return outsideParent > LayoutAuditLimits.outsideTolerance
-                ? outside(element, by: outsideParent, of: "its parent \(parent.role) \"\(parent.label)\"")
-                : nil
+            let place = "its parent \(parent.role) \"\(parent.label)\""
+            return outsideParent > allowed ? outside(element, by: outsideParent, allowed: allowed, of: place) : nil
         }
+    }
+
+    /// How far `element` may reach past its window's content or its parent (points).
+    static func allowedOutset(of element: LayoutElement) -> Double {
+        let isTextField = element.role == NSAccessibility.Role.textField.rawValue
+        return LayoutAuditLimits.outsideTolerance + (isTextField ? LayoutAuditLimits.textFieldOutsetAllowance : 0)
     }
 
     /// How far `frame` reaches past `bounds` on its worst side (0 when inside).
@@ -41,10 +48,12 @@ extension LayoutChecks {
         return current
     }
 
-    private static func outside(_ element: LayoutElement, by distance: Double, of place: String) -> LayoutFinding {
+    private static func outside(
+        _ element: LayoutElement, by distance: Double, allowed: Double, of place: String
+    ) -> LayoutFinding {
         LayoutFinding(
             kind: .outside, role: element.role, label: element.label, path: element.path, measured: distance,
-            limit: LayoutAuditLimits.outsideTolerance, detail: "is \(format(distance)) pt outside \(place)"
+            limit: allowed, detail: "is \(format(distance)) pt outside \(place)"
         )
     }
 }

@@ -12,16 +12,27 @@ struct LayoutAuditException: Equatable, Sendable {
     /// Why the finding is accepted (shown in the review of this list).
     let reason: String
 
-    /// The accepted findings. Since RV1-P3 it holds the interim entries of the census (`rv1Triage*`, reason
-    /// `triagePendingReason`); RV1-P4 replaces each with a fix or a real reason.
+    /// The accepted findings: the RV1-P4 triage (`rv1Triage*`), each `accepted` with its reason or listed as a
+    /// `realDefect` until the fix lands.
     static let all: [LayoutAuditException] = rv1TriageGit + rv1TriageTerminal + rv1TriageOther
 
-    /// The reason of every interim entry: the finding is listed, not judged (brief RV1-P3 C).
-    static let triagePendingReason = "RV1 triage pending (P4)"
+    /// How the reason of a real defect starts: the finding is a defect, listed only so `make test` passes until the
+    /// fix Peer removes the entry with the fix (brief RV1-P4 B).
+    static let realDefectReasonPrefix = "RV1 real defect, fix pending: "
 
-    /// An interim entry: `kind` findings whose label contains `label` in snapshots matching `pattern`.
-    static func triagePending(_ pattern: String, _ kind: LayoutFinding.Kind, _ label: String) -> LayoutAuditException {
-        LayoutAuditException(snapshotPattern: pattern, kind: kind, labelSubstring: label, reason: triagePendingReason)
+    /// `kind` findings whose label contains `label` in snapshots matching `pattern`, accepted for `reason`.
+    static func accepted(
+        _ pattern: String, _ kind: LayoutFinding.Kind, _ label: String, _ reason: String
+    ) -> LayoutAuditException {
+        LayoutAuditException(snapshotPattern: pattern, kind: kind, labelSubstring: label, reason: reason)
+    }
+
+    /// A real defect (`defect` says what is wrong), listed until its fix: the reason is
+    /// `realDefectReasonPrefix` + `defect`.
+    static func realDefect(
+        _ pattern: String, _ kind: LayoutFinding.Kind, _ label: String, _ defect: String
+    ) -> LayoutAuditException {
+        accepted(pattern, kind, label, realDefectReasonPrefix + defect)
     }
 
     func matches(_ finding: LayoutFinding, snapshot name: String) -> Bool {

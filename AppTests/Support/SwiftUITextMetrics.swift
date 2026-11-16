@@ -1,19 +1,33 @@
 import AppKit
 
 /// Measures text in the system font, for SwiftUI texts whose font the accessibility tree does not expose. The font
-/// size is inferred from the frame's height: a frame `lines` lines tall in a font of line height `h` is `lines × h`
+/// is inferred from the frame's height: a frame `lines` lines tall in a font of line height `h` is `lines × h`
 /// tall, within `LayoutAuditLimits.lineHeightTolerance` per line (SwiftUI's line heights differ from
-/// `NSLayoutManager.defaultLineHeight` by up to a point). Each size and line count that explains the height is
-/// tried; the text fits when one of them holds all of it. Regular weight, so a measure is a lower bound (bold is
-/// wider): the check can miss a tight label, but does not raise a false alarm for a regular one.
+/// `NSLayoutManager.defaultLineHeight` by up to a point). The fonts tried are Kite's text-style fonts first
+/// (`LayoutAuditLimits.inferredTextStyles`, each with its own taller line height), then the system font at every size
+/// of `LayoutAuditLimits.inferredFontSizes`. Each font and line count that explains the height is tried; the text
+/// fits when one of them holds all of it. Regular weight, so a measure is a lower bound (bold is wider; a bold
+/// hypothesis could only make more labels fit, never fewer): the check can miss a tight label, but does not raise a
+/// false alarm for a regular one.
 @MainActor
 struct SwiftUITextMetrics {
-    /// One explanation of a frame: `lines` lines of the system font at `fontSize`.
+    /// One explanation of a frame: `lines` lines of `font` (a text style's font, or the system font at a size).
     struct Hypothesis: Equatable {
-        let fontSize: Double
+        let font: NSFont
+        /// `font` is one of Kite's text-style fonts (preferred over a system size that explains the frame as well).
+        let isTextStyle: Bool
         let lines: Int
         /// How far `lines` lines of the font are from the frame's height (points).
         let mismatch: Double
+
+        var fontSize: Double {
+            Double(font.pointSize)
+        }
+
+        /// Orders hypotheses of one line count: closest height, then a text style, then the larger font.
+        var tieBreak: (Double, Int, Double) {
+            (mismatch, isTextStyle ? 0 : 1, -fontSize)
+        }
     }
 
     /// Text that does not fit: what it needs at the hypothesis that comes closest.
@@ -23,13 +37,15 @@ struct SwiftUITextMetrics {
         let neededHeight: Double
     }
 
-    /// `(font size, line height)` for every size of `LayoutAuditLimits.inferredFontSizes`.
-    private let lineHeights: [(size: Double, height: Double)]
+    /// `(font, line height)` for Kite's text styles, then for every size of `LayoutAuditLimits.inferredFontSizes`.
+    private let lineHeights: [(font: NSFont, isTextStyle: Bool, height: Double)]
 
     init() {
         let layoutManager = NSLayoutManager()
-        lineHeights = LayoutAuditLimits.inferredFontSizes.map { size in
-            (size, Double(layoutManager.defaultLineHeight(for: NSFont.systemFont(ofSize: size))))
+        let styles = LayoutAuditLimits.inferredTextStyles.map { (NSFont.preferredFont(forTextStyle: $0), true) }
+        let sizes = LayoutAuditLimits.inferredFontSizes.map { (NSFont.systemFont(ofSize: $0), false) }
+        lineHeights = (styles + sizes).map { font, isTextStyle in
+            (font, isTextStyle, Double(layoutManager.defaultLineHeight(for: font)))
         }
     }
 
@@ -40,7 +56,12 @@ struct SwiftUITextMetrics {
                 .filter {
                     abs(Double(lines) * $0.height - height) <= LayoutAuditLimits.lineHeightTolerance * Double(lines)
                 }
-                .map { Hypothesis(fontSize: $0.size, lines: lines, mismatch: abs(Double(lines) * $0.height - height)) }
+                .map {
+                    Hypothesis(
+                        font: $0.font, isTextStyle: $0.isTextStyle, lines: lines,
+                        mismatch: abs(Double(lines) * $0.height - height)
+                    )
+                }
         }
     }
 
@@ -52,24 +73,21 @@ struct SwiftUITextMetrics {
 
     /// `nil` when `label` fits `size` under some hypothesis (or when no hypothesis explains the height, so nothing
     /// can be judged); otherwise what it needs under the hypothesis of fewest lines that matches the height best
-    /// (the larger font on a tie).
+    /// (a text style, then the larger font, on a tie).
     func shortfall(of label: String, in size: CGSize) -> Shortfall? {
         let all = hypotheses(height: size.height)
         guard let fewest = all.first?.lines, !all.contains(where: { fits(label, in: size, as: $0) }),
-              let closest = all.filter({ $0.lines == fewest }).min(by: {
-                  ($0.mismatch, -$0.fontSize) < ($1.mismatch, -$1.fontSize)
-              })
+              let closest = all.filter({ $0.lines == fewest }).min(by: { $0.tieBreak < $1.tieBreak })
         else {
             return nil
         }
-        let font = NSFont.systemFont(ofSize: closest.fontSize)
-        let width = Self.measure(label, font: font, width: nil).width
-        let height = Self.measure(label, font: font, width: size.width).height
+        let width = Self.measure(label, font: closest.font, width: nil).width
+        let height = Self.measure(label, font: closest.font, width: size.width).height
         return Shortfall(fontSize: closest.fontSize, neededWidth: width, neededHeight: height)
     }
 
     private func fits(_ label: String, in size: CGSize, as hypothesis: Hypothesis) -> Bool {
-        let font = NSFont.systemFont(ofSize: hypothesis.fontSize)
+        let font = hypothesis.font
         let tolerance = LayoutAuditLimits.textFitTolerance
         if hypothesis.lines == 1 {
             return Self.measure(label, font: font, width: nil).width <= size.width + tolerance

@@ -8,6 +8,10 @@ import AppKit
 /// `scripts/render/run-renders.sh` passes it), and always for `alwaysFullSuites`. States (shots, narrow or wide,
 /// sidebar shown, engines, surfaces) are not variants: a suite loops them as before.
 ///
+/// Audit mode (`make test`: no `KITE_SNAPSHOT_DIR`) keeps only the worst combination of each state, for every suite,
+/// the always-full ones and a `KITE_RENDER_FULL` request included (Lead decision, brief RV1-P4 C): the audit judges
+/// the variant most likely to break (dark, Vietnamese, Extra Large, Kite Sky); renders keep normal and worst.
+///
 /// Use: one matrix per test (`RenderMatrix(suite: Self.self)`), narrowed by every axis value fixed so far
 /// (`with(size:in:)`, also for `@Test` arguments), filtering each axis it loops (`sizes(_:)`) and its `@Test`
 /// argument lists (`pairs(_:_:)` for two axes given as arguments). Pure; no window or main-actor state.
@@ -36,13 +40,24 @@ struct RenderMatrix: Equatable, Sendable {
         self.levels = levels
     }
 
-    /// The matrix of the suite `suite` (its type name is matched against `alwaysFullSuites`) in `environment`.
+    /// The matrix of the suite `suite` (its type name is matched against `alwaysFullSuites`) in `environment`: worst
+    /// only in audit mode, else reduced or full.
     init(suite: Any.Type, environment: [String: String] = ProcessInfo.processInfo.environment) {
         self.init(suiteName: String(describing: suite), environment: environment)
     }
 
     init(suiteName: String, environment: [String: String]) {
+        guard Self.isRendering(in: environment) else {
+            self.init(isFull: false, levels: .worst)
+            return
+        }
         self.init(isFull: Self.alwaysFullSuites.contains(suiteName) || Self.isFullRequested(in: environment))
+    }
+
+    /// PNG renders are requested (`KITE_SNAPSHOT_DIR` is set, as `SnapshotRenderer.isRendering` reads it); otherwise
+    /// the fixtures run in audit mode.
+    static func isRendering(in environment: [String: String]) -> Bool {
+        environment[SnapshotRenderer.outputDirectoryVariable] != nil
     }
 
     /// `KITE_RENDER_FULL` is set to anything but empty or `0`.

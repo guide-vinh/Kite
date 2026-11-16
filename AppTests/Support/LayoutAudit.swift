@@ -44,12 +44,13 @@ enum LayoutAudit {
     /// The elements and findings of `window`.
     static func audit(_ window: NSWindow, bitmap: NSBitmapImageRep?) -> Result {
         let collected = LayoutElementCollector.collect(in: window)
-        let elements = collected.elements
+        let elements = LayoutChecks.onScreen(collected.elements)
         var findings = LayoutChecks.truncations(elements)
             + LayoutChecks.overlaps(elements)
             + LayoutChecks.outOfBounds(elements, contentRect: contentRect(of: window))
         if let sampler = bitmap.flatMap({ makeSampler(for: $0, window: window) }) {
-            findings += LayoutChecks.contrast(elements, sample: sampler.sample)
+            let probe = CoveredTextProbe(window: window, capture: sampler, owners: collected.owners)
+            findings += LayoutChecks.contrast(elements, sample: sampler.sample, isCovered: probe.isCovered)
         }
         return Result(elements: elements, findings: findings, reachedLimit: collected.reachedLimit)
     }
