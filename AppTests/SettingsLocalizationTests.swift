@@ -78,6 +78,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.newTerminalTab", "settings.keymap.action.newAISession",
         "settings.keymap.action.openFolder",
         "settings.general.aiSession", "settings.general.aiSession.field", "settings.general.aiSession.note",
+        "settings.general.aiAgents", // Step 50 X3c: the AI agents group in Settings → General.
         "settings.keymap.action.quickOpen", "settings.keymap.action.recentFiles", "settings.keymap.action.renameItem",
         "settings.keymap.action.replace", "settings.keymap.action.save", "settings.keymap.action.selectNextTab",
         "settings.keymap.action.selectNextTabAlternate", "settings.keymap.action.selectPreviousTab",

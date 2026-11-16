@@ -4,10 +4,10 @@ import CoreKit
 import SwiftUI
 import Testing
 
-/// Opt-in evidence (`KITE_SNAPSHOT_DIR`), step 50 W4: the whole Settings → Shell pane with the notification rows (end
-/// of the Behavior group) in their three states (off; on and allowed; on and denied, with the hint and the System
-/// Settings button) at Small and Extra Large, English and Vietnamese, light and dark, as
-/// `s50-notify-<state>-<size>-<locale>-<light|dark>.png`.
+/// Opt-in evidence (`KITE_SNAPSHOT_DIR`), step 50 W4: the whole Settings → General pane with the notification rows (end
+/// of the AI agents group since step 50 X3c; before, Settings → Shell's Behavior group) in their three states (off; on
+/// and allowed; on and denied, with the hint and the System Settings button) at Small and Extra Large, English and
+/// Vietnamese, light and dark, as `s50-notify-<state>-<size>-<locale>-<light|dark>.png`.
 @MainActor
 struct TerminalNotificationSettingsSnapshotTests {
     private static let paneHeight: CGFloat = 1250
@@ -29,7 +29,7 @@ struct TerminalNotificationSettingsSnapshotTests {
                 )
                 await notifications.refreshPermission()
                 let settings = TextSizeSnapshotTests.theme(size, store: store)
-                let view = ShellSettingsView()
+                let view = GeneralSettingsView(viewModel: GeneralSettingsViewModel(store: store))
                     .padding(Layout.panelGutter)
                     .background { ShellGlassBackground() }
                     .appTheme(settings)

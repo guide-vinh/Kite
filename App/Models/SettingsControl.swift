@@ -33,13 +33,13 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
 
     var tab: SettingsTab {
         switch self {
-        case .showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs: .general
+        case .showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs,
+             .terminalPastesImagesIntoAgents: .general
         case .usesPreviewTab, .softWrapByDefault, .showsWhitespace, .autoClosesBrackets, .trimsTrailingWhitespaceOnSave,
              .ensuresFinalNewlineOnSave: .editor
         case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize: .appearance
         case .terminalTheme, .terminalFont, .terminalFontSize, .terminalCursorShape, .terminalCursorBlinks: .terminal
-        case .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalPastesImagesIntoAgents:
-            .shell
+        case .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect: .shell
         case .keymapPreset, .keymapShortcuts: .keymap
         }
     }

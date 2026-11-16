@@ -6,7 +6,8 @@ import Testing
 /// Step 50 (DECISIONS 2026-11-14): Settings → Terminal split into Terminal (theme, font, cursor, preview) and Shell
 /// (Behaviour, then the Kite terminal group). Shell sits right after Terminal, has its own title (EN "Shell", VI "Dòng
 /// lệnh") and glyph, and Search Everywhere's settings catalog opens the moved rows on Shell and the cursor rows on
-/// Terminal, focusing the real control (real key-down events through the hosting window, `RealKeyEvent`).
+/// Terminal, focusing the real control (real key-down events through the hosting window, `RealKeyEvent`). Step 50
+/// X3c: the ⌘V image switch opens General (its AI agents group).
 @MainActor
 struct SettingsShellTabTests {
     @Test func shellComesRightAfterTerminal() {
@@ -28,8 +29,9 @@ struct SettingsShellTabTests {
             .terminalTheme, .terminalFont, .terminalFontSize, .terminalCursorShape, .terminalCursorBlinks,
         ])
         #expect(SettingsControl.allCases.filter { $0.tab == .shell } == [
-            .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalPastesImagesIntoAgents,
+            .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect,
         ])
+        #expect(SettingsControl.terminalPastesImagesIntoAgents.tab == .general, "step 50 X3c: General's AI agents")
     }
 
     @Test(arguments: ["en", "vi"])
@@ -65,6 +67,21 @@ struct SettingsShellTabTests {
         try await harness.press(.space)
         #expect(await Poll.until { harness.behavior.copiesOnSelect != before }, "Space flips the focused switch")
         #expect(harness.behavior.shiftReturnSendsNewline, "the other Shell switch is untouched")
+    }
+
+    /// Step 50 X3c: from Shell, Search Everywhere's "⌘V pastes images into AI agents" row opens General (its AI agents
+    /// group) and focuses the switch; Space flips it.
+    @Test func navigationOpensGeneralAndSpaceFlipsPasteImages() async throws {
+        let harness = Harness(selectedTab: .shell)
+        defer { harness.window.close() }
+        harness.navigation.show(.terminalPastesImagesIntoAgents)
+        #expect(harness.navigation.selectedTab == .general)
+        #expect(await Poll.until { harness.navigation.pendingFocus == nil }, "the switch took the focus request")
+        try await Task.sleep(for: SnapshotRenderer.settleTime) // The focus lands on the next update.
+        #expect(harness.behavior.pastesImagesIntoAgents, "on by default")
+        try await harness.press(.space)
+        #expect(await Poll.until { !harness.behavior.pastesImagesIntoAgents }, "Space flips the focused switch")
+        #expect(!harness.behavior.copiesOnSelect, "the Shell switches are untouched")
     }
 
     /// From Shell, the "Cursor shape" row opens Terminal and focuses the segmented control; → moves it to Bar.
