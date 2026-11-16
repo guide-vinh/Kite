@@ -63,8 +63,7 @@ extension AgentTestEngine {
     }
 }
 
-/// The grid of an engine under test; `scrollbackLines` nil keeps the engine's own default (SwiftTerm's, as the app
-/// leaves it; Kite's `TerminalDefaults.scrollbackLines`).
+/// The grid of an engine under test; `scrollbackLines` nil gives both engines `TerminalDefaults.scrollbackLines`.
 struct AgentEngineSize: Sendable {
     let columns: Int
     let rows: Int

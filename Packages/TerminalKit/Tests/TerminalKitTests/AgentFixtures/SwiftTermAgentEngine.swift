@@ -1,5 +1,6 @@
 import AppKit
 import SwiftTerm
+import TerminalCore
 @testable import TerminalKit
 import Testing
 
@@ -43,9 +44,9 @@ final class SwiftTermAgentEngine: AgentTestEngine {
         terminalView.resize(cols: size.columns, rows: size.rows)
         window.setContentSize(terminalView.getOptimalFrameSize().size)
         window.makeFirstResponder(terminalView)
-        if let lines = size.scrollbackLines {
-            terminalView.changeScrollback(lines)
-        }
+        // As the app does (`SwiftTermSessionProvider` with the Settings length); the default when no length is given.
+        let lines = size.scrollbackLines ?? TerminalDefaults.scrollbackLines
+        session.followScrollback(TerminalScrollbackLength(lines: lines))
         try #require(terminal.cols == size.columns && terminal.rows == size.rows, "\(terminal.cols) × \(terminal.rows)")
     }
 
