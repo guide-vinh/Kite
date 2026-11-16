@@ -7,6 +7,7 @@ import Testing
 /// view shifts its rows and its backing store, and draws only the exposed row, the changed rows, their neighbours,
 /// the top row (its neighbour above scrolled away) and the cursor rows.
 @MainActor
+@Suite(.mainActorHeavy)
 struct TerminalScrollShiftInvalidationTests {
     static let columns = 200
     static let rows = 60

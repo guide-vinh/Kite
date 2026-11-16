@@ -11,6 +11,7 @@ import Testing
 /// confirmer). The Kite engine through `paste(text:)`, which ⌘V calls; SwiftTerm through ⌘V with a private pasteboard.
 /// The PTY writer side is `PasteCapWriterTests`.
 @MainActor
+@Suite(.mainActorHeavy)
 struct PasteCapTests {
     /// Encoded bytes relative to the cap, and whether such a paste is refused.
     nonisolated static let sizes: [(delta: Int, refused: Bool)] = [(-1, false), (0, false), (1, true)]

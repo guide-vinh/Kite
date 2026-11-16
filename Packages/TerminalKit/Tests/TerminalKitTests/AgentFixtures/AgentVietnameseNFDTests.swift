@@ -11,6 +11,7 @@ import Testing
 /// and copy return the text as sent; find matches NFC and NFD queries. Renders go to `KITE_SNAPSHOT_DIR` when set
 /// (`agent-nfd-<engine>-<font>-<variant>@2x.png`).
 @MainActor
+@Suite(.mainActorHeavy)
 struct AgentVietnameseNFDTests {
     nonisolated static let words = [
         "Ti\u{1EBF}ng Vi\u{1EC7}t", "Nguy\u{1EC5}n", "\u{1EDF} \u{0111}\u{00E2}u", "qu\u{1ED1}c ng\u{1EEF}",

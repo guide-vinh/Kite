@@ -8,6 +8,7 @@ import Testing
 /// with real `NSEvent`s (`keyDown` → `interpretKeyEvents` → `NSTextInputClient`), give exactly the fixture's literal
 /// bytes (`TerminalInputFixtures`, shared with `TerminalCoreTests`).
 @MainActor
+@Suite(.mainActorHeavy)
 struct GridIMEReplayTests {
     @Test func fixtureHasFortyEightRunsAndTenBriefSequences() {
         #expect(IMESequenceFixture.entries.count == 48)
