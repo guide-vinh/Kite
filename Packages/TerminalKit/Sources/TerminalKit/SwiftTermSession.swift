@@ -45,6 +45,8 @@ public final class SwiftTermSession: TerminalSession {
     @ObservationIgnored let promptLog = SwiftTermPromptLog()
     /// Marks decoded during SwiftTerm's feed, handled once the chunk is fed (never from inside SwiftTerm's parser).
     @ObservationIgnored var pendingShellMarks: [ShellIntegrationMark] = []
+    /// OSC 9 / 777 signals, handed on after each chunk (`+AgentSignals`).
+    @ObservationIgnored let agentSignals = TerminalAgentSignalRelay()
     /// Asks before a multi-line insert while bracketed paste is off (`insert(text:)`).
     @ObservationIgnored let pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer()
     @ObservationIgnored private(set) var state: SwiftTermSessionState = .idle
@@ -125,9 +127,11 @@ public final class SwiftTermSession: TerminalSession {
         }
         view.onOutput = { [weak self] in
             self?.handlePendingShellMarks()
+            self?.agentSignals.flush()
             self?.startupCommandGate.outputReceived()
         }
         registerShellIntegrationHandler(on: view)
+        registerAgentSignalHandlers(on: view)
         view.onPathLocationClick = { [weak self] location in
             self?.delegateProxy.openPathLocation(location) { [weak self] in await self?.shellWorkingDirectory() }
         }

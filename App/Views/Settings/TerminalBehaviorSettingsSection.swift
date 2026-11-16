@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Settings > Shell, Behaviour group (both engines): the Shift-Return new line switch (with a hint naming Claude
-/// Code-style multi-line prompts), the New tabs open in segmented control and the copy on select switch. The view
-/// model comes from the environment (set by the Settings scene); without one the group is not shown.
+/// Code-style multi-line prompts), the New tabs open in segmented control, the copy on select switch, then the
+/// background notification rows (`TerminalNotificationSettingsRows`, step 50 W4). The view model comes from the
+/// environment (set by the Settings scene); without one the group is not shown.
 struct TerminalBehaviorSettingsSection: View {
     @Environment(TerminalBehaviorSettingsViewModel.self) private var viewModel: TerminalBehaviorSettingsViewModel?
 
@@ -24,6 +25,7 @@ struct TerminalBehaviorSettingsSection: View {
                     hint: Text("settings.terminal.behavior.copyOnSelect.note", tableName: "Settings"),
                     control: .terminalCopiesOnSelect
                 )
+                TerminalNotificationSettingsRows() // Step 50 W4.
             }
         }
     }

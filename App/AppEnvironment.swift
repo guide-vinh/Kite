@@ -38,6 +38,10 @@ final class AppEnvironment {
     let terminalEngineSettings: TerminalEngineSettingsViewModel
     /// Settings > Terminal, Behaviour section: Shift-Return new line, folder of new tabs, copy on select.
     let terminalBehaviorSettings: TerminalBehaviorSettingsViewModel
+    /// Background notifications and the Dock badge of every terminal panel (step 50 W4; `+TerminalNotifications`).
+    let terminalAttention: TerminalAttentionCenter
+    /// Settings → Shell, Notifications group.
+    let terminalNotificationSettings: TerminalNotificationSettingsViewModel
     /// Creates every terminal session: SwiftTerm or Kite's own, per `terminal.engine` at each new tab.
     /// Exposed for tests.
     let terminalSessionProvider: EngineSwitchingTerminalSessionProvider
@@ -106,6 +110,9 @@ final class AppEnvironment {
         )
         terminalEngineSettings = TerminalEngineSettingsViewModel(store: store)
         terminalBehaviorSettings = TerminalBehaviorSettingsViewModel(store: store)
+        let notifications = Self.terminalNotifications(isUnderTest: isUnderTest, store: store, logger: logger)
+        terminalAttention = notifications.center
+        terminalNotificationSettings = notifications.settings
         let linkRouter = TerminalEditorLinkRouter(logger: logger)
         let sessionProvider = Self.terminalSessionProvider(store: store, loggers: loggerFactory, linkRouter: linkRouter)
         terminalSessionProvider = sessionProvider
@@ -123,7 +130,11 @@ final class AppEnvironment {
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
             appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors,
-            scrollback: Self.terminalScrollbackStore(bundle: bundle, isUnderTest: isUnderTest, logger: logger)
+            attention: notifications.center, scrollback: Self.terminalScrollbackStore(
+                bundle: bundle,
+                isUnderTest: isUnderTest,
+                logger: logger
+            )
         )
         workspaces = registry
         linkRouter.lookup = registry
@@ -138,6 +149,12 @@ final class AppEnvironment {
         projectWindowRouter = ProjectWindowRouter(windows: windows, settings: store) {
             switcher.bringForward(window: $0)
         }
+        Self.routeTerminalNotifications(
+            of: notifications.center,
+            windows: windows,
+            registry: registry,
+            switcher: switcher
+        )
         let coordinator = ProjectWindowCoordinator(windows: windows, workspaces: registry, fronting: switcher)
         let rail = ProjectRailViewModel(
             source: registry, switcher: coordinator, revealer: WorkspaceFileRevealer(),
@@ -173,6 +190,7 @@ final class AppEnvironment {
         searchEverywhere: SearchEverywhereContext,
         logger: Logger,
         settingsErrors: SettingsErrorCenter,
+        attention: TerminalAttentionCenter,
         scrollback: (any TerminalScrollbackStoring)?
     ) -> WorkspaceRegistry {
         WorkspaceRegistry(store: store, logger: logger) { project in
@@ -181,7 +199,7 @@ final class AppEnvironment {
                 layout: WorkspaceLayoutViewModel(store: store, saveDebounce: Timing.layoutSaveDebounce),
                 environmentLoader: loader,
                 services: services,
-                terminal: TerminalTabsViewModel(
+                terminal: connected(TerminalTabsViewModel(
                     loader: loader, sessionProvider: sessionProvider, appearance: appearance,
                     projectRoot: project.url, logger: logger,
                     aiSession: AISessionServices(
@@ -192,7 +210,7 @@ final class AppEnvironment {
                     shellIntegration: {
                         store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegrationResult : nil
                     }
-                ),
+                ), to: attention),
                 searchEverywhere: searchEverywhere,
                 settingsErrors: settingsErrors
             )

@@ -1398,6 +1398,74 @@
           }
         }
       }
+    },
+    "terminal.notification.title" : {
+      "comment" : "Title of a background terminal notification. %1$@ is the project's name, %2$@ the tab's title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@"
+          }
+        }
+      }
+    },
+    "terminal.notification.bell" : {
+      "comment" : "Body of a background terminal notification: the program rang the bell.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bell"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuông"
+          }
+        }
+      }
+    },
+    "terminal.notification.attention" : {
+      "comment" : "Body of a background terminal notification whose program sent no text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs your attention"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần bạn chú ý"
+          }
+        }
+      }
+    },
+    "terminal.notification.commandFinished" : {
+      "comment" : "Body of a background terminal notification: a long command ended. %1$lld is its exit status, %2$lld its duration in seconds.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command finished (exit %1$lld) after %2$lld s"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lệnh đã xong (mã thoát %1$lld) sau %2$lld giây"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

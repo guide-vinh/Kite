@@ -116,6 +116,9 @@ struct SettingsAppearanceFitTests {
         .appTheme(settings)
         .environment(TerminalEngineSettingsViewModel(store: store))
         .environment(TerminalBehaviorSettingsViewModel(store: store)) // As the Settings scene: Shell shows Behaviour.
+        .environment(TerminalNotificationSettingsViewModel(
+            store: store, poster: FakeLocalNotificationPoster(status: .notDetermined), opener: FakeExternalURLOpener()
+        )) // And Notifications (step 50 W4).
         .environment(\.locale, Locale(identifier: variant.locale))
         let scale = variant.size.scale
         let size = NSSize(

@@ -27,6 +27,11 @@ final class TerminalTab: Identifiable {
     /// The current session's shell integration status as last reported (brief 49 Peer 4): observable, so the menu's
     /// prompt and output items follow it.
     private(set) var shellIntegrationStatus: ShellIntegrationStatus = .off
+    /// Working, needs you or idle (step 50 A3, `TerminalTabsViewModel+AgentState`): observable, written only when it
+    /// changes, so output that only refreshes the stale clock redraws nothing.
+    private(set) var agentState: TerminalAgentState = .idle
+    /// The state machine behind `agentState`.
+    @ObservationIgnored private(set) var agentTracker = TerminalAgentTracker()
 
     /// The name of the shell the tab runs ("zsh"), recorded at each attach; `nil` before the first session.
     private(set) var shellName: String?
@@ -104,6 +109,7 @@ final class TerminalTab: Identifiable {
         exitStatus = nil
         bell = TerminalBellState()
         shellIntegrationStatus = session.shellIntegrationStatus
+        updateAgent { $0 = TerminalAgentTracker(staleInterval: $0.staleInterval) }
     }
 
     /// Records the shell integration status of the session with `sessionID`; ignored for a session this tab no longer
@@ -123,6 +129,16 @@ final class TerminalTab: Identifiable {
         self.error = error
         bell = TerminalBellState()
         shellIntegrationStatus = .off
+        updateAgent { $0 = TerminalAgentTracker(staleInterval: $0.staleInterval) }
+    }
+
+    /// Changes the agent state machine; `agentState` is written only when the state changed.
+    func updateAgent(_ change: (inout TerminalAgentTracker) -> Void) {
+        change(&agentTracker)
+        let state = agentTracker.state
+        if state != agentState {
+            agentState = state
+        }
     }
 
     /// Records one bell of the current session (see `TerminalBellState.ring`).

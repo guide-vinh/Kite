@@ -76,7 +76,10 @@ struct ColorReportTests {
         #expect(emulator.unhandledSequenceCount == 0)
     }
 
-    @Test(arguments: ["9;notify", "777;x", "x;1", ";2", "123456;a", ""])
+    /// OSC 9 and 777 left this list by design in step 50 (agent signals, queued for the host;
+    /// `AgentPayloadQueueTests`);
+    /// 99 and 778 keep the "unknown number" case.
+    @Test(arguments: ["99;notify", "778;x", "x;1", ";2", "123456;a", ""])
     func unknownOrMalformedOSCsAreUnhandled(body: String) {
         var emulator = OSCInput.emulator(OSCInput.bel(body))
         #expect(emulator.takeReplies().isEmpty)

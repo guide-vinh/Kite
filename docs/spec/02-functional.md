@@ -2461,6 +2461,56 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (4–6, real shells). Live: LC1 A-3 (Claude Code and Codex while the window is dragged, the sidebar toggled and the
   window maximized).
 
+### FR-TERM-37 · Each tab knows whether its agent is working, needs you or is idle
+- **Statement:** On both engines a session shall report OSC 9;4 progress (`ESC ] 9 ; 4 ; state [; value] BEL/ST`,
+  states 0 remove, 1 set, 2 error, 3 indeterminate, 4 warning; value clamped to 0–100; a bad state or value ignored),
+  plain OSC 9 text and OSC 777 `notify ; title ; body` (the body keeps its `;`) as `TerminalAgentSignal`s, parsed by one
+  parser (`TerminalAgentSignalParser`), text sanitized and capped like a title (NFR-SEC-11), never logged. OSC 9 whose
+  first field is another ConEmu subcommand (1–12, e.g. `9;9;<cwd>`) is no notification. On SwiftTerm Kite's handlers
+  replace SwiftTerm's own, so its progress bar never shows. Each tab's state (`TerminalAgentState`) shall be:
+  **needs attention** after a bell, OSC 9, OSC 777 or the end of a long command (FR-TERM-38) in a tab not seen (not
+  in view per the bell rule, or Kite inactive), cleared when the tab is seen or typed in; else **working** after 9;4
+  set, indeterminate, error or warning, ended by 9;4 remove, the command's or shell's end, or
+  `Timing.terminalAgentWorkingStale` (30 s) without output; else **idle**.
+- **Rationale:** Step 50 A3 (plan §7.2): Claude Code and Codex report progress and ask for approval through these
+  sequences; the Kite engine ignored them and SwiftTerm showed its own bar on one engine only (Supervisor decision 2).
+  One model feeds the notifications (FR-TERM-38), the pill marks (X5) and step 51's menu bar.
+- **Acceptance:** (1) Each 9;4 state, bad values, plain 9 versus 9;4, ConEmu subcommands, 777 with `;` in the body,
+  caps and sanitizing. (2) Both engines: every case whole and split at each byte, BEL and ST, in order, one `.output`
+  per chunk. (3) SwiftTerm shows no progress bar after 9;4 (a bare SwiftTerm view does). (4) State machine on a fake
+  clock: working, stale end, needs-attention precedence, clearing on view, input, Kite's activation.
+- **Source:** `docs/slp/briefs/50-peer-x3a.md`; `Packages/CoreKit/Sources/CoreKit/TerminalAgent*.swift`,
+  `Packages/TerminalKit/Sources/TerminalKit/Agent/`, `SwiftTermSession+AgentSignals.swift`,
+  `Sources/TerminalCore/Host/TerminalScreen+AgentSignals.swift`, `App/Models/TerminalAgentTracker.swift`,
+  `App/ViewModels/TerminalTabsViewModel+AgentState.swift`.
+- **Verification hint:** `TerminalKitTests/Agent/TerminalAgentSignalParserTests.swift` (1),
+  `TerminalAgentSignalEngineTests.swift` (2, 3), `TerminalCoreTests/Host/AgentPayloadQueueTests.swift` (2),
+  `AppTests/TerminalAgentTrackerTests.swift`, `TerminalAgentStateTests.swift` (4). Live: LC1 A-4, A-5.
+
+### FR-TERM-38 · A background tab that needs you notifies, and one click brings you to it
+- **Statement:** While Settings → Shell → Notify when a background tab needs attention is on (FR-SET-33) and macOS
+  allows it, a tab that becomes "needs attention" (FR-TERM-37) shall post a local notification: title "<project> —
+  <tab>", subtitle OSC 777's title, body the program's text, "Bell", or "Command finished (exit N) after M s" for a
+  command at an integrated shell's prompt that ran at least the threshold (off without shell integration); never
+  command text otherwise; the system default sound. At most one per tab per `Timing.terminalNotificationInterval`
+  (10 s): later triggers in the window fold into one posted when it ends; a tab's notification replaces its last one
+  and is removed (and a folded one dropped) once the tab is seen or closed. Clicking it activates Kite; for a tab that
+  still exists, its project becomes active in its window, the window comes forward, the Terminal tool window shows,
+  the tab is selected and its terminal takes the keyboard; a closed tab or project only activates Kite. While Kite is
+  inactive the Dock icon shows the number of tabs that need attention (none while the setting is off).
+- **Rationale:** Step 50 W4 (brief 50-peer-5; Supervisor decision 2026-11-14 item 2): Claude Code rings or notifies
+  while Kite is in the background, and the user should get there in one click.
+- **Acceptance:** (1) Each trigger in view, not in view, Kite inactive. (2) Long command over and under the
+  threshold; shell integration off gives none. (3) Rate limit and folding. (4) Denied or never asked: nothing posted,
+  no question at a trigger. (5) Click routing incl. closed tab and project; hosted: the keyboard lands in the tab's
+  terminal. (6) Dock badge count. (7) Content EN and VI.
+- **Source:** `docs/slp/briefs/50-peer-5.md`, `50-peer-x3a.md`; `App/Services/TerminalAttentionCenter.swift`,
+  `TerminalNotificationRouter.swift`, `UserNotificationCenterPoster.swift`, `AppKitDockBadge.swift`,
+  `App/Models/TerminalNotification*.swift`, `Packages/CoreKit/Sources/CoreKit/LocalNotification*.swift`.
+- **Verification hint:** `AppTests/TerminalAgentStateTests.swift` (1–4, 6), `TerminalNotificationThrottleTests.swift`
+  (3), `TerminalNotificationRouterTests.swift`, `TerminalNotificationClickHostedTests.swift` (5),
+  `TerminalNotificationContentTests.swift` (7). Live: LC1 A-4 (Kite in the background; click the notification).
+
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
@@ -2731,6 +2781,24 @@ also sets). The pane sizes are still set by dragging only.
   selectedTabIsARaisedChipWithALabel` (1), `SettingsAppearanceFitTests.swift::lastTerminalRowIsWholeAtExtraLarge`,
   `::lastShellRowIsWholeAtExtraLarge` (4), `SettingsTabChipWidthTests.swift::rowFitsTheWindow`,
   `::labelsFitTheSmallChip` (5); renders `cursor-settings-terminal-*`, `s50-settings-shell-*`, `fgD-settings-*` (6).
+
+### FR-SET-33 · Background notification settings
+- **Statement:** Settings → Shell's Behavior group shall end with two rows (a group of their own pushed the pane's
+  last row 20 pt past the window at Extra Large): the switch
+  "Notify when a background tab needs attention" (off by default, `terminal.notifiesInBackground`) and the stepper
+  "Notify after commands longer than" (default 30 s, 10–600 s in steps of 10, `terminal.longCommandSeconds`; disabled
+  while the switch is off; hint: needs shell integration). Turning the switch on asks macOS for permission once (only
+  while never asked; never at launch). When macOS does not allow notifications, the switch stays on but inert, its
+  hint says so and an "Open System Settings" button opens System Settings → Notifications. A failure to ask is shown
+  in the hint. EN and VI; the Shell pane's last row stays whole at Extra Large.
+- **Rationale:** Supervisor decision 2026-11-14 item 2 (off by default, permission on first switch-on).
+- **Acceptance:** (1) Defaults, no question at launch. (2) Granted, denied, not determined, failure. (3) The denied
+  hint and button. (4) Threshold stored and clamped. (5) Shell's last row whole at Extra Large, EN and VI.
+  (6) Renders: off, on, denied at Small and Extra Large, EN and VI, light and dark.
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/TerminalNotificationSettingsViewModel.swift`,
+  `App/Views/Settings/TerminalNotificationSettingsRows.swift`, `TerminalBehaviorSettingsSection.swift`.
+- **Verification hint:** `AppTests/TerminalNotificationSettingsTests.swift` (1–4),
+  `SettingsAppearanceFitTests.swift::lastShellRowIsWholeAtExtraLarge` (5); renders `s50-notify-*` (6).
 
 ---
 

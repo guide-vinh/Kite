@@ -108,4 +108,8 @@ public enum TerminalLimits {
     /// are dropped. One command sends four, so this covers far more commands than one wake can see; it bounds what
     /// a program flooding marks can make the session hold (64 × `maxOSCPayloadBytes`).
     public static let maxPendingShellIntegrationPayloads: Int = 64
+
+    /// Most OSC 9 / OSC 777 payloads kept for the host between two takes of the host changes (step 50 A3); later ones
+    /// are dropped. An agent sends a few per second at most; this bounds a flood (16 × `maxOSCPayloadBytes`).
+    public static let maxPendingAgentPayloads: Int = 16
 }

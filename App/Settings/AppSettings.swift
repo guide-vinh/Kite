@@ -112,6 +112,19 @@ enum AppSettings {
     /// Whether finishing a mouse selection in a terminal copies it (off by default). Both engines, read at each
     /// selection, so open tabs follow.
     static let terminalCopiesOnSelect = SettingsKey<Bool>(name: "terminal.copiesOnSelect", defaultValue: false)
+    /// Whether a terminal tab the user cannot see (or any tab while Kite is inactive) posts a macOS notification when
+    /// it rings the bell, sends OSC 9 / 777 or ends a long command (Settings → Shell; off by default, Supervisor
+    /// decision 2026-11-14). Turning it on asks macOS for permission once. Read at each trigger.
+    static let terminalNotifiesInBackground = SettingsKey<Bool>(
+        name: "terminal.notifiesInBackground",
+        defaultValue: false
+    )
+    /// How long a command at an integrated shell's prompt must run, in seconds, for its end to notify (Settings →
+    /// Shell). Clamped to `Limits.terminalLongCommandSecondsRange` when read.
+    static let terminalLongCommandSeconds = SettingsKey<Int>(
+        name: "terminal.longCommandSeconds",
+        defaultValue: Limits.terminalLongCommandDefaultSeconds
+    )
     /// Where ⌘T and "+" start a new tab's shell: the project root (default) or the selected tab's current folder.
     /// Read at each new tab.
     static let terminalNewTabFolder = SettingsKey<TerminalNewTabFolder>(
