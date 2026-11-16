@@ -82,6 +82,7 @@ struct KiteApp: App {
             .keymap(environment.keymapSettings)
             .environment(environment.terminalEngineSettings)
             .environment(environment.terminalBehaviorSettings)
+            .environment(environment.terminalNotificationSettings)
             .environment(environment.updates)
         }
     }
@@ -116,6 +117,7 @@ struct KiteApp: App {
                 didRefresh: { [weak delegate] menu in delegate?.installAliases(in: menu) }
             )
         }
+        environment.terminalAttention.startObservingActivation() // Once: later calls do nothing.
         if appDelegate.doubleShiftMonitor == nil {
             appDelegate.doubleShiftMonitor = environment.doubleShiftMonitor
         }

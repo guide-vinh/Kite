@@ -19,6 +19,10 @@ public protocol TerminalSession: AnyObject {
     /// Called on the main actor when the user typed or pasted into the session, never for the terminal's own replies
     /// to a program.
     var onUserInput: (@MainActor () -> Void)? { get set }
+    /// Called on the main actor with what the program reports about itself (step 50 A3): OSC 9;4 progress, OSC 9 and
+    /// OSC 777 notifications (sanitized, capped, never logged), and `.output` once per chunk of output, after that
+    /// chunk's other signals. Both engines parse the same way (`TerminalAgentSignalParser`).
+    var onAgentSignal: (@MainActor (TerminalAgentSignal) -> Void)? { get set }
     /// Whether the shell reports its prompts and commands (FR-TERM-19): `.off` without
     /// `TerminalConfiguration.shellIntegration`, `.unsupportedShell` for a shell other than zsh, `.waiting` until the
     /// first valid mark, `.active` after it.

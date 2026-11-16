@@ -3228,6 +3228,125 @@
           }
         }
       }
+    },
+    "settings.shell.notifications.background" : {
+      "comment" : "Switch: post a macOS notification when a terminal tab the user cannot see needs them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify when a background tab needs attention"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo khi một tab nền cần bạn chú ý"
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.background.note" : {
+      "comment" : "Hint under the background notification switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bell, an agent's request or a long command in a tab you cannot see, or while Kite is in the background. macOS asks for permission once."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chuông, yêu cầu của agent hoặc lệnh chạy lâu trong tab bạn không thấy, hoặc khi Kite chạy nền. macOS hỏi quyền một lần."
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.denied" : {
+      "comment" : "Hint under the background notification switch when macOS does not allow Kite's notifications.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications for Kite are off in System Settings."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo của Kite đang tắt trong Cài đặt hệ thống."
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.openSystemSettings" : {
+      "comment" : "Button beside the background notification switch: opens System Settings → Notifications.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open System Settings"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Cài đặt hệ thống"
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.longCommand" : {
+      "comment" : "Stepper: how long a command must run for its end to notify.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify after commands longer than"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo sau lệnh chạy lâu hơn"
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.longCommand.value %lld" : {
+      "comment" : "Value of the long-command stepper. %lld is a number of seconds.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld s"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giây"
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.longCommand.note" : {
+      "comment" : "Hint under the long-command stepper.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs shell integration (Settings → General)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần tích hợp shell (Cài đặt → Chung)."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

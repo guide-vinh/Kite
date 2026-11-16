@@ -24,6 +24,12 @@ public final class KiteTerminalSession: TerminalSession {
     @ObservationIgnored public var onExit: (@MainActor (TerminalExitStatus) -> Void)?
     @ObservationIgnored public var onBell: (@MainActor () -> Void)?
     @ObservationIgnored public var onUserInput: (@MainActor () -> Void)?
+    /// OSC 9 / 777 signals from the payloads the engine queues, handed on after each wake (`applyHostChanges`).
+    @ObservationIgnored let agentSignals = TerminalAgentSignalRelay()
+    public var onAgentSignal: (@MainActor (TerminalAgentSignal) -> Void)? {
+        get { agentSignals.onSignal }
+        set { agentSignals.onSignal = newValue }
+    }
 
     /// The `TerminalGridView` (an `NSView`).
     public var view: AnyObject {
@@ -201,7 +207,8 @@ public final class KiteTerminalSession: TerminalSession {
     }
 
     /// After each wake: the title (OSC 0/2, sanitized; a cleared title goes back to the shell's name), the OSC 7
-    /// directory, and the bell (any number of BEL since the last wake is one `onBell`; the App applies the rate limit
+    /// directory, the OSC 9 / 777 agent signals, and the bell (any number of BEL since the last wake is one `onBell`;
+    /// the App applies the rate limit
     /// and shows it). An OSC 52 clipboard write is never applied (the emulator's policy is deny, as with SwiftTerm).
     func applyHostChanges() {
         let changes = engine.takeHostChanges()
@@ -220,5 +227,9 @@ public final class KiteTerminalSession: TerminalSession {
         for payload in changes.shellIntegrationPayloads {
             shellIntegration.receive(payload[...])
         }
+        for payload in changes.agentPayloads {
+            agentSignals.receive(number: payload.number, payload: payload.bytes[...])
+        }
+        agentSignals.flush() // Once per wake: the signals, then `.output`.
     }
 }

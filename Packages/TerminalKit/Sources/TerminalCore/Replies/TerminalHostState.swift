@@ -77,6 +77,14 @@ struct TerminalHostState: Sendable, Equatable {
         changes.shellIntegrationPayloads.append(payload)
     }
 
+    /// An OSC 9 or 777 payload for the host; dropped once `TerminalLimits.maxPendingAgentPayloads` wait.
+    mutating func queueAgentPayload(_ payload: TerminalAgentPayload) {
+        guard changes.agentPayloads.count < TerminalLimits.maxPendingAgentPayloads else {
+            return
+        }
+        changes.agentPayloads.append(payload)
+    }
+
     mutating func noteBell() {
         changes.bellCount += 1
     }

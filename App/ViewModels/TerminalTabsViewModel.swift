@@ -65,6 +65,8 @@ final class TerminalTabsViewModel {
     }
 
     @ObservationIgnored var bellClock: @MainActor () -> ContinuousClock.Instant = { ContinuousClock.now }
+    /// The agent state's clock, stale checks and notification centre (`+AgentState`); replaced in tests.
+    @ObservationIgnored let agentHooks = TerminalAgentHooks()
     /// Where the tabs are remembered (`+Restore`); `nil` (tests, renders): nothing is read or written.
     @ObservationIgnored let memory: TerminalTabsMemory?
     @ObservationIgnored let projectRoot: URL
@@ -181,6 +183,7 @@ final class TerminalTabsViewModel {
         tabs[index].session?.terminate()
         forgetSavedScrollback(of: tabs[index]) // FR-TERM-25: a closed tab's saved output goes with it.
         tabs.remove(at: index)
+        agentHooks.attention?.tabClosed(id)
         if focusedTabID == id {
             focusedTabID = nil
         }
@@ -231,8 +234,10 @@ final class TerminalTabsViewModel {
         appearanceSync.stop()
         for tab in tabs {
             tab.session?.terminate()
+            agentHooks.attention?.tabClosed(tab.id)
         }
         tabs = []
+        agentHooks.attention?.refreshBadge()
         selectedTabID = nil
         focusedTabID = nil
     }
@@ -264,6 +269,7 @@ final class TerminalTabsViewModel {
         wireBell(of: session, in: tab)
         commandRecorder?.observe(session)
         wireShellIntegrationStatus(of: session, in: tab) // After the recorder: chains its callback.
+        wireAgentState(of: session, in: tab) // Last: chains the bell, input, command and exit callbacks.
         tab.attach(session: session, view: view, shellName: environment.shell?.lastPathComponent)
         do {
             try session.start()

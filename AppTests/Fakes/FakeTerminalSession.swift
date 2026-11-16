@@ -13,6 +13,7 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var onExit: (@MainActor (TerminalExitStatus) -> Void)?
     @ObservationIgnored var onBell: (@MainActor () -> Void)?
     @ObservationIgnored var onUserInput: (@MainActor () -> Void)?
+    @ObservationIgnored var onAgentSignal: (@MainActor (TerminalAgentSignal) -> Void)?
     /// Scripted by the test (`simulateShellIntegrationStatus`); `.off` by default.
     private(set) var shellIntegrationStatus: ShellIntegrationStatus = .off
     @ObservationIgnored var onShellIntegrationStatusChange: (@MainActor (ShellIntegrationStatus) -> Void)?
@@ -174,6 +175,11 @@ final class FakeTerminalSession: TerminalSession {
 
     func simulateUserInput() {
         onUserInput?()
+    }
+
+    /// What an engine reports after parsing OSC 9 / 777, or `.output` after a chunk.
+    func simulateAgentSignal(_ signal: TerminalAgentSignal) {
+        onAgentSignal?(signal)
     }
 
     /// Ends the "shell" as the real session would: sets `exitStatus`, then calls `onExit` once.

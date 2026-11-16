@@ -44,6 +44,7 @@ extension TerminalTabsViewModel {
         viewedTabID = viewed
         if let viewed {
             tabs.first { $0.id == viewed }?.clearBellMark()
+            noteViewedTabSeen() // Seen only while Kite is active (`+AgentState`).
         }
     }
 

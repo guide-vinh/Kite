@@ -10,6 +10,10 @@ enum OSCNumber {
     /// Working directory as a `file://` URI (TE-SEQ-30).
     static let workingDirectory = 7
     static let hyperlink = 8
+    /// Desktop notification text, or `9;4` progress (ConEmu, Windows Terminal): queued for the host (step 50 A3).
+    static let notification = 9
+    /// `777 ; notify ; title ; body` desktop notification (rxvt-unicode): queued for the host (step 50 A3).
+    static let notify = 777
     /// Dynamic colours 10 (foreground), 11 (background), 12 (cursor): queries answered, sets ignored (TE-SEQ-32).
     static let foreground = 10
     static let cursorColor = 12

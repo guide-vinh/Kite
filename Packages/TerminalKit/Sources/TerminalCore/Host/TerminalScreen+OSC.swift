@@ -6,6 +6,7 @@ import Foundation
 /// - 7: working directory; 8: hyperlinks; 10/11/12 `?`: colour reports; 52: clipboard (see their files).
 /// - 104, 110, 111, 112: handled with no effect (no colour can be set, so there is nothing to reset).
 /// - 133: shell marks on the cursor's row; 633: queued for the host (`TerminalScreen+ShellIntegration`).
+/// - 9 and 777: queued for the host, which parses them into agent signals (`TerminalScreen+AgentSignals`).
 /// - `OSCNumber.ignored` (other xterm colour commands, 1337): ignored, never a reply.
 /// - Any other number, or a payload without a number: unhandled.
 extension TerminalScreen {
@@ -30,6 +31,8 @@ extension TerminalScreen {
             return applySemanticPrompt(command.argument)
         case OSCNumber.shellIntegration:
             return queueShellIntegration(command.argument)
+        case OSCNumber.notification, OSCNumber.notify:
+            return queueAgentPayload(number: command.number, argument: command.argument)
         default:
             if OSCNumber.resets.contains(command.number) {
                 return .handled
