@@ -32,7 +32,7 @@ enum AgentTextFixture {
         AgentTextSample(name: "vietnamese-nfd", text: vietnamese.decomposedStringWithCanonicalMapping, agentWidth: 10),
         AgentTextSample(name: "file-name-nfd", text: fileName.decomposedStringWithCanonicalMapping, agentWidth: 15),
         AgentTextSample(name: "vs16-ballot-box", text: "\u{2611}\u{FE0F} done", agentWidth: 7),
-        AgentTextSample(name: "vs16-warning", text: "\u{26A0}\u{FE0F} warn", agentWidth: 7),
+        AgentTextSample(name: "vs16-sign", text: "\u{26A0}\u{FE0F} warn", agentWidth: 7),
         AgentTextSample(name: "zwj-technologist", text: "\u{1F469}\u{200D}\u{1F4BB} dev", agentWidth: 6),
         AgentTextSample(
             name: "cjk",

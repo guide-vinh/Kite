@@ -14,7 +14,7 @@ enum AgentKnownIssues {
 
     /// Text samples whose cell count differs from the agent's (`AgentCellWidthTests`).
     /// The Kite engine counts a VS16 emoji (`☑️`, `⚠️`) by its base scalar: 1 cell where the agent assumes 2.
-    static let widths: Set<Key> = [Key(.kite, "vs16-ballot-box"), Key(.kite, "vs16-warning")]
+    static let widths: Set<Key> = [Key(.kite, "vs16-ballot-box"), Key(.kite, "vs16-sign")]
 
     /// Glyph cases (`AgentGlyphCase.name`) drawn by a colour emoji font or with ink outside their cell
     /// (`AgentGlyphTests`).
