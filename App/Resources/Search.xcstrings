@@ -1261,6 +1261,24 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.terminalPastesImagesIntoAgents" : {
+      "comment" : "Search Everywhere: words that also find the terminalPastesImagesIntoAgents Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal paste image picture screenshot clipboard Claude Codex agent AI"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal dán ảnh hình ảnh chụp màn hình bộ nhớ tạm Claude Codex tác tử AI"
+          }
+        }
+      }
+    },
     "searchEverywhere.settings.keywords.terminalTheme" : {
       "comment" : "Search Everywhere: words that also find the terminalTheme Settings control (space-separated).",
       "extractionState" : "manual",

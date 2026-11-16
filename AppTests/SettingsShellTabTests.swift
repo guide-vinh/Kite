@@ -28,7 +28,7 @@ struct SettingsShellTabTests {
             .terminalTheme, .terminalFont, .terminalFontSize, .terminalCursorShape, .terminalCursorBlinks,
         ])
         #expect(SettingsControl.allCases.filter { $0.tab == .shell } == [
-            .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect,
+            .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalPastesImagesIntoAgents,
         ])
     }
 

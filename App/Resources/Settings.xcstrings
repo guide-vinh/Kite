@@ -2923,6 +2923,40 @@
         }
       }
     },
+    "settings.terminal.behavior.pasteImages" : {
+      "comment" : "Label and switch: Command-V with only an image on the clipboard sends Control-V to Claude Code or Codex in the terminal, which then attach the image themselves.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘V pastes images into AI agents"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘V dán ảnh vào tác tử AI"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.pasteImages.note" : {
+      "comment" : "Hint under the ⌘V pastes images into AI agents switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Claude Code or Codex, ⌘V with an image sends ⌃V, so the agent attaches it. Elsewhere a short note says where images go."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong Claude Code hoặc Codex, ⌘V với một ảnh sẽ gửi ⌃V để tác tử đính kèm ảnh. Ở nơi khác, một ghi chú ngắn cho biết ảnh dán vào đâu."
+          }
+        }
+      }
+    },
     "settings.terminal.behavior.shiftReturn" : {
       "comment" : "Label and switch: Shift-Return in a terminal inserts a new line instead of running the line.",
       "localizations" : {

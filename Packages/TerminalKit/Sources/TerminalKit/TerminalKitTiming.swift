@@ -40,4 +40,7 @@ enum TerminalKitTiming {
     /// Ink or ratatui can finish before the next. The last size reaches the program at most 80 ms after the last
     /// change, under the ~100 ms a user reads as immediate; the screen itself reflows at once.
     static let resizeCoalesceInterval: Duration = .milliseconds(80)
+    /// How long the hint of an image paste outside Claude Code and Codex stays (step 50 A8): long enough to read one
+    /// short sentence, then it goes by itself. It never takes focus or a click.
+    static let pasteHintDuration: Duration = .seconds(4)
 }

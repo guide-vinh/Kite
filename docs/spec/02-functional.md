@@ -2486,6 +2486,65 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/AgentFixtures/` (fixtures, both engines'
   adapters, the tests); numbers, defect list and renders in `docs/slp/reports/50-peer-x1b.md`. Live: LC1 agent steps.
 
+### FR-TERM-45 · Drop files and text on a terminal
+- **Statement:** A file URL or text drop on a terminal tab (from Finder, another app, Kite's file tree or Kite's
+  editor) shall type at the cursor, as a paste (bracketed when the program set mode 2004; otherwise the multi-line
+  question and the size limit of FR-TERM paste apply): for files, each full path escaped for a POSIX shell
+  (`TerminalShellEscaping`: a backslash before every ASCII character other than letters, digits and `/ . _ - + , : @
+  %`; characters past ASCII as they are; a path with a control character in single quotes), several joined by one
+  space, then one trailing space; for text, the text. While such a drag hovers, the view shows an accent edge and wash
+  (`TerminalDropHighlightView`); other drags (an image alone, a project rail tile) get no highlight and do nothing.
+  The drop puts keyboard focus in that terminal. A tab whose shell is not running (not started, exited, failed) takes
+  no drop. Both engines. File tree rows drag their file URL; selection and rename are unchanged.
+- **Rationale:** Step 50 W2: give Claude Code a file or screenshot by dropping it.
+- **Acceptance:** (1) escaping fixtures, read back by a real `sh`; (2) per engine through the drag-destination
+  methods: files → escaped bytes, bracketed when asked; text → text; image alone → no highlight, nothing; in-app text
+  only from a text view; drag exit removes the highlight; focus moves to the terminal; the highlight never takes a
+  click; (3) per engine with a real shell: no drop before the start or after the exit; (4) the tree row's drag carries
+  the file URL; (5) renders of the highlight on both engines, light and dark.
+- **Source:** brief `docs/slp/briefs/50-peer-3.md`, `50-peer-x3b.md`; plan §7.2 A8 (escaper shared).
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/Transfer/` (`TerminalShellEscapingTests`,
+  `TerminalTransferContentTests`, `TerminalDropTests`, `TerminalTransferSessionTests`);
+  `AppTests/TerminalTransferAppTests.swift::treeRowDragCarriesTheFileURL`; renders `s50-drop-*`. Live: LC1 A-7.
+
+### FR-TERM-46 · ⌘V of copied files and of images
+- **Statement:** ⌘V in a terminal shall paste, in this order of what the pasteboard holds: file URLs (⌘C on files in
+  Finder) as their escaped full paths (FR-TERM-45's text), not the file name Finder adds as text; else text, as before;
+  else, with only an image and Settings → Shell → "⌘V pastes images into AI agents" on (FR-SET-35), ⌃V (0x16) when
+  Claude Code or Codex runs in the tab's foreground (`TerminalForegroundActivity.runsAIAgent`: a resolved executable
+  path component `claude` or `codex`, the latter covering the npm vendor and Homebrew layouts), so the agent reads the
+  image itself; anywhere else a short localized hint at the bottom of the terminal ("Images can only be pasted into
+  Claude Code or Codex: press ⌃V there"), announced to VoiceOver, gone after `TerminalKitTiming.pasteHintDuration`
+  (4 s), never taking a click or focus. With the switch off, or a tab whose shell is not running, an image alone does
+  nothing. Both engines.
+- **Rationale:** Step 50 A8; Supervisor decision 2026-11-15 (§6.1 item 3).
+- **Acceptance:** per engine through the view's paste action: copied files → escaped paths (bracketed when asked);
+  image + agent → `0x16` only; image elsewhere → hint, no bytes, hit-testing passes through, focus stays, hint goes;
+  text + image → text; switch off → no ⌃V, no hint; exited tab → nothing; the Kite engine's Paste item is enabled for
+  files and images. Codex rule fixtures (npm vendor, Homebrew formula and cask). Renders of the hint, EN and VI, light
+  and dark, both engines.
+- **Source:** `docs/slp/briefs/50-peer-x3b.md`; `TerminalTransferController`, `KiteTerminalView+Transfer`,
+  `TerminalGridView+Paste`, `CodexExecutableRule`.
+- **Verification hint:** `TerminalPasteTransferTests`, `CodexExecutableRuleTests`; renders `s50-imagehint-*`. Live:
+  LC1 A-7.
+
+### FR-TERM-47 · The terminal's identity in the shell environment
+- **Statement:** Every shell (both engines) shall get `TERM_PROGRAM` = the app's bundle name (`CFBundleName`, "Kite")
+  and `TERM_PROGRAM_VERSION` = its short version, from the App's bundle (`TerminalProgramIdentity(bundle:)`, never a
+  literal in TerminalKit), and none of the variables another terminal or multiplexer left in the environment Kite was
+  started from (one list, `TerminalEnvironmentKey`: prefixes `TERM_PROGRAM`, `LC_TERMINAL`, `ITERM_`, `KITTY_`,
+  `WEZTERM_`, `ALACRITTY_`, `GHOSTTY_`, `VSCODE_`, `KONSOLE_`, `ZELLIJ`; names `TERM_SESSION_ID`, `WT_SESSION`,
+  `WT_PROFILE_ID`, `TERMINAL_EMULATOR`, `VTE_VERSION`, `COLORFGBG`, `WINDOWID`, `TMUX`, `TMUX_PANE`, `STY`). An
+  explicit environment override still wins. Nothing else is removed. Values are never logged.
+- **Rationale:** Step 50 A10; Supervisor decision 2026-11-15 (§6.1 item 1).
+- **Acceptance:** builder tests: set; overriding an inherited value; the whole strip list; no identity → nothing set,
+  the list still stripped; empty version → name only; look-alikes and the user's own variables kept; override wins.
+  The App reads name and version from its Info.plist.
+- **Source:** `TerminalEnvironmentBuilder`, `TerminalEnvironmentKey`, `TerminalProgramIdentity`,
+  `App/Models/TerminalProgramIdentity+Bundle.swift`, `AppEnvironment.terminalSessionProvider`.
+- **Verification hint:** `TerminalEnvironmentIdentityTests`; `AppTests/TerminalTransferAppTests.swift::
+  identityComesFromTheBundle`. Live: LC1 A-4 (which channel each agent picks under `TERM_PROGRAM=Kite`).
+
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
@@ -2757,6 +2816,20 @@ also sets). The pane sizes are still set by dragging only.
   `::lastShellRowIsWholeAtExtraLarge` (4), `SettingsTabChipWidthTests.swift::rowFitsTheWindow`,
   `::labelsFitTheSmallChip` (5); renders `cursor-settings-terminal-*`, `s50-settings-shell-*`, `fgD-settings-*` (6).
 
+
+### FR-SET-35 · ⌘V pastes images into AI agents
+- **Statement:** Settings → Shell → Behavior shall have a switch "⌘V pastes images into AI agents" (VI "⌘V dán ảnh
+  vào tác tử AI"), last in the group, with a hint line, stored as `terminal.pastesImagesIntoAgents` (default on), read
+  by both engines at each ⌘V (open tabs follow at once; FR-TERM-46). Search Everywhere finds it and opens Shell with it
+  focused.
+- **Acceptance:** key and default; the view model writes only its key; round trip through `UserDefaults`; the input
+  behaviour follows the switch at once; the catalog puts it on Shell; the Shell pane's last row stays whole at Extra
+  Large (EN, VI); renders at Small and Extra Large, EN and VI, light and dark.
+- **Source:** `AppSettings.terminalPastesImagesIntoAgents`, `TerminalBehaviorSettingsViewModel`,
+  `TerminalBehaviorSettingsSection`, `SettingsControl.terminalPastesImagesIntoAgents`, `Settings.xcstrings`,
+  `Search.xcstrings`. (FR-SET-33 and FR-SET-34 are left to the parallel Peer x3a.)
+- **Verification hint:** `AppTests/TerminalBehaviorSettingsTests.swift`, `SettingsShellTabTests.swift`,
+  `SettingsAppearanceFitTests.swift::lastShellRowIsWholeAtExtraLarge`; renders `s50-settings-shell-*`.
 ---
 
 ## VIEW — Text size

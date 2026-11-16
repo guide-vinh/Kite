@@ -92,7 +92,7 @@ enum KiteSessionTestSupport {
     /// Waits until `sleep` is the foreground process of the session's terminal.
     static func waitForSleep(in session: KiteTerminalSession) async throws -> Bool {
         try await waitForActivity(of: session) { activity in
-            guard case let .running(names, _) = activity else {
+            guard case let .running(names, _, _) = activity else {
                 return false
             }
             return names.contains("sleep")

@@ -15,19 +15,24 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
     private let inputBehavior: @MainActor () -> TerminalInputBehavior
     private let openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?
     private let linkWorkspace: any TerminalWorkspace
+    private let program: TerminalProgramIdentity?
 
-    /// - Parameter openFileInEditor: opens a ⌘-clicked `file://` link inside a session's project root in the App's
-    ///   editor; `nil` (default): such files are revealed in Finder.
+    /// - Parameters:
+    ///   - openFileInEditor: opens a ⌘-clicked `file://` link inside a session's project root in the App's editor;
+    ///     `nil` (default): such files are revealed in Finder.
+    ///   - program: `TERM_PROGRAM` and its version for every shell (step 50 A10); `nil` sets neither.
     public init(
         loggerFactory: LoggerFactory,
         foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector(),
         options: @escaping @MainActor () -> KiteTerminalOptions = { .default },
         inputBehavior: @escaping @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() },
-        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
+        program: TerminalProgramIdentity? = nil
     ) {
         self.init(
             loggerFactory: loggerFactory, foregroundInspector: foregroundInspector, options: options,
-            inputBehavior: inputBehavior, openFileInEditor: openFileInEditor, linkWorkspace: NSWorkspace.shared
+            inputBehavior: inputBehavior, openFileInEditor: openFileInEditor, linkWorkspace: NSWorkspace.shared,
+            program: program
         )
     }
 
@@ -38,7 +43,8 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
         options: @escaping @MainActor () -> KiteTerminalOptions,
         inputBehavior: @escaping @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() },
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?,
-        linkWorkspace: any TerminalWorkspace
+        linkWorkspace: any TerminalWorkspace,
+        program: TerminalProgramIdentity? = nil
     ) {
         self.loggerFactory = loggerFactory
         self.foregroundInspector = foregroundInspector
@@ -46,6 +52,7 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
         self.inputBehavior = inputBehavior
         self.openFileInEditor = openFileInEditor
         self.linkWorkspace = linkWorkspace
+        self.program = program
     }
 
     public func makeSession(configuration: TerminalConfiguration) -> any TerminalSession {
@@ -57,7 +64,8 @@ public struct KiteTerminalSessionProvider: TerminalSessionProvider {
             foregroundInspector: foregroundInspector,
             seams: KiteTerminalSeams(),
             openFileInEditor: openFileInEditor,
-            linkWorkspace: linkWorkspace
+            linkWorkspace: linkWorkspace,
+            program: program
         )
         session.gridView.inputBehavior = inputBehavior
         return session

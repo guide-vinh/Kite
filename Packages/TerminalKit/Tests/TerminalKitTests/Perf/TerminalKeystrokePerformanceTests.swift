@@ -45,7 +45,7 @@ struct TerminalKeystrokePerformanceTests {
         try await host.start()
         KiteSessionTestSupport.type("stty -icanon -echo min 1 time 0; cat -u", into: host.session)
         let catRuns = try await KiteSessionTestSupport.waitForActivity(of: host.session) { activity in
-            guard case let .running(names, _) = activity else {
+            guard case let .running(names, _, _) = activity else {
                 return false
             }
             return names.contains("cat")

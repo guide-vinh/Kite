@@ -19,7 +19,7 @@ extension TerminalTabsViewModel {
         var busy: [TerminalBusyTab] = []
         for tab in candidates {
             guard let session = tab.session,
-                  case let .running(names, includesClaude) = await session.foregroundActivity()
+                  case let .running(names, includesClaude, _) = await session.foregroundActivity()
             else {
                 continue
             }

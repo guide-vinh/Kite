@@ -40,8 +40,14 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// Whether Reduce Motion is on (no blink). A test seam, with `observeReduceMotion(_:)` for its changes.
     var reduceMotion: @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
+    /// Drops and ⌘V of files and images (`+Transfer`); `onInsertText` types a drop or pasted paths as a paste (the
+    /// session's `insert(text:)`).
+    let transfer = TerminalTransferController()
+    var onInsertText: ((String) -> Void)?
+
     override init(frame: CGRect) {
         super.init(frame: frame)
+        installTransfer() // Under the overlay scroller, which stays the topmost subview.
         installOverlayScroller()
         observeReduceMotion(NSWorkspace.shared.notificationCenter)
     }
@@ -165,6 +171,13 @@ final class KiteTerminalView: LocalProcessTerminalView {
         super.setFrameSize(newSize)
         updateOverlayScroller()
         updateFailureMarks()
+        transfer.layout()
+    }
+
+    /// ⌘V: files, text or an image (`+Transfer`). Here, not in `+Transfer`: SwiftTerm's method cannot be overridden
+    /// from an extension.
+    override func paste(_ sender: Any) {
+        pasteTransfer(sender)
     }
 
     override func bufferActivated(source: Terminal) {

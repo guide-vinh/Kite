@@ -38,7 +38,7 @@ struct StartupCommandSessionTests {
         defer { harness.tearDown() }
         try await harness.start()
         #expect(try await harness.waitForActivity { activity in
-            guard case let .running(names, includesClaude) = activity else {
+            guard case let .running(names, includesClaude, _) = activity else {
                 return false
             }
             return includesClaude && names.contains("claude")

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Settings > Shell, Behaviour group (both engines): the Shift-Return new line switch (with a hint naming Claude
-/// Code-style multi-line prompts), the New tabs open in segmented control and the copy on select switch. The view
+/// Code-style multi-line prompts), the New tabs open in segmented control, the copy on select switch and the ⌘V
+/// pastes images into AI agents switch (step 50 A8). The view
 /// model comes from the environment (set by the Settings scene); without one the group is not shown.
 struct TerminalBehaviorSettingsSection: View {
     @Environment(TerminalBehaviorSettingsViewModel.self) private var viewModel: TerminalBehaviorSettingsViewModel?
@@ -23,6 +24,13 @@ struct TerminalBehaviorSettingsSection: View {
                     title: Text("settings.terminal.behavior.copyOnSelect", tableName: "Settings"),
                     hint: Text("settings.terminal.behavior.copyOnSelect.note", tableName: "Settings"),
                     control: .terminalCopiesOnSelect
+                )
+                SettingsRowDivider()
+                SettingsSwitchRow(
+                    isOn: Bindable(viewModel).pastesImagesIntoAgents,
+                    title: Text("settings.terminal.behavior.pasteImages", tableName: "Settings"),
+                    hint: Text("settings.terminal.behavior.pasteImages.note", tableName: "Settings"),
+                    control: .terminalPastesImagesIntoAgents
                 )
             }
         }
