@@ -4,10 +4,6 @@ import Foundation
 /// not a defect a person sees; a real defect says what the fix Peer fixes (`LayoutAuditException.realDefect`).
 extension LayoutAuditException {
     enum RV1Reason {
-        /// R1 (real).
-        static let r1 = """
-        Command History card footer below the window at Vietnamese Extra Large with a notice row
-        """
         /// A1 (accepted).
         static let a1 = """
         Floating Glass rows sheet: the expanded rail row is 96 pt wide by design and tail-truncates a long \

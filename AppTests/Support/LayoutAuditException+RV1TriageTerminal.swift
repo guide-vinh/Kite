@@ -6,11 +6,6 @@ import Foundation
 /// `accepted`: the finding is not a defect a person sees, with the reason; `realDefect`: a defect the fix Peer
 /// removes together with its entry.
 extension LayoutAuditException {
-    static let rv1TriageTerminal: [LayoutAuditException] = [
-        // CommandHistorySnapshotTests
-        .realDefect(
-            "p2-history-*-extraLarge-vi-dark", .outside, "",
-            RV1Reason.r1
-        ),
-    ]
+    /// Empty: R1 (Command History footer below the window) was fixed by RV1-P5, which removed its entry.
+    static let rv1TriageTerminal: [LayoutAuditException] = []
 }

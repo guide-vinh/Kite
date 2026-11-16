@@ -14,6 +14,8 @@ struct CommandHistoryOverlay: View {
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
     @Environment(\.locale) private var locale
+    /// The notice row's measured height (it wraps at large text sizes and in Vietnamese), counted in the card's place.
+    @State private var noticeHeight: CGFloat = 0
 
     var body: some View {
         GeometryReader { proxy in
@@ -27,6 +29,9 @@ struct CommandHistoryOverlay: View {
             field
             if let notice = viewModel.listNotice {
                 CommandHistoryNoteRow(text: CommandHistoryText.notice(notice, bundle: bundle, locale: locale))
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                        noticeHeight = height
+                    }
             }
             if let message = viewModel.message {
                 messageView(message)
@@ -45,7 +50,8 @@ struct CommandHistoryOverlay: View {
         return { [viewModel] in viewModel.requestClear() }
     }
 
-    /// Read at every layout of the window, so a resize while the card is open keeps it on the panel.
+    /// Read at every layout of the window, so a resize while the card is open keeps it on the panel. The notice row,
+    /// when one shows, is taken from the list's room, so the footer stays inside the window (RV1 R1).
     private func placement(in window: CGSize) -> PopupCardPlacement {
         let rows = scale.length(Layout.quickOpenRowHeight) * Layout.commandHistoryMinimumVisibleRows
         return CommandHistoryCardGeometry(
@@ -54,6 +60,7 @@ struct CommandHistoryOverlay: View {
             preferredWidth: scale.length(Layout.quickOpenWidth),
             headerHeight: scale.length(Layout.terminalHeaderHeight),
             fixedHeight: PopupGeometry.fixedHeight(scale: scale),
+            noticeHeight: viewModel.listNotice == nil ? 0 : noticeHeight,
             minimumListHeight: rows + 2 * scale.length(Layout.popupRowInset),
             fallbackTop: Layout.popupTopFromWindowTop,
             edgeMargin: Layout.popupHorizontalWindowMargin

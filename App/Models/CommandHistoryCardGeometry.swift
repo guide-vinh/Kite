@@ -10,7 +10,8 @@ import CoreGraphics
 ///   until it does, but never above `fallbackTop` (Quick Open's top).
 /// - **No panel** (the terminal hidden, or not measured yet): Quick Open's place, centred at `fallbackTop`.
 ///
-/// `maxHeight` is the room left for the list (`PopupGeometry.room` under the card's top, less `fixedHeight`).
+/// `maxHeight` is the room left for the list (`PopupGeometry.room` under the card's top, less `fixedHeight` and
+/// `noticeHeight`), so the card with its notice row ends inside the window at every text size and language (RV1 R1).
 struct CommandHistoryCardGeometry: Sendable, Equatable {
     let window: CGSize
     let panel: CGRect?
@@ -18,6 +19,8 @@ struct CommandHistoryCardGeometry: Sendable, Equatable {
     let headerHeight: CGFloat
     /// The card's field and footer with their hairlines.
     let fixedHeight: CGFloat
+    /// The notice row over the list (`CommandHistoryNoteRow`, as measured; it wraps), 0 when none shows.
+    var noticeHeight: CGFloat = 0
     let minimumListHeight: CGFloat
     let fallbackTop: CGFloat
     let edgeMargin: CGFloat
@@ -29,7 +32,7 @@ struct CommandHistoryCardGeometry: Sendable, Equatable {
         }
         let width = max(0, min(preferredWidth, panel.width - 2 * edgeMargin, window.width - 2 * edgeMargin))
         let x = min(max(panel.midX - width / 2, edgeMargin), max(edgeMargin, window.width - edgeMargin - width))
-        let lowestTop = window.height - Layout.findPopupVerticalWindowMargin - fixedHeight - minimumListHeight
+        let lowestTop = window.height - Layout.findPopupVerticalWindowMargin - aroundList - minimumListHeight
         let top = max(fallbackTop, min(panel.minY + headerHeight, lowestTop))
         return place(x: x, top: top, width: width)
     }
@@ -38,7 +41,12 @@ struct CommandHistoryCardGeometry: Sendable, Equatable {
         PopupCardPlacement(
             origin: CGPoint(x: x, y: top),
             width: width,
-            maxHeight: PopupGeometry.room(contentHeight: window.height, top: top, fixedHeight: fixedHeight)
+            maxHeight: PopupGeometry.room(contentHeight: window.height, top: top, fixedHeight: aroundList)
         )
+    }
+
+    /// Everything of the card but its list: the field, the footer and the notice row.
+    private var aroundList: CGFloat {
+        fixedHeight + noticeHeight
     }
 }

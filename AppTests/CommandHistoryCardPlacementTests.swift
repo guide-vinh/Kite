@@ -59,6 +59,66 @@ struct CommandHistoryCardPlacementTests {
         }
     }
 
+    /// RV1 R1: at Extra Large in Vietnamese, in the minimum window and the default one, the card with a one-line and a
+    /// two-line notice row (as `CommandHistoryNoteRow` measures at the card's width) ends inside the room it is given
+    /// (the window less its bottom margin); without a notice the place is the one the field and the footer give.
+    @Test(arguments: [false, true])
+    func theNoticeRowIsCountedSoTheFooterStaysInTheWindow(minimumWindow: Bool) {
+        let scale = UITextSize.extraLarge.scale
+        let window = minimumWindow
+            ? CGSize(width: scale.length(Layout.windowMinWidth), height: scale.length(Layout.windowMinHeight))
+            : Self.window
+        let panel = CGRect(x: 0, y: window.height / 2, width: window.width, height: window.height / 2)
+        let bare = realGeometry(window: window, panel: panel, scale: scale, noticeHeight: 0)
+        let oneLine = noticeHeight(.recordingOff, width: bare.placement.width, scale: scale)
+        let twoLines = noticeHeight(Self.unavailable, width: bare.placement.width, scale: scale)
+        #expect(oneLine > 0)
+        #expect(twoLines > oneLine, "the second notice wraps: \(oneLine) vs \(twoLines)")
+        let roomBottom = window.height - Layout.findPopupVerticalWindowMargin
+        for notice in [0, oneLine, twoLines] {
+            let geometry = realGeometry(window: window, panel: panel, scale: scale, noticeHeight: notice)
+            let placement = geometry.placement
+            let list = min(PopupGeometry.listBudget(scale: scale), placement.maxHeight)
+            let bottom = placement.origin.y + geometry.fixedHeight + notice + list
+            #expect(bottom <= roomBottom + 0.5, "notice \(notice): card ends at \(bottom), room ends at \(roomBottom)")
+        }
+        #expect(bare.placement.maxHeight == PopupGeometry.room(
+            contentHeight: window.height, top: bare.placement.origin.y, fixedHeight: bare.fixedHeight
+        ), "without a notice the list's room is the field's and the footer's, as before")
+    }
+
+    /// The install error's notice of the snapshots, long enough to wrap at Extra Large.
+    private static let unavailable = CommandHistoryNotice.integrationUnavailable(
+        "Không thể ghi vào thư mục “zsh” để cài đặt tích hợp shell."
+    )
+
+    /// The overlay's geometry (`CommandHistoryOverlay.placement(in:)`) at `scale`.
+    private func realGeometry(
+        window: CGSize, panel: CGRect, scale: UIScale, noticeHeight: CGFloat
+    ) -> CommandHistoryCardGeometry {
+        let rows = scale.length(Layout.quickOpenRowHeight) * Layout.commandHistoryMinimumVisibleRows
+        return CommandHistoryCardGeometry(
+            window: window, panel: panel, preferredWidth: scale.length(Layout.quickOpenWidth),
+            headerHeight: scale.length(Layout.terminalHeaderHeight),
+            fixedHeight: PopupGeometry.fixedHeight(scale: scale), noticeHeight: noticeHeight,
+            minimumListHeight: rows + 2 * scale.length(Layout.popupRowInset),
+            fallbackTop: Layout.popupTopFromWindowTop, edgeMargin: Layout.popupHorizontalWindowMargin
+        )
+    }
+
+    /// The Vietnamese notice row's height at `width`.
+    private func noticeHeight(_ notice: CommandHistoryNotice, width: CGFloat, scale: UIScale) -> CGFloat {
+        let locale = Locale(identifier: "vi")
+        let text = CommandHistoryText.notice(notice, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
+        let row = CommandHistoryNoteRow(text: text)
+            .environment(\.uiScale, scale)
+            .frame(width: width)
+        let view = NSHostingView(rootView: row)
+        view.setFrameSize(view.fittingSize)
+        view.layoutSubtreeIfNeeded()
+        return view.fittingSize.height
+    }
+
     /// The real project window: the card's frame lies inside the terminal panel, below its header.
     @Test func theCardSitsOnTheTerminalPanelInTheRealWindow() async throws {
         let fixture = WorkspaceFixture()
