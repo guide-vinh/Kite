@@ -1212,3 +1212,24 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **SwiftTerm OSC parser defect kept as a known issue:** an OSC 9 / 777 text whose bytes include 0x80–0x9F at a PTY
   read boundary (U+202E, some Vietnamese letters) ends the OSC early and the signal is lost. Fixing it needs a
   SwiftTerm patch or a Kite-side pre-parser for OSC 9 / 777 (candidate, like the kitty keyboard filter).
+
+## 2026-11-16 — RV1: verification that judges (Lead decisions)
+- **Layout audit from two trees.** AppKit views plus the in-process accessibility tree of SwiftUI hosting views.
+  SwiftUI builds that tree only after `AXEnhancedUserInterface` is set on the test process's own `NSApplication`
+  (`LayoutElementCollector.enableAccessibility`); nothing outside the process changes (no preference, no TCC, no AX
+  client). Reason: SwiftUI `Text` has no `NSView`; the view tree alone sees almost no label.
+- **Checks are conservative lower bounds.** SwiftUI truncation is judged by the label's width in the regular system
+  font at the size the frame's line height implies; contrast takes the colour covering ≥ 2 % of the frame with the
+  largest ratio. A miss is possible, a false alarm is rare. Thresholds live in `LayoutAuditLimits`; accepted findings
+  in `LayoutAuditException.all`, each with a reason, reviewed by the user.
+- **Audit in `make test`.** Snapshot suites run in audit mode without `KITE_SNAPSHOT_DIR` (reduced matrix, no PNG);
+  `KITE_LAYOUT_AUDIT=0` is a local escape hatch, never used in a gate.
+- **Reduced matrix by default.** Of the axes a test varies (appearance, text size, locale, theme), the all-normal and
+  the all-worst combinations; states (shots, narrow, sidebar) all stay. `KITE_RENDER_FULL=1` renders everything.
+- **Targeted renders follow changed lines (P2).** `render-suites` maps changed lines to the members they are in and
+  closes over references; the brief's whole-type graph stays as `--coarse`. Unit-test files are not render input.
+  Non-Swift render inputs select every suite. Reason: almost every UI change touches a shared constants file, which at
+  type level selects every suite.
+- **Clustering (P2).** Single linkage within one image size: boxes with IoU ≥ 0.5, or the same screen family with a
+  gap ≤ 3 % of the longer side. An image near a same-family change is clustered, not an outlier.
+- **Interaction defects stay in LC1** (`scripts/live-check/`); renders cannot show them.
