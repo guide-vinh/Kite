@@ -3275,7 +3275,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chuông, yêu cầu của agent hoặc lệnh chạy lâu trong tab bạn không thấy, hoặc khi Kite chạy nền. macOS hỏi quyền một lần."
+            "value" : "Chuông, yêu cầu của tác tử hoặc lệnh chạy lâu trong tab bạn không thấy, hoặc khi Kite chạy nền. macOS hỏi quyền một lần."
           }
         }
       }
@@ -3354,13 +3354,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Needs shell integration (Settings → General)."
+            "value" : "Needs shell integration (the switch under Terminal above)."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cần tích hợp shell (Cài đặt → Chung)."
+            "value" : "Cần tích hợp shell (công tắc trong mục Terminal ở trên)."
           }
         }
       }
