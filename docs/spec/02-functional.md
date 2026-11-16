@@ -1933,7 +1933,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** Supervisor charter step 13 (themes + Settings window): every change applies live, without reopening.
 - **Acceptance:** (1) One change reaches the sessions of two windows. (2) An unchanged font is not re-applied.
   (3) `apply(fontName:size:)` changes the view's font and keeps the symbol cascade, whose `⎾ ⎿` entry is scaled to the
-  new font's cell (TE-REN-02). (4) An unknown name falls back.
+  new font's cell (TE-REN-02), followed by Menlo for the agent dingbats (FR-TERM-51). (4) An unknown name falls back.
   (5) Sizes outside the limits are clamped. (6) In the SwiftTerm engine the cell width is the base font's `W` advance
   snapped to the device pixels of the view's window, never of the screen that had keyboard focus when the font was
   set, and it is measured again when the view moves to a window or screen of another scale (step 43 report 10).
@@ -2477,14 +2477,56 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   95th percentile.
 - **Rationale:** Step 50 §7 ("terminal first"): Kite is judged by how the two agents look in it.
 - **Acceptance:** Each item is a test per engine on hand-written fixtures (no output of the real tools). Defects
-  measured on today's code are known issues listed in `AgentKnownIssues` and the report: (8) VS16 on the Kite engine;
-  (9) `⏺` and `✳` from Apple Color Emoji on the Kite engine, the Zapf Dingbats spinner glyphs 1–2 pt wider than the
-  cell, `⎿` from Hiragino in SwiftTerm's bold and italic system-font faces; and the scrollback length (SwiftTerm keeps
-  500 lines, not `TerminalDefaults.scrollbackLines`).
+  measured on today's code are known issues listed in `AgentKnownIssues` and the reports. Fixed in step 50 X4: (8)
+  VS16 on the Kite engine (FR-TERM-50); (9) `⏺` and `✳` from Apple Color Emoji on the Kite engine, the Zapf Dingbats
+  spinner glyphs and Apple Symbols' `●` 1–2 pt wider than the cell (FR-TERM-51); fixed by commit 651ddd8: the scrollback length.
+  Still known (SwiftTerm with the monospaced system font only, `NSFontManager.convert` drops the cascade in SwiftTerm's
+  `FontSet.init`, not patchable from Kite): the spinner dingbats 1–2 pt wider than the cell in the italic faces, and
+  `⎿` from Hiragino in the bold and italic faces (report `docs/slp/reports/50-peer-x4a.md`).
 - **Source:** `docs/slp/briefs/50-peer-x1b.md`; plan `docs/slp/reports/50-terminal-comfort.md` §7.1, §7.2 (A5, A9,
   A12).
 - **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/AgentFixtures/` (fixtures, both engines'
   adapters, the tests); numbers, defect list and renders in `docs/slp/reports/50-peer-x1b.md`. Live: LC1 agent steps.
+
+### FR-TERM-50 · A VS16 emoji takes two cells
+- **Statement:** On the Kite engine, U+FE0F (VS16) right after a one-cell scalar with the Emoji property (a
+  text-default emoji such as `☑` U+2611, `⚠` U+26A0, `❤` U+2764; `UnicodeWidthTable.narrowEmoji`, generated from
+  Unicode 15.0.0 `emoji-data.txt`) makes that character a wide pair of 2 cells, the width Ink's string-width and
+  SwiftTerm use. It widens only when the base was just printed and the next column is on the row (cursor right after
+  the base, no wrap pending; in insert mode the row shifts right by one); a base at the last column, after a cursor
+  move, a base that is no emoji, or one already wide keeps its width. U+FE0E (VS15) never changes a width (a wide
+  emoji stays 2, as string-width counts it). This replaces ADR 0031 D4's "VS16 does not widen".
+- **Rationale:** Step 50 X4 (defect 3 of `docs/slp/reports/50-peer-x1b.md`): agents count `☑️` as 2, so a box border
+  after it moved one cell left on the Kite engine.
+- **Acceptance:** (1) `☑️ done` and `⚠️ warn` take 7 cells on both engines. (2) VS15, a letter + VS16 and a wide
+  emoji + VS16 keep their width. (3) At the last column the base stays 1 cell; a pair ending at the last column sets
+  the pending wrap. (4) A wide character under the new tail is blanked whole; insert mode shifts the row. (5) The pair
+  reflows whole and round-trips, selection copies the sequence once, search finds it as one character, and it keeps
+  its width in the scrollback.
+- **Source:** `docs/slp/briefs/50-peer-x4a.md`; plan `docs/slp/reports/50-terminal-comfort.md` §7.2 A5.
+- **Verification hint:** `TerminalCoreTests/Screen/EmojiPresentationTests.swift` (all); golden
+  `vs16-widens-text-default-emoji`; `UnicodeWidthTests.narrowEmojiAreTheOneCellEmoji`;
+  `AgentCellWidthTests.textTakesTheCellsTheAgentAssumes` (both engines).
+
+### FR-TERM-51 · Agent glyphs come from a text font, inside their cell
+- **Statement:** The terminal font's cascade (`TerminalKitDefaults.fallbackFontNames`, both engines) is STIX Two Math
+  for `⎾ ⎿` only (cell-fitted), then Menlo (`monospacedSymbolFontName`), Apple Symbols and Zapf Dingbats; a font that
+  is not installed is skipped. On the Kite engine a scalar the face lacks comes from the face's cascade in order, then
+  CoreText's fallback; when that is a colour emoji font and the scalar is one cell wide (default text presentation,
+  such as `⏺` U+23FA and `✳` U+2733), the first font of the face's default cascade without colour glyphs is used
+  instead. A scalar with default emoji presentation (2 cells) and a scalar followed by VS16 (a shaped cluster) keep
+  the emoji font.
+- **Rationale:** Step 50 X4 (defects 2, 5, 6 of `docs/slp/reports/50-peer-x1b.md`): Claude Code's bullets, spinner and
+  result markers must look like text, one cell wide, in every face of the system font and Menlo.
+- **Acceptance:** (1) Every agent glyph of `AgentTextFixture.agentGlyphs` comes from a non-colour font and its ink
+  stays inside its cell (± 1 device pixel) in the four faces, with the system font and Menlo, on both engines, except
+  the SwiftTerm known issues listed in FR-TERM-36. (2) The Kite engine draws `⏺ ✳ ☑ ⚠` from a text font in every
+  face; `😀` and `☑️` keep the colour font. (3) The spinner glyphs `✢ ✳ ✶ ✻ ✽` come from Menlo in every face of the
+  system font on the Kite engine.
+- **Source:** `docs/slp/briefs/50-peer-x4a.md`; plan §7.2 A5.
+- **Verification hint:** `AgentGlyphTests.glyphsComeFromATextFontAndStayInsideTheirCells` (both engines);
+  `Render/TerminalGlyphFallbackTests.swift` (all); `TerminalFontCascadeTests`; renders `agent-glyphs-*`,
+  `agent-claude-*`, `agent-text-*` (report 50-peer-x4a).
 
 ### FR-TERM-45 · Drop files and text on a terminal
 - **Statement:** A file URL or text drop on a terminal tab (from Finder, another app, Kite's file tree or Kite's

@@ -2,9 +2,10 @@ import CoreText
 import Foundation
 
 /// Finds and caches what the renderer draws per cell (TE-REN-01/02): the glyph of a single scalar in a face — or,
-/// when the face lacks it, in the face's cascade and then CoreText's fallback (`CTFontCreateForString`) — keyed by
-/// (scalar, face); and a shaped `CTLine` per multi-scalar cluster and face (ligatures off, colour from the context).
-/// Each cache is emptied when it reaches its `TerminalKitLimits` cap.
+/// when the face lacks it, in the face's cascade and then CoreText's fallback, never a colour emoji font for a
+/// one-cell scalar when a text font has it (`TerminalGlyphFallback`) — keyed by (scalar, face); and a shaped
+/// `CTLine` per multi-scalar cluster and face (ligatures off, colour from the context). Each cache is emptied when
+/// it reaches its `TerminalKitLimits` cap.
 final class TerminalGlyphCache {
     let fonts: TerminalFontSet
     private var glyphs: [UInt64: TerminalGlyph?] = [:]
@@ -35,7 +36,7 @@ final class TerminalGlyphCache {
         if glyphs.count >= TerminalKitLimits.maxCachedGlyphs {
             glyphs.removeAll(keepingCapacity: true)
         }
-        let found = Self.lookUp(scalar, in: fonts.font(for: face))
+        let found = TerminalGlyphFallback.glyph(for: scalar, in: fonts.font(for: face))
         // `.some` so a scalar no font draws is cached as "none" instead of removing the key.
         glyphs[key] = .some(found)
         return found
@@ -57,25 +58,5 @@ final class TerminalGlyphCache {
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
         clusters[face.rawValue][text] = line
         return line
-    }
-
-    private static func lookUp(_ scalar: Unicode.Scalar, in face: CTFont) -> TerminalGlyph? {
-        let units = Array(String(scalar).utf16)
-        if let glyph = glyph(units, in: face) {
-            return glyph
-        }
-        let text = String(scalar) as CFString
-        let fallback = CTFontCreateForString(face, text, CFRange(location: 0, length: units.count))
-        return glyph(units, in: fallback)
-    }
-
-    private static func glyph(_ units: [UniChar], in font: CTFont) -> TerminalGlyph? {
-        var glyphs = [CGGlyph](repeating: 0, count: units.count)
-        guard CTFontGetGlyphsForCharacters(font, units, &glyphs, units.count), glyphs[0] != 0 else {
-            return nil
-        }
-        var glyph = glyphs[0]
-        let advance = CTFontGetAdvancesForGlyphs(font, .horizontal, &glyph, nil, 1)
-        return TerminalGlyph(font: font, glyph: glyph, advance: CGFloat(advance))
     }
 }

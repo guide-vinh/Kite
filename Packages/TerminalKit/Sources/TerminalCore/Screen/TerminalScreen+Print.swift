@@ -1,7 +1,7 @@
 import Foundation
 
-/// The print path: widths, combining marks and ZWJ clusters, wide characters, autowrap with the pending-wrap flag,
-/// insert mode (TE-SCR-02, -03, -04).
+/// The print path: widths, combining marks and ZWJ clusters, VS16 emoji presentation (FR-TERM-50), wide characters,
+/// autowrap with the pending-wrap flag, insert mode (TE-SCR-02, -03, -04).
 extension TerminalScreen {
     mutating func printRun(_ scalars: [Unicode.Scalar]) {
         // SO/SI and designations are not print actions, so the active set is fixed for the whole run.
@@ -34,6 +34,9 @@ extension TerminalScreen {
         if width == UnicodeWidth.zero, let column = joinColumn() {
             grid[cursor.row].join(scalar, at: column)
             markDirty(cursor.row)
+            if scalar == UnicodeWidth.emojiPresentationSelector {
+                widenForEmojiPresentation(at: column)
+            }
         } else {
             // A width-0 scalar with no previous cell takes a cell of its own, one column wide (ADR 0031 D4).
             printGraphic(scalar, width: max(width, UnicodeWidth.narrow))
@@ -49,6 +52,28 @@ extension TerminalScreen {
         } else {
             printGraphic(scalar, width: UnicodeWidth.narrow)
         }
+    }
+
+    /// VS16 after a text-default emoji (FR-TERM-50): the base's cell at `column` becomes a wide pair, as Ink's
+    /// string-width and SwiftTerm count it, when the base was just printed and the next column is on the row (the
+    /// cursor right after the base, no wrap pending; in insert mode the row shifts right by one). Otherwise (the
+    /// base at the last column, the cursor moved, a base that is no emoji or already wide) the cell keeps its width.
+    /// VS15 never changes a width.
+    private mutating func widenForEmojiPresentation(at column: Int) {
+        // No local copy of the row: it would make the edit below copy the cells.
+        guard !isWrapPending, cursor.column == column + 1, column + 1 < columns,
+              case .narrow = grid[cursor.row].cells[column].width,
+              let base = grid[cursor.row].characters(at: column).first, UnicodeWidth.isNarrowEmoji(base)
+        else {
+            return
+        }
+        if modes.insert {
+            grid[cursor.row].insertBlanks(at: column + 1, count: UnicodeWidth.narrow, blank: eraseCell())
+            noteWork(columns - cursor.column)
+        }
+        grid[cursor.row].widen(at: column)
+        noteCellWrites(UnicodeWidth.narrow)
+        advance(by: UnicodeWidth.narrow)
     }
 
     /// The cell a width-0 scalar joins: the cell of the last graphic character of this print sequence; else the
