@@ -16,7 +16,7 @@ struct ProjectSwitcherSnapshotTests {
         prepare: @MainActor (ProjectSwitcherViewModel) -> Void
     )
 
-    private static let sizes: [UITextSize] = [.medium, .extraLarge]
+    nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
 
     private static let states: [State] = [
         ("mixed", 6, true, { _ in }),
@@ -31,12 +31,16 @@ struct ProjectSwitcherSnapshotTests {
         ("single", 1, false, { _ in }),
     ]
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [ThemeID.kiteSky, .highContrast, .dusk])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: ProjectSwitcherSnapshotTests.self).themes([.kiteSky, .highContrast, .dusk])
+    )
     func everyState(theme: ThemeID) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let matrix = RenderMatrix(suite: Self.self)
         for state in Self.states {
-            for size in Self.sizes {
-                for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for size in matrix.sizes(Self.sizes) {
+                for (appearanceName, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                     let rendered = try await ProjectSwitcherRender.window(
                         textSize: size, appearance: appearance, theme: theme, projectCount: state.projects,
                         hasRecents: state.hasRecents
@@ -53,12 +57,16 @@ struct ProjectSwitcherSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [ThemeID.kiteSky, .highContrast])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: ProjectSwitcherSnapshotTests.self).themes([.kiteSky, .highContrast])
+    )
     func longNameAndPath(theme: ThemeID) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         #expect(ProjectSwitcherRender.longName.count == 40)
-        for size in Self.sizes {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        for size in matrix.sizes(Self.sizes) {
+            for (appearanceName, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                 let rendered = try await ProjectSwitcherRender.window(
                     textSize: size, appearance: appearance, theme: theme, projectCount: 3,
                     current: ProjectSwitcherRender.longProject
@@ -74,10 +82,13 @@ struct ProjectSwitcherSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [ThemeID.kiteSky, .highContrast])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: ProjectSwitcherSnapshotTests.self).themes([.kiteSky, .highContrast])
+    )
     func vietnameseFooter(theme: ThemeID) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let rendered = try await ProjectSwitcherRender.window(
                 textSize: .extraLarge, appearance: appearance, theme: theme, projectCount: 3, locale: "vi"
             )
@@ -91,14 +102,19 @@ struct ProjectSwitcherSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.medium, .extraLarge])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: ProjectSwitcherSnapshotTests.self).sizes(ProjectSwitcherSnapshotTests.sizes)
+    )
     func minimumWindow(size: UITextSize) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let scale = size.scale
         let windowSize = NSSize(
             width: scale.length(Layout.windowMinWidth), height: scale.length(Layout.windowMinHeight)
         )
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).with(size: size, in: Self.sizes)
+            .appearances()
+        {
             let rendered = try await ProjectSwitcherRender.window(
                 size: windowSize, textSize: size, appearance: appearance, theme: .kiteSky
             )

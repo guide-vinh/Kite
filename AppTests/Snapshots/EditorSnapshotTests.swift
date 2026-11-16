@@ -89,7 +89,7 @@ struct EditorSnapshotTests {
             return // Opt-in only.
         }
         let palette = Palette(theme: theme)
-        for (appearanceName, appearance) in appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances(appearances) {
             let project = Self.makeProject()
             project.fixture.store.set(theme, for: AppSettings.appTheme) // Read when the workspace is built.
             let workspace = try #require(await Self.openWorkspace(project))

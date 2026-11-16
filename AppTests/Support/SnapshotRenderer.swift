@@ -3,11 +3,14 @@ import AppKit
 import SwiftUI
 import Testing
 
-/// Opt-in snapshot output: the directory named by `KITE_SNAPSHOT_DIR` (pass `TEST_RUNNER_KITE_SNAPSHOT_DIR=...` to
-/// xcodebuild). Without it every snapshot test returns at once, so `make test` never depends on machine state.
+/// Snapshot fixtures run in one of two modes (brief RV1-P3 B):
+/// - *render*: `KITE_SNAPSHOT_DIR` names the output directory (xcodebuild `TEST_RUNNER_KITE_SNAPSHOT_DIR=...`); every
+///   capture is audited (`SnapshotAudit`) and written as a PNG;
+/// - *audit* (`make test`): no output directory; the same fixtures, the reduced matrix (`RenderMatrix`), every capture
+///   audited, no PNG. On by default; `KITE_LAYOUT_AUDIT=0` turns it off (then the fixtures are skipped, as before).
 @MainActor
 enum SnapshotRenderer {
-    static let appearances: [(name: String, appearance: NSAppearance.Name)] = [
+    nonisolated static let appearances: [RenderMatrix.Appearance] = [
         ("light", .aqua), ("dark", .darkAqua),
     ]
     static let windowSize = NSSize(width: Layout.windowDefaultWidth, height: Layout.windowDefaultHeight)
@@ -19,28 +22,77 @@ enum SnapshotRenderer {
     /// The environment variable naming the output directory.
     nonisolated static let outputDirectoryVariable = "KITE_SNAPSHOT_DIR"
 
-    /// Snapshots are requested. Opt-in tests that only write evidence use it as `.enabled(if:)`, so without it they
-    /// report as skipped, not passed.
-    nonisolated static var isEnabled: Bool {
+    /// PNG renders are requested (`KITE_SNAPSHOT_DIR` is set). Tests that only write render evidence (measured
+    /// tables) use it as `.enabled(if:)`.
+    nonisolated static var isRendering: Bool {
         ProcessInfo.processInfo.environment[outputDirectoryVariable] != nil
     }
 
-    /// The output directory (created), or `nil` when snapshots are not requested.
+    /// The snapshot fixtures run: rendering, or audit mode (on unless `KITE_LAYOUT_AUDIT=0`). Snapshot suites use it
+    /// as `.enabled(if:)`, so with neither they report as skipped, not passed.
+    nonisolated static var isEnabled: Bool {
+        isRendering || SnapshotAudit.isOn
+    }
+
+    /// A folder of this test process for evidence files written in audit mode (created by `outputDirectory`).
+    private static let auditDirectory = FileManager.default.temporaryDirectory
+        .appending(
+            path: "kite-snapshot-audit-\(ProcessInfo.processInfo.processIdentifier)",
+            directoryHint: .isDirectory
+        )
+
+    /// The output directory (created): `KITE_SNAPSHOT_DIR` when rendering, this process's temporary folder in audit
+    /// mode, `nil` when the fixtures do not run.
     static func outputDirectory() throws -> URL? {
-        guard let path = ProcessInfo.processInfo.environment[outputDirectoryVariable] else {
+        let url: URL
+        if let path = ProcessInfo.processInfo.environment[outputDirectoryVariable] {
+            url = URL(filePath: path, directoryHint: .isDirectory)
+        } else if isEnabled {
+            url = auditDirectory
+        } else {
             return nil
         }
-        let url = URL(filePath: path, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
 
-    /// A key-looking window (active colors) hosting `content` in `appearance`.
+    /// A key-looking window (active colors) hosting `content` in `appearance`. Opened by a snapshot fixture, closing it
+    /// drops its content controller one main-actor turn later (`dropsContentWhenClosed`).
     static func window(with content: some View, appearance: NSAppearance.Name, size: NSSize = windowSize) -> NSWindow {
-        HostingWindowFactory.makeWindow(with: content, size: size, appearance: appearance, appearsKey: true)
+        let window = HostingWindowFactory.makeWindow(
+            with: content, size: size, appearance: appearance, appearsKey: true
+        )
+        if isSnapshotFixture {
+            dropsContentWhenClosed(window)
+        }
+        return window
     }
 
-    /// Lets the window settle, then writes its whole frame (title bar included) as `<name>-<appearance>.png`.
+    /// The running test is a snapshot fixture (declared under `AppTests/Snapshots/`). Other tests keep the shipped
+    /// teardown, which `ProjectWindowReleaseTests` documents (UX1 review C m8: no teardown change in the harness).
+    private static var isSnapshotFixture: Bool {
+        Test.current?.sourceLocation.filePath.contains(snapshotsFolder) == true
+    }
+
+    private static let snapshotsFolder = "/AppTests/Snapshots/"
+
+    /// AppKit keeps a closed window alive (`ProjectWindowReleaseTests`), and with it its SwiftUI graph. `make test`
+    /// hosts every snapshot fixture in one process, and the graphs of hundreds of closed windows ran AttributeGraph out
+    /// of data space ("exhausted data space" in `GitCommitSnapshotTests`, RV1-P3). Dropping the controller after the
+    /// close frees the graph; deferred one turn so the close itself finishes with its content in place.
+    private static func dropsContentWhenClosed(_ window: NSWindow) {
+        _ = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification, object: window, queue: .main
+        ) { [weak window] _ in
+            let closed = window
+            Task { @MainActor in
+                closed?.contentViewController = nil
+            }
+        }
+    }
+
+    /// Lets the window settle, audits it as `<name>-<appearance>`, then writes its whole frame (title bar included) as
+    /// `<name>-<appearance>.png` (when rendering).
     /// - Parameter backdrop: flattens the image onto this color. SwiftTerm clears its backing store to transparent
     ///   and lets its layer's background color show through; `cacheDisplay` has no layer background, so those pixels
     ///   come out transparent. Pass the terminal background so they show what the window server composites.
@@ -53,17 +105,24 @@ enum SnapshotRenderer {
         backdrop: CGColor? = nil,
         terminalViews: [NSView] = []
     ) async throws {
-        guard let output = try await capture(window, backdrop: backdrop, terminalViews: terminalViews) else {
+        let snapshot = "\(name)-\(appearance)"
+        guard let output = try await capture(
+            window, snapshot: snapshot, backdrop: backdrop, terminalViews: terminalViews
+        ) else {
             return
         }
-        try write(output, to: directory.appending(path: "\(name)-\(appearance).png"))
+        try write(output, to: directory.appending(path: "\(snapshot).png"))
     }
 
     /// Lets the window settle, then returns its whole frame (title bar included), flattened onto `backdrop` if given
     /// (see `render`), with each visible view of `terminalViews` drawn over its place from a capture of its own
     /// (`TerminalViewCapture`). Records an issue and returns `nil` when there is nothing to capture.
+    /// - Parameter snapshot: the snapshot's name; given, the window is audited (`SnapshotAudit`) on the capture
+    ///   flattened onto `backdrop`, before the terminal views are drawn over it (their insides are not audited, and
+    ///   drawing them could cover a label over a terminal view). `nil` (tests that only probe pixels): no audit.
     static func capture(
         _ window: NSWindow,
+        snapshot: String? = nil,
         backdrop: CGColor? = nil,
         terminalViews: [NSView] = []
     ) async throws -> NSBitmapImageRep? {
@@ -93,6 +152,9 @@ enum SnapshotRenderer {
         }
         TerminalViewCapture.show(shown)
         let flattened = backdrop.flatMap { flatten(bitmap, onto: $0) } ?? bitmap
+        if let snapshot {
+            SnapshotAudit.run(window, bitmap: flattened, snapshot: snapshot)
+        }
         return terminalViews.isEmpty
             ? flattened
             : TerminalViewCapture.overlay(terminalViews, on: flattened, frameView: frameView)
@@ -142,8 +204,11 @@ enum SnapshotRenderer {
         return memcmp(lhs, rhs, first.bytesPerRow * first.pixelsHigh) == 0
     }
 
-    /// Writes `image` as a PNG file at `url`.
+    /// Writes `image` as a PNG file at `url` when rendering; in audit mode it writes nothing (no encoding).
     static func write(_ image: NSBitmapImageRep, to url: URL) throws {
+        guard isRendering else {
+            return
+        }
         guard let png = image.representation(using: .png, properties: [:]) else {
             Issue.record("PNG encoding failed")
             return

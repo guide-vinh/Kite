@@ -18,6 +18,9 @@ struct EditorPreviewSnapshotTests {
         case imageZoomed = "image-zoom"
     }
 
+    nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
+    static let languages = ["en", "vi"]
+
     private static let docs = SnapshotProject.root.appending(path: "docs", directoryHint: .isDirectory)
     private static let note = docs.appending(path: "README.md", directoryHint: .notDirectory)
     private static let image = docs.appending(path: "kite-icon.png", directoryHint: .notDirectory)
@@ -25,14 +28,20 @@ struct EditorPreviewSnapshotTests {
         path: EditorPreviewSnapshotSample.localImagePath, directoryHint: .notDirectory
     )
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: Shot.allCases, [UITextSize.medium, .extraLarge])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled), arguments: Shot.allCases,
+        RenderMatrix(suite: EditorPreviewSnapshotTests.self).sizes(EditorPreviewSnapshotTests.sizes)
+    )
     func preview(_ shot: Shot, size: UITextSize) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for language in ["en", "vi"] {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self).with(size: size, in: Self.sizes)
+        for language in matrix.languages(Self.languages) {
+            for (appearanceName, appearance) in matrix.with(language: language, in: Self.languages).appearances() {
                 let name = "e44b-\(shot.rawValue)-\(size.rawValue)-\(language)"
                 try await render(shot, size: size, language: language, appearance: appearance) { window in
-                    try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
+                    try await SnapshotRenderer.render(
+                        window, name: name, appearance: appearanceName, in: directory
+                    )
                 }
             }
         }

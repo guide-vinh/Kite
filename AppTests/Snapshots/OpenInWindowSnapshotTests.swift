@@ -11,13 +11,27 @@ import Testing
 /// (`open-in-window-three-projects-<appearance>`). Fakes only.
 @MainActor
 struct OpenInWindowSnapshotTests {
-    private static let sizes: [(name: String, size: UITextSize)] = [("medium", .medium), ("extra-large", .extraLarge)]
+    private nonisolated static let sizes: [(name: String, size: UITextSize)] = [
+        ("medium", .medium), ("extra-large", .extraLarge),
+    ]
+    nonisolated static let languages = ["en", "vi"]
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [0, 1], ["en", "vi"])
+    /// The (size index, locale) pairs of the matrix.
+    nonisolated static var generalPaneCases: [(Int, String)] {
+        let textSizes = sizes.map(\.size)
+        return RenderMatrix(suite: OpenInWindowSnapshotTests.self).pairs(textSizes, languages)
+            .compactMap { size, language in
+                textSizes.firstIndex(of: size).map { ($0, language) }
+            }
+    }
+
+    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: generalPaneCases)
     func generalPane(sizeIndex: Int, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let (sizeName, size) = Self.sizes[sizeIndex]
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes.map(\.size), language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let store = FakeSettingsStore()
             let settings = TextSizeSnapshotTests.theme(size, store: store)
             let view = SettingsView(
@@ -44,7 +58,7 @@ struct OpenInWindowSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled))
     func aWindowWithThreeProjects() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let fixture = ProjectWindowsFixture()
             let id = fixture.windows.makeWindow(with: ProjectWindowsFixture.harbor)
             fixture.windows.add(ProjectWindowsFixture.meadow, to: id)

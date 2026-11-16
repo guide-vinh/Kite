@@ -33,7 +33,7 @@ struct ColourSnapshotTests {
         in directory: URL,
         content: @escaping () -> some View
     ) async throws {
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let window = SnapshotRenderer.window(
                 with: content().background { ShellGlassBackground() },
                 appearance: appearance,

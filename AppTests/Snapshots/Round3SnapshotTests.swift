@@ -36,10 +36,13 @@ struct Round3SnapshotTests {
         )
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [ThemeID.kiteSky, .highContrast])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: Round3SnapshotTests.self).themes([.kiteSky, .highContrast])
+    )
     func workspaceLettersAndClaudePills(theme: ThemeID) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let project = SnapshotProject(gitResult: .success(Self.treeStatus), sessions: SnapshotSessions.threeTabs())
             project.fixture.store.set(theme, for: AppSettings.appTheme)
             let workspace = try #require(await project.open())
@@ -74,7 +77,7 @@ struct Round3SnapshotTests {
             recents[2]: .success(GitStatusFactory.status(head: .detached(oid: oid))),
             recents[3]: .success(GitStatusFactory.status(head: .unborn(name: "redesign"))),
         ])
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let fixture = WorkspaceFixture()
             fixture.store.set(recents, for: AppSettings.recentProjects)
             let branches = RecentBranchesViewModel(makeService: { service }, logger: WorkspaceFixture.logger)
@@ -105,7 +108,7 @@ struct Round3SnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled))
     func settingsFocusRings() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let focused: [(SettingsTab, SettingsControl)] = [
                 (.general, .showHiddenFiles),
                 (.appearance, .appearanceMode),

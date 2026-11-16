@@ -51,7 +51,7 @@ struct SearchSnapshotTests {
             return // Opt-in only.
         }
         let palette = Palette(theme: .kiteSky)
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let picker = SidebarNavigatorView(selection: .constant(.changes), changedFileCount: 99)
                 .environment(\.locale, Locale(identifier: "vi"))
             let window = SnapshotRenderer.window(
@@ -69,7 +69,7 @@ struct SearchSnapshotTests {
             return // Opt-in only.
         }
         let palette = Palette(theme: .kiteSky)
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let project = try SearchSnapshotProject()
             defer { project.remove() }
             let workspace = await project.makeWorkspace()

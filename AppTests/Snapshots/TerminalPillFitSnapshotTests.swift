@@ -12,6 +12,8 @@ import Testing
 @MainActor
 struct TerminalPillFitSnapshotTests {
     private static let rowGap: CGFloat = 12
+    nonisolated static let sizes: [UITextSize] = [.small, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
     /// A wide header and the minimum window's (at Medium; scaled with the text size).
     private static let wideHeader: CGFloat = 900
     private static let minimumHeader = TerminalTabStripOverflowTests.narrowHeader
@@ -36,14 +38,22 @@ struct TerminalPillFitSnapshotTests {
         return terminal
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.small, .extraLarge], ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: TerminalPillFitSnapshotTests.self).pairs(
+            TerminalPillFitSnapshotTests.sizes,
+            TerminalPillFitSnapshotTests.languages
+        )
+    )
     func fittedStrips(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let titles = try #require(Self.titles[language])
         let scale = size.scale
         let wide = (Self.wideHeader * scale.factor).rounded()
         let narrow = (Self.minimumHeader * scale.factor).rounded()
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let short = await strip(titles.short)
             let mixed = await strip(titles.mixed)
             mixed.select(id: mixed.tabs[0].id)

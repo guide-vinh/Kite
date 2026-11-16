@@ -16,6 +16,8 @@ import Testing
 @MainActor
 struct TerminalScrollbackRestoreSnapshotTests {
     private static let paneHeight: CGFloat = 900
+    nonisolated static let sizes: [UITextSize] = [.small, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
     /// When the output was saved: 11 Nov 2026, 09:41 UTC (the separator shows it).
     private static let savedAt = Date(timeIntervalSince1970: 1_794_390_060)
     private static let saved = [
@@ -30,7 +32,11 @@ struct TerminalScrollbackRestoreSnapshotTests {
     ].joined(separator: "\n")
     private static let prompt = "user@mac ~/Developer/lumen-notes % "
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: TerminalScrollbackRestoreSnapshotTests.self)
+            .languages(TerminalScrollbackRestoreSnapshotTests.languages)
+    )
     func restoredTab(language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let bundle = try #require(TerminalRestoreStrings.bundle(forLanguage: language))
@@ -39,7 +45,8 @@ struct TerminalScrollbackRestoreSnapshotTests {
             locale: Locale(identifier: language), bundle: bundle
         )
         let sample = String(decoding: bytes, as: UTF8.self) + Self.prompt
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let opened = await TerminalFirstWindow.open(
                 size: .medium, language: language, appearance: appearance, width: .minimum
             )
@@ -51,12 +58,15 @@ struct TerminalScrollbackRestoreSnapshotTests {
 
     @Test(
         .enabled(if: SnapshotRenderer.isEnabled),
-        arguments: [UITextSize.small, .extraLarge], ["en", "vi"]
+        arguments: RenderMatrix(suite: TerminalScrollbackRestoreSnapshotTests.self)
+            .pairs(TerminalScrollbackRestoreSnapshotTests.sizes, TerminalScrollbackRestoreSnapshotTests.languages)
     )
     func settingsPane(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
         for restoresTabs in [true, false] {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for (appearanceName, appearance) in matrix.appearances() {
                 let store = FakeSettingsStore()
                 store.set(restoresTabs, for: AppSettings.restoresTerminalTabs)
                 let name = restoresTabs ? "p5-output-settings" : "p5-output-settings-off"

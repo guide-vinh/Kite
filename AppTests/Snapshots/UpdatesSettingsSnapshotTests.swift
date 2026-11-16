@@ -14,13 +14,15 @@ import Testing
 @MainActor
 struct UpdatesSettingsSnapshotTests {
     private static let paneHeight: CGFloat = 1000
+    nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
 
     private func render(
-        size: UITextSize, language: String, checker: (any UpdateChecking)?, name: String
+        size: UITextSize, language: String, checker: (any UpdateChecking)?, name: String, matrix: RenderMatrix
     ) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let factor = size.scale.factor
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in matrix.appearances() {
             let store = FakeSettingsStore()
             let view = GeneralSettingsView(viewModel: GeneralSettingsViewModel(store: store))
                 .environment(UpdatesViewModel(store: store, checker: checker))
@@ -41,19 +43,30 @@ struct UpdatesSettingsSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.medium, .extraLarge], ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: UpdatesSettingsSnapshotTests.self)
+            .pairs(UpdatesSettingsSnapshotTests.sizes, UpdatesSettingsSnapshotTests.languages)
+    )
     func withAnUpdater(size: UITextSize, language: String) async throws {
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
         try await render(
             size: size, language: language, checker: FakeUpdateChecker(),
-            name: "n1-updates-settings-\(size.rawValue)-\(language)"
+            name: "n1-updates-settings-\(size.rawValue)-\(language)", matrix: matrix
         )
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: UpdatesSettingsSnapshotTests.self)
+            .languages(UpdatesSettingsSnapshotTests.languages)
+    )
     func withoutAnUpdater(language: String) async throws {
         try await render(
             size: .medium, language: language, checker: nil,
-            name: "n1-updates-settings-unavailable-medium-\(language)"
+            name: "n1-updates-settings-unavailable-medium-\(language)",
+            matrix: RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
         )
     }
 }

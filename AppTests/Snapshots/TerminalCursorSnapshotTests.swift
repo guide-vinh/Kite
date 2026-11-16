@@ -38,11 +38,12 @@ struct TerminalCursorSnapshotTests {
     private static let prompt = "\u{1B}[1;32muser@mac\u{1B}[0m \u{1B}[1;34m~/Developer/Kite\u{1B}[0m % "
     private static let paneHeight: CGFloat = 1100
     private static let paneSizes: [UITextSize] = [.small, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: Engine.allCases)
     func shapes(engine: Engine) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             for look in Look.allCases {
                 let image = try await capture(engine: engine, look: look, appearance: appearance)
                 let name = "cursor-\(engine.rawValue)-\(look.rawValue)-\(appearanceName).png"
@@ -51,10 +52,15 @@ struct TerminalCursorSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: TerminalCursorSnapshotTests.self)
+            .languages(TerminalCursorSnapshotTests.languages)
+    )
     func settingsPane(language: String) async throws {
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
-            for size in Self.paneSizes {
+        let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
+            for size in matrix.with(appearance: appearance).sizes(Self.paneSizes) {
                 let name = "cursor-settings-terminal-\(size.rawValue)-\(language)"
                 try await renderPane(name, size: size, language: language, appearance: (appearanceName, appearance))
             }

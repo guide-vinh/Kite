@@ -16,6 +16,7 @@ import Testing
 @MainActor
 struct TerminalAgentPickerSnapshotTests {
     private static let sizes: [UITextSize] = [.small, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
     private static let rowGap: CGFloat = 12
     private static let stripWidth: CGFloat = 900
     private static let railSize = NSSize(width: 620, height: 300)
@@ -67,8 +68,9 @@ struct TerminalAgentPickerSnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func stripMarks() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for size in Self.sizes {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        for size in matrix.sizes(Self.sizes) {
+            for (appearanceName, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                 let rows = await strips()
                 let content = VStack(spacing: Self.rowGap) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -114,8 +116,9 @@ struct TerminalAgentPickerSnapshotTests {
             ),
         ]
         let palette = Palette(theme: AppSettings.appTheme.defaultValue)
-        for size in Self.sizes {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        for size in matrix.sizes(Self.sizes) {
+            for (appearanceName, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                 let content = HStack(alignment: .top, spacing: Layout.spacingXXLarge.base) {
                     VStack(spacing: size.scale.length(Layout.projectRailTileGap)) {
                         ForEach(items) { item in
@@ -146,11 +149,16 @@ struct TerminalAgentPickerSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: TerminalAgentPickerSnapshotTests.self)
+            .languages(TerminalAgentPickerSnapshotTests.languages)
+    )
     func generalGroup(language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for size in Self.sizes {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
+        for size in matrix.sizes(Self.sizes) {
+            for (appearanceName, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                 let store = FakeSettingsStore()
                 store.set(.codex, for: AppSettings.aiDefaultAgent)
                 let settings = TextSizeSnapshotTests.theme(size, store: store)

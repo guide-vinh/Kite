@@ -10,10 +10,14 @@ import Testing
 @MainActor
 struct FloatingGlassEmptySnapshotTests {
     private static let windowSize = NSSize(width: 1440, height: 900)
+    /// The renders: the theme and whether the shell uses glass.
+    private static let shots: [(theme: ThemeID, usesTransparency: Bool)] = [
+        (.kiteSky, true), (.kiteSky, false), (.highContrast, true),
+    ]
 
     private func render(_ theme: ThemeID, usesTransparency: Bool, in directory: URL) async throws {
         let palette = Palette(theme: theme)
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let project = SnapshotProject(gitResult: .failure(.notARepository), sessions: [FakeTerminalSession()])
             project.fixture.store.set(theme, for: AppSettings.appTheme)
             let workspace = try #require(await project.open())
@@ -44,8 +48,9 @@ struct FloatingGlassEmptySnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func emptyStates() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        try await render(.kiteSky, usesTransparency: true, in: directory)
-        try await render(.kiteSky, usesTransparency: false, in: directory)
-        try await render(.highContrast, usesTransparency: true, in: directory)
+        let themes = RenderMatrix(suite: Self.self).themes(Self.shots.map(\.theme))
+        for shot in Self.shots where themes.contains(shot.theme) {
+            try await render(shot.theme, usesTransparency: shot.usesTransparency, in: directory)
+        }
     }
 }

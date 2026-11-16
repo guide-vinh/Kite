@@ -19,7 +19,7 @@ struct GitCommitSnapshotTests {
     private typealias Sample = GitChangesSample
 
     private static let themes: [ThemeID] = [.kiteSky, .paper, .fern]
-    private static let sizes: [UITextSize] = [.medium, .extraLarge]
+    nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
     private static let shortOutput = """
     commit-msg: subject must be a Conventional Commit
       got:  "Update parser"
@@ -40,10 +40,11 @@ struct GitCommitSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: Shot.allCases)
     func area(_ shot: Shot) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for theme in Self.themes {
-            for size in Self.sizes {
+        let matrix = RenderMatrix(suite: Self.self)
+        for theme in matrix.themes(Self.themes) {
+            for size in matrix.sizes(Self.sizes) {
                 for isNarrow in [false, true] {
-                    for (name, appearance) in SnapshotRenderer.appearances {
+                    for (name, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                         var options = BranchSnapshotWindow.Options(theme: theme, size: size, appearance: appearance)
                         options.sidebarTab = .changes
                         options.status = .success(status(for: shot))
@@ -66,7 +67,7 @@ struct GitCommitSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [Shot.empty, .amendOn, .committing])
     func vietnamese(_ shot: Shot) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for size in Self.sizes {
+        for size in RenderMatrix(suite: Self.self).sizes(Self.sizes) { // Light and Vietnamese only: both sizes kept.
             for isNarrow in [false, true] {
                 var options = BranchSnapshotWindow.Options(size: size)
                 options.sidebarTab = .changes

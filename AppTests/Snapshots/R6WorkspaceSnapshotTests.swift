@@ -76,8 +76,9 @@ struct R6WorkspaceSnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func workspaceWithFileAndClaudeInEveryTheme() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for theme in ThemeID.allCases {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        for theme in matrix.themes(ThemeID.allCases) {
+            for (appearanceName, appearance) in matrix.appearances() {
                 try await render(theme, appearanceName: appearanceName, appearance: appearance, in: directory)
             }
         }

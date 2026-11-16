@@ -19,7 +19,7 @@ struct ProjectRailSnapshotTests {
     ) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let palette = Palette(theme: theme)
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             // Real (unstarted) terminal views with sample output matching the window's status, as `mw-*` (brief 43
             // Peer 6 item 3: the panel was blank).
             let output = SampleTerminalOutput()
@@ -118,7 +118,7 @@ struct ProjectRailSnapshotTests {
         for (name, expanded) in [("rail-dragging", false), ("rail-dragging-expanded", true)] {
             let fixture = ProjectRailFixture(settings: expanded ? Self.expandedSettings() : FakeSettingsStore())
             await fixture.pollOnce()
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
                 let rail = ProjectRailView(
                     viewModel: fixture.rail, current: SnapshotProject.root, errors: nil, dropSlot: Self.dragSlot
                 )
@@ -144,7 +144,7 @@ struct ProjectRailSnapshotTests {
         let items = fixture.rail.items
         let size = NSSize(width: Layout.projectRailPopoverWidth.base, height: Self.popoverHeight)
         for (name, index) in [("rail-popover-active", 0), ("rail-popover-other", 1)] {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
                 let content = ProjectRailPopoverView(
                     item: items[index], isCurrent: index == 0,
                     shortcutSlot: fixture.rail.shortcutIndex(of: items[index].url)
@@ -163,7 +163,7 @@ struct ProjectRailSnapshotTests {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let fixture = ProjectRailFixture()
         await fixture.pollOnce()
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let rail = ProjectRailView(viewModel: fixture.rail, current: SnapshotProject.root, errors: nil)
                 .frame(width: Layout.projectRailWidth.base)
                 .background(Palette(theme: .kiteSky).shellBackground)
@@ -188,7 +188,7 @@ struct ProjectRailSnapshotTests {
             (1, false, false, false, false), (1, false, true, false, false), (0, true, false, false, false),
             (0, true, true, false, false), (1, false, false, true, false), (1, false, false, false, true),
         ]
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let content = HStack(spacing: Self.stateSpacing) {
                 ForEach(states.indices, id: \.self) { index in
                     let state = states[index]

@@ -12,8 +12,17 @@ struct LayoutAuditException: Equatable, Sendable {
     /// Why the finding is accepted (shown in the review of this list).
     let reason: String
 
-    /// The accepted findings. Starts empty (brief RV1-P1); later steps add entries with reasons.
-    static let all: [LayoutAuditException] = []
+    /// The accepted findings. Since RV1-P3 it holds the interim entries of the census (`rv1Triage*`, reason
+    /// `triagePendingReason`); RV1-P4 replaces each with a fix or a real reason.
+    static let all: [LayoutAuditException] = rv1TriageGit + rv1TriageTerminal + rv1TriageOther
+
+    /// The reason of every interim entry: the finding is listed, not judged (brief RV1-P3 C).
+    static let triagePendingReason = "RV1 triage pending (P4)"
+
+    /// An interim entry: `kind` findings whose label contains `label` in snapshots matching `pattern`.
+    static func triagePending(_ pattern: String, _ kind: LayoutFinding.Kind, _ label: String) -> LayoutAuditException {
+        LayoutAuditException(snapshotPattern: pattern, kind: kind, labelSubstring: label, reason: triagePendingReason)
+    }
 
     func matches(_ finding: LayoutFinding, snapshot name: String) -> Bool {
         finding.kind == kind

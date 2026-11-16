@@ -16,6 +16,8 @@ struct SettingsSnapshotTests {
         var reducesTransparency = false
     }
 
+    nonisolated static let languages = ["en", "vi"]
+
     private static let variants = [
         Variant(theme: .kiteSky, suffix: ""),
         Variant(theme: .kiteSky, suffix: "-reduce-transparency", reducesTransparency: true),
@@ -33,8 +35,11 @@ struct SettingsSnapshotTests {
         language: String,
         in directory: URL
     ) async throws {
-        for variant in Self.variants {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        // Always full (`RenderMatrix.alwaysFullSuites`): text-dense, every variant is kept.
+        let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
+        let themes = matrix.themes(Self.variants.map(\.theme))
+        for variant in Self.variants where themes.contains(variant.theme) {
+            for (appearanceName, appearance) in matrix.appearances() {
                 let store = FakeSettingsStore()
                 store.set(variant.theme, for: AppSettings.appTheme)
                 let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
@@ -58,7 +63,10 @@ struct SettingsSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: SettingsTab.allCases, ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled), arguments: SettingsTab.allCases,
+        RenderMatrix(suite: SettingsSnapshotTests.self).languages(SettingsSnapshotTests.languages)
+    )
     func settingsTab(tab: SettingsTab, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         try await render(tab, language: language, in: directory)
@@ -66,10 +74,14 @@ struct SettingsSnapshotTests {
 
     /// Not the app's size: one pane's whole body (the panel and its groups, on the shell) in a 900 pt tall host, so the
     /// rows below the fold (Shell's Option as Meta and scrollback) are in a render too. Kite Sky, light and dark.
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: SettingsTab.allCases, ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled), arguments: SettingsTab.allCases,
+        RenderMatrix(suite: SettingsSnapshotTests.self).languages(SettingsSnapshotTests.languages)
+    )
     func wholePane(tab: SettingsTab, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let store = FakeSettingsStore()
             let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
             let terminal = TerminalSettingsViewModel(appearance: settings, fontLister: FakeMonospacedFontLister())

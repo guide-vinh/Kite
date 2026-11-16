@@ -11,6 +11,7 @@ import Testing
 @MainActor
 struct AISessionSnapshotTests {
     private static let sizes: [UITextSize] = [.medium, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
     private static let tabCounts = [1, 3, 7, 14]
     private static let rowGap: CGFloat = 12
     private static let panelSize = NSSize(width: 900, height: 320)
@@ -31,8 +32,9 @@ struct AISessionSnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func headerButton() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for size in Self.sizes {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        for size in matrix.sizes(Self.sizes) {
+            for (appearanceName, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                 var strips: [TerminalTabsViewModel] = []
                 for count in Self.tabCounts {
                     await strips.append(makeTerminal(tabs: count))
@@ -67,8 +69,9 @@ struct AISessionSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func headerButtonWhileChecking() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let tabs = 3
-        for size in Self.sizes {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        for size in matrix.sizes(Self.sizes) {
+            for (appearanceName, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                 let fixture = TerminalTestFixture()
                 fixture.sessionProvider.queued = (1 ... tabs + 1).map { FakeTerminalSession(title: "zsh — tab \($0)") }
                 let terminal = await fixture.makeActivatedViewModel()
@@ -96,7 +99,10 @@ struct AISessionSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: AISessionSnapshotTests.self).languages(AISessionSnapshotTests.languages)
+    )
     func noticeInThePanel(language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let notices: [(String, AISessionNotice)] = [
@@ -105,9 +111,10 @@ struct AISessionSnapshotTests {
                 message: AISessionCommandError.containsControlCharacter.localizedDescription
             )),
         ]
-        for size in Self.sizes {
+        let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
+        for size in matrix.sizes(Self.sizes) {
             for (prefix, notice) in notices {
-                for (appearanceName, appearance) in SnapshotRenderer.appearances {
+                for (appearanceName, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                     let terminal = await makeTerminal(tabs: 2)
                     terminal.aiSessionNotice = notice
                     let panel = TerminalPanelView(viewModel: terminal)
@@ -132,8 +139,9 @@ struct AISessionSnapshotTests {
         configure: (FakeSettingsStore, GeneralSettingsViewModel, KeymapSettingsViewModel) -> Void,
         afterShown: (GeneralSettingsViewModel) -> Void = { _ in }
     ) async throws {
-        for size in Self.sizes {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
+        for size in matrix.sizes(Self.sizes) {
+            for (appearanceName, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                 let store = FakeSettingsStore()
                 let settings = TextSizeSnapshotTests.theme(size, store: store)
                 let general = GeneralSettingsViewModel(store: store)
@@ -165,7 +173,10 @@ struct AISessionSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: AISessionSnapshotTests.self).languages(AISessionSnapshotTests.languages)
+    )
     func generalGroup(language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         try await renderSettings(.general, named: "ai-general", language: language, in: directory) { _, _, _ in }
@@ -183,7 +194,10 @@ struct AISessionSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: AISessionSnapshotTests.self).languages(AISessionSnapshotTests.languages)
+    )
     func keymapRow(language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let bundle = try LocalizationBundle.bundle(for: language)

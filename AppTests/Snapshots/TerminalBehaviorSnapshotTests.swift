@@ -13,11 +13,19 @@ import Testing
 struct TerminalBehaviorSnapshotTests {
     /// The host: the Settings width at the size, tall enough for the whole pane at Extra Large.
     private static let paneHeight: CGFloat = 1100
+    nonisolated static let sizes: [UITextSize] = [.small, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.small, .extraLarge], ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: TerminalBehaviorSnapshotTests.self)
+            .pairs(TerminalBehaviorSnapshotTests.sizes, TerminalBehaviorSnapshotTests.languages)
+    )
     func shellPane(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let store = FakeSettingsStore()
             store.set(true, for: AppSettings.terminalCopiesOnSelect)
             store.set(TerminalNewTabFolder.currentTabFolder, for: AppSettings.terminalNewTabFolder)

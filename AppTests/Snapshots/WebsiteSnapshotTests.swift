@@ -21,7 +21,7 @@ struct WebsiteSnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func heroWindow() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (name, appearance) in SnapshotRenderer.appearances {
+        for (name, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let sessions = output.sessions(titles: WebsiteSnapshotSample.heroTabTitles)
             let window = try #require(await WebsiteSnapshotWindow(appearance: appearance, sessions: sessions))
@@ -41,7 +41,7 @@ struct WebsiteSnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func aiStrip() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (name, appearance) in SnapshotRenderer.appearances {
+        for (name, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let fixture = TerminalTestFixture()
             fixture.sessionProvider.queued = WebsiteSnapshotSample.shellTabTitles.map { FakeTerminalSession(title: $0) }
             let terminal = await fixture.makeActivatedViewModel()
@@ -63,7 +63,7 @@ struct WebsiteSnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func aiStarted() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (name, appearance) in SnapshotRenderer.appearances {
+        for (name, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let fixture = TerminalTestFixture()
             fixture.settings.set(WebsiteSnapshotSample.toolCommand, for: AppSettings.aiSessionCommand)
@@ -95,7 +95,9 @@ struct WebsiteSnapshotTests {
     private static func renderContent(
         of window: NSWindow, name: String, in directory: URL, backdrop: CGColor? = nil, terminalViews: [NSView] = []
     ) async throws {
-        let image = try await SnapshotRenderer.capture(window, backdrop: backdrop, terminalViews: terminalViews)
+        let image = try await SnapshotRenderer.capture(
+            window, snapshot: name, backdrop: backdrop, terminalViews: terminalViews
+        )
         guard let image, let cgImage = image.cgImage else {
             Issue.record("Nothing captured for \(name)")
             return

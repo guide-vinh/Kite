@@ -36,7 +36,7 @@ struct ProjectRailBellSnapshotTests {
         for (name, expanded) in [("collapsed", false), ("expanded", true)] {
             let fixture = await Self.fixture(expanded: expanded)
             #expect(fixture.rail.items.filter(\.hasBellMark).count == Self.ringing.count)
-            for size in Self.sizes {
+            for size in RenderMatrix(suite: Self.self).sizes(Self.sizes) {
                 let scale = size.scale
                 let rail = ProjectRailView(viewModel: fixture.rail, current: SnapshotProject.root, errors: nil)
                     .frame(width: fixture.rail.railWidth(at: scale))
@@ -46,7 +46,8 @@ struct ProjectRailBellSnapshotTests {
                 let windowSize = NSSize(
                     width: fixture.rail.railWidth(at: scale), height: (Self.baseHeight * scale.factor).rounded()
                 )
-                for (appearanceName, appearance) in SnapshotRenderer.appearances {
+                let matrix = RenderMatrix(suite: Self.self).with(size: size, in: Self.sizes)
+                for (appearanceName, appearance) in matrix.appearances() {
                     let window = SnapshotRenderer.window(with: rail, appearance: appearance, size: windowSize)
                     try await SnapshotRenderer.render(
                         window, name: "rail-bell-\(name)-\(size.rawValue)", appearance: appearanceName, in: directory

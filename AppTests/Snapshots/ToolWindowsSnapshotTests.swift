@@ -51,7 +51,7 @@ struct ToolWindowsSnapshotTests {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
             return // Opt-in only.
         }
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let harness = try await ToolWindowsWindow.make(
                 sidebarVisible: sidebarVisible, terminalVisible: terminalVisible, appearance: appearance,
                 files: Self.files

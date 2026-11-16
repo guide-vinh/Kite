@@ -23,6 +23,10 @@ struct GitDiffSnapshotTests {
 
     private static let themes: [ThemeID] = [.kiteSky, .paper, .fern]
     private static let sizes: [UITextSize] = [.medium, .extraLarge]
+    private static var matrix: RenderMatrix {
+        RenderMatrix(suite: GitDiffSnapshotTests.self)
+    }
+
     private static let path = GitChangesSample.wordCounter
     /// Typed into the find bar, so the shot does not show the machine's find pasteboard. The bar writes it there: run
     /// these shots with the old value saved around them.
@@ -131,7 +135,7 @@ struct GitDiffSnapshotTests {
     private func render(
         _ shot: Shot?, name: String, theme: ThemeID, size: UITextSize, in directory: URL, locale: String = "en"
     ) async throws {
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in Self.matrix.with(size: size, in: Self.sizes).appearances() {
             let window = try await window(
                 theme: theme, size: size, appearance: appearance, narrow: shot == .narrow, locale: locale
             )
@@ -143,10 +147,13 @@ struct GitDiffSnapshotTests {
     }
 
     /// The unified diff in every theme.
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ThemeID.allCases)
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: GitDiffSnapshotTests.self).themes(ThemeID.allCases)
+    )
     func unified(theme: ThemeID) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for size in Self.sizes {
+        for size in Self.matrix.sizes(Self.sizes) {
             try await render(nil, name: "unified", theme: theme, size: size, in: directory)
         }
     }
@@ -154,8 +161,8 @@ struct GitDiffSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: Shot.allCases)
     func state(_ shot: Shot) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for theme in Self.themes {
-            for size in Self.sizes {
+        for theme in Self.matrix.themes(Self.themes) {
+            for size in Self.matrix.sizes(Self.sizes) {
                 try await render(shot, name: shot.rawValue, theme: theme, size: size, in: directory)
             }
         }
@@ -168,7 +175,7 @@ struct GitDiffSnapshotTests {
     )
     func vietnamese(_ shot: Shot?) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for size in Self.sizes {
+        for size in Self.matrix.sizes(Self.sizes) { // Kite Sky and Vietnamese only: both sizes kept.
             let name = "vi-\(shot?.rawValue ?? "unified")"
             try await render(shot, name: name, theme: .kiteSky, size: size, in: directory, locale: "vi")
         }

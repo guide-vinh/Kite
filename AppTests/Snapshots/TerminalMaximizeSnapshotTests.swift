@@ -26,9 +26,12 @@ struct TerminalMaximizeSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [false, true], Width.allCases)
     func projectWindow(maximized: Bool, width: Width) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for size in Self.sizes {
-            for language in Self.languages {
-                for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        for size in matrix.sizes(Self.sizes) {
+            let matrix = matrix.with(size: size, in: Self.sizes)
+            for language in matrix.languages(Self.languages) {
+                let matrix = matrix.with(language: language, in: Self.languages)
+                for (appearanceName, appearance) in matrix.appearances() {
                     let state = maximized ? "maximized" : "normal"
                     let name = "max-\(state)-\(width.rawValue)-\(size.rawValue)-\(language)"
                     let opened = await TerminalFirstWindow.open(
@@ -49,8 +52,9 @@ struct TerminalMaximizeSnapshotTests {
     func maximizedWithABellInAnotherProject() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let other = ProjectRailFixture.others[0]
-        for size in Self.sizes {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        for size in matrix.sizes(Self.sizes) {
+            for (appearanceName, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                 let jump = TerminalBellJump(project: other, projectName: other.lastPathComponent) {}
                 let opened = await TerminalFirstWindow.open(
                     size: size, language: "en", appearance: appearance, width: .minimum, bellJump: jump

@@ -20,7 +20,7 @@ struct FileActionsSnapshotTests {
             text: "main:2.swift"
         )
         prompt.showsValidation = true
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let sheet = FileNameSheet(prompt: prompt, text: .constant(prompt.text), confirm: {}, cancel: {})
                 .background(Color(nsColor: .windowBackgroundColor))
             let window = SnapshotRenderer.window(with: sheet, appearance: appearance, size: Self.sheetSize)
@@ -31,7 +31,7 @@ struct FileActionsSnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func trashConfirmation() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let alert = NSAlert()
             alert.messageText = String(localized: "trash.confirm.title \("main.swift")", table: "Workspace")
             alert.informativeText = String(localized: "trash.confirm.message", table: "Workspace")

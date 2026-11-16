@@ -97,9 +97,10 @@ struct TerminalBellSnapshotTests {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
             return // Opt-in only.
         }
-        for theme in Self.themes {
-            for size in Self.sizes {
-                for appearance in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        for theme in matrix.themes(Self.themes) {
+            for size in matrix.sizes(Self.sizes) {
+                for appearance in matrix.with(size: size, in: Self.sizes).appearances() {
                     try await render(theme: theme, size: size, appearance: appearance, in: directory)
                 }
             }

@@ -27,6 +27,8 @@ struct CommandHistorySnapshotTests {
     private static let project = URL(filePath: "/projects/maple", directoryHint: .isDirectory)
     private static let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
     private static let paneHeight: CGFloat = 900
+    nonisolated static let sizes: [UITextSize] = [.small, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
     private static let minute: TimeInterval = 60
     private static let hour: TimeInterval = 3600
 
@@ -46,11 +48,17 @@ struct CommandHistorySnapshotTests {
         ),
     ]
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.small, .extraLarge], ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: CommandHistorySnapshotTests.self)
+            .pairs(CommandHistorySnapshotTests.sizes, CommandHistorySnapshotTests.languages)
+    )
     func card(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
         for state in State.allCases {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for (appearanceName, appearance) in matrix.appearances() {
                 let fixture = WorkspaceFixture()
                 let workspace = try await Self.workspace(fixture, state: state)
                 let window = SnapshotRenderer.window(
@@ -70,7 +78,11 @@ struct CommandHistorySnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.small, .extraLarge], ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: CommandHistorySnapshotTests.self)
+            .pairs(CommandHistorySnapshotTests.sizes, CommandHistorySnapshotTests.languages)
+    )
     func settings(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         for unavailable in [false, true] {
@@ -82,7 +94,9 @@ struct CommandHistorySnapshotTests {
         let factor = size.scale.factor
         let name = unavailable ? "p2-history-settings-unavailable" : "p2-history-settings"
         let error: ShellIntegrationError? = unavailable ? Self.installError : nil
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let view = GeneralSettingsView(viewModel: GeneralSettingsViewModel(store: FakeSettingsStore()) { error })
                 .padding(Layout.panelGutter)
                 .background { ShellGlassBackground() }

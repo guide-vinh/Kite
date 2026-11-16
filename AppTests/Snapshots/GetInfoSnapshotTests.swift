@@ -36,7 +36,7 @@ struct GetInfoSnapshotTests {
         let key = FileIconSource.fileType(ofName: Self.name)
         await store.load(key)
         for (widthName, width) in Self.widths {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
                 let block = FileDetailView(detail: Self.detail, icons: store)
                 let window = SnapshotRenderer.window(
                     with: block, appearance: appearance, size: NSSize(width: width, height: Self.height)

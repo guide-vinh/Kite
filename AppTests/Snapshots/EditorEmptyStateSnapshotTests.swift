@@ -19,9 +19,11 @@ struct EditorEmptyStateSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled))
     func rendersEveryPath() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let sizes: [UITextSize] = [.medium, .extraLarge]
+        let matrix = RenderMatrix(suite: Self.self)
         for path in Path.allCases {
-            for textSize in [UITextSize.medium, .extraLarge] {
-                for (name, appearance) in SnapshotRenderer.appearances {
+            for textSize in matrix.sizes(sizes) {
+                for (name, appearance) in matrix.with(size: textSize, in: sizes).appearances() {
                     try await render(path, textSize, name, appearance, in: directory)
                 }
             }

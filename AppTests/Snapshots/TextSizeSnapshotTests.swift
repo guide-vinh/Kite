@@ -29,15 +29,20 @@ struct TextSizeSnapshotTests {
     /// The Find in Files popup's typical window (as `FindInFilesPopupSnapshotTests`).
     static let findWindowSize = NSSize(width: 1400, height: 900)
 
+    /// What one capture shows: the text size, the appearance and the snapshot name it is audited as.
+    typealias Target = (size: UITextSize, appearance: NSAppearance.Name, snapshot: String)
+
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: Surface.allCases)
     func surfaceAtEveryTextSize(_ surface: Surface) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         var cells: [SnapshotSheet.Cell] = []
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
-            for size in UITextSize.allCases {
-                let image = try #require(try await capture(surface, size: size, appearance: appearance))
-                let name = "ts-\(surface.rawValue)-\(size.rawValue)-\(appearanceName).png"
-                try SnapshotRenderer.write(image, to: directory.appending(path: name))
+        // Always full (`RenderMatrix.alwaysFullSuites`): the sheet compares the four sizes side by side.
+        let matrix = RenderMatrix(suite: Self.self)
+        for (appearanceName, appearance) in matrix.appearances() {
+            for size in matrix.with(appearance: appearance).sizes(UITextSize.allCases) {
+                let name = "ts-\(surface.rawValue)-\(size.rawValue)-\(appearanceName)"
+                let image = try #require(try await capture(surface, size: size, appearance: appearance, snapshot: name))
+                try SnapshotRenderer.write(image, to: directory.appending(path: "\(name).png"))
                 cells.append(SnapshotSheet.Cell(image: image, caption: "\(size.rawValue) · \(appearanceName)"))
             }
         }
@@ -46,20 +51,23 @@ struct TextSizeSnapshotTests {
         try SnapshotRenderer.write(image, to: directory.appending(path: "ts-sheet-\(surface.rawValue).png"))
     }
 
+    /// `surface` at `size` in `appearance`, captured and audited as `snapshot`.
     private func capture(
         _ surface: Surface,
         size: UITextSize,
-        appearance: NSAppearance.Name
+        appearance: NSAppearance.Name,
+        snapshot: String
     ) async throws -> NSBitmapImageRep? {
-        switch surface {
-        case .window: try await projectWindow(size: size, appearance: appearance, railExpanded: false)
-        case .railExpanded: try await projectWindow(size: size, appearance: appearance, railExpanded: true)
-        case .searchEverywhere: try await searchEverywhere(size: size, appearance: appearance)
-        case .findInFiles: try await findInFiles(size: size, appearance: appearance)
-        case .settings: try await settings(.appearance, size: size, appearance: appearance)
-        case .settingsTerminal: try await settings(.terminal, size: size, appearance: appearance)
-        case .settingsKeymap: try await settings(.keymap, size: size, appearance: appearance)
-        case .welcome: try await welcome(size: size, appearance: appearance)
+        let target = (size, appearance, snapshot)
+        return switch surface {
+        case .window: try await projectWindow(target, railExpanded: false)
+        case .railExpanded: try await projectWindow(target, railExpanded: true)
+        case .searchEverywhere: try await searchEverywhere(target)
+        case .findInFiles: try await findInFiles(target)
+        case .settings: try await settings(.appearance, target)
+        case .settingsTerminal: try await settings(.terminal, target)
+        case .settingsKeymap: try await settings(.keymap, target)
+        case .welcome: try await welcome(target)
         }
     }
 
@@ -73,11 +81,8 @@ struct TextSizeSnapshotTests {
         return AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
     }
 
-    private func projectWindow(
-        size: UITextSize,
-        appearance: NSAppearance.Name,
-        railExpanded: Bool
-    ) async throws -> NSBitmapImageRep? {
+    private func projectWindow(_ target: Target, railExpanded: Bool) async throws -> NSBitmapImageRep? {
+        let (size, appearance, snapshot) = target
         let project = SnapshotProject(
             gitResult: .success(ProjectRailFixture.currentStatus),
             sessions: SnapshotSessions.threeTabs()
@@ -95,7 +100,7 @@ struct TextSizeSnapshotTests {
         await project.expandPackages(in: workspace)
         await SnapshotSessions.openTabs(2, in: workspace.terminal)
         await Self.openFiles(in: project, workspace: workspace)
-        let image = try await SnapshotRenderer.capture(window)
+        let image = try await SnapshotRenderer.capture(window, snapshot: snapshot)
         rail.stop()
         await project.close()
         window.close()
@@ -115,11 +120,8 @@ struct TextSizeSnapshotTests {
         }
     }
 
-    private func settings(
-        _ tab: SettingsTab,
-        size: UITextSize,
-        appearance: NSAppearance.Name
-    ) async throws -> NSBitmapImageRep? {
+    private func settings(_ tab: SettingsTab, _ target: Target) async throws -> NSBitmapImageRep? {
+        let (size, appearance, snapshot) = target
         let store = FakeSettingsStore()
         let settings = Self.theme(size, store: store)
         let view = SettingsView(
@@ -139,7 +141,7 @@ struct TextSizeSnapshotTests {
         )
         let window = SnapshotRenderer.window(with: view, appearance: appearance, size: contentSize)
         defer { window.close() }
-        return try await SnapshotRenderer.capture(window)
+        return try await SnapshotRenderer.capture(window, snapshot: snapshot)
     }
 
     /// Every cell drawn on a transparent canvas of the largest cell's size (top-left aligned), so the sheet keeps each

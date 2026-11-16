@@ -63,8 +63,17 @@ struct TerminalTransferSnapshotTests {
         let directory = FileManager.default.temporaryDirectory.appending(path: "kite-s50-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
-        for state in [State.dropHover, .imageHint(language: "en"), .imageHint(language: "vi")] {
-            for appearance in SnapshotRenderer.appearances {
+        let languages = ["en", "vi"]
+        let matrix = RenderMatrix(suite: Self.self)
+        let states = [State.dropHover] + matrix.languages(languages).map { State.imageHint(language: $0) }
+        for state in states {
+            // The hint's locale is a variant axis; the drop highlight has no text.
+            let byState = if case let .imageHint(language) = state {
+                matrix.with(language: language, in: languages)
+            } else {
+                matrix
+            }
+            for appearance in byState.appearances() {
                 try await renderKite(state, appearance: appearance, directory: directory, output: output)
                 try await renderSwiftTerm(state, appearance: appearance, directory: directory, output: output)
             }
@@ -89,7 +98,10 @@ struct TerminalTransferSnapshotTests {
         try show(state, on: view.transfer)
         window.displayIfNeeded()
         let image = try Self.drawDirectly(view, overlays: [view.transfer.highlightView, view.transfer.hintView])
-        try SnapshotRenderer.write(image, to: output.appending(path: "\(state.name)-kite-\(appearance.name).png"))
+        let name = "\(state.name)-kite-\(appearance.name)"
+        // The image is the grid's and the overlays' own drawing, not the window's: audited without contrast.
+        SnapshotAudit.run(window, bitmap: nil, snapshot: name)
+        try SnapshotRenderer.write(image, to: output.appending(path: "\(name).png"))
     }
 
     private func renderSwiftTerm(
@@ -127,8 +139,11 @@ struct TerminalTransferSnapshotTests {
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         feed()
         try show(state, on: transfer)
-        let image = try #require(await SnapshotRenderer.capture(window, terminalViews: terminalViews))
-        try SnapshotRenderer.write(image, to: output.appending(path: "\(name)-\(appearance.name).png"))
+        let snapshot = "\(name)-\(appearance.name)"
+        let image = try #require(await SnapshotRenderer.capture(
+            window, snapshot: snapshot, terminalViews: terminalViews
+        ))
+        try SnapshotRenderer.write(image, to: output.appending(path: "\(snapshot).png"))
     }
 
     private func show(_ state: State, on transfer: TerminalTransferController) throws {

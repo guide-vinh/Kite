@@ -20,7 +20,7 @@ struct TerminalSnapshotTests {
         makeProject: (SampleTerminalOutput) -> SnapshotProject,
         prepare: (WorkspaceViewModel) async -> Void
     ) async throws {
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let project = makeProject(output)
             project.showsProjectYAML()

@@ -37,7 +37,7 @@ struct SearchEverywhereSnapshotTests {
         let context = AppEnvironment(
             processEnvironment: [LaunchEnvironment.underTestKey: LaunchEnvironment.enabledValue]
         ).searchEverywhere
-        for theme in [ThemeID.kiteSky, .highContrast] {
+        for theme in RenderMatrix(suite: Self.self).themes([.kiteSky, .highContrast]) {
             try await render(name, theme: theme, context: context, in: directory, prepare: prepare)
         }
     }
@@ -52,7 +52,7 @@ struct SearchEverywhereSnapshotTests {
     ) async throws {
         let palette = Palette(theme: theme)
         let file = theme == .kiteSky ? name : "\(name)-\(theme.rawValue)"
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let project = try SearchSnapshotProject()
             defer { project.remove() }
             let workspace = await project.makeWorkspace(searchEverywhere: context)

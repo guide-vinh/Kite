@@ -35,7 +35,7 @@ struct KiteSkySnapshotTests {
         status: GitRepositoryStatus,
         prepare: (SnapshotProject, WorkspaceViewModel) async -> Void
     ) async throws {
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let sessions = output.sessions(titles: Self.tabTitles)
             let project = SnapshotProject(gitResult: .success(status), sessions: sessions)
@@ -92,7 +92,7 @@ struct KiteSkySnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func terminalPanel() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let fixture = TerminalTestFixture()
             fixture.sessionProvider.queued = output.sessions(titles: Self.tabTitles)
@@ -116,7 +116,7 @@ struct KiteSkySnapshotTests {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let recents = ["Developer/Kite", "Developer/pen-studio", "Documents/Dự án Website", "Developer/old-prototype"]
             .map { FileManager.default.homeDirectoryForCurrentUser.appending(path: $0, directoryHint: .isDirectory) }
-        for (name, appearance) in SnapshotRenderer.appearances {
+        for (name, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let fixture = WorkspaceFixture()
             fixture.store.set(recents, for: AppSettings.recentProjects)
             let picker = ProjectPickerViewModel(

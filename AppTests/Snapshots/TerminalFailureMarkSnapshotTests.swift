@@ -72,7 +72,7 @@ struct TerminalFailureMarkSnapshotTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
         let logger = Logger(subsystem: "kite.tests", category: "TerminalFailureMarkSnapshotTests")
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let kite = KiteTerminalSession(
                 configuration: Self.configuration(in: directory), options: .default, logger: logger,
                 locale: Locale(identifier: "en_US")
@@ -119,7 +119,11 @@ struct TerminalFailureMarkSnapshotTests {
         defer { window.close() }
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         feed()
-        let image = try #require(await SnapshotRenderer.capture(window, terminalViews: terminalViews))
+        // Audited only for the opt-in renders (`output`), so the always-run check does not audit the same windows
+        // again.
+        let image = try #require(await SnapshotRenderer.capture(
+            window, snapshot: output.map { _ in "\(name)-\(appearance.name)" }, terminalViews: terminalViews
+        ))
         // In the view (SwiftTerm) or beside it, in its superview (the Kite engine's grid).
         let candidates = view.subviews + (view.superview?.subviews ?? [])
         let markView = try #require(candidates.compactMap { $0 as? TerminalFailureMarkView }.first)

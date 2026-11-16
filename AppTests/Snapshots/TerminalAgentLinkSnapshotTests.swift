@@ -53,7 +53,7 @@ struct TerminalAgentLinkSnapshotTests {
         try Data("struct Parser {}\n".utf8).write(to: project.appending(path: "src/Parser.swift"))
         try Data("notes\n".utf8).write(to: project.appending(path: "docs/notes.md"))
         defer { try? FileManager.default.removeItem(at: project) } // test cleanup; failure is harmless
-        for appearance in SnapshotRenderer.appearances {
+        for appearance in RenderMatrix(suite: Self.self).appearances() {
             let configuration = try Self.configuration(project: project, appearance: appearance.appearance)
             try await renderKite(configuration, appearance: appearance, output: output)
             try await renderSwiftTerm(configuration, appearance: appearance, output: output)
@@ -84,7 +84,10 @@ struct TerminalAgentLinkSnapshotTests {
         view.renderNextFrame()
         window.displayIfNeeded()
         let image = try TerminalTransferSnapshotTests.drawDirectly(view, overlays: [])
-        try SnapshotRenderer.write(image, to: output.appending(path: "s50-agentlink-kite-\(appearance.name).png"))
+        let name = "s50-agentlink-kite-\(appearance.name)"
+        // The image is the grid view's own drawing, not the window's: the window is audited without contrast.
+        SnapshotAudit.run(window, bitmap: nil, snapshot: name)
+        try SnapshotRenderer.write(image, to: output.appending(path: "\(name).png"))
     }
 
     private func renderSwiftTerm(
@@ -108,8 +111,9 @@ struct TerminalAgentLinkSnapshotTests {
         try view.pathHover.mouseMoved(with: Self.event(at: view.convert(point, to: nil), in: window))
         await view.pathHover.verifier.checkTask?.value
         #expect(view.pathHover.hovered?.path == "src/Parser.swift", "the hovered path is underlined")
-        let image = try #require(await SnapshotRenderer.capture(window, terminalViews: [view]))
-        try SnapshotRenderer.write(image, to: output.appending(path: "s50-agentlink-swiftterm-\(appearance.name).png"))
+        let name = "s50-agentlink-swiftterm-\(appearance.name)"
+        let image = try #require(await SnapshotRenderer.capture(window, snapshot: name, terminalViews: [view]))
+        try SnapshotRenderer.write(image, to: output.appending(path: "\(name).png"))
     }
 
     /// A pointer move with ⌘ held at `location` (window coordinates).

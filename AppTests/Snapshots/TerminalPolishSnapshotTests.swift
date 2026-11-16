@@ -38,7 +38,7 @@ struct TerminalPolishSnapshotTests {
     }
 
     private func capturePanel(_ name: String, text: String, in directory: URL) async throws {
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let fixture = TerminalTestFixture()
             fixture.sessionProvider.queued = output.sessions(titles: Self.tabTitles)

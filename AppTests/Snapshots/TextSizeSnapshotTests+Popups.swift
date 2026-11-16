@@ -8,7 +8,8 @@ import Testing
 /// The popup and Welcome surfaces of `TextSizeSnapshotTests`.
 extension TextSizeSnapshotTests {
     /// Search Everywhere's All tab with "view" typed (files, actions and settings under their headers).
-    func searchEverywhere(size: UITextSize, appearance: NSAppearance.Name) async throws -> NSBitmapImageRep? {
+    func searchEverywhere(_ target: Target) async throws -> NSBitmapImageRep? {
+        let (size, appearance, snapshot) = target
         let context = AppEnvironment(
             processEnvironment: [LaunchEnvironment.underTestKey: LaunchEnvironment.enabledValue]
         ).searchEverywhere
@@ -25,14 +26,15 @@ extension TextSizeSnapshotTests {
         workspace.searchEverywhere.query = "view"
         await workspace.quickOpen.searchTask?.value
         try await Task.sleep(for: SnapshotRenderer.settleTime)
-        let image = try await SnapshotRenderer.capture(window)
+        let image = try await SnapshotRenderer.capture(window, snapshot: snapshot)
         workspace.close()
         return image
     }
 
     /// The Find in Files popup searching "viewModel" with Match Case and both globs, the fifth line selected (as
     /// `FindInFilesPopupSnapshotTests`).
-    func findInFiles(size: UITextSize, appearance: NSAppearance.Name) async throws -> NSBitmapImageRep? {
+    func findInFiles(_ target: Target) async throws -> NSBitmapImageRep? {
+        let (size, appearance, snapshot) = target
         let project = try FindPopupSnapshotProject()
         defer { project.remove() }
         let workspace = await project.makeWorkspace()
@@ -59,13 +61,14 @@ extension TextSizeSnapshotTests {
                 false
             }
         })
-        let image = try await SnapshotRenderer.capture(window)
+        let image = try await SnapshotRenderer.capture(window, snapshot: snapshot)
         workspace.close()
         return image
     }
 
     /// The Welcome window with five recent projects, one of them missing, at its scaled content size.
-    func welcome(size: UITextSize, appearance: NSAppearance.Name) async throws -> NSBitmapImageRep? {
+    func welcome(_ target: Target) async throws -> NSBitmapImageRep? {
+        let (size, appearance, snapshot) = target
         let recents = ["Kite", "maple-web", "SwiftTerm", "kite-site", "api-gateway"].map {
             URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
         }
@@ -94,6 +97,6 @@ extension TextSizeSnapshotTests {
             .environment(\.locale, Locale(identifier: "en"))
         let window = SnapshotRenderer.window(with: view, appearance: appearance, size: contentSize)
         defer { window.close() }
-        return try await SnapshotRenderer.capture(window)
+        return try await SnapshotRenderer.capture(window, snapshot: snapshot)
     }
 }

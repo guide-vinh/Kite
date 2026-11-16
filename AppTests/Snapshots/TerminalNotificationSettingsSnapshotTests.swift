@@ -11,16 +11,24 @@ import Testing
 @MainActor
 struct TerminalNotificationSettingsSnapshotTests {
     private static let paneHeight: CGFloat = 1250
+    nonisolated static let sizes: [UITextSize] = [.small, .extraLarge]
+    static let languages = ["en", "vi"]
 
     enum State: String, CaseIterable, Sendable {
         case off, on, denied
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: State.allCases, [UITextSize.small, .extraLarge])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled), arguments: State.allCases,
+        RenderMatrix(suite: TerminalNotificationSettingsSnapshotTests.self)
+            .sizes(TerminalNotificationSettingsSnapshotTests.sizes)
+    )
     func shellPane(state: State, size: UITextSize) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for language in ["en", "vi"] {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self).with(size: size, in: Self.sizes)
+        for language in matrix.languages(Self.languages) {
+            let matrix = matrix.with(language: language, in: Self.languages)
+            for (appearanceName, appearance) in matrix.appearances() {
                 let store = FakeSettingsStore()
                 store.set(state != .off, for: AppSettings.terminalNotifiesInBackground)
                 let poster = FakeLocalNotificationPoster(status: state == .denied ? .denied : .authorized)

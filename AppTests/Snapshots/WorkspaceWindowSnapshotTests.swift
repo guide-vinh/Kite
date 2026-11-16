@@ -21,7 +21,7 @@ struct WorkspaceWindowSnapshotTests {
         makeProject: () -> SnapshotProject,
         prepare: (SnapshotProject, WorkspaceViewModel) async -> Void
     ) async throws {
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let project = makeProject()
             guard let workspace = await project.open() else {
                 Issue.record("Project did not open")
