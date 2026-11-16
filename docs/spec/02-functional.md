@@ -2437,6 +2437,31 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (3, real key-downs from the keyboard layout); report `docs/slp/reports/50-peer-x1a2.md` (bytes per engine). Live:
   LC1 (⌃_ in Claude Code with the JetBrains preset).
 
+### FR-TERM-35 · Agent output fidelity (fixture suite)
+- **Statement:** Output written the way Claude Code (Ink) and Codex (ratatui/crossterm) write it shall look and
+  behave the same on both engines: (1) a spinner loop repainted in place inside DEC 2026 brackets leaves the
+  transcript once, in order, on the screen and in the scrollback, and one input box after keystroke redraws; (2)
+  `CSI 2 J` + `CSI 3 J` + home and a reprint leave no scrollback; (3) truecolor, 256-colour, dim, italic,
+  strikethrough and curly underline reach their cells; (4) history inserted above an inline viewport with
+  `DECSTBM 1;n` + `CR LF` (and RI while the viewport moves down) reaches the scrollback in order and the viewport and
+  cursor stay; (5) the alternate-screen overlay (DEC 1007) turns a wheel notch into arrow keys and leaves the history
+  alone; (6) `CSI ? u` + DA1 gets only the DA1 reply, OSC 10/11 report the theme colours, DSR 6 and DECRQM 2026 are
+  answered; (7) a view scrolled up keeps its top line during the spinner loop; (8) agent text takes the cells the
+  agent assumes (NFC and NFD Vietnamese, VS16 emoji, a ZWJ sequence, CJK, the agent glyphs); (9) each agent glyph
+  comes from a text font (never colour emoji) and stays inside its cell in all four faces, with the system font and
+  Menlo; (10) a streaming frame (feed and draw) stays within `AgentFixtureLimits.maxStreamingFrameMilliseconds` at the
+  95th percentile.
+- **Rationale:** Step 50 §7 ("terminal first"): Kite is judged by how the two agents look in it.
+- **Acceptance:** Each item is a test per engine on hand-written fixtures (no output of the real tools). Defects
+  measured on today's code are known issues listed in `AgentKnownIssues` and the report: (8) VS16 on the Kite engine;
+  (9) `⏺` and `✳` from Apple Color Emoji on the Kite engine, the Zapf Dingbats spinner glyphs 1–2 pt wider than the
+  cell, `⎿` from Hiragino in SwiftTerm's bold and italic system-font faces; and the scrollback length (SwiftTerm keeps
+  500 lines, not `TerminalDefaults.scrollbackLines`).
+- **Source:** `docs/slp/briefs/50-peer-x1b.md`; plan `docs/slp/reports/50-terminal-comfort.md` §7.1, §7.2 (A5, A9,
+  A12).
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/AgentFixtures/` (fixtures, both engines'
+  adapters, the tests); numbers, defect list and renders in `docs/slp/reports/50-peer-x1b.md`. Live: LC1 agent steps.
+
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).

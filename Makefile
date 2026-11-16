@@ -150,7 +150,8 @@ perf-terminal-render:
 PERF_TERMINAL_SUITES := TerminalThroughputPerformanceTests TerminalCatPerformanceTests \
 	TerminalKeystrokePerformanceTests TerminalRenderPerformanceTests TerminalReflowPerformanceTests \
 	TerminalScrollbackMemoryTests TerminalIdlePerformanceTests TerminalFindPerformanceTests \
-	TerminalNewTabPerformanceTests TerminalLayerMemoryPerformanceTests TerminalAmplificationPerformanceTests
+	TerminalNewTabPerformanceTests TerminalLayerMemoryPerformanceTests TerminalAmplificationPerformanceTests \
+	AgentScrollbackMemoryTests AgentStreamingCostTests
 
 perf-terminal:
 	@for suite in $(PERF_TERMINAL_SUITES); do \

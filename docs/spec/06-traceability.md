@@ -13,11 +13,11 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 117 | 90 | 0 | 1 | 208 |
+| Functional (FR) | 117 | 91 | 0 | 1 | 209 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 155 | 103 | 5 | 3 | 266 |
+| **All** | 155 | 104 | 5 | 3 | 267 |
 
-Rows: 265. Requirement IDs defined in 02 and 03: 265 (207 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
+Rows: 266. Requirement IDs defined in 02 and 03: 266 (208 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
 
 ## How the evidence was checked
 
@@ -101,6 +101,8 @@ Rows: 265. Requirement IDs defined in 02 and 03: 265 (207 FR, 58 NFR); every def
   were added, both Partially (live checks LC1 A-2 and ⌃_ pending; totals adjusted by hand: +2 Partially), and
   FR-TERM-28 restated (Shift-Return without kitty flags, which no program can now set on SwiftTerm). The tests they
   name ran in targeted runs and the full `make test` of `docs/slp/reports/50-peer-x1a2.md`.
+- **Step 50 X1b row (2026-11-16, agent fixture suite):** FR-TERM-35 added, Partially (known issues measured on
+  today's code, fixes in X4 / X6; totals adjusted by hand: +1 Partially). Report `docs/slp/reports/50-peer-x1b.md`.
 - **Measurement:** the number and where it is recorded.
 - **Code review:** either a step review file in `docs/slp/reviews/` that records the check, or a grep / read done
   for this matrix on 2026-10-29 (marked "this pass", with the command or the lines). A grep counts as evidence only
@@ -231,6 +233,7 @@ Rows: 265. Requirement IDs defined in 02 and 03: 265 (207 FR, 58 NFR); every def
 | FR-TERM-32 | Hollow cursor without focus | Test: `SwiftTermCursorTests.swift` and `KiteCursorTests.swift`: `anotherFirstResponderMakesItHollowAndSteady` (1), `aWindowThatIsNotKeyMakesItHollowAndSteady` (2), each for Block, Bar, Underline; `KiteCursorTests.theHollowCursorIsAnOutline`; renders `cursor-<engine>-hollow-*`. | Verified |
 | FR-TERM-33 | The kitty keyboard protocol stays off on SwiftTerm | Test: `Packages/TerminalKit/Tests/TerminalKitTests/TerminalKittyKeyboardFilterTests.swift` (all: push, pop, set, query dropped; look-alikes unchanged; every split point) (1)(2)(3); `SwiftTermKittyPushFilterTests.swift`: `aPushFromTheProgramLeavesNoFlags`, `aSplitPushLeavesNoFlags` (1), `theQueryGetsNoReply` (2), `controlCStaysTheInterruptByte` (4), `shiftReturnKeepsKitesBytes` (5); `SwiftTermKittyInterruptTests.swift`: `controlCInterruptsACookedModeChildAfterAKittyPush` (4, real pty, `stty isig`, flags 1 / 5 / 31); `SwiftTermKittyControlCTests.swift` and `SwiftTermShiftReturnKittyTests.swift` (SwiftTerm's own encoding with flags set straight into it: ⌃C `CSI 99;5u`, ⇧↩ `CSI 13;2u`, pop, alternate screen, composition) (6); `Input/GridShiftReturnKittyTests.swift` (Kite engine) (7); `AppTests/TerminalShiftReturnTabTests.swift` (the real tab, a push from the program, both switch values) (5). Missing: Codex and Claude Code in a real tab (LC1 A-2). | Partially |
 | FR-TERM-34 | Agent keys reach the program | Test: `AppTests/TerminalControlKeyAuditTests.swift`: `everyGlobalKeyWithoutCommandIsAllowed` (1), `optionF12IsARegistryKeyShownInTheKeymap` (1, the ⌥F12 entry), `formerOffendersAreOffWhileATerminalHasFocus`, `jetBrainsControlShiftKeysGoToTheTerminal`, `noAgentKeyActsWithTheTerminalFocused`, `aWithdrawnKeyNoLongerMatchesTheMenuItem` (2); `AppTests/TerminalAgentKeyParityTests.swift`: `agentKeysReachTheProgram` (3: both engines, plain window, find bar open, project window tab, maximized; bytes in `docs/slp/reports/50-peer-x1a2.md`); `KeymapConflictTests`, `KeymapKeyDispatchTests`, `CodeFontZoomFocusTests` (Kite classic). Missing: ⌃_ in Claude Code with the JetBrains preset in a real tab (LC1). | Partially |
+| FR-TERM-35 | Agent output fidelity (fixture suite) | Test: `Packages/TerminalKit/Tests/TerminalKitTests/AgentFixtures/`, each on both engines: `ClaudeStyleScreenTests` (1, 2, 3), `CodexStyleScreenTests` (4, 5), `AgentReplyTests` (6), `AgentScrollPositionTests` (7), `AgentCellWidthTests` (8), `AgentGlyphTests` (9), `AgentStreamingCostTests` (10), `AgentRenderTests` (renders), `AgentScrollbackLengthTests`; opt-in `AgentScrollbackMemoryTests` (A12 numbers). Known issues: VS16 width (Kite), emoji-font and over-wide agent glyphs, SwiftTerm scrollback 500 lines (report `docs/slp/reports/50-peer-x1b.md`, to be fixed in X4 / X6). Missing: the real tools (LC1). | Partially |
 | FR-ENV-01 | Resolve the login shell | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellResolverTests.swift`: `usesShellVariableWhenExecutable`, `fallsBackToAccountShellWhenShellVariableMissing`, `fallsBackToAccountShellWhenShellVariableNotExecutable`, `fallsBackWhenShellVariableIsMissingFileOrRelative`, `bothInvalidReturnsNil`, `directoryIsRejected`, `accountShellPathReadsUserDatabase`. | Verified |
 | FR-ENV-02 | Capture the environment once at startup | Test: `AppTests/ShellEnvironmentLoaderTests.swift`: `concurrentAndRepeatedLoadsResolveExactlyOnce`, `loadBecomesReadyWithTheProvidersEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `successReturnsParsedLoginEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/EnvironmentOutputParserTests.swift`: `ignoresNoiseBeforeMarker`, `usesFirstMarkerOccurrence`, `valueMayContainEquals`, `valueMayContainNewline`, `unicodeNameAndValue`, `duplicateNameLastWins`, `invalidUTF8EntryIsSkipped`; real shell in a temp HOME: `AppTests/TerminalEnvironmentMatchTests.swift`: `inAppTerminalMatchesLoginShell`. | Verified |
 | FR-ENV-03 | Timeout and fallback with a logged warning | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `timeoutFallsBack`, `unsuccessfulExitFallsBack`, `missingMarkerFallsBack`, `markerWithoutEntriesFallsBackAsUnparsable`, `noUsableShellFallsBackWithoutRunning`; `Packages/CoreKit/Tests/CoreKitTests/ShellEnvironmentTests.swift`: `fallbackReasonsAreDistinguished`. Review: the warning logs only the shell path and the reason (`docs/slp/reviews/02-processkit.md` "Checked and fine"). Missing: the launch-failure and cancellation fallbacks have no provider test. | Partially |
