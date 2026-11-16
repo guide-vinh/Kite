@@ -90,6 +90,8 @@ struct SettingsLocalizationTests {
         // Brief 49 Peer 4: the terminal's prompt and clear keys.
         "settings.keymap.action.jumpToPreviousPrompt", "settings.keymap.action.jumpToNextPrompt",
         "settings.keymap.action.clearTerminal",
+        // Step 50 A11: Copy Clean.
+        "settings.keymap.action.copyClean",
         // Brief 49 Peer 2: the command history popup.
         "settings.keymap.action.showCommandHistory",
         "settings.keymap.action.useSelectionForFind",

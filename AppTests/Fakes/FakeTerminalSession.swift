@@ -130,6 +130,9 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var lastOutput: String?
     @ObservationIgnored private(set) var selectOutputCount = 0
     @ObservationIgnored private(set) var clearCount = 0
+    /// What `copyCleanSelection()` answers, and how often it was called (step 50 A11).
+    @ObservationIgnored var copyCleanResult = false
+    @ObservationIgnored private(set) var copyCleanCount = 0
 
     func jumpToPrompt(_ direction: TerminalPromptDirection) -> Bool {
         jumps.append(direction)
@@ -147,6 +150,11 @@ final class FakeTerminalSession: TerminalSession {
 
     func clearScrollback() {
         clearCount += 1
+    }
+
+    func copyCleanSelection() -> Bool {
+        copyCleanCount += 1
+        return copyCleanResult
     }
 
     // MARK: Scrollback restore (brief 49 Peer 5)

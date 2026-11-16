@@ -10,8 +10,10 @@ enum PTYLimits {
     /// `TerminalLimits.maxFeedWork` as well.
     static let parseSlice = 16 * 1024
     /// Most input bytes that may wait for the program (TE-PTY-09, ADR 0031 D2). A program that does not read its
-    /// input (e.g. `sleep`) must not make Kite buffer an unbounded paste; 1 MiB holds any realistic paste.
-    static let maxPendingInput = 1024 * 1024
+    /// input (e.g. `sleep`) must not make Kite buffer an unbounded paste. 16 MiB (step 50 A13; was 1 MiB): twice
+    /// `TerminalLimits.maxPasteBytes`, so a paste at the cap is accepted whole even behind earlier input. The FIFO
+    /// holds bytes only while the program does not read them, so the memory is spent only in that case.
+    static let maxPendingInput = 16 * 1024 * 1024
     /// Opens of a PTY master tried before giving up: the first, plus one retry when it reports `EAGAIN`
     /// (ADR 0031 D2 update: SwiftTerm's `forkpty` runs outside `kite_pty_open_master`'s lock, so the kernel race can
     /// still surface once as `EAGAIN` while both engines exist).

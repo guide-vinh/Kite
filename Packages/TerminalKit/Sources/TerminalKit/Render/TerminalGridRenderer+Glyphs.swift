@@ -56,10 +56,7 @@ extension TerminalGridRenderer {
     ) -> [TerminalBoxCell] {
         context.saveGState()
         defer { context.restoreGState() }
-        // Local glyph space: origin on this row's baseline, y up, so CoreText draws upright in the flipped context.
-        context.translateBy(x: 0, y: CGFloat(renderRow.index) * metrics.cellHeight + metrics.baseline)
-        context.scaleBy(x: 1, y: -1)
-        context.textMatrix = .identity
+        enterGlyphSpace(ofRow: renderRow.index, in: context)
         var batch = TerminalGlyphBatch()
         var boxes: [TerminalBoxCell] = []
         var memo = TerminalStyleMemo()
@@ -78,10 +75,12 @@ extension TerminalGridRenderer {
             let face = glyphs.fonts.face(for: style.attributes)
             let span = Self.span(of: cell)
             let originX = CGFloat(column) * metrics.cellWidth
-            guard let scalar = cell.scalar else {
+            // A cluster that composes to one scalar (NFD Vietnamese) draws as that scalar, like its NFC form.
+            let cluster = cell.scalar == nil ? row.text(of: cell) : nil
+            guard let scalar = cell.scalar ?? cluster.flatMap(glyphs.composedScalar(of:)) else {
                 batch.flush(in: context, colors: colorCache)
                 let width = CGFloat(span) * metrics.cellWidth
-                drawCluster(row.text(of: cell), face: face, originX: originX, width: width, color: color, context)
+                drawCluster(cluster ?? "", face: face, originX: originX, width: width, color: color, context)
                 continue
             }
             if let shape = TerminalBoxDrawingTable.shape(for: scalar) {
@@ -93,6 +92,13 @@ extension TerminalGridRenderer {
         }
         batch.flush(in: context, colors: colorCache)
         return boxes
+    }
+
+    /// Local glyph space: origin on the row's baseline, y up, so CoreText draws upright in the flipped context.
+    private func enterGlyphSpace(ofRow index: Int, in context: CGContext) {
+        context.translateBy(x: 0, y: CGFloat(index) * metrics.cellHeight + metrics.baseline)
+        context.scaleBy(x: 1, y: -1)
+        context.textMatrix = .identity
     }
 
     /// A multi-scalar cluster, shaped as one line at its cell's origin (centred over a wide cell).

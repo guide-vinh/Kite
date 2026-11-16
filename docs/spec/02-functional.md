@@ -2707,6 +2707,75 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `TerminalDropTests.swift::highlightIsDrawnAroundTheTerminalNeverOverItsCells` (1);
   `AppTests/Snapshots/TerminalTransferSnapshotTests.swift` (2). Live: LC1 A-7.
 
+### FR-TERM-70 · Copy Clean copies an agent's text without its drawing
+- **Statement:** Each terminal (both engines) shall offer Copy Clean: in its context menu right after Copy, and as
+  Edit > Copy Clean with the `ShortcutRegistry` key ⌥⌘C in both presets (`.terminal` context, shown in Settings →
+  Keymap). It puts the selection's text on the pasteboard without box-drawing borders at the line edges (Claude Code's
+  rounded `╭ ╮ ╰ ╯ │ ─` frames: border and rule lines dropped, the edge `│` and its one space of padding removed), the
+  agent markers `⏺ ⎿ ●` at line start with their hanging indent, and trailing spaces. A block that holds a table
+  junction (`┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼`) is kept as drawn. ⌘C is unchanged. Without a selection the item is disabled and
+  nothing is copied; the selection and the keyboard focus stay.
+- **Rationale:** Step 50 A11: copying a whole answer brought Ink's indent, the markers and the box borders along.
+- **Acceptance:** (1) `TerminalCleanCopy` on fixtures: a Claude-style answer, a boxed input, an indented box with a
+  bare rule, a table that keeps its inner `│`, a frame row with an inner `│`, plain text unchanged, the hanging indent
+  ending; (2) per engine: the menu item after Copy, aimed at the view, disabled without a selection; one action puts
+  the cleaned text on the view's pasteboard while plain Copy's text keeps the markers; the selection and first
+  responder stay; ⌥⌘C is declined by the view as a key equivalent and sends no byte; (3) both presets bind ⌥⌘C in
+  `.terminal` without conflicts; Keymap rows EN and VI; the Edit item with the key, disabled without a focused
+  terminal; the action reaches only the focused tab's session; (4) the hosted main menu takes ⌥⌘C with each engine's
+  view first responder and the program gets nothing.
+- **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 3; plan `docs/slp/reports/50-terminal-comfort.md` §7.2 A11;
+  `TerminalCleanCopy`, `TerminalGridView+CopyClean`, `KiteTerminalView+CopyClean`, `TerminalContextMenu`,
+  `TerminalBlockCommands`.
+- **Verification hint:** `TerminalCoreTests/Selection/TerminalCleanCopyTests.swift` (1);
+  `TerminalKitTests/ShellIntegration/TerminalCopyCleanTests.swift` (2); `AppTests/TerminalCopyCleanShortcutTests.swift`
+  (3); `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift` (4). Live: LC1 A-10.
+
+### FR-TERM-71 · Large pastes go through on both engines up to 8 MiB
+- **Statement:** A paste (⌘V, a drop, an insert) of up to `TerminalLimits.maxPasteBytes` (8 MiB after encoding,
+  brackets included) shall be sent whole on both engines; a larger one is refused whole with the over-limit notice,
+  on both engines (SwiftTerm's ⌘V of text included). The Kite engine's PTY writer holds up to
+  `PTYLimits.maxPendingInput` (16 MiB, twice the cap) of input the program has not read, so a paste at the cap is
+  never refused by the writer.
+- **Rationale:** Step 50 A13: the Kite engine refused pastes over 512 KiB while SwiftTerm sent any size, so a big
+  log pasted into an agent failed on one engine only. 8 MiB covers realistic logs; beyond it a file is the better
+  route and an unbounded paste could make Kite hold unbounded memory for a program that does not read.
+- **Acceptance:** (1) per engine, one byte below, at and one byte above the cap, bracketed and not: below and at it
+  every byte is sent; above it none is and the notice is shown once with the byte count and the limit; (2) the PTY
+  writer takes two pastes at the cap while the program reads nothing; (3) the cap is 8 MiB, inclusive, checked on
+  encoded bytes.
+- **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 4; `TerminalLimits`, `PTYLimits`, `PasteGuard`,
+  `KiteTerminalView+Transfer`.
+- **Verification hint:** `TerminalKitTests/Input/PasteCapTests.swift` (1); `PasteCapWriterTests.swift` (2);
+  `TerminalCoreTests/Input/PasteGuardTests.swift` (3). Live: LC1 A-7 (a large log into Claude on both engines).
+
+### FR-TERM-72 · Decomposed Vietnamese draws like the precomposed form
+- **Statement:** Text in NFD (as macOS writes file names) shall take the cells of its NFC form on both engines, read
+  back as the same letters, copy as sent and be found by NFC and NFD queries. On the Kite engine a cell whose base and
+  marks compose to one scalar under NFC is drawn as that scalar (the font's precomposed glyph), and other clusters are
+  shaped from their NFC form, so NFD draws the very pixels of NFC. On both engines the NFD ink stays inside the word.
+- **Rationale:** Step 50 X6: x4a saw a stray mark after "Việt" in the NFD row on the Kite engine. It did not
+  reproduce at `1554321`; in Menlo the NFD forms of `ở`, `ố`, `ễ`, `ữ` were drawn from stacked marks and differed from
+  the NFC glyphs.
+- **Acceptance:** for `Tiếng Việt`, `Nguyễn`, `ở đâu`, `quốc ngữ` and an NFD file name, per engine: cells and widths
+  (1), ink inside the word in the system font and Menlo, light and dark, and Kite pixels equal to NFC (2), select-all
+  copy (3), find (4); renders `agent-nfd-{kite,swiftTerm}-{system,menlo}-{light,dark}`.
+- **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 1; `TerminalGlyphCache.composedScalar(of:)`,
+  `TerminalGridRenderer+Glyphs`.
+- **Verification hint:** `TerminalKitTests/AgentFixtures/AgentVietnameseNFDTests.swift`: `cellsHoldTheLettersAndTheNFCWidth`
+  (1), `decomposedInkStaysInsideTheWord` (2), `selectAllCopiesTheTextAsSent` (3), `findMatchesNFCAndNFDQueries` (4).
+
+### FR-TERM-73 · An OSC 9 text with bidi controls or Vietnamese still signals
+- **Statement:** An OSC 9 notification whose text holds U+202E or other bidi controls, or Vietnamese, shall fire one
+  "needs you" signal with the controls stripped, on both engines, however the PTY splits the bytes.
+- **Rationale:** x3a saw no signal once on SwiftTerm for a text with U+202E.
+- **Acceptance:** fed whole and split at every byte, BEL and ST: one `.attention` with the sanitized text. Known
+  defect on SwiftTerm (pinned v1.19.0, `EscapeSequenceParser.swift`): a chunk that starts inside the OSC string with
+  a byte in 0x80–0x9F (a UTF-8 continuation byte, as in U+202E `E2 80 AE` or `ệ` `E1 BB 87`) is read through the
+  table's C1 rules, which end the OSC, so the signal is lost for that split; recorded as known issues.
+- **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 2; report `docs/slp/reports/50-peer-x3a.md`.
+- **Verification hint:** `TerminalKitTests/Agent/TerminalAgentSignalBidiTests.swift`.
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell

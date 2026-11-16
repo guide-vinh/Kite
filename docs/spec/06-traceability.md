@@ -13,11 +13,11 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 118 | 103 | 0 | 1 | 222 |
+| Functional (FR) | 119 | 106 | 0 | 1 | 226 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 156 | 116 | 5 | 3 | 280 |
+| **All** | 157 | 119 | 5 | 3 | 284 |
 
-Rows: 279. Requirement IDs defined in 02 and 03: 279 (221 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
+Rows: 283. Requirement IDs defined in 02 and 03: 283 (225 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
 
 ## How the evidence was checked
 
@@ -121,6 +121,10 @@ Rows: 279. Requirement IDs defined in 02 and 03: 279 (221 FR, 58 NFR); every def
   FR-TERM-57 were added, all Partially (live checks LC1 A-9 and A-7 pending; totals adjusted by hand: +3 Partially).
   FR-TERM-26 notes the SwiftTerm hover underline and the bare paths FR-TERM-55 added. Report
   `docs/slp/reports/50-peer-x4b.md`.
+- **Step 50 X6 rows (2026-11-16, Copy Clean, paste cap, NFD Vietnamese, OSC 9 with bidi controls):** FR-TERM-70,
+  FR-TERM-71 and FR-TERM-73 (Partially: LC1 A-10 and A-7 pending; FR-TERM-73 has a known SwiftTerm defect) and
+  FR-TERM-72 (Verified) were added (totals adjusted by hand: +3 Partially, +1 Verified). Report
+  `docs/slp/reports/50-peer-x6.md`.
 - **Measurement:** the number and where it is recorded.
 - **Code review:** either a step review file in `docs/slp/reviews/` that records the check, or a grep / read done
   for this matrix on 2026-10-29 (marked "this pass", with the command or the lines). A grep counts as evidence only
@@ -263,6 +267,10 @@ Rows: 279. Requirement IDs defined in 02 and 03: 279 (221 FR, 58 NFR); every def
 | FR-TERM-55 | Agent tool paths and bare paths open in the editor | Test: `Packages/TerminalKit/Tests/TerminalCoreTests/Links/PathLocationAgentFormTests.swift` (all, 1); `Packages/TerminalKit/Tests/TerminalKitTests/Links/AgentPathResolverTests.swift` (all, 2); `GridAgentPathLinkTests.swift`, `SwiftTermAgentPathLinkTests.swift` (3, each engine); renders `s50-agentlink-{kite,swiftterm}-{light,dark}` (4). Missing: ⌘-click on Claude Code's and Codex's real output (LC1 A-9). | Partially |
 | FR-TERM-56 | `file://` links name their line with a `:line` suffix too | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Links/TerminalFileLineTests.swift`: `lineSuffixIsSplitOff`, `noLineSuffix` (1); `GridAgentPathLinkTests.swift`: `osc8FileLinkWithALineSuffixOpensAtThatLine`, `osc8FileLinkFragmentStillWins`; `SwiftTermAgentPathLinkTests.swift`: `osc8FileLinkWithALineSuffixOpensAtThatLine` (2). Missing: a real program printing such a link (LC1 A-9). | Partially |
 | FR-TERM-57 | The drop highlight never covers a cell | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Transfer/TerminalDropTests.swift`: `highlightIsDrawnAroundTheTerminalNeverOverItsCells` (1, both engines); renders `s50-drop-{kite,swiftterm}-{light,dark}` (2). Missing: a live drop from Finder (LC1 A-7). | Partially |
+| FR-TERM-70 | Copy Clean copies an agent's text without its drawing | Test: `Packages/TerminalKit/Tests/TerminalCoreTests/Selection/TerminalCleanCopyTests.swift` (all, 1); `Packages/TerminalKit/Tests/TerminalKitTests/ShellIntegration/TerminalCopyCleanTests.swift` (2, each engine); `AppTests/TerminalCopyCleanShortcutTests.swift` (3); `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift`: `commandBlockKeysWithTerminalFocusReachTheirItemsAndNeverTheProgram` (4). Missing: Copy Clean of Claude Code's real output (LC1 A-10). | Partially |
+| FR-TERM-71 | Large pastes go through on both engines up to 8 MiB | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Input/PasteCapTests.swift` (1, each engine); `PasteCapWriterTests.swift` (2); `Packages/TerminalKit/Tests/TerminalCoreTests/Input/PasteGuardTests.swift`: `sizeCapIs8MiBAndInclusive`, `capIsCheckedOnEncodedBytes` (3). Missing: a large log pasted into Claude Code (LC1 A-7). | Partially |
+| FR-TERM-72 | Decomposed Vietnamese draws like the precomposed form | Test: `Packages/TerminalKit/Tests/TerminalKitTests/AgentFixtures/AgentVietnameseNFDTests.swift` (all, 1–4, each engine, system font and Menlo, light and dark); renders `agent-nfd-*`. | Verified |
+| FR-TERM-73 | An OSC 9 text with bidi controls or Vietnamese still signals | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Agent/TerminalAgentSignalBidiTests.swift` (each engine). Missing: SwiftTerm loses the signal when a read splits the text before a byte in 0x80–0x9F (known issue, SwiftTerm parser). | Partially |
 | FR-ENV-01 | Resolve the login shell | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellResolverTests.swift`: `usesShellVariableWhenExecutable`, `fallsBackToAccountShellWhenShellVariableMissing`, `fallsBackToAccountShellWhenShellVariableNotExecutable`, `fallsBackWhenShellVariableIsMissingFileOrRelative`, `bothInvalidReturnsNil`, `directoryIsRejected`, `accountShellPathReadsUserDatabase`. | Verified |
 | FR-ENV-02 | Capture the environment once at startup | Test: `AppTests/ShellEnvironmentLoaderTests.swift`: `concurrentAndRepeatedLoadsResolveExactlyOnce`, `loadBecomesReadyWithTheProvidersEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `successReturnsParsedLoginEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/EnvironmentOutputParserTests.swift`: `ignoresNoiseBeforeMarker`, `usesFirstMarkerOccurrence`, `valueMayContainEquals`, `valueMayContainNewline`, `unicodeNameAndValue`, `duplicateNameLastWins`, `invalidUTF8EntryIsSkipped`; real shell in a temp HOME: `AppTests/TerminalEnvironmentMatchTests.swift`: `inAppTerminalMatchesLoginShell`. | Verified |
 | FR-ENV-03 | Timeout and fallback with a logged warning | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `timeoutFallsBack`, `unsuccessfulExitFallsBack`, `missingMarkerFallsBack`, `markerWithoutEntriesFallsBackAsUnparsable`, `noUsableShellFallsBackWithoutRunning`; `Packages/CoreKit/Tests/CoreKitTests/ShellEnvironmentTests.swift`: `fallbackReasonsAreDistinguished`. Review: the warning logs only the shell path and the reason (`docs/slp/reviews/02-processkit.md` "Checked and fine"). Missing: the launch-failure and cancellation fallbacks have no provider test. | Partially |

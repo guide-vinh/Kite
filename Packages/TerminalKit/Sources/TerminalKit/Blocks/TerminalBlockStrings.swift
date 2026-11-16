@@ -7,6 +7,7 @@ enum TerminalBlockStrings {
     static let keys = [
         "terminal.failureMark.tooltip", "terminal.contextMenu.copy", "terminal.contextMenu.paste",
         "terminal.contextMenu.selectLastOutput", "terminal.contextMenu.copyLastOutput",
+        "terminal.contextMenu.copyClean",
     ]
 
     /// The tooltip of a failed command's mark, e.g. "Exit status 1".
@@ -17,6 +18,11 @@ enum TerminalBlockStrings {
 
     static var copy: String {
         String(localized: "terminal.contextMenu.copy", defaultValue: "Copy", bundle: .module)
+    }
+
+    /// Step 50 A11: Copy without box borders, agent markers and trailing spaces.
+    static var copyClean: String {
+        String(localized: "terminal.contextMenu.copyClean", defaultValue: "Copy Clean", bundle: .module)
     }
 
     static var paste: String {

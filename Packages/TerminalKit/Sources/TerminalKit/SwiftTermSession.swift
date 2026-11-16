@@ -47,8 +47,9 @@ public final class SwiftTermSession: TerminalSession {
     @ObservationIgnored var pendingShellMarks: [ShellIntegrationMark] = []
     /// OSC 9 / 777 signals, handed on after each chunk (`+AgentSignals`).
     @ObservationIgnored let agentSignals = TerminalAgentSignalRelay()
-    /// Asks before a multi-line insert while bracketed paste is off (`insert(text:)`).
-    @ObservationIgnored let pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer()
+    /// Asks before a multi-line insert while bracketed paste is off, and tells about a paste over the cap
+    /// (`insert(text:)`). A test seam (step 50 A13).
+    @ObservationIgnored var pasteConfirmer: any TerminalPasteConfirming = AlertPasteConfirmer()
     @ObservationIgnored private(set) var state: SwiftTermSessionState = .idle
     /// The restored output to feed before the shell starts (`+Scrollback`); emptied once fed.
     @ObservationIgnored var restoredScrollbackBytes: [UInt8] = []

@@ -6,4 +6,6 @@ import Foundation
 enum TerminalContextMenuAction {
     static let selectLastOutput = #selector(TerminalLastOutputActions.selectLastCommandOutput(_:))
     static let copyLastOutput = #selector(TerminalLastOutputActions.copyLastCommandOutput(_:))
+    /// Copy Clean (step 50 A11), right after Copy.
+    static let copyClean = #selector(TerminalCopyCleanActions.copyClean(_:))
 }

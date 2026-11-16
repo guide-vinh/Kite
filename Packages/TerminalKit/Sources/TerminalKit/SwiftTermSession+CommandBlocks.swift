@@ -23,6 +23,10 @@ public extension SwiftTermSession {
     func clearScrollback() {
         kiteView?.clearTerminal()
     }
+
+    func copyCleanSelection() -> Bool {
+        kiteView?.copyCleanSelection() ?? false
+    }
 }
 
 extension SwiftTermSession {

@@ -47,10 +47,12 @@ public enum TerminalLimits {
     public static let maxHyperlinkIDBytes: Int = 256
     /// Longest OSC 7 working directory in bytes after percent-decoding: 1024, macOS `PATH_MAX` (brief T7 round B).
     public static let maxWorkingDirectoryBytes: Int = 1024
-    /// Largest paste in bytes after encoding, 512 KiB (brief T11 A8, TE-IN-11). Below the PTY writer's pending input
-    /// cap (`PTYLimits.maxPendingInput`, 1 MiB) so a paste is never cut by the writer. A larger paste is refused
-    /// whole, never truncated: a cut paste can run half a command.
-    public static let maxPasteBytes: Int = 512 * bytesPerKiB
+    /// Largest paste in bytes after encoding, 8 MiB (step 50 A13, FR-TERM-71; was 512 KiB, brief T11 A8, TE-IN-11):
+    /// a big log pasted into Claude Code or Codex goes through on both engines, as SwiftTerm already sent any size.
+    /// Half the PTY writer's pending input cap (`PTYLimits.maxPendingInput`, 16 MiB), so a whole paste always fits
+    /// behind what is already waiting and is never cut by the writer. A larger paste is refused whole with the
+    /// notice, never truncated: a cut paste can run half a command, and text that big belongs in a file.
+    public static let maxPasteBytes: Int = 8 * bytesPerKiB * bytesPerKiB
     /// Most cursor-key presses one alternate-scroll call sends (brief T11 A5, TE-IN-08): a fast trackpad fling can
     /// report many lines in one event; 64 presses (at most 192 bytes) still scroll a pager by more than a screen.
     public static let maxAlternateScrollLines: Int = 64

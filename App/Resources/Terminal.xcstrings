@@ -622,6 +622,23 @@
         }
       }
     },
+    "terminal.menu.copyClean" : {
+      "comment" : "Edit menu item (⌥⌘C, terminal focused): copies the terminal's selection without box borders at the line edges, agent markers (⏺ ⎿ ●) and trailing spaces.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Clean"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép gọn"
+          }
+        }
+      }
+    },
     "terminal.menu.copyLastOutput" : {
       "comment" : "Edit menu item (terminal focused): copies the output of the last finished command.",
       "localizations" : {
