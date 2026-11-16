@@ -183,6 +183,8 @@ public final class SwiftTermSession: TerminalSession {
             throw .startFailed(shell: shell)
         }
         state = .running(pid: pid)
+        let terminal = terminalView.getTerminal()
+        delegateProxy.startCoalescingResizes(from: TerminalResizeGrid(columns: terminal.cols, rows: terminal.rows))
         unreapedPID.withLock { $0 = pid }
         enableUTF8Erase()
         startupCommandGate.shellStarted()
@@ -210,6 +212,7 @@ public final class SwiftTermSession: TerminalSession {
         }
         state = .terminating
         startupCommandGate.cancel()
+        delegateProxy.closeResizes()
         unreapedPID.withLock { $0 = nil }
         terminalView.terminate()
         let reaper = reaper
@@ -290,6 +293,7 @@ public final class SwiftTermSession: TerminalSession {
         shellIntegration.shellEnded()
         state = .exited
         startupCommandGate.cancel()
+        delegateProxy.closeResizes()
         unreapedPID.withLock { $0 = nil }
         exitStatus = status
         logger.debug("Terminal session ended")

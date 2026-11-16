@@ -29,8 +29,11 @@ public extension KiteTerminalSession {
         apply(colors: TerminalRenderColors(theme: theme))
     }
 
-    /// The view's zoom path: cells re-measured, grid recomputed, the PTY resized.
+    /// The view's zoom path: cells re-measured, grid recomputed, the PTY resized at once (a zoom step is one change,
+    /// not a frame of an animation, so it is not coalesced).
     func apply(fontName: String, size: Double) {
+        resizesAtOnce = true
+        defer { resizesAtOnce = false }
         gridView.apply(fontName: fontName, size: size)
     }
 
@@ -52,6 +55,9 @@ extension KiteTerminalSession {
         }
         gridView.onGridSizeChange = { [weak self] columns, rows in
             self?.gridDidChange(columns: columns, rows: rows)
+        }
+        resizeThrottle.send = { [weak self] grid in
+            self?.applyWindowSize(grid)
         }
         gridView.onWake = { [weak self] in
             self?.applyHostChanges()
@@ -81,17 +87,49 @@ extension KiteTerminalSession {
         }
     }
 
-    /// Sends a new grid to the PTY (`TIOCSWINSZ`; the shell gets SIGWINCH). Never a grid from an empty frame. The
-    /// size is clamped as the emulator clamps its own (`1 … TerminalLimits.maxColumns` × `maxRows`), so the program
-    /// never draws for a width the screen does not have (SEC-08).
+    /// A new grid for the PTY (`TIOCSWINSZ`; the shell gets SIGWINCH), coalesced with the changes around it
+    /// (`TerminalResizeThrottle`, A4), except during a zoom (`resizesAtOnce`). Never a grid from an empty frame, nor
+    /// one before the spawn returned (the spawn sends the grid it finds). The size is clamped as the emulator clamps
+    /// its own (`1 … TerminalLimits.maxColumns` × `maxRows`), so the program never draws for a width the screen does
+    /// not have (SEC-08).
     func gridDidChange(columns: Int, rows: Int) {
-        guard !gridView.bounds.isEmpty, let terminal else {
+        guard let grid = ptyGrid(columns: columns, rows: rows) else {
             return
         }
-        let columns = min(max(columns, 1), TerminalLimits.maxColumns)
-        let rows = min(max(rows, 1), TerminalLimits.maxRows)
+        if resizesAtOnce {
+            resizeThrottle.sendNow(grid)
+        } else {
+            resizeThrottle.submit(grid)
+        }
+    }
+
+    /// Sends the grid at once, past the coalescing (the spawn's first size), and tells the throttle the PTY has it.
+    func applyGridNow(columns: Int, rows: Int) {
+        guard let grid = ptyGrid(columns: columns, rows: rows) else {
+            return
+        }
+        applyWindowSize(grid)
+        resizeThrottle.noteSent(grid)
+    }
+
+    /// The clamped grid, or `nil` while there is nothing to resize (no frame, no PTY yet, or no longer running).
+    private func ptyGrid(columns: Int, rows: Int) -> TerminalResizeGrid? {
+        guard !gridView.bounds.isEmpty, terminal != nil, state == .running else {
+            return nil
+        }
+        return TerminalResizeGrid(
+            columns: min(max(columns, 1), TerminalLimits.maxColumns),
+            rows: min(max(rows, 1), TerminalLimits.maxRows)
+        )
+    }
+
+    private func applyWindowSize(_ grid: TerminalResizeGrid) {
+        guard let terminal, state == .running else {
+            return
+        }
+        let size = PTYWindowSize(rows: UInt16(clamping: grid.rows), columns: UInt16(clamping: grid.columns))
         do {
-            try terminal.resize(PTYWindowSize(rows: UInt16(clamping: rows), columns: UInt16(clamping: columns)))
+            try terminal.resize(size)
         } catch {
             // `PseudoTerminal.resize` already logged the call and errno; the next grid change tries again.
             logger.error("Terminal window size was not applied")

@@ -34,4 +34,10 @@ enum TerminalKitTiming {
     /// passed, so a stream of output chunks reads the prompt records a few times a second, not once per chunk. A scroll
     /// or a resize updates them at once.
     static let failureMarkOutputRefresh: Duration = .milliseconds(100)
+    /// Shortest time between two PTY window-size changes of one session (`TerminalResizeCoalescing`, brief
+    /// 50-peer-x2b A4). A drag, sidebar toggle or maximize changes the grid once per frame (60–120 Hz); with 80 ms the
+    /// program gets at most about 12 SIGWINCH a second, a 250 ms sidebar animation gives 4 to 5, and each redraw of
+    /// Ink or ratatui can finish before the next. The last size reaches the program at most 80 ms after the last
+    /// change, under the ~100 ms a user reads as immediate; the screen itself reflows at once.
+    static let resizeCoalesceInterval: Duration = .milliseconds(80)
 }

@@ -9,9 +9,11 @@ public extension SwiftTermSession {
     }
 
     /// Replaces the view's font (with the symbol cascade of `TerminalFontResolver`); SwiftTerm re-measures its cells
-    /// and redraws.
+    /// and redraws. The new grid reaches the pty at once: a zoom step is one change, not a frame of an animation.
     func apply(fontName: String, size: Double) {
-        terminalView.font = TerminalFontResolver.font(name: fontName, size: size, logger: logger)
+        delegateProxy.resizingAtOnce {
+            terminalView.font = TerminalFontResolver.font(name: fontName, size: size, logger: logger)
+        }
     }
 
     /// The cursor's shape and blink from Settings; a program's DECSCUSR style stays until it resets (`+Cursor`).

@@ -41,6 +41,10 @@ public final class KiteTerminalSession: TerminalSession {
     /// The shell's name (or the folder's when there is no shell): the title until a program sets one.
     @ObservationIgnored let defaultTitle: String
     @ObservationIgnored let startupCommandGate: TerminalStartupCommandGate
+    /// Folds a burst of grid changes into a few `TIOCSWINSZ` (A4); the engine itself reflows at once.
+    @ObservationIgnored let resizeThrottle = TerminalResizeThrottle()
+    /// A zoom is being applied: its grid change is sent at once (`apply(fontName:size:)`).
+    @ObservationIgnored var resizesAtOnce = false
     /// Shell integration (brief 49 Peer 1): status, commands from the OSC 633 payloads the engine queues.
     let shellIntegration: ShellIntegrationMonitor
     /// Observable so that a waiter can follow the start (`.starting` → `.running`) without polling.
@@ -185,6 +189,7 @@ public final class KiteTerminalSession: TerminalSession {
         shellIntegration.shellEnded()
         state = .exited
         startupCommandGate.cancel()
+        resizeThrottle.close()
         exitStatus = status
         logger.debug("Kite terminal session ended")
         onExit?(status)

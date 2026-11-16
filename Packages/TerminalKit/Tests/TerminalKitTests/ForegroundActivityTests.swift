@@ -9,8 +9,8 @@ import Testing
 @Suite(.timeLimit(ObservedChange.hangGuard))
 struct ForegroundActivityTests {
     private enum Constants {
-        /// Long enough to still run while the test looks at it; the test interrupts it.
-        static let sleepSeconds = 30
+        /// Still runs while the test looks at it, under any load (`runningCommandSeconds`); the test ends it.
+        static let sleepSeconds = TerminalTestSupport.runningCommandSeconds
         /// Ctrl-C: the shell's line discipline sends SIGINT to the foreground group.
         static let interrupt = "\u{3}"
     }
@@ -25,19 +25,15 @@ struct ForegroundActivityTests {
         return session
     }
 
-    /// Polls `foregroundActivity()` until it equals `expected`, at most `TerminalTestSupport.pollLimit` looks (a
-    /// budget of the waiter's own turns on the main actor, as in `TerminalTestSupport.waitUntil`).
+    /// Polls `foregroundActivity()` until it equals `expected` (`SwiftTermActivityWait`); a timeout records what
+    /// was seen instead.
     private func waitForActivity(
         _ expected: TerminalForegroundActivity,
         of session: SwiftTermSession
     ) async throws -> Bool {
-        for _ in 0 ..< TerminalTestSupport.pollLimit {
-            if await session.foregroundActivity() == expected {
-                return true
-            }
-            try await Task.sleep(for: TerminalTestSupport.pollInterval)
-        }
-        return await session.foregroundActivity() == expected
+        let outcome = try await SwiftTermActivityWait.wait(for: expected, of: session)
+        #expect(outcome.matched, "\(outcome.detail)")
+        return outcome.matched
     }
 
     @Test func idleShellIsIdle() async throws {
