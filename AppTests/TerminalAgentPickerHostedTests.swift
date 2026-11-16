@@ -9,7 +9,9 @@ import Testing
 /// opens the same menu; picking from it starts that agent; after each, the keyboard is in the new tab's terminal.
 /// Clicks go through `NSApp.sendEvent` (`FirstClickProbe`; the test app is never active, so each is also the click
 /// that would activate the window). Click budget: about 100 ms from the mouse-down to the new tab or the open menu
-/// (brief 50-peer-x5a); the measured numbers are printed into the run log.
+/// (brief 50-peer-x5a); for the sparkle, the click path's own time (`ClickPathTimer`: the event's handling plus the
+/// action it queued, without the wait for a main actor that parallel suites keep busy, brief 50-peer-f2); the
+/// measured numbers are printed into the run log.
 @MainActor
 @Suite(.serialized)
 struct TerminalAgentPickerHostedTests {
@@ -80,6 +82,10 @@ struct TerminalAgentPickerHostedTests {
         }
     }
 
+    private static func ms(_ interval: TimeInterval) -> Int {
+        Int(interval * 1000)
+    }
+
     private func rightClick(at point: NSPoint, in window: NSWindow) throws {
         let time = ProcessInfo.processInfo.systemUptime
         let event = { (type: NSEvent.EventType, time: TimeInterval) in
@@ -110,12 +116,16 @@ struct TerminalAgentPickerHostedTests {
         let point = try controls(in: shot).sparkle
         #expect(try FirstClickProbe.takesFirstClick(at: point, in: shot.window.window))
         try hover(at: point, in: shot.window.window)
-        let start = ProcessInfo.processInfo.systemUptime
-        try FirstClickProbe.click(at: point, in: shot.window.window)
+        let settings = try #require(shot.terminal.aiSession.settings as? FakeSettingsStore)
+        let timer = ClickPathTimer(settings: settings) { _ = shot.terminal.tabs }
+        try timer.click { try FirstClickProbe.click(at: point, in: shot.window.window) }
         #expect(await Poll.until { shot.terminal.tabs.count == Self.openTabs + 1 }, "one click opens the tab")
-        let elapsed = ProcessInfo.processInfo.systemUptime - start
-        print("[x5a] sparkle click to new tab: \(Int(elapsed * 1000)) ms")
-        #expect(elapsed < Self.clickBudget, "\(Int(elapsed * 1000)) ms")
+        let path = try #require(timer.path, "the tab change was seen")
+        print(
+            "[x5a] sparkle click to new tab: \(Self.ms(path.own)) ms own (handling \(Self.ms(path.handling)), action "
+                + "\(Self.ms(path.action))), \(Self.ms(path.queued)) ms queued, \(Self.ms(path.total)) ms in all"
+        )
+        #expect(path.own < Self.clickBudget, "\(Self.ms(path.own)) ms")
         await expectKeyboardInNewTab(shot, tabCount: Self.openTabs + 1)
         let session = shot.terminal.selectedTab?.session as? FakeTerminalSession
         #expect(session?.configuration?.startupCommand == "codex")

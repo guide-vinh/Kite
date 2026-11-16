@@ -8,6 +8,7 @@ import Testing
 /// Paths: OpenKey backspace-replace (`keyDown` with Backspace and Unicode-string events, both event builders), and the
 /// macOS input methods' marked text and replacement range (`NSTextInputClient`, plain and attributed arguments).
 @MainActor
+@Suite(.mainActorHeavy)
 struct SwiftTermVietnameseTypingTests {
     private static let noReplacement = NSRange(location: NSNotFound, length: 0)
     /// Alternate screen, application cursor keys and bracketed paste, as a full-screen editor turns them on.

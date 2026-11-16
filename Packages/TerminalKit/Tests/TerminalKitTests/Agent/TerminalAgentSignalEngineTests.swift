@@ -10,6 +10,7 @@ import Testing
 /// BEL and with ST. SwiftTerm's own progress bar never shows (Supervisor decision 2): a bare SwiftTerm view shows it
 /// for the same bytes, so the check can see it.
 @MainActor
+@Suite(.mainActorHeavy)
 struct TerminalAgentSignalEngineTests {
     private static let escape: UInt8 = 0x1B
     private static let bel: UInt8 = 0x07

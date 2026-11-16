@@ -1,3 +1,5 @@
+import TerminalCore
+
 /// Size limits for text that programs in the terminal control (CLAUDE.md §4: no inline numbers).
 public enum TerminalKitLimits {
     /// Longest window title (OSC 0 / 2) kept, in characters (grapheme clusters) after sanitizing. Longer titles are
@@ -45,4 +47,10 @@ public enum TerminalKitLimits {
     /// Most bytes `TerminalKittyKeyboardFilter` holds while a possible kitty keyboard sequence is still open (step 50
     /// x1a2): `ESC [ = 31 ; 3` is 7, so 32 covers any real one; a longer run of digits passes on unchanged.
     static let maxHeldKittyKeyboardSequenceBytes = 32
+    /// Most bytes `TerminalAgentOSCFilter` holds of one OSC 9 or 777 (step 50 follow-up f1): the payload cap both
+    /// engines read (`TerminalLimits.maxOSCPayloadBytes`, 4 KiB) plus room for `ESC ] 777 ;` and the terminator. A
+    /// longer sequence is passed on to SwiftTerm unchanged, so the filter never holds output for long.
+    static let maxHeldAgentOSCBytes = TerminalLimits.maxOSCPayloadBytes + agentOSCFramingBytes
+    /// `ESC ] 777 ;` (6 bytes) and `ESC \` (2), rounded up.
+    static let agentOSCFramingBytes = 16
 }

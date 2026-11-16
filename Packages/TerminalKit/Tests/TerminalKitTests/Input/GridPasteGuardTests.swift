@@ -6,6 +6,7 @@ import Testing
 /// Paste with the size cap and the Q11 confirmation on the real view (brief T11 B test 7, TE-IN-11), through a fake
 /// confirmer and a private pasteboard.
 @MainActor
+@Suite(.mainActorHeavy)
 struct GridPasteGuardTests {
     private static let bracketStart = Array("\u{1B}[200~".utf8)
     private static let bracketEnd = Array("\u{1B}[201~".utf8)

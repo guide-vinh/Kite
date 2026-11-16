@@ -7,6 +7,7 @@ import Testing
 /// restore form × FixRecommendBrowser on/off × event builder × keyboard mode, and checks the exact pty bytes and the
 /// screen after a ZLE-like echo.
 @MainActor
+@Suite(.mainActorHeavy)
 struct OpenKeyPushReproductionTests {
     @Test(arguments: OpenKeyPushSequences.Restore.allCases, [false, true])
     func pushSequenceSendsExactBytesInEveryPlainTextMode(

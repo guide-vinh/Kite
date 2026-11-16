@@ -7,6 +7,7 @@ import Testing
 /// and checked for basic facts in every run. With `KITE_SNAPSHOT_DIR=<dir>` the PNGs are also written there as
 /// `t8-<sample>-<light|dark>@<1|2>x.png` for a person to look at; nothing is compared against stored images.
 @MainActor
+@Suite(.mainActorHeavy)
 struct TerminalRenderSnapshotTests {
     static let directoryVariable = "KITE_SNAPSHOT_DIR"
     /// At least this fraction of the pixels differ from the background (the sample really drew something).

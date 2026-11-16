@@ -43,9 +43,9 @@ struct TerminalPillAgentMarksTests {
             "vi",
             "Claude đang chạy",
             "Codex đang chạy",
-            "Đang chạy, Đang làm việc",
-            "Codex đang chạy, Đang làm việc, 40%",
-            "Cần bạn",
+            "Đang chạy, Đang xử lý",
+            "Codex đang chạy, Đang xử lý, 40%",
+            "Đang chờ bạn",
             "Chuông đã reo"
         ),
     ])
@@ -172,7 +172,7 @@ struct TerminalPillAgentMarksTests {
         #expect(ProjectRailGlyph.bell.help(for: item, bundle: bundle) == "A terminal needs you")
         let vietnamese = try LocalizationBundle.bundle(for: "vi")
         #expect(ProjectRailAccessibility
-            .value(for: item, isCurrent: false, bundle: vietnamese) == "một terminal cần bạn")
+            .value(for: item, isCurrent: false, bundle: vietnamese) == "một terminal đang chờ bạn")
 
         try terminal.select(id: #require(terminal.tabs.last).id)
         #expect(registry.railSnapshot(for: project)?.needsAttention == false, "seen")

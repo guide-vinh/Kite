@@ -1184,7 +1184,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "con trỏ terminal hình dạng khối thanh gạch dưới"
+            "value" : "con trỏ terminal kiểu hình dạng khối thanh gạch dưới"
           }
         }
       }
@@ -1220,7 +1220,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "shift return enter dòng mới nhiều dòng lời nhắc claude"
+            "value" : "shift return enter xuống dòng dòng mới nhiều dòng prompt claude"
           }
         }
       }
@@ -1274,7 +1274,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "terminal dán ảnh hình ảnh chụp màn hình bộ nhớ tạm Claude Codex tác tử AI"
+            "value" : "terminal dán ảnh hình ảnh chụp màn hình bộ nhớ tạm Claude Codex agent AI"
           }
         }
       }

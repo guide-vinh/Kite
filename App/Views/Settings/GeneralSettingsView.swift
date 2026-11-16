@@ -59,11 +59,13 @@ struct GeneralSettingsView: View {
                 footnote: Text("settings.general.aiSession.note", tableName: "Settings")
             ) {
                 defaultAgentRow
-                SettingsRowDivider()
-                AISessionCommandField(
-                    text: $viewModel.aiSessionCommand,
-                    errorMessage: viewModel.aiSessionCommandError
-                )
+                if viewModel.showsCustomCommand { // Only Custom runs this command (step 50 follow-up f1).
+                    SettingsRowDivider()
+                    AISessionCommandField(
+                        text: $viewModel.aiSessionCommand,
+                        errorMessage: viewModel.aiSessionCommandError
+                    )
+                }
             }
             AIAgentsSettingsSection()
             UpdatesSettingsSection()
@@ -95,7 +97,7 @@ struct GeneralSettingsView: View {
     }
 
     /// The agent the sparkle starts until one is picked from its menu (step 50 A2): Claude Code, Codex or Custom (the
-    /// command in the field below).
+    /// command in the field below, shown only while Custom is the default).
     private var defaultAgentRow: some View {
         let title = Text("settings.general.aiSession.defaultAgent", tableName: "Settings")
         let bundle = LocalizedBundle.bundle(for: locale)

@@ -103,7 +103,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "một terminal cần bạn"
+            "value" : "một terminal đang chờ bạn"
           }
         }
       }
@@ -535,7 +535,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Một terminal cần bạn"
+            "value" : "Một terminal đang chờ bạn"
           }
         }
       }

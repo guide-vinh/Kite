@@ -40,7 +40,7 @@ struct GeneralSettingsDefaultAgentTests {
         #expect(store.value(for: AppSettings.aiLastUsedAgent) == .codex)
     }
 
-    @Test(arguments: [("en", "Default agent", "Custom command"), ("vi", "Tác tử mặc định", "Lệnh tùy chỉnh")])
+    @Test(arguments: [("en", "Default agent", "Custom command"), ("vi", "Agent mặc định", "Lệnh tùy chỉnh")])
     func theRowsSayWhatTheyAre(language: String, row: String, field: String) throws {
         let bundle = try LocalizationBundle.bundle(for: language)
         let title = bundle.localizedString(

@@ -90,6 +90,12 @@ final class GeneralSettingsViewModel {
         }
     }
 
+    /// Whether the Custom command field shows: only while Custom is the default agent, since only Custom runs that
+    /// command (step 50 follow-up f1). The stored command is kept while the field is hidden.
+    var showsCustomCommand: Bool {
+        defaultAgent == .custom
+    }
+
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private var isReadingStore = false
     @ObservationIgnored private let installError: @MainActor () -> ShellIntegrationError?
