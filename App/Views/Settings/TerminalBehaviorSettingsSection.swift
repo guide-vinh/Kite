@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings > Terminal, Behaviour group (both engines): the Shift-Return new line switch (with a hint naming Claude
+/// Settings > Shell, Behaviour group (both engines): the Shift-Return new line switch (with a hint naming Claude
 /// Code-style multi-line prompts), the New tabs open in segmented control and the copy on select switch. The view
 /// model comes from the environment (set by the Settings scene); without one the group is not shown.
 struct TerminalBehaviorSettingsSection: View {
@@ -12,7 +12,8 @@ struct TerminalBehaviorSettingsSection: View {
                 SettingsSwitchRow(
                     isOn: Bindable(viewModel).shiftReturnSendsNewline,
                     title: Text("settings.terminal.behavior.shiftReturn", tableName: "Settings"),
-                    hint: Text("settings.terminal.behavior.shiftReturn.note", tableName: "Settings")
+                    hint: Text("settings.terminal.behavior.shiftReturn.note", tableName: "Settings"),
+                    control: .shiftReturnSendsNewline
                 )
                 SettingsRowDivider()
                 newTabFolderRow(viewModel)
@@ -20,7 +21,8 @@ struct TerminalBehaviorSettingsSection: View {
                 SettingsSwitchRow(
                     isOn: Bindable(viewModel).copiesOnSelect,
                     title: Text("settings.terminal.behavior.copyOnSelect", tableName: "Settings"),
-                    hint: Text("settings.terminal.behavior.copyOnSelect.note", tableName: "Settings")
+                    hint: Text("settings.terminal.behavior.copyOnSelect.note", tableName: "Settings"),
+                    control: .terminalCopiesOnSelect
                 )
             }
         }
@@ -36,6 +38,7 @@ struct TerminalBehaviorSettingsSection: View {
                 title: { Text(Self.title(of: $0), tableName: "Settings") },
                 label: title
             )
+            .settingsControl(.terminalNewTabFolder)
         }
     }
 

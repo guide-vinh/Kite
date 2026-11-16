@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// Settings > Terminal (Floating Glass spec §2): the terminal theme ("Match app theme" or a theme), the font family
-/// and size; the cursor (`TerminalCursorSettingsSection`: shape, blink); a live preview drawn in the chosen font,
-/// cursor shape and the effective terminal theme; then the Kite terminal section (`TerminalEngineSettingsSection`:
-/// engine, Option as Meta, scrollback), then the Behaviour section
-/// (`TerminalBehaviorSettingsSection`: Shift-Return new line, folder of new tabs, copy on select).
+/// Settings > Terminal (Floating Glass spec §2): the terminal's looks. The terminal theme ("Match app theme" or a
+/// theme), the font family and size; the cursor (`TerminalCursorSettingsSection`: shape, blink); a live preview drawn
+/// in the chosen font, cursor shape and the effective terminal theme. The behaviour and engine groups are in
+/// Settings > Shell (`ShellSettingsView`, step 50 split).
 struct TerminalSettingsView: View {
     @Bindable var viewModel: TerminalSettingsViewModel
     @Environment(\.uiScale) private var scale
@@ -33,8 +32,6 @@ struct TerminalSettingsView: View {
                 )
                 .padding(scale.length(Layout.themeSwatchBoxPadding))
             }
-            TerminalEngineSettingsSection()
-            TerminalBehaviorSettingsSection()
         }
         .onAppear {
             viewModel.loadFonts()

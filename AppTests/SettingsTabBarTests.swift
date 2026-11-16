@@ -10,7 +10,8 @@ import Testing
 /// rendered pixels.
 @MainActor
 struct SettingsTabBarTests {
-    private static let size = NSSize(width: 400, height: Layout.settingsTabBarHeight.base)
+    /// The Settings window's width: the whole row of chips (six since the step 50 Shell tab) fits it.
+    private static let size = NSSize(width: Layout.settingsWindowWidth.base, height: Layout.settingsTabBarHeight.base)
 
     @Test func selectedTabIsARaisedChipWithALabel() {
         #expect(SettingsTabStyle(isSelected: true) == .selected)
@@ -24,9 +25,13 @@ struct SettingsTabBarTests {
         #expect(SettingsTabStyle.unselected.chipState(isHovered: true, isPressed: false) == .hover)
         #expect(SettingsTab.allCases.map(\.symbolName) == [
             SymbolName.settingsGeneral, SymbolName.settingsEditor, SymbolName.settingsAppearance,
-            SymbolName.settingsTerminal, SymbolName.settingsKeymap,
+            SymbolName.settingsTerminal, SymbolName.settingsShell, SymbolName.settingsKeymap,
         ])
         #expect(SymbolName.settingsGeneral == "slider.horizontal.3")
+        #expect(Set(SettingsTab.allCases.map(\.symbolName)).count == SettingsTab.allCases.count, "one glyph per tab")
+        for tab in SettingsTab.allCases {
+            #expect(NSImage(systemSymbolName: tab.symbolName, accessibilityDescription: nil) != nil, "\(tab)")
+        }
     }
 
     @Test func tabChipsFollowTheSpec() {
@@ -65,7 +70,7 @@ struct SettingsTabBarTests {
         #expect(ratio >= threshold, "\(scope): \(ratio)")
     }
 
-    /// The rendered selected tab (Appearance, the middle one), on the flat shell: its darkest-or-lightest pixel (the
+    /// The rendered selected tab (Appearance, the third), on the flat shell: its darkest-or-lightest pixel (the
     /// label's ink) against its plate reaches 4.5:1. Asserted on the flat path (Transparency off), as Fable asked.
     @Test(arguments: [ThemeID.kiteSky, .highContrast], [NSAppearance.Name.aqua, .darkAqua])
     func renderedSelectedLabelIsReadable(theme: ThemeID, appearance: NSAppearance.Name) async throws {
@@ -80,8 +85,11 @@ struct SettingsTabBarTests {
         _ = await Poll.until { PixelProbe.color(in: window, at: .zero) != nil }
         let bitmap = try #require(Self.bitmap(of: window))
         let scale = CGFloat(bitmap.pixelsWide) / Self.size.width
-        let tabsWidth = 3 * Layout.settingsTabWidth.base + 2 * Layout.settingsTabSpacing.base
-        let minX = (Self.size.width - tabsWidth) / 2 + Layout.settingsTabWidth.base + Layout.settingsTabSpacing.base
+        let count = CGFloat(SettingsTab.allCases.count)
+        let pitch = Layout.settingsTabWidth.base + Layout.settingsTabSpacing.base
+        let tabsWidth = count * pitch - Layout.settingsTabSpacing.base
+        let index = try CGFloat(#require(SettingsTab.allCases.firstIndex(of: .appearance)))
+        let minX = (Self.size.width - tabsWidth) / 2 + index * pitch
         let minY = (Layout.settingsTabBarHeight.base - Layout.settingsTabHeight.base) / 2
         let plate = try #require(Self.pixel(bitmap, x: (minX + 4) * scale, y: (minY + 22) * scale))
         var best = 1.0

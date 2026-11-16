@@ -14,7 +14,8 @@ struct TerminalCursorSettingsSection: View {
             SettingsSwitchRow(
                 isOn: $viewModel.cursorBlinks,
                 title: Text("settings.terminal.cursor.blink", tableName: "Settings"),
-                hint: Text("settings.terminal.cursor.blink.hint", tableName: "Settings")
+                hint: Text("settings.terminal.cursor.blink.hint", tableName: "Settings"),
+                control: .terminalCursorBlinks
             )
         }
     }
@@ -28,6 +29,7 @@ struct TerminalCursorSettingsSection: View {
                 title: { Text(Self.title(of: $0), tableName: "Settings") },
                 label: title
             )
+            .settingsControl(.terminalCursorShape)
         }
     }
 

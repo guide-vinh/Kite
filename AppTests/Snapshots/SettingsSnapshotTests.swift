@@ -64,7 +64,7 @@ struct SettingsSnapshotTests {
     }
 
     /// Not the app's size: one pane's whole body (the panel and its groups, on the shell) in a 900 pt tall host, so the
-    /// rows below the fold (Terminal's Option as Meta and scrollback) are in a render too. Kite Sky, light and dark.
+    /// rows below the fold (Shell's Option as Meta and scrollback) are in a render too. Kite Sky, light and dark.
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: SettingsTab.allCases, ["en", "vi"])
     func wholePane(tab: SettingsTab, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
@@ -79,6 +79,7 @@ struct SettingsSnapshotTests {
                     EditorSettingsView(editor: settings.editor, general: GeneralSettingsViewModel(store: store))
                 case .appearance: AppearanceSettingsView(appearance: settings)
                 case .terminal: TerminalSettingsView(viewModel: terminal)
+                case .shell: ShellSettingsView()
                 case .keymap: KeymapSettingsView(viewModel: KeymapSettingsViewModel(store: store))
                 }
             }

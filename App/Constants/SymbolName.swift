@@ -70,6 +70,8 @@ enum SymbolName {
     static let settingsAppearance = "paintpalette"
     /// The Settings window's Terminal tab.
     static let settingsTerminal = "terminal"
+    /// The Settings window's Shell tab: a prompt ("›" in a box), not the Terminal tab's window glyph.
+    static let settingsShell = "greaterthan.square"
     /// The Settings window's Keymap tab.
     static let settingsKeymap = "keyboard"
     /// The Quick Open field and the Find in Files query field.

@@ -2362,8 +2362,25 @@
         }
       }
     },
+    "settings.tab.shell" : {
+      "comment" : "Settings tab with the shell's behavior: Shift-Return, new tab folder, copy on select, the terminal engine, Option as Meta and scrollback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dòng lệnh"
+          }
+        }
+      }
+    },
     "settings.terminal.engine" : {
-      "comment" : "Label of the terminal engine switch group in Settings > Terminal.",
+      "comment" : "Label of the terminal engine switch group in Settings > Shell.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2873,7 +2890,7 @@
       }
     },
     "settings.terminal.behavior" : {
-      "comment" : "Label of the terminal behavior group in Settings > Terminal (Shift-Return, new tab folder, copy on select).",
+      "comment" : "Label of the terminal behavior group in Settings > Shell (Shift-Return, new tab folder, copy on select).",
       "localizations" : {
         "en" : {
           "stringUnit" : {

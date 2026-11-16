@@ -13,9 +13,9 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 116 | 90 | 0 | 1 | 207 |
+| Functional (FR) | 117 | 90 | 0 | 1 | 208 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 154 | 103 | 5 | 3 | 265 |
+| **All** | 155 | 103 | 5 | 3 | 266 |
 
 Rows: 265. Requirement IDs defined in 02 and 03: 265 (207 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
 
@@ -90,6 +90,9 @@ Rows: 265. Requirement IDs defined in 02 and 03: 265 (207 FR, 58 NFR); every def
 - **N1b rows (2026-11-11, Sparkle updater):** FR-SET-23 (Verified) and FR-SET-24 (Partially) were added (totals
   adjusted by hand: +1 Verified, +1 Partially) and NFR-SEC-01 / NFR-SEC-09 restated for Sparkle
   (`docs/slp/reports/N1b-app-updater.md`).
+- **Step 50 Peer 4 row (2026-11-16, Settings → Terminal / Shell split):** FR-SET-32 (Verified) was added (totals
+  adjusted by hand: +1 Verified); FR-TERM-28 to FR-TERM-30 and FR-SET-28 now name Settings → Shell → Behavior.
+  See `docs/slp/reports/50-peer-4.md`.
 - **Step 50 Peer 2 rows (2026-11-14, terminal cursor):** FR-TERM-31, FR-TERM-32 and FR-SET-31 (Verified) were added
   (totals adjusted by hand: +3 Verified); the tests they name ran in targeted runs and the full `make test` of
   `docs/slp/reports/50-peer-2.md`. Hosted tests (real windows, real shells for FR-TERM-31 (1)) and offscreen renders;
@@ -265,6 +268,7 @@ Rows: 265. Requirement IDs defined in 02 and 03: 265 (207 FR, 58 NFR); every def
 | FR-SET-29 | Key `terminal.newTabFolder` | Test: `AppTests/TerminalBehaviorSettingsTests.swift`: `keysAndDefaults`, `roundTripsThroughUserDefaults`, `unknownStoredFolderReadsAsTheProjectFolder`. | Verified |
 | FR-SET-30 | Key `terminal.copiesOnSelect` | Test: `AppTests/TerminalBehaviorSettingsTests.swift`: `keysAndDefaults`, `eachControlWritesOnlyItsKey`, `inputBehaviorFollowsTheSwitchesAtOnce`, `roundTripsThroughUserDefaults`. | Verified |
 | FR-SET-31 | Terminal cursor settings | Test: `AppTests/TerminalCursorSettingsTests.swift`: `defaultsAreABlinkingBlock` (1), `changesAreStoredAndReadBack` (2), `theSettingsPaneEditsTheSharedModel` (3); renders `cursor-settings-terminal-{small,extraLarge,underline-medium}-{en,vi}-{light,dark}` (`TerminalCursorSnapshotTests`, 4). | Verified |
+| FR-SET-32 | Settings → Terminal split into Terminal and Shell | Test: `AppTests/SettingsShellTabTests.swift` (all six, 1–3); `EditorSettingsViewModelTests.swift::theEditorTabFollowsGeneralAndHoldsTheEditorControls`, `SettingsTabBarTests.swift::selectedTabIsARaisedChipWithALabel` (1); `SettingsAppearanceFitTests.swift::lastTerminalRowIsWholeAtExtraLarge`, `::lastShellRowIsWholeAtExtraLarge` (4); `SettingsTabChipWidthTests.swift::rowFitsTheWindow` (5); renders `cursor-settings-terminal-{small,extraLarge}-{en,vi}-{light,dark}`, `s50-settings-shell-{small,extraLarge}-{en,vi}-{light,dark}`, `fgD-settings-*` (6). | Verified |
 | FR-VIEW-01 | Bigger, Smaller, Actual Size for the code font | Test: `AppTests/CodeFontZoomTests.swift` (table-driven); `AppTests/AppearanceFontSizeSettingsTests.swift`: `biggerSmallerAndActualSizeMoveBothSizesAndPersist`, `menuEnablementAtTheLimitsAndTheDefaults`; `AppTests/ViewMenuTests.swift` (hosted main menu: one item per key, ⌘= and ⌘+ key events through `NSApp.mainMenu.performKeyEquivalent`); `Packages/TerminalKit/Tests/TerminalKitTests/TerminalZoomKeyEquivalentTests.swift`. | Verified |
 | FR-VIEW-02 | Size changes apply live | Test: `AppTests/CodeFontLivePropagationTests.swift`; `Packages/TerminalKit/Tests/TerminalKitTests/SwiftTermFontResizeTests.swift` (`TIOCGWINSZ` on a real pty); `Packages/EditorKit/Tests/EditorKitTests/EditorFontChangeTests.swift`. Render: `FontSizeSnapshotTests.swift` `fs-code-min/max`. Missing: several real windows in the running app (manual). | Partially |
 | FR-VIEW-03 | Sidebar text size | Test: `AppTests/SidebarLargeTextLayoutTests.swift` (measured widths at the narrowest sidebar, Medium = original); `AppTests/UIContrastGuardTests.swift`. Render: `FontSizeSnapshotTests.swift` `fs-workspace-small/large`, `fs-workspace-large-min-vi`, `fs-settings-appearance`. Missing: the running app (manual). | Partially |

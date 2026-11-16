@@ -2294,7 +2294,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (`clearKeepsThePromptLineAndDropsTheMarksAbove`); `AppTests/TerminalBlockShortcutTests.swift`.
 
 ### FR-TERM-28 · Shift-Return inserts a new line
-- **Statement:** With Settings → Terminal → Behavior → "Shift-Return inserts a new line" on
+- **Statement:** With Settings → Shell → Behavior → "Shift-Return inserts a new line" on
   (`terminal.shiftReturnSendsNewline`, on by default), Shift-Return (the main Return key with Shift as the only one of Shift, Control, Option and Command;
   Caps Lock does not count) in a terminal tab sends ESC CR (`1B 0D`), which Claude Code reads as "new line in the
   prompt". Return, keypad Enter and Return with Control or Option are unchanged. While an input method composes,
@@ -2316,7 +2316,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   LC1 steps 1 and 2 (`docs/slp/reports/50-terminal-comfort.md` §9).
 
 ### FR-TERM-29 · New tabs open in the current tab's folder
-- **Statement:** Settings → Terminal → Behavior → "New tabs open in" (`terminal.newTabFolder`): "Project folder" (the
+- **Statement:** Settings → Shell → Behavior → "New tabs open in" (`terminal.newTabFolder`): "Project folder" (the
   default) or "Current tab's folder". With the latter, ⌘T, the "+" button and the empty state's New Terminal start the
   new shell in the selected tab's current folder: the shell's own (libproc, both engines), read off the main actor
   within `Timing.terminalFolderReadTimeout`. The new tab opens in the project root when there is no selected tab, its
@@ -2335,7 +2335,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   a real shell); render `s50-terminal-behavior-*`. Live: LC1 step 3.
 
 ### FR-TERM-30 · Copy on select
-- **Statement:** With Settings → Terminal → Behavior → "Copy on select" on (`terminal.copiesOnSelect`, off by default),
+- **Statement:** With Settings → Shell → Behavior → "Copy on select" on (`terminal.copiesOnSelect`, off by default),
   finishing a mouse selection in a terminal (the release after a drag, a double or triple click, a Shift-click that
   extends the selection) with a non-empty selection copies it to the general pasteboard, exactly what Copy (⌘C)
   copies: plain text only. A plain click (which clears the selection), keyboard Select All and a mouse press reported
@@ -2560,7 +2560,7 @@ written only through `AppSettings`.
 | FR-SET-25 | whether new terminal tabs start zsh with shell integration (Settings → General → Shell integration (zsh), FR-TERM-19); read at each new tab | `terminal.shellIntegration` | `Bool` | `true` | `ShellIntegrationSettingsTests.swift::theSwitchIsOnByDefaultAndWritesItsKey`, `::newTabsGetTheSetupOnlyWhileTheSettingIsOn` |
 | FR-SET-26 | whether the commands run in each project's terminals are remembered (Settings → General → Remember terminal commands, FR-TERM-20); read at each command; off stops recording and keeps what is saved | `terminal.commandHistory` | `Bool` | `true` | `CommandHistoryRecordingTests.swift::theSettingIsOnByDefault`, `::turningRecordingOffRecordsNothingAndKeepsWhatIsSaved`, `::theGeneralSwitchWritesTheSetting` |
 | FR-SET-27 | whether a restored terminal tab also shows the output it had (Settings → General → Restore terminal output, under Restore terminal tabs, FR-TERM-25); read at each project close and quit; off stops saving and deletes nothing | `terminal.restoresScrollback` | `Bool` | `true` | `RestoreTerminalOutputSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalScrollbackRestoreTests.swift::outputOffSavesNothingAndDeletesNothing` |
-| FR-SET-28 | whether Shift-Return in a terminal sends ESC CR, a new line in Claude Code's prompt (Settings → Terminal → Behavior; FR-TERM-28) | `terminal.shiftReturnSendsNewline` | `Bool` | `true` | `TerminalBehaviorSettingsTests.swift::keysAndDefaults`, `::eachControlWritesOnlyItsKey`, `::roundTripsThroughUserDefaults` |
+| FR-SET-28 | whether Shift-Return in a terminal sends ESC CR, a new line in Claude Code's prompt (Settings → Shell → Behavior; FR-TERM-28) | `terminal.shiftReturnSendsNewline` | `Bool` | `true` | `TerminalBehaviorSettingsTests.swift::keysAndDefaults`, `::eachControlWritesOnlyItsKey`, `::roundTripsThroughUserDefaults` |
 | FR-SET-29 | where ⌘T and "+" start a new terminal tab: the project folder or the current tab's folder (FR-TERM-29) | `terminal.newTabFolder` | `TerminalNewTabFolder` | `.projectFolder` | `TerminalBehaviorSettingsTests.swift::keysAndDefaults`, `::roundTripsThroughUserDefaults`, `::unknownStoredFolderReadsAsTheProjectFolder` |
 | FR-SET-30 | whether finishing a mouse selection in a terminal copies it (FR-TERM-30) | `terminal.copiesOnSelect` | `Bool` | `false` | `TerminalBehaviorSettingsTests.swift::keysAndDefaults`, `::eachControlWritesOnlyItsKey`, `::roundTripsThroughUserDefaults` |
 
@@ -2682,6 +2682,31 @@ also sets). The pane sizes are still set by dragging only.
   `App/Views/Settings/TerminalCursorSettingsSection.swift`, `TerminalPreviewView.swift`, `TerminalPreviewCursor.swift`.
 - **Verification hint:** `AppTests/TerminalCursorSettingsTests.swift` (1–3); renders `cursor-settings-terminal-*`
   (`TerminalCursorSnapshotTests.swift`, 4).
+
+### FR-SET-32 · Settings → Terminal split into Terminal and Shell
+- **Statement:** The Settings window shall have a Shell tab right after Terminal (EN "Shell", VI "Dòng lệnh"; SF Symbol
+  `greaterthan.square`, not Terminal's `terminal`). Terminal keeps the looks: Theme and font, Cursor (FR-SET-31),
+  Preview. Shell holds, in this order, the Behavior group (Shift-Return new line, New tabs open in, Copy on select;
+  FR-SET-28 to FR-SET-30) and the Kite terminal group last (engine switch, Option as Meta, scrollback, scroll to bottom
+  on input). Settings keys, defaults and stored values are unchanged. Search Everywhere's settings catalog lists
+  Cursor shape and Blink cursor (opening Terminal) and the three Behavior rows (opening Shell), each focusing its
+  control. Each of Terminal and Shell shows its last row whole at Extra Large without scrolling, in EN and VI.
+- **Rationale:** DECISIONS 2026-11-14 "Step 50: Settings → Terminal split" (the Cursor group pushed Terminal's last
+  row to 914 pt in a 718 pt pane at Extra Large; the user's 2026-11-09 criterion is kept, not relaxed).
+- **Acceptance:** (1) Tab order General, Editor, Appearance, Terminal, Shell, Keymap; one glyph per tab. (2) Shell's
+  title in EN and VI. (3) The catalog maps cursor rows to Terminal, Behavior rows to Shell; choosing one opens that
+  tab and its control takes the keyboard (Space flips a switch, arrows move a segmented control). (4) Last row whole
+  at Extra Large on Terminal and on Shell, EN and VI. (5) The row of six tab chips fits the window at every text size.
+  (6) Renders: both panes at Small and Extra Large, EN and VI, light and dark; the tab bar on every tab.
+- **Source:** `App/Models/SettingsTab.swift`, `SettingsTab+Title.swift`, `SettingsControl.swift`,
+  `App/Constants/SymbolName.swift`, `App/Views/Settings/ShellSettingsView.swift`, `TerminalSettingsView.swift`,
+  `SettingsView.swift`, `TerminalCursorSettingsSection.swift`, `TerminalBehaviorSettingsSection.swift`;
+  `App/Resources/Settings.xcstrings`, `Search.xcstrings`.
+- **Verification hint:** `AppTests/SettingsShellTabTests.swift` (1–3), `EditorSettingsViewModelTests.swift::
+  theEditorTabFollowsGeneralAndHoldsTheEditorControls` (1), `SettingsTabBarTests.swift::
+  selectedTabIsARaisedChipWithALabel` (1), `SettingsAppearanceFitTests.swift::lastTerminalRowIsWholeAtExtraLarge`,
+  `::lastShellRowIsWholeAtExtraLarge` (4), `SettingsTabChipWidthTests.swift::rowFitsTheWindow`,
+  `::labelsFitTheSmallChip` (5); renders `cursor-settings-terminal-*`, `s50-settings-shell-*`, `fgD-settings-*` (6).
 
 ---
 

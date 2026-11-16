@@ -6,6 +6,8 @@ enum SettingsTab: String, CaseIterable, Hashable, Sendable {
     case editor
     case appearance
     case terminal
+    /// The shell's behaviour (step 50 split): ⇧↩, new-tab folder, copy on select, the engine group.
+    case shell
     case keymap
 
     /// The tab's label (Settings table).
@@ -15,6 +17,7 @@ enum SettingsTab: String, CaseIterable, Hashable, Sendable {
         case .editor: "settings.tab.editor"
         case .appearance: "settings.tab.appearance"
         case .terminal: "settings.tab.terminal"
+        case .shell: "settings.tab.shell"
         case .keymap: "settings.tab.keymap"
         }
     }
@@ -26,6 +29,7 @@ enum SettingsTab: String, CaseIterable, Hashable, Sendable {
         case .editor: SymbolName.settingsEditor
         case .appearance: SymbolName.settingsAppearance
         case .terminal: SymbolName.settingsTerminal
+        case .shell: SymbolName.settingsShell
         case .keymap: SymbolName.settingsKeymap
         }
     }

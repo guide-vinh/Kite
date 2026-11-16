@@ -8,8 +8,9 @@ import Testing
 /// hosted at the Settings window's size (as `TextSizeSnapshotTests` hosts it) and the pane's real `NSScrollView` is
 /// read: the last row ends where the laid-out content (the scroll view's document) ends, less the pane's bottom
 /// padding, since the Text group is the pane's last group, has no footnote, and its box ends with that row. Modelled
-/// on `ExtraLargeTextLayoutTests+Settings`. The Terminal pane's last row ("Scroll to bottom on input") is whole at
-/// Extra Large too (user decision 2026-11-09), by the same reading: its group also ends the pane with that row.
+/// on `ExtraLargeTextLayoutTests+Settings`. The Terminal and Shell panes' last rows are whole at Extra Large too (user
+/// decision 2026-11-09; step 50 split, DECISIONS 2026-11-14), by the same reading: Terminal ends with its Preview
+/// group (the preview box), Shell with its Kite terminal group's "Scroll to bottom on input".
 @MainActor
 struct SettingsAppearanceFitTests {
     struct Variant: Sendable, CustomTestStringConvertible {
@@ -36,6 +37,15 @@ struct SettingsAppearanceFitTests {
     func lastTerminalRowIsWholeAtExtraLarge(_ locale: String) async throws {
         let variant = Variant(size: .extraLarge, locale: locale)
         let window = Self.settingsWindow(variant, tab: .terminal)
+        defer { window.close() }
+        try await expectLastRowVisible(in: window, variant: variant)
+    }
+
+    /// Step 50: the Shell pane (Behaviour, then the Kite terminal group) shows its last row whole at Extra Large.
+    @Test(arguments: ["en", "vi"])
+    func lastShellRowIsWholeAtExtraLarge(_ locale: String) async throws {
+        let variant = Variant(size: .extraLarge, locale: locale)
+        let window = Self.settingsWindow(variant, tab: .shell)
         defer { window.close() }
         try await expectLastRowVisible(in: window, variant: variant)
     }
@@ -105,6 +115,7 @@ struct SettingsAppearanceFitTests {
         )
         .appTheme(settings)
         .environment(TerminalEngineSettingsViewModel(store: store))
+        .environment(TerminalBehaviorSettingsViewModel(store: store)) // As the Settings scene: Shell shows Behaviour.
         .environment(\.locale, Locale(identifier: variant.locale))
         let scale = variant.size.scale
         let size = NSSize(

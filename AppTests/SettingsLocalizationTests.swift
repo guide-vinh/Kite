@@ -5,7 +5,7 @@ import Testing
 /// The `Settings` table: every key has an English and a Vietnamese value, and the format strings keep their argument.
 struct SettingsLocalizationTests {
     private static let keys: Set<String> = [
-        "settings.tab.general", "settings.tab.appearance", "settings.tab.terminal",
+        "settings.tab.general", "settings.tab.appearance", "settings.tab.terminal", "settings.tab.shell",
         "settings.general.fileTree", "settings.general.showHidden", "settings.general.respectGitignore",
         "settings.general.fileTree.note", "settings.general.usesPreviewTab",
         "settings.general.usesPreviewTab.note",
