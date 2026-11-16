@@ -11,7 +11,7 @@ import Testing
 @Suite(.timeLimit(ObservedChange.hangGuard))
 struct KiteSessionExitTests {
     private static let exitCode: Int32 = 3
-    private static let sleepCommand = "sleep 30"
+    private static let sleepCommand = "sleep \(TerminalTestSupport.runningCommandSeconds)"
 
     private final class WeakSession {
         weak var session: KiteTerminalSession?

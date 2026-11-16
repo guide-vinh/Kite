@@ -24,7 +24,7 @@ struct KiteSessionForegroundTests {
         try await Task.sleep(for: TerminalTestSupport.settleInterval)
         #expect(await session.foregroundActivity() == .idle)
 
-        KiteSessionTestSupport.type("sleep 30", into: session)
+        KiteSessionTestSupport.type("sleep \(TerminalTestSupport.runningCommandSeconds)", into: session)
         #expect(try await KiteSessionTestSupport.waitForSleep(in: session))
         let activity = await session.foregroundActivity()
         #expect(activity == .running(processNames: ["sleep"]))

@@ -13,7 +13,8 @@ import Testing
 @Suite(.timeLimit(ObservedChange.hangGuard))
 struct SwiftTermKittyInterruptTests {
     private enum Constants {
-        static let sleepSeconds = 30
+        /// Still runs while the test looks at it, under any load (`runningCommandSeconds`); the test ends it.
+        static let sleepSeconds = TerminalTestSupport.runningCommandSeconds
         /// Split by the shell's quotes so the echoed command line never shows it.
         static let readyMarker = "KITE-PUSHED"
         static let readyCommand = "printf 'KITE-''PUSHED\\n'"
@@ -33,13 +34,9 @@ struct SwiftTermKittyInterruptTests {
     private func waitForActivity(
         _ expected: TerminalForegroundActivity, of session: SwiftTermSession
     ) async throws -> Bool {
-        for _ in 0 ..< TerminalTestSupport.pollLimit {
-            if await session.foregroundActivity() == expected {
-                return true
-            }
-            try await Task.sleep(for: TerminalTestSupport.pollInterval)
-        }
-        return await session.foregroundActivity() == expected
+        let outcome = try await SwiftTermActivityWait.wait(for: expected, of: session)
+        #expect(outcome.matched, "\(outcome.detail)")
+        return outcome.matched
     }
 
     @Test(arguments: [1, 5, 31])

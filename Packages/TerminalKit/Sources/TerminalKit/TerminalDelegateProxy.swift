@@ -15,6 +15,9 @@ import TerminalCore
 ///   the process); a title that sanitizes to nothing is dropped, so the tab keeps its current title;
 /// - `bell`: reported to `onBell`, never forwarded: the view's own implementation plays the system beep;
 /// - `send`: also reported to `onUserInput` unless it is the terminal's own reply to a program (`KiteTerminalView`).
+/// - `sizeChanged`: coalesced by `resizeThrottle` (A4) before it reaches `target`, whose `sizeChanged` is the only
+///   `TIOCSWINSZ` after the spawn (`LocalProcessTerminalView.sizeChanged`, with the pixels from `getWindowSize()` for
+///   the grid it then has). SwiftTerm's own grid and reflow change at once; only the program's SIGWINCH waits.
 @MainActor
 final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
     /// The view's own delegate implementation. Weak: the session owns the view.
@@ -35,6 +38,14 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
     let logger: Logger
     /// The resolve-and-open task of the last ⌘-clicked `path:line[:col]` (`+PathLinks`; tests wait on it).
     var pathLinkTask: Task<Void, Never>?
+    /// Folds a burst of grid changes into a few window-size changes; `SwiftTermSession` opens and closes it.
+    let resizeThrottle = TerminalResizeThrottle()
+    /// The view whose grid changed last: the trailing send names it. Weak: the session owns the view.
+    private weak var sizeSource: TerminalView?
+    /// The shell runs (or ran): grid changes go through `resizeThrottle`.
+    private(set) var isCoalescingResizes = false
+    /// Inside `resizingAtOnce`: a change is sent at once (a zoom step).
+    private var resizesAtOnce = false
     private static let fileScheme = "file"
     private static let schemeSeparator: Character = ":"
 
@@ -58,10 +69,48 @@ final class TerminalDelegateProxy: @preconcurrency TerminalViewDelegate {
         self.projectRoot = projectRoot
         self.localHostNames = localHostNames
         self.currentEvent = currentEvent
+        resizeThrottle.send = { [weak self] grid in
+            guard let self, let source = sizeSource else {
+                return
+            }
+            self.target?.sizeChanged(source: source, newCols: grid.columns, newRows: grid.rows)
+        }
     }
 
+    /// Before the shell runs, a change goes straight through (the view ignores it then; the spawn reads the grid
+    /// itself); while it runs, `resizeThrottle` decides (`SwiftTermSession.start()` calls `noteSent` first).
     func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
-        target?.sizeChanged(source: source, newCols: newCols, newRows: newRows)
+        sizeSource = source
+        guard isCoalescingResizes else {
+            target?.sizeChanged(source: source, newCols: newCols, newRows: newRows)
+            return
+        }
+        let grid = TerminalResizeGrid(columns: newCols, rows: newRows)
+        if resizesAtOnce {
+            resizeThrottle.sendNow(grid)
+        } else {
+            resizeThrottle.submit(grid)
+        }
+    }
+
+    /// Runs `change` (a font change) with its grid change sent at once, not coalesced.
+    func resizingAtOnce(_ change: () -> Void) {
+        resizesAtOnce = true
+        defer { resizesAtOnce = false }
+        change()
+    }
+
+    /// The shell runs with `grid` (the spawn's size): changes are coalesced from now on, and the next one goes out at
+    /// once.
+    func startCoalescingResizes(from grid: TerminalResizeGrid) {
+        isCoalescingResizes = true
+        resizeThrottle.noteSent(grid)
+    }
+
+    /// The session exited or is closing: a pending trailing send is dropped and none follows.
+    func closeResizes() {
+        isCoalescingResizes = true
+        resizeThrottle.close()
     }
 
     func setTerminalTitle(source: TerminalView, title: String) {

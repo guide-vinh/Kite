@@ -2437,6 +2437,30 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   (3, real key-downs from the keyboard layout); report `docs/slp/reports/50-peer-x1a2.md` (bytes per engine). Live:
   LC1 (⌃_ in Claude Code with the JetBrains preset).
 
+### FR-TERM-35 · A resize gives the program a few window sizes, ending with the right one
+- **Statement:** While the shell runs, a session shall change its PTY window size (`TIOCSWINSZ`, so SIGWINCH) at
+  most once per `TerminalKitTiming.resizeCoalesceInterval` (80 ms) on both engines. The first grid change after a
+  quiet interval is sent at once; later changes within the interval are folded into one trailing send, which always
+  carries the last grid; a grid equal to the one sent is not sent again. The screen itself reflows at once; only the
+  program's window size waits. The spawn's size and a zoom step (View > Bigger / Smaller) are sent at once. A session
+  that exits or closes drops a pending send. The pixel size sent always belongs to the cells sent (SwiftTerm:
+  `getWindowSize()` for its current grid; Kite engine: no pixels).
+- **Rationale:** Step 50 A4: a live window resize, a sidebar toggle or a maximize animation changed the grid once per
+  frame, and Ink (Claude Code) and ratatui (Codex) redrew once per SIGWINCH, which can stack copies of a frame in the
+  scrollback.
+- **Acceptance:** (1) A burst of 30 changes in 300 ms gives at most 5 sends (⌈300 / 80⌉ + 1), the last one the final
+  grid, sends at least 80 ms apart. (2) A lone change is sent at once. (3) An unchanged grid is not sent again.
+  (4) After a close a pending send is dropped. (5) On each engine, a 30-frame animation of the view on a real shell
+  gives at most ⌊elapsed / 80 ms⌋ + 2 sends, and the PTY ends with the final grid (Kite engine: `stty size`;
+  SwiftTerm: `TIOCGWINSZ` equals `getWindowSize()`, pixels included). (6) A zoom right after a frame change reaches
+  the PTY at once.
+- **Source:** `docs/slp/briefs/50-peer-x2b.md`; `Packages/TerminalKit/Sources/TerminalKit/Resize/`,
+  `Session/KiteTerminalSession+View.swift`, `TerminalDelegateProxy.swift`, `TerminalKitTiming.swift`.
+- **Verification hint:** `Resize/TerminalResizeCoalescingTests.swift`, `Resize/TerminalResizeThrottleTests.swift`
+  (1–4, fake clock), `Resize/KiteSessionResizeCoalescingTests.swift` and `Resize/SwiftTermResizeCoalescingTests.swift`
+  (4–6, real shells). Live: LC1 A-3 (Claude Code and Codex while the window is dragged, the sidebar toggled and the
+  window maximized).
+
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
