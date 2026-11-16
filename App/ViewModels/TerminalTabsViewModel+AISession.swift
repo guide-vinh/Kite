@@ -3,11 +3,14 @@ import Foundation
 
 /// New AI Session: a new terminal tab in the project root that types the AI command-line tool at the shell's first
 /// prompt, inside the user's shell, so the tab stays a usable shell when the tool exits. Detection (the sparkle, the
-/// rail) is `+Claude`'s, unchanged.
+/// rail) is `+Claude`'s. Which agent starts (step 50 A2): the sparkle, the shortcut and the menu item start the
+/// last-used agent (`AIAgentSelection.sparkleAgent`); the sparkle's menu starts the one picked and remembers it
+/// (`+AgentPicker`).
 ///
-/// The Settings value is the only source of the typed line (brief 40 "Safety"). Order (UX1-10): validate, open the tab
-/// at once with the command held, then check the tool alongside. Found or undetermined releases the command (typed at
-/// the first prompt, or at once if that came already); not found drops it, so nothing is typed, and shows the notice.
+/// The Settings values are the only source of the typed line (brief 40 "Safety"): Claude Code's and Codex's fixed
+/// commands, or the custom command. Order (UX1-10): validate, open the tab at once with the command held, then check
+/// the tool alongside. Found or undetermined releases the command (typed at the first prompt, or at once if that came
+/// already); not found drops it, so nothing is typed, and shows the notice.
 extension TerminalTabsViewModel {
     /// `true` while a New AI Session's tool check runs (the button's help text names the tool).
     var isCheckingAITool: Bool {
@@ -25,31 +28,32 @@ extension TerminalTabsViewModel {
         canCreateTab
     }
 
-    /// The menu item, the button and the shortcut.
-    func newAISession() {
+    /// The menu item, the button and the shortcut: the last-used agent (`agent == nil`), or `agent`.
+    func newAISession(agent: AIAgentChoice? = nil) {
         Task {
-            await startAISession()
+            await startAISession(agent: agent)
         }
     }
 
     /// Does nothing while new tabs cannot be opened. While git runs, the trigger waits for it, as ⌘T does (UX1-18,
     /// review B-m4). Returns once the tool check has answered (tests await it); the tab is open before the check
-    /// starts.
-    func startAISession() async {
+    /// starts. `agent`: the one to start; `nil` reads the last-used agent from Settings now.
+    func startAISession(agent: AIAgentChoice? = nil) async {
         guard canStartAISession else {
             return
         }
         aiSessionNotice = nil
+        let selection = AIAgentSelection(store: aiSession.settings)
         let command: AISessionCommand
         do throws(AISessionCommandError) {
-            command = try AISessionCommand(settingsValue: aiSession.settings.value(for: AppSettings.aiSessionCommand))
+            command = try AISessionCommand(settingsValue: selection.settingsValue(for: agent ?? selection.sparkleAgent))
         } catch {
             showAISessionNotice(.invalidCommand(message: error.localizedDescription))
             onUserOpenedTab?() // No tab opens, but a hidden panel must come up to show why.
             return
         }
         guard makeRoomForUserTab() else {
-            deferUserTab { [weak self] in self?.newAISession() }
+            deferUserTab { [weak self] in self?.newAISession(agent: agent) }
             return
         }
         guard openTab(workingDirectory: nil, startupCommand: command.line) else {
@@ -83,7 +87,9 @@ extension TerminalTabsViewModel {
                 aiToolsBeingChecked.remove(at: index)
             }
         }
-        return await aiSession.toolLocator.availability(of: name, in: environment)
+        let answer = await aiSession.toolLocator.availability(of: name, in: environment)
+        noteAvailability(answer, ofTool: name)
+        return answer
     }
 
     private func showAISessionNotice(_ notice: AISessionNotice) {

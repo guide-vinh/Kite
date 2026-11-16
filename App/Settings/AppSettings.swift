@@ -150,12 +150,20 @@ enum AppSettings {
         name: "terminal.cursorBlinks",
         defaultValue: TerminalCursorSetting.default.blinks
     )
-    /// The line New AI Session types at the shell's first prompt (Settings → General), stored as the raw text of the
-    /// field: an empty value means the default command, which `AISessionCommand` alone defines.
+    /// The Custom agent's command (Settings → General → AI Session, step 50 A2): the line New AI Session types at the
+    /// shell's first prompt when Custom starts, stored as the raw text of the field; an empty value means the default
+    /// command, which `AISessionCommand` alone defines. Custom counts as set only while the value says something other
+    /// than that default (`AIAgentChoice.isCustomCommandSet`), so a value stored before step 50 keeps starting.
     static let aiSessionCommand = SettingsKey<String>(
         name: "terminal.aiSessionCommand",
         defaultValue: AISessionCommand.defaultCommand
     )
+    /// The agent the sparkle starts until the user picks another from its menu (Settings → General). `nil` (never
+    /// chosen): Claude Code, or Custom when a custom command is set (`AIAgentSelection`).
+    static let aiDefaultAgent = SettingsKey<AIAgentChoice?>(name: "terminal.aiDefaultAgent", defaultValue: nil)
+    /// The agent last picked from the sparkle's menu; the sparkle and the New AI Session shortcut start it. `nil`: the
+    /// default agent. Cleared when the default changes in Settings, so the sparkle follows the new default.
+    static let aiLastUsedAgent = SettingsKey<AIAgentChoice?>(name: "terminal.aiLastUsedAgent", defaultValue: nil)
     /// Whether a project's terminal tabs come back when it opens again (Settings → General; on by default). Off: one
     /// fresh tab in the project root, and nothing is remembered (FR-TERM-18).
     static let restoresTerminalTabs = SettingsKey<Bool>(name: "terminal.restoresTabs", defaultValue: true)

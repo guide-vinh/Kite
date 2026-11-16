@@ -685,19 +685,37 @@
         }
       }
     },
+    "settings.general.aiSession.defaultAgent" : {
+      "comment" : "Settings → General → AI Session: the row choosing which agent the sparkle starts by default.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default agent"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tác tử mặc định"
+          }
+        }
+      }
+    },
     "settings.general.aiSession.field" : {
       "comment" : "Settings → General: accessibility label of the New AI Session command field.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Command for New AI Session"
+            "value" : "Custom command"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lệnh cho Phiên AI mới"
+            "value" : "Lệnh tùy chỉnh"
           }
         }
       }
@@ -708,13 +726,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Typed in your shell, in the project folder, by New AI Session."
+            "value" : "The sparkle starts the agent you last picked from its menu, else this default. Custom types the command above in your shell, in the project folder."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Được gõ trong shell của bạn, tại thư mục dự án, khi dùng Phiên AI mới."
+            "value" : "Nút lấp lánh khởi động tác tử bạn chọn gần nhất trong menu của nó, nếu chưa chọn thì tác tử mặc định này. Tùy chỉnh gõ lệnh ở trên trong shell của bạn, tại thư mục dự án."
           }
         }
       }

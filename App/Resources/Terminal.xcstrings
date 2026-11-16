@@ -1,6 +1,96 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "terminal.agent.claudeCode" : {
+      "comment" : "Name of the Claude Code agent in the sparkle's agent menu, its tooltip and Settings → General.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code"
+          }
+        }
+      }
+    },
+    "terminal.agent.codex" : {
+      "comment" : "Name of the Codex agent in the sparkle's agent menu, its tooltip and Settings → General.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex"
+          }
+        }
+      }
+    },
+    "terminal.agent.custom" : {
+      "comment" : "Name of the user's own command (Settings → General) in the sparkle's agent menu and Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tùy chỉnh"
+          }
+        }
+      }
+    },
+    "terminal.agent.notFound" : {
+      "comment" : "Disabled item of the sparkle's agent menu: the login shell cannot run that agent. %@ is the agent's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — not found"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — không tìm thấy"
+          }
+        }
+      }
+    },
+    "terminal.agent.notSet" : {
+      "comment" : "Disabled Custom item of the sparkle's agent menu while no custom command is set. %@ is the item's name (Custom).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — set it in Settings → General"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — đặt lệnh trong Cài đặt → Chung"
+          }
+        }
+      }
+    },
     "terminal.aiSession.dismiss" : {
       "comment" : "Accessibility label and tooltip of the button that hides New AI Session's notice.",
       "localizations" : {
@@ -843,6 +933,42 @@
         }
       }
     },
+    "terminal.newAISession.agent" : {
+      "comment" : "Tooltip of the New AI Session (sparkle) button when the action has no shortcut. %@ is the agent it starts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới: %@"
+          }
+        }
+      }
+    },
+    "terminal.newAISession.agentHelp" : {
+      "comment" : "Tooltip of the New AI Session (sparkle) button. %1$@ is the agent it starts; %2$@ the keyboard shortcut, e.g. ⇧⌘T.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session: %1$@ (%2$@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới: %1$@ (%2$@)"
+          }
+        }
+      }
+    },
     "terminal.newAISession.checking" : {
       "comment" : "Tooltip and VoiceOver value of the New AI Session button while it checks that the AI tool exists in the login shell (up to 5 s); the button is disabled meanwhile. %@ is the first word of the command.",
       "localizations" : {
@@ -856,6 +982,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang kiểm tra “%@”…"
+          }
+        }
+      }
+    },
+    "terminal.newAISession.chooseAgent" : {
+      "comment" : "Tooltip and VoiceOver label of the chevron after the sparkle that opens the agent menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose AI Agent"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn tác tử AI"
           }
         }
       }
@@ -1118,6 +1262,24 @@
         }
       }
     },
+    "terminal.tab.codex" : {
+      "comment" : "VoiceOver label of a terminal pill's sparkle while Codex runs in it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex đang chạy"
+          }
+        }
+      }
+    },
     "terminal.tab.defaultTitle" : {
       "comment" : "Title of a terminal tab that has no running shell.",
       "localizations" : {
@@ -1152,6 +1314,42 @@
         }
       }
     },
+    "terminal.tab.markState" : {
+      "comment" : "VoiceOver label of a terminal pill's mark with its agent state. %1$@: the mark (e.g. Claude running); %2$@: the state (e.g. Working).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "terminal.tab.needsYou" : {
+      "comment" : "VoiceOver label of a terminal pill's attention mark: the tab's program needs the user (bell, notification).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs you"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần bạn"
+          }
+        }
+      }
+    },
     "terminal.tab.running" : {
       "comment" : "Accessibility label of the green dot on a terminal tab whose shell is running.",
       "localizations" : {
@@ -1165,6 +1363,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang chạy"
+          }
+        }
+      }
+    },
+    "terminal.tab.working" : {
+      "comment" : "VoiceOver state of a terminal pill whose program reports that it is working.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang làm việc"
+          }
+        }
+      }
+    },
+    "terminal.tab.workingProgress" : {
+      "comment" : "VoiceOver state of a terminal pill whose program reports its progress. %@ is the percentage, e.g. 40%.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working, %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang làm việc, %@"
           }
         }
       }

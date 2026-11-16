@@ -1,16 +1,21 @@
 import CoreKit
 import Foundation
 
-/// Which terminal pills show the Claude sparkle (round 3 item 5). No probe of its own: the project rail's poller
-/// (`ProjectRailActivityPoller`, through `WorkspaceRegistry.terminalActivities(for:)`) already reads every running
-/// tab's foreground job each round (`busyTabs()`), and hands the result here. A tab counts as Claude by the rail's rule
-/// (`ProjectTerminalStatus`: the executable name `claude`, or TerminalKit's `includesClaude` path rule).
+/// Which terminal pills show the agent sparkle (round 3 item 5; Codex too since step 50 A2). No probe of its own: the
+/// project rail's poller (`ProjectRailActivityPoller`, through `WorkspaceRegistry.terminalActivities(for:)`) already
+/// reads every running tab's foreground job each round (`busyTabs()`), and hands the result here. A tab counts as an
+/// agent by the rail's rule (`TerminalAgentKind.detect`: the executable name `claude` or `codex`, or TerminalKit's
+/// `includesClaude` / `includesCodex` path rule).
 extension TerminalTabsViewModel {
     /// Records one probe round's busy tabs. Only a change is written, so an unchanged round redraws nothing.
     func noteForegroundActivity(_ busy: [TerminalBusyTab]) {
-        let ids = Set(busy.filter(Self.isClaude).map(\.tabID))
-        if ids != claudeTabIDs {
-            claudeTabIDs = ids
+        let claude = Set(busy.filter { Self.agent(of: $0) == .claude }.map(\.tabID))
+        let codex = Set(busy.filter { Self.agent(of: $0) == .codex }.map(\.tabID))
+        if claude != claudeTabIDs {
+            claudeTabIDs = claude
+        }
+        if codex != codexTabIDs {
+            codexTabIDs = codex
         }
     }
 
@@ -19,10 +24,17 @@ extension TerminalTabsViewModel {
         claudeTabIDs.contains(id)
     }
 
-    private static func isClaude(_ tab: TerminalBusyTab) -> Bool {
-        let activity = TerminalForegroundActivity.running(
-            processNames: tab.processNames, includesClaude: tab.includesClaude
+    /// The agent the tab `id` ran at the last probe round; `nil` when none.
+    func agentKind(ofTab id: UUID) -> TerminalAgentKind? {
+        if claudeTabIDs.contains(id) {
+            return .claude
+        }
+        return codexTabIDs.contains(id) ? .codex : nil
+    }
+
+    private static func agent(of tab: TerminalBusyTab) -> TerminalAgentKind? {
+        TerminalAgentKind.detect(
+            processNames: tab.processNames, includesClaude: tab.includesClaude, includesCodex: tab.includesCodex
         )
-        return ProjectTerminalStatus(activities: [activity]).claude == .running
     }
 }

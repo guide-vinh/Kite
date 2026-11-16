@@ -24,8 +24,11 @@ final class TerminalTabsViewModel {
     /// The tab whose pill shows the rename field (`+Rename`); `nil` when none.
     var renamingTabID: UUID?
     private(set) var isFallbackNoticeDismissed = false
-    /// The tabs whose foreground job is Claude Code as of the project rail's last probe round (`+Claude`).
+    /// The tabs whose foreground job is Claude Code / Codex as of the project rail's last probe round (`+Claude`).
     var claudeTabIDs: Set<UUID> = []
+    var codexTabIDs: Set<UUID> = []
+    /// What the sparkle and its agent menu show (`+AgentPicker`, step 50 A2).
+    var agentPicker = AIAgentPickerState()
     /// New AI Session's notice (`+AISession`), shown until dismissed or the next attempt.
     var aiSessionNotice: AISessionNotice?
     /// The window's "terminate running processes?" question (tab close, window close, quit).

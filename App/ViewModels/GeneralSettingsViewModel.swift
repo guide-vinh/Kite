@@ -6,7 +6,8 @@ import Observation
 /// `fileTree.respectGitignore`) and whether a single click opens the editor's preview tab
 /// (`editor.usesPreviewTab`, read by every window at each open). Each window keeps its own tree toggles in its View
 /// Options, and those also write these defaults, so `refresh()` re-reads the store whenever the tab appears. Also holds
-/// the text of the AI Session field (`terminal.aiSessionCommand`) and where opened projects go
+/// the text of the AI Session field (`terminal.aiSessionCommand`), the default agent (`terminal.aiDefaultAgent`) and
+/// where opened projects go
 /// (`projects.openTarget`, read at each open), whether terminal tabs are restored (`terminal.restoresTabs`) and
 /// whether new tabs get shell integration (`terminal.shellIntegration`) and whether their commands are remembered
 /// (`terminal.commandHistory`).
@@ -79,7 +80,18 @@ final class GeneralSettingsViewModel {
     /// Why `aiSessionCommand` cannot be used; shown under the field.
     private(set) var aiSessionCommandError: String?
 
+    /// The agent the sparkle starts until one is picked from its menu (`terminal.aiDefaultAgent`, step 50 A2). A change
+    /// also forgets the last-used agent, so the sparkle starts the new default at once.
+    var defaultAgent: AIAgentChoice {
+        didSet {
+            guard defaultAgent != oldValue, !isReadingStore else { return }
+            store.set(defaultAgent, for: AppSettings.aiDefaultAgent)
+            store.set(nil, for: AppSettings.aiLastUsedAgent)
+        }
+    }
+
     @ObservationIgnored private let store: any SettingsStore
+    @ObservationIgnored private var isReadingStore = false
     @ObservationIgnored private let installError: @MainActor () -> ShellIntegrationError?
 
     /// - Parameter installError: this app run's shell integration install error (`ShellEnvironmentLoader`).
@@ -90,6 +102,7 @@ final class GeneralSettingsViewModel {
         let command = store.value(for: AppSettings.aiSessionCommand)
         aiSessionCommand = command
         aiSessionCommandError = Self.validationError(of: command)
+        defaultAgent = AIAgentSelection(store: store).defaultAgent
         showHiddenFiles = store.value(for: AppSettings.showHiddenFiles)
         respectGitignore = store.value(for: AppSettings.respectGitignore)
         usesPreviewTab = store.value(for: AppSettings.editorUsesPreviewTab)
@@ -122,6 +135,12 @@ final class GeneralSettingsViewModel {
         let command = store.value(for: AppSettings.aiSessionCommand)
         if command != aiSessionCommand {
             aiSessionCommand = command
+        }
+        let agent = AIAgentSelection(store: store).defaultAgent
+        if agent != defaultAgent {
+            isReadingStore = true // Shows what is in effect; writes nothing and keeps the last-used agent.
+            defaultAgent = agent
+            isReadingStore = false
         }
     }
 

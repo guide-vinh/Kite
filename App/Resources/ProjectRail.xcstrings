@@ -54,6 +54,24 @@
         }
       }
     },
+    "projectRail.accessibility.codex" : {
+      "comment" : "Part of a rail tile's VoiceOver value: Codex runs in one of the project's terminals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex đang chạy"
+          }
+        }
+      }
+    },
     "projectRail.accessibility.current" : {
       "comment" : "Part of a rail tile's accessibility value: this window's own project.",
       "extractionState" : "manual",
@@ -68,6 +86,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dự án hiện tại"
+          }
+        }
+      }
+    },
+    "projectRail.accessibility.needsYou" : {
+      "comment" : "Part of a rail tile's VoiceOver value: one of the project's terminal tabs needs the user.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a terminal needs you"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "một terminal cần bạn"
           }
         }
       }
@@ -486,6 +522,24 @@
         }
       }
     },
+    "projectRail.help.needsYou" : {
+      "comment" : "Rail tile hint line and row glyph tooltip: one of the project's terminal tabs needs the user.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A terminal needs you"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một terminal cần bạn"
+          }
+        }
+      }
+    },
     "projectRail.label" : {
       "comment" : "Accessibility label of the project rail (the column of open projects).",
       "extractionState" : "manual",
@@ -734,6 +788,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bấm để chuyển"
+          }
+        }
+      }
+    },
+    "projectRail.popover.codexRunning" : {
+      "comment" : "Rail tile hint line and row glyph tooltip: Codex runs in one of the project's terminals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex đang chạy"
           }
         }
       }

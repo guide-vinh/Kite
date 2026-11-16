@@ -48,4 +48,6 @@ extension Typography {
     static let terminalOverflowCount = FontToken(size: TypeRamp.caption, weight: .semibold)
     /// A terminal pill's Claude sparkle (11 pt).
     static let terminalPillClaude = FontToken.glyph(Layout.terminalPillClaudeGlyphSize)
+    /// The chevron of the sparkle's agent menu (semibold).
+    static let terminalAgentChevron = FontToken.glyph(Layout.terminalAgentChevronGlyphSize, weight: .semibold)
 }

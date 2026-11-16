@@ -11,7 +11,7 @@ enum ProjectRailGlyph: Sendable, Equatable, CaseIterable {
     case terminal
     /// Claude runs in a terminal.
     case claude
-    /// A terminal tab rang its bell and was not looked at yet.
+    /// A terminal tab rang its bell, or needs the user (step 50 A3), and was not looked at yet.
     case bell
 
     private static let table = "ProjectRail"
@@ -29,9 +29,9 @@ enum ProjectRailGlyph: Sendable, Equatable, CaseIterable {
         case .terminal:
             String(localized: "projectRail.popover.terminalRunning", table: Self.table, bundle: bundle, locale: locale)
         case .claude:
-            String(localized: "projectRail.popover.claudeRunning", table: Self.table, bundle: bundle, locale: locale)
+            ProjectRailAccessibility.agentRunning(item.agent, bundle: bundle, locale: locale)
         case .bell:
-            String(localized: "projectRail.help.bell", table: Self.table, bundle: bundle, locale: locale)
+            ProjectRailAccessibility.attention(of: item, bundle: bundle, locale: locale)
         }
     }
 
@@ -40,7 +40,7 @@ enum ProjectRailGlyph: Sendable, Equatable, CaseIterable {
         case .dirty: item.isDirty
         case .terminal: item.isTerminalRunning
         case .claude: item.claude == .running
-        case .bell: item.hasBellMark
+        case .bell: item.showsAttentionMark
         }
     }
 }

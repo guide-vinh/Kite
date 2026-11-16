@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The terminal panel's header (Floating Glass spec §2, handoff 5): 36 pt on the terminal surface, no strip fill and no
 /// hairline. Left to right: the pills (`TerminalTabButton`, 24 pt, the first at x 8, 2 pt apart), then the 24 × 24 New
-/// Tab ("+"), New AI Session (sparkle) and Maximize Terminal (`TerminalMaximizeButton`, when `maximize` is given)
+/// Tab ("+"), New AI Session (sparkle and agent chevron, `TerminalNewAISessionButton`) and Maximize Terminal
+/// (`TerminalMaximizeButton`, when `maximize` is given)
 /// buttons right after the last pill, then (maximized, when another project of the window rang) the bell button
 /// (`TerminalBellJumpButton`). Pills are natural-width up to a maximum
 /// (short titles are not padded: `Layout.terminalTabInlineMinWidth`, UX2-02; an inactive pill shows its extent
@@ -202,7 +203,7 @@ struct TerminalTabBarView: View {
                 TerminalTabButton(
                     tab: tab,
                     isSelected: tab.id == viewModel.selectedTabID,
-                    isClaude: viewModel.isClaudeTab(tab.id),
+                    agent: viewModel.agentKind(ofTab: tab.id),
                     freezesBellFlash: freezesBellFlash,
                     isRenaming: viewModel.renamingTabID == tab.id,
                     chipNamespace: chipNamespace
@@ -234,7 +235,7 @@ struct TerminalTabBarView: View {
 
     @ViewBuilder private var headerButtons: some View {
         newTabButton
-        newAISessionButton
+        TerminalNewAISessionButton(viewModel: viewModel)
         if let maximize {
             TerminalMaximizeButton(control: maximize)
             if let jump = maximize.bellJump {
@@ -262,23 +263,5 @@ struct TerminalTabBarView: View {
         .disabled(!viewModel.canCreateTab)
         .accessibilityLabel(Text("terminal.newTab", tableName: "Terminal"))
         .help(NewTabHelpText.text(keymap: keymap))
-    }
-
-    /// The New AI Session button: the same 24 × 24 icon button, with the sparkle that marks an AI tab. While its tool
-    /// check runs its tooltip and VoiceOver value say what it is checking for (brief 41 B3); it stays enabled, as the
-    /// tab is already open and a second click opens another (UX1-10).
-    private var newAISessionButton: some View {
-        let checking = viewModel.aiToolBeingChecked.map { NewAISessionHelpText.checking(toolName: $0) }
-        return Button {
-            viewModel.newAISession()
-        } label: {
-            Image(systemName: SymbolName.claudeSparkle)
-                .uiFont(Typography.terminalNewTab)
-        }
-        .buttonStyle(IconButtonStyle(surface: .panel))
-        .disabled(!viewModel.canStartAISession)
-        .accessibilityLabel(Text("terminal.newAISession", tableName: "Terminal"))
-        .accessibilityValue(Text(verbatim: checking ?? ""))
-        .help(checking ?? NewAISessionHelpText.text(keymap: keymap))
     }
 }

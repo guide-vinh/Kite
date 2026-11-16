@@ -15,4 +15,6 @@ extension SymbolName {
     static let terminalOverflow = "chevron.right.2"
     /// The overflow button for the tabs hidden on the left ("«N").
     static let terminalOverflowLeading = "chevron.left.2"
+    /// The chevron after the New AI Session sparkle that opens its agent menu (step 50 A2).
+    static let terminalAgentMenu = "chevron.down"
 }

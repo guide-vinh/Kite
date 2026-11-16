@@ -65,11 +65,11 @@ extension Layout {
     static let terminalBellFlashPeakOpacity: Double = 0.32
     /// Point size of the New Tab glyph.
     static let terminalNewTabGlyphSize: ScalableLength = 14
-    /// The room the header's three icon buttons take after the pills: "+", New AI Session and Maximize Terminal, each
-    /// with its gap.
+    /// The room the header's buttons take after the pills: "+", New AI Session with its agent chevron (step 50 A2)
+    /// and Maximize Terminal, each with its gap.
     static let terminalHeaderButtonsWidth: ScalableLength =
-        iconButtonSize + terminalPillSpacing + iconButtonSize + terminalPillSpacing + iconButtonSize
-            + terminalPillSpacing
+        iconButtonSize + terminalPillSpacing + iconButtonSize + terminalAgentChevronWidth + terminalPillSpacing
+            + iconButtonSize + terminalPillSpacing
     /// The extra room the maximized header's bell button (`TerminalBellJumpButton`) takes after Maximize, with its gap.
     static let terminalHeaderBellButtonWidth: ScalableLength = iconButtonSize + terminalPillSpacing
     /// Width of the fade at an edge of the overflowing terminal strip past which pills are hidden

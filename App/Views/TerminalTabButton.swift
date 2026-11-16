@@ -2,10 +2,13 @@ import SwiftUI
 
 /// One terminal tab as a Floating Glass pill (spec §9, handoff 5), 24 pt high on the terminal panel's header: its mark
 /// (`TerminalPillMark`: a 7 pt `RunningIndicator` dot while the shell runs, the 11 pt `ClaudeBadge` sparkle while
-/// Claude Code runs, a `stop.circle` once the shell ended), the title (`TerminalTab.displayTitle`: the custom name, or
+/// Claude Code or Codex runs, a `stop.circle` once the shell ended; with a quiet "working" ring around it while the
+/// program reports progress, `TerminalPillWorkingRing`, step 50 A3), the title (`TerminalTab.displayTitle`: the custom
+/// name, or
 /// the shell's title without its "<shell> — " prefix; tooltip: the full session title, only while it says more than
 /// the pill or the title is truncated, `HoverTooltip`), the bell mark (`bell.fill` in `AccentText`, after the title so
-/// the state mark keeps its place, Q10), then the close button (shown on hover and on the selected pill; the hover is
+/// the state mark keeps its place, Q10; also the "needs you" mark, step 50 A3), then the close button (shown on hover
+/// and on the selected pill; the hover is
 /// rechecked when the strip's tabs change under a still pointer, UX1-08). The bell also flashes the pill
 /// (`TerminalBellFlashOverlay`, nothing with Reduce Motion).
 /// Selected = the raised chip with `Label` text at medium weight; rest = a faint `PanelStroke` outline
@@ -15,8 +18,9 @@ import SwiftUI
 struct TerminalTabButton: View {
     let tab: TerminalTab
     let isSelected: Bool
-    /// Claude Code was the tab's foreground job at the rail's last probe round (`TerminalTabsViewModel+Claude`).
-    var isClaude = false
+    /// The AI agent (Claude Code or Codex) that was the tab's foreground job at the rail's last probe round
+    /// (`TerminalTabsViewModel+Claude`); `nil` when none.
+    var agent: TerminalAgentKind?
     /// Snapshots only: holds a flash that happened at its peak, because a render cannot show the motion.
     var freezesBellFlash = false
     /// The pill shows the rename field (FR-TERM-17).
@@ -39,6 +43,7 @@ struct TerminalTabButton: View {
     @Environment(\.palette) private var palette
     @Environment(\.sidebarTypography) private var typography
     @Environment(\.controlActiveState) private var controlActiveState
+    @Environment(\.locale) private var locale
 
     /// What the pill's plate shows.
     var chipState: ChipState {
@@ -123,16 +128,40 @@ struct TerminalTabButton: View {
         HoverTooltip.text(tab.title, shown: tab.displayTitle, isTruncated: isTitleTruncated && !isRenaming) ?? ""
     }
 
+    /// The state mark, with the "working" ring around it while the tab's program works (step 50 A3; an overlay, so
+    /// the pill keeps its width).
     @ViewBuilder private var mark: some View {
-        switch TerminalPillMark.resolve(hasExited: tab.hasExited, isRunning: tab.isRunning, isClaude: isClaude) {
+        let pillMark = TerminalPillMark.resolve(
+            hasExited: tab.hasExited, isRunning: tab.isRunning, isClaude: agent != nil
+        )
+        let working = TerminalPillAgentMarks.working(state: tab.agentState, mark: pillMark)
+        let bundle = LocalizedBundle.bundle(for: locale)
+        if let label = TerminalPillAgentMarks.markLabel(
+            mark: pillMark, agent: agent, working: working, bundle: bundle, locale: locale
+        ) {
+            stateMark(pillMark)
+                .overlay {
+                    if let working {
+                        TerminalPillWorkingRing(
+                            progress: working.progress,
+                            size: pillMark == .running
+                                ? Layout.terminalPillWorkingDotRingSize : Layout.terminalPillWorkingRingSize
+                        )
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: label))
+        }
+    }
+
+    @ViewBuilder private func stateMark(_ pillMark: TerminalPillMark) -> some View {
+        switch pillMark {
         case .exited:
             Image(systemName: SymbolName.exited)
-                .accessibilityLabel(Text("terminal.tab.exited", tableName: "Terminal"))
         case .claude:
             Image(systemName: SymbolName.claudeSparkle)
                 .uiFont(Typography.terminalPillClaude)
                 .foregroundStyle(palette.claudeBadge)
-                .accessibilityLabel(Text("terminal.tab.claude", tableName: "Terminal"))
         case .running:
             Circle()
                 .fill(palette.runningIndicator)
@@ -140,7 +169,6 @@ struct TerminalTabButton: View {
                     width: scale.length(Layout.terminalPillDotSize),
                     height: scale.length(Layout.terminalPillDotSize)
                 )
-                .accessibilityLabel(Text("terminal.tab.running", tableName: "Terminal"))
         case .none:
             EmptyView()
         }
@@ -154,13 +182,18 @@ struct TerminalTabButton: View {
         }
     }
 
-    /// After the title, so it never competes with the state mark in front of it (Q10).
+    /// After the title, so it never competes with the state mark in front of it (Q10). It is also the "needs you" mark
+    /// (step 50 A3): the same `bell.fill` in `AccentText`, so one symbol means "this tab wants you"; VoiceOver says
+    /// which.
     @ViewBuilder private var bellMark: some View {
-        if tab.bell.isMarked {
+        if let label = TerminalPillAgentMarks.attentionLabel(
+            bellMarked: tab.bell.isMarked, state: tab.agentState,
+            bundle: LocalizedBundle.bundle(for: locale), locale: locale
+        ) {
             Image(systemName: SymbolName.terminalBell)
                 .uiFont(Typography.terminalPillClaude)
                 .foregroundStyle(palette.accentText)
-                .accessibilityLabel(Text("terminal.tab.bell", tableName: "Terminal"))
+                .accessibilityLabel(Text(verbatim: label))
         }
     }
 

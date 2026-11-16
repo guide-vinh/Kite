@@ -8,16 +8,23 @@ struct ProjectRailSnapshot: Sendable, Equatable {
     let branch: String?
     let changedFileCount: Int
     let hasBellMark: Bool
+    /// One of the project's terminal tabs needs the user (`TerminalTab.agentState`, step 50 A3).
+    let needsAttention: Bool
 
-    init(branch: String?, changedFileCount: Int, hasBellMark: Bool = false) {
+    init(branch: String?, changedFileCount: Int, hasBellMark: Bool = false, needsAttention: Bool = false) {
         self.branch = branch
         self.changedFileCount = changedFileCount
         self.hasBellMark = hasBellMark
+        self.needsAttention = needsAttention
     }
 
     /// `bundle` selects the string table (a language's `.lproj` in tests).
-    init(gitState: GitPanelState, hasBellMark: Bool = false, bundle: Bundle = .main, locale: Locale = .current) {
+    init(
+        gitState: GitPanelState, hasBellMark: Bool = false, needsAttention: Bool = false, bundle: Bundle = .main,
+        locale: Locale = .current
+    ) {
         self.hasBellMark = hasBellMark
+        self.needsAttention = needsAttention
         branch = BranchAccessory(state: gitState, bundle: bundle, locale: locale)?.head
         guard case let .ready(presentation) = gitState else {
             changedFileCount = 0

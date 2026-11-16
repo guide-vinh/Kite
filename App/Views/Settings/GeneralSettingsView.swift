@@ -2,8 +2,9 @@ import SwiftUI
 
 /// Settings > General: the file tree defaults for newly opened windows (Show hidden files, Respect .gitignore, with a
 /// footnote), where opened projects go (brief 42c) and whether their terminal tabs are restored (FR-TERM-18), whether
-/// new tabs get shell integration (FR-TERM-19) and remember their commands (FR-TERM-20), the command New AI Session
-/// types, the AI agents group (⌘V images, background notifications; `AIAgentsSettingsSection`, step 50 X3c), and
+/// new tabs get shell integration (FR-TERM-19) and remember their commands (FR-TERM-20), the agent New AI Session
+/// starts by default and the Custom command (step 50 A2), the AI agents group (⌘V images, background notifications;
+/// `AIAgentsSettingsSection`, step 50 X3c), and
 /// whether updates are checked automatically (step N1, `UpdatesSettingsSection`). (The preview tab option moved to
 /// Settings > Editor in step 44.)
 struct GeneralSettingsView: View {
@@ -57,6 +58,8 @@ struct GeneralSettingsView: View {
                 title: Text("settings.general.aiSession", tableName: "Settings"),
                 footnote: Text("settings.general.aiSession.note", tableName: "Settings")
             ) {
+                defaultAgentRow
+                SettingsRowDivider()
                 AISessionCommandField(
                     text: $viewModel.aiSessionCommand,
                     errorMessage: viewModel.aiSessionCommandError
@@ -89,6 +92,21 @@ struct GeneralSettingsView: View {
             hint: Text("settings.general.restoresTerminalOutput.note \(lines)", tableName: "Settings")
         )
         .disabled(!viewModel.restoresTerminalTabs)
+    }
+
+    /// The agent the sparkle starts until one is picked from its menu (step 50 A2): Claude Code, Codex or Custom (the
+    /// command in the field below).
+    private var defaultAgentRow: some View {
+        let title = Text("settings.general.aiSession.defaultAgent", tableName: "Settings")
+        let bundle = LocalizedBundle.bundle(for: locale)
+        return SettingsRow(title: title) {
+            SettingsSegmentedControl(
+                selection: $viewModel.defaultAgent,
+                options: AIAgentChoice.allCases,
+                title: { Text(verbatim: $0.title(bundle: bundle, locale: locale)) },
+                label: title
+            )
+        }
     }
 
     private var openProjectsInRow: some View {

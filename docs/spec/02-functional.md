@@ -2707,6 +2707,80 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `TerminalDropTests.swift::highlightIsDrawnAroundTheTerminalNeverOverItsCells` (1);
   `AppTests/Snapshots/TerminalTransferSnapshotTests.swift` (2). Live: LC1 A-7.
 
+### FR-TERM-60 · The sparkle starts the last-used agent; its chevron and right-click choose one
+- **Statement:** The terminal header's New AI Session control shall be the 24 × 24 sparkle followed by a 14 pt wide
+  chevron (`TerminalNewAISessionButton`). One click on the sparkle starts the last-used agent
+  (`AIAgentSelection.sparkleAgent`: `terminal.aiLastUsedAgent`, else the default of FR-SET-40); its tooltip names it
+  ("New AI Session: Codex (⇧⌘T)"). One click on the chevron, or a right-click on the sparkle, opens the same menu
+  (`TerminalAgentMenuItems`): **Claude Code**, **Codex**, **Custom**, the agent the sparkle starts checked. An agent
+  the login shell cannot run (`AIToolLocating`, asked when the strip appears; also updated by each start's own check)
+  is shown disabled as "<name> — not found"; Custom is enabled while its command is set (FR-SET-40), else disabled as
+  "Custom — set it in Settings → General". Picking an item starts it in a new tab and stores it as the last-used agent;
+  the File menu item and ⇧⌘T (unchanged in `ShortcutRegistry`) start the last-used agent. Claude Code types `claude`,
+  Codex `codex`, Custom the custom command; the tool check, the busy tooltip and the not-found / invalid notices of
+  FR-TERM-29 work for each. After a start the keyboard is in the new tab's terminal.
+- **Rationale:** Step 50 A2, Supervisor decision 5 (2026-11-15).
+- **Acceptance:** (1) selection and menu model: last used wins, default otherwise, Custom without a command starts
+  Claude Code, found / undetermined / unchecked offered, not found disabled, Custom only when set, EN and VI titles;
+  (2) view model: picking starts and remembers (also across a new window), the shortcut path starts the last-used
+  agent, a disabled item does nothing, a missing last-used tool shows the notice; (3) hosted, real events: one click on
+  the sparkle opens the tab within 100 ms with the keyboard in it; one click on the chevron and a right-click on the
+  sparkle open the menu within 100 ms with the items above; picking from the menu starts the agent with the keyboard in
+  its tab; (4) renders.
+- **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 1; `AIAgentChoice`, `AIAgentSelection`, `AIAgentMenuItem`,
+  `TerminalTabsViewModel+AgentPicker`, `+AISession`, `TerminalNewAISessionButton`, `TerminalAgentMenuItems`.
+- **Verification hint:** `AIAgentSelectionTests.swift` (1); `TerminalAgentPickerTests.swift` (2);
+  `TerminalAgentPickerHostedTests.swift` (3); `Snapshots/TerminalAgentPickerSnapshotTests.swift::stripMarks`,
+  `agent-menu-open-light` from (3) (4). Live: LC1 A-6.
+
+### FR-TERM-61 · One agent rule finds Claude Code and Codex
+- **Statement:** TerminalKit's `AgentExecutableRule` (replacing `ClaudeExecutableRule` and `CodexExecutableRule`)
+  shall name a foreground process Claude Code or Codex when a component of its resolved executable path (or its short
+  name) is `claude` or `codex`, ignoring case: Claude's Homebrew cask, native installer and desktop app file name;
+  Codex's npm vendor binary (`…/@openai/codex/vendor/<triple>/codex/codex`) and Homebrew formula and cask. The App
+  maps it (and the process name) through `TerminalAgentKind.detect`, so a Codex tab gets the pill's sparkle and the
+  rail's AI badge like a Claude tab, named "Codex running" for VoiceOver and in the rail's hint, and "codex" in the
+  expanded row. Claude wins when both run. Only the path is read, never logged.
+- **Rationale:** Step 50 A2 item 2 (x3b's Codex rule reused).
+- **Acceptance:** rule fixtures for every Claude and Codex path form and for near misses; a Codex tab is marked by
+  the path flag and by name, the rail's status names Codex, Claude wins over Codex.
+- **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 2; `AgentExecutableRule`, `LibprocForegroundProcessInspector`,
+  `TerminalAgentKind`, `ProjectTerminalStatus`, `TerminalTabsViewModel+Claude`.
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/AgentExecutableRuleTests.swift`;
+  `AppTests/TerminalPillAgentMarksTests.swift::aCodexTabGetsTheSparkleAndTheRailState`, `::claudeWinsWhenBothRun`,
+  `::theRailNamesCodex`; `TerminalPillClaudeTests.swift`. Live: LC1 A-6.
+
+### FR-TERM-62 · Pills show "working" and "needs you"
+- **Statement:** A terminal pill shall show its tab's agent state (`TerminalTab.agentState`, FR-TERM-37): **working**
+  as a quiet `SecondaryLabel` ring around the leading mark (the sparkle or the running dot), drawn as an overlay so the
+  pill keeps today's width; with a percentage (OSC 9;4) the ring shows that share and stands still, without one a 70 %
+  arc turns once per 1.6 s, still with Reduce Motion; **needs you** as the bell mark's symbol after the title
+  (`bell.fill`, `AccentText`), the one "this tab wants you" mark, also shown for a plain bell mark. VoiceOver says the
+  state: "Claude running, Working", "Codex running, Working, 40%", "Needs you" (EN, VI). Both engines (the state
+  comes from both, FR-TERM-37).
+- **Rationale:** Step 50 A3 marks; Supervisor decision §6.1-2 (Kite's own working mark on both engines).
+- **Acceptance:** (1) the ring only while working around a mark, the attention mark per state, labels EN and VI;
+  (2) the view model's real state from fake sessions drives them; (3) renders of every state, Small and Extra Large,
+  light and dark.
+- **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 3; `TerminalPillAgentMarks`, `TerminalPillWorkingRing`,
+  `TerminalTabButton`.
+- **Verification hint:** `AppTests/TerminalPillAgentMarksTests.swift::theRingShowsOnlyWhileWorkingAroundAMark`,
+  `::voiceOverSaysTheState`, `::theTabsStateDrivesTheMarks`; renders `agent-strip-{small,extraLarge}-{light,dark}`.
+  Live: LC1 A-4, A-5.
+
+### FR-TERM-63 · The rail tile shows "needs you"
+- **Statement:** A project rail tile shall show its attention badge (the bell badge of FR-PRJ-10) while any of the
+  project's terminal tabs needs the user (`ProjectRailSnapshot.needsAttention`), as it does for a bell mark; VoiceOver
+  adds "a terminal needs you" and the hint and row glyph say "A terminal needs you" (EN, VI). It clears when the tab
+  is seen.
+- **Rationale:** Step 50 A3 marks.
+- **Acceptance:** a tab needing the user sets the snapshot; badge, glyph, VoiceOver value, hint line and tooltip in EN
+  and VI; selecting the tab clears it; render.
+- **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 3; `WorkspaceRegistry+ProjectRail`, `ProjectRailItem`,
+  `ProjectRailBadge`, `ProjectRailGlyph`, `ProjectRailAccessibility`.
+- **Verification hint:** `AppTests/TerminalPillAgentMarksTests.swift::theRailTileShowsNeedsYou`; renders
+  `agent-rail-{small,extraLarge}-{light,dark}`. Live: LC1 A-4.
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell
@@ -3015,6 +3089,22 @@ also sets). The pane sizes are still set by dragging only.
   (5); renders `s50-notify-*` (the General pane; 6).
 
 ---
+
+### FR-SET-40 · Default AI agent and the Custom command
+- **Statement:** Settings → General → AI Session shall have a "Default agent" row (VI "Tác tử mặc định"), a segmented
+  control Claude Code / Codex / Custom stored as `terminal.aiDefaultAgent` (default: none chosen, which reads as Custom
+  while a custom command is set, so a command stored before step 50 keeps starting, else Claude Code), above the
+  existing command field, now the Custom command (`terminal.aiSessionCommand`, VoiceOver "Custom command"; Custom is
+  set while the value is not empty and not `claude`). Choosing a default forgets the last-used agent
+  (`terminal.aiLastUsedAgent`), so the sparkle starts the new default at once; re-reading the pane writes nothing.
+- **Rationale:** Step 50 A2, Supervisor decision 5.
+- **Acceptance:** shown default when none chosen and with a stored command; a choice is stored and clears the
+  last-used agent; refresh reads without writing; EN and VI strings; renders at Small and Extra Large, EN and VI,
+  light and dark.
+- **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 1; `AppSettings.aiDefaultAgent`, `aiLastUsedAgent`,
+  `GeneralSettingsViewModel`, `GeneralSettingsView`.
+- **Verification hint:** `AppTests/GeneralSettingsDefaultAgentTests.swift`, `GeneralSettingsAISessionTests.swift`,
+  `SettingsLocalizationTests.swift`; renders `agent-general-{small,extraLarge}-{en,vi}-{light,dark}`.
 
 ## VIEW — Text size
 

@@ -1,0 +1,29 @@
+/// An AI agent CLI Kite recognises as a terminal tab's foreground job (step 50 A2): the pill's sparkle and the rail's
+/// AI state. Claude Code and Codex count alike; the kind only names which one runs (VoiceOver, the rail's row).
+enum TerminalAgentKind: Sendable, Equatable, CaseIterable {
+    case claude
+    case codex
+
+    /// The CLI's executable name, as the rail's expanded row shows it ("main · codex").
+    var processName: String {
+        switch self {
+        case .claude: "claude"
+        case .codex: "codex"
+        }
+    }
+
+    /// The agent among a foreground job's processes: TerminalKit's path rule (`includesClaude`, `includesCodex`), or a
+    /// process whose name is the CLI's executable name, ignoring case. Claude wins when both run.
+    static func detect(processNames: [String], includesClaude: Bool, includesCodex: Bool) -> TerminalAgentKind? {
+        let named = { (kind: TerminalAgentKind) in
+            processNames.contains { $0.caseInsensitiveCompare(kind.processName) == .orderedSame }
+        }
+        if includesClaude || named(.claude) {
+            return .claude
+        }
+        if includesCodex || named(.codex) {
+            return .codex
+        }
+        return nil
+    }
+}

@@ -27,6 +27,9 @@ struct ProjectRailLocalizationTests {
         "projectRail.color.graphite",
         // Brief 43 B3: the bell glyph's tooltip.
         "projectRail.help.bell",
+        // Step 50 A2 / A3: Codex and "needs you".
+        "projectRail.accessibility.codex", "projectRail.accessibility.needsYou", "projectRail.popover.codexRunning",
+        "projectRail.help.needsYou",
         // UX2-16: the overflowing rail's "+N" control.
         "projectRail.more.count", "projectRail.more.expanded", "projectRail.more.help",
     ]
