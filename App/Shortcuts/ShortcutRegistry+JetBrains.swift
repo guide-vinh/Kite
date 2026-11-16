@@ -49,6 +49,7 @@ extension ShortcutRegistry {
         case .jumpToPreviousPrompt: jumpToPreviousPrompt
         case .jumpToNextPrompt: jumpToNextPrompt
         case .clearTerminal: clearTerminal
+        case .copyClean: copyClean
         // ⌃⇧= / ⌃⇧- / ⌃⇧0, IntelliJ's editor zoom keys [requirement]: ⌘0 is the Changes tool window here.
         case .codeFontBigger: Shortcut(key: "=", modifiers: [.control, .shift])
         case .codeFontBiggerAlternate: nil

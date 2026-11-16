@@ -1,5 +1,6 @@
 import AppKit
 import SwiftTerm
+import TerminalCore
 
 /// Drops and ⌘V of files and images on the SwiftTerm view (step 50 W2, A8; `TerminalTransferController`). SwiftTerm
 /// registers no drag types; this view takes file URL and text drops itself. A drop, and a paste of file URLs, type
@@ -63,15 +64,21 @@ extension KiteTerminalView {
 
     /// The bytes of SwiftTerm's own paste (`MacTerminalView.insertText(_:replacementRange:isPaste:)` without kitty
     /// flags, which `kittyKeyboardFilter` keeps off): marked text ends, then the text, bracketed in mode 2004. With
-    /// flags somehow set, SwiftTerm's own paste runs.
+    /// flags somehow set, SwiftTerm's own paste runs. A paste over the cap goes to the notice instead.
     private func pasteText(_ text: String, sender: Any) {
         let terminal = getTerminal()
         guard terminal.keyboardEnhancementFlags.isEmpty else {
             super.paste(sender)
             return
         }
-        unmarkText()
         let bracketed = terminal.bracketedPasteMode
+        // Step 50 A13: over `TerminalLimits.maxPasteBytes` the session's `insert(text:)` refuses it whole with the
+        // notice, as the Kite engine does; below it SwiftTerm sends it as before.
+        if PasteGuard.isTooLarge(encodedByteCount: PasteEncoder.encode(text, bracketed: bracketed).count) {
+            onInsertText?(text)
+            return
+        }
+        unmarkText()
         if bracketed {
             send(data: Self.bracketedPasteStart[...])
         }

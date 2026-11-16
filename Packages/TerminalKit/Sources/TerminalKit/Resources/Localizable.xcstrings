@@ -37,6 +37,24 @@
         }
       }
     },
+    "terminal.contextMenu.copyClean" : {
+      "comment" : "Terminal context menu: copies the selected text without box borders at the line edges, agent markers (⏺ ⎿ ●) and trailing spaces.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Clean"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép gọn"
+          }
+        }
+      }
+    },
     "terminal.contextMenu.copyLastOutput" : {
       "comment" : "Terminal context menu: copies the output of the last finished command (needs shell integration).",
       "extractionState" : "manual",

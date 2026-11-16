@@ -41,7 +41,7 @@ enum ShortcutRegistry {
             .changes // Menu items enabled only with the Changes list's focus (`GitCommands`), and the commit key.
         case .nextDiffHunk, .previousDiffHunk:
             .diff // `EditorKeyCommand`s of the focused diff.
-        case .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal:
+        case .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean:
             .terminal // Menu items enabled only with a terminal's focus (`TerminalBlockCommands`).
         case .codeFontBigger, .codeFontSmaller, .codeFontActualSize, .selectNextOccurrence, .moveLineUp, .moveLineDown:
             // Step 50 A7: JetBrains ⌃⇧= / ⌃⇧- / ⌃⇧0, ⌃G, ⌥⇧↑ / ⌥⇧↓ have no ⌘; with a terminal focused their items lose
@@ -102,6 +102,10 @@ enum ShortcutRegistry {
     static let jumpToPreviousPrompt = Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.command])
     static let jumpToNextPrompt = Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])
     static let clearTerminal = Shortcut(key: "k", modifiers: [.command])
+    /// ⌥⌘C, Copy Clean (step 50 A11), the same in both presets: Copy's key with Option, as iTerm2's other copy items;
+    /// free in both presets (conflict tests) and not reserved. A `.terminal` menu item, so with the editor or the tree
+    /// focused it is disabled and the key keeps its meaning there.
+    static let copyClean = Shortcut(key: "c", modifiers: [.option, .command])
     /// ⌘⌫, as in Finder (and IntelliJ's Delete). The menu item is disabled unless the tree has focus
     /// (`TrashCommandRouter`).
     static let moveToTrash = Shortcut(key: KeyEquivalent.delete.character, modifiers: [.command])

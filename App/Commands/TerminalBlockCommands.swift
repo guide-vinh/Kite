@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The terminal's command-block items (brief 49 Peer 4, FR-TERM-22/23/27), acting on the key window's focused terminal
 /// (`TerminalTabsViewModel+CommandBlocks`):
-/// - Edit: Clear Terminal (⌘K), Select Output of Last Command, Copy Output of Last Command (no keys);
+/// - Edit: Clear Terminal (⌘K), Copy Clean (⌥⌘C, step 50 A11), Select Output of Last Command, Copy Output of Last
+///   Command (no keys);
 /// - View: Previous Prompt (⌘↑), Next Prompt (⌘↓).
 ///
 /// The keyed items are `.terminal` shortcuts (`ShortcutContext`): enabled exactly while a terminal has keyboard focus,
@@ -34,6 +35,7 @@ struct TerminalBlockCommands: Commands {
             .keyboardShortcut(keymap.shortcut(for: .clearTerminal))
             .disabled(!availability.hasFocus)
             .help(availability.reasonWithoutFocus() ?? "")
+            copyCleanItem(availability)
             Button {
                 terminal?.selectLastCommandOutput()
             } label: {
@@ -54,6 +56,18 @@ struct TerminalBlockCommands: Commands {
             promptItem(.next)
             Divider()
         }
+    }
+
+    /// Copy Clean: needs a focused terminal; without a selection it does nothing (the views' own items validate it).
+    private func copyCleanItem(_ availability: TerminalCommandBlockAvailability) -> some View {
+        Button {
+            terminal?.copyCleanFocusedTerminal()
+        } label: {
+            Text("terminal.menu.copyClean", tableName: "Terminal")
+        }
+        .keyboardShortcut(keymap.shortcut(for: .copyClean))
+        .disabled(!availability.hasFocus)
+        .help(availability.reasonWithoutFocus() ?? "")
     }
 
     private func promptItem(_ direction: TerminalPromptDirection) -> some View {

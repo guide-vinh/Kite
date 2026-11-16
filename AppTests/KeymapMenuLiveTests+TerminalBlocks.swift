@@ -14,10 +14,13 @@ import Testing
 /// Limitation (as in `+ToolWindows`): the test host has no key project window, so the terminal half is the view's own
 /// `performKeyEquivalent`; `TerminalCommandBlockTests` covers focus and status → `commandBlockAvailability`.
 extension KeymapMenuLiveTests {
-    private static let blockActions: [ShortcutAction] = [.jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal]
+    /// Step 50 A11: Copy Clean (⌥⌘C, Edit) is a `.terminal` item too.
+    private static let blockActions: [ShortcutAction] = [
+        .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean,
+    ]
     private static let blockTitles: [ShortcutAction: String] = [
         .jumpToPreviousPrompt: "terminal.menu.previousPrompt", .jumpToNextPrompt: "terminal.menu.nextPrompt",
-        .clearTerminal: "terminal.menu.clearTerminal",
+        .clearTerminal: "terminal.menu.clearTerminal", .copyClean: "terminal.menu.copyClean",
     ]
 
     @Test(arguments: TerminalEngineChoice.allCases)

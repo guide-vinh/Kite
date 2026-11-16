@@ -1146,6 +1146,23 @@
         }
       }
     },
+    "settings.keymap.action.copyClean" : {
+      "comment" : "Settings → Keymap: name of the copyClean action (copies the focused terminal's selection without box borders, agent markers and trailing spaces).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Clean"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép gọn"
+          }
+        }
+      }
+    },
     "settings.keymap.action.deleteLine" : {
       "comment" : "Settings → Keymap: name of the deleteLine action in the shortcut table.",
       "localizations" : {

@@ -23,4 +23,8 @@ public extension KiteTerminalSession {
     func clearScrollback() {
         gridView.clearTerminal()
     }
+
+    func copyCleanSelection() -> Bool {
+        gridView.copyCleanSelection()
+    }
 }

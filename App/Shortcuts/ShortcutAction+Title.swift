@@ -41,6 +41,7 @@ extension ShortcutAction {
         case .jumpToPreviousPrompt: "settings.keymap.action.jumpToPreviousPrompt"
         case .jumpToNextPrompt: "settings.keymap.action.jumpToNextPrompt"
         case .clearTerminal: "settings.keymap.action.clearTerminal"
+        case .copyClean: "settings.keymap.action.copyClean"
         case .codeFontBigger: "settings.keymap.action.codeFontBigger"
         case .codeFontBiggerAlternate: "settings.keymap.action.codeFontBiggerAlternate"
         case .codeFontSmaller: "settings.keymap.action.codeFontSmaller"

@@ -80,6 +80,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// Edit > Clear Terminal (`TerminalBlockCommands`, FR-TERM-27): the focused terminal's scrollback and screen are
     /// cleared, its prompt line kept. `.terminal` context.
     case clearTerminal
+    /// Edit > Copy Clean (`TerminalBlockCommands`, step 50 A11, FR-TERM-70): the focused terminal's selection without
+    /// box borders, agent markers and trailing spaces. `.terminal` context; plain ⌘C is unchanged.
+    case copyClean
     /// View > Bigger (`ViewCommands`): the focused code font (terminal or editor; both otherwise) one step larger.
     case codeFontBigger
     /// The second Bigger key (⌘= in Kite classic, no Shift needed on layouts where + is Shift-=): a menu item has one

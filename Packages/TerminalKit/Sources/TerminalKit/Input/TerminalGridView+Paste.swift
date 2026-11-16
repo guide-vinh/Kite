@@ -49,13 +49,13 @@ extension TerminalGridView: NSUserInterfaceValidations {
         }
     }
 
-    /// Paste needs a file URL, text or an image on the pasteboard, Copy a non-empty selection; Select All is always
-    /// enabled; the find actions as `validateFindAction(tag:)` says (T12).
+    /// Paste needs a file URL, text or an image on the pasteboard, Copy and Copy Clean a non-empty selection; Select
+    /// All is always enabled; the find actions as `validateFindAction(tag:)` says (T12).
     func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
         switch item.action {
         case #selector(paste(_:)):
             pasteboard.availableType(from: [.fileURL, .string] + TerminalTransferContent.imageTypes) != nil
-        case #selector(copy(_:)):
+        case #selector(copy(_:)), #selector(copyClean(_:)):
             hasSelection
         case #selector(selectAll(_:)):
             true

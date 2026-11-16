@@ -33,6 +33,13 @@ extension TerminalTabsViewModel {
         focusedTab?.session?.clearScrollback()
     }
 
+    /// ⌥⌘C, Copy Clean (step 50 A11): the focused terminal's selection, cleaned, on the pasteboard; `false` when it has
+    /// no selection (or no terminal has focus). The terminal keeps the keyboard focus.
+    @discardableResult
+    func copyCleanFocusedTerminal() -> Bool {
+        focusedTab?.session?.copyCleanSelection() ?? false
+    }
+
     /// Selects the focused terminal's last command output; `false` when there is none.
     @discardableResult
     func selectLastCommandOutput() -> Bool {

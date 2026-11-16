@@ -66,7 +66,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// Shift-Return as a new line and copy on select (`+InputBehavior`), read when they apply so Settings changes reach
     /// open tabs; the session provider sets it.
     var inputBehavior: @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() }
-    /// Where copy on select writes; the general pasteboard, as SwiftTerm's Copy. A test seam.
+    /// Where copy on select and Copy Clean write; the general pasteboard, as SwiftTerm's Copy. A test seam.
     var selectionPasteboard: NSPasteboard = .general
     /// The press under way (`mouseDown` to `mouseUp`) and whether SwiftTerm changed the selection during it.
     var selectionPress = TerminalSelectionPress()
@@ -265,6 +265,8 @@ final class KiteTerminalView: LocalProcessTerminalView {
         switch item.action {
         case TerminalContextMenuAction.selectLastOutput, TerminalContextMenuAction.copyLastOutput:
             !getTerminal().isCurrentBufferAlternate && hasFinishedCommand?() == true
+        case TerminalContextMenuAction.copyClean:
+            selectionActive
         default:
             super.validateUserInterfaceItem(item)
         }

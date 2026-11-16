@@ -77,6 +77,10 @@ public protocol TerminalSession: AnyObject {
     func lastCommandOutput() -> String?
     /// Selects the rows of `lastCommandOutput()` and scrolls them into view; `false` when there is nothing to select.
     func selectLastCommandOutput() -> Bool
+    /// Copy Clean (step 50 A11, FR-TERM-70): puts the selection's text on the pasteboard without box borders at the
+    /// line edges, agent markers (`⏺ ⎿ ●`) with their indent, and trailing spaces. `false`, and the pasteboard is left
+    /// alone, when nothing is selected. Plain Copy is unchanged.
+    func copyCleanSelection() -> Bool
     /// Clear Terminal (⌘K, FR-TERM-27): the scrollback and the screen are cleared, the current prompt line is kept at
     /// the top, and the marks above it are dropped. Nothing is sent to the shell.
     func clearScrollback()
