@@ -1016,7 +1016,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn tác tử AI"
+            "value" : "Chọn agent AI"
           }
         }
       }
@@ -1362,7 +1362,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cần bạn"
+            "value" : "Đang chờ bạn"
           }
         }
       }
@@ -1397,7 +1397,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang làm việc"
+            "value" : "Đang xử lý"
           }
         }
       }
@@ -1415,7 +1415,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang làm việc, %@"
+            "value" : "Đang xử lý, %@"
           }
         }
       }

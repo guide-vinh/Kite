@@ -105,4 +105,27 @@ struct AgentStreamingCostTests {
         AgentReport.line("kitty-filter", ["run": run.rawValue], ["ms-per-frame": perFrame, "bytes-per-frame": bytes])
         #expect(passed == Self.filterRepetitions * chunks.map(\.count).reduce(0, +), "the fixtures hold no kitty keys")
     }
+
+    /// The OSC 9 / 777 filter's share of a SwiftTerm frame (it runs on every chunk after the kitty filter, f1).
+    @Test(arguments: Run.allCases)
+    func agentOSCFilterCostPerFrame(run: Run) {
+        let chunks = run.chunks
+        let clock = ContinuousClock()
+        let start = clock.now
+        var passed = 0
+        for _ in 0 ..< Self.filterRepetitions {
+            var filter = TerminalAgentOSCFilter()
+            for chunk in chunks {
+                passed += filter.filter(chunk[...]).output.count
+            }
+        }
+        let perFrame = TermPerfReport.milliseconds(clock.now - start) / Double(Self.filterRepetitions * chunks.count)
+        let bytes = Double(chunks.map(\.count).reduce(0, +)) / Double(chunks.count)
+        AgentReport.line(
+            "agent-osc-filter",
+            ["run": run.rawValue],
+            ["ms-per-frame": perFrame, "bytes-per-frame": bytes]
+        )
+        #expect(passed == Self.filterRepetitions * chunks.map(\.count).reduce(0, +), "the fixtures hold no OSC 9 / 777")
+    }
 }

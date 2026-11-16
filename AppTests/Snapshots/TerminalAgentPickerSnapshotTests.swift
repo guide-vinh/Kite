@@ -9,7 +9,8 @@ import Testing
 ///   idle, Claude working (indeterminate ring, pinned), Codex working at 40 %, a shell program working, Claude needing
 ///   you, a shell needing you (a bell) — in two strips so every pill keeps its natural width;
 /// - `agent-rail-<size>`: the project rail with a tile whose terminal needs you, one running Codex, one plain;
-/// - `agent-general-<size>-<language>`: Settings → General with the AI Session group (Default agent, Custom command).
+/// - `agent-general-<size>-<language>`: Settings → General scrolled to its end, AI Session group with Codex as the
+///   default (no command field, f1) and the AI agents group; `agent-general-custom-…` with Custom (the field shows).
 /// The open menu cannot be drawn here: AppKit shows it in an `NSPopupMenuWindow` that does not draw into a bitmap,
 /// and capturing it from the window server needs ScreenCaptureKit; `TerminalAgentPickerHostedTests` checks its items
 /// as AppKit shows them. Fakes only.
@@ -146,13 +147,15 @@ struct TerminalAgentPickerSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
-    func generalGroup(language: String) async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"], [AIAgentChoice.codex, .custom])
+    func generalGroup(language: String, agent: AIAgentChoice) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let prefix = agent == .custom ? "agent-general-custom" : "agent-general"
         for size in Self.sizes {
             for (appearanceName, appearance) in SnapshotRenderer.appearances {
                 let store = FakeSettingsStore()
-                store.set(.codex, for: AppSettings.aiDefaultAgent)
+                store.set(agent, for: AppSettings.aiDefaultAgent)
+                store.set("kite-agent --resume", for: AppSettings.aiSessionCommand)
                 let settings = TextSizeSnapshotTests.theme(size, store: store)
                 let view = SettingsView(
                     general: GeneralSettingsViewModel(store: store),
@@ -162,6 +165,11 @@ struct TerminalAgentPickerSnapshotTests {
                 )
                 .appTheme(settings)
                 .environment(TerminalEngineSettingsViewModel(store: store))
+                .environment(TerminalBehaviorSettingsViewModel(store: store)) // As the Settings scene: AI agents.
+                .environment(TerminalNotificationSettingsViewModel(
+                    store: store, poster: FakeLocalNotificationPoster(status: .authorized),
+                    opener: FakeExternalURLOpener()
+                ))
                 .environment(\.locale, Locale(identifier: language))
                 let scale = size.scale
                 let contentSize = NSSize(
@@ -171,7 +179,7 @@ struct TerminalAgentPickerSnapshotTests {
                 let window = SnapshotRenderer.window(with: view, appearance: appearance, size: contentSize)
                 try await scrollToTheEnd(of: window) // The AI Session group is at the pane's end.
                 try await SnapshotRenderer.render(
-                    window, name: "agent-general-\(size.rawValue)-\(language)", appearance: appearanceName,
+                    window, name: "\(prefix)-\(size.rawValue)-\(language)", appearance: appearanceName,
                     in: directory
                 )
                 window.close()

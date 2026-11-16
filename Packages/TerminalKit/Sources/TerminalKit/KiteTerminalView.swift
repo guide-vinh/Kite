@@ -37,6 +37,11 @@ final class KiteTerminalView: LocalProcessTerminalView {
     /// Takes the kitty keyboard protocol's sequences out of the output, so SwiftTerm keeps legacy key encoding and
     /// Control-C stays 0x03 (step 50 x1a2).
     var kittyKeyboardFilter = TerminalKittyKeyboardFilter()
+    /// Takes OSC 9 and 777 out of the output whole, across chunks, and hands them to `onAgentOSC`: SwiftTerm's parser
+    /// loses one whose text a read splits before a byte in 0x80–0x9F (step 50 follow-up f1).
+    var agentOSCFilter = TerminalAgentOSCFilter()
+    /// Receives each OSC 9 or 777 taken out (its number and payload); the session's agent-signal relay.
+    var onAgentOSC: ((Int, ArraySlice<UInt8>) -> Void)?
     /// Whether Reduce Motion is on (no blink). A test seam, with `observeReduceMotion(_:)` for its changes.
     var reduceMotion: @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
@@ -93,20 +98,27 @@ final class KiteTerminalView: LocalProcessTerminalView {
     private var heldOutput: [[UInt8]] = []
 
     /// DECSCUSR 0 and RIS go back to the user's cursor, which SwiftTerm does not know (`+Cursor`). The kitty keyboard
-    /// protocol's sequences never reach SwiftTerm (`kittyKeyboardFilter`).
+    /// protocol's sequences never reach SwiftTerm (`kittyKeyboardFilter`); OSC 9 and 777 go to `onAgentOSC` instead
+    /// (`agentOSCFilter`), and a chunk that held only those still counts as output (`onOutput` hands the signals on).
     override func dataReceived(slice: ArraySlice<UInt8>) {
         guard !holdsOutput else {
             heldOutput.append(Array(slice))
             return
         }
-        let output = kittyKeyboardFilter.filter(slice)
-        guard !output.isEmpty else {
-            return // Only a kitty keyboard sequence, or the start of one held for the next chunk.
+        let filtered = agentOSCFilter.filter(kittyKeyboardFilter.filter(slice))
+        for sequence in filtered.extracted {
+            onAgentOSC?(sequence.number, sequence.payload[...])
         }
-        let cursorEvent = cursorStyleScanner.scan(output)
-        super.dataReceived(slice: output)
-        if let cursorEvent {
-            noteProgramCursorStyle(cursorEvent)
+        let output = filtered.output
+        guard !output.isEmpty || !filtered.extracted.isEmpty else {
+            return // Only a kitty keyboard sequence, or the start of a sequence held for the next chunk.
+        }
+        if !output.isEmpty {
+            let cursorEvent = cursorStyleScanner.scan(output)
+            super.dataReceived(slice: output)
+            if let cursorEvent {
+                noteProgramCursorStyle(cursorEvent)
+            }
         }
         refreshPathHover()
         onOutput?()

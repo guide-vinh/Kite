@@ -2843,12 +2843,21 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Statement:** An OSC 9 notification whose text holds U+202E or other bidi controls, or Vietnamese, shall fire one
   "needs you" signal with the controls stripped, on both engines, however the PTY splits the bytes.
 - **Rationale:** x3a saw no signal once on SwiftTerm for a text with U+202E.
-- **Acceptance:** fed whole and split at every byte, BEL and ST: one `.attention` with the sanitized text. Known
-  defect on SwiftTerm (pinned v1.19.0, `EscapeSequenceParser.swift`): a chunk that starts inside the OSC string with
-  a byte in 0x80–0x9F (a UTF-8 continuation byte, as in U+202E `E2 80 AE` or `ệ` `E1 BB 87`) is read through the
-  table's C1 rules, which end the OSC, so the signal is lost for that split; recorded as known issues.
-- **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 2; report `docs/slp/reports/50-peer-x3a.md`.
-- **Verification hint:** `TerminalKitTests/Agent/TerminalAgentSignalBidiTests.swift`.
+- **Acceptance:** OSC 9 and OSC 777 `notify` with Vietnamese text (NFC and NFD), U+202E, emoji and `;` in the body,
+  fed whole, split at every byte and in 1-byte chunks, BEL and ST, on both engines: one `.attention` with the
+  sanitized text, and the text printed around the OSC is on the screen unchanged. SwiftTerm's parser (pinned v1.19.0,
+  `EscapeSequenceParser.swift`) ends an OSC string at a chunk that starts with a byte in 0x80–0x9F (a UTF-8
+  continuation byte, as in U+202E `E2 80 AE` or `ệ` `E1 BB 87`), so on that engine Kite's incremental
+  `TerminalAgentOSCFilter` (in `KiteTerminalView.dataReceived`, after the kitty keyboard filter) takes complete
+  `ESC ] 9 ; … (BEL|ST)` and `ESC ] 777 ; … (BEL|ST)` out of the output across chunks and hands them to the agent
+  signal path; every other byte passes unchanged and in order; CAN, SUB or an ESC that is not ST end the sequence
+  unfinished (passed on); a sequence over `TerminalKitLimits.maxHeldAgentOSCBytes` (4 KiB payload + 16) is passed on
+  to SwiftTerm, never held. The Kite engine parses these itself (no filter).
+- **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 2, `docs/slp/briefs/50-peer-f1.md` item 3; report
+  `docs/slp/reports/50-peer-x3a.md`.
+- **Verification hint:** `TerminalKitTests/Agent/TerminalAgentSignalBidiTests.swift`,
+  `TerminalAgentSignalSplitTests.swift`, `TerminalAgentOSCFilterTests.swift`; cost per chunk
+  `AgentStreamingCostTests.agentOSCFilterCostPerFrame` (`make perf-terminal`).
 
 ### FR-TERM-80 · Terminal pills fit their titles
 - **Statement:** A terminal pill shall be as wide as its content: the display title (tail-truncated as before), the
@@ -3173,9 +3182,9 @@ also sets). The pane sizes are still set by dragging only.
 
 
 ### FR-SET-35 · ⌘V pastes images into AI agents
-- **Statement:** Settings → General shall have an "AI agents" group (VI "Tác tử AI", right after the AI Session
+- **Statement:** Settings → General shall have an "AI agents" group (VI "Agent AI", right after the AI Session
   group; step 50 X3c, moved from Settings → Shell → Behavior) whose first row is a switch "⌘V pastes images into AI
-  agents" (VI "⌘V dán ảnh vào tác tử AI") with a hint line, stored as `terminal.pastesImagesIntoAgents` (default on;
+  agents" (VI "⌘V dán ảnh vào agent AI") with a hint line, stored as `terminal.pastesImagesIntoAgents` (default on;
   key and stored value unchanged by the move), read by both engines at each ⌘V (open tabs follow at once;
   FR-TERM-46). Search Everywhere finds it and opens General with it focused.
 - **Acceptance:** key and default; the view model writes only its key; round trip through `UserDefaults`; the input
@@ -3214,20 +3223,24 @@ also sets). The pane sizes are still set by dragging only.
 ---
 
 ### FR-SET-40 · Default AI agent and the Custom command
-- **Statement:** Settings → General → AI Session shall have a "Default agent" row (VI "Tác tử mặc định"), a segmented
+- **Statement:** Settings → General → AI Session shall have a "Default agent" row (VI "Agent mặc định"), a segmented
   control Claude Code / Codex / Custom stored as `terminal.aiDefaultAgent` (default: none chosen, which reads as Custom
   while a custom command is set, so a command stored before step 50 keeps starting, else Claude Code), above the
   existing command field, now the Custom command (`terminal.aiSessionCommand`, VoiceOver "Custom command"; Custom is
   set while the value is not empty and not `claude`). Choosing a default forgets the last-used agent
   (`terminal.aiLastUsedAgent`), so the sparkle starts the new default at once; re-reading the pane writes nothing.
+  The command field shows only while Custom is the default agent (follow-up f1: with Claude Code or Codex it showed
+  "claude", which neither runs); the stored command is kept while it is hidden.
 - **Rationale:** Step 50 A2, Supervisor decision 5.
 - **Acceptance:** shown default when none chosen and with a stored command; a choice is stored and clears the
-  last-used agent; refresh reads without writing; EN and VI strings; renders at Small and Extra Large, EN and VI,
-  light and dark.
+  last-used agent; refresh reads without writing; the field shows for Custom only (view model and hosted pane; one
+  click on Custom shows it, on Claude Code hides it, within 100 ms) and keeps the stored command; EN and VI strings;
+  renders at Small and Extra Large, EN and VI, light and dark.
 - **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 1; `AppSettings.aiDefaultAgent`, `aiLastUsedAgent`,
   `GeneralSettingsViewModel`, `GeneralSettingsView`.
-- **Verification hint:** `AppTests/GeneralSettingsDefaultAgentTests.swift`, `GeneralSettingsAISessionTests.swift`,
-  `SettingsLocalizationTests.swift`; renders `agent-general-{small,extraLarge}-{en,vi}-{light,dark}`.
+- **Verification hint:** `AppTests/GeneralSettingsDefaultAgentTests.swift`, `GeneralSettingsCustomCommandTests.swift`,
+  `GeneralSettingsAISessionTests.swift`, `SettingsLocalizationTests.swift`; renders
+  `agent-general{,-custom}-{small,extraLarge}-{en,vi}-{light,dark}`.
 
 ## VIEW — Text size
 

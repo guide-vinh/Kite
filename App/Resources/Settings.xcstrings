@@ -663,7 +663,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tác tử AI"
+            "value" : "Agent AI"
           }
         }
       }
@@ -698,7 +698,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tác tử mặc định"
+            "value" : "Agent mặc định"
           }
         }
       }
@@ -726,13 +726,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sparkle starts the agent you last picked from its menu, else this default. Custom types the command above in your shell, in the project folder."
+            "value" : "The sparkle starts the agent you last picked from its menu, else this default. Custom types your command in your shell, in the project folder."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nút lấp lánh khởi động tác tử bạn chọn gần nhất trong menu của nó, nếu chưa chọn thì tác tử mặc định này. Tùy chỉnh gõ lệnh ở trên trong shell của bạn, tại thư mục dự án."
+            "value" : "Nút ✦ chạy agent bạn chọn gần nhất trong menu của nút, nếu chưa chọn thì chạy agent mặc định này. Tùy chỉnh gõ lệnh của bạn vào shell, trong thư mục dự án."
           }
         }
       }
@@ -2630,7 +2630,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tab mới, và các tab đang mở không dùng terminal Kite"
+            "value" : "Tab mới và các tab đang mở không dùng terminal Kite"
           }
         }
       }
@@ -2987,7 +2987,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⌘V dán ảnh vào tác tử AI"
+            "value" : "⌘V dán ảnh vào agent AI"
           }
         }
       }
@@ -3004,7 +3004,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trong Claude Code hoặc Codex, ⌘V với một ảnh sẽ gửi ⌃V để tác tử đính kèm ảnh. Ở nơi khác, một ghi chú ngắn cho biết ảnh dán vào đâu."
+            "value" : "Trong Claude Code hoặc Codex, ⌘V một ảnh sẽ gửi ⌃V để agent đính kèm ảnh. Ở nơi khác, một ghi chú ngắn cho biết có thể dán ảnh vào đâu."
           }
         }
       }
@@ -3021,7 +3021,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shift-Return chèn dòng mới"
+            "value" : "Shift-Return xuống dòng"
           }
         }
       }
@@ -3038,7 +3038,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dùng cho lời nhắc nhiều dòng trong Claude Code và các công cụ tương tự. Return vẫn gửi dòng."
+            "value" : "Để gõ prompt nhiều dòng trong Claude Code và các công cụ tương tự. Return vẫn gửi dòng như cũ."
           }
         }
       }
@@ -3072,7 +3072,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thư mục dự án khi không biết thư mục của tab hiện tại."
+            "value" : "Dùng thư mục dự án khi không biết thư mục của tab hiện tại."
           }
         }
       }
@@ -3174,7 +3174,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hình con trỏ"
+            "value" : "Kiểu con trỏ"
           }
         }
       }
@@ -3191,7 +3191,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chương trình có thể tự chọn kiểu riêng cho đến khi đặt lại"
+            "value" : "Chương trình đang chạy có thể tự đổi kiểu cho đến khi đặt lại"
           }
         }
       }
@@ -3276,7 +3276,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đứng yên khi bật Giảm chuyển động hoặc khi terminal không được chọn"
+            "value" : "Không nhấp nháy khi bật Giảm chuyển động hoặc khi terminal không có focus"
           }
         }
       }
@@ -3310,7 +3310,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chuông, yêu cầu của tác tử hoặc lệnh chạy lâu trong tab bạn không thấy, hoặc khi Kite chạy nền. macOS hỏi quyền một lần."
+            "value" : "Khi có chuông, yêu cầu của agent hoặc lệnh chạy lâu ở tab bạn không nhìn thấy, hoặc khi Kite đang chạy nền. macOS sẽ hỏi quyền một lần."
           }
         }
       }
@@ -3361,7 +3361,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thông báo sau lệnh chạy lâu hơn"
+            "value" : "Thông báo khi lệnh chạy lâu hơn"
           }
         }
       }
