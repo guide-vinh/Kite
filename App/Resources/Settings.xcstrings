@@ -2549,6 +2549,23 @@
         }
       }
     },
+    "settings.terminal.engine.scrollback.hint" : {
+      "comment" : "Note under the scrollback setting: which tabs it applies to.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tabs, and open tabs that do not use the Kite terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab mới, và các tab đang mở không dùng terminal Kite"
+          }
+        }
+      }
+    },
     "settings.terminal.engine.scrollback.value %@" : {
       "comment" : "Kite terminal scrollback length. %@ is the number of lines.",
       "localizations" : {

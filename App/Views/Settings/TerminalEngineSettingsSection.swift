@@ -2,9 +2,9 @@ import SwiftUI
 import TerminalKit
 
 /// Settings > Terminal, Kite terminal group: the "Kite terminal (beta)" switch for new tabs, the Option-as-Meta
-/// segmented control, the scrollback stepper and the scroll-to-bottom-on-input switch (all three Kite terminal only,
-/// said in their hints, and disabled while new tabs use SwiftTerm, UX2-35). The view model comes from the environment
-/// (set by the Settings scene); without one the group is not shown.
+/// segmented control and the scroll-to-bottom-on-input switch (both Kite terminal only, said in their hints, and
+/// disabled while new tabs use SwiftTerm, UX2-35), and the scrollback stepper (both engines). The view model comes from
+/// the environment (set by the Settings scene); without one the group is not shown.
 struct TerminalEngineSettingsSection: View {
     @Environment(TerminalEngineSettingsViewModel.self) private var viewModel: TerminalEngineSettingsViewModel?
     @Environment(\.locale) private var locale
@@ -22,7 +22,6 @@ struct TerminalEngineSettingsSection: View {
                     .disabled(!viewModel.areKiteOnlySettingsEnabled)
                 SettingsRowDivider()
                 scrollbackRow(viewModel)
-                    .disabled(!viewModel.areKiteOnlySettingsEnabled)
                 SettingsRowDivider()
                 SettingsSwitchRow(
                     isOn: Bindable(viewModel).scrollsToBottomOnInput,
@@ -50,7 +49,8 @@ struct TerminalEngineSettingsSection: View {
         let title = Text("settings.terminal.engine.scrollback", tableName: "Settings")
         let lines = viewModel.scrollbackText(locale: locale)
         let value = Text("settings.terminal.engine.scrollback.value \(lines)", tableName: "Settings")
-        return SettingsRow(title: title, hint: kiteOnly) {
+        let hint = Text("settings.terminal.engine.scrollback.hint", tableName: "Settings")
+        return SettingsRow(title: title, hint: hint) {
             SettingsStepperControl(
                 value: value,
                 title: title,

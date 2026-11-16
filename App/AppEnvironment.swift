@@ -102,9 +102,12 @@ final class AppEnvironment {
         services.commandHistory = Self.commandHistoryStore(
             bundle: bundle, isUnderTest: isUnderTest, loggerFactory: loggerFactory, logger: logger
         )
-        terminalEngineSettings = TerminalEngineSettingsViewModel(store: store)
+        let scrollback = TerminalScrollbackLength(lines: store.value(for: AppSettings.terminalScrollbackLines))
+        terminalEngineSettings = TerminalEngineSettingsViewModel(store: store, scrollback: scrollback)
         let linkRouter = TerminalEditorLinkRouter(logger: logger)
-        let sessionProvider = Self.terminalSessionProvider(store: store, loggers: loggerFactory, linkRouter: linkRouter)
+        let sessionProvider = Self.terminalSessionProvider(
+            store: store, loggers: loggerFactory, linkRouter: linkRouter, scrollback: scrollback
+        )
         terminalSessionProvider = sessionProvider
         self.appName = appName
         let navigation = SettingsNavigationViewModel()
@@ -196,15 +199,18 @@ final class AppEnvironment {
     }
 
     /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
-    /// the engine, and for Kite its options. One foreground inspector serves both. ⌘-clicked project files of both
-    /// engines go to `linkRouter` (it holds the registry weakly; the providers' closures hold the router).
+    /// the engine, and for Kite its options; SwiftTerm sessions follow `scrollback` (the Settings length) also while
+    /// they run. One foreground inspector serves both. ⌘-clicked project files of both engines go to `linkRouter` (it
+    /// holds the registry weakly; the providers' closures hold the router).
     private static func terminalSessionProvider(
-        store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter
+        store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter,
+        scrollback: TerminalScrollbackLength
     ) -> EngineSwitchingTerminalSessionProvider {
         let inspector = LibprocForegroundProcessInspector()
         return EngineSwitchingTerminalSessionProvider(
             swiftTerm: SwiftTermSessionProvider(
-                loggerFactory: loggers, foregroundInspector: inspector, openFileInEditor: { linkRouter.open($0) }
+                loggerFactory: loggers, foregroundInspector: inspector, openFileInEditor: { linkRouter.open($0) },
+                scrollback: scrollback
             ),
             kite: KiteTerminalSessionProvider(
                 loggerFactory: loggers, foregroundInspector: inspector, options: { KiteTerminalOptions(store: store) },

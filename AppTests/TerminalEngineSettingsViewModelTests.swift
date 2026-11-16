@@ -5,7 +5,8 @@ import TerminalKit
 import Testing
 
 /// Settings > Terminal, Kite terminal section: starts from the store, each control writes only its key, the
-/// scrollback stays in TerminalKit's range, and the number is shown in the user's locale.
+/// scrollback stays in TerminalKit's range, reaches the shared length open SwiftTerm tabs follow, and the number is
+/// shown in the user's locale.
 @MainActor
 struct TerminalEngineSettingsViewModelTests {
     private let store = FakeSettingsStore()
@@ -14,7 +15,7 @@ struct TerminalEngineSettingsViewModelTests {
         let viewModel = TerminalEngineSettingsViewModel(store: store)
         #expect(viewModel.usesKiteTerminal == false)
         #expect(viewModel.optionAsMeta == .left)
-        #expect(viewModel.scrollbackLines == KiteTerminalOptions.default.scrollbackLines)
+        #expect(viewModel.scrollbackLines == Limits.defaultScrollbackLines)
         #expect(viewModel.scrollbackRange == KiteTerminalOptions.scrollbackLineRange)
         #expect(viewModel.optionAsMetaChoices == [.off, .left, .right, .both])
         #expect(viewModel.scrollsToBottomOnInput == true)
@@ -106,5 +107,19 @@ struct TerminalEngineSettingsViewModelTests {
         #expect(KiteTerminalOptions(store: store) == KiteTerminalOptions(
             optionAsMeta: .off, scrollbackLines: KiteTerminalOptions.scrollbackLineRange.lowerBound
         ))
+    }
+
+    /// The scrollback default is 20,000 lines (DECISIONS 2026-11-16), and a change reaches the shared length that open
+    /// SwiftTerm tabs follow, clamped as stored.
+    @Test func scrollbackDefaultAndChangeReachTheSharedLength() {
+        #expect(AppSettings.terminalScrollbackLines.defaultValue == 20000)
+        let length = TerminalScrollbackLength(lines: store.value(for: AppSettings.terminalScrollbackLines))
+        let viewModel = TerminalEngineSettingsViewModel(store: store, scrollback: length)
+        #expect(length.lines == 20000)
+        viewModel.scrollbackLines = 30000
+        #expect(length.lines == 30000)
+        #expect(store.value(for: AppSettings.terminalScrollbackLines) == 30000)
+        viewModel.scrollbackLines = KiteTerminalOptions.scrollbackLineRange.upperBound + 1
+        #expect(length.lines == KiteTerminalOptions.scrollbackLineRange.upperBound)
     }
 }

@@ -1132,3 +1132,11 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   diagnostics, named as such.
 - **Card focus after a switch (C-M1).** Every card that `hasOpenCard` counts gets the keyboard back when its project
   is shown again. Find in Files' query field does it on unhide, like `FocusOnAppearTextField`.
+
+## 2026-11-16 — Scrollback: SwiftTerm follows the Settings length, default 20,000 (Supervisor rule 2026-11-15)
+- **Rule (Supervisor, 2026-11-15):** scrollback default 50,000 lines only if a measurement shows under about 50 MB
+  extra per tab with a long Claude transcript on both engines; otherwise 20,000.
+- **Decision:** the Settings scrollback length (`terminal.scrollbackLines`, default now 20,000) applies to both engines;
+  SwiftTerm tabs also follow a change while open (`TerminalScrollbackLength`); Kite engine tabs take it when they start.
+- **Reason:** SwiftTerm kept its own 500 lines (step 50 X1b defect 1). Measured (X1b): SwiftTerm 70 MB per tab at 20,000
+  lines and 171 MB at 50,000; Kite engine 14 / 21 MB. The 50,000 rule (under about 50 MB extra) fails, so 20,000.

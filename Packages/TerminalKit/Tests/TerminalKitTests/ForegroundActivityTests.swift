@@ -9,8 +9,8 @@ import Testing
 @Suite(.timeLimit(ObservedChange.hangGuard))
 struct ForegroundActivityTests {
     private enum Constants {
-        /// Long enough to still run while the test looks at it; the test interrupts it.
-        static let sleepSeconds = 30
+        /// Still runs while the test looks at it, under any load (`runningCommandSeconds`); the test ends it.
+        static let sleepSeconds = TerminalTestSupport.runningCommandSeconds
         /// Ctrl-C: the shell's line discipline sends SIGINT to the foreground group.
         static let interrupt = "\u{3}"
     }

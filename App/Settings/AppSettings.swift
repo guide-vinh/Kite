@@ -90,11 +90,11 @@ enum AppSettings {
     static let terminalEngine = SettingsKey<TerminalEngineChoice>(name: "terminal.engine", defaultValue: .swiftTerm)
     /// Which Option key the Kite terminal sends as Meta (left by default, DECISIONS Q3). Kite terminal only.
     static let terminalOptionAsMeta = SettingsKey<KiteOptionAsMeta>(name: "terminal.optionAsMeta", defaultValue: .left)
-    /// Lines of scrollback a new Kite terminal keeps (DECISIONS Q1); clamped to
-    /// `KiteTerminalOptions.scrollbackLineRange` when read. Kite terminal only.
+    /// Lines of scrollback a terminal keeps (DECISIONS Q1; default 20,000, DECISIONS 2026-11-16); clamped to
+    /// `KiteTerminalOptions.scrollbackLineRange` when read. Both engines: new tabs, and open SwiftTerm tabs.
     static let terminalScrollbackLines = SettingsKey<Int>(
         name: "terminal.scrollbackLines",
-        defaultValue: KiteTerminalOptions.default.scrollbackLines
+        defaultValue: Limits.defaultScrollbackLines
     )
     /// Whether typing in a Kite terminal scrolls it back to the bottom while scrolled up (on by default). Read for each
     /// new tab. Kite terminal only.
