@@ -1244,3 +1244,14 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **`make test` audits the worst variant only** (dark, Vietnamese, Extra Large, Kite Sky); renders audit everything
   they render (normal and worst by default). Reason: auditing both in `make test` doubled it (16 → 32 min); the
   normal variant of changed screens is audited by the gate's targeted render.
+- **False alarms fixed at their cause (P4), each with a test:** a control wholly inside a sibling at least 4× its
+  area is nested (pill close button), and a SwiftUI button and the unlabelled AppKit button that draws it are one
+  control. Elements outside the visible rect of their scrolling ancestors are not judged (lazy rows). Text fields may
+  reach 2 pt (their alignment insets) past their slot. SwiftUI text is measured in Kite's text-style fonts first.
+  Contrast skips text that something drawn above it covers (scrim, popup card, judged from pixels), and never takes
+  a highlight band or a binning split of the background as the text colour. P1's planted-defect tests pass unchanged.
+- **Accepted findings (user review):** `LayoutAuditException+RV1Reasons.swift`, 4 groups (A1–A4), each measured on its
+  render. A1 (the expanded rail row in the Floating Glass rows sheet tail-truncates a long branch line; the popover
+  shows it whole) is a Lead design call.
+- **Known flake, not RV1:** `RestoredScrollbackFeedTimingTests.kiteFeedsTheLargestRestoreWithinTheBudget`
+  (TerminalKit) failed once at 0.0503 s against its stall budget under load; it passed in the other runs.
