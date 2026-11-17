@@ -6,9 +6,10 @@ import AppKit
 /// `NSLayoutManager.defaultLineHeight` by up to a point). The fonts tried are Kite's text-style fonts first
 /// (`LayoutAuditLimits.inferredTextStyles`, each with its own taller line height), then the system font at every size
 /// of `LayoutAuditLimits.inferredFontSizes`. Each font and line count that explains the height is tried; the text
-/// fits when one of them holds all of it. Regular weight, so a measure is a lower bound (bold is wider; a bold
-/// hypothesis could only make more labels fit, never fewer): the check can miss a tight label, but does not raise a
-/// false alarm for a regular one.
+/// fits when one of them wraps it at the frame's width into exactly that many lines (RV1-P7: with fewer lines the
+/// hypothesis does not explain the frame). Regular weight: a one-line measure is a lower bound (bold is wider), so a
+/// one-line regular label is never a false alarm; a wrapped bold label that takes a line fewer in regular has no
+/// hypothesis left and is reported.
 @MainActor
 struct SwiftUITextMetrics {
     /// One explanation of a frame: `lines` lines of `font` (a text style's font, or the system font at a size).
@@ -86,13 +87,21 @@ struct SwiftUITextMetrics {
         return Shortfall(fontSize: closest.fontSize, neededWidth: width, neededHeight: height)
     }
 
+    /// The hypothesis holds: `label` wrapped at the frame's width (plus `textFitTolerance`) in its font takes exactly
+    /// its number of lines (Lead rule, brief RV1-P7). Fewer lines means the frame would not be that tall in that font
+    /// (a one-line label is not "two lines of 10 pt", RV1-P6 seed 1b); more means the text is cut.
     private func fits(_ label: String, in size: CGSize, as hypothesis: Hypothesis) -> Bool {
-        let font = hypothesis.font
-        let tolerance = LayoutAuditLimits.textFitTolerance
-        if hypothesis.lines == 1 {
-            return Self.measure(label, font: font, width: nil).width <= size.width + tolerance
+        Self.lineCount(of: label, font: hypothesis.font, width: size.width + LayoutAuditLimits.textFitTolerance)
+            == hypothesis.lines
+    }
+
+    /// The lines `label` takes in `font` wrapped at `width`: its wrapped height in lines of the font's own height.
+    static func lineCount(of label: String, font: NSFont, width: Double) -> Int {
+        let lineHeight = measure(label, font: font, width: nil).height
+        guard lineHeight > 0 else {
+            return 0
         }
-        return Self.measure(label, font: font, width: size.width + tolerance).height <= size.height + tolerance
+        return Int((measure(label, font: font, width: width).height / lineHeight).rounded())
     }
 
     /// The size `label` takes in `font`: on one line when `width` is `nil`, else wrapped to `width`.

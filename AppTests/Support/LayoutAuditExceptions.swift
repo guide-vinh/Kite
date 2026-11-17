@@ -14,7 +14,7 @@ struct LayoutAuditException: Equatable, Sendable {
 
     /// The accepted findings: the RV1-P4 triage (`rv1Triage*`), each `accepted` with its reason or listed as a
     /// `realDefect` until the fix lands.
-    static let all: [LayoutAuditException] = rv1TriageGit + rv1TriageTerminal + rv1TriageOther
+    static let all: [LayoutAuditException] = rv1TriageGit + rv1TriageTerminal + rv1TriageOther + rv1P7Triage
 
     /// How the reason of a real defect starts: the finding is a defect, listed only so `make test` passes until the
     /// fix Peer removes the entry with the fix (brief RV1-P4 B).
