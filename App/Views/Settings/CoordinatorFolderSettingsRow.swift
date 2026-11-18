@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Settings > General > AI agents, "Coordinator folder" (step 52): the title over the chosen hub folder (with `~`, cut in
-/// the middle when it is too long) or "Not set", then Clear (only while one is set) and Choose…. Laid out as
+/// Settings > General > AI agents, "Coordinator folder" (step 52): the title over the chosen hub folder (with `~`, cut
+/// in the middle when it is too long) or "Not set", then Clear (only while one is set) and Choose…. Laid out as
 /// `SettingsRow` with a hint, but the path keeps one line.
 struct CoordinatorFolderSettingsRow: View {
     let viewModel: GeneralSettingsViewModel

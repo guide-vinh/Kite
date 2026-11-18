@@ -12,7 +12,7 @@ actor FakeHubTemplateWriter: HubTemplateWriting {
         self.failure = failure
     }
 
-    func needsSetup(_ hub: URL) async -> Bool {
+    func needsSetup(_: URL) async -> Bool {
         needsSetup
     }
 

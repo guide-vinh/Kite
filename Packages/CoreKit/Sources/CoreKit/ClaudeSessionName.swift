@@ -11,7 +11,8 @@ public enum ClaudeSessionName {
     private static let optionPrefix: Character = "-"
 
     /// The name from a project folder's name (`lastPathComponent`): control characters dropped, surrounding
-    /// whitespace trimmed, leading `-` dropped (with any whitespace between them). `nil` when nothing is left: the session starts without a name.
+    /// whitespace trimmed, leading `-` dropped (with any whitespace between them). `nil` when nothing is left: the
+    /// session starts without a name.
     public static func base(folderName: String) -> String? {
         var scalars = String.UnicodeScalarView()
         scalars.append(contentsOf: folderName.unicodeScalars.filter { $0.properties.generalCategory != .control })

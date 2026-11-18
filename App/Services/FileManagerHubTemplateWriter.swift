@@ -34,7 +34,7 @@ actor FileManagerHubTemplateWriter: HubTemplateWriting {
     func writeTemplate(into hub: URL) async throws(HubTemplateError) -> [String] {
         var files: [(file: HubTemplateFile, contents: Data)] = []
         for file in HubTemplateFile.writeOrder {
-            files.append((file, try contents(of: file)))
+            try files.append((file, contents(of: file)))
         }
         var written: [String] = []
         for (file, contents) in files {
