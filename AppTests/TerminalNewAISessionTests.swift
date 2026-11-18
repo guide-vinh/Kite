@@ -7,6 +7,8 @@ import Testing
 @MainActor
 struct TerminalNewAISessionTests {
     private let fixture = TerminalTestFixture()
+    /// Claude Code's line in the fixture's project ("kite"), named while Settings say so (step 52, the default).
+    private static let namedLine = "claude --name kite"
 
     private func makeViewModel(command: String? = nil) async -> TerminalTabsViewModel {
         if let command {
@@ -32,7 +34,7 @@ struct TerminalNewAISessionTests {
         let viewModel = await makeViewModel()
         let session = await openAISession(in: viewModel)
         let configuration = try #require(session?.configuration)
-        #expect(configuration.startupCommand == AISessionCommand.defaultCommand)
+        #expect(configuration.startupCommand == Self.namedLine)
         #expect(configuration.workingDirectory == fixture.projectRoot)
         #expect(session?.startCount == 1)
         #expect(viewModel.aiSessionNotice == nil)
@@ -57,7 +59,7 @@ struct TerminalNewAISessionTests {
     func anEmptyValueTypesTheDefault(value: String) async {
         let viewModel = await makeViewModel(command: value)
         let session = await openAISession(in: viewModel)
-        #expect(session?.configuration?.startupCommand == AISessionCommand.defaultCommand)
+        #expect(session?.configuration?.startupCommand == Self.namedLine)
         #expect(fixture.aiToolLocator.checkedNames == [AISessionCommand.defaultCommand])
     }
 
@@ -80,7 +82,7 @@ struct TerminalNewAISessionTests {
         fixture.aiToolLocator.result = .undetermined
         let viewModel = await makeViewModel()
         let session = await openAISession(in: viewModel)
-        #expect(session?.configuration?.startupCommand == AISessionCommand.defaultCommand)
+        #expect(session?.configuration?.startupCommand == Self.namedLine)
         #expect(viewModel.aiSessionNotice == nil)
     }
 

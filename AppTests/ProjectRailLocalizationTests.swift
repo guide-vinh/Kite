@@ -18,6 +18,7 @@ struct ProjectRailLocalizationTests {
         "projectRail.menu.moveDown", "projectRail.menu.closeProject", "projectRail.action.closeProject",
         "projectRail.footer.openFolder", "projectRail.footer.recent", "projectRail.recent.empty",
         "projectRail.recent.clear", "projectRail.command.emptySlot",
+        "projectRail.coordinator", "projectRail.coordinator.help", // Step 52: the coordinator tile.
         // Brief 28b: expanded rail, colours, reordering.
         "projectRail.row.changed", "projectRail.row.separator", "projectRail.announcement.moved",
         "projectRail.header.title", "projectRail.header.openCount", "projectRail.footer.expand",

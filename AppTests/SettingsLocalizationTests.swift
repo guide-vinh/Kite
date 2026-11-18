@@ -77,8 +77,14 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.moveToTrash", "settings.keymap.action.moveToTrashAlternate",
         "settings.keymap.action.newTerminalTab", "settings.keymap.action.newAISession",
         "settings.keymap.action.openFolder",
-        "settings.general.aiSession", "settings.general.aiSession.field", "settings.general.aiSession.note",
-        "settings.general.aiAgents", // Step 50 X3c: the AI agents group in Settings → General.
+        "settings.general.aiSession.field", "settings.general.aiSession.note",
+        "settings.general.aiAgents", // Step 50 X3c: the AI agents group in Settings → General (one group, step 52).
+        "settings.keymap.action.openCoordinator", // Step 52: Window → Coordinator, and the AI agents group's new rows.
+        "settings.general.aiAgents.namesSessions", "settings.general.aiAgents.namesSessions.note",
+        "settings.general.aiAgents.coordinatorFolder", "settings.general.aiAgents.coordinatorFolder.none",
+        "settings.general.aiAgents.coordinatorFolder.clear", "settings.general.aiAgents.coordinatorFolder.clear.help",
+        "settings.general.aiAgents.coordinatorFolder.choose",
+        "settings.general.aiAgents.coordinatorFolder.choose.help",
         "settings.keymap.action.quickOpen", "settings.keymap.action.recentFiles", "settings.keymap.action.renameItem",
         "settings.keymap.action.replace", "settings.keymap.action.save", "settings.keymap.action.selectNextTab",
         "settings.keymap.action.selectNextTabAlternate", "settings.keymap.action.selectPreviousTab",
