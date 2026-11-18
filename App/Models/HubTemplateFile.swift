@@ -10,6 +10,11 @@ enum HubTemplateFile: CaseIterable, Sendable {
     case ledger
     case readme
 
+    /// The order setup writes the files: `CLAUDE.md` last, because its presence means "set up" (`needsSetup`).
+    static var writeOrder: [Self] {
+        allCases.filter { $0 != .instructions } + [.instructions]
+    }
+
     /// The bundle's folder of the template files.
     static let resourceFolder = "HubTemplate"
 

@@ -102,7 +102,10 @@ final class AppEnvironment {
             )
         )
         shellEnvironmentLoader = loader
-        generalSettings = GeneralSettingsViewModel(store: store) { loader.shellIntegrationError }
+        generalSettings = GeneralSettingsViewModel(
+            store: store, installError: { loader.shellIntegrationError },
+            coordinatorFolderPicker: OpenPanelFolderPicker.coordinatorFolder()
+        )
         var services = Self.workspaceServices(
             isUnderTest: isUnderTest,
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger

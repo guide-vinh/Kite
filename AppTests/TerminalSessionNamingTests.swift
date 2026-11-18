@@ -70,6 +70,17 @@ struct TerminalSessionNamingTests {
         #expect(viewModel.selectedTab?.claudeSessionName == nil)
     }
 
+    /// Review 52 #3: a tab whose tool was not found runs nothing under the name, so it neither keeps the tag nor takes
+    /// the name from the next tab.
+    @Test func aToolNotFoundLeavesTheTabUntaggedAndTheNameFree() async {
+        fixture.aiToolLocator.result = .notFound
+        let viewModel = await makeViewModel()
+        _ = await start(.claudeCode, in: viewModel)
+        #expect(viewModel.selectedTab?.claudeSessionName == nil)
+        fixture.aiToolLocator.result = .found
+        #expect(await start(.claudeCode, in: viewModel) == "claude --name kite")
+    }
+
     @Test func theNamingSettingDefaultsToOn() {
         #expect(AppSettings.aiNamesClaudeSessions.defaultValue)
     }

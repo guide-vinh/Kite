@@ -1,9 +1,13 @@
+import Darwin
 import Foundation
 import os
 
 /// `HubTemplateWriting` on disk, off the main actor. Each file is created whole or not at all and never replaces one
-/// that exists: its bytes go to a temporary file in the destination folder, which is then hard-linked to the
-/// destination name (the link fails when that name exists, whatever appeared meanwhile) and removed.
+/// that exists: its bytes go to a temporary file in the destination folder, which is then renamed to the destination
+/// name with `RENAME_EXCL` (fails when that name exists, whatever appeared meanwhile). A volume without that rename
+/// gets an exclusive create of the destination instead (still never replaces). Every template file is read before
+/// the first write, and `CLAUDE.md`, the "set up" mark `needsSetup` looks for, is written last, so a failed setup is
+/// asked again next time (review 52 #2).
 actor FileManagerHubTemplateWriter: HubTemplateWriting {
     /// The bundle folder of the template files (`HubTemplateFile.resourceFolder`); `nil` when the bundle lacks it.
     private let templateFolder: URL?
@@ -28,9 +32,12 @@ actor FileManagerHubTemplateWriter: HubTemplateWriting {
     }
 
     func writeTemplate(into hub: URL) async throws(HubTemplateError) -> [String] {
+        var files: [(file: HubTemplateFile, contents: Data)] = []
+        for file in HubTemplateFile.writeOrder {
+            files.append((file, try contents(of: file)))
+        }
         var written: [String] = []
-        for file in HubTemplateFile.allCases {
-            let contents = try contents(of: file)
+        for (file, contents) in files {
             if try create(file.destination(in: hub), with: contents) {
                 written.append(file.destinationPath)
             }
@@ -53,7 +60,7 @@ actor FileManagerHubTemplateWriter: HubTemplateWriting {
         let manager = FileManager.default
         let folder = destination.deletingLastPathComponent()
         let path = destination.path(percentEncoded: false)
-        guard !manager.fileExists(atPath: path) else {
+        guard !Self.exists(path) else {
             return false
         }
         let temporary = folder.appending(
@@ -66,17 +73,29 @@ actor FileManagerHubTemplateWriter: HubTemplateWriting {
             throw .writeFailed(path: path)
         }
         defer {
-            // The link (or its failure) is all that counts; a temporary file left behind is only clutter.
+            // After a rename there is nothing left to remove; otherwise a temporary file left behind is only clutter.
             try? manager.removeItem(at: temporary)
         }
-        do {
-            try manager.linkItem(at: temporary, to: destination)
+        if renamex_np(temporary.path(percentEncoded: false), path, UInt32(RENAME_EXCL)) == 0 {
             return true
-        } catch {
-            guard manager.fileExists(atPath: path) else {
-                throw .writeFailed(path: path)
-            }
+        }
+        guard !Self.exists(path) else {
             return false // Created by someone else meanwhile: kept.
         }
+        do {
+            try contents.write(to: destination, options: .withoutOverwriting) // No exclusive rename on this volume.
+            return true
+        } catch {
+            guard !Self.exists(path) else {
+                return false
+            }
+            throw .writeFailed(path: path)
+        }
+    }
+
+    /// Whether anything is at `path`, a dangling symbolic link included (not followed).
+    private static func exists(_ path: String) -> Bool {
+        var info = stat()
+        return lstat(path, &info) == 0
     }
 }

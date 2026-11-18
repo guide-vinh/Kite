@@ -20,7 +20,7 @@ struct ShellWordTests {
         #expect(ShellWord.quoted("it's") == "'it'\\''s'")
     }
 
-    @Test(arguments: ["$HOME", "`id`", "$(id)", "a!b", "*", "~/x", "a;b", "a\"b", "a\\b"])
+    @Test(arguments: ["$HOME", "`id`", "$(id)", "a!b", "*", "~/x", "a;b", "a\"b"])
     func shellSyntaxIsSingleQuoted(word: String) {
         #expect(ShellWord.quoted(word) == "'\(word)'")
     }
@@ -32,5 +32,11 @@ struct ShellWordTests {
 
     @Test func anEmptyWordIsRefused() {
         #expect(ShellWord.quoted("") == nil)
+    }
+
+    /// Fish reads `\'` and `\\` as escapes inside single quotes (review 52 #1): a backslash is never typed.
+    @Test(arguments: ["a\\b", "a\\'b", "foo\\", "x\\';rm -rf ~;#"])
+    func aBackslashIsRefused(word: String) {
+        #expect(ShellWord.quoted(word) == nil)
     }
 }

@@ -82,6 +82,7 @@ struct CoordinatorLauncherTests {
         #expect(errors.message != nil)
         #expect(recorder.placed.isEmpty)
         #expect(recorder.started.isEmpty)
+        #expect(settings.value(for: AppSettings.aiCoordinatorFolder).isEmpty, "review 52 #8: asked again next time")
     }
 
     @Test func aFolderWithoutInstructionsIsSetUpWhenConfirmed() async {
@@ -132,5 +133,19 @@ struct CoordinatorLauncherTests {
         launcher.workspaceCreated(Self.hub)
         launcher.workspaceCreated(Self.hub)
         #expect(recorder.started.map(\.line) == ["claude --name agent-tong --add-dir /work/Kite"])
+    }
+
+    /// Review 52 #4: only the latest request waits, so an older hub never starts on a later plain open of it.
+    @Test func aNewLaunchDropsAnOlderPendingRequest() async {
+        storeHub()
+        let launcher = launcher()
+        await launcher.launch(presenter: nil, errors: nil)
+        settings.set(Self.other.path(percentEncoded: false), for: AppSettings.aiCoordinatorFolder)
+        await launcher.launch(presenter: nil, errors: nil)
+        recorder.workspaces = [Self.hub, Self.other]
+        launcher.workspaceCreated(Self.hub)
+        #expect(recorder.started.isEmpty)
+        launcher.workspaceCreated(Self.other)
+        #expect(recorder.started.map(\.hub) == [Self.other])
     }
 }

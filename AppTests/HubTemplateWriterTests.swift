@@ -35,7 +35,8 @@ struct HubTemplateWriterTests {
         let writer = FileManagerHubTemplateWriter(templateFolder: source, logger: logger)
         #expect(await writer.needsSetup(hub))
         let written = try await writer.writeTemplate(into: hub)
-        #expect(written == HubTemplateFile.allCases.map(\.destinationPath))
+        #expect(written == HubTemplateFile.writeOrder.map(\.destinationPath))
+        #expect(written.last == "CLAUDE.md", "CLAUDE.md, the set-up mark, comes last")
         #expect(try contents(".claude/skills/agent-tong/SKILL.md") == "template SKILL.md")
         #expect(try contents(".claude/settings.json") == "template settings.json")
         #expect(await !writer.needsSetup(hub))
@@ -67,6 +68,20 @@ struct HubTemplateWriterTests {
         await #expect(throws: HubTemplateError.resourceMissing(name: "ledger.md")) {
             try await writer.writeTemplate(into: hub)
         }
+        // Review 52 #2: every file is read before the first write, so nothing is half set up and it is asked again.
+        #expect(try FileManager.default.contentsOfDirectory(atPath: hub.path(percentEncoded: false)).isEmpty)
+        #expect(await writer.needsSetup(hub))
+    }
+
+    /// A dangling symbolic link at a destination counts as an existing file: kept, never written through.
+    @Test func aDanglingLinkIsKept() async throws {
+        defer { cleanUp() }
+        let link = hub.appending(path: "README.md")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: root.appending(path: "nowhere"))
+        let writer = FileManagerHubTemplateWriter(templateFolder: source, logger: logger)
+        let written = try await writer.writeTemplate(into: hub)
+        #expect(!written.contains("README.md"))
+        #expect(!FileManager.default.fileExists(atPath: root.appending(path: "nowhere").path(percentEncoded: false)))
     }
 
     @Test func anUnwritableFolderIsAnError() async throws {
@@ -74,7 +89,8 @@ struct HubTemplateWriterTests {
         let file = root.appending(path: "NotAFolder")
         try Data("x".utf8).write(to: file)
         let writer = FileManagerHubTemplateWriter(templateFolder: source, logger: logger)
-        let expected = HubTemplateError.writeFailed(path: file.appending(path: "CLAUDE.md").path(percentEncoded: false))
+        let first = try #require(HubTemplateFile.writeOrder.first)
+        let expected = HubTemplateError.writeFailed(path: first.destination(in: file).path(percentEncoded: false))
         await #expect(throws: expected) {
             try await writer.writeTemplate(into: file)
         }

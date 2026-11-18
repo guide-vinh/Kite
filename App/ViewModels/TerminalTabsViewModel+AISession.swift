@@ -91,6 +91,9 @@ extension TerminalTabsViewModel {
         session.holdStartupCommand()
         let isFound = await toolAvailability(of: name, in: environment) != .notFound
         session.releaseStartupCommand(typing: isFound)
+        if !isFound {
+            tab.claudeSessionName = nil // Nothing runs under that name: a later start must not select or skip it.
+        }
         // Not for a tab closed meanwhile (nor a closed window): the notice would explain a tab that is gone.
         if !isFound, !isClosed, tabs.contains(where: { $0.id == tab.id }) {
             showAISessionNotice(.toolNotFound(name: name))
@@ -104,14 +107,16 @@ extension TerminalTabsViewModel {
 
     /// Claude Code's session name for a new tab (step 52): the project folder's name (`ClaudeSessionName`), numbered
     /// while a live tab of this workspace has it. `nil` for Codex and Custom (even a Custom `claude`), while Settings →
-    /// General turns naming off, or when the folder's name leaves nothing usable: the line is then the plain command.
+    /// General turns naming off, or when the folder's name leaves nothing that can be typed (`ShellWord`): the line is
+    /// then the plain command. The coordinator's name is always taken, so a project folder named like it is numbered.
     private func sessionName(for agent: AIAgentChoice) -> String? {
         guard agent == .claudeCode, aiSession.settings.value(for: AppSettings.aiNamesClaudeSessions),
-              let base = ClaudeSessionName.base(folderName: projectRoot.lastPathComponent)
+              let base = ClaudeSessionName.base(folderName: projectRoot.lastPathComponent),
+              ShellWord.quoted(base) != nil
         else {
             return nil
         }
-        return ClaudeSessionName.distinct(base, taken: liveClaudeSessionNames)
+        return ClaudeSessionName.distinct(base, taken: liveClaudeSessionNames.union([CoordinatorHub.sessionName]))
     }
 
     /// The check (at most the locator's timeout, its answer cached per environment by the locator) runs while the tab

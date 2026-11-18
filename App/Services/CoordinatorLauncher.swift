@@ -5,13 +5,14 @@ import os
 /// Window → Coordinator, its shortcut and the rail's top tile (step 52): opens (or focuses) the hub folder's project
 /// window and starts the coordinator's tab there (`TerminalTabsViewModel+Coordinator`).
 ///
-/// The hub is `AppSettings.aiCoordinatorFolder`; not set yet, the folder picker asks for it (cancel: nothing). The folder
-/// is validated as Open Folder… does (errors in the calling window's banner, else the Welcome banner). Without a
-/// `CLAUDE.md` the user is asked whether to set it up; yes writes the template (existing files kept), no opens nothing.
-/// Only then is a picked folder stored. The project goes where the router puts it, as a normal project on the rail;
-/// its tab starts as soon as its workspace exists: at once when the project is open, otherwise when the registry
-/// creates the workspace (`workspaceCreated(_:)`, one pending request per folder). The tab's `--add-dir` list is the
-/// rail's projects at that moment, the hub left out.
+/// The hub is `AppSettings.aiCoordinatorFolder`; not set yet, the folder picker asks for it (cancel: nothing). The
+/// folder is validated as Open Folder… does (errors in the calling window's banner, else the Welcome banner; a stored
+/// folder that fails it is cleared, so the next launch asks again). Without a `CLAUDE.md` the user is asked whether to
+/// set it up; yes writes the template (existing files kept), no opens nothing. Only then is a picked folder stored.
+/// The project goes where the router puts it, as a normal project on the rail; its tab starts as soon as its
+/// workspace exists: at once when the project is open, otherwise when the registry creates the workspace
+/// (`workspaceCreated(_:)`; only the latest launch's request waits). The tab's `--add-dir` list is the rail's projects
+/// at that moment, the hub left out.
 @MainActor
 final class CoordinatorLauncher {
     private let store: any SettingsStore
@@ -26,7 +27,7 @@ final class CoordinatorLauncher {
     /// The rail's projects, in rail order.
     private let openProjectURLs: @MainActor () -> [URL]
     private let logger: Logger
-    /// Hubs placed whose workspace did not exist yet.
+    /// The hub of the latest launch, while its workspace did not exist yet (at most one).
     private var pendingHubs: Set<URL> = []
     /// Set while a launch asks or writes, so a second trigger meanwhile does nothing.
     private(set) var isLaunching = false
@@ -61,6 +62,7 @@ final class CoordinatorLauncher {
         }
         isLaunching = true
         defer { isLaunching = false }
+        pendingHubs.removeAll() // Only the latest request waits; an older one must not start on a later plain open.
         guard let project = await hubProject(errors: errors) else {
             return
         }
@@ -83,9 +85,12 @@ final class CoordinatorLauncher {
 
     /// The validated hub, set up: `nil` when the user cancelled or declined, or after reporting an error.
     private func hubProject(errors: WorkspaceErrorReporter?) async -> Project? {
-        guard let folder = await storedOrPickedFolder(),
-              let project = await opener.open(folder, reportingTo: errors)
-        else {
+        guard let folder = await storedOrPickedFolder() else {
+            return nil
+        }
+        guard let project = await opener.open(folder, reportingTo: errors) else {
+            // The error is shown; a stored folder that no longer opens is forgotten, so the next launch asks again.
+            store.set("", for: AppSettings.aiCoordinatorFolder)
             return nil
         }
         guard await templates.needsSetup(project.url) else {

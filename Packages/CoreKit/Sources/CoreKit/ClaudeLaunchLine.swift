@@ -10,8 +10,8 @@ public enum ClaudeLaunchLine {
     private static let separator = " "
     private static let pathSeparator = "/"
 
-    /// `claude`, then `--name <name>` when `name` is usable (not empty, no control character), then one `--add-dir`
-    /// per folder whose path has no control character (others are skipped).
+    /// `claude`, then `--name <name>` when `ShellWord` can type `name`, then one `--add-dir` per folder whose
+    /// path it can type (others are skipped: a control character or a backslash).
     public static func line(name: String?, additionalDirectories: [URL] = []) -> String {
         var words = [AISessionCommand.defaultCommand]
         if let name, let word = ShellWord.quoted(name) {
