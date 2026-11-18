@@ -60,7 +60,8 @@ struct ProjectRailHoverClickTests {
             rowHeight: scale.length(Layout.projectRailTileHeight), gap: scale.length(Layout.projectRailTileGap)
         )
         let height = try #require(window.contentView?.bounds.height)
-        let row = rows[index]
+        // The coordinator tile (step 52) sits above the projects.
+        let row = rows[index].offsetBy(dx: 0, dy: ProjectRailCoordinatorTile.height(at: scale, isExpanded: false))
         return NSRect(x: 0, y: height - row.maxY, width: viewModel.railWidth(at: scale), height: row.height)
     }
 

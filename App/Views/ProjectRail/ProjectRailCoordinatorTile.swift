@@ -18,6 +18,14 @@ struct ProjectRailCoordinatorTile: View {
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
 
+    /// The tile's whole height above the projects (top padding, button, gap, hairline): the tiles below start this far
+    /// down (tests that hit tiles by position read it).
+    static func height(at scale: UIScale, isExpanded: Bool) -> CGFloat {
+        let button = isExpanded ? Layout.projectRailFooterRowHeight : Layout.projectRailFooterButtonSize
+        return scale.length(Layout.projectRailTopPadding) + scale.length(button)
+            + scale.length(Layout.projectRailCoordinatorHairlineGap) + Layout.hairlineWidth
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Button(action: launch) {
@@ -33,6 +41,7 @@ struct ProjectRailCoordinatorTile: View {
                 .padding(.top, scale.length(Layout.projectRailCoordinatorHairlineGap))
         }
         .padding(.top, scale.length(Layout.projectRailTopPadding))
+        .frame(height: Self.height(at: scale, isExpanded: isExpanded), alignment: .bottom)
     }
 
     @ViewBuilder private var label: some View {

@@ -150,7 +150,7 @@ enum AppSettings {
         name: "terminal.cursorBlinks",
         defaultValue: TerminalCursorSetting.default.blinks
     )
-    /// The Custom agent's command (Settings → General → AI Session, step 50 A2): the line New AI Session types at the
+    /// The Custom agent's command (Settings → General → AI agents, step 50 A2): the line New AI Session types at the
     /// shell's first prompt when Custom starts, stored as the raw text of the field; an empty value means the default
     /// command, which `AISessionCommand` alone defines. Custom counts as set only while the value says something other
     /// than that default (`AIAgentChoice.isCustomCommandSet`), so a value stored before step 50 keeps starting.

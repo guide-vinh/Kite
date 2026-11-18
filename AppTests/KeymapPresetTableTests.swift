@@ -79,6 +79,7 @@ struct KeymapPresetTableTests {
             (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
+            (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
             (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.markdownPreview, Shortcut(key: "v", modifiers: [.command, .shift])),
@@ -155,6 +156,7 @@ struct KeymapPresetTableTests {
             (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
+            (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
         ] + Self.goToProjectShortcuts.map { ($0.0, Optional($0.1)) }
         for (action, shortcut) in expected {
             #expect(jetBrains.shortcut(for: action) == shortcut, "\(action)")

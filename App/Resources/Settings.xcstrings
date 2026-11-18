@@ -652,7 +652,7 @@
       }
     },
     "settings.general.aiAgents" : {
-      "comment" : "Settings → General: title of the group with the ⌘V image switch and the background notification rows (after the AI Session group).",
+      "comment" : "Settings → General: title of the AI agents group (default agent, Custom command, coordinator folder, session naming, ⌘V images, background notifications; step 52).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -669,7 +669,7 @@
       }
     },
     "settings.general.aiSession.defaultAgent" : {
-      "comment" : "Settings → General → AI Session: the row choosing which agent the sparkle starts by default.",
+      "comment" : "Settings → General → AI agents: the row choosing which agent the sparkle starts by default.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

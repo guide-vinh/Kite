@@ -1,7 +1,7 @@
 import CoreKit
 import SwiftUI
 
-/// Settings > General > AI Session: the command field (the Keymap search field's plate), the default command as its
+/// Settings > General > AI agents (`AIAgentsSettingsSection`): the Custom command field (the Keymap search field's plate), the default command as its
 /// placeholder, and the validation error under it. A value that cannot be used is shown here while the last valid one
 /// stays in effect (`GeneralSettingsViewModel`).
 struct AISessionCommandField: View {
