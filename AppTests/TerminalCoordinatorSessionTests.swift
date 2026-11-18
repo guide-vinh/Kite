@@ -73,8 +73,15 @@ struct TerminalCoordinatorSessionTests {
         fixture.aiToolLocator.result = .notFound
         let viewModel = await fixture.makeActivatedViewModel()
         await viewModel.startCoordinatorSession(line: Self.line)
-        #expect(fixture.session(of: viewModel.coordinatorTab)?.typesStartupCommand == false)
+        #expect(fixture.session(of: viewModel.selectedTab)?.typesStartupCommand == false)
         #expect(viewModel.aiSessionNotice == .toolNotFound(name: "claude"))
+        // Review 52 #3: the tab runs no coordinator, so it is untagged and the next launch opens a typed tab.
+        #expect(viewModel.coordinatorTab == nil)
+        fixture.aiToolLocator.result = .found
+        let before = viewModel.tabs.count
+        await viewModel.startCoordinatorSession(line: Self.line)
+        #expect(viewModel.tabs.count == before + 1)
+        #expect(fixture.session(of: viewModel.coordinatorTab)?.typesStartupCommand == true)
     }
 
     @Test func nothingOpensAfterTheWorkspaceClosed() async {
