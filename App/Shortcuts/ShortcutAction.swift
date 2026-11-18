@@ -130,6 +130,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// editor's and the terminal's everywhere else.
     case nextDiffHunk
     case previousDiffHunk
+    /// Window > Coordinator (`ProjectRailCommands`, step 52): opens the coordinator hub's project and its coordinator
+    /// tab (`CoordinatorLauncher`); enabled also without a project window.
+    case openCoordinator
     /// Window > Switch Project… (`ProjectRailCommands`): the project quick switcher card; again closes it.
     case switchProject
     /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.

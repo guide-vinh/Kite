@@ -49,7 +49,7 @@ struct KiteApp: App {
             GitCommands(keymap: keymap)
             ProjectRailCommands(
                 keymap: keymap, rail: environment.projectRail, switcher: environment.projectSwitcher,
-                router: environment.projectWindowRouter
+                router: environment.projectWindowRouter, coordinator: environment.coordinator
             )
         }
 
@@ -60,6 +60,7 @@ struct KiteApp: App {
                 windowSwitcher: environment.projectWindowSwitcher, projectSwitcher: environment.projectSwitcher
             )
             .environment(\.projectWindowRouter, environment.projectWindowRouter)
+            .environment(\.coordinatorLauncher, environment.coordinator)
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
             .task {

@@ -5,12 +5,13 @@ import Foundation
 /// prompt, inside the user's shell, so the tab stays a usable shell when the tool exits. Detection (the sparkle, the
 /// rail) is `+Claude`'s. Which agent starts (step 50 A2): the sparkle, the shortcut and the menu item start the
 /// last-used agent (`AIAgentSelection.sparkleAgent`); the sparkle's menu starts the one picked and remembers it
-/// (`+AgentPicker`).
+/// (`+AgentPicker`). Claude Code starts as `claude --name <project folder>` while Settings → General says so (step 52),
+/// so the coordinator (`+Coordinator`) finds each project's session.
 ///
 /// The Settings values are the only source of the typed line (brief 40 "Safety"): Claude Code's and Codex's fixed
-/// commands, or the custom command. Order (UX1-10): validate, open the tab at once with the command held, then check
-/// the tool alongside. Found or undetermined releases the command (typed at the first prompt, or at once if that came
-/// already); not found drops it, so nothing is typed, and shows the notice.
+/// commands (Claude Code's with the quoted session name), or the custom command. Order (UX1-10): validate, open the tab
+/// at once with the command held, then check the tool alongside. Found or undetermined releases the command (typed at
+/// the first prompt, or at once if that came already); not found drops it, so nothing is typed, and shows the notice.
 extension TerminalTabsViewModel {
     /// `true` while a New AI Session's tool check runs (the button's help text names the tool).
     var isCheckingAITool: Bool {
@@ -26,6 +27,11 @@ extension TerminalTabsViewModel {
     /// tab is already open, and a second trigger opens a second one at once.
     var canStartAISession: Bool {
         canCreateTab
+    }
+
+    /// The names Kite started Claude Code with in this workspace's open tabs.
+    var liveClaudeSessionNames: Set<String> {
+        Set(tabs.compactMap(\.claudeSessionName))
     }
 
     /// The menu item, the button and the shortcut: the last-used agent (`agent == nil`), or `agent`.
@@ -44,21 +50,38 @@ extension TerminalTabsViewModel {
         }
         aiSessionNotice = nil
         let selection = AIAgentSelection(store: aiSession.settings)
+        let chosen = agent ?? selection.sparkleAgent
+        let name = sessionName(for: chosen)
+        let value = name.map { ClaudeLaunchLine.line(name: $0) } ?? selection.settingsValue(for: chosen)
         let command: AISessionCommand
         do throws(AISessionCommandError) {
-            command = try AISessionCommand(settingsValue: selection.settingsValue(for: agent ?? selection.sparkleAgent))
+            command = try AISessionCommand(settingsValue: value)
         } catch {
             showAISessionNotice(.invalidCommand(message: error.localizedDescription))
             onUserOpenedTab?() // No tab opens, but a hidden panel must come up to show why.
             return
         }
+        await runAISession(command, sessionName: name) { [weak self] in self?.newAISession(agent: agent) }
+    }
+
+    func dismissAISessionNotice() {
+        aiSessionNotice = nil
+    }
+
+    /// The hold / tool check / type flow of every AI session (New AI Session, and the coordinator's `+Coordinator`):
+    /// opens the tab with `command` held, tagged `sessionName`, checks the tool alongside, then types or drops the
+    /// line. While git runs, `retry` runs when it ends (UX1-18). Reads and writes no agent choice.
+    func runAISession(
+        _ command: AISessionCommand, sessionName: String?, retry: @escaping @MainActor () -> Void
+    ) async {
         guard makeRoomForUserTab() else {
-            deferUserTab { [weak self] in self?.newAISession(agent: agent) }
+            deferUserTab(retry)
             return
         }
         guard openTab(workingDirectory: nil, startupCommand: command.line) else {
             return
         }
+        selectedTab?.claudeSessionName = sessionName
         onUserOpenedTab?()
         guard let name = command.toolNameToCheck, let environment, let tab = selectedTab, let session = tab.session
         else {
@@ -74,8 +97,21 @@ extension TerminalTabsViewModel {
         }
     }
 
-    func dismissAISessionNotice() {
-        aiSessionNotice = nil
+    func showAISessionNotice(_ notice: AISessionNotice) {
+        aiSessionNotice = notice
+        aiSession.announcer.announce(notice.text())
+    }
+
+    /// Claude Code's session name for a new tab (step 52): the project folder's name (`ClaudeSessionName`), numbered
+    /// while a live tab of this workspace has it. `nil` for Codex and Custom (even a Custom `claude`), while Settings →
+    /// General turns naming off, or when the folder's name leaves nothing usable: the line is then the plain command.
+    private func sessionName(for agent: AIAgentChoice) -> String? {
+        guard agent == .claudeCode, aiSession.settings.value(for: AppSettings.aiNamesClaudeSessions),
+              let base = ClaudeSessionName.base(folderName: projectRoot.lastPathComponent)
+        else {
+            return nil
+        }
+        return ClaudeSessionName.distinct(base, taken: liveClaudeSessionNames)
     }
 
     /// The check (at most the locator's timeout, its answer cached per environment by the locator) runs while the tab
@@ -90,10 +126,5 @@ extension TerminalTabsViewModel {
         let answer = await aiSession.toolLocator.availability(of: name, in: environment)
         noteAvailability(answer, ofTool: name)
         return answer
-    }
-
-    private func showAISessionNotice(_ notice: AISessionNotice) {
-        aiSessionNotice = notice
-        aiSession.announcer.announce(notice.text())
     }
 }

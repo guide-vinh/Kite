@@ -668,23 +668,6 @@
         }
       }
     },
-    "settings.general.aiSession" : {
-      "comment" : "Settings → General: title of the group with the New AI Session command.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AI Session"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phiên AI"
-          }
-        }
-      }
-    },
     "settings.general.aiSession.defaultAgent" : {
       "comment" : "Settings → General → AI Session: the row choosing which agent the sparkle starts by default.",
       "extractionState" : "manual",
@@ -3396,6 +3379,159 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cần tích hợp shell (công tắc trong mục Terminal ở trên)."
+          }
+        }
+      }
+    },
+    "settings.keymap.action.openCoordinator" : {
+      "comment" : "Keymap action name: Window > Coordinator (step 52).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinator"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent tổng"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.namesSessions" : {
+      "comment" : "Settings > General > AI agents: switch that names Claude Code sessions after the project folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name Claude Code sessions after the project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt tên phiên Claude Code theo dự án"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.namesSessions.note" : {
+      "comment" : "Hint under the session naming switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session starts claude --name with the folder name, so the coordinator finds each session."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới chạy claude --name kèm tên thư mục, để agent tổng tìm được từng phiên."
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder" : {
+      "comment" : "Settings > General > AI agents: title of the coordinator hub folder row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinator folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder agent tổng"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder.none" : {
+      "comment" : "Coordinator folder row, under the title while no folder is chosen.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set: Coordinator asks for it"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa chọn: Agent tổng sẽ hỏi"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder.clear" : {
+      "comment" : "Button that forgets the coordinator folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder.clear.help" : {
+      "comment" : "Tooltip of the coordinator folder's Clear button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget this folder; Coordinator asks again next time"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quên folder này; lần sau Agent tổng sẽ hỏi lại"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder.choose" : {
+      "comment" : "Button that picks the coordinator folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn…"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder.choose.help" : {
+      "comment" : "Tooltip of the coordinator folder's Choose button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the coordinator’s hub folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn folder hub của agent tổng"
           }
         }
       }

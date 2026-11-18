@@ -71,6 +71,8 @@ final class AppEnvironment {
     let projectSwitcher: ProjectSwitcherViewModel
     /// Check for Updates… and the automatic-check setting, over Sparkle when this build has a feed and a key.
     let updates: UpdatesViewModel
+    /// Window → Coordinator and the rail's top tile (step 52, `+Coordinator`).
+    let coordinator: CoordinatorLauncher
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -153,6 +155,9 @@ final class AppEnvironment {
         projectWindowRouter = ProjectWindowRouter(windows: windows, settings: store) {
             switcher.bringForward(window: $0)
         }
+        coordinator = Self.coordinatorLauncher(
+            store: store, picker: picker, registry: registry, router: projectWindowRouter, logger: logger
+        )
         Self.routeTerminalNotifications(
             of: notifications.center,
             windows: windows,

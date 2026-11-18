@@ -46,6 +46,13 @@ targets:
     platform: macOS
     sources:
       - path: App
+        excludes:
+          - Resources/HubTemplate
+      # The coordinator hub's template files (step 52, `HubTemplateFile`): one folder in the bundle, so their names
+      # (README.md, CLAUDE.md) never collide with other resources.
+      - path: App/Resources/HubTemplate
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: CoreKit
       - package: ProcessKit

@@ -99,6 +99,8 @@ extension Layout {
     static let settingsTextFieldTextHeight = FindPopupFieldTextHeight(small: 15, medium: 16, large: 18, extraLarge: 20)
     /// Gap between the AI Session command field and its validation error.
     static let settingsAISessionErrorGap: ScalableLength = 4
+    /// Space between two buttons of one Settings row (the coordinator folder's Clear and Choose…, step 52).
+    static let settingsRowButtonGap: ScalableLength = 8
     /// Horizontal padding inside a Settings text field's plate.
     static let settingsTextFieldHorizontalPadding: ScalableLength = 8
 

@@ -29,6 +29,9 @@ final class WorkspaceRegistry {
     @ObservationIgnored private let makeWorkspace: @MainActor (Project) -> WorkspaceViewModel
     /// Called with the new rail order after a move (the project windows follow it, `ProjectWindowsModel.reorder`).
     @ObservationIgnored var onOrderChange: (@MainActor ([URL]) -> Void)?
+    /// Called with a project's URL right after its workspace was made (the coordinator's pending tab,
+    /// `CoordinatorLauncher.workspaceCreated`).
+    @ObservationIgnored var onWorkspaceCreated: (@MainActor (URL) -> Void)?
 
     init(
         store: any SettingsStore,
@@ -62,6 +65,7 @@ final class WorkspaceRegistry {
         openProjectURLs.append(project.url)
         logger.info("Opened project window \(project.url.path(percentEncoded: false), privacy: .private)")
         persist()
+        onWorkspaceCreated?(project.url)
         return workspace
     }
 

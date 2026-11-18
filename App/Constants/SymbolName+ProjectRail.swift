@@ -17,4 +17,6 @@ extension SymbolName {
     static let railMenuChevron = "chevron.right"
     /// The expanded overflowing rail's "N more projects" row (it opens the project switcher, UX2-16).
     static let railMoreProjects = "ellipsis.circle"
+    /// The coordinator tile at the top of the rail (step 52): three connected points, one session coordinating others.
+    static let railCoordinator = "point.3.connected.trianglepath.dotted"
 }

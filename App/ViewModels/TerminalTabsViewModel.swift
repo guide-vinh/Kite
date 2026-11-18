@@ -284,7 +284,7 @@ final class TerminalTabsViewModel {
     }
 
     /// Returns the environment once the loader is ready, or `nil` if the calling task was cancelled first.
-    private func waitForEnvironment() async -> ShellEnvironment? {
+    func waitForEnvironment() async -> ShellEnvironment? {
         while !Task.isCancelled {
             if let environment {
                 return environment

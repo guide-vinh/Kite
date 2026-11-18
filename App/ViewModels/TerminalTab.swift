@@ -48,6 +48,9 @@ final class TerminalTab: Identifiable {
     /// The output read back for this tab at restore, shown above its first shell's prompt and then dropped
     /// (`takeRestoredScrollback()`): a restart of the shell does not show it again.
     @ObservationIgnored var restoredScrollback: TerminalSavedScrollback?
+    /// The session name Kite started Claude Code with in this tab (`claude --name`, step 52: a project's Supervisor,
+    /// or the coordinator); `nil` for every other tab. Not persisted: a restored tab has none.
+    @ObservationIgnored var claudeSessionName: String?
 
     /// Follows the session's title (observable, so SwiftUI updates the tab without polling).
     var title: String {

@@ -61,6 +61,11 @@ extension Layout {
     /// Space between two footer buttons (pitch 34, render 01/02).
     static let projectRailFooterSpacing: ScalableLength = 2
 
+    // MARK: Coordinator tile (step 52)
+
+    /// Space between the coordinator tile and the hairline under it, which separates it from the projects.
+    static let projectRailCoordinatorHairlineGap: ScalableLength = 4
+
     // MARK: Popover
 
     /// Space between a tile's trailing edge (the rail's) and its hover hint (spec §1: 8 pt right of the rail).

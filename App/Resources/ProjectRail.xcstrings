@@ -1025,6 +1025,40 @@
           }
         }
       }
+    },
+    "projectRail.coordinator" : {
+      "comment" : "The rail's top tile (step 52): its expanded label and accessibility label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinator"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent tổng"
+          }
+        }
+      }
+    },
+    "projectRail.coordinator.help" : {
+      "comment" : "Tooltip and accessibility hint of the rail's coordinator tile.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the coordinator in its hub folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở agent tổng trong folder hub"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

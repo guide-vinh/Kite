@@ -732,6 +732,142 @@
           }
         }
       }
+    },
+    "error.coordinator.resourceMissing" : {
+      "comment" : "Error when a coordinator template file is missing from the app. %@ is the file name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite could not find its coordinator template file “%@”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không tìm thấy file mẫu agent tổng “%@”."
+          }
+        }
+      }
+    },
+    "error.coordinator.writeFailed" : {
+      "comment" : "Error when a coordinator template file could not be written. %@ is the file path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite could not write “%@”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không ghi được “%@”."
+          }
+        }
+      }
+    },
+    "coordinator.setup.title" : {
+      "comment" : "Title of the dialog before setting up a coordinator hub. %@ is the folder path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up a coordinator hub in “%@”?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo hub agent tổng trong “%@”?"
+          }
+        }
+      }
+    },
+    "coordinator.setup.message" : {
+      "comment" : "Text of the coordinator hub setup dialog. %@ is the list of files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite will write %@. Files that already exist are kept."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite sẽ ghi %@. File đã có được giữ nguyên."
+          }
+        }
+      }
+    },
+    "coordinator.setup.confirm" : {
+      "comment" : "Confirm button of the coordinator hub setup dialog.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Up"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo hub"
+          }
+        }
+      }
+    },
+    "coordinator.setup.cancel" : {
+      "comment" : "Cancel button of the coordinator hub setup dialog.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "panel.coordinatorFolder.prompt" : {
+      "comment" : "Confirm button of the coordinator folder picker.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn"
+          }
+        }
+      }
+    },
+    "panel.coordinatorFolder.message" : {
+      "comment" : "Message of the coordinator folder picker.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the coordinator’s hub folder. Kite opens it and starts the coordinator there."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn folder hub của agent tổng. Kite mở folder này và chạy agent tổng ở đó."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -164,6 +164,13 @@ enum AppSettings {
     /// The agent last picked from the sparkle's menu; the sparkle and the New AI Session shortcut start it. `nil`: the
     /// default agent. Cleared when the default changes in Settings, so the sparkle follows the new default.
     static let aiLastUsedAgent = SettingsKey<AIAgentChoice?>(name: "terminal.aiLastUsedAgent", defaultValue: nil)
+    /// Whether New AI Session names a Claude Code session after the project folder (`claude --name <folder>`, step 52,
+    /// Settings → General → AI agents; on by default), so the coordinator finds each project's Supervisor. Off: plain
+    /// `claude`. Claude Code only: Codex and Custom never get a name. Read at each start.
+    static let aiNamesClaudeSessions = SettingsKey<Bool>(name: "terminal.aiNamesClaudeSessions", defaultValue: true)
+    /// The coordinator hub's folder (Window → Coordinator, step 52), as a file path; empty (the default): not chosen
+    /// yet, so the next launch asks for it (Settings → General → AI agents shows, chooses and clears it).
+    static let aiCoordinatorFolder = SettingsKey<String>(name: "terminal.aiCoordinatorFolder", defaultValue: "")
     /// Whether a project's terminal tabs come back when it opens again (Settings → General; on by default). Off: one
     /// fresh tab in the project root, and nothing is remembered (FR-TERM-18).
     static let restoresTerminalTabs = SettingsKey<Bool>(name: "terminal.restoresTabs", defaultValue: true)

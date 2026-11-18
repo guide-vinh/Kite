@@ -76,6 +76,8 @@ extension ShortcutRegistry {
         case .nextDiffHunk: nextDiffHunk
         case .previousDiffHunk: previousDiffHunk
         // ⌃⌘P, Window > Switch Project… (`ProjectRailCommands`), the same in both presets.
+        // ⌃⌥⌘A, Window > Coordinator (`ProjectRailCommands`), the same in both presets.
+        case .openCoordinator: openCoordinator
         case .switchProject: switchProject
         // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.
         case .goToProject1: goToProject(1)

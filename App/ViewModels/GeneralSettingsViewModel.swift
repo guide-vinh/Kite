@@ -10,7 +10,9 @@ import Observation
 /// where opened projects go
 /// (`projects.openTarget`, read at each open), whether terminal tabs are restored (`terminal.restoresTabs`) and
 /// whether new tabs get shell integration (`terminal.shellIntegration`) and whether their commands are remembered
-/// (`terminal.commandHistory`).
+/// (`terminal.commandHistory`). The AI agents group also shows the coordinator's hub folder
+/// (`terminal.aiCoordinatorFolder`) and whether Claude Code sessions are named after the project
+/// (`terminal.aiNamesClaudeSessions`, step 52; `+Coordinator`).
 @MainActor
 @Observable
 final class GeneralSettingsViewModel {
@@ -96,13 +98,33 @@ final class GeneralSettingsViewModel {
         defaultAgent == .custom
     }
 
-    @ObservationIgnored private let store: any SettingsStore
+    /// Whether New AI Session names Claude Code sessions after the project folder (`terminal.aiNamesClaudeSessions`).
+    var namesClaudeSessions: Bool {
+        didSet { store.set(namesClaudeSessions, for: AppSettings.aiNamesClaudeSessions) }
+    }
+
+    /// The coordinator's hub folder as stored (`terminal.aiCoordinatorFolder`); empty: not chosen. Changed only by
+    /// `+Coordinator` (Choose…, Clear) and `refresh()` (the first launch stores it).
+    var coordinatorFolderPath: String
+
+    @ObservationIgnored let store: any SettingsStore
+    /// Choose…'s folder picker (`+Coordinator`).
+    @ObservationIgnored let coordinatorFolderPicker: any FolderPicking
     @ObservationIgnored private var isReadingStore = false
     @ObservationIgnored private let installError: @MainActor () -> ShellIntegrationError?
 
-    /// - Parameter installError: this app run's shell integration install error (`ShellEnvironmentLoader`).
-    init(store: any SettingsStore, installError: @escaping @MainActor () -> ShellIntegrationError? = { nil }) {
+    /// - Parameters:
+    ///   - installError: this app run's shell integration install error (`ShellEnvironmentLoader`).
+    ///   - coordinatorFolderPicker: the coordinator folder row's Choose… picker.
+    init(
+        store: any SettingsStore,
+        installError: @escaping @MainActor () -> ShellIntegrationError? = { nil },
+        coordinatorFolderPicker: any FolderPicking = OpenPanelFolderPicker.coordinatorFolder()
+    ) {
         self.store = store
+        self.coordinatorFolderPicker = coordinatorFolderPicker
+        namesClaudeSessions = store.value(for: AppSettings.aiNamesClaudeSessions)
+        coordinatorFolderPath = store.value(for: AppSettings.aiCoordinatorFolder)
         self.installError = installError
         shellIntegrationError = installError()?.localizedDescription
         let command = store.value(for: AppSettings.aiSessionCommand)
@@ -138,9 +160,18 @@ final class GeneralSettingsViewModel {
         if integrationError != shellIntegrationError {
             shellIntegrationError = integrationError
         }
+        refreshAIAgents()
+    }
+
+    /// `refresh()`'s AI agents group: the command, the default agent and the coordinator folder.
+    private func refreshAIAgents() {
         let command = store.value(for: AppSettings.aiSessionCommand)
         if command != aiSessionCommand {
             aiSessionCommand = command
+        }
+        let folder = store.value(for: AppSettings.aiCoordinatorFolder)
+        if folder != coordinatorFolderPath {
+            coordinatorFolderPath = folder
         }
         let agent = AIAgentSelection(store: store).defaultAgent
         if agent != defaultAgent {
