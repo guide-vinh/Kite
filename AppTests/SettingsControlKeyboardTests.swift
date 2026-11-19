@@ -154,7 +154,7 @@ struct SettingsControlKeyboardTests {
         .environment(TerminalEngineSettingsViewModel(store: store))
         let size = NSSize(
             width: Layout.settingsWindowWidth.base,
-            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight.base)
+            height: Layout.settingsContentHeight.base
         )
         let window = SnapshotRenderer.window(with: view, appearance: .aqua, size: size)
         defer { window.close() }

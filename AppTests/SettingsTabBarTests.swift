@@ -38,12 +38,14 @@ struct SettingsTabBarTests {
         #expect(Layout.settingsTabHeight.base == 44)
         #expect(Layout.settingsTabBarHeight.base == 52)
         #expect(Layout.settingsWindowWidth.base == 680)
-        #expect(Layout.settingsWindowHeight.base == 600)
+        #expect(Layout.settingsContentHeight.base == 600)
     }
 
-    /// Only Extra Large leaves the scaled height (user decision 2026-11-09).
+    /// Only Extra Large leaves the scaled height (user decision 2026-11-09). The window adds the 32 pt title bar above
+    /// the tab bar (2026-11-19).
     @Test func windowHeightPerTextSize() {
-        #expect(UITextSize.allCases.map { Layout.settingsWindowHeight(at: $0.scale) } == [540, 600, 690, 794])
+        #expect(UITextSize.allCases.map { Layout.settingsContentHeight(at: $0.scale) } == [540, 600, 690, 794])
+        #expect(UITextSize.allCases.map { Layout.settingsWindowHeight(at: $0.scale) } == [572, 632, 722, 826])
     }
 
     @Test(arguments: ContrastScope.all)

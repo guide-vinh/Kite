@@ -126,7 +126,7 @@ private struct Harness {
         .environment(behavior)
         let size = NSSize(
             width: Layout.settingsWindowWidth.base,
-            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight.base)
+            height: Layout.settingsContentHeight.base
         )
         window = HostingWindowFactory.makeWindow(with: view, size: size, appearance: .aqua, appearsKey: true)
         window.makeKeyAndOrderFront(nil)

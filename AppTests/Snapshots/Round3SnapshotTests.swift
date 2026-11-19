@@ -20,7 +20,7 @@ struct Round3SnapshotTests {
     )
     private static let settingsSize = NSSize(
         width: Layout.settingsWindowWidth.base,
-        height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight.base)
+        height: Layout.settingsContentHeight.base
     )
 
     /// Changes on files the sample tree lists: M, ?, A at the root and M in `Packages/CoreKit`.

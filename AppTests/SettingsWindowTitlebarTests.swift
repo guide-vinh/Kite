@@ -24,6 +24,8 @@ struct SettingsWindowTitlebarTests {
         try #require(window.styleMask.contains(.titled), "a real titled window")
         let titlebarHeight = window.frame.height - window.contentLayoutRect.height
         #expect(titlebarHeight > 0, "the window has a title bar")
+        #expect(titlebarHeight == Layout.titlebarHeightWithoutToolbar)
+        #expect(window.frame.height == Layout.settingsWindowHeight(at: UITextSize.medium.scale), "content + title bar")
         let buttons = Self.trafficLightFrames(in: window)
         #expect(buttons.count == 3, "the window shows its traffic lights")
         let chips = try Self.tabChipFrames(in: window)
@@ -55,7 +57,9 @@ struct SettingsWindowTitlebarTests {
     private static func openSettingsWindow() async throws -> NSWindow {
         let appMenu = try #require(NSApp.mainMenu?.items.first?.submenu, "the app menu")
         let index = try #require(
-            appMenu.items.firstIndex { $0.keyEquivalent == settingsKeyEquivalent && $0.keyEquivalentModifierMask == .command },
+            appMenu.items.firstIndex {
+                $0.keyEquivalent == settingsKeyEquivalent && $0.keyEquivalentModifierMask == .command
+            },
             "the Settings… item"
         )
         appMenu.performActionForItem(at: index)

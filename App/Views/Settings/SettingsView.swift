@@ -33,7 +33,7 @@ struct SettingsView: View {
         }
         .frame(
             width: scale.length(Layout.settingsWindowWidth),
-            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight(at: scale))
+            height: Layout.settingsContentHeight(at: scale) // The window adds the title bar above it.
         )
         .environment(navigation)
     }

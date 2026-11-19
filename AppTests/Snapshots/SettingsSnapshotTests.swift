@@ -27,7 +27,7 @@ struct SettingsSnapshotTests {
     /// The hosting content size: the window minus its title bar (as `SettingsView` sizes it; the frame is 680 × 520).
     private static let contentSize = NSSize(
         width: Layout.settingsWindowWidth.base,
-        height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight.base)
+        height: Layout.settingsContentHeight.base
     )
 
     private func render(

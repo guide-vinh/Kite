@@ -8,17 +8,25 @@ extension Layout {
 
     /// The Settings window's fixed width.
     static let settingsWindowWidth: ScalableLength = 680
-    /// The Settings window's fixed height (Fable's piece D review: 560, up from the spec's 520; brief 28 fix round 1:
-    /// 600, so the default Appearance pane shows its last row without scrolling). The Terminal and Keymap panes may
-    /// still scroll. Extra Large does not scale this: see `settingsWindowHeightExtraLarge`.
-    static let settingsWindowHeight: ScalableLength = 600
-    /// The Settings window's height at Extra Large, 14 pt above the scaled 780 so the Terminal pane's last row is
-    /// whole at the default terminal font size (user decision 2026-11-09). Not scaled.
-    static let settingsWindowHeightExtraLarge: CGFloat = 794
+    /// The fixed height of the Settings window's content below its title bar: the tab bar and the pane (Fable's
+    /// piece D review: 560, up from the spec's 520; brief 28 fix round 1: 600, so the default Appearance pane shows its
+    /// last row without scrolling). The Terminal and Keymap panes may still scroll. Extra Large does not scale this:
+    /// see `settingsContentHeightExtraLarge`. Until 0.1.1 this was the whole window's height, with the tab bar under
+    /// the title bar; the window grew by the title bar when the tab bar moved below it (2026-11-19), so the pane kept
+    /// its size.
+    static let settingsContentHeight: ScalableLength = 600
+    /// The content's height at Extra Large, 14 pt above the scaled 780 so the Terminal pane's last row is whole at the
+    /// default terminal font size (user decision 2026-11-09). Not scaled.
+    static let settingsContentHeightExtraLarge: CGFloat = 794
 
-    /// The Settings window's height at `scale`.
+    /// The content's height (below the title bar) at `scale`.
+    static func settingsContentHeight(at scale: UIScale) -> CGFloat {
+        scale == UITextSize.extraLarge.scale ? settingsContentHeightExtraLarge : scale.length(settingsContentHeight)
+    }
+
+    /// The Settings window's height at `scale`: the content and the title bar above it.
     static func settingsWindowHeight(at scale: UIScale) -> CGFloat {
-        scale == UITextSize.extraLarge.scale ? settingsWindowHeightExtraLarge : scale.length(settingsWindowHeight)
+        settingsContentHeight(at: scale) + titlebarHeightWithoutToolbar
     }
 
     // MARK: Tab chips (in the 52 pt row below the title bar, on the shell)
