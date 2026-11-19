@@ -1,7 +1,8 @@
 import Foundation
 
 /// The output of a fake program that redraws like Claude Code (brief SEL1). Read from the local Claude Code 2.1.311
-/// binary (strings only, nothing run): the classic renderer redraws its live region in place (erase the previous frame's
+/// binary (strings only, nothing run): the classic renderer redraws its live region in place (erase the previous
+/// frame's
 /// lines, cursor up, rewrite every line, line feeds between them) for each spinner tick; the fullscreen renderer
 /// switches to the alternate screen (1049) and turns on mouse tracking "full" = 1000 + 1002 + 1003 + 1006 (`rG()`,
 /// `dDn("full")`), and frames are wrapped in synchronized output (2026) when the terminal answers its probe.

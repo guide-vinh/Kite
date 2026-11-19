@@ -13,7 +13,7 @@ struct SwiftTermLongSelectionTests {
         range.map { "\r\nline \($0)" }.joined()
     }
 
-    @Test func scrollingOutputKeepsTheSelectedText() async throws {
+    @Test func scrollingOutputKeepsTheSelectedText() throws {
         let harness = try SwiftTermSelectionHarness()
         harness.output(ClaudeLikeOutput.firstFrame())
         try harness.drag(from: (0.5, 0.5), through: [(10.0, 0.5)])
@@ -23,7 +23,7 @@ struct SwiftTermLongSelectionTests {
     }
 
     /// At the scrollback cap every new line drops the oldest one and SwiftTerm's row numbers shift under the selection.
-    @Test func selectionMovesWithTextAtTheScrollbackCap() async throws {
+    @Test func selectionMovesWithTextAtTheScrollbackCap() throws {
         let harness = try SwiftTermSelectionHarness()
         harness.view.getTerminal().changeScrollback(Self.scrollback)
         harness.output("first" + numberedLines(1 ... 60))
@@ -35,7 +35,7 @@ struct SwiftTermLongSelectionTests {
         #expect(harness.selection == selected)
     }
 
-    @Test func selectionScrolledOutOfTheBufferIsCleared() async throws {
+    @Test func selectionScrolledOutOfTheBufferIsCleared() throws {
         let harness = try SwiftTermSelectionHarness()
         harness.view.getTerminal().changeScrollback(Self.scrollback)
         harness.output(ClaudeLikeOutput.firstFrame())

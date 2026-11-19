@@ -42,7 +42,8 @@ struct TerminalSelectionSnapshotTests {
                 let matrix = matrix.with(language: language, in: languages)
                 for (appearanceName, appearance) in matrix.appearances() {
                     let opened = await TerminalFirstWindow.open(
-                        size: size, language: language, appearance: appearance, width: .fixed(TerminalReadingSnapshotTests.windowWidth)
+                        size: size, language: language, appearance: appearance,
+                        width: .fixed(TerminalReadingSnapshotTests.windowWidth)
                     )
                     try await opened.render(
                         name: "sel-kept-\(size.rawValue)-\(language)", appearance: appearanceName, in: directory,

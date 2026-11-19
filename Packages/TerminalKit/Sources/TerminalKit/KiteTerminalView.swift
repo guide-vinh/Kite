@@ -75,7 +75,8 @@ final class KiteTerminalView: LocalProcessTerminalView {
     var selectionPasteboard: NSPasteboard = .general
     /// The press under way (`mouseDown` to `mouseUp`) and whether SwiftTerm changed the selection during it.
     var selectionPress = TerminalSelectionPress()
-    /// The selection kept across output, the press's anchor, an Option-press over mouse reporting (`+SelectionKeeping`).
+    /// The selection kept across output, the press's anchor, an Option-press over mouse reporting
+    /// (`+SelectionKeeping`).
     var selectionKeeping = SwiftTermSelectionKeeping()
 
     /// SwiftTerm's `keyDown` is not open; every key it does not send itself comes here (Return included), after any

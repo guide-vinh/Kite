@@ -8,7 +8,7 @@ import Testing
 /// (`MacTerminalView.linefeed(source:)` while mouse reporting is allowed), so each tick dropped it.
 @MainActor
 struct SwiftTermSelectionRedrawTests {
-    @Test func classicRedrawKeepsSelectedTranscriptText() async throws {
+    @Test func classicRedrawKeepsSelectedTranscriptText() throws {
         let harness = try SwiftTermSelectionHarness()
         harness.output(ClaudeLikeOutput.firstFrame())
         try harness.drag(from: (0.5, 0.5), through: [(2.5, 0.5), (5.0, 0.5)])
@@ -21,7 +21,7 @@ struct SwiftTermSelectionRedrawTests {
         #expect(harness.selection == selected)
     }
 
-    @Test func identicalRewriteOfTheSelectedRowKeepsIt() async throws {
+    @Test func identicalRewriteOfTheSelectedRowKeepsIt() throws {
         let harness = try SwiftTermSelectionHarness()
         harness.output(ClaudeLikeOutput.firstFrame())
         try harness.drag(from: (0.5, 3.5), through: [(5.0, 3.5)])
@@ -33,7 +33,7 @@ struct SwiftTermSelectionRedrawTests {
         #expect(harness.selection == selected)
     }
 
-    @Test func changeInTheSelectedCellsClearsIt() async throws {
+    @Test func changeInTheSelectedCellsClearsIt() throws {
         let harness = try SwiftTermSelectionHarness()
         harness.output(ClaudeLikeOutput.firstFrame())
         try harness.drag(from: (0.5, 2.5), through: [(9.0, 2.5)])
@@ -57,7 +57,7 @@ struct SwiftTermSelectionRedrawTests {
 
     /// Symptom 1: output between two drag events used to drop the selection, and the next drag event started a new
     /// one at the pointer, so the drag selected (almost) nothing.
-    @Test func dragDuringRedrawsKeepsItsAnchor() async throws {
+    @Test func dragDuringRedrawsKeepsItsAnchor() throws {
         let harness = try SwiftTermSelectionHarness()
         harness.output(ClaudeLikeOutput.firstFrame())
         try harness.press(column: 0.5, row: 0.5)
@@ -82,7 +82,7 @@ struct SwiftTermSelectionRedrawTests {
         #expect(harness.selection == "alpha beta")
     }
 
-    @Test func tripleClickedLineSurvivesRedraws() async throws {
+    @Test func tripleClickedLineSurvivesRedraws() throws {
         let harness = try SwiftTermSelectionHarness()
         harness.output(ClaudeLikeOutput.firstFrame())
         try harness.click(column: 3.5, row: 1.5, clicks: 3)
@@ -95,7 +95,7 @@ struct SwiftTermSelectionRedrawTests {
 
     /// Fullscreen renderer: alternate screen, mouse tracking 1000/1002/1003/1006, synchronized frames that rewrite
     /// every row. An Option-drag selects; the next frames keep the unchanged rows' selection.
-    @Test func fullscreenFramesKeepAnOptionDragSelection() async throws {
+    @Test func fullscreenFramesKeepAnOptionDragSelection() throws {
         let harness = try SwiftTermSelectionHarness()
         harness.output(ClaudeLikeOutput.alternateScreenOn + ClaudeLikeOutput.mouseTrackingOn)
         harness.output(ClaudeLikeOutput.fullscreenFrame(tick: 0))

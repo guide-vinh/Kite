@@ -36,6 +36,9 @@ struct SwiftTermSelectionSnapshotTests {
 
     @Test func endBeforeStartIsShiftedToo() {
         #expect(snapshot(startRow: 9, endRow: 1, trimmed: 0).ends(afterLinesTrimmed: 2) == nil)
-        #expect(snapshot(startRow: 9, endRow: 1, trimmed: 0).ends(afterLinesTrimmed: 1)?.end == Position(col: 7, row: 0))
+        #expect(snapshot(startRow: 9, endRow: 1, trimmed: 0).ends(afterLinesTrimmed: 1)?.end == Position(
+            col: 7,
+            row: 0
+        ))
     }
 }
