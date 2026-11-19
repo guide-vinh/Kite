@@ -132,6 +132,7 @@ final class AppEnvironment {
             logger: logger, settingsErrors: settingsErrors
         )
         projectPicker = picker
+        let openProjects = OpenProjectsLookup()
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
             appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors,
@@ -139,8 +140,9 @@ final class AppEnvironment {
                 bundle: bundle,
                 isUnderTest: isUnderTest,
                 logger: logger
-            )
+            ), openProjects: openProjects
         )
+        openProjects.registry = registry
         workspaces = registry
         linkRouter.lookup = registry
         terminationGuard = TerminationGuard(
@@ -190,44 +192,6 @@ final class AppEnvironment {
     /// so the login shell runs once per app run); constructing an `AppEnvironment` (e.g. in tests) never spawns it.
     func start() async {
         await shellEnvironmentLoader.load()
-    }
-
-    /// Per window: its own pane sizes (read from the app-wide settings when created), tree, version control panel
-    /// and terminal tabs. Shared: the services, the settings store and the login-shell environment.
-    private static func workspaceRegistry(
-        store: any SettingsStore,
-        loader: ShellEnvironmentLoader,
-        services: WorkspaceServices,
-        sessionProvider: any TerminalSessionProvider,
-        appearance: AppearanceSettingsViewModel,
-        searchEverywhere: SearchEverywhereContext,
-        logger: Logger,
-        settingsErrors: SettingsErrorCenter,
-        attention: TerminalAttentionCenter,
-        scrollback: (any TerminalScrollbackStoring)?
-    ) -> WorkspaceRegistry {
-        WorkspaceRegistry(store: store, logger: logger) { project in
-            WorkspaceViewModel(
-                project: project,
-                layout: WorkspaceLayoutViewModel(store: store, saveDebounce: Timing.layoutSaveDebounce),
-                environmentLoader: loader,
-                services: services,
-                terminal: connected(TerminalTabsViewModel(
-                    loader: loader, sessionProvider: sessionProvider, appearance: appearance,
-                    projectRoot: project.url, logger: logger,
-                    aiSession: AISessionServices(
-                        toolLocator: services.aiToolLocator, settings: store, announcer: services.announcer
-                    ),
-                    memory: .live(store: store, scrollback: scrollback),
-                    newTabPlacement: .live(store: store),
-                    shellIntegration: {
-                        store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegrationResult : nil
-                    }
-                ), to: attention),
-                searchEverywhere: searchEverywhere,
-                settingsErrors: settingsErrors
-            )
-        }
     }
 
     /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
@@ -291,50 +255,5 @@ final class AppEnvironment {
             systemValues: .live(),
             logger: loggerFactory.logger(for: .processKit)
         ), shellIntegrationPreparer: shellIntegration)
-    }
-
-    private static func workspaceServices(
-        isUnderTest: Bool,
-        runner: FoundationProcessRunner,
-        store: any SettingsStore,
-        loggerFactory: LoggerFactory,
-        logger: Logger
-    ) -> WorkspaceServices {
-        let locator = PathExecutableLocator()
-        return WorkspaceServices(
-            lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
-            watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
-            fileInfo: FileManagerFileInfoProvider(),
-            textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
-            previews: previewServices(isUnderTest: isUnderTest),
-            fileIcons: WorkspaceFileIconProvider(),
-            settings: store,
-            fileActions: FileActionServices(
-                fileOperations: fileOperations(isUnderTest: isUnderTest, loggerFactory: loggerFactory),
-                revealer: WorkspaceFileRevealer(),
-                opener: WorkspaceDefaultAppOpener(),
-                pasteboard: GeneralPasteboardWriter()
-            ),
-            search: searchServices(loggerFactory: loggerFactory),
-            makeGitServices: { environment in
-                gitServices(runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory)
-            },
-            aiToolLocator: LoginShellAIToolLocator(
-                executableLocator: locator, runner: runner, logger: loggerFactory.logger(for: .processKit)
-            ),
-            announcer: ProjectRailAccessibilityAnnouncer(),
-            logger: logger
-        )
-    }
-
-    /// Find in Files outside a repository and the Quick Open index (git source when available, else the walk).
-    private static func searchServices(loggerFactory: LoggerFactory) -> SearchServices {
-        let walk = FileManagerProjectEnumerator(loggerFactory: loggerFactory)
-        return SearchServices(
-            folderSearch: FileManagerContentSearcher(loggerFactory: loggerFactory),
-            makeFileIndex: { gitEnumerator in
-                ProjectFileIndex(gitEnumerator: gitEnumerator, walkEnumerator: walk, loggerFactory: loggerFactory)
-            }
-        )
     }
 }

@@ -1,4 +1,5 @@
 import CoreKit
+import Foundation
 
 /// What New AI Session needs from the outside (`TerminalTabsViewModel+AISession`), built by the composition root.
 struct AISessionServices: Sendable {
@@ -8,4 +9,19 @@ struct AISessionServices: Sendable {
     let settings: any SettingsStore
     /// Speaks the panel's notice to VoiceOver.
     let announcer: any ProjectRailAnnouncing
+    /// The rail's open projects, read at each trigger: two projects whose folders share a name get distinct Claude Code
+    /// session names (`ClaudeSessionName.base(project:among:)`, HUB-C).
+    let openProjects: @MainActor @Sendable () -> [URL]
+
+    init(
+        toolLocator: any AIToolLocating,
+        settings: any SettingsStore,
+        announcer: any ProjectRailAnnouncing,
+        openProjects: @escaping @MainActor @Sendable () -> [URL] = { [] }
+    ) {
+        self.toolLocator = toolLocator
+        self.settings = settings
+        self.announcer = announcer
+        self.openProjects = openProjects
+    }
 }

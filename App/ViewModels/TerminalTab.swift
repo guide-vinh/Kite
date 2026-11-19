@@ -49,8 +49,12 @@ final class TerminalTab: Identifiable {
     /// (`takeRestoredScrollback()`): a restart of the shell does not show it again.
     @ObservationIgnored var restoredScrollback: TerminalSavedScrollback?
     /// The session name Kite started Claude Code with in this tab (`claude --name`, step 52: a project's Supervisor,
-    /// or the coordinator); `nil` for every other tab. Not persisted: a restored tab has none.
+    /// or the coordinator); `nil` for every other tab. Remembered in the tab's record, so a restored tab keeps it.
     @ObservationIgnored var claudeSessionName: String?
+    /// `true` from an AI session's start (its line typed or held) until the probe first sees an agent in the foreground
+    /// (`+Claude`): the coordinator's line is not typed again meanwhile (`+Coordinator`), since the shell may still be
+    /// about to run it. Every attach (a restart, which types nothing) clears it.
+    @ObservationIgnored var isAwaitingAgent = false
 
     /// Follows the session's title (observable, so SwiftUI updates the tab without polling).
     var title: String {
@@ -111,6 +115,7 @@ final class TerminalTab: Identifiable {
         error = nil
         exitStatus = nil
         bell = TerminalBellState()
+        isAwaitingAgent = false
         shellIntegrationStatus = session.shellIntegrationStatus
         updateAgent { $0 = TerminalAgentTracker(staleInterval: $0.staleInterval) }
     }

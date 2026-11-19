@@ -46,7 +46,7 @@ struct TerminalScrollbackRestoreTests {
         #expect(AppSettings.terminalRestoresScrollback.defaultValue)
         #expect(Limits.maxRestoredScrollbackLines == 2000)
         #expect(Limits.maxRestoredScrollbackBytes == 256 * 1024)
-        #expect(TerminalTabsRecord.currentVersion == 2)
+        #expect(TerminalTabsRecord.currentVersion == 3)
     }
 
     @Test func closingSavesEachRunningTabsOutputAndRemembersTheFile() async throws {

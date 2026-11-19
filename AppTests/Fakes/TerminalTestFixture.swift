@@ -34,9 +34,10 @@ struct TerminalTestFixture {
     ///   windows); a new one over `settings` when `nil`.
     /// - Parameter memory: where the tabs are remembered (`+Restore`); `nil` (the default): never read or written.
     /// - Parameter newTabPlacement: where ⌘T starts its shell (`+NewTabFolder`); `nil` (the default): the root.
+    /// - Parameter openProjects: the rail's projects New AI Session names sessions among (HUB-C); none by default.
     func makeViewModel(
         appearance: AppearanceSettingsViewModel? = nil, memory: TerminalTabsMemory? = nil,
-        newTabPlacement: TerminalNewTabPlacement? = nil
+        newTabPlacement: TerminalNewTabPlacement? = nil, openProjects: [URL] = []
     ) -> TerminalTabsViewModel {
         TerminalTabsViewModel(
             loader: loader,
@@ -44,7 +45,9 @@ struct TerminalTestFixture {
             appearance: appearance ?? makeAppearanceSettings(),
             projectRoot: projectRoot,
             logger: Logger(subsystem: "kite.tests", category: "TerminalTabsViewModelTests"),
-            aiSession: AISessionServices(toolLocator: aiToolLocator, settings: settings, announcer: announcer),
+            aiSession: AISessionServices(
+                toolLocator: aiToolLocator, settings: settings, announcer: announcer, openProjects: { openProjects }
+            ),
             memory: memory,
             newTabPlacement: newTabPlacement
         )
