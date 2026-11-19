@@ -1166,7 +1166,8 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 
 ## 2026-11-16 — Scrollback: SwiftTerm follows the Settings length, default 20,000 (Supervisor rule 2026-11-15)
 - **Decision:** the Settings scrollback length (`terminal.scrollbackLines`, default now 20,000) applies to both engines;
-  SwiftTerm tabs also follow a change while open (`TerminalScrollbackLength`); Kite engine tabs take it when they start.
+  tabs of both engines follow a change while open (`TerminalScrollbackLength`; Kite: `KiteTerminalSession.followScrollback`,
+  brief KE-C, 2026-11-20): a lower length drops the oldest lines at once, a higher one keeps every line.
 - **Reason:** SwiftTerm kept its own 500 lines (step 50 X1b defect 1). Measured (X1b): SwiftTerm 70 MB per tab at 20,000
   lines and 171 MB at 50,000; Kite engine 14 / 21 MB. The 50,000 rule (under about 50 MB extra) fails, so 20,000.
 
@@ -1407,3 +1408,15 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **A release that finds changed text puts off copy on select**: the copy runs when a later check keeps the
   selection, and nothing is copied when it is cleared. Reason: copying at once could copy a half-drawn frame;
   dropping the copy would lose a selection that survives the split frame.
+
+## 2026-11-20 — Kite engine emoji clusters and reflow at the cap (KE-C; Lead decisions)
+- **A skin tone (U+1F3FB–1F3FF, `Emoji_Modifier`) joins the cell before it when that cell's last scalar is an
+  `Emoji_Modifier_Base`** (also inside a ZWJ sequence); after a one-cell base (`☝🏽`) it widens the cell to 2 under the
+  VS16 conditions. Otherwise it takes a 2-column cell of its own (`a🏽` = 1 + 2). **A regional indicator joins a cell
+  that holds exactly one regional indicator**, so a pair is one 2-column flag and a lone one stays 2 columns. Keycaps,
+  ZWJ, VS16 and combining marks are unchanged. Reason: Ink's string-width, which Claude Code and Codex use to lay out
+  their boxes, counts each of these as 2 columns. SwiftTerm 1.19 differs on `☝🏽` (1 column) and `a🏽` (joins); the
+  Kite engine follows string-width there (`EmojiClusterParityTests`). Data from the committed `emoji-data.txt` only.
+- **Reflow at the scrollback cap is unchanged**: both engines cap physical rows and give identical lines on the same
+  bytes (120 → 80 → 120, `ReflowCapParityTests`); narrowing drops the oldest logical lines, widening does not bring them
+  back. T17's "10 000 → 6 652" counted physical rows and is no loss against SwiftTerm.

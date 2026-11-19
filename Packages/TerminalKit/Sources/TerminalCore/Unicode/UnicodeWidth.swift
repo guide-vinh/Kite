@@ -41,6 +41,24 @@ public enum UnicodeWidth {
         contains(scalar.value, in: UnicodeWidthTable.narrowEmoji)
     }
 
+    /// True for an emoji modifier (skin tone, U+1F3FB–U+1F3FF, `Emoji_Modifier`).
+    public static func isEmojiModifier(_ scalar: Unicode.Scalar) -> Bool {
+        contains(scalar.value, in: UnicodeWidthTable.emojiModifier)
+    }
+
+    /// True for an emoji a skin tone joins (`Emoji_Modifier_Base`, such as `👍` U+1F44D or `☝` U+261D).
+    public static func isEmojiModifierBase(_ scalar: Unicode.Scalar) -> Bool {
+        contains(scalar.value, in: UnicodeWidthTable.emojiModifierBase)
+    }
+
+    /// The regional indicator symbols U+1F1E6–U+1F1FF; two in a row make a flag.
+    private static let regionalIndicators: ClosedRange<UInt32> = 0x1F1E6 ... 0x1F1FF
+
+    /// True for a regional indicator symbol (U+1F1E6–U+1F1FF).
+    public static func isRegionalIndicator(_ scalar: Unicode.Scalar) -> Bool {
+        regionalIndicators.contains(scalar.value)
+    }
+
     /// True for U+0020–U+007E, which are always one column wide.
     static func isPrintableASCII(_ value: UInt32) -> Bool {
         value >= asciiPrintableFirst && value <= asciiPrintableLast

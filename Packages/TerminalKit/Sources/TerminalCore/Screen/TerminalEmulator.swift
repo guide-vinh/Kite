@@ -155,6 +155,12 @@ public struct TerminalEmulator: Sendable {
         screen.style(of: cell)
     }
 
+    /// Sets the scrollback length while the screen runs (a Settings change, brief KE-C item 3); see
+    /// `TerminalScreen.setScrollbackLines(_:)`.
+    public mutating func setScrollbackLines(_ lines: Int) {
+        screen.setScrollbackLines(lines)
+    }
+
     /// Lines in the scrollback.
     public var scrollbackCount: Int {
         screen.scrollbackCount

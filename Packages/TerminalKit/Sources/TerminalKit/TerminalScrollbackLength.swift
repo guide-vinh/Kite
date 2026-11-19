@@ -1,8 +1,8 @@
 import Observation
 
 /// The scrollback length chosen in Settings (`terminal.scrollbackLines`), shared by the composition root with the
-/// Settings view model (which writes it) and `SwiftTermSessionProvider` (whose sessions follow it). SwiftTerm sessions
-/// take a new value at once (`SwiftTermSession.followScrollback`); Kite engine sessions read it only when they start.
+/// Settings view model (which writes it) and both session providers (whose sessions follow it). Sessions of both
+/// engines take a new value at once (`SwiftTermSession.followScrollback`, `KiteTerminalSession.followScrollback`).
 @MainActor
 @Observable
 public final class TerminalScrollbackLength {

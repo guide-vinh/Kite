@@ -64,6 +64,22 @@ struct ShellPromptIndexTests {
         #expect(emulator.screen.scrollbackMarks.rebuildCount == 0)
     }
 
+    /// Brief KE-C item 3: a lower Settings length drops the marks of the lines it drops, without a walk.
+    @Test func aLowerLengthKeepsTheIndexInStepWithTheLines() {
+        var emulator = Self.emulator(lineCap: 3000)
+        emulator.feed(Self.commands(0 ..< 700, outputLines: 3))
+        let firstBefore = emulator.screen.firstLineNumber
+        let countBefore = emulator.screen.scrollbackCount
+        #expect(countBefore > 1000)
+        emulator.setScrollbackLines(1000)
+        #expect(emulator.screen.firstLineNumber == firstBefore + countBefore - 1000)
+        let records = emulator.screen.shellPromptRecords()
+        #expect(records == Self.walkedRecords(emulator.screen))
+        #expect(records.first.map { $0.promptLine >= emulator.screen.firstLineNumber } == true)
+        #expect(emulator.screen.scrollbackMarks.entries.allSatisfy { $0.line >= emulator.screen.firstLineNumber })
+        #expect(emulator.screen.scrollbackMarks.rebuildCount == 0)
+    }
+
     @Test func clearingTheScrollbackEmptiesTheIndex() {
         var emulator = Self.emulator()
         emulator.feed(Self.commands(0 ..< 50))

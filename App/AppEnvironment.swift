@@ -196,7 +196,7 @@ final class AppEnvironment {
 
     /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
     /// the engine, and for Kite its options; both views read the input behaviour from `store` when it applies;
-    /// SwiftTerm sessions follow `scrollback` (the Settings length) also while they run. One foreground inspector
+    /// sessions of both engines follow `scrollback` (the Settings length) also while they run. One foreground inspector
     /// serves both. ⌘-clicked project files of both engines go to `linkRouter` (it holds the registry weakly; the
     /// providers' closures hold the router). Both give every shell `program` (step 50 A10).
     private static func terminalSessionProvider(
@@ -212,7 +212,8 @@ final class AppEnvironment {
             ),
             kite: KiteTerminalSessionProvider(
                 loggerFactory: loggers, foregroundInspector: inspector, options: { KiteTerminalOptions(store: store) },
-                inputBehavior: behavior, openFileInEditor: { linkRouter.open($0) }, program: program
+                inputBehavior: behavior, openFileInEditor: { linkRouter.open($0) }, program: program,
+                scrollback: scrollback
             ),
             engine: { store.value(for: AppSettings.terminalEngine) }
         )

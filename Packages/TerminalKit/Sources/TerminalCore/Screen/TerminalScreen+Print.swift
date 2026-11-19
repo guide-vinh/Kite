@@ -1,7 +1,7 @@
 import Foundation
 
-/// The print path: widths, combining marks and ZWJ clusters, VS16 emoji presentation (FR-TERM-50), wide characters,
-/// autowrap with the pending-wrap flag, insert mode (TE-SCR-02, -03, -04).
+/// The print path: widths, combining marks and ZWJ clusters, VS16 emoji presentation (FR-TERM-50), skin tones and
+/// flags (brief KE-C), wide characters, autowrap with the pending-wrap flag, insert mode (TE-SCR-02, -03, -04).
 extension TerminalScreen {
     mutating func printRun(_ scalars: [Unicode.Scalar]) {
         // SO/SI and designations are not print actions, so the active set is fixed for the whole run.
@@ -30,6 +30,13 @@ extension TerminalScreen {
             joinPrevious(scalar)
             return
         }
+        if let column = emojiClusterColumn(for: scalar) {
+            grid[cursor.row].join(scalar, at: column)
+            markDirty(cursor.row)
+            // A skin tone after a one-cell base (`☝🏽`) makes it 2 cells, as VS16 does.
+            widenForEmojiPresentation(at: column)
+            return
+        }
         let width = UnicodeWidth.width(of: scalar)
         if width == UnicodeWidth.zero, let column = joinColumn() {
             grid[cursor.row].join(scalar, at: column)
@@ -54,11 +61,31 @@ extension TerminalScreen {
         }
     }
 
-    /// VS16 after a text-default emoji (FR-TERM-50): the base's cell at `column` becomes a wide pair, as Ink's
-    /// string-width and SwiftTerm count it, when the base was just printed and the next column is on the row (the
-    /// cursor right after the base, no wrap pending; in insert mode the row shifts right by one). Otherwise (the
-    /// base at the last column, the cursor moved, a base that is no emoji or already wide) the cell keeps its width.
-    /// VS15 never changes a width.
+    /// The cell `scalar` joins as part of an emoji cluster (brief KE-C; Ink's string-width counts each as 2 columns):
+    /// a skin tone (`Emoji_Modifier`) after a character whose last scalar is an `Emoji_Modifier_Base` (`👍🏽`, also
+    /// inside a ZWJ sequence); a regional indicator after a cell holding exactly one regional indicator, so a pair is
+    /// one flag (`🇻🇳`) and a third starts a new cell. Only the last graphic character of this print sequence is
+    /// joined; `nil` otherwise (the scalar prints in a cell of its own, 2 columns).
+    private func emojiClusterColumn(for scalar: Unicode.Scalar) -> Int? {
+        let isModifier = UnicodeWidth.isEmojiModifier(scalar)
+        guard isModifier || UnicodeWidth.isRegionalIndicator(scalar), let column = lastGraphicColumn else {
+            return nil
+        }
+        let characters = grid[cursor.row].characters(at: column)
+        guard let last = characters.last else {
+            return nil
+        }
+        if isModifier {
+            return UnicodeWidth.isEmojiModifierBase(last) ? column : nil
+        }
+        return characters.count == 1 && UnicodeWidth.isRegionalIndicator(last) ? column : nil
+    }
+
+    /// VS16 or a skin tone after a text-default emoji (FR-TERM-50, brief KE-C): the base's cell at `column` becomes
+    /// a wide pair, as Ink's string-width (and SwiftTerm, for VS16) count it, when the base was just printed and the
+    /// next column is on the row (the cursor right after the base, no wrap pending; in insert mode the row shifts
+    /// right by one). Otherwise (the base at the last column, the cursor moved, a base that is no emoji or already
+    /// wide) the cell keeps its width. VS15 never changes a width.
     private mutating func widenForEmojiPresentation(at column: Int) {
         // No local copy of the row: it would make the edit below copy the cells.
         guard !isWrapPending, cursor.column == column + 1, column + 1 < columns,
