@@ -2,7 +2,9 @@ import CoreGraphics
 import CoreText
 
 /// Cell size and line positions of the terminal font, in points, aligned to device pixels at `scale`
-/// (ADR 0031 D6): width = advance of "M", height = ascent + descent + leading, both rounded up to whole pixels.
+/// (ADR 0031 D6): width = advance of "M" rounded to the nearest whole pixel, as SwiftTerm's view snaps it
+/// (`KiteTerminalView.snappedCellWidth`), so both engines fit the same columns in the same width (TE-MIG-03: rounded
+/// up, 8.04 pt at 13 pt became 8.5 pt at 2×, 6 % fewer columns); height = ascent + descent + leading, rounded up.
 struct TerminalCellMetrics: Sendable, Equatable {
     let scale: CGFloat
     let cellWidth: CGFloat
@@ -21,7 +23,7 @@ struct TerminalCellMetrics: Sendable, Equatable {
         let ascent = CTFontGetAscent(font)
         let descent = CTFontGetDescent(font)
         let leading = CTFontGetLeading(font)
-        cellWidth = Self.ceilToPixel(Self.referenceAdvance(font), scale: scale)
+        cellWidth = max(Self.roundToPixel(Self.referenceAdvance(font), scale: scale), Self.minimumLine(scale))
         cellHeight = Self.ceilToPixel(ascent + descent + leading, scale: scale)
         let line = max(Self.roundToPixel(CTFontGetUnderlineThickness(font), scale: scale), Self.minimumLine(scale))
         lineThickness = line
