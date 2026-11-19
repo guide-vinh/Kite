@@ -151,7 +151,7 @@ PERF_TERMINAL_SUITES := TerminalThroughputPerformanceTests TerminalCatPerformanc
 	TerminalKeystrokePerformanceTests TerminalRenderPerformanceTests TerminalReflowPerformanceTests \
 	TerminalScrollbackMemoryTests TerminalIdlePerformanceTests TerminalFindPerformanceTests \
 	TerminalNewTabPerformanceTests TerminalLayerMemoryPerformanceTests TerminalAmplificationPerformanceTests \
-	AgentScrollbackMemoryTests AgentStreamingCostTests
+	AgentScrollbackMemoryTests AgentStreamingCostTests EngineParityPerformanceTests SwiftTermHarnessPerformanceTests
 
 perf-terminal:
 	@for suite in $(PERF_TERMINAL_SUITES); do \
