@@ -16,6 +16,10 @@ struct SettingsControlKeyboardTests {
             with: view.environment(\.palette, Palette(theme: .kiteSky)), size: Self.size, appearance: .aqua,
             appearsKey: true
         )
+        // A fixed backing colour space: by default the window takes its screen's (the display's ICC profile), and the
+        // pixels read back in sRGB then depend on which display the test runs on (#1877D2 read #4F8AD7 on one display,
+        // #178CDB on another and in sRGB; CLAUDE.md §8: no test depends on the machine).
+        window.colorSpace = .sRGB
         window.makeKeyAndOrderFront(nil)
         return window
     }
@@ -170,8 +174,9 @@ struct SettingsControlKeyboardTests {
     /// Pixels a half-covered ring pixel's centre may lie past the capsule's edge (its anti-aliased outer row).
     private static let edgeTolerance: CGFloat = 1
 
-    /// The largest channel difference between the ring's most saturated pixel and the accent: the 2 pt ring at 2× is
-    /// anti-aliased on both edges, so its core is lighter than the token (measured #478AD5 for #1877D2, 0.18).
+    /// The largest channel difference between the ring's most saturated pixel and the accent. The ring's core is solid
+    /// and reads back as a solid accent fill does: in the sRGB window #178CDB for #1877D2 (0.08; 2026-11-19). The
+    /// 0.18 and 0.21 measured before came from the display's colour profile (`host`), not from anti-aliasing.
     private static let accentDistance = 0.2
 
     private static func distance(_ lhs: RGBA, _ rhs: RGBA) -> Double {
