@@ -5,10 +5,12 @@ import os
 /// Window → Coordinator, its shortcut and the rail's top tile (step 52): opens (or focuses) the hub folder's project
 /// window and starts the coordinator's tab there (`TerminalTabsViewModel+Coordinator`).
 ///
-/// The hub is `AppSettings.aiCoordinatorFolder`; not set yet, the folder picker asks for it (cancel: nothing). The
-/// folder is validated as Open Folder… does (errors in the calling window's banner, else the Welcome banner; a stored
-/// folder that fails it is cleared, so the next launch asks again). Without a `CLAUDE.md` the user is asked whether to
-/// set it up; yes writes the template (existing files kept), no opens nothing. Only then is a picked folder stored.
+/// The hub is `AppSettings.aiCoordinatorFolder`; not set yet, the folder picker asks for it (cancel: nothing). A
+/// project (its own `CLAUDE.md`, no hub marker) is turned down by `CoordinatorFolderChooser`: never written, stored or
+/// started in; a stored one is forgotten. The folder is validated as Open Folder… does (errors in the calling window's
+/// banner, else the Welcome banner; a stored folder that fails it is cleared, so the next launch asks again). Without
+/// a `CLAUDE.md` the user is asked whether to set it up; yes writes the template (existing files kept), no opens
+/// nothing. Only then is a picked folder stored.
 /// The project goes where the router puts it, as a normal project on the rail; its tab starts as soon as its
 /// workspace exists: at once when the project is open, otherwise when the registry creates the workspace
 /// (`workspaceCreated(_:)`; only the latest launch's request waits). The tab's `--add-dir` list is the rail's projects
@@ -16,7 +18,7 @@ import os
 @MainActor
 final class CoordinatorLauncher {
     private let store: any SettingsStore
-    private let folderPicker: any FolderPicking
+    private let chooser: CoordinatorFolderChooser
     private let opener: any ProjectFolderOpening
     private let confirmer: any CoordinatorSetupConfirming
     private let templates: any HubTemplateWriting
@@ -34,7 +36,7 @@ final class CoordinatorLauncher {
 
     init(
         store: any SettingsStore,
-        folderPicker: any FolderPicking,
+        chooser: CoordinatorFolderChooser,
         opener: any ProjectFolderOpening,
         confirmer: any CoordinatorSetupConfirming,
         templates: any HubTemplateWriting,
@@ -44,7 +46,7 @@ final class CoordinatorLauncher {
         logger: Logger
     ) {
         self.store = store
-        self.folderPicker = folderPicker
+        self.chooser = chooser
         self.opener = opener
         self.confirmer = confirmer
         self.templates = templates
@@ -116,10 +118,16 @@ final class CoordinatorLauncher {
 
     private func storedOrPickedFolder() async -> URL? {
         let stored = store.value(for: AppSettings.aiCoordinatorFolder)
-        guard stored.isEmpty else {
-            return URL(filePath: stored, directoryHint: .isDirectory)
+        guard !stored.isEmpty else {
+            return await chooser.pickFolder()
         }
-        return await folderPicker.pickFolder()
+        let storedFolder = URL(filePath: stored, directoryHint: .isDirectory)
+        let folder = await chooser.vetted(storedFolder)
+        if folder != storedFolder {
+            // The stored folder is a project, not the hub: forgotten, so it is never used again.
+            store.set("", for: AppSettings.aiCoordinatorFolder)
+        }
+        return folder
     }
 
     private func start(_ hub: URL) {

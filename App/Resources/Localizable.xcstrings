@@ -858,13 +858,81 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the coordinator’s hub folder. Kite opens it and starts the coordinator there."
+            "value" : "Choose the coordinator’s hub folder (not a project folder). Kite opens it and starts the coordinator there."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chọn folder hub của agent tổng. Kite mở folder này và chạy agent tổng ở đó."
+            "value" : "Chọn folder Hub của agent tổng (không phải folder project). Kite mở folder này và chạy agent tổng ở đó."
+          }
+        }
+      }
+    },
+    "coordinator.notHub.title" : {
+      "comment" : "Title of the alert when the folder chosen as the coordinator hub is a project. %@ is the folder path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” looks like a project, not the coordinator hub"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” có vẻ là folder project, không phải Hub của agent tổng"
+          }
+        }
+      }
+    },
+    "coordinator.notHub.message" : {
+      "comment" : "Text of the alert when the folder chosen as the coordinator hub is a project. %@ is the hub marker file's path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has its own CLAUDE.md but no coordinator skill (%@). Kite won’t change this folder or start the coordinator in it. Choose the hub folder, or an empty folder to set one up."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder này có CLAUDE.md riêng nhưng không có skill agent tổng (%@). Kite sẽ không sửa folder này và không chạy agent tổng trong đó. Hãy chọn folder Hub, hoặc một folder trống để tạo Hub."
+          }
+        }
+      }
+    },
+    "coordinator.notHub.chooseAnother" : {
+      "comment" : "Default button of the alert when the folder chosen as the coordinator hub is a project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Another Folder…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn folder khác…"
+          }
+        }
+      }
+    },
+    "coordinator.notHub.cancel" : {
+      "comment" : "Cancel button of the alert when the folder chosen as the coordinator hub is a project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
           }
         }
       }

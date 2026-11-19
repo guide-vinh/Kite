@@ -17,6 +17,12 @@ enum CoordinatorHub {
         return ClaudeLaunchLine.line(name: sessionName, additionalDirectories: others)
     }
 
+    /// Where the hub folder picker opens: the folder holding the current project, so the project itself is not the
+    /// obvious pick (a hub usually sits beside the projects); `nil` without a current project.
+    static func pickerStartingDirectory(currentProject: URL?) -> URL? {
+        currentProject?.standardizedFileURL.deletingLastPathComponent()
+    }
+
     /// The standardized path without a trailing `/`, so `/a/hub` and `/a/hub/` are the same folder.
     private static func comparablePath(_ url: URL) -> String {
         let path = url.standardizedFileURL.path(percentEncoded: false)

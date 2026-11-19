@@ -8,7 +8,8 @@ extension GeneralSettingsViewModel {
         coordinatorFolderPath.isEmpty ? nil : (coordinatorFolderPath as NSString).abbreviatingWithTildeInPath
     }
 
-    /// Asks for the hub folder and stores it; cancelling keeps the current one.
+    /// Asks for the hub folder and stores it; cancelling keeps the current one. A project folder is turned down by the
+    /// picker (`CoordinatorFolderChooser`) and never stored.
     func chooseCoordinatorFolder() async {
         guard let folder = await coordinatorFolderPicker.pickFolder() else {
             return

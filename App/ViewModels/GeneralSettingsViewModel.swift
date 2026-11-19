@@ -115,11 +115,12 @@ final class GeneralSettingsViewModel {
 
     /// - Parameters:
     ///   - installError: this app run's shell integration install error (`ShellEnvironmentLoader`).
-    ///   - coordinatorFolderPicker: the coordinator folder row's Choose… picker.
+    ///   - coordinatorFolderPicker: the coordinator folder row's Choose… picker (`CoordinatorFolderChooser`, which
+    ///     turns down a project folder).
     init(
         store: any SettingsStore,
         installError: @escaping @MainActor () -> ShellIntegrationError? = { nil },
-        coordinatorFolderPicker: any FolderPicking = OpenPanelFolderPicker.coordinatorFolder()
+        coordinatorFolderPicker: any FolderPicking = CoordinatorFolderChooser.panel { nil }
     ) {
         self.store = store
         self.coordinatorFolderPicker = coordinatorFolderPicker

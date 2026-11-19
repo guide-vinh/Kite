@@ -102,10 +102,6 @@ final class AppEnvironment {
             )
         )
         shellEnvironmentLoader = loader
-        generalSettings = GeneralSettingsViewModel(
-            store: store, installError: { loader.shellIntegrationError },
-            coordinatorFolderPicker: OpenPanelFolderPicker.coordinatorFolder()
-        )
         var services = Self.workspaceServices(
             isUnderTest: isUnderTest,
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
@@ -155,11 +151,16 @@ final class AppEnvironment {
         projectWindowSwitcher = switcher
         let windows = Self.projectWindows(store: store, logger: logger, picker: picker, registry: registry)
         projectWindows = windows
+        let hubChooser = Self.coordinatorFolderChooser(windows: windows)
+        generalSettings = GeneralSettingsViewModel(
+            store: store, installError: { loader.shellIntegrationError }, coordinatorFolderPicker: hubChooser
+        )
         projectWindowRouter = ProjectWindowRouter(windows: windows, settings: store) {
             switcher.bringForward(window: $0)
         }
         coordinator = Self.coordinatorLauncher(
-            store: store, picker: picker, registry: registry, router: projectWindowRouter, logger: logger
+            store: store, chooser: hubChooser, picker: picker, registry: registry, router: projectWindowRouter,
+            logger: logger
         )
         Self.routeTerminalNotifications(
             of: notifications.center,

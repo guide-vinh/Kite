@@ -2,11 +2,12 @@ import CoreKit
 import Foundation
 import os
 
-/// The composition root's coordinator (Window → Coordinator, step 52): the launcher over the picker, the router and the
-/// registry, which tells it when a workspace is made.
+/// The composition root's coordinator (Window → Coordinator, step 52): the launcher over the hub chooser, the picker,
+/// the router and the registry, which tells it when a workspace is made.
 extension AppEnvironment {
     static func coordinatorLauncher(
         store: any SettingsStore,
+        chooser: CoordinatorFolderChooser,
         picker: ProjectPickerViewModel,
         registry: WorkspaceRegistry,
         router: ProjectWindowRouter,
@@ -14,7 +15,7 @@ extension AppEnvironment {
     ) -> CoordinatorLauncher {
         let launcher = CoordinatorLauncher(
             store: store,
-            folderPicker: OpenPanelFolderPicker.coordinatorFolder(),
+            chooser: chooser,
             opener: picker,
             confirmer: AlertCoordinatorSetupConfirmer(),
             templates: FileManagerHubTemplateWriter(bundle: .main, logger: logger),
@@ -31,5 +32,14 @@ extension AppEnvironment {
         )
         registry.onWorkspaceCreated = { [weak launcher] in launcher?.workspaceCreated($0) }
         return launcher
+    }
+
+    /// The hub folder's chooser, shared by Window → Coordinator and Settings' Choose…: its panel opens in the folder
+    /// holding the current window's active project.
+    static func coordinatorFolderChooser(windows: ProjectWindowsModel) -> CoordinatorFolderChooser {
+        CoordinatorFolderChooser.panel { [weak windows] in
+            let current = windows.flatMap { model in model.currentWindow.flatMap(model.activeProject(in:)) }
+            return CoordinatorHub.pickerStartingDirectory(currentProject: current)
+        }
     }
 }
