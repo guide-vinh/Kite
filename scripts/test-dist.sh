@@ -6,7 +6,8 @@
 #     argument checks; the dry run (no gh, no git at all, no notarytool, no sign_update; every file made; project.yml
 #     unchanged); the zero-warning gate; the real run's guards (dirty tree, sign_update, an existing release); the
 #     real run's publish order against a local bare repo as the releases remote (first run creates main with an empty
-#     feed before `gh release create`, then pushes the item; a second run only pushes the item); verify-sign.
+#     feed before `gh release create`, then pushes the item; a second run only pushes the item); verify-sign;
+#   - scripts/project-setting.sh: the Release value of a setting (configs: Release: over base), also on project.yml.
 # The releases repo and team in the test config are invented; the test aborts if any stub is not first on PATH.
 # The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
 
@@ -73,6 +74,55 @@ targets:
         CURRENT_PROJECT_VERSION: "$3"
         KITE_SPARKLE_PUBLIC_KEY: "${4-dGVzdC1wdWJsaWMta2V5}"
 EOF
+}
+
+# release_layout_yml <file>: the layout of the real project.yml: Debug-safe empty Sparkle values in base, the real
+# ones under configs: Release:, then a second target with its own bundle id.
+release_layout_yml() {
+    cat > "$1" <<'YML'
+name: Kite
+targets:
+  Kite:
+    info:
+      properties:
+        SUPublicEDKey: $(KITE_SPARKLE_PUBLIC_KEY)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.kite-test
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "2"
+        # Empty in Debug: no updater there.
+        KITE_SPARKLE_FEED_URL: ""
+        KITE_SPARKLE_PUBLIC_KEY: ""
+      configs:
+        Debug:
+          KITE_SPARKLE_PUBLIC_KEY: debug-key
+        Release:
+          KITE_SPARKLE_FEED_URL: https://example.invalid/appcast.xml # feed
+          KITE_SPARKLE_PUBLIC_KEY: "cmVsZWFzZS1rZXk="
+  KiteTests:
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.kite-test.tests
+        KITE_SPARKLE_PUBLIC_KEY: tests-key
+YML
+}
+
+setting_is() { # <file> <key> <expected>: the Release value of the Kite target
+    [ "$("$script_dir/project-setting.sh" "$1" Kite "$2")" = "$3" ]
+}
+
+test_project_setting() {
+    local yml="$work/layout.yml"
+    release_layout_yml "$yml"
+    check "the Release key wins over the empty base key" setting_is "$yml" KITE_SPARKLE_PUBLIC_KEY cmVsZWFzZS1rZXk=
+    check "the Release feed URL is read without its comment" \
+        setting_is "$yml" KITE_SPARKLE_FEED_URL https://example.invalid/appcast.xml
+    check "a key without a Release entry falls back to base" setting_is "$yml" PRODUCT_BUNDLE_IDENTIFIER com.example.kite-test
+    check "quotes are removed from base values" setting_is "$yml" MARKETING_VERSION 0.1.0
+    check "an absent key prints nothing" setting_is "$yml" NO_SUCH_KEY ""
+    check "the repo's project.yml has a non-empty Release public key" \
+        test -n "$("$script_dir/project-setting.sh" "$script_dir/../project.yml" Kite KITE_SPARKLE_PUBLIC_KEY)"
 }
 
 # add <expected> <name> <version> <build> <out> [extra arguments...]: appcast-add with fixed test values.
@@ -263,6 +313,10 @@ test_real_run_guards() {
     project_yml "$root/project.yml" 0.1.0 2 ""
     run_dist 1 "a real run refuses an empty Sparkle public key" dist 1.0.0
     check "the refusal names KITE_SPARKLE_PUBLIC_KEY" out_has "KITE_SPARKLE_PUBLIC_KEY is empty"
+    release_layout_yml "$root/project.yml"
+    run_dist 1 "a key set only under configs: Release: passes the key check" dist 1.0.0
+    check "the Release key is read (no empty-key refusal)" out_lacks "KITE_SPARKLE_PUBLIC_KEY is empty"
+    check "the Release-key run reached the next check (tree)" out_has "working tree is not clean"
     "$real_git" -C "$root" checkout --quiet -- project.yml
     TEST_SPARKLE_BIN="$work/nowhere" run_dist 1 "a real run refuses a missing sign_update" dist 1.0.0
     STUB_GH_RELEASE_EXISTS=1 run_dist 1 "a real run refuses an existing release" dist 1.0.0
@@ -352,6 +406,7 @@ test_notarize() {
 write_stubs
 guard_stubs
 setup_repos || { echo "test-dist: cannot set up the fake repos" >&2; exit 1; }
+test_project_setting
 test_dist_arguments
 test_dry_run
 test_dry_run_current_version

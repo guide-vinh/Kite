@@ -78,8 +78,8 @@ load_conf() {
     feed_url="https://raw.githubusercontent.com/$releases_repo/$releases_branch/appcast.xml"
 }
 
-project_value() { # <key>: the first value of that key in project.yml, without quotes
-    sed -n "s/^ *$1: *//p" "$root/$PROJECT_FILE" | head -n 1 | tr -d '"'
+project_value() { # <key>: the value the app target's Release build uses (configs: Release:, else base)
+    "$script_dir/project-setting.sh" "$root/$PROJECT_FILE" "$APP_NAME" "$1"
 }
 
 # build_release <version> <build number> <log>: the Release build with the gates of `make release-build`.
