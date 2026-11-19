@@ -25,6 +25,7 @@ struct ProjectRailTileView: View {
     @Environment(\.palette) private var palette
     @Environment(\.locale) private var locale
     @Environment(\.keymap) private var keymap
+    @Environment(\.projectRailForcesCollapsed) private var forcesCollapsed
 
     private var isCurrent: Bool {
         item.url == current
@@ -38,11 +39,14 @@ struct ProjectRailTileView: View {
         }
         .buttonStyle(ProjectRailTileButtonStyle(
             item: item, isCurrent: isCurrent, isHovered: isHovered, isFocused: isFocused,
-            isExpanded: viewModel.isExpanded, onPress: pressed
+            isExpanded: viewModel.showsExpanded(forcedCollapsed: forcesCollapsed), onPress: pressed
         ))
         .focused($isFocused)
         .focusEffectDisabled()
-        .frame(width: viewModel.railWidth(at: scale), height: scale.length(Layout.projectRailTileHeight))
+        .frame(
+            width: viewModel.railWidth(at: scale, forcedCollapsed: forcesCollapsed),
+            height: scale.length(Layout.projectRailTileHeight)
+        )
         .onDrag {
             viewModel.beginDrag(item.url)
             return ProjectRailDragItem.provider(for: item.url)

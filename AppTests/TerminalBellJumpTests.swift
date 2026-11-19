@@ -58,6 +58,17 @@ struct TerminalBellJumpTests {
         ) == nil)
     }
 
+    /// MAX-rail: the maximized window keeps its rail, whose tile shows the bell; only a window without one shows the
+    /// header's button.
+    @Test func theHeaderShowsTheButtonOnlyWhileMaximizedWithoutARail() {
+        let jump = TerminalBellJump(project: harbor, projectName: "harbor") {}
+        #expect(TerminalBellJump.shown(jump, isMaximized: true, windowHasRail: false)?.project == harbor)
+        #expect(TerminalBellJump.shown(jump, isMaximized: true, windowHasRail: true) == nil, "the rail shows the bell")
+        #expect(TerminalBellJump.shown(jump, isMaximized: false, windowHasRail: false) == nil)
+        #expect(TerminalBellJump.shown(jump, isMaximized: false, windowHasRail: true) == nil)
+        #expect(TerminalBellJump.shown(nil, isMaximized: true, windowHasRail: false) == nil)
+    }
+
     // MARK: A window's hooks
 
     @Test func shownOnlyWhileMaximizedWithAnotherProjectOfTheWindowMarked() async throws {

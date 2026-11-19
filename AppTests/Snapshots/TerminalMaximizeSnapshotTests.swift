@@ -9,8 +9,9 @@ import Testing
 /// output in real SwiftTerm views), normal and with the terminal maximized, light and dark, Medium and Extra Large
 /// text, English and Vietnamese, at the window's minimum width and 1600 pt wide:
 /// `max-<normal|maximized>-<min|1600>-<size>-<en|vi>-<light|dark>.png`. The language reaches the views as the other
-/// suites set it (`\.locale`). Kite Sky. Step 42 verify finding 5: maximized with a bell in the window's other project
-/// "maple-web" (the header's bell button after Restore), English, minimum width: `max-bell-<size>-<light|dark>.png`.
+/// suites set it (`\.locale`). Kite Sky. Maximized, the rail stays, drawn collapsed (MAX-rail). Step 42 verify
+/// finding 5: maximized with a bell in the window's other project "maple-web", English, minimum width: since MAX-rail
+/// its rail tile shows the bell badge and the header has no bell button: `max-bell-<size>-<light|dark>.png`.
 @MainActor
 struct TerminalMaximizeSnapshotTests {
     /// The wide window (brief 42 A: "a wide window (e.g. 1600 pt)").

@@ -27,7 +27,9 @@ struct TerminalFirstWindow {
     private let rail: ProjectRailFixture
 
     /// Opens the window. `storedPanelHeight`: the bottom panel height in the settings before the window opens;
-    /// `bellJump`: the maximized header's bell button for another project (as `ProjectWindowView` sets it).
+    /// `bellJump`: the maximized header's bell button for another project (as `ProjectWindowView` sets it); that
+    /// project's rail tile shows the bell too, as the registry reports it (the header leaves the button to the rail,
+    /// MAX-rail).
     static func open(
         size: UITextSize, language: String, appearance: NSAppearance.Name,
         width: Width, height: CGFloat = Layout.windowDefaultHeight, storedPanelHeight: Double? = nil,
@@ -50,6 +52,12 @@ struct TerminalFirstWindow {
         let rail = ProjectRailFixture(
             current: workspace.project.url, projectCount: 2, state: .repository(GitStatusFactory.status(root: root))
         )
+        if let bellJump {
+            let snapshot = rail.source.snapshots[bellJump.project]
+            rail.source.snapshots[bellJump.project] = ProjectRailSnapshot(
+                branch: snapshot?.branch, changedFileCount: snapshot?.changedFileCount ?? 0, hasBellMark: true
+            )
+        }
         let content = ProjectWindowContent(viewModel: workspace)
             .environment(\.projectRail, rail.rail)
             .environment(\.terminalBellJump, bellJump)

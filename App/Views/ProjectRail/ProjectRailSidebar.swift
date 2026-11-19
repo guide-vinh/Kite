@@ -6,7 +6,8 @@ import SwiftUI
 /// shell's glass) and runs to the bottom, with no fill and no edge: it sits on the shell (`ShellGlassBackground`). The
 /// content's top rows learn that they start the rail's column width further right (`\.titlebarGeometry`), so the
 /// project name stays after the zoom button. The column follows the rail's state (52 or 212 pt), animated unless
-/// Reduce Motion is on. Without a rail, and while the window's terminal is maximized, it is the content alone.
+/// Reduce Motion is on. Without a rail it is the content alone. While the window's terminal is maximized the rail
+/// stays, drawn collapsed (`\.projectRailForcesCollapsed`), so its tiles still switch projects and show their bells.
 struct ProjectRailSidebar<Content: View>: View {
     let workspace: WorkspaceViewModel
     @ViewBuilder let content: Content
@@ -20,9 +21,10 @@ struct ProjectRailSidebar<Content: View>: View {
     @Environment(\.projectWindowRouter) private var router
 
     var body: some View {
-        if let rail, !workspace.toolWindows.isTerminalMaximized {
+        if let rail {
             HStack(spacing: 0) {
                 railColumn(rail)
+                    .environment(\.projectRailForcesCollapsed, forcesCollapsed)
                 content
                     .environment(\.titlebarGeometry, contentGeometry(rail))
             }
@@ -30,6 +32,11 @@ struct ProjectRailSidebar<Content: View>: View {
         } else {
             content
         }
+    }
+
+    /// A maximized terminal keeps the rail collapsed in this window.
+    private var forcesCollapsed: Bool {
+        workspace.toolWindows.isTerminalMaximized
     }
 
     private func railColumn(_ rail: ProjectRailViewModel) -> some View {
@@ -40,10 +47,10 @@ struct ProjectRailSidebar<Content: View>: View {
                 viewModel: rail, current: workspace.project.url, errors: workspace.errors,
                 showAllProjects: showAllProjects
             )
-            .frame(width: rail.railWidth(at: scale))
+            .frame(width: rail.railWidth(at: scale, forcedCollapsed: forcesCollapsed))
             .takesFirstClick() // UX1-12: its tiles are buttons, which already do; also the rest of the rail.
         }
-        .frame(width: rail.columnWidth(at: scale))
+        .frame(width: rail.columnWidth(at: scale, forcedCollapsed: forcesCollapsed))
         .frame(maxHeight: .infinity)
         .ignoresSafeArea(edges: .top)
     }
@@ -65,7 +72,7 @@ struct ProjectRailSidebar<Content: View>: View {
 
     /// The window geometry as seen from the content, which starts after the rail column.
     private func contentGeometry(_ rail: ProjectRailViewModel) -> TitlebarGeometry {
-        let column = rail.columnWidth(at: scale)
+        let column = rail.columnWidth(at: scale, forcedCollapsed: forcesCollapsed)
         return TitlebarGeometry(
             rowHeight: titlebarGeometry.rowHeight,
             leadingInset: max(

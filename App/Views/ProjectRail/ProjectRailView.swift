@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The project rail (project rail spec §1): one tile per open project in rail order, with the footer pinned at the
-/// bottom. Collapsed: 52 pt avatar tiles. Expanded (`viewModel.isExpanded`): the
+/// bottom. Collapsed: 52 pt avatar tiles. Expanded (`viewModel.isExpanded`, unless
+/// `\.projectRailForcesCollapsed`): the
 /// "Projects · N open" header, then 212 pt rows with names and status. `current` is this window's project (the active
 /// tile). Starts the app-wide terminal poll when it appears (so never before the first project window).
 ///
@@ -25,6 +26,7 @@ struct ProjectRailView: View {
     @State private var overflowHeight: CGFloat?
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.projectRailForcesCollapsed) private var forcesCollapsed
 
     /// `dropSlot` starts set only in snapshot tests, to draw the insertion line without a live drag.
     init(
@@ -43,8 +45,8 @@ struct ProjectRailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ProjectRailCoordinatorTile(isExpanded: viewModel.isExpanded, errors: errors) // Step 52, above the projects.
-            if viewModel.isExpanded {
+            ProjectRailCoordinatorTile(isExpanded: isExpanded, errors: errors) // Step 52, above the projects.
+            if isExpanded {
                 ProjectRailHeaderView(openCount: viewModel.items.count)
             }
             ViewThatFits(in: .vertical) {
@@ -77,7 +79,7 @@ struct ProjectRailView: View {
                     }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { overflowHeight = $0 }
-            ProjectRailMoreButton(hiddenCount: split.hiddenCount, isExpanded: viewModel.isExpanded) {
+            ProjectRailMoreButton(hiddenCount: split.hiddenCount, isExpanded: isExpanded) {
                 showAllProjects?()
             }
         }
@@ -116,7 +118,7 @@ struct ProjectRailView: View {
 
     @ViewBuilder private func insertionLine(frames: [CGRect]) -> some View {
         if let dropSlot, let centre = ProjectRailDropTarget.lineY(forSlot: dropSlot, rowFrames: frames, gap: rowGap) {
-            ProjectRailInsertionLine(isExpanded: viewModel.isExpanded)
+            ProjectRailInsertionLine(isExpanded: isExpanded)
                 .offset(y: centre - Layout.projectRailInsertionLineSize.height / 2)
                 .allowsHitTesting(false)
         }
@@ -129,12 +131,17 @@ struct ProjectRailView: View {
         )
     }
 
+    /// Whether this window draws the rail expanded (a maximized terminal keeps it collapsed).
+    private var isExpanded: Bool {
+        viewModel.showsExpanded(forcedCollapsed: forcesCollapsed)
+    }
+
     /// Expanded, the header already spaces the first row from the title row.
     private var topPadding: CGFloat {
-        viewModel.isExpanded ? 0 : scale.length(Layout.projectRailTopPadding)
+        isExpanded ? 0 : scale.length(Layout.projectRailTopPadding)
     }
 
     private var rowGap: CGFloat {
-        viewModel.isExpanded ? scale.length(Layout.projectRailRowGap) : scale.length(Layout.projectRailTileGap)
+        isExpanded ? scale.length(Layout.projectRailRowGap) : scale.length(Layout.projectRailTileGap)
     }
 }

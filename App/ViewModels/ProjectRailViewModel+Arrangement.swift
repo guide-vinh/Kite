@@ -11,14 +11,23 @@ extension ProjectRailViewModel {
         setExpanded(!isExpanded)
     }
 
-    /// The rail's own width at the UI text size `scale`: 212 pt expanded, 52 pt collapsed at Medium.
-    func railWidth(at scale: UIScale) -> CGFloat {
-        scale.length(isExpanded ? Layout.projectRailExpandedWidth : Layout.projectRailWidth)
+    /// Whether a window draws the rail expanded: `isExpanded`, unless the window forces it collapsed
+    /// (`\.projectRailForcesCollapsed`, a maximized terminal).
+    func showsExpanded(forcedCollapsed: Bool) -> Bool {
+        isExpanded && !forcedCollapsed
+    }
+
+    /// The rail's own width at the UI text size `scale`: 212 pt expanded, 52 pt collapsed at Medium (always collapsed
+    /// with `forcedCollapsed`).
+    func railWidth(at scale: UIScale, forcedCollapsed: Bool = false) -> CGFloat {
+        scale.length(
+            showsExpanded(forcedCollapsed: forcedCollapsed) ? Layout.projectRailExpandedWidth : Layout.projectRailWidth
+        )
     }
 
     /// The width the rail takes before the sidebar column, in either state (no edge: the rail sits on the glass).
-    func columnWidth(at scale: UIScale) -> Double {
-        Double(railWidth(at: scale))
+    func columnWidth(at scale: UIScale, forcedCollapsed: Bool = false) -> Double {
+        Double(railWidth(at: scale, forcedCollapsed: forcedCollapsed))
     }
 
     /// A project window's minimum width at `scale`: `Layout.windowMinWidth` (sized for the collapsed rail) plus what
