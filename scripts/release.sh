@@ -22,6 +22,9 @@
 #          `chore(release): Kite <v> (build <n>)`. It does not push; the source repo is yours to push.
 #       --dry-run: passed to dist.sh (no network, nothing notarized or published); no commit.
 #   Answers are read from stdin, so piped input works when stdin is not a terminal.
+#   Output: numbered step headers ("==> release [n/total] ..."); every question is a "▶ <hint>" line (with the
+#   suggested default) and the bell; green success with the release URL, yellow warnings, red errors on stderr.
+#   Colors only on a terminal with NO_COLOR unset (scripts/lib/term-style.sh), plain text otherwise.
 # Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), KITE_RELEASE_DIST (the dist script),
 # KITE_RELEASE_LS_REMOTE (a script run as `<script> <repo url>` instead of git ls-remote; tests never use the network).
 # Exit status: 0 on success, 1 on a refusal or a failed step, 2 on bad arguments or three bad versions.
@@ -40,7 +43,10 @@ readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
 readonly LS_REMOTE_TIMEOUT=15
 readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
 
-die() { echo "release: $1" >&2; exit "${2:-1}"; }
+# shellcheck source-path=SCRIPTDIR source=lib/term-style.sh
+. "$script_dir/lib/term-style.sh"
+
+die() { style_error "release: $1"; exit "${2:-1}"; }
 
 # The highest shortVersionString in the local appcast, or nothing.
 latest_released() {
@@ -83,9 +89,10 @@ next_patch() {
 # higher <a> <b>: the higher of two x.y.z versions.
 higher() { if "${DIST_TOOL[@]}" check-version "$1" "$2" > /dev/null 2>&1; then echo "$1"; else echo "$2"; fi; }
 
-# ask <prompt>: prints the prompt, reads one line into $answer; false at end of input.
+# ask <hint> <prompt>: prints the marked prompt (bell on a terminal), reads one line into $answer; false at end of
+# input.
 ask() {
-    printf '%s' "$1"
+    style_prompt "$1" "$2"
     IFS= read -r answer || { echo; return 1; }
 }
 
@@ -95,7 +102,7 @@ choose_version() { # <current> <suggested>: sets $version
     while [ -z "$version" ]; do
         [ "$tries" -lt "$MAX_TRIES" ] || die "no valid version after $MAX_TRIES tries" 2
         tries=$((tries + 1))
-        ask "Version [$2]: " || die "no version given" 2
+        ask "Enter the new version (Enter = $2)" "Version [$2]: " || die "no version given" 2
         [ -n "$answer" ] || answer=$2
         if "${DIST_TOOL[@]}" check-version "$answer" "$1"; then version=$answer; fi
     done
@@ -107,7 +114,7 @@ commit_release() { # <version> <repo>
     git -C "$root" add "$PROJECT_FILE" || die "git add failed"
     git -C "$root" commit --quiet -m "chore(release): $APP_NAME $1 (build $build)" \
         || die "dist succeeded but the commit of $PROJECT_FILE failed; commit it by hand"
-    echo "release: released $tag: https://github.com/$2/releases/tag/$tag"
+    style_ok "release: released $tag: https://github.com/$2/releases/tag/$tag"
     echo "release: committed $PROJECT_FILE; run git push to publish the source"
 }
 
@@ -126,17 +133,19 @@ main() {
     [ -n "$repo" ] || die "no KITE_RELEASES_REPO in $conf"
     TMPDIR_RELEASE=$(mktemp -d) || die "mktemp failed"
     trap 'rm -rf "$TMPDIR_RELEASE"' EXIT
+    style_steps release "$(if [ -n "$dry_flag" ]; then echo 4; else echo 5; fi)"
+    style_step "Version"
     echo "Current version (project.yml): $current"
     if latest=$(remote_latest "$repo"); then
         :
     else
-        echo "release: could not reach $repo; using the local copy"
+        style_warn "release: could not reach $repo; using the local copy"
         latest=$(latest_released)
     fi
     if [ -n "$latest" ]; then
         echo "Latest release ($repo): $latest"
         if ! "${DIST_TOOL[@]}" check-version "$current" "$latest" > /dev/null 2>&1; then
-            echo "release: project.yml ($current) is behind the latest release ($latest); commit the last release's project.yml"
+            style_warn "release: project.yml ($current) is behind the latest release ($latest); commit the last release's project.yml"
         fi
         suggested=$(next_patch "$(higher "$latest" "$current")")
     else
@@ -144,19 +153,24 @@ main() {
         suggested=$current
     fi
     choose_version "$current" "$suggested"
+    style_step "Checks"
     dirty=$("$script_dir/dirty-paths.sh" "$root") || die "git status failed in $root"
     [ -z "$dirty" ] || die "the working tree has changes outside docs/design/ (scripts/dirty-paths.sh); commit them first:
 $dirty"
     build=$("${BUILD_NUMBER[@]}" next "$root/$PROJECT_FILE") || exit 1
-    printf '\nVersion:       %s\nBuild number:  %s\nReleases repo: %s%s\n\n' "$version" "$build" "$repo" \
+    style_step "Confirm"
+    printf 'Version:       %s\nBuild number:  %s\nReleases repo: %s%s\n' "$version" "$build" "$repo" \
         "${dry_flag:+  (dry run)}"
-    ask "Publish $APP_NAME $version to $repo? [y/N] " || die "no answer; nothing published"
+    ask "Confirm: y publishes, anything else stops${dry_flag:+ (dry run: nothing is published)}" \
+        "Publish $APP_NAME $version to $repo? [y/N] " || die "no answer; nothing published"
     case "$answer" in y | Y | yes | YES | Yes) ;; *) die "not confirmed; nothing published" ;; esac
+    style_step "Build, sign and publish (scripts/dist.sh dist $version${dry_flag:+ $dry_flag})"
     "$dist_script" dist "$version" $dry_flag || die "dist failed; nothing was committed"
     if [ -n "$dry_flag" ]; then
-        echo "release: dry run: nothing published, nothing committed"
+        style_ok "release: dry run: nothing published, nothing committed"
         return 0
     fi
+    style_step "Commit $PROJECT_FILE"
     commit_release "$version" "$repo"
 }
 

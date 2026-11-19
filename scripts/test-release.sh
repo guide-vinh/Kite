@@ -5,6 +5,8 @@
 # Cases: the suggestion (first release, next patch), Enter accepts it, a bad version re-prompts and ends with
 # status 2, a lower version is refused, a dirty tree is refused (docs/design/ may be dirty), answering N publishes
 # nothing, the online latest tag (stub KITE_RELEASE_LS_REMOTE), the offline fallback, project.yml behind, y runs dist and commits project.yml only, --dry-run passes through and does not commit.
+# Output: numbered steps and marked prompts; piped output has no escape codes or bell; on a pseudo-terminal it is
+# colored and rings the bell, except with NO_COLOR.
 # The temp folder is always removed. Exit status: 0 if every case passes, 1 otherwise.
 set -u
 
@@ -78,13 +80,32 @@ feed() {
       echo '</channel></rss>'; } > "$root/build/dist/Kite-releases/appcast.xml"
 }
 
-# run <input> [release.sh arguments...]: output in $work/out, status in $status.
+# readonly TTY_RUN: runs argv[1:] with stdout and stderr on a pseudo-terminal and stdin from this process (the piped
+# answers), copying everything the terminal shows to stdout; exits with the command's status.
+readonly TTY_RUN='import os, pty, subprocess, sys
+leader, follower = pty.openpty()
+child = subprocess.Popen(sys.argv[1:], stdout=follower, stderr=follower)
+os.close(follower)
+while True:
+    try:
+        chunk = os.read(leader, 4096)
+    except OSError:
+        break
+    if not chunk:
+        break
+    sys.stdout.buffer.write(chunk)
+sys.exit(child.wait())'
+
+# run <input> [release.sh arguments...]: output in $work/out, status in $status. TTY=1 runs it on a pseudo-terminal.
+
 run() {
     local input=$1
     shift
+    local tty=()
+    [ -n "${TTY:-}" ] && tty=(python3 -I -c "$TTY_RUN")
     printf '%b' "$input" | KITE_DIST_ROOT="$root" KITE_DIST_CONF="$work/dist.conf" KITE_RELEASE_DIST="$work/dist-stub" \
         KITE_RELEASE_LS_REMOTE="${LS_STUB:-$work/ls-fail}" \
-        "$release" "$@" > "$work/out" 2>&1
+        ${tty[@]+"${tty[@]}"} "$release" "$@" > "$work/out" 2>&1
     status=$?
 }
 
@@ -188,6 +209,39 @@ check "--dry-run is passed to dist" grep -qx 'dist 0.1.0 --dry-run' "$work/calls
 check "--dry-run commits nothing" test "$(commit_count)" -eq 1
 check "--dry-run leaves project.yml" git -C "$root" diff --quiet
 out_has '(dry run)' && pass "the summary says dry run" || fail "the summary says dry run"
+
+# shellcheck disable=SC2329  # predicates are invoked through check()
+out_plain() { ! grep -q $'[\033\a]' "$work/out"; }
+# shellcheck disable=SC2329
+out_no_escape() { ! grep -q $'\033' "$work/out"; }
+# shellcheck disable=SC2329
+out_colored() { grep -q $'\033\\[' "$work/out"; }
+# shellcheck disable=SC2329
+out_rings() { grep -q $'\a' "$work/out"; }
+
+new_repo 0.1.0 2
+run '\ny\n'
+check "piped output has no escape codes or bell" out_plain
+check "steps are numbered" out_has '==> release [1/5] Version'
+check "the version prompt is marked with its default" out_has '▶ Enter the new version (Enter = 0.1.0)'
+check "the confirmation prompt is marked" out_has '▶ Confirm: y publishes'
+check "the last step is the commit" out_has '==> release [5/5] Commit project.yml'
+
+new_repo 0.1.0 2
+TTY=1 run '\ny\n'
+expect_status 0 "$status" "a run on a terminal succeeds"
+check "terminal output is colored" out_colored
+check "terminal output rings the bell at a prompt" out_rings
+check "the terminal prompt shows the default" out_has 'Version [0.1.0]:'
+
+new_repo 0.1.0 2
+NO_COLOR=1 TTY=1 run '\nn\n'
+check "NO_COLOR on a terminal has no color" out_no_escape
+expect_status 1 "$status" "NO_COLOR keeps the exit status of N"
+
+new_repo 0.1.0 2
+run '\ny\n' --dry-run
+check "a dry run has four steps" out_has '==> release [4/4] Build, sign and publish'
 
 new_repo 0.1.0 2
 run '' --bogus

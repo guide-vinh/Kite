@@ -258,6 +258,9 @@ test_dry_run() {
     check "it runs no notarytool or stapler" calls_lack '^xcrun (notarytool|stapler)'
     check "it runs no sign_update" calls_lack '^sign_update'
     check "project.yml is unchanged" cmp -s "$work/project-before.yml" "$root/project.yml"
+    check "piped output has no escape codes" out_lacks $'\033'
+    check "the dry run numbers its steps 1..5" out_has '^==> dist \[1/5\] Release build 1.0.0'
+    check "the last dry-run step is 5/5" out_has '^==> dist \[5/5\] Publish v1.0.0'
     for file in Kite.app Kite-1.0.0.zip appcast.xml appcast-item.xml publish-plan.txt; do
         check "the dry run made $file" test -e "$out/$file"
         check "the file list names $file" out_has "build/dist/1.0.0/$file"

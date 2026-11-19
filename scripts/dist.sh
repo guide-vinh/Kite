@@ -27,6 +27,8 @@
 #       commands are printed instead of run (no network).
 # Overrides (tests): KITE_DIST_ROOT (repo root), KITE_DIST_CONF (config file), SPARKLE_BIN (folder of sign_update,
 # default the SwiftPM artifact under build/SourcePackages), KITE_RELEASES_REMOTE (clone URL of the releases repo).
+# Output: numbered step headers ("==> dist [n/total] ..."), green success, yellow warnings, red errors on stderr;
+# colors only on a terminal with NO_COLOR unset (scripts/lib/term-style.sh), plain text otherwise.
 # Exit status: 0 on success, 1 on a failed step, 2 on bad arguments.
 set -u
 
@@ -48,12 +50,15 @@ readonly DEVELOPER_ID="$script_dir/developer-id.sh"
 readonly DIST_TOOL=(python3 -I "$script_dir/dist-tool.py")
 readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
 
+# shellcheck source-path=SCRIPTDIR source=lib/term-style.sh
+. "$script_dir/lib/term-style.sh"
+
 made_files=()
 dry_run=0
 
-die() { echo "dist: $1" >&2; exit "${2:-1}"; }
+die() { style_error "dist: $1"; exit "${2:-1}"; }
 usage() { die "$1 (see the usage at the top of $0)" 2; }
-step() { printf '\n==> %s\n' "$*"; }
+step() { style_step "$@"; }
 made() { made_files+=("$1"); }
 
 # Reads the known keys of the config file (KEY=value lines; nothing is executed).
@@ -95,6 +100,7 @@ build_release() {
     made "$DERIVED_DATA"
     "$script_dir/check-warnings.sh" "$3" "$script_dir/allowed-warnings.txt" || die "the Release build has warnings"
     "$script_dir/check-recorder-symbols.sh" "$BUILT_APP" absent || die "the recorder gate failed"
+    style_ok "dist: Release build $1 (build $2) passed the warning and recorder gates"
 }
 
 # copy_and_sign <folder> <version> <build number> [--no-timestamp]: copy (verified by finish-release.sh), then the
@@ -118,10 +124,11 @@ cmd_verify_sign() {
     version=$(project_value MARKETING_VERSION)
     build=$("${BUILD_NUMBER[@]}" current "$root/$PROJECT_FILE") || exit 1
     [ -n "$version" ] || die "no MARKETING_VERSION in $PROJECT_FILE"
+    style_steps dist 2
     build_release "$version" "$build" "$BUILD_DIR/logs/verify-sign.log"
     copy_and_sign "$VERIFY_DIR" "$version" "$build" --no-timestamp
     list_files
-    echo "dist: verify-sign passed (not notarized; spctl rejects it until then)"
+    style_ok "dist: verify-sign passed (not notarized; spctl rejects it until then)"
 }
 
 list_files() {
@@ -193,7 +200,7 @@ preflight() {
     if [ -z "$(project_value KITE_SPARKLE_PUBLIC_KEY)" ]; then
         # A release without the key could never update itself.
         [ "$dry_run" -eq 1 ] || die "KITE_SPARKLE_PUBLIC_KEY is empty in $PROJECT_FILE: paste the public key first"
-        echo "dist: KITE_SPARKLE_PUBLIC_KEY is empty: this build has no updater (a real run refuses)"
+        style_warn "dist: KITE_SPARKLE_PUBLIC_KEY is empty: this build has no updater (a real run refuses)"
     fi
     [ "$dry_run" -eq 1 ] && return 0
     [ -n "$notary_profile" ] || die "KITE_NOTARY_PROFILE is empty in $conf"
@@ -298,6 +305,8 @@ cmd_dist() {
         esac
     done
     [ -n "$version" ] || usage "dist needs a version (x.y.z)"
+    # Dry run: build, signature, zip, appcast, publish plan; a real run adds checkout, notarization, sign_update.
+    if [ "$dry_run" -eq 1 ]; then style_steps dist 5; else style_steps dist 7; fi
     load_conf
     preflight
     out="$DIST_DIR/$version"
@@ -327,6 +336,8 @@ cmd_notarize() {
     version=$(project_value MARKETING_VERSION)
     [ -n "$version" ] || die "no MARKETING_VERSION in $PROJECT_FILE"
     build=$("${BUILD_NUMBER[@]}" next "$root/$PROJECT_FILE") || exit 1
+    # Build and signature, then zip and printed commands (dry run) or notarization.
+    if [ "$dry_run" -eq 1 ]; then style_steps dist 4; else style_steps dist 3; fi
     out="$NOTARIZE_DIR/$version"
     zip="$out/$APP_NAME-$version.zip"
     { rm -rf "$out" && mkdir -p "$out"; } || die "cannot create $out"
@@ -336,9 +347,9 @@ cmd_notarize() {
         printf '  %s\n' "$(printf '%q ' "$DEVELOPER_ID" notarize "$app" "$zip" --keychain-profile "$notary_profile")"
         printf '  %s\n' "$(printf '%q ' xcrun stapler staple "$app")"
         printf '  %s\n' "$(printf '%q ' xcrun stapler validate "$app")"
-        echo "dist: dry run: nothing was notarized; $PROJECT_FILE is unchanged"
+        style_ok "dist: dry run: nothing was notarized; $PROJECT_FILE is unchanged"
     else
-        echo "dist: notarized and stapled $app (build $build); nothing was published; $PROJECT_FILE is unchanged"
+        style_ok "dist: notarized and stapled $app (build $build); nothing was published; $PROJECT_FILE is unchanged"
     fi
     list_files
 }
@@ -346,9 +357,9 @@ cmd_notarize() {
 finish_dist() {
     if [ "$dry_run" -eq 1 ]; then
         cat "$plan"
-        echo "dist: dry run: nothing was notarized, signed for Sparkle or published; $PROJECT_FILE is unchanged"
+        style_ok "dist: dry run: nothing was notarized, signed for Sparkle or published; $PROJECT_FILE is unchanged"
     else
-        echo "dist: published v$version; $PROJECT_FILE now has MARKETING_VERSION $version and" \
+        style_ok "dist: published v$version; $PROJECT_FILE now has MARKETING_VERSION $version and" \
             "CURRENT_PROJECT_VERSION $build; commit it"
     fi
     list_files
