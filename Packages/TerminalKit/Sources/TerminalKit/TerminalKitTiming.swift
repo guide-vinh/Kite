@@ -6,6 +6,9 @@ enum TerminalKitTiming {
     static let cursorBlinkInterval: Duration = .milliseconds(530)
     /// How often a selection drag outside the view scrolls the viewport and extends the selection (brief T11 B).
     static let selectionAutoScrollInterval: Duration = .milliseconds(50)
+    /// SwiftTerm view (brief SEL1): how long after output the selection is checked against it, so a program frame that
+    /// arrives in two reads is judged whole. Short enough that changed text loses its highlight within about a frame.
+    static let selectionOutputCheckDelay: Duration = .milliseconds(30)
     /// How long the find bar waits after a query, option or output change before it searches (brief T12 B3), so
     /// typing and streaming output start one search, not one per keystroke or frame.
     static let findDebounce: Duration = .milliseconds(120)

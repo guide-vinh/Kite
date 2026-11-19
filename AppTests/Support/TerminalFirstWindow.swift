@@ -75,13 +75,15 @@ struct TerminalFirstWindow {
         return TerminalFirstWindow(fixture: fixture, workspace: workspace, window: window, output: output, rail: rail)
     }
 
-    /// Lets the layout settle, writes `sample` into the terminal views, renders `<name>-<appearance>.png`, and
-    /// closes everything.
+    /// Lets the layout settle, writes `sample` into the terminal views, runs `afterFeed` with the real terminal views
+    /// (a selection, more output), renders `<name>-<appearance>.png`, and closes everything.
     func render(
-        name: String, appearance: String, in directory: URL, sample: String = TerminalReadingSample.text
+        name: String, appearance: String, in directory: URL, sample: String = TerminalReadingSample.text,
+        afterFeed: @MainActor ([NSView]) async throws -> Void = { _ in }
     ) async throws {
         try await Task.sleep(for: SnapshotRenderer.settleTime)
         output.feedSample(sample)
+        try await afterFeed(output.realSessions.compactMap { $0.view as? NSView })
         try await SnapshotRenderer.render(
             window, name: name, appearance: appearance, in: directory,
             terminalViews: output.realSessions.compactMap { $0.view as? NSView }
