@@ -75,6 +75,8 @@ final class KiteTerminalView: LocalProcessTerminalView {
     var selectionPasteboard: NSPasteboard = .general
     /// The press under way (`mouseDown` to `mouseUp`) and whether SwiftTerm changed the selection during it.
     var selectionPress = TerminalSelectionPress()
+    /// The selection kept across output, the press's anchor, an Option-press over mouse reporting (`+SelectionKeeping`).
+    var selectionKeeping = SwiftTermSelectionKeeping()
 
     /// SwiftTerm's `keyDown` is not open; every key it does not send itself comes here (Return included), after any
     /// composition has had its turn in `hasMarkedText()`.
@@ -115,12 +117,13 @@ final class KiteTerminalView: LocalProcessTerminalView {
         }
         if !output.isEmpty {
             let cursorEvent = cursorStyleScanner.scan(output)
-            super.dataReceived(slice: output)
+            feedKeepingSelection(output)
             if let cursorEvent {
                 noteProgramCursorStyle(cursorEvent)
             }
         }
         refreshPathHover()
+        queueSelectionCheck()
         onOutput?()
         queueFailureMarkRefresh()
     }
@@ -147,6 +150,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
             return
         }
         selectionPress = TerminalSelectionPress(isPressed: true, clickCount: event.clickCount)
+        beginSelectionPress(with: event)
         super.mouseDown(with: event)
     }
 
@@ -154,6 +158,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
         if pathLinkPress != nil {
             return // The press is on a path link: no selection, nothing reported.
         }
+        anchorSelectionDrag()
         super.mouseDragged(with: event)
     }
 
@@ -162,6 +167,7 @@ final class KiteTerminalView: LocalProcessTerminalView {
             return
         }
         super.mouseUp(with: event)
+        endSelectionPress()
         finishSelectionPress()
     }
 
