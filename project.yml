@@ -67,7 +67,8 @@ targets:
         # The shown app name; `make build-termrec` overrides KITE_DISPLAY_NAME (brief T16 A4).
         CFBundleDisplayName: $(KITE_DISPLAY_NAME)
         CFBundleName: $(KITE_DISPLAY_NAME)
-        # Version and build number from the settings below; `make release-build` passes the next build number (brief 41 A1).
+        # Version and build number from the settings below; `make release-build` uses them as is, `make release`
+        # the next build number (DECISIONS 2026-11-19).
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, vi]

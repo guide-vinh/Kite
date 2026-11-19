@@ -250,36 +250,36 @@ perf-memory: build-bench
 
 # Release app for daily use (brief 41 A1): Release configuration, real bundle id, ad-hoc signed as configured in
 # project.yml, in its own derived data (never replaces the Debug product or the bench build), copied to
-# build/release/Kite.app. Built with the build number from project.yml + 1 (scripts/build-number.py); same zero-warning
-# and recorder gates as `make build`, then `codesign --verify` and an Info.plist read-back (scripts/finish-release.sh).
-# Only when all of that passed is the new build number written into project.yml (one line; commit it). A failed
-# release-build leaves project.yml unchanged.
+# build/release/Kite.app. Built with project.yml's MARKETING_VERSION and bundle id as the Release build sees them
+# (scripts/project-setting.sh) and its CURRENT_PROJECT_VERSION as is (scripts/build-number.py current), the build number
+# of the last release: only `make release` takes the next number and writes it, so every release is newer than any
+# local build and Sparkle offers it (DECISIONS 2026-11-19). Same zero-warning and recorder gates as `make build`, then
+# `codesign --verify` and an Info.plist read-back (scripts/finish-release.sh). project.yml is never changed.
 RELEASE_DERIVED_DATA := $(BUILD_DIR)/DerivedData-release
 RELEASE_BUILT        := $(RELEASE_DERIVED_DATA)/Build/Products/Release/Kite.app
 RELEASE_DIR          := $(BUILD_DIR)/release
 RELEASE_APP          := $(RELEASE_DIR)/Kite.app
 BUILD_NUMBER         := python3 -I scripts/build-number.py
+PROJECT_SETTING      := scripts/project-setting.sh project.yml Kite
 
 release-build: verify-pins
-	@app_id="$$(sed -n 's/^ *PRODUCT_BUNDLE_IDENTIFIER: *//p' project.yml | head -n 1)"; \
-	version="$$(sed -n 's/^ *MARKETING_VERSION: *//p' project.yml | head -n 1 | tr -d '"')"; \
+	@app_id="$$($(PROJECT_SETTING) PRODUCT_BUNDLE_IDENTIFIER)" || exit 1; \
+	version="$$($(PROJECT_SETTING) MARKETING_VERSION)" || exit 1; \
 	test -n "$$app_id" || { echo "release-build: no PRODUCT_BUNDLE_IDENTIFIER in project.yml"; exit 1; }; \
 	test -n "$$version" || { echo "release-build: no MARKETING_VERSION in project.yml"; exit 1; }; \
-	next="$$($(BUILD_NUMBER) next project.yml)" || exit 1; \
-	echo "release-build: building $$app_id $$version (build $$next)"; \
+	build="$$($(BUILD_NUMBER) current project.yml)" || exit 1; \
+	echo "release-build: building $$app_id $$version (build $$build)"; \
 	$(RUN_LOGGED) $(LOG_DIR)/release-build.log -- \
 		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
 		-destination 'platform=macOS' -derivedDataPath $(RELEASE_DERIVED_DATA) \
 		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 		-disableAutomaticPackageResolution -skipPackagePluginValidation \
-		build CURRENT_PROJECT_VERSION="$$next" || exit 1; \
+		build CURRENT_PROJECT_VERSION="$$build" || exit 1; \
 	$(CHECK_WARNINGS) $(LOG_DIR)/release-build.log $(ALLOWED_WARNINGS) || exit 1; \
 	$(CHECK_RECORDER_SYMBOLS) $(RELEASE_BUILT) absent || exit 1; \
-	scripts/finish-release.sh $(RELEASE_BUILT) $(RELEASE_DIR) "$$app_id" "$$version" "$$next" || exit 1; \
-	$(BUILD_NUMBER) write project.yml "$$next" || exit 1; \
-	echo "release-build: project.yml now has CURRENT_PROJECT_VERSION $$next; commit it"
+	scripts/finish-release.sh $(RELEASE_BUILT) $(RELEASE_DIR) "$$app_id" "$$version" "$$build" || exit 1
 
-# Copies build/release/Kite.app (from `make release-build`; this target never builds, so it never bumps the build number)
+# Copies build/release/Kite.app (from `make release-build`; this target never builds and never changes project.yml)
 # to $(KITE_INSTALL_DIR) (default ~/Applications, resolved from $HOME at run time, created if missing). Refuses while
 # that copy is running. Agents never run this target (brief 41 A2); `make test-release-build-scripts` tests the script on
 # temporary folders.

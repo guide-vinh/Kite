@@ -1,4 +1,8 @@
-"""Read and bump the app's build number (CURRENT_PROJECT_VERSION) in project.yml for `make release-build`.
+"""Read and bump the app's build number (CURRENT_PROJECT_VERSION) in project.yml.
+
+`make release-build` (a local build) uses `current`, the build number of the last release; only a release
+(scripts/dist.sh dist, run by `make release`) uses `next` and then `write`, so every published build is newer than any
+local build and Sparkle offers it (DECISIONS 2026-11-19).
 
 Usage:
   python3 -I scripts/build-number.py current <project.yml>    prints the number

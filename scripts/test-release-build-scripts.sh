@@ -4,7 +4,9 @@
 #     destination folder, replace an older copy, refuse while a process runs from the installed copy (a copy of
 #     /bin/sleep, started and killed by this test), refuse a missing source app;
 #   - scripts/build-number.py on temporary copies of project.yml: next = current + 1, write changes that one line only,
-#     missing, invalid, duplicated or out-of-order numbers refused with the file unchanged.
+#     missing, invalid, duplicated or out-of-order numbers refused with the file unchanged;
+#   - the Makefile's release-build recipe (read, not run): it builds with `build-number.py current` and never uses
+#     `next` or `write`, so a later release's number is always newer than a local build (DECISIONS 2026-11-19).
 # Never touches ~/Applications, /Applications, the repo's project.yml or build/. The temp folder (under $TMPDIR) is
 # always removed. Exit status: 0 if every case passes, 1 otherwise.
 
@@ -152,8 +154,23 @@ test_build_number() {
     check "unquoted number accepted" test "$("${build_number[@]}" next "$plain")" -eq 42
 }
 
+# The release-build recipe: from its rule line to the first blank line of the Makefile.
+test_release_build_recipe() {
+    local recipe="$work/release-build.recipe"
+    awk '/^release-build:/ { on = 1 } on && /^$/ { exit } on' "$repo_dir/Makefile" > "$recipe"
+    check "the release-build recipe is found" grep -q 'xcodebuild' "$recipe"
+    check "release-build builds with the current build number" grep -q 'BUILD_NUMBER) current project.yml' "$recipe"
+    check "release-build passes that number to xcodebuild" grep -q 'CURRENT_PROJECT_VERSION="\$\$build"' "$recipe"
+    check "release-build never takes the next build number" not_in_file 'BUILD_NUMBER) next' "$recipe"
+    check "release-build never writes project.yml" not_in_file 'BUILD_NUMBER) write' "$recipe"
+    check "release-build reads Release values via project-setting.sh" grep -q 'PROJECT_SETTING) MARKETING_VERSION' "$recipe"
+}
+
+not_in_file() { ! grep -qF "$1" "$2"; }
+
 test_install
 test_build_number
+test_release_build_recipe
 
 if [ "$failures" -eq 0 ]; then
     echo "test-release-build-scripts: all cases passed"
