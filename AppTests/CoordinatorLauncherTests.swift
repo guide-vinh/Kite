@@ -80,15 +80,33 @@ struct CoordinatorLauncherTests {
         #expect(recorder.started.count == 1)
     }
 
-    @Test func anInvalidFolderIsReportedAndNothingOpens() async {
+    /// HUB-C: a stored folder that does not open (a volume not mounted) is reported and kept, so it works once it is
+    /// back; the next launch tries it again instead of asking.
+    @Test func aStoredFolderThatDoesNotOpenIsReportedAndKept() async {
         storeHub()
+        opener.failure = .notFound(path: Self.hub.path(percentEncoded: false))
+        let errors = WorkspaceErrorReporter()
+        let launcher = launcher()
+        await launcher.launch(presenter: nil, errors: errors)
+        #expect(errors.message != nil)
+        #expect(recorder.placed.isEmpty)
+        #expect(recorder.started.isEmpty)
+        #expect(settings.value(for: AppSettings.aiCoordinatorFolder) == Self.hub.path(percentEncoded: false))
+        opener.failure = nil
+        recorder.workspaces = [Self.hub]
+        await launcher.launch(presenter: nil, errors: errors)
+        #expect(picker.pickCount == 0)
+        #expect(recorder.placed == [Self.hub])
+    }
+
+    @Test func aPickedFolderThatDoesNotOpenIsReportedAndNotStored() async {
+        picker.result = Self.hub
         opener.failure = .notFound(path: Self.hub.path(percentEncoded: false))
         let errors = WorkspaceErrorReporter()
         await launcher().launch(presenter: nil, errors: errors)
         #expect(errors.message != nil)
         #expect(recorder.placed.isEmpty)
-        #expect(recorder.started.isEmpty)
-        #expect(settings.value(for: AppSettings.aiCoordinatorFolder).isEmpty, "review 52 #8: asked again next time")
+        #expect(settings.value(for: AppSettings.aiCoordinatorFolder).isEmpty)
     }
 
     @Test func aFolderWithoutInstructionsIsSetUpWhenConfirmed() async {

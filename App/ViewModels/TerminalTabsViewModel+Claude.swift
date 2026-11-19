@@ -17,6 +17,9 @@ extension TerminalTabsViewModel {
         if codex != codexTabIDs {
             codexTabIDs = codex
         }
+        for tab in tabs where claude.contains(tab.id) || codex.contains(tab.id) {
+            tab.isAwaitingAgent = false
+        }
     }
 
     /// Whether the tab `id` ran Claude Code at the last probe round.

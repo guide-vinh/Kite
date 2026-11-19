@@ -84,4 +84,14 @@ struct TerminalSessionNamingTests {
     @Test func theNamingSettingDefaultsToOn() {
         #expect(AppSettings.aiNamesClaudeSessions.defaultValue)
     }
+
+    /// HUB-C: another open project's folder is also named `kite`, so this one's sessions carry the parent folder.
+    @Test func aFolderNameSharedWithAnotherOpenProjectGetsItsParent() async {
+        await fixture.loader.load()
+        let other = URL(filePath: "/elsewhere/kite", directoryHint: .isDirectory)
+        let viewModel = fixture.makeViewModel(openProjects: [fixture.projectRoot, other])
+        await viewModel.activate()
+        #expect(await start(.claudeCode, in: viewModel) == "claude --name kite@projects")
+        #expect(await start(.claudeCode, in: viewModel) == "claude --name kite@projects-2")
+    }
 }

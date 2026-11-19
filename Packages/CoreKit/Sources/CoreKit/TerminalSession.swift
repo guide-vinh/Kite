@@ -61,6 +61,11 @@ public protocol TerminalSession: AnyObject {
     /// Ends `holdStartupCommand()`: `typing` types the command now if its first prompt has already come (else at its
     /// usual time); `false` forgets it, so nothing is typed.
     func releaseStartupCommand(typing: Bool)
+    /// Types `line` and Return straight to the shell, as the startup command is typed: not a paste, and not the user
+    /// typing (`onUserInput` does not fire). For the coordinator's tab once its `claude` has exited (step 52); the
+    /// caller checks the shell is idle first (`foregroundActivity()`). Nothing before `start()` or after the shell
+    /// ended. The text is never logged.
+    func typeLine(_ line: String)
 
     // MARK: Command blocks (brief 49 Peer 4, FR-TERM-22/23/27)
 

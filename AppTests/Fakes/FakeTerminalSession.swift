@@ -24,6 +24,8 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored private(set) var isStartupCommandHeld = false
     /// Every `releaseStartupCommand(typing:)`, in order.
     @ObservationIgnored private(set) var startupCommandReleases: [Bool] = []
+    /// Every line passed to `typeLine(_:)`, in order.
+    @ObservationIgnored private(set) var typedLines: [String] = []
     @ObservationIgnored let view: AnyObject
     /// Thrown by `start()` when set.
     @ObservationIgnored var startError: TerminalError?
@@ -112,6 +114,10 @@ final class FakeTerminalSession: TerminalSession {
     func releaseStartupCommand(typing: Bool) {
         isStartupCommandHeld = false
         startupCommandReleases.append(typing)
+    }
+
+    func typeLine(_ line: String) {
+        typedLines.append(line)
     }
 
     /// Whether the startup command would be typed: there is one, and no hold dropped it (or holds it still).

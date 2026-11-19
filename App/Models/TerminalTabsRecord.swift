@@ -4,9 +4,11 @@ import Foundation
 /// one was selected. Versioned: a record of a `version` outside `readableVersions` is not restored (a later format may
 /// change the fields).
 struct TerminalTabsRecord: Codable, Sendable, Equatable {
-    /// The format written by this build: 2 added `TerminalTabRecord.scrollbackID` (FR-TERM-25).
-    static let currentVersion = 2
-    /// The formats this build restores: version 1 records decode with no saved output.
+    /// The format written by this build: 2 added `TerminalTabRecord.scrollbackID` (FR-TERM-25), 3 added
+    /// `TerminalTabRecord.claudeSessionName` (step 52).
+    static let currentVersion = 3
+    /// The formats this build restores: version 1 records decode with no saved output, versions 1 and 2 with no
+    /// session name.
     static let readableVersions = 1 ... currentVersion
 
     let version: Int

@@ -9,4 +9,10 @@ public extension KiteTerminalSession {
     func releaseStartupCommand(typing: Bool) {
         startupCommandGate.release(typing: typing)
     }
+
+    /// `sendInput` directly, as the startup command: this is not the user typing, so `onUserInput` must not fire.
+    func typeLine(_ line: String) {
+        sendInput(Array(line.utf8) + [TerminalKitDefaults.returnKeyByte])
+        logger.debug("Typed a line for the app")
+    }
 }

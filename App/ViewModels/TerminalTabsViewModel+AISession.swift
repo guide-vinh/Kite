@@ -82,6 +82,8 @@ extension TerminalTabsViewModel {
             return
         }
         selectedTab?.claudeSessionName = sessionName
+        selectedTab?.isAwaitingAgent = true
+        tabsDidChange() // The tab's record carries the session name (step 52) from now on.
         onUserOpenedTab?()
         guard let name = command.toolNameToCheck, let environment, let tab = selectedTab, let session = tab.session
         else {
@@ -93,6 +95,8 @@ extension TerminalTabsViewModel {
         session.releaseStartupCommand(typing: isFound)
         if !isFound {
             tab.claudeSessionName = nil // Nothing runs under that name: a later start must not select or skip it.
+            tab.isAwaitingAgent = false
+            tabsDidChange()
         }
         // Not for a tab closed meanwhile (nor a closed window): the notice would explain a tab that is gone.
         if !isFound, !isClosed, tabs.contains(where: { $0.id == tab.id }) {
@@ -105,13 +109,14 @@ extension TerminalTabsViewModel {
         aiSession.announcer.announce(notice.text())
     }
 
-    /// Claude Code's session name for a new tab (step 52): the project folder's name (`ClaudeSessionName`), numbered
+    /// Claude Code's session name for a new tab (step 52): the project folder's name (`ClaudeSessionName`; with its
+    /// parent folder's when another open project's folder has the same name, HUB-C), numbered
     /// while a live tab of this workspace has it. `nil` for Codex and Custom (even a Custom `claude`), while Settings →
     /// General turns naming off, or when the folder's name leaves nothing that can be typed (`ShellWord`): the line is
     /// then the plain command. The coordinator's name is always taken, so a project folder named like it is numbered.
     private func sessionName(for agent: AIAgentChoice) -> String? {
         guard agent == .claudeCode, aiSession.settings.value(for: AppSettings.aiNamesClaudeSessions),
-              let base = ClaudeSessionName.base(folderName: projectRoot.lastPathComponent),
+              let base = ClaudeSessionName.base(project: projectRoot, among: aiSession.openProjects()),
               ShellWord.quoted(base) != nil
         else {
             return nil
@@ -121,7 +126,7 @@ extension TerminalTabsViewModel {
 
     /// The check (at most the locator's timeout, its answer cached per environment by the locator) runs while the tab
     /// is already open; the help text names the tool meanwhile.
-    private func toolAvailability(of name: String, in environment: ShellEnvironment) async -> AIToolAvailability {
+    func toolAvailability(of name: String, in environment: ShellEnvironment) async -> AIToolAvailability {
         aiToolsBeingChecked.append(name)
         defer {
             if let index = aiToolsBeingChecked.firstIndex(of: name) {

@@ -8,7 +8,7 @@ import os
 /// The hub is `AppSettings.aiCoordinatorFolder`; not set yet, the folder picker asks for it (cancel: nothing). A
 /// project (its own `CLAUDE.md`, no hub marker) is turned down by `CoordinatorFolderChooser`: never written, stored or
 /// started in; a stored one is forgotten. The folder is validated as Open Folder… does (errors in the calling window's
-/// banner, else the Welcome banner; a stored folder that fails it is cleared, so the next launch asks again). Without
+/// banner, else the Welcome banner; a stored folder that fails it is kept, since it may only be away for now). Without
 /// a `CLAUDE.md` the user is asked whether to set it up; yes writes the template (existing files kept), no opens
 /// nothing. Only then is a picked folder stored.
 /// The project goes where the router puts it, as a normal project on the rail; its tab starts as soon as its
@@ -91,8 +91,8 @@ final class CoordinatorLauncher {
             return nil
         }
         guard let project = await opener.open(folder, reportingTo: errors) else {
-            // The error is shown; a stored folder that no longer opens is forgotten, so the next launch asks again.
-            store.set("", for: AppSettings.aiCoordinatorFolder)
+            // The error is shown. A stored folder is kept (HUB-C): it may only be away for now (a volume not mounted);
+            // Settings → General changes or clears it.
             return nil
         }
         guard await templates.needsSetup(project.url) else {

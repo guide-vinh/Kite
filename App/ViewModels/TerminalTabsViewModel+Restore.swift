@@ -2,10 +2,12 @@ import CoreKit
 import Foundation
 
 /// Restore terminal tabs per project (FR-TERM-18): the tabs (strip order, custom names, the folder each shell was in,
-/// the selected tab) are written to `AppSettings.terminalOpenTabs` when a tab opens, closes, is renamed or selected,
-/// and when the project closes or the app quits; when the project opens again they come back, each with a **fresh**
-/// login shell in its folder. No command is run again (an AI-session tab comes back as a plain shell); the output the
-/// tab had comes back above the new prompt when Restore terminal output is on (`+Scrollback`, FR-TERM-25).
+/// the Claude Code session name Kite started in each (step 52), the selected tab) are written to
+/// `AppSettings.terminalOpenTabs` when a tab opens, closes, is renamed or selected, and when the project closes or the
+/// app quits; when the project opens again they come back, each with a **fresh** login shell in its folder. No command
+/// is run again (an AI-session tab comes back as a plain shell, still tagged with its session name: Coordinator types
+/// its line there again, `+Coordinator`); the output the tab had comes back above the new prompt when Restore terminal
+/// output is on (`+Scrollback`, FR-TERM-25).
 ///
 /// The folder is the shell's own (libproc, both engines), read off the main actor with
 /// `TerminalTabsMemory.folderReadTimeout` after each change and, for close and quit, before the shells end
@@ -92,7 +94,8 @@ extension TerminalTabsViewModel {
         TerminalTabRecord(
             customName: tab.customName,
             folder: tab.lastKnownFolder ?? tab.workingDirectory,
-            scrollbackID: tab.scrollbackID
+            scrollbackID: tab.scrollbackID,
+            claudeSessionName: tab.claudeSessionName
         )
     }
 
@@ -136,6 +139,7 @@ extension TerminalTabsViewModel {
             let tab = TerminalTab(workingDirectory: folder)
             tab.lastKnownFolder = folder
             tab.rename(to: entry.customName ?? "")
+            tab.claudeSessionName = entry.claudeSessionName
             restored.append(tab)
         }
         guard !restored.isEmpty else {
