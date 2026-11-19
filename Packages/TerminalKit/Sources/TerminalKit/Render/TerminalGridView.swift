@@ -55,7 +55,16 @@ final class TerminalGridView: NSView {
     /// `+Paste`). `scrollsToBottomOnInput` comes from `KiteTerminalOptions` (`terminal.scrollToBottomOnInput`).
     var viewport = TerminalViewport()
     var viewportRows: [TerminalRenderRow] = []
-    var selection: TerminalSelection?
+    var selection: TerminalSelection? {
+        didSet {
+            if selection != oldValue {
+                takeSelectionSnapshot()
+            }
+        }
+    }
+
+    /// The selected text of the selection's on-screen lines, for keeping it while output redraws (brief KE-A).
+    var selectionSnapshot: TerminalSelectionSnapshot?
     var mouse = TerminalMouseState()
     var scrollsToBottomOnInput = true
     let pasteConfirmer: any TerminalPasteConfirming

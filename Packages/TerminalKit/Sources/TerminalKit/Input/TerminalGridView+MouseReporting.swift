@@ -8,9 +8,9 @@ extension TerminalGridView {
     /// Starts a reporting gesture for `button` when reporting is active; false when the press is not reported.
     func beginReporting(_ button: MouseButton, with event: NSEvent, at point: CGPoint) -> Bool {
         let modes = engine.modes
-        let shift = event.modifierFlags.contains(.shift)
+        let atBottom = viewport.isAtBottom
         guard mouse.gesture == nil,
-              TerminalMouseRouter.reports(modes: modes, shiftHeld: shift, isAtBottom: viewport.isAtBottom)
+              TerminalMouseRouter.reportsPress(modes: modes, flags: event.modifierFlags, isAtBottom: atBottom)
         else {
             return false
         }

@@ -40,19 +40,15 @@ extension TerminalGridView {
     }
 
     /// After a frame (with the line numbers of the same state): the viewport follows or keeps its top line, a
-    /// selection the frame touched is dropped, and a scrolled-up view re-reads and redraws its rows. Then the ⌘-hover
-    /// link is looked up again and an open find bar searches again (debounced; T12).
+    /// selection whose text the frame changed is dropped (`+SelectionKeeping`, KE-A), and a scrolled-up view re-reads
+    /// and redraws its rows. Then the ⌘-hover link is looked up again and an open find bar searches again (debounced;
+    /// T12).
     func followOutput(_ frame: TerminalFrame, lines: TerminalLineNumbers) {
         let wasAtBottom = viewport.isAtBottom
-        let switchedScreen = lines.isAlternateScreen != viewport.lines.isAlternateScreen
         viewport.update(lines)
         var redrawAll = false
-        if let selection,
-           switchedScreen || selection.isAffected(
-               by: frame.changes, screenFirstLine: lines.screenFirstLine, firstLineNumber: lines.firstLineNumber
-           )
-        {
-            self.selection = nil
+        if !frameKeepsSelection(frame, lines: lines) {
+            selection = nil
             redrawAll = true
             accessibilitySelectionDidChange()
         }

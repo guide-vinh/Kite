@@ -3,7 +3,7 @@ import TerminalCore
 
 /// Text selection on the own terminal view (brief T11 B, TE-IN-09, ADR 0031 D7). The selection is a
 /// `TerminalSelection` over absolute line numbers, so it stays on its text while output scrolls; it is cleared on
-/// a resize, a screen switch and when output rewrites a selected line (`followOutput`).
+/// a resize, a screen switch and when output changes the selected text (`followOutput`, `+SelectionKeeping`, KE-A).
 extension TerminalGridView {
     /// True when at least one cell is selected.
     var hasSelection: Bool {
@@ -25,7 +25,8 @@ extension TerminalGridView {
         setSelection(TerminalSelection.all(in: engine.reader()))
     }
 
-    /// A left press that selects: click count 1/2/3 → character/word/line, ⌥ → rectangle, Shift extends the
+    /// A left press that selects: click count 1/2/3 → character/word/line, ⌥ → rectangle (linear while the program
+    /// tracks the mouse, KE-A), Shift extends the
     /// current selection. A plain click leaves an empty selection: nothing is highlighted or copied, and it is the
     /// anchor a later Shift-click extends from.
     func beginSelection(with event: NSEvent, at point: CGPoint) {
@@ -41,7 +42,7 @@ extension TerminalGridView {
         let started = TerminalSelection.begin(
             at: textPosition(at: point, granularity: granularity),
             granularity: granularity,
-            rectangular: event.modifierFlags.contains(.option),
+            rectangular: TerminalMouseRouter.selectsRectangle(flags: event.modifierFlags, modes: engine.modes),
             in: reader
         )
         setSelection(started)
