@@ -44,12 +44,9 @@ extension TerminalGridView {
         case let .reporting(button):
             reportRelease(button, with: event, at: convert(event.locationInWindow, from: nil))
         case .selecting:
-            // Frames during the press kept the selection; it is checked against the output once now (KE-A).
-            checkSelectionAfterPress()
-            // A click without a drag left an empty selection (cleared highlight, anchor for Shift-click): no copy.
-            if hasSelection, inputBehavior().copiesOnSelect {
-                copy(nil)
-            }
+            // Frames during the press kept the selection; it is checked against the output once now, then copy on
+            // select (KE-A).
+            finishSelectionPress()
         case nil:
             break
         }

@@ -19,11 +19,16 @@ extension TerminalEngine {
         withState { TerminalLineNumbers(screen: $0.emulator.screen) }
     }
 
-    /// `takeFrame()` and the line numbers of the same state, under one lock.
-    func takeFrameAndLines() -> (frame: TerminalFrame, lines: TerminalLineNumbers) {
+    /// `takeFrame()`, the line numbers of the same state and, when `withScreen` (the view has a selection), a copy of
+    /// that same screen, under one lock: the selection check reads the text the frame shows, never a screen the
+    /// feeding thread has moved on since (brief KE-A fix round 1). The caller drops the copy after the check.
+    func takeFrame(withScreen: Bool) -> TerminalTakenFrame {
         withState { state in
             let frame = state.takeFrame()
-            return (frame, TerminalLineNumbers(screen: state.emulator.screen))
+            let screen = state.emulator.screen
+            return TerminalTakenFrame(
+                frame: frame, lines: TerminalLineNumbers(screen: screen), screen: withScreen ? screen : nil
+            )
         }
     }
 }

@@ -14,7 +14,7 @@ public struct TerminalSelectionSnapshot: Sendable, Equatable {
     public private(set) var screen: TerminalSelectionScreen
     /// Line number → selected text of that line, for the lines on screen at the last read.
     private var texts: [Int: String] = [:]
-    /// Lines read by the last `init` or `keeps(after:scrollbackCleared:on:reader:)` (a seam for the cost tests).
+    /// Lines read by the last `init` or `check(after:scrollbackCleared:on:reader:)` (a seam for the cost tests).
     public private(set) var linesRead = 0
 
     /// Reads the selected text of `selection`'s lines on `reader`'s screen.
@@ -28,16 +28,17 @@ public struct TerminalSelectionSnapshot: Sendable, Equatable {
         linesRead = texts.count
     }
 
-    /// True when the selection is kept after output that changed `dirtyRows` (screen rows; nil when every row may
-    /// have changed), now that the screen is `newScreen`. False when the screen changed size or kind (resize, main ↔
-    /// alternate), the selection's first line left the buffer (caps, ED 3, RIS), the scrollback was cleared under it,
-    /// or the text of a line read again differs. `reader` (the buffer now) is only called when a line must be read.
-    public mutating func keeps(
+    /// Checks the selection after output that changed `dirtyRows` (screen rows; nil when every row may have changed),
+    /// now that the screen is `newScreen`. `.removed` when the screen changed size or kind (resize, main ↔
+    /// alternate), the selection's first line left the buffer (caps, ED 3, RIS) or the scrollback was cleared under
+    /// it; `.textChanged` when the text of a line read again differs (the stored text stays, so a later check compares
+    /// against it again); `.kept` otherwise. `reader` (the buffer now) is only called when a line must be read.
+    public mutating func check(
         after dirtyRows: IndexSet?,
         scrollbackCleared: Bool,
         on newScreen: TerminalSelectionScreen,
         reader: () -> TerminalBufferReader
-    ) -> Bool {
+    ) -> TerminalSelectionVerdict {
         linesRead = 0
         guard newScreen.hasSameShape(as: screen),
               !selection.isAffected(
@@ -46,24 +47,24 @@ public struct TerminalSelectionSnapshot: Sendable, Equatable {
                   firstLineNumber: newScreen.firstLineNumber
               )
         else {
-            return false
+            return .removed
         }
         let lines = linesToRead(dirtyRows: dirtyRows, on: newScreen)
         screen = newScreen
         guard !lines.isEmpty else {
-            return true
+            return .kept
         }
         let buffer = reader()
         for line in lines {
             linesRead += 1
             guard Self.text(of: selection, line: line, in: buffer) == texts[line] else {
-                return false
+                return .textChanged
             }
             if line < newScreen.screenFirstLine {
                 texts[line] = nil // In the scrollback now: it cannot change any more.
             }
         }
-        return true
+        return .kept
     }
 
     /// The lines a check reads: those that left the screen, then the selected dirty (or all) on-screen lines.

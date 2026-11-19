@@ -19,13 +19,13 @@ struct SelectionSnapshotTests {
         return (emulator, TerminalSelectionSnapshot(selection: selection, reader: reader))
     }
 
-    private static func keeps(
+    private static func check(
         _ snapshot: inout TerminalSelectionSnapshot, after bytes: [UInt8], in emulator: inout TerminalEmulator
-    ) -> Bool {
+    ) -> TerminalSelectionVerdict {
         emulator.feed(bytes)
         let changes = emulator.takeChanges()
         let reader = Probe.reader(emulator)
-        return snapshot.keeps(
+        return snapshot.check(
             after: changes.needsFullRedraw ? nil : changes.dirtyRows,
             scrollbackCleared: changes.scrollbackCleared,
             on: TerminalSelectionScreen(reader: reader),
@@ -36,18 +36,18 @@ struct SelectionSnapshotTests {
     @Test func identicalRewriteKeepsIt() {
         var (emulator, snapshot) = Self.selectedSecondRow()
         let rewrite = Input.csi("2;1H") + Input.csi("2K") + Input.text("2")
-        #expect(Self.keeps(&snapshot, after: rewrite, in: &emulator))
+        #expect(Self.check(&snapshot, after: rewrite, in: &emulator) == .kept)
         #expect(snapshot.linesRead == 1)
     }
 
     @Test func changedTextClearsIt() {
         var (emulator, snapshot) = Self.selectedSecondRow()
-        #expect(!Self.keeps(&snapshot, after: Input.csi("2;1H") + Input.text("z"), in: &emulator))
+        #expect(Self.check(&snapshot, after: Input.csi("2;1H") + Input.text("z"), in: &emulator) == .textChanged)
     }
 
     @Test func outputOnOtherRowsReadsNothing() {
         var (emulator, snapshot) = Self.selectedSecondRow()
-        #expect(Self.keeps(&snapshot, after: Input.csi("4;1H") + Input.text("x"), in: &emulator))
+        #expect(Self.check(&snapshot, after: Input.csi("4;1H") + Input.text("x"), in: &emulator) == .kept)
         #expect(snapshot.linesRead == 0)
     }
 
@@ -55,27 +55,34 @@ struct SelectionSnapshotTests {
     @Test func lineEditedThenScrolledOutClearsIt() {
         var (emulator, snapshot) = Self.selectedSecondRow()
         let bytes = Input.csi("2;1H") + Input.text("z") + Input.csi("4;1H") + Input.crlf + Input.crlf
-        #expect(!Self.keeps(&snapshot, after: bytes, in: &emulator))
+        #expect(Self.check(&snapshot, after: bytes, in: &emulator) == .textChanged)
     }
 
     @Test func unchangedLineInTheScrollbackIsReadOnce() {
         var (emulator, snapshot) = Self.selectedSecondRow()
         let scroll = Input.csi("4;1H") + Input.crlf + Input.crlf
-        #expect(Self.keeps(&snapshot, after: scroll, in: &emulator))
+        #expect(Self.check(&snapshot, after: scroll, in: &emulator) == .kept)
         #expect(snapshot.linesRead == 1)
-        #expect(Self.keeps(&snapshot, after: Input.crlf, in: &emulator))
+        #expect(Self.check(&snapshot, after: Input.crlf, in: &emulator) == .kept)
         #expect(snapshot.linesRead == 0)
     }
 
     @Test func screenSwitchClearsIt() {
         var (emulator, snapshot) = Self.selectedSecondRow()
-        #expect(!Self.keeps(&snapshot, after: Input.csi("?1049h"), in: &emulator))
+        #expect(Self.check(&snapshot, after: Input.csi("?1049h"), in: &emulator) == .removed)
     }
 
     @Test func eraseScrollbackClearsItOnceItsLineIsThere() {
         var (emulator, snapshot) = Self.selectedSecondRow()
         let scroll = Input.csi("4;1H") + Input.crlf + Input.crlf
-        #expect(Self.keeps(&snapshot, after: scroll, in: &emulator))
-        #expect(!Self.keeps(&snapshot, after: Input.csi("3J"), in: &emulator))
+        #expect(Self.check(&snapshot, after: scroll, in: &emulator) == .kept)
+        #expect(Self.check(&snapshot, after: Input.csi("3J"), in: &emulator) == .removed)
+    }
+
+    /// A changed line keeps its stored text (fix round 1): the rewrite that follows in another read is kept.
+    @Test func changedTextKeepsTheStoredTextForTheNextCheck() {
+        var (emulator, snapshot) = Self.selectedSecondRow()
+        #expect(Self.check(&snapshot, after: Input.csi("2;1H") + Input.csi("2K"), in: &emulator) == .textChanged)
+        #expect(Self.check(&snapshot, after: Input.csi("2;1H") + Input.text("2"), in: &emulator) == .kept)
     }
 }

@@ -65,6 +65,8 @@ final class TerminalGridView: NSView {
 
     /// The selected text of the selection's on-screen lines, for keeping it while output redraws (brief KE-A).
     var selectionSnapshot: TerminalSelectionSnapshot?
+    /// A stale snapshot, an owed full check and a pending clear (`+SelectionKeeping`, KE-A fix round 1).
+    var selectionKeeping = TerminalSelectionKeepingState()
     var mouse = TerminalMouseState()
     var scrollsToBottomOnInput = true
     let pasteConfirmer: any TerminalPasteConfirming

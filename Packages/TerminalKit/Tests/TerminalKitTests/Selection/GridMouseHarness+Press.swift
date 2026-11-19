@@ -15,4 +15,16 @@ extension GridMouseHarness {
     func release(column: Double, row: Double, modifiers: NSEvent.ModifierFlags = []) throws {
         try view.mouseUp(with: mouseEvent(.leftMouseUp, column: column, row: row, modifiers: modifiers))
     }
+
+    /// Moves the view's clock forward (fix round 1), so a test passes a delay without sleeping.
+    func advanceClock(by duration: Duration) {
+        let earlier = view.currentTime
+        view.currentTime = { earlier() + duration }
+    }
+
+    /// The selection check delay passes with no frame: the clock moves on and the pending check's timer fires.
+    func passSelectionCheckDelay() {
+        advanceClock(by: TerminalKitTiming.selectionOutputCheckDelay)
+        view.selectionCheckTimerDidFire()
+    }
 }

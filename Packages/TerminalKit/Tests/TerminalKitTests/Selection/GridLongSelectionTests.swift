@@ -51,6 +51,7 @@ struct GridLongSelectionTests {
         try harness.drag(from: (0.2, 0.5), through: [(5.0, 0.5)])
         let bottom = "\u{1B}[\(harness.gridRows);1H"
         harness.feed("\u{1B}[1;1Hzzzzz" + bottom + numberedLines(1 ... harness.gridRows + 5))
+        harness.passSelectionCheckDelay()
         #expect(harness.view.selection == nil)
     }
 }

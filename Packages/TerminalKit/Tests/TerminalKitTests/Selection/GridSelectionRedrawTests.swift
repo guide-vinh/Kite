@@ -42,6 +42,7 @@ struct GridSelectionRedrawTests {
         try harness.drag(from: (0.2, 2.5), through: [(9.0, 2.5)])
         #expect(harness.view.selection != nil)
         harness.feed(ClaudeLikeOutput.redraw(tick: 1))
+        harness.passSelectionCheckDelay()
         #expect(harness.view.selection == nil)
     }
 
@@ -76,7 +77,8 @@ struct GridSelectionRedrawTests {
         #expect(harness.copiedText() == Self.ask)
     }
 
-    /// While the button is down the frame never clears; the release judges the change (and copies nothing).
+    /// While the button is down the frame never clears; the release judges the change: it copies nothing, and the
+    /// selection goes once the check delay has passed with the text still changed (fix round 1).
     @Test func changeDuringAPressIsJudgedAtTheRelease() throws {
         let harness = try harness()
         harness.view.inputBehavior = { TerminalInputBehavior(copiesOnSelect: true) }
@@ -86,6 +88,8 @@ struct GridSelectionRedrawTests {
         #expect(harness.view.selection != nil)
         harness.pasteboard.clearContents()
         try harness.release(column: 9.0, row: 2.5)
+        #expect(harness.pasteboard.string(forType: .string) == nil)
+        harness.passSelectionCheckDelay()
         #expect(harness.view.selection == nil)
         #expect(harness.pasteboard.string(forType: .string) == nil)
     }

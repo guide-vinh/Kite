@@ -18,6 +18,7 @@ struct GridSelectionClearingTests {
     @Test func rewritingASelectedRowClearsIt() throws {
         let harness = try Self.selectedHello()
         harness.feed("\u{1B}7\u{1B}[1;1Hxx\u{1B}8")
+        harness.passSelectionCheckDelay() // KE-A fix round 1: other text clears after the check delay.
         #expect(harness.view.selection == nil)
     }
 

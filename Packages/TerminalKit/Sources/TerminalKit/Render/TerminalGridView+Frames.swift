@@ -9,14 +9,15 @@ extension TerminalGridView {
         if synchronizedOutputHold.holds(isSynchronized: engine.modes.synchronizedOutput, now: currentTime()) {
             return
         }
-        let (frame, lines) = engine.takeFrameAndLines()
+        let taken = engine.takeFrame(withScreen: selection != nil)
+        let frame = taken.frame
         guard !frame.isEmpty else {
             pauseDisplayLink()
             return
         }
         apply(frame)
-        followOutput(frame, lines: lines)
-        accessibilityDidTake(frame, lines: lines)
+        followOutput(frame, lines: taken.lines, screen: taken.screen)
+        accessibilityDidTake(frame, lines: taken.lines)
     }
 
     /// Applies a non-empty frame (TE-REN-05): sets DECSCNM drawing, stores its rows, then invalidates each changed row
