@@ -15,10 +15,6 @@ struct ParityFrameTimes {
     private(set) var feed: [Double] = []
     private(set) var render: [Double] = []
 
-    init(feedRunsOnMain: Bool) {
-        self.feedRunsOnMain = feedRunsOnMain
-    }
-
     mutating func append(feed: Double, render: Double) {
         self.feed.append(feed)
         self.render.append(render)

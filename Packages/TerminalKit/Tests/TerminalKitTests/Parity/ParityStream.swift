@@ -23,7 +23,7 @@ struct ParityStream: Sendable {
     static let scrollbackLines = TerminalDefaults.scrollbackLines
     /// 20 MB (10^6 bytes each); the last frame may go past it.
     static let minimumByteCount = 20 * 1_000_000
-    static let seed: UInt64 = 0x0CE_B0CE_B0
+    static let seed: UInt64 = 0x0_CEB0_CEB0
     static let classicStream = ParityStream(.classic)
     static let fullscreenStream = ParityStream(.fullscreen)
 
