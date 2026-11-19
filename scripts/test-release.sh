@@ -5,6 +5,9 @@
 # Cases: the suggestion (first release, next patch), Enter accepts it, a bad version re-prompts and ends with
 # status 2, a lower version is refused, a dirty tree is refused (docs/design/ may be dirty), answering N publishes
 # nothing, the online latest tag (stub KITE_RELEASE_LS_REMOTE), the offline fallback, project.yml behind, y runs dist and commits project.yml only, --dry-run passes through and does not commit.
+# Republish (the version equals the latest release): it asks (default No; n and Enter run nothing), y runs dist with
+# --republish and commits "(build <n>, republish)", the dry run passes both flags, a build not greater than the local
+# feed's is refused, a lower version than the latest release is refused.
 # Output: numbered steps and marked prompts; piped output has no escape codes or bell; on a pseudo-terminal it is
 # colored and rings the bell, except with NO_COLOR.
 # The temp folder is always removed. Exit status: 0 if every case passes, 1 otherwise.
@@ -71,12 +74,16 @@ new_repo() {
     git -C "$root" init --quiet && git -C "$root" add project.yml docs .gitignore && git -C "$root" commit --quiet -m init
 }
 
-# feed <version>...: a local clone of the releases repo whose appcast lists these versions.
+# feed <version>[/<build>]...: a local clone of the releases repo whose appcast lists these versions (and builds).
 feed() {
-    local version
+    local entry version build
     mkdir -p "$root/build/dist/Kite-releases"
     { echo '<rss><channel>'
-      for version in "$@"; do echo "<item><sparkle:shortVersionString>$version</sparkle:shortVersionString></item>"; done
+      for entry in "$@"; do
+          version=${entry%%/*} build=""
+          [ "$entry" = "$version" ] || build="<sparkle:version>${entry#*/}</sparkle:version>"
+          echo "<item>$build<sparkle:shortVersionString>$version</sparkle:shortVersionString></item>"
+      done
       echo '</channel></rss>'; } > "$root/build/dist/Kite-releases/appcast.xml"
 }
 
@@ -201,6 +208,58 @@ new_repo 0.1.0 2
 run '\n'
 expect_status 1 "$status" "end of input at the confirmation stops"
 check "end of input runs no dist" no_dist_call
+
+new_repo 0.1.0 2
+LS_STUB="$work/ls-tags" run '0.1.1\n0.1.0\n0.1.1\n'
+expect_status 2 "$status" "a version lower than the latest release is refused"
+check "the refusal names the latest release" out_has 'version 0.1.1 is lower than the latest release 0.1.2'
+check "a version lower than the latest release runs no dist" no_dist_call
+
+# Republish: the version equals the latest release (0.1.1, published as build 3; project.yml has 0.1.1 build 3).
+new_repo 0.1.1 3; feed 0.1.0/2 0.1.1/3
+run '0.1.1\nn\n'
+expect_status 1 "$status" "republish: n at the republish question stops"
+check "republish: the released build is shown" out_has 'v0.1.1 is already released (build 3)'
+check "republish: the question is marked and names the new build" \
+    out_has '▶ Republish 0.1.1 as build 4, replacing the zip and the feed item? (Enter = No)'
+check "republish: the prompt defaults to No" out_has 'Republish v0.1.1 (build 3) as build 4? [y/N]'
+check "republish: n runs no dist" no_dist_call
+check "republish: n commits nothing" test "$(commit_count)" -eq 1
+check "republish: n leaves project.yml" git -C "$root" diff --quiet
+
+new_repo 0.1.1 3; feed 0.1.0/2 0.1.1/3
+run '0.1.1\n\n'
+expect_status 1 "$status" "republish: Enter at the republish question stops"
+check "republish: Enter runs no dist" no_dist_call
+
+new_repo 0.1.1 3; feed 0.1.0/2 0.1.1/3
+run '0.1.1\ny\ny\n'
+expect_status 0 "$status" "republish: y and y republish"
+check "republish: dist runs with --republish" grep -qx 'dist 0.1.1 --republish' "$work/calls"
+check "republish: project.yml is committed as build 4, republish" \
+    test "$(head_subject)" = 'chore(release): Kite 0.1.1 (build 4, republish)'
+check "republish: project.yml has build 4" grep -q 'CURRENT_PROJECT_VERSION: "4"' "$root/project.yml"
+check "republish: project.yml keeps 0.1.1" grep -q 'MARKETING_VERSION: "0.1.1"' "$root/project.yml"
+check "republish: the final confirmation says republish" out_has '▶ Confirm: y republishes'
+
+new_repo 0.1.1 3; feed 0.1.0/2 0.1.1/3
+run '0.1.1\ny\ny\n' --dry-run
+expect_status 0 "$status" "republish dry run succeeds"
+check "republish dry run passes both flags to dist" grep -qx 'dist 0.1.1 --dry-run --republish' "$work/calls"
+check "republish dry run commits nothing" test "$(commit_count)" -eq 1
+check "republish dry run leaves project.yml" git -C "$root" diff --quiet
+
+new_repo 0.1.1 2; feed 0.1.0/2 0.1.1/3
+run '0.1.1\ny\ny\n'
+expect_status 1 "$status" "republish with a build not greater than the feed's is refused"
+check "the refusal names both builds" out_has 'build 3 (project.yml + 1) is not greater'
+check "a refused republish runs no dist" no_dist_call
+
+new_repo 0.1.2 3
+LS_STUB="$work/ls-tags" run '0.1.2\nn\n'
+check "republish without a local feed item says dist checks the fetched feed" out_has 'has no item of 0.1.2'
+check "republish without a local item still asks" out_has 'Republish v0.1.2 (build unknown) as build 4? [y/N]'
+check "that n runs no dist" no_dist_call
 
 new_repo 0.1.0 2
 run '\nyes\n' --dry-run

@@ -7,6 +7,10 @@
 #     unchanged); the zero-warning gate; the real run's guards (dirty tree, sign_update, an existing release); the
 #     real run's publish order against a local bare repo as the releases remote (first run creates main with an empty
 #     feed before `gh release create`, then pushes the item; a second run only pushes the item); verify-sign;
+#     a republish of the latest version (`--republish`): refused without a release, with a build not greater than
+#     the feed's and (dry run) without the local feed; the dry run only plans `gh release upload --clobber`; the real
+#     run uploads to the existing release (never `release create`, no tag), then pushes the feed with the one item
+#     replaced (new build, signature, length);
 #   - scripts/project-setting.sh: the Release value of a setting (configs: Release: over base), also on project.yml.
 # The releases repo and team in the test config are invented; the test aborts if any stub is not first on PATH.
 # The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
@@ -406,6 +410,74 @@ test_notarize() {
     check "project.yml is unchanged by the real run" cmp -s "$work/project-before.yml" "$root/project.yml"
 }
 
+zip_length_matches() { # <feed> <zip>: the enclosure length of the 1.1.0 item is the zip's size
+    py 'import os, sys, xml.etree.ElementTree as E
+N = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
+for item in E.parse(sys.argv[1]).getroot().find("channel").findall("item"):
+    if item.findtext(N + "shortVersionString") == "1.1.0":
+        sys.exit(0 if item.find("enclosure").get("length") == str(os.path.getsize(sys.argv[2])) else 1)
+sys.exit(1)' "$1" "$2"
+}
+
+# Republish of 1.1.0 (released as build 4 by test_second_real_run; project.yml has 1.1.0 build 4).
+test_republish_guards() {
+    local checkout="$root/build/dist/Kite-releases"
+    rm -f "$work/calls"
+    run_dist 1 "republish of a version without a release is refused" dist 1.1.0 --republish
+    check "the refusal says there is no release to republish" out_has "no release v1.1.0 in example-owner/example-releases to republish"
+    project_yml "$root/project.yml" 1.1.0 3
+    "$real_git" -C "$root" commit --quiet -am "build number behind the feed"
+    STUB_GH_RELEASE_EXISTS=1 run_dist 1 "republish with a build not greater than the feed's is refused" dist 1.1.0 --republish
+    check "the refusal names the feed's build" out_has "build 4 is not greater than build 4 in the feed"
+    "$real_git" -C "$root" reset --quiet --hard HEAD~1
+    mv "$checkout" "$work/checkout-aside"
+    run_dist 1 "a republish dry run without the local feed is refused" dist 1.1.0 --republish --dry-run
+    mv "$work/checkout-aside" "$checkout"
+    check "nothing was built or uploaded by the refused republishes" calls_lack '^(xcodebuild|gh release (upload|create))'
+}
+
+test_republish_dry_run() {
+    local out="$root/build/dist/1.1.0" checkout="$root/build/dist/Kite-releases"
+    cp "$root/project.yml" "$work/project-before.yml"
+    cp "$checkout/appcast.xml" "$work/feed-before.xml"
+    rm -f "$work/calls"
+    run_dist 0 "the republish dry run exits 0" dist 1.1.0 --republish --dry-run
+    check "it builds 1.1.0 with build 5" calls_have '^xcodebuild .*MARKETING_VERSION=1.1.0 CURRENT_PROJECT_VERSION=5'
+    check "it says what it replaces" out_has "replaces the zip of release v1.1.0 and its feed item (build 4) with build 5"
+    check "the republish dry run runs no gh or git" calls_lack '^(gh |git )'
+    check "the would-be feed replaces the 1.1.0 item" items_are "$out/appcast.xml" "1.0.0/3 1.1.0/5"
+    check "the plan uploads to the existing release with --clobber" file_has "$out/publish-plan.txt" \
+        "gh release upload v1.1.0 $out/Kite-1.1.0.zip --repo example-owner/example-releases --clobber"
+    check "the plan creates no release" sh -c "! grep -q 'release create' '$out/publish-plan.txt'"
+    check "the plan pushes the feed" file_has "$out/publish-plan.txt" "push --quiet origin main"
+    check "the republish dry run leaves project.yml" cmp -s "$work/project-before.yml" "$root/project.yml"
+    check "the republish dry run leaves the local feed" cmp -s "$work/feed-before.xml" "$checkout/appcast.xml"
+}
+
+test_republish_real_run() {
+    local commits upload push
+    commits=$(remote_commits)
+    rm -f "$work/calls"
+    STUB_GH_RELEASE_EXISTS=1 STUB_SPCTL=accept run_dist 0 "the republish real run exits 0" dist 1.1.0 --republish
+    check "gh uploads the zip to the existing release with --clobber" \
+        calls_have '^gh release upload v1\.1\.0 .*/build/dist/1\.1\.0/Kite-1\.1\.0\.zip --repo example-owner/example-releases --clobber$'
+    check "gh never creates a release" calls_lack '^gh release create'
+    check "no tag is made or moved" calls_lack '^git .*( tag |push .*(--tags|--force|refs/tags))'
+    upload=$(call_line '^gh release upload ')
+    push=$(call_line '^git .* push --quiet origin main')
+    check "the zip is uploaded before the feed is pushed" test "$upload" -gt 0 -a "$upload" -lt "$push"
+    check "origin's feed is readable after the republish" remote_feed
+    check "origin's feed has exactly one 1.1.0 item, now build 5" items_are "$work/remote-feed.xml" "1.0.0/3 1.1.0/5"
+    check "the new item carries sign_update's signature" file_has "$work/remote-feed.xml" 'edSignature="dGVzdC1zaWc="'
+    check "the new item's length is the new zip's size" \
+        zip_length_matches "$work/remote-feed.xml" "$root/build/dist/1.1.0/Kite-1.1.0.zip"
+    check "the feed commit is one more commit on main" test "$(remote_commits)" -eq "$((commits + 1))"
+    check "the release notes name the new build" calls_have '^gh release edit v1\.1\.0 .*--notes Kite 1\.1\.0 \(build 5\)'
+    check "project.yml keeps 1.1.0" file_has "$root/project.yml" 'MARKETING_VERSION: "1.1.0"'
+    check "project.yml has build 5" file_has "$root/project.yml" 'CURRENT_PROJECT_VERSION: "5"'
+    check "the user is told it was republished" out_has "republished v1.1.0 as build 5"
+}
+
 write_stubs
 guard_stubs
 setup_repos || { echo "test-dist: cannot set up the fake repos" >&2; exit 1; }
@@ -419,6 +491,9 @@ test_first_real_run
 test_second_real_run
 test_verify_sign
 test_notarize
+test_republish_guards
+test_republish_dry_run
+test_republish_real_run
 
 if [ "$failures" -eq 0 ]; then
     echo "test-dist: all cases passed"

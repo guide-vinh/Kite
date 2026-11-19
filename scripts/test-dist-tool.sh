@@ -2,7 +2,9 @@
 # Self-test of scripts/dist-tool.py (`make test-dist-scripts`, part of `make test`; pure, temporary files only):
 #   - versions: x.y.z validation and ordering, reading and writing project.yml's MARKETING_VERSION;
 #   - the appcast: a new empty feed, a feed with items, XML escaping of the version and URL, the item lands before
-#     </channel>, the same version twice and a lower build refused, the dry-run marker, argument checks.
+#     </channel>, the same version twice and a lower build refused, the dry-run marker, argument checks;
+#   - a republish: --replace swaps the item of the latest version in place (other items byte for byte), refuses a
+#     missing or older version and a build not greater than the feed's; feed-build and republish-check.
 # The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
 
 # shellcheck disable=SC2329  # the predicates below are invoked indirectly, through check()
@@ -144,6 +146,41 @@ test_appcast_refusals() {
     tool 1 "appcast-new refuses an existing file" appcast-new --out "$work/new.xml" --title Kite --link https://e.invalid
 }
 
+changed_lines_are_item_fields() { # <before> <after>: every changed line is the date, build or signature
+    ! diff "$1" "$2" | grep '^[<>]' | grep -vqE 'pubDate|sparkle:version>|edSignature'
+}
+
+test_replace() {
+    add 0 "a feed with 1.0.0 and 1.1.0 for the republish" 1.1.0 4 rep.xml --signature b2xk --feed "$work/one.xml"
+    add 0 "--replace swaps the item of the latest version" 1.1.0 5 rep2.xml --signature bmV3 --feed "$work/rep.xml" \
+        --replace --pub-date "Thu, 19 Nov 2026 00:00:00 GMT"
+    check "the feed has one 1.1.0 item, now build 5, in place" items_are "$work/rep2.xml" "1.0.0/3 1.1.0/5"
+    check "the new item has the new signature" file_has "$work/rep2.xml" 'sparkle:edSignature="bmV3"'
+    check "the old signature is gone" sh -c "! grep -q 'b2xk' '$work/rep2.xml'"
+    check "the new item has the new date" file_has "$work/rep2.xml" "Thu, 19 Nov 2026"
+    check "the other item is kept" file_has "$work/rep2.xml" 'sparkle:edSignature="c2lnLW9uZQ=="'
+    check "the item is still the last thing before </channel>" last_item_before_channel "$work/rep2.xml"
+    check "--replace changes only the date, build and signature lines" \
+        changed_lines_are_item_fields "$work/rep.xml" "$work/rep2.xml"
+    add 1 "--replace with a build equal to the feed's is refused" 1.1.0 4 rep3.xml --signature c2ln \
+        --feed "$work/rep.xml" --replace
+    add 1 "--replace with a lower build is refused" 1.1.0 3 rep3.xml --signature c2ln --feed "$work/rep.xml" --replace
+    add 1 "--replace of an older version is refused" 1.0.0 9 rep3.xml --signature c2ln --feed "$work/rep.xml" --replace
+    add 1 "--replace of a version not in the feed is refused" 1.2.0 9 rep3.xml --signature c2ln \
+        --feed "$work/rep.xml" --replace
+    add 1 "--replace without a feed is refused" 1.1.0 9 rep3.xml --signature c2ln --replace
+    check "nothing is written after the --replace refusals" test ! -e "$work/rep3.xml"
+    tool 0 "feed-build reads the build of a version" feed-build "$work/rep.xml" 1.1.0
+    check "it prints 4" test "$(cat "$work/out")" = 4
+    tool 0 "feed-build of a version not in the feed succeeds" feed-build "$work/rep.xml" 2.0.0
+    check "and prints nothing" test ! -s "$work/out"
+    tool 0 "republish-check accepts a greater build" republish-check "$work/rep.xml" 1.1.0 5
+    check "it prints the replaced build" test "$(cat "$work/out")" = 4
+    tool 1 "republish-check refuses an equal build" republish-check "$work/rep.xml" 1.1.0 4
+    tool 1 "republish-check refuses an older version" republish-check "$work/rep.xml" 1.0.0 9
+    tool 2 "republish-check with two arguments is refused" republish-check "$work/rep.xml" 1.1.0
+}
+
 test_latest_tag() {
     local out
     out=$(printf 'a1\trefs/tags/v0.1.0\nb2\trefs/tags/v0.1.10\nc3\trefs/tags/v0.1.9\nd4\trefs/tags/junk\ne5\trefs/tags/v1.0\nf6\trefs/tags/v01.0.0\ng7\trefs/tags/v0.1.2-beta\n' | "${dist_tool[@]}" latest-tag)
@@ -156,6 +193,7 @@ test_latest_tag() {
 
 test_versions
 test_appcast
+test_replace
 test_latest_tag
 
 if [ "$failures" -eq 0 ]; then

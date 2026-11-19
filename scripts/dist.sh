@@ -18,6 +18,15 @@
 #       --dry-run: no network at all (no clone, fetch, push, gh, timestamp), no notarization, no sign_update; the
 #       appcast item is marked as not signed, the would-be appcast is written next to the zip, the publish commands
 #       are printed, project.yml is left unchanged.
+#   scripts/dist.sh dist <x.y.z> --republish [--dry-run]
+#       Republishes the latest released version with the next build number (release.sh asks first): the same build,
+#       signature, notarization, zip and sign_update as above, but the release v<x.y.z> must exist already and the
+#       feed must hold its item as its latest version, with a build lower than the new one (checked on the fetched
+#       feed before building). Then `gh release upload v<x.y.z> <zip> --clobber` replaces the zip of the existing
+#       release (no new release, no tag change), the feed item of that version is replaced (new sparkle:version,
+#       length, edSignature, pubDate; the other items kept), committed and pushed to main, and the release notes are
+#       updated to the new build. project.yml gets the new build number. A dry run needs the local releases checkout
+#       (build/dist/Kite-releases) and prints the item it would replace.
 #   scripts/dist.sh notarize [--dry-run]
 #       Notarized local build without publishing: Release build of project.yml's current version with the next build
 #       number (same gates as `dist`), copy, Developer ID sign (secure timestamp), check, zip, notarize (keychain
@@ -55,6 +64,8 @@ readonly BUILD_NUMBER=(python3 -I "$script_dir/build-number.py")
 
 made_files=()
 dry_run=0
+republish=0
+published_build=""
 
 die() { style_error "dist: $1"; exit "${2:-1}"; }
 usage() { die "$1 (see the usage at the top of $0)" 2; }
@@ -202,16 +213,33 @@ preflight() {
         [ "$dry_run" -eq 1 ] || die "KITE_SPARKLE_PUBLIC_KEY is empty in $PROJECT_FILE: paste the public key first"
         style_warn "dist: KITE_SPARKLE_PUBLIC_KEY is empty: this build has no updater (a real run refuses)"
     fi
-    [ "$dry_run" -eq 1 ] && return 0
+    if [ "$dry_run" -eq 1 ]; then
+        [ "$republish" -eq 0 ] || check_republish
+        return 0
+    fi
     [ -n "$notary_profile" ] || die "KITE_NOTARY_PROFILE is empty in $conf"
     tree=$("$script_dir/dirty-paths.sh" "$root") || die "git status failed in $root"
     [ -z "$tree" ] || die "the working tree is not clean; commit first (a real run writes $PROJECT_FILE at the end)"
     [ -x "$SPARKLE_BIN/sign_update" ] || die "no sign_update in $SPARKLE_BIN (build once, or set SPARKLE_BIN)"
     prepare_checkout
     if view=$(gh release view "v$version" --repo "$releases_repo" 2>&1); then
-        die "release v$version exists already in $releases_repo"
+        [ "$republish" -eq 1 ] || die "release v$version exists already in $releases_repo"
+        [ "$remote_has_branch" -eq 1 ] || die "origin has no branch $releases_branch, so no feed item to replace"
+        check_republish
+        return 0
     fi
     case "$view" in *"release not found"*) ;; *) die "gh release view failed: $view" ;; esac
+    [ "$republish" -eq 0 ] || die "there is no release v$version in $releases_repo to republish"
+}
+
+# A republish replaces the feed item of the latest version: the feed (fetched, or the local copy in a dry run) must
+# hold it, and the new build must be greater than every build in it. Sets published_build.
+check_republish() {
+    local feed="$CHECKOUT/appcast.xml"
+    [ -f "$feed" ] || die "no feed at $feed: a republish replaces an item of the releases repo's feed"
+    published_build=$("${DIST_TOOL[@]}" republish-check "$feed" "$version" "$build") \
+        || die "cannot republish $version as build $build (feed: $feed)"
+    style_warn "dist: republish: replaces the zip of release v$version and its feed item (build $published_build) with build $build"
 }
 
 sparkle_signature() {
@@ -223,7 +251,7 @@ sparkle_signature() {
 }
 
 write_appcast() {
-    local min_system length signature feed_args=() signature_args=(--unsigned)
+    local min_system length signature feed_args=() signature_args=(--unsigned) replace_args=()
     min_system=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Contents/Info.plist") \
         || die "no LSMinimumSystemVersion in $app"
     length=$(stat -f %z "$zip") || die "cannot read the size of $zip"
@@ -233,8 +261,10 @@ write_appcast() {
         signature_args=(--signature "$signature")
     fi
     [ -f "$CHECKOUT/appcast.xml" ] && feed_args=(--feed "$CHECKOUT/appcast.xml")
-    step "Appcast item $version (build $build)"
-    "${DIST_TOOL[@]}" appcast-add ${feed_args[@]+"${feed_args[@]}"} --out "$out/appcast.xml" \
+    [ "$republish" -eq 1 ] && replace_args=(--replace)
+    step "Appcast item $version (build $build${published_build:+, replaces the item of build $published_build})"
+    "${DIST_TOOL[@]}" appcast-add ${feed_args[@]+"${feed_args[@]}"} ${replace_args[@]+"${replace_args[@]}"} \
+        --out "$out/appcast.xml" \
         --item-out "$out/appcast-item.xml" --title "$APP_NAME" --link "$feed_url" --version "$version" \
         --build "$build" --url "https://github.com/$releases_repo/releases/download/v$version/$APP_NAME-$version.zip" \
         --length "$length" --min-system "$min_system" "${signature_args[@]}" || die "the appcast item was refused"
@@ -253,8 +283,31 @@ start_feed() {
     act git -C "$CHECKOUT" push --quiet -u origin "$releases_branch" || die "cannot push branch $releases_branch"
 }
 
+# Republish: the zip of the existing release is replaced (same tag, same asset name), then the feed item. Between the
+# two the old feed item no longer matches the zip, so a failed push says how to finish.
+publish_republish() {
+    local tag="v$version"
+    step "Republish $tag to $releases_repo (build $build replaces build $published_build)"
+    plan_note "republish of $tag: replaces its zip and the feed item of build $published_build; no new release or tag"
+    [ "$dry_run" -eq 0 ] || act git -C "$CHECKOUT" fetch --quiet origin
+    act gh release upload "$tag" "$zip" --repo "$releases_repo" --clobber \
+        || die "gh release upload failed; the feed was not changed"
+    act cp "$out/appcast.xml" "$CHECKOUT/appcast.xml" || die "cannot copy the appcast"
+    act git -C "$CHECKOUT" add appcast.xml || die "git add failed"
+    act git -C "$CHECKOUT" commit --quiet -m "$APP_NAME $version (build $build, republish)" || die "git commit failed"
+    act git -C "$CHECKOUT" push --quiet origin "$releases_branch" \
+        || die "the zip of $tag is replaced but the feed is not pushed, so updates fail its signature check until you run: git -C $CHECKOUT push origin $releases_branch"
+    act gh release edit "$tag" --repo "$releases_repo" --notes "$APP_NAME $version (build $build)" \
+        || style_warn "dist: the release notes of $tag still name the old build (gh release edit failed); the zip and feed are published"
+    act "${BUILD_NUMBER[@]}" write "$root/$PROJECT_FILE" "$build" || die "cannot write the build number"
+}
+
 publish() {
     local tag="v$version"
+    if [ "$republish" -eq 1 ]; then
+        publish_republish
+        return
+    fi
     step "Publish $tag to $releases_repo"
     if [ "$dry_run" -eq 1 ]; then
         [ -d "$CHECKOUT/.git" ] && act git -C "$CHECKOUT" fetch --quiet origin
@@ -300,6 +353,7 @@ cmd_dist() {
     for arg in "$@"; do
         case "$arg" in
             --dry-run) dry_run=1 ;;
+            --republish) republish=1 ;;
             -*) usage "unknown option $arg" ;;
             *) [ -z "$version" ] || usage "dist takes one version"; version=$arg ;;
         esac
@@ -358,6 +412,8 @@ finish_dist() {
     if [ "$dry_run" -eq 1 ]; then
         cat "$plan"
         style_ok "dist: dry run: nothing was notarized, signed for Sparkle or published; $PROJECT_FILE is unchanged"
+    elif [ "$republish" -eq 1 ]; then
+        style_ok "dist: republished v$version as build $build; $PROJECT_FILE now has CURRENT_PROJECT_VERSION $build; commit it"
     else
         style_ok "dist: published v$version; $PROJECT_FILE now has MARKETING_VERSION $version and" \
             "CURRENT_PROJECT_VERSION $build; commit it"

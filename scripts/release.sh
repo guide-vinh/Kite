@@ -14,12 +14,20 @@
 #          than project.yml, it says project.yml is behind (commit the last release's project.yml).
 #          This is a script on your Mac, not the app: the app's no-network rule is unchanged.
 #       2. Prompts `Version [suggested]:` (Enter accepts); the version must pass dist-tool.py check-version (x.y.z,
-#          not lower than project.yml's). Three bad answers end the run with status 2.
+#          not lower than project.yml's) and must not be lower than the latest release. Three bad answers end the
+#          run with status 2.
+#          Republish: a version equal to the latest release is not refused. The build number is still project.yml's
+#          + 1; if the local feed (build/dist/Kite-releases/appcast.xml) has that version's item and its build is not
+#          lower, the run stops. Otherwise it prints "v<v> is already released (build <n>)" and asks
+#          `Republish v<v> (build <n>) as build <m>? [y/N]` (Enter = No; only y or yes goes on). dist.sh then runs
+#          with --republish: the zip of the existing release is replaced (`gh release upload --clobber`, no new
+#          release, no tag change) and so is the feed item of that version, after the same checks on the fetched feed.
 #       3. Refuses a working tree with changes outside docs/design/ (dist.sh writes project.yml at the end).
-#       4. Shows version, build number and releases repo, and asks `Publish Kite <v> to <repo>? [y/N]`; only y or
-#          yes goes on.
-#       5. Runs `scripts/dist.sh dist <v>`, then `git add project.yml` and commits it as
-#          `chore(release): Kite <v> (build <n>)`. It does not push; the source repo is yours to push.
+#       4. Shows version, build number and releases repo, and asks `Publish Kite <v> to <repo>? [y/N]`
+#          (`Republish ...` for a republish); only y or yes goes on.
+#       5. Runs `scripts/dist.sh dist <v> [--republish]`, then `git add project.yml` and commits it as
+#          `chore(release): Kite <v> (build <n>)`, or `(build <n>, republish)`. It does not push; the source repo
+#          is yours to push.
 #       --dry-run: passed to dist.sh (no network, nothing notarized or published); no commit.
 #   Answers are read from stdin, so piped input works when stdin is not a terminal.
 #   Output: numbered step headers ("==> release [n/total] ..."); every question is a "▶ <hint>" line (with the
@@ -96,7 +104,7 @@ ask() {
     IFS= read -r answer || { echo; return 1; }
 }
 
-choose_version() { # <current> <suggested>: sets $version
+choose_version() { # <current> <suggested> [<latest release>]: sets $version
     local tries=0
     version=""
     while [ -z "$version" ]; do
@@ -104,22 +112,45 @@ choose_version() { # <current> <suggested>: sets $version
         tries=$((tries + 1))
         ask "Enter the new version (Enter = $2)" "Version [$2]: " || die "no version given" 2
         [ -n "$answer" ] || answer=$2
-        if "${DIST_TOOL[@]}" check-version "$answer" "$1"; then version=$answer; fi
+        "${DIST_TOOL[@]}" check-version "$answer" "$1" || continue
+        if [ -n "${3:-}" ] && ! "${DIST_TOOL[@]}" check-version "$answer" "$3" > /dev/null 2>&1; then
+            style_error "release: version $answer is lower than the latest release $3"
+            continue
+        fi
+        version=$answer
     done
 }
 
-commit_release() { # <version> <repo>
+# confirm_republish <version> <build>: the version equals the latest release. Reads the published build from the local
+# feed (refuses a new build that is not greater), then asks; default No. dist.sh checks the fetched feed again.
+confirm_republish() {
+    local published
+    published=$("${DIST_TOOL[@]}" feed-build "$APPCAST" "$1" 2> /dev/null) || published=""
+    if [ -n "$published" ]; then
+        [ "$2" -gt "$published" ] || die "v$1 is already released as build $published; build $2 ($PROJECT_FILE + 1) is not greater, so Sparkle would not offer it"
+    else
+        style_warn "release: the local feed ($APPCAST) has no item of $1; dist.sh checks the build on the fetched feed"
+        published="unknown"
+    fi
+    style_warn "release: v$1 is already released (build $published)"
+    ask "Republish $1 as build $2, replacing the zip and the feed item? (Enter = No)" \
+        "Republish v$1 (build $published) as build $2? [y/N] " || die "no answer; nothing published"
+    case "$answer" in y | Y | yes | YES | Yes) ;; *) die "not confirmed; nothing published" ;; esac
+}
+
+commit_release() { # <version> <repo> <suffix of the build part, e.g. ", republish">
     local build tag="v$1"
     build=$("${BUILD_NUMBER[@]}" current "$root/$PROJECT_FILE") || exit 1
     git -C "$root" add "$PROJECT_FILE" || die "git add failed"
-    git -C "$root" commit --quiet -m "chore(release): $APP_NAME $1 (build $build)" \
+    git -C "$root" commit --quiet -m "chore(release): $APP_NAME $1 (build $build${3:-})" \
         || die "dist succeeded but the commit of $PROJECT_FILE failed; commit it by hand"
     style_ok "release: released $tag: https://github.com/$2/releases/tag/$tag"
     echo "release: committed $PROJECT_FILE; run git push to publish the source"
 }
 
 main() {
-    local dry_flag="" current latest suggested dirty build repo
+    local current latest suggested dirty
+    dry_flag="" republish_flag="" build="" repo=""
     case "${1:-}" in
         "") ;;
         --dry-run)
@@ -152,26 +183,37 @@ main() {
         echo "Latest release ($repo): none yet"
         suggested=$current
     fi
-    choose_version "$current" "$suggested"
+    choose_version "$current" "$suggested" "$latest"
+    build=$("${BUILD_NUMBER[@]}" next "$root/$PROJECT_FILE") || exit 1
+    if [ -n "$latest" ] && [ "$version" = "$latest" ]; then
+        republish_flag=--republish
+        confirm_republish "$version" "$build"
+    fi
     style_step "Checks"
     dirty=$("$script_dir/dirty-paths.sh" "$root") || die "git status failed in $root"
     [ -z "$dirty" ] || die "the working tree has changes outside docs/design/ (scripts/dirty-paths.sh); commit them first:
 $dirty"
-    build=$("${BUILD_NUMBER[@]}" next "$root/$PROJECT_FILE") || exit 1
-    style_step "Confirm"
-    printf 'Version:       %s\nBuild number:  %s\nReleases repo: %s%s\n' "$version" "$build" "$repo" \
-        "${dry_flag:+  (dry run)}"
-    ask "Confirm: y publishes, anything else stops${dry_flag:+ (dry run: nothing is published)}" \
-        "Publish $APP_NAME $version to $repo? [y/N] " || die "no answer; nothing published"
-    case "$answer" in y | Y | yes | YES | Yes) ;; *) die "not confirmed; nothing published" ;; esac
-    style_step "Build, sign and publish (scripts/dist.sh dist $version${dry_flag:+ $dry_flag})"
-    "$dist_script" dist "$version" $dry_flag || die "dist failed; nothing was committed"
+    confirm_publish
+    style_step "Build, sign and publish (scripts/dist.sh dist $version${dry_flag:+ $dry_flag}${republish_flag:+ $republish_flag})"
+    "$dist_script" dist "$version" $dry_flag $republish_flag || die "dist failed; nothing was committed"
     if [ -n "$dry_flag" ]; then
         style_ok "release: dry run: nothing published, nothing committed"
         return 0
     fi
     style_step "Commit $PROJECT_FILE"
-    commit_release "$version" "$repo"
+    commit_release "$version" "$repo" "${republish_flag:+, republish}"
+}
+
+confirm_publish() { # uses $version, $build, $repo, $dry_flag, $republish_flag
+    local verb=Publish verbs=publishes
+    [ -z "$republish_flag" ] || { verb=Republish; verbs=republishes; }
+    style_step "Confirm"
+    printf 'Version:       %s\nBuild number:  %s\nReleases repo: %s%s\n' "$version" "$build" "$repo" \
+        "${dry_flag:+  (dry run)}"
+    [ -z "$republish_flag" ] || echo "Republish:     replaces the zip of release v$version and its feed item"
+    ask "Confirm: y $verbs, anything else stops${dry_flag:+ (dry run: nothing is published)}" \
+        "$verb $APP_NAME $version to $repo? [y/N] " || die "no answer; nothing published"
+    case "$answer" in y | Y | yes | YES | Yes) ;; *) die "not confirmed; nothing published" ;; esac
 }
 
 main "$@"
