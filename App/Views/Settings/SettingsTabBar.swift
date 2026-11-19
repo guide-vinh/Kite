@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The Settings window's tabs as Floating Glass chips (spec §2, handoff item 12): 76 × 44 pt, an 18 pt glyph over an
-/// 11 pt label, centred in the 52 pt title area on the shell beside the traffic lights. The selected tab is a raised
+/// 11 pt label, centred in a 52 pt row on the shell right below the title bar. The selected tab is a raised
 /// chip (`SettingsTabStyle`); hover `HoverFill`; pressed sinks.
 struct SettingsTabBar: View {
     @Binding var selection: SettingsTab

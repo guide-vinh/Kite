@@ -21,9 +21,9 @@ extension Layout {
         scale == UITextSize.extraLarge.scale ? settingsWindowHeightExtraLarge : scale.length(settingsWindowHeight)
     }
 
-    // MARK: Tab chips (in the 52 pt title area, on the shell)
+    // MARK: Tab chips (in the 52 pt row below the title bar, on the shell)
 
-    /// Height of the title area that holds the tab chips (beside the traffic lights).
+    /// Height of the row that holds the tab chips, right below the title bar.
     static let settingsTabBarHeight: ScalableLength = 52
     /// Width of one tab chip (glyph over label).
     static let settingsTabWidth: ScalableLength = 76
