@@ -12,7 +12,10 @@ import Testing
 /// `phys_footprint` is read before the measured view is made, after the last frame, and after the view is released and
 /// the main queue had `drainPause` to run what it still holds (one autorelease drain). The Kite driver draws into an
 /// offscreen test canvas (KE-B): its size is measured on its own (a second canvas of the same size, filled), so the
-/// view's own growth is the growth minus that. Opt-in (`KITE_PERF_TESTS=1`), numbers only, no budget asserted.
+/// view's own growth is the growth minus that. Brief KE-E adds the growth split by region (`stream-*`,
+/// `TermPerfRegions`), what each view holds (`ParityMemoryProbe`), and after those reads the fairness probe (`cycle-*`:
+/// the view moved into a window with a window-server window and taken through AppKit's display cycle). Opt-in
+/// (`KITE_PERF_TESTS=1`), numbers only, no budget asserted.
 @MainActor
 @Suite(.serialized, .enabled(if: TermPerfReport.isEnabled, TermPerfReport.disabledComment))
 struct EngineMemoryPerformanceTests {
@@ -42,6 +45,9 @@ struct EngineMemoryPerformanceTests {
         var canvasBytes: UInt64
         var canvasComputedBytes: Int
         var scrollbackLines: Int
+        /// Region split read right after `afterStream` (brief KE-E), and the engine's probe rows.
+        var regions: TermPerfRegions?
+        var probe: [(String, Double)]
     }
 
     private func measure(_ shape: ParityStream.Shape) async throws {
@@ -51,9 +57,10 @@ struct EngineMemoryPerformanceTests {
         try await Self.warmUp(engine, Array(stream.frames.prefix(Self.warmUpFrames)))
         try await Self.drain()
         let before = try #require(TermPerfFootprint.bytes())
+        let beforeRegions = try #require(TermPerfRegions.read())
         let run: Run = switch engine {
-        case .kite: try Self.runKite(stream)
-        case .swiftterm: try await Self.runSwiftTerm(stream)
+        case .kite: try Self.runKite(stream, since: beforeRegions)
+        case .swiftterm: try await Self.runSwiftTerm(stream, since: beforeRegions)
         }
         try await Self.drain()
         let released = try #require(TermPerfFootprint.bytes())
@@ -69,7 +76,7 @@ struct EngineMemoryPerformanceTests {
             ("retained-after-release-mib", Self.mebibytes(Double(released) - Double(before))),
             ("scrollback-lines", Double(run.scrollbackLines)), ("frames", Double(stream.frames.count)),
             ("load-before", load), ("load-after", ParityLoadAverage.oneMinute()),
-        ])
+        ] + (run.regions?.mebibytes(since: beforeRegions, prefix: "stream-") ?? []) + run.probe)
         #expect(run.afterStream > 0)
     }
 
@@ -99,31 +106,45 @@ struct EngineMemoryPerformanceTests {
         }
     }
 
-    private static func runKite(_ stream: ParityStream) throws -> Run {
+    private static func runKite(_ stream: ParityStream, since start: TermPerfRegions) throws -> Run {
         var driver: ParityKiteViewDriver? = try ParityKiteViewDriver()
         for frame in stream.frames {
             _ = driver?.frame(frame)
         }
         let after = try #require(TermPerfFootprint.bytes())
-        let size = try #require(driver?.agent.gridView.bounds.size)
+        let regions = TermPerfRegions.read()
+        let agent = try #require(driver?.agent)
+        let probe = ParityMemoryProbe.kiteRows(agent)
         let lines = driver?.scrollbackLines ?? 0
-        let canvas = try ParityCanvasCost.measure(size: size, scale: KiteAgentEngine.scale)
+        let canvas = try ParityCanvasCost.measure(size: agent.gridView.bounds.size, scale: KiteAgentEngine.scale)
+        let cycle = ParityMemoryProbe.realCycleRows(agent.gridView, since: start, prefix: "cycle-")
+        let layer = cycle.rows + ParityMemoryProbe.kiteRows(agent).map { ("cycle-\($0.0)", $0.1) }
+        withExtendedLifetime(cycle.window) {}
         driver = nil
         return Run(
             afterStream: after, canvasBytes: canvas.footprintBytes, canvasComputedBytes: canvas.pixelBytes,
-            scrollbackLines: lines
+            scrollbackLines: lines, regions: regions, probe: probe + layer
         )
     }
 
-    private static func runSwiftTerm(_ stream: ParityStream) async throws -> Run {
+    private static func runSwiftTerm(_ stream: ParityStream, since start: TermPerfRegions) async throws -> Run {
         var driver: ParitySwiftTermViewDriver? = try ParitySwiftTermViewDriver()
         for frame in stream.frames {
             _ = try await driver?.frame(frame)
         }
         #expect(driver?.timedOutFrames == 0)
         let after = try #require(TermPerfFootprint.bytes())
-        let lines = driver?.agent.scrollbackRows.count ?? 0
+        let regions = TermPerfRegions.read()
+        let agent = try #require(driver?.agent)
+        let held = ParityMemoryProbe.swiftTermRows(agent)
+        let cycle = ParityMemoryProbe.realCycleRows(agent.terminalView, since: start, prefix: "cycle-")
+        let probe = held + cycle.rows + ParityMemoryProbe.swiftTermRows(agent, prefix: "cycle-")
+        withExtendedLifetime(cycle.window) {}
+        let lines = agent.scrollbackRows.count
         driver = nil
-        return Run(afterStream: after, canvasBytes: 0, canvasComputedBytes: 0, scrollbackLines: lines)
+        return Run(
+            afterStream: after, canvasBytes: 0, canvasComputedBytes: 0, scrollbackLines: lines, regions: regions,
+            probe: probe
+        )
     }
 }
