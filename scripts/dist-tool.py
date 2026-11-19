@@ -30,6 +30,11 @@ Usage:
       items, so a partial feed is fine; exit 1 if the feed has more than one item of that version.
   python3 -I scripts/dist-tool.py republish-check <feed> <x.y.z> <build>
       the checks of appcast-add --replace without writing anything; prints the build of the item it would replace.
+  python3 -I scripts/dist-tool.py same-repo <expected url> <url>...
+      exit 0 if one <url> names the same repository as <expected>: the same string or, for GitHub remotes, the same
+      owner/repo (case ignored) in any of the forms https://github.com/o/r, git@github.com:o/r and
+      ssh://git@github.com/o/r, with or without .git. Lets dist.sh accept a clone whose origin a url.insteadOf rule
+      rewrites (https to ssh) while still refusing a clone of another repository.
 
 Exit status: 0 on success, 1 on a refused input, 2 on bad arguments.
 """
@@ -53,6 +58,11 @@ ITEM_INDENT = "        "
 ITEM_SPAN = re.compile(r"<item>.*?</item>", re.S)
 ITEM_VERSION = re.compile(r"<sparkle:shortVersionString>\s*([^<]*?)\s*</sparkle:shortVersionString>")
 ITEM_BUILD = re.compile(r"<sparkle:version>\s*([^<]*?)\s*</sparkle:version>")
+GITHUB_REMOTE = re.compile(
+    r"^(?:https?://(?:[^@/]+@)?github\.com/|ssh://(?:[^@/]+@)?github\.com(?::[0-9]+)?/|[^@/:]+@github\.com:)"
+    r"(?P<owner>[A-Za-z0-9-]+)/(?P<repo>[A-Za-z0-9._-]+?)(?:\.git)?/?$",
+    re.I,
+)
 
 
 class DistError(Exception):
@@ -300,6 +310,20 @@ def new_feed_parser():
     return parser
 
 
+def github_identity(url):
+    """owner/repo (lowercase) of a GitHub remote URL, or None for any other URL."""
+    match = GITHUB_REMOTE.match(url.strip())
+    return f"{match['owner']}/{match['repo']}".lower() if match else None
+
+
+def same_repo(expected, urls):
+    identity = github_identity(expected)
+    for url in urls:
+        if url == expected or (identity is not None and github_identity(url) == identity):
+            return
+    raise DistError(f"{' or '.join(urls)} is not the repository {expected}")
+
+
 def run(argv):
     command, rest = (argv[1], argv[2:]) if len(argv) > 1 else ("", [])
     if command == "check-version" and len(rest) == 2:
@@ -323,6 +347,8 @@ def run(argv):
         if not rest[2].isdigit() or not rest[2].isascii():
             raise DistError(f"the build number must be a positive integer: {rest[2]!r}")
         print(republish_check(read_text(rest[0]), rest[1], rest[2])[2])
+    elif command == "same-repo" and len(rest) >= 2:
+        same_repo(rest[0], rest[1:])
     elif command == "appcast-new":
         args = new_feed_parser().parse_args(rest)
         if os.path.exists(args.out):

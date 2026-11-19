@@ -185,12 +185,20 @@ use_releases_branch() {
         || die "$branch of $CHECKOUT has commits that are not on origin; push or remove them first"
 }
 
+# The checkout's origin is the releases repo: its configured URL or the one url.insteadOf rules turn it into
+# (`remote get-url`, e.g. https rewritten to git@github.com:) names the same repository (dist-tool.py same-repo).
+checkout_is_releases_clone() {
+    local configured actual
+    configured=$(git -C "$CHECKOUT" config --get remote.origin.url) || return 1
+    actual=$(git -C "$CHECKOUT" remote get-url origin) || return 1
+    "${DIST_TOOL[@]}" same-repo "$releases_remote" "$configured" "$actual"
+}
+
 # Real run only: a clean clone of the releases repo in build/dist/, up to date with origin.
 prepare_checkout() {
     step "Releases checkout of $releases_repo"
     if [ -d "$CHECKOUT/.git" ]; then
-        [ "$(git -C "$CHECKOUT" remote get-url origin)" = "$releases_remote" ] \
-            || die "$CHECKOUT is not a clone of $releases_remote"
+        checkout_is_releases_clone || die "$CHECKOUT is not a clone of $releases_remote"
         git -C "$CHECKOUT" fetch --quiet origin || die "git fetch failed in $CHECKOUT"
     else
         { mkdir -p "$DIST_DIR" && git clone --quiet "$releases_remote" "$CHECKOUT"; } || die "git clone failed"

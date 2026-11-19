@@ -6,7 +6,8 @@
 #     argument checks; the dry run (no gh, no git at all, no notarytool, no sign_update; every file made; project.yml
 #     unchanged); the zero-warning gate; the real run's guards (dirty tree, sign_update, an existing release); the
 #     real run's publish order against a local bare repo as the releases remote (first run creates main with an empty
-#     feed before `gh release create`, then pushes the item; a second run only pushes the item); verify-sign;
+#     feed before `gh release create`, then pushes the item; a second run only pushes the item); the checkout's
+#     origin check (accepted through a url.insteadOf rewrite and in ssh vs https form, another repo refused); verify-sign;
 #     a republish of the latest version (`--republish`): refused without a release, with a build not greater than
 #     the feed's and (dry run) without the local feed; the dry run only plans `gh release upload --clobber`; the real
 #     run uploads to the existing release (never `release create`, no tag), then pushes the feed with the one item
@@ -225,7 +226,7 @@ run_dist() { # <expected status> <name> <dist.sh arguments...>; output in $work/
     local expected=$1 name=$2 status
     shift 2
     PATH="$work/stubs:$PATH" KITE_DIST_ROOT="$root" KITE_DIST_CONF="${TEST_CONF:-$work/dist.conf}" \
-        SPARKLE_BIN="${TEST_SPARKLE_BIN:-$work/sparkle}" KITE_RELEASES_REMOTE="$remote" \
+        SPARKLE_BIN="${TEST_SPARKLE_BIN:-$work/sparkle}" KITE_RELEASES_REMOTE="${TEST_RELEASES_REMOTE:-$remote}" \
         "$dist" "$@" > "$work/out" 2>&1
     status=$?
     expect_status "$expected" "$status" "$name"
@@ -371,6 +372,28 @@ test_second_real_run() {
     "$real_git" -C "$root" commit --quiet -am "release 1.1.0"
 }
 
+# The existing checkout is accepted when url.insteadOf rewrites its origin (the configured URL or the same GitHub
+# repo in another form matches) and refused when it is a clone of another repo. Each accepted run stops at the
+# release check, after prepare_checkout fetched through the rewritten URL.
+test_checkout_origin_identity() {
+    local checkout="$root/build/dist/Kite-releases" github=https://github.com/example-owner/example-releases.git
+    cp "$GIT_CONFIG_GLOBAL" "$work/gitconfig-before"
+    "$real_git" config --global "url.file://$remote.insteadOf" "$remote"
+    STUB_GH_RELEASE_EXISTS=1 run_dist 1 "a checkout whose origin insteadOf rewrites is accepted" dist 1.1.0
+    check "it got past the clone check (configured URL)" out_has "exists already"
+    cp "$work/gitconfig-before" "$GIT_CONFIG_GLOBAL"
+    "$real_git" -C "$checkout" remote set-url origin "$github"
+    "$real_git" config --global "url.$remote.insteadOf" "$github"
+    TEST_RELEASES_REMOTE=git@github.com:Example-Owner/example-releases STUB_GH_RELEASE_EXISTS=1 \
+        run_dist 1 "an https checkout of the ssh-form releases repo is accepted" dist 1.1.0
+    check "it got past the clone check (ssh vs https)" out_has "exists already"
+    TEST_RELEASES_REMOTE=git@github.com:example-owner/other-releases.git STUB_GH_RELEASE_EXISTS=1 \
+        run_dist 1 "a checkout of another repo is refused" dist 1.1.0
+    check "the refusal says it is not a clone" out_has "is not a clone of git@github.com:example-owner/other-releases.git"
+    "$real_git" -C "$checkout" remote set-url origin "$remote"
+    cp "$work/gitconfig-before" "$GIT_CONFIG_GLOBAL"
+}
+
 test_verify_sign() {
     cp "$root/project.yml" "$work/project-before.yml"
     rm -f "$work/calls"
@@ -489,6 +512,7 @@ test_dry_run_with_checkout
 test_real_run_guards
 test_first_real_run
 test_second_real_run
+test_checkout_origin_identity
 test_verify_sign
 test_notarize
 test_republish_guards

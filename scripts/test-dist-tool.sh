@@ -4,7 +4,9 @@
 #   - the appcast: a new empty feed, a feed with items, XML escaping of the version and URL, the item lands before
 #     </channel>, the same version twice and a lower build refused, the dry-run marker, argument checks;
 #   - a republish: --replace swaps the item of the latest version in place (other items byte for byte), refuses a
-#     missing or older version and a build not greater than the feed's; feed-build and republish-check.
+#     missing or older version and a build not greater than the feed's; feed-build and republish-check;
+#   - same-repo: GitHub https, scp-style and ssh:// forms of one repo match (case, .git and a trailing slash
+#     ignored); another owner, repo or host is refused; other URLs match only verbatim.
 # The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
 
 # shellcheck disable=SC2329  # the predicates below are invoked indirectly, through check()
@@ -191,10 +193,27 @@ test_latest_tag() {
     check "latest-tag accepts empty input" test -z "$out"
 }
 
+test_same_repo() {
+    local https=https://github.com/example-owner/example-releases.git
+    tool 0 "same-repo accepts the same URL" same-repo "$https" "$https"
+    tool 0 "same-repo accepts the scp-style ssh form" same-repo "$https" git@github.com:example-owner/example-releases.git
+    tool 0 "same-repo accepts the ssh:// form without .git" same-repo "$https" ssh://git@github.com/example-owner/example-releases
+    tool 0 "same-repo ignores case and a trailing slash" same-repo "$https" https://GitHub.com/Example-Owner/Example-Releases/
+    tool 0 "same-repo accepts when one of several URLs matches" same-repo "$https" /elsewhere.git git@github.com:example-owner/example-releases
+    tool 0 "same-repo accepts a non-GitHub URL only verbatim" same-repo /tmp/r.git /tmp/r.git
+    tool 1 "same-repo refuses another repo of the owner" same-repo "$https" git@github.com:example-owner/other-releases.git
+    tool 1 "same-repo refuses another owner" same-repo "$https" https://github.com/other-owner/example-releases.git
+    tool 1 "same-repo refuses another host" same-repo "$https" git@example.invalid:example-owner/example-releases.git
+    tool 1 "same-repo refuses a repo whose name only starts the same" same-repo "$https" https://github.com/example-owner/example-releases-old.git
+    tool 1 "same-repo refuses a non-GitHub URL that is not verbatim" same-repo /tmp/r.git /tmp/r
+    tool 2 "same-repo without a URL to compare is refused" same-repo "$https"
+}
+
 test_versions
 test_appcast
 test_replace
 test_latest_tag
+test_same_repo
 
 if [ "$failures" -eq 0 ]; then
     echo "test-dist-tool: all cases passed"
