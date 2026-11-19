@@ -3,11 +3,12 @@ import CoreKit
 @testable import Kite
 import SwiftUI
 
-/// Snapshot-only: the real project window (`ProjectWindowContent`, fakes only) of the neutral project "lumen-notes"
-/// with the project rail, one editor tab open and two terminal tabs whose views are real SwiftTerm views
-/// (`SampleTerminalOutput`), for the terminal-first renders of brief 42 (`max-*`, `read-*`). Kite Sky, the language
-/// through `\.locale`. After `open`, change the layout or sizes, then `render`, which feeds `TerminalReadingSample`
-/// once the views are laid out and draws the terminal views on their own (`TerminalViewCapture`).
+/// The real project window (`ProjectWindowContent`, fakes only) of the neutral project "lumen-notes" with the project
+/// rail, one editor tab open and two terminal tabs whose views are real terminal views (`SampleTerminalOutput`;
+/// SwiftTerm by default, either engine through `open(engine:)`), for the terminal-first renders of brief 42 (`max-*`,
+/// `read-*`) and `TerminalMinimumWindowColumnsTests`. Kite Sky, the language through `\.locale`. After `open`, change
+/// the layout or sizes, then `render`, which feeds `TerminalReadingSample` once the views are laid out and draws the
+/// terminal views on their own (`TerminalViewCapture`).
 @MainActor
 struct TerminalFirstWindow {
     static let root = URL(filePath: "/Developer/lumen-notes", directoryHint: .isDirectory)
@@ -29,13 +30,13 @@ struct TerminalFirstWindow {
     /// Opens the window. `storedPanelHeight`: the bottom panel height in the settings before the window opens;
     /// `bellJump`: the maximized header's bell button for another project (as `ProjectWindowView` sets it); that
     /// project's rail tile shows the bell too, as the registry reports it (the header leaves the button to the rail,
-    /// MAX-rail).
+    /// MAX-rail); `engine`: the terminal views' engine (SwiftTerm for the renders).
     static func open(
         size: UITextSize, language: String, appearance: NSAppearance.Name,
         width: Width, height: CGFloat = Layout.windowDefaultHeight, storedPanelHeight: Double? = nil,
-        bellJump: TerminalBellJump? = nil
+        bellJump: TerminalBellJump? = nil, engine: TerminalEngineChoice = .swiftTerm
     ) async -> TerminalFirstWindow {
-        let output = SampleTerminalOutput()
+        let output = SampleTerminalOutput(engine: engine)
         let fixture = makeFixture(sessions: output.sessions(titles: tabTitles))
         if let storedPanelHeight {
             fixture.store.set(storedPanelHeight, for: AppSettings.bottomPanelHeight)

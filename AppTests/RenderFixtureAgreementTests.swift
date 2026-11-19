@@ -8,9 +8,10 @@ import Testing
 @MainActor
 struct RenderFixtureAgreementTests {
     /// The window fixture's environment names the shell `zsh`, so its pills read as in the app (item 1: renders showed
-    /// "zsh — Kite").
-    @Test func windowFixturePillsShowTheDisplayTitle() async throws {
-        let output = SampleTerminalOutput()
+    /// "zsh — Kite"). The tabs' views are real views of each engine (TE-MIG-03).
+    @Test(arguments: TerminalEngineChoice.allCases)
+    func windowFixturePillsShowTheDisplayTitle(engine: TerminalEngineChoice) async throws {
+        let output = SampleTerminalOutput(engine: engine)
         let project = SnapshotProject(
             gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
             sessions: output.sessions(titles: SnapshotSessions.threeTabTitles)

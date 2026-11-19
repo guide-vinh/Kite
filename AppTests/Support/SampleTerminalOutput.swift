@@ -3,19 +3,31 @@ import CoreKit
 import Foundation
 @testable import Kite
 import SwiftTerm
-import TerminalKit
+@testable import TerminalKit
 
-/// Snapshot-only: tabs whose views are REAL SwiftTerm views (from `SwiftTermSessionProvider`, never started, so no
-/// shell runs) wrapped in `FakeTerminalSession`s. Themes reach the real view through `apply(theme:)` (from the
-/// tab's configuration and on appearance change), fonts through `apply(fontName:size:)`; sample ANSI
-/// output is fed through SwiftTerm's public `feed(text:)` once the views are sized in the window.
+/// Tabs whose views are REAL terminal views of `engine` (from `SwiftTermSessionProvider` or
+/// `KiteTerminalSessionProvider`, never started, so no shell runs) wrapped in `FakeTerminalSession`s. Themes reach the
+/// real view through `apply(theme:)` (from the tab's configuration and on appearance change), fonts through
+/// `apply(fontName:size:)`; sample ANSI output is fed once the views are sized in the window: SwiftTerm's public
+/// `feed(text:)`, or the Kite engine's `feed(_:)` (the bytes a started session's output pump would hand it).
+/// Snapshot renders keep the default, SwiftTerm; App tests pass each engine (TE-MIG-03).
 @MainActor
 final class SampleTerminalOutput {
+    let engine: TerminalEngineChoice
     private(set) var realSessions: [any TerminalSession] = []
     private var fakes: [FakeTerminalSession] = []
-    private let provider = SwiftTermSessionProvider(loggerFactory: LoggerFactory(subsystem: "KiteSnapshots"))
+    private let provider: any TerminalSessionProvider
 
-    /// One fake session per title, each showing a real (unstarted) SwiftTerm view.
+    init(engine: TerminalEngineChoice = .swiftTerm) {
+        self.engine = engine
+        let loggers = LoggerFactory(subsystem: "KiteSnapshots")
+        provider = switch engine {
+        case .swiftTerm: SwiftTermSessionProvider(loggerFactory: loggers)
+        case .kite: KiteTerminalSessionProvider(loggerFactory: loggers)
+        }
+    }
+
+    /// One fake session per title, each showing a real (unstarted) terminal view of `engine`.
     func sessions(titles: [String]) -> [FakeTerminalSession] {
         titles.map { title in
             let real = provider.makeSession(configuration: Self.configuration)
@@ -29,7 +41,7 @@ final class SampleTerminalOutput {
         }
     }
 
-    /// Installs the theme each tab was configured with (as `SwiftTermSession` does at creation from its
+    /// Installs the theme each tab was configured with (as the real sessions do at creation from their
     /// configuration), then writes the sample into every real view (call after the window has laid them out).
     func feedSample(_ text: String = sample) {
         for (fake, real) in zip(fakes, realSessions) {
@@ -39,13 +51,27 @@ final class SampleTerminalOutput {
             if let cursor = fake.configuration?.cursor {
                 real.apply(cursor: cursor)
             }
-            (real.view as? TerminalView)?.feed(text: text)
+            Self.feed(text, into: real)
         }
     }
 
-    /// Each real view's column count (SwiftTerm's grid, from the view's laid-out width and the cell width).
+    /// Writes `text` into `session`'s real view, whichever engine made it.
+    static func feed(_ text: String, into session: any TerminalSession) {
+        if let view = session.view as? TerminalView {
+            view.feed(text: text)
+        } else if let kite = session as? KiteTerminalSession {
+            kite.engine.feed(Array(text.utf8))
+        }
+    }
+
+    /// Each real view's column count (the engine's grid, from the view's laid-out width and the cell width).
     var columns: [Int] {
-        realSessions.compactMap { ($0.view as? TerminalView)?.getTerminal().cols }
+        realSessions.compactMap { session in
+            if let view = session.view as? TerminalView {
+                return view.getTerminal().cols
+            }
+            return (session as? KiteTerminalSession)?.engine.gridSize.columns
+        }
     }
 
     private static let configuration = TerminalConfiguration(

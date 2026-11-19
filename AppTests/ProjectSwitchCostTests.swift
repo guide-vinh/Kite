@@ -2,13 +2,13 @@ import AppKit
 import CoreKit
 import Foundation
 @testable import Kite
-import SwiftTerm
 import SwiftUI
 import Testing
 
 /// Opt-in cost of an in-window project switch (UX1-01, `KITE_PERF_TESTS=1`; not part of `make test`): the real
 /// `ProjectWindowView` holding two projects, each with a file tree of `treeFiles` rows, `changedFiles` rows in
-/// Changes, an editor tab on a long Swift file and a real (unstarted) SwiftTerm view with sample output. Each switch
+/// Changes, an editor tab on a long Swift file and a real (unstarted) terminal view of each engine (TE-MIG-03) with
+/// sample output. Each switch
 /// (harbor → meadow → harbor, `runs` times) is timed from `ProjectWindowsModel.activate` until the window's title
 /// names the other project and the window has drawn (`displayIfNeeded`): SwiftUI applies the switch in one main-thread
 /// update, so the title changes when the views are ready. Prints `KITE-SWITCH` lines: every switch, then min / median
@@ -31,8 +31,9 @@ struct ProjectSwitchCostTests {
     private let harbor = ProjectWindowsFixture.harbor
     private let meadow = ProjectWindowsFixture.meadow
 
-    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run")) func switchingAndBackIsTimed() async throws {
-        let output = SampleTerminalOutput()
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"), arguments: TerminalEngineChoice.allCases)
+    func switchingAndBackIsTimed(engine: TerminalEngineChoice) async throws {
+        let output = SampleTerminalOutput(engine: engine)
         let sessions = output.sessions(titles: ["harbor", "meadow"])
         let fixture = ProjectWindowsFixture(sessions: sessions, gitResult: .success(Self.status(root: harbor)))
         try await fill(fixture)
@@ -56,11 +57,14 @@ struct ProjectSwitchCostTests {
             }
         }
         for (index, time) in times.enumerated() {
-            print(String(format: "KITE-SWITCH switch %d: %.1f ms", index + 1, time))
+            print(String(format: "KITE-SWITCH %@ switch %d: %.1f ms", engine.rawValue, index + 1, time))
         }
-        print("KITE-SWITCH switch shown and drawn (ms): \(Self.spread(times)), budget \(Self.budgetMilliseconds) ms")
+        print(
+            "KITE-SWITCH \(engine) switch shown and drawn (ms): \(Self.spread(times)),"
+                + " budget \(Self.budgetMilliseconds) ms"
+        )
         let median = try #require(Self.median(times))
-        #expect(median < Self.budgetMilliseconds, "median \(median) ms")
+        #expect(median < Self.budgetMilliseconds, "\(engine) median \(median) ms")
         window.close()
         #expect(await Poll.until { fixture.workspaces.isEmpty })
     }
