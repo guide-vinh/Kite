@@ -2,7 +2,10 @@ import SwiftUI
 
 /// The Settings window's tabs as Floating Glass chips (spec §2, handoff item 12): 76 × 44 pt, an 18 pt glyph over an
 /// 11 pt label, centred in a 52 pt row on the shell right below the title bar. The selected tab is a raised
-/// chip (`SettingsTabStyle`); hover `HoverFill`; pressed sinks.
+/// chip (`SettingsTabStyle`); hover `HoverFill`; pressed sinks. The bar is one keyboard stop and, as the window's first
+/// focusable view, its default focus: opening Settings focuses no control, so none draws its focus ring (ST2; before,
+/// the pane's first switch took the default focus and showed its ring at once). The arrow keys move the selection
+/// there; the selected chip shows it, so the bar draws no ring of its own.
 struct SettingsTabBar: View {
     @Binding var selection: SettingsTab
 
@@ -17,6 +20,15 @@ struct SettingsTabBar: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: scale.length(Layout.settingsTabBarHeight))
+        .focusable()
+        .focusEffectDisabled()
+        .onKeyPress(keys: SettingsControlKeys.segmentedKeys) { press in
+            guard let step = SettingsControlKeys.step(for: press.key) else {
+                return .ignored
+            }
+            selection = SettingsControlKeys.option(from: selection, in: SettingsTab.allCases, step: step)
+            return .handled
+        }
     }
 }
 

@@ -72,6 +72,31 @@ struct SettingsControlKeyboardTests {
         ).sidebarTextSize, "the other segmented control did not move")
     }
 
+    /// ST2: the Settings window's default focus is the tab bar (its first focusable view), so no control has the focus
+    /// (and its ring) when the window opens: Space flips nothing, and the arrow keys move the tab selection. Search
+    /// Everywhere's navigation still moves the focus to a control (Space then flips it). Tab traversal into the pane
+    /// follows the system's Keyboard navigation setting, which a test must not depend on (CLAUDE.md §8).
+    @Test func tabBarHasTheDefaultFocus() async throws {
+        let store = FakeSettingsStore()
+        let general = GeneralSettingsViewModel(store: store)
+        let navigation = SettingsNavigationViewModel(selectedTab: .general)
+        let window = host(Self.settingsView(store: store, general: general, navigation: navigation))
+        defer { window.close() }
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        let before = general.showHiddenFiles
+        try await press(.space, in: window)
+        #expect(general.showHiddenFiles == before, "Space at open flips no switch")
+        try await press(.rightArrow, in: window)
+        #expect(await Poll.until { navigation.selectedTab == .editor }, "→ on the tab bar selects the next tab")
+        try await press(.leftArrow, in: window)
+        #expect(await Poll.until { navigation.selectedTab == .general }, "← selects the previous tab")
+        navigation.show(.showHiddenFiles)
+        #expect(await Poll.until { navigation.pendingFocus == nil }, "the switch took the focus request")
+        try await Task.sleep(for: SnapshotRenderer.settleTime) // The focus lands on the next update.
+        try await press(.space, in: window)
+        #expect(await Poll.until { general.showHiddenFiles != before }, "the navigated switch has the focus")
+    }
+
     /// The ring: drawn in `AccentColor` around the focused switch, gone without the focus. The pixels that change when
     /// the switch takes the focus are the ring's, close to the accent colour; losing the focus restores the render.
     @Test func focusRingFollowsTheFocus() async throws {
@@ -138,20 +163,29 @@ struct SettingsControlKeyboardTests {
         return hypot(center.x - nearestX, center.y - bounds.midY)
     }
 
-    /// A Settings window (as the app builds it: tab bar, General pane, app theme) captured as the snapshots are
-    /// (`SnapshotRenderer.capture`, the whole frame) once Search Everywhere's navigation has focused `control`.
-    private static func settingsCapture(focusing control: SettingsControl) async throws -> SettingsCapture {
-        let store = FakeSettingsStore()
+    /// The Settings window's content as the app builds it (tab bar, panes, app theme) on `store`.
+    private static func settingsView(
+        store: FakeSettingsStore,
+        general: GeneralSettingsViewModel,
+        navigation: SettingsNavigationViewModel
+    ) -> some View {
         let appearance = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
-        let navigation = SettingsNavigationViewModel(selectedTab: .general)
-        let view = SettingsView(
-            general: GeneralSettingsViewModel(store: store),
+        return SettingsView(
+            general: general,
             terminal: TerminalSettingsViewModel(appearance: appearance, fontLister: FakeMonospacedFontLister()),
             keymap: KeymapSettingsViewModel(store: store),
             navigation: navigation
         )
         .appTheme(appearance)
         .environment(TerminalEngineSettingsViewModel(store: store))
+    }
+
+    /// A Settings window (as the app builds it: tab bar, General pane, app theme) captured as the snapshots are
+    /// (`SnapshotRenderer.capture`, the whole frame) once Search Everywhere's navigation has focused `control`.
+    private static func settingsCapture(focusing control: SettingsControl) async throws -> SettingsCapture {
+        let store = FakeSettingsStore()
+        let navigation = SettingsNavigationViewModel(selectedTab: .general)
+        let view = settingsView(store: store, general: GeneralSettingsViewModel(store: store), navigation: navigation)
         let size = NSSize(
             width: Layout.settingsWindowWidth.base,
             height: Layout.settingsContentHeight.base

@@ -21,13 +21,13 @@ final class WindowChromeView: NSView {
     /// Called with the window's traffic-light geometry whenever it is first known or changes.
     var onGeometryChange: ((TitlebarGeometry) -> Void)?
     private var reportedGeometry: TitlebarGeometry?
-    /// Watches `titleVisibility`: SwiftUI sets it back to `.visible` when the navigation title changes (e.g. a file
-    /// opens), after this view's last update or layout pass.
-    private var titleVisibilityObservation: NSKeyValueObservation?
+    /// Watch `titleVisibility` and `titlebarAppearsTransparent`, which SwiftUI sets back after this view's last update
+    /// or layout pass (`observeTitlebar`).
+    private var titlebarObservations: [NSKeyValueObservation] = []
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        observeTitleVisibility()
+        observeTitlebar()
         apply()
     }
 
@@ -66,19 +66,37 @@ final class WindowChromeView: NSView {
         reportGeometry()
     }
 
-    /// Hides the title again whenever something shows it. With a visible title AppKit puts the toolbar's title view
-    /// over the main column's top row, above the content, where it takes the clicks meant for the editor tabs and the
-    /// window-drag space; hiding the title removes that view (hosted tests, brief 21 fix round 2). On macOS 15+
-    /// SwiftUI also removes the title item (`WindowChromeModifier`); on macOS 14 this is the only guard.
-    private func observeTitleVisibility() {
-        titleVisibilityObservation = window?.observe(\.titleVisibility) { [weak self] window, _ in
-            // AppKit reports the change on the main thread (window properties are set there only).
-            MainActor.assumeIsolated {
-                if window.titleVisibility != .hidden {
-                    self?.apply()
-                }
-            }
+    /// Applies the chrome again whenever something undoes it:
+    /// - SwiftUI sets `titleVisibility` back to `.visible` when the navigation title changes (e.g. a file opens). With
+    ///   a visible title AppKit puts the toolbar's title view over the main column's top row, above the content, where
+    ///   it takes the clicks meant for the editor tabs and the window-drag space; hiding the title removes that view
+    ///   (hosted tests, brief 21 fix round 2). On macOS 15+ SwiftUI also removes the title item
+    ///   (`WindowChromeModifier`); on macOS 14 this is the only guard.
+    /// - SwiftUI turns `titlebarAppearsTransparent` off when it shows the Settings window again (it reuses the
+    ///   window, so no new move to a window or layout pass follows): the title bar then draws its own background, a
+    ///   lighter band over the shell in light mode (ST2, `SettingsWindowTitlebarTests`).
+    private func observeTitlebar() {
+        guard let window else {
+            titlebarObservations = []
+            return
         }
+        titlebarObservations = [
+            window.observe(\.titleVisibility) { [weak self] window, _ in
+                // AppKit reports the change on the main thread (window properties are set there only).
+                MainActor.assumeIsolated {
+                    if window.titleVisibility != .hidden {
+                        self?.apply()
+                    }
+                }
+            },
+            window.observe(\.titlebarAppearsTransparent) { [weak self] window, _ in
+                MainActor.assumeIsolated { // As above.
+                    if !window.titlebarAppearsTransparent {
+                        self?.apply()
+                    }
+                }
+            },
+        ]
     }
 
     private func applyCompactToolbar(to window: NSWindow) {
