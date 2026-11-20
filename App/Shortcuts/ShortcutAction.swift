@@ -77,6 +77,13 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// prompt above / below its top row to the top. `.terminal` context: enabled only while a terminal has focus.
     case jumpToPreviousPrompt
     case jumpToNextPrompt
+    /// View > Scroll Page Up / Scroll Page Down / Scroll to Top / Scroll to Bottom (`TerminalBlockCommands`, KX-03):
+    /// the focused terminal's view pages through its scrollback or goes back to live; nothing reaches the program.
+    /// `.terminal` context; disabled while the alternate screen is shown (`TerminalScrollbackAvailability`).
+    case scrollbackPageUp
+    case scrollbackPageDown
+    case scrollbackTop
+    case scrollbackBottom
     /// Edit > Clear Terminal (`TerminalBlockCommands`, FR-TERM-27): the focused terminal's scrollback and screen are
     /// cleared, its prompt line kept. `.terminal` context.
     case clearTerminal

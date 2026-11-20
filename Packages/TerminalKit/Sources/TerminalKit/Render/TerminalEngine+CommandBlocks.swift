@@ -24,6 +24,11 @@ extension TerminalEngine {
         }
     }
 
+    /// Whether the alternate screen is shown (KX-03: the scrollback keys are off then), read under the lock.
+    var isAlternateScreenActive: Bool {
+        withState { $0.emulator.screen.isAlternateScreenActive }
+    }
+
     /// Whether the normal screen or its scrollback holds a prompt mark.
     var hasPromptMarks: Bool {
         withState { !$0.emulator.screen.shellPromptRecords().isEmpty }

@@ -15,12 +15,16 @@ import Testing
 /// `performKeyEquivalent`; `TerminalCommandBlockTests` covers focus and status → `commandBlockAvailability`.
 extension KeymapMenuLiveTests {
     /// Step 50 A11: Copy Clean (⌥⌘C, Edit) is a `.terminal` item too.
+    /// KX-03: the scrollback keys (⌘PgUp / ⌘PgDn / ⌘Home / ⌘End, View) are `.terminal` items too.
     private static let blockActions: [ShortcutAction] = [
-        .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean,
+        .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean, .scrollbackPageUp, .scrollbackPageDown,
+        .scrollbackTop, .scrollbackBottom,
     ]
     private static let blockTitles: [ShortcutAction: String] = [
         .jumpToPreviousPrompt: "terminal.menu.previousPrompt", .jumpToNextPrompt: "terminal.menu.nextPrompt",
         .clearTerminal: "terminal.menu.clearTerminal", .copyClean: "terminal.menu.copyClean",
+        .scrollbackPageUp: "terminal.menu.scrollbackPageUp", .scrollbackPageDown: "terminal.menu.scrollbackPageDown",
+        .scrollbackTop: "terminal.menu.scrollbackTop", .scrollbackBottom: "terminal.menu.scrollbackBottom",
     ]
 
     @Test(arguments: TerminalEngineChoice.allCases)

@@ -1762,6 +1762,74 @@
         }
       }
     },
+    "settings.keymap.action.scrollbackBottom" : {
+      "comment" : "Settings → Keymap: name of the scrollbackBottom action (the focused terminal's view goes back to the live output).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll to Bottom"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn xuống cuối"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.scrollbackPageDown" : {
+      "comment" : "Settings → Keymap: name of the scrollbackPageDown action (the focused terminal's view goes one screen down towards the live output).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll Page Down"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn xuống một trang"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.scrollbackPageUp" : {
+      "comment" : "Settings → Keymap: name of the scrollbackPageUp action (the focused terminal's view goes one screen up its scrollback; nothing is sent to the program).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll Page Up"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn lên một trang"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.scrollbackTop" : {
+      "comment" : "Settings → Keymap: name of the scrollbackTop action (the focused terminal's view goes to the oldest line of its scrollback).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll to Top"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn lên đầu"
+          }
+        }
+      }
+    },
     "settings.keymap.action.selectNextOccurrence" : {
       "comment" : "Settings → Keymap action name: Edit > Select Next Occurrence (multiple carets).",
       "extractionState" : "manual",

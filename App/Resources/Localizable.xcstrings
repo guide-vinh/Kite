@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "shortcut.key.end" : {
+      "comment" : "Menu glyph of the End key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↘"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↘"
+          }
+        }
+      }
+    },
     "shortcut.key.escape" : {
       "comment" : "Key cap text of the Escape key (popup field and footer hints).",
       "extractionState" : "manual",
@@ -457,6 +474,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "F%lld"
+          }
+        }
+      }
+    },
+    "shortcut.key.home" : {
+      "comment" : "Menu glyph of the Home key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↖"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↖"
+          }
+        }
+      }
+    },
+    "shortcut.key.pageDown" : {
+      "comment" : "Menu glyph of the Page Down key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇟"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇟"
+          }
+        }
+      }
+    },
+    "shortcut.key.pageUp" : {
+      "comment" : "Menu glyph of the Page Up key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇞"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇞"
           }
         }
       }

@@ -96,6 +96,9 @@ struct SettingsLocalizationTests {
         // Brief 49 Peer 4: the terminal's prompt and clear keys.
         "settings.keymap.action.jumpToPreviousPrompt", "settings.keymap.action.jumpToNextPrompt",
         "settings.keymap.action.clearTerminal",
+        // KX-03: the terminal's scrollback keys.
+        "settings.keymap.action.scrollbackPageUp", "settings.keymap.action.scrollbackPageDown",
+        "settings.keymap.action.scrollbackTop", "settings.keymap.action.scrollbackBottom",
         // Step 50 A11: Copy Clean.
         "settings.keymap.action.copyClean",
         // Brief 49 Peer 2: the command history popup.

@@ -272,7 +272,8 @@ final class TerminalTabsViewModel {
         wireBell(of: session, in: tab)
         commandRecorder?.observe(session)
         wireShellIntegrationStatus(of: session, in: tab) // After the recorder: chains its callback.
-        wireAgentState(of: session, in: tab) // Last: chains the bell, input, command and exit callbacks.
+        wireAgentState(of: session, in: tab) // Chains the bell, input, command and exit callbacks.
+        wireViewportMovability(of: session, in: tab) // After the agent state, which sets `onAgentSignal`.
         tab.attach(session: session, view: view, shellName: environment.shell?.lastPathComponent)
         do {
             try session.start()

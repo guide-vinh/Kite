@@ -41,7 +41,8 @@ enum ShortcutRegistry {
             .changes // Menu items enabled only with the Changes list's focus (`GitCommands`), and the commit key.
         case .nextDiffHunk, .previousDiffHunk:
             .diff // `EditorKeyCommand`s of the focused diff.
-        case .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean:
+        case .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean, .scrollbackPageUp,
+             .scrollbackPageDown, .scrollbackTop, .scrollbackBottom:
             .terminal // Menu items enabled only with a terminal's focus (`TerminalBlockCommands`).
         case .codeFontBigger, .codeFontSmaller, .codeFontActualSize, .selectNextOccurrence, .moveLineUp, .moveLineDown:
             // Step 50 A7: JetBrains ⌃⇧= / ⌃⇧- / ⌃⇧0, ⌃G, ⌥⇧↑ / ⌥⇧↓ have no ⌘; with a terminal focused their items lose

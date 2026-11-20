@@ -48,6 +48,11 @@ extension ShortcutRegistry {
         // ⌘↑ / ⌘↓ / ⌘K (plan 49 §7.4), the same in both presets; IntelliJ's terminal has no prompt keys.
         case .jumpToPreviousPrompt: jumpToPreviousPrompt
         case .jumpToNextPrompt: jumpToNextPrompt
+        // ⌘PgUp / ⌘PgDn / ⌘Home / ⌘End (KX-03), the same in both presets.
+        case .scrollbackPageUp: scrollbackPageUp
+        case .scrollbackPageDown: scrollbackPageDown
+        case .scrollbackTop: scrollbackTop
+        case .scrollbackBottom: scrollbackBottom
         case .clearTerminal: clearTerminal
         case .copyClean: copyClean
         // ⌃⇧= / ⌃⇧- / ⌃⇧0, IntelliJ's editor zoom keys [requirement]: ⌘0 is the Changes tool window here.

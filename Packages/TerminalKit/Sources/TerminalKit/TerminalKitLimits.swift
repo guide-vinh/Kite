@@ -53,4 +53,7 @@ public enum TerminalKitLimits {
     static let maxHeldAgentOSCBytes = TerminalLimits.maxOSCPayloadBytes + agentOSCFramingBytes
     /// `ESC ] 777 ;` (6 bytes) and `ESC \` (2), rounded up.
     static let agentOSCFramingBytes = 16
+    /// Lines of the old view a scrollback page key keeps in view (KX-03, both engines): one line, so reading goes on
+    /// from the line last seen at the other edge, as in `less` and the editors' page keys.
+    static let scrollbackPageOverlapLines = 1
 }

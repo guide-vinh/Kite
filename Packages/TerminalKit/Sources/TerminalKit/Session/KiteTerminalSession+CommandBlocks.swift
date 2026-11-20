@@ -27,4 +27,12 @@ public extension KiteTerminalSession {
     func copyCleanSelection() -> Bool {
         gridView.copyCleanSelection()
     }
+
+    var canMoveViewport: Bool {
+        gridView.canMoveViewport
+    }
+
+    func moveViewport(_ move: TerminalScrollbackMove) -> Bool {
+        gridView.moveViewport(move)
+    }
 }

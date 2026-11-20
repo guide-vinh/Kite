@@ -86,6 +86,13 @@ public protocol TerminalSession: AnyObject {
     /// line edges, agent markers (`⏺ ⎿ ●`) with their indent, and trailing spaces. `false`, and the pasteboard is left
     /// alone, when nothing is selected. Plain Copy is unchanged.
     func copyCleanSelection() -> Bool
+    /// Whether the view can move through a scrollback now (KX-03): `false` while the alternate screen is shown (a
+    /// full-screen program; it has no scrollback). Re-read after each chunk of output (`onAgentSignal(.output)`).
+    var canMoveViewport: Bool { get }
+    /// Pages the view through the scrollback or returns it to the live screen (KX-03); `false`, and nothing moves, when
+    /// it is already there or `canMoveViewport` is `false`. Output arriving later keeps a scrolled-up view where it is.
+    /// Nothing is sent to the program.
+    func moveViewport(_ move: TerminalScrollbackMove) -> Bool
     /// Clear Terminal (⌘K, FR-TERM-27): the scrollback and the screen are cleared, the current prompt line is kept at
     /// the top, and the marks above it are dropped. Nothing is sent to the shell.
     func clearScrollback()
