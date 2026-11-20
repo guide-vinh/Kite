@@ -1,0 +1,57 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "projectTask.error.invalidPackageJSON %@" : {
+      "comment" : "package.json could not be parsed, or its scripts entry is not an object. %@ is its path in the project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not valid JSON with a scripts object."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” không phải JSON hợp lệ có đối tượng scripts."
+          }
+        }
+      }
+    },
+    "projectTask.error.tooLarge %@" : {
+      "comment" : "A project manifest is larger than the size Kite reads while looking for tasks. %@ is its path in the project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is too large to read for tasks."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” quá lớn để đọc tìm tác vụ."
+          }
+        }
+      }
+    },
+    "projectTask.error.unreadable %@" : {
+      "comment" : "A project manifest (Makefile, package.json) could not be read while looking for tasks. %@ is its path in the project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” could not be read for tasks."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc “%@” để tìm tác vụ."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

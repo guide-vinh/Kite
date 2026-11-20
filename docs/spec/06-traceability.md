@@ -13,11 +13,11 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 122 | 111 | 0 | 1 | 234 |
+| Functional (FR) | 126 | 111 | 0 | 1 | 238 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 160 | 124 | 5 | 3 | 292 |
+| **All** | 164 | 124 | 5 | 3 | 296 |
 
-Rows: 288. Requirement IDs defined in 02 and 03: 288 (230 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
+Rows: 292. Requirement IDs defined in 02 and 03: 292 (234 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
 
 ## How the evidence was checked
 
@@ -134,6 +134,9 @@ Rows: 288. Requirement IDs defined in 02 and 03: 288 (230 FR, 58 NFR); every def
 - **Step 50 X5b rows (2026-11-16, fit-to-title pills, chevron hidden while the pills scroll, width churn):**
   FR-TERM-80 and FR-TERM-81 (Verified) and FR-TERM-82 (Partially: a real Claude Code title, LC1) were added (totals
   adjusted by hand: +2 Verified, +1 Partially). Report `docs/slp/reports/50-peer-x5b.md`.
+- **Step 47 Peer 1 rows (2026-11-20, task detection and problem parsing, packages only):** FR-RUN-01 to FR-RUN-04
+  (Verified) were added (totals adjusted by hand: +4 Verified). Package tests only; no UI yet. Report
+  `docs/slp/reports/S47-peer-1.md`.
 - **Measurement:** the number and where it is recorded.
 - **Code review:** either a step review file in `docs/slp/reviews/` that records the check, or a grep / read done
   for this matrix on 2026-10-29 (marked "this pass", with the command or the lines). A grep counts as evidence only
@@ -364,6 +367,10 @@ Rows: 288. Requirement IDs defined in 02 and 03: 288 (230 FR, 58 NFR); every def
 | FR-SEARCH-12 | Settings entries | Test: `AppTests/SearchEverywhereViewModelTests.swift`: `aSettingsRowOpensSettingsOnTheControl`; `AppTests/SearchEverywhereRankingTests.swift`: `settingsMatchTheLabelFirstThenTheKeywords`. Missing: the Settings window opening and the control taking focus (not hosted, not live). | Partially |
 | FR-SEARCH-13 | Query syntax and ranking | Test: `AppTests/SearchEverywhereQueryTests.swift` (all); `AppTests/SearchEverywhereRankingTests.swift` (all); `AppTests/SearchEverywhereViewModelTests.swift`: `nameColonLineOpensTheFileAtThatLine`, `aLeadingGreaterThanSwitchesToActionsAndIsConsumed`. UX2: `AppTests/SearchEverywhereScatterTests.swift` (all, UX2-31) | Verified |
 | FR-SEARCH-14 | Find in Files popup | Test: `AppTests/FindInFilesPopupWorkspaceTests.swift` (all: query / options / globs persist across openings, Esc gives the keyboard back once, cards close each other, Search Everywhere hand-off, preview through the workspace services); `AppTests/FindInFilesPopupKeyTests.swift` (all: ↑/↓, ↩, ⌘↩ / ⇧↩, Esc as real key-downs); `AppTests/ToolWindowsFocusTests.swift`: `findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus` (editor and terminal); `AppTests/FindResultSelectionTests.swift`, `AppTests/FindPreviewExcerptTests.swift`, `AppTests/FindPreviewWindowTests.swift`, `AppTests/FindPreviewViewModelTests.swift`, `AppTests/FindPopupGeometryTests.swift` (all); `AppTests/KeymapMenuLiveTests+ToolWindows.swift`: `toolWindowItemsCarryThePresetKeysAndSwitchLive` (⌘3 Search item, no check mark); renders `k-fif-popup-{light,dark}.png`, `k-fif-popup-min-{light,dark}.png`. Missing: real keys and the menu items on a real key project window (live); VoiceOver. UX2: `AppTests/FindFilterGlyphsTests.swift` (all, UX2-32, UX2-33) | Partially |
+| FR-RUN-01 | Task detection sources and rules | Test: `Packages/FileSystemKit/Tests/FileSystemKitTests/MakefileTargetParserTests.swift`, `PackageScriptsParserTests.swift`, `SwiftPackageLocatorTests.swift`, `ProjectTaskDetectorTests.swift` (all); `Packages/CoreKit/Tests/CoreKitTests/ProjectTaskErrorLocalizationTests.swift`, `ProjectTaskModelTests.swift` (all) (report S47 Peer 1). | Verified |
+| FR-RUN-02 | Detection never runs the project | Test: `Packages/FileSystemKit/Tests/FileSystemKitTests/ProjectTaskDetectorTests.swift`: `detectionNeverRunsTheProject`. Code review: `Packages/FileSystemKit/Package.swift` depends on CoreKit only (report S47 Peer 1). | Verified |
+| FR-RUN-03 | Problem formats | Test: `Packages/ProcessKit/Tests/ProcessKitTests/BuildOutputProblemParserTests.swift` (all: swift build, clang, gcc fatal error, tsc plain and pretty, eslint stylish / unix / compact, path-less lines) (report S47 Peer 1). | Verified |
+| FR-RUN-04 | Problem limits, duplicates and escapes | Test: `Packages/ProcessKit/Tests/ProcessKitTests/BuildOutputProblemLimitsTests.swift` (all); `BuildOutputProblemParserTests.swift`: `coloursAndHyperlinksAreStrippedFirst`, `tscPrettyFormatWithColours` (report S47 Peer 1). | Verified |
 | FR-L10N-01 | English and Vietnamese | Test: `AppTests/LocalizationTests.swift`: `vietnameseTableHasEveryEnglishKey`, `englishErrorStringsDifferFromTheirKeys`; `AppTests/WorkspaceLocalizationTests.swift`: `everyEnglishKeyExistsInVietnamese`, `englishValuesDifferFromTheirKeys`; `AppTests/TerminalLocalizationTests.swift`: `vietnameseTerminalTableHasEveryEnglishKey`; `AppTests/BundleConfigurationTests.swift`: `hostAppShipsVietnameseLocalization`; `Packages/CoreKit/Tests/CoreKitTests/GitErrorLocalizationTests.swift`: `englishAndVietnameseDiffer`; `Packages/CoreKit/Tests/CoreKitTests/FileSystemErrorLocalizationTests.swift`: `hasEnglishAndVietnameseText`; `Packages/CoreKit/Tests/CoreKitTests/ProcessErrorTests.swift`: `vietnameseLocalizationExistsAndDiffersFromEnglish`; `Packages/CoreKit/Tests/CoreKitTests/TerminalErrorTests.swift`: `vietnameseTranslationExistsAndDiffersFromEnglish`. (The Vietnamese UI was never checked visually; not an acceptance criterion.) | Verified |
 | FR-L10N-02 | Formatted messages and locale-aware values | Test: `AppTests/WorkspaceLocalizationTests.swift`: `formattedMessagesAreLocalized`; `AppTests/TerminalLocalizationTests.swift`: `exitFormatsKeepTheirArgument`, `panelErrorMessages`; `Packages/CoreKit/Tests/CoreKitTests/FileSystemErrorLocalizationTests.swift`: `codedErrorsIncludePathAndCode`. Missing: the counts in `sidebar.tab.changes.count` (`App/ViewModels/WorkspaceViewModel.swift:74`) and `git.aheadBehind` (`App/Models/GitStatusPresentation.swift:48`) use `String(format:)` with `%lld`, not a locale-aware number format; `FileDetail` size / date formatting has no test (code only). | Partially |
 | FR-L10N-03 | Kit errors localized in their own module | Test: `Packages/CoreKit/Tests/CoreKitTests/GitErrorLocalizationTests.swift`: `exactMessages`; `Packages/CoreKit/Tests/CoreKitTests/GitErrorServiceCaseTests.swift`: `gitNotFoundExactMessages`; `Packages/CoreKit/Tests/CoreKitTests/FileSystemErrorLocalizationTests.swift`: `errorDescriptionUsesCatalogKey`; `Packages/CoreKit/Tests/CoreKitTests/TerminalErrorTests.swift`: `descriptionIsNonEmptyWithoutPlaceholdersOrFullPaths`; `Packages/CoreKit/Tests/CoreKitTests/ProcessErrorTests.swift`: `descriptionIsNonEmptyAndNamesExecutable`. | Verified |

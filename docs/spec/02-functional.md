@@ -22,6 +22,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Settings | `SET` | 20 |
 | Themes and appearance | `THEME` | 5 |
 | Search | `SEARCH` | 8 |
+| Run and problems | `RUN` | 4 |
 | Keyboard shortcuts | `KEY` | 7 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
@@ -3602,6 +3603,85 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `FindPreviewViewModelTests.swift`, `FindPopupGeometryTests.swift` (all); `KeymapMenuLiveTests+ToolWindows.swift::
   toolWindowItemsCarryThePresetKeysAndSwitchLive` (⌘3 Search item); renders `k-fif-popup-{light,dark}.png`,
   `k-fif-popup-min-{light,dark}.png`. Not live-checked: real keys, VoiceOver.
+
+---
+
+## RUN — Run and problems
+
+Step 47 (2026-11-20, plan `docs/slp/reports/S47-plan.md`). Packages only so far (Peer 1): CoreKit models and the
+protocols `ProjectTaskDetecting` and `BuildProblemParsing`; FileSystemKit `ProjectTaskDetector`; ProcessKit
+`BuildOutputProblemParser`. The Run segment, running a task and the Problems list are FR-RUN-05 onwards (Peer 2).
+
+### FR-RUN-01 · Task detection sources and rules
+- **Statement:** Task detection shall list, in this order: (1) the targets of the first of `GNUmakefile`, `makefile`,
+  `Makefile` at the project root (make's order): rule lines `name[ name…]:` or `name::` that are not tab-indented,
+  with `\` continuations joined, skipping variable assignments (`=`, `:=`, `::=`, `?=`, `+=`, `!=` before the colon or
+  right after it), pattern rules (`%`), computed names (`$`), special targets (leading `.`), `define … endef` blocks,
+  recipe lines and directives; duplicates collapse to the first place; a `## text` comment on the rule line is the
+  description; `include` is not followed; command `make <target>`. (2) The `scripts` of the root `package.json` in file
+  order (validity from `JSONSerialization`; non-string values skipped), run by the manager its lockfile names
+  (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lock` / `bun.lockb` → bun, else npm; that order when several
+  exist); command `<manager> run <script>`. (3) For every `Package.swift` at the root and up to
+  `FileSystemLimits.swiftPackageSearchDepth` (2) folder levels below it (never in hidden folders, `.build`,
+  `node_modules` or symlinked folders; sorted by relative path): `swift build` and `swift test`, with
+  `--package-path <folder>` below the root, all run from the root. Every typed word is quoted with `ShellWord`; a name
+  or path it refuses (and a Makefile target outside `[A-Za-z0-9_][A-Za-z0-9_.+/-]*`) is skipped and only counted in
+  the log. One unreadable, oversize (`FileSystemLimits.projectTaskManifestMaxBytes`, 1 MiB) or invalid manifest is
+  one `ProjectTaskSourceFailure` (`ProjectTaskError`, EN + VI) and never hides the other manifests' tasks.
+- **Rationale:** Roadmap step 47 (run the project's own tasks from Kite).
+- **Acceptance:** (1) Every Makefile rule above, incl. continuation, `define`, `::`, assignments that look like rules,
+  `.PHONY`, `%`, `$(X)`, duplicates, descriptions, a tab recipe line with a colon, unicode and escaped-space names.
+  (2) Script order, non-string values, each lockfile and several lockfiles, invalid JSON as a failure while Makefile
+  tasks still come. (3) Packages at depth 0/1/2 found and 3 not; `.build`, `node_modules`, hidden and symlinked
+  folders skipped. (4) Oversize manifest → `.tooLarge`.
+- **Source:** `Packages/FileSystemKit/Sources/FileSystemKit/ProjectTaskDetector.swift`, `MakefileTargetParser.swift`,
+  `PackageScriptsParser.swift`, `PackageScriptKeyScanner.swift`, `SwiftPackageLocator.swift`; CoreKit `ProjectTask*.swift`,
+  `PackageManager.swift`.
+- **Verification hint:** `MakefileTargetParserTests.swift` (all), `PackageScriptsParserTests.swift` (all),
+  `SwiftPackageLocatorTests.swift` (all), `ProjectTaskDetectorTests.swift` (all),
+  `ProjectTaskErrorLocalizationTests.swift` (all), `ProjectTaskModelTests.swift::idIsStableAndSeparatesKindFolderAndName`.
+
+### FR-RUN-02 · Detection never runs the project
+- **Statement:** Task detection shall only list folders and read manifest files (each read capped); it shall never run
+  `make`, `npm`, `swift` or any other process, and it shall not read `Package.swift` contents.
+- **Rationale:** Opening a project must not execute its code (security; CLAUDE.md §6).
+- **Acceptance:** (1) Detecting a Makefile and `package.json` whose recipes would create files leaves the folder
+  unchanged. (2) The detector and its parsers have no `ProcessRunner` dependency.
+- **Source:** `ProjectTaskDetector.swift` (no ProcessKit import; FileSystemKit does not depend on ProcessKit).
+- **Verification hint:** `ProjectTaskDetectorTests.swift::detectionNeverRunsTheProject`; code review of
+  `Packages/FileSystemKit/Package.swift` (CoreKit is its only dependency).
+
+### FR-RUN-03 · Problem formats
+- **Statement:** `BuildOutputProblemParser` shall turn command output into problems (path as printed, 1-based line,
+  optional column, severity, message, optional code) from: swiftc / clang / gcc
+  `path:line[:col]: (fatal error|error|warning|note|remark): message` (`fatal error` → error, `remark` → note); tsc
+  `path(line,col): error|warning TSnnnn: message` and pretty `path:line:col - error|warning TSnnnn: message`; eslint
+  stylish (a header line naming the file, which holds a `/` as eslint prints absolute paths, then indented `line:col  error|warning  message  rule-id` rows until a blank
+  or `✖` summary line), eslint unix `path:line:col: message [Error/rule]` and eslint compact
+  `path: line N, col M, Error - message (rule)`. Paths may hold spaces and unicode. Lines that match nothing are
+  ignored: no problem without a path.
+- **Rationale:** Roadmap step 47 (Problems list after a run).
+- **Acceptance:** A real-looking sample of every format parses to the exact problems; lines without a location
+  (`error: …`, `ld: warning: …`, `make: ***`) give none.
+- **Source:** `Packages/ProcessKit/Sources/ProcessKit/BuildOutputProblemParser.swift`, `CompilerDiagnosticLineParser.swift`,
+  `TypeScriptDiagnosticLineParser.swift`, `ESLintLineParser.swift`, `DiagnosticText.swift`; CoreKit `BuildProblem*.swift`.
+- **Verification hint:** `BuildOutputProblemParserTests.swift` (all).
+
+### FR-RUN-04 · Problem limits, duplicates and escapes
+- **Statement:** Terminal escapes (CSI incl. SGR colours, C1 CSI, OSC incl. hyperlinks, short `ESC` sequences) shall be
+  stripped before a line is parsed. Duplicates (same path, line, column, severity and message) collapse to the first;
+  order is kept. At most `ProcessKitLimits.maxBuildProblems` (500) distinct problems are listed and the rest counted
+  in `omittedCount`. Lines longer than `ProcessKitLimits.buildOutputMaxLineBytes` (16 KiB) are skipped; output past
+  `ProcessKitLimits.buildOutputMaxBytes` (16 MiB) is not parsed. Work per line is linear in its length (no regular
+  expressions).
+- **Rationale:** Build output can be huge and coloured; the list must stay bounded and fast.
+- **Acceptance:** (1) ANSI-coloured and hyperlinked input parses like plain text. (2) Duplicates collapse. (3) Cap and
+  `omittedCount`. (4) A long line is skipped; output past the byte cap gives no problems. (5) A 20 000-line mixed output
+  parses with exact counts.
+- **Source:** `BuildOutputProblemParser.swift`, `TerminalEscapeStripper.swift`, `BuildProblemCollector.swift`,
+  `ProcessKitLimits.swift`.
+- **Verification hint:** `BuildOutputProblemLimitsTests.swift` (all);
+  `BuildOutputProblemParserTests.swift::coloursAndHyperlinksAreStrippedFirst`, `::tscPrettyFormatWithColours`.
 
 ---
 
