@@ -65,6 +65,7 @@ extension TerminalGridView {
         findOutputDidChange()
         updateOverlayScroller()
         updateFailureMarks() // Brief 49 P4.
+        noteNewOutput(frame, wasAtBottom: before.isAtBottom) // KX-05.
         // The frame's invalidation ran before the viewport took this frame's lines (the first frame sets them).
         updateCursorOverlay(invalidated: lastInvalidatedRects)
     }
@@ -77,6 +78,7 @@ extension TerminalGridView {
             return
         }
         noteViewportScroll(pending)
+        followViewportWithNewOutputPill() // KX-05: the offset moved now; the rows follow on the next frame.
     }
 
     /// Returns to the live screen (input with `scrollsToBottomOnInput`); redraws when the view was scrolled up.
@@ -91,6 +93,7 @@ extension TerminalGridView {
         revealOverlayScroller()
         updateFailureMarks() // Brief 49 P4.
         accessibilityValueDidChange()
+        followViewportWithNewOutputPill() // KX-05.
     }
 
     /// Reads the rows of a scrolled-up view from a fresh snapshot (whose numbers the viewport takes first, so the

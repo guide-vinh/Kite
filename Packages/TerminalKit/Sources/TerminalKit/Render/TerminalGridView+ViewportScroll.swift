@@ -37,6 +37,7 @@ extension TerminalGridView {
         if viewport.scrollOffset != pending.offset {
             redrawViewport(scrolledFrom: pending.offset, linesBefore: pending.lines)
         }
+        followViewportWithNewOutputPill() // KX-05: the read may have taken new line numbers.
     }
 
     /// Re-reads the rows after the viewport moved from `oldOffset` (with `linesBefore`, the line numbers the rows were

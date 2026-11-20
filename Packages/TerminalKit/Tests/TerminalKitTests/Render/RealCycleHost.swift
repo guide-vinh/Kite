@@ -85,6 +85,11 @@ final class RealCycleHost {
             Issue.record("the grid view has no layer")
             return canvas
         }
+        // The grid's own pixels only: the "new output below" pill (KX-05) is an overlay subview, not grid drawing.
+        let pill = view.newOutputPill.layer
+        let pillWasHidden = pill?.isHidden ?? true
+        pill?.isHidden = true
+        defer { pill?.isHidden = pillWasHidden }
         layer.render(in: canvas.context)
         return canvas
     }
