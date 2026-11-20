@@ -12,21 +12,22 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 | Area | Code | Count |
 |---|---|---|
-| Project | `PRJ` | 9 |
-| Layout | `LAY` | 6 |
+| Project | `PRJ` | 10 |
+| Layout | `LAY` | 9 |
 | File tree | `TREE` | 23 |
-| Editor | `EDIT` | 12 |
+| Editor | `EDIT` | 42 |
 | Git panel | `GIT` | 15 |
-| Terminal | `TERM` | 18 |
+| Terminal | `TERM` | 57 |
 | Shell environment | `ENV` | 6 |
-| Settings | `SET` | 20 |
+| Settings | `SET` | 35 |
+| Text size | `VIEW` | 3 |
 | Themes and appearance | `THEME` | 5 |
-| Search | `SEARCH` | 8 |
+| Search | `SEARCH` | 14 |
 | Run and problems | `RUN` | 10 |
-| Keyboard shortcuts | `KEY` | 7 |
+| Keyboard shortcuts | `KEY` | 14 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **144** |
+| **Total** | | **258** |
 
 ---
 
