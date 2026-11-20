@@ -1433,3 +1433,12 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   9 MiB copy for the life of the window. How often the app reaches that path is not measured (`cacheDisplay` does not).
 - **The `draw(_:)`-path store stays.** Reason: it is what makes scrolling by `shiftUp` cheap on that path; it is not
   held alongside the layer surface any more.
+
+## 2026-11-20 — Run and problems placement and run flow (S47; Supervisor decisions on the Lead's plan)
+- **No new package.** Task detection (pure Makefile, `package.json` and `Package.swift` parsers, file reads only) lives
+  in FileSystemKit, the pure compiler-output problem parser in ProcessKit, models and protocols in CoreKit. Reason:
+  CLAUDE.md §2 fixes the kit list; both fit existing kits' roles.
+- **Without active shell integration the Problems list offers "Read Output"**, which parses the run tab's scrollback
+  on request. Reason: automatic problems need the command-end mark (zsh integration only); a manual path keeps other
+  shells usable.
+- **Run Again reuses the run tab while its shell is idle**, else opens a new tab. Reason: no tab pile-up per rerun.
