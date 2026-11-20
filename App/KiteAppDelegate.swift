@@ -3,9 +3,9 @@ import AppKit
 /// The app delegate SwiftUI creates (`NSApplicationDelegateAdaptor`): asks before quitting with unsaved changes,
 /// keeps the hidden alias items (the second keys of View > Bigger and of the Changes tool window, `HiddenMenuAlias`)
 /// in the main menu, refreshes the main menu when the keymap preset changes (`MainMenuKeymapRefresher`) and keeps the
-/// double-⇧ event monitor installed while the app runs (`DoubleShiftMonitor`). `KiteApp` hands it the termination
-/// guard,
-/// the aliases, the refresher and the monitor of its composition root once a window appears.
+/// double-⇧ event monitor installed while the app runs (`DoubleShiftMonitor`), and hands folders and files from the
+/// Dock icon or `open -a` to the composition root (`openItems`). `KiteApp` hands it the termination guard, the open
+/// handler, the aliases, the refresher and the monitor of its composition root once a window appears.
 @MainActor
 final class KiteAppDelegate: NSObject, NSApplicationDelegate {
     /// `nil` until the first window started; without it nothing can be dirty, so the app quits at once.
@@ -19,20 +19,23 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Opens folders dropped on the Dock icon or passed to `open -a` (`AppEnvironment.openFolders`); `nil` until the
-    /// first window started. Folders that arrive before are kept and handed over when it is set.
-    var openFolders: (@MainActor ([URL]) -> Void)? {
+    /// Opens what is dropped on the Dock icon or passed to `open -a`, split into folders and files
+    /// (`AppEnvironment.openSystemItems`); `nil` until the first window started. Items that arrive before are kept and
+    /// handed over when it is set.
+    var openItems: (@MainActor (OpenedItems) -> Void)? {
         didSet {
-            guard let openFolders, !pendingFolders.isEmpty else {
+            guard let openItems, !pendingItems.isEmpty else {
                 return
             }
-            let folders = pendingFolders
-            pendingFolders = []
-            openFolders(folders)
+            let items = pendingItems
+            pendingItems = OpenedItems()
+            openItems(items)
         }
     }
 
-    private var pendingFolders: [URL] = []
+    /// Splits the system's URLs into folders and files, off the main actor (a fake in tests).
+    var classifier: any OpenedItemClassifying = FileManagerOpenedItemClassifier()
+    private var pendingItems = OpenedItems()
 
     /// `nil` until the first window started; observes the keymap from then on.
     var keymapMenuRefresher: MainMenuKeymapRefresher?
@@ -58,14 +61,23 @@ final class KiteAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// A folder dropped on the Dock icon, or `open -a Kite <folder>` (the app declares folders as a type it views,
-    /// `CFBundleDocumentTypes`).
+    /// A folder or a file dropped on the Dock icon, or `open -a Kite <item>` (the app declares folders as a type it
+    /// views and any data as a type it edits, both never as the default app; `CFBundleDocumentTypes`).
     func application(_: NSApplication, open urls: [URL]) {
-        guard let openFolders else {
-            pendingFolders += urls
+        Task {
+            await open(urls)
+        }
+    }
+
+    /// Folders go the project way (`SystemFolderOpener`), files the single-file way (`FileOpenRouter`, FR-PRJ-11);
+    /// before the first window they wait in `pendingItems`. Returns once they are handed over (awaited by tests).
+    func open(_ urls: [URL]) async {
+        let items = await classifier.classify(urls)
+        guard let openItems else {
+            pendingItems = pendingItems.appending(items)
             return
         }
-        openFolders(urls)
+        openItems(items)
     }
 
     /// Removes the double-⇧ event monitor.

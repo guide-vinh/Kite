@@ -121,6 +121,7 @@ struct KeymapKeyDispatchTests {
             .quickOpen,
             .findAction,
             .openFolder,
+            .openFile,
             .newTerminalTab,
             .newAISession,
         ]

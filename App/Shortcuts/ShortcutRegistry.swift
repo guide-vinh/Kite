@@ -86,6 +86,11 @@ enum ShortcutRegistry {
     // MARK: Keys both presets share
 
     static let openFolder = Shortcut(key: "o", modifiers: [.command])
+    /// ⌥⌘O, File > Open File… (FR-PRJ-11), the same in both presets [design choice]: ⌘O stays Open Folder and ⇧⌘O is
+    /// JetBrains' Go to File; ⌥⌘O is free in both presets (conflict tests) and not reserved by the system. A menu
+    /// item: the terminal declines every key equivalent, so it reaches the menu also from a terminal
+    /// (`KeymapKeyDispatchTests`).
+    static let openFile = Shortcut(key: "o", modifiers: [.option, .command])
     // ⌘T: free in Kite (project windows disallow window tabbing). See `TerminalCommands`.
     static let newTerminalTab = Shortcut(key: "t", modifiers: [.command])
     /// ⇧⌘T, next to ⌘T: no other Kite item binds it in either preset (`Keymap.conflicts()`), it is not reserved by the

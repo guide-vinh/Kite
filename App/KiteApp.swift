@@ -29,7 +29,8 @@ struct KiteApp: App {
             ProjectCommands(
                 keymap: keymap,
                 viewModel: environment.projectPicker,
-                router: environment.projectWindowRouter
+                router: environment.projectWindowRouter,
+                files: environment.fileOpener
             )
             TerminalCommands(keymap: keymap)
             EditorCommands(keymap: keymap)
@@ -89,17 +90,17 @@ struct KiteApp: App {
     }
 
     /// Every window records the first-window launch time (recorded once) and resolves the login-shell environment
-    /// (single-flight: the shell runs once per app run). The app delegate gets the termination guard, the hidden alias
-    /// items (View > Bigger's ⌘=, the Changes tool window's ⌘9), the keymap menu refresher and the double-⇧ monitor
-    /// (installed then) once.
+    /// (single-flight: the shell runs once per app run). The app delegate gets the termination guard, the handler of
+    /// folders and files from the system, the hidden alias items (View > Bigger's ⌘=, the Changes tool window's ⌘9),
+    /// the keymap menu refresher and the double-⇧ monitor (installed then) once.
     private func startEnvironment() async {
         environment.launchTimer.recordFirstWindow()
         appDelegate.terminationGuard = environment.terminationGuard
-        if appDelegate.openFolders == nil {
+        if appDelegate.openItems == nil {
             let environment = environment
-            appDelegate.openFolders = { urls in
+            appDelegate.openItems = { items in
                 Task {
-                    await environment.openFolders(urls)
+                    await environment.openSystemItems(items)
                 }
             }
         }

@@ -77,6 +77,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.moveToTrash", "settings.keymap.action.moveToTrashAlternate",
         "settings.keymap.action.newTerminalTab", "settings.keymap.action.newAISession",
         "settings.keymap.action.openFolder",
+        "settings.keymap.action.openFile",
         "settings.general.aiSession.field", "settings.general.aiSession.note",
         "settings.general.aiAgents", // Step 50 X3c: the AI agents group in Settings → General (one group, step 52).
         "settings.keymap.action.openCoordinator", // Step 52: Window → Coordinator, and the AI agents group's new rows.

@@ -75,8 +75,8 @@ final class EditorTabsViewModel {
     @ObservationIgnored let prompter: UnsavedChangesPrompter
     /// Incremented per open and activation, so a slow load for an older selection never takes over the main area.
     @ObservationIgnored private var generation = 0
-    /// `restore()` ran (it runs once per workspace, not on every window reappearance).
-    @ObservationIgnored var hasRestored = false
+    /// The one run of `restore()` (once per workspace, not on every window reappearance); a later caller awaits it.
+    @ObservationIgnored var restoreTask: Task<Void, Never>?
     /// The open tabs' IDs, most recently activated first (`EditorTabsViewModel+Recent`); in memory only.
     @ObservationIgnored var activationOrder: [UUID] = []
 

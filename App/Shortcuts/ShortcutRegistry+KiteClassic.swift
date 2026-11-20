@@ -6,6 +6,7 @@ extension ShortcutRegistry {
     static func kiteClassicShortcut(for action: ShortcutAction) -> Shortcut? {
         switch action {
         case .openFolder: openFolder
+        case .openFile: openFile
         case .newTerminalTab: newTerminalTab
         case .newAISession: newAISession
         case .showCommandHistory: showCommandHistory

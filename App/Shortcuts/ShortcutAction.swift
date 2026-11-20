@@ -3,6 +3,9 @@
 enum ShortcutAction: CaseIterable, Sendable {
     /// File > Open Folder…
     case openFolder
+    /// File > Open File… (`ProjectCommands`, FR-PRJ-11): files only, several at once; each opens in a permanent tab of
+    /// the project that holds it, else of the current window's active project, else of its folder opened as a project.
+    case openFile
     /// File > New Terminal Tab (`TerminalCommands`).
     case newTerminalTab
     /// File > New AI Session (`TerminalCommands`): a new terminal tab in the project root that starts the AI

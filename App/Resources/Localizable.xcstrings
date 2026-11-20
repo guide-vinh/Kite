@@ -87,6 +87,74 @@
         }
       }
     },
+    "error.file.needsProject" : {
+      "comment" : "Error when a file is opened with no project window and its folder is the home folder, a volume root or /. %@ is the file path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite opens a file in a project window. Open a project first, or move “%@” into a folder."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite mở tệp trong cửa sổ dự án. Hãy mở một dự án trước, hoặc chuyển “%@” vào một thư mục."
+          }
+        }
+      }
+    },
+    "error.file.notAFile" : {
+      "comment" : "Error when File > Open File…, the Dock or open -a gives something that is not a file. %@ is its path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not a file."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” không phải là tệp."
+          }
+        }
+      }
+    },
+    "error.file.notFound" : {
+      "comment" : "Error when a file to open does not exist. %@ is the file path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file “%@” could not be found."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy tệp “%@”."
+          }
+        }
+      }
+    },
+    "error.file.unreadable" : {
+      "comment" : "Error when a file to open exists but cannot be read. %@ is the file path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file “%@” could not be read."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được tệp “%@”."
+          }
+        }
+      }
+    },
     "menu.clearRecents" : {
       "comment" : "File > Open Recent item that empties the recent projects list.",
       "localizations" : {
@@ -117,6 +185,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở thư mục…"
+          }
+        }
+      }
+    },
+    "menu.openFile" : {
+      "comment" : "File menu item that shows the file picker (FR-PRJ-11).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open File…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở tệp…"
           }
         }
       }
@@ -208,6 +293,40 @@
     },
     "panel.openFolder.prompt" : {
       "comment" : "Confirm button of the folder picker panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở"
+          }
+        }
+      }
+    },
+    "panel.openFile.message" : {
+      "comment" : "Message at the top of the File > Open File… panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose files to open in the editor."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn các tệp để mở trong trình soạn thảo."
+          }
+        }
+      }
+    },
+    "panel.openFile.prompt" : {
+      "comment" : "Button of the File > Open File… panel.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

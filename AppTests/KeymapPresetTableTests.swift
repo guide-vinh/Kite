@@ -59,6 +59,7 @@ struct KeymapPresetTableTests {
     @Test func kiteClassicNewActions() {
         let classic = ShortcutRegistry.keymap(for: .kiteClassic)
         let expected: [(ShortcutAction, Shortcut?)] = [
+            (.openFile, Shortcut(key: "o", modifiers: [.option, .command])),
             (.moveToTrashAlternate, nil),
             (.replace, Shortcut(key: "f", modifiers: [.option, .command])),
             (.recentFiles, nil),
@@ -110,6 +111,7 @@ struct KeymapPresetTableTests {
         let f12 = ShortcutRegistry.functionKey12
         let expected: [(ShortcutAction, Shortcut?)] = [
             (.openFolder, Shortcut(key: "o", modifiers: [.command])),
+            (.openFile, Shortcut(key: "o", modifiers: [.option, .command])),
             (.newTerminalTab, Shortcut(key: "t", modifiers: [.command])),
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
             (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
