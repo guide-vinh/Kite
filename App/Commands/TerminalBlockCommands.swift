@@ -5,7 +5,9 @@ import SwiftUI
 /// (`TerminalTabsViewModel+CommandBlocks`):
 /// - Edit: Clear Terminal (⌘K), Copy Clean (⌥⌘C, step 50 A11), Select Output of Last Command, Copy Output of Last
 ///   Command (no keys);
-/// - View: Previous Prompt (⌘↑), Next Prompt (⌘↓).
+/// - View: Previous Prompt (⌘↑), Next Prompt (⌘↓); Scroll Page Up (⌘PgUp), Scroll Page Down (⌘PgDn), Scroll to Top
+///   (⌘Home), Scroll to Bottom (⌘End) (KX-03), disabled also while the focused terminal shows the alternate screen,
+///   which has no scrollback (`TerminalScrollbackAvailability`).
 ///
 /// The keyed items are `.terminal` shortcuts (`ShortcutContext`): enabled exactly while a terminal has keyboard focus,
 /// so the menu takes ⌘↑ ⌘↓ ⌘K before the terminal view and the running program never receives them (plan 49 §7.4,
@@ -55,6 +57,10 @@ struct TerminalBlockCommands: Commands {
             promptItem(.previous)
             promptItem(.next)
             Divider()
+            ForEach(TerminalScrollbackMove.allCases, id: \.self) { move in
+                scrollbackItem(move)
+            }
+            Divider()
         }
     }
 
@@ -68,6 +74,19 @@ struct TerminalBlockCommands: Commands {
         .keyboardShortcut(keymap.shortcut(for: .copyClean))
         .disabled(!availability.hasFocus)
         .help(availability.reasonWithoutFocus() ?? "")
+    }
+
+    /// One scrollback item; like the prompt items it acts on the focused terminal and keeps its keyboard focus.
+    private func scrollbackItem(_ move: TerminalScrollbackMove) -> some View {
+        let availability = terminal?.scrollbackAvailability ?? .noFocus
+        return Button {
+            terminal?.moveFocusedViewport(move)
+        } label: {
+            move.menuTitle
+        }
+        .keyboardShortcut(keymap.shortcut(for: move.shortcutAction))
+        .disabled(!availability.isAvailable)
+        .help(availability.reason() ?? "")
     }
 
     private func promptItem(_ direction: TerminalPromptDirection) -> some View {

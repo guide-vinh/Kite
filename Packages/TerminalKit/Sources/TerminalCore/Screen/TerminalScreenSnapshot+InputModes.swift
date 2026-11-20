@@ -15,6 +15,7 @@ extension TerminalScreenSnapshot {
         }
         let reports = [
             ("1004", modes.focusReporting), ("2004", modes.bracketedPaste), ("2026", modes.synchronizedOutput),
+            ("2031", modes.colorSchemeReporting),
             ("no-1007", !modes.alternateScroll), ("DECSCNM", modes.reverseVideo),
         ]
         if let list = setNames(reports) {

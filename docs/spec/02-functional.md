@@ -12,12 +12,12 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 | Area | Code | Count |
 |---|---|---|
-| Project | `PRJ` | 10 |
+| Project | `PRJ` | 11 |
 | Layout | `LAY` | 9 |
 | File tree | `TREE` | 23 |
 | Editor | `EDIT` | 42 |
 | Git panel | `GIT` | 15 |
-| Terminal | `TERM` | 57 |
+| Terminal | `TERM` | 63 |
 | Shell environment | `ENV` | 6 |
 | Settings | `SET` | 35 |
 | Text size | `VIEW` | 3 |
@@ -27,7 +27,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Keyboard shortcuts | `KEY` | 14 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **258** |
+| **Total** | | **265** |
 
 ---
 
@@ -35,7 +35,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ### FR-PRJ-01 · Open Folder… (⌘O)
 - **Statement:** Kite shall offer File > Open Folder… (⌘O). It shows a folder-only, single-selection open panel and
-  opens the chosen folder as the project.
+  opens the chosen folder as the project. (A single file opens with File > Open File…, FR-PRJ-11.)
 - **Rationale:** This is the main way to start working on a project.
 - **Acceptance:** (1) The menu item exists, with the shortcut from `ShortcutRegistry` (⌘O). (2) The panel lets the
   user choose directories only, one at a time. (3) It is shown non-modally (`NSOpenPanel.begin`), so the main thread
@@ -193,7 +193,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Statement:** A project window shall hold an ordered list of projects (its rail tiles in rail order) and show one
   active project; a project is in at most one window. Every open (File → Open Folder… and Open Recent, the rail's
   "+" and recents, the Welcome window, the project switcher's recents, a folder dropped on the Dock icon or passed to
-  `open -a Kite <folder>`) goes through one choke point (`ProjectWindowRouter.place`): a project already in a window
+  `open -a Kite <folder>`; a file from those goes to FR-PRJ-11) goes through one choke point (`ProjectWindowRouter.place`): a project already in a window
   becomes that window's active project and the window comes forward; otherwise, with Settings → General → "Open
   projects in" = Current window (default, setting `projects.openTarget`), it joins the current window (the project
   window that was key last) and becomes active; with New window, or when no project window exists, it gets a window
@@ -262,6 +262,44 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `ProjectSwitchCostTests.swift` (opt-in, `KITE_PERF_TESTS=1`; report UX1-peer-1); renders
   `OpenInWindowSnapshotTests` (`general-open-in-*`, `open-in-window-three-projects-*`). The Dock drop and the
   menu/button wiring of each entry point are verified by code review and live check only.
+
+### FR-PRJ-11 · Open File… (⌥⌘O), files from the Dock and `open -a`
+- **Statement:** Kite shall open a single file from File > Open File… (⌥⌘O in both keymap presets, right after Open
+  Folder…; a files-only, multiple-selection panel shown non-modally), from a file dropped on the Dock icon, and from
+  `open -a Kite <file>` (a second `CFBundleDocumentTypes` entry: `public.data`, role Editor, `LSHandlerRank` None, so
+  Kite never becomes the default app). All three go through one router (`FileOpenRouter`), which first waits for the
+  launch restore, then opens each file in turn (the last one ends active), in a permanent tab: (1) a file inside an
+  open project of any window (canonical paths, symbolic links resolved; nested roots: the deepest wins) opens in that
+  project, which becomes the active project of its window; the window comes forward and the tree / Changes selection
+  moves to the file as a tree click would; (2) otherwise, with a project window on screen, it opens in the current
+  window's active project (at a cold launch the restored window awaiting its view) and the tree selection stays — a
+  normal tab of that project (restored with it, its breadcrumb shows the whole path, Reveal in File Tree and Copy
+  Relative Path are disabled); (3) otherwise its folder opens as a project the normal way (validation, recents,
+  "Open projects in"), its remembered tabs are restored, and the file opens after them — except when that folder is
+  the home folder, a volume root or `/`: then nothing opens and the Welcome banner says "Kite opens a file in a
+  project window. Open a project first, or move “…” into a folder." A maximized terminal is restored first. The
+  editor's read-only, too-large and binary notices apply unchanged. Folders (also packages) handed over by the system
+  keep opening as projects (FR-PRJ-10).
+- **Rationale:** Roadmap "First step after V1" (`docs/slp/ROADMAP-ide.md`); Supervisor decisions 2026-11-20
+  (`docs/DECISIONS.md`, SFO).
+- **Acceptance:** (1) The menu item and ⌥⌘O exist in both presets without conflict; the key reaches the menu also
+  with a terminal focused. (2) Cases 1–3 place the file as above. (3) Several files open in turn, the last active.
+  (4) The remembered tabs of a project opened for the file are kept. (5) The home folder, a volume root and `/` are
+  refused with the Welcome banner message. (6) A missing, unreadable or non-file item gives a localized error
+  (`FileOpenError`, EN + VI) in the current project window's banner, else the Welcome banner; never swallowed.
+  (7) The system's folders and files are split (`KiteAppDelegate`); items that arrive before the first window wait.
+  (8) The built app's `Info.plist` lists both document types. Known limitation: a file outside every project gets no
+  live file-system watching; it is checked against the disk on tab and app activation.
+- **Source:** brief SFO-peer-1; `App/Services/FileOpenRouter.swift`, `App/Services/OpenPanelFilePicker.swift`,
+  `App/Services/FileManagerOpenedFileInspector.swift`, `App/Services/FileManagerOpenedItemClassifier.swift`,
+  `App/KiteAppDelegate.swift`, `App/Commands/ProjectCommands.swift`, `App/Models/FileOpenError.swift`,
+  `App/Models/ProjectFolderBreadth.swift`, `App/Models/ProjectRootMatch.swift`, `project.yml`.
+- **Verification hint:** `FileOpenRouterTests.swift` (all), `FileOpenRouterNoWindowTests.swift` (all),
+  `FileManagerOpenedFileInspectorTests.swift` (all), `ProjectFolderBreadthTests.swift` (all),
+  `KiteAppDelegateOpenTests.swift` (all), `OpenFileShortcutTests.swift` (all),
+  `KeymapKeyDispatchTests.swift::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes`,
+  `LocalizationTests.swift::projectOpenErrorDescriptionIsLocalized`; `plutil -p` on the built app's `Info.plist`.
+  The real panel, the Dock drop and `open -a` are verified by live check only.
 
 ---
 
@@ -2141,6 +2179,27 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift` (fix round 2 S4: the real menu takes ⌘↑ ⌘↓ ⌘K over each engine's
   terminal view, no byte to the PTY; with no terminal focused it leaves ⌘↑ / ⌘↓ to a text view).
 
+### FR-TERM-39 · Scrollback keys: page, top, live
+- **Statement:** On both engines, View → "Scroll Page Up" / "Scroll Page Down" (⌘PgUp / ⌘PgDn) and "Scroll to Top" /
+  "Scroll to Bottom" (⌘Home / ⌘End), in both presets and in the `.terminal` context, shall move the focused terminal's view: a page
+  is one screen less one line (`TerminalKitLimits.scrollbackPageOverlapLines`, at least one line), so the line last
+  seen stays in view; top shows the oldest line; end returns to the live bottom. Moves clamp at both ends. The keys
+  are never sent to the running program and nothing is written to the shell. On the alternate screen (vim, less, a
+  full-screen TUI) the items are disabled ("A full-screen program has no scrollback") and nothing moves; with no
+  terminal focused they are disabled ("Click in a terminal first"). A view paged up stays put while output arrives.
+  Search Everywhere → Actions and Settings → Keymap list all four.
+- **Rationale:** Moving through long agent output by page without the mouse, beside the prompt jumps (FR-TERM-22).
+- **Acceptance:** (1) Page up / down move by rows − 1 lines and clamp at the top and the live bottom, both engines.
+  (2) Top and end reach the oldest line and the live bottom. (3) On the alternate screen nothing moves and no byte
+  reaches the PTY. (4) Both presets bind the keys in `.terminal`, no conflict; Keymap rows in English and Vietnamese.
+  (5) The items are disabled without a focused terminal or on the alternate screen.
+- **Source:** `docs/slp/reports/KX-03-scrollback-keys.md`; `TerminalViewport+Move`,
+  `TerminalGridView+ScrollbackKeys`, `KiteTerminalView+ScrollbackKeys`, `ShortcutRegistry+Scrollback`,
+  `TerminalTabsViewModel+ScrollbackKeys`, `TerminalBlockCommands`.
+- **Verification hint:** `TerminalKitTests` `ScrollbackKeysEngineTests`, `TerminalViewportMoveTests`;
+  `AppTests/TerminalScrollbackShortcutTests.swift`, `TerminalScrollbackCommandTests.swift`,
+  `TerminalScrollbackHostedTests.swift`, `KeymapMenuLiveTests+TerminalBlocks.swift`.
+
 ### FR-TERM-23 · Output of the last command
 - **Statement:** Edit → "Select Output of Last Command" and "Copy Output of Last Command" (no key), and the same two
   items in the terminal's context menu (after Copy and Paste) on both engines, shall select / copy the output of the
@@ -2914,6 +2973,122 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `AppTests/TerminalPillWidthThrottleTests.swift`;
   `AppTests/TerminalPillFitHostedTests.swift::aChangingTitleMovesTheStripAtMostOncePerInterval`. Live: a real Claude
   Code session's title (LC1).
+
+### FR-TERM-87 · "New output" pill while reading the scrollback (Kite engine)
+- **Statement:** On the Kite engine, while the viewport is scrolled up on the main screen and output changes a screen
+  row below the view or adds lines, a capsule "New output ↓" (EN) / "Có kết quả mới ↓" (VI) shall show at the bottom
+  centre of the terminal, clear of the overlay scroller and above the image paste hint. A click returns to live
+  (`moveViewport(.bottom)`, as ⌘End, FR-TERM-39) on the first click, without taking the keyboard focus or starting a
+  selection. It hides at once when the viewport reaches the bottom by any route (click, ⌘End, page down, wheel, knob,
+  typing) and on the alternate screen. Output at the bottom or inside the view never shows it. Streaming output
+  causes no extra snapshot or redraw. SwiftTerm tabs show no pill. The pill uses the small system font (it does not
+  follow the App's UI text size, like the find bar and paste hint), and it covers part of the bottom row while shown.
+- **Rationale:** Supervisor decision "New output below pill" (`docs/DECISIONS.md`): streaming agent output arrives
+  unseen while the user reads above.
+- **Acceptance:** (1) pure state: shows only when scrolled up with output below, clears at the bottom, never on the
+  alternate screen or for output at the bottom; (2) hosted: each clear route, focus kept after a click, a press
+  released outside does nothing, hover dropped on hide, placement, VoiceOver button, no pill on SwiftTerm; (3) render
+  EN/VI, light/dark, rest/hover with AA contrast.
+- **Source:** brief `docs/slp/briefs/KX-05-new-output-pill.md`; report `docs/slp/reports/KX-05-new-output-pill.md`;
+  `TerminalNewOutputIndicator`, `TerminalNewOutputPill`, `TerminalGridView+NewOutput`.
+- **Verification hint:** `TerminalKitTests/NewOutput/TerminalNewOutputIndicatorTests.swift`,
+  `TerminalNewOutputPillTests.swift::aClickGoesToThePillReturnsToLiveAndKeepsTheFocus`, `::theSwiftTermViewHasNoPill`;
+  `AppTests/Snapshots/TerminalNewOutputSnapshotTests.swift`. Live: a streaming agent while scrolled up (LC1).
+
+### FR-TERM-83 · A menu bar icon shows the AI sessions' state at a glance
+- **Statement:** While Settings → General → "Show AI sessions in the menu bar" is on (FR-TERM-86), Kite shall show one
+  status item in the macOS menu bar, a template image that follows light, dark and the menu bar's tint, in one of
+  three states (`MenuBarIconState`): **attention** when any AI session needs the user (FR-TERM-84), else **working**
+  when any works, else **idle** (also with no session). No count is drawn beside the icon; its VoiceOver label carries
+  the counts ("Kite: no AI sessions", "Kite: 2 AI sessions, 1 needs you"; the app name from the bundle). The icon
+  belongs to the running app: quitting Kite removes it; there is no helper or login item.
+- **Rationale:** Step 51 (brief `51-menu-bar-sessions.md`; DECISIONS 2026-11-20 "Menu bar AI sessions"): a glance at
+  the menu bar tells whether an agent waits for the user, while Kite is in the background.
+- **Acceptance:** (1) precedence: needs you over working over idle, empty is idle; (2) VoiceOver label EN and VI with
+  plurals; (3) the status item's three template images, light and dark (P2); (4) hidden while the setting is off,
+  gone on quit (P2).
+- **Source:** `App/Models/MenuBarIconState.swift`, `MenuBarSessionsSnapshot.swift`, `MenuBarSessionText.swift`,
+  `App/ViewModels/MenuBarSessionsViewModel.swift`; the status item: `App/Services/MenuBarStatusItemController.swift`
+  (follows the view model with `withObservationTracking`), `AppKitMenuBarStatusItemHost.swift` (square
+  `NSStatusItem`), `App/Constants/ImageAssetName.swift`, `App/Resources/Assets.xcassets/MenuBar{Idle,Working,
+  Attention}.imageset` (hand-drawn SVG, template, vector kept); wired in `App/AppEnvironment+MenuBarSessions.swift`,
+  started by `KiteApp` with the first window.
+- **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift::theIconShowsNeedsYouThenWorkingThenIdle` (1),
+  `MenuBarSessionTextTests.swift::iconLabels` (2); `AppTests/MenuBarStatusItemControllerTests.swift::
+  theIconFollowsTheSessions` (1, 2 on the item), `MenuBarSessionsWiringTests.swift::theIconsAreTemplateImages` and
+  renders `s51-icons-{light,dark}` (3); `MenuBarStatusItemControllerTests.swift::theSettingAddsAndRemovesTheItem`,
+  `::hiddenAtLaunchNoItem` (4, hidden). Gone on quit: by construction (the item belongs to the process; no helper,
+  no login item), not testable in the hosted app.
+
+### FR-TERM-84 · The menu bar lists each running AI session by project, with its state and time
+- **Statement:** The menu bar popover shall list one row per terminal tab that runs Claude Code or Codex now (the
+  rail poller's last round, `agentKind(ofTab:)`, on a running shell), grouped by open project in rail order (the
+  rail's name), tabs in tab order; a project without one has no group. A row shows the tab's title
+  (`displayTitle`), its state and how long that state has lasted: **Needs you** while the tab needs the user or its
+  bell mark is set, else **Working** (with the percentage when known), else **Idle**; the time is since the tab's last
+  state change (`TerminalTab.agentStateSince`) or, before one or when that change predates the agent, since the probe
+  round that first saw the agent (`agentSeenSince`), in whole minutes ("less than a minute", "2 min", "1 h 5 min").
+  The times move when the popover opens and once per `Timing.menuBarSessionsRefresh` (60 s) while it is open; nothing
+  ticks while it is closed. An agent that ends drops off at the next poll round; a shell that exits drops at once.
+  With no session the popover says "No AI sessions running". Data comes only from what Kite tracks (no file of the
+  AI tool is read, no network).
+- **Rationale:** Step 51: which session is where, and which one waits, without opening each project window.
+- **Acceptance:** (1) groups in rail order, rows in tab order, only agent tabs; (2) an ended agent and an exited
+  shell drop; (3) bell and needs you read "Needs you"; (4) time from the state change, else from the first sighting,
+  on a fake clock; (5) state, duration and VoiceOver texts EN and VI; (6) popover renders: empty, one working, mixed
+  with needs you, many projects, light and dark, default and largest text size (P2).
+- **Source:** `App/Models/MenuBarSession*.swift`, `MenuBarProjectFacts.swift`, `MenuBarTabFacts.swift`,
+  `App/Services/MenuBarSessionSource.swift`, `App/ViewModels/WorkspaceRegistry+MenuBarSessions.swift`,
+  `TerminalTab.agentStateSince` / `agentSeenSince`; the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
+  (groups, empty state, the list scrolls past `Layout.menuBarListMaxHeight`), `MenuBarSessionRowView.swift`,
+  `MenuBarSessionMark.swift` (the pill's sparkle and working ring; `bell.fill` in `AccentText` for needs you),
+  `MenuBarSessionsFooter.swift`, `App/Constants/Layout+MenuBar.swift`, `Typography+MenuBar.swift`; the tick:
+  `MenuBarStatusItemController` (starts when the panel opens, stops when it closes).
+- **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift`, `MenuBarSessionSourceTests.swift` (1–4),
+  `MenuBarSessionTextTests.swift` (5); `AppTests/MenuBarStatusItemControllerTests.swift::
+  aClickTogglesThePanelAndOpeningRefreshesTheClock`, `::rowsChangingWhileOpenRefitThePanel`; renders
+  `AppTests/Snapshots/MenuBarPanelSnapshotTests.swift` `s51-panel-{empty,one,mixed,many}-{medium,extraLarge}-en`,
+  `s51-panel-mixed-*-vi`, light and dark (6).
+
+### FR-TERM-85 · A row click brings Kite to the tab; New AI Session and Open Kite
+- **Statement:** Opening the popover shall not activate Kite or take focus from the front app; Esc or a click outside
+  closes it and focus stays where it was. One click on a row activates Kite with that project active in its window,
+  the window in front, the Terminal tool window shown and the tab selected with the keyboard in it (the notification
+  click's path, `TerminalNotificationRouter.open`, FR-TERM-38). The footer's **New AI Session** starts one
+  (`newAISession()`) in the active project of the project window that was key last, then brings Kite forward; it is
+  disabled with a hint ("Open a project to start an AI session") when no project window is open or its terminal
+  cannot open a tab. **Open Kite** brings Kite and its current window forward.
+- **Rationale:** Step 51; DECISIONS 2026-11-20 (focus rules).
+- **Acceptance:** (1) a row hands its project and tab to the router; (2) New AI Session goes to the front project,
+  disabled without one; (3) Open Kite; (4) hosted: no focus steal while opening, Esc and outside click close, one click
+  jumps and closes (P2).
+- **Source:** `App/ViewModels/MenuBarSessionsViewModel.swift`, `ProjectWindowsModel+FrontProject.swift`,
+  `WorkspaceRegistry+MenuBarSessions.swift`; the panel: `App/Services/MenuBarSessionsPanel.swift` (borderless,
+  non-activating `NSPanel` that can become key: no activation on open, Esc closes it; DECISIONS 2026-11-20 "Menu bar
+  panel"), `AppKitMenuBarStatusItemHost.swift` (closes on a click in another app or when it resigns key; drops its
+  content on close), `MenuBarSessionsHostingView.swift` (accepts the first mouse), `MenuBarStatusItemController`
+  (`actions`: each closes the panel, then acts).
+- **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::aRowClickHandsItsTarget` (1),
+  `::newSessionGoesToTheFrontProject` (2, 3), `MenuBarSessionSourceTests.swift::theFrontProjectStartsTheNewSession`
+  (2); `AppTests/MenuBarStatusItemControllerTests.swift::aRowClickClosesThePanelThenOpensItsTab`,
+  `::escOrAClickOutsideClosesIt`, `MenuBarSessionsWiringTests.swift::thePanelTakesTheKeyboardWithoutActivating`
+  (4, on the fake host and the panel). Live (LC1): no focus steal from another app, outside click, hover.
+
+### FR-TERM-86 · A setting shows or hides the menu bar icon
+- **Statement:** Settings → General shall have "Show AI sessions in the menu bar" (`AppSettings.menuBarShowsSessions`,
+  on by default). While on, Kite asks the rail's poller to run (`ProjectRailActivityPoller.start()`, idempotent) at
+  launch, when the setting turns on and each time the popover refreshes, so sessions are detected before any rail
+  appears; while off, the icon is gone and nothing is started for it.
+- **Rationale:** Step 51 brief: a switch, on by default.
+- **Acceptance:** (1) default on, the value stored and read back; (2) detection asked when shown, not when hidden;
+  (3) the Settings row, EN and VI, light and dark (P2).
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/MenuBarSessionsViewModel.swift`; the Settings row:
+  `App/Views/Settings/MenuBarSessionsSettingsRow.swift` (the AI agents group's last row; it writes the view model's
+  `isShown`, the one value the status item follows), strings in `Settings.xcstrings` EN and VI.
+- **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::theSettingIsOnByDefaultAndRemembered` (1, 2);
+  `AppTests/MenuBarStatusItemControllerTests.swift::theSettingAddsAndRemovesTheItem`,
+  `MenuBarSessionsWiringTests.swift::theSettingIsTheViewModelsOneValue`; renders `s51-settings-{en,vi}-{light,dark}`
+  (3).
 
 ## ENV — Shell environment
 
@@ -3811,6 +3986,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Action (`ShortcutAction`) | J | C | Ctx | Note |
 |---|---|---|---|---|
 | Open Folder… (`openFolder`) | ⌘O | ⌘O | G | [design choice] IntelliJ's ⌘O is Go to Class; Kite has no symbols, so ⌘O stays Open Folder. FR-PRJ-01 |
+| Open File… (`openFile`) | ⌥⌘O | ⌥⌘O | G | [design choice] File menu item right after Open Folder…; ⇧⌘O is JetBrains' Go to File, ⌥⌘O is free in both presets and not reserved. FR-PRJ-11 |
 | New Terminal Tab (`newTerminalTab`) | ⌘T | ⌘T | G | FR-TERM-04 |
 | New AI Session (`newAISession`) | ⇧⌘T | ⇧⌘T | G | File menu item right after New Terminal Tab, and the sparkle button right after "+": a new tab in the project root that types the AI command from Settings → General (empty = `claude`) at the shell's first prompt. Step 40, `docs/slp/reports/40-new-ai-session.md` |
 | Command History… (`showCommandHistory`) | ⇧⌘H | ⇧⌘H | G | File menu item after the terminal items; the card of the project's remembered commands, ↩ puts one at the prompt without running it. Never ⌃R (the shell's own search) [design choice]. FR-TERM-21 |
@@ -4212,6 +4388,7 @@ Table `Localizable` (app). Shown in the banner (FR-PRJ-09). The path has `~` for
 |---|---|---|
 | `notFound(path:)` | nothing exists at the chosen or recent path | `error.project.notFound` |
 | `notADirectory(path:)` | the path is not a directory | `error.project.notADirectory` |
+| `file(FileOpenError)` | a single file could not be opened (FR-PRJ-11) and no project window shows it | `error.file.notFound`, `error.file.notAFile`, `error.file.unreadable`, `error.file.needsProject` |
 
 - **Statement:** Kite shall report project-open failures with these cases.
 - **Rationale:** `CLAUDE.md §6`. **Source:** `App/Models/ProjectOpenError.swift`.

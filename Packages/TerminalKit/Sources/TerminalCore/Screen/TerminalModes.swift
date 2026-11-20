@@ -4,7 +4,7 @@ import Foundation
 ///
 /// RIS sets every mode back to these values. DECSTR (soft reset, VT510 table) resets DECTCEM, IRM, DECOM, DECAWM,
 /// DECCKM and the keypad; it leaves LNM, DECSCNM and the xterm extension modes (mouse 1000–1006, 1004, 1007, 2004,
-/// 2026) unchanged.
+/// 2026, 2031) unchanged.
 public struct TerminalModes: Sendable, Equatable {
     /// DECAWM (DEC private mode 7): autowrap at the last column.
     public var autowrap = true
@@ -34,6 +34,8 @@ public struct TerminalModes: Sendable, Equatable {
     public var bracketedPaste = false
     /// DEC private mode 2026: the program is drawing a frame; the renderer may hold it until reset.
     public var synchronizedOutput = false
+    /// DEC private mode 2031: a flip of the colour scheme (dark ↔ light) is reported (`CSI ? 997 ; 1|2 n`).
+    public var colorSchemeReporting = false
 
     public init() {}
 }

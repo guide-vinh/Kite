@@ -16,4 +16,9 @@ public struct TerminalReportColors: Sendable, Equatable {
         self.background = background
         self.cursor = cursor
     }
+
+    /// Dark or light, from `background` (what the colour-scheme report, DEC mode 2031, answers).
+    public var colorScheme: TerminalColorScheme {
+        TerminalColorScheme(background: background)
+    }
 }

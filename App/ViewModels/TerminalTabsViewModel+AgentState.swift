@@ -31,7 +31,7 @@ extension TerminalTabsViewModel {
         session.onUserInput = { [weak self] in
             input?()
             guard let self, let tab = current(), tab.agentTracker.needsAttention else { return }
-            tab.updateAgent { $0.clearAttention() }
+            tab.updateAgent(now: agentHooks.clock()) { $0.clearAttention() }
             agentHooks.attention?.refreshBadge()
         }
         wireAgentEnd(of: session, current: current)
@@ -60,7 +60,7 @@ extension TerminalTabsViewModel {
         }
         agentHooks.attention?.tabSeen(viewedTabID)
         guard tab.agentTracker.needsAttention else { return }
-        tab.updateAgent { $0.clearAttention() }
+        tab.updateAgent(now: agentHooks.clock()) { $0.clearAttention() }
         agentHooks.attention?.refreshBadge()
     }
 
@@ -75,26 +75,28 @@ extension TerminalTabsViewModel {
         session.onShellCommand = { [weak self] finished in
             command?(finished)
             guard let self, let tab = current() else { return }
-            tab.updateAgent { $0.agentEnded() }
+            tab.updateAgent(now: agentHooks.clock()) { $0.agentEnded() }
             noteFinished(finished, in: tab)
         }
         let exit = session.onExit
-        session.onExit = { status in
+        session.onExit = { [weak self] status in
             exit?(status)
-            current()?.updateAgent { $0.agentEnded() }
+            guard let self else { return }
+            current()?.updateAgent(now: agentHooks.clock()) { $0.agentEnded() }
         }
     }
 
     private func receive(_ signal: TerminalAgentSignal, in tab: TerminalTab) {
+        let now = agentHooks.clock()
         switch signal {
         case let .progress(report):
-            tab.updateAgent { $0.receive(report, now: agentHooks.clock()) }
+            tab.updateAgent(now: now) { $0.receive(report, now: now) }
             scheduleStaleCheck(for: tab)
         case let .attention(message):
             raiseAttention(.message(message), in: tab)
         case .output:
             if tab.agentTracker.isWorking {
-                tab.updateAgent { $0.noteOutput(now: agentHooks.clock()) }
+                tab.updateAgent(now: now) { $0.noteOutput(now: now) }
             }
         }
     }
@@ -103,7 +105,7 @@ extension TerminalTabsViewModel {
         guard !isSeen(tab) else {
             return
         }
-        tab.updateAgent { $0.raiseAttention() }
+        tab.updateAgent(now: agentHooks.clock()) { $0.raiseAttention() }
         agentHooks.attention?.report(event, tab: tab.id, project: projectRoot, tabTitle: tab.displayTitle)
         agentHooks.attention?.refreshBadge()
     }
@@ -134,7 +136,8 @@ extension TerminalTabsViewModel {
         agentHooks.schedule(delay) { [weak self, weak tab] in
             guard let self, let tab else { return }
             agentHooks.staleChecks.remove(tab.id)
-            tab.updateAgent { _ = $0.expire(now: agentHooks.clock()) }
+            let now = agentHooks.clock()
+            tab.updateAgent(now: now) { _ = $0.expire(now: now) }
             scheduleStaleCheck(for: tab)
         }
     }

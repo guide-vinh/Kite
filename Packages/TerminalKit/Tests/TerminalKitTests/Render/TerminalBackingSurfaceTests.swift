@@ -62,6 +62,35 @@ struct TerminalBackingSurfaceTests {
         }
     }
 
+    /// A negative shift moves the rows down (brief KX-07): source row `y` lands on row `y + pixels`.
+    @Test(arguments: [1, 4])
+    func aShiftedCopyMovesWholeRowsDown(pixels: Int) throws {
+        let source = try #require(TerminalBackingStore(format: Self.format(surface: true)))
+        let target = try #require(TerminalBackingStore(format: Self.format(surface: true)))
+        source.lock()
+        try Self.paintRows(source)
+        source.unlock()
+        source.lock(readOnly: true)
+        target.lock()
+        target.copy(from: source, shiftedUpByPixels: -pixels)
+        target.unlock()
+        source.unlock(readOnly: true)
+        for y in pixels ..< Self.height {
+            #expect(try Self.rowLevel(target, y) == UInt8(y - pixels + 1), "row \(y), shift down \(pixels)")
+        }
+    }
+
+    @Test(arguments: [2, -2])
+    func anInPlaceShiftMovesWholeRows(pixels: Int) throws {
+        let store = try #require(TerminalBackingStore(format: Self.format(surface: false)))
+        try Self.paintRows(store)
+        store.shiftUp(byPixels: pixels)
+        let kept = pixels > 0 ? 0 ..< Self.height - pixels : -pixels ..< Self.height
+        for y in kept {
+            #expect(try Self.rowLevel(store, y) == UInt8(y + pixels + 1), "row \(y), shift \(pixels)")
+        }
+    }
+
     @Test func aCopyBetweenDifferentFormatsDoesNothing() throws {
         let source = try #require(TerminalBackingStore(format: Self.format(surface: false)))
         let target = try #require(TerminalBackingStore(format: Self.format(surface: true)))

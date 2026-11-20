@@ -143,9 +143,13 @@ extension KiteTerminalSession {
         }
     }
 
+    /// The view's colours and the report colours. A colour-scheme report the change produced (DEC mode 2031 set and
+    /// dark ↔ light flipped) goes to the PTY now, not with the next output; before the writer is attached it waits
+    /// in the pump, after the session ended the closed writer drops it.
     private func apply(colors: TerminalRenderColors) {
         gridView.apply(colors: colors)
         engine.setReportColors(colors.reportColors)
+        pump.sendReplies()
     }
 
     /// Without a theme, the system colours are resolved again for the view's new appearance.

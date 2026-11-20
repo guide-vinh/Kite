@@ -1469,3 +1469,57 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **PO-approved test change:** `mediumKeepsTheRegularRow` becomes "Medium keeps the regular row at the widest
   sidebar, otherwise the compact row; every chip stays whole". `chipsFitTheSidebar` is unchanged. The full render
   matrix of S47 checks the navigator at every text size, in EN and VI, light and dark.
+
+## 2026-11-20 — Menu bar AI sessions (step 51; Supervisor decisions on the Lead's plan)
+- **`NSStatusItem` + transient `NSPopover` hosting SwiftUI**, owned by the composition root. Reason: the popover follows
+  Kite's text sizes and can be rendered; an `NSMenu` cannot, and `MenuBarExtra` is not owned by the composition root.
+- **Icon: three template images** (idle, working, needs you; needs you wins, then working). No count beside the icon;
+  VoiceOver label carries the counts. Reason: a glance is enough, the menu bar stays narrow.
+- **Rows only for tabs running an agent now**, grouped by project in rail order; an exited agent drops off at the next
+  poll round. A bell mark on an agent tab reads "Needs you". Reason: Kite keeps no session history beyond the tab.
+- **Row time = how long the current state has lasted** (before any change: since the agent was first seen).
+- **Strings in a new `MenuBar.xcstrings`.** Reason: keeps the shared `Localizable.xcstrings` out of this step.
+- **Focus:** opening the popover does not activate Kite or steal focus from the front app; Esc or a click outside
+  closes it and focus stays where it was; one click on a row activates Kite with that project and tab. Settings →
+  General → "Show AI sessions in the menu bar", default on.
+
+## 2026-11-20 — Menu bar panel: a non-activating panel, not an `NSPopover` (step 51 P2; for the Lead's approval)
+- **Decision:** the status item opens a borderless **non-activating `NSPanel`** (`MenuBarSessionsPanel`) under the
+  icon, with the popover card's look drawn by SwiftUI, instead of a transient `NSPopover`. Everything else of the
+  Supervisor decision stands (status item owned by the composition root, SwiftUI content with Kite's text sizes,
+  renderable).
+- **Reason:** the binding focus rules. A popover's window can take the keyboard only while Kite is active: without
+  activating Kite, Esc never reaches it, and a click in another app does not close a transient popover (the same
+  finding as `ClickPanelPresenter`: "an `NSPopover` took key, and the next click outside it only closed it"). A
+  non-activating panel becomes key without activating Kite: the front app stays active with its menu bar, Esc closes
+  the panel, a click in another app (global mouse-down monitor, no permission needed) or in a Kite window (the panel
+  resigns key) closes it, and the front app gets the keyboard back on close.
+- **Trade-off:** no popover arrow; the card sits 4 pt under the menu bar, centred on the icon and kept inside the
+  screen.
+## 2026-11-20 — Kite terminal beyond parity, first batch (KX; Supervisor decisions)
+- **Scrollback keys**: ⌘PgUp/⌘PgDn page the scrollback, ⌘Home/⌘End go to the top / back to live, in
+  `ShortcutRegistry` for both keymap presets. The SwiftTerm engine wires them only through SwiftTerm's public API from
+  TerminalKit (no patch to the package); if that API cannot do it, the menu items and shortcuts are disabled on
+  SwiftTerm tabs, never a silent no-op. Reason: PgUp/PgDn/Home/End go to the program, so no key paged the scrollback
+  (KX survey #1).
+- **"New output below" pill** while the viewport is scrolled up, after the keys: semantic colours, light and dark,
+  EN/VI; clicking it returns to live. Reason: streaming agent output arrives unseen while the user reads above.
+  Built in KX-05 as FR-TERM-87.
+- **DEC mode 2031 / `CSI ? 996 n` colour-scheme reports** on the Kite engine. Reason: agents that pick a palette at
+  start are told when macOS appearance changes (KX survey #5).
+- **Codex ⇧↩ as ⌃J waits** for LC1 A-2, which runs only after the PO says go. `codex` is on this machine's PATH (read-only `command -v` check).
+- **Deferred:** turn marks inside an agent session (next batch candidate), Kitty keyboard protocol (Q4 stands),
+  ⌥-click cursor move, an OSC 52 write setting.
+
+## 2026-11-20 — Single-file open (SFO; Supervisor decisions)
+- **File > Open File… is ⌥⌘O in both keymap presets**; ⌘O stays Open Folder. Reason: ⇧⌘O is JetBrains Go to File;
+  ⌥⌘O is free in both presets and not reserved by the system.
+- **With no project window on screen, a file opens its parent folder as a project, then the file in a tab — except
+  when that folder is the home folder, a volume root or `/`**: then the open is refused with a Welcome banner message.
+  Reason: those folders are too broad for a project, and Kite has no project-less window.
+- **Several files at once open in turn; the last one is active.** Reason: matches one-by-one opening.
+- **A file outside every open project is a normal tab of the current window's active project** (restored with it);
+  it gets no live FSEvents watching and is checked against the disk on tab and app activation. Reason: no new watcher
+  per file; the existing checks already cover the common case.
+- **Files are a `CFBundleDocumentTypes` entry `public.data`, role Editor, `LSHandlerRank` None.** Reason: Dock drops
+  and `open -a` work, and Kite never becomes the default app for any file type.

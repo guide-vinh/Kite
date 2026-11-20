@@ -57,13 +57,18 @@ final class TerminalCursorOverlayView: NSView {
         nil
     }
 
+    /// Draws only the overlay's own bounds (brief KX-06): when the grid view invalidates a rect larger than the
+    /// overlay (a scroll invalidates its whole bounds), AppKit hands this view that whole rect, in this view's
+    /// coordinates, as `dirtyRect`, and the context's clip is not cut to the overlay either; drawing it as given drew
+    /// every cell of the grid into the overlay on every frame of a stream.
     override func draw(_ dirtyRect: NSRect) {
-        guard let context = NSGraphicsContext.current?.cgContext else {
+        let rect = dirtyRect.intersection(bounds)
+        guard !rect.isEmpty, let context = NSGraphicsContext.current?.cgContext else {
             return
         }
         context.saveGState()
         defer { context.restoreGState() }
         context.translateBy(x: -frame.minX, y: -frame.minY)
-        drawContent?(dirtyRect.offsetBy(dx: frame.minX, dy: frame.minY), context)
+        drawContent?(rect.offsetBy(dx: frame.minX, dy: frame.minY), context)
     }
 }

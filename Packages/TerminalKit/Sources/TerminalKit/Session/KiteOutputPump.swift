@@ -49,14 +49,16 @@ final class KiteOutputPump: Sendable {
         target.withLock { $0.waiting }
     }
 
-    /// Takes the engine's replies and sends them, or keeps them until a writer is attached. Sends under the lock so
-    /// replies keep their order across `attach`; `PTYWriter.send` never blocks and never calls back.
-    private func sendReplies() {
-        let replies = engine.takeReplies()
-        guard !replies.isEmpty else {
-            return
-        }
+    /// Takes the engine's replies and sends them, or keeps them until a writer is attached. Called after each chunk
+    /// and by the session after a theme change (a DEC mode 2031 colour-scheme report, KX-04). Takes and sends under
+    /// the lock so replies keep their order across `attach` and between the reader and the main thread; the engine
+    /// lock is only ever taken inside this one, and `PTYWriter.send` never blocks and never calls back.
+    func sendReplies() {
         target.withLock { target in
+            let replies = engine.takeReplies()
+            guard !replies.isEmpty else {
+                return
+            }
             if let writer = target.writer {
                 send(replies, to: writer)
             } else {

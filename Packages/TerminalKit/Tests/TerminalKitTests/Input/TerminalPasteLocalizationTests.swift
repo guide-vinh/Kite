@@ -10,7 +10,7 @@ struct TerminalPasteLocalizationTests {
     /// Every key the code uses.
     static let allKeys = TerminalPasteStrings.keys + TerminalFindStrings.keys + TerminalAccessibilityStrings.keys
         + TerminalBlockStrings.keys
-        + TerminalRestoreStrings.keys + TerminalTransferStrings.keys
+        + TerminalRestoreStrings.keys + TerminalTransferStrings.keys + TerminalNewOutputStrings.keys
 
     /// `Sources/TerminalKit/Resources/Localizable.xcstrings`, located from this file.
     static var catalogURL: URL {

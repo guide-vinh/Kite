@@ -8,12 +8,19 @@ import Foundation
 /// strip order) and loads only the active tab; the others load on their first activation, so launch stays fast.
 extension EditorTabsViewModel {
     /// Restores the project's remembered tabs, once per workspace. Does nothing when tabs were opened meanwhile (the
-    /// user's newer choice wins).
+    /// user's newer choice wins). A second call waits for the first run to end, so a file opened from the system right
+    /// after (`FileOpenRouter`) lands after the remembered tabs instead of dropping them.
     func restore() async {
-        guard !hasRestored else {
+        if let restoreTask {
+            await restoreTask.value
             return
         }
-        hasRestored = true
+        let task = Task { await self.restoreOnce() }
+        restoreTask = task
+        await task.value
+    }
+
+    private func restoreOnce() async {
         guard let record = EditorTabsRecord.record(for: project, in: settings.value(for: AppSettings.editorOpenTabs))
         else {
             return

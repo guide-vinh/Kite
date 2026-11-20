@@ -39,6 +39,10 @@ enum TerminalRenderLayout {
     static let dashedUnderlineGapFraction: CGFloat = 0.3
     /// Rows above and below a dirty row that are redrawn with it (overflowing diacritics, ADR 0031 D6).
     static let neighbourRows = 1
+    /// Columns left and right of a clip rect whose cells are drawn with it (brief KX-06): a cell further away cannot
+    /// paint inside the clip (glyphs overflow their cell by less, a wide cell is drawn with its head). Twice the
+    /// cursor overlay's margin, which makes the same assumption with one column.
+    static let clipMarginColumns = 2
     /// Columns left and right of the cursor's cells that the blinking cursor's overlay also covers (glyphs that
     /// overflow their cell, brief T17 round B4).
     static let cursorOverlayMarginColumns = 1

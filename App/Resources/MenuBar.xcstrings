@@ -1,0 +1,438 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "menuBar.agent.claude" : {
+      "comment" : "Name of the Claude Code agent in the menu bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code"
+          }
+        }
+      }
+    },
+    "menuBar.agent.codex" : {
+      "comment" : "Name of the Codex agent in the menu bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex"
+          }
+        }
+      }
+    },
+    "menuBar.duration.hours" : {
+      "comment" : "Menu bar AI session row: how long the state has lasted. %lld: whole hours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giờ"
+          }
+        }
+      }
+    },
+    "menuBar.duration.hoursMinutes" : {
+      "comment" : "Menu bar AI session row: how long the state has lasted. %1$lld: hours, %2$lld: minutes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld h %2$lld min"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld giờ %2$lld phút"
+          }
+        }
+      }
+    },
+    "menuBar.duration.minutes" : {
+      "comment" : "Menu bar AI session row: how long the state has lasted. %lld: minutes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld phút"
+          }
+        }
+      }
+    },
+    "menuBar.duration.underMinute" : {
+      "comment" : "Menu bar AI session row: the state has lasted less than one minute.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "less than a minute"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chưa tới một phút"
+          }
+        }
+      }
+    },
+    "menuBar.empty" : {
+      "comment" : "Menu bar popover when no AI session runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No AI sessions running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có phiên AI nào đang chạy"
+          }
+        }
+      }
+    },
+    "menuBar.icon.label" : {
+      "comment" : "VoiceOver label of the menu bar icon. %1$@: the app name, %2$@: e.g. 2 AI sessions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "menuBar.icon.labelAttention" : {
+      "comment" : "VoiceOver label of the menu bar icon. %1$@: the app name, %2$@: e.g. 2 AI sessions, %3$@: e.g. 1 needs you.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "menuBar.icon.needsYou" : {
+      "comment" : "Part of the menu bar icon's VoiceOver label. %lld: AI sessions waiting for the user.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld needs you"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld need you"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld đang chờ bạn"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "menuBar.icon.none" : {
+      "comment" : "VoiceOver label of the menu bar icon when no AI session runs. %@: the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: no AI sessions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: không có phiên AI nào"
+          }
+        }
+      }
+    },
+    "menuBar.icon.sessions" : {
+      "comment" : "Part of the menu bar icon's VoiceOver label. %lld: running AI sessions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld AI session"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld AI sessions"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld phiên AI"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "menuBar.newSession" : {
+      "comment" : "Menu bar popover button: start an AI session in the front project.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới"
+          }
+        }
+      }
+    },
+    "menuBar.noProject" : {
+      "comment" : "Menu bar popover hint when New AI Session is off because no project is open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a project to start an AI session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy mở một dự án để bắt đầu phiên AI"
+          }
+        }
+      }
+    },
+    "menuBar.openApp" : {
+      "comment" : "Menu bar popover button: bring the app forward. %@: the app name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở %@"
+          }
+        }
+      }
+    },
+    "menuBar.row.accessibility" : {
+      "comment" : "VoiceOver label of a menu bar AI session row. %1$@: agent name, %2$@: project, %3$@: tab title, %4$@: state.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ in %2$@, %3$@, %4$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ trong %2$@, %3$@, %4$@"
+          }
+        }
+      }
+    },
+    "menuBar.row.accessibilityTime" : {
+      "comment" : "VoiceOver label of a menu bar AI session row. %1$@: agent name, %2$@: project, %3$@: tab title, %4$@: state, %5$@: how long it has lasted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ in %2$@, %3$@, %4$@, %5$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ trong %2$@, %3$@, %4$@, %5$@"
+          }
+        }
+      }
+    },
+    "menuBar.row.detail" : {
+      "comment" : "Menu bar AI session row's state line. %1$@: the state (e.g. Working), %2$@: how long it has lasted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "menuBar.state.idle" : {
+      "comment" : "Menu bar AI session row: the agent runs but neither works nor waits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idle"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang nghỉ"
+          }
+        }
+      }
+    },
+    "menuBar.state.needsYou" : {
+      "comment" : "Menu bar AI session row: the session waits for the user.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs you"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ bạn"
+          }
+        }
+      }
+    },
+    "menuBar.state.working" : {
+      "comment" : "Menu bar AI session row: the agent is working.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang xử lý"
+          }
+        }
+      }
+    },
+    "menuBar.state.workingProgress" : {
+      "comment" : "Menu bar AI session row: the agent is working and reports its progress. %@ is the percentage, e.g. 40%.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working, %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang xử lý, %@"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -21,6 +21,8 @@ final class TerminalTransferController {
     /// The image paste under way (it waits for the foreground inspection) and the hint's dismissal; tests wait on them.
     private(set) var imagePasteTask: Task<Void, Never>?
     private(set) var hintDismissal: Task<Void, Never>?
+    /// Called after the hint showed or hid (the Kite view moves its "new output below" pill above it; KX-05).
+    var onHintVisibilityChange: (() -> Void)?
 
     let highlightView = TerminalDropHighlightView(frame: .zero)
     let hintView = TerminalPasteHintView(frame: .zero)
@@ -130,6 +132,7 @@ final class TerminalTransferController {
         hintView.isHidden = false
         hintView.needsDisplay = true
         layout()
+        onHintVisibilityChange?()
         if let host {
             NSAccessibility.post(element: host, notification: .announcementRequested, userInfo: [
                 .announcement: text,
@@ -144,6 +147,7 @@ final class TerminalTransferController {
                 return
             }
             self?.hintView.isHidden = true
+            self?.onHintVisibilityChange?()
         }
     }
 }

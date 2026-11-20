@@ -228,4 +228,6 @@ enum AppSettings {
         name: "updates.checksAutomatically",
         defaultValue: true
     )
+    /// Whether Kite shows its AI sessions icon in the menu bar (Settings → General, step 51; on by default).
+    static let menuBarShowsSessions = SettingsKey<Bool>(name: "menuBar.showsSessions", defaultValue: true)
 }

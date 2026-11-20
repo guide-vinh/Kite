@@ -27,6 +27,14 @@ public extension SwiftTermSession {
     func copyCleanSelection() -> Bool {
         kiteView?.copyCleanSelection() ?? false
     }
+
+    var canMoveViewport: Bool {
+        kiteView?.canMoveViewport ?? false
+    }
+
+    func moveViewport(_ move: TerminalScrollbackMove) -> Bool {
+        kiteView?.moveViewport(move) ?? false
+    }
 }
 
 extension SwiftTermSession {

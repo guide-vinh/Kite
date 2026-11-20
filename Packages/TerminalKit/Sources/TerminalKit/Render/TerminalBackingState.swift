@@ -27,7 +27,7 @@ struct TerminalBackingState {
     var layerStoreFailed = false
     /// Every row must be drawn (a new store, a theme or font change, a full frame).
     private(set) var needsFull = true
-    /// Lines the drawn pixels must move up before `dirtyRows` are drawn.
+    /// Lines the drawn pixels must move up (down when negative) before `dirtyRows` are drawn.
     private(set) var pendingShift = 0
     /// Rows to draw after the shift, in the coordinates after it.
     private(set) var dirtyRows = IndexSet()
@@ -49,25 +49,28 @@ struct TerminalBackingState {
         }
     }
 
-    /// The content moved up `lines` lines: rows already marked move with it (those pushed off the top are dropped).
-    /// A total shift of `rowCount` lines or more leaves nothing to keep, so everything is drawn.
+    /// The content moved up `lines` lines (down for a negative `lines`, a scrollback viewport scrolled toward older
+    /// lines, brief KX-07): rows already marked move with it (those pushed off an edge are dropped; the caller marks
+    /// the rows a shift exposes). A pending shift of `rowCount` lines or more either way leaves nothing to keep, so
+    /// everything is drawn.
     mutating func shift(by lines: Int, rowCount: Int) {
-        guard !needsFull, lines > 0 else {
+        guard !needsFull, lines != 0 else {
             return
         }
-        guard pendingShift + lines < rowCount else {
+        guard abs(lines) < rowCount, abs(pendingShift + lines) < rowCount else {
             markAll()
             return
         }
         pendingShift += lines
         var shifted = IndexSet()
-        for row in dirtyRows where row >= lines {
+        for row in dirtyRows where row - lines >= 0 && row - lines < rowCount {
             shifted.insert(row - lines)
         }
         dirtyRows = shifted
     }
 
-    /// What a store update has to draw: everything, or a shift up by `shift` lines followed by `rows`.
+    /// What a store update has to draw: everything, or a shift up by `shift` lines (down when negative) followed by
+    /// `rows`.
     typealias Work = (full: Bool, shift: Int, rows: IndexSet)
 
     /// The work to do now; resets to clean.

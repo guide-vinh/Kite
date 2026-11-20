@@ -8,10 +8,14 @@ enum ProjectOpenError: Error, LocalizedError, Equatable {
     case notADirectory(path: String)
     /// The folder is the coordinator's hub, and its template could not be written (step 52).
     case hubTemplate(HubTemplateError)
+    /// A single file could not be opened and no project window shows the error (FR-PRJ-11).
+    case file(FileOpenError)
 
     var errorDescription: String? {
         switch self {
         case let .hubTemplate(error):
+            error.errorDescription
+        case let .file(error):
             error.errorDescription
         case let .notFound(path):
             String(

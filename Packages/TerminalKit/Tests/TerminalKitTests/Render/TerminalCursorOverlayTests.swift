@@ -145,6 +145,28 @@ struct TerminalCursorOverlayTests {
         #expect(host.isOverlayShown)
     }
 
+    /// AppKit hands the overlay the grid's whole invalidated rect as its dirty rect on a scroll (brief KX-06): the
+    /// overlay draws its own cells only, not the grid under that rect.
+    @Test func aDirtyRectLargerThanTheOverlayDrawsOnlyTheOverlay() throws {
+        let host = try Self.host(scale: 2)
+        defer { host.close() }
+        let overlay = host.overlay
+        let frame = overlay.frame
+        var drawn: [CGRect] = []
+        overlay.drawContent = { rect, _ in drawn.append(rect) }
+        let context = try #require(CGContext(
+            data: nil, width: Int(host.view.bounds.width), height: Int(host.view.bounds.height), bitsPerComponent: 8,
+            bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
+        overlay.draw(host.view.bounds.offsetBy(dx: -frame.minX, dy: -frame.minY)) // the grid's bounds
+        overlay.draw(CGRect(x: frame.width * 2, y: 0, width: frame.width, height: frame.height)) // beside it
+        NSGraphicsContext.restoreGraphicsState()
+        #expect(drawn == [frame], "the overlay's own rect, once; nothing for a rect outside it")
+    }
+
     @Test func theOverlayNeverTakesEvents() throws {
         let host = try Self.host(scale: 1)
         defer { host.close() }

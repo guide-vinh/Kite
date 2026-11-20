@@ -41,7 +41,8 @@ enum ShortcutRegistry {
             .changes // Menu items enabled only with the Changes list's focus (`GitCommands`), and the commit key.
         case .nextDiffHunk, .previousDiffHunk:
             .diff // `EditorKeyCommand`s of the focused diff.
-        case .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean:
+        case .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean, .scrollbackPageUp,
+             .scrollbackPageDown, .scrollbackTop, .scrollbackBottom:
             .terminal // Menu items enabled only with a terminal's focus (`TerminalBlockCommands`).
         case .codeFontBigger, .codeFontSmaller, .codeFontActualSize, .selectNextOccurrence, .moveLineUp, .moveLineDown:
             // Step 50 A7: JetBrains ⌃⇧= / ⌃⇧- / ⌃⇧0, ⌃G, ⌥⇧↑ / ⌥⇧↓ have no ⌘; with a terminal focused their items lose
@@ -85,6 +86,11 @@ enum ShortcutRegistry {
     // MARK: Keys both presets share
 
     static let openFolder = Shortcut(key: "o", modifiers: [.command])
+    /// ⌥⌘O, File > Open File… (FR-PRJ-11), the same in both presets [design choice]: ⌘O stays Open Folder and ⇧⌘O is
+    /// JetBrains' Go to File; ⌥⌘O is free in both presets (conflict tests) and not reserved by the system. A menu
+    /// item: the terminal declines every key equivalent, so it reaches the menu also from a terminal
+    /// (`KeymapKeyDispatchTests`).
+    static let openFile = Shortcut(key: "o", modifiers: [.option, .command])
     // ⌘T: free in Kite (project windows disallow window tabbing). See `TerminalCommands`.
     static let newTerminalTab = Shortcut(key: "t", modifiers: [.command])
     /// ⇧⌘T, next to ⌘T: no other Kite item binds it in either preset (`Keymap.conflicts()`), it is not reserved by the

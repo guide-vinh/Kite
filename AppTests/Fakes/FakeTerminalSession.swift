@@ -163,6 +163,18 @@ final class FakeTerminalSession: TerminalSession {
         return copyCleanResult
     }
 
+    // MARK: Scrollback keys (KX-03)
+
+    /// Scripted by the test (the alternate screen sets `false`); `true` by default, as a new shell's main screen.
+    @ObservationIgnored var canMoveViewport = true
+    /// Every move asked for, in order; each answers `canMoveViewport`.
+    @ObservationIgnored private(set) var viewportMoves: [TerminalScrollbackMove] = []
+
+    func moveViewport(_ move: TerminalScrollbackMove) -> Bool {
+        viewportMoves.append(move)
+        return canMoveViewport
+    }
+
     // MARK: Scrollback restore (brief 49 Peer 5)
 
     /// What `scrollbackText(maxLines:maxBytes:)` returns (scripted by the test), and every limit pair asked for.

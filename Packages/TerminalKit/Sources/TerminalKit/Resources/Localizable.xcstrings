@@ -289,6 +289,42 @@
         }
       }
     },
+    "terminal.newOutput.help" : {
+      "comment" : "Tooltip and accessibility help of the 'New output' pill at the bottom of the terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll to the bottom to see the new output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn xuống cuối để xem kết quả mới"
+          }
+        }
+      }
+    },
+    "terminal.newOutput.title" : {
+      "comment" : "Label of the small pill at the bottom of the terminal while the user reads the scrollback and new output arrived below; a down arrow follows it. Clicking it scrolls to the bottom.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có kết quả mới"
+          }
+        }
+      }
+    },
     "terminal.paste.confirm.cancel" : {
       "comment" : "Cancel button of the multi-line paste alert: send nothing.",
       "extractionState" : "manual",

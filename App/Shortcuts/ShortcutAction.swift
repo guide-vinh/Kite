@@ -3,6 +3,9 @@
 enum ShortcutAction: CaseIterable, Sendable {
     /// File > Open Folder…
     case openFolder
+    /// File > Open File… (`ProjectCommands`, FR-PRJ-11): files only, several at once; each opens in a permanent tab of
+    /// the project that holds it, else of the current window's active project, else of its folder opened as a project.
+    case openFile
     /// File > New Terminal Tab (`TerminalCommands`).
     case newTerminalTab
     /// File > New AI Session (`TerminalCommands`): a new terminal tab in the project root that starts the AI
@@ -80,6 +83,13 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// prompt above / below its top row to the top. `.terminal` context: enabled only while a terminal has focus.
     case jumpToPreviousPrompt
     case jumpToNextPrompt
+    /// View > Scroll Page Up / Scroll Page Down / Scroll to Top / Scroll to Bottom (`TerminalBlockCommands`, KX-03):
+    /// the focused terminal's view pages through its scrollback or goes back to live; nothing reaches the program.
+    /// `.terminal` context; disabled while the alternate screen is shown (`TerminalScrollbackAvailability`).
+    case scrollbackPageUp
+    case scrollbackPageDown
+    case scrollbackTop
+    case scrollbackBottom
     /// Edit > Clear Terminal (`TerminalBlockCommands`, FR-TERM-27): the focused terminal's scrollback and screen are
     /// cleared, its prompt line kept. `.terminal` context.
     case clearTerminal
