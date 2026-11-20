@@ -34,6 +34,7 @@ final class ToolWindowsViewModel {
     /// invalidate the views that read another's (the sidebar, whose file tree list re-diffs every row; KX-01).
     private(set) var filesFocusRequests = 0
     private(set) var changesFocusRequests = 0
+    private(set) var runFocusRequests = 0
     private(set) var terminalFocusRequests = 0
     /// The layout Maximize Terminal replaced; `nil` while the terminal is not maximized.
     private(set) var maximizeSnapshot: TerminalMaximizeSnapshot?
@@ -162,6 +163,7 @@ final class ToolWindowsViewModel {
         switch toolWindow {
         case .files: filesFocusRequests += 1
         case .changes: changesFocusRequests += 1
+        case .run: runFocusRequests += 1
         case .terminal: terminalFocusRequests += 1
         }
     }
@@ -172,6 +174,7 @@ final class ToolWindowsViewModel {
         switch toolWindow {
         case .files: filesFocusRequests
         case .changes: changesFocusRequests
+        case .run: runFocusRequests
         case .terminal: terminalFocusRequests
         }
     }
