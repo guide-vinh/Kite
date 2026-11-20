@@ -1659,6 +1659,23 @@
         }
       }
     },
+    "settings.keymap.action.openFile" : {
+      "comment" : "Settings → Keymap: name of the openFile action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open File…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở tệp…"
+          }
+        }
+      }
+    },
     "settings.keymap.action.previousDiffHunk" : {
       "comment" : "Keymap action.",
       "extractionState" : "manual",

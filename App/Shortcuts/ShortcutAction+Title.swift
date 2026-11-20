@@ -10,6 +10,7 @@ extension ShortcutAction {
     private var titleKey: String.LocalizationValue {
         switch self {
         case .openFolder: "settings.keymap.action.openFolder"
+        case .openFile: "settings.keymap.action.openFile"
         case .newTerminalTab: "settings.keymap.action.newTerminalTab"
         case .newAISession: "settings.keymap.action.newAISession"
         case .showCommandHistory: "settings.keymap.action.showCommandHistory"

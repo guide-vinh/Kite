@@ -7,6 +7,7 @@ extension ShortcutRegistry {
         switch action {
         // ⌘O stays Open Folder (IntelliJ: Go to Class; Kite has no symbols) [design choice].
         case .openFolder: openFolder
+        case .openFile: openFile
         case .newTerminalTab: newTerminalTab
         case .newAISession: newAISession
         case .showCommandHistory: showCommandHistory

@@ -73,6 +73,8 @@ final class AppEnvironment {
     let updates: UpdatesViewModel
     /// Window → Coordinator and the rail's top tile (step 52, `+Coordinator`).
     let coordinator: CoordinatorLauncher
+    /// File > Open File… and files from the Dock or `open -a` (FR-PRJ-11, `+Files`).
+    let fileOpener: FileOpenRouter
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -163,6 +165,9 @@ final class AppEnvironment {
         coordinator = Self.coordinatorLauncher(
             store: store, chooser: hubChooser, picker: picker, registry: registry, router: projectWindowRouter,
             logger: logger
+        )
+        fileOpener = Self.fileOpenRouter(
+            windows: windows, picker: picker, registry: registry, router: projectWindowRouter, logger: logger
         )
         Self.routeTerminalNotifications(
             of: notifications.center,
