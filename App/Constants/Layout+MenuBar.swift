@@ -4,8 +4,12 @@ import CoreGraphics
 extension Layout {
     /// The panel's width.
     static let menuBarPanelWidth: ScalableLength = 320
-    /// The tallest the session list grows before it scrolls (about eight rows at Medium).
-    static let menuBarListMaxHeight: ScalableLength = 360
+    /// How many session rows the list shows before it scrolls: a half row, so the cut at the bottom falls mid-row and
+    /// reads as more to come (with the fade, `MenuBarScrollCue`).
+    static let menuBarListVisibleRows: CGFloat = 7.5
+    /// The tallest the session list grows before it scrolls: `menuBarListVisibleRows` rows plus the top inset.
+    static let menuBarListMaxHeight = ScalableLength(menuBarRowHeight.base * menuBarListVisibleRows) +
+        menuBarSectionInset
     /// Space above the first and below the last item of the list and of the footer.
     static let menuBarSectionInset: ScalableLength = 6
     /// A project's header row (the project name).
