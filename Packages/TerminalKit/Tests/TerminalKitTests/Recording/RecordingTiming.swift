@@ -12,6 +12,8 @@ enum RecordingTiming {
     static let settle: Duration = .milliseconds(400)
     /// Short pause between keys that a program must see as separate input (e.g. text, then ESC).
     static let keyGap: Duration = .milliseconds(150)
+    /// Longest wait for the login shell that prints its PATH (`LoginShellPath`).
+    static let loginShellTimeout: Duration = .seconds(10)
     /// How long the htop script lets htop refresh.
     static let htopRun: Duration = .seconds(2)
 }

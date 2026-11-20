@@ -1,8 +1,9 @@
 import Darwin
 import Foundation
 
-/// The system default PATH (`confstr(_CS_PATH)`) and executable lookup on it only. Programs are never searched for
-/// anywhere else (no Homebrew, no user PATH), so recordings depend on nothing the developer installed.
+/// The system default PATH (`confstr(_CS_PATH)`) and executable lookup on it, so most recordings depend on nothing
+/// the developer installed. A script whose program is not part of the system (htop, fzf) looks it up on the
+/// login-shell PATH instead (`ProgramLookup.loginShellPath`, `LoginShellPath`); directories are never named.
 enum SystemPath {
     /// The system default PATH, or `nil` when `confstr` fails.
     static var value: String? {
@@ -19,7 +20,12 @@ enum SystemPath {
 
     /// The executable called `name` in the first system-PATH directory that has it.
     static func executable(named name: String) -> URL? {
-        let directories = (value ?? "").split(separator: ":").map {
+        executable(named: name, onPath: value ?? "")
+    }
+
+    /// The executable called `name` in the first directory of `path` (`:`-separated) that has it.
+    static func executable(named name: String, onPath path: String) -> URL? {
+        let directories = path.split(separator: ":").map {
             URL(filePath: String($0), directoryHint: .isDirectory)
         }
         return directories.lazy
