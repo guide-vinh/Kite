@@ -1442,3 +1442,7 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   on request. Reason: automatic problems need the command-end mark (zsh integration only); a manual path keeps other
   shells usable.
 - **Run Again reuses the run tab while its shell is idle**, else opens a new tab. Reason: no tab pile-up per rerun.
+- **PO-approved: a third sidebar segment "Run"** (Tasks above, Problems for the last run below). It is on View > Tool
+  Windows > Run, ⌘4 in both presets. This changes the approved two-chip Floating Glass navigator. Reason: one
+  persistent place for tasks and the problems of the last run, next to Files and Changes. The full render matrix
+  runs once at the end of S47 because shared chrome changes.
