@@ -9,6 +9,12 @@ import Testing
 /// hosted test app never puts an icon in the developer's menu bar; the setting goes through the one view model.
 @MainActor
 struct MenuBarSessionsWiringTests {
+    /// The Settings table keys of the menu bar switch (`SettingsLocalizationTests` checks the whole table).
+    nonisolated static let localizationKeys: Set<String> = [
+        "settings.general.aiAgents.menuBar",
+        "settings.general.aiAgents.menuBar.note",
+    ]
+
     private let underTest = [LaunchEnvironment.underTestKey: LaunchEnvironment.enabledValue]
 
     @Test func underTestNoStatusItemIsCreated() {
