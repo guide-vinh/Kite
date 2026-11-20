@@ -25,6 +25,9 @@ extension Layout {
     static let menuBarFooterItemVerticalPadding: ScalableLength = 5
     /// Point size of a footer item's symbol.
     static let menuBarFooterGlyphSize: ScalableLength = 12
+    /// How far a scrolling list's edge fades (the cue that it scrolls, `MenuBarScrollCue`): most of a row's first
+    /// line, so a row cut at the edge reads as more to come.
+    static let menuBarScrollFadeHeight: ScalableLength = 28
     /// The empty state's height.
     static let menuBarEmptyHeight: ScalableLength = 64
     /// Gap between the menu bar (the icon's bottom edge) and the panel's top edge, in points.
