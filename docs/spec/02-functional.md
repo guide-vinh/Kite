@@ -2934,7 +2934,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `AppTests/TerminalPillFitHostedTests.swift::aChangingTitleMovesTheStripAtMostOncePerInterval`. Live: a real Claude
   Code session's title (LC1).
 
-### FR-TERM-83 · "New output" pill while reading the scrollback (Kite engine)
+### FR-TERM-87 · "New output" pill while reading the scrollback (Kite engine)
 - **Statement:** On the Kite engine, while the viewport is scrolled up on the main screen and output changes a screen
   row below the view or adds lines, a capsule "New output ↓" (EN) / "Có kết quả mới ↓" (VI) shall show at the bottom
   centre of the terminal, clear of the overlay scroller and above the image paste hint. A click returns to live

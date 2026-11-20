@@ -13,11 +13,11 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 122 | 111 | 0 | 1 | 234 |
+| Functional (FR) | 122 | 112 | 0 | 1 | 235 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 160 | 124 | 5 | 3 | 292 |
+| **All** | 160 | 125 | 5 | 3 | 293 |
 
-Rows: 288. Requirement IDs defined in 02 and 03: 288 (230 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
+Rows: 289. Requirement IDs defined in 02 and 03: 289 (231 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
 
 ## How the evidence was checked
 
@@ -134,6 +134,8 @@ Rows: 288. Requirement IDs defined in 02 and 03: 288 (230 FR, 58 NFR); every def
 - **Step 50 X5b rows (2026-11-16, fit-to-title pills, chevron hidden while the pills scroll, width churn):**
   FR-TERM-80 and FR-TERM-81 (Verified) and FR-TERM-82 (Partially: a real Claude Code title, LC1) were added (totals
   adjusted by hand: +2 Verified, +1 Partially). Report `docs/slp/reports/50-peer-x5b.md`.
+- **KX-05 row (2026-11-20, "new output" pill):** FR-TERM-87 (Partially: a streaming agent while scrolled up, LC1) was
+  added (totals adjusted by hand: +1 Partially). Report `docs/slp/reports/KX-05-new-output-pill.md`.
 - **Measurement:** the number and where it is recorded.
 - **Code review:** either a step review file in `docs/slp/reviews/` that records the check, or a grep / read done
   for this matrix on 2026-10-29 (marked "this pass", with the command or the lines). A grep counts as evidence only
@@ -287,6 +289,7 @@ Rows: 288. Requirement IDs defined in 02 and 03: 288 (230 FR, 58 NFR); every def
 | FR-TERM-80 | Terminal pills fit their titles | Test: `AppTests/TerminalPillFitTests.swift`: `shortTitlesKeepTheirWidthAndLongOnesShareTheRest`, `aShortTitleIsNotPaddedAndAVeryShortOneGetsTheFloor`, `longTitlesMatchTheEqualPillRule`, `inlinePillsAlwaysFitTheirRoom`, `moreShortTabsFitBeforeTheStripScrolls`; `AppTests/TerminalPillFitHostedTests.swift`: `theMeasureCoversTheDrawnPill`, `inlinePillsAreDrawnAtTheirFittedWidths`; renders `fit-strip-*`, `p-tabs-*`. | Verified |
 | FR-TERM-81 | The overflowing strip shows whole fitted pills; the agent chevron hides | Test: `AppTests/TerminalPillFitTests.swift`: `theMinimumWindowShowsAtLeastTwoWholePills`, `scrollingPillsAreWholeAtEveryRestingPosition`, `scrollingPillsKeepTheirOwnWidthUpToTheOverflowWidth`, `theChevronsRoomCountsInlineOnly`; `AppTests/TerminalPillFitHostedTests.swift`: `theOverflowingStripShowsOnlyWholePills`, `theChevronHidesWhileThePillsScroll`; `AppTests/TerminalPillInteractionHostedTests.swift`: `whileThePillsScrollARightClickOnTheSparkleOpensTheAgentMenu`; `TerminalTabStripOverflowTests`, `TerminalTabStripFirstLayoutTests`, `TerminalMaximizeButtonTests`; renders `p-tabs-overflow-*`. | Verified |
 | FR-TERM-82 | A changing title does not make the strip jitter | Test: `AppTests/TerminalPillWidthThrottleTests.swift` (all); `AppTests/TerminalPillFitHostedTests.swift`: `aChangingTitleMovesTheStripAtMostOncePerInterval`. Missing: a real Claude Code session's title (LC1). | Partially |
+| FR-TERM-87 | "New output" pill while reading the scrollback (Kite engine) | Test: `Packages/TerminalKit/Tests/TerminalKitTests/NewOutput/TerminalNewOutputIndicatorTests.swift` (all); `TerminalNewOutputPillTests.swift`: `aClickGoesToThePillReturnsToLiveAndKeepsTheFocus`, `theBottomKeyHidesIt`, `theWheelToTheBottomHidesIt`, `typingHidesIt`, `theAlternateScreenHidesItAndNeverShowsIt`, `streamingKeepsItShownWithoutReadingOrMoving`, `hoverIsDroppedWhenItHides`, `theSwiftTermViewHasNoPill`; `AppTests/Snapshots/TerminalNewOutputSnapshotTests.swift`: `theLabelMeetsAAOnEveryFill`; renders `kx05-newoutput-*`. Missing: a streaming agent while scrolled up (LC1). | Partially |
 | FR-ENV-01 | Resolve the login shell | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellResolverTests.swift`: `usesShellVariableWhenExecutable`, `fallsBackToAccountShellWhenShellVariableMissing`, `fallsBackToAccountShellWhenShellVariableNotExecutable`, `fallsBackWhenShellVariableIsMissingFileOrRelative`, `bothInvalidReturnsNil`, `directoryIsRejected`, `accountShellPathReadsUserDatabase`. | Verified |
 | FR-ENV-02 | Capture the environment once at startup | Test: `AppTests/ShellEnvironmentLoaderTests.swift`: `concurrentAndRepeatedLoadsResolveExactlyOnce`, `loadBecomesReadyWithTheProvidersEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `successReturnsParsedLoginEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/EnvironmentOutputParserTests.swift`: `ignoresNoiseBeforeMarker`, `usesFirstMarkerOccurrence`, `valueMayContainEquals`, `valueMayContainNewline`, `unicodeNameAndValue`, `duplicateNameLastWins`, `invalidUTF8EntryIsSkipped`; real shell in a temp HOME: `AppTests/TerminalEnvironmentMatchTests.swift`: `inAppTerminalMatchesLoginShell`. | Verified |
 | FR-ENV-03 | Timeout and fallback with a logged warning | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `timeoutFallsBack`, `unsuccessfulExitFallsBack`, `missingMarkerFallsBack`, `markerWithoutEntriesFallsBackAsUnparsable`, `noUsableShellFallsBackWithoutRunning`; `Packages/CoreKit/Tests/CoreKitTests/ShellEnvironmentTests.swift`: `fallbackReasonsAreDistinguished`. Review: the warning logs only the shell path and the reason (`docs/slp/reviews/02-processkit.md` "Checked and fine"). Missing: the launch-failure and cancellation fallbacks have no provider test. | Partially |
