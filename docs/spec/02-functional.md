@@ -2139,6 +2139,27 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift` (fix round 2 S4: the real menu takes ⌘↑ ⌘↓ ⌘K over each engine's
   terminal view, no byte to the PTY; with no terminal focused it leaves ⌘↑ / ⌘↓ to a text view).
 
+### FR-TERM-39 · Scrollback keys: page, top, live
+- **Statement:** On both engines, View → "Scroll Page Up" / "Scroll Page Down" (⌘PgUp / ⌘PgDn) and "Scroll to Top" /
+  "Scroll to Bottom" (⌘Home / ⌘End), in both presets and in the `.terminal` context, shall move the focused terminal's view: a page
+  is one screen less one line (`TerminalKitLimits.scrollbackPageOverlapLines`, at least one line), so the line last
+  seen stays in view; top shows the oldest line; end returns to the live bottom. Moves clamp at both ends. The keys
+  are never sent to the running program and nothing is written to the shell. On the alternate screen (vim, less, a
+  full-screen TUI) the items are disabled ("A full-screen program has no scrollback") and nothing moves; with no
+  terminal focused they are disabled ("Click in a terminal first"). A view paged up stays put while output arrives.
+  Search Everywhere → Actions and Settings → Keymap list all four.
+- **Rationale:** Moving through long agent output by page without the mouse, beside the prompt jumps (FR-TERM-22).
+- **Acceptance:** (1) Page up / down move by rows − 1 lines and clamp at the top and the live bottom, both engines.
+  (2) Top and end reach the oldest line and the live bottom. (3) On the alternate screen nothing moves and no byte
+  reaches the PTY. (4) Both presets bind the keys in `.terminal`, no conflict; Keymap rows in English and Vietnamese.
+  (5) The items are disabled without a focused terminal or on the alternate screen.
+- **Source:** `docs/slp/reports/KX-03-scrollback-keys.md`; `TerminalViewport+Move`,
+  `TerminalGridView+ScrollbackKeys`, `KiteTerminalView+ScrollbackKeys`, `ShortcutRegistry+Scrollback`,
+  `TerminalTabsViewModel+ScrollbackKeys`, `TerminalBlockCommands`.
+- **Verification hint:** `TerminalKitTests` `ScrollbackKeysEngineTests`, `TerminalViewportMoveTests`;
+  `AppTests/TerminalScrollbackShortcutTests.swift`, `TerminalScrollbackCommandTests.swift`,
+  `TerminalScrollbackHostedTests.swift`, `KeymapMenuLiveTests+TerminalBlocks.swift`.
+
 ### FR-TERM-23 · Output of the last command
 - **Statement:** Edit → "Select Output of Last Command" and "Copy Output of Last Command" (no key), and the same two
   items in the terminal's context menu (after Copy and Paste) on both engines, shall select / copy the output of the

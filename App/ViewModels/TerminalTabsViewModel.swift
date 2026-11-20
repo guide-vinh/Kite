@@ -283,21 +283,4 @@ final class TerminalTabsViewModel {
             tab.fail(with: .start(error))
         }
     }
-
-    /// Returns the environment once the loader is ready, or `nil` if the calling task was cancelled first.
-    func waitForEnvironment() async -> ShellEnvironment? {
-        while !Task.isCancelled {
-            if let environment {
-                return environment
-            }
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                withObservationTracking {
-                    _ = loader.state
-                } onChange: {
-                    continuation.resume()
-                }
-            }
-        }
-        return nil
-    }
 }
