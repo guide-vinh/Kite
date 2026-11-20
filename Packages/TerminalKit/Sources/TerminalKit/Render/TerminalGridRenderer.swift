@@ -74,6 +74,19 @@ final class TerminalGridRenderer {
         )
     }
 
+    /// The columns whose cells are drawn for `rect` (brief KX-06): the columns it intersects and
+    /// `TerminalRenderLayout.clipMarginColumns` more on each side, for glyphs that overflow their cell and wide cells
+    /// drawn with their head. Not clamped to a row's width; empty for an empty rect.
+    func columnRange(intersecting rect: CGRect) -> Range<Int> {
+        guard !rect.isEmpty, metrics.cellWidth > 0 else {
+            return 0 ..< 0
+        }
+        let margin = TerminalRenderLayout.clipMarginColumns
+        let first = max(0, Int((rect.minX / metrics.cellWidth).rounded(.down)) - margin)
+        let last = max(first, Int((rect.maxX / metrics.cellWidth).rounded(.up)) + margin)
+        return first ..< last
+    }
+
     /// The rows of a `rowCount`-row grid that `rect` intersects.
     func rowRange(intersecting rect: CGRect, rowCount: Int) -> Range<Int> {
         guard rowCount > 0, !rect.isEmpty else {
@@ -100,11 +113,14 @@ final class TerminalGridRenderer {
         context.setFillColor(cgColor(palette.background))
         context.fill(clip)
         let visible = rowRange(intersecting: clip, rowCount: rows.count)
-        guard !visible.isEmpty else {
+        let columns = columnRange(intersecting: clip)
+        guard !visible.isEmpty, !columns.isEmpty else {
             return
         }
-        drawUnderGlyphs(rows: rows, visible: visible, selection: selection, overlay: overlay, in: context)
-        drawText(rows: rows, visible: visible, overlay: overlay, in: context)
+        drawUnderGlyphs(
+            rows: rows, visible: visible, columns: columns, selection: selection, overlay: overlay, in: context
+        )
+        drawText(rows: rows, visible: visible, columns: columns, overlay: overlay, in: context)
         if let markedText, visible.contains(markedText.position.row) {
             drawMarkedText(markedText, columns: rows[markedText.position.row].row.columns, in: context)
         }
@@ -113,13 +129,13 @@ final class TerminalGridRenderer {
         }
     }
 
-    /// Backgrounds of the visible rows, then the selection and the find highlights over them.
+    /// Backgrounds of the visible rows' `columns`, then the selection and the find highlights over them.
     private func drawUnderGlyphs(
-        rows: [TerminalRenderRow], visible: Range<Int>, selection: TerminalSelectionDrawState?,
+        rows: [TerminalRenderRow], visible: Range<Int>, columns: Range<Int>, selection: TerminalSelectionDrawState?,
         overlay: TerminalOverlayDrawState?, in context: CGContext
     ) {
         for index in visible {
-            drawBackgrounds(of: rows[index], in: context)
+            drawBackgrounds(of: rows[index], columns: columns, in: context)
         }
         if let selection {
             drawSelection(selection, rows: rows, visible: visible, in: context)
@@ -129,20 +145,22 @@ final class TerminalGridRenderer {
         }
     }
 
-    /// Glyphs of the visible rows and their neighbours, the current find match's text in a contrasting colour,
-    /// decorations, then the ⌘-hover link underline.
+    /// Glyphs of `columns` of the visible rows and their neighbours, the current find match's text in a contrasting
+    /// colour, decorations, then the ⌘-hover link underline.
     private func drawText(
-        rows: [TerminalRenderRow], visible: Range<Int>, overlay: TerminalOverlayDrawState?, in context: CGContext
+        rows: [TerminalRenderRow], visible: Range<Int>, columns: Range<Int>, overlay: TerminalOverlayDrawState?,
+        in context: CGContext
     ) {
         let neighbours = TerminalRenderLayout.neighbourRows
         for index in max(0, visible.lowerBound - neighbours) ..< min(rows.count, visible.upperBound + neighbours) {
-            drawGlyphs(of: rows[index], columns: 0 ..< rows[index].row.columns, override: nil, in: context)
+            let row = rows[index]
+            drawGlyphs(of: row, columns: columns.clamped(to: 0 ..< row.row.columns), override: nil, in: context)
         }
         if let overlay {
             drawCurrentMatchText(overlay, rows: rows, visible: visible, in: context)
         }
         for index in visible {
-            drawDecorations(of: rows[index], in: context)
+            drawDecorations(of: rows[index], columns: columns, in: context)
         }
         if let overlay {
             drawLinkUnderline(overlay, visible: visible, in: context)

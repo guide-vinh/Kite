@@ -57,6 +57,9 @@ final class TerminalGridView: NSView {
     var viewportRows: [TerminalRenderRow] = []
     /// Scrolls waiting for the next display frame (`+ViewportScroll`, KX-07).
     var viewportScroll = TerminalViewportScrollState()
+    /// The "new output below" state and pill (`+NewOutput`, KX-05).
+    var newOutput = TerminalNewOutputIndicator()
+    let newOutputPill = TerminalNewOutputPill(frame: .zero)
     var selection: TerminalSelection? {
         didSet {
             if selection != oldValue {
@@ -159,6 +162,7 @@ final class TerminalGridView: NSView {
         startDisplayLink()
         installCursorOverlay()
         installTransfer()
+        installNewOutputPill()
         pathLinkVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
         observeReduceMotion(workspaceNotifications)
         let coalescer = wakeCoalescer
@@ -176,6 +180,7 @@ final class TerminalGridView: NSView {
         super.setFrameSize(newSize)
         recomputeGrid()
         transfer.layout()
+        placeNewOutputPill()
     }
 
     override func viewDidChangeBackingProperties() {

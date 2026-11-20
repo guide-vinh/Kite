@@ -17,6 +17,8 @@ final class SampleTerminalOutput {
     private(set) var realSessions: [any TerminalSession] = []
     private var fakes: [FakeTerminalSession] = []
     private let provider: any TerminalSessionProvider
+    /// Where `feedAsOutput` feeds the Kite engine: serial, so chunks keep their order, as on the PTY reader thread.
+    private let outputQueue = DispatchQueue(label: "SampleTerminalOutput.output")
 
     init(engine: TerminalEngineChoice = .swiftTerm) {
         self.engine = engine
@@ -61,6 +63,21 @@ final class SampleTerminalOutput {
             view.feed(text: text)
         } else if let kite = session as? KiteTerminalSession {
             kite.engine.feed(Array(text.utf8))
+        }
+    }
+
+    /// Writes `text` into `session` the way a started session's output reaches it (brief KX-06): the Kite engine is
+    /// fed on `outputQueue`, a serial queue off the main thread, as `KiteOutputPump` feeds it on the PTY reader
+    /// thread (the view draws on its own display link); SwiftTerm's view is fed on the main thread, as its
+    /// `LocalProcess` delivers output on the main queue.
+    func feedAsOutput(_ text: String, into session: any TerminalSession) {
+        guard let kite = session as? KiteTerminalSession else {
+            Self.feed(text, into: session)
+            return
+        }
+        let engine = kite.engine, bytes = Array(text.utf8)
+        outputQueue.async {
+            engine.feed(bytes)
         }
     }
 

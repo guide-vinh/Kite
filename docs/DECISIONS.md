@@ -1442,6 +1442,7 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   (KX survey #1).
 - **"New output below" pill** while the viewport is scrolled up, after the keys: semantic colours, light and dark,
   EN/VI; clicking it returns to live. Reason: streaming agent output arrives unseen while the user reads above.
+  Built in KX-05 as FR-TERM-87.
 - **DEC mode 2031 / `CSI ? 996 n` colour-scheme reports** on the Kite engine. Reason: agents that pick a palette at
   start are told when macOS appearance changes (KX survey #5).
 - **Codex ⇧↩ as ⌃J waits** for LC1 A-2, which runs only after the PO says go. `codex` is on this machine's PATH (read-only `command -v` check).

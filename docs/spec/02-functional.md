@@ -2972,6 +2972,27 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `AppTests/TerminalPillFitHostedTests.swift::aChangingTitleMovesTheStripAtMostOncePerInterval`. Live: a real Claude
   Code session's title (LC1).
 
+### FR-TERM-87 · "New output" pill while reading the scrollback (Kite engine)
+- **Statement:** On the Kite engine, while the viewport is scrolled up on the main screen and output changes a screen
+  row below the view or adds lines, a capsule "New output ↓" (EN) / "Có kết quả mới ↓" (VI) shall show at the bottom
+  centre of the terminal, clear of the overlay scroller and above the image paste hint. A click returns to live
+  (`moveViewport(.bottom)`, as ⌘End, FR-TERM-39) on the first click, without taking the keyboard focus or starting a
+  selection. It hides at once when the viewport reaches the bottom by any route (click, ⌘End, page down, wheel, knob,
+  typing) and on the alternate screen. Output at the bottom or inside the view never shows it. Streaming output
+  causes no extra snapshot or redraw. SwiftTerm tabs show no pill. The pill uses the small system font (it does not
+  follow the App's UI text size, like the find bar and paste hint), and it covers part of the bottom row while shown.
+- **Rationale:** Supervisor decision "New output below pill" (`docs/DECISIONS.md`): streaming agent output arrives
+  unseen while the user reads above.
+- **Acceptance:** (1) pure state: shows only when scrolled up with output below, clears at the bottom, never on the
+  alternate screen or for output at the bottom; (2) hosted: each clear route, focus kept after a click, a press
+  released outside does nothing, hover dropped on hide, placement, VoiceOver button, no pill on SwiftTerm; (3) render
+  EN/VI, light/dark, rest/hover with AA contrast.
+- **Source:** brief `docs/slp/briefs/KX-05-new-output-pill.md`; report `docs/slp/reports/KX-05-new-output-pill.md`;
+  `TerminalNewOutputIndicator`, `TerminalNewOutputPill`, `TerminalGridView+NewOutput`.
+- **Verification hint:** `TerminalKitTests/NewOutput/TerminalNewOutputIndicatorTests.swift`,
+  `TerminalNewOutputPillTests.swift::aClickGoesToThePillReturnsToLiveAndKeepsTheFocus`, `::theSwiftTermViewHasNoPill`;
+  `AppTests/Snapshots/TerminalNewOutputSnapshotTests.swift`. Live: a streaming agent while scrolled up (LC1).
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell
