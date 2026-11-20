@@ -73,6 +73,8 @@ final class AppEnvironment {
     let updates: UpdatesViewModel
     /// Window → Coordinator and the rail's top tile (step 52, `+Coordinator`).
     let coordinator: CoordinatorLauncher
+    /// The menu bar's AI sessions icon and panel, and its view model (step 51, `+MenuBarSessions`).
+    let menuBar: MenuBarStatusItemController
     /// File > Open File… and files from the Dock or `open -a` (FR-PRJ-11, `+Files`).
     let fileOpener: FileOpenRouter
 
@@ -182,6 +184,9 @@ final class AppEnvironment {
             announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
         )
         projectRail = rail
+        menuBar = Self.menuBarSessions(.init(
+            store: store, registry: registry, windows: windows, switcher: switcher, rail: rail, appearance: appearance
+        ), appName: appName, isUnderTest: isUnderTest, logger: logger)
         let projectSwitcher = ProjectSwitcherViewModel(
             source: ProjectSwitcherRailSource(rail: rail, opener: picker), rail: rail
         )

@@ -1434,6 +1434,32 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **The `draw(_:)`-path store stays.** Reason: it is what makes scrolling by `shiftUp` cheap on that path; it is not
   held alongside the layer surface any more.
 
+## 2026-11-20 — Menu bar AI sessions (step 51; Supervisor decisions on the Lead's plan)
+- **`NSStatusItem` + transient `NSPopover` hosting SwiftUI**, owned by the composition root. Reason: the popover follows
+  Kite's text sizes and can be rendered; an `NSMenu` cannot, and `MenuBarExtra` is not owned by the composition root.
+- **Icon: three template images** (idle, working, needs you; needs you wins, then working). No count beside the icon;
+  VoiceOver label carries the counts. Reason: a glance is enough, the menu bar stays narrow.
+- **Rows only for tabs running an agent now**, grouped by project in rail order; an exited agent drops off at the next
+  poll round. A bell mark on an agent tab reads "Needs you". Reason: Kite keeps no session history beyond the tab.
+- **Row time = how long the current state has lasted** (before any change: since the agent was first seen).
+- **Strings in a new `MenuBar.xcstrings`.** Reason: keeps the shared `Localizable.xcstrings` out of this step.
+- **Focus:** opening the popover does not activate Kite or steal focus from the front app; Esc or a click outside
+  closes it and focus stays where it was; one click on a row activates Kite with that project and tab. Settings →
+  General → "Show AI sessions in the menu bar", default on.
+
+## 2026-11-20 — Menu bar panel: a non-activating panel, not an `NSPopover` (step 51 P2; for the Lead's approval)
+- **Decision:** the status item opens a borderless **non-activating `NSPanel`** (`MenuBarSessionsPanel`) under the
+  icon, with the popover card's look drawn by SwiftUI, instead of a transient `NSPopover`. Everything else of the
+  Supervisor decision stands (status item owned by the composition root, SwiftUI content with Kite's text sizes,
+  renderable).
+- **Reason:** the binding focus rules. A popover's window can take the keyboard only while Kite is active: without
+  activating Kite, Esc never reaches it, and a click in another app does not close a transient popover (the same
+  finding as `ClickPanelPresenter`: "an `NSPopover` took key, and the next click outside it only closed it"). A
+  non-activating panel becomes key without activating Kite: the front app stays active with its menu bar, Esc closes
+  the panel, a click in another app (global mouse-down monitor, no permission needed) or in a Kite window (the panel
+  resigns key) closes it, and the front app gets the keyboard back on close.
+- **Trade-off:** no popover arrow; the card sits 4 pt under the menu bar, centred on the icon and kept inside the
+  screen.
 ## 2026-11-20 — Kite terminal beyond parity, first batch (KX; Supervisor decisions)
 - **Scrollback keys**: ⌘PgUp/⌘PgDn page the scrollback, ⌘Home/⌘End go to the top / back to live, in
   `ShortcutRegistry` for both keymap presets. The SwiftTerm engine wires them only through SwiftTerm's public API from

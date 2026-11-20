@@ -3519,6 +3519,40 @@
         }
       }
     },
+    "settings.general.aiAgents.menuBar" : {
+      "comment" : "Settings > General > AI agents: switch that shows the AI sessions icon in the macOS menu bar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show AI sessions in the menu bar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện phiên AI trên thanh menu"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.menuBar.note" : {
+      "comment" : "Hint under the menu bar switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The icon shows when a session works or needs you; click it to see every session and jump to one."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biểu tượng cho biết khi có phiên đang chạy hoặc cần bạn; bấm vào để xem các phiên và chuyển tới một phiên."
+          }
+        }
+      }
+    },
     "settings.general.aiAgents.coordinatorFolder" : {
       "comment" : "Settings > General > AI agents: title of the coordinator hub folder row.",
       "localizations" : {

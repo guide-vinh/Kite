@@ -4,8 +4,9 @@ import SwiftUI
 /// agent New AI Session starts (step 50 A2) and the Custom command (only while Custom is the default), the
 /// coordinator's hub folder (`CoordinatorFolderSettingsRow`), whether Claude Code sessions are named after the project
 /// (step 52), then the ⌘V pastes images into AI agents switch (step 50 A8) and the background notification
-/// rows (`TerminalNotificationSettingsRows`, step 50 W4). The paste and notification rows' view models come from the
-/// environment (set by the Settings scene); without them those rows are not shown.
+/// rows (`TerminalNotificationSettingsRows`, step 50 W4) and the menu bar switch (`MenuBarSessionsSettingsRow`, step
+/// 51). The paste, notification and menu bar rows' view models come from the environment (set by the Settings scene);
+/// without them those rows are not shown.
 struct AIAgentsSettingsSection: View {
     @Bindable var viewModel: GeneralSettingsViewModel
     @Environment(TerminalBehaviorSettingsViewModel.self) private var behavior: TerminalBehaviorSettingsViewModel?
@@ -42,6 +43,7 @@ struct AIAgentsSettingsSection: View {
                 )
             }
             TerminalNotificationSettingsRows() // Step 50 W4.
+            MenuBarSessionsSettingsRow() // Step 51.
         }
     }
 

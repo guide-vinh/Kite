@@ -129,7 +129,8 @@ struct SettingsLocalizationTests {
         #expect(Set(table.keys) == Self.keys.union(TerminalEngineSettingsLocalizationTests.keys)
             .union(TerminalCursorSettingsTests.localizationKeys)
             .union(TerminalNotificationSettingsTests.localizationKeys)
-            .union(GeneralSettingsDefaultAgentTests.localizationKeys))
+            .union(GeneralSettingsDefaultAgentTests.localizationKeys)
+            .union(MenuBarSessionsWiringTests.localizationKeys))
         for (key, value) in table {
             #expect(!value.isEmpty, "\(language) \(key)")
             #expect(value != key, "\(language) \(key)")
