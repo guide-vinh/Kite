@@ -2926,9 +2926,17 @@ OSC 52 clipboard handling and title reports are security requirements: see
   plurals; (3) the status item's three template images, light and dark (P2); (4) hidden while the setting is off,
   gone on quit (P2).
 - **Source:** `App/Models/MenuBarIconState.swift`, `MenuBarSessionsSnapshot.swift`, `MenuBarSessionText.swift`,
-  `App/ViewModels/MenuBarSessionsViewModel.swift`; the status item and its images: S51 P2.
+  `App/ViewModels/MenuBarSessionsViewModel.swift`; the status item: `App/Services/MenuBarStatusItemController.swift`
+  (follows the view model with `withObservationTracking`), `AppKitMenuBarStatusItemHost.swift` (square
+  `NSStatusItem`), `App/Constants/ImageAssetName.swift`, `App/Resources/Assets.xcassets/MenuBar{Idle,Working,
+  Attention}.imageset` (hand-drawn SVG, template, vector kept); wired in `App/AppEnvironment+MenuBarSessions.swift`,
+  started by `KiteApp` with the first window.
 - **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift::theIconShowsNeedsYouThenWorkingThenIdle` (1),
-  `MenuBarSessionTextTests.swift::iconLabels` (2). (3), (4): P2.
+  `MenuBarSessionTextTests.swift::iconLabels` (2); `AppTests/MenuBarStatusItemControllerTests.swift::
+  theIconFollowsTheSessions` (1, 2 on the item), `MenuBarSessionsWiringTests.swift::theIconsAreTemplateImages` and
+  renders `s51-icons-{light,dark}` (3); `MenuBarStatusItemControllerTests.swift::theSettingAddsAndRemovesTheItem`,
+  `::hiddenAtLaunchNoItem` (4, hidden). Gone on quit: by construction (the item belongs to the process; no helper,
+  no login item), not testable in the hosted app.
 
 ### FR-TERM-84 · The menu bar lists each running AI session by project, with its state and time
 - **Statement:** The menu bar popover shall list one row per terminal tab that runs Claude Code or Codex now (the
@@ -2949,9 +2957,16 @@ OSC 52 clipboard handling and title reports are security requirements: see
   with needs you, many projects, light and dark, default and largest text size (P2).
 - **Source:** `App/Models/MenuBarSession*.swift`, `MenuBarProjectFacts.swift`, `MenuBarTabFacts.swift`,
   `App/Services/MenuBarSessionSource.swift`, `App/ViewModels/WorkspaceRegistry+MenuBarSessions.swift`,
-  `TerminalTab.agentStateSince` / `agentSeenSince`; the popover views: S51 P2.
+  `TerminalTab.agentStateSince` / `agentSeenSince`; the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
+  (groups, empty state, the list scrolls past `Layout.menuBarListMaxHeight`), `MenuBarSessionRowView.swift`,
+  `MenuBarSessionMark.swift` (the pill's sparkle and working ring; `bell.fill` in `AccentText` for needs you),
+  `MenuBarSessionsFooter.swift`, `App/Constants/Layout+MenuBar.swift`, `Typography+MenuBar.swift`; the tick:
+  `MenuBarStatusItemController` (starts when the panel opens, stops when it closes).
 - **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift`, `MenuBarSessionSourceTests.swift` (1–4),
-  `MenuBarSessionTextTests.swift` (5). (6): P2.
+  `MenuBarSessionTextTests.swift` (5); `AppTests/MenuBarStatusItemControllerTests.swift::
+  aClickTogglesThePanelAndOpeningRefreshesTheClock`, `::rowsChangingWhileOpenRefitThePanel`; renders
+  `AppTests/Snapshots/MenuBarPanelSnapshotTests.swift` `s51-panel-{empty,one,mixed,many}-{medium,extraLarge}-en`,
+  `s51-panel-mixed-*-vi`, light and dark (6).
 
 ### FR-TERM-85 · A row click brings Kite to the tab; New AI Session and Open Kite
 - **Statement:** Opening the popover shall not activate Kite or take focus from the front app; Esc or a click outside
@@ -2966,10 +2981,16 @@ OSC 52 clipboard handling and title reports are security requirements: see
   disabled without one; (3) Open Kite; (4) hosted: no focus steal while opening, Esc and outside click close, one click
   jumps and closes (P2).
 - **Source:** `App/ViewModels/MenuBarSessionsViewModel.swift`, `ProjectWindowsModel+FrontProject.swift`,
-  `WorkspaceRegistry+MenuBarSessions.swift`; the status item and popover: S51 P2.
+  `WorkspaceRegistry+MenuBarSessions.swift`; the panel: `App/Services/MenuBarSessionsPanel.swift` (borderless,
+  non-activating `NSPanel` that can become key: no activation on open, Esc closes it; DECISIONS 2026-11-20 "Menu bar
+  panel"), `AppKitMenuBarStatusItemHost.swift` (closes on a click in another app or when it resigns key; drops its
+  content on close), `MenuBarSessionsHostingView.swift` (accepts the first mouse), `MenuBarStatusItemController`
+  (`actions`: each closes the panel, then acts).
 - **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::aRowClickHandsItsTarget` (1),
   `::newSessionGoesToTheFrontProject` (2, 3), `MenuBarSessionSourceTests.swift::theFrontProjectStartsTheNewSession`
-  (2). (4): P2.
+  (2); `AppTests/MenuBarStatusItemControllerTests.swift::aRowClickClosesThePanelThenOpensItsTab`,
+  `::escOrAClickOutsideClosesIt`, `MenuBarSessionsWiringTests.swift::thePanelTakesTheKeyboardWithoutActivating`
+  (4, on the fake host and the panel). Live (LC1): no focus steal from another app, outside click, hover.
 
 ### FR-TERM-86 · A setting shows or hides the menu bar icon
 - **Statement:** Settings → General shall have "Show AI sessions in the menu bar" (`AppSettings.menuBarShowsSessions`,
@@ -2979,10 +3000,13 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Rationale:** Step 51 brief: a switch, on by default.
 - **Acceptance:** (1) default on, the value stored and read back; (2) detection asked when shown, not when hidden;
   (3) the Settings row, EN and VI, light and dark (P2).
-- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/MenuBarSessionsViewModel.swift`; the Settings row: S51
-  P2.
-- **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::theSettingIsOnByDefaultAndRemembered` (1, 2).
-  (3): P2.
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/MenuBarSessionsViewModel.swift`; the Settings row:
+  `App/Views/Settings/MenuBarSessionsSettingsRow.swift` (the AI agents group's last row; it writes the view model's
+  `isShown`, the one value the status item follows), strings in `Settings.xcstrings` EN and VI.
+- **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::theSettingIsOnByDefaultAndRemembered` (1, 2);
+  `AppTests/MenuBarStatusItemControllerTests.swift::theSettingAddsAndRemovesTheItem`,
+  `MenuBarSessionsWiringTests.swift::theSettingIsTheViewModelsOneValue`; renders `s51-settings-{en,vi}-{light,dark}`
+  (3).
 
 ## ENV — Shell environment
 
