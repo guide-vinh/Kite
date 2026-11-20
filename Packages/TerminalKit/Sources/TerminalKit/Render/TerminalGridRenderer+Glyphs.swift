@@ -3,11 +3,13 @@ import CoreText
 import TerminalCore
 
 extension TerminalGridRenderer {
-    /// Fills the cells whose drawn background is not the default one, merging neighbours of the same colour.
-    func drawBackgrounds(of renderRow: TerminalRenderRow, in context: CGContext) {
+    /// Fills the cells of `columns` (clamped to the row) whose drawn background is not the default one, merging
+    /// neighbours of the same colour.
+    func drawBackgrounds(of renderRow: TerminalRenderRow, columns: Range<Int>, in context: CGContext) {
         let cells = renderRow.row.cells
+        let drawn = cells.indices.clamped(to: columns)
         let defaultBackground = palette.background
-        var runStart = 0
+        var runStart = drawn.lowerBound
         var runColor: TerminalRGB?
         func flush(upTo end: Int) {
             guard let color = runColor, end > runStart else {
@@ -17,7 +19,7 @@ extension TerminalGridRenderer {
             context.fill(cellRect(row: renderRow.index, column: runStart, span: end - runStart))
         }
         var memo = TerminalStyleMemo()
-        for column in cells.indices {
+        for column in drawn {
             let cell = cells[column]
             if case .wideTail = cell.width, column > 0 {
                 continue // painted with its head
@@ -30,7 +32,7 @@ extension TerminalGridRenderer {
                 runColor = color
             }
         }
-        flush(upTo: cells.count)
+        flush(upTo: drawn.upperBound)
     }
 
     /// Draws the glyphs of `columns` of a row at exact `column × cellWidth` positions (TE-REN-01), in each cell's
