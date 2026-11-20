@@ -7,7 +7,8 @@ import Foundation
 /// agent by the rail's rule (`TerminalAgentKind.detect`: the executable name `claude` or `codex`, or TerminalKit's
 /// `includesClaude` / `includesCodex` path rule).
 extension TerminalTabsViewModel {
-    /// Records one probe round's busy tabs. Only a change is written, so an unchanged round redraws nothing.
+    /// Records one probe round's busy tabs. Only a change is written, so an unchanged round redraws nothing. The first
+    /// round that sees an agent in a tab stamps its `agentSeenSince` (step 51); a round without one clears it.
     func noteForegroundActivity(_ busy: [TerminalBusyTab]) {
         let claude = Set(busy.filter { Self.agent(of: $0) == .claude }.map(\.tabID))
         let codex = Set(busy.filter { Self.agent(of: $0) == .codex }.map(\.tabID))
@@ -17,8 +18,16 @@ extension TerminalTabsViewModel {
         if codex != codexTabIDs {
             codexTabIDs = codex
         }
-        for tab in tabs where claude.contains(tab.id) || codex.contains(tab.id) {
+        let now = agentHooks.clock()
+        for tab in tabs {
+            guard claude.contains(tab.id) || codex.contains(tab.id) else {
+                tab.agentSeenSince = nil
+                continue
+            }
             tab.isAwaitingAgent = false
+            if tab.agentSeenSince == nil {
+                tab.agentSeenSince = now
+            }
         }
     }
 

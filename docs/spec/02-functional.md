@@ -2913,6 +2913,77 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `AppTests/TerminalPillFitHostedTests.swift::aChangingTitleMovesTheStripAtMostOncePerInterval`. Live: a real Claude
   Code session's title (LC1).
 
+### FR-TERM-83 · A menu bar icon shows the AI sessions' state at a glance
+- **Statement:** While Settings → General → "Show AI sessions in the menu bar" is on (FR-TERM-86), Kite shall show one
+  status item in the macOS menu bar, a template image that follows light, dark and the menu bar's tint, in one of
+  three states (`MenuBarIconState`): **attention** when any AI session needs the user (FR-TERM-84), else **working**
+  when any works, else **idle** (also with no session). No count is drawn beside the icon; its VoiceOver label carries
+  the counts ("Kite: no AI sessions", "Kite: 2 AI sessions, 1 needs you"; the app name from the bundle). The icon
+  belongs to the running app: quitting Kite removes it; there is no helper or login item.
+- **Rationale:** Step 51 (brief `51-menu-bar-sessions.md`; DECISIONS 2026-11-20 "Menu bar AI sessions"): a glance at
+  the menu bar tells whether an agent waits for the user, while Kite is in the background.
+- **Acceptance:** (1) precedence: needs you over working over idle, empty is idle; (2) VoiceOver label EN and VI with
+  plurals; (3) the status item's three template images, light and dark (P2); (4) hidden while the setting is off,
+  gone on quit (P2).
+- **Source:** `App/Models/MenuBarIconState.swift`, `MenuBarSessionsSnapshot.swift`, `MenuBarSessionText.swift`,
+  `App/ViewModels/MenuBarSessionsViewModel.swift`; the status item and its images: S51 P2.
+- **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift::theIconShowsNeedsYouThenWorkingThenIdle` (1),
+  `MenuBarSessionTextTests.swift::iconLabels` (2). (3), (4): P2.
+
+### FR-TERM-84 · The menu bar lists each running AI session by project, with its state and time
+- **Statement:** The menu bar popover shall list one row per terminal tab that runs Claude Code or Codex now (the
+  rail poller's last round, `agentKind(ofTab:)`, on a running shell), grouped by open project in rail order (the
+  rail's name), tabs in tab order; a project without one has no group. A row shows the tab's title
+  (`displayTitle`), its state and how long that state has lasted: **Needs you** while the tab needs the user or its
+  bell mark is set, else **Working** (with the percentage when known), else **Idle**; the time is since the tab's last
+  state change (`TerminalTab.agentStateSince`) or, before one or when that change predates the agent, since the probe
+  round that first saw the agent (`agentSeenSince`), in whole minutes ("less than a minute", "2 min", "1 h 5 min").
+  The times move when the popover opens and once per `Timing.menuBarSessionsRefresh` (60 s) while it is open; nothing
+  ticks while it is closed. An agent that ends drops off at the next poll round; a shell that exits drops at once.
+  With no session the popover says "No AI sessions running". Data comes only from what Kite tracks (no file of the
+  AI tool is read, no network).
+- **Rationale:** Step 51: which session is where, and which one waits, without opening each project window.
+- **Acceptance:** (1) groups in rail order, rows in tab order, only agent tabs; (2) an ended agent and an exited
+  shell drop; (3) bell and needs you read "Needs you"; (4) time from the state change, else from the first sighting,
+  on a fake clock; (5) state, duration and VoiceOver texts EN and VI; (6) popover renders: empty, one working, mixed
+  with needs you, many projects, light and dark, default and largest text size (P2).
+- **Source:** `App/Models/MenuBarSession*.swift`, `MenuBarProjectFacts.swift`, `MenuBarTabFacts.swift`,
+  `App/Services/MenuBarSessionSource.swift`, `App/ViewModels/WorkspaceRegistry+MenuBarSessions.swift`,
+  `TerminalTab.agentStateSince` / `agentSeenSince`; the popover views: S51 P2.
+- **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift`, `MenuBarSessionSourceTests.swift` (1–4),
+  `MenuBarSessionTextTests.swift` (5). (6): P2.
+
+### FR-TERM-85 · A row click brings Kite to the tab; New AI Session and Open Kite
+- **Statement:** Opening the popover shall not activate Kite or take focus from the front app; Esc or a click outside
+  closes it and focus stays where it was. One click on a row activates Kite with that project active in its window,
+  the window in front, the Terminal tool window shown and the tab selected with the keyboard in it (the notification
+  click's path, `TerminalNotificationRouter.open`, FR-TERM-38). The footer's **New AI Session** starts one
+  (`newAISession()`) in the active project of the project window that was key last, then brings Kite forward; it is
+  disabled with a hint ("Open a project to start an AI session") when no project window is open or its terminal
+  cannot open a tab. **Open Kite** brings Kite and its current window forward.
+- **Rationale:** Step 51; DECISIONS 2026-11-20 (focus rules).
+- **Acceptance:** (1) a row hands its project and tab to the router; (2) New AI Session goes to the front project,
+  disabled without one; (3) Open Kite; (4) hosted: no focus steal while opening, Esc and outside click close, one click
+  jumps and closes (P2).
+- **Source:** `App/ViewModels/MenuBarSessionsViewModel.swift`, `ProjectWindowsModel+FrontProject.swift`,
+  `WorkspaceRegistry+MenuBarSessions.swift`; the status item and popover: S51 P2.
+- **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::aRowClickHandsItsTarget` (1),
+  `::newSessionGoesToTheFrontProject` (2, 3), `MenuBarSessionSourceTests.swift::theFrontProjectStartsTheNewSession`
+  (2). (4): P2.
+
+### FR-TERM-86 · A setting shows or hides the menu bar icon
+- **Statement:** Settings → General shall have "Show AI sessions in the menu bar" (`AppSettings.menuBarShowsSessions`,
+  on by default). While on, Kite asks the rail's poller to run (`ProjectRailActivityPoller.start()`, idempotent) at
+  launch, when the setting turns on and each time the popover refreshes, so sessions are detected before any rail
+  appears; while off, the icon is gone and nothing is started for it.
+- **Rationale:** Step 51 brief: a switch, on by default.
+- **Acceptance:** (1) default on, the value stored and read back; (2) detection asked when shown, not when hidden;
+  (3) the Settings row, EN and VI, light and dark (P2).
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/MenuBarSessionsViewModel.swift`; the Settings row: S51
+  P2.
+- **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::theSettingIsOnByDefaultAndRemembered` (1, 2).
+  (3): P2.
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell

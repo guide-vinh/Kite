@@ -32,6 +32,13 @@ final class TerminalTab: Identifiable {
     private(set) var agentState: TerminalAgentState = .idle
     /// The state machine behind `agentState`.
     @ObservationIgnored private(set) var agentTracker = TerminalAgentTracker()
+    /// When `agentState` last changed (step 51, the menu bar's row time); `nil` since the last attach or failure. Not
+    /// observed: it changes only with `agentState`, which is.
+    @ObservationIgnored private(set) var agentStateSince: ContinuousClock.Instant?
+    /// The first probe round that saw an AI agent in this tab's foreground (`TerminalTabsViewModel+Claude`); `nil`
+    /// while none runs, and since the last attach or failure. Not observed: it changes only with the panel's agent
+    /// tab ids, which are.
+    @ObservationIgnored var agentSeenSince: ContinuousClock.Instant?
 
     /// The name of the shell the tab runs ("zsh"), recorded at each attach; `nil` before the first session.
     private(set) var shellName: String?
@@ -117,7 +124,7 @@ final class TerminalTab: Identifiable {
         bell = TerminalBellState()
         isAwaitingAgent = false
         shellIntegrationStatus = session.shellIntegrationStatus
-        updateAgent { $0 = TerminalAgentTracker(staleInterval: $0.staleInterval) }
+        resetAgent()
     }
 
     /// Records the shell integration status of the session with `sessionID`; ignored for a session this tab no longer
@@ -137,16 +144,28 @@ final class TerminalTab: Identifiable {
         self.error = error
         bell = TerminalBellState()
         shellIntegrationStatus = .off
-        updateAgent { $0 = TerminalAgentTracker(staleInterval: $0.staleInterval) }
+        resetAgent()
     }
 
-    /// Changes the agent state machine; `agentState` is written only when the state changed.
-    func updateAgent(_ change: (inout TerminalAgentTracker) -> Void) {
+    /// Changes the agent state machine; `agentState` is written only when the state changed, and `now` then becomes
+    /// `agentStateSince`.
+    func updateAgent(now: ContinuousClock.Instant, _ change: (inout TerminalAgentTracker) -> Void) {
         change(&agentTracker)
         let state = agentTracker.state
         if state != agentState {
             agentState = state
+            agentStateSince = now
         }
+    }
+
+    /// A new session, or none: the state machine starts over and both agent times are forgotten.
+    private func resetAgent() {
+        agentTracker = TerminalAgentTracker(staleInterval: agentTracker.staleInterval)
+        if agentState != .idle {
+            agentState = .idle
+        }
+        agentStateSince = nil
+        agentSeenSince = nil
     }
 
     /// Records one bell of the current session (see `TerminalBellState.ring`).
