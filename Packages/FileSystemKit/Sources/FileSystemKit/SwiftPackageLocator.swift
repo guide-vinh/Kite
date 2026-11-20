@@ -60,7 +60,7 @@ public struct SwiftPackageLocator: Sendable {
         var paths: [String] = []
         var unlisted = 0
         var level: [(url: URL, path: String)] = [(root, "")]
-        for depth in 0...maxDepth {
+        for depth in 0 ... maxDepth {
             var next: [(url: URL, path: String)] = []
             for folder in level {
                 if Self.isRegularFile(folder.url.appending(path: Self.manifestName, directoryHint: .notDirectory)) {

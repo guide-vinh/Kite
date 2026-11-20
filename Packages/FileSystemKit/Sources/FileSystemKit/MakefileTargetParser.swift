@@ -34,7 +34,9 @@ public enum MakefileTargetParser {
         var skipped = 0
         var defineDepth = 0
         for line in logicalLines(of: text) {
-            if updateDefineDepth(&defineDepth, line: line) { continue }
+            if updateDefineDepth(&defineDepth, line: line) {
+                continue
+            }
             guard let rule = rule(in: line) else { continue }
             for name in rule.names.map(String.init) {
                 guard isTypeable(name) else {
@@ -73,7 +75,9 @@ public enum MakefileTargetParser {
                 pending = nil
             }
         }
-        if let pending { lines.append(pending) }
+        if let pending {
+            lines.append(pending)
+        }
         return lines
     }
 
@@ -88,7 +92,9 @@ public enum MakefileTargetParser {
             return true
         }
         if depth > 0 {
-            if first == endefWord { depth -= 1 }
+            if first == endefWord {
+                depth -= 1
+            }
             return true
         }
         return false
@@ -109,7 +115,9 @@ public enum MakefileTargetParser {
         guard let first = names.first, names.count == 1 || !directives.contains(String(first)) else { return nil }
         let detail = commentStart.flatMap { description(in: line[$0...]) }
         // `name\ with\ space:` is one escaped name, which cannot be typed: hand it back whole so it is skipped.
-        if head.contains(continuation) { return ([Substring(head.trimmingCharacters(in: .whitespaces))], detail) }
+        if head.contains(continuation) {
+            return ([Substring(head.trimmingCharacters(in: .whitespaces))], detail)
+        }
         let visible = names.filter { $0.first != "." }
         guard !visible.isEmpty else { return nil }
         return (visible, detail)

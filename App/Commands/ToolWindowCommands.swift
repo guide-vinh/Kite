@@ -3,7 +3,8 @@ import SwiftUI
 /// View > Tool Windows: Files, Changes, Search, Run and Terminal with the current keymap's keys (JetBrains ⌘1 / ⌘0 /
 /// ⌘3 / ⌘4 / ⌥F12, Kite classic ⌘1 / ⌘2 / ⌘3 / ⌘4 / ⌃`). Files, Changes, Run (step 47) and Terminal carry a check mark
 /// while shown; choosing one, or pressing its key, toggles it IntelliJ-style in the key project window
-/// (`ToolWindowsViewModel.toggle`: show and focus, focus, or hide and focus the editor). Search is a plain item without a check mark: it opens the Find in
+/// (`ToolWindowsViewModel.toggle`: show and focus, focus, or hide and focus the editor). Search is a plain item without
+/// a check mark: it opens the Find in
 /// Files popup (`WorkspaceViewModel.showFindInFiles`), like Edit > Find in Files… (⇧⌘F); it stays here, where
 /// IntelliJ lists its ⌘3 Find tool window, so the key is found where JetBrains users look for it (step 25 round C2).
 /// Every item is disabled without a key project window (`\.workspace`). As menu key equivalents the keys are handled

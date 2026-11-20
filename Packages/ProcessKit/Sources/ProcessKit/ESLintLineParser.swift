@@ -22,7 +22,7 @@ enum ESLintLineParser {
     /// `path:line:col: message [Error/rule]`.
     static func unixProblem(in line: Substring) -> BuildProblem? {
         guard line.last == unixTagClose, let tagStart = lastRange(of: unixTagOpen, in: line) else { return nil }
-        let tag = line[tagStart.upperBound..<line.index(before: line.endIndex)]
+        let tag = line[tagStart.upperBound ..< line.index(before: line.endIndex)]
         let severityWord = tag.split(separator: unixRuleSeparator, maxSplits: 1).first ?? tag
         guard let severity = severity(String(severityWord).lowercased()) else { return nil }
         let rule = tag.dropFirst(severityWord.count + 1)
@@ -89,7 +89,7 @@ enum ESLintLineParser {
     /// `message (rule)` split into its parts when the parenthesised tail is a rule id.
     private static func splitRule(_ text: Substring) -> (Substring, Substring?) {
         guard text.last == ruleClose, let open = lastRange(of: ruleOpen, in: text) else { return (text, nil) }
-        let rule = text[open.upperBound..<text.index(before: text.endIndex)]
+        let rule = text[open.upperBound ..< text.index(before: text.endIndex)]
         guard isRule(rule) else { return (text, nil) }
         return (DiagnosticText.trimmed(text[..<open.lowerBound]), rule)
     }
@@ -99,7 +99,7 @@ enum ESLintLineParser {
     }
 
     private static func firstRange(of needle: String, in text: Substring) -> Range<Substring.Index>? {
-        DiagnosticText.firstMatch(of: needle, in: text) { before, after in before.endIndex..<after.startIndex }
+        DiagnosticText.firstMatch(of: needle, in: text) { before, after in before.endIndex ..< after.startIndex }
     }
 
     /// The last occurrence of `needle`, found scanning backwards once.
@@ -108,7 +108,7 @@ enum ESLintLineParser {
         while index > text.startIndex {
             index = text.index(before: index)
             if text[index...].hasPrefix(needle) {
-                return index..<text.index(index, offsetBy: needle.count)
+                return index ..< text.index(index, offsetBy: needle.count)
             }
         }
         return nil

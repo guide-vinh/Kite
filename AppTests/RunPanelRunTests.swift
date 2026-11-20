@@ -41,7 +41,7 @@ struct RunPanelRunTests {
         #expect(folder?.standardizedFileURL == expected.standardizedFileURL)
     }
 
-    @Test func historyIsStillRecordedAndTheMatchingCommandEndsTheRun() async throws {
+    @Test func historyIsStillRecordedAndTheMatchingCommandEndsTheRun() async {
         let fixture = await Fixture()
         let session = fixture.nextSession()
         fixture.run.run(Fixture.build)

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The navigator's row of chips: `isCompact` tightens the badge and keeps only the selected chip's label (step 47)
-/// when the regular row would be cut (see `SidebarNavigatorView`). The row is only inset on its leading side: the Spacer takes the rest, and a measured
+/// when the regular row would be cut (see `SidebarNavigatorView`). The row is only inset on its leading side: the
+/// Spacer takes the rest, and a measured
 /// natural width is then the chips' real right edge, not that edge plus an inset.
 struct SidebarNavigatorRow: View {
     @Binding var selection: SidebarTab

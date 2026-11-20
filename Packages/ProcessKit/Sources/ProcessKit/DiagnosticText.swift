@@ -18,7 +18,9 @@ enum DiagnosticText {
         while index < line.endIndex {
             if line[index] == first, line[index...].hasPrefix(separator) {
                 let after = line.index(index, offsetBy: separator.count)
-                if let answer = accept(line[..<index], line[after...]) { return answer }
+                if let answer = accept(line[..<index], line[after...]) {
+                    return answer
+                }
             }
             index = line.index(after: index)
         }
@@ -58,7 +60,7 @@ enum DiagnosticText {
         let start = text.firstIndex { $0 != " " && $0 != "\t" } ?? text.endIndex
         let rest = text[start...]
         let end = rest.lastIndex { $0 != " " && $0 != "\t" }.map { rest.index(after: $0) } ?? start
-        return text[start..<end]
+        return text[start ..< end]
     }
 
     /// The digits at the end of `text` and the text before their `:`.

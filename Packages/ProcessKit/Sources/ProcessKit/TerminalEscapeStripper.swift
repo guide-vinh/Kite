@@ -10,8 +10,8 @@ enum TerminalEscapeStripper {
     private static let csiIntroducer: Unicode.Scalar = "["
     private static let oscIntroducer: Unicode.Scalar = "]"
     private static let stringTerminatorFinal: Unicode.Scalar = "\\"
-    private static let csiFinalBytes: ClosedRange<Unicode.Scalar> = "\u{40}"..."\u{7E}"
-    private static let intermediateBytes: ClosedRange<Unicode.Scalar> = "\u{20}"..."\u{2F}"
+    private static let csiFinalBytes: ClosedRange<Unicode.Scalar> = "\u{40}" ... "\u{7E}"
+    private static let intermediateBytes: ClosedRange<Unicode.Scalar> = "\u{20}" ... "\u{2F}"
 
     /// The scanner's position inside an escape sequence.
     private enum State {
@@ -33,21 +33,32 @@ enum TerminalEscapeStripper {
     }
 
     private static func step(_ state: State, _ scalar: Unicode.Scalar, into output: inout String.UnicodeScalarView)
-        -> State {
+        -> State
+    {
         switch state {
         case .text:
-            if scalar == escape { return .escape }
-            if scalar == c1ControlSequenceIntroducer { return .controlSequence }
+            if scalar == escape {
+                return .escape
+            }
+            if scalar == c1ControlSequenceIntroducer {
+                return .controlSequence
+            }
             output.append(scalar)
             return .text
         case .escape:
-            if scalar == csiIntroducer { return .controlSequence }
-            if scalar == oscIntroducer { return .operatingSystemCommand }
+            if scalar == csiIntroducer {
+                return .controlSequence
+            }
+            if scalar == oscIntroducer {
+                return .operatingSystemCommand
+            }
             return intermediateBytes.contains(scalar) ? .escape : .text
         case .controlSequence:
             return csiFinalBytes.contains(scalar) ? .text : .controlSequence
         case .operatingSystemCommand:
-            if scalar == bell { return .text }
+            if scalar == bell {
+                return .text
+            }
             return scalar == escape ? .operatingSystemCommandEscape : .operatingSystemCommand
         case .operatingSystemCommandEscape:
             return scalar == stringTerminatorFinal ? .text : .operatingSystemCommand
