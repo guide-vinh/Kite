@@ -56,7 +56,15 @@ struct MakefileTargetParserTests {
 
     @Test func listsRuleTargetsInFileOrderAndSkipsEverythingElse() {
         let result = MakefileTargetParser.tasks(in: Self.sample)
-        #expect(result.tasks.map(\.name) == ["build", "test", "lint", "clean", "release/v1.2+x", "install", "uninstall"])
+        #expect(result.tasks.map(\.name) == [
+            "build",
+            "test",
+            "lint",
+            "clean",
+            "release/v1.2+x",
+            "install",
+            "uninstall",
+        ])
         #expect(result.skippedNames == 2)
     }
 

@@ -64,7 +64,8 @@ extension RunPanelViewModel {
 
     @concurrent
     private nonisolated static func report(for output: String, parser: any BuildProblemParsing) async
-        -> BuildProblemReport {
+        -> BuildProblemReport
+    {
         parser.report(for: output)
     }
 }

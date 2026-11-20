@@ -94,7 +94,8 @@ struct WorkspaceFixture {
             announcer: announcer,
             run: RunServices(
                 detector: taskDetector, parser: BuildOutputProblemParser(),
-                manifests: RunManifestProbe(names: AppEnvironment.runManifestNames), locations: ProblemLocationResolver()
+                manifests: RunManifestProbe(names: AppEnvironment.runManifestNames),
+                locations: ProblemLocationResolver()
             ),
             logger: Self.logger,
             commandHistory: commandHistory

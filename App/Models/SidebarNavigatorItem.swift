@@ -18,7 +18,8 @@ enum SidebarNavigatorItem: Sendable, Equatable, CaseIterable {
         }
     }
 
-    /// The chip's glyph (`folder.fill` for the selected Files chip, `play.fill` for the selected Run chip; Changes has no
+    /// The chip's glyph (`folder.fill` for the selected Files chip, `play.fill` for the selected Run chip; Changes has
+    /// no
     /// fill variant).
     func symbolName(selected: Bool) -> String {
         switch self {
@@ -28,7 +29,8 @@ enum SidebarNavigatorItem: Sendable, Equatable, CaseIterable {
         }
     }
 
-    /// The chip's title ("Files", "Changes", "Run") in `locale`'s language: the table comes from that language's `.lproj`
+    /// The chip's title ("Files", "Changes", "Run") in `locale`'s language: the table comes from that language's
+    /// `.lproj`
     /// (`LocalizedBundle`), so the chip follows SwiftUI's `\.locale` like the `Text`s around it (renders, previews).
     func title(in locale: Locale) -> String {
         let bundle = LocalizedBundle.bundle(for: locale)

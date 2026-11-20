@@ -25,10 +25,20 @@ struct BuildOutputProblemParserTests {
         <unknown>:0: error: unable to load standard library
         """
         #expect(problems(output) == [
-            BuildProblem(path: "/work/Demo Project/Sources/Démo/main.swift", line: 12, column: 5, severity: .error,
-                         message: "cannot find 'helper' in scope"),
-            BuildProblem(path: "/work/Demo Project/Sources/Démo/main.swift", line: 3, column: 9, severity: .warning,
-                         message: "initialization of variable 'x' was never used"),
+            BuildProblem(
+                path: "/work/Demo Project/Sources/Démo/main.swift",
+                line: 12,
+                column: 5,
+                severity: .error,
+                message: "cannot find 'helper' in scope"
+            ),
+            BuildProblem(
+                path: "/work/Demo Project/Sources/Démo/main.swift",
+                line: 3,
+                column: 9,
+                severity: .warning,
+                message: "initialization of variable 'x' was never used"
+            ),
         ])
     }
 
@@ -40,12 +50,27 @@ struct BuildOutputProblemParserTests {
         1 warning generated.
         """
         #expect(problems(output) == [
-            BuildProblem(path: "src/net/socket.c", line: 42, column: 17, severity: .warning,
-                         message: "implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]"),
-            BuildProblem(path: "src/net/socket.c", line: 40, column: 3, severity: .note,
-                         message: "previous definition is here"),
-            BuildProblem(path: "src/net/socket.c", line: 50, column: 1, severity: .note,
-                         message: "loop not vectorized [-Rpass-missed=loop-vectorize]"),
+            BuildProblem(
+                path: "src/net/socket.c",
+                line: 42,
+                column: 17,
+                severity: .warning,
+                message: "implicit conversion loses integer precision: 'long' to 'int' [-Wshorten-64-to-32]"
+            ),
+            BuildProblem(
+                path: "src/net/socket.c",
+                line: 40,
+                column: 3,
+                severity: .note,
+                message: "previous definition is here"
+            ),
+            BuildProblem(
+                path: "src/net/socket.c",
+                line: 50,
+                column: 1,
+                severity: .note,
+                message: "loop not vectorized [-Rpass-missed=loop-vectorize]"
+            ),
         ])
     }
 
@@ -57,10 +82,20 @@ struct BuildOutputProblemParserTests {
         old/tool.c:7: error: expected ';' before '}' token
         """
         #expect(problems(output) == [
-            BuildProblem(path: "main.c", line: 1, column: 10, severity: .error,
-                         message: "missing.h: No such file or directory"),
-            BuildProblem(path: "old/tool.c", line: 7, column: nil, severity: .error,
-                         message: "expected ';' before '}' token"),
+            BuildProblem(
+                path: "main.c",
+                line: 1,
+                column: 10,
+                severity: .error,
+                message: "missing.h: No such file or directory"
+            ),
+            BuildProblem(
+                path: "old/tool.c",
+                line: 7,
+                column: nil,
+                severity: .error,
+                message: "expected ';' before '}' token"
+            ),
         ])
     }
 
@@ -71,10 +106,22 @@ struct BuildOutputProblemParserTests {
         error TS5023: Unknown compiler option 'fake'.
         """
         #expect(problems(output) == [
-            BuildProblem(path: "src/app.ts", line: 3, column: 7, severity: .error,
-                         message: "Type 'string' is not assignable to type 'number'.", code: "TS2322"),
-            BuildProblem(path: "src/old (copy).ts", line: 10, column: 1, severity: .warning,
-                         message: "'value' is declared but its value is never read.", code: "TS6133"),
+            BuildProblem(
+                path: "src/app.ts",
+                line: 3,
+                column: 7,
+                severity: .error,
+                message: "Type 'string' is not assignable to type 'number'.",
+                code: "TS2322"
+            ),
+            BuildProblem(
+                path: "src/old (copy).ts",
+                line: 10,
+                column: 1,
+                severity: .warning,
+                message: "'value' is declared but its value is never read.",
+                code: "TS6133"
+            ),
         ])
     }
 
@@ -84,8 +131,14 @@ struct BuildOutputProblemParserTests {
             + "\(escape)[91merror\(escape)[0m\(escape)[90m TS2322: \(escape)[0mType 'string' is not assignable."
         let output = line + "\n\n\(escape)[7m3\(escape)[0m const total: number = \"x\";\n\nFound 1 error.\n"
         #expect(problems(output) == [
-            BuildProblem(path: "src/ứng dụng.ts", line: 3, column: 7, severity: .error,
-                         message: "Type 'string' is not assignable.", code: "TS2322"),
+            BuildProblem(
+                path: "src/ứng dụng.ts",
+                line: 3,
+                column: 7,
+                severity: .error,
+                message: "Type 'string' is not assignable.",
+                code: "TS2322"
+            ),
         ])
     }
 
@@ -105,14 +158,37 @@ struct BuildOutputProblemParserTests {
         """
         let file = "/work/demo app/src/index.js"
         #expect(problems(output) == [
-            BuildProblem(path: file, line: 3, column: 7, severity: .error,
-                         message: "'unused' is assigned a value but never used", code: "no-unused-vars"),
-            BuildProblem(path: file, line: 10, column: 1, severity: .warning,
-                         message: "Unexpected console statement", code: "no-console"),
-            BuildProblem(path: file, line: 12, column: 3, severity: .error,
-                         message: "Parsing error: Unexpected token"),
-            BuildProblem(path: "/work/demo app/src/other.js", line: 1, column: 1, severity: .warning,
-                         message: "Rule from a plugin", code: "@sample/plugin/rule-name"),
+            BuildProblem(
+                path: file,
+                line: 3,
+                column: 7,
+                severity: .error,
+                message: "'unused' is assigned a value but never used",
+                code: "no-unused-vars"
+            ),
+            BuildProblem(
+                path: file,
+                line: 10,
+                column: 1,
+                severity: .warning,
+                message: "Unexpected console statement",
+                code: "no-console"
+            ),
+            BuildProblem(
+                path: file,
+                line: 12,
+                column: 3,
+                severity: .error,
+                message: "Parsing error: Unexpected token"
+            ),
+            BuildProblem(
+                path: "/work/demo app/src/other.js",
+                line: 1,
+                column: 1,
+                severity: .warning,
+                message: "Rule from a plugin",
+                code: "@sample/plugin/rule-name"
+            ),
         ])
     }
 
@@ -125,12 +201,29 @@ struct BuildOutputProblemParserTests {
         3 problems
         """
         #expect(problems(output) == [
-            BuildProblem(path: "/work/demo/src/a.js", line: 3, column: 7, severity: .error,
-                         message: "'unused' is assigned a value but never used.", code: "no-unused-vars"),
-            BuildProblem(path: "/work/demo/src/a.js", line: 10, column: 1, severity: .warning,
-                         message: "Unexpected console statement.", code: "no-console"),
-            BuildProblem(path: "/work/demo/src/b.js", line: 1, column: 1, severity: .error,
-                         message: "Parsing error: Unexpected token"),
+            BuildProblem(
+                path: "/work/demo/src/a.js",
+                line: 3,
+                column: 7,
+                severity: .error,
+                message: "'unused' is assigned a value but never used.",
+                code: "no-unused-vars"
+            ),
+            BuildProblem(
+                path: "/work/demo/src/a.js",
+                line: 10,
+                column: 1,
+                severity: .warning,
+                message: "Unexpected console statement.",
+                code: "no-console"
+            ),
+            BuildProblem(
+                path: "/work/demo/src/b.js",
+                line: 1,
+                column: 1,
+                severity: .error,
+                message: "Parsing error: Unexpected token"
+            ),
         ])
     }
 
@@ -143,12 +236,29 @@ struct BuildOutputProblemParserTests {
         3 problems
         """
         #expect(problems(output) == [
-            BuildProblem(path: "/work/my demo/src/a.js", line: 3, column: 7, severity: .error,
-                         message: "'unused' is assigned a value but never used.", code: "no-unused-vars"),
-            BuildProblem(path: "/work/my demo/src/a.js", line: 10, column: 1, severity: .warning,
-                         message: "Unexpected console statement.", code: "no-console"),
-            BuildProblem(path: "/work/my demo/src/b.js", line: 2, column: 5, severity: .error,
-                         message: "Parsing error: Unexpected token )"),
+            BuildProblem(
+                path: "/work/my demo/src/a.js",
+                line: 3,
+                column: 7,
+                severity: .error,
+                message: "'unused' is assigned a value but never used.",
+                code: "no-unused-vars"
+            ),
+            BuildProblem(
+                path: "/work/my demo/src/a.js",
+                line: 10,
+                column: 1,
+                severity: .warning,
+                message: "Unexpected console statement.",
+                code: "no-console"
+            ),
+            BuildProblem(
+                path: "/work/my demo/src/b.js",
+                line: 2,
+                column: 5,
+                severity: .error,
+                message: "Parsing error: Unexpected token )"
+            ),
         ])
     }
 

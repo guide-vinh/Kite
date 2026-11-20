@@ -76,7 +76,7 @@ final class RunManifestProbeTests {
         let baseline = await probe.baseline(root: project)
         try write("README.md", "hello, a longer text now")
         try write("Packages/Core/Notes.txt", "notes")
-        #expect(!(await probe.hasChanges(event("", "Packages/Core"), root: project, baseline: baseline)))
+        #expect(await !(probe.hasChanges(event("", "Packages/Core"), root: project, baseline: baseline)))
     }
 
     @Test func aRescanAlwaysMayChangeManifests() async {

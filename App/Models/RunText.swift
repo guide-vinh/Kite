@@ -69,7 +69,8 @@ enum RunText {
 
     /// Why an unresolved row does not open.
     static func unresolved(_ reason: ProblemUnresolvedReason, bundle: Bundle = .main, locale: Locale = .current)
-        -> String {
+        -> String
+    {
         switch reason {
         case .missing:
             String(localized: "run.problem.unresolved.missing", table: "Run", bundle: bundle, locale: locale)
@@ -82,7 +83,8 @@ enum RunText {
 
     /// VoiceOver's name of a severity ("Error", "Warning", "Note").
     static func severity(_ severity: BuildProblemSeverity, bundle: Bundle = .main, locale: Locale = .current)
-        -> String {
+        -> String
+    {
         switch severity {
         case .error: String(localized: "run.problem.severity.error", table: "Run", bundle: bundle, locale: locale)
         case .warning:

@@ -115,8 +115,10 @@ final class RunPanelViewModel {
     /// One file event of the workspace's watcher: a folder that may hold a manifest starts the debounced check.
     /// Ignored until the segment was first shown (that detection reads everything anyway).
     func handle(_ event: FileChangeEvent) {
-        guard detectionTask != nil else { return }
-        guard event.requiresRescan || !services.manifests.candidateFolders(of: event, root: projectRoot).isEmpty
+        guard detectionTask != nil, event.requiresRescan || !services.manifests.candidateFolders(
+            of: event,
+            root: projectRoot
+        ).isEmpty
         else { return }
         pendingDirectories.formUnion(event.directories)
         pendingRescan = pendingRescan || event.requiresRescan

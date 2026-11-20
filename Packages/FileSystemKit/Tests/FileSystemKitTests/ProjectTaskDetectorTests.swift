@@ -33,12 +33,18 @@ struct ProjectTaskDetectorTests {
     @Test func oversizeManifestIsTooLargeAndTheOthersStillCome() async throws {
         let directory = try TemporaryDirectory()
         defer { directory.remove() }
-        let small = ProjectTaskDetector(loggerFactory: LoggerFactory(subsystem: "test.kite.tasks"), maxManifestBytes: 32)
+        let small = ProjectTaskDetector(
+            loggerFactory: LoggerFactory(subsystem: "test.kite.tasks"),
+            maxManifestBytes: 32
+        )
         try directory.makeFile("Makefile", contents: "a:\n" + String(repeating: "# padding\n", count: 4))
         try directory.makeFile("package.json", contents: #"{"scripts": {"b": "x"}}"#)
         let detection = await small.detectTasks(in: directory.url)
         #expect(detection.tasks.map(\.name) == ["b"])
-        #expect(detection.failures == [ProjectTaskSourceFailure(sourcePath: "Makefile", error: .tooLarge(path: "Makefile"))])
+        #expect(detection.failures == [ProjectTaskSourceFailure(
+            sourcePath: "Makefile",
+            error: .tooLarge(path: "Makefile")
+        )])
     }
 
     @Test func manifestAtExactlyTheCapIsRead() async throws {

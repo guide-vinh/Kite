@@ -8,7 +8,9 @@ struct SwiftPackageLocatorTests {
     private static let manifest = "// swift-tools-version: 6.0\n"
 
     private func makePackage(_ folder: String, in directory: TemporaryDirectory) throws {
-        if !folder.isEmpty { try directory.makeDirectory(folder) }
+        if !folder.isEmpty {
+            try directory.makeDirectory(folder)
+        }
         try directory.makeFile(folder.isEmpty ? "Package.swift" : folder + "/Package.swift", contents: Self.manifest)
     }
 
@@ -53,7 +55,10 @@ struct SwiftPackageLocatorTests {
         let outside = try TemporaryDirectory()
         defer { outside.remove() }
         try makePackage("linked", in: outside)
-        try directory.makeSymlink("link", destination: outside.url.appending(path: "linked").path(percentEncoded: false))
+        try directory.makeSymlink(
+            "link",
+            destination: outside.url.appending(path: "linked").path(percentEncoded: false)
+        )
         try directory.makeSymlink("parent", destination: outside.url.path(percentEncoded: false))
         #expect(SwiftPackageLocator().tasks(in: directory.url).tasks.isEmpty)
     }

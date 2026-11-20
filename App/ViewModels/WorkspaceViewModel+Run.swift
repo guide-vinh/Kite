@@ -5,7 +5,8 @@ import Foundation
 /// file through the same route as Find in Files and a ⌘-clicked terminal link (`open(url:line:column:)`).
 extension WorkspaceViewModel {
     static func makeRun(project: Project, services: WorkspaceServices, terminal: TerminalTabsViewModel)
-        -> RunPanelViewModel {
+        -> RunPanelViewModel
+    {
         RunPanelViewModel(projectRoot: project.url, services: services.run, terminal: terminal, logger: services.logger)
     }
 

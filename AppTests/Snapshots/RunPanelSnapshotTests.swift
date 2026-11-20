@@ -113,7 +113,7 @@ final class RunPanelSnapshotTests {
         let session = FakeTerminalSession()
         session.simulateShellIntegrationStatus(state == .noIntegration ? .off : .active)
         fixture.sessionProvider.queued.append(session)
-        workspace.run.run(try #require(Self.tasks.first))
+        try workspace.run.run(#require(Self.tasks.first))
         guard state == .problems else { return }
         session.lastOutput = Self.output
         session.simulateShellCommand(ShellCommand(

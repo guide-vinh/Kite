@@ -1,7 +1,8 @@
 import Foundation
 
 /// Lists the keys of the top-level `scripts` object of a JSON text in file order, which `JSONSerialization` does
-/// not keep. Pure; run only on text `JSONSerialization` accepted, so it does not validate (`PackageScriptsParserTests`).
+/// not keep. Pure; run only on text `JSONSerialization` accepted, so it does not validate
+/// (`PackageScriptsParserTests`).
 enum PackageScriptKeyScanner {
     private static let scriptsKey = "scripts"
     private static let quote = UInt8(ascii: "\"")
@@ -34,8 +35,10 @@ enum PackageScriptKeyScanner {
             case quote:
                 let end = stringEnd(in: bytes, from: index)
                 if var top = stack.last, top.isObject, top.expectsKey {
-                    let key = decodeString(bytes[index..<end])
-                    if top.isScripts, let key { keys.append(key) }
+                    let key = decodeString(bytes[index ..< end])
+                    if top.isScripts, let key {
+                        keys.append(key)
+                    }
                     scriptsValueNext = stack.count == 1 && key == scriptsKey
                     top.expectsKey = false
                     stack[stack.count - 1] = top
@@ -50,11 +53,15 @@ enum PackageScriptKeyScanner {
             case objectClose, arrayClose:
                 _ = stack.popLast()
             case comma:
-                if let top = stack.last, top.isObject { stack[stack.count - 1].expectsKey = true }
+                if let top = stack.last, top.isObject {
+                    stack[stack.count - 1].expectsKey = true
+                }
             case colon:
                 break
             default:
-                if !whitespace.contains(byte) { scriptsValueNext = false }
+                if !whitespace.contains(byte) {
+                    scriptsValueNext = false
+                }
             }
             index += 1
         }
@@ -69,7 +76,9 @@ enum PackageScriptKeyScanner {
                 index += 2
                 continue
             }
-            if bytes[index] == quote { return index + 1 }
+            if bytes[index] == quote {
+                return index + 1
+            }
             index += 1
         }
         return bytes.count
