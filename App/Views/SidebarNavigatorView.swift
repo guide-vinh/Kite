@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The sidebar's navigator row (Floating Glass spec §2, handoff 6): exactly two chips, Files and Changes, the second
-/// with the changed-file count badge. No search item and no search button (Find in Files is a popup, step 25). The
+/// The sidebar's navigator row (Floating Glass spec §2, handoff 6): exactly three chips, Files, Changes and Run (step
+/// 47), the second with the changed-file count badge. No search item and no search button (Find in Files is a popup, step 25). The
 /// chip of the current sidebar view is raised, with its glyph in `AccentColor`.
 struct SidebarNavigatorView: View {
     @Binding var selection: SidebarTab
@@ -34,10 +34,10 @@ struct SidebarNavigatorView: View {
         return CountFormatting.text(changedFileCount, locale: locale)
     }
 
-    /// "Files", "Changes", "Changes (9)".
+    /// "Files", "Changes", "Changes (9)", "Run".
     private func accessibilityTitle(_ item: SidebarNavigatorItem) -> String {
         switch item {
-        case .files: item.title(in: locale)
+        case .files, .run: item.title(in: locale)
         case .changes:
             ChangesTabTitle.text(count: changedFileCount, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
         }

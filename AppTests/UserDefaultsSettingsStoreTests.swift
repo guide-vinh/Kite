@@ -43,6 +43,20 @@ final class UserDefaultsSettingsStoreTests {
         #expect(store.value(for: AppSettings.sidebarToolWindow) == .changes)
     }
 
+    /// Step 47 added the Run segment after Files and Changes: the values earlier versions stored read unchanged, and
+    /// Run round-trips.
+    @Test func storedSidebarTabsOfEarlierVersionsReadUnchanged() throws {
+        try defaults.set(JSONEncoder().encode("files"), forKey: AppSettings.sidebarToolWindow.name)
+        #expect(store.value(for: AppSettings.sidebarToolWindow) == .files)
+        try defaults.set(JSONEncoder().encode("changes"), forKey: AppSettings.sidebarToolWindow.name)
+        #expect(store.value(for: AppSettings.sidebarToolWindow) == .changes)
+        store.set(SidebarTab.run, for: AppSettings.sidebarToolWindow)
+        #expect(store.value(for: AppSettings.sidebarToolWindow) == .run)
+        #expect(try JSONDecoder().decode(
+            String.self, from: #require(defaults.data(forKey: AppSettings.sidebarToolWindow.name))
+        ) == "run")
+    }
+
     @Test func roundTripsURLList() {
         let urls = [URL(filePath: "/tmp/a b/", directoryHint: .isDirectory), URL(filePath: "/tmp/ü")]
         store.set(urls, for: AppSettings.recentProjects)

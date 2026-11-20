@@ -13,11 +13,11 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 126 | 111 | 0 | 1 | 238 |
+| Functional (FR) | 129 | 114 | 0 | 1 | 244 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 164 | 124 | 5 | 3 | 296 |
+| **All** | 167 | 127 | 5 | 3 | 302 |
 
-Rows: 296 (238 FR, 58 NFR; counted 2026-11-20, S47). Requirement IDs defined in 02 and 03: 310 (252 FR, 58 NFR). Every row names a defined ID, and no ID has two rows. FR-EDIT-29 to FR-EDIT-42 have no row yet. No ID is retired.
+Rows: 302 (244 FR, 58 NFR; counted 2026-11-20, S47 Peer 2). Requirement IDs defined in 02 and 03: 316 (258 FR, 58 NFR). Every row names a defined ID, and no ID has two rows. FR-EDIT-29 to FR-EDIT-42 have no row yet. No ID is retired.
 
 ## How the evidence was checked
 
@@ -137,6 +137,9 @@ Rows: 296 (238 FR, 58 NFR; counted 2026-11-20, S47). Requirement IDs defined in 
 - **Step 47 Peer 1 rows (2026-11-20, task detection and problem parsing, packages only):** FR-RUN-01 to FR-RUN-04
   (Verified) were added (totals adjusted by hand: +4 Verified). Package tests only; no UI yet. Report
   `docs/slp/reports/S47-peer-1.md`.
+- **Step 47 Peer 2 rows (2026-11-20, Run segment, App):** FR-RUN-05 to FR-RUN-10 were added (totals adjusted by
+  hand: +3 Verified, +3 Partially; the Partially rows lack a live check with a real shell or watcher). Report
+  `docs/slp/reports/S47-peer-2.md`.
 - **Measurement:** the number and where it is recorded.
 - **Code review:** either a step review file in `docs/slp/reviews/` that records the check, or a grep / read done
   for this matrix on 2026-10-29 (marked "this pass", with the command or the lines). A grep counts as evidence only
@@ -371,6 +374,12 @@ Rows: 296 (238 FR, 58 NFR; counted 2026-11-20, S47). Requirement IDs defined in 
 | FR-RUN-02 | Detection never runs the project | Test: `Packages/FileSystemKit/Tests/FileSystemKitTests/ProjectTaskDetectorTests.swift`: `detectionNeverRunsTheProject`. Code review: `Packages/FileSystemKit/Package.swift` depends on CoreKit only (report S47 Peer 1). | Verified |
 | FR-RUN-03 | Problem formats | Test: `Packages/ProcessKit/Tests/ProcessKitTests/BuildOutputProblemParserTests.swift` (all: swift build, clang, gcc fatal error, tsc plain and pretty, eslint stylish / unix / compact, path-less lines) (report S47 Peer 1). | Verified |
 | FR-RUN-04 | Problem limits, duplicates and escapes | Test: `Packages/ProcessKit/Tests/ProcessKitTests/BuildOutputProblemLimitsTests.swift` (all); `BuildOutputProblemParserTests.swift`: `coloursAndHyperlinksAreStrippedFirst`, `tscPrettyFormatWithColours` (report S47 Peer 1). | Verified |
+| FR-RUN-05 | Run segment and task list | Test: `AppTests/RunPanelDetectionTests.swift` (all), `SidebarNavigatorFitTests.swift` (all), `SidebarNavigatorTests.swift` (all), `UserDefaultsSettingsStoreTests.swift`: `storedSidebarTabsOfEarlierVersionsReadUnchanged`, `RunLocalizationTests.swift` (all); layout audit of `Snapshots/RunPanelSnapshotTests.swift` (report S47 Peer 2). | Verified |
+| FR-RUN-06 | Running a task, its end and Run Again | Test: `AppTests/RunPanelRunTests.swift` (all), `RunTaskTrackerTests.swift` (all), `RunPanelHostedTests.swift`: `returnRunsTheSelectedTaskAndItsTerminalTakesTheKeyboard` (report S47 Peer 2). Not live-checked with a real zsh (LC1). | Partially |
+| FR-RUN-07 | Without shell integration: Read Output | Test: `AppTests/RunPanelProblemsTests.swift`: `withoutShellIntegrationReadOutputParsesTheScrollback`, `aShellStillWaitingAfterTheGraceNeedsIntegration`, `aShellThatBecameActiveNeedsNoReadOutput` (report S47 Peer 2). Not live-checked with bash or fish (LC1). | Partially |
+| FR-RUN-08 | Problems list and opening a problem | Test: `AppTests/ProblemLocationResolverTests.swift` (all), `RunPanelProblemsTests.swift`: `aResolvedRowOpensItsFileAtItsLineAndColumn`, `aRowClickReachesTheWorkspacesOpenRoute`, `RunLocalizationTests.swift`: `theSummaryNamesTheTaskTheStateAndTheCounts` (report S47 Peer 2). | Verified |
+| FR-RUN-09 | Run tool window and keyboard | Test: `AppTests/KeymapPresetTableTests.swift` (all), `KeymapConflictTests.swift` (all), `KeymapMenuLiveTests+ToolWindows.swift`: `toolWindowItemsCarryThePresetKeysAndSwitchLive`, `ToolWindowTests.swift` (all), `RunPanelHostedTests.swift` (all) (report S47 Peer 2). | Verified |
+| FR-RUN-10 | Re-detection | Test: `AppTests/RunPanelDetectionTests.swift` (all), `RunManifestProbeTests.swift` (all) (report S47 Peer 2). Not checked with the real FSEvents watcher (LC1). | Partially |
 | FR-L10N-01 | English and Vietnamese | Test: `AppTests/LocalizationTests.swift`: `vietnameseTableHasEveryEnglishKey`, `englishErrorStringsDifferFromTheirKeys`; `AppTests/WorkspaceLocalizationTests.swift`: `everyEnglishKeyExistsInVietnamese`, `englishValuesDifferFromTheirKeys`; `AppTests/TerminalLocalizationTests.swift`: `vietnameseTerminalTableHasEveryEnglishKey`; `AppTests/BundleConfigurationTests.swift`: `hostAppShipsVietnameseLocalization`; `Packages/CoreKit/Tests/CoreKitTests/GitErrorLocalizationTests.swift`: `englishAndVietnameseDiffer`; `Packages/CoreKit/Tests/CoreKitTests/FileSystemErrorLocalizationTests.swift`: `hasEnglishAndVietnameseText`; `Packages/CoreKit/Tests/CoreKitTests/ProcessErrorTests.swift`: `vietnameseLocalizationExistsAndDiffersFromEnglish`; `Packages/CoreKit/Tests/CoreKitTests/TerminalErrorTests.swift`: `vietnameseTranslationExistsAndDiffersFromEnglish`. (The Vietnamese UI was never checked visually; not an acceptance criterion.) | Verified |
 | FR-L10N-02 | Formatted messages and locale-aware values | Test: `AppTests/WorkspaceLocalizationTests.swift`: `formattedMessagesAreLocalized`; `AppTests/TerminalLocalizationTests.swift`: `exitFormatsKeepTheirArgument`, `panelErrorMessages`; `Packages/CoreKit/Tests/CoreKitTests/FileSystemErrorLocalizationTests.swift`: `codedErrorsIncludePathAndCode`. Missing: the counts in `sidebar.tab.changes.count` (`App/ViewModels/WorkspaceViewModel.swift:74`) and `git.aheadBehind` (`App/Models/GitStatusPresentation.swift:48`) use `String(format:)` with `%lld`, not a locale-aware number format; `FileDetail` size / date formatting has no test (code only). | Partially |
 | FR-L10N-03 | Kit errors localized in their own module | Test: `Packages/CoreKit/Tests/CoreKitTests/GitErrorLocalizationTests.swift`: `exactMessages`; `Packages/CoreKit/Tests/CoreKitTests/GitErrorServiceCaseTests.swift`: `gitNotFoundExactMessages`; `Packages/CoreKit/Tests/CoreKitTests/FileSystemErrorLocalizationTests.swift`: `errorDescriptionUsesCatalogKey`; `Packages/CoreKit/Tests/CoreKitTests/TerminalErrorTests.swift`: `descriptionIsNonEmptyWithoutPlaceholdersOrFullPaths`; `Packages/CoreKit/Tests/CoreKitTests/ProcessErrorTests.swift`: `descriptionIsNonEmptyAndNamesExecutable`. | Verified |

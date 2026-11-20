@@ -22,7 +22,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Settings | `SET` | 20 |
 | Themes and appearance | `THEME` | 5 |
 | Search | `SEARCH` | 8 |
-| Run and problems | `RUN` | 4 |
+| Run and problems | `RUN` | 10 |
 | Keyboard shortcuts | `KEY` | 7 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
@@ -3608,9 +3608,10 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 
 ## RUN — Run and problems
 
-Step 47 (2026-11-20, plan `docs/slp/reports/S47-plan.md`). Packages only so far (Peer 1): CoreKit models and the
-protocols `ProjectTaskDetecting` and `BuildProblemParsing`; FileSystemKit `ProjectTaskDetector`; ProcessKit
-`BuildOutputProblemParser`. The Run segment, running a task and the Problems list are FR-RUN-05 onwards (Peer 2).
+Step 47 (2026-11-20, plan `docs/slp/reports/S47-plan.md`). Packages (Peer 1, FR-RUN-01 to 04): CoreKit models and
+the protocols `ProjectTaskDetecting` and `BuildProblemParsing`; FileSystemKit `ProjectTaskDetector`; ProcessKit
+`BuildOutputProblemParser`. App (Peer 2, FR-RUN-05 to 10): the Run sidebar segment, running a task in the terminal,
+the Problems list, re-detection (UI states: `05-ui-states.md` §4.3a).
 
 ### FR-RUN-01 · Task detection sources and rules
 - **Statement:** Task detection shall list, in this order: (1) the targets of the first of `GNUmakefile`, `makefile`,
@@ -3683,6 +3684,117 @@ protocols `ProjectTaskDetecting` and `BuildProblemParsing`; FileSystemKit `Proje
 - **Verification hint:** `BuildOutputProblemLimitsTests.swift` (all);
   `BuildOutputProblemParserTests.swift::coloursAndHyperlinksAreStrippedFirst`, `::tscPrettyFormatWithColours`.
 
+### FR-RUN-05 · Run segment and task list
+- **Statement:** The sidebar shall have a third segment, **Run**, after Files and Changes (`SidebarTab.run`,
+  `ToolWindow.run`; PO-approved 2026-11-20): its navigator chip (`play` / `play.fill`) keeps the regular / compact
+  `ViewThatFits` row and fits at every text size and the minimum sidebar width. Its list shows **Tasks** (header with
+  the task count and a refresh button) grouped Make / Scripts / Swift in the detector's order, empty groups omitted;
+  a row shows the group glyph, the name, the description or else the command line (one line, cut at its end) and a
+  Run button on hover and on the focused selection; the command line is the row's help. States: loading (first
+  detection only; a refresh keeps the list), empty ("No tasks found in Makefile, package.json or Package.swift."),
+  each failed manifest inline with its readable `ProjectTaskError` message beside the other manifests' tasks.
+  Detection runs off the main actor. A persisted `AppSettings.sidebarToolWindow` of an earlier version ("files",
+  "changes") reads unchanged. Strings EN + VI (table `Run`).
+- **Rationale:** Roadmap step 47; one persistent place for tasks and problems (DECISIONS 2026-11-20 S47).
+- **Acceptance:** (1) Three chips, Files / Changes / Run, fitting at every size, both languages, default and minimum
+  sidebar width. (2) Grouping and order. (3) Loading, empty, failure states. (4) Old stored values read unchanged.
+  (5) Every `Run` key resolves in EN and VI.
+- **Source:** `App/Views/RunPanelView.swift`, `RunTasksSection.swift`, `RunTaskRowView.swift`, `RunGroupHeaderView.swift`,
+  `RunNoteRow.swift`; `App/ViewModels/RunPanelViewModel.swift`; `App/Models/SidebarTab.swift`, `ToolWindow.swift`,
+  `SidebarNavigatorItem.swift`, `RunTaskSection.swift`, `RunText.swift`; `App/Resources/Run.xcstrings`.
+- **Verification hint:** `RunPanelDetectionTests.swift` (all); `SidebarNavigatorFitTests.swift` (all);
+  `SidebarNavigatorTests.swift` (all); `UserDefaultsSettingsStoreTests.swift::storedSidebarTabsOfEarlierVersionsReadUnchanged`;
+  `RunLocalizationTests.swift` (all); snapshots `RunPanelSnapshotTests` (`s47-run-tasks|empty|failure-*`).
+
+### FR-RUN-06 · Running a task, its end and Run Again
+- **Statement:** Run (the row's button, a double click, Return) shall open a terminal tab of the workspace's panel in
+  the task's folder (`ProjectTask.folder` under the project root), named after the task (custom tab name), whose
+  startup command is the task's command line, and show and focus the terminal panel (the Run button keeps no focus).
+  `RunTaskTracker` chains the session's `onShellCommand`, `onShellIntegrationStatusChange` and `onExit` after the
+  handlers set before (command history, tab status, agent state), which still run first. The first finished command
+  whose text (trimmed) equals the line ends the run: exit 0 → Succeeded, else Failed (exit N); its
+  `lastCommandOutput()` is parsed off the main actor into the Problems list, replacing the previous run's. A command
+  still running when the shell ended, the shell's end, or the run tab closed → "Ended without a result". Another
+  command does not end the run. Several runs: the Problems list follows the latest started run. **Run Again** (the
+  Problems header) types the line in the run tab (`typeLine`) while `foregroundActivity()` is `.idle`, else (busy,
+  closed or ended tab) opens a new run tab. While a branch switch runs, a run waits for it like ⌘T (UX1-18).
+- **Rationale:** Charter: tasks run in the existing terminal, problems come from that tab's output; DECISIONS S47
+  (Run Again reuses the idle tab).
+- **Acceptance:** (1) Tab, folder (nested package too), name, startup command, panel shown and focus requested.
+  (2) History still recorded. (3) Matching vs other command; exit 0 / non-zero. (4) Next run clears and replaces the
+  problems; an older run's end is ignored. (5) Run Again idle → `typeLine` in the same tab; busy → new tab. (6) Tab
+  closed and shell ended mid-run.
+- **Source:** `App/ViewModels/RunPanelViewModel+Run.swift`, `App/Services/RunTaskTracker.swift`,
+  `App/ViewModels/WorkspaceViewModel+Run.swift`, `App/Models/RunRecord.swift`, `RunState.swift`.
+- **Verification hint:** `RunPanelRunTests.swift` (all), `RunTaskTrackerTests.swift` (all),
+  `RunPanelProblemsTests.swift::returnOnATaskRowRunsIt`; snapshot `s47-run-running-*`.
+
+### FR-RUN-07 · Without shell integration: Read Output
+- **Statement:** When the run tab's `shellIntegrationStatus` is `.off`, `.unavailable` or `.unsupportedShell`, or stays
+  `.waiting` for `Timing.runShellIntegrationGrace` (3 s), the Problems section shall say that automatic problems need
+  shell integration (zsh) and offer **Read Output**, which parses the run tab's `scrollbackText` (the newest
+  `Limits.problemScanLines` lines, at most `Limits.problemScanBytes`) off the main actor; the state then reads "Read
+  from the output" and a late command end does not replace that list. A status that becomes `.active` hides the note.
+- **Rationale:** DECISIONS S47 (Q3): other shells stay usable.
+- **Acceptance:** Notice for `.off`; after the grace for `.waiting`; hidden again on `.active`; Read Output asks for the
+  `Limits` caps and lists the parsed errors and warnings.
+- **Source:** `RunPanelViewModel+Run.swift` (`lacksIntegration`, grace), `RunPanelViewModel+Problems.swift`
+  (`readOutput`), `App/Views/RunProblemsSection.swift`, `App/Constants/Limits+Run.swift`, `Timing+Run.swift`.
+- **Verification hint:** `RunPanelProblemsTests.swift`: `withoutShellIntegrationReadOutputParsesTheScrollback`,
+  `aShellStillWaitingAfterTheGraceNeedsIntegration`, `aShellThatBecameActiveNeedsNoReadOutput`; snapshot
+  `s47-run-noIntegration-*`.
+
+### FR-RUN-08 · Problems list and opening a problem
+- **Statement:** The Problems section shall show a summary (task name, state, "Errors: N, warnings: M", "N more not
+  shown" when `omittedCount > 0`) and one row per problem: severity glyph in semantic colours (error `systemRed`,
+  warning `systemOrange`, note secondary), file name and `line:col`, the message on one line cut at its end; the help
+  holds the full message and the project-relative path. Paths are resolved off the main actor
+  (`ProblemLocationResolver`): absolute as printed; relative against the run folder, then the project root; links
+  followed; only an existing regular file inside the project opens. A click or Return on a resolved row opens it at its
+  line and column through `WorkspaceViewModel.open(url:line:column:)` (the Find in Files and terminal ⌘-click route);
+  an unresolved row is dimmed, its help says why (missing, outside the project, not a regular file) and it opens
+  nothing.
+- **Rationale:** Charter: a click opens the file at file:line:col reusing the editor open route.
+- **Acceptance:** (1) Resolution: absolute inside, relative to run folder, relative to project root, outside, missing,
+  folder, link out. (2) The open receives the right file, line and column; an unresolved row opens nothing; the
+  workspace's selection moves to the file. (3) Summary and help texts in EN and VI.
+- **Source:** `App/Services/ProblemLocationResolver.swift`, `App/ViewModels/RunPanelViewModel+Problems.swift`,
+  `App/Views/RunProblemsSection.swift`, `RunProblemRowView.swift`, `App/Models/RunProblemRow.swift`,
+  `RunProblemList.swift`, `ProblemLocation.swift`, `ProblemUnresolvedReason.swift`, `RunText.swift`.
+- **Verification hint:** `ProblemLocationResolverTests.swift` (all); `RunPanelProblemsTests.swift`:
+  `aResolvedRowOpensItsFileAtItsLineAndColumn`, `aRowClickReachesTheWorkspacesOpenRoute`;
+  `RunLocalizationTests.swift::theSummaryNamesTheTaskTheStateAndTheCounts`; snapshot `s47-run-problems-*`.
+
+### FR-RUN-09 · Run tool window and keyboard
+- **Statement:** View > Tool Windows > Run with ⌘4 in both presets (`ShortcutAction.showRunToolWindow`,
+  `ShortcutRegistry`, Settings → Keymap) shall show and focus the Run segment, focus it, or hide it, like ⌘1 / ⌘2
+  (`toggleToolWindow`); it carries a check mark while shown and passes the keymap conflict tests. In the Run list the
+  arrows move the selection over task and problem rows; Return runs the selected task or opens the selected problem;
+  Esc returns focus to the editor.
+- **Rationale:** PO-approved placement (DECISIONS 2026-11-20 S47).
+- **Acceptance:** (1) Both presets bind ⌘4; the conflict tests pass. (2) The menu item shows the key live in both
+  presets. (3) Return on a task row runs it.
+- **Source:** `App/Shortcuts/ShortcutAction.swift`, `ShortcutRegistry*.swift`, `App/Commands/ToolWindowCommands.swift`,
+  `App/Views/RunPanelView.swift`.
+- **Verification hint:** `KeymapPresetTableTests.swift` (all), `KeymapConflictTests.swift` (all),
+  `KeymapMenuLiveTests+ToolWindows.swift::toolWindowItemsCarryThePresetKeysAndSwitchLive`, `ToolWindowTests.swift`
+  (all), `RunPanelProblemsTests.swift::returnOnATaskRowRunsIt`.
+
+### FR-RUN-10 · Re-detection
+- **Statement:** Tasks shall be detected again on the segment's first appearance (once), on its refresh button, and
+  after a file event of the workspace's watcher that changed a manifest: the event names folders, so
+  `RunManifestProbe` compares the stamps (modification date, size) of the manifest names in the event's folders (the
+  root names in the root, `Package.swift` down to the locator's depth; hidden and `node_modules` folders skipped)
+  with those taken at the last detection, after `Timing.runManifestDebounce` (500 ms) of quiet. A rescan event always
+  re-detects; an event that changed no manifest, or one before the first appearance, is ignored. The manifest names
+  come from the detector's parsers (`AppEnvironment.runManifestNames`).
+- **Rationale:** The list follows edits to the Makefile or `package.json` without a manual refresh.
+- **Acceptance:** (1) First appearance once, refresh again. (2) Two events, one detection after the debounce. (3) A
+  README edit and a deep folder are ignored. (4) Added, edited and removed manifests are changes.
+- **Source:** `App/Services/RunManifestProbe.swift`, `App/ViewModels/RunPanelViewModel.swift`,
+  `App/ViewModels/WorkspaceViewModel+FileEvents.swift`, `App/AppEnvironment+Run.swift`.
+- **Verification hint:** `RunPanelDetectionTests.swift` (all), `RunManifestProbeTests.swift` (all).
+
 ---
 
 ## KEY — Keyboard shortcuts
@@ -3722,6 +3834,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Project tool window (Files, `showFilesToolWindow`) | ⌘1 | ⌘1 | G | C: Xcode navigator keys [design choice]. FR-KEY-13 |
 | Changes tool window (`showChangesToolWindow`, `showChangesToolWindowAlternate`) | ⌘0, alt ⌘9 | ⌘2 | G | J: Commit ⌘0 / Git ⌘9 both open Changes; ⌘9 is a hidden alias (`ChangesToolWindowAlias`). FR-KEY-13 |
 | Search tool window (`showSearchToolWindow`) | ⌘3 | ⌘3 | G | IntelliJ Find tool window; opens the Find in Files popup (round C2). FR-KEY-13, FR-SEARCH-14 |
+| Run tool window (`showRunToolWindow`) | ⌘4 | ⌘4 | G | Step 47 (PO-approved): the Run segment's tasks and problems. FR-RUN-09 |
 | Terminal tool window (`showTerminalToolWindow`) | ⌥F12 | ⌃` | G | C: VS Code [design choice]. FR-KEY-13 |
 | Maximize Terminal (`toggleMaximizeTerminal`) | ⇧⌘' | ⇧⌘↩ | G | J: IntelliJ's Maximize Tool Window; C: free beside ⌘↩ (commit, Changes only) [design choice]. FR-LAY-09 |
 | Bigger / alt / Smaller / Actual Size (`codeFontBigger`, `codeFontBiggerAlternate`, `codeFontSmaller`, `codeFontActualSize`) | ⌃⇧= / — / ⌃⇧- / ⌃⇧0 | ⌘+ / ⌘= / ⌘- / ⌘0 | G | [requirement] J moves zoom off ⌘0 (Changes); IntelliJ zooms with ⌃⇧= / ⌃⇧-. FR-VIEW-01 |

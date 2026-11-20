@@ -2,6 +2,7 @@ import CoreKit
 import Foundation
 @testable import Kite
 import os
+import ProcessKit
 
 /// A workspace wired to fakes only.
 @MainActor
@@ -38,6 +39,8 @@ struct WorkspaceFixture {
     let fileIndex = FakeFileIndex()
     /// The terminals' command history (FR-TERM-20) every workspace of this fixture shares.
     let commandHistory = FakeCommandHistoryStore()
+    /// The Run segment's task detection (step 47): scripted tasks, counted calls.
+    let taskDetector = FakeProjectTaskDetector()
     /// Find in Files inside a repository (`git grep`) and outside one (the walk), unless replaced.
     let gitSearcher: any ContentSearching
     let folderSearcher = FakeContentSearcher()
@@ -89,6 +92,10 @@ struct WorkspaceFixture {
             makeGitServices: { _ in gitServices },
             aiToolLocator: FakeAIToolLocator(),
             announcer: announcer,
+            run: RunServices(
+                detector: taskDetector, parser: BuildOutputProblemParser(),
+                manifests: RunManifestProbe(names: AppEnvironment.runManifestNames), locations: ProblemLocationResolver()
+            ),
             logger: Self.logger,
             commandHistory: commandHistory
         )

@@ -90,6 +90,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.selectNextTabAlternate", "settings.keymap.action.selectPreviousTab",
         "settings.keymap.action.selectPreviousTabAlternate", "settings.keymap.action.showChangesToolWindow",
         "settings.keymap.action.showChangesToolWindowAlternate", "settings.keymap.action.showFilesToolWindow",
+        "settings.keymap.action.showRunToolWindow", // Step 47: View → Tool Windows → Run.
         "settings.keymap.action.showSearchToolWindow", "settings.keymap.action.showTerminalToolWindow",
         "settings.keymap.action.switchProject", "settings.keymap.action.toggleLineComment",
         "settings.keymap.action.toggleMaximizeTerminal",

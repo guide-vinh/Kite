@@ -40,6 +40,8 @@ extension ShortcutRegistry {
         // ⌘0, IntelliJ's Commit tool window; ⌘9 (its Git tool window) is the second key, a hidden alias.
         case .showChangesToolWindow: Shortcut(key: "0", modifiers: [.command])
         case .showChangesToolWindowAlternate: Shortcut(key: "9", modifiers: [.command])
+        // ⌘4 (IntelliJ's Run tool window key), the same as Kite classic (step 47).
+        case .showRunToolWindow: showRunToolWindow
         case .showSearchToolWindow: showSearchToolWindow
         // ⌥F12, IntelliJ's Terminal tool window.
         case .showTerminalToolWindow: Shortcut(key: functionKey12, modifiers: [.option])

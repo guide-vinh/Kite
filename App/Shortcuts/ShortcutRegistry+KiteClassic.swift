@@ -40,6 +40,8 @@ extension ShortcutRegistry {
         case .showFilesToolWindow: showFilesToolWindow
         case .showChangesToolWindow: Shortcut(key: "2", modifiers: [.command])
         case .showChangesToolWindowAlternate: nil
+        // ⌘4, the navigator key after Search's ⌘3 (step 47, PO-approved), the same in both presets.
+        case .showRunToolWindow: showRunToolWindow
         case .showSearchToolWindow: showSearchToolWindow
         // ⌃`, VS Code's terminal toggle [design choice].
         case .showTerminalToolWindow: Shortcut(key: "`", modifiers: [.control])

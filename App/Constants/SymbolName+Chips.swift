@@ -6,6 +6,10 @@ extension SymbolName {
     static let navigatorFilesSelected = "folder.fill"
     /// Navigator: Changes (selected or not; there is no fill variant).
     static let navigatorChanges = "arrow.triangle.branch"
+    /// Navigator: Run (not selected, step 47).
+    static let navigatorRun = "play"
+    /// Navigator: Run (selected).
+    static let navigatorRunSelected = "play.fill"
     /// The sidebar header's line when the folder is not a git repository.
     static let branchLineNotARepository = "folder"
     /// The breadcrumb's separator.

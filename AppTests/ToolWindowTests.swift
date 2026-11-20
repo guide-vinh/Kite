@@ -15,16 +15,17 @@ struct ToolWindowTests {
 
     @Test func eachToolWindowHasItsKeymapAction() {
         #expect(ToolWindow.allCases.map(\.shortcutAction) == [
-            .showFilesToolWindow, .showChangesToolWindow, .showTerminalToolWindow,
+            .showFilesToolWindow, .showChangesToolWindow, .showRunToolWindow, .showTerminalToolWindow,
         ])
-        #expect(SidebarTab.allCases == [.files, .changes], "Search is no sidebar segment any more")
+        // Step 47 added Run (PO-approved); Search stays a popup.
+        #expect(SidebarTab.allCases == [.files, .changes, .run], "Search is no sidebar segment any more")
     }
 
     @Test func titlesAreLocalized() throws {
         let english = try LocalizationBundle.bundle(for: "en")
         let vietnamese = try LocalizationBundle.bundle(for: "vi")
-        #expect(ToolWindow.allCases.map { $0.title(bundle: english) } == ["Files", "Changes", "Terminal"])
-        #expect(ToolWindow.allCases.map { $0.title(bundle: vietnamese) } == ["Tệp", "Thay đổi", "Terminal"])
+        #expect(ToolWindow.allCases.map { $0.title(bundle: english) } == ["Files", "Changes", "Run", "Terminal"])
+        #expect(ToolWindow.allCases.map { $0.title(bundle: vietnamese) } == ["Tệp", "Thay đổi", "Chạy", "Terminal"])
         #expect(ToolWindowCommands.searchTitle(bundle: english) == "Search")
         #expect(ToolWindowCommands.searchTitle(bundle: vietnamese) == "Tìm kiếm")
         #expect(String(localized: "menu.view.toolWindows", table: "Workspace", bundle: vietnamese) == "Cửa sổ công cụ")

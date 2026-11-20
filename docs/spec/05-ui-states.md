@@ -196,6 +196,26 @@ Refresh triggers: git attached (first read), every file system event in the proj
 Refreshes are coalesced: one in flight, at most one follow-up. When a refresh reports a different repository root
 (or none), the tree's `.gitignore` context is updated.
 
+### 4.3a Run ("Run", step 47)
+
+`RunPanelView` (`RunTasksSection`, `RunTaskRowView`, `RunProblemsSection`, `RunProblemRowView`, `RunNoteRow`),
+`RunPanelViewModel`. The third navigator chip (after Files and Changes), View > Tool Windows > Run, ⌘4 in both
+presets (FR-RUN-05, FR-RUN-09). One list: Tasks above, Problems of the latest started run below.
+
+| State | Tasks section | Problems section |
+|---|---|---|
+| **Loading** (first detection) | "Tasks" header, refresh disabled; spinner row "Finding tasks…". | "Run a task to see its problems here." |
+| **Tasks** | Header with the task count and refresh; groups "Make", "Scripts", "Swift" (empty ones omitted), each row: group glyph, name, description or command line (cut at its end), Run button on hover and on the focused selection; the command line is the help. | As above until a run starts. |
+| **Empty** | "No tasks found in Makefile, package.json or Package.swift." | As above. |
+| **Manifest failed** | One row per failed manifest: red warning glyph and the readable message (e.g. "“package.json” is not valid JSON…"); the other manifests' groups still show. | As above. |
+| **Running** | (unchanged) | Header with Run Again; summary "build — Running…". |
+| **Ended** | (unchanged) | Summary "build — Succeeded" / "Failed (exit 2)" / "Ended without a result", then "Errors: N, warnings: M" and "N more not shown" when the parser's cap was hit; then the problem rows (severity glyph, `file:line:col`, message on one line; full message and project-relative path in the help), or "No problems found in the output.". A row whose file does not resolve inside the project is dimmed and its help says why; it opens nothing. |
+| **No shell integration** | (unchanged) | Note "Automatic problems need shell integration (zsh)…" with the Read Output link; after it, "Reading the output…", then the rows; the state reads "Read from the output". |
+
+Detection triggers: the segment's first appearance, the refresh button, a file event that changed a manifest
+(debounced by `Timing.runManifestDebounce`). Return runs the selected task or opens the selected problem; a double
+click on a task runs it, a click on a problem opens it.
+
 ### 4.4 Main area
 
 `WorkspaceMainView`, `EditorPaneView`, `EditorViewModel`, `FileDetailViewModel` (state enum `FileDetailContent`).

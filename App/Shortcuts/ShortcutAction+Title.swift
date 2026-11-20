@@ -35,6 +35,7 @@ extension ShortcutAction {
         case .showFilesToolWindow: "settings.keymap.action.showFilesToolWindow"
         case .showChangesToolWindow: "settings.keymap.action.showChangesToolWindow"
         case .showChangesToolWindowAlternate: "settings.keymap.action.showChangesToolWindowAlternate"
+        case .showRunToolWindow: "settings.keymap.action.showRunToolWindow"
         case .showSearchToolWindow: "settings.keymap.action.showSearchToolWindow"
         case .showTerminalToolWindow: "settings.keymap.action.showTerminalToolWindow"
         case .toggleMaximizeTerminal: "settings.keymap.action.toggleMaximizeTerminal"

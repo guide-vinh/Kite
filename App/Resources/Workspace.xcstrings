@@ -1210,6 +1210,23 @@
         }
       }
     },
+    "sidebar.tab.run" : {
+      "comment" : "Sidebar tab showing the project tasks and the problems of the last run.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy"
+          }
+        }
+      }
+    },
     "toolWindow.changes" : {
       "comment" : "View > Tool Windows item: the Changes (git) tool window.",
       "localizations" : {
@@ -1257,6 +1274,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Phóng to Terminal"
+          }
+        }
+      }
+    },
+    "toolWindow.run" : {
+      "comment" : "View > Tool Windows item: the Run tool window (project tasks and problems).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy"
           }
         }
       }

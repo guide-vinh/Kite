@@ -3535,6 +3535,23 @@
           }
         }
       }
+    },
+    "settings.keymap.action.showRunToolWindow" : {
+      "comment" : "Settings → Keymap: name of the showRunToolWindow action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run Tool Window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ công cụ Chạy"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

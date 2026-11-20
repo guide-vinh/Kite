@@ -53,6 +53,8 @@ final class WorkspaceViewModel {
     let focusMemory = WorkspaceFocusMemory()
     /// The Command History card (⇧⌘H) over the project's remembered terminal commands (FR-TERM-21).
     let commandHistory: CommandHistoryViewModel
+    /// The Run segment: the project's tasks and the problems of the latest run (step 47).
+    let run: RunPanelViewModel
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
     private(set) var selection: URL?
 
@@ -130,6 +132,7 @@ final class WorkspaceViewModel {
         icons = FileIconStore(provider: services.fileIcons)
         toolWindows = ToolWindowsViewModel(store: services.settings, projectURL: project.url)
         commandHistory = Self.makeCommandHistory(project: project, services: services, terminal: terminal)
+        run = Self.makeRun(project: project, services: services, terminal: terminal)
         actions = FileTreeActionsViewModel(
             projectRoot: project.url, tree: tree, terminal: terminal,
             services: services.fileActions, errors: errors, logger: services.logger
@@ -142,6 +145,7 @@ final class WorkspaceViewModel {
         connectToolWindows()
         connectFocusMemory()
         connectCommandHistory()
+        connectRun()
     }
 
     var projectName: String {

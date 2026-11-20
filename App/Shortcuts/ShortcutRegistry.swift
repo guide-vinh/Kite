@@ -131,6 +131,8 @@ enum ShortcutRegistry {
     static let findInFiles = Shortcut(key: "f", modifiers: [.command, .shift])
     /// ⌘1, IntelliJ's Project tool window and Xcode's first navigator.
     static let showFilesToolWindow = Shortcut(key: "1", modifiers: [.command])
+    /// View > Tool Windows > Run (step 47): ⌘4 in both presets.
+    static let showRunToolWindow = Shortcut(key: "4", modifiers: [.command])
     /// ⌘3, IntelliJ's Find tool window and Xcode's Find navigator.
     static let showSearchToolWindow = Shortcut(key: "3", modifiers: [.command])
     /// ⌘/, the line-comment key of Xcode, VS Code and IntelliJ.

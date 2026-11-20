@@ -77,6 +77,7 @@ extension AppEnvironment {
                 executableLocator: locator, runner: runner, logger: loggerFactory.logger(for: .processKit)
             ),
             announcer: ProjectRailAccessibilityAnnouncer(),
+            run: runServices(loggerFactory: loggerFactory),
             logger: logger
         )
     }

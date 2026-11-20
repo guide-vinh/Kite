@@ -23,6 +23,8 @@ struct WorkspaceServices: Sendable {
     let aiToolLocator: any AIToolLocating
     /// Speaks a commit's success, and New AI Session's notices, to VoiceOver.
     let announcer: any ProjectRailAnnouncing
+    /// The Run segment's task detection, problem parsing and path checks (step 47).
+    let run: RunServices
     /// The app's logger (`LogCategory.app`).
     let logger: Logger
     /// The terminals' command history (FR-TERM-20); `nil` (the app under test, most tests): nothing is remembered.

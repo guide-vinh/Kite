@@ -8,6 +8,7 @@ extension WorkspaceViewModel {
     func handle(_ event: FileChangeEvent) async {
         git.requestRefresh()
         fileIndex.apply(event) // Queued off the main actor; the tree does not wait for it.
+        run.handle(event) // A changed manifest detects the tasks again (debounced).
         await tree.handle(event)
         await editorTabs.handle(event)
     }

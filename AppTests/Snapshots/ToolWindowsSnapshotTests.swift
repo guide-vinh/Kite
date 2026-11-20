@@ -38,7 +38,7 @@ struct ToolWindowsSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func sidebarWithoutTheSearchSegment() async throws {
         try await render("k-sidebar-no-search") { workspace in
             #expect(workspace.toolWindows.isVisible(.files))
-            #expect(SidebarTab.allCases == [.files, .changes])
+            #expect(SidebarTab.allCases == [.files, .changes, .run]) // Run: step 47.
         }
     }
 

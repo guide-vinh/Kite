@@ -66,6 +66,7 @@ struct LiveWorkspace {
             },
             aiToolLocator: FakeAIToolLocator(),
             announcer: FakeProjectRailAnnouncer(),
+            run: AppEnvironment.runServices(loggerFactory: loggerFactory),
             logger: loggerFactory.logger(for: .app)
         )
     }
