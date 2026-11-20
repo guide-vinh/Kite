@@ -44,6 +44,24 @@ struct TerminalBackingStateTests {
         #expect(work.shift == 0)
     }
 
+    /// A shift down (the scrollback viewport toward older lines, brief KX-07) moves marks down and drops those pushed
+    /// off the bottom; shifts either way add up.
+    @Test func aShiftDownMovesEarlierMarksDownAndDropsThosePushedOff() {
+        var state = Self.clean()
+        state.mark([0, 5, 9])
+        state.shift(by: -2, rowCount: 10)
+        state.mark([0])
+        state.shift(by: 1, rowCount: 10)
+        #expect(state.take() == (false, -1, IndexSet([1, 6])))
+    }
+
+    @Test func shiftsDownAddingUpToTheHeightDrawEverything() {
+        var state = Self.clean()
+        state.shift(by: -6, rowCount: 10)
+        state.shift(by: -4, rowCount: 10)
+        #expect(state.take().full)
+    }
+
     @Test func aFullMarkSwallowsShiftsAndRows() {
         var state = Self.clean()
         state.shift(by: 2, rowCount: 10)

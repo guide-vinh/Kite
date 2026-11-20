@@ -55,6 +55,8 @@ final class TerminalGridView: NSView {
     /// `+Paste`). `scrollsToBottomOnInput` comes from `KiteTerminalOptions` (`terminal.scrollToBottomOnInput`).
     var viewport = TerminalViewport()
     var viewportRows: [TerminalRenderRow] = []
+    /// Scrolls waiting for the next display frame (`+ViewportScroll`, KX-07).
+    var viewportScroll = TerminalViewportScrollState()
     var selection: TerminalSelection? {
         didSet {
             if selection != oldValue {

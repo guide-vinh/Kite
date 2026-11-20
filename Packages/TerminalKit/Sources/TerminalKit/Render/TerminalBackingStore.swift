@@ -48,15 +48,23 @@ final class TerminalBackingStore {
         context.scaleBy(x: format.scale, y: -format.scale)
     }
 
-    /// Moves every pixel row up by `pixels` rows (the top `pixels` rows are lost; the bottom `pixels` rows keep their
-    /// old pixels until they are drawn again). Does nothing unless 0 < `pixels` < the height.
+    /// Moves every pixel row up by `pixels` rows, or down for a negative `pixels` (brief KX-07): the rows moved past
+    /// an edge are lost; the rows uncovered at the other edge keep their old pixels until they are drawn again. Does
+    /// nothing unless 0 < |`pixels`| < the height.
     func shiftUp(byPixels pixels: Int) {
-        guard pixels > 0, pixels < format.pixelHeight, let data = context.data else {
+        let distance = abs(pixels)
+        guard distance > 0, distance < format.pixelHeight, let data = context.data else {
             return
         }
         let bytesPerRow = context.bytesPerRow
-        // Both ranges lie inside the bitmap: rows `pixels ..< height` move to `0 ..< height - pixels`.
-        memmove(data, data + pixels * bytesPerRow, (format.pixelHeight - pixels) * bytesPerRow)
+        let kept = (format.pixelHeight - distance) * bytesPerRow
+        // Both ranges lie inside the bitmap: up, rows `distance ..< height` move to `0 ..< height - distance`; down,
+        // the other way round.
+        if pixels > 0 {
+            memmove(data, data + distance * bytesPerRow, kept)
+        } else {
+            memmove(data + distance * bytesPerRow, data, kept)
+        }
     }
 
     /// Whether the window server may still be reading the surface (a plain bitmap never is).
@@ -80,16 +88,23 @@ final class TerminalBackingStore {
 
     /// Takes `source`'s pixels (a store of the same format) moved up by `pixels` rows: rows `pixels ..< height` of
     /// `source` land on rows `0 ..< height - pixels`; the bottom `pixels` rows keep this store's old pixels until they
-    /// are drawn again, as after `shiftUp`. Does nothing unless the formats match and 0 ≤ `pixels` < the height.
+    /// are drawn again, as after `shiftUp`. A negative `pixels` moves them down instead (brief KX-07), and the top
+    /// rows keep their old pixels. Does nothing unless the formats match and |`pixels`| < the height.
     func copy(from source: TerminalBackingStore, shiftedUpByPixels pixels: Int) {
-        guard source.format == format, pixels >= 0, pixels < format.pixelHeight,
+        let distance = abs(pixels)
+        guard source.format == format, distance < format.pixelHeight,
               source.context.bytesPerRow == context.bytesPerRow,
               let data = context.data, let sourceData = source.context.data
         else {
             return
         }
         let bytesPerRow = context.bytesPerRow
-        memcpy(data, sourceData + pixels * bytesPerRow, (format.pixelHeight - pixels) * bytesPerRow)
+        let kept = (format.pixelHeight - distance) * bytesPerRow
+        if pixels >= 0 {
+            memcpy(data, sourceData + distance * bytesPerRow, kept)
+        } else {
+            memcpy(data + distance * bytesPerRow, sourceData, kept)
+        }
     }
 
     /// Takes `source`'s pixel rows in `ranges` (a store of the same format), in place, each range clamped to the
