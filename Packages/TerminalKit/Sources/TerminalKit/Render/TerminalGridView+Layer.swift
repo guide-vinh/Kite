@@ -16,6 +16,7 @@ extension TerminalGridView {
     }
 
     override func updateLayer() {
+        flushViewportScroll()
         guard let layer else {
             return
         }

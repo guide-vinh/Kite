@@ -77,6 +77,7 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.moveToTrash", "settings.keymap.action.moveToTrashAlternate",
         "settings.keymap.action.newTerminalTab", "settings.keymap.action.newAISession",
         "settings.keymap.action.openFolder",
+        "settings.keymap.action.openFile",
         "settings.general.aiSession.field", "settings.general.aiSession.note",
         "settings.general.aiAgents", // Step 50 X3c: the AI agents group in Settings → General (one group, step 52).
         "settings.keymap.action.openCoordinator", // Step 52: Window → Coordinator, and the AI agents group's new rows.
@@ -96,6 +97,9 @@ struct SettingsLocalizationTests {
         // Brief 49 Peer 4: the terminal's prompt and clear keys.
         "settings.keymap.action.jumpToPreviousPrompt", "settings.keymap.action.jumpToNextPrompt",
         "settings.keymap.action.clearTerminal",
+        // KX-03: the terminal's scrollback keys.
+        "settings.keymap.action.scrollbackPageUp", "settings.keymap.action.scrollbackPageDown",
+        "settings.keymap.action.scrollbackTop", "settings.keymap.action.scrollbackBottom",
         // Step 50 A11: Copy Clean.
         "settings.keymap.action.copyClean",
         // Brief 49 Peer 2: the command history popup.

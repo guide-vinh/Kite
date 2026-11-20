@@ -5,7 +5,7 @@ import Foundation
 /// the parser already clamped), a missing one as 0.
 ///
 /// Recognised: ANSI 4 (IRM) and 20 (LNM); DEC 1, 5, 6, 7, 12, 25, 47, 1047, 1048, 1049, 1000, 1002, 1003, 1004,
-/// 1006, 1007, 2004, 2026. 47, 1047 and 1049 report the alternate screen being shown. 1048 only saves or restores
+/// 1006, 1007, 2004, 2026, 2031. 47, 1047 and 1049 report the alternate screen being shown. 1048 only saves or restores
 /// the cursor and holds no state, so it always reports reset. 9, 1005 and 1015 are ignored modes and report 0.
 extension TerminalScreen {
     mutating func reportMode(_ sequence: CSISequence) -> SequenceOutcome {
@@ -65,6 +65,7 @@ extension TerminalScreen {
         case TerminalModeNumber.alternateScroll: modes.alternateScroll
         case TerminalModeNumber.bracketedPaste: modes.bracketedPaste
         case TerminalModeNumber.synchronizedOutput: modes.synchronizedOutput
+        case TerminalModeNumber.colorSchemeReporting: modes.colorSchemeReporting
         default: nil
         }
     }

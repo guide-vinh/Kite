@@ -29,8 +29,12 @@ final class ToolWindowsViewModel {
     private(set) var isTerminalVisible: Bool
     /// The sidebar tool window whose list or field last reported keyboard focus.
     private(set) var focusedSidebarToolWindow: ToolWindow?
-    /// Focus requests per tool window: a view focuses itself when its count grows (`takeFocusRequest(for:)`).
-    private(set) var focusRequests: [ToolWindow: Int] = [:]
+    /// Focus requests per tool window: a view focuses itself when its count grows (`takeFocusRequest(for:)`). One
+    /// observed property per tool window, so a request for one (the terminal's, on every project switch) does not
+    /// invalidate the views that read another's (the sidebar, whose file tree list re-diffs every row; KX-01).
+    private(set) var filesFocusRequests = 0
+    private(set) var changesFocusRequests = 0
+    private(set) var terminalFocusRequests = 0
     /// The layout Maximize Terminal replaced; `nil` while the terminal is not maximized.
     private(set) var maximizeSnapshot: TerminalMaximizeSnapshot?
 
@@ -155,12 +159,26 @@ final class ToolWindowsViewModel {
 
     /// Asks the tool window's view to take keyboard focus (now, or once it is on screen).
     func requestFocus(_ toolWindow: ToolWindow) {
-        focusRequests[toolWindow, default: 0] += 1
+        switch toolWindow {
+        case .files: filesFocusRequests += 1
+        case .changes: changesFocusRequests += 1
+        case .terminal: terminalFocusRequests += 1
+        }
     }
 
-    /// The number of focus requests of the tool window (views use it as a task identity).
+    /// The number of focus requests of the tool window (views use it as a task identity). Reads only that tool
+    /// window's count.
     func focusRequest(for toolWindow: ToolWindow) -> Int {
-        focusRequests[toolWindow] ?? 0
+        switch toolWindow {
+        case .files: filesFocusRequests
+        case .changes: changesFocusRequests
+        case .terminal: terminalFocusRequests
+        }
+    }
+
+    /// Every tool window's focus request count (reads all of them).
+    var focusRequests: [ToolWindow: Int] {
+        Dictionary(uniqueKeysWithValues: ToolWindow.allCases.map { ($0, focusRequest(for: $0)) })
     }
 
     /// Called by the tool window's view: `true` once per new request, so a view that appears again (a segment

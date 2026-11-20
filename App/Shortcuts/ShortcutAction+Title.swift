@@ -10,6 +10,7 @@ extension ShortcutAction {
     private var titleKey: String.LocalizationValue {
         switch self {
         case .openFolder: "settings.keymap.action.openFolder"
+        case .openFile: "settings.keymap.action.openFile"
         case .newTerminalTab: "settings.keymap.action.newTerminalTab"
         case .newAISession: "settings.keymap.action.newAISession"
         case .showCommandHistory: "settings.keymap.action.showCommandHistory"
@@ -40,6 +41,10 @@ extension ShortcutAction {
         case .toggleMaximizeTerminal: "settings.keymap.action.toggleMaximizeTerminal"
         case .jumpToPreviousPrompt: "settings.keymap.action.jumpToPreviousPrompt"
         case .jumpToNextPrompt: "settings.keymap.action.jumpToNextPrompt"
+        case .scrollbackPageUp: "settings.keymap.action.scrollbackPageUp"
+        case .scrollbackPageDown: "settings.keymap.action.scrollbackPageDown"
+        case .scrollbackTop: "settings.keymap.action.scrollbackTop"
+        case .scrollbackBottom: "settings.keymap.action.scrollbackBottom"
         case .clearTerminal: "settings.keymap.action.clearTerminal"
         case .copyClean: "settings.keymap.action.copyClean"
         case .codeFontBigger: "settings.keymap.action.codeFontBigger"

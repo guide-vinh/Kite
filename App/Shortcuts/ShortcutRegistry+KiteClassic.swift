@@ -6,6 +6,7 @@ extension ShortcutRegistry {
     static func kiteClassicShortcut(for action: ShortcutAction) -> Shortcut? {
         switch action {
         case .openFolder: openFolder
+        case .openFile: openFile
         case .newTerminalTab: newTerminalTab
         case .newAISession: newAISession
         case .showCommandHistory: showCommandHistory
@@ -48,6 +49,11 @@ extension ShortcutRegistry {
         // ⌘↑ / ⌘↓ / ⌘K (plan 49 §7.4): Terminal.app's and VS Code's terminal keys.
         case .jumpToPreviousPrompt: jumpToPreviousPrompt
         case .jumpToNextPrompt: jumpToNextPrompt
+        // ⌘PgUp / ⌘PgDn / ⌘Home / ⌘End (KX-03), the same in both presets.
+        case .scrollbackPageUp: scrollbackPageUp
+        case .scrollbackPageDown: scrollbackPageDown
+        case .scrollbackTop: scrollbackTop
+        case .scrollbackBottom: scrollbackBottom
         case .clearTerminal: clearTerminal
         case .copyClean: copyClean
         // ⌘+ / ⌘= / ⌘- / ⌘0, the zoom keys of Xcode, Terminal.app and browsers. They reach the main menu before the

@@ -63,7 +63,8 @@ extension TerminalScreen {
     }
 
     /// DECCKM (1), DECSCNM (5), cursor blink (12), mouse (1000, 1002, 1003, 1006), focus (1004), alternate scroll
-    /// (1007), bracketed paste (2004), synchronized output (2026); 9, 1005 and 1015 are ignored.
+    /// (1007), bracketed paste (2004), synchronized output (2026), colour-scheme reports (2031); 9, 1005 and 1015 are
+    /// ignored. Setting 2031 sends nothing; only a later flip of the scheme does (`TerminalScreen+ColorScheme`).
     private mutating func setInputMode(_ mode: Int?, to isSet: Bool) -> SequenceOutcome {
         switch mode {
         case TerminalModeNumber.applicationCursorKeys: modes.applicationCursorKeys = isSet
@@ -77,6 +78,7 @@ extension TerminalScreen {
         case TerminalModeNumber.alternateScroll: modes.alternateScroll = isSet
         case TerminalModeNumber.bracketedPaste: modes.bracketedPaste = isSet
         case TerminalModeNumber.synchronizedOutput: modes.synchronizedOutput = isSet
+        case TerminalModeNumber.colorSchemeReporting: modes.colorSchemeReporting = isSet
         case let mode? where TerminalModeNumber.ignoredDECModes.contains(mode): return .ignored
         default: return .unhandled
         }

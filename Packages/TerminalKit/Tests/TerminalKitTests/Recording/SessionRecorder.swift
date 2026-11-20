@@ -2,8 +2,9 @@ import Foundation
 
 /// Records a `SessionScript` headlessly on our own PTY spawn and writes a scrubbed `<name>.termrec`.
 ///
-/// Order: clean environment and temp directory → setup → version line → spawn at the script's size → run the steps
-/// (timestamped reads, resizes as `r` events) → wait for the exit → scrub → re-check → encode → write. On any failure
+/// Order: clean environment and temp directory → program lookup (`SessionScript.lookup`) → setup → version line →
+/// spawn at the script's size → run the steps (timestamped reads, resizes as `r` events) → wait for the exit → scrub
+/// → re-check → encode → write. On any failure
 /// (step timeout, exit timeout, too much output, a secret left after scrubbing) nothing is written, the master is
 /// closed, and a still-running child's own process group is SIGKILLed and reaped. The recorder never answers
 /// terminal queries.
@@ -20,15 +21,11 @@ struct SessionRecorder {
     func record(_ script: SessionScript) async throws -> URL {
         let environment = try SessionEnvironment(extras: script.environment)
         defer { environment.removeDirectory() }
-        guard let executable = SystemPath.executable(named: script.executableName) else {
+        guard let executable = await script.lookup.executable(named: script.executableName) else {
             throw SessionRecorderError.programNotFound(script.executableName)
         }
         try await script.setup(SessionSetup(environment: environment))
-        let version = try await SessionCommand.versionLine(
-            script.executableName,
-            script.versionArguments,
-            in: environment
-        )
+        let version = try await SessionCommand.versionLine(executable, script.versionArguments, in: environment)
         let events = try await capture(script, executable: executable, environment: environment)
         let recording = TermRecording(
             program: script.program,
@@ -37,7 +34,11 @@ struct SessionRecorder {
             recordedDate: Self.dateText(date),
             events: events
         )
-        let secrets = RecordingSecrets.collect(directory: environment.directory, environment: environment.variables)
+        let secrets = RecordingSecrets.collect(
+            directory: environment.directory,
+            environment: environment.variables,
+            program: script.lookup == .systemPath ? nil : executable
+        )
         let scrubber = TermRecordingScrubber(secrets: secrets)
         let scrubbed = scrubber.scrub(recording)
         try scrubber.verify(scrubbed)

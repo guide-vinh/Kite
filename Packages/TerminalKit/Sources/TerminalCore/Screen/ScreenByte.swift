@@ -88,6 +88,8 @@ enum ScreenByte {
     static let dsrStatus = 5
     /// DSR 6: cursor position report.
     static let dsrCursorPosition = 6
+    /// `CSI ? 996 n`: colour-scheme query (Contour's dark/light mode protocol).
+    static let dsrColorScheme = 996
     /// XTWINOPS 22 / 23: push / pop the title (round B).
     static let titlePush = 22
     static let titlePop = 23

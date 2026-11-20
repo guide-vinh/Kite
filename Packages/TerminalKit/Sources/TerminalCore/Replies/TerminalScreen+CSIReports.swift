@@ -39,16 +39,21 @@ extension TerminalScreen {
         return .handled
     }
 
-    /// `CSI ? 6 n` (DECXCPR) answers `CSI ? row ; column R`; any other `CSI ? Ps n` is ignored.
+    /// `CSI ? 6 n` (DECXCPR) answers `CSI ? row ; column R`, `CSI ? 996 n` the colour scheme
+    /// (`TerminalScreen+ColorScheme`); any other `CSI ? Ps n` is ignored.
     mutating func reportDECStatus(_ sequence: CSISequence) -> SequenceOutcome {
-        guard sequence.value(at: 0) == ScreenByte.dsrCursorPosition else {
+        switch sequence.value(at: 0) {
+        case ScreenByte.dsrCursorPosition:
+            sendReply(TerminalReply.csi(
+                marker: ReplyByte.decPrivateMarker,
+                cursorReportParameters,
+                final: ReplyByte.cursorPositionFinal
+            ))
+        case ScreenByte.dsrColorScheme:
+            reportColorScheme()
+        default:
             return .ignored
         }
-        sendReply(TerminalReply.csi(
-            marker: ReplyByte.decPrivateMarker,
-            cursorReportParameters,
-            final: ReplyByte.cursorPositionFinal
-        ))
         return .handled
     }
 

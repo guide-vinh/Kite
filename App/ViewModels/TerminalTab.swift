@@ -27,6 +27,9 @@ final class TerminalTab: Identifiable {
     /// The current session's shell integration status as last reported (brief 49 Peer 4): observable, so the menu's
     /// prompt and output items follow it.
     private(set) var shellIntegrationStatus: ShellIntegrationStatus = .off
+    /// Whether the current session's view can move through a scrollback (KX-03; `false` on the alternate screen), as
+    /// last read after its output: observable, so the menu's scrollback items follow it. Written only when it changes.
+    private(set) var canMoveViewport = false
     /// Working, needs you or idle (step 50 A3, `TerminalTabsViewModel+AgentState`): observable, written only when it
     /// changes, so output that only refreshes the stale clock redraws nothing.
     private(set) var agentState: TerminalAgentState = .idle
@@ -124,6 +127,7 @@ final class TerminalTab: Identifiable {
         bell = TerminalBellState()
         isAwaitingAgent = false
         shellIntegrationStatus = session.shellIntegrationStatus
+        canMoveViewport = session.canMoveViewport
         resetAgent()
     }
 
@@ -136,6 +140,15 @@ final class TerminalTab: Identifiable {
         shellIntegrationStatus = status
     }
 
+    /// Records whether the view of the session with `sessionID` can move through a scrollback; ignored for a session
+    /// this tab no longer shows.
+    func noteViewportMovable(_ movable: Bool, sessionID: UUID) {
+        guard session?.id == sessionID, movable != canMoveViewport else {
+            return
+        }
+        canMoveViewport = movable
+    }
+
     /// Shows `error` in this tab; the tab then has no session.
     func fail(with error: TerminalPanelError) {
         session = nil
@@ -144,6 +157,7 @@ final class TerminalTab: Identifiable {
         self.error = error
         bell = TerminalBellState()
         shellIntegrationStatus = .off
+        canMoveViewport = false
         resetAgent()
     }
 

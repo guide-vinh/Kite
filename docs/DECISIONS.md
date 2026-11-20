@@ -1460,3 +1460,29 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   resigns key) closes it, and the front app gets the keyboard back on close.
 - **Trade-off:** no popover arrow; the card sits 4 pt under the menu bar, centred on the icon and kept inside the
   screen.
+## 2026-11-20 — Kite terminal beyond parity, first batch (KX; Supervisor decisions)
+- **Scrollback keys**: ⌘PgUp/⌘PgDn page the scrollback, ⌘Home/⌘End go to the top / back to live, in
+  `ShortcutRegistry` for both keymap presets. The SwiftTerm engine wires them only through SwiftTerm's public API from
+  TerminalKit (no patch to the package); if that API cannot do it, the menu items and shortcuts are disabled on
+  SwiftTerm tabs, never a silent no-op. Reason: PgUp/PgDn/Home/End go to the program, so no key paged the scrollback
+  (KX survey #1).
+- **"New output below" pill** while the viewport is scrolled up, after the keys: semantic colours, light and dark,
+  EN/VI; clicking it returns to live. Reason: streaming agent output arrives unseen while the user reads above.
+- **DEC mode 2031 / `CSI ? 996 n` colour-scheme reports** on the Kite engine. Reason: agents that pick a palette at
+  start are told when macOS appearance changes (KX survey #5).
+- **Codex ⇧↩ as ⌃J waits** for LC1 A-2, which runs only after the PO says go. `codex` is on this machine's PATH (read-only `command -v` check).
+- **Deferred:** turn marks inside an agent session (next batch candidate), Kitty keyboard protocol (Q4 stands),
+  ⌥-click cursor move, an OSC 52 write setting.
+
+## 2026-11-20 — Single-file open (SFO; Supervisor decisions)
+- **File > Open File… is ⌥⌘O in both keymap presets**; ⌘O stays Open Folder. Reason: ⇧⌘O is JetBrains Go to File;
+  ⌥⌘O is free in both presets and not reserved by the system.
+- **With no project window on screen, a file opens its parent folder as a project, then the file in a tab — except
+  when that folder is the home folder, a volume root or `/`**: then the open is refused with a Welcome banner message.
+  Reason: those folders are too broad for a project, and Kite has no project-less window.
+- **Several files at once open in turn; the last one is active.** Reason: matches one-by-one opening.
+- **A file outside every open project is a normal tab of the current window's active project** (restored with it);
+  it gets no live FSEvents watching and is checked against the disk on tab and app activation. Reason: no new watcher
+  per file; the existing checks already cover the common case.
+- **Files are a `CFBundleDocumentTypes` entry `public.data`, role Editor, `LSHandlerRank` None.** Reason: Dock drops
+  and `open -a` work, and Kite never becomes the default app for any file type.

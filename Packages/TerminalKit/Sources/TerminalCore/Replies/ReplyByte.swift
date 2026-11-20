@@ -54,6 +54,10 @@ enum ReplyByte {
     static let secondaryAttributes = [1, 277, 0]
     /// DSR 5 answer: "ready, no malfunction".
     static let statusOK = 0
+    /// Colour-scheme report `CSI ? 997 ; Ps n` (Contour's dark/light mode protocol): Ps 1 dark, 2 light.
+    static let colorSchemeReport = 997
+    static let colorSchemeDark = 1
+    static let colorSchemeLight = 2
     /// DECRPM states (VT510 manual DECRQM): 0 not recognised, 1 set, 2 reset.
     static let modeNotRecognised = 0
     static let modeSet = 1

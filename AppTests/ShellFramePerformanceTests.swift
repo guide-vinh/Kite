@@ -27,6 +27,9 @@ struct ShellFramePerformanceTests {
     private static let idleSettle: Duration = .seconds(10)
     private static let idleWindow: Duration = .seconds(30)
     private static let percent = 100.0
+    /// The percentile printed over every frame of a scenario's runs (KX-01).
+    private static let tailPercentile = 0.99
+    private static let medianPercentile = 0.5
     private static let microsecondsPerSecond = 1_000_000.0
     private static let app = SnapshotProject.root.appending(path: "App", directoryHint: .isDirectory)
     private static let swiftFile = app.appending(path: "LongCounter.swift", directoryHint: .notDirectory)
@@ -100,6 +103,7 @@ struct ShellFramePerformanceTests {
         step: @escaping @MainActor (Int) -> Void
     ) async throws {
         var intervalMeans: [Double] = [], workMeans: [Double] = []
+        var allIntervals: [Double] = [], allWork: [Double] = []
         for run in 1 ... Self.runs {
             let serverBefore = WindowServerCPU.seconds()
             let samples = await FrameTimeRecorder(window: bench.window, frames: Self.framesPerRun, step: step).run()
@@ -107,6 +111,8 @@ struct ShellFramePerformanceTests {
             let interval = Self.mean(samples.intervals), work = Self.mean(samples.work)
             intervalMeans.append(interval)
             workMeans.append(work)
+            allIntervals += samples.intervals
+            allWork += samples.work
             var server = -1.0 // -1: the window server's CPU time could not be read.
             if let serverBefore, let serverAfter {
                 server = serverAfter - serverBefore
@@ -120,6 +126,25 @@ struct ShellFramePerformanceTests {
         }
         print("KITE-FRAMES \(name) interval mean (ms): \(Self.spread(intervalMeans))")
         print("KITE-FRAMES \(name) work mean (ms): \(Self.spread(workMeans))")
+        print(String(
+            format: "KITE-FRAMES %@ all frames (ms): interval median %.2f p99 %.2f; work median %.2f p99 %.2f; n %d",
+            name,
+            Self.percentile(allIntervals, Self.medianPercentile),
+            Self.percentile(allIntervals, Self.tailPercentile),
+            Self.percentile(allWork, Self.medianPercentile),
+            Self.percentile(allWork, Self.tailPercentile),
+            allWork.count
+        ))
+    }
+
+    /// The nearest-rank `fraction` percentile of `values` (0 when empty).
+    private static func percentile(_ values: [Double], _ fraction: Double) -> Double {
+        let sorted = values.sorted()
+        guard !sorted.isEmpty else {
+            return 0
+        }
+        let rank = Int((fraction * Double(sorted.count)).rounded(.up))
+        return sorted[min(max(rank, 1), sorted.count) - 1]
     }
 
     private func openBench(engine: TerminalEngineChoice) async throws -> Bench {

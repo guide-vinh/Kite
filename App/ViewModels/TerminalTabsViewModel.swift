@@ -272,7 +272,8 @@ final class TerminalTabsViewModel {
         wireBell(of: session, in: tab)
         commandRecorder?.observe(session)
         wireShellIntegrationStatus(of: session, in: tab) // After the recorder: chains its callback.
-        wireAgentState(of: session, in: tab) // Last: chains the bell, input, command and exit callbacks.
+        wireAgentState(of: session, in: tab) // Chains the bell, input, command and exit callbacks.
+        wireViewportMovability(of: session, in: tab) // After the agent state, which sets `onAgentSignal`.
         tab.attach(session: session, view: view, shellName: environment.shell?.lastPathComponent)
         do {
             try session.start()
@@ -281,22 +282,5 @@ final class TerminalTabsViewModel {
             logger.error("Terminal session failed to start: \(error.logLabel, privacy: .public)")
             tab.fail(with: .start(error))
         }
-    }
-
-    /// Returns the environment once the loader is ready, or `nil` if the calling task was cancelled first.
-    func waitForEnvironment() async -> ShellEnvironment? {
-        while !Task.isCancelled {
-            if let environment {
-                return environment
-            }
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                withObservationTracking {
-                    _ = loader.state
-                } onChange: {
-                    continuation.resume()
-                }
-            }
-        }
-        return nil
     }
 }

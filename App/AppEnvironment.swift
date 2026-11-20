@@ -75,6 +75,8 @@ final class AppEnvironment {
     let coordinator: CoordinatorLauncher
     /// The menu bar's AI sessions icon and panel, and its view model (step 51, `+MenuBarSessions`).
     let menuBar: MenuBarStatusItemController
+    /// File > Open File… and files from the Dock or `open -a` (FR-PRJ-11, `+Files`).
+    let fileOpener: FileOpenRouter
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -165,6 +167,9 @@ final class AppEnvironment {
         coordinator = Self.coordinatorLauncher(
             store: store, chooser: hubChooser, picker: picker, registry: registry, router: projectWindowRouter,
             logger: logger
+        )
+        fileOpener = Self.fileOpenRouter(
+            windows: windows, picker: picker, registry: registry, router: projectWindowRouter, logger: logger
         )
         Self.routeTerminalNotifications(
             of: notifications.center,

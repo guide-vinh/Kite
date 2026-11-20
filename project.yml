@@ -82,6 +82,12 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: None
             LSItemContentTypes: [public.folder]
+          # Files, as an editor that is never the default app (rank None): a file dropped on the Dock icon or passed
+          # to `open -a Kite <file>` opens in an editor tab (`FileOpenRouter`, FR-PRJ-11).
+          - CFBundleTypeName: File
+            CFBundleTypeRole: Editor
+            LSHandlerRank: None
+            LSItemContentTypes: [public.data]
         # Sparkle (DECISIONS N1): the feed and the EdDSA public key come from the build settings below. Empty in Debug,
         # so the updater never starts there (`AppEnvironment+Updates`). Automatic checks are Kite's own setting
         # (`updates.checksAutomatically`), written to Sparkle before it starts; this key only stops Sparkle's own

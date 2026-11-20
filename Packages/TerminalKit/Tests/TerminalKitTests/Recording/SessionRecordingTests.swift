@@ -1,8 +1,9 @@
 import Testing
 
 /// Opt-in: records the scripted sessions into `Fixtures/sessions/`. Disabled unless `KITE_RECORD_SESSION` is `all`
-/// or the script's name, so `make test` never records. A program missing from the system default path skips its
-/// test with a reason; nothing is ever installed or searched for elsewhere.
+/// or the script's name, so `make test` never records. A program missing from the PATH its script looks it up on
+/// (the system default path; the login-shell PATH for htop and fzf, `ProgramLookup`) skips its test with a reason;
+/// nothing is ever installed. The login shell runs only when that recording is requested.
 ///
 /// `KITE_RECORD_SESSION=<name> swift test --package-path Packages/TerminalKit --filter SessionRecording`
 @Suite("SessionRecording (opt-in)", .serialized)
@@ -12,6 +13,15 @@ struct SessionRecordingTests {
         let recording = try SessionFixtures.loadRecording(named: script.name)
         #expect(file.lastPathComponent == "\(script.name).\(SessionFixtures.recordingExtension)")
         #expect(!recording.outputBytes.isEmpty)
+    }
+
+    /// Whether `name` is on the login-shell PATH; `true` when its recording is not requested, so that `make test`
+    /// never starts the login shell (the opt-in trait skips the test then).
+    private static func isOnLoginShellPath(_ name: String) async -> Bool {
+        guard SessionRecordingSwitch.isRecordingRequested(name) else {
+            return true
+        }
+        return await LoginShellPath.hasExecutable(named: name)
     }
 
     @Test(
@@ -65,22 +75,20 @@ struct SessionRecordingTests {
     }
 
     @Test(
-        .enabled(
-            if: SystemPath.hasExecutable(named: "htop"),
-            "htop is not installed on the system path; recording skipped"
-        ),
-        .enabled(if: SessionRecordingSwitch.isRecordingRequested("htop"), "opt-in: KITE_RECORD_SESSION=all or htop")
+        .enabled(if: SessionRecordingSwitch.isRecordingRequested("htop"), "opt-in: KITE_RECORD_SESSION=all or htop"),
+        .enabled("htop is not installed on the login-shell PATH; recording skipped") {
+            await Self.isOnLoginShellPath("htop")
+        }
     )
     func htop() async throws {
         try await Self.record(SessionScriptCatalog.htop)
     }
 
     @Test(
-        .enabled(
-            if: SystemPath.hasExecutable(named: "fzf"),
-            "fzf is not installed on the system path; recording skipped"
-        ),
-        .enabled(if: SessionRecordingSwitch.isRecordingRequested("fzf"), "opt-in: KITE_RECORD_SESSION=all or fzf")
+        .enabled(if: SessionRecordingSwitch.isRecordingRequested("fzf"), "opt-in: KITE_RECORD_SESSION=all or fzf"),
+        .enabled("fzf is not installed on the login-shell PATH; recording skipped") {
+            await Self.isOnLoginShellPath("fzf")
+        }
     )
     func fzf() async throws {
         try await Self.record(SessionScriptCatalog.fzf)

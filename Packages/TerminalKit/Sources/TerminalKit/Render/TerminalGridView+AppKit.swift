@@ -45,6 +45,7 @@ extension TerminalGridView {
     /// Copies `dirtyRect` from the backing store when it can serve the context (`+Backing`), else draws it directly.
     /// AppKit's display cycle does not come here: it calls `updateLayer()` (`+Layer`).
     override func draw(_ dirtyRect: NSRect) {
+        flushViewportScroll()
         guard let context = NSGraphicsContext.current?.cgContext, !drawFromBackingStore(dirtyRect, in: context) else {
             return
         }

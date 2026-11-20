@@ -33,7 +33,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ### FR-PRJ-01 · Open Folder… (⌘O)
 - **Statement:** Kite shall offer File > Open Folder… (⌘O). It shows a folder-only, single-selection open panel and
-  opens the chosen folder as the project.
+  opens the chosen folder as the project. (A single file opens with File > Open File…, FR-PRJ-11.)
 - **Rationale:** This is the main way to start working on a project.
 - **Acceptance:** (1) The menu item exists, with the shortcut from `ShortcutRegistry` (⌘O). (2) The panel lets the
   user choose directories only, one at a time. (3) It is shown non-modally (`NSOpenPanel.begin`), so the main thread
@@ -191,7 +191,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Statement:** A project window shall hold an ordered list of projects (its rail tiles in rail order) and show one
   active project; a project is in at most one window. Every open (File → Open Folder… and Open Recent, the rail's
   "+" and recents, the Welcome window, the project switcher's recents, a folder dropped on the Dock icon or passed to
-  `open -a Kite <folder>`) goes through one choke point (`ProjectWindowRouter.place`): a project already in a window
+  `open -a Kite <folder>`; a file from those goes to FR-PRJ-11) goes through one choke point (`ProjectWindowRouter.place`): a project already in a window
   becomes that window's active project and the window comes forward; otherwise, with Settings → General → "Open
   projects in" = Current window (default, setting `projects.openTarget`), it joins the current window (the project
   window that was key last) and becomes active; with New window, or when no project window exists, it gets a window
@@ -260,6 +260,44 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `ProjectSwitchCostTests.swift` (opt-in, `KITE_PERF_TESTS=1`; report UX1-peer-1); renders
   `OpenInWindowSnapshotTests` (`general-open-in-*`, `open-in-window-three-projects-*`). The Dock drop and the
   menu/button wiring of each entry point are verified by code review and live check only.
+
+### FR-PRJ-11 · Open File… (⌥⌘O), files from the Dock and `open -a`
+- **Statement:** Kite shall open a single file from File > Open File… (⌥⌘O in both keymap presets, right after Open
+  Folder…; a files-only, multiple-selection panel shown non-modally), from a file dropped on the Dock icon, and from
+  `open -a Kite <file>` (a second `CFBundleDocumentTypes` entry: `public.data`, role Editor, `LSHandlerRank` None, so
+  Kite never becomes the default app). All three go through one router (`FileOpenRouter`), which first waits for the
+  launch restore, then opens each file in turn (the last one ends active), in a permanent tab: (1) a file inside an
+  open project of any window (canonical paths, symbolic links resolved; nested roots: the deepest wins) opens in that
+  project, which becomes the active project of its window; the window comes forward and the tree / Changes selection
+  moves to the file as a tree click would; (2) otherwise, with a project window on screen, it opens in the current
+  window's active project (at a cold launch the restored window awaiting its view) and the tree selection stays — a
+  normal tab of that project (restored with it, its breadcrumb shows the whole path, Reveal in File Tree and Copy
+  Relative Path are disabled); (3) otherwise its folder opens as a project the normal way (validation, recents,
+  "Open projects in"), its remembered tabs are restored, and the file opens after them — except when that folder is
+  the home folder, a volume root or `/`: then nothing opens and the Welcome banner says "Kite opens a file in a
+  project window. Open a project first, or move “…” into a folder." A maximized terminal is restored first. The
+  editor's read-only, too-large and binary notices apply unchanged. Folders (also packages) handed over by the system
+  keep opening as projects (FR-PRJ-10).
+- **Rationale:** Roadmap "First step after V1" (`docs/slp/ROADMAP-ide.md`); Supervisor decisions 2026-11-20
+  (`docs/DECISIONS.md`, SFO).
+- **Acceptance:** (1) The menu item and ⌥⌘O exist in both presets without conflict; the key reaches the menu also
+  with a terminal focused. (2) Cases 1–3 place the file as above. (3) Several files open in turn, the last active.
+  (4) The remembered tabs of a project opened for the file are kept. (5) The home folder, a volume root and `/` are
+  refused with the Welcome banner message. (6) A missing, unreadable or non-file item gives a localized error
+  (`FileOpenError`, EN + VI) in the current project window's banner, else the Welcome banner; never swallowed.
+  (7) The system's folders and files are split (`KiteAppDelegate`); items that arrive before the first window wait.
+  (8) The built app's `Info.plist` lists both document types. Known limitation: a file outside every project gets no
+  live file-system watching; it is checked against the disk on tab and app activation.
+- **Source:** brief SFO-peer-1; `App/Services/FileOpenRouter.swift`, `App/Services/OpenPanelFilePicker.swift`,
+  `App/Services/FileManagerOpenedFileInspector.swift`, `App/Services/FileManagerOpenedItemClassifier.swift`,
+  `App/KiteAppDelegate.swift`, `App/Commands/ProjectCommands.swift`, `App/Models/FileOpenError.swift`,
+  `App/Models/ProjectFolderBreadth.swift`, `App/Models/ProjectRootMatch.swift`, `project.yml`.
+- **Verification hint:** `FileOpenRouterTests.swift` (all), `FileOpenRouterNoWindowTests.swift` (all),
+  `FileManagerOpenedFileInspectorTests.swift` (all), `ProjectFolderBreadthTests.swift` (all),
+  `KiteAppDelegateOpenTests.swift` (all), `OpenFileShortcutTests.swift` (all),
+  `KeymapKeyDispatchTests.swift::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes`,
+  `LocalizationTests.swift::projectOpenErrorDescriptionIsLocalized`; `plutil -p` on the built app's `Info.plist`.
+  The real panel, the Dock drop and `open -a` are verified by live check only.
 
 ---
 
@@ -2139,6 +2177,27 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift` (fix round 2 S4: the real menu takes ⌘↑ ⌘↓ ⌘K over each engine's
   terminal view, no byte to the PTY; with no terminal focused it leaves ⌘↑ / ⌘↓ to a text view).
 
+### FR-TERM-39 · Scrollback keys: page, top, live
+- **Statement:** On both engines, View → "Scroll Page Up" / "Scroll Page Down" (⌘PgUp / ⌘PgDn) and "Scroll to Top" /
+  "Scroll to Bottom" (⌘Home / ⌘End), in both presets and in the `.terminal` context, shall move the focused terminal's view: a page
+  is one screen less one line (`TerminalKitLimits.scrollbackPageOverlapLines`, at least one line), so the line last
+  seen stays in view; top shows the oldest line; end returns to the live bottom. Moves clamp at both ends. The keys
+  are never sent to the running program and nothing is written to the shell. On the alternate screen (vim, less, a
+  full-screen TUI) the items are disabled ("A full-screen program has no scrollback") and nothing moves; with no
+  terminal focused they are disabled ("Click in a terminal first"). A view paged up stays put while output arrives.
+  Search Everywhere → Actions and Settings → Keymap list all four.
+- **Rationale:** Moving through long agent output by page without the mouse, beside the prompt jumps (FR-TERM-22).
+- **Acceptance:** (1) Page up / down move by rows − 1 lines and clamp at the top and the live bottom, both engines.
+  (2) Top and end reach the oldest line and the live bottom. (3) On the alternate screen nothing moves and no byte
+  reaches the PTY. (4) Both presets bind the keys in `.terminal`, no conflict; Keymap rows in English and Vietnamese.
+  (5) The items are disabled without a focused terminal or on the alternate screen.
+- **Source:** `docs/slp/reports/KX-03-scrollback-keys.md`; `TerminalViewport+Move`,
+  `TerminalGridView+ScrollbackKeys`, `KiteTerminalView+ScrollbackKeys`, `ShortcutRegistry+Scrollback`,
+  `TerminalTabsViewModel+ScrollbackKeys`, `TerminalBlockCommands`.
+- **Verification hint:** `TerminalKitTests` `ScrollbackKeysEngineTests`, `TerminalViewportMoveTests`;
+  `AppTests/TerminalScrollbackShortcutTests.swift`, `TerminalScrollbackCommandTests.swift`,
+  `TerminalScrollbackHostedTests.swift`, `KeymapMenuLiveTests+TerminalBlocks.swift`.
+
 ### FR-TERM-23 · Output of the last command
 - **Statement:** Edit → "Select Output of Last Command" and "Copy Output of Last Command" (no key), and the same two
   items in the terminal's context menu (after Copy and Paste) on both engines, shall select / copy the output of the
@@ -3713,6 +3772,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Action (`ShortcutAction`) | J | C | Ctx | Note |
 |---|---|---|---|---|
 | Open Folder… (`openFolder`) | ⌘O | ⌘O | G | [design choice] IntelliJ's ⌘O is Go to Class; Kite has no symbols, so ⌘O stays Open Folder. FR-PRJ-01 |
+| Open File… (`openFile`) | ⌥⌘O | ⌥⌘O | G | [design choice] File menu item right after Open Folder…; ⇧⌘O is JetBrains' Go to File, ⌥⌘O is free in both presets and not reserved. FR-PRJ-11 |
 | New Terminal Tab (`newTerminalTab`) | ⌘T | ⌘T | G | FR-TERM-04 |
 | New AI Session (`newAISession`) | ⇧⌘T | ⇧⌘T | G | File menu item right after New Terminal Tab, and the sparkle button right after "+": a new tab in the project root that types the AI command from Settings → General (empty = `claude`) at the shell's first prompt. Step 40, `docs/slp/reports/40-new-ai-session.md` |
 | Command History… (`showCommandHistory`) | ⇧⌘H | ⇧⌘H | G | File menu item after the terminal items; the card of the project's remembered commands, ↩ puts one at the prompt without running it. Never ⌃R (the shell's own search) [design choice]. FR-TERM-21 |
@@ -4113,6 +4173,7 @@ Table `Localizable` (app). Shown in the banner (FR-PRJ-09). The path has `~` for
 |---|---|---|
 | `notFound(path:)` | nothing exists at the chosen or recent path | `error.project.notFound` |
 | `notADirectory(path:)` | the path is not a directory | `error.project.notADirectory` |
+| `file(FileOpenError)` | a single file could not be opened (FR-PRJ-11) and no project window shows it | `error.file.notFound`, `error.file.notAFile`, `error.file.unreadable`, `error.file.needsProject` |
 
 - **Statement:** Kite shall report project-open failures with these cases.
 - **Rationale:** `CLAUDE.md §6`. **Source:** `App/Models/ProjectOpenError.swift`.
