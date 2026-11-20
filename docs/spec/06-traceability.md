@@ -17,7 +17,7 @@ Computed by a script from the two matrices below (not counted by hand).
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
 | **All** | 164 | 124 | 5 | 3 | 296 |
 
-Rows: 292. Requirement IDs defined in 02 and 03: 292 (234 FR, 58 NFR); every defined ID has exactly one row. No ID is retired.
+Rows: 296 (238 FR, 58 NFR; counted 2026-11-20, S47). Requirement IDs defined in 02 and 03: 310 (252 FR, 58 NFR). Every row names a defined ID, and no ID has two rows. FR-EDIT-29 to FR-EDIT-42 have no row yet. No ID is retired.
 
 ## How the evidence was checked
 
