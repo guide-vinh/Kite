@@ -42,7 +42,8 @@ struct KiteFailureMarkCostTests {
         return try (session, #require(session.environment["KITE_SHELL_INTEGRATION_NONCE"]), host)
     }
 
-    @Test func aMarkUpdateAtAFullScrollbackStaysWithinTheStallBudget() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget)
+    func aMarkUpdateAtAFullScrollbackStaysWithinTheStallBudget() async throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
         let (session, nonce, host) = try Self.session(in: directory)

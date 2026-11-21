@@ -12,7 +12,7 @@ struct DiffOpenPerformanceTests {
     private static let longestAllowedGap: Duration = .milliseconds(100)
     private static let beat: Duration = .milliseconds(1)
 
-    @Test func openingTwentyThousandLinesKeepsTheMainThreadFree() async {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func openingTwentyThousandLinesKeepsTheMainThreadFree() async {
         let service = FakeGitDiffService()
         await service.setResult(.success(DiffSample.modified(DiffSample.hunks(lines: 20000))))
         await service.setSizes(GitDiffSizes(old: 1000, new: 1000))

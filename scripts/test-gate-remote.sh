@@ -4,7 +4,9 @@
 # or dash, a slash, spaces, "main") exit 2 and call nothing; bad usage exits 2; a good name pushes HEAD to
 # gate/<task> without --force, watches the run of that commit, downloads gate-log into the given dir and exits 0 on
 # success, 1 on failure; a run that never appears exits 1; --cleanup deletes gate/<task> and validates the name;
-# SSH_AUTH_SOCK comes from launchctl when unset and is kept when set. shellcheck on both scripts when installed.
+# SSH_AUTH_SOCK comes from launchctl when unset and is kept when set. The timing-budget guard
+# (scripts/check-timing-budget-tags.sh, CI2) passes on the repository and fails on fake trees that break it.
+# Runs shellcheck on the scripts when it is installed.
 # Exit status: 0 if every case passes, 1 otherwise.
 set -u
 
@@ -108,8 +110,36 @@ run --cleanup ci1-smoke
 expect_status 0 "cleanup exits 0"
 check "cleanup deletes gate/<task>" calls_have "git push origin --delete gate/ci1-smoke"
 
+# Timing-budget guard (CI2): the repository passes; a fake tree with an untagged measuring test, a tag without its
+# condition, or a stale exemption fails.
+timing_check="$script_dir/check-timing-budget-tags.sh"
+check "timing-budget guard passes on the repository" "$timing_check" "$script_dir/.."
+fake="$work/fake"
+timing_case() { # <name> <expected status> <swift source> <exempt line>
+    rm -rf "${fake:?}"
+    mkdir -p "$fake/scripts" "$fake/AppTests"
+    printf '%s\n' "$3" > "$fake/AppTests/ATests.swift"
+    printf '# reviewed\n%s\n' "$4" > "$fake/scripts/timing-budget-exempt.txt"
+    "$timing_check" "$fake" > /dev/null 2>&1
+    expect_status_of "$?" "$2" "$1"
+}
+expect_status_of() { # <status> <expected> <name>
+    if [ "$1" -eq "$2" ]; then pass "$3"; else fail "$3" "exit $1, expected $2"; fi
+}
+measured='let t = ContinuousClock().measure { work() }'
+timing_case "timing guard: a tagged measuring test passes" 0 \
+    "@Test(.tags(.timingBudget), .runsTimingBudget) func a() { $measured }" ""
+timing_case "timing guard: an untagged measuring test fails" 1 "@Test func a() { $measured }" ""
+timing_case "timing guard: an exempt measuring test passes" 0 "@Test func a() { $measured }" \
+    "AppTests/ATests.swift prints only"
+timing_case "timing guard: a tag without its condition fails" 1 "@Test(.tags(.timingBudget)) func a() { $measured }" ""
+timing_case "timing guard: a stale exemption fails" 1 "@Test func a() {}" "AppTests/ATests.swift prints only"
+timing_case "timing guard: an opt-in perf test is not scanned" 0 \
+    "// KITE_PERF_TESTS
+@Test func a() { $measured }" ""
+
 if command -v shellcheck > /dev/null 2>&1; then
-    if shellcheck "$gate_remote" "${BASH_SOURCE[0]}"; then pass "shellcheck"; else fail "shellcheck"; fi
+    if shellcheck "$gate_remote" "$timing_check" "${BASH_SOURCE[0]}"; then pass "shellcheck"; else fail "shellcheck"; fi
 else
     echo "SKIP shellcheck (not installed)"
 fi

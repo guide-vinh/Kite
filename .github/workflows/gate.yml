@@ -150,6 +150,12 @@ jobs:
 
       - name: Gate (make generate build test lint verify-pins)
         shell: bash
+        env:
+          # PO-approved exception (DECISIONS 2026-11-21): this runner is a slower machine, so the tests tagged
+          # `.timingBudget` (wall-clock budgets) are skipped here; the local gate runs them at full budgets.
+          # TEST_RUNNER_ passes the switch through xcodebuild to the app tests.
+          KITE_SKIP_TIMING_BUDGET_TESTS: "1"
+          TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS: "1"
         run: |
           set -o pipefail
           # make runs in a new session, without a controlling terminal, as the app does when opened from Finder. A
@@ -157,6 +163,18 @@ jobs:
           # Process) is then stopped by SIGTTOU/SIGTTIN, and the real-shell tests time out (CI1 report).
           python3 -I -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' \
             make generate build test lint verify-pins < /dev/null 2>&1 | tee gate.log
+
+      - name: Skipped timing-budget tests
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+          tagged=$(scripts/check-timing-budget-tags.sh | sed -n 's/^check-timing-budget-tags: \([0-9]*\) tagged.*/\1/p')
+          skipped=$(grep -E 'skipped.*timing budget: skipped where KITE_SKIP_TIMING_BUDGET_TESTS' gate.log || true)
+          count=$(printf '%s' "$skipped" | grep -c . || true)
+          echo "Skipped timing-budget tests: $count of ${tagged:-?} tagged (only the packages and app tests that ran)"
+          printf '%s\n' "$skipped" | sed -n 's/.*Test \([^ ]*\) skipped.*/  \1/p'
+          echo "::notice::gate: skipped $count of ${tagged:-?} timing-budget tests (DECISIONS 2026-11-21)"
 
       - name: Warnings
         shell: bash

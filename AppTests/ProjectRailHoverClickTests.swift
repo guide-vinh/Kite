@@ -122,7 +122,7 @@ struct ProjectRailHoverClickTests {
         #expect(hint.frame.maxY == tile.maxY)
     }
 
-    @Test func oneClickOnAnotherTileSwitchesWhileTheHintShows() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func oneClickOnAnotherTileSwitchesWhileTheHintShows() async throws {
         let window = try await makeWindow()
         try hover(1, in: window)
         let hint = try #require(await waitForHint(), "resting on a tile shows its hint")
@@ -136,7 +136,8 @@ struct ProjectRailHoverClickTests {
         window.close()
     }
 
-    @Test func oneClickOnTheHoveredTileSwitchesAndTheHintStaysHidden() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget)
+    func oneClickOnTheHoveredTileSwitchesAndTheHintStaysHidden() async throws {
         let window = try await makeWindow()
         try hover(1, in: window)
         let hint = try #require(await waitForHint())
@@ -150,7 +151,7 @@ struct ProjectRailHoverClickTests {
         window.close()
     }
 
-    @Test func leavingTheTileHidesTheHintAtOnce() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func leavingTheTileHidesTheHintAtOnce() async throws {
         let window = try await makeWindow()
         try hover(1, in: window)
         _ = try #require(await waitForHint())
@@ -159,7 +160,7 @@ struct ProjectRailHoverClickTests {
         window.close()
     }
 
-    @Test func movingAcrossTheTilesShowsNoHint() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func movingAcrossTheTilesShowsNoHint() async throws {
         let window = try await makeWindow()
         var shown = false
         for index in [0, 1, 2, 1, 0, 1, 2] {

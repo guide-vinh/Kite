@@ -39,7 +39,8 @@ struct ListRowClickLatencyHostedTests {
         return ProcessInfo.processInfo.systemUptime - start
     }
 
-    @Test func aTreeRowSelectsOnASingleClickWithoutWaitingForADoubleClick() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget)
+    func aTreeRowSelectsOnASingleClickWithoutWaitingForADoubleClick() async throws {
         let shot = try await shot(.files)
         let outline = try #require(FirstClickProbe.view(of: NSOutlineView.self, under: shot.window.contentView))
         let rows = shot.workspace.tree.rows
@@ -58,7 +59,8 @@ struct ListRowClickLatencyHostedTests {
         await shot.close()
     }
 
-    @Test func aChangesRowSelectsOnASingleClickWithoutWaitingForADoubleClick() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget)
+    func aChangesRowSelectsOnASingleClickWithoutWaitingForADoubleClick() async throws {
         let shot = try await shot(.changes)
         shot.workspace.changes.onOpen = nil // The fake project has no such files to show.
         let outline = try #require(FirstClickProbe.view(of: NSOutlineView.self, under: shot.window.contentView))

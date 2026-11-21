@@ -65,7 +65,8 @@ struct TerminalPillInteractionHostedTests {
         }
     }
 
-    @Test func oneClickOnAFittedPillSelectsItWithTheKeyboardInItsTerminal() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget)
+    func oneClickOnAFittedPillSelectsItWithTheKeyboardInItsTerminal() async throws {
         let shot = try await shot(tabs: Self.titles.count)
         let frames = try pills(in: shot)
         try #require(frames.count == Self.titles.count)
