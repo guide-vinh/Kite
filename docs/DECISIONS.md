@@ -1523,3 +1523,24 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   per file; the existing checks already cover the common case.
 - **Files are a `CFBundleDocumentTypes` entry `public.data`, role Editor, `LSHandlerRank` None.** Reason: Dock drops
   and `open -a` work, and Kite never becomes the default app for any file type.
+
+## 2026-11-21 — Menu bar reads AI session files, read-only (S52; Supervisor-approved on the PO's request)
+PO, 2026-11-21: the menu bar lacks a lot of information, such as how much context has been used. Supervisor approved D1–D4 of `docs/slp/reports/S52-plan.md`.
+- **D1 what is read (local files only, no network, read-only, off the main thread):**
+  - Claude Code, config dir `CLAUDE_CONFIG_DIR` else `~/.claude` (resolved at runtime): `sessions/<pid>.json`, the
+    fields `sessionId cwd startedAt status waitingFor statusUpdatedAt` only;
+  - the session transcript `projects/<encoded cwd>/<sessionId>.jsonl`, the tail only (capped by `Limits`), per line only
+    `type subtype isSidechain timestamp message.model message.stop_reason message.usage.* isApiErrorMessage` and a
+    tool_use block's `name`;
+  - `cache/model-catalog/*.json`, `max_input_tokens` per model id (unknown model → tokens without a percentage);
+  - Codex, `CODEX_HOME` else `~/.codex`: rollout tail, `token_count.info`, `turn_context.model`, `session_meta.cwd`,
+    event types.
+  **Never read:** message text, prompts, tool inputs and results, `.key` files, `last-prompt`, `file-history-*`,
+  api-request blobs, `auth.json`, env, subagent transcripts. **Never logged:** any value read (counts and errors only).
+  **Never written:** anything under those directories. A guard test checks the decoder has no content fields.
+  Reason: context used, model and real state exist only in the tool's own files.
+- **D2:** the row's second line shows the tool name and the wait reason only, never assistant or question text.
+- **D3:** Codex is matched by `session_meta.cwd` and start time (no sqlite); an ambiguous match shows no context; Codex
+  rows have no "waiting" state (its files do not record approval waits).
+- **D4:** the agent pid and process start time are read via libproc (start time guards pid reuse); argv stays unread.
+- Spec: FR-TERM-84 amended; FR-TERM-88 is the reader.

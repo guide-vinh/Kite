@@ -3030,8 +3030,9 @@ OSC 52 clipboard handling and title reports are security requirements: see
   round that first saw the agent (`agentSeenSince`), in whole minutes ("less than a minute", "2 min", "1 h 5 min").
   The times move when the popover opens and once per `Timing.menuBarSessionsRefresh` (60 s) while it is open; nothing
   ticks while it is closed. An agent that ends drops off at the next poll round; a shell that exits drops at once.
-  With no session the popover says "No AI sessions running". Data comes only from what Kite tracks (no file of the
-  AI tool is read, no network).
+  With no session the popover says "No AI sessions running". Data comes from what Kite tracks plus, from step 52, a
+  read-only list of fields in the AI tool's own local session files (FR-TERM-88); no network.
+  *Amended 2026-11-21 (S52):* the PO asked for context used and real state (the menu bar lacks a lot of information, such as how much context has been used); the tool's local files are the only source (DECISIONS 2026-11-21 "Menu bar reads AI session files").
 - **Rationale:** Step 51: which session is where, and which one waits, without opening each project window.
 - **Acceptance:** (1) groups in rail order, rows in tab order, only agent tabs; (2) an ended agent and an exited
   shell drop; (3) bell and needs you read "Needs you"; (4) time from the state change, else from the first sighting,
