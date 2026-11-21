@@ -1523,3 +1523,21 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   per file; the existing checks already cover the common case.
 - **Files are a `CFBundleDocumentTypes` entry `public.data`, role Editor, `LSHandlerRank` None.** Reason: Dock drops
   and `open -a` work, and Kite never becomes the default app for any file type.
+
+## 2026-11-21 — Agent tổng: a default hub folder, no picker (S53; Supervisor, on the PO's request)
+- **PO:** when the coordinator is clicked and no folder is set up, create a default folder and put the template files in it. Window → Coordinator no longer opens a folder picker or a setup confirm dialog. This replaces the "First
+  use" bullet of step 52 and the first-use and stored-folder parts of 2026-11-19 (a project is never taken for the hub).
+- **Which folder.** The stored folder when it has the hub marker, or has neither the marker nor `CLAUDE.md` (a folder
+  chosen in Settings → Choose…, not a project: set up there). Otherwise (none stored, gone, a project) the default:
+  the first of `Kite Hub`, `Kite Hub 2` … (`CoordinatorHub.defaultFolderName`, at most
+  `Limits.coordinatorDefaultHubFolders` = 20) in the Documents folder from `FileManager`, that is a hub, a folder
+  without `CLAUDE.md`, or free (created). A project, or a file of that name, is skipped. Reason: the PO's ask; a
+  folder with its own `CLAUDE.md` is still never written into.
+- **The template is written without asking, create-only** (an existing file is kept); the folder is stored only after
+  it opens and the template is written. Errors (create, write, no free name) show as before and store nothing.
+- **A stored folder that is gone now falls back to the default** (2026-11-19 HUB-C kept it, for a volume not mounted).
+  The default replaces it in settings. Reason: the brief lists "the stored folder is missing" among the fallbacks.
+- **One notice, not an alert:** a replaced stored folder (a project, left untouched, or gone) is named once in the hub
+  window's banner (`CoordinatorHubNotice`, EN and VI), shown when the coordinator starts there.
+- **Settings → General → Choose… keeps its picker and its project check** (the "looks like a project" alert);
+  the setup confirm dialog and its strings are removed.

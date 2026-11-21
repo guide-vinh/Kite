@@ -165,7 +165,7 @@ final class AppEnvironment {
             switcher.bringForward(window: $0)
         }
         coordinator = Self.coordinatorLauncher(
-            store: store, chooser: hubChooser, picker: picker, registry: registry, router: projectWindowRouter,
+            store: store, picker: picker, registry: registry, router: projectWindowRouter,
             logger: logger
         )
         fileOpener = Self.fileOpenRouter(
