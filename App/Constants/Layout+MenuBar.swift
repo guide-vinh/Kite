@@ -1,9 +1,9 @@
 import CoreGraphics
 
-/// Sizes of the menu bar's AI sessions panel (step 51). Scalable lengths follow the UI text size (ADR 0036).
+/// Sizes of the menu bar's AI sessions panel (steps 51, 52). Scalable lengths follow the UI text size (ADR 0036).
 extension Layout {
-    /// The panel's width.
-    static let menuBarPanelWidth: ScalableLength = 320
+    /// The panel's width: room for a row's name, state chip, branch and time on one line (step 52).
+    static let menuBarPanelWidth: ScalableLength = 360
     /// How many session rows the list shows before it scrolls: a half row, so the cut at the bottom falls mid-row and
     /// reads as more to come (with the fade, `MenuBarScrollCue`).
     static let menuBarListVisibleRows: CGFloat = 7.5
@@ -14,9 +14,19 @@ extension Layout {
     static let menuBarSectionInset: ScalableLength = 6
     /// A project's header row (the project name).
     static let menuBarGroupHeaderHeight: ScalableLength = 24
-    /// A session row: its title over its state line. Fixed, so the list's height is known before it draws (the
-    /// panel is sized to its content before it shows).
-    static let menuBarRowHeight: ScalableLength = 44
+    /// A session row: its name line (with the state chip) over its context line. Fixed, so the list's height is known
+    /// before it draws (the panel is sized to its content before it shows).
+    static let menuBarRowHeight: ScalableLength = 46
+    /// Gap between the items of a row's line (name, chip, branch, time; the context bar and its text).
+    static let menuBarRowItemGap: ScalableLength = 6
+    /// The state chip's height and its text's side padding.
+    static let menuBarChipHeight: ScalableLength = 16
+    static let menuBarChipPadding: ScalableLength = 6
+    /// The widest a row's branch grows; longer names truncate in the middle.
+    static let menuBarBranchMaxWidth: ScalableLength = 96
+    /// The context bar on a row's second line.
+    static let menuBarContextBarWidth: ScalableLength = 28
+    static let menuBarContextBarHeight: ScalableLength = 4
     /// Gap between a session row's title and its state line.
     static let menuBarRowLineGap: ScalableLength = 2
     /// The column of a row's leading mark (the sparkle with its "working" ring) and of a footer item's symbol.

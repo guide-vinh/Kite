@@ -15,13 +15,15 @@ extension WorkspaceRegistry: ProjectRailSource {
     }
 
     /// The running tabs' foreground activity (`busyTabs()`: only tabs whose foreground is not the idle shell). The same
-    /// round also tells the workspace's terminal which pills run an AI agent (round 3: no second probe loop).
+    /// round also tells the workspace's terminal which pills run an AI agent (round 3: no second probe loop) and, while
+    /// the menu bar wants them, reads those tabs' facts (step 52, `refreshAgentFacts(using:)`).
     func terminalActivities(for url: URL) async -> [TerminalForegroundActivity] {
         guard let workspace = existingWorkspace(for: url) else {
             return []
         }
         let busy = await workspace.terminal.busyTabs()
         workspace.terminal.noteForegroundActivity(busy)
+        await workspace.terminal.refreshAgentFacts(using: agentFacts)
         return busy.map {
             .running(processNames: $0.processNames, includesClaude: $0.includesClaude, includesCodex: $0.includesCodex)
         }

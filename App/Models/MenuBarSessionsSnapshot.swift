@@ -1,7 +1,9 @@
 import Foundation
 
-/// The menu bar's AI sessions at one moment (step 51): one group per open project that runs an agent, in rail order;
-/// inside, the agent tabs in tab order. A project without one has no group. Pure: built from the source's facts.
+/// The menu bar's AI sessions at one moment (steps 51, 52): one group per open project that runs an agent; inside, the
+/// agent tabs. A project without one has no group. **Order:** the rows that need the user (Needs you, Error) come
+/// first, inside a group and across groups (the groups with such a row first); otherwise rail order and tab order are
+/// kept. Pure: built from the source's facts.
 struct MenuBarSessionsSnapshot: Sendable, Equatable {
     let groups: [MenuBarSessionGroup]
 
@@ -11,30 +13,43 @@ struct MenuBarSessionsSnapshot: Sendable, Equatable {
         self.groups = groups
     }
 
-    init(projects: [MenuBarProjectFacts]) {
-        groups = projects.compactMap { project in
+    init(projects: [MenuBarProjectFacts], moment: MenuBarMoment) {
+        let groups = projects.compactMap { project -> MenuBarSessionGroup? in
             guard !project.agentTabs.isEmpty else {
                 return nil
             }
-            let rows = project.agentTabs.map { MenuBarSessionRow(project: project, tab: $0) }
-            return MenuBarSessionGroup(projectURL: project.url, projectName: project.name, rows: rows)
+            let rows = project.agentTabs.map { MenuBarSessionRow(project: project, tab: $0, moment: moment) }
+            return MenuBarSessionGroup(
+                projectURL: project.url, projectName: project.name, rows: Self.needingFirst(rows, by: \.state.needsUser)
+            )
         }
+        self.groups = Self.needingFirst(groups, by: \.needsUser)
     }
 
     var rows: [MenuBarSessionRow] {
         groups.flatMap(\.rows)
     }
 
+    /// How many group headers the list shows (the list's height).
+    var headerCount: Int {
+        groups.count(where: \.showsHeader)
+    }
+
     var isEmpty: Bool {
         groups.isEmpty
     }
 
-    /// How many sessions need the user (the icon's VoiceOver label).
+    /// How many sessions need the user, Error included (the icon's VoiceOver label).
     var needsYouCount: Int {
-        rows.count(where: { $0.state == .needsYou })
+        rows.count(where: \.state.needsUser)
     }
 
     var iconState: MenuBarIconState {
         MenuBarIconState(states: rows.map(\.state))
+    }
+
+    /// A stable partition: the elements for which `needs` holds first, each part in its order.
+    private static func needingFirst<Element>(_ elements: [Element], by needs: (Element) -> Bool) -> [Element] {
+        elements.filter(needs) + elements.filter { !needs($0) }
     }
 }

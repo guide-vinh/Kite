@@ -32,6 +32,8 @@ final class WorkspaceRegistry {
     /// Called with a project's URL right after its workspace was made (the coordinator's pending tab,
     /// `CoordinatorLauncher.workspaceCreated`).
     @ObservationIgnored var onWorkspaceCreated: (@MainActor (URL) -> Void)?
+    /// Where the probe round reads the agent tabs' facts (step 52, set by the menu bar's wiring); `nil`: none read.
+    @ObservationIgnored var agentFacts: TerminalAgentFactsFeed?
 
     init(
         store: any SettingsStore,

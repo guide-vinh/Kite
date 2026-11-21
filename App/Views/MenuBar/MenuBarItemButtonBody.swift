@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The look of a `MenuBarItemButtonStyle` item: its hover and pressed plates.
+/// The look of a `MenuBarItemButtonStyle` item: its hover (or keyboard focus) and pressed plates.
 struct MenuBarItemButtonBody<Label: View>: View {
     let label: Label
     let isPressed: Bool
+    let isFocused: Bool
     @State private var isHovered = false
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.uiScale) private var scale
@@ -35,6 +36,6 @@ struct MenuBarItemButtonBody<Label: View>: View {
         if isPressed {
             return .pressedFill
         }
-        return isHovered ? .hoverFill : nil
+        return isHovered || isFocused ? .hoverFill : nil
     }
 }

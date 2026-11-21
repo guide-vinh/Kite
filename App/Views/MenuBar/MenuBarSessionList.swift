@@ -1,14 +1,21 @@
 import SwiftUI
 
-/// The menu bar panel's session list (step 51): a header per project, then its rows. Its height comes from the fixed
-/// row and header heights, up to `Layout.menuBarListMaxHeight`, past which it scrolls. A scrolling list shows that it
-/// scrolls (`MenuBarScrollCue`): its bottom edge fades while rows lie below, its top edge once it is scrolled down,
-/// each over `Layout.menuBarScrollFadeHeight`. The fades are an alpha mask, so they never take a click or a hover.
+/// The menu bar panel's session list (steps 51, 52): a header per project (left out when it would only repeat its one
+/// row, `MenuBarSessionGroup.showsHeader`), then its rows. Its height comes from the fixed row and header heights, up
+/// to `Layout.menuBarListMaxHeight`, past which it scrolls. A scrolling list shows that it scrolls
+/// (`MenuBarScrollCue`): its bottom edge fades while rows lie below, its top edge once it is scrolled down, each over
+/// `Layout.menuBarScrollFadeHeight`. The fades are an alpha mask, so they never take a click or a hover.
+///
+/// **Keyboard:** the list takes the panel's keyboard when it opens; ↓ and ↑ move the focus between the rows
+/// (`MenuBarRowNavigation`, the focused row shows the hover plate and scrolls into view) and Return opens the focused
+/// row. Esc is the panel's (`MenuBarSessionsPanel`).
 struct MenuBarSessionList: View {
     let snapshot: MenuBarSessionsSnapshot
     let now: ContinuousClock.Instant
     let actions: MenuBarSessionsActions
     @State private var offset: CGFloat = 0
+    @FocusState private var isListFocused: Bool
+    @FocusState private var focusedRow: UUID?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -17,39 +24,76 @@ struct MenuBarSessionList: View {
     var body: some View {
         let viewport = min(contentHeight, scale.length(Layout.menuBarListMaxHeight))
         let cue = MenuBarScrollCue(offset: offset, contentHeight: contentHeight, viewportHeight: viewport)
-        ScrollView(.vertical) {
-            rows
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.frame(in: .named(Self.space)).minY
-                } action: { minY in
-                    offset = -minY
+        ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                rows
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.frame(in: .named(Self.space)).minY
+                    } action: { minY in
+                        offset = -minY
+                    }
+            }
+            .coordinateSpace(name: Self.space)
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: viewport)
+            .mask { fadeMask(cue) }
+            .onChange(of: focusedRow) { _, id in
+                if let id {
+                    proxy.scrollTo(id)
                 }
+            }
         }
-        .coordinateSpace(name: Self.space)
-        .scrollBounceBehavior(.basedOnSize)
-        .frame(height: viewport)
-        .mask { fadeMask(cue) }
+        .focusable()
+        .focusEffectDisabled()
+        .focused($isListFocused)
+        .onAppear { isListFocused = true }
+        .onKeyPress(.downArrow) { move(.down) }
+        .onKeyPress(.upArrow) { move(.up) }
+        .onKeyPress(.return) { openFocusedRow() }
     }
 
     private var rows: some View {
         VStack(spacing: 0) {
             ForEach(snapshot.groups) { group in
-                header(group.projectName)
+                if group.showsHeader {
+                    header(group.projectName)
+                }
                 ForEach(group.rows) { row in
-                    MenuBarSessionRowView(row: row, now: now) {
+                    MenuBarSessionRowView(row: row, now: now, isFocused: focusedRow == row.id) {
                         actions.open(row)
                     }
+                    .focusable()
+                    .focusEffectDisabled()
+                    .focused($focusedRow, equals: row.id)
+                    .id(row.id)
                 }
             }
         }
         .padding(.vertical, scale.length(Layout.menuBarSectionInset))
     }
 
-    /// The list's whole height: the insets, a header per group, a row per session.
+    /// The list's whole height: the insets, a header per group that shows one, a row per session.
     private var contentHeight: CGFloat {
         let insets = 2 * scale.length(Layout.menuBarSectionInset)
-        let headers = CGFloat(snapshot.groups.count) * scale.length(Layout.menuBarGroupHeaderHeight)
+        let headers = CGFloat(snapshot.headerCount) * scale.length(Layout.menuBarGroupHeaderHeight)
         return insets + headers + CGFloat(snapshot.rows.count) * scale.length(Layout.menuBarRowHeight)
+    }
+
+    private func move(_ move: MenuBarRowNavigation.Move) -> KeyPress.Result {
+        let ids = snapshot.rows.map(\.id)
+        guard let target = MenuBarRowNavigation.target(from: focusedRow, move: move, in: ids) else {
+            return .ignored
+        }
+        focusedRow = target
+        return .handled
+    }
+
+    private func openFocusedRow() -> KeyPress.Result {
+        guard let focusedRow, let row = snapshot.rows.first(where: { $0.id == focusedRow }) else {
+            return .ignored
+        }
+        actions.open(row)
+        return .handled
     }
 
     /// Opaque, fading out at the edges `cue` names.

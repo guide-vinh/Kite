@@ -1,0 +1,47 @@
+import CoreKit
+import Foundation
+
+/// Each agent tab's facts from the AI tool's own files (step 52, FR-TERM-88), read in the probe round that detects the
+/// agents (`WorkspaceRegistry.terminalActivities(for:)`, right after `noteForegroundActivity`), and only while the
+/// feed is wanted (the menu bar is shown). Per agent tab: the session names the agent process
+/// (`AgentProcessReporting`, pid and start time), the feed's reader reads its facts off the main actor, and the tab
+/// keeps them (`TerminalTab.agentFacts`, written only on a change). The process start also becomes the tab's
+/// `agentSeenSince`, so each row's time is its own and not the first round's.
+extension TerminalTabsViewModel {
+    func refreshAgentFacts(using feed: TerminalAgentFactsFeed?) async {
+        guard let feed, feed.isWanted() else {
+            tabs.forEach { $0.noteAgentFacts(nil) }
+            return
+        }
+        for tab in tabs {
+            if agentKind(ofTab: tab.id) == nil {
+                tab.noteAgentFacts(nil)
+            } else {
+                await refreshAgentFacts(of: tab, feed: feed)
+            }
+        }
+    }
+
+    private func refreshAgentFacts(of tab: TerminalTab, feed: TerminalAgentFactsFeed) async {
+        guard let session = tab.session, let reporter = session as? any AgentProcessReporting else {
+            tab.noteAgentFacts(nil)
+            return
+        }
+        let sessionID = session.id
+        guard let process = await reporter.agentProcess() else {
+            tab.noteAgentFacts(nil)
+            return
+        }
+        let folder = await session.shellWorkingDirectory() ?? tab.lastKnownFolder ?? tab.workingDirectory ?? projectRoot
+        let facts = await feed.reader.facts(for: process, workingDirectory: folder)
+        guard tab.session?.id == sessionID, agentKind(ofTab: tab.id) != nil else {
+            return // The tab restarted, or its agent ended, while the files were read.
+        }
+        let now = agentHooks.clock()
+        tab.agentSeenSince = min(
+            now,
+            MenuBarMoment(instant: now, date: feed.wallClock()).instant(of: process.startedAt)
+        )
+        tab.noteAgentFacts(facts)
+    }
+}

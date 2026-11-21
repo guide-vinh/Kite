@@ -42,6 +42,13 @@ final class TerminalTab: Identifiable {
     /// while none runs, and since the last attach or failure. Not observed: it changes only with the panel's agent
     /// tab ids, which are.
     @ObservationIgnored var agentSeenSince: ContinuousClock.Instant?
+    /// What the AI tool's own files said of this tab's agent at the last probe round (step 52, FR-TERM-88,
+    /// `+AgentFacts`); `nil` when unknown, not asked (the menu bar is off) or no agent runs. Observable, written only
+    /// when it changes.
+    private(set) var agentFacts: AgentSessionFacts?
+    /// The current session's last output (step 52, the menu bar's "working" fallback and row time). Not observed: it
+    /// changes with every chunk, and the menu bar reads it when it draws.
+    @ObservationIgnored var lastOutputAt: ContinuousClock.Instant?
 
     /// The name of the shell the tab runs ("zsh"), recorded at each attach; `nil` before the first session.
     private(set) var shellName: String?
@@ -172,7 +179,14 @@ final class TerminalTab: Identifiable {
         }
     }
 
-    /// A new session, or none: the state machine starts over and both agent times are forgotten.
+    /// Records the agent's facts; only a change is written.
+    func noteAgentFacts(_ facts: AgentSessionFacts?) {
+        if facts != agentFacts {
+            agentFacts = facts
+        }
+    }
+
+    /// A new session, or none: the state machine starts over and the agent's times and facts are forgotten.
     private func resetAgent() {
         agentTracker = TerminalAgentTracker(staleInterval: agentTracker.staleInterval)
         if agentState != .idle {
@@ -180,6 +194,8 @@ final class TerminalTab: Identifiable {
         }
         agentStateSince = nil
         agentSeenSince = nil
+        lastOutputAt = nil
+        noteAgentFacts(nil)
     }
 
     /// Records one bell of the current session (see `TerminalBellState.ring`).
