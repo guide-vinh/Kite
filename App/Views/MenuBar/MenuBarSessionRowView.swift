@@ -51,7 +51,10 @@ struct MenuBarSessionRowView: View {
                     .foregroundStyle(palette.accentText)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                    .frame(maxWidth: scale.length(Layout.menuBarBranchMaxWidth), alignment: .leading)
+                    .frame(
+                        minWidth: scale.length(Layout.menuBarBranchMinWidth),
+                        maxWidth: scale.length(Layout.menuBarBranchMaxWidth), alignment: .leading
+                    )
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

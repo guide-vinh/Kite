@@ -14,6 +14,9 @@ extension Layout {
     static let menuBarSectionInset: ScalableLength = 6
     /// A project's header row (the project name).
     static let menuBarGroupHeaderHeight: ScalableLength = 24
+    /// The divider row before a group whose header is left out (`MenuBarSessionGroup.showsHeader`), so its row does
+    /// not read as part of the group above.
+    static let menuBarGroupDividerHeight: ScalableLength = 9
     /// A session row: its name line (with the state chip) over its context line. Fixed, so the list's height is known
     /// before it draws (the panel is sized to its content before it shows).
     static let menuBarRowHeight: ScalableLength = 46
@@ -24,6 +27,9 @@ extension Layout {
     static let menuBarChipPadding: ScalableLength = 6
     /// The widest a row's branch grows; longer names truncate in the middle.
     static let menuBarBranchMaxWidth: ScalableLength = 96
+    /// The least a row's branch keeps beside a long name (the name truncates first), so it never shrinks to a clipped
+    /// letter or two.
+    static let menuBarBranchMinWidth: ScalableLength = 44
     /// The context bar on a row's second line.
     static let menuBarContextBarWidth: ScalableLength = 28
     static let menuBarContextBarHeight: ScalableLength = 4

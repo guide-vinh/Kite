@@ -108,6 +108,13 @@ struct MenuBarSessionsSnapshotTests {
         ])
         #expect(snapshot.groups.map(\.showsHeader) == [false, true, true], "two rows keep the header")
         #expect(snapshot.headerCount == 2)
+        #expect(snapshot.dividerCount == 0, "the header-less group is first")
+        let after = Self.snapshot([
+            MenuBarProjectFacts(url: meadow, name: "meadow", agentTabs: [Self.tab("✳ fix the login")]),
+            MenuBarProjectFacts(url: harbor, name: "Hub", agentTabs: [Self.tab("✳ Hub")]),
+        ])
+        #expect((0 ..< 2).map(after.showsDivider(at:)) == [false, true], "a hairline parts it from the group above")
+        #expect(after.dividerCount == 1)
         #expect(snapshot.rows.map(\.name) == ["Hub", "fix the login", "lantern", "b"], "glyphs stripped")
         let lower = Self.snapshot([MenuBarProjectFacts(url: harbor, name: "hub", agentTabs: [Self.tab("◐ Hub")])])
         #expect(lower.groups.first?.showsHeader == false, "compared without case")

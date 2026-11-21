@@ -35,6 +35,16 @@ struct MenuBarSessionsSnapshot: Sendable, Equatable {
         groups.count(where: \.showsHeader)
     }
 
+    /// Whether the group at `index` gets a divider in place of its header: it has none and follows another group.
+    func showsDivider(at index: Int) -> Bool {
+        index > 0 && groups.indices.contains(index) && !groups[index].showsHeader
+    }
+
+    /// How many dividers the list shows (the list's height).
+    var dividerCount: Int {
+        groups.indices.count(where: showsDivider(at:))
+    }
+
     var isEmpty: Bool {
         groups.isEmpty
     }
