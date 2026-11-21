@@ -85,7 +85,7 @@ build: verify-pins
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: verify-pins test-release-build-scripts test-dist-scripts test-render-scripts
+test: verify-pins test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -370,6 +370,12 @@ render-diff:
 # render-diff package's Swift tests; part of `make test`. Reads no global git configuration and renders nothing.
 test-render-scripts:
 	scripts/test-render-scripts.sh
+
+# Remote gate on the self-hosted runner (CI1/CI2, .github/workflows/gate.yml): self-test of scripts/gate-remote.sh
+# with stub git/gh (name validation, push, watch, download, cleanup; shellcheck when installed). Part of `make test`.
+.PHONY: test-ci-scripts
+test-ci-scripts:
+	scripts/test-gate-remote.sh
 
 run: build
 	open $(APP_PRODUCT)

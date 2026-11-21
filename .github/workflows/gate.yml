@@ -1,0 +1,177 @@
+# Clean gate on the PO's self-hosted macOS runner (briefs CI1, CI2; DECISIONS 2026-11-20, 2026-11-21).
+# Agents push gate/<task> branches (scripts/gate-remote.sh) and read the result with gh; never main, never force.
+# No secrets, no pull_request_target; only actions/checkout and actions/upload-artifact, pinned to full commit SHAs.
+name: gate
+
+on:
+  push:
+    branches:
+      - "gate/**"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to gate"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 90
+    steps:
+      - name: Check out
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select Xcode
+        # The runner's xcode-select default stays as it is; this picks the newest installed Xcode with major version
+        # >= 27 and sets DEVELOPER_DIR for every later step. Never sudo, never xcode-select -s.
+        shell: bash
+        env:
+          XCODE_MIN_MAJOR: "27"
+        run: |
+          set -uo pipefail
+          best_app=""
+          best_version=""
+          best_key=""
+          for app in /Applications/Xcode*.app; do
+            [ -d "$app" ] || continue
+            version=$(defaults read "$app/Contents/Info" CFBundleShortVersionString 2> /dev/null) || continue
+            IFS=. read -r major minor patch _ <<< "$version"
+            minor=${minor:-0}
+            patch=${patch:-0}
+            if ! [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ && "$patch" =~ ^[0-9]+$ ]]; then
+              echo "skipped $app (version '$version')"
+              continue
+            fi
+            echo "found $app ($version)"
+            [ "$major" -ge "$XCODE_MIN_MAJOR" ] || continue
+            key=$(printf '%05d%05d%05d' "$major" "$minor" "$patch")
+            if [ -z "$best_key" ] || [[ "$key" > "$best_key" ]]; then
+              best_app="$app"
+              best_version="$version"
+              best_key="$key"
+            fi
+          done
+          if [ -z "$best_app" ]; then
+            echo "::error::gate: no Xcode with major version >= $XCODE_MIN_MAJOR in /Applications/Xcode*.app"
+            exit 1
+          fi
+          developer_dir="$best_app/Contents/Developer"
+          echo "Selected Xcode $best_version: $developer_dir"
+          echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$developer_dir" xcodebuild -version
+
+      - name: Bootstrap
+        # Installs only what is missing on the runner; never sudo, never upgrades an installed tool. A second run
+        # installs nothing.
+        shell: bash
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+        run: |
+          set -uo pipefail
+          installed=()
+          echo "xcodebuild -showComponent MetalToolchain:"
+          xcodebuild -showComponent MetalToolchain || true # printed for the log; xcrun metal decides below
+          if xcrun metal --version > /dev/null 2>&1; then
+            echo "Metal Toolchain: present"
+          else
+            echo "Metal Toolchain: missing, downloading"
+            xcodebuild -downloadComponent MetalToolchain \
+              || { echo "::error::gate: xcodebuild -downloadComponent MetalToolchain failed"; exit 1; }
+            xcrun metal --version > /dev/null 2>&1 \
+              || { echo "::error::gate: the Metal Toolchain still does not run after the download"; exit 1; }
+            installed+=(MetalToolchain)
+          fi
+          for tool in swiftformat xcodegen; do
+            if command -v "$tool" > /dev/null 2>&1; then
+              echo "$tool: present"
+              continue
+            fi
+            if ! command -v brew > /dev/null 2>&1; then
+              echo "::error::gate: $tool is missing and Homebrew is not on the runner's PATH; install $tool by hand"
+              exit 1
+            fi
+            echo "$tool: missing, brew install $tool"
+            brew install "$tool" || { echo "::error::gate: brew install $tool failed"; exit 1; }
+            installed+=("$tool")
+          done
+          if [ "${#installed[@]}" -eq 0 ]; then
+            echo "Bootstrap: nothing installed"
+          else
+            echo "::notice::gate bootstrap installed: ${installed[*]}"
+          fi
+
+      - name: Tool versions
+        shell: bash
+        env:
+          # The swiftformat version on the dev Mac; a different runner version is a warning, not a failure.
+          SWIFTFORMAT_EXPECTED: "0.64.4"
+        run: |
+          set -uo pipefail
+          missing=0
+          for tool in xcodebuild xcodegen swiftformat python3 git make; do
+            if ! command -v "$tool" > /dev/null 2>&1; then
+              echo "::error::gate: required tool '$tool' is not on the runner's PATH"
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+          sw_vers
+          xcodebuild -version
+          echo "xcodegen $(xcodegen --version)"
+          swiftformat_version=$(swiftformat --version)
+          echo "swiftformat $swiftformat_version"
+          if [ "$swiftformat_version" != "$SWIFTFORMAT_EXPECTED" ]; then
+            echo "::warning::gate: swiftformat $swiftformat_version on the runner, $SWIFTFORMAT_EXPECTED on the dev Mac"
+          fi
+          # make lint does not use swiftlint; printed only when present.
+          if command -v swiftlint > /dev/null 2>&1; then echo "swiftlint $(swiftlint version)"; fi
+          python3 --version
+          git --version
+          echo "commit $(git rev-parse HEAD)"
+
+      - name: Clean build state
+        shell: bash
+        run: rm -rf build/DerivedData Packages/*/.build
+
+      - name: Gate (make generate build test lint verify-pins)
+        shell: bash
+        run: |
+          set -o pipefail
+          # make runs in a new session, without a controlling terminal, as the app does when opened from Finder. A
+          # runner started from a Terminal window owns one: a `zsh -l -i` child in its own process group (Foundation's
+          # Process) is then stopped by SIGTTOU/SIGTTIN, and the real-shell tests time out (CI1 report).
+          python3 -I -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' \
+            make generate build test lint verify-pins < /dev/null 2>&1 | tee gate.log
+
+      - name: Warnings
+        shell: bash
+        run: |
+          set -o pipefail
+          scripts/check-warnings.sh gate.log scripts/allowed-warnings.txt 2>&1 | tee gate-warnings.txt
+
+      - name: Upload gate log
+        if: always()
+        # actions/upload-artifact v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: gate-log
+          path: |
+            gate.log
+            gate-warnings.txt
+          if-no-files-found: warn
+          retention-days: 7
