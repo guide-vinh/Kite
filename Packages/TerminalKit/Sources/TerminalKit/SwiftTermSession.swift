@@ -36,7 +36,7 @@ public final class SwiftTermSession: TerminalSession {
     @ObservationIgnored private let configuration: TerminalConfiguration
     @ObservationIgnored let environment: [String]
     @ObservationIgnored private let reaper: ChildProcessReaper
-    @ObservationIgnored private let foregroundInspector: any ForegroundProcessInspecting
+    @ObservationIgnored let foregroundInspector: any ForegroundProcessInspecting
     @ObservationIgnored let logger: Logger
     @ObservationIgnored let startupCommandGate: TerminalStartupCommandGate
     /// Shell integration (brief 49 Peer 1): status and commands from the OSC 633 marks (`+ShellIntegration`).

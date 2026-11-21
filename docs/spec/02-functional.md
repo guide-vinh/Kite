@@ -3091,6 +3091,56 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `MenuBarSessionsWiringTests.swift::theSettingIsTheViewModelsOneValue`; renders `s51-settings-{en,vi}-{light,dark}`
   (3).
 
+### FR-TERM-88 · The menu bar reads an AI session's facts from the tool's local files
+- **Statement:** For a terminal tab whose foreground group runs Claude Code or Codex, Kite shall name that process
+  (pid, start time from `proc_pidinfo(PROC_PIDTBSDINFO)`, kind by `AgentExecutableRule`; never its arguments) and
+  read the session's facts (`AgentSessionFacts`: status and since, model, context used and window, current tool,
+  last activity) from the tool's own local files, read-only, off the main actor, with no network:
+  - **Claude Code** (`CLAUDE_CONFIG_DIR` from the resolved environment, else `~/.claude`): `sessions/<pid>.json`,
+    only `sessionId cwd startedAt status waitingFor statusUpdatedAt`, used only when `startedAt` is within
+    `ProcessKitTiming.agentStartTimeTolerance` of the process start (a reused pid gives no facts). Status: `busy` →
+    working, `idle`/`shell` → idle, `waiting` → waiting for a permission prompt, input, a dialog or another reason;
+    since = `statusUpdatedAt`. The transcript `projects/<cwd with every non-ASCII-alphanumeric UTF-16 unit as
+    "-">/<sessionId>.jsonl` (a name over 200 characters, or a missing file, is searched for one level under
+    `projects/`; subagent files are never read), its tail only: 256 KiB doubling up to a 4 MiB cap
+    (`ProcessKitLimits`) until an assistant usage line is in it, the first partial line dropped, re-read only when
+    the file's size or modification date changes. Per line only `type subtype isSidechain timestamp
+    isApiErrorMessage message.model message.stop_reason message.usage.{input,cache_creation_input,
+    cache_read_input}_tokens` and a content block's `type`, tool `name`, `id` and `tool_use_id`. Context used = the
+    three input counts of the last assistant line that is neither `<synthetic>` nor a sidechain; model = its model;
+    current tool = the last `tool_use` without a later `tool_result`; an API error that is the last main entry turns
+    an idle (or unknown) status into failed. Window = `max_input_tokens` of that model (or its dated id) in the newest
+    `cache/model-catalog/*.json`; an unknown model has tokens and no window, nothing guessed.
+  - **Codex** (`CODEX_HOME`, else `~/.codex`): the `sessions/YYYY/MM/DD/rollout-*.jsonl` of the date folders from one
+    day before to three days after the process start; a candidate's first line (`session_meta`) has the tab's folder
+    and a start no earlier than the process start minus the tolerance. Exactly one candidate: its tail gives
+    `token_count.info.last_token_usage.total_tokens`, `model_context_window` and `turn_context.model`; none or
+    several give no facts. Codex has no status (its files do not record approval waits).
+  - **Never read:** message text, prompts, thinking, tool inputs and results, `.key` files, `last-prompt`,
+    `file-history-*`, api-request blobs, `auth.json`, env, subagent transcripts. **Never logged:** any value read
+    (stage and error names and counts only). **Never written:** anything under those folders. A malformed or
+    truncated line is skipped, never thrown on; a missing or corrupt pid file gives no facts.
+- **Rationale:** S52: the PO asked for context used and real state; DECISIONS 2026-11-21 "Menu bar reads AI session
+  files" (D1–D4).
+- **Acceptance:** (1) each Claude state from its pid file, the waiting reasons, failed after an API error; (2) context,
+  model and window, an unknown model without a window, synthetic and sidechain lines skipped, a truncated last line
+  skipped; (3) a reused pid, a missing or corrupt pid file give nothing; (4) the long-cwd search; (5) a 20 MB file:
+  the facts come from the tail and the cap holds; (6) an unchanged file is not read again; (7) Codex: one match,
+  ambiguous, none; (8) the decoders declare no content field and a marker in every content field never reaches the
+  facts or the log; (9) both engines name the agent process of a real pty.
+- **Source:** CoreKit `AgentProcessIdentity.swift`, `AgentProcessReporting.swift`, `AgentSessionFacts*.swift`,
+  `AgentSessionStatus.swift`, `AgentWaitReason.swift`, `AgentContextUsage.swift`, `ForegroundProcessInspecting.swift`
+  (`agentProcess`, default `nil`); TerminalKit `LibprocForegroundProcessInspector+AgentProcess.swift`,
+  `SwiftTermSession+AgentProcess.swift`, `Session/KiteTerminalSession+AgentProcess.swift`; ProcessKit
+  `AgentSessions/AgentSessionFactsReader*.swift` and its decoders (`ClaudePidRecord`, `ClaudeTranscript*`,
+  `ClaudeContentBlock*`, `ClaudeModelCatalog`, `CodexRollout*`, `CodexToken*`), `JSONLinesTailReader.swift`,
+  `AgentConfigDirectories.swift`; limits in `ProcessKitLimits`, the tolerance in `ProcessKitTiming`.
+- **Verification hint:** `Packages/ProcessKit/Tests/ProcessKitTests/AgentSessions/ClaudeSessionFactsTests.swift` (1–3),
+  `ClaudeTranscriptTailTests.swift` (4–6), `CodexSessionFactsTests.swift` (7), `AgentSessionFactsGuardTests.swift`
+  (8), `AgentSessionFactsPartsTests.swift` (encoding, mapping, times, catalog ids);
+  `Packages/TerminalKit/Tests/TerminalKitTests/AgentProcessSessionTests.swift`, `LibprocAgentProcessTests.swift` (9).
+  Live (LC1): a real Claude Code and Codex session.
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell
