@@ -3090,7 +3090,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `MenuBarSessionsWiringTests.swift::theSettingIsTheViewModelsOneValue`; renders `s51-settings-{en,vi}-{light,dark}`
   (3).
 
-### FR-TERM-88 · Agent tổng without a hub folder uses `Documents/Kite Hub`, no picker
+### FR-TERM-90 · Agent tổng without a hub folder uses `Documents/Kite Hub`, no picker
 - **Statement:** Window → Coordinator, its shortcut and the rail's top tile shall use the stored hub folder
   (`AppSettings.aiCoordinatorFolder`) when it has the hub marker (`.claude/skills/agent-tong/SKILL.md`) or has neither
   the marker nor `CLAUDE.md`. Otherwise (none stored, the folder is gone, or it is a project: its own `CLAUDE.md`, no

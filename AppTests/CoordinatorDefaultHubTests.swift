@@ -130,7 +130,7 @@ struct CoordinatorDefaultHubTests {
         #expect(recorder.started == [hub])
     }
 
-    @Test func aStoredFolderThatIsGoneFallsBackToTheDefault() async throws {
+    @Test func aStoredFolderThatIsGoneFallsBackToTheDefault() async {
         defer { cleanUp() }
         let gone = root.appending(path: "Gone", directoryHint: .isDirectory)
         settings.set(gone.path(percentEncoded: false), for: AppSettings.aiCoordinatorFolder)
