@@ -71,21 +71,29 @@ resolve:
 # come out of the resolve unchanged.
 PROJECT_LOCKFILE := $(PROJECT)/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 
-verify-pins:
+# The resolve every build and test needs; `verify-pins` adds the checks on its result. `build` and `test` depend on
+# $(PIN_PREREQ): verify-pins by default; scripts/gate.sh passes PIN_PREREQ=resolve-pins and runs verify-pins as a
+# report-only step after them (DECISIONS 2026-11-21).
+PIN_PREREQ ?= verify-pins
+
+.PHONY: resolve-pins
+resolve-pins:
 	@mkdir -p $(dir $(PROJECT_LOCKFILE)) && cp $(APP_LOCKFILE) $(PROJECT_LOCKFILE)
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 		-resolvePackageDependencies -skipPackagePluginValidation -quiet
+
+verify-pins: resolve-pins
 	@git diff --quiet -- $(LOCKFILE) \
 		|| { echo "verify-pins: the resolve rewrote $(LOCKFILE); restore it (git checkout -- $(LOCKFILE))"; exit 1; }
 	python3 -I scripts/verify-pins.py $(WORKSPACE_STATE) $(LOCKFILE) $(APP_LOCKFILE)
 
 # Zero-warning gate: any "warning:" line outside scripts/allowed-warnings.txt fails the target.
-build: verify-pins
+build: $(PIN_PREREQ)
 	$(RUN_LOGGED) $(LOG_DIR)/build.log -- $(XCODEBUILD) build
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: verify-pins test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts
+test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
