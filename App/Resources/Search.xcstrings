@@ -1117,6 +1117,24 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.terminalSecureInput" : {
+      "comment" : "Search Everywhere: words that also find the terminalSecureInput Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal secure keyboard entry password passphrase input method typing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal nhập an toàn bàn phím mật khẩu bộ gõ gõ phím"
+          }
+        }
+      }
+    },
     "searchEverywhere.settings.keywords.uiTextSize" : {
       "comment" : "Search Everywhere: words that also find the uiTextSize Settings control (space-separated).",
       "extractionState" : "manual",

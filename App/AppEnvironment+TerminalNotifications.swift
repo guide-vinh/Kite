@@ -1,6 +1,7 @@
 import AppKit
 import CoreKit
 import os
+import TerminalKit
 
 /// Background terminal notifications (step 50 W4): one centre for every project's terminal panel, the Settings view
 /// model over the same poster, and the click's route. Under tests the poster and the Dock badge are inert: no
@@ -18,6 +19,15 @@ extension AppEnvironment {
         return (center, settings)
     }
 
+    /// The owner of secure input at password prompts (FR-TERM-88); under tests it never calls the system.
+    static func terminalSecureInput(
+        isUnderTest: Bool, store: any SettingsStore, logger: Logger
+    ) -> TerminalSecureInputCoordinator {
+        let controller: any SecureEventInputControlling = isUnderTest
+            ? InertSecureEventInput() : SystemSecureEventInput(logger: logger)
+        return TerminalSecureInputCoordinator(controller: controller, store: store)
+    }
+
     /// A click on a notification brings its project's window, the project and the tab forward.
     static func routeTerminalNotifications(
         of center: TerminalAttentionCenter, windows: ProjectWindowsModel, registry: WorkspaceRegistry,
@@ -29,12 +39,14 @@ extension AppEnvironment {
         center.onOpen = { router.open($0) }
     }
 
-    /// `terminal`, reporting to `center`.
+    /// `terminal`, reporting to `center` and asking `secureInput` at password prompts (FR-TERM-88).
     static func connected(
         _ terminal: TerminalTabsViewModel,
-        to center: TerminalAttentionCenter
+        to center: TerminalAttentionCenter,
+        secureInput: TerminalSecureInputCoordinator
     ) -> TerminalTabsViewModel {
         terminal.connectAttention(center)
+        terminal.connectSecureInput(secureInput)
         return terminal
     }
 }

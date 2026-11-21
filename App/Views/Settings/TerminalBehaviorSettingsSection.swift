@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// Settings > Shell, Behaviour group (both engines): the Shift-Return new line switch (with a hint naming Claude
-/// Code-style multi-line prompts), the New tabs open in segmented control and the copy on select switch. (The ⌘V
-/// image switch and the background notification rows are in Settings > General's AI agents group,
-/// `AIAgentsSettingsSection`, step 50 X3c.) The view model comes from the environment (set by the Settings scene);
+/// Code-style multi-line prompts), the New tabs open in segmented control, the copy on select switch and the secure
+/// input at password prompts switch (FR-TERM-88). (The ⌘V image switch and the background notification rows are in
+/// Settings > General's AI agents group, `AIAgentsSettingsSection`, step 50 X3c.) The view model comes from the
+/// environment (set by the Settings scene);
 /// without one the group is not shown.
 struct TerminalBehaviorSettingsSection: View {
     @Environment(TerminalBehaviorSettingsViewModel.self) private var viewModel: TerminalBehaviorSettingsViewModel?
@@ -25,6 +26,13 @@ struct TerminalBehaviorSettingsSection: View {
                     title: Text("settings.terminal.behavior.copyOnSelect", tableName: "Settings"),
                     hint: Text("settings.terminal.behavior.copyOnSelect.note", tableName: "Settings"),
                     control: .terminalCopiesOnSelect
+                )
+                SettingsRowDivider()
+                SettingsSwitchRow(
+                    isOn: Bindable(viewModel).secureInputAtPasswordPrompts,
+                    title: Text("settings.terminal.behavior.secureInput", tableName: "Settings"),
+                    hint: Text("settings.terminal.behavior.secureInput.note", tableName: "Settings"),
+                    control: .terminalSecureInput
                 )
             }
         }

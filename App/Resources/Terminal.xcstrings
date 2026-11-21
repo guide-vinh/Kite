@@ -1469,6 +1469,41 @@
         }
       }
     },
+    "terminal.tab.secureInput" : {
+      "comment" : "VoiceOver label of the lock in a terminal tab pill: secure input is on at this tab's password prompt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secure input on"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang bật nhập an toàn"
+          }
+        }
+      }
+    },
+    "terminal.tab.secureInput.help" : {
+      "comment" : "Tooltip of the lock in a terminal tab pill: why secure input is on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secure input: other apps can't read or change your typing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập an toàn: ứng dụng khác không thể đọc hay thay đổi những gì bạn gõ"
+          }
+        }
+      }
+    },
     "terminal.tab.working" : {
       "comment" : "VoiceOver state of a terminal pill whose program reports that it is working.",
       "extractionState" : "manual",

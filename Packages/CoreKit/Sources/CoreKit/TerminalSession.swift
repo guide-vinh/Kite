@@ -43,6 +43,10 @@ public protocol TerminalSession: AnyObject {
     /// The shell's current folder, read from the process (libproc), so it works whether or not the shell reports
     /// it (OSC 7). Never blocks the main actor; `nil` before `start()`, after the shell ended or when unreadable.
     func shellWorkingDirectory() async -> URL?
+    /// Whether the session's pty is at a secret prompt (FR-TERM-88): its termios has echo off in canonical mode, as
+    /// ssh, sudo and `read -s` set it for a password. One non-blocking `tcgetattr` on the pty master; `false` before
+    /// `start()`, after the shell ended or when unreadable.
+    var isAtSecretPrompt: Bool { get }
     /// Applies `theme` to the session's view now (e.g. after the system appearance changed). Text already on
     /// screen is redrawn with the new colors.
     func apply(theme: TerminalTheme)

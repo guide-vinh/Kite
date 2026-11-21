@@ -3090,6 +3090,31 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `MenuBarSessionsWiringTests.swift::theSettingIsTheViewModelsOneValue`; renders `s51-settings-{en,vi}-{light,dark}`
   (3).
 
+### FR-TERM-88 · Secure input at the focused terminal's password prompts
+- **Statement:** While Settings → Shell → "Secure input at password prompts" (`AppSettings.terminalSecureInputAtPasswordPrompts`,
+  on by default) is on, Kite shall turn on macOS Secure Event Input while the focused terminal tab, on either engine,
+  is at a password prompt (its pty's termios has `ECHO` off and `ICANON` on, as ssh, sudo and `read -s` set it), its
+  terminal is in the key window and Kite is the active app. It shall turn it off when the prompt ends, the focus
+  leaves the tab, the window stops being key, the tab or panel closes, the shell ends, Kite is deactivated or the
+  setting is turned off. The pty is read (one `tcgetattr`) only for the focused tab: on a focus change, after its
+  output or typing (`Timing.terminalSecretPromptCheckDelay`) and, while at a prompt, every
+  `Timing.terminalSecretPromptPollInterval`; never while the setting is off. One app-wide owner
+  (`TerminalSecureInputCoordinator`) makes the counted system calls, one `disable` per `enable`. While on, the tab's
+  pill shows a lock after its title, with the VoiceOver label "Secure input on" / "Đang bật nhập an toàn" and the
+  tooltip "Secure input: other apps can't read or change your typing" (EN/VI).
+- **Rationale:** KX-PW: a typing tool's event tap (OpenKey in Vietnamese Telex) changed a typed ssh passphrase
+  unseen; Supervisor decision 2026-11-21 (`docs/DECISIONS.md`, KX-SKE), as Terminal.app's Secure Keyboard Entry.
+- **Acceptance:** (1) both engines read a no-echo `read` on a real PTY as a prompt, and the shell's prompt, the line
+  after it and a non-canonical no-echo program as none; (2) enable/disable stay balanced over focus, key window, tab
+  close, panel close, shell end, app deactivation and the setting; (3) the pty is not read for an unfocused tab or
+  with the setting off; (4) setting off: never enabled; (5) the lock and the Settings row render in light and dark,
+  EN and VI.
+- **Source:** brief KX-SKE; report `docs/slp/reports/KX-SKE.md`; `PTYSecretPrompt`, `SystemSecureEventInput`,
+  `TerminalSecureInputCoordinator`, `TerminalTabsViewModel+SecureInput`, `TerminalTabButton`.
+- **Verification hint:** `TerminalKitTests/Session/SecretPromptDetectionTests.swift`;
+  `AppTests/TerminalSecureInputCoordinatorTests.swift`, `AppTests/TerminalSecureInputTabsTests.swift`;
+  `AppTests/Snapshots/TerminalSecureInputSnapshotTests.swift`. Live: ssh with OpenKey in Telex mode (LC1).
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell

@@ -19,6 +19,7 @@ extension AppEnvironment {
         logger: Logger,
         settingsErrors: SettingsErrorCenter,
         attention: TerminalAttentionCenter,
+        secureInput: TerminalSecureInputCoordinator,
         scrollback: (any TerminalScrollbackStoring)?,
         openProjects: OpenProjectsLookup
     ) -> WorkspaceRegistry {
@@ -40,7 +41,7 @@ extension AppEnvironment {
                     shellIntegration: {
                         store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegrationResult : nil
                     }
-                ), to: attention),
+                ), to: attention, secureInput: secureInput),
                 searchEverywhere: searchEverywhere,
                 settingsErrors: settingsErrors
             )
