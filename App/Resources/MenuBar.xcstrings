@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "menuBar.activity.running" : {
+      "comment" : "Menu bar AI session row: the tool the agent runs now. %@: the tool's name, e.g. Bash.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chạy %@"
+          }
+        }
+      }
+    },
     "menuBar.agent.claude" : {
       "comment" : "Name of the Claude Code agent in the menu bar.",
       "extractionState" : "manual",
@@ -33,6 +51,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Codex"
+          }
+        }
+      }
+    },
+    "menuBar.context.accessibility" : {
+      "comment" : "VoiceOver part of a menu bar AI session row. %1$@: percentage of the window, %2$@: tokens used, %3$@: the window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "context %1$@, %2$@ of %3$@ tokens"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ngữ cảnh %1$@, %2$@ trên %3$@ token"
+          }
+        }
+      }
+    },
+    "menuBar.context.accessibilityTokens" : {
+      "comment" : "VoiceOver part of a menu bar AI session row when the window is unknown. %@: tokens used.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "context %@ tokens"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ngữ cảnh %@ token"
+          }
+        }
+      }
+    },
+    "menuBar.context.tokens" : {
+      "comment" : "Menu bar AI session row: context in use when the model's window is unknown. %@: tokens used, e.g. 124k.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tokens"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ token"
+          }
+        }
+      }
+    },
+    "menuBar.context.window" : {
+      "comment" : "Menu bar AI session row: context in use. %1$@: percentage of the model's window, %2$@: tokens used (e.g. 124k), %3$@: the window (e.g. 200k).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@/%3$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@/%3$@"
           }
         }
       }
@@ -308,7 +398,7 @@
       }
     },
     "menuBar.row.accessibility" : {
-      "comment" : "VoiceOver label of a menu bar AI session row. %1$@: agent name, %2$@: project, %3$@: tab title, %4$@: state.",
+      "comment" : "VoiceOver label of a menu bar AI session row, its first part. %1$@: agent name, %2$@: project, %3$@: the session's name, %4$@: state.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -325,26 +415,26 @@
         }
       }
     },
-    "menuBar.row.accessibilityTime" : {
-      "comment" : "VoiceOver label of a menu bar AI session row. %1$@: agent name, %2$@: project, %3$@: tab title, %4$@: state, %5$@: how long it has lasted.",
+    "menuBar.row.accessibilityBranch" : {
+      "comment" : "VoiceOver part of a menu bar AI session row. %@: the project's branch.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ in %2$@, %3$@, %4$@, %5$@"
+            "value" : "branch %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ trong %2$@, %3$@, %4$@, %5$@"
+            "value" : "nhánh %@"
           }
         }
       }
     },
-    "menuBar.row.detail" : {
-      "comment" : "Menu bar AI session row's state line. %1$@: the state (e.g. Working), %2$@: how long it has lasted.",
+    "menuBar.row.join" : {
+      "comment" : "Menu bar AI session row: two parts of a line. %1$@ and %2$@: e.g. Opus 5.5 and Running Bash.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -357,6 +447,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "menuBar.state.error" : {
+      "comment" : "Menu bar AI session row's state chip: the last turn ended with an API error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lỗi"
           }
         }
       }
@@ -429,6 +537,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đang xử lý, %@"
+          }
+        }
+      }
+    },
+    "menuBar.time.now" : {
+      "comment" : "Menu bar AI session row: the last activity was less than a minute ago (short, on the name line).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "now"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vừa xong"
+          }
+        }
+      }
+    },
+    "menuBar.tokens.millions" : {
+      "comment" : "Menu bar AI session row: a token count in millions. %@: the number, e.g. 1.2.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@M"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@tr"
+          }
+        }
+      }
+    },
+    "menuBar.tokens.thousands" : {
+      "comment" : "Menu bar AI session row: a token count in thousands. %@: the number, e.g. 124.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@k"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@k"
+          }
+        }
+      }
+    },
+    "menuBar.waiting.dialog" : {
+      "comment" : "Menu bar AI session row: the agent waits on a dialog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting: dialog"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chờ: hộp thoại"
+          }
+        }
+      }
+    },
+    "menuBar.waiting.input" : {
+      "comment" : "Menu bar AI session row: the agent waits for the user's input.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting: input"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chờ: nhập liệu"
+          }
+        }
+      }
+    },
+    "menuBar.waiting.other" : {
+      "comment" : "Menu bar AI session row: the agent waits for the user, reason not known.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ"
+          }
+        }
+      }
+    },
+    "menuBar.waiting.permission" : {
+      "comment" : "Menu bar AI session row: the agent waits for the user to allow a tool.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting: permission"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chờ: cấp quyền"
           }
         }
       }

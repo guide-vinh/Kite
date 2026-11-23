@@ -3,9 +3,10 @@ import CoreKit
 import os
 import SwiftUI
 
-/// The menu bar's AI sessions (step 51): the view model over the workspaces, and the status item controller that
-/// shows it. Under tests the host is inert (no status item, no panel), as the notification poster is. Nothing here is
-/// a singleton: the environment owns the controller, the controller owns the view model and the status item.
+/// The menu bar's AI sessions (steps 51, 52): the view model over the workspaces, the status item controller that
+/// shows it, and the agent tabs' facts feed (read only while the icon is shown). Under tests the host is inert (no
+/// status item, no panel), as the notification poster is. Nothing here is a singleton: the environment owns the
+/// controller, the controller owns the view model and the status item.
 extension AppEnvironment {
     struct MenuBarSessionsParts {
         let store: any SettingsStore
@@ -14,6 +15,8 @@ extension AppEnvironment {
         let switcher: AppKitProjectWindowSwitcher
         let rail: ProjectRailViewModel
         let appearance: AppearanceSettingsViewModel
+        /// Reads the AI tool's own session files (FR-TERM-88).
+        let factsReader: any AgentSessionFactsReading
     }
 
     /// A row goes where a notification click goes (`TerminalNotificationRouter`); Open Kite brings Kite and its
@@ -34,6 +37,9 @@ extension AppEnvironment {
             openApp: { openKite(windows: windows, switcher: switcher) },
             startDetection: { rail.startPolling() }
         )
+        parts.registry.agentFacts = TerminalAgentFactsFeed(reader: parts.factsReader) { [weak viewModel] in
+            viewModel?.isShown ?? false
+        }
         let host: any MenuBarStatusItemHosting = isUnderTest
             ? InertMenuBarStatusItemHost() : AppKitMenuBarStatusItemHost(logger: logger)
         let appearance = parts.appearance

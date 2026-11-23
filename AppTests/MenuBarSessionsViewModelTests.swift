@@ -44,7 +44,7 @@ struct MenuBarSessionsViewModelTests {
         #expect(model.iconState == .idle)
         harness.source.menuBarProjects = [facts(state: .working(progress: nil))]
         #expect(model.iconState == .working)
-        #expect(model.snapshot.rows.map(\.title) == ["fix"])
+        #expect(model.snapshot.rows.map(\.name) == ["fix"])
     }
 
     @Test func aRowClickHandsItsTarget() throws {

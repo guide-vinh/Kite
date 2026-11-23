@@ -49,6 +49,10 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var foregroundActivityResult: TerminalForegroundActivity = .idle
     /// How often `foregroundActivity()` was asked.
     @ObservationIgnored private(set) var foregroundProbeCount = 0
+    /// What `agentProcess()` reports (`AgentProcessReporting`, step 52; scripted by the test, `nil`: none).
+    @ObservationIgnored var agentProcessResult: AgentProcessIdentity?
+    /// How often `agentProcess()` was asked.
+    @ObservationIgnored var agentProcessCount = 0
 
     /// - Parameter view: a real `NSView` by default; pass any other object to simulate an unsupported view.
     init(title: String = "zsh", view: AnyObject = NSView(), startError: TerminalError? = nil) {

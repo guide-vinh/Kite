@@ -1,13 +1,16 @@
 import CoreKit
 
-/// What one AI session row of the menu bar says of its tab (step 51): from the tab's agent state
-/// (`TerminalTab.agentState`, step 50 A3) and its bell mark. A bell mark counts as "needs you", the pill's rule
-/// (`TerminalPillAgentMarks.showsAttentionMark`).
+/// What one AI session row of the menu bar says of its tab (steps 51, 52): the state chip. Which source decides is
+/// `MenuBarSessionRules.state(of:now:)`.
 enum MenuBarSessionState: Sendable, Equatable {
-    /// The agent reports that it works; `progress` is its last percentage, `nil` when unknown.
+    /// The agent works; `progress` is its last OSC 9;4 percentage, `nil` when unknown.
     case working(progress: Int?)
-    case needsYou
+    /// The agent waits for the user; `reason` from the tool's own files, `nil` when only Kite saw it (a bell, a
+    /// notification).
+    case needsYou(reason: AgentWaitReason?)
     case idle
+    /// The last turn ended with an API error (the tool's files).
+    case error
 
     var isWorking: Bool {
         if case .working = self {
@@ -16,14 +19,11 @@ enum MenuBarSessionState: Sendable, Equatable {
         return false
     }
 
-    init(agentState: TerminalAgentState, bellMarked: Bool) {
-        if TerminalPillAgentMarks.showsAttentionMark(bellMarked: bellMarked, state: agentState) {
-            self = .needsYou
-            return
-        }
-        switch agentState {
-        case let .working(progress): self = .working(progress: progress)
-        case .idle, .needsAttention: self = .idle
+    /// Needs you or Error: the row sorts first and the icon shows attention.
+    var needsUser: Bool {
+        switch self {
+        case .needsYou, .error: true
+        case .working, .idle: false
         }
     }
 }

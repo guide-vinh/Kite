@@ -33,6 +33,19 @@ struct MenuBarSessionsWiringTests {
         #expect(environment.menuBar.viewModel.snapshot.isEmpty, "no project open")
     }
 
+    /// Step 52: the registry gets the facts feed, wanted while the icon is shown; until integration its reader is the
+    /// explicit "none" reader, which knows nothing.
+    @Test func theFactsFeedFollowsTheSetting() async throws {
+        let environment = AppEnvironment(processEnvironment: underTest)
+        let feed = try #require(environment.workspaces.agentFacts)
+        #expect(feed.isWanted())
+        environment.menuBar.viewModel.isShown = false
+        #expect(!feed.isWanted())
+        #expect(feed.reader is NoAgentSessionFactsReader)
+        let process = AgentProcessIdentity(pid: 1, startedAt: Date(), kind: .claude)
+        #expect(await feed.reader.facts(for: process, workingDirectory: nil) == nil)
+    }
+
     /// Template images (they follow the menu bar's tint, light and dark) of the menu bar's size.
     @Test(arguments: ImageAssetName.allCases)
     func theIconsAreTemplateImages(_ name: ImageAssetName) throws {

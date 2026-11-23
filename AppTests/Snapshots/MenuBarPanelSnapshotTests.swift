@@ -4,10 +4,12 @@ import CoreKit
 import SwiftUI
 import Testing
 
-/// Opt-in evidence (`KITE_SNAPSHOT_DIR`), step 51: the menu bar's AI sessions panel (`MenuBarSessionsView`) in its
+/// Opt-in evidence (`KITE_SNAPSHOT_DIR`), steps 51, 52: the menu bar's AI sessions panel (`MenuBarSessionsView`) in its
 /// states — empty (no project window: New AI Session disabled with its hint), one working session, mixed (working,
-/// needs you, idle over two projects), many (the list scrolls) — at Medium and Extra Large, light and dark, English
-/// (mixed also Vietnamese), as `s51-panel-<state>-<size>-<locale>-<light|dark>.png`; and the three menu bar icons
+/// needs you, idle over two projects), many (the list scrolls), screenshot (the PO's 2026-11-21 screenshot: glyph
+/// titles, a title equal to its project, no state change, one seen time), states (every state with a context: known
+/// window, unknown window, none; a long name and branch) — at Medium and Extra Large, light and dark, English and
+/// Vietnamese, as `s52-panel-<state>-<size>-<locale>-<light|dark>.png`; and the three menu bar icons
 /// (`s51-icons-<light|dark>.png`). Render with `KITE_RENDER_FULL=1` for every combination.
 @MainActor
 struct MenuBarPanelSnapshotTests {
@@ -15,10 +17,10 @@ struct MenuBarPanelSnapshotTests {
     private static let margin: CGFloat = 24
 
     enum State: String, CaseIterable, Sendable {
-        case empty, one, mixed, many
+        case empty, one, mixed, many, screenshot, states
 
         var languages: [String] {
-            self == .mixed ? ["en", "vi"] : ["en"]
+            ["en", "vi"]
         }
     }
 
@@ -33,7 +35,7 @@ struct MenuBarPanelSnapshotTests {
             let matrix = matrix.with(language: language, in: state.languages)
             for (appearanceName, appearance) in matrix.appearances() {
                 let window = Self.window(state: state, size: size, language: language, appearance: appearance)
-                let name = "s51-panel-\(state.rawValue)-\(size.rawValue)-\(language)"
+                let name = "s52-panel-\(state.rawValue)-\(size.rawValue)-\(language)"
                 try await SnapshotRenderer.render(window, name: name, appearance: appearanceName, in: directory)
                 window.close()
             }
