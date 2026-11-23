@@ -2,8 +2,9 @@ import AppKit
 import Testing
 
 /// Judges the layout of a hosted, settled window: truncated text, overlapping siblings, content outside its window or
-/// parent, and (given the window's capture) text below WCAG AA contrast. Call it after the window has settled, e.g.
-/// with the bitmap `SnapshotRenderer.capture` returns.
+/// parent, and (given the window's capture) text below WCAG AA contrast, except text covered by something drawn above
+/// it (`CoveredTextProbe`) or under the frontmost popup card's scrim (`ModalScrimCover`). Call it after the window has
+/// settled, e.g. with the bitmap `SnapshotRenderer.capture` returns.
 @MainActor
 enum LayoutAudit {
     /// What one audit saw.
@@ -50,7 +51,10 @@ enum LayoutAudit {
             + LayoutChecks.outOfBounds(elements, contentRect: contentRect(of: window))
         if let sampler = bitmap.flatMap({ makeSampler(for: $0, window: window) }) {
             let probe = CoveredTextProbe(window: window, capture: sampler, owners: collected.owners)
-            findings += LayoutChecks.contrast(elements, sample: sampler.sample, isCovered: probe.isCovered)
+            let scrim = ModalScrimCover(window: window)
+            findings += LayoutChecks.contrast(elements, sample: sampler.sample) { element in
+                scrim.covers(element) || probe.isCovered(element)
+            }
         }
         return Result(elements: elements, findings: findings, reachedLimit: collected.reachedLimit)
     }

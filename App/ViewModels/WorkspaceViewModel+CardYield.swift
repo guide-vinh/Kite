@@ -52,9 +52,11 @@ extension WorkspaceViewModel {
 
     /// Whether the editor's "No file open" state makes way: under the discard and amend cards, and under the Command
     /// History card, which covers most of it and left one letter of its last hint peeking out at its right edge
-    /// (brief 49 fix round 2, R2).
+    /// (brief 49 fix round 2, R2); likewise under the project switcher, Search Everywhere and Quick Open, whose cards
+    /// left a sliver of a hint ("lder", "ywhere") beside their edge (POL1, ADR 2026-11-24).
     var hidesEditorEmptyState: Bool {
-        hasGitConfirmationCard || commandHistory.isPresented
+        hasGitConfirmationCard || commandHistory.isPresented || searchEverywhere.isPresented || quickOpen.isPresented
+            || isProjectSwitcherPresented?() == true
     }
 
     /// Wires the terminal and the waiting focus moves to the rules above (called once from `init`, with the tool

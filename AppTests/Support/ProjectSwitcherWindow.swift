@@ -41,6 +41,9 @@ struct ProjectSwitcherWindow {
         tool.workspace.dismissProjectSwitcher = {
             switcher.dismiss(in: root)
         }
+        tool.workspace.isProjectSwitcherPresented = {
+            switcher.isPresented(in: root)
+        }
         return ProjectSwitcherWindow(tool: tool, fixture: fixture, window: tool.window)
     }
 

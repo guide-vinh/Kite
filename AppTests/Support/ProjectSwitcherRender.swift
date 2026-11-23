@@ -57,6 +57,8 @@ struct ProjectSwitcherRender {
             source: ProjectSwitcherRailSource(rail: railFixture.rail, opener: opener), rail: railFixture.rail
         )
         await railFixture.pollOnce()
+        // As `ProjectWindowHooks` installs it: the editor's empty state makes way under the card (POL1).
+        workspace.isProjectSwitcherPresented = { [url = workspace.project.url] in switcher.isPresented(in: url) }
         let palette = Palette(theme: theme)
         let content = ProjectWindowContent(viewModel: workspace)
             .environment(\.palette, palette)
