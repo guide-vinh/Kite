@@ -121,6 +121,7 @@ struct KiteApp: App {
             )
         }
         environment.terminalAttention.startObservingActivation() // Once: later calls do nothing.
+        environment.terminalSecureInput.startObserving() // Once: later calls do nothing.
         environment.menuBar.start() // The menu bar icon (step 51). Once: later calls do nothing.
         if appDelegate.doubleShiftMonitor == nil {
             appDelegate.doubleShiftMonitor = environment.doubleShiftMonitor

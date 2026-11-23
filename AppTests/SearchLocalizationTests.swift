@@ -20,7 +20,7 @@ struct SearchLocalizationTests {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
         #expect(
-            english.count == 85,
+            english.count == 86,
             """
             32 + Recent Files' menu item, placeholder, empty text and label (step 25 A2) + Search Everywhere's 21 (C) \
             + the Find in Files popup's title, summary, preview label, preview line and 6 preview notices (C2a) \
@@ -30,6 +30,7 @@ struct SearchLocalizationTests {
             + the "Open projects in" control's keywords (step 42c) \
             + the keywords of the five Settings > Editor controls (step 44) \
             + the "Restore terminal tabs" control's keywords (step 43 B4) \
+            + the "Secure input at password prompts" control's keywords (KX-SKE) \
             + Search Everywhere's "Unavailable" row hint (UX2-31) \
             + the keywords of the two Cursor and three Shell Behavior controls (step 50 Settings split) \
             + the "⌘V pastes images into AI agents" control's keywords (step 50 A8)

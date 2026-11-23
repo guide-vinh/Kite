@@ -6,7 +6,8 @@ import SwiftUI
 /// program reports progress, `TerminalPillWorkingRing`, step 50 A3), the title (`TerminalTab.displayTitle`: the custom
 /// name, or
 /// the shell's title without its "<shell> — " prefix; tooltip: the full session title, only while it says more than
-/// the pill or the title is truncated, `HoverTooltip`), the bell mark (`bell.fill` in `AccentText`, after the title so
+/// the pill or the title is truncated, `HoverTooltip`), the secure input lock while on (FR-TERM-88), the bell mark
+/// (`bell.fill` in `AccentText`, after the title so
 /// the state mark keeps its place, Q10; also the "needs you" mark, step 50 A3), then the close button (shown on hover
 /// and on the selected pill; the hover is
 /// rechecked when the strip's tabs change under a still pointer, UX1-08). The bell also flashes the pill
@@ -26,6 +27,8 @@ struct TerminalTabButton: View {
     var freezesBellFlash = false
     /// The pill shows the rename field (FR-TERM-17).
     var isRenaming = false
+    /// Secure input is on at this tab's password prompt (FR-TERM-88): the pill shows the lock.
+    var showsSecureInput = false
     /// Shared by the header's pills so the raised plate moves from pill to pill.
     let chipNamespace: Namespace.ID
     let onSelect: () -> Void
@@ -116,6 +119,8 @@ struct TerminalTabButton: View {
                     .readsTruncation(ideal: Text(verbatim: tab.displayTitle), into: $isTitleTruncated)
                     .accessibilityLabel(Text(verbatim: TerminalTabAccessibilityTitle.text(for: tab)))
             }
+            secureInputMark
+                .dimmedWhenInactive(.tab(isSelected: isSelected))
             bellMark
                 .dimmedWhenInactive(.tab(isSelected: isSelected))
         }
@@ -181,6 +186,17 @@ struct TerminalTabButton: View {
         if let edge = TerminalPillRestEdge.edge(for: chipState) {
             RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous)
                 .strokeBorder(palette.asset(edge), lineWidth: Layout.chipEdgeWidth)
+        }
+    }
+
+    /// The lock while secure input is on at this tab's password prompt (FR-TERM-88): after the title, before the bell,
+    /// in the title's colour; its own tooltip says why.
+    @ViewBuilder private var secureInputMark: some View {
+        if showsSecureInput {
+            Image(systemName: SymbolName.terminalSecureInput)
+                .uiFont(Typography.terminalPillClaude)
+                .accessibilityLabel(Text("terminal.tab.secureInput", tableName: "Terminal"))
+                .help(Text("terminal.tab.secureInput.help", tableName: "Terminal"))
         }
     }
 
