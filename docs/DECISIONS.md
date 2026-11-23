@@ -1524,6 +1524,19 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **Files are a `CFBundleDocumentTypes` entry `public.data`, role Editor, `LSHandlerRank` None.** Reason: Dock drops
   and `open -a` work, and Kite never becomes the default app for any file type.
 
+## 2026-11-21 — Secure input at password prompts (KX-SKE; Supervisor decision)
+- **While the focused terminal is at a password prompt, Kite turns on macOS Secure Event Input** (as Terminal.app's
+  Secure Keyboard Entry), and the tab's pill shows a lock. A password prompt is the pty's termios with `ECHO` off and
+  `ICANON` on, read with `tcgetattr` on the master (both engines). Reason: KX-PW showed the Kite engine sends the
+  right bytes; an event-tap typing tool (OpenKey, Vietnamese Telex) changed the PO's typed passphrase unseen.
+- **Setting:** Settings → Shell → "Secure input at password prompts", on by default (`terminal.secureInputAtPasswordPrompts`).
+- **One owner** (`TerminalSecureInputCoordinator`) makes the counted, process-wide calls only on a change. It is on
+  only while the requesting terminal is in the key window of the active app. Under tests and renders the composition
+  root uses an inert controller.
+- **The pty is read only for the focused tab**, after its output or typing (40 ms) and every 500 ms while at a prompt.
+  It is not read on a timer otherwise. Trade-off: turning the setting on while a prompt is already waiting takes
+  effect after the next key or output.
+
 ## 2026-11-21 — Agent tổng: a default hub folder, no picker (S53; Supervisor, on the PO's request)
 - **PO:** when the coordinator is clicked and no folder is set up, create a default folder and put the template files in it. Window → Coordinator no longer opens a folder picker or a setup confirm dialog. This replaces the "First
   use" bullet of step 52 and the first-use and stored-folder parts of 2026-11-19 (a project is never taken for the hub).
@@ -1535,8 +1548,9 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   folder with its own `CLAUDE.md` is still never written into.
 - **The template is written without asking, create-only** (an existing file is kept); the folder is stored only after
   it opens and the template is written. Errors (create, write, no free name) show as before and store nothing.
-- **A stored folder that is gone now falls back to the default** (2026-11-19 HUB-C kept it, for a volume not mounted).
-  The default replaces it in settings. Reason: the brief lists "the stored folder is missing" among the fallbacks.
+- **A stored folder that is gone now falls back to the default; this supersedes HUB-C's keep-it rule** (2026-11-19
+  kept it, for a volume not mounted). The default replaces it in settings. Supervisor decision 2026-11-24. Reason: the
+  PO's ask ("nếu click chưa trỏ đúng folder thì cứ tự tạo 1 folder mặc định").
 - **One notice, not an alert:** a replaced stored folder (a project, left untouched, or gone) is named once in the hub
   window's banner (`CoordinatorHubNotice`, EN and VI), shown when the coordinator starts there.
 - **Settings → General → Choose… keeps its picker and its project check** (the "looks like a project" alert);

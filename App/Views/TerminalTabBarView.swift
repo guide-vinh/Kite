@@ -218,6 +218,7 @@ struct TerminalTabBarView: View {
                     agent: viewModel.agentKind(ofTab: tab.id),
                     freezesBellFlash: freezesBellFlash,
                     isRenaming: viewModel.renamingTabID == tab.id,
+                    showsSecureInput: viewModel.showsSecureInput(tabID: tab.id),
                     chipNamespace: chipNamespace
                 ) {
                     viewModel.select(id: tab.id)
@@ -267,7 +268,9 @@ struct TerminalTabBarView: View {
             let mark = TerminalPillMark.resolve(
                 hasExited: tab.hasExited, isRunning: tab.isRunning, isClaude: viewModel.agentKind(ofTab: tab.id) != nil
             )
-            return (tab.id, measure.naturalWidth(of: tab, mark: mark))
+            return (tab.id, measure.naturalWidth(
+                of: tab, mark: mark, showsSecureInput: viewModel.showsSecureInput(tabID: tab.id)
+            ))
         })
     }
 

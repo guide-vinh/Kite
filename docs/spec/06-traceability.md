@@ -13,12 +13,12 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 135 | 129 | 0 | 1 | 265 |
+| Functional (FR) | 135 | 130 | 0 | 1 | 266 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 173 | 142 | 5 | 3 | 323 |
+| **All** | 173 | 143 | 5 | 3 | 324 |
 
-Rows: 323 (265 FR, 58 NFR; S53 added FR-TERM-90 by hand to the count of 2026-11-21, S47-2, by a script over the rows below after the merge of main 352651a7;
-the command is in `docs/slp/reports/S47-2.md`). Requirement IDs defined in 02 and 03: 324 (266 FR, 58 NFR). Every row has a defined ID and no ID has two
+Rows: 324 (266 FR, 58 NFR; KX-SKE and S53 added FR-TERM-88 and FR-TERM-90 by hand to the count of 2026-11-21, S47-2, by a script over the rows below after the merge of main 352651a7;
+the command is in `docs/slp/reports/S47-2.md`). Requirement IDs defined in 02 and 03: 325 (267 FR, 58 NFR). Every row has a defined ID and no ID has two
 rows; FR-TERM-39 (scrollback keys, KX-03b) is defined in 02 but has no row yet. FR-SET-27 says "Done" and counts as
 Verified. No ID is retired.
 
@@ -143,6 +143,9 @@ Verified. No ID is retired.
 - **Step 47 Peer 2 rows (2026-11-20, Run segment, App):** FR-RUN-05 to FR-RUN-10 were added (totals adjusted by
   hand: +3 Verified, +3 Partially; the Partially rows lack a live check with a real shell or watcher). Report
   `docs/slp/reports/S47-peer-2.md`.
+- **KX-SKE row (2026-11-21, secure input at password prompts):** FR-TERM-88 (Partially: a real ssh or sudo prompt
+  with a typing tool such as OpenKey running, live) was added (totals adjusted by hand: +1 Partially, +1 row).
+  Report `docs/slp/reports/KX-SKE.md`.
 - **KX-05 row (2026-11-20, "new output" pill):** FR-TERM-87 (Partially: a streaming agent while scrolled up, LC1) was
   added (totals adjusted by hand: +1 Partially). Report `docs/slp/reports/KX-05-new-output-pill.md`.
 - **Step 51 P1 rows (2026-11-20, menu bar AI sessions, model):** FR-TERM-83 to FR-TERM-86 were added, all Partially
@@ -326,6 +329,7 @@ Verified. No ID is retired.
 | FR-TERM-85 | A row click brings Kite to the tab; New AI Session and Open Kite | Test: `AppTests/MenuBarSessionsViewModelTests.swift`: `aRowClickHandsItsTarget` (1), `newSessionGoesToTheFrontProject` (2, 3); `AppTests/MenuBarSessionSourceTests.swift`: `theFrontProjectStartsTheNewSession` (2); `AppTests/MenuBarSessionTextTests.swift`: `popoverTexts`; `AppTests/MenuBarStatusItemControllerTests.swift`: `aRowClickClosesThePanelThenOpensItsTab`, `escOrAClickOutsideClosesIt`; `AppTests/MenuBarSessionsWiringTests.swift`: `thePanelTakesTheKeyboardWithoutActivating`. Missing: no focus steal from another app, outside click and hover on the real menu bar (live, LC1). | Partially |
 | FR-TERM-86 | A setting shows or hides the menu bar icon | Test: `AppTests/MenuBarSessionsViewModelTests.swift`: `theSettingIsOnByDefaultAndRemembered` (1, 2); `AppTests/MenuBarStatusItemControllerTests.swift`: `theSettingAddsAndRemovesTheItem`; `AppTests/MenuBarSessionsWiringTests.swift`: `theSettingIsTheViewModelsOneValue`; renders `s51-settings-*` (3). | Verified |
 | FR-TERM-87 | "New output" pill while reading the scrollback (Kite engine) | Test: `Packages/TerminalKit/Tests/TerminalKitTests/NewOutput/TerminalNewOutputIndicatorTests.swift` (all); `TerminalNewOutputPillTests.swift`: `aClickGoesToThePillReturnsToLiveAndKeepsTheFocus`, `theBottomKeyHidesIt`, `theWheelToTheBottomHidesIt`, `typingHidesIt`, `theAlternateScreenHidesItAndNeverShowsIt`, `streamingKeepsItShownWithoutReadingOrMoving`, `hoverIsDroppedWhenItHides`, `theSwiftTermViewHasNoPill`; `AppTests/Snapshots/TerminalNewOutputSnapshotTests.swift`: `theLabelMeetsAAOnEveryFill`; renders `kx05-newoutput-*`. Missing: a streaming agent while scrolled up (LC1). | Partially |
+| FR-TERM-88 | Secure input at the focused terminal's password prompts | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Session/SecretPromptDetectionTests.swift`: `echoOffInCanonicalModeIsTheOnlySecretPrompt`, `theKiteEngineSeesANoEchoRead`, `theSwiftTermEngineSeesANoEchoRead`, `aNonCanonicalNoEchoProgramIsNotASecretPrompt` (1); `SystemSecureEventInputTests.swift`: `enableThenDisableLeavesSecureInputAsItWas`; `AppTests/TerminalSecureInputCoordinatorTests.swift` (all, 2, 4); `AppTests/TerminalSecureInputTabsTests.swift` (all, 2, 3, 4); `AppTests/SettingsShellTabTests.swift`: `catalogPutsTheLooksOnTerminalAndTheBehaviourOnShell`; renders `secure-input-strip-*`, `secure-input-shell-*` (5). Missing: a real ssh or sudo prompt with a typing tool running (live, LC1). | Partially |
 | FR-TERM-90 | Agent tổng without a hub folder uses `Documents/Kite Hub`, no picker | Test: `AppTests/CoordinatorDefaultHubTests.swift` (all, temporary folders: `nothingStoredCreatesTheDefaultHubSetsItUpStoresAndStartsIt` (1), `anExistingDefaultHubIsReusedByteForByte` (2), `aProjectNamedKiteHubIsSkippedForKiteHub2` (3), `aStoredFolderThatIsGoneFallsBackToTheDefault` (4), `aStoredProjectIsLeftUntouchedAndTheDefaultIsUsedWithOneNotice` (5), `aTemplateFileTheUserEditedIsNotOverwritten` (6), `aFolderThatCannotBeCreatedShowsTheErrorAndStoresNothing` (7)); `AppTests/CoordinatorLauncherTests.swift` (all). Missing: (8) the notice in the hub window in the running app (live check). | Partially |
 | FR-ENV-01 | Resolve the login shell | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellResolverTests.swift`: `usesShellVariableWhenExecutable`, `fallsBackToAccountShellWhenShellVariableMissing`, `fallsBackToAccountShellWhenShellVariableNotExecutable`, `fallsBackWhenShellVariableIsMissingFileOrRelative`, `bothInvalidReturnsNil`, `directoryIsRejected`, `accountShellPathReadsUserDatabase`. | Verified |
 | FR-ENV-02 | Capture the environment once at startup | Test: `AppTests/ShellEnvironmentLoaderTests.swift`: `concurrentAndRepeatedLoadsResolveExactlyOnce`, `loadBecomesReadyWithTheProvidersEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `successReturnsParsedLoginEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/EnvironmentOutputParserTests.swift`: `ignoresNoiseBeforeMarker`, `usesFirstMarkerOccurrence`, `valueMayContainEquals`, `valueMayContainNewline`, `unicodeNameAndValue`, `duplicateNameLastWins`, `invalidUTF8EntryIsSkipped`; real shell in a temp HOME: `AppTests/TerminalEnvironmentMatchTests.swift`: `inAppTerminalMatchesLoginShell`. | Verified |

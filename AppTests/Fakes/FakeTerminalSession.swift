@@ -49,6 +49,15 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var foregroundActivityResult: TerminalForegroundActivity = .idle
     /// How often `foregroundActivity()` was asked.
     @ObservationIgnored private(set) var foregroundProbeCount = 0
+    /// What `isAtSecretPrompt` reports (scripted by the test).
+    @ObservationIgnored var isAtSecretPromptResult = false
+    /// How often `isAtSecretPrompt` was read.
+    @ObservationIgnored private(set) var secretPromptReadCount = 0
+
+    var isAtSecretPrompt: Bool {
+        secretPromptReadCount += 1
+        return isAtSecretPromptResult
+    }
 
     /// - Parameter view: a real `NSView` by default; pass any other object to simulate an unsupported view.
     init(title: String = "zsh", view: AnyObject = NSView(), startError: TerminalError? = nil) {

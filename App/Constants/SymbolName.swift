@@ -16,6 +16,8 @@ enum SymbolName {
     static let restoreLayout = "arrow.down.right.and.arrow.up.left"
     /// A terminal tab whose bell rang while the tab was not in view.
     static let terminalBell = "bell.fill"
+    /// A terminal tab whose password prompt has secure input on (FR-TERM-88).
+    static let terminalSecureInput = "lock.fill"
     /// A terminal tab whose shell has ended (tab marker and exit bar).
     static let exited = "stop.circle"
     /// The mark before a failed command's "exit N" in Command History (UX2-09).

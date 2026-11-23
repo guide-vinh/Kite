@@ -112,6 +112,13 @@ enum AppSettings {
     /// Whether finishing a mouse selection in a terminal copies it (off by default). Both engines, read at each
     /// selection, so open tabs follow.
     static let terminalCopiesOnSelect = SettingsKey<Bool>(name: "terminal.copiesOnSelect", defaultValue: false)
+    /// Whether Kite turns on macOS Secure Event Input while the focused terminal is at a password prompt (FR-TERM-88;
+    /// on
+    /// by default, Supervisor decision 2026-11-21, KX-SKE). Both engines; read at each check, so open tabs follow.
+    static let terminalSecureInputAtPasswordPrompts = SettingsKey<Bool>(
+        name: "terminal.secureInputAtPasswordPrompts",
+        defaultValue: true
+    )
     /// Whether ⌘V with only an image on the pasteboard sends ⌃V to Claude Code or Codex in the tab's foreground (they
     /// read the image themselves) and shows a short hint elsewhere (on by default, Supervisor decision 2026-11-15, step
     /// 50 A8); off: such a paste does nothing. Both engines, read at each paste, so open tabs follow.

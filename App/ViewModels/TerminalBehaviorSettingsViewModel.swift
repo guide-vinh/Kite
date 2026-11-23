@@ -3,7 +3,9 @@ import Foundation
 import Observation
 
 /// Settings > Shell, Behaviour section: Shift-Return as a new line (`terminal.shiftReturnSendsNewline`), copy on
-/// select (`terminal.copiesOnSelect`), ⌘V of an image into AI agents (`terminal.pastesImagesIntoAgents`) and the
+/// select (`terminal.copiesOnSelect`), secure input at password prompts (`terminal.secureInputAtPasswordPrompts`,
+/// applied at once through `onSecureInputChange`), ⌘V of an image into AI agents (`terminal.pastesImagesIntoAgents`)
+/// and the
 /// folder of new tabs (`terminal.newTabFolder`). Each change is written to the store at once; terminal views read the
 /// first three at each key, selection or paste (so open tabs follow at once) and the panel reads the folder at each
 /// new tab.
@@ -25,6 +27,17 @@ final class TerminalBehaviorSettingsViewModel {
         didSet { store.set(pastesImagesIntoAgents, for: AppSettings.terminalPastesImagesIntoAgents) }
     }
 
+    /// On: secure input while the focused terminal is at a password prompt (FR-TERM-88).
+    var secureInputAtPasswordPrompts: Bool {
+        didSet {
+            store.set(secureInputAtPasswordPrompts, for: AppSettings.terminalSecureInputAtPasswordPrompts)
+            onSecureInputChange?()
+        }
+    }
+
+    /// Called after `secureInputAtPasswordPrompts` changed (the composition root: the coordinator applies it at once).
+    @ObservationIgnored var onSecureInputChange: (@MainActor () -> Void)?
+
     /// Where ⌘T and "+" start the new tab's shell.
     var newTabFolder: TerminalNewTabFolder {
         didSet { store.set(newTabFolder, for: AppSettings.terminalNewTabFolder) }
@@ -38,6 +51,7 @@ final class TerminalBehaviorSettingsViewModel {
         copiesOnSelect = store.value(for: AppSettings.terminalCopiesOnSelect)
         pastesImagesIntoAgents = store.value(for: AppSettings.terminalPastesImagesIntoAgents)
         newTabFolder = store.value(for: AppSettings.terminalNewTabFolder)
+        secureInputAtPasswordPrompts = store.value(for: AppSettings.terminalSecureInputAtPasswordPrompts)
     }
 
     /// The choices of the New tabs open in control, in display order.

@@ -2499,6 +2499,40 @@
         }
       }
     },
+    "settings.terminal.behavior.secureInput" : {
+      "comment" : "Label and switch: Kite turns on macOS secure input while a terminal asks for a password.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secure input at password prompts"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập an toàn khi hỏi mật khẩu"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.secureInput.note" : {
+      "comment" : "Hint under the Secure input at password prompts switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While a program asks for a password, other apps can't read or change your typing, such as a Vietnamese typing tool."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi một chương trình hỏi mật khẩu, ứng dụng khác không thể đọc hay thay đổi những gì bạn gõ, chẳng hạn bộ gõ tiếng Việt."
+          }
+        }
+      }
+    },
     "settings.terminal.engine" : {
       "comment" : "Label of the terminal engine switch group in Settings > Shell.",
       "localizations" : {
