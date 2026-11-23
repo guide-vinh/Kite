@@ -50,6 +50,7 @@ struct SettingsLocalizationTests {
         "settings.terminal.behavior.newTabFolder.note", "settings.terminal.behavior.newTabFolder.project",
         "settings.terminal.behavior.newTabFolder.current", "settings.terminal.behavior.copyOnSelect",
         "settings.terminal.behavior.copyOnSelect.note",
+        "settings.terminal.behavior.secureInput", "settings.terminal.behavior.secureInput.note",
         "settings.terminal.behavior.pasteImages", "settings.terminal.behavior.pasteImages.note",
         // Settings → Keymap (step 25 round A1).
         "settings.keymap.action.branches",

@@ -82,6 +82,8 @@ final class TerminalTabsViewModel {
     @ObservationIgnored var pendingNewTab: Task<Void, Never>?
     /// Records every session's commands into the project's command history (FR-TERM-20); set by the workspace.
     @ObservationIgnored var commandRecorder: CommandHistoryRecorder?
+    /// The focused tab's password prompt checks and secure input request (`+SecureInput`, FR-TERM-88).
+    @ObservationIgnored let secretPromptWatch = TerminalSecretPromptWatch()
 
     init(
         loader: ShellEnvironmentLoader,
@@ -195,6 +197,7 @@ final class TerminalTabsViewModel {
         }
         updateViewedTab()
         tabsDidChange()
+        checkSecretPromptNow()
     }
 
     /// Closes the selected tab without asking (⌘W goes through `requestCloseSelectedTab()`, which asks when busy).
@@ -213,6 +216,7 @@ final class TerminalTabsViewModel {
         }
         tab.session?.terminate()
         launch(in: tab, environment: environment)
+        checkSecretPromptNow()
     }
 
     func dismissFallbackNotice() {
@@ -221,10 +225,14 @@ final class TerminalTabsViewModel {
 
     /// Reported by the tab's host view whenever the window's first responder changes.
     func updateFocus(tabID: UUID, isFocused: Bool) {
+        let previous = focusedTabID
         if isFocused {
             focusedTabID = tabID
         } else if focusedTabID == tabID {
             focusedTabID = nil
+        }
+        if focusedTabID != previous {
+            checkSecretPromptNow()
         }
     }
 
@@ -243,6 +251,7 @@ final class TerminalTabsViewModel {
         agentHooks.attention?.refreshBadge()
         selectedTabID = nil
         focusedTabID = nil
+        checkSecretPromptNow()
     }
 
     // MARK: Private
@@ -274,6 +283,7 @@ final class TerminalTabsViewModel {
         wireShellIntegrationStatus(of: session, in: tab) // After the recorder: chains its callback.
         wireAgentState(of: session, in: tab) // Chains the bell, input, command and exit callbacks.
         wireViewportMovability(of: session, in: tab) // After the agent state, which sets `onAgentSignal`.
+        wireSecretPrompt(of: session, in: tab) // Chains the input, output and exit callbacks.
         tab.attach(session: session, view: view, shellName: environment.shell?.lastPathComponent)
         do {
             try session.start()

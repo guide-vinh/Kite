@@ -1524,6 +1524,19 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **Files are a `CFBundleDocumentTypes` entry `public.data`, role Editor, `LSHandlerRank` None.** Reason: Dock drops
   and `open -a` work, and Kite never becomes the default app for any file type.
 
+## 2026-11-21 — Secure input at password prompts (KX-SKE; Supervisor decision)
+- **While the focused terminal is at a password prompt, Kite turns on macOS Secure Event Input** (as Terminal.app's
+  Secure Keyboard Entry), and the tab's pill shows a lock. A password prompt is the pty's termios with `ECHO` off and
+  `ICANON` on, read with `tcgetattr` on the master (both engines). Reason: KX-PW showed the Kite engine sends the
+  right bytes; an event-tap typing tool (OpenKey, Vietnamese Telex) changed the PO's typed passphrase unseen.
+- **Setting:** Settings → Shell → "Secure input at password prompts", on by default (`terminal.secureInputAtPasswordPrompts`).
+- **One owner** (`TerminalSecureInputCoordinator`) makes the counted, process-wide calls only on a change. It is on
+  only while the requesting terminal is in the key window of the active app. Under tests and renders the composition
+  root uses an inert controller.
+- **The pty is read only for the focused tab**, after its output or typing (40 ms) and every 500 ms while at a prompt.
+  It is not read on a timer otherwise. Trade-off: turning the setting on while a prompt is already waiting takes
+  effect after the next key or output.
+
 ## 2026-11-21 — Menu bar reads AI session files, read-only (S52; Supervisor-approved on the PO's request)
 PO, 2026-11-21: the menu bar lacks a lot of information, such as how much context has been used. Supervisor approved D1–D4 of `docs/slp/reports/S52-plan.md`.
 - **D1 what is read (local files only, no network, read-only, off the main thread):**
@@ -1543,4 +1556,4 @@ PO, 2026-11-21: the menu bar lacks a lot of information, such as how much contex
 - **D3:** Codex is matched by `session_meta.cwd` and start time (no sqlite); an ambiguous match shows no context; Codex
   rows have no "waiting" state (its files do not record approval waits).
 - **D4:** the agent pid and process start time are read via libproc (start time guards pid reuse); argv stays unread.
-- Spec: FR-TERM-84 amended; FR-TERM-88 is the reader.
+- Spec: FR-TERM-84 amended; FR-TERM-89 is the reader (renumbered at integration: main took FR-TERM-88 for KX-SKE).

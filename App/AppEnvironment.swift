@@ -40,6 +40,8 @@ final class AppEnvironment {
     let terminalBehaviorSettings: TerminalBehaviorSettingsViewModel
     /// Background notifications and the Dock badge of every terminal panel (step 50 W4; `+TerminalNotifications`).
     let terminalAttention: TerminalAttentionCenter
+    /// Secure input at the focused terminal's password prompts (FR-TERM-88), one owner for the app.
+    let terminalSecureInput: TerminalSecureInputCoordinator
     /// Settings → Shell, Notifications group.
     let terminalNotificationSettings: TerminalNotificationSettingsViewModel
     /// Creates every terminal session: SwiftTerm or Kite's own, per `terminal.engine` at each new tab.
@@ -115,7 +117,10 @@ final class AppEnvironment {
         )
         let scrollback = TerminalScrollbackLength(lines: store.value(for: AppSettings.terminalScrollbackLines))
         terminalEngineSettings = TerminalEngineSettingsViewModel(store: store, scrollback: scrollback)
+        let secureInput = Self.terminalSecureInput(isUnderTest: isUnderTest, store: store, logger: logger)
+        terminalSecureInput = secureInput
         terminalBehaviorSettings = TerminalBehaviorSettingsViewModel(store: store)
+        terminalBehaviorSettings.onSecureInputChange = { secureInput.update() }
         let notifications = Self.terminalNotifications(isUnderTest: isUnderTest, store: store, logger: logger)
         terminalAttention = notifications.center
         terminalNotificationSettings = notifications.settings
@@ -140,7 +145,7 @@ final class AppEnvironment {
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
             appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors,
-            attention: notifications.center, scrollback: Self.terminalScrollbackStore(
+            attention: notifications.center, secureInput: secureInput, scrollback: Self.terminalScrollbackStore(
                 bundle: bundle,
                 isUnderTest: isUnderTest,
                 logger: logger
