@@ -2,8 +2,9 @@ import CoreKit
 import Foundation
 
 /// A menu bar session row's texts (step 52), from the `MenuBar` string table. Pure; `bundle` selects the table (a
-/// language's `.lproj` in tests), `locale` formats the numbers. Line 1: name, state chip, branch, time; line 2: the
-/// context ("62% · 124k/200k"), the model's short name and the activity ("Waiting: permission", "Running Bash"). Only
+/// language's `.lproj` in tests), `locale` formats the numbers. Line 1: name, state chip, time; line 2: the
+/// context ("62% · 124k/200k"), the model's short name and the activity ("Waiting: permission", "Running Bash"); the
+/// branch is the group header's (`headerSeparator`), or line 2's end in a group without a header. Only
 /// tool names and wait reasons, never any text of the session (DECISIONS 2026-11-21, D2).
 enum MenuBarRowText {
     private static let secondsPerMinute: Int64 = 60
@@ -111,6 +112,11 @@ enum MenuBarRowText {
             return detail
         }
         return joined(context(usage, bundle: bundle, locale: locale), detail, bundle: bundle, locale: locale)
+    }
+
+    /// " · ", between a group header's project name and its branch ("harbor · main"; its own spaces are the gaps).
+    static func headerSeparator(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        text("menuBar.header.separator", bundle, locale)
     }
 
     /// "a · b".

@@ -3026,9 +3026,14 @@ OSC 52 clipboard handling and title reports are security requirements: see
   rail's name), tabs in tab order; a project without one has no group.
   - **Order (step 52):** the rows that need the user (Needs you, Error) come first, inside a group and across groups
     (a group with such a row comes first); each part keeps rail and tab order.
-  - **Header (step 52):** a group's header is left out when the group has one session whose name equals the
-    project's name, compared without case (Kite starts Claude Code with `--name <project folder>`); when such a
-    group follows another, a hairline parts it from the group above.
+  - **Header (step 52):** "project · branch": the project's name, then its branch (the workspace's HEAD text as
+    the sidebar's `BranchAccessory` gives it: "main", "Detached at 1a2b3c4"; the name alone without a repository),
+    shown once for the group (DECISIONS 2026-11-24 "the branch is shown once, in the group header"). The name keeps
+    priority (cut in its middle only when it alone is too wide); the branch takes what is left, at most
+    `Layout.menuBarHeaderBranchMaxWidth`, cut at its end, hidden below `Layout.menuBarBranchMinWidth`. A group's
+    header is left out when the group has one session whose name equals the project's name, compared without case
+    (Kite starts Claude Code with `--name <project folder>`); when such a group follows another, a hairline parts it
+    from the group above.
   - **Row, line 1:** the session's name: the tab's custom name, else its title without the agent's leading status
     glyph (`AgentTitle`: Claude Code's ◐ ◑ ✳, a Codex braille or ◐◓◑◒ spinner); a title that is only a glyph gives the
     tab's `claudeSessionName`, else the agent's name. Then the state chip (**Working**, **Needs you**, **Idle**,
@@ -3038,9 +3043,12 @@ OSC 52 clipboard handling and title reports are security requirements: see
     unknown or smaller than the tokens in use: no bar, no percentage, never over 100%; nothing without context), the
     model's short name ("Opus 5.5" from "claude-opus-5-5"; another id as it is, cut to
     `Limits.menuBarModelNameLength`; the agent's name when unknown) and the activity: the wait reason
-    ("Waiting: permission") or, while working, "Running <tool>"; at the end, under the time, the project's branch
-    (what the text leaves, between `Layout.menuBarBranchMinWidth` and `Layout.menuBarBranchMaxWidth`, cut at its
-    end). The bar is the accent,
+    ("Waiting: permission") or, while working, "Running <tool>". Rows show no branch (the header does), except the
+    row of a group whose header is left out: at the end of its line 2, under the time, the project's branch. The
+    branch yields first: the line's text gets its whole width, the branch what is left (at most
+    `Layout.menuBarBranchMaxWidth`, cut at its end, hidden below `Layout.menuBarBranchMinWidth`), so it never cuts
+    "Running Bash" or the wait reason (`MenuBarLineSplit`). Every row's VoiceOver label still ends with "branch
+    <name>". The bar is the accent,
     amber from `Limits.menuBarContextWarningFraction` (80%) and red from `Limits.menuBarContextCriticalFraction`
     (95%). Only tool names and wait reasons, never any text of the session (DECISIONS 2026-11-21, D2). "k" and "M"
     come from the string table.
@@ -3068,7 +3076,9 @@ OSC 52 clipboard handling and title reports are security requirements: see
   with needs you, many projects, light and dark, default and largest text size (P2); (7, step 52) the state and time
   rules in their order, a waiting file not fading when the tab is seen, and the PO's screenshot (glyph titles, no
   state change, one seen time) giving Working on the busy row and each row its own time; (8) needing rows first with
-  their targets kept, and the header rule; (9) glyph parsing, model short names, chip, time, token, context, activity
+  their targets kept, and the header rule; (8b) the header says "project · branch", only a header-less group's
+    row shows the branch, every row's VoiceOver label keeps it, and the line's text never yields width to it; (9)
+    glyph parsing, model short names, chip, time, token, context, activity
   and VoiceOver texts EN and VI; (10) facts read per agent tab with the process start as the seen time, nothing read
   while the icon is hidden, unchanged facts and output chunks redraw nothing; (11) renders `s52-panel-*` in EN and
   VI, with the screenshot and every state with a known, unknown and no context window.
@@ -3079,14 +3089,15 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `agentFacts` / `lastOutputAt`; the facts: `App/ViewModels/TerminalTabsViewModel+AgentFacts.swift`,
   `App/Services/TerminalAgentFactsFeed.swift` (set on the registry by `AppEnvironment+MenuBarSessions`; its reader is
   ProcessKit's `AgentSessionFactsReader`, and under tests `NoAgentSessionFactsReader`, which answers `nil`); the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
-  (groups, empty state, the list scrolls past `Layout.menuBarListMaxHeight`), `MenuBarSessionRowView.swift`,
-  `MenuBarSessionMark.swift` (the pill's sparkle and working ring), `MenuBarStateChip.swift`, `MenuBarContextBar.swift`,
+  (groups, empty state, the list scrolls past `Layout.menuBarListMaxHeight`), `MenuBarSessionList.swift` (the header),
+  `MenuBarSessionRowView.swift`, `MenuBarBranchLineLayout.swift`, `MenuBarBranchText.swift`, `MenuBarSessionMark.swift` (the pill's sparkle and working ring), `MenuBarStateChip.swift`, `MenuBarContextBar.swift`,
   `MenuBarSessionsFooter.swift`, `App/Constants/Layout+MenuBar.swift`, `Typography+MenuBar.swift`; the tick:
   `MenuBarStatusItemController` (starts when the panel opens, stops when it closes).
 - **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift`, `MenuBarSessionSourceTests.swift` (1–4),
   `MenuBarSessionTextTests.swift` (5); `AppTests/MenuBarSessionRulesTests.swift` (7),
   `MenuBarSessionsSnapshotTests.swift::rowsThatNeedTheUserSortFirstAndKeepTheirTargets`,
-  `::theHeaderIsLeftOutWhenItOnlyRepeatsItsRow` (8); `AgentTitleTests.swift`, `MenuBarModelNameTests.swift`,
+  `::theHeaderIsLeftOutWhenItOnlyRepeatsItsRow` (8); `MenuBarBranchPlacementTests.swift` (8b);
+  `AgentTitleTests.swift`, `MenuBarModelNameTests.swift`,
   `MenuBarRowTextTests.swift`, `MenuBarChipStyleTests.swift` (chip contrast, light and dark) (9);
   `MenuBarAgentFactsTests.swift` (10); `AppTests/MenuBarStatusItemControllerTests.swift::
   aClickTogglesThePanelAndOpeningRefreshesTheClock`, `::rowsChangingWhileOpenRefitThePanel`; renders

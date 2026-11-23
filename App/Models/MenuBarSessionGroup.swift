@@ -20,6 +20,23 @@ struct MenuBarSessionGroup: Sendable, Equatable, Identifiable {
         return row.name.caseInsensitiveCompare(projectName) != .orderedSame
     }
 
+    /// The project's HEAD text ("main", "Detached at 1a2b3c4"), the same on every row; `nil` without a repository.
+    var branch: String? {
+        rows.first?.branch
+    }
+
+    /// The branch the header shows after the project name ("harbor · main"), once for the group (DECISIONS
+    /// 2026-11-24); `nil` when the header is left out.
+    var headerBranch: String? {
+        showsHeader ? branch : nil
+    }
+
+    /// The branch a row shows at the end of its line 2: only in a group whose header is left out, which would
+    /// otherwise lose it. Every row's VoiceOver label says the branch either way (`MenuBarRowAccessibility`).
+    var rowBranch: String? {
+        showsHeader ? nil : branch
+    }
+
     /// Whether a row of the group needs the user (the group then sorts first).
     var needsUser: Bool {
         rows.contains { $0.state.needsUser }
