@@ -954,74 +954,6 @@
         }
       }
     },
-    "coordinator.setup.title" : {
-      "comment" : "Title of the dialog before setting up a coordinator hub. %@ is the folder path.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set up a coordinator hub in “%@”?"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tạo hub agent tổng trong “%@”?"
-          }
-        }
-      }
-    },
-    "coordinator.setup.message" : {
-      "comment" : "Text of the coordinator hub setup dialog. %@ is the list of files.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kite will write %@. Files that already exist are kept."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kite sẽ ghi %@. File đã có được giữ nguyên."
-          }
-        }
-      }
-    },
-    "coordinator.setup.confirm" : {
-      "comment" : "Confirm button of the coordinator hub setup dialog.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set Up"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tạo hub"
-          }
-        }
-      }
-    },
-    "coordinator.setup.cancel" : {
-      "comment" : "Cancel button of the coordinator hub setup dialog.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Huỷ"
-          }
-        }
-      }
-    },
     "panel.coordinatorFolder.prompt" : {
       "comment" : "Confirm button of the coordinator folder picker.",
       "localizations" : {
@@ -1120,6 +1052,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "error.coordinator.noDefaultFolder" : {
+      "comment" : "Error when Kite finds no default coordinator hub folder in Documents. %@ is the folder name (Kite Hub).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite could not find a free “%@” folder in Documents. Choose the hub folder in Settings → General."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không tìm được folder “%@” trống trong Documents. Hãy chọn folder Hub trong Cài đặt → Chung."
+          }
+        }
+      }
+    },
+    "coordinator.notice.storedIsProject" : {
+      "comment" : "Banner when the stored coordinator folder is a project and Kite used the default hub. %1$@: stored folder, %2$@: hub.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” is a project, not the coordinator hub, so Kite left it untouched and uses “%2$@” instead."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” là một project, không phải Hub của agent tổng, nên Kite không đụng vào và dùng “%2$@” thay thế."
+          }
+        }
+      }
+    },
+    "coordinator.notice.storedMissing" : {
+      "comment" : "Banner when the stored coordinator folder is gone and Kite used the default hub. %1$@: stored folder, %2$@: hub.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” no longer exists, so Kite uses “%2$@” instead."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” không còn nữa, nên Kite dùng “%2$@” thay thế."
           }
         }
       }

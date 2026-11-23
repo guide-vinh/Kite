@@ -8,6 +8,9 @@ enum CoordinatorHub {
     static let sessionName = "agent-tong"
     /// The file whose absence means the hub folder is not set up yet.
     static let instructionsFileName = "CLAUDE.md"
+    /// The default hub folder's name in the user's Documents folder (S53); `Kite Hub 2`, `Kite Hub 3` … when a project
+    /// already has the name (`CoordinatorDefaultHubLocator`). A folder name, not UI text, so never localized.
+    static let defaultFolderName = "Kite Hub"
     private static let pathSeparator = "/"
 
     /// `claude --name agent-tong --add-dir <project> …`: every open project (rail order) except the hub itself.
@@ -21,6 +24,14 @@ enum CoordinatorHub {
     /// obvious pick (a hub usually sits beside the projects); `nil` without a current project.
     static func pickerStartingDirectory(currentProject: URL?) -> URL? {
         currentProject?.standardizedFileURL.deletingLastPathComponent()
+    }
+
+    /// The default hub folders to try in `documents`, in order: `Kite Hub`, `Kite Hub 2` … (S53).
+    static func defaultFolderCandidates(in documents: URL) -> [URL] {
+        (1 ... Limits.coordinatorDefaultHubFolders).map { number in
+            let name = number == 1 ? defaultFolderName : "\(defaultFolderName) \(number)"
+            return documents.appending(path: name, directoryHint: .isDirectory)
+        }
     }
 
     /// The standardized path without a trailing `/`, so `/a/hub` and `/a/hub/` are the same folder.

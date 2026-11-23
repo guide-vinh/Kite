@@ -1,8 +1,8 @@
 import Foundation
 
 /// Picks the coordinator's hub folder and turns down a project (step 52 follow-up): a folder that is
-/// `.projectNotHub` is never returned; the user is told and may choose another (or cancel). Used by Window →
-/// Coordinator (`CoordinatorLauncher`, also for the stored folder) and by Settings' Choose… (as its `FolderPicking`).
+/// `.projectNotHub` is never returned; the user is told and may choose another (or cancel). Used by Settings' Choose…
+/// (as its `FolderPicking`); Window → Coordinator asks nothing and falls back to the default hub (S53).
 @MainActor
 final class CoordinatorFolderChooser: FolderPicking {
     private let picker: any FolderPicking
@@ -39,17 +39,6 @@ final class CoordinatorFolderChooser: FolderPicking {
             }
         }
         return nil
-    }
-
-    /// `folder` when it may be the hub; else the user is told and what they pick instead is returned (`nil`: cancel).
-    func vetted(_ folder: URL) async -> URL? {
-        guard await isProject(folder) else {
-            return folder
-        }
-        guard await rejecter.chooseAnotherFolder(instead: folder) else {
-            return nil
-        }
-        return await pickFolder()
     }
 
     private func isProject(_ folder: URL) async -> Bool {

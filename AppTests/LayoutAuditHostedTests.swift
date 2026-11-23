@@ -130,7 +130,7 @@ struct LayoutAuditHostedTests {
     /// The Settings window on Appearance (English, Medium, light) audits within `LayoutAuditLimits.maximumAuditTime`
     /// and sees its SwiftUI elements. Its findings are attached (`settings-appearance-layout.txt`), not asserted yet:
     /// the triage of current findings is a later step (RV1 P3/P4).
-    @Test func settingsAppearanceAudits() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func settingsAppearanceAudits() async throws {
         let window = Self.settingsWindow()
         defer { window.close() }
         let bitmap = try await SnapshotRenderer.capture(window)

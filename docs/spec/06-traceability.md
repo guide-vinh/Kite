@@ -13,13 +13,13 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 134 | 131 | 0 | 1 | 266 |
+| Functional (FR) | 134 | 132 | 0 | 1 | 267 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 172 | 144 | 5 | 3 | 324 |
+| **All** | 172 | 145 | 5 | 3 | 325 |
 
-Rows: 324 (266 FR, 58 NFR; counted 2026-11-24, S52 Peer 3, by a script over the rows below after FR-TERM-89 was
-renumbered; the method is in `docs/slp/reports/S47-2.md`, the result in `docs/slp/reports/S52-peer-3.md`). Requirement
-IDs defined in 02 and 03: 325 (267 FR, 58 NFR). Every row has a defined ID and no ID has two
+Rows: 325 (267 FR, 58 NFR; counted 2026-11-24, S52 Peer 3, by a script over the rows below after FR-TERM-89 was
+renumbered, plus FR-TERM-90 (S53) by hand at the merge of main 7ab81809; the method is in `docs/slp/reports/S47-2.md`,
+the result in `docs/slp/reports/S52-peer-3.md`). Requirement IDs defined in 02 and 03: 326 (268 FR, 58 NFR). Every row has a defined ID and no ID has two
 rows; FR-TERM-39 (scrollback keys, KX-03b) is defined in 02 but has no row yet. FR-SET-27 says "Done" and counts as
 Verified. No ID is retired.
 
@@ -164,6 +164,8 @@ Verified. No ID is retired.
 - **S52 Peer 3 (2026-11-24, the reader wired in):** the app reads the AI tools' files with ProcessKit's
   `AgentSessionFactsReader` (tests keep `NoAgentSessionFactsReader`); FR-TERM-84 stays Partially for the live check
   only (LC1; totals unchanged). Report `docs/slp/reports/S52-peer-3.md`.
+- **S53 row (2026-11-21, agent tổng default hub):** FR-TERM-90 (Partially: the notice in the running app) was added
+  (totals adjusted by hand: +1 Partially; rows and defined IDs +1 each). Report `docs/slp/reports/S53.md`.
 - **Measurement:** the number and where it is recorded.
 - **Code review:** either a step review file in `docs/slp/reviews/` that records the check, or a grep / read done
   for this matrix on 2026-10-29 (marked "this pass", with the command or the lines). A grep counts as evidence only
@@ -339,6 +341,7 @@ Verified. No ID is retired.
 | FR-TERM-87 | "New output" pill while reading the scrollback (Kite engine) | Test: `Packages/TerminalKit/Tests/TerminalKitTests/NewOutput/TerminalNewOutputIndicatorTests.swift` (all); `TerminalNewOutputPillTests.swift`: `aClickGoesToThePillReturnsToLiveAndKeepsTheFocus`, `theBottomKeyHidesIt`, `theWheelToTheBottomHidesIt`, `typingHidesIt`, `theAlternateScreenHidesItAndNeverShowsIt`, `streamingKeepsItShownWithoutReadingOrMoving`, `hoverIsDroppedWhenItHides`, `theSwiftTermViewHasNoPill`; `AppTests/Snapshots/TerminalNewOutputSnapshotTests.swift`: `theLabelMeetsAAOnEveryFill`; renders `kx05-newoutput-*`. Missing: a streaming agent while scrolled up (LC1). | Partially |
 | FR-TERM-88 | Secure input at the focused terminal's password prompts | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Session/SecretPromptDetectionTests.swift`: `echoOffInCanonicalModeIsTheOnlySecretPrompt`, `theKiteEngineSeesANoEchoRead`, `theSwiftTermEngineSeesANoEchoRead`, `aNonCanonicalNoEchoProgramIsNotASecretPrompt` (1); `SystemSecureEventInputTests.swift`: `enableThenDisableLeavesSecureInputAsItWas`; `AppTests/TerminalSecureInputCoordinatorTests.swift` (all, 2, 4); `AppTests/TerminalSecureInputTabsTests.swift` (all, 2, 3, 4); `AppTests/SettingsShellTabTests.swift`: `catalogPutsTheLooksOnTerminalAndTheBehaviourOnShell`; renders `secure-input-strip-*`, `secure-input-shell-*` (5). Missing: a real ssh or sudo prompt with a typing tool running (live, LC1). | Partially |
 | FR-TERM-89 | The menu bar reads an AI session's facts from the tool's local files | Test: `Packages/ProcessKit/Tests/ProcessKitTests/AgentSessions/ClaudeSessionFactsTests.swift` (all: states, waiting reasons, failed, context and window, unknown model, synthetic and sidechain, truncated line, reused pid, missing and corrupt pid file); `ClaudeTranscriptTailTests.swift` (long-cwd search, 20 MB file and cap, cache); `CodexSessionFactsTests.swift` (one, ambiguous, none); `AgentSessionFactsGuardTests.swift` (no content field decoded or logged); `AgentSessionFactsPartsTests.swift`; `Packages/TerminalKit/Tests/TerminalKitTests/AgentProcessSessionTests.swift`, `LibprocAgentProcessTests.swift` (agent pid and start time, both engines). Missing: a real Claude Code and Codex session (LC1). | Partially |
+| FR-TERM-90 | Agent tổng without a hub folder uses `Documents/Kite Hub`, no picker | Test: `AppTests/CoordinatorDefaultHubTests.swift` (all, temporary folders: `nothingStoredCreatesTheDefaultHubSetsItUpStoresAndStartsIt` (1), `anExistingDefaultHubIsReusedByteForByte` (2), `aProjectNamedKiteHubIsSkippedForKiteHub2` (3), `aStoredFolderThatIsGoneFallsBackToTheDefault` (4), `aStoredProjectIsLeftUntouchedAndTheDefaultIsUsedWithOneNotice` (5), `aTemplateFileTheUserEditedIsNotOverwritten` (6), `aFolderThatCannotBeCreatedShowsTheErrorAndStoresNothing` (7)); `AppTests/CoordinatorLauncherTests.swift` (all). Missing: (8) the notice in the hub window in the running app (live check). | Partially |
 | FR-ENV-01 | Resolve the login shell | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellResolverTests.swift`: `usesShellVariableWhenExecutable`, `fallsBackToAccountShellWhenShellVariableMissing`, `fallsBackToAccountShellWhenShellVariableNotExecutable`, `fallsBackWhenShellVariableIsMissingFileOrRelative`, `bothInvalidReturnsNil`, `directoryIsRejected`, `accountShellPathReadsUserDatabase`. | Verified |
 | FR-ENV-02 | Capture the environment once at startup | Test: `AppTests/ShellEnvironmentLoaderTests.swift`: `concurrentAndRepeatedLoadsResolveExactlyOnce`, `loadBecomesReadyWithTheProvidersEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `successReturnsParsedLoginEnvironment`; `Packages/ProcessKit/Tests/ProcessKitTests/EnvironmentOutputParserTests.swift`: `ignoresNoiseBeforeMarker`, `usesFirstMarkerOccurrence`, `valueMayContainEquals`, `valueMayContainNewline`, `unicodeNameAndValue`, `duplicateNameLastWins`, `invalidUTF8EntryIsSkipped`; real shell in a temp HOME: `AppTests/TerminalEnvironmentMatchTests.swift`: `inAppTerminalMatchesLoginShell`. | Verified |
 | FR-ENV-03 | Timeout and fallback with a logged warning | Test: `Packages/ProcessKit/Tests/ProcessKitTests/LoginShellEnvironmentProviderTests.swift`: `timeoutFallsBack`, `unsuccessfulExitFallsBack`, `missingMarkerFallsBack`, `markerWithoutEntriesFallsBackAsUnparsable`, `noUsableShellFallsBackWithoutRunning`; `Packages/CoreKit/Tests/CoreKitTests/ShellEnvironmentTests.swift`: `fallbackReasonsAreDistinguished`. Review: the warning logs only the shell path and the reason (`docs/slp/reviews/02-processkit.md` "Checked and fine"). Missing: the launch-failure and cancellation fallbacks have no provider test. | Partially |

@@ -122,7 +122,8 @@ struct ShellPromptIndexTests {
 
     /// A frame's mark update reads the records of the rows in view; at 100,000 scrollback lines full of prompts it
     /// stays within the main-thread stall budget wherever the view is (top, middle, live bottom).
-    @Test func recordsOfTheRowsInViewAtAFullScrollbackStayWithinTheStallBudget() {
+    @Test(.tags(.timingBudget), .runsTimingBudget)
+    func recordsOfTheRowsInViewAtAFullScrollbackStayWithinTheStallBudget() {
         let rows = 50
         var emulator = TerminalEmulator(
             columns: 80, rows: rows, scrollbackLines: TerminalDefaults.maxScrollbackLines

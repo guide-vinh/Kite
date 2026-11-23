@@ -46,7 +46,7 @@ struct RestoredScrollbackFeedTimingTests {
     }
 
     /// Kite's engine parses 256 KiB within the budget on the main thread (bounded lock holds, ADR 0031 D2).
-    @Test func kiteFeedsTheLargestRestoreWithinTheBudget() throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func kiteFeedsTheLargestRestoreWithinTheBudget() throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
         let session = try KiteSessionTestSupport.makeSession(Self.configuration(in: directory))
@@ -57,7 +57,8 @@ struct RestoredScrollbackFeedTimingTests {
 
     /// SwiftTerm: one slice per main-actor turn; the slowest turn (the synchronous first slice, and every later one
     /// fed the same way) stays within the budget, and every byte arrives.
-    @Test func swiftTermFeedsTheLargestRestoreInTurnsWithinTheBudget() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget)
+    func swiftTermFeedsTheLargestRestoreInTurnsWithinTheBudget() async throws {
         let directory = try TerminalTestSupport.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) } // test cleanup; failure is harmless
         let session = try TerminalTestSupport.makeSession(Self.configuration(in: directory))

@@ -6,6 +6,8 @@ enum HubTemplateError: Error, LocalizedError, Equatable {
     case resourceMissing(name: String)
     /// Writing `path` (or making its folder) failed.
     case writeFailed(path: String)
+    /// No default hub folder (S53): the system has no Documents folder, or every `Kite Hub` name is a project.
+    case noDefaultFolder
 
     var errorDescription: String? {
         switch self {
@@ -13,6 +15,14 @@ enum HubTemplateError: Error, LocalizedError, Equatable {
             String(
                 localized: "error.coordinator.resourceMissing",
                 defaultValue: "Kite could not find its coordinator template file “\(name)”."
+            )
+        case .noDefaultFolder:
+            String(
+                localized: "error.coordinator.noDefaultFolder",
+                defaultValue: """
+                Kite could not find a free “\(CoordinatorHub.defaultFolderName)” folder in Documents. Choose the hub \
+                folder in Settings → General.
+                """
             )
         case let .writeFailed(path):
             String(
