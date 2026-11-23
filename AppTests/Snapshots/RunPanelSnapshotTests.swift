@@ -70,24 +70,42 @@ final class RunPanelSnapshotTests {
         let matrix = RenderMatrix(suite: Self.self)
             .with(size: size, in: Self.sizes, language: language, in: Self.languages)
         for state in State.allCases {
-            for (appearanceName, appearance) in matrix.appearances() {
-                let fixture = WorkspaceFixture()
-                fixture.store.set(SidebarTab.run, for: AppSettings.sidebarToolWindow)
-                let workspace = try await workspace(fixture, state: state)
-                let window = SnapshotRenderer.window(
-                    with: ProjectWindowContent(viewModel: workspace)
-                        .appTheme(TextSizeSnapshotTests.theme(size, store: fixture.store))
-                        .environment(\.locale, Locale(identifier: language)),
-                    appearance: appearance
-                )
-                try await SnapshotRenderer.render(
-                    window, name: "s47-run-\(state.rawValue)-\(size.rawValue)-\(language)",
-                    appearance: appearanceName, in: directory
-                )
-                window.close()
-                workspace.close()
+            for appearance in matrix.appearances() {
+                try await render(state, size: size, language: language, appearance: appearance, in: directory)
             }
         }
+    }
+
+    /// POL1: the navigator and its rows at Small in Vietnamese (the narrowest text with the longer strings), which the
+    /// reduced matrix above never draws: the tasks and the problems, light and dark.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled))
+    func navigatorAtSmallInVietnamese() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        for state in [State.tasks, .problems] {
+            for appearance in SnapshotRenderer.appearances {
+                try await render(state, size: .small, language: "vi", appearance: appearance, in: directory)
+            }
+        }
+    }
+
+    private func render(
+        _ state: State, size: UITextSize, language: String, appearance: RenderMatrix.Appearance, in directory: URL
+    ) async throws {
+        let fixture = WorkspaceFixture()
+        fixture.store.set(SidebarTab.run, for: AppSettings.sidebarToolWindow)
+        let workspace = try await workspace(fixture, state: state)
+        let window = SnapshotRenderer.window(
+            with: ProjectWindowContent(viewModel: workspace)
+                .appTheme(TextSizeSnapshotTests.theme(size, store: fixture.store))
+                .environment(\.locale, Locale(identifier: language)),
+            appearance: appearance.appearance
+        )
+        try await SnapshotRenderer.render(
+            window, name: "s47-run-\(state.rawValue)-\(size.rawValue)-\(language)",
+            appearance: appearance.name, in: directory
+        )
+        window.close()
+        workspace.close()
     }
 
     private func workspace(_ fixture: WorkspaceFixture, state: State) async throws -> WorkspaceViewModel {

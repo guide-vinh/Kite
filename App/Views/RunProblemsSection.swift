@@ -53,7 +53,7 @@ struct RunProblemsSection<Row: View>: View {
         guard viewModel.latestRun != nil else { return nil }
         return RunHeaderButton(
             title: Text("run.problems.runAgain", tableName: "Run"),
-            systemImage: SymbolName.runAgain,
+            systemImage: SymbolName.runRefresh,
             isEnabled: viewModel.canRun
         ) {
             Task { await viewModel.runAgain() }
