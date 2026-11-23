@@ -16,7 +16,8 @@ struct MenuBarSessionRow: Sendable, Equatable, Identifiable {
     let state: MenuBarSessionState
     /// The row's time (`MenuBarSessionRules.since`); `nil` when nothing is known.
     let since: ContinuousClock.Instant?
-    /// Context in use, from the tool's files; `nil` when unknown.
+    /// Context in use, from the tool's files (`MenuBarSessionRules.context`: no window when it is exceeded); `nil`
+    /// when unknown.
     let context: AgentContextUsage?
     /// The model id of the last turn ("claude-opus-5-5"); `nil` when unknown.
     let model: String?
@@ -42,7 +43,7 @@ struct MenuBarSessionRow: Sendable, Equatable, Identifiable {
         agent = tab.agent
         state = MenuBarSessionRules.state(of: tab, glyph: title.glyph, now: moment.instant)
         since = MenuBarSessionRules.since(of: tab, moment: moment)
-        context = tab.facts?.context
+        context = MenuBarSessionRules.context(tab.facts?.context)
         model = tab.facts?.model
         runningTool = state.isWorking ? tab.facts?.currentTool : nil
     }

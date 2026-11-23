@@ -8,4 +8,8 @@ extension Limits {
     static let menuBarTokensPerMillion = 1_000_000
     /// Tokens per "k".
     static let menuBarTokensPerThousand = 1000
+    /// The share of the model's window from which a row's context bar is drawn in the warning colour, and from which
+    /// in the critical colour (`MenuBarContextLevel`).
+    static let menuBarContextWarningFraction = 0.8
+    static let menuBarContextCriticalFraction = 0.95
 }

@@ -3032,13 +3032,18 @@ OSC 52 clipboard handling and title reports are security requirements: see
   - **Row, line 1:** the session's name: the tab's custom name, else its title without the agent's leading status
     glyph (`AgentTitle`: Claude Code's ◐ ◑ ✳, a Codex braille or ◐◓◑◒ spinner); a title that is only a glyph gives the
     tab's `claudeSessionName`, else the agent's name. Then the state chip (**Working**, **Needs you**, **Idle**,
-    **Error**; asset colours, light and dark), the project's branch (cut in the middle) and the time of the last
-    activity ("now", "4 min", "2 h").
+    **Error**; asset colours, light and dark; Idle the quietest, secondary text on the hover plate) and the time of
+    the last activity ("now", "4 min", "2 h").
   - **Row, line 2:** a context bar with "62% · 124k/200k" (tokens only, "124k tokens", when the model's window is
-    unknown; nothing without context), the model's short name ("Opus 5.5" from "claude-opus-5-5"; another id as it
-    is, cut to `Limits.menuBarModelNameLength`; the agent's name when unknown) and the activity: the wait reason
-    ("Waiting: permission") or, while working, "Running <tool>". Only tool names and wait reasons, never any text of
-    the session (DECISIONS 2026-11-21, D2). "k" and "M" come from the string table.
+    unknown or smaller than the tokens in use: no bar, no percentage, never over 100%; nothing without context), the
+    model's short name ("Opus 5.5" from "claude-opus-5-5"; another id as it is, cut to
+    `Limits.menuBarModelNameLength`; the agent's name when unknown) and the activity: the wait reason
+    ("Waiting: permission") or, while working, "Running <tool>"; at the end, under the time, the project's branch
+    (what the text leaves, between `Layout.menuBarBranchMinWidth` and `Layout.menuBarBranchMaxWidth`, cut at its
+    end). The bar is the accent,
+    amber from `Limits.menuBarContextWarningFraction` (80%) and red from `Limits.menuBarContextCriticalFraction`
+    (95%). Only tool names and wait reasons, never any text of the session (DECISIONS 2026-11-21, D2). "k" and "M"
+    come from the string table.
   - **State (step 52, `MenuBarSessionRules`),** the first source that applies: (1) the tool's status from its files
     (FR-TERM-89): waiting → Needs you with its reason, working → Working, idle → Idle, failed → Error; Kite seeing the
     tab does not end a waiting status; (2) the bell mark or Kite's own "needs you" → Needs you; (3) OSC 9;4 working →
@@ -3072,8 +3077,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `MenuBarMoment.swift`, `MenuBarProjectFacts.swift`, `MenuBarTabFacts.swift`, `App/Services/MenuBarSessionSource.swift`,
   `App/ViewModels/WorkspaceRegistry+MenuBarSessions.swift`, `TerminalTab.agentStateSince` / `agentSeenSince` /
   `agentFacts` / `lastOutputAt`; the facts: `App/ViewModels/TerminalTabsViewModel+AgentFacts.swift`,
-  `App/Services/TerminalAgentFactsFeed.swift` (set on the registry by `AppEnvironment+MenuBarSessions`; until the S52
-  integration its reader is `NoAgentSessionFactsReader`, which answers `nil`); the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
+  `App/Services/TerminalAgentFactsFeed.swift` (set on the registry by `AppEnvironment+MenuBarSessions`; its reader is
+  ProcessKit's `AgentSessionFactsReader`, and under tests `NoAgentSessionFactsReader`, which answers `nil`); the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
   (groups, empty state, the list scrolls past `Layout.menuBarListMaxHeight`), `MenuBarSessionRowView.swift`,
   `MenuBarSessionMark.swift` (the pill's sparkle and working ring), `MenuBarStateChip.swift`, `MenuBarContextBar.swift`,
   `MenuBarSessionsFooter.swift`, `App/Constants/Layout+MenuBar.swift`, `Typography+MenuBar.swift`; the tick:

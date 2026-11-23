@@ -14,7 +14,7 @@ import Foundation
 ///
 /// The time is the first one known: the tool's `statusSince`; the tab's last state change (unless it predates the
 /// agent); the tool's last activity, else the tab's last output; when the agent was first seen (or its process
-/// started). Each row's time is its own.
+/// started). Each row's time is its own. The context keeps its window only while the tokens in use fit it.
 enum MenuBarSessionRules {
     static func state(
         of tab: MenuBarTabFacts, glyph: AgentTitle.Glyph?, now: ContinuousClock.Instant
@@ -50,6 +50,16 @@ enum MenuBarSessionRules {
             return moment.instant(of: activity)
         }
         return tab.lastOutputAt ?? tab.seenSince
+    }
+
+    /// The context a row shows: the tool's, except that a window smaller than the tokens in use is not trusted (a
+    /// catalog that does not know a larger-window variant of the model): the row then shows the tokens alone, never a
+    /// percentage over 100% or a full bar.
+    static func context(_ usage: AgentContextUsage?) -> AgentContextUsage? {
+        guard let usage, let window = usage.windowTokens, usage.usedTokens > window else {
+            return usage
+        }
+        return AgentContextUsage(usedTokens: usage.usedTokens, windowTokens: nil)
     }
 
     private static func state(of status: AgentSessionStatus, agentState: TerminalAgentState) -> MenuBarSessionState {

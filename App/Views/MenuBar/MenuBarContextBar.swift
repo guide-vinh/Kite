@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The thin bar before a row's context text (step 52): how much of the model's window is in use, in the accent on a
-/// separator-coloured track. Only drawn when the window is known. Hidden from VoiceOver (the row's label says it).
+/// The thin bar before a row's context text (step 52): how much of the model's window is in use, on a
+/// separator-coloured track, in the accent, then amber and red as the window fills (`MenuBarContextLevel`). Only drawn
+/// when the window is known and not exceeded. Hidden from VoiceOver (the row's label says it).
 struct MenuBarContextBar: View {
     let fraction: Double
     @Environment(\.uiScale) private var scale
@@ -14,7 +15,7 @@ struct MenuBarContextBar: View {
             .fill(palette.separator)
             .overlay(alignment: .leading) {
                 Capsule()
-                    .fill(palette.accent)
+                    .fill(palette.asset(MenuBarContextLevel(fraction: fraction).fill))
                     .frame(width: width * min(1, max(0, fraction)))
             }
             .frame(width: width, height: height)

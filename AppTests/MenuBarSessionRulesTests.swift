@@ -76,6 +76,28 @@ struct MenuBarSessionRulesTests {
         #expect(since(Self.tab()) == nil)
     }
 
+    /// Used tokens above the window: the window is not trusted, the row shows the tokens alone (no bar, no
+    /// percentage, never over 100%). A full window or less keeps it.
+    @Test func aWindowSmallerThanTheTokensInUseIsDropped() throws {
+        let over = AgentContextUsage(usedTokens: 1_240_000, windowTokens: 1_000_000)
+        #expect(MenuBarSessionRules.context(over) == AgentContextUsage(usedTokens: 1_240_000, windowTokens: nil))
+        let full = AgentContextUsage(usedTokens: 200_000, windowTokens: 200_000)
+        #expect(MenuBarSessionRules.context(full) == full)
+        let noWindow = AgentContextUsage(usedTokens: 86400, windowTokens: nil)
+        #expect(MenuBarSessionRules.context(noWindow) == noWindow)
+        #expect(MenuBarSessionRules.context(nil) == nil)
+        let facts = AgentSessionFacts(status: .idle, model: "claude-sonnet-4-5", context: over)
+        let row = MenuBarSessionRow(
+            project: MenuBarProjectFacts(url: URL(filePath: "/Developer/orchard"), name: "orchard", agentTabs: []),
+            tab: Self.tab(facts: facts), moment: Self.moment
+        )
+        #expect(row.context?.windowTokens == nil)
+        #expect(row.context?.fraction == nil, "no bar")
+        let english = try LocalizationBundle.bundle(for: "en")
+        let line = MenuBarRowText.secondLine(of: row, bundle: english, locale: Locale(identifier: "en"))
+        #expect(line == "1.2M tokens · Sonnet 4.5")
+    }
+
     /// The PO's screenshot: "◐ …" and "✳ Hub" titles, no state change, the same seen-since on every row. The busy
     /// row now reads Working, and each row's time is its own.
     @Test func thePOsScreenshotNoLongerReadsIdleFourMinutesEverywhere() {
