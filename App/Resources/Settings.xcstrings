@@ -3610,13 +3610,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not set: Coordinator asks for it"
+            "value" : "Not set: Coordinator uses Documents/Kite Hub"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa chọn: Agent tổng sẽ hỏi"
+            "value" : "Chưa chọn: Agent tổng dùng Documents/Kite Hub"
           }
         }
       }
@@ -3644,13 +3644,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forget this folder; Coordinator asks again next time"
+            "value" : "Forget this folder; Coordinator uses Documents/Kite Hub next time"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quên folder này; lần sau Agent tổng sẽ hỏi lại"
+            "value" : "Quên folder này; lần sau Agent tổng dùng Documents/Kite Hub"
           }
         }
       }

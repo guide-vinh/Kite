@@ -3115,6 +3115,30 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `AppTests/TerminalSecureInputCoordinatorTests.swift`, `AppTests/TerminalSecureInputTabsTests.swift`;
   `AppTests/Snapshots/TerminalSecureInputSnapshotTests.swift`. Live: ssh with OpenKey in Telex mode (LC1).
 
+### FR-TERM-90 · Agent tổng without a hub folder uses `Documents/Kite Hub`, no picker
+- **Statement:** Window → Coordinator, its shortcut and the rail's top tile shall use the stored hub folder
+  (`AppSettings.aiCoordinatorFolder`) when it has the hub marker (`.claude/skills/agent-tong/SKILL.md`) or has neither
+  the marker nor `CLAUDE.md`. Otherwise (none stored, the folder is gone, or it is a project: its own `CLAUDE.md`, no
+  marker) Kite opens no picker and asks nothing: it takes the first of `Kite Hub`, `Kite Hub 2` … (at most
+  `Limits.coordinatorDefaultHubFolders`) in the user's Documents folder (from `FileManager`) that is a hub, a folder
+  without `CLAUDE.md`, or free (then created); a project or a file of that name is skipped and never written into. A
+  hub without `CLAUDE.md` gets the bundled template, create-only (an existing file, edited or not, is kept). Only after
+  that and a successful open is the folder stored and the coordinator started. A stored folder that was replaced (a
+  project, left untouched, or a folder that is gone) is named once in the hub window's banner (EN, VI), not an alert.
+  A folder that cannot be created, or no free name, shows the readable error and stores nothing. Settings → General →
+  Choose… still picks another folder and still turns down a project.
+- **Rationale:** PO 2026-11-21: "nếu click chưa trỏ đúng folder thì cứ tự tạo 1 folder mặc định rồi init template
+  file vào đó" (DECISIONS 2026-11-21).
+- **Acceptance:** (1) nothing stored: `Kite Hub` created, every template file written, stored, coordinator started;
+  (2) an existing default hub is reused byte for byte; (3) a project named `Kite Hub` is untouched and `Kite Hub 2` is
+  used; (4) a stored folder that is gone falls back to the default; (5) a stored project is untouched, the default is
+  used, one notice; (6) a template file the user edited is not overwritten; (7) a create failure shows the error and
+  stores nothing; (8) the notice in the hub window, EN and VI, in the running app.
+- **Source:** brief S53; `App/Services/CoordinatorLauncher.swift`, `App/Services/CoordinatorDefaultHubLocator.swift`,
+  `App/Models/CoordinatorHubNotice.swift`, `App/Models/CoordinatorHub.swift`, `App/Constants/Limits+Coordinator.swift`.
+- **Verification hint:** `AppTests/CoordinatorDefaultHubTests.swift` (all, temporary folders: 1–7);
+  `AppTests/CoordinatorLauncherTests.swift` (all); live check of (8) pending.
+
 ## ENV — Shell environment
 
 ### FR-ENV-01 · Resolve the login shell

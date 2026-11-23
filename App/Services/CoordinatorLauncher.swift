@@ -5,55 +5,46 @@ import os
 /// Window → Coordinator, its shortcut and the rail's top tile (step 52): opens (or focuses) the hub folder's project
 /// window and starts the coordinator's tab there (`TerminalTabsViewModel+Coordinator`).
 ///
-/// The hub is `AppSettings.aiCoordinatorFolder`; not set yet, the folder picker asks for it (cancel: nothing). A
-/// project (its own `CLAUDE.md`, no hub marker) is turned down by `CoordinatorFolderChooser`: never written, stored or
-/// started in; a stored one is forgotten. The folder is validated as Open Folder… does (errors in the calling window's
-/// banner, else the Welcome banner; a stored folder that fails it is kept, since it may only be away for now). Without
-/// a `CLAUDE.md` the user is asked whether to set it up; yes writes the template (existing files kept), no opens
-/// nothing. Only then is a picked folder stored.
+/// The hub is `AppSettings.aiCoordinatorFolder` when it is a hub, or a folder without `CLAUDE.md` (chosen in
+/// Settings). Otherwise (none stored, gone, or a project: never written into) there is no picker and no question
+/// (S53): the default hub (`CoordinatorDefaultHubLocator`, `Documents/Kite Hub`) is used, created when missing; a
+/// stored folder replaced that way is named once in the hub window's banner (`CoordinatorHubNotice`). A hub without
+/// `CLAUDE.md` gets the template (existing files kept). The folder is validated as Open Folder… does (errors in the
+/// calling window's banner, else the Welcome banner); only then is it stored.
 /// The project goes where the router puts it, as a normal project on the rail; its tab starts as soon as its
 /// workspace exists: at once when the project is open, otherwise when the registry creates the workspace
 /// (`workspaceCreated(_:)`; only the latest launch's request waits). The tab's `--add-dir` list is the rail's projects
 /// at that moment, the hub left out.
 @MainActor
 final class CoordinatorLauncher {
-    private let store: any SettingsStore
-    private let chooser: CoordinatorFolderChooser
-    private let opener: any ProjectFolderOpening
-    private let confirmer: any CoordinatorSetupConfirming
-    private let templates: any HubTemplateWriting
-    /// Shows the project from outside a view (no presenter): `ProjectWindowRouter.placeFromSystem`.
-    private let placeFromSystem: @MainActor (URL) -> Void
-    /// Starts the coordinator in the open workspace of the hub with the line; `false` while it has no workspace.
-    private let startSession: @MainActor (URL, String) -> Bool
-    /// The rail's projects, in rail order.
-    private let openProjectURLs: @MainActor () -> [URL]
-    private let logger: Logger
+    /// What the launcher works with.
+    struct Dependencies {
+        var store: any SettingsStore
+        var inspector: any CoordinatorHubFolderInspecting
+        var defaultHub: CoordinatorDefaultHubLocator
+        var opener: any ProjectFolderOpening
+        var templates: any HubTemplateWriting
+        /// Shows the project from outside a view (no presenter): `ProjectWindowRouter.placeFromSystem`.
+        var placeFromSystem: @MainActor (URL) -> Void
+        /// Starts the coordinator in the open workspace of the hub with the line; `false` while it has no workspace.
+        var startSession: @MainActor (URL, String) -> Bool
+        /// Shows the notice in the hub's workspace banner (called right after `startSession` succeeded).
+        var showNotice: @MainActor (URL, CoordinatorHubNotice) -> Void
+        /// The rail's projects, in rail order.
+        var openProjectURLs: @MainActor () -> [URL]
+        var logger: Logger
+    }
+
+    private let dependencies: Dependencies
     /// The hub of the latest launch, while its workspace did not exist yet (at most one).
     private var pendingHubs: Set<URL> = []
-    /// Set while a launch asks or writes, so a second trigger meanwhile does nothing.
+    /// The latest launch's notice, shown once when its coordinator starts.
+    private var pendingNotice: CoordinatorHubNotice?
+    /// Set while a launch checks or writes, so a second trigger meanwhile does nothing.
     private(set) var isLaunching = false
 
-    init(
-        store: any SettingsStore,
-        chooser: CoordinatorFolderChooser,
-        opener: any ProjectFolderOpening,
-        confirmer: any CoordinatorSetupConfirming,
-        templates: any HubTemplateWriting,
-        placeFromSystem: @escaping @MainActor (URL) -> Void,
-        startSession: @escaping @MainActor (URL, String) -> Bool,
-        openProjectURLs: @escaping @MainActor () -> [URL],
-        logger: Logger
-    ) {
-        self.store = store
-        self.chooser = chooser
-        self.opener = opener
-        self.confirmer = confirmer
-        self.templates = templates
-        self.placeFromSystem = placeFromSystem
-        self.startSession = startSession
-        self.openProjectURLs = openProjectURLs
-        self.logger = logger
+    init(_ dependencies: Dependencies) {
+        self.dependencies = dependencies
     }
 
     /// The whole flow above. `presenter`: the calling view's (a new window can open); `nil` from outside a view.
@@ -65,14 +56,16 @@ final class CoordinatorLauncher {
         isLaunching = true
         defer { isLaunching = false }
         pendingHubs.removeAll() // Only the latest request waits; an older one must not start on a later plain open.
+        pendingNotice = nil
         guard let project = await hubProject(errors: errors) else {
+            pendingNotice = nil
             return
         }
-        store.set(project.url.path(percentEncoded: false), for: AppSettings.aiCoordinatorFolder)
+        dependencies.store.set(project.url.path(percentEncoded: false), for: AppSettings.aiCoordinatorFolder)
         if let presenter {
             presenter.present(project)
         } else {
-            placeFromSystem(project.url)
+            dependencies.placeFromSystem(project.url)
         }
         start(project.url)
     }
@@ -85,57 +78,61 @@ final class CoordinatorLauncher {
         start(url)
     }
 
-    /// The validated hub, set up: `nil` when the user cancelled or declined, or after reporting an error.
+    /// The validated hub, set up: `nil` after reporting an error (nothing stored).
     private func hubProject(errors: WorkspaceErrorReporter?) async -> Project? {
-        guard let folder = await storedOrPickedFolder() else {
-            return nil
-        }
-        guard let project = await opener.open(folder, reportingTo: errors) else {
-            // The error is shown. A stored folder is kept (HUB-C): it may only be away for now (a volume not mounted);
-            // Settings → General changes or clears it.
-            return nil
-        }
-        guard await templates.needsSetup(project.url) else {
-            return project
-        }
-        guard await confirmer.confirmSetup(in: project.url) else {
-            logger.info("Coordinator hub setup declined")
-            return nil
-        }
         do throws(HubTemplateError) {
-            _ = try await templates.writeTemplate(into: project.url)
+            let folder = try await hubFolder()
+            guard let project = await dependencies.opener.open(folder, reportingTo: errors) else {
+                return nil // The error is shown.
+            }
+            if await dependencies.templates.needsSetup(project.url) {
+                _ = try await dependencies.templates.writeTemplate(into: project.url)
+            }
             return project
         } catch {
-            logger.error("Coordinator hub setup failed")
+            dependencies.logger.error("Coordinator hub setup failed")
             if let errors {
                 errors.report(error)
             } else {
-                opener.report(.hubTemplate(error))
+                dependencies.opener.report(.hubTemplate(error))
             }
             return nil
         }
     }
 
-    private func storedOrPickedFolder() async -> URL? {
-        let stored = store.value(for: AppSettings.aiCoordinatorFolder)
-        guard !stored.isEmpty else {
-            return await chooser.pickFolder()
-        }
+    /// The stored folder when it may be the hub, else the default hub (with a notice naming the stored folder).
+    private func hubFolder() async throws(HubTemplateError) -> URL {
+        let stored = dependencies.store.value(for: AppSettings.aiCoordinatorFolder)
         let storedFolder = URL(filePath: stored, directoryHint: .isDirectory)
-        let folder = await chooser.vetted(storedFolder)
-        if folder != storedFolder {
-            // The stored folder is a project, not the hub: forgotten, so it is never used again.
-            store.set("", for: AppSettings.aiCoordinatorFolder)
+        var state: CoordinatorHubFolderState?
+        if !stored.isEmpty {
+            state = await dependencies.inspector.state(of: storedFolder)
         }
-        return folder
+        switch state {
+        case .hub, .emptyCanBecomeHub:
+            return storedFolder
+        case .projectNotHub, .missing, nil:
+            let hub = try await dependencies.defaultHub.folder()
+            let hubPath = hub.path(percentEncoded: false)
+            if state == .projectNotHub {
+                pendingNotice = .storedFolderIsProject(path: stored, hub: hubPath)
+            } else if state == .missing {
+                pendingNotice = .storedFolderMissing(path: stored, hub: hubPath)
+            }
+            return hub
+        }
     }
 
     private func start(_ hub: URL) {
-        let line = CoordinatorHub.line(hub: hub, openProjects: openProjectURLs())
-        if startSession(hub, line) {
-            pendingHubs.remove(hub)
-        } else {
+        let line = CoordinatorHub.line(hub: hub, openProjects: dependencies.openProjectURLs())
+        guard dependencies.startSession(hub, line) else {
             pendingHubs.insert(hub)
+            return
+        }
+        pendingHubs.remove(hub)
+        if let notice = pendingNotice {
+            pendingNotice = nil
+            dependencies.showNotice(hub, notice)
         }
     }
 }

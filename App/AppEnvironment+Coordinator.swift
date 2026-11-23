@@ -2,22 +2,21 @@ import CoreKit
 import Foundation
 import os
 
-/// The composition root's coordinator (Window → Coordinator, step 52): the launcher over the hub chooser, the picker,
-/// the router and the registry, which tells it when a workspace is made.
+/// The composition root's coordinator (Window → Coordinator, step 52): the launcher over the default hub (S53), the
+/// picker, the router and the registry, which tells it when a workspace is made.
 extension AppEnvironment {
     static func coordinatorLauncher(
         store: any SettingsStore,
-        chooser: CoordinatorFolderChooser,
         picker: ProjectPickerViewModel,
         registry: WorkspaceRegistry,
         router: ProjectWindowRouter,
         logger: Logger
     ) -> CoordinatorLauncher {
-        let launcher = CoordinatorLauncher(
+        let launcher = CoordinatorLauncher(.init(
             store: store,
-            chooser: chooser,
+            inspector: FileManagerCoordinatorHubFolderInspector(),
+            defaultHub: .userDocuments(),
             opener: picker,
-            confirmer: AlertCoordinatorSetupConfirmer(),
             templates: FileManagerHubTemplateWriter(bundle: .main, logger: logger),
             placeFromSystem: { [weak router] in router?.placeFromSystem($0) },
             startSession: { [weak registry] hub, line in
@@ -27,15 +26,16 @@ extension AppEnvironment {
                 Task { await terminal.startCoordinatorSession(line: line) }
                 return true
             },
+            showNotice: { [weak registry] hub, notice in registry?.existingWorkspace(for: hub)?.errors.report(notice) },
             openProjectURLs: { [weak registry] in registry?.openProjectURLs ?? [] },
             logger: logger
-        )
+        ))
         registry.onWorkspaceCreated = { [weak launcher] in launcher?.workspaceCreated($0) }
         return launcher
     }
 
-    /// The hub folder's chooser, shared by Window → Coordinator and Settings' Choose…: its panel opens in the folder
-    /// holding the current window's active project.
+    /// The hub folder's chooser for Settings' Choose…: its panel opens in the folder holding the current window's
+    /// active project.
     static func coordinatorFolderChooser(windows: ProjectWindowsModel) -> CoordinatorFolderChooser {
         CoordinatorFolderChooser.panel { [weak windows] in
             let current = windows.flatMap { model in model.currentWindow.flatMap(model.activeProject(in:)) }
