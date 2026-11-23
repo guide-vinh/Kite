@@ -1537,9 +1537,12 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   It is not read on a timer otherwise. Trade-off: turning the setting on while a prompt is already waiting takes
   effect after the next key or output.
 
-## 2026-11-21 — Menu bar reads AI session files, read-only (S52; Supervisor-approved on the PO's request)
-PO, 2026-11-21: the menu bar lacks a lot of information, such as how much context has been used. Supervisor approved D1–D4 of `docs/slp/reports/S52-plan.md`.
-- **D1 what is read (local files only, no network, read-only, off the main thread):**
+## 2026-11-21 — Menu bar reads AI session files, read-only (S52 D1)
+- **Who:** Supervisor (approved the Lead's plan on the PO's request); ADR form by Lead S52-2, 2026-11-24.
+- **Context:** PO, 2026-11-21: the menu bar lacks a lot of information, such as how much context has been used. Context used, model and the real state
+  (working / waiting for you / idle / error) exist only in the AI tool's own local files; FR-TERM-84 said no file of
+  the AI tool is read. Research: `docs/slp/reports/S52-plan.md`.
+- **Decision (local files only, no network, read-only, off the main thread):**
   - Claude Code, config dir `CLAUDE_CONFIG_DIR` else `~/.claude` (resolved at runtime): `sessions/<pid>.json`, the
     fields `sessionId cwd startedAt status waitingFor statusUpdatedAt` only;
   - the session transcript `projects/<encoded cwd>/<sessionId>.jsonl`, the tail only (capped by `Limits`), per line only
@@ -1551,9 +1554,45 @@ PO, 2026-11-21: the menu bar lacks a lot of information, such as how much contex
   **Never read:** message text, prompts, tool inputs and results, `.key` files, `last-prompt`, `file-history-*`,
   api-request blobs, `auth.json`, env, subagent transcripts. **Never logged:** any value read (counts and errors only).
   **Never written:** anything under those directories. A guard test checks the decoder has no content fields.
-  Reason: context used, model and real state exist only in the tool's own files.
-- **D2:** the row's second line shows the tool name and the wait reason only, never assistant or question text.
-- **D3:** Codex is matched by `session_meta.cwd` and start time (no sqlite); an ambiguous match shows no context; Codex
-  rows have no "waiting" state (its files do not record approval waits).
-- **D4:** the agent pid and process start time are read via libproc (start time guards pid reuse); argv stays unread.
-- Spec: FR-TERM-84 amended; FR-TERM-89 is the reader (renumbered at integration: main took FR-TERM-88 for KX-SKE).
+  Context window: from the catalog, never guessed.
+- **Alternatives considered:** (a) keep FR-TERM-84 as it was and infer state from OSC 9;4, title glyph and output only:
+  no context or model, and the PO's "Idle on a busy row" stays possible; (b) read the whole transcript: files reach
+  313 MB, too slow and reads content; (c) a hardcoded model → window table: goes stale, guesses.
+- **Consequences:** CLAUDE.md §6's "no reading outside what the user opens" gains this listed exception; the rows show
+  context, model and the tool's own state; under tests and renders the composition root uses
+  `NoAgentSessionFactsReader`, so no test reads the developer's files (§8). Spec: FR-TERM-84 amended; FR-TERM-89 is the
+  reader.
+
+## 2026-11-21 — Menu bar row content and matching rules (S52 D2–D4)
+- **Who:** Supervisor (approved the Lead's plan on the PO's request); ADR form by Lead S52-2, 2026-11-24.
+- **Context:** the row's second line, the Codex mapping and the process identity each had a privacy or reliability
+  trade-off (`docs/slp/reports/S52-plan.md`).
+- **Decision:**
+  - **D2:** line 2 shows the tool name and the wait reason only, never assistant or question text.
+  - **D3:** Codex is matched by `session_meta.cwd` and start time (no sqlite); an ambiguous match shows no context;
+    Codex rows have no "waiting" state (its files do not record approval waits).
+  - **D4:** the agent pid and process start time are read via libproc (start time guards pid reuse); argv stays unread.
+- **Alternatives considered:** D2 the last assistant line or the pending question (more useful, but it is content);
+  D3 Codex `state_5.sqlite` (needs libsqlite3 and one more file); D4 parsing argv for `--name` (argv can carry
+  secrets).
+- **Consequences:** a row never shows conversation text; two Codex sessions in one folder show no context; a Codex
+  approval wait reads as Working or Idle, not "Needs you".
+
+## 2026-11-21 — Menu bar row design calls (S52 Peer 2, accepted by the Supervisor)
+- **Who:** Peer 2 proposed, Supervisor accepted (S52-next, 2026-11-21); ADR form by Lead S52-2, 2026-11-24.
+- **Context:** the PO's screenshot: a busy row read Idle, raw glyphs in titles, a header repeating its row.
+- **Decision:** (1) an explicit idle glyph ✳ keeps a row Idle even with recent output; (2) a group header is dropped
+  when its single session's name equals the project, and a thin divider then parts it from the group above;
+  (3) "Running <tool>" shows only while Working; (4) rows that need the user (Needs you, Error) sort first, stably.
+- **Alternatives considered:** (1) let recent output win: the echo of the user typing into Claude's prompt would read
+  as Working; (2) no divider: the render showed the header-less row reading as part of the group above; (3) keep the
+  last tool after the turn ends: stale and misleading.
+- **Consequences:** a Claude row's state follows the tool's file first, then the glyph; Codex rows rely on output
+  recency, which updates on the panel's 60 s tick.
+
+## 2026-11-24 — The reader's spec id is FR-TERM-89 (S52 integration)
+- **Who:** Lead S52-2 (process call, per the coordinator's note).
+- **Context:** S52 Peer 1 added the reader as FR-TERM-88 while main took FR-TERM-88 for secure input (KX-SKE, f80f471d).
+- **Decision:** main keeps FR-TERM-88; the reader becomes FR-TERM-89 in the spec, traceability, code comments and here.
+- **Alternatives considered:** renumber KX-SKE instead (already on main, referenced by its gate report).
+- **Consequences:** S52 reports written before 2026-11-24 say FR-TERM-88 for the reader; they are history and stay.
