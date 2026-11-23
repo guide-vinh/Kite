@@ -1596,3 +1596,38 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **Decision:** main keeps FR-TERM-88; the reader becomes FR-TERM-89 in the spec, traceability, code comments and here.
 - **Alternatives considered:** renumber KX-SKE instead (already on main, referenced by its gate report).
 - **Consequences:** S52 reports written before 2026-11-24 say FR-TERM-88 for the reader; they are history and stay.
+
+## 2026-11-24 — Menu bar row: the branch is shown once, in the group header (S52 review 3a)
+- **Who:** Supervisor (PO full authority 2026-11-24), on the Lead's proposal (Peer 3's suggestion).
+- **Context:** the Supervisor's review of the states render: branches cut in the middle to different widths, stealing
+  width from the title. Peer 3 moved the branch to the end of line 2, but it still repeated on every row of a project
+  at different cut widths and cut "Running Bash" to "Running Ba…". The branch is the workspace's HEAD, not a
+  per-session fact.
+- **Decision:** the branch shows once in the group header ("project · branch", cut at its end). Only when the header is
+  dropped (one session named as its project) does it show on that row's line 2, after the facts. Line 2 never cuts the
+  activity text ("Running Bash", the wait reason) because of the branch. VoiceOver keeps the branch on every row.
+- **Alternatives considered:** (B) keep the branch on every row's line 2: rejected, it repeats a workspace value per
+  row and steals width; a fixed-width branch per row (cuts the wait reason); mid-cut on line 1 (the original defect).
+- **Consequences:** rows gain width for the title and activity; a header-less project still shows its branch.
+
+## 2026-11-24 — Menu bar context: no window smaller than the tokens in use (S52 review 3b)
+- **Who:** Lead S52-2, on Peer 3's evidence.
+- **Context:** the render showed "100% · 1.2M/1M". Evidence (structure only, `docs/slp/reports/S52-peer-3.md`): the
+  catalog gives Opus 5.5 1M and Haiku 4.5 200k; the real peak usage seen is 967,538 for Opus 5.5; the usage sum
+  (input + cache creation + cache read) is not double-counted. The cause was Peer 2's fixture only.
+- **Decision:** when the tokens in use exceed the window, the window is not trusted: the row shows tokens only, no bar
+  and no percentage; nothing ever shows over 100%. Fixtures use catalog windows.
+- **Alternatives considered:** clamp at 100% (hides a wrong window); guess a 1M window (D1 forbids guessing); change
+  CoreKit's `fraction` (the text would still print "1.2M/1M").
+- **Consequences:** a model the catalog lists with too small a window shows tokens only until the catalog knows it.
+
+## 2026-11-24 — Menu bar context bar colours and a quiet Idle chip (S52 review 3c, 3d)
+- **Who:** Lead S52-2 (thresholds named in the Supervisor's review), built by Peer 3.
+- **Context:** the bar was one blue at 62%, 91% and 100%; in light mode the Idle chip outweighed Working.
+- **Decision:** bar fill accent below 80%, the sun's amber (`SunText`) from 80%, the deleted red (`StatusDeletedText`)
+  from 95% (`Limits.menuBarContextWarningFraction`, `…CriticalFraction`); tests check the mapping and 3:1 non-text
+  contrast in every theme. The Idle chip is the hover plate with secondary text (AA test still passes).
+- **Alternatives considered:** the commit field's length-warning colours (text tokens of another feature); a new asset
+  pair (more palette for no gain); Idle as text only (loses the chip shape in dark) or `ChipFill` (still heavy).
+- **Consequences:** amber and red match the rail's "needs you" and error families; in light mode Idle reads almost as
+  text, and Working, Needs you and Error clearly outrank it.
