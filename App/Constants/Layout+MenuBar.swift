@@ -25,11 +25,12 @@ extension Layout {
     /// The state chip's height and its text's side padding.
     static let menuBarChipHeight: ScalableLength = 16
     static let menuBarChipPadding: ScalableLength = 6
-    /// The widest a row's branch grows; longer names truncate in the middle.
+    /// The widest a row's branch grows (at the end of its second line, under the time); longer names are cut at
+    /// their end.
     static let menuBarBranchMaxWidth: ScalableLength = 96
-    /// The least a row's branch keeps beside a long name (the name truncates first), so it never shrinks to a clipped
-    /// letter or two.
-    static let menuBarBranchMinWidth: ScalableLength = 44
+    /// The least a row's branch keeps beside a long second line (the line's text truncates first below this), so it
+    /// never shrinks to a clipped letter or two.
+    static let menuBarBranchMinWidth: ScalableLength = 40
     /// The context bar on a row's second line.
     static let menuBarContextBarWidth: ScalableLength = 28
     static let menuBarContextBarHeight: ScalableLength = 4

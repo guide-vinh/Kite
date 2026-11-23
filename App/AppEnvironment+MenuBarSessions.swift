@@ -1,6 +1,7 @@
 import AppKit
 import CoreKit
 import os
+import ProcessKit
 import SwiftUI
 
 /// The menu bar's AI sessions (steps 51, 52): the view model over the workspaces, the status item controller that
@@ -15,7 +16,7 @@ extension AppEnvironment {
         let switcher: AppKitProjectWindowSwitcher
         let rail: ProjectRailViewModel
         let appearance: AppearanceSettingsViewModel
-        /// Reads the AI tool's own session files (FR-TERM-88).
+        /// Reads the AI tool's own session files (FR-TERM-89).
         let factsReader: any AgentSessionFactsReading
     }
 
@@ -49,6 +50,27 @@ extension AppEnvironment {
                     .appTheme(appearance)
             )
         }
+    }
+
+    /// The reader of the AI tools' own session files (FR-TERM-89): ProcessKit's, with the config folders taken at each
+    /// read from the resolved login-shell environment (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, else the home folder's
+    /// defaults). Under tests and renders it is the "none" reader, so no test reads the developer's own files.
+    static func agentSessionFactsReader(
+        isUnderTest: Bool, loader: ShellEnvironmentLoader, logger: Logger
+    ) -> any AgentSessionFactsReading {
+        guard !isUnderTest else {
+            return NoAgentSessionFactsReader()
+        }
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        return AgentSessionFactsReader(configDirectories: { @MainActor in
+            await loader.load()
+            // `load()` returns once the environment is ready: `.loading` is not seen here (it would mean the defaults).
+            let variables: [String: String] = switch loader.state {
+            case let .ready(environment): environment.variables
+            case .loading: [:]
+            }
+            return AgentConfigDirectories(environment: variables, homeDirectory: home)
+        }, logger: logger)
     }
 
     private static func openKite(windows: ProjectWindowsModel, switcher: AppKitProjectWindowSwitcher) {

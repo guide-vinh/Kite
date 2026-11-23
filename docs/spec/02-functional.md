@@ -3032,15 +3032,20 @@ OSC 52 clipboard handling and title reports are security requirements: see
   - **Row, line 1:** the session's name: the tab's custom name, else its title without the agent's leading status
     glyph (`AgentTitle`: Claude Code's ◐ ◑ ✳, a Codex braille or ◐◓◑◒ spinner); a title that is only a glyph gives the
     tab's `claudeSessionName`, else the agent's name. Then the state chip (**Working**, **Needs you**, **Idle**,
-    **Error**; asset colours, light and dark), the project's branch (cut in the middle) and the time of the last
-    activity ("now", "4 min", "2 h").
+    **Error**; asset colours, light and dark; Idle the quietest, secondary text on the hover plate) and the time of
+    the last activity ("now", "4 min", "2 h").
   - **Row, line 2:** a context bar with "62% · 124k/200k" (tokens only, "124k tokens", when the model's window is
-    unknown; nothing without context), the model's short name ("Opus 5.5" from "claude-opus-5-5"; another id as it
-    is, cut to `Limits.menuBarModelNameLength`; the agent's name when unknown) and the activity: the wait reason
-    ("Waiting: permission") or, while working, "Running <tool>". Only tool names and wait reasons, never any text of
-    the session (DECISIONS 2026-11-21, D2). "k" and "M" come from the string table.
+    unknown or smaller than the tokens in use: no bar, no percentage, never over 100%; nothing without context), the
+    model's short name ("Opus 5.5" from "claude-opus-5-5"; another id as it is, cut to
+    `Limits.menuBarModelNameLength`; the agent's name when unknown) and the activity: the wait reason
+    ("Waiting: permission") or, while working, "Running <tool>"; at the end, under the time, the project's branch
+    (what the text leaves, between `Layout.menuBarBranchMinWidth` and `Layout.menuBarBranchMaxWidth`, cut at its
+    end). The bar is the accent,
+    amber from `Limits.menuBarContextWarningFraction` (80%) and red from `Limits.menuBarContextCriticalFraction`
+    (95%). Only tool names and wait reasons, never any text of the session (DECISIONS 2026-11-21, D2). "k" and "M"
+    come from the string table.
   - **State (step 52, `MenuBarSessionRules`),** the first source that applies: (1) the tool's status from its files
-    (FR-TERM-88): waiting → Needs you with its reason, working → Working, idle → Idle, failed → Error; Kite seeing the
+    (FR-TERM-89): waiting → Needs you with its reason, working → Working, idle → Idle, failed → Error; Kite seeing the
     tab does not end a waiting status; (2) the bell mark or Kite's own "needs you" → Needs you; (3) OSC 9;4 working →
     Working with its percentage; (4) the title glyph: busy → Working, idle (✳) → Idle; (5) output within
     `Timing.menuBarOutputRecency` (10 s) → Working; (6) Idle.
@@ -3054,7 +3059,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
   The times move when the popover opens and once per `Timing.menuBarSessionsRefresh` (60 s) while it is open; nothing
   ticks while it is closed. An agent that ends drops off at the next poll round; a shell that exits drops at once.
   With no session the popover says "No AI sessions running". Data comes from what Kite tracks plus, from step 52, a
-  read-only list of fields in the AI tool's own local session files (FR-TERM-88); no network.
+  read-only list of fields in the AI tool's own local session files (FR-TERM-89); no network.
   *Amended 2026-11-21 (S52):* the PO asked for context used and real state (the menu bar lacks a lot of information, such as how much context has been used); the tool's local files are the only source (DECISIONS 2026-11-21 "Menu bar reads AI session files").
 - **Rationale:** Step 51: which session is where, and which one waits, without opening each project window.
 - **Acceptance:** (1) groups in rail order, rows in tab order, only agent tabs; (2) an ended agent and an exited
@@ -3072,8 +3077,8 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `MenuBarMoment.swift`, `MenuBarProjectFacts.swift`, `MenuBarTabFacts.swift`, `App/Services/MenuBarSessionSource.swift`,
   `App/ViewModels/WorkspaceRegistry+MenuBarSessions.swift`, `TerminalTab.agentStateSince` / `agentSeenSince` /
   `agentFacts` / `lastOutputAt`; the facts: `App/ViewModels/TerminalTabsViewModel+AgentFacts.swift`,
-  `App/Services/TerminalAgentFactsFeed.swift` (set on the registry by `AppEnvironment+MenuBarSessions`; until the S52
-  integration its reader is `NoAgentSessionFactsReader`, which answers `nil`); the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
+  `App/Services/TerminalAgentFactsFeed.swift` (set on the registry by `AppEnvironment+MenuBarSessions`; its reader is
+  ProcessKit's `AgentSessionFactsReader`, and under tests `NoAgentSessionFactsReader`, which answers `nil`); the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
   (groups, empty state, the list scrolls past `Layout.menuBarListMaxHeight`), `MenuBarSessionRowView.swift`,
   `MenuBarSessionMark.swift` (the pill's sparkle and working ring), `MenuBarStateChip.swift`, `MenuBarContextBar.swift`,
   `MenuBarSessionsFooter.swift`, `App/Constants/Layout+MenuBar.swift`, `Typography+MenuBar.swift`; the tick:
@@ -3120,7 +3125,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Statement:** Settings → General shall have "Show AI sessions in the menu bar" (`AppSettings.menuBarShowsSessions`,
   on by default). While on, Kite asks the rail's poller to run (`ProjectRailActivityPoller.start()`, idempotent) at
   launch, when the setting turns on and each time the popover refreshes, so sessions are detected before any rail
-  appears; while on, the probe rounds also read the agent tabs' facts (FR-TERM-84, FR-TERM-88); while off, the icon is
+  appears; while on, the probe rounds also read the agent tabs' facts (FR-TERM-84, FR-TERM-89); while off, the icon is
   gone, nothing is started for it and no AI tool file is read (the tabs drop their facts).
 - **Rationale:** Step 51 brief: a switch, on by default.
 - **Acceptance:** (1) default on, the value stored and read back; (2) detection asked when shown, not when hidden;
@@ -3134,7 +3139,32 @@ OSC 52 clipboard handling and title reports are security requirements: see
   (3); `MenuBarSessionsWiringTests.swift::theFactsFeedFollowsTheSetting`,
   `MenuBarAgentFactsTests.swift::nothingIsReadWhileTheMenuBarIsOff` (4).
 
-### FR-TERM-88 · The menu bar reads an AI session's facts from the tool's local files
+### FR-TERM-88 · Secure input at the focused terminal's password prompts
+- **Statement:** While Settings → Shell → "Secure input at password prompts" (`AppSettings.terminalSecureInputAtPasswordPrompts`,
+  on by default) is on, Kite shall turn on macOS Secure Event Input while the focused terminal tab, on either engine,
+  is at a password prompt (its pty's termios has `ECHO` off and `ICANON` on, as ssh, sudo and `read -s` set it), its
+  terminal is in the key window and Kite is the active app. It shall turn it off when the prompt ends, the focus
+  leaves the tab, the window stops being key, the tab or panel closes, the shell ends, Kite is deactivated or the
+  setting is turned off. The pty is read (one `tcgetattr`) only for the focused tab: on a focus change, after its
+  output or typing (`Timing.terminalSecretPromptCheckDelay`) and, while at a prompt, every
+  `Timing.terminalSecretPromptPollInterval`; never while the setting is off. One app-wide owner
+  (`TerminalSecureInputCoordinator`) makes the counted system calls, one `disable` per `enable`. While on, the tab's
+  pill shows a lock after its title, with the VoiceOver label "Secure input on" / "Đang bật nhập an toàn" and the
+  tooltip "Secure input: other apps can't read or change your typing" (EN/VI).
+- **Rationale:** KX-PW: a typing tool's event tap (OpenKey in Vietnamese Telex) changed a typed ssh passphrase
+  unseen; Supervisor decision 2026-11-21 (`docs/DECISIONS.md`, KX-SKE), as Terminal.app's Secure Keyboard Entry.
+- **Acceptance:** (1) both engines read a no-echo `read` on a real PTY as a prompt, and the shell's prompt, the line
+  after it and a non-canonical no-echo program as none; (2) enable/disable stay balanced over focus, key window, tab
+  close, panel close, shell end, app deactivation and the setting; (3) the pty is not read for an unfocused tab or
+  with the setting off; (4) setting off: never enabled; (5) the lock and the Settings row render in light and dark,
+  EN and VI.
+- **Source:** brief KX-SKE; report `docs/slp/reports/KX-SKE.md`; `PTYSecretPrompt`, `SystemSecureEventInput`,
+  `TerminalSecureInputCoordinator`, `TerminalTabsViewModel+SecureInput`, `TerminalTabButton`.
+- **Verification hint:** `TerminalKitTests/Session/SecretPromptDetectionTests.swift`;
+  `AppTests/TerminalSecureInputCoordinatorTests.swift`, `AppTests/TerminalSecureInputTabsTests.swift`;
+  `AppTests/Snapshots/TerminalSecureInputSnapshotTests.swift`. Live: ssh with OpenKey in Telex mode (LC1).
+
+### FR-TERM-89 · The menu bar reads an AI session's facts from the tool's local files
 - **Statement:** For a terminal tab whose foreground group runs Claude Code or Codex, Kite shall name that process
   (pid, start time from `proc_pidinfo(PROC_PIDTBSDINFO)`, kind by `AgentExecutableRule`; never its arguments) and
   read the session's facts (`AgentSessionFacts`: status and since, model, context used and window, current tool,
@@ -3183,31 +3213,6 @@ OSC 52 clipboard handling and title reports are security requirements: see
   (8), `AgentSessionFactsPartsTests.swift` (encoding, mapping, times, catalog ids);
   `Packages/TerminalKit/Tests/TerminalKitTests/AgentProcessSessionTests.swift`, `LibprocAgentProcessTests.swift` (9).
   Live (LC1): a real Claude Code and Codex session.
-
-### FR-TERM-88 · Secure input at the focused terminal's password prompts
-- **Statement:** While Settings → Shell → "Secure input at password prompts" (`AppSettings.terminalSecureInputAtPasswordPrompts`,
-  on by default) is on, Kite shall turn on macOS Secure Event Input while the focused terminal tab, on either engine,
-  is at a password prompt (its pty's termios has `ECHO` off and `ICANON` on, as ssh, sudo and `read -s` set it), its
-  terminal is in the key window and Kite is the active app. It shall turn it off when the prompt ends, the focus
-  leaves the tab, the window stops being key, the tab or panel closes, the shell ends, Kite is deactivated or the
-  setting is turned off. The pty is read (one `tcgetattr`) only for the focused tab: on a focus change, after its
-  output or typing (`Timing.terminalSecretPromptCheckDelay`) and, while at a prompt, every
-  `Timing.terminalSecretPromptPollInterval`; never while the setting is off. One app-wide owner
-  (`TerminalSecureInputCoordinator`) makes the counted system calls, one `disable` per `enable`. While on, the tab's
-  pill shows a lock after its title, with the VoiceOver label "Secure input on" / "Đang bật nhập an toàn" and the
-  tooltip "Secure input: other apps can't read or change your typing" (EN/VI).
-- **Rationale:** KX-PW: a typing tool's event tap (OpenKey in Vietnamese Telex) changed a typed ssh passphrase
-  unseen; Supervisor decision 2026-11-21 (`docs/DECISIONS.md`, KX-SKE), as Terminal.app's Secure Keyboard Entry.
-- **Acceptance:** (1) both engines read a no-echo `read` on a real PTY as a prompt, and the shell's prompt, the line
-  after it and a non-canonical no-echo program as none; (2) enable/disable stay balanced over focus, key window, tab
-  close, panel close, shell end, app deactivation and the setting; (3) the pty is not read for an unfocused tab or
-  with the setting off; (4) setting off: never enabled; (5) the lock and the Settings row render in light and dark,
-  EN and VI.
-- **Source:** brief KX-SKE; report `docs/slp/reports/KX-SKE.md`; `PTYSecretPrompt`, `SystemSecureEventInput`,
-  `TerminalSecureInputCoordinator`, `TerminalTabsViewModel+SecureInput`, `TerminalTabButton`.
-- **Verification hint:** `TerminalKitTests/Session/SecretPromptDetectionTests.swift`;
-  `AppTests/TerminalSecureInputCoordinatorTests.swift`, `AppTests/TerminalSecureInputTabsTests.swift`;
-  `AppTests/Snapshots/TerminalSecureInputSnapshotTests.swift`. Live: ssh with OpenKey in Telex mode (LC1).
 
 ## ENV — Shell environment
 

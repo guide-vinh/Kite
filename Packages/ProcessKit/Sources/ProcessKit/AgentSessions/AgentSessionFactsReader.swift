@@ -3,7 +3,7 @@ import Foundation
 import os
 
 /// Reads an AI session's facts from the tool's own local files, read-only, off the main actor (step 52; DECISIONS
-/// 2026-11-21 D1–D4; FR-TERM-88).
+/// 2026-11-21 D1–D4; FR-TERM-89).
 ///
 /// - Claude Code: `sessions/<pid>.json` (checked against the process start time), then the transcript's tail, then
 ///   the model catalog for the window (`+Claude`).

@@ -191,8 +191,9 @@ final class AppEnvironment {
         projectRail = rail
         menuBar = Self.menuBarSessions(.init(
             store: store, registry: registry, windows: windows, switcher: switcher, rail: rail, appearance: appearance,
-            // S52 integration: the Lead points this at ProcessKit's `AgentSessionFactsReader` (Peer 1).
-            factsReader: NoAgentSessionFactsReader()
+            factsReader: Self.agentSessionFactsReader(
+                isUnderTest: isUnderTest, loader: loader, logger: loggerFactory.logger(for: .processKit)
+            )
         ), appName: appName, isUnderTest: isUnderTest, logger: logger)
         let projectSwitcher = ProjectSwitcherViewModel(
             source: ProjectSwitcherRailSource(rail: rail, opener: picker), rail: rail
