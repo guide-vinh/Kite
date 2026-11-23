@@ -3225,7 +3225,6 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `Packages/TerminalKit/Tests/TerminalKitTests/AgentProcessSessionTests.swift`, `LibprocAgentProcessTests.swift` (9).
   Live (LC1): a real Claude Code and Codex session.
 
-
 ### FR-TERM-90 · Agent tổng without a hub folder uses `Documents/Kite Hub`, no picker
 - **Statement:** Window → Coordinator, its shortcut and the rail's top tile shall use the stored hub folder
   (`AppSettings.aiCoordinatorFolder`) when it has the hub marker (`.claude/skills/agent-tong/SKILL.md`) or has neither
