@@ -217,6 +217,24 @@
         }
       }
     },
+    "menuBar.header.separator" : {
+      "comment" : "Menu bar AI sessions panel: between a project's name and its branch in the group header (\"harbor · main\"). Its own spaces are the gap on each side of the dot.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · "
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · "
+          }
+        }
+      }
+    },
     "menuBar.icon.label" : {
       "comment" : "VoiceOver label of the menu bar icon. %1$@: the app name, %2$@: e.g. 2 AI sessions.",
       "extractionState" : "manual",

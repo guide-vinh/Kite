@@ -2,7 +2,7 @@ import CoreGraphics
 
 /// Sizes of the menu bar's AI sessions panel (steps 51, 52). Scalable lengths follow the UI text size (ADR 0036).
 extension Layout {
-    /// The panel's width: room for a row's name, state chip, branch and time on one line (step 52).
+    /// The panel's width: room for a row's name, state chip and time on one line (step 52).
     static let menuBarPanelWidth: ScalableLength = 360
     /// How many session rows the list shows before it scrolls: a half row, so the cut at the bottom falls mid-row and
     /// reads as more to come (with the fade, `MenuBarScrollCue`).
@@ -12,7 +12,7 @@ extension Layout {
         menuBarSectionInset
     /// Space above the first and below the last item of the list and of the footer.
     static let menuBarSectionInset: ScalableLength = 6
-    /// A project's header row (the project name).
+    /// A project's header row ("project · branch", one line).
     static let menuBarGroupHeaderHeight: ScalableLength = 24
     /// The divider row before a group whose header is left out (`MenuBarSessionGroup.showsHeader`), so its row does
     /// not read as part of the group above.
@@ -20,17 +20,20 @@ extension Layout {
     /// A session row: its name line (with the state chip) over its context line. Fixed, so the list's height is known
     /// before it draws (the panel is sized to its content before it shows).
     static let menuBarRowHeight: ScalableLength = 46
-    /// Gap between the items of a row's line (name, chip, branch, time; the context bar and its text).
+    /// Gap between the items of a row's line (name, chip, time; the context bar, its text and a header-less group's
+    /// branch).
     static let menuBarRowItemGap: ScalableLength = 6
     /// The state chip's height and its text's side padding.
     static let menuBarChipHeight: ScalableLength = 16
     static let menuBarChipPadding: ScalableLength = 6
-    /// The widest a row's branch grows (at the end of its second line, under the time); longer names are cut at
-    /// their end.
+    /// The widest a row's branch grows (at the end of line 2, under the time, only in a group without a header);
+    /// longer names are cut at their end.
     static let menuBarBranchMaxWidth: ScalableLength = 96
-    /// The least a row's branch keeps beside a long second line (the line's text truncates first below this), so it
-    /// never shrinks to a clipped letter or two.
+    /// The least width a branch is shown in, on a row or in a header (`MenuBarLineSplit`): with less left beside the
+    /// line's text, the branch is hidden rather than clipped to a letter or two. The text never yields to it.
     static let menuBarBranchMinWidth: ScalableLength = 40
+    /// The widest a group header's " · branch" grows after the project name; longer branches are cut at their end.
+    static let menuBarHeaderBranchMaxWidth: ScalableLength = 160
     /// The context bar on a row's second line.
     static let menuBarContextBarWidth: ScalableLength = 28
     static let menuBarContextBarHeight: ScalableLength = 4

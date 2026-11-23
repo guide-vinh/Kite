@@ -3,12 +3,15 @@ import SwiftUI
 /// One AI session of the menu bar's panel (steps 51, 52). The mark (`MenuBarSessionMark`), then two lines:
 /// - the name (13 medium, `Label`), the state chip (`MenuBarStateChip`) and, at the end, the time of the last activity;
 /// - the context bar and "62% · 124k/200k" when known, the model's short name (else the agent's) and the activity
-///   ("Waiting: permission", "Running Bash"), 11, `SecondaryLabel`; at the end, the project's branch (`AccentText`,
-///   under the time, `branchText`).
+///   ("Waiting: permission", "Running Bash"), 11, `SecondaryLabel`; at the end, under the time, the project's branch
+///   (`AccentText`) only when `branch` is given: a group without a header (`MenuBarSessionGroup.rowBranch`). Otherwise
+///   the group's header shows it. The branch yields to the line's text (`MenuBarBranchLineLayout`).
 /// The whole row is one button (`MenuBarItemButtonStyle`: hover plate, also for the keyboard's focus; no tooltip);
 /// VoiceOver reads `MenuBarRowAccessibility`.
 struct MenuBarSessionRowView: View {
     let row: MenuBarSessionRow
+    /// The branch for line 2 (`MenuBarSessionGroup.rowBranch`); `nil` when the group's header shows it.
+    var branch: String?
     let now: ContinuousClock.Instant
     /// The row has the keyboard's focus (↑↓ in the list): it shows the hover plate.
     var isFocused = false
@@ -61,31 +64,19 @@ struct MenuBarSessionRowView: View {
             if let fraction = row.context?.fraction {
                 MenuBarContextBar(fraction: fraction)
             }
-            Text(verbatim: MenuBarRowText.secondLine(of: row, bundle: bundle, locale: locale))
-                .uiFont(Typography.menuBarRowDetail)
-                .foregroundStyle(palette.secondaryLabel)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .layoutPriority(1)
-            Spacer(minLength: 0)
-            if let branch = row.branch {
-                branchText(branch)
+            MenuBarBranchLineLayout(
+                gap: scale.length(Layout.menuBarRowItemGap), minWidth: scale.length(Layout.menuBarBranchMinWidth),
+                maxWidth: scale.length(Layout.menuBarBranchMaxWidth), pinsBranchToEnd: true
+            ) {
+                Text(verbatim: MenuBarRowText.secondLine(of: row, bundle: bundle, locale: locale))
+                    .uiFont(Typography.menuBarRowDetail)
+                    .foregroundStyle(palette.secondaryLabel)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                if let branch {
+                    MenuBarBranchText(branch: branch, font: Typography.menuBarRowDetail, color: palette.accentText)
+                }
             }
-        }
-    }
-
-    /// The branch takes what the line's text leaves, at most `Layout.menuBarBranchMaxWidth` and at least
-    /// `Layout.menuBarBranchMinWidth` (the activity, such as "Waiting: permission", matters more), always cut at its
-    /// end.
-    private func branchText(_ branch: String) -> some View {
-        MenuBarCappedWidthLayout(
-            minWidth: scale.length(Layout.menuBarBranchMinWidth), maxWidth: scale.length(Layout.menuBarBranchMaxWidth)
-        ) {
-            Text(verbatim: branch)
-                .uiFont(Typography.menuBarRowDetail)
-                .foregroundStyle(palette.accentText)
-                .lineLimit(1)
-                .truncationMode(.tail)
         }
     }
 }

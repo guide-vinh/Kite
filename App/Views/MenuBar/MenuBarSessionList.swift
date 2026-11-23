@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The menu bar panel's session list (steps 51, 52): a header per project (left out when it would only repeat its one
-/// row, `MenuBarSessionGroup.showsHeader`; a hairline then parts it from the group above), then its rows. Its height
+/// The menu bar panel's session list (steps 51, 52): a header per project, "project · branch" (left out when it would
+/// only repeat its one row, `MenuBarSessionGroup.showsHeader`; a hairline then parts it from the group above, and the
+/// row then shows the branch), then its rows. Its height
 /// comes from the fixed row, header and divider heights, up to `Layout.menuBarListMaxHeight`, past which it scrolls. A
 /// scrolling list shows that it scrolls (`MenuBarScrollCue`): its bottom edge fades while rows lie below, its top edge
 /// once it is scrolled down, each over `Layout.menuBarScrollFadeHeight`. The fades are an alpha mask, so they never
@@ -19,6 +20,11 @@ struct MenuBarSessionList: View {
     @FocusState private var focusedRow: UUID?
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
+    @Environment(\.locale) private var locale
+
+    private var bundle: Bundle {
+        LocalizedBundle.bundle(for: locale)
+    }
 
     private nonisolated static let space = "menuBar.sessionList"
 
@@ -57,12 +63,14 @@ struct MenuBarSessionList: View {
         VStack(spacing: 0) {
             ForEach(Array(snapshot.groups.enumerated()), id: \.element.id) { index, group in
                 if group.showsHeader {
-                    header(group.projectName)
+                    header(group)
                 } else if snapshot.showsDivider(at: index) {
                     divider
                 }
                 ForEach(group.rows) { row in
-                    MenuBarSessionRowView(row: row, now: now, isFocused: focusedRow == row.id) {
+                    MenuBarSessionRowView(
+                        row: row, branch: group.rowBranch, now: now, isFocused: focusedRow == row.id
+                    ) {
                         actions.open(row)
                     }
                     .focusable()
@@ -129,15 +137,30 @@ struct MenuBarSessionList: View {
             .accessibilityHidden(true)
     }
 
-    private func header(_ name: String) -> some View {
-        Text(verbatim: name)
-            .uiFont(Typography.sectionHeader)
-            .foregroundStyle(palette.secondaryLabel)
-            .lineLimit(1)
-            .truncationMode(.middle)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, scale.length(Layout.popupRowContentInset))
-            .frame(height: scale.length(Layout.menuBarGroupHeaderHeight))
-            .accessibilityAddTraits(.isHeader)
+    /// "project · branch" (`MenuBarSessionGroup.headerBranch`): the project name first (cut in its middle only when
+    /// it alone is too wide), then the branch in what is left, at most `Layout.menuBarHeaderBranchMaxWidth`, cut at
+    /// its end. One line, so the header's height stays `Layout.menuBarGroupHeaderHeight`. VoiceOver reads the name.
+    private func header(_ group: MenuBarSessionGroup) -> some View {
+        MenuBarBranchLineLayout(
+            gap: 0, minWidth: scale.length(Layout.menuBarBranchMinWidth),
+            maxWidth: scale.length(Layout.menuBarHeaderBranchMaxWidth)
+        ) {
+            Text(verbatim: group.projectName)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            if let branch = group.headerBranch {
+                MenuBarBranchText(
+                    branch: branch, separator: MenuBarRowText.headerSeparator(bundle: bundle, locale: locale),
+                    font: Typography.sectionHeader, color: palette.secondaryLabel
+                )
+            }
+        }
+        .uiFont(Typography.sectionHeader)
+        .foregroundStyle(palette.secondaryLabel)
+        .padding(.horizontal, scale.length(Layout.popupRowContentInset))
+        .frame(height: scale.length(Layout.menuBarGroupHeaderHeight))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: group.projectName))
+        .accessibilityAddTraits(.isHeader)
     }
 }
