@@ -2,10 +2,13 @@
 # CI2). One path per line, then the reason. A file that asserts a budget gets `.tags(.timingBudget), .runsTimingBudget`
 # on that test instead.
 AppTests/LaunchTimerTests.swift sanity bound: the test process started within the last day
+AppTests/MenuBarAgentFactsTests.swift fake clock arithmetic: the process start equals the fake now minus 300 s
 AppTests/Support/LatencyMeasurement.swift helper of the opt-in WorkspaceLiveUpdatePerformanceTests
 AppTests/TerminalTabsRestoreTests.swift behaviour: a 50 ms read timeout against a 5 s read, checked under 2 s
 Packages/EditorKit/Tests/EditorKitTests/EditorFindTeardownTests.swift behaviour: close does not wait for a 4 s jam, checked under 1 s
 Packages/EditorKit/Tests/EditorKitTests/TokenizerThroughputTests.swift prints the throughput, asserts no time
+Packages/TerminalKit/Tests/TerminalKitTests/AgentProcessSessionTests.swift tolerance: the agent's libproc start time is within 60 s of launch
+Packages/TerminalKit/Tests/TerminalKitTests/LibprocAgentProcessTests.swift sanity bound: the test process started within the last day
 Packages/TerminalKit/Tests/TerminalKitTests/Parity/ParityBackgroundFeeder.swift helper of opt-in perf suites
 Packages/TerminalKit/Tests/TerminalKitTests/Parity/ParitySwiftTermFrameDriver.swift helper of opt-in perf suites
 Packages/TerminalKit/Tests/TerminalKitTests/Parity/ParitySwiftTermViewDriver.swift helper of opt-in perf suites
