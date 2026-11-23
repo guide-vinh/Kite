@@ -17,7 +17,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | File tree | `TREE` | 23 |
 | Editor | `EDIT` | 42 |
 | Git panel | `GIT` | 15 |
-| Terminal | `TERM` | 63 |
+| Terminal | `TERM` | 64 |
 | Shell environment | `ENV` | 6 |
 | Settings | `SET` | 35 |
 | Text size | `VIEW` | 3 |
@@ -27,7 +27,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Keyboard shortcuts | `KEY` | 14 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **265** |
+| **Total** | | **266** |
 
 ---
 
