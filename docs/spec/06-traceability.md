@@ -17,8 +17,9 @@ Computed by a script from the two matrices below (not counted by hand).
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
 | **All** | 172 | 144 | 5 | 3 | 324 |
 
-Rows: 322 (264 FR, 58 NFR; counted 2026-11-21, S47-2, by a script over the rows below after the merge of main 352651a7;
-the command is in `docs/slp/reports/S47-2.md`). Requirement IDs defined in 02 and 03: 323 (265 FR, 58 NFR). Every row has a defined ID and no ID has two
+Rows: 324 (266 FR, 58 NFR; counted 2026-11-24, S52 Peer 3, by a script over the rows below after FR-TERM-89 was
+renumbered; the method is in `docs/slp/reports/S47-2.md`, the result in `docs/slp/reports/S52-peer-3.md`). Requirement
+IDs defined in 02 and 03: 325 (267 FR, 58 NFR). Every row has a defined ID and no ID has two
 rows; FR-TERM-39 (scrollback keys, KX-03b) is defined in 02 but has no row yet. FR-SET-27 says "Done" and counts as
 Verified. No ID is retired.
 
@@ -154,7 +155,7 @@ Verified. No ID is retired.
 - **Step 51 P2 (2026-11-20, menu bar AI sessions, UI):** FR-TERM-84 and FR-TERM-86 became Verified (panel and Settings
   row with tests and renders); FR-TERM-83 and FR-TERM-85 stay Partially (live checks: focus, outside click, hover, quit;
   totals adjusted by hand: +2 Verified, -2 Partially). Report `docs/slp/reports/S51-peer-2.md`.
-- **Step 52 P1 row (2026-11-21, AI session facts reader):** FR-TERM-88 was added (Partially: no live check with a real
+- **Step 52 P1 row (2026-11-21, AI session facts reader):** FR-TERM-89 was added (Partially: no live check with a real
   Claude Code or Codex session yet, LC1; totals adjusted by hand: +1 Partially). Report `docs/slp/reports/S52-peer-1.md`.
 - **Step 52 P2 (2026-11-21, menu bar rows with state, context, model and activity):** FR-TERM-83 to FR-TERM-86
   restated (rows, state and time rules, order, header, keyboard, facts only while shown). FR-TERM-84 goes back to

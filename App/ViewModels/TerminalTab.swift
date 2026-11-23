@@ -42,7 +42,7 @@ final class TerminalTab: Identifiable {
     /// while none runs, and since the last attach or failure. Not observed: it changes only with the panel's agent
     /// tab ids, which are.
     @ObservationIgnored var agentSeenSince: ContinuousClock.Instant?
-    /// What the AI tool's own files said of this tab's agent at the last probe round (step 52, FR-TERM-88,
+    /// What the AI tool's own files said of this tab's agent at the last probe round (step 52, FR-TERM-89,
     /// `+AgentFacts`); `nil` when unknown, not asked (the menu bar is off) or no agent runs. Observable, written only
     /// when it changes.
     private(set) var agentFacts: AgentSessionFacts?

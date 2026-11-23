@@ -15,7 +15,7 @@ extension AppEnvironment {
         let switcher: AppKitProjectWindowSwitcher
         let rail: ProjectRailViewModel
         let appearance: AppearanceSettingsViewModel
-        /// Reads the AI tool's own session files (FR-TERM-88).
+        /// Reads the AI tool's own session files (FR-TERM-89).
         let factsReader: any AgentSessionFactsReading
     }
 

@@ -20,7 +20,7 @@ struct MenuBarTabFacts: Sendable, Equatable {
     let seenSince: ContinuousClock.Instant?
     /// The tab's last output (`TerminalTab.lastOutputAt`).
     let lastOutputAt: ContinuousClock.Instant?
-    /// What the AI tool's own files say (`TerminalTab.agentFacts`, FR-TERM-88); `nil` when unknown.
+    /// What the AI tool's own files say (`TerminalTab.agentFacts`, FR-TERM-89); `nil` when unknown.
     let facts: AgentSessionFacts?
 
     init(

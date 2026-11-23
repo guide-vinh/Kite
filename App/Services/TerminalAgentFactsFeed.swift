@@ -1,7 +1,7 @@
 import CoreKit
 import Foundation
 
-/// Where the terminal panels get their agent tabs' facts from (step 52, FR-TERM-88), and whether anything wants them:
+/// Where the terminal panels get their agent tabs' facts from (step 52, FR-TERM-89), and whether anything wants them:
 /// the probe round asks the reader only while `isWanted()` holds (the menu bar is shown). Set once by the composition
 /// root on the registry (`AppEnvironment+MenuBarSessions`); no reader is a singleton.
 @MainActor

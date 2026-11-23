@@ -1,7 +1,7 @@
 import CoreKit
 import Foundation
 
-/// Each agent tab's facts from the AI tool's own files (step 52, FR-TERM-88), read in the probe round that detects the
+/// Each agent tab's facts from the AI tool's own files (step 52, FR-TERM-89), read in the probe round that detects the
 /// agents (`WorkspaceRegistry.terminalActivities(for:)`, right after `noteForegroundActivity`), and only while the
 /// feed is wanted (the menu bar is shown). Per agent tab: the session names the agent process
 /// (`AgentProcessReporting`, pid and start time), the feed's reader reads its facts off the main actor, and the tab
