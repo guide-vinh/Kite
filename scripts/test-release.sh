@@ -21,6 +21,10 @@ trap 'rm -rf "$work"' EXIT
 root="$work/root"
 export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1
 printf '[user]\n\tname = Test\n\temail = test@example.invalid\n[init]\n\tdefaultBranch = main\n' > "$GIT_CONFIG_GLOBAL"
+# Hermetic styling (CLAUDE.md §8): the caller's NO_COLOR and TERM must not decide the color cases. Only the NO_COLOR
+# case sets NO_COLOR; pseudo-terminal runs get a color-capable TERM (CI2: the runner has TERM unset or dumb).
+unset NO_COLOR
+readonly TTY_TERM=xterm-256color
 
 failures=0
 pass() { echo "PASS $1"; }
@@ -109,7 +113,7 @@ run() {
     local input=$1
     shift
     local tty=()
-    [ -n "${TTY:-}" ] && tty=(python3 -I -c "$TTY_RUN")
+    [ -n "${TTY:-}" ] && tty=(env TERM="$TTY_TERM" python3 -I -c "$TTY_RUN")
     printf '%b' "$input" | KITE_DIST_ROOT="$root" KITE_DIST_CONF="$work/dist.conf" KITE_RELEASE_DIST="$work/dist-stub" \
         KITE_RELEASE_LS_REMOTE="${LS_STUB:-$work/ls-fail}" \
         ${tty[@]+"${tty[@]}"} "$release" "$@" > "$work/out" 2>&1

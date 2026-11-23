@@ -1,7 +1,7 @@
 import Foundation
 
 /// Settings → General → AI agents, the coordinator folder row (step 52): the stored hub folder, shown with `~`, Choose…
-/// (the folder picker) and Clear (the next Window → Coordinator asks again).
+/// (the folder picker) and Clear (the next Window → Coordinator uses the default hub, S53).
 extension GeneralSettingsViewModel {
     /// The folder as the row shows it (`~/…`); `nil` while none is chosen.
     var coordinatorFolderDisplayPath: String? {

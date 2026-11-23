@@ -62,7 +62,8 @@ struct RunPanelHostedTests {
         return seconds
     }
 
-    @Test func aTaskRowSelectsOnASingleClickWithoutWaitingForADoubleClick() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget)
+    func aTaskRowSelectsOnASingleClickWithoutWaitingForADoubleClick() async throws {
         let harness = try await make()
         let seconds = try await clickEveryRow(harness)
         #expect(seconds.count == RunPanelFixture.taskCount, "every task row selects on one click: \(seconds)")

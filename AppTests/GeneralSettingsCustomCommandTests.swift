@@ -78,7 +78,8 @@ struct GeneralSettingsCustomCommandTests {
     /// the segmented control's item does on a click: a real click on that SwiftUI item cannot be driven here (the test
     /// app is never active, the view under the item does not take the activating click, and a press sent to the
     /// window did not reach the gesture either), so the click itself is left to the live check.
-    @Test func choosingCustomShowsTheFieldAtOnceAndAnotherAgentHidesIt() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget)
+    func choosingCustomShowsTheFieldAtOnceAndAnotherAgentHidesIt() async throws {
         let store = FakeSettingsStore()
         store.set(Self.storedCommand, for: AppSettings.aiSessionCommand)
         store.set(.codex, for: AppSettings.aiDefaultAgent)

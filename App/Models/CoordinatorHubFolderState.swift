@@ -6,7 +6,7 @@ import Foundation
 enum CoordinatorHubFolderState: Equatable, Sendable {
     /// It has the hub template's marker, the coordinator skill (`HubTemplateFile.skill`).
     case hub
-    /// No marker and no `CLAUDE.md`: setup may write the template there (after the user confirms).
+    /// No marker and no `CLAUDE.md`: Window → Coordinator writes the template there (S53).
     case emptyCanBecomeHub
     /// Its own `CLAUDE.md` but no marker: an ordinary project. Never written to, stored or started in.
     case projectNotHub

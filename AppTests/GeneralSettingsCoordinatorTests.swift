@@ -52,6 +52,22 @@ struct GeneralSettingsCoordinatorTests {
         #expect(viewModel.coordinatorFolderPath == "/work/Hub")
     }
 
+    /// Choose Another Folder… after a project: the next pick is stored.
+    @Test func chooseAnotherFolderAfterAProjectStoresTheNextPick() async {
+        let project = URL(filePath: "/work/Messenger", directoryHint: .isDirectory)
+        picker.queued = [project, URL(filePath: "/work/Hub", directoryHint: .isDirectory)]
+        let rejecter = FakeCoordinatorFolderRejecter()
+        rejecter.choosesAnother = true
+        let chooser = CoordinatorFolderChooser(
+            picker: picker, inspector: FakeCoordinatorHubFolderInspector(states: [project: .projectNotHub]),
+            rejecter: rejecter
+        )
+        let viewModel = GeneralSettingsViewModel(store: store, coordinatorFolderPicker: chooser)
+        await viewModel.chooseCoordinatorFolder()
+        #expect(picker.pickCount == 2)
+        #expect(store.value(for: AppSettings.aiCoordinatorFolder) == "/work/Hub/")
+    }
+
     @Test func clearForgetsTheFolder() {
         store.set("/work/Hub", for: AppSettings.aiCoordinatorFolder)
         let viewModel = makeViewModel()

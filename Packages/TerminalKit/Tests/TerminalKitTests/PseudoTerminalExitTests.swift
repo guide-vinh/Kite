@@ -36,7 +36,7 @@ struct PseudoTerminalExitTests {
         #expect(recorder.exits.count == 1)
     }
 
-    @Test func terminateIsNonBlockingAndFiresOnExitOnce() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func terminateIsNonBlockingAndFiresOnExitOnce() async throws {
         let environment = try await PTYTestEnvironment()
         defer { environment.removeDirectory() }
         let recorder = PseudoTerminalRecorder()

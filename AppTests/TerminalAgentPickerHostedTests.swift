@@ -110,7 +110,7 @@ struct TerminalAgentPickerHostedTests {
         #expect(shot.window.window.firstResponder === view)
     }
 
-    @Test func oneClickOnTheSparkleStartsTheLastUsedAgent() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func oneClickOnTheSparkleStartsTheLastUsedAgent() async throws {
         let shot = try await shot()
         shot.terminal.aiSession.settings.set(.codex, for: AppSettings.aiLastUsedAgent)
         let point = try controls(in: shot).sparkle
@@ -133,7 +133,7 @@ struct TerminalAgentPickerHostedTests {
     }
 
     /// The chevron opens the menu on the first click, with Codex disabled as not found and Claude Code checked.
-    @Test func oneClickOnTheChevronOpensTheMenu() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func oneClickOnTheChevronOpensTheMenu() async throws {
         let shot = try await shot()
         let point = try controls(in: shot).chevron
         try hover(at: point, in: shot.window.window)
@@ -155,7 +155,7 @@ struct TerminalAgentPickerHostedTests {
         await shot.window.close()
     }
 
-    @Test func aRightClickOnTheSparkleOpensTheSameMenu() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func aRightClickOnTheSparkleOpensTheSameMenu() async throws {
         let shot = try await shot()
         let point = try controls(in: shot).sparkle
         try hover(at: point, in: shot.window.window)

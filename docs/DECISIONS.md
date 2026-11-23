@@ -1524,6 +1524,67 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **Files are a `CFBundleDocumentTypes` entry `public.data`, role Editor, `LSHandlerRank` None.** Reason: Dock drops
   and `open -a` work, and Kite never becomes the default app for any file type.
 
+## 2026-11-21 — Clean gate on a self-hosted runner (CI1, CI2; Supervisor, PO-approved 2026-11-20)
+- **The clean gate runs in GitHub Actions on the PO's self-hosted macOS runner** (`.github/workflows/gate.yml`,
+  `runs-on: [self-hosted, macOS, ARM64]`, the runner is registered to this repository only), triggered by a push to
+  `gate/**` or `workflow_dispatch`. Agents push `gate/*` branches only (`scripts/gate-remote.sh`), never main, never
+  force, and read the result with `gh`. Reason: this Mac's sandbox cannot fetch dependencies over SSH, and one shared
+  runner serializes heavy gates (`concurrency: gate`) instead of the local heavy lock.
+- **No secrets, no `pull_request_target`, `contents: read`, only `actions/checkout` and `actions/upload-artifact`,
+  pinned to full commit SHAs** (v7.0.1, v7.0.2); checkout persists no credentials. Reason: the runner is the PO's
+  machine; nothing a branch contains may reach a token.
+- **The runner runs the same macOS and Xcode as the dev Mac** (macOS 27.2.1, Xcode 27.2, since 2026-11-21). The
+  macOS 26 / Xcode 26 workarounds of the first CI branch (Swift 6.3 call-site fixes, the split menu commands, the
+  Xcode 26 AppIntents warning wording, `--build-system swiftbuild`, warnings as errors only from Swift 6.4) are not
+  taken over. Reason: they only served the older toolchain; main passes the full gate on Xcode 27.2 without them.
+- **The workflow picks the newest Xcode ≥ 27 through `DEVELOPER_DIR`, installs only a missing Metal Toolchain,
+  swiftformat or xcodegen, and runs `make` in a new session without a controlling terminal.** Reason: never
+  `xcode-select -s` or sudo on the PO's machine; Xcode ships the Metal Toolchain as a separate component (SwiftTerm's
+  `Shaders.metal` needs it); a runner started from a Terminal window stops `zsh -l -i` children with SIGTTOU/SIGTTIN,
+  which timed out the real-shell tests (CI1 report).
+- **The local gate stays as the fallback when the runner is offline.** A warning or failure that differs between the
+  runner and this Mac is reported, not allowlisted, without a Supervisor decision.
+
+## 2026-11-21 — Timing-budget tests are skipped on the gate runner only (CI2; PO-approved exception)
+- **The gate workflow sets `KITE_SKIP_TIMING_BUDGET_TESTS=1`** (and `TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1`
+  for the app tests), so the tests that assert a wall-clock budget are skipped there. PO 2026-11-21: the runner skips the timing tests. Reason: the runner is a slower MacBook Air. `RestoredScrollbackFeedTimingTests` took 66 ms against its
+  50 ms budget there (run 44845735102), and 79 ms in CI1.
+- **No budget changes. The local gate on this Mac still runs every timing test at its original budget before every
+  merge.** The switch is unset by default, so `make test` runs them all.
+- **The skipped set is explicit.** Each such test carries `.tags(.timingBudget), .runsTimingBudget` (a
+  `TimingBudget.swift` in each test target that has them).
+  - `scripts/check-timing-budget-tags.sh` runs in `make test` through `make test-ci-scripts`. It fails when a test
+    file measures elapsed time but has neither the traits nor a reviewed line in `scripts/timing-budget-exempt.txt`.
+    This way a new timing test cannot fail the runner or escape the local gate unseen.
+  - Opt-in perf and fuzz suites (`KITE_PERF_TESTS`, `LongFuzzConfiguration`) never run in `make test` and are not
+    scanned.
+  - The workflow log prints how many tests were skipped.
+
+## 2026-11-21 — The gate is build + test; the rest is report-only (CI2; PO decision)
+- **PO decision, 2026-11-21: the gate is build and test only.** `scripts/gate.sh` is the one gate, both on this Mac and on the runner
+  (`.github/workflows/gate.yml` calls it). Its exit status is the result of `make generate build test` alone, run
+  with these settings:
+  - the timing-budget tests are skipped (`KITE_SKIP_TIMING_BUDGET_TESTS`);
+  - `CHECK_WARNINGS=true` turns off the per-log warning checks;
+  - `PIN_PREREQ=resolve-pins` turns off the pin checks, while the resolve still runs.
+
+  The compiler settings stay the project's own, so compiler warnings are still errors.
+- **Report-only:** these always run after the blocking step and never change the exit status:
+  - the timing-budget tests at full budgets. A failing test is rerun alone once, and both results are reported. This
+    replaces the line "the local gate still runs them at full budgets before every merge" in the entry above: a timing
+    failure is now reported, not blocking, on both machines.
+  - `make lint`;
+  - `make verify-pins`;
+  - `scripts/check-warnings.sh`.
+
+  A summary block at the end of the log (and in `build/gate-summary.txt`) gives one line per step: BLOCKING or REPORT,
+  name, exit status, short reason.
+- **Reported problems are still fixed:** an unapproved warning, a lint finding or a pin mismatch in the summary is
+  fixed as before. It just no longer fails the gate on its own.
+- **Makefile:** a new `resolve-pins` target holds the resolve. `verify-pins` depends on it, and `build` and `test`
+  depend on `$(PIN_PREREQ)` (default `verify-pins`). Reason: the gate needs the resolve without the checks. Plain
+  `make build` and `make test` behave as before.
+
 ## 2026-11-21 — Secure input at password prompts (KX-SKE; Supervisor decision)
 - **While the focused terminal is at a password prompt, Kite turns on macOS Secure Event Input** (as Terminal.app's
   Secure Keyboard Entry), and the tab's pill shows a lock. A password prompt is the pty's termios with `ECHO` off and
@@ -1536,6 +1597,55 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
 - **The pty is read only for the focused tab**, after its output or typing (40 ms) and every 500 ms while at a prompt.
   It is not read on a timer otherwise. Trade-off: turning the setting on while a prompt is already waiting takes
   effect after the next key or output.
+
+## 2026-11-21 — Agent tổng: a default hub folder, no picker (S53)
+- **Date / who:** 2026-11-21, Supervisor on the PO's request; implemented by the S53 Peer. Gone-folder fallback
+  confirmed by the Supervisor on 2026-11-24.
+- **Context:** The PO said: when the coordinator is clicked and no folder is set up, create a default folder and put the template files in it. Before this, Window → Coordinator opened a folder picker on first use. For a folder
+  without `CLAUDE.md` it asked a setup question, and a stored project triggered a "looks like a project" alert
+  (step 52; 2026-11-19). A stored folder that failed to open was kept (HUB-C, 2026-11-19).
+- **Decision:**
+  - Window → Coordinator opens no picker and no confirm dialog.
+  - It uses the stored folder when that folder has the hub marker (`.claude/skills/agent-tong/SKILL.md`), or has
+    neither the marker nor `CLAUDE.md` (a folder chosen in Settings that is not a project).
+  - Otherwise (nothing stored, the folder is gone, or it is a project) it uses the default. That is the first of
+    `Kite Hub`, `Kite Hub 2` … in the Documents folder from `FileManager` (`CoordinatorHub.defaultFolderName`, at most
+    `Limits.coordinatorDefaultHubFolders` = 20) that is a hub, a folder without `CLAUDE.md`, or free (then created).
+    A project, or a file with that name, is skipped and never written into.
+  - The template is written without asking and create-only: an existing file is kept. The folder is stored only after
+    it opens and the template is written. Errors (create, write, no free name) are shown and nothing is stored.
+  - **A stored folder that is gone falls back to the default. This supersedes HUB-C's keep-it rule.**
+  - A replaced stored folder (a project left untouched, or a folder that is gone) is named once in the hub window's
+    banner (`CoordinatorHubNotice`, EN and VI). There is no alert.
+  - Settings → General → Choose… keeps its picker and its project check. The setup confirm dialog and its strings
+    are removed.
+- **Alternatives considered:**
+  - (a) Keep the picker and only pre-select a default folder. Rejected: the PO asked for no pointing step at all.
+  - (b) Keep a gone stored folder, as HUB-C did for a volume that is not mounted. Rejected: the PO's rule is "not
+    pointing at the right folder → make a default". The notice says which folder replaced it, and Settings can point
+    back.
+  - (c) Write into a stored folder that has its own `CLAUDE.md`. Rejected: a project is never written into (2026-11-19).
+  - (d) Show an alert for the replacement. Rejected: the brief asks for a small notice that does not block.
+- **Consequences:**
+  - The first click always ends in a running coordinator, unless the disk refuses the folder.
+  - A user whose hub sits on an unmounted volume gets `Kite Hub` instead and is told once. They change it back in
+    Settings.
+  - `Kite Hub` may appear in Documents without being asked for.
+  - Spec FR-TERM-90; tests `AppTests/CoordinatorDefaultHubTests.swift` and `AppTests/CoordinatorLauncherTests.swift`.
+
+## 2026-11-24 — Merge the runner gate (CI2) with one runner-only UI wait failure open (Supervisor, PO full authority 2026-11-24)
+- **Context:** CI2's runner run 3 (https://github.com/guide-vinh/Kite/actions/runs/44852787402) passed the blocking
+  gate with the same test counts as the local gate. Run 4, after merging main f80f471d
+  (https://github.com/guide-vinh/Kite/actions/runs/45285111643), passed every package and 3405 of 3406 App tests;
+  `EditorEmptyStateCardTests.theContentHidesUnderTheCardAndReturnsInPlace(card: .discard)` failed on the runner only
+  ("not back after the .discard card"). It passes in every local gate, and CI2 changes no app code.
+- **Decision:** merge CI2 into main now. The local gate stays the merge gate; the runner gate is the default way for
+  Leads to gate without loading this Mac. The UI wait test goes to POL1 (which already works on the editor empty state)
+  to make its wait event-driven, never a longer timeout.
+- **Alternatives considered:** keep CI2 unmerged until the runner is fully green (blocks every Lead from using the
+  runner for a test that CI2 did not touch); mark the test runner-skipped (hides a possible real race).
+- **Consequences:** until POL1 lands, a runner gate can fail on that one test; Leads treat that single failure as
+  known and say so in their hand-back.
 
 ## 2026-11-24 — Editor hint under popup cards, Run panel nits (POL1; Supervisor, PO full authority 2026-11-24)
 - **Editor empty-state hint under popup cards.**
