@@ -2012,4 +2012,6 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   `git gc` prunes them after its expiry (two weeks by default), so a baseline older than that may be lost if the user
   runs gc, and the diff then fails with a readable error. `git add` applies the repository's clean filters (such as
   LFS), as the existing worktree diff already does. Two sessions in one tree each keep their own baseline; the view
-  says changes may include the other session's. G4 may persist the baseline later.
+  says changes may include the other session's. Every untracked file left out (too large, nested repository, not a
+  regular file, vanished, unreadable) is reported with its reason and counted in the session view (Supervisor
+  2026-11-25, no silent drops). G4 may persist the baseline later.

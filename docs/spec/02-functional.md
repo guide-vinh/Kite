@@ -1776,54 +1776,62 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   a detached HEAD, a merge in progress with conflicts, a submodule and a linked worktree. (3) A folder that is not a
   repository gets no baseline. (4) A slow baseline does not hold the command past the limit and is marked.
 - **Source:** ADE roadmap G2; `CLAUDE.md §5`.
-- **Verification hint:** `CLIGitSnapshotServiceTests.swift`, `AISessionBaselineTests.swift` (G2).
+- **Verification hint:** `CLIGitSnapshotServiceTests.swift`, `CLIGitSnapshotStateTests.swift`,
+  `CLIGitSnapshotUserStateTests.swift`, `GitSnapshotInvocationTests.swift`, `AISessionBaselineTests.swift`.
 
-### FR-GIT-22 · Large untracked files in a baseline
-- **Statement:** An untracked file larger than `GitKitLimits.snapshotMaxFileBytes` shall be left out of a baseline and
-  of the "now" snapshot it is compared with, and the session view shall say how many files were left out. When the
-  remaining untracked files exceed `GitKitLimits.snapshotMaxUntrackedFiles` or `snapshotMaxUntrackedBytes`, no baseline
-  is taken and the reason is shown where the session view would be.
+### FR-GIT-22 · Untracked files left out of a baseline
+- **Statement:** A snapshot shall report every untracked, not ignored file it leaves out, with a reason
+  (`GitSnapshotExclusionReason`): larger than `GitKitLimits.snapshotMaxFileBytes`, a nested repository, not a regular
+  file, vanished between the listing and the size check, or unreadable. The same rule applies to the "now" snapshot.
+  The session view shows one short notice with the count and the reasons (EN, VI). When the included untracked files
+  exceed `GitKitLimits.snapshotMaxUntrackedFiles` or `snapshotMaxUntrackedBytes`, no baseline is taken and the reason
+  is shown where the session view would be. Nothing is dropped silently (`CLAUDE.md §6`).
 - **Rationale:** Hashing a large untracked tree (build output that is not ignored) would be slow and fill the object
-  store with blobs nobody reviews.
-- **Acceptance:** (1) A file over the limit is skipped and counted. (2) Too many or too large untracked files give
-  `GitError.snapshotTooLarge` and the readable reason.
-- **Source:** ADE roadmap G2.
-- **Verification hint:** `CLIGitSnapshotServiceTests.swift` (G2).
+  store with blobs nobody reviews; the user must still know what the review does not cover.
+- **Acceptance:** (1) A file over the limit, a nested repository and a vanished path are each reported with their
+  reason. (2) Too many or too large untracked files give `GitError.snapshotTooLarge` and the readable reason. (3) The
+  notice counts by reason. Note: `git ls-files --others` does not list FIFOs, so a FIFO is never selected; the
+  `notARegularFile` reason is covered through the selection.
+- **Source:** ADE roadmap G2; Supervisor 2026-11-25 (no silent drops).
+- **Verification hint:** `CLIGitSnapshotExclusionTests.swift`, `CLIGitSnapshotFilesTests.swift`,
+  `SessionExclusionTextTests.swift`.
 
 ### FR-GIT-23 · Session changes list ("This session")
-- **Statement:** When the session target (the focused terminal tab with a baseline, else the AI tab whose baseline is
-  newest) exists, the Changes panel shall offer "All changes" and "This session". "This session" lists the files that
+- **Statement:** When the session target (the selected terminal tab when it has a baseline in the panel's repository,
+  else the AI tab whose baseline is newest) exists, the Changes panel shall offer "All changes" and "This session". "This session" lists the files that
   differ between the baseline and a fresh snapshot of now (`git diff-tree -r -z --name-status --find-renames`), in
   git's order, refreshed on the panel's refresh triggers. Rows are read-only: no stage, unstage or discard. A click
   opens the file's session diff (FR-GIT-24). With nothing changed it says "No changes since this session started".
-  It says when the baseline was taken after the start, when large files were left out, and when another AI tab in
-  the same repository has a live baseline, so changes may include that session's.
+  It says when the baseline was taken after the start, when files were left out (FR-GIT-22), and when another AI
+  tab of the same window and repository has a live baseline, so changes may include that session's.
 - **Rationale:** ADE roadmap G2: review the agent's work, not the whole dirty tree mixed with the user's own edits.
 - **Acceptance:** (1) An edit made before the baseline is not listed; one made after is. (2) Added, deleted, renamed
   and untracked-then-added files are listed with their kind. (3) Names with spaces, unicode and newlines are exact.
   (4) No target: the control is hidden and the panel shows all changes. (5) The notices appear in the cases stated.
 - **Source:** ADE roadmap G2.
-- **Verification hint:** `GitNameStatusParserTests.swift`, `CLIGitSnapshotServiceTests.swift`, App session tests (G2).
+- **Verification hint:** `GitNameStatusParserTests.swift`, `CLIGitSnapshotServiceTests.swift`,
+  `SessionChangesViewModelTests.swift`, `SessionTargetChoiceTests.swift`, `SessionChangesStoryTests.swift`.
 
 ### FR-GIT-24 · Session diff tab
 - **Statement:** A session row shall open a diff tab (ADR 0039) comparing the file in the baseline tree with the file
-  in the "now" tree (`git diff <base> <now> -- <path>`), marked as a session diff in its title.
+  in the "now" tree (`git diff <base> <now> -- <path>`); the tab's tag reads "session diff".
 - **Rationale:** Reuse the diff tab and its views; diffing two trees covers untracked files, which a tree-vs-worktree
   `git diff` does not.
 - **Acceptance:** (1) Modified, added (untracked at start or created later) and deleted files show their diff. (2)
   Sizes come from `cat-file -s <tree>:<path>`.
 - **Source:** ADE roadmap G2; ADR 0039.
-- **Verification hint:** `CLIGitDiffServiceTests.swift` (trees), `DiffTabViewModel` tests (G2).
+- **Verification hint:** `CLIGitDiffTreesTests.swift`, `SessionChangesViewModelTests.swift`.
 
 ### FR-GIT-25 · Review Session Changes command
 - **Statement:** Kite shall offer "Review Session Changes" in the Git menu, bound in `ShortcutRegistry` for every
   preset: it shows the Changes tool window with "This session" selected. Without a target it is disabled, and its
-  help says why (not a git repository, baseline too large, baseline failed, no AI session).
+  help says why (not a git repository, baseline too large, baseline failed, baseline still being taken, no AI
+  session).
 - **Rationale:** ADE roadmap G2 entry points.
 - **Acceptance:** (1) The command selects the filter and shows the panel. (2) Each disabled reason is shown. (3) The
   binding has no conflict in any preset.
 - **Source:** ADE roadmap G2.
-- **Verification hint:** shortcut registry and conflict tests; App session tests (G2).
+- **Verification hint:** `ReviewSessionChangesShortcutTests.swift`, `SessionChangesViewModelTests.swift`.
 
 ---
 
