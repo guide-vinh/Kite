@@ -65,7 +65,7 @@ struct GitSnapshotInvocationTests {
         let snapshot = try await FakeGit.snapshotService(runner, temporaryBase: folder.temporaryBase)
             .snapshot(of: folder.root)
 
-        #expect(snapshot == GitSnapshot(tree: try GitTreeID(hex: Self.tree), excluded: [
+        #expect(try snapshot == GitSnapshot(tree: GitTreeID(hex: Self.tree), excluded: [
             GitSnapshotExclusion(path: GitRepositoryPath("nested/"), reason: .nestedRepository),
             GitSnapshotExclusion(path: GitRepositoryPath("vanished.txt"), reason: .vanished),
         ]))
@@ -164,8 +164,8 @@ struct GitSnapshotInvocationTests {
         let snapshot = try await FakeGit.snapshotService(runner, temporaryBase: folder.temporaryBase)
             .snapshot(of: folder.root)
 
-        #expect(snapshot.tree == (try GitTreeID(hex: Self.tree)))
-        #expect(Self.subcommands(await runner.calls) == [
+        #expect(try snapshot.tree == GitTreeID(hex: Self.tree))
+        #expect(await Self.subcommands(runner.calls) == [
             "rev-parse", "rev-parse", "add", "ls-files", "add", "ls-files", "add", "write-tree",
         ])
     }
@@ -178,7 +178,7 @@ struct GitSnapshotInvocationTests {
         await #expect(throws: GitError.commandFailed(exitCode: 128)) {
             try await FakeGit.snapshotService(runner, temporaryBase: folder.temporaryBase).snapshot(of: folder.root)
         }
-        #expect(Self.subcommands(await runner.calls) == [
+        #expect(await Self.subcommands(runner.calls) == [
             "rev-parse", "rev-parse", "add", "ls-files", "add", "ls-files", "add",
         ])
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.temporaryBase.path).isEmpty)
@@ -190,9 +190,9 @@ struct GitSnapshotInvocationTests {
             FakeGit.probeSuccess, Expected.exit(0, "12\n"), Expected.exit(128),
         ])
         let service = FakeGit.diffService(runner)
-        let request = GitDiffRequest(
+        let request = try GitDiffRequest(
             path: GitRepositoryPath("new"), originalPath: GitRepositoryPath("old"),
-            source: try .trees(old: GitTreeID(hex: Self.otherTree), new: GitTreeID(hex: Self.tree))
+            source: .trees(old: GitTreeID(hex: Self.otherTree), new: GitTreeID(hex: Self.tree))
         )
 
         #expect(try await service.diff(request, in: FakeGit.root) == .noChanges)
