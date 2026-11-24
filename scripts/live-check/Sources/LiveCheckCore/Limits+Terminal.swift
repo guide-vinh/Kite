@@ -12,7 +12,7 @@ public extension Limits {
     static let stripScrollLines: Int32 = -3
     /// G, H: how many times "git push" is typed.
     static let gitPushRepeats = 10
-    /// B: the room between the one row's bottom and the box's bottom (the row's hairline and the box edge).
+    /// B: room under the one row beyond the room above its text (the row's hairline and the box edge).
     static let keymapBoxSlack: CGFloat = 4
     /// 42.7: the old fixed maximum of the terminal panel (step 42 report: "passes the old 600 pt").
     static let oldBottomPanelMaximum: CGFloat = 600

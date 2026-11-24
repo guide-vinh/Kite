@@ -28,17 +28,34 @@ extension TerminalDriver {
 
     /// Selects a Settings tab by its chip and waits until `ready` finds the tab's control.
     func showTab(_ label: String, in window: AXElement, ready: AXQuery) async throws -> AXElement {
+        try await showTab(label, in: window, what: ready.description) { AXSearch.first(ready, under: window) }
+    }
+
+    /// Selects a Settings tab by its chip and waits until `find` returns the tab's control (`what` names it).
+    func showTab(
+        _ label: String,
+        in window: AXElement,
+        what: String,
+        find: () -> AXElement?
+    ) async throws -> AXElement {
         guard let chip = TerminalAX.button(label, under: window) else {
             throw V1CheckError.notFound("the Settings tab chip \"\(label)\"")
         }
         try context.gate.press(chip)
         var control: AXElement?
         _ = try await Waiter.until(timeout: Timing.terminalUIWait) {
-            control = AXSearch.first(ready, under: window)
+            control = find()
             return control != nil
         }
-        guard let control else { throw V1CheckError.notFound("\(ready) on the Settings tab \(label)") }
+        guard let control else { throw V1CheckError.notFound("\(what) on the Settings tab \(label)") }
         return control
+    }
+
+    /// Selects a Settings tab and waits for the segmented option `option` (`SettingsSegments.option`).
+    func showTab(_ label: String, in window: AXElement, option: String) async throws -> AXElement {
+        try await showTab(label, in: window, what: "the option \"\(option)\"") {
+            SettingsSegments.option(option, under: window)
+        }
     }
 
     /// Closes the Settings window by its close button.
@@ -112,11 +129,11 @@ extension TerminalDriver {
 
     /// Chooses a segmented picker's option by its radio button (AXPress) and waits until it is selected.
     func choose(_ option: String, in window: AXElement) async throws {
-        guard let button = AXSearch.first(AXQuery(role: kAXRadioButtonRole, title: option), under: window) else {
+        guard let button = SettingsSegments.option(option, under: window) else {
             throw V1CheckError.notFound("the option \"\(option)\"")
         }
         try context.gate.press(button)
-        guard try await Waiter.until(timeout: Timing.terminalUIWait, { button.valueText == "1" }) else {
+        guard try await Waiter.until(timeout: Timing.terminalUIWait, { SettingsSegments.isSelected(button) }) else {
             throw V1CheckError.timedOut("the option \"\(option)\" selected")
         }
     }

@@ -1,8 +1,14 @@
 import Foundation
 
 /// Check E's reading of the branch button's Accessibility label, which Kite builds from the same counts as the drawn
-/// "↑1 ↓2" (`SidebarBranchLine`): "main", "main, 1 ahead", "main, 2 behind", "main, 1 ahead, 2 behind".
+/// "↑1 ↓2" (`SidebarBranchLine`, `BranchAccessory.spokenCounts`): "Branch main", "Branch main, 1 ahead",
+/// "Branch main, 2 behind", "Branch main, 1 ahead, 2 behind".
 public enum EditorBranchLabel {
+    /// `Workspace.xcstrings` `branchAccessory.accessibility.branch` ("Branch %@"): the spoken head on a branch.
+    public static func spokenBranch(_ name: String) -> String {
+        "Branch \(name)"
+    }
+
     /// The label shows a zero count in either spelling ("↑0", "↓0", "0 ahead", "0 behind").
     public static func showsZeroCount(_ label: String) -> Bool {
         label.contains("↑0") || label.contains("↓0") || count(before: "ahead", in: label) == 0

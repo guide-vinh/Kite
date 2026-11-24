@@ -19,9 +19,28 @@ struct TerminalGeometryTests {
     }
 
     @Test func boxEndsRightBelowItsRow() {
-        #expect(TerminalGeometry.endsRightBelow(boxMaxY: 230, lastRowMaxY: 228, slack: 4))
-        #expect(!TerminalGeometry.endsRightBelow(boxMaxY: 400, lastRowMaxY: 228, slack: 4))
-        #expect(!TerminalGeometry.endsRightBelow(boxMaxY: 200, lastRowMaxY: 228, slack: 4))
+        // LC2 run B: table (648,472 624×29), text row (660,478 600×16): one 28 pt row and its divider.
+        let table = CGRect(x: 648, y: 472, width: 624, height: 29)
+        let row = CGRect(x: 660, y: 478, width: 600, height: 16)
+        #expect(TerminalGeometry.endsRightBelow(box: table, row: row, slack: 4))
+        #expect(TerminalGeometry.endsRightBelow(box: CGRect(x: 0, y: 212, width: 10, height: 18), row: CGRect(
+            x: 0, y: 212, width: 10, height: 16
+        ), slack: 4))
+        #expect(!TerminalGeometry.endsRightBelow(
+            box: CGRect(x: 648, y: 472, width: 624, height: 320),
+            row: row,
+            slack: 4
+        ))
+        #expect(!TerminalGeometry.endsRightBelow(
+            box: CGRect(x: 648, y: 472, width: 624, height: 15),
+            row: row,
+            slack: 4
+        ))
+        #expect(!TerminalGeometry.endsRightBelow(
+            box: CGRect(x: 648, y: 472, width: 624, height: 45),
+            row: row,
+            slack: 4
+        ))
     }
 
     @Test func overflowAndSameFrames() {

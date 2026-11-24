@@ -52,11 +52,11 @@ extension V1Workspace {
             return
         }
         guard let window = frontWindow, let tile = tile(name, in: window) else {
-            throw V1CheckError.notFound("rail tile \(name)")
+            throw V1CheckError.notFound("rail tile \(name); saw \(shownReadout())")
         }
         try context.gate.press(tile)
         guard try await Waiter.until(timeout: Timing.switchTimeout, { isShowing(name) }) else {
-            throw V1CheckError.timedOut("\(name) shown after pressing its tile")
+            throw notShown(name, "after pressing its tile")
         }
     }
 }

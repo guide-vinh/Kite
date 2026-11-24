@@ -43,6 +43,10 @@ enum EditorLabels {
     static let autoClose = "Auto-close brackets and quotes" // settings.editor.autoClose
     static let textSize = "Text size" // settings.appearance.textSize
     static let extraLarge = "Extra Large" // settings.appearance.textSize.extraLarge
+    /// settings.appearance.textSize.small / .medium / .large / .extraLarge, in `UITextSize` order.
+    static let textSizeOptions = ["Small", "Medium", "Large", extraLarge]
+    /// The options of each segmented picker the checks drive, to find a picker that does not carry its label.
+    static let segmentOptions = [textSize: textSizeOptions]
 
     // Git (Git and Workspace tables)
     static let changesTab = "Changes" // Workspace sidebar.tab.changes ("Changes (%@)" with a count)

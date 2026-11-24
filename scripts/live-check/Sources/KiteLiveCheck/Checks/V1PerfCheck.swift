@@ -63,7 +63,10 @@ struct V1PerfCheck: Check {
             let before = counts[name] ?? 0
             try workspace.context.gate.pressMenuItem(V1Labels.newTerminalTabMenu)
             counts[name] = try await tabCount(workspace) { $0 > before }
-            guard counts[name] ?? 0 > before else { throw V1CheckError.timedOut("a new terminal tab in \(name)") }
+            guard counts[name] ?? 0 > before else {
+                throw V1CheckError.timedOut("a new terminal tab in \(name) (\(before) before, \(counts[name] ?? 0) "
+                    + "after File > New Terminal Tab); saw \(workspace.shownReadout())")
+            }
         }
         return counts.values.reduce(0, +)
     }

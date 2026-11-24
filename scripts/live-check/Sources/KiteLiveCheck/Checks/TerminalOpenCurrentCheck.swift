@@ -52,11 +52,10 @@ struct TerminalOpenCurrentCheck: Check {
     private func checkSetting(_ driver: TerminalDriver, _ verdict: inout TerminalVerdict) async throws {
         let settings = try await driver.openSettings()
         let current = try await driver.showTab(
-            TerminalLabels.generalTab, in: settings,
-            ready: AXQuery(role: kAXRadioButtonRole, title: TerminalLabels.currentWindow)
+            TerminalLabels.generalTab, in: settings, option: TerminalLabels.currentWindow
         )
         verdict.require(
-            current.valueText == "1",
+            SettingsSegments.isSelected(current),
             "\"Open projects in\" is Current window",
             seen: "Current window value \(current.valueText ?? "none")"
         )

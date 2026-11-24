@@ -26,10 +26,13 @@ public enum TerminalGeometry {
         pills.filter { isWhole($0, in: viewport) }.count
     }
 
-    /// The box ends right below its last row: the two bottoms are within the tolerance plus `slack` (the row's own
-    /// divider and the box's edge).
-    public static func endsRightBelow(boxMaxY: CGFloat, lastRowMaxY: CGFloat, slack: CGFloat) -> Bool {
-        boxMaxY >= lastRowMaxY - tolerance && boxMaxY <= lastRowMaxY + slack + tolerance
+    /// The box ends right below its one row. The rows are read from their text (`rows`), and a keymap row centres
+    /// its text in its `Layout.keymapRowHeight` minimum height (`KeymapRowView`), so the room under the text equals
+    /// the room above it; the box may add `slack` (the row's divider and the box's edge). A box cut short ends above
+    /// the text's bottom; a box taller than its row leaves more room under the text than above it.
+    public static func endsRightBelow(box: CGRect, row: CGRect, slack: CGFloat) -> Bool {
+        let above = max(row.minY - box.minY, 0)
+        return box.maxY >= row.maxY - tolerance && box.maxY <= row.maxY + above + slack + tolerance
     }
 
     /// The content reaches past the viewport's bottom (so the viewport must scroll to show it).
