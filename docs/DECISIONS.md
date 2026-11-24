@@ -1879,3 +1879,19 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   - `docs/slp/ROADMAP-ide.md` editor steps (45, 48) are parked.
   - New features are judged against Claude Code and Codex sessions first.
   - TEMB (embeddable terminal) fits this direction and continues.
+
+### 2026-11-24: ADE roadmap order approved (Supervisor, PO full authority 2026-11-24)
+
+- *Context:* `docs/slp/plans/ADE-roadmap.md` lists the gaps G1–G10 for the ADE direction.
+- *Decision:* Build in this order:
+  1. G1, the engine flip.
+  2. G2, "what this session changed".
+  3. G3, the sessions overview with a "next session that needs you" key.
+  4. G4, resume after quit.
+  5. G5, one worktree per agent session.
+
+  G6, G8, G9 and G10 are fill-ins. G7 waits for G1. G1 starts after LC2, and the default flips only when LC2's terminal rows pass on `.kite`. At most two tracks run at once, TEMB being one of them. The `01-product.md` wording lands with G1.
+- *Alternatives considered:*
+  - G3 first, because it is the most visible. Rejected: G2 gives the board its "Review" action, and G1 halves the cost of the later engine work.
+  - G5 early. Rejected: it writes to repos, and its value shows only through G2 and G3.
+- *Consequences:* the parked and dropped editor steps are listed in the roadmap §3.
