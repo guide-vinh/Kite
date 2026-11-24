@@ -1,5 +1,6 @@
 import CoreKit
 import Foundation
+import TerminalUI
 
 /// Restore terminal tabs per project (FR-TERM-18): the tabs (strip order, custom names, the folder each shell was in,
 /// the Claude Code session name Kite started in each (step 52), the selected tab) are written to
@@ -136,7 +137,7 @@ extension TerminalTabsViewModel {
         let entries = Array(record.tabs.prefix(Limits.maxRestoredTerminalTabs))
         for entry in entries {
             let folder = await existingFolder(entry.folder, memory: memory)
-            let tab = TerminalTab(workingDirectory: folder)
+            let tab = makeTab(workingDirectory: folder)
             tab.lastKnownFolder = folder
             tab.rename(to: entry.customName ?? "")
             tab.claudeSessionName = entry.claudeSessionName

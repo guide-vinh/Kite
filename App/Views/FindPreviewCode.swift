@@ -1,5 +1,6 @@
 import EditorKit
 import SwiftUI
+import TerminalUI
 
 /// The lines of a Find in Files preview excerpt: line numbers in the editor's gutter colours, code in its syntax
 /// colours and font, the match line on the editor's current-line band with an accent bar at its left edge and its

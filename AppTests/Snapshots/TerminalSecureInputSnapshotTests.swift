@@ -2,6 +2,7 @@ import AppKit
 import CoreKit
 @testable import Kite
 import SwiftUI
+import TerminalUI
 import Testing
 
 /// Opt-in evidence (`KITE_SNAPSHOT_DIR`) for FR-TERM-88: the terminal tab strip with the secure input lock on the
@@ -28,7 +29,7 @@ struct TerminalSecureInputSnapshotTests {
         await terminal.activate()
         await SnapshotSessions.openTabs(titles.count, in: terminal)
         terminal.connectSecureInput(TerminalSecureInputCoordinator(
-            controller: FakeSecureEventInput(), store: fixture.settings
+            controller: FakeSecureEventInput()
         ))
         terminal.secretPromptWatch.isInKeyWindow = { _ in true }
         sessions[0].isAtSecretPromptResult = true

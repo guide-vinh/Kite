@@ -1,13 +1,16 @@
 import CoreKit
 import Foundation
+import TerminalUI
 
 /// Secure input at password prompts (FR-TERM-88, KX-SKE): while the focused tab's pty has echo off in canonical mode
 /// (`TerminalSession.isAtSecretPrompt`, both engines), the panel requests secure input from the app-wide
-/// `TerminalSecureInputCoordinator`, which turns it on while that terminal is in the key window of the active app.
+/// `TerminalSecureInputCoordinator` (TerminalUI), which turns it on while that terminal is in the key window of the
+/// active app and the panel's `KiteTerminalHost` allows it (the Settings switch).
 ///
 /// The pty is read only for the focused tab, and only when something may have changed it: a focus change, the tab's
 /// output or the user's typing (after `Timing.terminalSecretPromptCheckDelay`, so a burst is read once), and while at
-/// a prompt every `Timing.terminalSecretPromptPollInterval`. Nothing is read while the setting is off.
+/// a prompt every `Timing.terminalSecretPromptPollInterval`. Nothing is read while the setting is off
+/// (`host.securesPasswordPrompts`).
 extension TerminalTabsViewModel {
     /// Reports to `coordinator` from now on (the composition root; tests).
     func connectSecureInput(_ coordinator: TerminalSecureInputCoordinator) {
@@ -59,7 +62,7 @@ extension TerminalTabsViewModel {
     /// nothing is requested.
     func scheduleSecretPromptCheck(after delay: Duration) {
         let watch = secretPromptWatch
-        guard let coordinator = watch.coordinator, coordinator.isEnabled || watch.requestedTabID != nil else {
+        guard watch.coordinator != nil, host.securesPasswordPrompts || watch.requestedTabID != nil else {
             return
         }
         watch.check?.cancel()
@@ -81,7 +84,7 @@ extension TerminalTabsViewModel {
             return
         }
         let tab = isClosed ? nil : focusedTab
-        let isAtPrompt = coordinator.isEnabled && tab?.session?.isAtSecretPrompt == true
+        let isAtPrompt = host.securesPasswordPrompts && tab?.session?.isAtSecretPrompt == true
         if let requested = watch.requestedTabID, requested != tab?.id || !isAtPrompt {
             watch.requestedTabID = nil
             coordinator.withdraw(tab: requested)
@@ -91,7 +94,7 @@ extension TerminalTabsViewModel {
         }
         if watch.requestedTabID != tab.id {
             watch.requestedTabID = tab.id
-            coordinator.request(tab: tab.id) { [weak view, weak watch] in
+            coordinator.request(tab: tab.id, policy: host) { [weak view, weak watch] in
                 guard let view, let watch else { return false }
                 return watch.isInKeyWindow(view)
             }

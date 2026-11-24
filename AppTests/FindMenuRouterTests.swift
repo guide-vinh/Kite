@@ -4,6 +4,7 @@ import CoreKit
 import os
 import SwiftUI
 @testable import TerminalKit
+@testable import TerminalUI
 import Testing
 
 /// The Edit menu's find items for a focused Kite terminal (brief T12w A): `FindMenuRouter` in a hosted window with

@@ -14,7 +14,7 @@ import Testing
 ///   Extra Large, English and Vietnamese; `cursor-settings-terminal-underline-…` with Underline chosen (the preview's
 ///   cursor follows).
 /// Kite Sky. Fakes only; terminals are real views that never start (no shell). SwiftTerm is captured with its caret
-/// (`TerminalViewCapture`), Kite's view through its own `draw(_:)`.
+/// (`TerminalViewCapture`), Kite's view through its own `draw(_:)` (`TerminalGridCapture`).
 @MainActor
 struct TerminalCursorSnapshotTests {
     enum Engine: String, CaseIterable, Sendable {
@@ -131,28 +131,10 @@ struct TerminalCursorSnapshotTests {
         window.displayIfNeeded()
         if let kite = session as? KiteTerminalSession {
             kite.gridView.renderNextFrame()
-            return try Self.drawDirectly(kite.gridView)
+            // The grid's own `draw(_:)` (`TerminalGridCapture`); with blink off the cursor is in that content.
+            return try TerminalGridCapture.drawDirectly(kite.gridView)
         }
         return try #require(TerminalViewCapture.captureAlone(view))
-    }
-
-    /// The Kite view's own `draw(_:)` (AppKit's display cycle and `cacheDisplay` use its layer surfaces instead, which
-    /// cannot be read back), into a flipped bitmap at 2×. With blink off the cursor is in that content.
-    private static func drawDirectly(_ view: TerminalGridView) throws -> NSBitmapImageRep {
-        let scale: CGFloat = 2
-        let width = Int(view.bounds.width * scale), height = Int(view.bounds.height * scale)
-        let context = try #require(CGContext(
-            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ))
-        context.translateBy(x: 0, y: CGFloat(height))
-        context.scaleBy(x: scale, y: -scale)
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
-        view.draw(view.bounds)
-        NSGraphicsContext.restoreGraphicsState()
-        return try NSBitmapImageRep(cgImage: #require(context.makeImage()))
     }
 
     private func feedPrompt(into session: any TerminalSession) {

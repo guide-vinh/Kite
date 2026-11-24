@@ -1,0 +1,142 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "terminal.error.unsupportedView" : {
+      "comment" : "Error when the terminal session's view cannot be displayed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The terminal view could not be displayed."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể hiển thị khung terminal."
+          }
+        }
+      }
+    },
+    "terminal.exit.code %lld" : {
+      "comment" : "Shown under a terminal whose shell exited. %lld = exit code.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process exited with code %lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiến trình đã thoát với mã %lld."
+          }
+        }
+      }
+    },
+    "terminal.exit.signal %lld" : {
+      "comment" : "Shown under a terminal whose shell was killed by a signal. %lld = signal number.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process was terminated by signal %lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiến trình bị dừng bởi tín hiệu %lld."
+          }
+        }
+      }
+    },
+    "terminal.exit.unknown" : {
+      "comment" : "Shown under a terminal whose shell ended with no usable status.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process ended with an unknown status."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiến trình đã kết thúc với trạng thái không xác định."
+          }
+        }
+      }
+    },
+    "terminal.surface.defaultTitle" : {
+      "comment" : "Title of a terminal that has no running shell.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
+    },
+    "terminal.surface.error.title" : {
+      "comment" : "Title shown in a terminal whose shell could not be started.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal Unavailable"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal không khả dụng"
+          }
+        }
+      }
+    },
+    "terminal.surface.restart" : {
+      "comment" : "Button that starts a new shell in a terminal whose shell has ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khởi động lại"
+          }
+        }
+      }
+    },
+    "terminal.surface.retry" : {
+      "comment" : "Button that tries again to start the shell in a terminal that failed to start.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

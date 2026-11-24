@@ -1,6 +1,7 @@
 import AppKit
 import CoreKit
 import SwiftUI
+import TerminalUI
 
 /// A few lines of sample shell output (`TerminalPreviewSample`) drawn in the chosen terminal font and in the colours
 /// of `theme`'s terminal palette for the current appearance, ending at a prompt with the chosen cursor shape. Pure

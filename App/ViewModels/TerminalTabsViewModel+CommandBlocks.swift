@@ -1,5 +1,6 @@
 import CoreKit
 import Foundation
+import TerminalUI
 
 /// Command blocks of the focused terminal (brief 49 Peer 4, FR-TERM-22/23/27): Previous / Next Prompt, Clear Terminal
 /// and the last command's output act on the tab whose terminal view has keyboard focus, never on a tab behind another
@@ -25,25 +26,25 @@ extension TerminalTabsViewModel {
     /// no prompt that way, or no focused terminal).
     @discardableResult
     func jumpToPrompt(_ direction: TerminalPromptDirection) -> Bool {
-        focusedTab?.session?.jumpToPrompt(direction) ?? false
+        focusedTab?.surface.perform(.jumpToPrompt(direction)) ?? false
     }
 
     /// ⌘K: the focused terminal's scrollback and screen are cleared; its prompt line stays.
     func clearFocusedTerminal() {
-        focusedTab?.session?.clearScrollback()
+        focusedTab?.surface.perform(.clear)
     }
 
     /// ⌥⌘C, Copy Clean (step 50 A11): the focused terminal's selection, cleaned, on the pasteboard; `false` when it has
     /// no selection (or no terminal has focus). The terminal keeps the keyboard focus.
     @discardableResult
     func copyCleanFocusedTerminal() -> Bool {
-        focusedTab?.session?.copyCleanSelection() ?? false
+        focusedTab?.surface.perform(.copyClean) ?? false
     }
 
     /// Selects the focused terminal's last command output; `false` when there is none.
     @discardableResult
     func selectLastCommandOutput() -> Bool {
-        focusedTab?.session?.selectLastCommandOutput() ?? false
+        focusedTab?.surface.perform(.selectLastCommandOutput) ?? false
     }
 
     /// The focused terminal's last command output (`TerminalSession.lastCommandOutput()`).

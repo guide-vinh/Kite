@@ -4,6 +4,7 @@ import CoreKit
 import os
 import SwiftUI
 @testable import TerminalKit
+import TerminalUI
 import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), brief KX-05: a real Kite-engine terminal view, hosted as the panel

@@ -8,6 +8,8 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "TerminalKit", targets: ["TerminalKit"]),
+        // The embeddable terminal's SwiftUI layer (TEMB, docs/DECISIONS.md 2026-11-24).
+        .library(name: "TerminalUI", targets: ["TerminalUI"]),
     ],
     dependencies: [
         .package(path: "../CoreKit"),
@@ -30,6 +32,17 @@ let package = Package(
             swiftSettings: strictSettings
         ),
         .target(name: "PTYSpawnSupport"),
+        .target(
+            name: "TerminalUI",
+            dependencies: ["TerminalKit", "CoreKit"],
+            resources: [.process("Resources")],
+            swiftSettings: strictSettings
+        ),
+        .testTarget(
+            name: "TerminalUITests",
+            dependencies: ["TerminalUI", "TerminalKit", "CoreKit"],
+            swiftSettings: strictSettings
+        ),
         .testTarget(
             name: "TerminalKitTests",
             dependencies: ["TerminalKit", "CoreKit", "TerminalCore", "TerminalInputFixtures"],

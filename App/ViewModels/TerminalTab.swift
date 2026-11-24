@@ -3,24 +3,41 @@ import CoreKit
 import Foundation
 import Observation
 import TerminalKit
+import TerminalUI
 
 /// One slot of the terminal panel: the session running in it, or why there is none.
 ///
-/// The tab keeps its `id` (and its position in the panel) across restarts; only the session and view change.
+/// The tab keeps its `id` (and its position in the panel) across restarts; only the session and view change. The
+/// session's life (make, show, start, fail, exit, restart, end) is its `surface`'s (TEMB step 3); the tab adds Kite's
+/// own state: the bell, agents, custom name and what is remembered for the next launch.
 @MainActor
 @Observable
 final class TerminalTab: Identifiable {
     let id = UUID()
     /// Where the shell starts (also after a restart); `nil` = the project root.
     let workingDirectory: URL?
+    /// Runs the tab's session (`TerminalTabsViewModel+Surface` wires each new session's callbacks into the panel).
+    let surface: TerminalSurface
     /// The current session; `nil` when starting failed.
-    private(set) var session: (any TerminalSession)?
+    var session: (any TerminalSession)? {
+        surface.session
+    }
+
     /// The session's view, already cast to `NSView`. Owned by the session; the panel only hosts it.
-    private(set) var hostedView: NSView?
+    var hostedView: NSView? {
+        surface.hostedView
+    }
+
     /// Why the tab has no running shell; shown in place of the terminal.
-    private(set) var error: TerminalPanelError?
+    var error: TerminalPanelError? {
+        surface.error
+    }
+
     /// How the current session's shell ended; `nil` while it runs.
-    private(set) var exitStatus: TerminalExitStatus?
+    var exitStatus: TerminalExitStatus? {
+        surface.exitStatus
+    }
+
     /// The visual bell (flash count and mark; rate limit in `TerminalBellState`). Only a change is written, so a bell
     /// stream redraws nothing while it is rate-limited.
     private(set) var bell = TerminalBellState()
@@ -107,8 +124,16 @@ final class TerminalTab: Identifiable {
         exitStatus.map(TerminalExitText.message(for:))
     }
 
-    init(workingDirectory: URL? = nil) {
+    /// - Parameter surface: runs the tab's sessions; the tab follows each one it shows and each failure.
+    init(workingDirectory: URL?, surface: TerminalSurface) {
         self.workingDirectory = workingDirectory
+        self.surface = surface
+        surface.onSessionAttached = { [weak self] session, environment in
+            self?.didAttach(session, shellName: environment.shell?.lastPathComponent)
+        }
+        surface.onFailure = { [weak self] _ in
+            self?.didFail()
+        }
     }
 
     /// The restored output, once: later calls return `nil`.
@@ -123,14 +148,11 @@ final class TerminalTab: Identifiable {
         customName = trimmed.isEmpty ? nil : trimmed
     }
 
-    /// Shows `session` in this tab, replacing any previous session, error or exit status. The custom name stays.
+    /// The surface shows `session` now (it cleared its error and exit status): Kite's state of the previous session
+    /// starts over. The custom name stays.
     /// - Parameter shellName: the shell the session runs (a name or a path), for the display title's prefix rule.
-    func attach(session: any TerminalSession, view: NSView, shellName: String?) {
+    private func didAttach(_ session: any TerminalSession, shellName: String?) {
         self.shellName = shellName.map(TerminalTabDisplayTitle.baseName)
-        self.session = session
-        hostedView = view
-        error = nil
-        exitStatus = nil
         bell = TerminalBellState()
         isAwaitingAgent = false
         shellIntegrationStatus = session.shellIntegrationStatus
@@ -156,12 +178,8 @@ final class TerminalTab: Identifiable {
         canMoveViewport = movable
     }
 
-    /// Shows `error` in this tab; the tab then has no session.
-    func fail(with error: TerminalPanelError) {
-        session = nil
-        hostedView = nil
-        exitStatus = nil
-        self.error = error
+    /// The surface shows an error now and has no session: Kite's state of the previous session starts over.
+    private func didFail() {
         bell = TerminalBellState()
         shellIntegrationStatus = .off
         canMoveViewport = false
@@ -212,13 +230,5 @@ final class TerminalTab: Identifiable {
         if bell.isMarked {
             bell.clearMark()
         }
-    }
-
-    /// Records the exit of the session with `sessionID`; ignored for a session this tab no longer shows.
-    func sessionDidExit(sessionID: UUID, status: TerminalExitStatus) {
-        guard session?.id == sessionID else {
-            return
-        }
-        exitStatus = status
     }
 }

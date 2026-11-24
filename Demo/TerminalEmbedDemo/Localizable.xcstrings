@@ -1,0 +1,57 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "demo.font.larger" : {
+      "comment" : "Button that makes the demo terminal's text larger.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larger Text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ lớn hơn"
+          }
+        }
+      }
+    },
+    "demo.font.smaller" : {
+      "comment" : "Button that makes the demo terminal's text smaller.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller Text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ nhỏ hơn"
+          }
+        }
+      }
+    },
+    "demo.window.title" : {
+      "comment" : "Title of the terminal embedding demo's window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal Embed Demo"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản demo nhúng terminal"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

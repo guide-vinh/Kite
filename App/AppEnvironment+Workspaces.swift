@@ -3,6 +3,7 @@ import FileSystemKit
 import Foundation
 import os
 import ProcessKit
+import TerminalUI
 
 /// The composition root's workspaces: the registry's factory (one workspace per open project) and the services every
 /// workspace shares. Split from `AppEnvironment.swift` (HUB-C, file length); no behaviour change.
@@ -17,6 +18,7 @@ extension AppEnvironment {
         appearance: AppearanceSettingsViewModel,
         searchEverywhere: SearchEverywhereContext,
         logger: Logger,
+        loggerSubsystem: String,
         settingsErrors: SettingsErrorCenter,
         attention: TerminalAttentionCenter,
         secureInput: TerminalSecureInputCoordinator,
@@ -40,7 +42,8 @@ extension AppEnvironment {
                     newTabPlacement: .live(store: store),
                     shellIntegration: {
                         store.value(for: AppSettings.terminalShellIntegration) ? loader.shellIntegrationResult : nil
-                    }
+                    },
+                    loggerSubsystem: loggerSubsystem
                 ), to: attention, secureInput: secureInput),
                 searchEverywhere: searchEverywhere,
                 settingsErrors: settingsErrors
