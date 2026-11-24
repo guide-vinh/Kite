@@ -10,14 +10,26 @@ final class FakeTerminalSession: TerminalSession {
     let id = UUID()
     var title: String
     private(set) var exitStatus: TerminalExitStatus?
-    @ObservationIgnored var onExit: (@MainActor (TerminalExitStatus) -> Void)?
-    @ObservationIgnored var onBell: (@MainActor () -> Void)?
-    @ObservationIgnored var onUserInput: (@MainActor () -> Void)?
-    @ObservationIgnored var onAgentSignal: (@MainActor (TerminalAgentSignal) -> Void)?
+    @ObservationIgnored var onExit: (@MainActor (TerminalExitStatus) -> Void)? {
+        didSet { onCallbackSet?("onExit") }
+    }
+    @ObservationIgnored var onBell: (@MainActor () -> Void)? {
+        didSet { onCallbackSet?("onBell") }
+    }
+    @ObservationIgnored var onUserInput: (@MainActor () -> Void)? {
+        didSet { onCallbackSet?("onUserInput") }
+    }
+    @ObservationIgnored var onAgentSignal: (@MainActor (TerminalAgentSignal) -> Void)? {
+        didSet { onCallbackSet?("onAgentSignal") }
+    }
     /// Scripted by the test (`simulateShellIntegrationStatus`); `.off` by default.
     private(set) var shellIntegrationStatus: ShellIntegrationStatus = .off
-    @ObservationIgnored var onShellIntegrationStatusChange: (@MainActor (ShellIntegrationStatus) -> Void)?
-    @ObservationIgnored var onShellCommand: (@MainActor (ShellCommand) -> Void)?
+    @ObservationIgnored var onShellIntegrationStatusChange: (@MainActor (ShellIntegrationStatus) -> Void)? {
+        didSet { onCallbackSet?("onShellIntegrationStatusChange") }
+    }
+    @ObservationIgnored var onShellCommand: (@MainActor (ShellCommand) -> Void)? {
+        didSet { onCallbackSet?("onShellCommand") }
+    }
     /// Every text passed to `insert(text:)`, in order.
     @ObservationIgnored private(set) var insertedTexts: [String] = []
     /// `holdStartupCommand()` is in effect.
@@ -27,6 +39,10 @@ final class FakeTerminalSession: TerminalSession {
     /// Every line passed to `typeLine(_:)`, in order.
     @ObservationIgnored private(set) var typedLines: [String] = []
     @ObservationIgnored let view: AnyObject
+    /// Told the name of each callback above when it is set (the wiring order test); `nil` by default.
+    @ObservationIgnored var onCallbackSet: (@MainActor (String) -> Void)?
+    /// Called at the start of `start()` (the wiring order test); `nil` by default.
+    @ObservationIgnored var onStart: (@MainActor () -> Void)?
     /// Thrown by `start()` when set.
     @ObservationIgnored var startError: TerminalError?
     @ObservationIgnored private(set) var startCount = 0
@@ -71,6 +87,7 @@ final class FakeTerminalSession: TerminalSession {
     }
 
     func start() throws(TerminalError) {
+        onStart?()
         startCount += 1
         if let startError {
             throw startError

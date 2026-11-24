@@ -3,6 +3,7 @@ import FileSystemKit
 import Foundation
 import os
 import ProcessKit
+import TerminalUI
 
 /// The composition root's workspaces: the registry's factory (one workspace per open project) and the services every
 /// workspace shares. Split from `AppEnvironment.swift` (HUB-C, file length); no behaviour change.

@@ -2,6 +2,7 @@ import AppKit
 import CoreKit
 import os
 import TerminalKit
+import TerminalUI
 
 /// Background terminal notifications (step 50 W4): one centre for every project's terminal panel, the Settings view
 /// model over the same poster, and the click's route. Under tests the poster and the Dock badge are inert: no
@@ -20,12 +21,11 @@ extension AppEnvironment {
     }
 
     /// The owner of secure input at password prompts (FR-TERM-88); under tests it never calls the system.
-    static func terminalSecureInput(
-        isUnderTest: Bool, store: any SettingsStore, logger: Logger
-    ) -> TerminalSecureInputCoordinator {
+    /// Each panel's `KiteTerminalHost` gives the Settings switch as the policy of its requests.
+    static func terminalSecureInput(isUnderTest: Bool, logger: Logger) -> TerminalSecureInputCoordinator {
         let controller: any SecureEventInputControlling = isUnderTest
             ? InertSecureEventInput() : SystemSecureEventInput(logger: logger)
-        return TerminalSecureInputCoordinator(controller: controller, store: store)
+        return TerminalSecureInputCoordinator(controller: controller)
     }
 
     /// A click on a notification brings its project's window, the project and the tab forward.

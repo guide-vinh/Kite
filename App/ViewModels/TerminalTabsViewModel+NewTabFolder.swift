@@ -1,5 +1,6 @@
 import CoreKit
 import Foundation
+import TerminalUI
 
 /// ⌘T and "+" (FR-TERM-29): the new tab's shell starts in the project root, or, with Settings → Terminal → New tabs
 /// open in → Current tab's folder, in the selected tab's current folder. That folder is the shell's own (libproc,

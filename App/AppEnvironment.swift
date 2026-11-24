@@ -6,6 +6,7 @@ import GitKit
 import os
 import ProcessKit
 import TerminalKit
+import TerminalUI
 
 /// The composition root: the one place where services and view models are built and wired together.
 @MainActor
@@ -117,7 +118,7 @@ final class AppEnvironment {
         )
         let scrollback = TerminalScrollbackLength(lines: store.value(for: AppSettings.terminalScrollbackLines))
         terminalEngineSettings = TerminalEngineSettingsViewModel(store: store, scrollback: scrollback)
-        let secureInput = Self.terminalSecureInput(isUnderTest: isUnderTest, store: store, logger: logger)
+        let secureInput = Self.terminalSecureInput(isUnderTest: isUnderTest, logger: logger)
         terminalSecureInput = secureInput
         terminalBehaviorSettings = TerminalBehaviorSettingsViewModel(store: store)
         terminalBehaviorSettings.onSecureInputChange = { secureInput.update() }

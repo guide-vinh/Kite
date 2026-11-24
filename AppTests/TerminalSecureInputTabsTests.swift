@@ -1,6 +1,7 @@
 import CoreKit
 import Foundation
 @testable import Kite
+import TerminalUI
 import Testing
 
 /// FR-TERM-88: a terminal panel requests secure input for its focused tab while that tab is at a password prompt, and
@@ -21,7 +22,7 @@ struct TerminalSecureInputTabsTests {
     /// An activated panel connected to a coordinator over the fake; every view counts as in the key window.
     private func makePanel() async throws -> Panel {
         let viewModel = await fixture.makeActivatedViewModel()
-        let coordinator = TerminalSecureInputCoordinator(controller: controller, store: fixture.settings)
+        let coordinator = TerminalSecureInputCoordinator(controller: controller)
         viewModel.connectSecureInput(coordinator)
         viewModel.secretPromptWatch.isInKeyWindow = { _ in true }
         let tab = try #require(viewModel.tabs.first)
