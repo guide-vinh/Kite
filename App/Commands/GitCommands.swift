@@ -53,6 +53,22 @@ struct GitCommands: Commands {
                 Text("git.menu.discard", tableName: "Git")
             }
             .disabled(changes?.canDiscardSelection != true)
+            Divider()
+            reviewSessionChanges
         }
+    }
+
+    /// Review Session Changes (G2, FR-GIT-25): the Changes tool window on "This session". Disabled without a session
+    /// target; its help then says why.
+    private var reviewSessionChanges: some View {
+        let reason = workspace.map(\.sessionChanges.unavailableReason) ?? .noAISession
+        return Button {
+            workspace?.reviewSessionChanges()
+        } label: {
+            Text("git.menu.reviewSession", tableName: "Git")
+        }
+        .keyboardShortcut(keymap.shortcut(for: .reviewSessionChanges))
+        .disabled(reason != nil)
+        .help(Text(verbatim: reason?.text() ?? ""))
     }
 }

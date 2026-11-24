@@ -89,6 +89,9 @@ final class TerminalTab: Identifiable {
     /// (`+Claude`): the coordinator's line is not typed again meanwhile (`+Coordinator`), since the shell may still be
     /// about to run it. Every attach (a restart, which types nothing) clears it.
     @ObservationIgnored var isAwaitingAgent = false
+    /// The AI session's baseline (FR-GIT-21, `TerminalTabsViewModel+SessionBaseline`); `nil` for a tab that never ran
+    /// an agent. Memory only: it goes with the tab. Observable: the Changes panel's session target follows it.
+    var sessionBaseline: AISessionBaselineState?
 
     /// Follows the session's title (observable, so SwiftUI updates the tab without polling).
     var title: String {

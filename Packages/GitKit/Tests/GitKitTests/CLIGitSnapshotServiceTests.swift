@@ -30,7 +30,7 @@ struct CLIGitSnapshotServiceTests {
         #expect(Text.lines(changes) == [
             "D gone.txt", "M keep.txt", "R old name.txt -> new name.txt", "A new/untracked.txt",
         ])
-        #expect(changes.current.skippedLargeFiles.isEmpty)
+        #expect(changes.current.excluded.isEmpty)
         #expect(changes.current.tree != baseline.tree)
     }
 

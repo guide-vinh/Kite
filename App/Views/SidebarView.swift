@@ -30,7 +30,8 @@ struct SidebarView: View {
                 }
             case .changes:
                 GitPanelView(
-                    viewModel: viewModel.git, changes: viewModel.changes, commit: viewModel.commit,
+                    viewModel: viewModel.git, changes: viewModel.changes, sessionChanges: viewModel.sessionChanges,
+                    commit: viewModel.commit,
                     actions: viewModel.actions,
                     selectedURL: viewModel.selection, activeDiff: viewModel.editorTabs.activeTab?.diff?.handle,
                     focus: viewModel.toolWindows.focus(for: .changes)

@@ -65,7 +65,10 @@ struct GitSnapshotInvocationTests {
         let snapshot = try await FakeGit.snapshotService(runner, temporaryBase: folder.temporaryBase)
             .snapshot(of: folder.root)
 
-        #expect(snapshot == GitSnapshot(tree: try GitTreeID(hex: Self.tree)))
+        #expect(snapshot == GitSnapshot(tree: try GitTreeID(hex: Self.tree), excluded: [
+            GitSnapshotExclusion(path: GitRepositoryPath("nested/"), reason: .nestedRepository),
+            GitSnapshotExclusion(path: GitRepositoryPath("vanished.txt"), reason: .vanished),
+        ]))
         let calls = await runner.calls
         let index = try #require(calls.count > 2 ? calls[2].environment["GIT_INDEX_FILE"] : nil)
         #expect(index.hasPrefix(folder.temporaryBase.path + "/KiteGitSnapshot-"))

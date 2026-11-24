@@ -1499,6 +1499,42 @@
         }
       }
     },
+    "git.diff.sessionTab.accessibility" : {
+      "comment" : "Session diff tab (G2, FR-GIT-24). %@: the tab's label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, session diff"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, diff phiên"
+          }
+        }
+      }
+    },
+    "git.diff.sessionTag" : {
+      "comment" : "Session diff tab (G2, FR-GIT-24).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "session diff"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diff phiên"
+          }
+        }
+      }
+    },
     "git.diff.size.none" : {
       "comment" : "Diff tab (git spec §7).",
       "extractionState" : "manual",
@@ -2237,6 +2273,24 @@
         }
       }
     },
+    "git.menu.reviewSession" : {
+      "comment" : "Git menu item (G2, FR-GIT-25).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review Session Changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem lại thay đổi của phiên"
+          }
+        }
+      }
+    },
     "git.menu.stageAll" : {
       "comment" : "Git menu item.",
       "extractionState" : "manual",
@@ -2377,6 +2431,546 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hôm qua"
+          }
+        }
+      }
+    },
+    "git.session.empty.message" : {
+      "comment" : "This session (G2, FR-GIT-23). Nothing changed: what the list compares.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files the agent changes appear here."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các tệp agent thay đổi sẽ hiện ở đây."
+          }
+        }
+      }
+    },
+    "git.session.empty.title" : {
+      "comment" : "This session (G2, FR-GIT-23). Nothing changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes since this session started"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thay đổi nào từ khi phiên này bắt đầu"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.count.nestedRepository" : {
+      "comment" : "This session (G2, FR-GIT-22). One reason's part of the notice. %lld: files left out for it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nested repository"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nested repositories"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kho git lồng bên trong"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.count.notARegularFile" : {
+      "comment" : "This session (G2, FR-GIT-22). One reason's part of the notice. %lld: files left out for it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld not a regular file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld not regular files"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld không phải tệp thường"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.count.tooLarge" : {
+      "comment" : "This session (G2, FR-GIT-22). One reason's part of the notice. %lld: files left out for it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld too large"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld too large"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld quá lớn"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.count.unreadable" : {
+      "comment" : "This session (G2, FR-GIT-22). One reason's part of the notice. %lld: files left out for it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unreadable"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unreadable"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld không đọc được"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.count.vanished" : {
+      "comment" : "This session (G2, FR-GIT-22). One reason's part of the notice. %lld: files left out for it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld removed meanwhile"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld removed meanwhile"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld đã bị xoá giữa chừng"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.line" : {
+      "comment" : "This session (G2, FR-GIT-22). One line of the notice's help. %1$@: the path; %2$@: its reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.reason.nestedRepository" : {
+      "comment" : "This session (G2, FR-GIT-22). A file's reason in the notice's help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nested repository"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kho git lồng bên trong"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.reason.notARegularFile" : {
+      "comment" : "This session (G2, FR-GIT-22). A file's reason in the notice's help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not a regular file"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "không phải tệp thường"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.reason.tooLarge" : {
+      "comment" : "This session (G2, FR-GIT-22). A file's reason in the notice's help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "too large"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quá lớn"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.reason.unreadable" : {
+      "comment" : "This session (G2, FR-GIT-22). A file's reason in the notice's help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unreadable"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "không đọc được"
+          }
+        }
+      }
+    },
+    "git.session.exclusion.reason.vanished" : {
+      "comment" : "This session (G2, FR-GIT-22). A file's reason in the notice's help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "removed meanwhile"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "đã bị xoá giữa chừng"
+          }
+        }
+      }
+    },
+    "git.session.failed.title" : {
+      "comment" : "This session (G2, FR-GIT-23). The list could not be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t list this session’s changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không liệt kê được thay đổi của phiên này"
+          }
+        }
+      }
+    },
+    "git.session.filter.all" : {
+      "comment" : "This session (G2, FR-GIT-23). Filter chip: the whole working tree.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mọi thay đổi"
+          }
+        }
+      }
+    },
+    "git.session.filter.label" : {
+      "comment" : "This session (G2, FR-GIT-23). VoiceOver name of the filter row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes shown"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thay đổi đang hiện"
+          }
+        }
+      }
+    },
+    "git.session.filter.session" : {
+      "comment" : "This session (G2, FR-GIT-23). Filter chip: what the AI session changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This session"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên này"
+          }
+        }
+      }
+    },
+    "git.session.loading" : {
+      "comment" : "This session (G2, FR-GIT-23). While the list loads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing this session’s changes…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang liệt kê thay đổi của phiên này…"
+          }
+        }
+      }
+    },
+    "git.session.notice.afterStart" : {
+      "comment" : "This session (G2, FR-GIT-23). Notice: the baseline was taken after the agent started.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "May include the agent’s first edits"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có thể gồm các sửa đổi đầu tiên của agent"
+          }
+        }
+      }
+    },
+    "git.session.notice.excluded" : {
+      "comment" : "This session (G2, FR-GIT-22). Notice. %1$lld: untracked files left out of the snapshots; %2$@: the counts per reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld file not included: %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld files not included: %2$@"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không gồm %1$lld tệp: %2$@"
+          }
+        }
+      }
+    },
+    "git.session.notice.otherSession" : {
+      "comment" : "This session (G2, FR-GIT-23). Notice. %@: the other AI tab's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "May include changes from another session (%@)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có thể gồm thay đổi của phiên khác (%@)"
+          }
+        }
+      }
+    },
+    "git.session.unavailable.failed" : {
+      "comment" : "This session (G2, FR-GIT-23). Why Review Session Changes is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The session baseline could not be taken."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không lấy được mốc của phiên."
+          }
+        }
+      }
+    },
+    "git.session.unavailable.noAISession" : {
+      "comment" : "This session (G2, FR-GIT-23). Why Review Session Changes is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No AI session in this project."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dự án này chưa có phiên AI nào."
+          }
+        }
+      }
+    },
+    "git.session.unavailable.notARepository" : {
+      "comment" : "This session (G2, FR-GIT-23). Why Review Session Changes is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The AI session’s folder is not a git repository."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục của phiên AI không phải là kho git."
+          }
+        }
+      }
+    },
+    "git.session.unavailable.pending" : {
+      "comment" : "This session (G2, FR-GIT-23). Why Review Session Changes is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The session baseline is still being taken."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang lấy mốc của phiên."
+          }
+        }
+      }
+    },
+    "git.session.unavailable.tooLarge" : {
+      "comment" : "This session (G2, FR-GIT-23). Why Review Session Changes is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No session baseline: too many or too large untracked files."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có mốc phiên: quá nhiều hoặc quá lớn các tệp chưa theo dõi."
           }
         }
       }

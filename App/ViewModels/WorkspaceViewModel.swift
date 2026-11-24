@@ -19,6 +19,8 @@ final class WorkspaceViewModel {
     let branchPopup: BranchPopupViewModel
     /// The commit area of the Changes panel.
     let commit: CommitViewModel
+    /// "This session" in the Changes panel (G2): what the AI session changed.
+    let sessionChanges: SessionChangesViewModel
     let detail: FileDetailViewModel
     /// The main area's editor tabs (the open files, the active one).
     let editorTabs: EditorTabsViewModel
@@ -119,6 +121,9 @@ final class WorkspaceViewModel {
             git: git, pasteboard: services.fileActions.pasteboard, announcer: services.announcer,
             logger: services.logger
         )
+        sessionChanges = SessionChangesViewModel(
+            terminal: terminal, git: git, errors: errors, logger: services.logger
+        )
         (fileIndex, quickOpen, findInFiles) = Self.makeSearch(project: project, services: services, errors: errors)
         findPopup = Self.makeFindPopup(find: findInFiles, project: project, services: services)
         searchEverywhere = SearchEverywhereViewModel(files: quickOpen, context: context)
@@ -146,6 +151,7 @@ final class WorkspaceViewModel {
         connectFocusMemory()
         connectCommandHistory()
         connectRun()
+        connectSessionChanges()
     }
 
     var projectName: String {
@@ -252,6 +258,7 @@ final class WorkspaceViewModel {
         }
         git.onDiffStateChange = { [weak self] state in
             self?.editorTabs.gitStateChanged(state)
+            self?.sessionChanges.requestRefresh() // The panel's refresh triggers refresh "This session" too.
         }
         changes.makeRoomForCard = { [weak self] in
             self?.makeRoomForDiscardCard() ?? false
@@ -278,6 +285,7 @@ final class WorkspaceViewModel {
         changes.attach(gitServices)
         editorTabs.diffService = gitServices.diff
         commit.attach(gitServices.commit)
+        sessionChanges.attach(gitServices.snapshot)
     }
 
     /// The git services, built once the shell environment is ready (by the first caller: the git panel or the

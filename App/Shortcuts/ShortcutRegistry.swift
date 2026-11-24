@@ -173,6 +173,10 @@ enum ShortcutRegistry {
     /// uses it, it is not reserved, and macOS has no default shortcut on it. A menu item: the terminal declines every
     /// key equivalent, so it reaches the menu also from a terminal (`CoordinatorShortcutTests`).
     static let openCoordinator = Shortcut(key: "a", modifiers: [.control, .option, .command])
+    /// ⌃⌥⌘R, Git > Review Session Changes (G2, FR-GIT-25), the same in every preset: R for review, next to the
+    /// coordinator's ⌃⌥⌘A. No other binding of either preset uses it and it is not reserved; a menu item, so it reaches
+    /// the menu also from a terminal, which declines every key equivalent.
+    static let reviewSessionChanges = Shortcut(key: "r", modifiers: [.control, .option, .command])
     /// ⌥⌘1…⌥⌘9, Window > Go to Project N (project rail spec §4), the same in every preset: ⌘1…9 are tool windows and
     /// ⌃1…9 Mission Control's desktops; no other Kite item uses ⌥⌘digit. Like ⌘P they reach the main menu before the
     /// terminal, which declines them (`TerminalProjectKeyEquivalentTests`). ⌘` stays the system's window cycling.

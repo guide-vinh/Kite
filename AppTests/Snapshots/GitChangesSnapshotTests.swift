@@ -51,6 +51,70 @@ struct GitChangesSnapshotTests {
         }
     }
 
+    /// G2 "This session": the filter chips, a notice for the late baseline and one for a large file, and the session's
+    /// rows (read-only: no hover actions). Its own test so a targeted render (`GitChangesSnapshotTests/session()`)
+    /// makes only its two variants. Files: `session-<theme>-<size>-<light|dark>.png`.
+    @Test(.enabled(if: SnapshotRenderer.isEnabled))
+    func session() async throws {
+        let directory = try #require(try SnapshotRenderer.outputDirectory())
+        let matrix = RenderMatrix(suite: Self.self)
+        for theme in matrix.themes(Self.themes) {
+            for size in matrix.sizes(Self.sizes) {
+                for (name, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
+                    var options = BranchSnapshotWindow.Options(theme: theme, size: size, appearance: appearance)
+                    options.sidebarTab = .changes
+                    options.status = .success(Sample.all)
+                    options.hoverRow = id(Self.sessionChanges.changes[0].path.displayString, .unstaged)
+                    let window = try #require(await BranchSnapshotWindow(options))
+                    try await showSession(in: window)
+                    let file = "session-\(theme.rawValue)-\(size.rawValue)"
+                    try await SnapshotRenderer.render(window.window, name: file, appearance: name, in: directory)
+                    await window.close()
+                }
+            }
+        }
+    }
+
+    private static let sessionChanges = GitSessionChanges(
+        current: GitSnapshot(
+            tree: FakeGitSnapshotService.tree("b"),
+            excluded: [
+                GitSnapshotExclusion(path: GitRepositoryPath("dist.zip"), reason: .tooLarge(bytes: 9_000_000)),
+                GitSnapshotExclusion(path: GitRepositoryPath("vendor/engine/"), reason: .nestedRepository),
+                GitSnapshotExclusion(path: GitRepositoryPath("build/large.o"), reason: .tooLarge(bytes: 6_000_000)),
+            ]
+        ),
+        changes: [
+            GitSessionChange(path: GitRepositoryPath(Sample.statusParser), kind: .modified),
+            GitSessionChange(path: GitRepositoryPath("Packages/GitKit/Sources/SessionDiff.swift"), kind: .added),
+            GitSessionChange(path: GitRepositoryPath(Sample.notes), kind: .deleted),
+            GitSessionChange(
+                path: GitRepositoryPath("docs/Review.md"), originalPath: GitRepositoryPath("docs/Draft.md"),
+                kind: .renamed
+            ),
+        ]
+    )
+
+    /// The selected terminal tab gets a baseline taken after its agent started; Review Session Changes shows it.
+    private func showSession(in window: BranchSnapshotWindow) async throws {
+        let workspace = window.workspace
+        await window.project.fixture.snapshots.setChanges(.success(Self.sessionChanges))
+        #expect(await Poll.until { workspace.terminal.selectedTab != nil })
+        let tab = try #require(workspace.terminal.selectedTab)
+        let root = try #require(workspace.changes.presentation?.repositoryRoot)
+        let now = ContinuousClock.now
+        tab.sessionBaseline = .ready(AISessionBaseline(
+            tree: FakeGitSnapshotService.tree("a"), excluded: [], folder: root, takenAfterStart: true,
+            startedAt: now, takenAt: now
+        ))
+        workspace.reviewSessionChanges()
+        await workspace.sessionChanges.waitUntilIdle()
+        #expect(workspace.sessionChanges.rows.count == Self.sessionChanges.changes.count)
+        #expect(workspace.sessionChanges.notices == [
+            .filesExcluded(Self.sessionChanges.current.excluded), .takenAfterStart,
+        ])
+    }
+
     private func configure(_ options: inout BranchSnapshotWindow.Options, for shot: Shot) {
         options.sidebarTab = .changes
         options.status = .success(status(for: shot))

@@ -143,6 +143,8 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// editor's and the terminal's everywhere else.
     case nextDiffHunk
     case previousDiffHunk
+    /// Git > Review Session Changes (`GitCommands`, G2, FR-GIT-25): the Changes tool window on "This session".
+    case reviewSessionChanges
     /// Window > Coordinator (`ProjectRailCommands`, step 52): opens the coordinator hub's project and its coordinator
     /// tab (`CoordinatorLauncher`); enabled also without a project window.
     case openCoordinator

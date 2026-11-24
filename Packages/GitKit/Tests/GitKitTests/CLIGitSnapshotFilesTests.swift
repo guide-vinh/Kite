@@ -59,7 +59,9 @@ struct CLIGitSnapshotFilesTests {
         let changes = try await service.changes(since: baseline.tree, in: repository)
 
         #expect(Text.lines(changes) == ["A small.txt"])
-        #expect(changes.current.skippedLargeFiles == [GitRepositoryPath("big.bin")])
+        #expect(changes.current.excluded == [
+            GitSnapshotExclusion(path: GitRepositoryPath("big.bin"), reason: .tooLarge(bytes: 11)),
+        ])
     }
 
     @Test func largeTrackedFileIsStillRecorded() async throws {
@@ -73,7 +75,7 @@ struct CLIGitSnapshotFilesTests {
         let changes = try await service.changes(since: baseline.tree, in: repository)
 
         #expect(Text.lines(changes) == ["M README.md"])
-        #expect(changes.current.skippedLargeFiles.isEmpty)
+        #expect(changes.current.excluded.isEmpty)
     }
 
     @Test func tooManyUntrackedFilesRefusesTheSnapshot() async throws {

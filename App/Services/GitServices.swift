@@ -16,4 +16,6 @@ struct GitServices: Sendable {
     let index: any GitIndexManaging
     /// The commit area (round 3).
     let commit: any GitCommitting
+    /// AI session baselines and "This session" (G2); `nil` (most test fixtures): no baseline is taken.
+    var snapshot: (any GitSnapshotting)?
 }

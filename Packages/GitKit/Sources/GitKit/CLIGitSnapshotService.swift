@@ -83,7 +83,7 @@ public struct CLIGitSnapshotService: GitSnapshotting {
         try await add(Self.addTrackedArguments, standardInput: nil, in: root, environment: environment)
         let selection = try await addUntracked(in: root, environment: environment)
         let tree = try await writeTree(in: root, environment: environment)
-        return GitSnapshot(tree: tree, skippedLargeFiles: selection.skippedLargeFiles)
+        return GitSnapshot(tree: tree, excluded: selection.excluded)
     }
 
     /// Lists, selects and adds the untracked files. An agent may delete a listed file before `git add` reads it,

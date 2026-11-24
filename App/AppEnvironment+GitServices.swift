@@ -35,6 +35,9 @@ extension AppEnvironment {
             ),
             commit: CLIGitCommitService(
                 runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
+            ),
+            snapshot: CLIGitSnapshotService(
+                runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory
             )
         )
     }
