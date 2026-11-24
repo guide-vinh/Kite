@@ -69,6 +69,7 @@ struct KeymapPresetTableTests {
             (.showChangesToolWindow, Shortcut(key: "2", modifiers: [.command])),
             (.showChangesToolWindowAlternate, nil),
             (.showRunToolWindow, Shortcut(key: "4", modifiers: [.command])), // Step 47, both presets.
+            (.showSessionsToolWindow, nil), // G3 phase 1 prototype: unbound until phase 2.
             (.showSearchToolWindow, Shortcut(key: "3", modifiers: [.command])),
             (.showTerminalToolWindow, Shortcut(key: "`", modifiers: [.control])),
             (.toggleMaximizeTerminal, Shortcut(key: KeyEquivalent.return.character, modifiers: [.command, .shift])),
@@ -140,6 +141,7 @@ struct KeymapPresetTableTests {
             (.showChangesToolWindow, Shortcut(key: "0", modifiers: [.command])),
             (.showChangesToolWindowAlternate, Shortcut(key: "9", modifiers: [.command])),
             (.showRunToolWindow, Shortcut(key: "4", modifiers: [.command])), // Step 47, both presets.
+            (.showSessionsToolWindow, nil), // G3 phase 1 prototype: unbound until phase 2.
             (.showSearchToolWindow, Shortcut(key: "3", modifiers: [.command])),
             (.showTerminalToolWindow, Shortcut(key: f12, modifiers: [.option])),
             (.toggleMaximizeTerminal, Shortcut(key: "'", modifiers: [.command, .shift])),

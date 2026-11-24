@@ -71,6 +71,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// View > Tool Windows > Run (`ToolWindowCommands`, step 47): shows and focuses the Run segment (the project's
     /// tasks and the last run's problems), or hides it.
     case showRunToolWindow
+    /// View > Tool Windows > Sessions (G3, form A prototype): the Sessions segment, every agent tab of every open
+    /// project.
+    case showSessionsToolWindow
     /// View > Tool Windows > Search (`ToolWindowCommands`, a plain item since step 25 round C2): opens the Find in
     /// Files popup with its query focused, like `findInFiles`.
     case showSearchToolWindow

@@ -8,4 +8,6 @@ enum SidebarTab: String, Sendable, Equatable, Hashable, CaseIterable, Codable {
     case changes
     /// The project's tasks and the problems of the last run (step 47, FR-RUN-05).
     case run
+    /// Every agent tab of every open project (G3, form A prototype).
+    case sessions
 }

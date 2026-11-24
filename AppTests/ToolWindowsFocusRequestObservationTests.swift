@@ -39,6 +39,6 @@ struct ToolWindowsFocusRequestObservationTests {
         toolWindows.requestFocus(.terminal)
         toolWindows.requestFocus(.terminal)
         toolWindows.requestFocus(.changes)
-        #expect(toolWindows.focusRequests == [.files: 0, .changes: 1, .run: 0, .terminal: 2])
+        #expect(toolWindows.focusRequests == [.files: 0, .changes: 1, .run: 0, .sessions: 0, .terminal: 2])
     }
 }

@@ -1124,6 +1124,74 @@
         }
       }
     },
+    "sessionsBoard.empty" : {
+      "comment" : "Sessions board: no AI agent runs in any open project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No AI sessions in the open projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có phiên AI nào trong các dự án đang mở"
+          }
+        }
+      }
+    },
+    "sessionsBoard.review" : {
+      "comment" : "Sessions board row: button opening the changes this AI session made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem lại"
+          }
+        }
+      }
+    },
+    "sessionsBoard.review.accessibility" : {
+      "comment" : "Sessions board row: VoiceOver label of the Review button. %@: the session's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review changes of %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem lại thay đổi của %@"
+          }
+        }
+      }
+    },
+    "sessionsBoard.title" : {
+      "comment" : "Title of the sessions board card: every AI agent tab of every open project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Sessions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI"
+          }
+        }
+      }
+    },
     "sidebar.branchLine.accessibility.withOperation" : {
       "comment" : "VoiceOver label and tooltip of the sidebar header's branch line during a merge or rebase. %1$@: the branch description (e.g. \"Branch main, 2 ahead, 1 behind\"); %2$@: \"Merge in progress\" or \"Rebase in progress\".",
       "extractionState" : "manual",
@@ -1227,6 +1295,23 @@
         }
       }
     },
+    "sidebar.tab.sessions" : {
+      "comment" : "Sidebar tab showing every AI agent tab of every open project (sessions board).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên"
+          }
+        }
+      }
+    },
     "toolWindow.changes" : {
       "comment" : "View > Tool Windows item: the Changes (git) tool window.",
       "localizations" : {
@@ -1308,6 +1393,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tìm kiếm"
+          }
+        }
+      }
+    },
+    "toolWindow.sessions" : {
+      "comment" : "View > Tool Windows item: the Sessions tool window (every AI agent tab of every open project).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên"
           }
         }
       }

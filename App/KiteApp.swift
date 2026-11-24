@@ -62,6 +62,7 @@ struct KiteApp: App {
             )
             .environment(\.projectWindowRouter, environment.projectWindowRouter)
             .environment(\.coordinatorLauncher, environment.coordinator)
+            .environment(\.sessionsBoard, environment.sessionsBoard)
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
             .task {

@@ -3722,6 +3722,23 @@
           }
         }
       }
+    },
+    "settings.keymap.action.showSessionsToolWindow" : {
+      "comment" : "Settings → Keymap: name of the showSessionsToolWindow action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Sessions Tool Window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện cửa sổ công cụ Phiên"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

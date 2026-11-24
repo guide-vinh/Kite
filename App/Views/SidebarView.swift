@@ -38,6 +38,8 @@ struct SidebarView: View {
                 )
             case .run:
                 RunPanelView(viewModel: viewModel.run, focus: viewModel.toolWindows.focus(for: .run))
+            case .sessions:
+                SessionsBoardPanelView()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

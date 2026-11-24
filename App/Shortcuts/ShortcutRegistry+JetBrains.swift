@@ -43,6 +43,8 @@ extension ShortcutRegistry {
         case .showChangesToolWindowAlternate: Shortcut(key: "9", modifiers: [.command])
         // ⌘4 (IntelliJ's Run tool window key), the same as Kite classic (step 47).
         case .showRunToolWindow: showRunToolWindow
+        // G3 phase 1 prototype: unbound until the form and its key are chosen (phase 2).
+        case .showSessionsToolWindow: nil
         case .showSearchToolWindow: showSearchToolWindow
         // ⌥F12, IntelliJ's Terminal tool window.
         case .showTerminalToolWindow: Shortcut(key: functionKey12, modifiers: [.option])

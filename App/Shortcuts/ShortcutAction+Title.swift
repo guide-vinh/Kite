@@ -37,6 +37,7 @@ extension ShortcutAction {
         case .showChangesToolWindow: "settings.keymap.action.showChangesToolWindow"
         case .showChangesToolWindowAlternate: "settings.keymap.action.showChangesToolWindowAlternate"
         case .showRunToolWindow: "settings.keymap.action.showRunToolWindow"
+        case .showSessionsToolWindow: "settings.keymap.action.showSessionsToolWindow"
         case .showSearchToolWindow: "settings.keymap.action.showSearchToolWindow"
         case .showTerminalToolWindow: "settings.keymap.action.showTerminalToolWindow"
         case .toggleMaximizeTerminal: "settings.keymap.action.toggleMaximizeTerminal"
