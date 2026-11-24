@@ -1819,3 +1819,29 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
     a long name truncates before the chip, and the chip is no wider than "Đang xử lý".
   - *Alternatives considered:* "Chờ bạn". Kept in reserve: no need shown, and it is the terminal pill's wording too.
   - *Consequences:* none.
+
+## 2026-11-24 — POL2: Codex pill mark, Run rows answer the accessibility press (Peer, PO full authority 2026-11-24)
+- **The terminal pill shows each agent's own mark.**
+  - *Context:* POL1 gave Codex rows in the menu bar their own glyph, but the terminal pill still drew Claude Code's
+    sparkle for every agent (`TerminalPillMark.claude` stood for any agent).
+  - *Decision:* `TerminalPillMark.agent(TerminalAgentKind)` replaces `.claude`. One source for both places:
+    `TerminalAgentKind.markSymbol` (`SymbolName.claudeSparkle`, `SymbolName.codexMark`, renamed from
+    `menuBarCodex`) and `Palette.agentMark` (`ClaudeBadge` for Claude Code, `SecondaryLabel` for Codex). The pill
+    draws the agent glyph in a frame of the measured width (`TerminalPillMeasure.agentMarkWidth`): SwiftUI lays the
+    code glyph out up to 1 pt wider than its symbol image, and the pill measure must cover the drawn pill.
+  - *Alternatives considered:* a `.codex` case beside `.claude`. Rejected: a third agent would need a third case and
+    a third copy of the symbol choice. A Custom agent mark. Rejected: a Custom command is no agent Kite knows (no
+    process rule finds it), so its pill keeps the running dot, which is already its own mark and borrows nothing.
+  - *Consequences:* Codex pills are a few points wider than Claude Code pills (the code glyph is wider). Claude
+    Code pills can change by at most 1 pt (the frame is the symbol image's rounded width). The project rail still
+    shows the sparkle for a project whose only agent is Codex (`ProjectRailGlyph.claude`); out of this scope.
+- **Run rows answer the accessibility press as a click does.**
+  - *Context:* the LC2 harness found that Problems rows had no press action, so VoiceOver users could not open a
+    problem. Task rows had only the named Run action.
+  - *Decision:* a problem row's default accessibility action opens it (`RunPanelViewModel.open`, the click's route).
+    A task row's selects it, as a click does. Running stays the named "Run" action and Return, so a VO-Space never
+    starts a task by surprise. Labels are unchanged.
+  - *Alternatives considered:* the task row's press runs the task (as Return and a double click do). Rejected: a
+    click does not run it, and running is a side effect the user should ask for by name.
+  - *Consequences:* SwiftUI now reports both rows with the button role. The hosted test
+    `RunPanelAccessibilityPressTests` presses the real AX elements; it fails without the change.
