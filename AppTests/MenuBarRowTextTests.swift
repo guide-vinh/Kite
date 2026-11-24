@@ -28,7 +28,7 @@ struct MenuBarRowTextTests {
 
     @Test(arguments: [
         ("en", "Working", "Needs you", "Idle", "Error", "now", "4 min", "2 h"),
-        ("vi", "Đang xử lý", "Đang chờ bạn", "Đang nghỉ", "Lỗi", "vừa xong", "4 phút", "2 giờ"),
+        ("vi", "Đang xử lý", "Đang chờ bạn", "Đang nghỉ", "Lỗi", "bây giờ", "4 phút", "2 giờ"),
     ])
     func chipsAndTimes(
         language: String, working: String, needsYou: String, idle: String, error: String, now: String, minutes: String,

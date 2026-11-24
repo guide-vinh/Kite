@@ -19,10 +19,7 @@ struct RunTaskRowView: View {
 
     var body: some View {
         HStack(spacing: scale.length(Layout.rowInnerSpacing)) {
-            Image(systemName: glyph)
-                .uiFont(Typography.runRowGlyph)
-                .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
-                .frame(width: scale.length(Layout.runRowGlyphColumn))
+            glyphView
             Text(verbatim: task.name)
                 .font(typography.body)
                 .foregroundStyle(isSelected ? palette.onSelection : palette.label)
@@ -55,6 +52,17 @@ struct RunTaskRowView: View {
         .accessibilityActions {
             Button(RunText.runHelp(task, bundle: bundle, locale: locale), action: run)
         }
+    }
+
+    /// The group's glyph, fitted into the column: at the row's point size the hammer is wider than the column and
+    /// reached about 3 pt further left than the box and the Swift glyphs (POL1, ADR 2026-11-24).
+    private var glyphView: some View {
+        Image(systemName: glyph)
+            .resizable()
+            .scaledToFit()
+            .uiFont(Typography.runRowGlyph)
+            .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
+            .frame(width: scale.length(Layout.runRowGlyphColumn), height: scale.length(Layout.runRowGlyphPointSize))
     }
 
     private var bundle: Bundle {

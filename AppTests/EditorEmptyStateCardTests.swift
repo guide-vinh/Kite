@@ -54,16 +54,26 @@ struct EditorEmptyStateCardTests {
         await hosted.close()
     }
 
+    /// The waits are on what the test proves, not on time (POL1, runner flake): the content is gone once the card is
+    /// up, and back where it was once the card is dismissed and its fade-in (`Motion.popupDismiss`) has drawn it whole.
     @Test(arguments: Card.allCases)
     func theContentHidesUnderTheCardAndReturnsInPlace(card: Card) async throws {
         let hosted = try await hosted()
+        let workspace = hosted.workspace
         let shown = try #require(hosted.inkGaps(), "nothing drawn before the card: \(card)")
         try await open(card, in: hosted)
-        #expect(hosted.inkGaps() == nil, "the empty state is still drawn under the \(card) card")
+        #expect(workspace.hidesEditorEmptyState, "the \(card) card is not up")
+        #expect(await Poll.until { hosted.inkGaps() == nil }, "the empty state is still drawn under the \(card) card")
         try await close(card, in: hosted)
-        let returned = try #require(hosted.inkGaps(), "not back after the \(card) card")
-        #expect(returned.top == shown.top && returned.bottom == shown.bottom, "\(card): \(returned), \(shown)")
-        #expect(returned.left == shown.left && returned.right == shown.right, "\(card): \(returned), \(shown)")
+        #expect(!workspace.hidesEditorEmptyState, "the \(card) card is still up")
+        let returned = await Poll.until { hosted.inkGaps().map { Self.sameGaps($0, shown) } ?? false }
+        let last = hosted.inkGaps()
+        #expect(returned, "not back in place after the \(card) card: \(String(describing: last)), \(shown)")
         await hosted.close()
+    }
+
+    private static func sameGaps(_ first: NSEdgeInsets, _ second: NSEdgeInsets) -> Bool {
+        first.top == second.top && first.bottom == second.bottom && first.left == second.left
+            && first.right == second.right
     }
 }

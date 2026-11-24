@@ -1752,3 +1752,70 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   runner for a test that CI2 did not touch); mark the test runner-skipped (hides a possible real race).
 - **Consequences:** until POL1 lands, a runner gate can fail on that one test; Leads treat that single failure as
   known and say so in their hand-back.
+
+## 2026-11-24 — Editor hint under popup cards, Run panel nits (POL1; Supervisor, PO full authority 2026-11-24)
+- **Editor empty-state hint under popup cards.**
+  - *Context:* the full-matrix layout audit had 22 contrast findings that predate S47 (S47-2 report). 17 come from
+    the empty editor's hint ("Open folder", "Search everywhere"): a sliver showed beside the project switcher's and
+    Search Everywhere's cards, and in High Contrast the hint under the scrim was dimmed below AA. The other 5 are the
+    same hint under the branch popup's scrim. `CoveredTextProbe` never fires for SwiftUI text, because the hosting
+    view that draws the text also draws the card and the scrim.
+  - *Decision:* the hint hides while the project switcher (in this project's window), Search Everywhere or Quick Open
+    is open (`hidesEditorEmptyState`), as it already did under Command History and the discard / amend cards. The
+    audit also skips the contrast of text under the frontmost popup card's scrim (`ModalScrimCover`, AppTests): the
+    last active `QuickOpenScrimView` in the window counts, and only while its card is presented. Text inside its card
+    and text on the undimmed cutout (the branch button) are still judged. Text under the scrim is not readable
+    content by design.
+  - *Alternatives considered:* change only the audit. Rejected: that hides a real, visible sliver. Do nothing.
+    Rejected: the findings stay as audit noise forever.
+  - *Consequences:* the hint fades back with the card (`Motion.popupDismiss`, as before). A test (`ModalScrimCoverTests`)
+    proves that faint text with no scrim, under a closing card's scrim, or inside the card is still found. Limit: a
+    text drawn above the scrim but outside the card (none today) would be skipped too.
+- **Run panel header buttons share one glyph.**
+  - *Context:* the Tasks refresh button used `arrow.triangle.2.circlepath` and Problems' Run Again used
+    `arrow.clockwise` (S47-2 open item).
+  - *Decision:* both use `SymbolName.runRefresh` = `arrow.clockwise`, the standard macOS reload glyph.
+  - *Alternatives considered:* the two-arrow circle for both. Rejected: elsewhere in Kite that glyph means "changed on
+    disk" and branch progress. Keep two glyphs. Rejected: two looks for the same header-button role.
+  - *Consequences:* Run Again and refresh look alike; their help tags and accessibility labels still tell them apart.
+- **Vietnamese "Script" group header stays.**
+  - *Context:* the EN header is "Scripts" and the VI one is "Script".
+  - *Decision:* keep "Script". Vietnamese nouns do not inflect for plural, and it sits beside the tool names "Make"
+    and "Swift" as a header, so "SCRIPT" reads naturally.
+  - *Alternatives considered:* "Các script" (wordy for a header), or "Tập lệnh" (for developers, less clear than the
+    loanword "script", as the VI UI keeps "commit" and "terminal").
+  - *Consequences:* no string change.
+
+## 2026-11-24 — POL1 round 2: branch popup hint, Run row glyphs, menu bar leftovers (Supervisor, PO full authority 2026-11-24)
+- **The editor hint also hides under the branch popup.**
+  - *Context:* after POL1 the audit skipped the hint under the branch popup's scrim, but a dimmed sliver of it
+    ("…ywhere") still showed beside the card.
+  - *Decision:* `hidesEditorEmptyState` includes `branchPopup.isPresented`.
+  - *Alternatives considered:* leave it to the audit skip. Rejected: that hides a visible sliver.
+  - *Consequences:* every popup card that leaves part of the hint visible now hides it.
+- **Run task glyphs are fitted into their column.**
+  - *Context:* at the row's point size the hammer (Make) is wider than the 16 pt glyph column. It reached about
+    3 pt further left than the box and the Swift glyphs.
+  - *Decision:* the glyph is drawn resizable and scaled to fit the column (column width × the glyph point size).
+  - *Alternatives considered:* a leading-aligned glyph. Rejected: the hammer would then crowd the task name. A
+    narrower Make symbol. Rejected: no clearer SF Symbol exists for "build target".
+  - *Consequences:* the hammer and the Swift glyph are drawn slightly smaller; every task row icon lines up on both
+    edges.
+- **Menu bar: the "now" time in Vietnamese is "bây giờ".**
+  - *Context:* "vừa xong" means "just finished", which is wrong on a Working row.
+  - *Decision:* use "bây giờ". The other time strings ("%lld phút", "%lld giờ", "chưa tới một phút") are neutral and
+    stay. EN "now" stays.
+  - *Alternatives considered:* "vừa mới" (it still reads as a past event).
+  - *Consequences:* the change is in the VI string only.
+- **Menu bar: Codex rows have their own mark.**
+  - *Context:* Codex rows borrowed Claude Code's sparkle.
+  - *Decision:* `SymbolName.menuBarCodex` = `chevron.left.forwardslash.chevron.right`, a neutral code glyph in
+    `SecondaryLabel`. Claude Code keeps the sparkle in `ClaudeBadge`.
+  - *Alternatives considered:* `terminal`. Rejected: it reads as a plain shell tab. A brand logo. Rejected: not allowed.
+  - *Consequences:* the terminal pill still shows the sparkle for Codex. That is out of this scope and can follow.
+- **Menu bar: the VI chip "Đang chờ bạn" stays.**
+  - *Context:* the chip was suspected of crowding its row.
+  - *Decision:* keep "Đang chờ bạn". The renders (`s52-panel-*-vi-*`, both sizes, light and dark) show no crowding:
+    a long name truncates before the chip, and the chip is no wider than "Đang xử lý".
+  - *Alternatives considered:* "Chờ bạn". Kept in reserve: no need shown, and it is the terminal pill's wording too.
+  - *Consequences:* none.

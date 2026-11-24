@@ -24,7 +24,7 @@ struct MenuBarSessionRowView: View {
         let bundle = LocalizedBundle.bundle(for: locale)
         Button(action: onOpen) {
             HStack(spacing: scale.length(Layout.menuBarMarkGap)) {
-                MenuBarSessionMark(state: row.state)
+                MenuBarSessionMark(state: row.state, agent: row.agent)
                 VStack(alignment: .leading, spacing: scale.length(Layout.menuBarRowLineGap)) {
                     nameLine(bundle: bundle)
                     contextLine(bundle: bundle)

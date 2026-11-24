@@ -13,14 +13,14 @@ Computed by a script from the two matrices below (not counted by hand).
 
 | | Verified | Partially | Pending | Not met | Total |
 |---|---|---|---|---|---|
-| Functional (FR) | 134 | 132 | 0 | 1 | 267 |
+| Functional (FR) | 134 | 133 | 0 | 1 | 268 |
 | Non-functional (NFR) | 38 | 13 | 5 | 2 | 58 |
-| **All** | 172 | 145 | 5 | 3 | 325 |
+| **All** | 172 | 146 | 5 | 3 | 326 |
 
-Rows: 325 (267 FR, 58 NFR; counted 2026-11-24, S52 Peer 3, by a script over the rows below after FR-TERM-89 was
-renumbered, plus FR-TERM-90 (S53) by hand at the merge of main 7ab81809; the method is in `docs/slp/reports/S47-2.md`,
-the result in `docs/slp/reports/S52-peer-3.md`). Requirement IDs defined in 02 and 03: 326 (268 FR, 58 NFR). Every row has a defined ID and no ID has two
-rows; FR-TERM-39 (scrollback keys, KX-03b) is defined in 02 but has no row yet. FR-SET-27 says "Done" and counts as
+Rows: 326 (268 FR, 58 NFR; counted 2026-11-24, POL1, by a script over the rows below after the FR-TERM-39 row was
+added and main a204b3a4 merged; the command is in `docs/slp/reports/POL1.md`). Requirement IDs defined in 02 and 03:
+326 (268 FR, 58 NFR).
+Every row has a defined ID, every defined ID has a row and no ID has two rows. FR-SET-27 says "Done" and counts as
 Verified. No ID is retired.
 
 ## How the evidence was checked
@@ -166,6 +166,9 @@ Verified. No ID is retired.
   only (LC1; totals unchanged). Report `docs/slp/reports/S52-peer-3.md`.
 - **S53 row (2026-11-21, agent tổng default hub):** FR-TERM-90 (Partially: the notice in the running app) was added
   (totals adjusted by hand: +1 Partially; rows and defined IDs +1 each). Report `docs/slp/reports/S53.md`.
+- **POL1 row (2026-11-24, scrollback keys):** FR-TERM-39 (KX-03b, defined in 02 without a row) was added, Partially
+  (every acceptance criterion has a test; the live check in a real tab is missing). Totals recounted by script
+  (+1 Partially; after main a204b3a4, 326 rows). Report `docs/slp/reports/POL1.md`.
 - **Measurement:** the number and where it is recorded.
 - **Code review:** either a step review file in `docs/slp/reviews/` that records the check, or a grep / read done
   for this matrix on 2026-10-29 (marked "this pass", with the command or the lines). A grep counts as evidence only
@@ -317,6 +320,7 @@ Verified. No ID is retired.
 | FR-TERM-51 | Agent glyphs come from a text font, inside their cell | Test: `AgentGlyphTests.glyphsComeFromATextFontAndStayInsideTheirCells` (1, both engines, system font and Menlo, four faces; SwiftTerm system-font italic dingbats and bold/italic `⎿` are known issues); `Render/TerminalGlyphFallbackTests.swift` (2, 3); `TerminalFontCascadeTests`; renders `agent-*` (report 50-peer-x4a). Missing: the real tools (LC1 A-1). | Partially |
 | FR-TERM-37 | Each tab knows whether its agent is working, needs you or is idle | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Agent/TerminalAgentSignalParserTests.swift` (all, 1); `TerminalAgentSignalEngineTests.swift` (`swiftTermSignals`, `kiteSignals` (2), `swiftTermNeverShowsItsProgressBar` (3), `kiteSignalsOfOneWakeKeepTheirOrder`); `Packages/TerminalKit/Tests/TerminalCoreTests/Host/AgentPayloadQueueTests.swift` (2); `AppTests/TerminalAgentTrackerTests.swift`, `TerminalAgentStateTests.swift` (4). Missing: which signals Claude Code and Codex really send under `TERM_PROGRAM=Kite` (LC1 A-4, A-5). | Partially |
 | FR-TERM-38 | A background tab that needs you notifies, and one click brings you to it | Test: `AppTests/TerminalAgentStateTests.swift` (1–4, 6); `TerminalNotificationThrottleTests.swift` (3); `TerminalNotificationRouterTests.swift`, `TerminalNotificationClickHostedTests.swift` (5); `TerminalNotificationContentTests.swift` (7). Missing: a real macOS notification and its click (LC1 A-4). | Partially |
+| FR-TERM-39 | Scrollback keys: page, top, live | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Render/TerminalViewportMoveTests.swift` (all: `aPageIsTheScreenLessOneLineAndNeverLessThanOne`, `pageUpGoesOneScreenUpAndStopsAtTheOldestLine`, `pageDownGoesBackOneScreenAndStopsAtLive` (1), `topAndBottom` (2), `withoutScrollbackNothingMoves`, `onTheAlternateScreenNothingMoves` (3), `aPagedUpViewKeepsItsTopLineWhileOutputArrives`); `Packages/TerminalKit/Tests/TerminalKitTests/AgentFixtures/ScrollbackKeysEngineTests.swift` (each engine: `pagesClampAtTheTopAndAtLive` (1), `topAndBottom` (2), `aPagedUpViewKeepsItsTopLineWhileOutputArrives`, `theAlternateScreenMovesNothingAndSendsNothing` (3)); `AppTests/TerminalScrollbackShortcutTests.swift` (`everyPresetBindsTheKeysInTheTerminalContextWithoutConflicts`, `eachMoveHasItsOwnAction`, `keymapShowsTheRows` EN/VI, `theMenuTitlesAreTranslated`, `theViewMenuHasTheItemsAfterThePromptItemsAndSearchEverywhereFindsThem`, `withoutTerminalFocusTheMenuDoesNotTakeTheKeys` (4)(5)); `AppTests/TerminalScrollbackCommandTests.swift` (`availabilityFollowsFocusAndTheScreenAfterEachChunkOfOutput`, `helpTagsSayWhyTheItemsDoNothing` (5), `movesReachOnlyTheFocusedSession`); `AppTests/TerminalScrollbackHostedTests.swift` (`eachMoveScrollsTheViewAndKeepsTheFocus`, `theAlternateScreenCannotMove`, each engine (1)(2)(3)); `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift`: `commandBlockKeysWithTerminalFocusReachTheirItemsAndNeverTheProgram` (the four keys, both engines and presets, no byte to the program (4)). Missing: a live check in a real tab with Claude Code's long output (LC1, not authorised). | Partially |
 | FR-TERM-45 | Drop files and text on a terminal | Test: `Packages/TerminalKit/Tests/TerminalKitTests/Transfer/TerminalShellEscapingTests.swift` (1), `TerminalTransferContentTests.swift`, `TerminalDropTests.swift` (2, both engines), `TerminalTransferSessionTests.swift` (3, real `sh`); `AppTests/TerminalTransferAppTests.swift::treeRowDragCarriesTheFileURL` (4); renders `s50-drop-{kite,swiftterm}-{light,dark}` (5). Missing: a live drop from Finder (LC1 A-7). | Partially |
 | FR-TERM-46 | ⌘V of copied files and of images | Test: `Transfer/TerminalPasteTransferTests.swift` (both engines), `Transfer/CodexExecutableRuleTests.swift`; renders `s50-imagehint-{en,vi}-{kite,swiftterm}-{light,dark}`. Missing: the real agents (LC1 A-7). | Partially |
 | FR-TERM-47 | The terminal's identity in the shell environment | Test: `TerminalEnvironmentIdentityTests.swift`; `AppTests/TerminalTransferAppTests.swift::identityComesFromTheBundle`, `::bundleWithoutANameGivesNoIdentity`. Missing: which channel each agent picks (LC1 A-4). | Partially |
