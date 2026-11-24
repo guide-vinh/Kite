@@ -58,13 +58,14 @@ struct EraseContinuationTests {
         #expect(above.screen.scrollbackCount == 3)
     }
 
-    /// EL 0 from column 0 and EL 1 through the last column cover the whole row too (read like ED 0/1 in item 1).
+    /// EL 0 from column 0 and EL 1 through the last column blank the whole row but keep the marks above (brief G1-B1:
+    /// zsh redraws a command's continuation row with `CR EL 0`; `ZshMarginRedrawTests`). Only EL 2 ends them.
     @Test(arguments: [("2;1H", "K"), ("2;5H", "1K")])
-    func wholeRowLineErasesEndTheRowAbove(position: String, sequence: String) {
+    func wholeRowLineEraseOtherThanEL2KeepsTheRowAbove(position: String, sequence: String) {
         var emulator = ReflowCheck.emulator(columns: 5, rows: 3, Input.text("abcd中x"))
         emulator.feed(Input.csi(position) + Input.csi(sequence))
-        #expect(!emulator.screen.row(at: 0).isSoftWrapped)
-        #expect(!emulator.screen.row(at: 0).hasWrapPadding)
+        #expect(emulator.screen.row(at: 0).isSoftWrapped)
+        #expect(emulator.screen.row(at: 0).hasWrapPadding)
     }
 
     /// Partial erases (EL 0/1, ECH, DCH not covering the whole row; ED 1 not reaching the last column of row 0) keep
