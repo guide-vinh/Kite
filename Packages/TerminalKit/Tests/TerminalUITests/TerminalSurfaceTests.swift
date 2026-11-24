@@ -95,7 +95,7 @@ struct TerminalSurfaceTests {
         #expect(surface.error == .unsupportedView)
     }
 
-    @Test func aFailedStartShowsTheError() throws {
+    @Test func aFailedStartShowsTheError() {
         let session = SurfaceFakeSession()
         session.startError = .workingDirectoryMissing(folder)
         provider.queued = [session]

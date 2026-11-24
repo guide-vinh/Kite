@@ -13,23 +13,29 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var onExit: (@MainActor (TerminalExitStatus) -> Void)? {
         didSet { onCallbackSet?("onExit") }
     }
+
     @ObservationIgnored var onBell: (@MainActor () -> Void)? {
         didSet { onCallbackSet?("onBell") }
     }
+
     @ObservationIgnored var onUserInput: (@MainActor () -> Void)? {
         didSet { onCallbackSet?("onUserInput") }
     }
+
     @ObservationIgnored var onAgentSignal: (@MainActor (TerminalAgentSignal) -> Void)? {
         didSet { onCallbackSet?("onAgentSignal") }
     }
+
     /// Scripted by the test (`simulateShellIntegrationStatus`); `.off` by default.
     private(set) var shellIntegrationStatus: ShellIntegrationStatus = .off
     @ObservationIgnored var onShellIntegrationStatusChange: (@MainActor (ShellIntegrationStatus) -> Void)? {
         didSet { onCallbackSet?("onShellIntegrationStatusChange") }
     }
+
     @ObservationIgnored var onShellCommand: (@MainActor (ShellCommand) -> Void)? {
         didSet { onCallbackSet?("onShellCommand") }
     }
+
     /// Every text passed to `insert(text:)`, in order.
     @ObservationIgnored private(set) var insertedTexts: [String] = []
     /// `holdStartupCommand()` is in effect.

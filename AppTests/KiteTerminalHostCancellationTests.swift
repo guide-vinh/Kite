@@ -16,7 +16,7 @@ struct KiteTerminalHostCancellationTests {
         var value: String?
     }
 
-    @Test func aCancelledWaitReturnsNilAtOnceWhileTheEnvironmentLoads() async throws {
+    @Test func aCancelledWaitReturnsNilAtOnceWhileTheEnvironmentLoads() async {
         let host = fixture.makeViewModel().host
         #expect(host.readyEnvironment == nil)
         let outcome = Outcome()
@@ -31,7 +31,7 @@ struct KiteTerminalHostCancellationTests {
         #expect(outcome.value == "nil")
     }
 
-    @Test func aWaitReturnsTheEnvironmentOnceLoaded() async throws {
+    @Test func aWaitReturnsTheEnvironmentOnceLoaded() async {
         let host = fixture.makeViewModel().host
         let wait = Task { await host.shellEnvironment() }
         await Task.yield()

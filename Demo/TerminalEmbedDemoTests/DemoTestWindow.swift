@@ -183,7 +183,7 @@ final class DemoTestWindow {
     ) async -> Value? {
         let deadline = ContinuousClock.now + shellTimeout
         while ContinuousClock.now < deadline {
-            if let value = match(await session.scrollbackText(maxLines: readLines, maxBytes: readBytes)) {
+            if let value = await match(session.scrollbackText(maxLines: readLines, maxBytes: readBytes)) {
                 return value
             }
             try? await Task.sleep(for: pollInterval) // A cancelled sleep only ends the wait early.

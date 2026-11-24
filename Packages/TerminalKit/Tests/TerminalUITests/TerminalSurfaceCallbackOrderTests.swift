@@ -20,7 +20,7 @@ struct TerminalSurfaceCallbackOrderTests {
         )
     }
 
-    @Test func prepareRunsAfterTheSurfacesExitHandlerAndBeforeTheSessionIsShownOrStarted() throws {
+    @Test func prepareRunsAfterTheSurfacesExitHandlerAndBeforeTheSessionIsShownOrStarted() {
         let surface = makeSurface()
         var events: [String] = []
         surface.prepareSession = { session in
@@ -83,7 +83,7 @@ struct TerminalSurfaceCallbackOrderTests {
         #expect(events == ["bell 1", "bell 2"])
     }
 
-    @Test func aFailedStartRunsOnFailureAfterTheSessionWasShown() throws {
+    @Test func aFailedStartRunsOnFailureAfterTheSessionWasShown() {
         let surface = makeSurface()
         var events: [String] = []
         surface.onSessionAttached = { _, _ in events.append("attached") }

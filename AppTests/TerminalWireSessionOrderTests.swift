@@ -11,7 +11,7 @@ import Testing
 struct TerminalWireSessionOrderTests {
     private let fixture = TerminalTestFixture()
 
-    @Test func aNewTabWiresItsSessionInTheFixedOrderThenAttachesThenStarts() async throws {
+    @Test func aNewTabWiresItsSessionInTheFixedOrderThenAttachesThenStarts() async {
         await fixture.loader.load()
         let viewModel = fixture.makeViewModel()
         viewModel.commandRecorder = CommandHistoryRecorder(store: nil, project: fixture.projectRoot) { true }
