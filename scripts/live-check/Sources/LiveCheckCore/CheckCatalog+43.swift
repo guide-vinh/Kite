@@ -6,10 +6,11 @@ extension CheckCatalog {
     static let stepFortyThreeChecks: [CheckDefinition] = [
         CheckDefinition(id: "43.1", title: "Claude Code's ⎿ in both engines", expected: """
         Run claude in a terminal tab (default engine, default font): the "⎿" before tool results is a full-height \
-        corner joined to the line above. Switch Settings > Terminal engine to Kite: same.
+        corner joined to the line above. Switch Settings > Terminal engine to Kite: same. The claude here is the \
+        harness's stub, which prints a tool line with "⎿" under "⏺ Read(README.md)" in its banner.
         """, manualParts: [
             "the ⎿ join (a full-height corner joined to the line above) in both engines: drawing, judged on the "
-                + "screenshots; Claude Code draws ⎿ before tool results, which needs a prompt the agent never sends",
+                + "screenshots of the claude stub's banner, which prints the same ⎿ tool-result line Claude Code does",
         ]),
         CheckDefinition(id: "43.2", title: "Unselected tab titles while Kite is not frontmost", expected: """
         Open three tabs; click another app so Kite is not frontmost: unselected tab titles stay readable (not faded).

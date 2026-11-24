@@ -31,6 +31,9 @@ struct CheckRunner {
         if case let .needsPerson(reason) = requirement {
             return step(definition, .needsPerson(reason), screenshot: nil)
         }
+        if case let .notRun(reason) = requirement {
+            return step(definition, .notRun(reason), screenshot: nil)
+        }
         guard let check = registry.implementation(for: definition.id) else {
             return step(definition, .noImplementation, screenshot: nil)
         }

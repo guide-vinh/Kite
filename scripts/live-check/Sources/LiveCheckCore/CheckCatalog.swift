@@ -10,7 +10,7 @@ public struct CheckCatalog: Sendable {
 
     public init() {
         checks = Self.v1Checks + Self.appAndTerminalChecks + Self.windowChecks + Self.editorChecks
-            + Self.stepFortyTwoChecks + Self.stepFortyThreeChecks
+            + Self.stepFortyTwoChecks + Self.stepFortyThreeChecks + Self.lcTwoAIChecks
     }
 
     public var ids: [String] {

@@ -1,7 +1,8 @@
 import Foundation
 
-/// One network sample of the copy's PID (`lsof -nP -a -p <pid> -i`): the internet sockets it holds, or why the
-/// sample could not be read. Its text goes onto the result line: `network: none` or the socket summaries.
+/// One network sample of the copy's process tree (`lsof -nP -a -p <pid,…> -i`, `NetworkTargets`): the internet
+/// sockets they hold, or why the sample could not be read. Its text goes onto the result line: `network: none` or the
+/// socket summaries.
 public enum NetworkReading: Sendable, Equatable {
     case sockets([NetworkSocket])
     case unreadable(String)
@@ -10,10 +11,12 @@ public enum NetworkReading: Sendable, Equatable {
     /// `lsof` exits with this status when nothing matched (no socket).
     static let nothingMatchedStatus: Int32 = 1
 
-    /// Status 0, or status 1 with no socket lines ("nothing matched"), is a reading; anything else is unreadable.
+    /// Status 0 or 1 is a reading; anything else is unreadable. Status 1 means "something asked for was not found":
+    /// no socket at all, or (several PIDs, `NetworkTargets`) a process that ended between `ps` and `lsof` while the
+    /// others' sockets are still listed, so the listed sockets count.
     public static func from(status: Int32, output: String, errorOutput: String) -> NetworkReading {
         let sockets = LsofNetworkParser.parse(output)
-        if status == 0 || (status == nothingMatchedStatus && sockets.isEmpty) {
+        if status == 0 || status == nothingMatchedStatus {
             return .sockets(sockets)
         }
         let reason = errorOutput.trimmingCharacters(in: .whitespacesAndNewlines)

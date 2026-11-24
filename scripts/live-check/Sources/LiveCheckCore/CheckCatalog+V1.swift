@@ -15,8 +15,9 @@ extension CheckCatalog {
             missingReason: "no Claude recordings on this Mac: recordings/claude/scrubbed is absent; the user "
                 + "records them with make run-termrec"
         ), timeout: Timing.replayTimeout),
-        CheckDefinition(id: "V1.claude", title: "Real claude start and quit", expected: """
-        Start `claude` once in the copy's terminal at a fixture root: its interface shows; quit with Escape on a \
+        CheckDefinition(id: "V1.claude", title: "claude (the harness's stub) start and quit", expected: """
+        Start `claude` once in the copy's terminal at a fixture root: the harness's claude stub (stubs/bin, put on \
+        the tab's PATH and started by its path; never the real tool), whose interface shows; quit with Escape on a \
         folder-trust question, else Ctrl-C twice (never /exit: typing it would be a prompt line). No prompt is sent; \
         no claude process is left and the shell answers afterwards.
         """, timeout: Timing.claudeCheckTimeout),

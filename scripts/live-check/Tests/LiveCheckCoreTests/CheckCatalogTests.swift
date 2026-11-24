@@ -6,11 +6,15 @@ struct CheckCatalogTests {
     let letters = (UnicodeScalar("A").value ... UnicodeScalar("Z").value).compactMap { UnicodeScalar($0) }
         .map { String(Character($0)) }
     let v1 = ["V1.soak", "V1.replay", "V1.claude", "V1.switch8", "V1.restore", "V1.perf", "V1.updater"]
+    let lcTwoAI = [
+        "L2.ai.stub", "L2.ai.icon", "L2.ai.rows", "L2.ai.keys", "L2.ai.facts", "L2.ai.inactive", "L2.sec.prompt",
+        "L2.hub.default", "L2.hub.notice",
+    ]
 
     @Test func hasEveryIdInRunOrder() {
         let step43 = (1 ... 9).map { "43.\($0)" }
-        #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43)
-        #expect(catalog.ids.count == 44)
+        #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43 + lcTwoAI)
+        #expect(catalog.ids.count == 53)
     }
 
     @Test func idsAreUniqueAndTextsNonEmpty() {
@@ -33,13 +37,14 @@ struct CheckCatalogTests {
     }
 
     @Test func everythingIsAutomatedForNowWithNamedPersonParts() {
-        for check in catalog.checks {
+        let notAutomated = ["L2.ai.facts", "L2.ai.inactive", "L2.hub.default", "L2.hub.notice"]
+        for check in catalog.checks where !notAutomated.contains(check.id) {
             #expect(check.requirement == .automated, "\(check.id)")
         }
         let withManualParts = catalog.checks.filter { !$0.manualParts.isEmpty }.map(\.id)
         #expect(withManualParts == [
             "V1.switch8", "B", "E", "G", "H", "I", "K", "M", "Q", "R", "S", "U", "W", "Z",
-            "43.1", "43.2", "43.6", "43.7", "43.8", "43.9",
+            "43.1", "43.2", "43.6", "43.7", "43.8", "43.9", "L2.ai.icon", "L2.ai.rows", "L2.ai.keys",
         ])
     }
 
@@ -60,7 +65,9 @@ struct CheckCatalogTests {
         #expect(try parts("43.8").contains("card"))
         #expect(try parts("43.9").contains("switcher"))
         let automatic = ["A", "C", "D", "F", "J", "L", "N", "O", "P", "T", "V", "X", "Y", "42.7", "42.8"]
-        for id in automatic + ["43.3", "43.4", "43.5"] {
+        #expect(try parts("L2.ai.icon").contains("template images") && parts("L2.ai.rows").contains("chip"))
+        #expect(try parts("L2.ai.keys").contains("hover plate"))
+        for id in automatic + ["43.3", "43.4", "43.5", "L2.ai.stub", "L2.sec.prompt"] {
             #expect(try parts(id).isEmpty, "\(id) has no person-only part")
         }
     }

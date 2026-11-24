@@ -1,7 +1,9 @@
 import Foundation
 import LiveCheckCore
 
-/// 43.1: `claude` (the user's, from the login shell's PATH) in `projects/p1`, first in a tab of the default engine
+/// 43.1: `claude` (the harness's claude stub, never the real tool: `V1ClaudeCheck.stubLine`; its banner prints the
+/// "⏺ Read(README.md)" / "⎿  Read 1 line" pair whose ⎿ join is judged) in `projects/p1`, first in a tab of the default
+/// engine
 /// (SwiftTerm, Settings > Terminal > "Kite terminal (beta)" off), then in a new tab after switching it on. SwiftTerm
 /// shows no AX text, so there the start is seen in `ps` (a `claude` process under the copy) and the screenshot is
 /// taken after a settle; in the Kite engine the screen is recognised as V1.claude does (`V1ClaudeScreen`). Either
@@ -44,7 +46,7 @@ struct T43ClaudeJoinCheck: Check {
     @MainActor
     private func swiftTermPart(_ t43: T43Driver, _ verdict: inout TerminalVerdict) async throws -> Bool {
         let context = t43.context
-        try await t43.terminal.type(V1ClaudeCheck.executable)
+        try await t43.terminal.type(V1ClaudeCheck.stubLine(context))
         let started = try await Waiter.until(timeout: Timing.claudeStartTimeout) { try await claudeRuns(t43) }
         verdict.require(started, "SwiftTerm: claude starts", seen: started ? "a claude process under the copy" : "none")
         guard started else { return false }
@@ -66,7 +68,7 @@ struct T43ClaudeJoinCheck: Check {
     private func kitePart(_ t43: T43Driver, _ verdict: inout TerminalVerdict) async throws {
         let context = t43.context
         let workspace = t43.workspace
-        try await workspace.run(V1ClaudeCheck.executable)
+        try await workspace.run(V1ClaudeCheck.stubLine(context))
         _ = try await workspace.waitForText(timeout: Timing.claudeStartTimeout) {
             V1ClaudeScreen.classify($0) != .unknown
         }

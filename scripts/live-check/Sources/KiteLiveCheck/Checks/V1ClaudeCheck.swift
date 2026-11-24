@@ -1,11 +1,12 @@
 import Foundation
 import LiveCheckCore
 
-/// V1.claude: in a Kite-engine terminal at the fixture root `projects/p1`, type `claude` (the user's, resolved by the
-/// login shell's PATH) and Return. Pass: Claude Code's interface (its folder-trust question or its main screen,
-/// `V1ClaudeScreen`) shows in the terminal's AX text; then it is quit without any prompt (Escape on the trust question,
-/// else ⌃C twice), no `claude` process is left under the copy (`ps`), and the shell prints a marker. Only the
-/// recognised screen kind is recorded, never the screen text (it may show account details).
+/// V1.claude: in a Kite-engine terminal at the fixture root `projects/p1`, start `claude`: the harness's claude stub
+/// (brief LC2-p1: never the real tool; `stubs/bin` is put on the tab's PATH and the stub is started by its path, so no
+/// alias or PATH entry of the PO's can reach the real one). Pass: the interface (a folder-trust question or the main
+/// screen, `V1ClaudeScreen`) shows in the terminal's AX text; then it is quit without any prompt (Escape on the trust
+/// question, else ⌃C twice), no `claude` process is left under the copy (`ps`), and the shell prints a marker. Only the
+/// recognised screen kind is recorded, never the screen text.
 struct V1ClaudeCheck: Check {
     let id = "V1.claude"
     static let project = "p1"
@@ -26,7 +27,7 @@ struct V1ClaudeCheck: Check {
 
     @MainActor
     private func drive(_ context: CheckContext, _ workspace: V1Workspace) async throws -> CheckOutcome {
-        try await workspace.run(Self.executable)
+        try await workspace.run(Self.stubLine(context))
         _ = try await workspace.waitForText(timeout: Timing.claudeStartTimeout) {
             V1ClaudeScreen.classify($0) != .unknown
         }
@@ -49,6 +50,18 @@ struct V1ClaudeCheck: Check {
         let detail = "screen \(screen), quit with \(screen == .trustQuestion ? "Escape" : "⌃C ⌃C"), "
             + "no claude process under pid \(context.pid), shell marker \(answers ? "shown" : "missing")"
         return answers ? .pass(detail) : .fail("the shell did not answer after claude quit | \(detail)")
+    }
+
+    /// The line that starts the claude stub in a tab (export of `stubs/bin` and the stub's path; `--name <project>` as
+    /// Kite names Claude sessions), checked by `AgentStubCommand.startsOnlyAStub`. Also used by 43.1.
+    @MainActor
+    static func stubLine(_ context: CheckContext, project: String = Self.project) throws -> String {
+        let layout = AgentStubLayout(paths: context.paths)
+        guard FileManager.default.isExecutableFile(atPath: layout.script(.claude).path),
+              let line = AgentStubCommand.exportAndStart(.claude, name: project, layout: layout),
+              AgentStubCommand.startsOnlyAStub(line, layout: layout)
+        else { throw HarnessError.safetyRefusal("no usable claude stub at \(layout.script(.claude).path)") }
+        return line
     }
 
     /// Escape on the trust question (its "exit" answer), else ⌃C twice; once more ⌃C twice if it still runs. Also used

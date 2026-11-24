@@ -31,6 +31,7 @@ struct CopyCleaner {
         }
         if removingCopy {
             try await unregisterAndDeleteCopy(&problems)
+            removeStubs(&problems)
         }
         guard problems.isEmpty else { throw HarnessError.cleanupIncomplete(problems) }
         console.line("cleanup: done")
@@ -68,6 +69,16 @@ struct CopyCleaner {
         try CleanupPathPolicy(identity: paths.identity).validate(domain)
         let result = try await tools.shell.run(tools.tool("defaults"), ["delete", domain])
         console.line("cleanup: defaults delete \(domain): " + (result.succeeded ? "deleted" : "no domain (fine)"))
+    }
+
+    /// The AI tool stubs (`AgentStubBuilder`), only inside the agent folder.
+    private func removeStubs(_ problems: inout [String]) {
+        do {
+            try AgentStubBuilder(paths: paths, tools: tools, console: console).remove()
+            console.line("cleanup: agent stubs removed")
+        } catch {
+            problems.append("could not remove the agent stubs: \(error.localizedDescription)")
+        }
     }
 
     private func remove(_ url: URL, _ problems: inout [String]) {

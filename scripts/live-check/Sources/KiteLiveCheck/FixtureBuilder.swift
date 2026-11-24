@@ -24,6 +24,7 @@ struct FixtureBuilder {
         try makeEditorSample(in: root)
         try makeFolders(in: root)
         try makeStandIn(in: root)
+        try await AgentStubBuilder(paths: paths, tools: tools, console: console).build()
         console.step("fixtures made in \(root.path)")
         for item in try listing(root) {
             console.line("  \(item)")
