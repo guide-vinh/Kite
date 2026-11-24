@@ -37,17 +37,20 @@ extension TerminalScreen {
         return true
     }
 
-    /// EL. Returns false for an unknown selector (EL has no 3).
+    /// EL. Returns false for an unknown selector (EL has no 3). Only EL 2 ends the continuation of the row above:
+    /// EL 0 from column 0 (and EL 1 through the last column) keeps it (brief G1-B2), since zsh, after the terminal
+    /// wrapped a typed line, erases the new row with CR EL 0 and redraws it, and its line must stay one logical line.
     mutating func eraseInLine(_ selector: Int) -> Bool {
         let range: Range<Int>
-        switch EraseExtent(rawValue: selector) {
+        let extent = EraseExtent(rawValue: selector)
+        switch extent {
         case .toEnd: range = cursor.column ..< columns
         case .toStart: range = 0 ..< cursor.column + 1
         case .all: range = 0 ..< columns
         case .scrollback, nil: return false
         }
         eraseCells(row: cursor.row, range, blank: eraseCell())
-        if range.count == columns {
+        if extent == .all {
             endContinuation(into: cursor.row)
         }
         isWrapPending = false

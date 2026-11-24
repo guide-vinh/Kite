@@ -12,6 +12,10 @@ import Foundation
 /// pad the bottom. Otherwise the grid's top is the row that holds the first cell of the old top row, scrolled down
 /// only as far as `E` needs; nothing is pulled back. Rows above the top go to the scrollback. The older scrollback
 /// lines are wrapped back to front and kept until the caps are reached, so the work stops at the oldest line kept.
+///
+/// While a line editor owns the cursor's line (`keepsAnchorLine`), the logical line holding the anchor is not wrapped
+/// again (brief G1-B2, `TerminalReflow+CursorLine`): its grid rows are kept row for row, cropped or padded, so the
+/// shell's SIGWINCH redraw starts on the prompt's first row.
 struct TerminalReflow {
     let columns: Int
     let rows: Int
@@ -20,6 +24,9 @@ struct TerminalReflow {
     let grid: ContiguousArray<TerminalRow>
     let styles: TerminalStyleTable
     let links: TerminalHyperlinkTable
+    /// True while a line editor owns the cursor's line (brief G1-B2): its logical line keeps its rows
+    /// (`TerminalReflow+CursorLine`).
+    var keepsAnchorLine = false
     /// Most cells of one logical line rejoined (SEC-02); tests pass a small cap.
     var lineCellCap = TerminalLimits.maxReflowLineCells
     /// The link keys handed out while reading; the result's rows refer to them.
@@ -78,8 +85,9 @@ struct TerminalReflow {
         return max(anchorRow, lastContentRow) == grid.count - 1
     }
 
-    /// Wraps the logical lines that reach the grid (the first may start in the scrollback). Returns their rows, the
-    /// targets' positions (rows counted in the returned rows), the last row with content, and the index of the first
+    /// Wraps the logical lines that reach the grid (the first may start in the scrollback), except the line of the
+    /// anchor (`targets[0]`), whose rows are kept (`TerminalReflow+CursorLine`). Returns their rows, the targets'
+    /// positions (rows counted in the returned rows), the last row with content, and the index of the first
     /// scrollback line used.
     private mutating func wrapGridLines(
         targets: [ReflowTarget]
@@ -87,25 +95,60 @@ struct TerminalReflow {
         let count = scrollback.count
         let first = lineStart(before: count, cells: firstGridLineCells())
         let end = count + grid.count
+        let kept = keepsAnchorLine ? cursorLineRows(anchorRow: targets.first?.row ?? 0) : 0 ..< 0
         var rows: [ReflowRow] = []
         var positions = [ReflowPosition](repeating: ReflowPosition(row: 0, column: 0), count: targets.count)
         var line = ReflowLine()
         var lineTargets: [(index: Int, offset: Int)] = []
+        var hasSources = false
         for source in first ..< end {
+            if kept.contains(source - count) {
+                if hasSources {
+                    wrap(&line, &lineTargets, into: &rows, &positions)
+                    hasSources = false
+                }
+                keep(row: source - count, targets: targets, into: &rows, &positions)
+                continue
+            }
             appendSource(source, scrollbackCount: count, targets: targets, to: &line, &lineTargets)
+            hasSources = true
             if source + 1 < end, isSoftWrapped(source, scrollbackCount: count) {
                 continue
             }
-            largestLineCells = max(largestLineCells, line.cells.count)
-            let wrapped = ReflowWrapper.wrap(line, columns: columns, targets: lineTargets.map(\.offset))
-            for (target, position) in zip(lineTargets, wrapped.positions) {
-                positions[target.index] = ReflowPosition(row: rows.count + position.row, column: position.column)
-            }
-            rows += wrapped.rows
-            line = ReflowLine()
-            lineTargets = []
+            wrap(&line, &lineTargets, into: &rows, &positions)
+            hasSources = false
         }
         return (rows, positions, rows.lastIndex { $0.hasContent }, first)
+    }
+
+    /// Wraps `line` onto the end of `rows`, placing its targets, and starts the next line.
+    private mutating func wrap(
+        _ line: inout ReflowLine,
+        _ lineTargets: inout [(index: Int, offset: Int)],
+        into rows: inout [ReflowRow],
+        _ positions: inout [ReflowPosition]
+    ) {
+        largestLineCells = max(largestLineCells, line.cells.count)
+        let wrapped = ReflowWrapper.wrap(line, columns: columns, targets: lineTargets.map(\.offset))
+        for (target, position) in zip(lineTargets, wrapped.positions) {
+            positions[target.index] = ReflowPosition(row: rows.count + position.row, column: position.column)
+        }
+        rows += wrapped.rows
+        line = ReflowLine()
+        lineTargets = []
+    }
+
+    /// Adds grid row `row` of the cursor's line to `rows` as it is (cropped or padded), placing the targets on it.
+    private func keep(
+        row: Int,
+        targets: [ReflowTarget],
+        into rows: inout [ReflowRow],
+        _ positions: inout [ReflowPosition]
+    ) {
+        for (index, target) in targets.enumerated() where target.row == row {
+            positions[index] = ReflowPosition(row: rows.count, column: keptColumn(of: target))
+        }
+        rows.append(keptRow(row))
     }
 
     /// Appends source row `source` (a scrollback line below `scrollbackCount`, else a grid row) to `line`, noting the

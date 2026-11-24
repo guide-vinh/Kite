@@ -24,6 +24,9 @@ extension TerminalScreen {
             styles: styles,
             links: hyperlinks
         )
+        // A line editor (zsh, bash, fish) turns bracketed paste on while it waits at its prompt and redraws the
+        // prompt on SIGWINCH from the row it last drew it on (brief G1-B2).
+        reflow.keepsAnchorLine = isNormalShown && modes.bracketedPaste
         let result = reflow.run(anchor: anchor, saved: normalSaved.map(ReflowTarget.init))
         let alternateDroppedTop = max(cursor.row - (newRows - 1), 0)
         let alternateGrid = Self.resized(

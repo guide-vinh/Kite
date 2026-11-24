@@ -3,7 +3,8 @@ import Testing
 
 /// Brief T13 fix round 3: an erase that leaves a whole row blank ends the continuation of the row above (its
 /// soft-wrap and wrap-padding marks); above row 0 of the normal screen that is the newest scrollback line. Partial
-/// erases keep the marks, and the alternate screen never touches the scrollback.
+/// erases keep the marks, and the alternate screen never touches the scrollback. Brief G1-B2: of the line erases only
+/// EL 2 ends it.
 struct EraseContinuationTests {
     private typealias Input = ScreenInput
 
@@ -58,13 +59,15 @@ struct EraseContinuationTests {
         #expect(above.screen.scrollbackCount == 3)
     }
 
-    /// EL 0 from column 0 and EL 1 through the last column cover the whole row too (read like ED 0/1 in item 1).
+    /// EL 0 from column 0 and EL 1 through the last column cover the whole row but keep the marks above (brief G1-B2,
+    /// replacing round 3's reading of them as ED 0/1): zsh erases a row the terminal wrapped its typed line into with
+    /// CR EL 0, then redraws it, and the line must stay one logical line. Only EL 2 ends the continuation.
     @Test(arguments: [("2;1H", "K"), ("2;5H", "1K")])
-    func wholeRowLineErasesEndTheRowAbove(position: String, sequence: String) {
+    func wholeRowLineErasesBesidesEL2KeepTheRowAbove(position: String, sequence: String) {
         var emulator = ReflowCheck.emulator(columns: 5, rows: 3, Input.text("abcd中x"))
         emulator.feed(Input.csi(position) + Input.csi(sequence))
-        #expect(!emulator.screen.row(at: 0).isSoftWrapped)
-        #expect(!emulator.screen.row(at: 0).hasWrapPadding)
+        #expect(emulator.screen.row(at: 0).isSoftWrapped)
+        #expect(emulator.screen.row(at: 0).hasWrapPadding)
     }
 
     /// Partial erases (EL 0/1, ECH, DCH not covering the whole row; ED 1 not reaching the last column of row 0) keep
