@@ -30,4 +30,12 @@ public enum GitKitTiming {
     public static let cleanTimeout: Duration = .seconds(60)
     /// `git commit`: the user's pre-commit / commit-msg hooks may run linters or test suites.
     public static let commitTimeout: Duration = .seconds(300)
+    /// `git add` into a snapshot's private index (tracked changes, then untracked files): hashes every changed file;
+    /// a fresh clone's first snapshot without a stat cache may hash the whole worktree.
+    public static let snapshotAddTimeout: Duration = .seconds(120)
+    /// `git write-tree` from a snapshot's private index: writes one tree object per changed folder.
+    public static let snapshotWriteTreeTimeout: Duration = .seconds(30)
+    /// `git diff-tree -r --name-status --find-renames` between two snapshot trees; rename detection compares the
+    /// added and deleted blobs.
+    public static let sessionDiffTreeTimeout: Duration = .seconds(30)
 }

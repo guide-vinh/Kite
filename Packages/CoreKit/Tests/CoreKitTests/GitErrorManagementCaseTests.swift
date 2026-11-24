@@ -80,6 +80,18 @@ struct GitErrorManagementCaseTests {
             english: "This file name cannot be passed to git because it is not valid UTF-8.",
             vietnamese: "Không thể chuyển tên tệp này cho git vì nó không phải UTF-8 hợp lệ."
         ),
+        Expectation(
+            error: .snapshotTooLarge(fileCount: 7, totalBytes: 1024),
+            english: "There are too many untracked files (7) to record session changes. Add large folders to "
+                + ".gitignore and try again.",
+            vietnamese: "Có quá nhiều tệp chưa được theo dõi (7) để ghi lại thay đổi của phiên. Hãy thêm các thư "
+                + "mục lớn vào .gitignore rồi thử lại."
+        ),
+        Expectation(
+            error: .snapshotStorageFailed,
+            english: "Kite could not create a temporary file to record session changes.",
+            vietnamese: "Kite không thể tạo tệp tạm để ghi lại thay đổi của phiên."
+        ),
     ]
 
     /// The single-language sub-bundle of `Bundle.module`, independent of the machine's preferred languages.

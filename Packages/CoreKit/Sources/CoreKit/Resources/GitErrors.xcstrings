@@ -205,6 +205,40 @@
         }
       }
     },
+    "git.error.snapshotStorageFailed" : {
+      "comment" : "Session changes cannot be recorded because a temporary file could not be created.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite could not create a temporary file to record session changes."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không thể tạo tệp tạm để ghi lại thay đổi của phiên."
+          }
+        }
+      }
+    },
+    "git.error.snapshotTooLarge %lld" : {
+      "comment" : "Session changes cannot be recorded: too many or too large untracked files. The argument is the number of untracked files.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are too many untracked files (%lld) to record session changes. Add large folders to .gitignore and try again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có quá nhiều tệp chưa được theo dõi (%lld) để ghi lại thay đổi của phiên. Hãy thêm các thư mục lớn vào .gitignore rồi thử lại."
+          }
+        }
+      }
+    },
     "git.error.switchFailed" : {
       "comment" : "git switch failed for a reason other than conflicting local changes. Git's output is shown separately.",
       "localizations" : {

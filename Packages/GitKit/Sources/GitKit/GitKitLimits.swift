@@ -33,4 +33,15 @@ public enum GitKitLimits {
     /// `+ 1` being argv's NUL). macOS `ARG_MAX` is 1 MiB for arguments AND environment together; the login-shell
     /// environment is usually a few KiB, so 256 KiB of paths leaves ample room below the limit.
     public static let cleanMaxArgumentBytesPerBatch = 256 * 1024
+    /// Bytes of one untracked file a session snapshot still records; larger ones are left out and listed in
+    /// `GitSnapshot.skippedLargeFiles`. 5 MiB keeps generated archives, media and model files out of the object store
+    /// (each snapshot hashes them again when they change) while any source file a reviewer reads fits easily.
+    public static let snapshotMaxFileBytes: Int64 = 5 * 1024 * 1024
+    /// Untracked, not ignored files one snapshot records; beyond it the snapshot fails (`.snapshotTooLarge`). 20,000
+    /// covers a large project's legitimate new files; more usually means a build or dependency folder that is not in
+    /// `.gitignore`, whose hashing would take long and fill the object store with noise.
+    public static let snapshotMaxUntrackedFiles = 20000
+    /// Total bytes of the untracked files one snapshot records (each below `snapshotMaxFileBytes`); beyond it the
+    /// snapshot fails. 500 MiB bounds the loose objects one snapshot can write (they stay until git's gc prunes them).
+    public static let snapshotMaxUntrackedBytes: Int64 = 500 * 1024 * 1024
 }

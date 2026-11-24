@@ -1,7 +1,8 @@
 import CoreKit
 import Foundation
 
-/// `GitDiffProviding` backed by `git diff` (tracked files) and `git diff --no-index` (untracked files).
+/// `GitDiffProviding` backed by `git diff` (tracked files and snapshot trees) and `git diff --no-index` (untracked
+/// files).
 /// Paths go on the command line, so they must be valid UTF-8 (`.unsupportedPath` otherwise); pathspecs are literal.
 public struct CLIGitDiffService: GitDiffProviding {
     static let subcommand = "diff"
@@ -26,6 +27,8 @@ public struct CLIGitDiffService: GitDiffProviding {
     static let headObjectPrefix = "HEAD:"
     /// Stage 0 of the index, spelled out: a bare `:<path>` would read a path such as `1:name` as stage 1 of `name`.
     static let indexObjectPrefix = ":0:"
+    /// `<tree>:<path>` names the blob at `path` inside a tree.
+    static let treePathSeparator = ":"
 
     private let commands: GitCommandRunner
     private let maxOutputBytes: Int
@@ -63,7 +66,7 @@ public struct CLIGitDiffService: GitDiffProviding {
     public func diff(_ request: GitDiffRequest, in repository: URL) async throws(GitError) -> GitDiffResult {
         let arguments = try Self.arguments(for: request)
         let location = try await RepositoryProbe(commands: commands).locate(repository)
-        if request.source != .untracked, try await isUnmerged(request.path, in: location.root) {
+        if Self.readsIndex(request.source), try await isUnmerged(request.path, in: location.root) {
             return .unmerged
         }
         let result = try await commands.run(
@@ -100,6 +103,20 @@ public struct CLIGitDiffService: GitDiffProviding {
             )
         case .untracked:
             return GitDiffSizes(old: nil, new: Self.worktreeSize(of: request.path, in: root))
+        case let .trees(old, new):
+            return try await GitDiffSizes(
+                old: blobSize(old.hex + Self.treePathSeparator + original, in: root),
+                new: blobSize(new.hex + Self.treePathSeparator + path, in: root)
+            )
+        }
+    }
+
+    /// The staged and unstaged sides compare against the index, where a conflicted path has no patch; untracked files
+    /// and snapshot trees do not read the index.
+    private static func readsIndex(_ source: GitDiffSource) -> Bool {
+        switch source {
+        case .staged, .unstaged: true
+        case .untracked, .trees: false
         }
     }
 
@@ -143,6 +160,12 @@ public struct CLIGitDiffService: GitDiffProviding {
         switch request.source {
         case .untracked:
             return [noIndexOption] + commonArguments + [endOfOptions, noFileToken, path]
+        case let .trees(old, new):
+            var arguments = trackedArguments + [old.hex, new.hex, endOfOptions, path]
+            if let original = request.originalPath {
+                try arguments.append(commandLinePath(original))
+            }
+            return arguments
         case .unstaged, .staged:
             var arguments = trackedArguments
             if request.source == .staged {

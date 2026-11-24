@@ -72,6 +72,13 @@ enum FakeGit {
         )
     }
 
+    static func snapshotService(_ runner: FakeProcessRunner, temporaryBase: URL) -> CLIGitSnapshotService {
+        CLIGitSnapshotService(
+            runner: runner, locator: FakeExecutableLocator(location: executable),
+            environment: environment, loggerFactory: loggerFactory, limits: .standard, temporaryBase: temporaryBase
+        )
+    }
+
     static func commitService(_ runner: FakeProcessRunner) -> CLIGitCommitService {
         CLIGitCommitService(
             runner: runner, locator: FakeExecutableLocator(location: executable),
