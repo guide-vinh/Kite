@@ -9,7 +9,7 @@ import Testing
 @MainActor
 struct SidebarListContentInsetTests {
     @Test(arguments: [UITextSize.medium, .extraLarge])
-    func rowContentStartsAtTheSharedInset(size: UITextSize) async throws {
+    func rowContentStartsAtTheSharedInset(size: UITextSize) async {
         let scale = size.scale
         let probe = NSView()
         let list = List {
