@@ -6,11 +6,13 @@ struct CheckCatalogTests {
     let letters = (UnicodeScalar("A").value ... UnicodeScalar("Z").value).compactMap { UnicodeScalar($0) }
         .map { String(Character($0)) }
     let v1 = ["V1.soak", "V1.replay", "V1.claude", "V1.switch8", "V1.restore", "V1.perf", "V1.updater"]
+    let lc2Terminal = L2CatalogTests.ids
 
     @Test func hasEveryIdInRunOrder() {
         let step43 = (1 ... 9).map { "43.\($0)" }
-        #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43)
-        #expect(catalog.ids.count == 44)
+        #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43
+            + lc2Terminal)
+        #expect(catalog.ids.count == 44 + lc2Terminal.count)
     }
 
     @Test func idsAreUniqueAndTextsNonEmpty() {
@@ -40,7 +42,7 @@ struct CheckCatalogTests {
         #expect(withManualParts == [
             "V1.switch8", "B", "E", "G", "H", "I", "K", "M", "Q", "R", "S", "U", "W", "Z",
             "43.1", "43.2", "43.6", "43.7", "43.8", "43.9",
-        ])
+        ] + L2CatalogTests.withManualParts)
     }
 
     /// Brief LC1-p6: the person-only parts named by Peers 3, 4 and 5 are in the catalog.

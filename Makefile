@@ -308,9 +308,10 @@ test-release-build-scripts:
 # <main checkout>/build/live-check/agent/, never on the user's Kite. `test-live-check` runs the pure-part tests (part of
 # `make test`; no launch, no input). `live-check-dry-run APP=<Kite.app>` makes the copy and the fixtures, runs the focus
 # guard self-test and cleans up: it launches nothing and sends no input. `live-check APP=<Kite.app> LOCK_OWNER=<owner>
-# [CHECKS=A,B,...] [APPEARANCE=light|dark]` is the live run: it refuses unless build/heavy.lock/owner equals LOCK_OWNER,
-# launches the copy by path, sends guarded input to it only, writes evidence to build/evidence/LC1/<stamp>/, and always
-# cleans up. Exit: 0 no fail, 1 a check failed, 2 aborted, 3 setup/usage error.
+# [CHECKS=A,B,...] [APPEARANCE=light|dark] [ROUND=LC1]` is the live run: it refuses unless build/heavy.lock/owner equals
+# LOCK_OWNER, launches the copy by path, sends guarded input to it only, writes evidence to
+# build/evidence/<ROUND, default LC2>/<stamp>/, and always cleans up. Exit: 0 no fail, 1 a check failed, 2 aborted,
+# 3 setup/usage error.
 LIVE_CHECK_PKG   := scripts/live-check
 LIVE_CHECK_BUILD := swift build -c release --package-path $(LIVE_CHECK_PKG)
 
@@ -326,11 +327,12 @@ live-check-dry-run:
 
 live-check:
 	@test -n "$(APP)" -a -n "$(LOCK_OWNER)" \
-		|| { echo "usage: make live-check APP=<Kite.app> LOCK_OWNER=<owner> [CHECKS=A,B] [APPEARANCE=dark]"; exit 3; }
+		|| { echo "usage: make live-check APP=<Kite.app> LOCK_OWNER=<owner> [CHECKS=A,B] [APPEARANCE=dark] [ROUND=LC1]"; exit 3; }
 	$(RUN_LOGGED) $(LOG_DIR)/build-live-check.log -- $(LIVE_CHECK_BUILD)
 	$(CHECK_WARNINGS) $(LOG_DIR)/build-live-check.log $(ALLOWED_WARNINGS)
 	"$$($(LIVE_CHECK_BUILD) --show-bin-path)/kite-live-check" run --app "$(APP)" --lock-owner "$(LOCK_OWNER)" \
-		$(if $(CHECKS),--checks "$(CHECKS)") $(if $(APPEARANCE),--appearance "$(APPEARANCE)")
+		$(if $(CHECKS),--checks "$(CHECKS)") $(if $(APPEARANCE),--appearance "$(APPEARANCE)") \
+		$(if $(ROUND),--round "$(ROUND)")
 
 # Developer ID builds and Sparkle releases on this Mac (brief N1; scripts/dist.sh, configuration in scripts/dist.conf:
 # team id, notary profile, releases repo). The signing identity is resolved at run time from

@@ -9,6 +9,9 @@ public struct ParsedCommand: Sendable, Equatable {
     /// `nil` = every check of the catalog.
     public let checks: [String]?
     public let evidence: String?
+    /// `run`: the round whose evidence folder holds the run (`build/evidence/<round>/<stamp>/`) when `--evidence` is
+    /// not given.
+    public let round: String
     public let appearance: Appearance
     /// `explore`: the owner text of its lock.
     public let owner: String?
@@ -26,6 +29,7 @@ public struct ParsedCommand: Sendable, Equatable {
         lockOwner: String? = nil,
         checks: [String]? = nil,
         evidence: String? = nil,
+        round: String = EvidenceRound.current,
         appearance: Appearance = .light,
         owner: String? = nil,
         opens: [String] = [],
@@ -38,6 +42,7 @@ public struct ParsedCommand: Sendable, Equatable {
         self.lockOwner = lockOwner
         self.checks = checks
         self.evidence = evidence
+        self.round = round
         self.appearance = appearance
         self.owner = owner
         self.opens = opens

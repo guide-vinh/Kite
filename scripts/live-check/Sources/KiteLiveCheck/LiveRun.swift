@@ -146,7 +146,7 @@ struct LiveRun {
             return URL(fileURLWithPath: evidence, isDirectory: true)
         }
         let name = EvidenceNaming.folderName(for: Date(), timeZone: .current)
-        return paths.evidenceRoot.appendingPathComponent(name, isDirectory: true)
+        return paths.evidenceRoot(round: command.round).appendingPathComponent(name, isDirectory: true)
     }
 
     private func cleanUp() async -> Bool {

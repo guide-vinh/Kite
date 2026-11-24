@@ -30,6 +30,7 @@ public struct CommandLineParser: Sendable {
             lockOwner: values["--lock-owner"],
             checks: values["--checks"].map(checkIDs),
             evidence: values["--evidence"],
+            round: values["--round"].map(EvidenceRound.validated) ?? EvidenceRound.current,
             appearance: appearance(values["--appearance"]),
             owner: values["--owner"],
             opens: (all["--open"] ?? []).map(FixturePathPolicy.relativePath),

@@ -17,6 +17,9 @@ enum EventFlags {
         if modifiers.contains(.control) {
             flags.insert(.maskControl)
         }
+        if modifiers.contains(.function) {
+            flags.insert(.maskSecondaryFn)
+        }
         return flags
     }
 }
