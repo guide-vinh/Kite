@@ -11,8 +11,6 @@ enum ToolWindow: Sendable, Hashable, CaseIterable {
     case changes
     /// The Run segment: the project's tasks and the last run's problems (step 47).
     case run
-    /// The Sessions segment: every agent tab of every open project (G3, form A prototype).
-    case sessions
     case terminal
 
     /// The tool window of a sidebar segment.
@@ -21,7 +19,6 @@ enum ToolWindow: Sendable, Hashable, CaseIterable {
         case .files: self = .files
         case .changes: self = .changes
         case .run: self = .run
-        case .sessions: self = .sessions
         }
     }
 
@@ -31,7 +28,6 @@ enum ToolWindow: Sendable, Hashable, CaseIterable {
         case .files: .files
         case .changes: .changes
         case .run: .run
-        case .sessions: .sessions
         case .terminal: nil
         }
     }
@@ -42,7 +38,6 @@ enum ToolWindow: Sendable, Hashable, CaseIterable {
         case .files: .showFilesToolWindow
         case .changes: .showChangesToolWindow
         case .run: .showRunToolWindow
-        case .sessions: .showSessionsToolWindow
         case .terminal: .showTerminalToolWindow
         }
     }
@@ -56,8 +51,6 @@ enum ToolWindow: Sendable, Hashable, CaseIterable {
             String(localized: "toolWindow.changes", table: "Workspace", bundle: bundle, locale: locale)
         case .run:
             String(localized: "toolWindow.run", table: "Workspace", bundle: bundle, locale: locale)
-        case .sessions:
-            String(localized: "toolWindow.sessions", table: "Workspace", bundle: bundle, locale: locale)
         case .terminal:
             String(localized: "toolWindow.terminal", table: "Workspace", bundle: bundle, locale: locale)
         }

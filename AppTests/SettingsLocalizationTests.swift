@@ -82,6 +82,7 @@ struct SettingsLocalizationTests {
         "settings.general.aiSession.field", "settings.general.aiSession.note",
         "settings.general.aiAgents", // Step 50 X3c: the AI agents group in Settings → General (one group, step 52).
         "settings.keymap.action.reviewSessionChanges", // G2: Git → Review Session Changes.
+        "settings.keymap.action.showSessionsBoard", "settings.keymap.action.nextSessionNeedingYou", // G3: Window.
         "settings.keymap.action.openCoordinator", // Step 52: Window → Coordinator, and the AI agents group's new rows.
         "settings.general.aiAgents.namesSessions", "settings.general.aiAgents.namesSessions.note",
         "settings.general.aiAgents.coordinatorFolder", "settings.general.aiAgents.coordinatorFolder.none",
@@ -94,7 +95,6 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.selectPreviousTabAlternate", "settings.keymap.action.showChangesToolWindow",
         "settings.keymap.action.showChangesToolWindowAlternate", "settings.keymap.action.showFilesToolWindow",
         "settings.keymap.action.showRunToolWindow", // Step 47: View → Tool Windows → Run.
-        "settings.keymap.action.showSessionsToolWindow", // G3 phase 1 prototype: View → Tool Windows → Sessions.
         "settings.keymap.action.showSearchToolWindow", "settings.keymap.action.showTerminalToolWindow",
         "settings.keymap.action.switchProject", "settings.keymap.action.toggleLineComment",
         "settings.keymap.action.toggleMaximizeTerminal",

@@ -177,6 +177,20 @@ enum ShortcutRegistry {
     /// coordinator's ⌃⌥⌘A. No other binding of either preset uses it and it is not reserved; a menu item, so it reaches
     /// the menu also from a terminal, which declines every key equivalent.
     static let reviewSessionChanges = Shortcut(key: "r", modifiers: [.control, .option, .command])
+    /// ⌃⌥⌘S, Window > AI Sessions (G3, FR-TERM-91), the same in every preset: S for sessions, in the ⌃⌥⌘ family of
+    /// the agent keys (⌃⌥⌘A coordinator, ⌃⌥⌘R review). No other binding of either preset uses it, it is not reserved,
+    /// and macOS has no default shortcut on it. A menu item, so it reaches the menu also from a terminal, which
+    /// declines
+    /// every key equivalent (`SessionsBoardShortcutTests`).
+    static let showSessionsBoard = Shortcut(key: "s", modifiers: [.control, .option, .command])
+    /// ⌃⌥⌘N, Window > Next Session That Needs You (G3, FR-TERM-92), the same in every preset: N for next, beside
+    /// ⌃⌥⌘S. Free in both presets, not reserved; a menu item, so it acts from any project window, terminal focused or
+    /// not.
+    static let nextSessionNeedingYou = Shortcut(key: "n", modifiers: [.control, .option, .command])
+    /// ⌘↩ in the sessions board's card (G3): Review on the selected row. A fixed key of the focused card alone, like
+    /// ↑↓, ↩ and Esc there; no keymap action (the card is modal, so it shadows nothing: ⌘↩ commits only in the Changes
+    /// list).
+    static let sessionsBoardReview = Shortcut(key: KeyEquivalent.return.character, modifiers: [.command])
     /// ⌥⌘1…⌥⌘9, Window > Go to Project N (project rail spec §4), the same in every preset: ⌘1…9 are tool windows and
     /// ⌃1…9 Mission Control's desktops; no other Kite item uses ⌥⌘digit. Like ⌘P they reach the main menu before the
     /// terminal, which declines them (`TerminalProjectKeyEquivalentTests`). ⌘` stays the system's window cycling.

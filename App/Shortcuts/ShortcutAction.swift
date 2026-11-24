@@ -71,9 +71,6 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// View > Tool Windows > Run (`ToolWindowCommands`, step 47): shows and focuses the Run segment (the project's
     /// tasks and the last run's problems), or hides it.
     case showRunToolWindow
-    /// View > Tool Windows > Sessions (G3, form A prototype): the Sessions segment, every agent tab of every open
-    /// project.
-    case showSessionsToolWindow
     /// View > Tool Windows > Search (`ToolWindowCommands`, a plain item since step 25 round C2): opens the Find in
     /// Files popup with its query focused, like `findInFiles`.
     case showSearchToolWindow
@@ -151,6 +148,12 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// Window > Coordinator (`ProjectRailCommands`, step 52): opens the coordinator hub's project and its coordinator
     /// tab (`CoordinatorLauncher`); enabled also without a project window.
     case openCoordinator
+    /// Window > AI Sessions (`SessionsBoardCommands`, G3, FR-TERM-91): opens the sessions board's card in the key
+    /// project window, or closes it.
+    case showSessionsBoard
+    /// Window > Next Session That Needs You (`SessionsBoardCommands`, G3, FR-TERM-92): jumps to the next waiting AI
+    /// session, oldest first, across every open project (`SessionsBoardViewModel.nextNeedingYou()`).
+    case nextSessionNeedingYou
     /// Window > Switch Project… (`ProjectRailCommands`): the project quick switcher card; again closes it.
     case switchProject
     /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.

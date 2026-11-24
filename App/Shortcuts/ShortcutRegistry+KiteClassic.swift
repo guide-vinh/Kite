@@ -43,8 +43,6 @@ extension ShortcutRegistry {
         case .showChangesToolWindowAlternate: nil
         // ⌘4, the navigator key after Search's ⌘3 (step 47, PO-approved), the same in both presets.
         case .showRunToolWindow: showRunToolWindow
-        // G3 phase 1 prototype: unbound until the form and its key are chosen (phase 2).
-        case .showSessionsToolWindow: nil
         case .showSearchToolWindow: showSearchToolWindow
         // ⌃`, VS Code's terminal toggle [design choice].
         case .showTerminalToolWindow: Shortcut(key: "`", modifiers: [.control])
@@ -89,6 +87,9 @@ extension ShortcutRegistry {
         case .reviewSessionChanges: reviewSessionChanges
         // ⌃⌥⌘A, Window > Coordinator (`ProjectRailCommands`), the same in both presets.
         case .openCoordinator: openCoordinator
+        // ⌃⌥⌘S / ⌃⌥⌘N, Window > AI Sessions / Next Session That Needs You (G3), the same in both presets.
+        case .showSessionsBoard: showSessionsBoard
+        case .nextSessionNeedingYou: nextSessionNeedingYou
         // ⌃⌘P, Window > Switch Project… (`ProjectRailCommands`), the same in both presets.
         case .switchProject: switchProject
         // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.

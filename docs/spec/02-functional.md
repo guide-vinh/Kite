@@ -3175,7 +3175,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
     the last activity ("now", "4 min", "2 h").
   - **Row, line 2:** a context bar with "62% · 124k/200k" (tokens only, "124k tokens", when the model's window is
     unknown or smaller than the tokens in use: no bar, no percentage, never over 100%; nothing without context), the
-    model's short name ("Opus 5.5" from "claude-opus-5-5"; another id as it is, cut to
+    model's short name ("Opus 5.5" from "claude-opus-5-5", "GPT-5 Codex" from "gpt-5-codex"; another id as it is, cut to
     `Limits.menuBarModelNameLength`; the agent's name when unknown) and the activity: the wait reason
     ("Waiting: permission") or, while working, "Running <tool>". Rows show no branch (the header does), except the
     row of a group whose header is left out: at the end of its line 2, under the time, the project's branch. The
@@ -3382,6 +3382,60 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `App/Models/CoordinatorHubNotice.swift`, `App/Models/CoordinatorHub.swift`, `App/Constants/Limits+Coordinator.swift`.
 - **Verification hint:** `AppTests/CoordinatorDefaultHubTests.swift` (all, temporary folders: 1–7);
   `AppTests/CoordinatorLauncherTests.swift` (all); live check of (8) pending.
+
+### FR-TERM-91 · The sessions board lists every AI session of every open project
+- **Statement:** Window → AI Sessions (⌃⌥⌘S, both presets) shall open a card over the key project window (closed by
+  the same key, Esc or a click outside) listing every terminal tab that runs Claude Code or Codex in every open project,
+  in the menu bar's order (the ones that need the user first, then rail and tab order). Each row shows the agent's
+  mark, the tab's name, the state chip (Working, Needs you, Idle, Error) and the wait reason when known, the context
+  ("62% · 124k/200k", or tokens only) when known, the model's short name and the running tool, the project with its
+  branch (none for a folder that is not a repository), the time of the last activity and a Review button that is
+  always visible. ↑/↓ select a row; a click or ↩ closes the card and jumps to that tab in its window, its terminal
+  focused. The card takes the keyboard only when the user opens it and gives it back when it closes; the board
+  updating never moves the keyboard. The list is as tall as the window allows and then scrolls, its faded edges
+  showing that it does; the selected row stays in view. With no AI session it says so. Every key the card takes is
+  shown in its footer. VoiceOver reads each row as one label (agent, name, state and reason, time, context, model,
+  activity, branch) and Review as its own button and as the row's action. EN and VI.
+- **Rationale:** ADE roadmap G3 (Supervisor, PO full authority 2026-11-24); DECISIONS 2026-11-25 "the sessions board is
+  an overlay card".
+- **Acceptance:** (1) the rows and their order equal the menu bar's; (2) ↑/↓ move the selection and stop at the ends;
+  (3) ↩ and a click jump to the tab in another window with its terminal focused; (4) Esc closes and the terminal gets
+  the keyboard back; (5) updates never move the keyboard; (6) click to focus within `clickToFocusBudget`; (7) the
+  renders (Medium light, Extra Large dark, empty); (8) a live check in the running app with real agents.
+- **Source:** brief G3-B; `App/Views/Sessions/`, `App/ViewModels/SessionsBoardCardViewModel.swift`,
+  `App/ViewModels/SessionsBoardViewModel.swift`, `App/Commands/SessionsBoardCommands.swift`.
+- **Verification hint:** `AppTests/SessionsBoardHostedTests.swift`, `AppTests/SessionsBoardCardViewModelTests.swift`,
+  `AppTests/SessionsBoardViewModelTests.swift`, `AppTests/SessionsBoardShortcutTests.swift`,
+  `AppTests/Snapshots/SessionsBoardSnapshotTests.swift`; live check of (8) pending.
+
+### FR-TERM-92 · Next Session That Needs You jumps to the waiting sessions, oldest first
+- **Statement:** Window → Next Session That Needs You (⌃⌥⌘N, both presets) shall jump to the next AI session that needs
+  the user (Needs you or Error) across every open project and window, the one waiting longest first, its terminal
+  focused; pressed again it goes to the next and wraps. It works from any project window, also with a terminal
+  focused (the terminal declines the key). While nothing waits it is disabled and its title says "No Session Needs
+  You" (EN, VI).
+- **Rationale:** ADE roadmap G3.
+- **Acceptance:** (1) oldest first, cycling and wrapping across two windows; (2) the key in both presets, no conflict,
+  not reserved; (3) a focused terminal declines it and gets no bytes; (4) disabled with its reason when nothing waits;
+  (5) a live check with real waiting agents.
+- **Source:** brief G3-B; `App/Commands/SessionsBoardCommands.swift`, `App/Models/SessionsNeedsYouOrder.swift`.
+- **Verification hint:** `AppTests/SessionsBoardHostedTests.swift::nextNeedingYouCyclesOldestFirstAcrossTheTwoWindows`,
+  `AppTests/SessionsNeedsYouOrderTests.swift`, `AppTests/SessionsBoardShortcutTests.swift`; live check of (5) pending.
+
+### FR-TERM-93 · Review from the sessions board
+- **Statement:** A board row's Review button, or ⌘↩ on the selected row, shall close the card, give the keyboard back,
+  bring the row's window forward with its project active and the tab selected, and open G2's session changes for that
+  tab (FR-GIT-25). A row that cannot be reviewed shows Review disabled, and the card says why under the list for the
+  selected row ("Can’t review: …", EN, VI), never only in a tooltip; the footer offers ⌘↩ only when it acts.
+- **Rationale:** ADE roadmap G3.
+- **Acceptance:** (1) ⌘↩ reviews the selected row and closes the card; (2) the routed review selects the tab first and
+  shows its session; (3) a row that cannot be reviewed does nothing and shows its reason; (4) a live check with a real
+  agent edit.
+- **Source:** brief G3-B; `App/ViewModels/SessionsBoardCardViewModel+Actions.swift`,
+  `App/Services/TerminalNotificationRouter.swift`.
+- **Verification hint:** `AppTests/SessionsBoardHostedTests.swift::commandReturnReviewsTheSelectedRowAndClosesTheCard`,
+  `AppTests/SessionsBoardCardViewModelTests.swift::reviewActsOnlyOnAReviewableRow`,
+  `AppTests/SessionsBoardRoutingTests.swift`; live check of (4) pending.
 
 ## ENV — Shell environment
 

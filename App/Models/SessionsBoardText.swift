@@ -27,4 +27,20 @@ enum SessionsBoardText {
     static func empty(bundle: Bundle = .main, locale: Locale = .current) -> String {
         String(localized: "sessionsBoard.empty", table: table, bundle: bundle, locale: locale)
     }
+
+    /// The Window menu's Next Session That Needs You item while nothing waits: "No Session Needs You".
+    static func noneNeedsYou(bundle: Bundle = .main, locale: Locale = .current) -> String {
+        String(localized: "sessionsBoard.noneNeedsYou", table: table, bundle: bundle, locale: locale)
+    }
+
+    /// Why the selected row cannot be reviewed: "Can’t review: Not a git repository".
+    static func cannotReview(
+        _ reason: SessionChangesUnavailableReason, bundle: Bundle = .main, locale: Locale = .current
+    ) -> String {
+        let text = reason.text(bundle: bundle, locale: locale)
+        return String(
+            localized: "sessionsBoard.cannotReview", defaultValue: "Can’t review: \(text)",
+            table: table, bundle: bundle, locale: locale
+        )
+    }
 }

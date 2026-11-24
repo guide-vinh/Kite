@@ -10,10 +10,6 @@ extension SymbolName {
     static let navigatorRun = "play"
     /// Navigator: Run (selected).
     static let navigatorRunSelected = "play.fill"
-    /// The Sessions chip (G3 prototype): the agents' stacked windows.
-    static let navigatorSessions = "rectangle.stack"
-    /// The selected Sessions chip.
-    static let navigatorSessionsSelected = "rectangle.stack.fill"
     /// The sidebar header's line when the folder is not a git repository.
     static let branchLineNotARepository = "folder"
     /// The breadcrumb's separator.

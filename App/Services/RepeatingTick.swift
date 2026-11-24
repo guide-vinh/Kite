@@ -1,38 +1,43 @@
 import Foundation
 
 /// A main-actor action every `interval` until stopped (the session rows' clock while the menu bar panel or a sessions
-/// board is open). Starting again restarts it; stopping when stopped does nothing.
+/// board is open). Starting again restarts it; stopping when stopped does nothing. Released, it cancels its loop
+/// (G3-B):
+/// the task lives in a `Sendable` holder that the nonisolated `deinit` can reach, so nothing keeps sleeping after the
+/// owner is gone.
 @MainActor
 final class RepeatingTick {
     let interval: Duration
-    private var task: Task<Void, Never>?
+    private let holder = RepeatingTickTaskHolder()
 
     init(interval: Duration) {
         self.interval = interval
     }
 
+    deinit {
+        holder.replace(with: nil)
+    }
+
     var isRunning: Bool {
-        task != nil
+        holder.isSet
     }
 
     /// Runs `action` every `interval` from now on (never at once); a running tick is stopped first.
     func start(_ action: @escaping @MainActor () -> Void) {
-        stop()
         let interval = interval
-        task = Task { @MainActor in
+        holder.replace(with: Task { @MainActor in
             while true {
                 do {
                     try await Task.sleep(for: interval)
                 } catch {
-                    return // Cancelled: stopped.
+                    return // Cancelled: stopped or released.
                 }
                 action()
             }
-        }
+        })
     }
 
     func stop() {
-        task?.cancel()
-        task = nil
+        holder.replace(with: nil)
     }
 }

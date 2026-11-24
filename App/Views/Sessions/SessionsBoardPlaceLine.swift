@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A board row's third line (G3): the project's name (11, `SecondaryLabel`) and, after " · ", its branch
-/// (`AccentText`), which yields to the name (`MenuBarBranchLineLayout`); a project that is not a repository shows its
+/// (`AccentText`), as wide as the line leaves it and cut only when it does not fit (`MenuBarBranchLineLayout`); a
+/// project that is not a repository shows its
 /// name alone. VoiceOver reads the row's own label, not this.
 struct SessionsBoardPlaceLine: View {
     let projectName: String
@@ -13,7 +14,7 @@ struct SessionsBoardPlaceLine: View {
     var body: some View {
         MenuBarBranchLineLayout(
             gap: 0, minWidth: scale.length(Layout.menuBarBranchMinWidth),
-            maxWidth: scale.length(Layout.menuBarHeaderBranchMaxWidth)
+            maxWidth: .infinity
         ) {
             Text(verbatim: projectName)
                 .uiFont(Typography.menuBarRowDetail)

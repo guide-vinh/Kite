@@ -4,20 +4,24 @@ import CoreKit
 import SwiftUI
 import Testing
 
-/// Opt-in evidence (`KITE_SNAPSHOT_DIR`), G3-B phase 1: the two prototype forms of the sessions board over a project
-/// window, with the fixture's 7 agent tabs in 3 projects (`SessionsBoardFixture`), in exactly two variants,
-/// `kiteSky-medium-light` and `kiteSky-extraLarge-dark`, as `g3b-<formA|formB>-kiteSky-<size>-<light|dark>.png`:
-/// - `formA`: the sidebar on its fourth segment, Sessions, at that size's narrowest sidebar;
-/// - `formB`: the card over the window (the sidebar on Files, at its default width).
-/// Fakes only (no shell starts).
+/// Opt-in evidence (`KITE_SNAPSHOT_DIR`), G3-B: the sessions board's card over a project window ("harbor", a
+/// repository on main, as its rows say), with the fixture's 7 agent tabs in 3 projects (`SessionsBoardFixture`), as
+/// `g3b-card-<state>-kiteSky-<size>-<light|dark>.png`:
+/// - `list` in two variants, `kiteSky-medium-light` (the third row selected, reviewable: ⌘↩ Review in the footer) and
+///   `kiteSky-extraLarge-dark` (the last row, field-notes, selected: scrolled into view, its reason under the list);
+/// - `empty` (no AI session) in `kiteSky-medium-light`.
+/// Every working row has a known percentage: a turning ring (unknown percentage) never lets a popup's frames settle
+/// (`SnapshotRenderer.stableFrame`). Fakes only (no shell starts).
 @MainActor
 final class SessionsBoardSnapshotTests {
-    enum Form: String, CaseIterable, Sendable {
-        case formA, formB
+    enum State: String, Sendable {
+        case list, empty
     }
 
-    /// The two variants: (size, appearance name).
-    nonisolated static let variants: [(UITextSize, String)] = [(.medium, "light"), (.extraLarge, "dark")]
+    /// (state, size, appearance, how many rows down the selection moves; `nil`: to the last row).
+    nonisolated static let variants: [(State, UITextSize, String, Int?)] = [
+        (.list, .medium, "light", 2), (.list, .extraLarge, "dark", nil), (.empty, .medium, "light", 0),
+    ]
 
     private let base: URL
     private let project: URL
@@ -34,24 +38,23 @@ final class SessionsBoardSnapshotTests {
         try? FileManager.default.removeItem(at: base)
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: Form.allCases)
-    func board(form: Form) async throws {
+    @Test(.enabled(if: SnapshotRenderer.isEnabled))
+    func card() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (size, appearanceName) in Self.variants {
-            try await render(form, size: size, appearanceName: appearanceName, in: directory)
+        for (state, size, appearanceName, moves) in Self.variants {
+            try await render(state, size: size, appearanceName: appearanceName, moves: moves, in: directory)
         }
     }
 
-    private func render(_ form: Form, size: UITextSize, appearanceName: String, in directory: URL) async throws {
-        let fixture = WorkspaceFixture()
-        let board = SessionsBoardFixture().board
-        fixture.store.set(form == .formA ? SidebarTab.sessions : .files, for: AppSettings.sidebarToolWindow)
-        if form == .formA {
-            // The narrowest sidebar: the Medium minimum, clamped up to the size's own minimum when the window opens.
-            fixture.store.set(Layout.sidebarMinWidth, for: AppSettings.sidebarWidth)
-        }
+    private func render(
+        _ state: State, size: UITextSize, appearanceName: String, moves: Int?, in directory: URL
+    ) async throws {
+        let fixture = WorkspaceFixture(gitResult: .success(GitStatusFactory.status(root: project)))
+        let board = SessionsBoardFixture(empty: state == .empty).board
         let workspace = fixture.makeWorkspace(project: project)
         await workspace.environmentLoader.load()
+        Task { await workspace.start() } // Reads the git status (the branch line); ends when the workspace closes.
+        #expect(await Poll.until { workspace.branchLine != nil })
         let window = SnapshotRenderer.window(
             with: ProjectWindowContent(viewModel: workspace)
                 .appTheme(TextSizeSnapshotTests.theme(size, store: fixture.store))
@@ -59,11 +62,15 @@ final class SessionsBoardSnapshotTests {
                 .environment(\.locale, Locale(identifier: "en")),
             appearance: appearanceName == "dark" ? .darkAqua : .aqua
         )
-        if form == .formB {
-            workspace.sessionsBoardCard.present()
+        let card = workspace.sessionsBoardCard
+        let rows = board.rows
+        card.toggle(rows: rows)
+        for _ in 0 ..< (moves ?? rows.count) {
+            card.move(.down, in: rows)
         }
         try await SnapshotRenderer.render(
-            window, name: "g3b-\(form.rawValue)-kiteSky-\(size.rawValue)", appearance: appearanceName, in: directory
+            window, name: "g3b-card-\(state.rawValue)-kiteSky-\(size.rawValue)", appearance: appearanceName,
+            in: directory
         )
         window.close()
         workspace.close()

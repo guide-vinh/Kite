@@ -47,8 +47,8 @@ extension KeymapMenuLiveTests {
             let current = try await toolWindowItems()
             let texts = current.items.mapValues(Self.keyText)
             let expected: [ToolWindow: String] = preset == .jetBrains
-                ? [.files: "1|⌘", .changes: "0|⌘", .run: "4|⌘", .sessions: "|", .terminal: "F12|⌥"]
-                : [.files: "1|⌘", .changes: "2|⌘", .run: "4|⌘", .sessions: "|", .terminal: "`|⌃"]
+                ? [.files: "1|⌘", .changes: "0|⌘", .run: "4|⌘", .terminal: "F12|⌥"]
+                : [.files: "1|⌘", .changes: "2|⌘", .run: "4|⌘", .terminal: "`|⌃"]
             #expect(texts == expected, "\(preset)")
             #expect(Self.keyText(current.search) == "3|⌘", "\(preset): Search keeps ⌘3")
             #expect(current.search.state == .off, "\(preset): Search is a plain item without a check mark")

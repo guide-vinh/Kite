@@ -42,7 +42,6 @@ struct ToolWindowCommands: Commands {
                 .keyboardShortcut(keymap.shortcut(for: .showSearchToolWindow))
                 .disabled(workspace == nil)
                 toggle(.run)
-                toggle(.sessions) // G3 phase 1 prototype (form A).
                 toggle(.terminal)
                 Divider()
                 maximizeTerminal

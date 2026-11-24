@@ -8,7 +8,6 @@ enum SidebarNavigatorItem: Sendable, Equatable, CaseIterable {
     case files
     case changes
     case run
-    case sessions
 
     /// The sidebar view the chip shows.
     var tab: SidebarTab {
@@ -16,7 +15,6 @@ enum SidebarNavigatorItem: Sendable, Equatable, CaseIterable {
         case .files: .files
         case .changes: .changes
         case .run: .run
-        case .sessions: .sessions
         }
     }
 
@@ -28,7 +26,6 @@ enum SidebarNavigatorItem: Sendable, Equatable, CaseIterable {
         case .files: selected ? SymbolName.navigatorFilesSelected : SymbolName.navigatorFiles
         case .changes: SymbolName.navigatorChanges
         case .run: selected ? SymbolName.navigatorRunSelected : SymbolName.navigatorRun
-        case .sessions: selected ? SymbolName.navigatorSessionsSelected : SymbolName.navigatorSessions
         }
     }
 
@@ -41,8 +38,6 @@ enum SidebarNavigatorItem: Sendable, Equatable, CaseIterable {
         case .files: String(localized: "sidebar.tab.files", table: "Workspace", bundle: bundle, locale: locale)
         case .changes: String(localized: "sidebar.tab.changes", table: "Workspace", bundle: bundle, locale: locale)
         case .run: String(localized: "sidebar.tab.run", table: "Workspace", bundle: bundle, locale: locale)
-        case .sessions:
-            String(localized: "sidebar.tab.sessions", table: "Workspace", bundle: bundle, locale: locale)
         }
     }
 

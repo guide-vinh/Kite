@@ -69,7 +69,6 @@ struct KeymapPresetTableTests {
             (.showChangesToolWindow, Shortcut(key: "2", modifiers: [.command])),
             (.showChangesToolWindowAlternate, nil),
             (.showRunToolWindow, Shortcut(key: "4", modifiers: [.command])), // Step 47, both presets.
-            (.showSessionsToolWindow, nil), // G3 phase 1 prototype: unbound until phase 2.
             (.showSearchToolWindow, Shortcut(key: "3", modifiers: [.command])),
             (.showTerminalToolWindow, Shortcut(key: "`", modifiers: [.control])),
             (.toggleMaximizeTerminal, Shortcut(key: KeyEquivalent.return.character, modifiers: [.command, .shift])),
@@ -92,6 +91,8 @@ struct KeymapPresetTableTests {
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
             (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
             (.reviewSessionChanges, Shortcut(key: "r", modifiers: [.control, .option, .command])), // G2.
+            (.showSessionsBoard, Shortcut(key: "s", modifiers: [.control, .option, .command])), // G3.
+            (.nextSessionNeedingYou, Shortcut(key: "n", modifiers: [.control, .option, .command])), // G3.
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
             (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.markdownPreview, Shortcut(key: "v", modifiers: [.command, .shift])),
@@ -141,7 +142,6 @@ struct KeymapPresetTableTests {
             (.showChangesToolWindow, Shortcut(key: "0", modifiers: [.command])),
             (.showChangesToolWindowAlternate, Shortcut(key: "9", modifiers: [.command])),
             (.showRunToolWindow, Shortcut(key: "4", modifiers: [.command])), // Step 47, both presets.
-            (.showSessionsToolWindow, nil), // G3 phase 1 prototype: unbound until phase 2.
             (.showSearchToolWindow, Shortcut(key: "3", modifiers: [.command])),
             (.showTerminalToolWindow, Shortcut(key: f12, modifiers: [.option])),
             (.toggleMaximizeTerminal, Shortcut(key: "'", modifiers: [.command, .shift])),
@@ -173,6 +173,8 @@ struct KeymapPresetTableTests {
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
             (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
             (.reviewSessionChanges, Shortcut(key: "r", modifiers: [.control, .option, .command])), // G2.
+            (.showSessionsBoard, Shortcut(key: "s", modifiers: [.control, .option, .command])), // G3.
+            (.nextSessionNeedingYou, Shortcut(key: "n", modifiers: [.control, .option, .command])), // G3.
         ] + Self.goToProjectShortcuts.map { ($0.0, Optional($0.1)) } + Self.scrollbackShortcuts
         for (action, shortcut) in expected {
             #expect(jetBrains.shortcut(for: action) == shortcut, "\(action)")
