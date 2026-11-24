@@ -6,6 +6,7 @@ public struct TerminalSurfaceDefaultChrome: View {
     let content: TerminalSurfaceContent
     let onRestart: () -> Void
 
+    /// The error in place of the terminal, or the terminal with an exit bar once the shell ended.
     public var body: some View {
         if let message = content.errorMessage {
             TerminalSurfaceErrorPlaceholder(message: message, onRetry: onRestart)

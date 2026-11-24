@@ -31,6 +31,7 @@ public final class TerminalHostContainerView: NSView {
         reportFocus()
     }
 
+    /// Follows the new window's first responder, to report focus changes.
     override public func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         firstResponderObservation = window?.observe(\.firstResponder, options: [.new]) { [weak self] _, _ in

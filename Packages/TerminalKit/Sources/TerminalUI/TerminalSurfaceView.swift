@@ -29,6 +29,7 @@ public struct TerminalSurfaceView<Chrome: View>: View {
         self.chrome = chrome
     }
 
+    /// The chrome around the surface's terminal, error and exit state.
     public var body: some View {
         chrome(TerminalSurfaceContent(
             terminal: TerminalHostView(
@@ -41,6 +42,7 @@ public struct TerminalSurfaceView<Chrome: View>: View {
     }
 }
 
+/// The surface view with the package default chrome.
 public extension TerminalSurfaceView where Chrome == TerminalSurfaceDefaultChrome {
     /// The surface with the package default chrome (system colors, the package's strings): the terminal padded, the
     /// error with Try Again, an exit bar with Restart. `isFocused` follows the terminal view's first responder state.

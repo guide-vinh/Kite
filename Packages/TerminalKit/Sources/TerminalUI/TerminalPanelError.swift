@@ -8,6 +8,7 @@ public enum TerminalPanelError: Error, LocalizedError, Equatable {
     /// The session's view is not an `NSView`, so it cannot be shown.
     case unsupportedView
 
+    /// The readable reason, from the start error or the package's strings.
     public var errorDescription: String? {
         switch self {
         case let .start(terminalError):

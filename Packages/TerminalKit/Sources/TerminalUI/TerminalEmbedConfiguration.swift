@@ -18,6 +18,7 @@ public struct TerminalEmbedConfiguration: Sendable, Equatable {
     /// not routed to the host.
     public var projectRoot: URL?
 
+    /// The Kite engine with its default options, no `TERM_PROGRAM` and no project root.
     public init(loggerSubsystem: String, workingDirectory: URL) {
         self.loggerSubsystem = loggerSubsystem
         self.workingDirectory = workingDirectory

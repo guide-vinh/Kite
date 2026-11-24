@@ -42,18 +42,25 @@ final class KiteTerminalHost: TerminalEmbedHost {
         return environment
     }
 
-    /// Returns the environment once the loader is ready, or `nil` if the calling task was cancelled first.
+    /// Returns the environment once the loader is ready, or `nil` as soon as the calling task is cancelled (the wait
+    /// resumes on cancellation too, so `TerminalSurface.terminate()` ends it at once).
     func shellEnvironment() async -> ShellEnvironment? {
         while !Task.isCancelled {
             if let readyEnvironment {
                 return readyEnvironment
             }
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                withObservationTracking {
-                    _ = readyEnvironment
-                } onChange: {
-                    continuation.resume()
+            let wait = ResumeOnceContinuation()
+            await withTaskCancellationHandler {
+                await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                    wait.set(continuation)
+                    withObservationTracking {
+                        _ = readyEnvironment
+                    } onChange: {
+                        wait.resume()
+                    }
                 }
+            } onCancel: {
+                wait.resume()
             }
         }
         return nil

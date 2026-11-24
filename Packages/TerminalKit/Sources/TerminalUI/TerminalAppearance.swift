@@ -12,6 +12,7 @@ public struct TerminalAppearance: Sendable, Equatable {
     /// The cursor's shape and blink.
     public var cursor: TerminalCursorSetting
 
+    /// An appearance with `fontName` at `fontSize` points; the engine's colors and the default cursor unless given.
     public init(
         fontName: String, fontSize: Double, theme: TerminalTheme? = nil, cursor: TerminalCursorSetting = .default
     ) {

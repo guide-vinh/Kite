@@ -7,6 +7,7 @@ public struct TerminalSurfaceLaunch: Sendable, Equatable {
     /// Output shown read-only above the shell's first prompt (a restored terminal); `nil` shows nothing.
     public var restoredScrollback: TerminalSavedScrollback?
 
+    /// A launch that types `startupCommand` and shows `restoredScrollback`; both `nil` (the empty launch) by default.
     public init(startupCommand: String? = nil, restoredScrollback: TerminalSavedScrollback? = nil) {
         self.startupCommand = startupCommand
         self.restoredScrollback = restoredScrollback

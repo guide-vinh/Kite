@@ -125,6 +125,12 @@ targets:
     platform: macOS
     sources:
       - path: AppTests
+      # The demo's hosted proof (TEMB step 6): its window content and DemoHost run a real shell in Kite's test host.
+      # The demo's sources except its `@main` file are compiled in; they import TerminalUI only.
+      - path: Demo/TerminalEmbedDemo
+        excludes:
+          - TerminalEmbedDemoApp.swift
+      - path: Demo/TerminalEmbedDemoTests
     dependencies:
       - target: Kite
     settings:

@@ -13,6 +13,10 @@ public struct TerminalHostView: NSViewRepresentable {
     let mayTakeFocus: @MainActor () -> Bool
     let onFocusChange: (Bool) -> Void
 
+    /// - Parameters:
+    ///   - hostedView: the session's view; `nil` shows nothing.
+    ///   - isSelected: whether the terminal is the one in view; it takes the keyboard when shown.
+    ///   - onFocusChange: called whenever the terminal view gains or loses first responder.
     public init(
         hostedView: NSView?,
         isSelected: Bool,
@@ -25,10 +29,12 @@ public struct TerminalHostView: NSViewRepresentable {
         self.onFocusChange = onFocusChange
     }
 
+    /// The container that holds the session's view.
     public func makeNSView(context _: Context) -> TerminalHostContainerView {
         TerminalHostContainerView()
     }
 
+    /// Shows the current session view and passes on the focus callbacks.
     public func updateNSView(_ container: TerminalHostContainerView, context _: Context) {
         container.onFocusChange = onFocusChange
         container.mayTakeFocus = mayTakeFocus

@@ -7,7 +7,9 @@ import TerminalKit
 @MainActor
 public protocol TerminalEmbedHost: AnyObject {
     /// The environment the shell runs with (a login shell's, ideally); `nil` when it cannot be had (the waiting task
-    /// was cancelled): `TerminalSurface.start()` then starts nothing.
+    /// was cancelled): `TerminalSurface.start()` then starts nothing. It must return promptly once the calling task is
+    /// cancelled (`TerminalSurface.terminate()` cancels a start still waiting); a wait that ignores cancellation keeps
+    /// that task alive until the environment arrives.
     func shellEnvironment() async -> ShellEnvironment?
     /// The appearance a new session starts with; read at each start. Push later changes with `apply(_:)`.
     var appearance: TerminalAppearance { get }
@@ -26,7 +28,10 @@ public protocol TerminalEmbedHost: AnyObject {
     ) -> TerminalConfiguration
 }
 
+/// The default session configuration of a host.
 public extension TerminalEmbedHost {
+    /// The configuration from `appearance`, `shellIntegration` (an install error is passed on to the session) and
+    /// `embed`'s working directory and project root, with `launch`'s startup command and restored output.
     func sessionConfiguration(
         environment: ShellEnvironment, embed: TerminalEmbedConfiguration, launch: TerminalSurfaceLaunch
     ) -> TerminalConfiguration {

@@ -17,9 +17,9 @@ public final class TerminalSecureInputCoordinator {
     /// The terminal whose password prompt has secure input on now; `nil` while it is off. Kite's pill shows the lock.
     public private(set) var securedTabID: UUID?
     /// Whether the app is active; followed from AppKit once `startObserving()` ran.
-    @ObservationIgnored public private(set) var isAppActive: Bool
+    @ObservationIgnored private(set) var isAppActive: Bool
     /// Whether this object has secure input on (it called `enable()` and not yet `disable()`).
-    @ObservationIgnored public private(set) var isHeld = false
+    @ObservationIgnored private(set) var isHeld = false
 
     /// One terminal's request: whether its host allows secure input now, and whether its view is in the key window.
     private struct Request {

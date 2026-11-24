@@ -25,7 +25,7 @@ final class DemoHost: TerminalEmbedHost {
     }
 
     /// The user's shell, or `nil` when neither `$SHELL` nor the account's shell is an executable file.
-    static func userShell() -> URL? {
+    nonisolated static func userShell() -> URL? {
         var candidates = [ProcessInfo.processInfo.environment["SHELL"]]
         if let entry = getpwuid(getuid()), let shell = entry.pointee.pw_shell {
             candidates.append(String(cString: shell))
