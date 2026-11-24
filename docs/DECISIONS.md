@@ -1598,6 +1598,112 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
   It is not read on a timer otherwise. Trade-off: turning the setting on while a prompt is already waiting takes
   effect after the next key or output.
 
+## 2026-11-21 — Menu bar reads AI session files, read-only (S52 D1)
+- **Who:** Supervisor (approved the Lead's plan on the PO's request); ADR form by Lead S52-2, 2026-11-24.
+- **Context:** PO, 2026-11-21: the menu bar lacks a lot of information, such as how much context has been used. Context used, model and the real state
+  (working / waiting for you / idle / error) exist only in the AI tool's own local files; FR-TERM-84 said no file of
+  the AI tool is read. Research: `docs/slp/reports/S52-plan.md`.
+- **Decision (local files only, no network, read-only, off the main thread):**
+  - Claude Code, config dir `CLAUDE_CONFIG_DIR` else `~/.claude` (resolved at runtime): `sessions/<pid>.json`, the
+    fields `sessionId cwd startedAt status waitingFor statusUpdatedAt` only;
+  - the session transcript `projects/<encoded cwd>/<sessionId>.jsonl`, the tail only (capped by `Limits`), per line only
+    `type subtype isSidechain timestamp message.model message.stop_reason message.usage.* isApiErrorMessage` and a
+    tool_use block's `name`;
+  - `cache/model-catalog/*.json`, `max_input_tokens` per model id (unknown model → tokens without a percentage);
+  - Codex, `CODEX_HOME` else `~/.codex`: rollout tail, `token_count.info`, `turn_context.model`, `session_meta.cwd`,
+    event types.
+  **Never read:** message text, prompts, tool inputs and results, `.key` files, `last-prompt`, `file-history-*`,
+  api-request blobs, `auth.json`, env, subagent transcripts. **Never logged:** any value read (counts and errors only).
+  **Never written:** anything under those directories. A guard test checks the decoder has no content fields.
+  Context window: from the catalog, never guessed.
+- **Alternatives considered:** (a) keep FR-TERM-84 as it was and infer state from OSC 9;4, title glyph and output only:
+  no context or model, and the PO's "Idle on a busy row" stays possible; (b) read the whole transcript: files reach
+  313 MB, too slow and reads content; (c) a hardcoded model → window table: goes stale, guesses.
+- **Consequences:** CLAUDE.md §6's "no reading outside what the user opens" gains this listed exception; the rows show
+  context, model and the tool's own state; under tests and renders the composition root uses
+  `NoAgentSessionFactsReader`, so no test reads the developer's files (§8). Spec: FR-TERM-84 amended; FR-TERM-89 is the
+  reader.
+
+## 2026-11-21 — Menu bar row content and matching rules (S52 D2–D4)
+- **Who:** Supervisor (approved the Lead's plan on the PO's request); ADR form by Lead S52-2, 2026-11-24.
+- **Context:** the row's second line, the Codex mapping and the process identity each had a privacy or reliability
+  trade-off (`docs/slp/reports/S52-plan.md`).
+- **Decision:**
+  - **D2:** line 2 shows the tool name and the wait reason only, never assistant or question text.
+  - **D3:** Codex is matched by `session_meta.cwd` and start time (no sqlite); an ambiguous match shows no context;
+    Codex rows have no "waiting" state (its files do not record approval waits).
+  - **D4:** the agent pid and process start time are read via libproc (start time guards pid reuse); argv stays unread.
+- **Alternatives considered:** D2 the last assistant line or the pending question (more useful, but it is content);
+  D3 Codex `state_5.sqlite` (needs libsqlite3 and one more file); D4 parsing argv for `--name` (argv can carry
+  secrets).
+- **Consequences:** a row never shows conversation text; two Codex sessions in one folder show no context; a Codex
+  approval wait reads as Working or Idle, not "Needs you".
+
+## 2026-11-21 — Menu bar row design calls (S52 Peer 2, accepted by the Supervisor)
+- **Who:** Peer 2 proposed, Supervisor accepted (S52-next, 2026-11-21); ADR form by Lead S52-2, 2026-11-24.
+- **Context:** the PO's screenshot: a busy row read Idle, raw glyphs in titles, a header repeating its row.
+- **Decision:** (1) an explicit idle glyph ✳ keeps a row Idle even with recent output; (2) a group header is dropped
+  when its single session's name equals the project, and a thin divider then parts it from the group above;
+  (3) "Running <tool>" shows only while Working; (4) rows that need the user (Needs you, Error) sort first, stably.
+- **Alternatives considered:** (1) let recent output win: the echo of the user typing into Claude's prompt would read
+  as Working; (2) no divider: the render showed the header-less row reading as part of the group above; (3) keep the
+  last tool after the turn ends: stale and misleading.
+- **Consequences:** a Claude row's state follows the tool's file first, then the glyph; Codex rows rely on output
+  recency, which updates on the panel's 60 s tick.
+
+## 2026-11-24 — The reader's spec id is FR-TERM-89 (S52 integration)
+- **Who:** Lead S52-2 (process call, per the coordinator's note).
+- **Context:** S52 Peer 1 added the reader as FR-TERM-88 while main took FR-TERM-88 for secure input (KX-SKE, f80f471d).
+- **Decision:** main keeps FR-TERM-88; the reader becomes FR-TERM-89 in the spec, traceability, code comments and here.
+- **Alternatives considered:** renumber KX-SKE instead (already on main, referenced by its gate report).
+- **Consequences:** S52 reports written before 2026-11-24 say FR-TERM-88 for the reader; they are history and stay.
+
+## 2026-11-24 — Menu bar row: the branch is shown once, in the group header (S52 review 3a)
+- **Who:** Supervisor (PO full authority 2026-11-24), on the Lead's proposal (Peer 3's suggestion).
+- **Context:** the Supervisor's review of the states render: branches cut in the middle to different widths, stealing
+  width from the title. Peer 3 moved the branch to the end of line 2, but it still repeated on every row of a project
+  at different cut widths and cut "Running Bash" to "Running Ba…". The branch is the workspace's HEAD, not a
+  per-session fact.
+- **Decision:** the branch shows once in the group header ("project · branch", cut at its end). Only when the header is
+  dropped (one session named as its project) does it show on that row's line 2, after the facts. Line 2 never cuts the
+  activity text ("Running Bash", the wait reason) because of the branch. VoiceOver keeps the branch on every row.
+- **Alternatives considered:** (B) keep the branch on every row's line 2: rejected, it repeats a workspace value per
+  row and steals width; a fixed-width branch per row (cuts the wait reason); mid-cut on line 1 (the original defect).
+- **Consequences:** rows gain width for the title and activity; a header-less project still shows its branch.
+
+## 2026-11-24 — Menu bar context: no window smaller than the tokens in use (S52 review 3b)
+- **Who:** Lead S52-2, on Peer 3's evidence.
+- **Context:** the render showed "100% · 1.2M/1M". Evidence (structure only, `docs/slp/reports/S52-peer-3.md`): the
+  catalog gives Opus 5.5 1M and Haiku 4.5 200k; the real peak usage seen is 967,538 for Opus 5.5; the usage sum
+  (input + cache creation + cache read) is not double-counted. The cause was Peer 2's fixture only.
+- **Decision:** when the tokens in use exceed the window, the window is not trusted: the row shows tokens only, no bar
+  and no percentage; nothing ever shows over 100%. Fixtures use catalog windows.
+- **Alternatives considered:** clamp at 100% (hides a wrong window); guess a 1M window (D1 forbids guessing); change
+  CoreKit's `fraction` (the text would still print "1.2M/1M").
+- **Consequences:** a model the catalog lists with too small a window shows tokens only until the catalog knows it.
+
+## 2026-11-24 — Menu bar context bar colours and a quiet Idle chip (S52 review 3c, 3d)
+- **Who:** Lead S52-2 (thresholds named in the Supervisor's review), built by Peer 3.
+- **Context:** the bar was one blue at 62%, 91% and 100%; in light mode the Idle chip outweighed Working.
+- **Decision:** bar fill accent below 80%, the sun's amber (`SunText`) from 80%, the deleted red (`StatusDeletedText`)
+  from 95% (`Limits.menuBarContextWarningFraction`, `…CriticalFraction`); tests check the mapping and 3:1 non-text
+  contrast in every theme. The Idle chip is the hover plate with secondary text (AA test still passes).
+- **Alternatives considered:** the commit field's length-warning colours (text tokens of another feature); a new asset
+  pair (more palette for no gain); Idle as text only (loses the chip shape in dark) or `ChipFill` (still heavy).
+- **Consequences:** amber and red match the rail's "needs you" and error families; in light mode Idle reads almost as
+  text, and Working, Needs you and Error clearly outrank it.
+
+## 2026-11-24 — Menu bar branch placement details (S52 Peer 4, accepted by the Lead)
+- **Who:** Peer 4 proposed, Lead S52-2 accepted after the renders.
+- **Context:** the Supervisor's decision above left the header branch's colour, cap and the cut-or-hide point open.
+- **Decision:** the header's branch uses the header's `SecondaryLabel` (one quiet line); it is capped at 160 pt and cut
+  at its end; on a row (header-less group only) the branch keeps `AccentText`, is cut while ≥ 40 pt is left and hidden
+  below that, after the activity text has its full width.
+- **Alternatives considered:** `AccentText` in the header (pulls the eye from the rows); no cap (a long branch fills
+  the header); `ViewThatFits` (all or nothing); no minimum (a stray "f…").
+- **Consequences:** long branches cut at the same point in every header; on a very crowded header-less row the branch
+  disappears visually, VoiceOver still says it.
+
 ## 2026-11-21 — Agent tổng: a default hub folder, no picker (S53)
 - **Date / who:** 2026-11-21, Supervisor on the PO's request; implemented by the S53 Peer. Gone-folder fallback
   confirmed by the Supervisor on 2026-11-24.

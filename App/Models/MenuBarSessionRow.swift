@@ -1,18 +1,28 @@
+import CoreKit
 import Foundation
 
-/// One AI session of the menu bar's popover (step 51): a terminal tab that runs Claude Code or Codex now.
+/// One AI session of the menu bar's panel (steps 51, 52): a terminal tab that runs Claude Code or Codex now.
 struct MenuBarSessionRow: Sendable, Equatable, Identifiable {
     /// The project's canonical folder URL (`Project.url`).
     let projectURL: URL
     let projectName: String
+    /// The project's HEAD text ("main"); `nil` when not a repository.
+    let branch: String?
     let tabID: UUID
-    /// The pill's title (`TerminalTab.displayTitle`; Claude Code puts its task there).
-    let title: String
+    /// The tab's custom name, else its title without the agent's glyph (`AgentTitle`); a glyph-only title gives the
+    /// session name, else the agent's name.
+    let name: String
     let agent: TerminalAgentKind
     let state: MenuBarSessionState
-    /// Since when the current state lasts: the last state change, or (before any, or when the change predates the
-    /// agent) the probe round that first saw the agent; `nil` when neither is known.
+    /// The row's time (`MenuBarSessionRules.since`); `nil` when nothing is known.
     let since: ContinuousClock.Instant?
+    /// Context in use, from the tool's files (`MenuBarSessionRules.context`: no window when it is exceeded); `nil`
+    /// when unknown.
+    let context: AgentContextUsage?
+    /// The model id of the last turn ("claude-opus-5-5"); `nil` when unknown.
+    let model: String?
+    /// The tool the agent runs now ("Bash"), only while it works; never its input (DECISIONS 2026-11-21, D2).
+    let runningTool: String?
 
     var id: UUID {
         tabID
@@ -23,23 +33,18 @@ struct MenuBarSessionRow: Sendable, Equatable, Identifiable {
         TerminalNotificationTarget(project: projectURL, tab: tabID)
     }
 
-    init(project: MenuBarProjectFacts, tab: MenuBarTabFacts) {
+    init(project: MenuBarProjectFacts, tab: MenuBarTabFacts, moment: MenuBarMoment) {
+        let title = AgentTitle(title: tab.title, fallback: tab.sessionName ?? MenuBarSessionText.agentName(tab.agent))
         projectURL = project.url
         projectName = project.name
+        branch = project.branch
         tabID = tab.tabID
-        title = tab.title
+        name = tab.customName ?? title.name
         agent = tab.agent
-        state = MenuBarSessionState(agentState: tab.agentState, bellMarked: tab.bellMarked)
-        since = Self.since(state: tab.stateSince, seen: tab.seenSince)
-    }
-
-    /// The later of the two: a state change from before the agent ran (an earlier program in the tab) does not count.
-    private static func since(
-        state: ContinuousClock.Instant?, seen: ContinuousClock.Instant?
-    ) -> ContinuousClock.Instant? {
-        guard let state, let seen else {
-            return state ?? seen
-        }
-        return max(state, seen)
+        state = MenuBarSessionRules.state(of: tab, glyph: title.glyph, now: moment.instant)
+        since = MenuBarSessionRules.since(of: tab, moment: moment)
+        context = MenuBarSessionRules.context(tab.facts?.context)
+        model = tab.facts?.model
+        runningTool = state.isWorking ? tab.facts?.currentTool : nil
     }
 }

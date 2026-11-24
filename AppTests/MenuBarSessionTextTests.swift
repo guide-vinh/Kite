@@ -3,23 +3,17 @@ import Foundation
 @testable import Kite
 import Testing
 
-/// Step 51: every menu bar text in English and Vietnamese, from the `MenuBar` table of each `.lproj`.
+/// Step 51: the menu bar's state, duration, icon and footer texts in English and Vietnamese, from the `MenuBar` table
+/// of each `.lproj` (a row's own texts, step 52: `MenuBarRowTextTests`).
 struct MenuBarSessionTextTests {
     private static let start = ContinuousClock.now
     private static let harbor = URL(filePath: "/Developer/harbor", directoryHint: .isDirectory)
 
-    private static func row(
-        state: TerminalAgentState, bell: Bool = false, agent: TerminalAgentKind = .claude, since: Int?
-    ) -> MenuBarSessionRow {
-        let tab = MenuBarTabFacts(
-            tabID: UUID(), title: "fix the login", agent: agent, agentState: state, bellMarked: bell,
-            stateSince: since.map { start + .seconds($0) }, seenSince: nil
-        )
-        return MenuBarSessionRow(project: MenuBarProjectFacts(url: harbor, name: "harbor", agentTabs: [tab]), tab: tab)
-    }
-
     private static func snapshot(_ rows: [MenuBarTabFacts]) -> MenuBarSessionsSnapshot {
-        MenuBarSessionsSnapshot(projects: [MenuBarProjectFacts(url: harbor, name: "harbor", agentTabs: rows)])
+        MenuBarSessionsSnapshot(
+            projects: [MenuBarProjectFacts(url: harbor, name: "harbor", agentTabs: rows)],
+            moment: MenuBarMoment(instant: start, date: Date(timeIntervalSinceReferenceDate: 0))
+        )
     }
 
     private static func facts(_ state: TerminalAgentState) -> MenuBarTabFacts {
@@ -30,17 +24,21 @@ struct MenuBarSessionTextTests {
     }
 
     @Test(arguments: [
-        ("en", "Working", "Working, 40%", "Needs you", "Idle"),
-        ("vi", "Đang xử lý", "Đang xử lý, 40%", "Đang chờ bạn", "Đang nghỉ"),
+        ("en", "Working", "Working, 40%", "Needs you", "Idle", "Error"),
+        ("vi", "Đang xử lý", "Đang xử lý, 40%", "Đang chờ bạn", "Đang nghỉ", "Lỗi"),
     ])
-    func states(language: String, working: String, progress: String, needsYou: String, idle: String) throws {
+    func states(
+        language: String, working: String, progress: String, needsYou: String, idle: String, error: String
+    ) throws {
         let bundle = try LocalizationBundle.bundle(for: language)
         let locale = Locale(identifier: language)
         let text = { (state: MenuBarSessionState) in MenuBarSessionText.state(state, bundle: bundle, locale: locale) }
         #expect(text(.working(progress: nil)) == working)
         #expect(text(.working(progress: 40)) == progress)
-        #expect(text(.needsYou) == needsYou)
+        #expect(text(.needsYou(reason: nil)) == needsYou)
+        #expect(text(.needsYou(reason: .permission)) == needsYou)
         #expect(text(.idle) == idle)
+        #expect(text(.error) == error)
     }
 
     @Test(arguments: [
@@ -57,33 +55,6 @@ struct MenuBarSessionTextTests {
         #expect(text(179) == minutes)
         #expect(text(3600) == hour)
         #expect(text(3930) == hourMinutes)
-    }
-
-    @Test(arguments: [
-        (
-            "en", "Working · 2 min", "Needs you",
-            "Claude Code in harbor, fix the login, Working, 2 min",
-            "Codex in harbor, fix the login, Idle"
-        ),
-        (
-            "vi", "Đang xử lý · 2 phút", "Đang chờ bạn",
-            "Claude Code trong harbor, fix the login, Đang xử lý, 2 phút",
-            "Codex trong harbor, fix the login, Đang nghỉ"
-        ),
-    ])
-    func rows(language: String, detail: String, noTime: String, label: String, codexLabel: String) throws {
-        let bundle = try LocalizationBundle.bundle(for: language)
-        let locale = Locale(identifier: language)
-        let now = Self.start + .seconds(150)
-        let working = Self.row(state: .working(progress: nil), since: 30)
-        #expect(MenuBarSessionText.detail(of: working, now: now, bundle: bundle, locale: locale) == detail)
-        let bell = Self.row(state: .idle, bell: true, since: nil)
-        #expect(MenuBarSessionText.detail(of: bell, now: now, bundle: bundle, locale: locale) == noTime)
-        #expect(MenuBarSessionText.accessibilityLabel(of: working, now: now, bundle: bundle, locale: locale) == label)
-        let codex = Self.row(state: .idle, agent: .codex, since: nil)
-        #expect(
-            MenuBarSessionText.accessibilityLabel(of: codex, now: now, bundle: bundle, locale: locale) == codexLabel
-        )
     }
 
     @Test(arguments: [

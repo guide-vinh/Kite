@@ -2,6 +2,7 @@ import AppKit
 import CoreKit
 import Foundation
 @testable import Kite
+import ProcessKit
 import SwiftUI
 import Testing
 
@@ -32,6 +33,32 @@ struct MenuBarSessionsWiringTests {
         #expect(!environment.settingsStore.value(for: AppSettings.menuBarShowsSessions))
         #expect(environment.menuBar.viewModel.snapshot.isEmpty, "no project open")
     }
+
+    /// Step 52: the registry gets the facts feed, wanted while the icon is shown; under tests its reader is the
+    /// explicit "none" reader, which knows nothing, so no test reads the developer's own AI tool files.
+    @Test func theFactsFeedFollowsTheSetting() async throws {
+        let environment = AppEnvironment(processEnvironment: underTest)
+        let feed = try #require(environment.workspaces.agentFacts)
+        #expect(feed.isWanted())
+        environment.menuBar.viewModel.isShown = false
+        #expect(!feed.isWanted())
+        #expect(feed.reader is NoAgentSessionFactsReader)
+        let process = AgentProcessIdentity(pid: 1, startedAt: Date(), kind: .claude)
+        #expect(await feed.reader.facts(for: process, workingDirectory: nil) == nil)
+    }
+
+    /// FR-TERM-89: outside tests the app reads the AI tools' own files with ProcessKit's reader. Building it reads
+    /// nothing (the config folders are asked at the first read), so this test touches no file.
+    @Test func theAppGetsTheRealReaderAndTestsTheNoneReader() {
+        let loader = ShellEnvironmentLoader(provider: FakeShellEnvironmentProvider())
+        let logger = LoggerFactory(subsystem: Self.subsystem).logger(for: .processKit)
+        let app = AppEnvironment.agentSessionFactsReader(isUnderTest: false, loader: loader, logger: logger)
+        let tests = AppEnvironment.agentSessionFactsReader(isUnderTest: true, loader: loader, logger: logger)
+        #expect(app is AgentSessionFactsReader)
+        #expect(tests is NoAgentSessionFactsReader)
+    }
+
+    private static let subsystem = "MenuBarSessionsWiringTests"
 
     /// Template images (they follow the menu bar's tint, light and dark) of the menu bar's size.
     @Test(arguments: ImageAssetName.allCases)

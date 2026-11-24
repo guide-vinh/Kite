@@ -68,7 +68,7 @@ public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
     }
 
     /// The pids in `group`, or `nil` when the list could not be read (or is empty).
-    private static func processIDs(inGroup group: pid_t) -> [pid_t]? {
+    static func processIDs(inGroup group: pid_t) -> [pid_t]? {
         let byteCount = proc_listpids(UInt32(PROC_PGRP_ONLY), UInt32(group), nil, 0)
         guard byteCount > 0 else {
             return nil
@@ -88,7 +88,7 @@ public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
 
     /// The executable's resolved path and file name, else the kernel's short process name as both; `nil` when
     /// neither can be read.
-    private static func executable(of pid: pid_t) -> (name: String, path: String)? {
+    static func executable(of pid: pid_t) -> (name: String, path: String)? {
         var pathBuffer = [CChar](repeating: 0, count: ForegroundProcessLimits.pathBufferSize)
         let pathLength = proc_pidpath(pid, &pathBuffer, UInt32(pathBuffer.count))
         let path = string(from: pathBuffer)

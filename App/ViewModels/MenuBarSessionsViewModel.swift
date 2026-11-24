@@ -32,10 +32,13 @@ final class MenuBarSessionsViewModel {
 
     /// The time the rows' durations are measured to.
     private(set) var now: ContinuousClock.Instant
+    /// The wall-clock date read with `now`: the AI tool's file dates convert through it (`MenuBarMoment`).
+    private(set) var wallNow: Date
 
     @ObservationIgnored private let source: any MenuBarSessionSource
     @ObservationIgnored private let store: any SettingsStore
     @ObservationIgnored private let clock: @MainActor () -> ContinuousClock.Instant
+    @ObservationIgnored private let wallClock: @MainActor () -> Date
     @ObservationIgnored private let frontProject: @MainActor () -> URL?
     @ObservationIgnored private let openTarget: @MainActor (TerminalNotificationTarget) -> Void
     @ObservationIgnored private let openApp: @MainActor () -> Void
@@ -50,6 +53,7 @@ final class MenuBarSessionsViewModel {
         source: any MenuBarSessionSource,
         store: any SettingsStore,
         clock: @escaping @MainActor () -> ContinuousClock.Instant = { ContinuousClock.now },
+        wallClock: @escaping @MainActor () -> Date = { Date() },
         frontProject: @escaping @MainActor () -> URL?,
         openTarget: @escaping @MainActor (TerminalNotificationTarget) -> Void,
         openApp: @escaping @MainActor () -> Void,
@@ -58,11 +62,13 @@ final class MenuBarSessionsViewModel {
         self.source = source
         self.store = store
         self.clock = clock
+        self.wallClock = wallClock
         self.frontProject = frontProject
         self.openTarget = openTarget
         self.openApp = openApp
         self.startDetection = startDetection
         now = clock()
+        wallNow = wallClock()
         isShown = store.value(for: AppSettings.menuBarShowsSessions)
         if isShown {
             startDetection()
@@ -70,7 +76,12 @@ final class MenuBarSessionsViewModel {
     }
 
     var snapshot: MenuBarSessionsSnapshot {
-        MenuBarSessionsSnapshot(projects: source.menuBarProjects)
+        MenuBarSessionsSnapshot(projects: source.menuBarProjects, moment: moment)
+    }
+
+    /// `now` and `wallNow` together.
+    var moment: MenuBarMoment {
+        MenuBarMoment(instant: now, date: wallNow)
     }
 
     var iconState: MenuBarIconState {
@@ -86,6 +97,7 @@ final class MenuBarSessionsViewModel {
     /// Moves `now` to the clock's time and makes sure detection runs (the popover opened, or its minute tick).
     func refresh() {
         now = clock()
+        wallNow = wallClock()
         if isShown {
             startDetection()
         }

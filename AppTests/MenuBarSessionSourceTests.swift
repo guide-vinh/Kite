@@ -32,6 +32,12 @@ struct MenuBarSessionSourceTests {
         return (fixture, sessions)
     }
 
+    private func menuSnapshot(of fixture: ProjectWindowsFixture) -> MenuBarSessionsSnapshot {
+        MenuBarSessionsSnapshot(
+            projects: fixture.workspaces.menuBarProjects, moment: MenuBarMoment(instant: clock.now, date: Date())
+        )
+    }
+
     /// One poll round over every open project, as `ProjectRailActivityPoller` runs it.
     private func pollRound(_ fixture: ProjectWindowsFixture) async {
         for url in fixture.workspaces.openProjectURLs {
@@ -44,11 +50,11 @@ struct MenuBarSessionSourceTests {
         sessions[0].foregroundActivityResult = .running(processNames: ["vim"])
         sessions[1].foregroundActivityResult = .running(processNames: ["codex"], includesCodex: true)
         sessions[2].foregroundActivityResult = .running(processNames: ["claude"])
-        #expect(MenuBarSessionsSnapshot(projects: fixture.workspaces.menuBarProjects).isEmpty, "before any round")
+        #expect(menuSnapshot(of: fixture).isEmpty, "before any round")
         await pollRound(fixture)
-        let snapshot = MenuBarSessionsSnapshot(projects: fixture.workspaces.menuBarProjects)
+        let snapshot = menuSnapshot(of: fixture)
         #expect(snapshot.groups.map(\.projectName) == ["meadow", "harbor"])
-        #expect(snapshot.rows.map(\.title) == ["m2", "h1"])
+        #expect(snapshot.rows.map(\.name) == ["m2", "h1"])
         #expect(snapshot.rows.map(\.agent) == [.codex, .claude])
         #expect(snapshot.iconState == .idle)
         fixture.close()
@@ -59,10 +65,10 @@ struct MenuBarSessionSourceTests {
         sessions[1].foregroundActivityResult = .running(processNames: ["claude"])
         sessions[2].foregroundActivityResult = .running(processNames: ["claude"])
         await pollRound(fixture)
-        #expect(MenuBarSessionsSnapshot(projects: fixture.workspaces.menuBarProjects).rows.count == 2)
+        #expect(menuSnapshot(of: fixture).rows.count == 2)
         sessions[1].foregroundActivityResult = .idle
         await pollRound(fixture)
-        #expect(MenuBarSessionsSnapshot(projects: fixture.workspaces.menuBarProjects).rows.map(\.title) == ["h1"])
+        #expect(menuSnapshot(of: fixture).rows.map(\.name) == ["h1"])
         let tab = try #require(fixture.workspace(meadow)?.terminal.tabs.last)
         #expect(tab.agentSeenSince == nil, "the agent no longer runs")
         sessions[2].simulateExit(.exited(0))
@@ -77,14 +83,14 @@ struct MenuBarSessionSourceTests {
         sessions[2].foregroundActivityResult = .running(processNames: ["claude"])
         await pollRound(fixture)
         sessions[1].simulateAgentSignal(.progress(.set(percent: 40)))
-        var snapshot = MenuBarSessionsSnapshot(projects: fixture.workspaces.menuBarProjects)
+        var snapshot = menuSnapshot(of: fixture)
         #expect(snapshot.rows.map(\.state) == [.working(progress: 40), .idle])
         #expect(snapshot.iconState == .working)
         let meadowTerminal = try #require(fixture.workspace(meadow)).terminal
         try meadowTerminal.select(id: #require(meadowTerminal.tabs.first).id)
         sessions[1].simulateBell() // Its tab is no longer in view.
-        snapshot = MenuBarSessionsSnapshot(projects: fixture.workspaces.menuBarProjects)
-        #expect(snapshot.rows.first?.state == .needsYou)
+        snapshot = menuSnapshot(of: fixture)
+        #expect(snapshot.rows.first?.state == .needsYou(reason: nil))
         #expect(snapshot.iconState == .attention)
         fixture.close()
     }
@@ -98,13 +104,13 @@ struct MenuBarSessionSourceTests {
         clock.now = seen + .seconds(30)
         await pollRound(fixture)
         #expect(fixture.workspaces.menuBarProjects.last?.agentTabs.first?.seenSince == seen, "the first round only")
-        #expect(MenuBarSessionsSnapshot(projects: fixture.workspaces.menuBarProjects).rows.first?.since == seen)
+        #expect(menuSnapshot(of: fixture).rows.first?.since == seen)
         let working = seen + .seconds(60)
         clock.now = working
         sessions[2].simulateAgentSignal(.progress(.indeterminate))
         clock.now = working + .seconds(5)
         sessions[2].simulateAgentSignal(.output) // Same state: the time stays.
-        #expect(MenuBarSessionsSnapshot(projects: fixture.workspaces.menuBarProjects).rows.first?.since == working)
+        #expect(menuSnapshot(of: fixture).rows.first?.since == working)
         fixture.close()
     }
 

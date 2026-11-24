@@ -17,7 +17,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | File tree | `TREE` | 23 |
 | Editor | `EDIT` | 42 |
 | Git panel | `GIT` | 15 |
-| Terminal | `TERM` | 65 |
+| Terminal | `TERM` | 66 |
 | Shell environment | `ENV` | 6 |
 | Settings | `SET` | 35 |
 | Text size | `VIEW` | 3 |
@@ -27,7 +27,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 | Keyboard shortcuts | `KEY` | 14 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **267** |
+| **Total** | | **268** |
 
 ---
 
@@ -2998,14 +2998,14 @@ OSC 52 clipboard handling and title reports are security requirements: see
 ### FR-TERM-83 · A menu bar icon shows the AI sessions' state at a glance
 - **Statement:** While Settings → General → "Show AI sessions in the menu bar" is on (FR-TERM-86), Kite shall show one
   status item in the macOS menu bar, a template image that follows light, dark and the menu bar's tint, in one of
-  three states (`MenuBarIconState`): **attention** when any AI session needs the user (FR-TERM-84), else **working**
-  when any works, else **idle** (also with no session). No count is drawn beside the icon; its VoiceOver label carries
+  three states (`MenuBarIconState`): **attention** when any AI session needs the user or ended in an error (FR-TERM-84),
+  else **working** when any works, else **idle** (also with no session). No count is drawn beside the icon; its VoiceOver label carries
   the counts ("Kite: no AI sessions", "Kite: 2 AI sessions, 1 needs you"; the app name from the bundle). The icon
   belongs to the running app: quitting Kite removes it; there is no helper or login item.
 - **Rationale:** Step 51 (brief `51-menu-bar-sessions.md`; DECISIONS 2026-11-20 "Menu bar AI sessions"): a glance at
   the menu bar tells whether an agent waits for the user, while Kite is in the background.
-- **Acceptance:** (1) precedence: needs you over working over idle, empty is idle; (2) VoiceOver label EN and VI with
-  plurals; (3) the status item's three template images, light and dark (P2); (4) hidden while the setting is off,
+- **Acceptance:** (1) precedence: needs you (and error, step 52) over working over idle, empty is idle; (2) VoiceOver
+  label EN and VI with plurals; (3) the status item's three template images, light and dark (P2); (4) hidden while the setting is off,
   gone on quit (P2).
 - **Source:** `App/Models/MenuBarIconState.swift`, `MenuBarSessionsSnapshot.swift`, `MenuBarSessionText.swift`,
   `App/ViewModels/MenuBarSessionsViewModel.swift`; the status item: `App/Services/MenuBarStatusItemController.swift`
@@ -3023,32 +3023,86 @@ OSC 52 clipboard handling and title reports are security requirements: see
 ### FR-TERM-84 · The menu bar lists each running AI session by project, with its state and time
 - **Statement:** The menu bar popover shall list one row per terminal tab that runs Claude Code or Codex now (the
   rail poller's last round, `agentKind(ofTab:)`, on a running shell), grouped by open project in rail order (the
-  rail's name), tabs in tab order; a project without one has no group. A row shows the tab's title
-  (`displayTitle`), its state and how long that state has lasted: **Needs you** while the tab needs the user or its
-  bell mark is set, else **Working** (with the percentage when known), else **Idle**; the time is since the tab's last
-  state change (`TerminalTab.agentStateSince`) or, before one or when that change predates the agent, since the probe
-  round that first saw the agent (`agentSeenSince`), in whole minutes ("less than a minute", "2 min", "1 h 5 min").
+  rail's name), tabs in tab order; a project without one has no group.
+  - **Order (step 52):** the rows that need the user (Needs you, Error) come first, inside a group and across groups
+    (a group with such a row comes first); each part keeps rail and tab order.
+  - **Header (step 52):** "project · branch": the project's name, then its branch (the workspace's HEAD text as
+    the sidebar's `BranchAccessory` gives it: "main", "Detached at 1a2b3c4"; the name alone without a repository),
+    shown once for the group (DECISIONS 2026-11-24 "the branch is shown once, in the group header"). The name keeps
+    priority (cut in its middle only when it alone is too wide); the branch takes what is left, at most
+    `Layout.menuBarHeaderBranchMaxWidth`, cut at its end, hidden below `Layout.menuBarBranchMinWidth`. A group's
+    header is left out when the group has one session whose name equals the project's name, compared without case
+    (Kite starts Claude Code with `--name <project folder>`); when such a group follows another, a hairline parts it
+    from the group above.
+  - **Row, line 1:** the session's name: the tab's custom name, else its title without the agent's leading status
+    glyph (`AgentTitle`: Claude Code's ◐ ◑ ✳, a Codex braille or ◐◓◑◒ spinner); a title that is only a glyph gives the
+    tab's `claudeSessionName`, else the agent's name. Then the state chip (**Working**, **Needs you**, **Idle**,
+    **Error**; asset colours, light and dark; Idle the quietest, secondary text on the hover plate) and the time of
+    the last activity ("now", "4 min", "2 h").
+  - **Row, line 2:** a context bar with "62% · 124k/200k" (tokens only, "124k tokens", when the model's window is
+    unknown or smaller than the tokens in use: no bar, no percentage, never over 100%; nothing without context), the
+    model's short name ("Opus 5.5" from "claude-opus-5-5"; another id as it is, cut to
+    `Limits.menuBarModelNameLength`; the agent's name when unknown) and the activity: the wait reason
+    ("Waiting: permission") or, while working, "Running <tool>". Rows show no branch (the header does), except the
+    row of a group whose header is left out: at the end of its line 2, under the time, the project's branch. The
+    branch yields first: the line's text gets its whole width, the branch what is left (at most
+    `Layout.menuBarBranchMaxWidth`, cut at its end, hidden below `Layout.menuBarBranchMinWidth`), so it never cuts
+    "Running Bash" or the wait reason (`MenuBarLineSplit`). Every row's VoiceOver label still ends with "branch
+    <name>". The bar is the accent,
+    amber from `Limits.menuBarContextWarningFraction` (80%) and red from `Limits.menuBarContextCriticalFraction`
+    (95%). Only tool names and wait reasons, never any text of the session (DECISIONS 2026-11-21, D2). "k" and "M"
+    come from the string table.
+  - **State (step 52, `MenuBarSessionRules`),** the first source that applies: (1) the tool's status from its files
+    (FR-TERM-89): waiting → Needs you with its reason, working → Working, idle → Idle, failed → Error; Kite seeing the
+    tab does not end a waiting status; (2) the bell mark or Kite's own "needs you" → Needs you; (3) OSC 9;4 working →
+    Working with its percentage; (4) the title glyph: busy → Working, idle (✳) → Idle; (5) output within
+    `Timing.menuBarOutputRecency` (10 s) → Working; (6) Idle.
+  - **Time (step 52),** the first one known: the tool's status time; the tab's last state change
+    (`TerminalTab.agentStateSince`, unless it predates the agent); the tool's last activity, else the tab's last
+    output (`lastOutputAt`, stamped without a redraw); when the agent was first seen (`agentSeenSince`: its process
+    start time when known, else the probe round that first saw it). Each row's time is its own.
+  - **Facts:** read in the rail poller's round for each agent tab, only while the icon is shown (FR-TERM-86):
+    the session names its agent process (`AgentProcessReporting`), the injected `AgentSessionFactsReading` reads its
+    facts off the main actor, and the tab keeps them (`TerminalTab.agentFacts`, written only on a change).
   The times move when the popover opens and once per `Timing.menuBarSessionsRefresh` (60 s) while it is open; nothing
   ticks while it is closed. An agent that ends drops off at the next poll round; a shell that exits drops at once.
-  With no session the popover says "No AI sessions running". Data comes only from what Kite tracks (no file of the
-  AI tool is read, no network).
+  With no session the popover says "No AI sessions running". Data comes from what Kite tracks plus, from step 52, a
+  read-only list of fields in the AI tool's own local session files (FR-TERM-89); no network.
+  *Amended 2026-11-21 (S52):* the PO asked for context used and real state (the menu bar lacks a lot of information, such as how much context has been used); the tool's local files are the only source (DECISIONS 2026-11-21 "Menu bar reads AI session files").
 - **Rationale:** Step 51: which session is where, and which one waits, without opening each project window.
 - **Acceptance:** (1) groups in rail order, rows in tab order, only agent tabs; (2) an ended agent and an exited
   shell drop; (3) bell and needs you read "Needs you"; (4) time from the state change, else from the first sighting,
   on a fake clock; (5) state, duration and VoiceOver texts EN and VI; (6) popover renders: empty, one working, mixed
-  with needs you, many projects, light and dark, default and largest text size (P2).
-- **Source:** `App/Models/MenuBarSession*.swift`, `MenuBarProjectFacts.swift`, `MenuBarTabFacts.swift`,
-  `App/Services/MenuBarSessionSource.swift`, `App/ViewModels/WorkspaceRegistry+MenuBarSessions.swift`,
-  `TerminalTab.agentStateSince` / `agentSeenSince`; the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
-  (groups, empty state, the list scrolls past `Layout.menuBarListMaxHeight`), `MenuBarSessionRowView.swift`,
-  `MenuBarSessionMark.swift` (the pill's sparkle and working ring; `bell.fill` in `AccentText` for needs you),
+  with needs you, many projects, light and dark, default and largest text size (P2); (7, step 52) the state and time
+  rules in their order, a waiting file not fading when the tab is seen, and the PO's screenshot (glyph titles, no
+  state change, one seen time) giving Working on the busy row and each row its own time; (8) needing rows first with
+  their targets kept, and the header rule; (8b) the header says "project · branch", only a header-less group's
+    row shows the branch, every row's VoiceOver label keeps it, and the line's text never yields width to it; (9)
+    glyph parsing, model short names, chip, time, token, context, activity
+  and VoiceOver texts EN and VI; (10) facts read per agent tab with the process start as the seen time, nothing read
+  while the icon is hidden, unchanged facts and output chunks redraw nothing; (11) renders `s52-panel-*` in EN and
+  VI, with the screenshot and every state with a known, unknown and no context window.
+- **Source:** `App/Models/MenuBarSession*.swift` (`MenuBarSessionRules.swift`: state and time), `AgentTitle.swift`,
+  `MenuBarModelName.swift`, `MenuBarRowText.swift`, `MenuBarRowAccessibility.swift`, `MenuBarChipStyle.swift`,
+  `MenuBarMoment.swift`, `MenuBarProjectFacts.swift`, `MenuBarTabFacts.swift`, `App/Services/MenuBarSessionSource.swift`,
+  `App/ViewModels/WorkspaceRegistry+MenuBarSessions.swift`, `TerminalTab.agentStateSince` / `agentSeenSince` /
+  `agentFacts` / `lastOutputAt`; the facts: `App/ViewModels/TerminalTabsViewModel+AgentFacts.swift`,
+  `App/Services/TerminalAgentFactsFeed.swift` (set on the registry by `AppEnvironment+MenuBarSessions`; its reader is
+  ProcessKit's `AgentSessionFactsReader`, and under tests `NoAgentSessionFactsReader`, which answers `nil`); the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
+  (groups, empty state, the list scrolls past `Layout.menuBarListMaxHeight`), `MenuBarSessionList.swift` (the header),
+  `MenuBarSessionRowView.swift`, `MenuBarBranchLineLayout.swift`, `MenuBarBranchText.swift`, `MenuBarSessionMark.swift` (the pill's sparkle and working ring), `MenuBarStateChip.swift`, `MenuBarContextBar.swift`,
   `MenuBarSessionsFooter.swift`, `App/Constants/Layout+MenuBar.swift`, `Typography+MenuBar.swift`; the tick:
   `MenuBarStatusItemController` (starts when the panel opens, stops when it closes).
 - **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift`, `MenuBarSessionSourceTests.swift` (1–4),
-  `MenuBarSessionTextTests.swift` (5); `AppTests/MenuBarStatusItemControllerTests.swift::
+  `MenuBarSessionTextTests.swift` (5); `AppTests/MenuBarSessionRulesTests.swift` (7),
+  `MenuBarSessionsSnapshotTests.swift::rowsThatNeedTheUserSortFirstAndKeepTheirTargets`,
+  `::theHeaderIsLeftOutWhenItOnlyRepeatsItsRow` (8); `MenuBarBranchPlacementTests.swift` (8b);
+  `AgentTitleTests.swift`, `MenuBarModelNameTests.swift`,
+  `MenuBarRowTextTests.swift`, `MenuBarChipStyleTests.swift` (chip contrast, light and dark) (9);
+  `MenuBarAgentFactsTests.swift` (10); `AppTests/MenuBarStatusItemControllerTests.swift::
   aClickTogglesThePanelAndOpeningRefreshesTheClock`, `::rowsChangingWhileOpenRefitThePanel`; renders
-  `AppTests/Snapshots/MenuBarPanelSnapshotTests.swift` `s51-panel-{empty,one,mixed,many}-{medium,extraLarge}-en`,
-  `s51-panel-mixed-*-vi`, light and dark (6).
+  `AppTests/Snapshots/MenuBarPanelSnapshotTests.swift`
+  `s52-panel-{empty,one,mixed,many,screenshot,states}-{medium,extraLarge}-{en,vi}`, light and dark (6, 11).
 
 ### FR-TERM-85 · A row click brings Kite to the tab; New AI Session and Open Kite
 - **Statement:** Opening the popover shall not activate Kite or take focus from the front app; Esc or a click outside
@@ -3057,11 +3111,14 @@ OSC 52 clipboard handling and title reports are security requirements: see
   click's path, `TerminalNotificationRouter.open`, FR-TERM-38). The footer's **New AI Session** starts one
   (`newAISession()`) in the active project of the project window that was key last, then brings Kite forward; it is
   disabled with a hint ("Open a project to start an AI session") when no project window is open or its terminal
-  cannot open a tab. **Open Kite** brings Kite and its current window forward.
+  cannot open a tab. **Open Kite** brings Kite and its current window forward. **Keyboard (step 52):** the list
+  takes the panel's keyboard when it opens; ↓ and ↑ move the focus between the rows in the order shown (from none, ↓
+  goes to the first and ↑ to the last; the ends stay put), the focused row shows the hover plate and scrolls into
+  view, and Return opens it as a click does.
 - **Rationale:** Step 51; DECISIONS 2026-11-20 (focus rules).
 - **Acceptance:** (1) a row hands its project and tab to the router; (2) New AI Session goes to the front project,
   disabled without one; (3) Open Kite; (4) hosted: no focus steal while opening, Esc and outside click close, one click
-  jumps and closes (P2).
+  jumps and closes (P2); (5, step 52) ↑↓ targets (pure) and, live, ↑↓ and Return in the panel.
 - **Source:** `App/ViewModels/MenuBarSessionsViewModel.swift`, `ProjectWindowsModel+FrontProject.swift`,
   `WorkspaceRegistry+MenuBarSessions.swift`; the panel: `App/Services/MenuBarSessionsPanel.swift` (borderless,
   non-activating `NSPanel` that can become key: no activation on open, Esc closes it; DECISIONS 2026-11-20 "Menu bar
@@ -3072,23 +3129,26 @@ OSC 52 clipboard handling and title reports are security requirements: see
   `::newSessionGoesToTheFrontProject` (2, 3), `MenuBarSessionSourceTests.swift::theFrontProjectStartsTheNewSession`
   (2); `AppTests/MenuBarStatusItemControllerTests.swift::aRowClickClosesThePanelThenOpensItsTab`,
   `::escOrAClickOutsideClosesIt`, `MenuBarSessionsWiringTests.swift::thePanelTakesTheKeyboardWithoutActivating`
-  (4, on the fake host and the panel). Live (LC1): no focus steal from another app, outside click, hover.
+  (4, on the fake host and the panel); `AppTests/MenuBarRowNavigationTests.swift` (5, pure). Live (LC1): no focus steal
+  from another app, outside click, hover, ↑↓ and Return in the panel.
 
 ### FR-TERM-86 · A setting shows or hides the menu bar icon
 - **Statement:** Settings → General shall have "Show AI sessions in the menu bar" (`AppSettings.menuBarShowsSessions`,
   on by default). While on, Kite asks the rail's poller to run (`ProjectRailActivityPoller.start()`, idempotent) at
   launch, when the setting turns on and each time the popover refreshes, so sessions are detected before any rail
-  appears; while off, the icon is gone and nothing is started for it.
+  appears; while on, the probe rounds also read the agent tabs' facts (FR-TERM-84, FR-TERM-89); while off, the icon is
+  gone, nothing is started for it and no AI tool file is read (the tabs drop their facts).
 - **Rationale:** Step 51 brief: a switch, on by default.
 - **Acceptance:** (1) default on, the value stored and read back; (2) detection asked when shown, not when hidden;
-  (3) the Settings row, EN and VI, light and dark (P2).
+  (3) the Settings row, EN and VI, light and dark (P2); (4, step 52) facts read only while shown.
 - **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/MenuBarSessionsViewModel.swift`; the Settings row:
   `App/Views/Settings/MenuBarSessionsSettingsRow.swift` (the AI agents group's last row; it writes the view model's
   `isShown`, the one value the status item follows), strings in `Settings.xcstrings` EN and VI.
 - **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::theSettingIsOnByDefaultAndRemembered` (1, 2);
   `AppTests/MenuBarStatusItemControllerTests.swift::theSettingAddsAndRemovesTheItem`,
   `MenuBarSessionsWiringTests.swift::theSettingIsTheViewModelsOneValue`; renders `s51-settings-{en,vi}-{light,dark}`
-  (3).
+  (3); `MenuBarSessionsWiringTests.swift::theFactsFeedFollowsTheSetting`,
+  `MenuBarAgentFactsTests.swift::nothingIsReadWhileTheMenuBarIsOff` (4).
 
 ### FR-TERM-88 · Secure input at the focused terminal's password prompts
 - **Statement:** While Settings → Shell → "Secure input at password prompts" (`AppSettings.terminalSecureInputAtPasswordPrompts`,
@@ -3114,6 +3174,56 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `TerminalKitTests/Session/SecretPromptDetectionTests.swift`;
   `AppTests/TerminalSecureInputCoordinatorTests.swift`, `AppTests/TerminalSecureInputTabsTests.swift`;
   `AppTests/Snapshots/TerminalSecureInputSnapshotTests.swift`. Live: ssh with OpenKey in Telex mode (LC1).
+
+### FR-TERM-89 · The menu bar reads an AI session's facts from the tool's local files
+- **Statement:** For a terminal tab whose foreground group runs Claude Code or Codex, Kite shall name that process
+  (pid, start time from `proc_pidinfo(PROC_PIDTBSDINFO)`, kind by `AgentExecutableRule`; never its arguments) and
+  read the session's facts (`AgentSessionFacts`: status and since, model, context used and window, current tool,
+  last activity) from the tool's own local files, read-only, off the main actor, with no network:
+  - **Claude Code** (`CLAUDE_CONFIG_DIR` from the resolved environment, else `~/.claude`): `sessions/<pid>.json`,
+    only `sessionId cwd startedAt status waitingFor statusUpdatedAt`, used only when `startedAt` is within
+    `ProcessKitTiming.agentStartTimeTolerance` of the process start (a reused pid gives no facts). Status: `busy` →
+    working, `idle`/`shell` → idle, `waiting` → waiting for a permission prompt, input, a dialog or another reason;
+    since = `statusUpdatedAt`. The transcript `projects/<cwd with every non-ASCII-alphanumeric UTF-16 unit as
+    "-">/<sessionId>.jsonl` (a name over 200 characters, or a missing file, is searched for one level under
+    `projects/`; subagent files are never read), its tail only: 256 KiB doubling up to a 4 MiB cap
+    (`ProcessKitLimits`) until an assistant usage line is in it, the first partial line dropped, re-read only when
+    the file's size or modification date changes. Per line only `type subtype isSidechain timestamp
+    isApiErrorMessage message.model message.stop_reason message.usage.{input,cache_creation_input,
+    cache_read_input}_tokens` and a content block's `type`, tool `name`, `id` and `tool_use_id`. Context used = the
+    three input counts of the last assistant line that is neither `<synthetic>` nor a sidechain; model = its model;
+    current tool = the last `tool_use` without a later `tool_result`; an API error that is the last main entry turns
+    an idle (or unknown) status into failed. Window = `max_input_tokens` of that model (or its dated id) in the newest
+    `cache/model-catalog/*.json`; an unknown model has tokens and no window, nothing guessed.
+  - **Codex** (`CODEX_HOME`, else `~/.codex`): the `sessions/YYYY/MM/DD/rollout-*.jsonl` of the date folders from one
+    day before to three days after the process start; a candidate's first line (`session_meta`) has the tab's folder
+    and a start no earlier than the process start minus the tolerance. Exactly one candidate: its tail gives
+    `token_count.info.last_token_usage.total_tokens`, `model_context_window` and `turn_context.model`; none or
+    several give no facts. Codex has no status (its files do not record approval waits).
+  - **Never read:** message text, prompts, thinking, tool inputs and results, `.key` files, `last-prompt`,
+    `file-history-*`, api-request blobs, `auth.json`, env, subagent transcripts. **Never logged:** any value read
+    (stage and error names and counts only). **Never written:** anything under those folders. A malformed or
+    truncated line is skipped, never thrown on; a missing or corrupt pid file gives no facts.
+- **Rationale:** S52: the PO asked for context used and real state; DECISIONS 2026-11-21 "Menu bar reads AI session
+  files" (D1–D4).
+- **Acceptance:** (1) each Claude state from its pid file, the waiting reasons, failed after an API error; (2) context,
+  model and window, an unknown model without a window, synthetic and sidechain lines skipped, a truncated last line
+  skipped; (3) a reused pid, a missing or corrupt pid file give nothing; (4) the long-cwd search; (5) a 20 MB file:
+  the facts come from the tail and the cap holds; (6) an unchanged file is not read again; (7) Codex: one match,
+  ambiguous, none; (8) the decoders declare no content field and a marker in every content field never reaches the
+  facts or the log; (9) both engines name the agent process of a real pty.
+- **Source:** CoreKit `AgentProcessIdentity.swift`, `AgentProcessReporting.swift`, `AgentSessionFacts*.swift`,
+  `AgentSessionStatus.swift`, `AgentWaitReason.swift`, `AgentContextUsage.swift`, `ForegroundProcessInspecting.swift`
+  (`agentProcess`, default `nil`); TerminalKit `LibprocForegroundProcessInspector+AgentProcess.swift`,
+  `SwiftTermSession+AgentProcess.swift`, `Session/KiteTerminalSession+AgentProcess.swift`; ProcessKit
+  `AgentSessions/AgentSessionFactsReader*.swift` and its decoders (`ClaudePidRecord`, `ClaudeTranscript*`,
+  `ClaudeContentBlock*`, `ClaudeModelCatalog`, `CodexRollout*`, `CodexToken*`), `JSONLinesTailReader.swift`,
+  `AgentConfigDirectories.swift`; limits in `ProcessKitLimits`, the tolerance in `ProcessKitTiming`.
+- **Verification hint:** `Packages/ProcessKit/Tests/ProcessKitTests/AgentSessions/ClaudeSessionFactsTests.swift` (1–3),
+  `ClaudeTranscriptTailTests.swift` (4–6), `CodexSessionFactsTests.swift` (7), `AgentSessionFactsGuardTests.swift`
+  (8), `AgentSessionFactsPartsTests.swift` (encoding, mapping, times, catalog ids);
+  `Packages/TerminalKit/Tests/TerminalKitTests/AgentProcessSessionTests.swift`, `LibprocAgentProcessTests.swift` (9).
+  Live (LC1): a real Claude Code and Codex session.
 
 ### FR-TERM-90 · Agent tổng without a hub folder uses `Documents/Kite Hub`, no picker
 - **Statement:** Window → Coordinator, its shortcut and the rail's top tile shall use the stored hub folder

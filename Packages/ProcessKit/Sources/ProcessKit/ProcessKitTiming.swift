@@ -7,4 +7,7 @@ public enum ProcessKitTiming {
     public static let aiToolProbeTimeout: Duration = .seconds(5)
     /// Time between SIGTERM and SIGKILL when a process is stopped after a timeout or cancellation.
     public static let terminationGracePeriod: Duration = .seconds(2)
+    /// How far an AI session's recorded start may be from the process start read with libproc (step 52): Claude Code
+    /// writes `startedAt` once its runtime is up, and a reused pid differs by far more.
+    public static let agentStartTimeTolerance: Duration = .seconds(5)
 }

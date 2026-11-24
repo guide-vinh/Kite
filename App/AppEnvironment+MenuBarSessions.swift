@@ -1,11 +1,13 @@
 import AppKit
 import CoreKit
 import os
+import ProcessKit
 import SwiftUI
 
-/// The menu bar's AI sessions (step 51): the view model over the workspaces, and the status item controller that
-/// shows it. Under tests the host is inert (no status item, no panel), as the notification poster is. Nothing here is
-/// a singleton: the environment owns the controller, the controller owns the view model and the status item.
+/// The menu bar's AI sessions (steps 51, 52): the view model over the workspaces, the status item controller that
+/// shows it, and the agent tabs' facts feed (read only while the icon is shown). Under tests the host is inert (no
+/// status item, no panel), as the notification poster is. Nothing here is a singleton: the environment owns the
+/// controller, the controller owns the view model and the status item.
 extension AppEnvironment {
     struct MenuBarSessionsParts {
         let store: any SettingsStore
@@ -14,6 +16,8 @@ extension AppEnvironment {
         let switcher: AppKitProjectWindowSwitcher
         let rail: ProjectRailViewModel
         let appearance: AppearanceSettingsViewModel
+        /// Reads the AI tool's own session files (FR-TERM-89).
+        let factsReader: any AgentSessionFactsReading
     }
 
     /// A row goes where a notification click goes (`TerminalNotificationRouter`); Open Kite brings Kite and its
@@ -34,6 +38,9 @@ extension AppEnvironment {
             openApp: { openKite(windows: windows, switcher: switcher) },
             startDetection: { rail.startPolling() }
         )
+        parts.registry.agentFacts = TerminalAgentFactsFeed(reader: parts.factsReader) { [weak viewModel] in
+            viewModel?.isShown ?? false
+        }
         let host: any MenuBarStatusItemHosting = isUnderTest
             ? InertMenuBarStatusItemHost() : AppKitMenuBarStatusItemHost(logger: logger)
         let appearance = parts.appearance
@@ -43,6 +50,27 @@ extension AppEnvironment {
                     .appTheme(appearance)
             )
         }
+    }
+
+    /// The reader of the AI tools' own session files (FR-TERM-89): ProcessKit's, with the config folders taken at each
+    /// read from the resolved login-shell environment (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, else the home folder's
+    /// defaults). Under tests and renders it is the "none" reader, so no test reads the developer's own files.
+    static func agentSessionFactsReader(
+        isUnderTest: Bool, loader: ShellEnvironmentLoader, logger: Logger
+    ) -> any AgentSessionFactsReading {
+        guard !isUnderTest else {
+            return NoAgentSessionFactsReader()
+        }
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        return AgentSessionFactsReader(configDirectories: { @MainActor in
+            await loader.load()
+            // `load()` returns once the environment is ready: `.loading` is not seen here (it would mean the defaults).
+            let variables: [String: String] = switch loader.state {
+            case let .ready(environment): environment.variables
+            case .loading: [:]
+            }
+            return AgentConfigDirectories(environment: variables, homeDirectory: home)
+        }, logger: logger)
     }
 
     private static func openKite(windows: ProjectWindowsModel, switcher: AppKitProjectWindowSwitcher) {

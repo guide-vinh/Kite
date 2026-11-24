@@ -49,6 +49,10 @@ final class FakeTerminalSession: TerminalSession {
     @ObservationIgnored var foregroundActivityResult: TerminalForegroundActivity = .idle
     /// How often `foregroundActivity()` was asked.
     @ObservationIgnored private(set) var foregroundProbeCount = 0
+    /// What `agentProcess()` reports (`AgentProcessReporting`, step 52; scripted by the test, `nil`: none).
+    @ObservationIgnored var agentProcessResult: AgentProcessIdentity?
+    /// How often `agentProcess()` was asked.
+    @ObservationIgnored var agentProcessCount = 0
     /// What `isAtSecretPrompt` reports (scripted by the test).
     @ObservationIgnored var isAtSecretPromptResult = false
     /// How often `isAtSecretPrompt` was read.
