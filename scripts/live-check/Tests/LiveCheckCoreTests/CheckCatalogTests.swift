@@ -8,14 +8,14 @@ struct CheckCatalogTests {
     let v1 = ["V1.soak", "V1.replay", "V1.claude", "V1.switch8", "V1.restore", "V1.perf", "V1.updater"]
     let lcTwoAI = [
         "L2.ai.stub", "L2.ai.icon", "L2.ai.rows", "L2.ai.keys", "L2.ai.facts", "L2.ai.inactive", "L2.sec.prompt",
-        "L2.hub.default", "L2.hub.notice",
+        "L2.hub.default", "L2.hub.notice", "L2.ai.codexPill",
     ]
     let lc2Terminal = L2CatalogTests.ids
 
     @Test func hasEveryIdInRunOrder() {
         let step43 = (1 ... 9).map { "43.\($0)" }
         #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43 + lcTwoAI + lc2Terminal)
-        #expect(catalog.ids.count == 53 + lc2Terminal.count)
+        #expect(catalog.ids.count == 54 + lc2Terminal.count)
     }
 
     @Test func idsAreUniqueAndTextsNonEmpty() {
@@ -68,7 +68,7 @@ struct CheckCatalogTests {
         let automatic = ["A", "C", "D", "F", "J", "L", "N", "O", "P", "T", "V", "X", "Y", "42.7", "42.8"]
         #expect(try parts("L2.ai.icon").contains("template images") && parts("L2.ai.rows").contains("chip"))
         #expect(try parts("L2.ai.keys").contains("hover plate"))
-        for id in automatic + ["43.3", "43.4", "43.5", "L2.ai.stub", "L2.sec.prompt"] {
+        for id in automatic + ["43.3", "43.4", "43.5", "L2.ai.stub", "L2.sec.prompt", "L2.ai.codexPill"] {
             #expect(try parts(id).isEmpty, "\(id) has no person-only part")
         }
     }

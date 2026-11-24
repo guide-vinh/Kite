@@ -11,6 +11,7 @@ enum L2AIGroup {
             L2MenuBarRowsCheck(),
             L2MenuBarKeysCheck(),
             L2SecureInputCheck(),
+            L2CodexPillCheck(),
         ]
     }
 }
