@@ -78,7 +78,11 @@ struct GitChangesSnapshotTests {
     private static let sessionChanges = GitSessionChanges(
         current: GitSnapshot(
             tree: FakeGitSnapshotService.tree("b"),
-            skippedLargeFiles: [GitRepositoryPath("dist.zip")]
+            excluded: [
+                GitSnapshotExclusion(path: GitRepositoryPath("dist.zip"), reason: .tooLarge(bytes: 9_000_000)),
+                GitSnapshotExclusion(path: GitRepositoryPath("vendor/engine/"), reason: .nestedRepository),
+                GitSnapshotExclusion(path: GitRepositoryPath("build/large.o"), reason: .tooLarge(bytes: 6_000_000)),
+            ]
         ),
         changes: [
             GitSessionChange(path: GitRepositoryPath(Sample.statusParser), kind: .modified),
@@ -100,13 +104,15 @@ struct GitChangesSnapshotTests {
         let root = try #require(workspace.changes.presentation?.repositoryRoot)
         let now = ContinuousClock.now
         tab.sessionBaseline = .ready(AISessionBaseline(
-            tree: FakeGitSnapshotService.tree("a"), skippedLargeFiles: [], folder: root, takenAfterStart: true,
+            tree: FakeGitSnapshotService.tree("a"), excluded: [], folder: root, takenAfterStart: true,
             startedAt: now, takenAt: now
         ))
         workspace.reviewSessionChanges()
         await workspace.sessionChanges.waitUntilIdle()
         #expect(workspace.sessionChanges.rows.count == Self.sessionChanges.changes.count)
-        #expect(workspace.sessionChanges.notices == [.largeFilesSkipped(1), .takenAfterStart])
+        #expect(workspace.sessionChanges.notices == [
+            .filesExcluded(Self.sessionChanges.current.excluded), .takenAfterStart,
+        ])
     }
 
     private func configure(_ options: inout BranchSnapshotWindow.Options, for shot: Shot) {

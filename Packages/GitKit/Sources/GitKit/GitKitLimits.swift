@@ -34,8 +34,8 @@ public enum GitKitLimits {
     /// environment is usually a few KiB, so 256 KiB of paths leaves ample room below the limit.
     public static let cleanMaxArgumentBytesPerBatch = 256 * 1024
     /// Bytes of one untracked file a session snapshot still records; larger ones are left out and listed in
-    /// `GitSnapshot.skippedLargeFiles`. 5 MiB keeps generated archives, media and model files out of the object store
-    /// (each snapshot hashes them again when they change) while any source file a reviewer reads fits easily.
+    /// `GitSnapshot.excluded` (`.tooLarge`). 5 MiB keeps generated archives, media and model files out of the object
+    /// store (each snapshot hashes them again when they change) while any source file a reviewer reads fits easily.
     public static let snapshotMaxFileBytes: Int64 = 5 * 1024 * 1024
     /// Untracked, not ignored files one snapshot records; beyond it the snapshot fails (`.snapshotTooLarge`). 20,000
     /// covers a large project's legitimate new files; more usually means a build or dependency folder that is not in

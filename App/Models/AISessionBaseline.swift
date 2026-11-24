@@ -5,8 +5,8 @@ import Foundation
 /// memory with the tab only. "This session" lists what differs from it.
 struct AISessionBaseline: Sendable, Equatable {
     let tree: GitTreeID
-    /// Untracked files left out because each was over the per-file limit (FR-GIT-22).
-    let skippedLargeFiles: [GitRepositoryPath]
+    /// Untracked files the snapshot left out, each with its reason (FR-GIT-22).
+    let excluded: [GitSnapshotExclusion]
     /// The folder the snapshot was taken in (the tab's start folder); git finds its repository from there.
     let folder: URL
     /// The snapshot landed after the command was typed, or Kite saw an agent the user started by hand: the

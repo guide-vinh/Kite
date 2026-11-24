@@ -58,6 +58,7 @@ struct SessionChangesListView: View {
             .uiFont(Typography.changeNothingStaged)
             .foregroundStyle(palette.secondaryLabel)
             .lineLimit(2)
+            .help(Text(verbatim: notice.help(bundle: LocalizedBundle.bundle(for: locale), locale: locale) ?? ""))
             .padding(.horizontal, scale.length(Layout.sidebarNavigatorInset))
             .padding(.bottom, scale.length(Layout.spacingXSmall))
             .frame(maxWidth: .infinity, alignment: .leading)

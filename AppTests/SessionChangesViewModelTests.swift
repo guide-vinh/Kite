@@ -10,6 +10,11 @@ struct SessionChangesViewModelTests {
     private typealias Factory = GitStatusFactory
     private static let baselineTree = FakeGitSnapshotService.tree("a")
     private static let nowTree = FakeGitSnapshotService.tree("b")
+    /// "a.bin" is left out of the baseline too: it counts once, with now's reason.
+    private static let nowExcluded = [
+        GitSnapshotExclusion(path: GitRepositoryPath("a.bin"), reason: .tooLarge(bytes: 11)),
+        GitSnapshotExclusion(path: GitRepositoryPath("b.bin"), reason: .tooLarge(bytes: 12)),
+    ]
 
     private static let sessionChanges = [
         GitSessionChange(path: GitRepositoryPath("Sources/Agent.swift"), kind: .modified),
@@ -42,7 +47,10 @@ struct SessionChangesViewModelTests {
     ) -> AISessionBaselineState {
         let now = ContinuousClock.now
         return .ready(AISessionBaseline(
-            tree: baselineTree, skippedLargeFiles: skipped.map(GitRepositoryPath.init), folder: Factory.root,
+            tree: baselineTree, excluded: skipped.map { GitSnapshotExclusion(
+                path: GitRepositoryPath($0),
+                reason: .vanished
+            ) }, folder: Factory.root,
             takenAfterStart: afterStart, startedAt: now, takenAt: now + .seconds(seconds)
         ))
     }
@@ -122,7 +130,7 @@ struct SessionChangesViewModelTests {
     @Test func noticesForLargeFilesALateBaselineAndAnotherSession() async throws {
         let (fixture, workspace) = try await started()
         await fixture.snapshots.setChanges(.success(GitSessionChanges(
-            current: GitSnapshot(tree: Self.nowTree, skippedLargeFiles: [GitRepositoryPath("a.bin"), .init("b.bin")]),
+            current: GitSnapshot(tree: Self.nowTree, excluded: Self.nowExcluded),
             changes: Self.sessionChanges
         )))
         #expect(workspace.terminal.openTab(workingDirectory: nil))
@@ -130,10 +138,16 @@ struct SessionChangesViewModelTests {
         other.sessionBaseline = Self.baseline(takenAfter: -1)
         let first = try #require(workspace.terminal.tabs.first)
         workspace.terminal.select(id: first.id)
-        let session = try await reviewing(workspace, baseline: Self.baseline(skipped: ["a.bin"], afterStart: true))
+        let session = try await reviewing(
+            workspace,
+            baseline: Self.baseline(skipped: ["a.bin", "old.bin"], afterStart: true)
+        )
         #expect(session.target?.tabID == first.id)
         #expect(session.notices == [
-            .largeFilesSkipped(2), .takenAfterStart, .otherSession(name: other.displayTitle),
+            .filesExcluded(Self.nowExcluded + [
+                GitSnapshotExclusion(path: GitRepositoryPath("old.bin"), reason: .vanished),
+            ]),
+            .takenAfterStart, .otherSession(name: other.displayTitle),
         ])
     }
 

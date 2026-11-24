@@ -13,7 +13,7 @@ struct SessionTargetChoiceTests {
         _ digit: Character, folder: URL = root, takenAfter seconds: Int = 0
     ) -> AISessionBaselineState {
         .ready(AISessionBaseline(
-            tree: FakeGitSnapshotService.tree(digit), skippedLargeFiles: [], folder: folder,
+            tree: FakeGitSnapshotService.tree(digit), excluded: [], folder: folder,
             takenAfterStart: false, startedAt: start, takenAt: start + .seconds(seconds)
         ))
     }
@@ -110,9 +110,6 @@ struct SessionTargetChoiceTests {
         let vi = try LocalizationBundle.bundle(for: "vi")
         let english = Locale(identifier: "en")
         let vietnamese = Locale(identifier: "vi")
-        #expect(SessionChangesNotice.largeFilesSkipped(3).text(bundle: en, locale: english)
-            == "Large files not included: 3")
-        #expect(SessionChangesNotice.largeFilesSkipped(3).text(bundle: vi, locale: vietnamese) == "Không gồm 3 tệp lớn")
         #expect(SessionChangesNotice.otherSession(name: "kite").text(bundle: en, locale: english)
             == "May include changes from another session (kite)")
         #expect(SessionChangesNotice.otherSession(name: "kite").text(bundle: vi, locale: vietnamese)

@@ -28,14 +28,18 @@ struct AISessionBaselineTests {
 
     @Test func newAISessionTakesTheBaselineOfTheProjectRootBeforeTyping() async throws {
         await snapshots.setSnapshot(.success(GitSnapshot(
-            tree: FakeGitSnapshotService.tree("c"), skippedLargeFiles: [GitRepositoryPath("big.bin")]
+            tree: FakeGitSnapshotService.tree("c"),
+            excluded: [GitSnapshotExclusion(path: GitRepositoryPath("big.bin"), reason: .tooLarge(bytes: 9))]
         )))
         let viewModel = await makeViewModel()
         await viewModel.startAISession()
         let tab = viewModel.selectedTab
         let baseline = try #require(await baseline(of: tab))
         #expect(baseline.tree == FakeGitSnapshotService.tree("c"))
-        #expect(baseline.skippedLargeFiles == [GitRepositoryPath("big.bin")])
+        #expect(baseline.excluded == [GitSnapshotExclusion(
+            path: GitRepositoryPath("big.bin"),
+            reason: .tooLarge(bytes: 9)
+        )])
         #expect(baseline.folder == fixture.projectRoot)
         #expect(!baseline.takenAfterStart)
         #expect(await snapshots.snapshotFolders == [fixture.projectRoot])

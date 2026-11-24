@@ -29,7 +29,7 @@ extension TerminalTabsViewModel {
                 tab.sessionBaseline = nil
             case let .success(snapshot)?:
                 tab.sessionBaseline = .ready(AISessionBaseline(
-                    tree: snapshot.tree, skippedLargeFiles: snapshot.skippedLargeFiles, folder: folder,
+                    tree: snapshot.tree, excluded: snapshot.excluded, folder: folder,
                     takenAfterStart: hold.landsAfterStart, startedAt: startedAt, takenAt: agentHooks.clock()
                 ))
             case let .failure(error)?:

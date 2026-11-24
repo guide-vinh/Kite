@@ -74,9 +74,11 @@ final class SessionChangesViewModel {
             return []
         }
         var notices: [SessionChangesNotice] = []
-        let skipped = Set(target.baseline.skippedLargeFiles).union(current.skippedLargeFiles)
-        if !skipped.isEmpty {
-            notices.append(.largeFilesSkipped(skipped.count))
+        // One entry per path, now's reason first: a file left out of both is counted once.
+        let nowPaths = Set(current.excluded.map(\.path))
+        let excluded = current.excluded + target.baseline.excluded.filter { !nowPaths.contains($0.path) }
+        if !excluded.isEmpty {
+            notices.append(.filesExcluded(excluded))
         }
         if target.baseline.takenAfterStart {
             notices.append(.takenAfterStart)
