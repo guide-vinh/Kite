@@ -7,7 +7,8 @@ import os
 /// One terminal: makes its session, shows its view, starts, fails, exits, restarts and ends it.
 ///
 /// **Callback order** of each new session (hosts that chain the session's callbacks rely on it):
-/// 1. the session is made from `host.sessionConfiguration(...)` and its view checked (`NSView`, else `.unsupportedView`);
+/// 1. the session is made from `host.sessionConfiguration(...)` and its view checked (`NSView`, else
+///    `.unsupportedView`);
 /// 2. the surface sets the session's `onExit` (which records `exitStatus`), before anything else;
 /// 3. `prepareSession` runs: the host sets or chains the session's callbacks (keep the previous one and call it first);
 /// 4. the session becomes `session` and its view `hostedView`; `error` and `exitStatus` are cleared;

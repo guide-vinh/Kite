@@ -51,7 +51,16 @@ struct DemoTerminalHostedTests {
 
         let terminalView = try #require(terminal.surface.hostedView)
         let name = "terminal-embed-demo-\(engine)-\(appearance.label)"
-        try await window.writePNGs(named: name, terminal: terminalView)
+        if engine == .kite {
+            // The Kite grid is found, so the PNGs draw it (`TerminalGridCapture`).
+            #expect(
+                !TerminalGridCapture.gridViews(under: terminalView).isEmpty, "no Kite grid in \(type(of: terminalView))"
+            )
+        }
+        let capture = try await window.writePNGs(named: name, terminal: terminalView)
+        try DemoCaptureChecks.expectTerminalLook(
+            of: terminalView, in: capture, appearance: appearance.name, label: name
+        )
         terminal.surface.terminate()
         window.close()
     }

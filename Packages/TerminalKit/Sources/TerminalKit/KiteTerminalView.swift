@@ -30,6 +30,9 @@ final class KiteTerminalView: LocalProcessTerminalView {
     var hasFinishedCommand: (() -> Bool)?
     var isFailureMarkRefreshQueued = false
 
+    /// Set while the session has no theme: the system's colours for the current appearance (`+SystemColors`).
+    var followsSystemColors = false
+
     /// The user's cursor (Settings) and the DECSCUSR style the running program chose instead; `+Cursor`.
     var cursorSetting = TerminalCursorSetting.default
     var programCursorStyle: CursorStyle?

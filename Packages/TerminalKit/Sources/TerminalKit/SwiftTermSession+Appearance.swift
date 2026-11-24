@@ -5,6 +5,7 @@ import SwiftTerm
 /// Theme and font of a `SwiftTermSession`.
 public extension SwiftTermSession {
     func apply(theme: TerminalTheme) {
+        terminalView.followsSystemColors = false
         Self.install(theme, on: terminalView)
     }
 

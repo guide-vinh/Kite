@@ -122,13 +122,18 @@ struct TerminalFailureMarkSnapshotTests {
         feed()
         // Audited only for the opt-in renders (`output`), so the always-run check does not audit the same windows
         // again.
-        let image = try #require(await SnapshotRenderer.capture(
+        var image = try #require(await SnapshotRenderer.capture(
             window, snapshot: output.map { _ in "\(name)-\(appearance.name)" }, terminalViews: terminalViews
         ))
         // In the view (SwiftTerm) or beside it, in its superview (the Kite engine's grid).
         let candidates = view.subviews + (view.superview?.subviews ?? [])
         let markView = try #require(candidates.compactMap { $0 as? TerminalFailureMarkView }.first)
         let frameView = try #require(window.contentView?.superview ?? window.contentView)
+        if let grid = view as? TerminalGridView {
+            // The grid's text is not in a window capture (`TerminalGridCapture`): drawn over its place.
+            image = try TerminalGridCapture.overlay([grid], on: image, frameView: frameView)
+            Self.expectText(of: grid, in: image, frameView: frameView, label: "\(name)-\(appearance.name)")
+        }
         TerminalFailureMarkGeometry.expectBarsDrawnWhole(
             of: markView, in: image, frameView: frameView, label: "\(name)-\(appearance.name)"
         )
@@ -141,4 +146,24 @@ struct TerminalFailureMarkSnapshotTests {
             try SnapshotRenderer.write(image, to: output.appending(path: "\(name)-\(appearance.name).png"))
         }
     }
+
+    /// The fed commands' text shows in the grid's place: enough pixels differ from its empty bottom-right corner.
+    private static func expectText(of grid: NSView, in image: NSBitmapImageRep, frameView: NSView, label: String) {
+        let place = CapturePixels.place(of: grid, in: frameView)
+        let corner = CGPoint(x: place.maxX - cornerInset, y: place.maxY - cornerInset)
+        guard let background = CapturePixels.color(in: image, at: corner, frameView: frameView) else {
+            Issue.record("\(label): no pixel at the grid's corner")
+            return
+        }
+        let ink = CapturePixels.inkPixels(
+            in: image, rect: place, frameView: frameView, background: background, step: inkStep
+        )
+        #expect(ink > minimumInk, "\(label): the grid's text is missing from the capture (\(ink) pixels)")
+    }
+
+    /// Where the empty background is sampled (points in from the grid's bottom-right corner), how densely the grid is
+    /// read (every `inkStep`-th pixel), and how many pixels of text at least: the four commands draw thousands.
+    private static let cornerInset: CGFloat = 4
+    private static let inkStep = 2
+    private static let minimumInk = 200
 }

@@ -1885,6 +1885,8 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
     the App.
   - Terminal strings split between `TerminalUI.xcstrings` and `Terminal.xcstrings`.
   - `make build` also builds the demo.
+  - Building the demo registers `com.kite.TerminalEmbedDemo` with LaunchServices, as every Xcode app build does, and
+    the demo's hosted test windows show on screen for about 6 s during `make test`.
   - A later host that wants tabs needs step 7.
 
 ## 2026-11-24 — TEMB: Kite's terminal state views stay in the App; the package ships a plain default (TEMB Lead, PO full authority 2026-11-24)

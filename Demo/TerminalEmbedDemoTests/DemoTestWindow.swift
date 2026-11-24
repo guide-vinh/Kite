@@ -65,25 +65,43 @@ final class DemoTestWindow {
         return false
     }
 
-    /// Writes `<name>-window.png` (the whole window content) and `<name>-terminal.png` (the terminal view drawn on its
-    /// own, as the screen composites it: SwiftTerm's glyphs come out wrong in a shared context, see
-    /// `TerminalViewCapture`), after `settleTime` for the last frames.
-    func writePNGs(named name: String, terminal: NSView) async throws {
+    /// Writes `<name>-window.png` (the whole window, title bar included) and `<name>-terminal.png` (the terminal view
+    /// alone) after `settleTime` for the last frames, both as the screen composites them: a SwiftTerm view captured on
+    /// its own and flattened onto its layer's background (its glyphs come out wrong in a shared context, and its
+    /// default-background cells are transparent there, `TerminalViewCapture`), the Kite grid drawn by its own
+    /// `draw(_:)` (a capture cannot read its layer, `TerminalGridCapture`). Returns the window capture and the view it
+    /// is of, for the pixel checks (`DemoCaptureChecks`).
+    func writePNGs(named name: String, terminal: NSView) async throws -> DemoCapture {
         try await Task.sleep(for: Self.settleTime)
         layOut()
-        guard let content = window.contentView else {
+        guard let frameView = window.contentView?.superview ?? window.contentView,
+              let captured = try await SnapshotRenderer.capture(
+                  window, terminalViews: TerminalViewCapture.swiftTermViews(under: frameView)
+              )
+        else {
             throw DemoTestError.nothingToRender
         }
+        let image = try TerminalGridCapture.overlay(
+            TerminalGridCapture.gridViews(under: frameView), on: captured, frameView: frameView
+        )
         let folder = try Self.snapshotDirectory()
-        try Self.png(of: content).write(to: folder.appending(path: "\(name)-window.png"))
-        try Self.png(of: terminal).write(to: folder.appending(path: "\(name)-terminal.png"))
+        try Self.png(image).write(to: folder.appending(path: "\(name)-window.png"))
+        try Self.png(Self.alone(terminal)).write(to: folder.appending(path: "\(name)-terminal.png"))
+        return DemoCapture(image: image, frameView: frameView)
     }
 
-    private static func png(of view: NSView) throws -> Data {
-        guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+    /// The terminal view drawn on its own: the Kite grid inside it, or the SwiftTerm view with its caret.
+    private static func alone(_ terminal: NSView) throws -> NSBitmapImageRep {
+        if let grid = TerminalGridCapture.gridViews(under: terminal).first {
+            return try TerminalGridCapture.drawDirectly(grid)
+        }
+        guard let bitmap = TerminalViewCapture.captureAlone(terminal) else {
             throw DemoTestError.nothingToRender
         }
-        view.cacheDisplay(in: view.bounds, to: bitmap)
+        return bitmap
+    }
+
+    private static func png(_ bitmap: NSBitmapImageRep) throws -> Data {
         guard let data = bitmap.representation(using: .png, properties: [:]) else {
             throw DemoTestError.nothingToRender
         }

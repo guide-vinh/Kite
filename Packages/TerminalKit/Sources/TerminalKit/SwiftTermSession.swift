@@ -161,6 +161,9 @@ public final class SwiftTermSession: TerminalSession {
         )
         if let theme = configuration.theme {
             install(theme, on: view)
+        } else {
+            view.followsSystemColors = true // `KiteTerminalView+SystemColors`.
+            view.applySystemColors()
         }
         view.apply(cursor: configuration.cursor)
         return view
