@@ -3,7 +3,8 @@ import Testing
 
 /// Brief T13 fix round 3: an erase that leaves a whole row blank ends the continuation of the row above (its
 /// soft-wrap and wrap-padding marks); above row 0 of the normal screen that is the newest scrollback line. Partial
-/// erases keep the marks, and the alternate screen never touches the scrollback.
+/// erases keep the marks, and the alternate screen never touches the scrollback. Brief G1-B2: of the line erases only
+/// EL 2 ends it.
 struct EraseContinuationTests {
     private typealias Input = ScreenInput
 
