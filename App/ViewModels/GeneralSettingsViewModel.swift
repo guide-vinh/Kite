@@ -1,12 +1,18 @@
 import CoreKit
+import Foundation
 import Observation
 
 /// Settings > General: the file tree defaults new project windows start with (`fileTree.showHiddenFiles`,
 /// `fileTree.respectGitignore`) and whether a single click opens the editor's preview tab
 /// (`editor.usesPreviewTab`, read by every window at each open). Each window keeps its own tree toggles in its View
 /// Options, and those also write these defaults, so `refresh()` re-reads the store whenever the tab appears. Also holds
-/// the text of the AI Session field (`terminal.aiSessionCommand`) and where opened projects go
-/// (`projects.openTarget`, read at each open) and whether terminal tabs are restored (`terminal.restoresTabs`).
+/// the text of the AI Session field (`terminal.aiSessionCommand`), the default agent (`terminal.aiDefaultAgent`) and
+/// where opened projects go
+/// (`projects.openTarget`, read at each open), whether terminal tabs are restored (`terminal.restoresTabs`) and
+/// whether new tabs get shell integration (`terminal.shellIntegration`) and whether their commands are remembered
+/// (`terminal.commandHistory`). The AI agents group also shows the coordinator's hub folder
+/// (`terminal.aiCoordinatorFolder`) and whether Claude Code sessions are named after the project
+/// (`terminal.aiNamesClaudeSessions`, step 52; `+Coordinator`).
 @MainActor
 @Observable
 final class GeneralSettingsViewModel {
@@ -28,6 +34,40 @@ final class GeneralSettingsViewModel {
         didSet { store.set(restoresTerminalTabs, for: AppSettings.restoresTerminalTabs) }
     }
 
+    /// Whether a restored tab also shows the output it had (`terminal.restoresScrollback`, read at each project close
+    /// and quit, FR-TERM-25). Shown disabled while `restoresTerminalTabs` is off.
+    var restoresTerminalOutput: Bool {
+        didSet { store.set(restoresTerminalOutput, for: AppSettings.terminalRestoresScrollback) }
+    }
+
+    /// What the Restore terminal output switch shows (UX2-38): off while `restoresTerminalTabs` is off, because no
+    /// output is restored then; the stored choice is kept and comes back with the tabs. Setting it stores the choice.
+    var showsTerminalOutputRestored: Bool {
+        get { restoresTerminalTabs && restoresTerminalOutput }
+        set { restoresTerminalOutput = newValue }
+    }
+
+    /// The Restore terminal output footnote's line count (`Limits.maxRestoredScrollbackLines`), formatted for `locale`.
+    func restoredOutputLineCount(locale: Locale) -> String {
+        Limits.maxRestoredScrollbackLines.formatted(.number.locale(locale))
+    }
+
+    /// Whether new terminal tabs start zsh with shell integration (`terminal.shellIntegration`, read at each new tab,
+    /// FR-TERM-19).
+    var shellIntegration: Bool {
+        didSet { store.set(shellIntegration, for: AppSettings.terminalShellIntegration) }
+    }
+
+    /// Why shell integration is not available in this app run although the switch is on: the install's readable
+    /// error, shown under the switch (S2); `nil` when it installed (or the switch is off). Re-read by `refresh()`.
+    private(set) var shellIntegrationError: String?
+
+    /// Whether the terminals' commands are remembered per project (`terminal.commandHistory`, read at each command,
+    /// FR-TERM-20). Off keeps what is saved.
+    var commandHistory: Bool {
+        didSet { store.set(commandHistory, for: AppSettings.terminalCommandHistory) }
+    }
+
     /// Where an opened project goes: the current project window (default) or a window of its own.
     var projectOpenTarget: ProjectOpenTarget {
         didSet { store.set(projectOpenTarget, for: AppSettings.projectOpenTarget) }
@@ -42,18 +82,64 @@ final class GeneralSettingsViewModel {
     /// Why `aiSessionCommand` cannot be used; shown under the field.
     private(set) var aiSessionCommandError: String?
 
-    @ObservationIgnored private let store: any SettingsStore
+    /// The agent the sparkle starts until one is picked from its menu (`terminal.aiDefaultAgent`, step 50 A2). A change
+    /// also forgets the last-used agent, so the sparkle starts the new default at once.
+    var defaultAgent: AIAgentChoice {
+        didSet {
+            guard defaultAgent != oldValue, !isReadingStore else { return }
+            store.set(defaultAgent, for: AppSettings.aiDefaultAgent)
+            store.set(nil, for: AppSettings.aiLastUsedAgent)
+        }
+    }
 
-    init(store: any SettingsStore) {
+    /// Whether the Custom command field shows: only while Custom is the default agent, since only Custom runs that
+    /// command (step 50 follow-up f1). The stored command is kept while the field is hidden.
+    var showsCustomCommand: Bool {
+        defaultAgent == .custom
+    }
+
+    /// Whether New AI Session names Claude Code sessions after the project folder (`terminal.aiNamesClaudeSessions`).
+    var namesClaudeSessions: Bool {
+        didSet { store.set(namesClaudeSessions, for: AppSettings.aiNamesClaudeSessions) }
+    }
+
+    /// The coordinator's hub folder as stored (`terminal.aiCoordinatorFolder`); empty: not chosen. Changed only by
+    /// `+Coordinator` (Choose…, Clear) and `refresh()` (the first launch stores it).
+    var coordinatorFolderPath: String
+
+    @ObservationIgnored let store: any SettingsStore
+    /// Choose…'s folder picker (`+Coordinator`).
+    @ObservationIgnored let coordinatorFolderPicker: any FolderPicking
+    @ObservationIgnored private var isReadingStore = false
+    @ObservationIgnored private let installError: @MainActor () -> ShellIntegrationError?
+
+    /// - Parameters:
+    ///   - installError: this app run's shell integration install error (`ShellEnvironmentLoader`).
+    ///   - coordinatorFolderPicker: the coordinator folder row's Choose… picker (`CoordinatorFolderChooser`, which
+    ///     turns down a project folder).
+    init(
+        store: any SettingsStore,
+        installError: @escaping @MainActor () -> ShellIntegrationError? = { nil },
+        coordinatorFolderPicker: any FolderPicking = CoordinatorFolderChooser.panel { nil }
+    ) {
         self.store = store
+        self.coordinatorFolderPicker = coordinatorFolderPicker
+        namesClaudeSessions = store.value(for: AppSettings.aiNamesClaudeSessions)
+        coordinatorFolderPath = store.value(for: AppSettings.aiCoordinatorFolder)
+        self.installError = installError
+        shellIntegrationError = installError()?.localizedDescription
         let command = store.value(for: AppSettings.aiSessionCommand)
         aiSessionCommand = command
         aiSessionCommandError = Self.validationError(of: command)
+        defaultAgent = AIAgentSelection(store: store).defaultAgent
         showHiddenFiles = store.value(for: AppSettings.showHiddenFiles)
         respectGitignore = store.value(for: AppSettings.respectGitignore)
         usesPreviewTab = store.value(for: AppSettings.editorUsesPreviewTab)
         projectOpenTarget = store.value(for: AppSettings.projectOpenTarget)
         restoresTerminalTabs = store.value(for: AppSettings.restoresTerminalTabs)
+        restoresTerminalOutput = store.value(for: AppSettings.terminalRestoresScrollback)
+        shellIntegration = store.value(for: AppSettings.terminalShellIntegration)
+        commandHistory = store.value(for: AppSettings.terminalCommandHistory)
     }
 
     /// Re-reads the defaults (a window's View Options may have changed the tree's). A changed value is written back
@@ -71,9 +157,28 @@ final class GeneralSettingsViewModel {
         if previewTab != usesPreviewTab {
             usesPreviewTab = previewTab
         }
+        let integrationError = installError()?.localizedDescription
+        if integrationError != shellIntegrationError {
+            shellIntegrationError = integrationError
+        }
+        refreshAIAgents()
+    }
+
+    /// `refresh()`'s AI agents group: the command, the default agent and the coordinator folder.
+    private func refreshAIAgents() {
         let command = store.value(for: AppSettings.aiSessionCommand)
         if command != aiSessionCommand {
             aiSessionCommand = command
+        }
+        let folder = store.value(for: AppSettings.aiCoordinatorFolder)
+        if folder != coordinatorFolderPath {
+            coordinatorFolderPath = folder
+        }
+        let agent = AIAgentSelection(store: store).defaultAgent
+        if agent != defaultAgent {
+            isReadingStore = true // Shows what is in effect; writes nothing and keeps the last-used agent.
+            defaultAgent = agent
+            isReadingStore = false
         }
     }
 

@@ -36,15 +36,22 @@ struct WelcomeSnapshotTests {
         height: Layout.contentFrameHeight(windowHeight: Layout.welcomeWindowHeight.base)
     )
 
+    nonisolated static let languages = ["en", "vi"]
+
     private let recents = ["Kite", "maple-web", "SwiftTerm", "kite-site", "api-gateway"].map {
         URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: WelcomeSnapshotTests.self).languages(WelcomeSnapshotTests.languages)
+    )
     func welcomeWithRecents(language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for variant in Self.variants {
-            for (name, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
+        let themes = matrix.themes(Self.variants.map(\.theme))
+        for variant in Self.variants where themes.contains(variant.theme) {
+            for (name, appearance) in matrix.appearances() {
                 let window = await window(variant, appearance: appearance, language: language)
                 let file = "fgD-welcome-\(variant.theme.rawValue)\(variant.suffix)-\(language)"
                 try await SnapshotRenderer.render(window, name: file, appearance: name, in: directory)
@@ -57,7 +64,7 @@ struct WelcomeSnapshotTests {
     func welcomeDropRingAndInactive() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         for variant in Self.extraVariants {
-            for (name, appearance) in SnapshotRenderer.appearances {
+            for (name, appearance) in RenderMatrix(suite: Self.self).appearances() {
                 let window = await window(variant, appearance: appearance, language: "en")
                 let file = "fgE-welcome-\(variant.theme.rawValue)\(variant.suffix)-en"
                 try await SnapshotRenderer.render(window, name: file, appearance: name, in: directory)

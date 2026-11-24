@@ -3,6 +3,7 @@ import Foundation
 /// Terminal cell width of a Unicode scalar (ADR 0031 D4): 0 for nonspacing/enclosing marks and format characters,
 /// 2 for East Asian Wide/Fullwidth and default-emoji-presentation characters, 1 for everything else (ambiguous
 /// included). Data: `UnicodeWidthTable`, generated from Unicode 15.0.0 by `scripts/generate-unicode-width.py`.
+/// A text-default emoji followed by VS16 takes 2 cells (`isNarrowEmoji`, applied by the print path, FR-TERM-50).
 public enum UnicodeWidth {
     /// Width of a combining mark, ZWJ, variation selector or other format character.
     public static let zero = 0
@@ -29,6 +30,33 @@ public enum UnicodeWidth {
             return wide
         }
         return narrow
+    }
+
+    /// U+FE0F VARIATION SELECTOR-16 (emoji presentation).
+    public static let emojiPresentationSelector: Unicode.Scalar = "\u{FE0F}"
+
+    /// True for a one-cell scalar with the Emoji property (text presentation by default, such as `☑` U+2611,
+    /// `⚠` U+26A0, `⏺` U+23FA): VS16 after it asks for emoji presentation, 2 cells wide (FR-TERM-50).
+    public static func isNarrowEmoji(_ scalar: Unicode.Scalar) -> Bool {
+        contains(scalar.value, in: UnicodeWidthTable.narrowEmoji)
+    }
+
+    /// True for an emoji modifier (skin tone, U+1F3FB–U+1F3FF, `Emoji_Modifier`).
+    public static func isEmojiModifier(_ scalar: Unicode.Scalar) -> Bool {
+        contains(scalar.value, in: UnicodeWidthTable.emojiModifier)
+    }
+
+    /// True for an emoji a skin tone joins (`Emoji_Modifier_Base`, such as `👍` U+1F44D or `☝` U+261D).
+    public static func isEmojiModifierBase(_ scalar: Unicode.Scalar) -> Bool {
+        contains(scalar.value, in: UnicodeWidthTable.emojiModifierBase)
+    }
+
+    /// The regional indicator symbols U+1F1E6–U+1F1FF; two in a row make a flag.
+    private static let regionalIndicators: ClosedRange<UInt32> = 0x1F1E6 ... 0x1F1FF
+
+    /// True for a regional indicator symbol (U+1F1E6–U+1F1FF).
+    public static func isRegionalIndicator(_ scalar: Unicode.Scalar) -> Bool {
+        regionalIndicators.contains(scalar.value)
     }
 
     /// True for U+0020–U+007E, which are always one column wide.

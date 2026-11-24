@@ -4,8 +4,8 @@ import Foundation
 import Observation
 
 /// Keeps the terminal sessions of one panel in step with the shared `AppearanceSettingsViewModel`: the panel's
-/// light/dark appearance and the terminal theme pick the colors, the settings pick the font. Changes are applied to
-/// every open session (from `sessions`) without recreating any view; new sessions start with `theme`.
+/// light/dark appearance and the terminal theme pick the colors, the settings pick the font and cursor. Changes are
+/// applied to every open session (from `sessions`) without recreating any view; new sessions start with `theme`.
 @MainActor
 final class TerminalAppearanceSync {
     /// The sessions to update; set by the owner once it is initialized.
@@ -19,12 +19,15 @@ final class TerminalAppearanceSync {
     /// The font the open sessions use (set at init from the settings, then on every change).
     private var fontName: String
     private var fontSize: Double
+    /// The cursor the open sessions use (set at init from the settings, then on every change).
+    private var cursor: TerminalCursorSetting
     private var isStopped = false
 
     init(appearance: AppearanceSettingsViewModel) {
         self.appearance = appearance
         fontName = appearance.resolvedTerminalFontName
         fontSize = appearance.terminalFontSize
+        cursor = appearance.terminalCursor
     }
 
     /// The theme of the terminal palette and of the surface around it (observable through the settings model).
@@ -86,14 +89,27 @@ final class TerminalAppearanceSync {
         }
     }
 
-    /// Re-applies the terminal theme and font after every change of the values they come from. Observation fires
-    /// before the change is stored, so the work runs in a main-actor task that reads the new values, then observes
-    /// again. Stops once stopped (or this object is gone).
+    /// Applies the settings' cursor to every open session when it changed.
+    private func applyTerminalCursor() {
+        let newCursor = appearance.terminalCursor
+        guard newCursor != cursor else {
+            return
+        }
+        cursor = newCursor
+        for session in sessions() {
+            session.apply(cursor: newCursor)
+        }
+    }
+
+    /// Re-applies the terminal theme, font and cursor after every change of the values they come from. Observation
+    /// fires before the change is stored, so the work runs in a main-actor task that reads the new values, then
+    /// observes again. Stops once stopped (or this object is gone).
     private func observeAppearanceSettings() {
         withObservationTracking {
             _ = appearance.effectiveTerminalTheme
             _ = appearance.resolvedTerminalFontName
             _ = appearance.terminalFontSize
+            _ = appearance.terminalCursor
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self, !isStopped else {
@@ -101,6 +117,7 @@ final class TerminalAppearanceSync {
                 }
                 applyTerminalTheme()
                 applyTerminalFont()
+                applyTerminalCursor()
                 observeAppearanceSettings()
             }
         }

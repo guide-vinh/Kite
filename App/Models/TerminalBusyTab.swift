@@ -11,6 +11,8 @@ struct TerminalBusyTab: Sendable, Equatable {
     /// Whether one of them is the Claude Code CLI by its executable path (`TerminalForegroundActivity.running`); read
     /// by the project rail only, not shown in the question.
     let includesClaude: Bool
+    /// Whether one of them is the Codex CLI the same way (step 50 A2); read by the project rail and the pills only.
+    let includesCodex: Bool
     /// The project of the tab's window; set only for the quit question, which lists every window's tabs.
     var projectName: String?
 
@@ -19,12 +21,14 @@ struct TerminalBusyTab: Sendable, Equatable {
         title: String,
         processNames: [String],
         includesClaude: Bool = false,
+        includesCodex: Bool = false,
         projectName: String? = nil
     ) {
         self.tabID = tabID
         self.title = title
         self.processNames = processNames
         self.includesClaude = includesClaude
+        self.includesCodex = includesCodex
         self.projectName = projectName
     }
 

@@ -3,20 +3,38 @@ keychain; reads and writes only the files named on the command line.
 
 Usage:
   python3 -I scripts/dist-tool.py check-version <new> <current>
-      exit 0 if <new> is x.y.z (digits, no leading zeros) and greater than <current> (also x.y.z).
+      exit 0 if <new> is x.y.z (digits, no leading zeros) and not lower than <current> (also x.y.z; equal is
+      accepted, so the first release can ship the version already in project.yml).
   python3 -I scripts/dist-tool.py marketing-version <project.yml>
       prints the value of the one MARKETING_VERSION line.
   python3 -I scripts/dist-tool.py write-marketing-version <project.yml> <version>
-      writes <version> into that line only (keeping indentation and quoting), only if it is greater than the value.
+      writes <version> into that line only (keeping indentation and quoting), only if it is not lower than the value (equal: no-op).
+  python3 -I scripts/dist-tool.py latest-tag
+      reads `git ls-remote --tags --refs` output on stdin and prints the highest vX.Y.Z tag as x.y.z (nothing if
+      there is none; tags that are not exactly v + x.y.z are ignored).
   python3 -I scripts/dist-tool.py appcast-new --out <feed> --title <app> --link <feed url>
       writes a new, empty feed (the first commit of the releases repo); refused if <feed> exists.
   python3 -I scripts/dist-tool.py appcast-add --out <feed> --item-out <item> --title <app> --link <feed url>
           --version <x.y.z> --build <n> --url <download url> --length <bytes> --min-system <x.y>
           (--signature <ed25519 base64> | --unsigned) [--feed <existing feed>] [--pub-date <RFC 822 date>]
+          [--replace]
       writes the new <item> to --item-out and the feed with that item added before </channel> to --out. Without
       --feed (or when that file is missing) the item goes into a new, empty feed. Refused (exit 1, nothing written):
       a feed that is not an RSS 2.0 feed with one channel, a version already in the feed, a build number not greater
       than every build in it. --unsigned marks the signature visibly as not signed (dry runs; never publish it).
+      --replace (a republish): the item of that version is replaced in place instead of added; the feed must have
+      exactly one item of the version, it must be the highest version in the feed, and the build must be greater than
+      every build in it (the replaced one included); the other items are kept byte for byte.
+  python3 -I scripts/dist-tool.py feed-build <feed> <x.y.z>
+      prints the sparkle:version of the item of that version (nothing if there is none). A plain text scan of the
+      items, so a partial feed is fine; exit 1 if the feed has more than one item of that version.
+  python3 -I scripts/dist-tool.py republish-check <feed> <x.y.z> <build>
+      the checks of appcast-add --replace without writing anything; prints the build of the item it would replace.
+  python3 -I scripts/dist-tool.py same-repo <expected url> <url>...
+      exit 0 if one <url> names the same repository as <expected>: the same string or, for GitHub remotes, the same
+      owner/repo (case ignored) in any of the forms https://github.com/o/r, git@github.com:o/r and
+      ssh://git@github.com/o/r, with or without .git. Lets dist.sh accept a clone whose origin a url.insteadOf rule
+      rewrites (https to ssh) while still refusing a clone of another repository.
 
 Exit status: 0 on success, 1 on a refused input, 2 on bad arguments.
 """
@@ -37,6 +55,14 @@ MARKETING_KEY = re.compile(r"^\s*MARKETING_VERSION:")
 UNSIGNED_SIGNATURE = "NOT-SIGNED-DRY-RUN"
 CHANNEL_END = "</channel>"
 ITEM_INDENT = "        "
+ITEM_SPAN = re.compile(r"<item>.*?</item>", re.S)
+ITEM_VERSION = re.compile(r"<sparkle:shortVersionString>\s*([^<]*?)\s*</sparkle:shortVersionString>")
+ITEM_BUILD = re.compile(r"<sparkle:version>\s*([^<]*?)\s*</sparkle:version>")
+GITHUB_REMOTE = re.compile(
+    r"^(?:https?://(?:[^@/]+@)?github\.com/|ssh://(?:[^@/]+@)?github\.com(?::[0-9]+)?/|[^@/:]+@github\.com:)"
+    r"(?P<owner>[A-Za-z0-9-]+)/(?P<repo>[A-Za-z0-9._-]+?)(?:\.git)?/?$",
+    re.I,
+)
 
 
 class DistError(Exception):
@@ -51,8 +77,20 @@ def parse_version(text):
 
 
 def check_version(new, current):
-    if parse_version(new) <= parse_version(current):
-        raise DistError(f"version {new} is not greater than the current version {current}")
+    if parse_version(new) < parse_version(current):
+        raise DistError(f"version {new} is lower than the current version {current}")
+
+
+def latest_tag(listing):
+    best = None
+    for line in listing.splitlines():
+        ref = line.split("\t")[-1].strip()
+        if not ref.startswith("refs/tags/v"):
+            continue
+        text = ref[len("refs/tags/v"):]
+        if VERSION.match(text) and (best is None or parse_version(text) > parse_version(best)):
+            best = text
+    return best
 
 
 def read_text(path):
@@ -92,6 +130,8 @@ def write_marketing_version(path, version):
     lines = read_text(path).splitlines(keepends=True)
     index, match = locate_marketing(lines)
     check_version(version, match.group("value"))
+    if version == match.group("value"):
+        return
     ending = lines[index][len(lines[index].rstrip("\r\n")):]
     quote = match.group("quote")
     lines[index] = f"{match.group('head')}{quote}{version}{quote}{match.group('tail')}{ending}"
@@ -163,6 +203,59 @@ def insert_item(feed, item):
     return feed[:line_start] + item + feed[line_start:]
 
 
+def item_spans(feed, version):
+    """The (start, end, build) text spans of the items whose shortVersionString is <version>."""
+    spans = []
+    for match in ITEM_SPAN.finditer(feed):
+        found = ITEM_VERSION.search(match.group(0))
+        if found and found.group(1) == version:
+            build = ITEM_BUILD.search(match.group(0))
+            spans.append((match.start(), match.end(), build.group(1) if build else ""))
+    return spans
+
+
+def feed_build(feed, version):
+    spans = item_spans(feed, version)
+    if len(spans) > 1:
+        raise DistError(f"the feed has {len(spans)} items of version {version}")
+    return spans[0][2] if spans else ""
+
+
+def republish_check(feed, version, build):
+    """Refuses a republish unless the feed has one item of <version>, the highest version, and <build> is greater
+    than every build in the feed; returns that item's (start, end, build)."""
+    versions, builds = existing_releases(feed)
+    spans = item_spans(feed, version)
+    if version not in versions or len(spans) != 1:
+        raise DistError(f"the feed has {len(spans)} items of version {version}; a republish replaces exactly one")
+    highest = max(parse_version(v) for v in versions if VERSION.match(v))
+    if parse_version(version) != highest:
+        raise DistError(f"version {version} is not the latest version in the feed; only the latest is republished")
+    if builds and int(build) <= max(builds):
+        raise DistError(f"build {build} is not greater than build {max(builds)} in the feed")
+    return spans[0]
+
+
+def replace_item(feed, span, item):
+    """Puts <item> (whole indented lines) in place of the lines of the old item."""
+    start, end, _ = span
+    line_start = feed.rfind("\n", 0, start) + 1
+    if feed[line_start:start].strip():
+        line_start = start
+    line_end = feed.find("\n", end)
+    line_end = line_end + 1 if line_end >= 0 and not feed[end:line_end].strip() else end
+    return feed[:line_start] + item + feed[line_end:]
+
+
+def replace_into(feed, args, item):
+    span = republish_check(feed, args.version, args.build)
+    result = replace_item(feed, span, item)
+    versions, _ = existing_releases(result)
+    if len(item_spans(result, args.version)) != 1 or args.version not in versions:
+        raise DistError("the replaced feed does not have exactly one item of the version")
+    return result
+
+
 def appcast_add(args):
     if not args.build.isdigit() or not args.build.isascii() or int(args.build) < 1:
         raise DistError(f"the build number must be a positive integer: {args.build!r}")
@@ -172,14 +265,17 @@ def appcast_add(args):
         feed = read_text(args.feed)
     else:
         feed = empty_feed(args.title, args.link)
-    versions, builds = existing_releases(feed)
-    if args.version in versions:
-        raise DistError(f"version {args.version} is already in the feed")
-    if builds and int(args.build) <= max(builds):
-        raise DistError(f"build {args.build} is not greater than build {max(builds)} in the feed")
     item = appcast_item(args)
-    result = insert_item(feed, item)
-    existing_releases(result)
+    if args.replace:
+        result = replace_into(feed, args, item)
+    else:
+        versions, builds = existing_releases(feed)
+        if args.version in versions:
+            raise DistError(f"version {args.version} is already in the feed")
+        if builds and int(args.build) <= max(builds):
+            raise DistError(f"build {args.build} is not greater than build {max(builds)} in the feed")
+        result = insert_item(feed, item)
+        existing_releases(result)
     write_text(args.item_out, item)
     write_text(args.out, result)
 
@@ -200,6 +296,7 @@ def appcast_parser():
         parser.add_argument(name, required=True)
     parser.add_argument("--feed")
     parser.add_argument("--pub-date")
+    parser.add_argument("--replace", action="store_true")
     signature = parser.add_mutually_exclusive_group(required=True)
     signature.add_argument("--signature")
     signature.add_argument("--unsigned", action="store_true")
@@ -213,6 +310,20 @@ def new_feed_parser():
     return parser
 
 
+def github_identity(url):
+    """owner/repo (lowercase) of a GitHub remote URL, or None for any other URL."""
+    match = GITHUB_REMOTE.match(url.strip())
+    return f"{match['owner']}/{match['repo']}".lower() if match else None
+
+
+def same_repo(expected, urls):
+    identity = github_identity(expected)
+    for url in urls:
+        if url == expected or (identity is not None and github_identity(url) == identity):
+            return
+    raise DistError(f"{' or '.join(urls)} is not the repository {expected}")
+
+
 def run(argv):
     command, rest = (argv[1], argv[2:]) if len(argv) > 1 else ("", [])
     if command == "check-version" and len(rest) == 2:
@@ -222,6 +333,22 @@ def run(argv):
     elif command == "write-marketing-version" and len(rest) == 2:
         parse_version(rest[1])
         write_marketing_version(rest[0], rest[1])
+    elif command == "latest-tag" and not rest:
+        best = latest_tag(sys.stdin.read())
+        if best:
+            print(best)
+    elif command == "feed-build" and len(rest) == 2:
+        parse_version(rest[1])
+        build = feed_build(read_text(rest[0]), rest[1])
+        if build:
+            print(build)
+    elif command == "republish-check" and len(rest) == 3:
+        parse_version(rest[1])
+        if not rest[2].isdigit() or not rest[2].isascii():
+            raise DistError(f"the build number must be a positive integer: {rest[2]!r}")
+        print(republish_check(read_text(rest[0]), rest[1], rest[2])[2])
+    elif command == "same-repo" and len(rest) >= 2:
+        same_repo(rest[0], rest[1:])
     elif command == "appcast-new":
         args = new_feed_parser().parse_args(rest)
         if os.path.exists(args.out):

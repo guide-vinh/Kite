@@ -17,6 +17,13 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
     case terminalTheme
     case terminalFont
     case terminalFontSize
+    case terminalCursorShape
+    case terminalCursorBlinks
+    case shiftReturnSendsNewline
+    case terminalNewTabFolder
+    case terminalCopiesOnSelect
+    case terminalSecureInput
+    case terminalPastesImagesIntoAgents
     case keymapPreset
     case keymapShortcuts
     case softWrapByDefault
@@ -27,11 +34,13 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
 
     var tab: SettingsTab {
         switch self {
-        case .showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs: .general
+        case .showHiddenFiles, .respectGitignore, .projectOpenTarget, .restoresTerminalTabs,
+             .terminalPastesImagesIntoAgents: .general
         case .usesPreviewTab, .softWrapByDefault, .showsWhitespace, .autoClosesBrackets, .trimsTrailingWhitespaceOnSave,
              .ensuresFinalNewlineOnSave: .editor
         case .appearanceMode, .theme, .editorFontSize, .uiTextSize, .sidebarTextSize: .appearance
-        case .terminalTheme, .terminalFont, .terminalFontSize: .terminal
+        case .terminalTheme, .terminalFont, .terminalFontSize, .terminalCursorShape, .terminalCursorBlinks: .terminal
+        case .shiftReturnSendsNewline, .terminalNewTabFolder, .terminalCopiesOnSelect, .terminalSecureInput: .shell
         case .keymapPreset, .keymapShortcuts: .keymap
         }
     }
@@ -68,6 +77,13 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .terminalTheme: "settings.terminal.theme"
         case .terminalFont: "settings.terminal.font"
         case .terminalFontSize: "settings.terminal.size"
+        case .terminalCursorShape: "settings.terminal.cursor.shape"
+        case .terminalCursorBlinks: "settings.terminal.cursor.blink"
+        case .shiftReturnSendsNewline: "settings.terminal.behavior.shiftReturn"
+        case .terminalNewTabFolder: "settings.terminal.behavior.newTabFolder"
+        case .terminalCopiesOnSelect: "settings.terminal.behavior.copyOnSelect"
+        case .terminalSecureInput: "settings.terminal.behavior.secureInput"
+        case .terminalPastesImagesIntoAgents: "settings.terminal.behavior.pasteImages"
         case .keymapPreset: "settings.keymap.preset"
         case .keymapShortcuts: "settings.keymap.shortcuts"
         }
@@ -93,6 +109,13 @@ enum SettingsControl: CaseIterable, Hashable, Sendable {
         case .terminalTheme: "searchEverywhere.settings.keywords.terminalTheme"
         case .terminalFont: "searchEverywhere.settings.keywords.terminalFont"
         case .terminalFontSize: "searchEverywhere.settings.keywords.terminalFontSize"
+        case .terminalCursorShape: "searchEverywhere.settings.keywords.terminalCursorShape"
+        case .terminalCursorBlinks: "searchEverywhere.settings.keywords.terminalCursorBlinks"
+        case .shiftReturnSendsNewline: "searchEverywhere.settings.keywords.shiftReturnSendsNewline"
+        case .terminalNewTabFolder: "searchEverywhere.settings.keywords.terminalNewTabFolder"
+        case .terminalCopiesOnSelect: "searchEverywhere.settings.keywords.terminalCopiesOnSelect"
+        case .terminalSecureInput: "searchEverywhere.settings.keywords.terminalSecureInput"
+        case .terminalPastesImagesIntoAgents: "searchEverywhere.settings.keywords.terminalPastesImagesIntoAgents"
         case .keymapPreset: "searchEverywhere.settings.keywords.keymapPreset"
         case .keymapShortcuts: "searchEverywhere.settings.keywords.keymapShortcuts"
         }

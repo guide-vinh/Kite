@@ -230,19 +230,25 @@ set only in [06-traceability.md](06-traceability.md).
   flag 1.0.7); `Makefile` targets `verify-pins` and `audit`.
 
 ### NFR-SEC-10 · Terminal link clicks
-- **Statement:** Kite shall open a link from the terminal only on a ⌘-click, and only an `http` / `https` URL.
+- **Statement:** Kite shall open a link from the terminal only on a ⌘-click, and only an `http` / `https` URL in the
+  browser; a local file (`file` link or `path:line[:col]`, FR-TERM-26) is only opened in Kite's editor or revealed in
+  Finder, never launched.
 - **Rationale:** DECISIONS 2026-10-29 "Step 6" (review link clicks in step 8); DECISIONS 2026-11-04 (links open only
   on ⌘-click). SwiftTerm's own handler opens any scheme with `NSWorkspace`, and under some `linkHighlightMode`s an
   explicit (OSC 8) link opens on a plain click.
 - **Acceptance:** (1) `TerminalDelegateProxy.requestOpenLink` never forwards to the view. (2) A link opens only when
   the current event is a left mouse-up with ⌘ (a plain click, another event or no event opens nothing). (3) Only
   `http` / `https` (case-insensitive) with a non-empty host, at most `TerminalKitLimits.maxLinkLength` UTF-8 bytes,
-  without whitespace or control characters; `file:`, bare paths, `javascript:`, `data:`, `x-apple…`, `ssh:`, `mailto:`
-  and app schemes are ignored. (4) Ignored links are logged by reason only, never by URL.
+  without whitespace or control characters go to the browser; `javascript:`, `data:`, `x-apple…`, `ssh:`, `mailto:`
+  and app schemes are ignored. Since step 49 (FR-TERM-26) a `file:` link to this Mac is routed as on the Kite engine
+  (`TerminalLinkRouting`: editor inside the project, Finder outside) and a `path:line[:col]` goes the same way after
+  resolution; neither is ever passed to `NSWorkspace.open`. (4) Ignored links are logged by reason only, never by URL
+  or path.
 - **Source:** DECISIONS 2026-10-29 "Step 6 TerminalKit accepted", "Step 7c terminal UI accepted"; DECISIONS
   2026-11-04; ADR 0032.
-- **Verification hint:** `TerminalLinkPolicyTests.swift` (all); `TerminalDelegateProxyLinkTests.swift` (all).
-  Criterion (4): code review of `TerminalDelegateProxy.requestOpenLink`.
+- **Verification hint:** `TerminalLinkPolicyTests.swift` (all); `TerminalDelegateProxyLinkTests.swift` (all);
+  `TerminalDelegateProxyFileLinkTests.swift` (all, step 49). Criterion (4): code review of
+  `TerminalDelegateProxy.requestOpenLink`.
 
 ### NFR-SEC-11 · Terminal titles sanitized
 - **Statement:** Kite shall remove control characters and bidirectional controls from terminal titles (OSC 0 / 2)

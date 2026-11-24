@@ -54,6 +54,24 @@
         }
       }
     },
+    "projectRail.accessibility.codex" : {
+      "comment" : "Part of a rail tile's VoiceOver value: Codex runs in one of the project's terminals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex đang chạy"
+          }
+        }
+      }
+    },
     "projectRail.accessibility.current" : {
       "comment" : "Part of a rail tile's accessibility value: this window's own project.",
       "extractionState" : "manual",
@@ -68,6 +86,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dự án hiện tại"
+          }
+        }
+      }
+    },
+    "projectRail.accessibility.needsYou" : {
+      "comment" : "Part of a rail tile's VoiceOver value: one of the project's terminal tabs needs the user.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a terminal needs you"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "một terminal đang chờ bạn"
           }
         }
       }
@@ -486,6 +522,24 @@
         }
       }
     },
+    "projectRail.help.needsYou" : {
+      "comment" : "Rail tile hint line and row glyph tooltip: one of the project's terminal tabs needs the user.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A terminal needs you"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một terminal đang chờ bạn"
+          }
+        }
+      }
+    },
     "projectRail.label" : {
       "comment" : "Accessibility label of the project rail (the column of open projects).",
       "extractionState" : "manual",
@@ -630,6 +684,78 @@
         }
       }
     },
+    "projectRail.more.count" : {
+      "comment" : "Overflowing collapsed rail: the control under the tiles. %lld: the number of open projects not shown in full. Opens the project switcher.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        }
+      }
+    },
+    "projectRail.more.expanded" : {
+      "comment" : "Overflowing expanded rail: the row under the tiles; also the control's VoiceOver label. %lld: the number of open projects not shown in full.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more project"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more projects"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dự án khác"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "projectRail.more.help" : {
+      "comment" : "Tooltip and VoiceOver hint of the overflowing rail's +N control: opens the project switcher.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all open projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện tất cả dự án đang mở"
+          }
+        }
+      }
+    },
     "projectRail.popover.claudeRunning" : {
       "comment" : "Rail popover line: Claude Code runs in a terminal.",
       "extractionState" : "manual",
@@ -662,6 +788,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bấm để chuyển"
+          }
+        }
+      }
+    },
+    "projectRail.popover.codexRunning" : {
+      "comment" : "Rail tile hint line and row glyph tooltip: Codex runs in one of the project's terminals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex running"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex đang chạy"
           }
         }
       }
@@ -878,6 +1022,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chuyển sang dự án này"
+          }
+        }
+      }
+    },
+    "projectRail.coordinator" : {
+      "comment" : "The rail's top tile (step 52): its expanded label and accessibility label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinator"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent tổng"
+          }
+        }
+      }
+    },
+    "projectRail.coordinator.help" : {
+      "comment" : "Tooltip and accessibility hint of the rail's coordinator tile.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the coordinator in its hub folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở agent tổng trong folder hub"
           }
         }
       }

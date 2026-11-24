@@ -35,7 +35,9 @@ struct ThemesOverviewSnapshotTests {
     }
 
     /// The project window in `theme` (app and terminal), captured.
-    private func capture(_ theme: ThemeID, appearance: NSAppearance.Name) async throws -> NSBitmapImageRep? {
+    private func capture(
+        _ theme: ThemeID, appearance: NSAppearance.Name, snapshot: String
+    ) async throws -> NSBitmapImageRep? {
         let output = SampleTerminalOutput()
         let project = SnapshotProject(
             gitResult: .success(sampleStatus),
@@ -57,7 +59,9 @@ struct ThemesOverviewSnapshotTests {
         #expect(await Poll.until { workspace.branchLine != nil })
         try await Task.sleep(for: SnapshotRenderer.settleTime) // Let the terminal views take their size.
         output.feedSample(ClaudeCodeSampleOutput.sessionText)
-        let image = try await SnapshotRenderer.capture(window, backdrop: Self.backdrop(theme, appearance))
+        let image = try await SnapshotRenderer.capture(
+            window, snapshot: snapshot, backdrop: Self.backdrop(theme, appearance)
+        )
         await project.close()
         window.close()
         return image
@@ -67,10 +71,13 @@ struct ThemesOverviewSnapshotTests {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
             return // Opt-in only.
         }
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        // Always full (`RenderMatrix.alwaysFullSuites`): the sheet compares the six themes.
+        let matrix = RenderMatrix(suite: Self.self)
+        for (appearanceName, appearance) in matrix.appearances() {
             var cells: [SnapshotSheet.Cell] = []
-            for theme in ThemeID.allCases {
-                let image = try #require(try await capture(theme, appearance: appearance))
+            for theme in matrix.themes(ThemeID.allCases) {
+                let snapshot = "themes-overview-\(theme.rawValue)-\(appearanceName)"
+                let image = try #require(try await capture(theme, appearance: appearance, snapshot: snapshot))
                 let caption = try Self.englishName(theme)
                 cells.append(SnapshotSheet.Cell(image: image, caption: caption))
             }

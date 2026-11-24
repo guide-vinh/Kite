@@ -9,6 +9,19 @@ enum TerminalMouseRouter {
         modes.mouseTracking != .off && !shiftHeld && isAtBottom
     }
 
+    /// True when a button press goes to the program: `reports`, with Option bypassing tracking as Shift does
+    /// (iTerm2's rule, brief KE-A as SEL1), so an Option-drag selects over Claude Code's fullscreen renderer.
+    static func reportsPress(modes: TerminalModes, flags: NSEvent.ModifierFlags, isAtBottom: Bool) -> Bool {
+        let bypass = flags.contains(.shift) || flags.contains(.option)
+        return reports(modes: modes, shiftHeld: bypass, isAtBottom: isAtBottom)
+    }
+
+    /// True when a press starts a rectangular selection: Option held and the program does not track the mouse. With
+    /// tracking on the Option is the bypass, so the selection is linear [design choice, brief KE-A].
+    static func selectsRectangle(flags: NSEvent.ModifierFlags, modes: TerminalModes) -> Bool {
+        flags.contains(.option) && modes.mouseTracking == .off
+    }
+
     /// Where a wheel event goes: reports when reporting is active (same rule as clicks, so Shift-scroll moves the
     /// scrollback even while a program tracks the mouse [design choice]), else arrow keys under alternate scroll,
     /// else the viewport on the normal screen, else nowhere.

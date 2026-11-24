@@ -26,22 +26,27 @@ struct CompactHeaderSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func fileInKiteSkyAndDusk() async throws {
         try await render(
             "h21-file-kitesky",
-            appearances: SnapshotRenderer.appearances,
+            appearances: RenderMatrix(suite: Self.self).appearances(),
             theme: .kiteSky,
             opensFile: true
         )
-        try await render("h21-file-dusk", appearances: Self.dark, theme: .dusk, opensFile: true)
+        try await render(
+            "h21-file-dusk", appearances: RenderMatrix(suite: Self.self).appearances(Self.dark), theme: .dusk,
+            opensFile: true
+        )
     }
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func noFileInKiteSkyAndDusk() async throws {
-        try await render("h21-nofile-kitesky", appearances: SnapshotRenderer.appearances, theme: .kiteSky)
-        try await render("h21-nofile-dusk", appearances: Self.dark, theme: .dusk)
+        let matrix = RenderMatrix(suite: Self.self)
+        try await render("h21-nofile-kitesky", appearances: matrix.appearances(), theme: .kiteSky)
+        try await render("h21-nofile-dusk", appearances: matrix.appearances(Self.dark), theme: .dusk)
     }
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func fileInEveryTheme() async throws {
-        for theme in ThemeID.allCases {
+        let matrix = RenderMatrix(suite: Self.self)
+        for theme in matrix.themes(ThemeID.allCases) {
             let name = "h21-file-\(theme.rawValue.lowercased())"
-            try await render(name, appearances: SnapshotRenderer.appearances, theme: theme, opensFile: true)
+            try await render(name, appearances: matrix.appearances(), theme: theme, opensFile: true)
         }
     }
 

@@ -7,7 +7,10 @@ import SwiftUI
 ///
 /// The plate (Floating Glass spec §9, handoff item 7): hover = `HoverFill`; focused = `SelectionFill` (with a 1 pt
 /// `PanelStroke` edge in Kite Sky dark and High Contrast, spec §15 Q4); unfocused = the raised `PressedFill` chip
-/// with a `PanelStroke` edge and the chip shadow. `SelectionUnfocused` is no longer drawn in lists.
+/// with a `PanelStroke` edge and the chip shadow, laid on an opaque `ChipFill` base (UX2-22): the translucent chip
+/// alone let the native unemphasized selection show through, a near-black slab in dark mode. In High Contrast the
+/// unfocused chip is the tinted, opaque `SelectionUnfocused` instead (UX2-52: the grey chip looked like the hover
+/// plate there); no other theme draws `SelectionUnfocused` in lists.
 enum RowSelectionStyle: Equatable {
     /// Not selected.
     case none
@@ -31,13 +34,20 @@ enum RowSelectionStyle: Equatable {
         self == .focused ? .increased : .standard
     }
 
-    /// The plate's fill, or `nil` for none (a hovered row that is not selected shows `HoverFill`).
-    func fill(isHovered: Bool) -> ColorAssetName? {
+    /// The plate's fill in `theme`, or `nil` for none (a hovered row that is not selected shows `HoverFill`).
+    func fill(isHovered: Bool, theme: ThemeID) -> ColorAssetName? {
         switch self {
         case .none: isHovered ? .hoverFill : nil
         case .focused: .selectionFill
-        case .unfocused: .pressedFill
+        case .unfocused: theme == .highContrast ? .selectionUnfocused : .pressedFill
         }
+    }
+
+    /// The opaque layer under the plate's fill in `theme`, or `nil`: the unfocused chip is `PressedFill` over
+    /// `ChipFill`, so the native selection under the row never shows through it (UX2-22). `SelectionFill` and High
+    /// Contrast's `SelectionUnfocused` are opaque themselves.
+    func base(theme: ThemeID) -> ColorAssetName? {
+        self == .unfocused && theme != .highContrast ? .chipFill : nil
     }
 
     /// The plate's 1 pt inner edge, or `nil`: the unfocused chip always; the focused fill in every dark theme and in

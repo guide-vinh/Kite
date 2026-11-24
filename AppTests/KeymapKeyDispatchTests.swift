@@ -99,7 +99,9 @@ struct KeymapKeyDispatchTests {
         #expect(try !mainMenu.performKeyEquivalent(with: RealKeyEvent.keyDown(for: shortcut)))
     }
 
-    /// The real application dispatch (`NSApp.sendEvent`) of the hosted app's menu keys, with each engine's real
+    /// The real application dispatch (`NSApp.sendEvent`) of Kite classic's menu keys (x1a2: the hosted app is switched
+    /// to it and back, as JetBrains' ⌃⇧= / ⌃⇧- zoom keys are taken off the items while a terminal has focus,
+    /// FR-TERM-34), with each engine's real
     /// terminal view (SwiftTerm's, Kite's `TerminalGridView`) as its window's first responder: each key runs its menu
     /// item (its target swapped for a recorder), and the shell gets no bytes. Limitation (round A1 report): the test
     /// host is not the active app, so it has no key window and `NSApp.sendEvent` cannot deliver an unconsumed key to
@@ -108,7 +110,9 @@ struct KeymapKeyDispatchTests {
     /// shows the recorder is live.
     @Test(arguments: TerminalEngineChoice.allCases)
     func menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes(engine: TerminalEngineChoice) async throws {
+        let original = try await MainMenuProbe.usePreset(.kiteClassic)
         let keymap = try await MainMenuProbe.appKeymap()
+        #expect(keymap.preset == .kiteClassic)
         let terminal = try HostedEngineTerminal(engine: engine)
         defer { terminal.window.close() }
         let actions: [ShortcutAction] = [
@@ -117,6 +121,7 @@ struct KeymapKeyDispatchTests {
             .quickOpen,
             .findAction,
             .openFolder,
+            .openFile,
             .newTerminalTab,
             .newAISession,
         ]
@@ -142,6 +147,7 @@ struct KeymapKeyDispatchTests {
         ))
         terminal.view.keyDown(with: letter)
         #expect(terminal.sentBytes == Array("a".utf8), "\(engine): the view records what reaches it: it is live")
+        try await MainMenuProbe.usePreset(original)
     }
 
     /// Window > Go to Project 1…9 (⌥⌘1…⌥⌘9, the project rail) from the hosted app's keymap, with each engine's real

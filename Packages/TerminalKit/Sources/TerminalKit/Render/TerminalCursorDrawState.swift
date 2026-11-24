@@ -5,6 +5,7 @@ import TerminalCore
 struct TerminalCursorDrawState: Sendable, Equatable {
     let position: TerminalCursorPosition
     let shape: ScreenCursorShape
-    /// The window is not key: an outline of the cell instead of the shape.
+    /// The view has no focus (window not key, or another view is first responder): an outline of the cell instead of
+    /// the shape.
     let isHollow: Bool
 }

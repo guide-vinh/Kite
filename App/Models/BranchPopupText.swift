@@ -12,6 +12,20 @@ enum BranchPopupText {
         )
     }
 
+    /// The note under a list cut at its limit: "Type to filter 412 branches" before a filter is typed, "Showing 50 of
+    /// 214 matches" once one is (UX2-28: the first read as if the typed filter did nothing).
+    static func limitNote(
+        query: String, shown: Int, matches: Int, bundle: Bundle = .main, locale: Locale = .current
+    ) -> String {
+        guard !query.isEmpty else {
+            return limit(matches, bundle: bundle, locale: locale)
+        }
+        return String(
+            localized: "git.branch.limit.filtered", defaultValue: "Showing \(shown) of \(matches) matches",
+            table: "Git", bundle: bundle, locale: locale
+        )
+    }
+
     static func createTitle(_ name: String, bundle: Bundle = .main, locale: Locale = .current) -> String {
         String(
             localized: "git.branch.create", defaultValue: "Create branch “\(name)”",

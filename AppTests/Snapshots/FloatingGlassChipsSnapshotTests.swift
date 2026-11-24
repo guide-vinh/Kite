@@ -73,7 +73,7 @@ struct FloatingGlassChipsSnapshotTests {
 
     private func render(_ theme: ThemeID, _ variant: Variant, in directory: URL) async throws {
         let palette = Palette(theme: theme)
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let infos = Dictionary(uniqueKeysWithValues: Self.files.map {
                 ($0, FileInfo(url: $0, isDirectory: false, size: 512, modificationDate: nil))
@@ -126,7 +126,9 @@ struct FloatingGlassChipsSnapshotTests {
         for variant in Self.variants {
             try await render(.kiteSky, variant, in: directory)
         }
-        try await render(.highContrast, Self.variants[0], in: directory)
+        if RenderMatrix(suite: Self.self).themes([.kiteSky, .highContrast]).contains(.highContrast) {
+            try await render(.highContrast, Self.variants[0], in: directory)
+        }
     }
 
     /// The header and navigator for each git state the branch line handles.
@@ -148,9 +150,9 @@ struct FloatingGlassChipsSnapshotTests {
             (.loading, .files, 0),
         ]
         let workspace = WorkspaceFixture().makeWorkspace(project: SnapshotProject.root)
-        for theme in [ThemeID.kiteSky, .highContrast] {
+        for theme in RenderMatrix(suite: Self.self).themes([.kiteSky, .highContrast]) {
             let palette = Palette(theme: theme)
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
                 let stack = VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(states.enumerated()), id: \.offset) { _, entry in
                         SidebarHeaderView(

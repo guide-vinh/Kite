@@ -7,13 +7,16 @@ import Testing
 /// `min-<shot>-<size>-<light|dark>.png`, and `min-hidden-…` with the sidebar hidden.
 @MainActor
 struct BranchMinimumWindowSnapshotTests {
+    nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
+
     @Test(
         .enabled(if: SnapshotRenderer.isEnabled), arguments: BranchMinimumWindow.Shot.allCases,
-        [UITextSize.medium, .extraLarge]
+        RenderMatrix(suite: BranchMinimumWindowSnapshotTests.self).sizes(BranchMinimumWindowSnapshotTests.sizes)
     )
     func everyCard(shot: BranchMinimumWindow.Shot, size: UITextSize) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (name, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self).with(size: size, in: Self.sizes)
+        for (name, appearance) in matrix.appearances() {
             for sidebarShown in [true, false] {
                 let hosted = try #require(await BranchMinimumWindow.make(
                     shot, size: size, sidebarShown: sidebarShown, appearance: appearance

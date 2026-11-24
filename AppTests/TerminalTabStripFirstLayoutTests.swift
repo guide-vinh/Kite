@@ -56,16 +56,17 @@ struct TerminalTabStripFirstLayoutTests {
         }
     }
 
+    /// The model of the hosted strip. Step 50 W5: the pills fit their titles ("tab 1" …, each with the running dot),
+    /// so the model is built from those natural widths rather than from equal minimum-width pills.
     private func strip(_ test: Case) -> TerminalTabStripOverflow {
         let scale = UIScale.medium
-        return TerminalTabStripOverflow(
+        return TerminalStripModels.strip(
             available: test.width - 2 * scale.length(Layout.terminalHeaderLeadingInset),
-            count: test.count,
-            minimumTabWidth: scale.length(Layout.terminalTabMinWidth),
-            maximumTabWidth: scale.length(Layout.terminalTabMaxWidth),
-            buttonsWidth: scale.length(Layout.terminalHeaderButtonsWidth),
-            overflowButtonWidth: scale.length(Layout.terminalHeaderOverflowButtonWidth),
-            spacing: scale.length(Layout.terminalPillSpacing)
+            naturalWidths: TerminalStripModels.naturalWidths(
+                titles: (1 ... test.count).map { "tab \($0)" },
+                scale: scale
+            ),
+            scale: scale
         )
     }
 
@@ -98,11 +99,13 @@ struct TerminalTabStripFirstLayoutTests {
         // Read before anything awaits: the first layout pass only.
         let visible = hosted.scroller.contentView.bounds
         let firstDrawing = try Self.drawing(of: hosted.window)
+        #expect(TerminalStripModels.naturalWidths(of: hosted.terminal.tabs, scale: .medium)
+            == TerminalStripModels.naturalWidths(titles: (1 ... test.count).map { "tab \($0)" }, scale: .medium))
         let first = model.firstIndex(revealing: selected, from: 0)
         #expect(abs(visible.width - model.viewportWidth) < 1, "the viewport is whole pills")
         #expect(abs(visible.minX - model.offset(firstIndex: first)) < 1, "\(test.name) \(position): \(visible.minX)")
-        let pillStart = CGFloat(selected) * model.step
-        let pillEnd = pillStart + Layout.terminalTabMinWidth.base
+        let pillStart = model.pillStart(selected)
+        let pillEnd = pillStart + model.pillWidth(selected)
         #expect(pillStart >= visible.minX - 1 && pillEnd <= visible.maxX + 1, "the selected pill is whole in view")
         #expect(model.showsOverflowButton(firstIndex: first))
 

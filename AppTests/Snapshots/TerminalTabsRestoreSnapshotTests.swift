@@ -16,16 +16,26 @@ struct TerminalTabsRestoreSnapshotTests {
     private static let rowGap: CGFloat = 12
     private static let stripWidth: CGFloat = 640
     private static let paneHeight: CGFloat = 900
+    nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
 
     private static func names(_ language: String) -> (first: String, third: String, sessionTitle: String) {
         language == "vi" ? ("máy chủ", "nhật ký", "zsh — Gói") : ("server", "logs", "zsh — Sources")
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.medium, .extraLarge], ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: TerminalTabsRestoreSnapshotTests.self).pairs(
+            TerminalTabsRestoreSnapshotTests.sizes,
+            TerminalTabsRestoreSnapshotTests.languages
+        )
+    )
     func settingsPane(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let factor = size.scale.factor
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let store = FakeSettingsStore()
             let view = GeneralSettingsView(viewModel: GeneralSettingsViewModel(store: store))
                 .padding(Layout.panelGutter)
@@ -40,7 +50,6 @@ struct TerminalTabsRestoreSnapshotTests {
                 )
             )
             try await Task.sleep(for: SnapshotRenderer.settleTime)
-            try await SnapshotRenderer.remeasure(window) // The AI Session field's height (brief N1c).
             try await SnapshotRenderer.render(
                 window, name: "p-restore-settings-\(size.rawValue)-\(language)", appearance: appearanceName,
                 in: directory
@@ -49,12 +58,20 @@ struct TerminalTabsRestoreSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.medium, .extraLarge], ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: TerminalTabsRestoreSnapshotTests.self).pairs(
+            TerminalTabsRestoreSnapshotTests.sizes,
+            TerminalTabsRestoreSnapshotTests.languages
+        )
+    )
     func restoredStrip(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let scale = size.scale
         let names = Self.names(language)
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let fixture = TerminalTestFixture()
             let folder = fixture.projectRoot.appending(path: "Sources", directoryHint: .isDirectory)
             fixture.settings.set([TerminalTabsRecord(

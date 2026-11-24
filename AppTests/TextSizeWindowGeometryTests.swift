@@ -50,14 +50,14 @@ struct TextSizeWindowGeometryTests {
     }
 
     @Test func windowMinimumsFollowTheScale() {
-        #expect(Self.extraLarge.length(Layout.windowMinWidth) == 832)
+        #expect(Self.extraLarge.length(Layout.windowMinWidth) == 936)
         #expect(Self.extraLarge.length(Layout.windowMinHeight) == 546)
         // The Extra Large main area minimum and the bottom panel minimum fit the Extra Large window minimum.
         let needed = Layout.mainAreaMinHeight(at: Self.extraLarge) + Layout.bottomPanelMinHeight
         #expect(Double(Self.extraLarge.length(Layout.windowMinHeight)) >= needed)
     }
 
-    /// The rail's width and the window minimum it sets: 68 / 276 pt and 832 / 1040 pt at Extra Large, enough for the
+    /// The rail's width and the window minimum it sets: 68 / 276 pt and 936 / 1144 pt at Extra Large, enough for the
     /// rail, the sidebar's and the main area's minimums.
     @Test func railAndWindowMinimumWidthFollowTheScale() {
         let rail = ProjectRailViewModel(
@@ -67,11 +67,11 @@ struct TextSizeWindowGeometryTests {
             logger: Logger(subsystem: "kite.tests", category: "TextSizeWindowGeometryTests")
         )
         #expect(rail.railWidth(at: Self.extraLarge) == 68)
-        #expect(rail.windowMinWidth(at: Self.extraLarge) == 832)
+        #expect(rail.windowMinWidth(at: Self.extraLarge) == 936)
         rail.setExpanded(true)
         #expect(rail.railWidth(at: Self.extraLarge) == 276)
         #expect(rail.columnWidth(at: Self.extraLarge) == 276)
-        #expect(rail.windowMinWidth(at: Self.extraLarge) == 1040)
+        #expect(rail.windowMinWidth(at: Self.extraLarge) == 1144)
         let needed = rail.columnWidth(at: Self.extraLarge) + Layout.sidebarMinimumWidth(at: Self.extraLarge)
             + Layout.mainAreaMinWidth
         #expect(Double(rail.windowMinWidth(at: Self.extraLarge)) >= needed)

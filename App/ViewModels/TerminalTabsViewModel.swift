@@ -24,8 +24,11 @@ final class TerminalTabsViewModel {
     /// The tab whose pill shows the rename field (`+Rename`); `nil` when none.
     var renamingTabID: UUID?
     private(set) var isFallbackNoticeDismissed = false
-    /// The tabs whose foreground job is Claude Code as of the project rail's last probe round (`+Claude`).
+    /// The tabs whose foreground job is Claude Code / Codex as of the project rail's last probe round (`+Claude`).
     var claudeTabIDs: Set<UUID> = []
+    var codexTabIDs: Set<UUID> = []
+    /// What the sparkle and its agent menu show (`+AgentPicker`, step 50 A2).
+    var agentPicker = AIAgentPickerState()
     /// New AI Session's notice (`+AISession`), shown until dismissed or the next attempt.
     var aiSessionNotice: AISessionNotice?
     /// The window's "terminate running processes?" question (tab close, window close, quit).
@@ -40,14 +43,17 @@ final class TerminalTabsViewModel {
     @ObservationIgnored let appearanceSync: TerminalAppearanceSync
     @ObservationIgnored let logger: Logger
     @ObservationIgnored let aiSession: AISessionServices
-    /// The tool New AI Session is looking for in the login shell, from the trigger until the check answers; `nil`
-    /// otherwise. While set, the button and the menu item are disabled and a second trigger is ignored (`+AISession`).
-    var aiToolBeingChecked: String?
+    /// The tools New AI Session is looking for in the login shell, one entry per check still running (review B-m3).
+    /// The tabs are already open meanwhile; the button stays enabled and its help names the tool (`+AISession`,
+    /// UX1-10).
+    var aiToolsBeingChecked: [String] = []
     @ObservationIgnored private var didOpenFirstTab = false
     /// Called after the user opened a tab (`newTab`), not for the first tab `activate()` opens.
     @ObservationIgnored var onUserOpenedTab: (@MainActor () -> Void)?
     /// Asked before the user opens a tab (`newTab`): the workspace closes its cards; `false` (no tab) while git runs.
     @ObservationIgnored var makeRoomForUserTab: @MainActor () -> Bool = { true }
+    /// Given the retry of a `newTab` that `makeRoomForUserTab` refused: the workspace runs it when git ends (UX1-18).
+    @ObservationIgnored var deferUserTab: @MainActor (@escaping @MainActor () -> Void) -> Void = { _ in }
     /// Whether a tab shown on its own (not asked by the user) may take the keyboard: not while a card is open.
     @ObservationIgnored var mayTakeFocusOnShow: @MainActor () -> Bool = { true }
     @ObservationIgnored private(set) var isClosed = false
@@ -62,12 +68,22 @@ final class TerminalTabsViewModel {
     }
 
     @ObservationIgnored var bellClock: @MainActor () -> ContinuousClock.Instant = { ContinuousClock.now }
+    /// The agent state's clock, stale checks and notification centre (`+AgentState`); replaced in tests.
+    @ObservationIgnored let agentHooks = TerminalAgentHooks()
     /// Where the tabs are remembered (`+Restore`); `nil` (tests, renders): nothing is read or written.
     @ObservationIgnored let memory: TerminalTabsMemory?
     @ObservationIgnored let projectRoot: URL
     /// Set once the first tabs opened (restored, or one fresh tab); only then are the tabs written (`+Restore`).
     @ObservationIgnored var hasSettledFirstTabs = false
     @ObservationIgnored var folderRefresh: Task<Void, Never>?
+    /// Where ⌘T and "+" start their shell (`+NewTabFolder`); `nil` (tests, renders): always the project root.
+    @ObservationIgnored let newTabPlacement: TerminalNewTabPlacement?
+    /// The ⌘T tab waiting for the selected shell's folder (`+NewTabFolder`); tests await it.
+    @ObservationIgnored var pendingNewTab: Task<Void, Never>?
+    /// Records every session's commands into the project's command history (FR-TERM-20); set by the workspace.
+    @ObservationIgnored var commandRecorder: CommandHistoryRecorder?
+    /// The focused tab's password prompt checks and secure input request (`+SecureInput`, FR-TERM-88).
+    @ObservationIgnored let secretPromptWatch = TerminalSecretPromptWatch()
 
     init(
         loader: ShellEnvironmentLoader,
@@ -76,15 +92,20 @@ final class TerminalTabsViewModel {
         projectRoot: URL,
         logger: Logger,
         aiSession: AISessionServices,
-        memory: TerminalTabsMemory? = nil
+        memory: TerminalTabsMemory? = nil,
+        newTabPlacement: TerminalNewTabPlacement? = nil,
+        shellIntegration: @escaping @MainActor () -> Result<ShellIntegrationSetup, ShellIntegrationError>? = { nil }
     ) {
         self.loader = loader
         self.memory = memory
+        self.newTabPlacement = newTabPlacement
         self.projectRoot = projectRoot
         self.sessionProvider = sessionProvider
         self.appearance = appearance
         appearanceSync = TerminalAppearanceSync(appearance: appearance)
-        configurationFactory = TerminalConfigurationFactory(appearance: appearance, projectRoot: projectRoot)
+        configurationFactory = TerminalConfigurationFactory(
+            appearance: appearance, projectRoot: projectRoot, shellIntegration: shellIntegration
+        )
         self.logger = logger
         self.aiSession = aiSession
         appearanceSync.sessions = { [weak self] in
@@ -117,18 +138,6 @@ final class TerminalTabsViewModel {
         }
         didOpenFirstTab = true
         await openFirstTabs()
-    }
-
-    /// ⌘T: opens a tab at the end, selects it and starts its shell in `workingDirectory` (default: the project root;
-    /// Open Terminal Here passes a folder). Then calls `onUserOpenedTab` (the workspace shows the Terminal tool
-    /// window).
-    func newTab(workingDirectory: URL? = nil) {
-        guard canCreateTab, makeRoomForUserTab() else {
-            return
-        }
-        if openTab(workingDirectory: workingDirectory) {
-            onUserOpenedTab?()
-        }
     }
 
     /// Opens and selects a tab; `false` while the environment is loading or the workspace is closed.
@@ -177,7 +186,9 @@ final class TerminalTabsViewModel {
             return
         }
         tabs[index].session?.terminate()
+        forgetSavedScrollback(of: tabs[index]) // FR-TERM-25: a closed tab's saved output goes with it.
         tabs.remove(at: index)
+        agentHooks.attention?.tabClosed(id)
         if focusedTabID == id {
             focusedTabID = nil
         }
@@ -186,6 +197,7 @@ final class TerminalTabsViewModel {
         }
         updateViewedTab()
         tabsDidChange()
+        checkSecretPromptNow()
     }
 
     /// Closes the selected tab without asking (⌘W goes through `requestCloseSelectedTab()`, which asks when busy).
@@ -204,6 +216,7 @@ final class TerminalTabsViewModel {
         }
         tab.session?.terminate()
         launch(in: tab, environment: environment)
+        checkSecretPromptNow()
     }
 
     func dismissFallbackNotice() {
@@ -212,10 +225,14 @@ final class TerminalTabsViewModel {
 
     /// Reported by the tab's host view whenever the window's first responder changes.
     func updateFocus(tabID: UUID, isFocused: Bool) {
+        let previous = focusedTabID
         if isFocused {
             focusedTabID = tabID
         } else if focusedTabID == tabID {
             focusedTabID = nil
+        }
+        if focusedTabID != previous {
+            checkSecretPromptNow()
         }
     }
 
@@ -223,14 +240,18 @@ final class TerminalTabsViewModel {
     func terminateAll() {
         persistTabs() // The last known folders: a close or quit with live shells read them just before.
         folderRefresh?.cancel()
+        pendingNewTab?.cancel()
         isClosed = true
         appearanceSync.stop()
         for tab in tabs {
             tab.session?.terminate()
+            agentHooks.attention?.tabClosed(tab.id)
         }
         tabs = []
+        agentHooks.attention?.refreshBadge()
         selectedTabID = nil
         focusedTabID = nil
+        checkSecretPromptNow()
     }
 
     // MARK: Private
@@ -245,7 +266,8 @@ final class TerminalTabsViewModel {
             for: environment,
             theme: theme,
             workingDirectory: tab.workingDirectory,
-            startupCommand: startupCommand
+            startupCommand: startupCommand,
+            restoredScrollback: tab.takeRestoredScrollback()
         ))
         guard let view = session.view as? NSView else {
             logger.error("Terminal session view is not an NSView; not starting it")
@@ -257,6 +279,11 @@ final class TerminalTabsViewModel {
             tab?.sessionDidExit(sessionID: sessionID, status: status)
         }
         wireBell(of: session, in: tab)
+        commandRecorder?.observe(session)
+        wireShellIntegrationStatus(of: session, in: tab) // After the recorder: chains its callback.
+        wireAgentState(of: session, in: tab) // Chains the bell, input, command and exit callbacks.
+        wireViewportMovability(of: session, in: tab) // After the agent state, which sets `onAgentSignal`.
+        wireSecretPrompt(of: session, in: tab) // Chains the input, output and exit callbacks.
         tab.attach(session: session, view: view, shellName: environment.shell?.lastPathComponent)
         do {
             try session.start()
@@ -265,22 +292,5 @@ final class TerminalTabsViewModel {
             logger.error("Terminal session failed to start: \(error.logLabel, privacy: .public)")
             tab.fail(with: .start(error))
         }
-    }
-
-    /// Returns the environment once the loader is ready, or `nil` if the calling task was cancelled first.
-    private func waitForEnvironment() async -> ShellEnvironment? {
-        while !Task.isCancelled {
-            if let environment {
-                return environment
-            }
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                withObservationTracking {
-                    _ = loader.state
-                } onChange: {
-                    continuation.resume()
-                }
-            }
-        }
-        return nil
     }
 }

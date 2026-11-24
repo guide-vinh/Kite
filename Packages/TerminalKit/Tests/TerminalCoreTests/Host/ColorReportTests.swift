@@ -67,7 +67,8 @@ struct ColorReportTests {
         #expect(emulator.ignoredSequenceCount == 0)
     }
 
-    @Test(arguments: ["4;1;?", "4;1;#ff0000", "5;0;?", "13;?", "17;?", "19;?", "105", "117", "133;A", "1337;x"])
+    /// OSC 133 left this list by design in step 49 (shell integration marks rows; `ShellRowMarkTests`).
+    @Test(arguments: ["4;1;?", "4;1;#ff0000", "5;0;?", "13;?", "17;?", "19;?", "105", "117", "1337;x"])
     func otherColourAndKnownOSCsAreIgnoredWithoutReply(body: String) {
         var emulator = OSCInput.emulator(OSCInput.bel(body))
         #expect(emulator.takeReplies().isEmpty)
@@ -75,7 +76,10 @@ struct ColorReportTests {
         #expect(emulator.unhandledSequenceCount == 0)
     }
 
-    @Test(arguments: ["9;notify", "777;x", "x;1", ";2", "123456;a", ""])
+    /// OSC 9 and 777 left this list by design in step 50 (agent signals, queued for the host;
+    /// `AgentPayloadQueueTests`);
+    /// 99 and 778 keep the "unknown number" case.
+    @Test(arguments: ["99;notify", "778;x", "x;1", ";2", "123456;a", ""])
     func unknownOrMalformedOSCsAreUnhandled(body: String) {
         var emulator = OSCInput.emulator(OSCInput.bel(body))
         #expect(emulator.takeReplies().isEmpty)

@@ -40,7 +40,7 @@ struct EditorFoldingSnapshotTests {
     ) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         for code in Self.codeSizes {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
                 let drawing = try #require(NSAppearance(named: appearance))
                 let configuration = EditorConfiguration(
                     fontSize: code.size,

@@ -3,7 +3,8 @@ import TerminalCore
 
 /// Mouse buttons on the own terminal view (brief T11 B, TE-IN-07/09, ADR 0031 D7). Each press decides once what its
 /// gesture does until the release: report to the program (`TerminalMouseRouter.reports`) or, for the left button,
-/// select text. A ⌘-press over a link (T12, `+LinkClick`) is decided before both. The view shows the I-beam cursor
+/// select text; a selection finished with copy on select on (`inputBehavior`, FR-TERM-30) is copied at the release.
+/// A ⌘-press over a link (T12, `+LinkClick`) is decided before both. The view shows the I-beam cursor
 /// (the pointing hand over a ⌘-hovered link); a tracking area delivers `mouseMoved` for any-event tracking (1003) and
 /// the ⌘-hover (`+LinkHover`), and `mouseExited`.
 extension TerminalGridView {
@@ -42,8 +43,11 @@ extension TerminalGridView {
             refreshLinkHover()
         case let .reporting(button):
             reportRelease(button, with: event, at: convert(event.locationInWindow, from: nil))
-        case .selecting, nil:
-            // A click without a drag left an empty selection (cleared highlight, anchor for Shift-click).
+        case .selecting:
+            // Frames during the press kept the selection; it is checked against the output once now, then copy on
+            // select (KE-A).
+            finishSelectionPress()
+        case nil:
             break
         }
     }

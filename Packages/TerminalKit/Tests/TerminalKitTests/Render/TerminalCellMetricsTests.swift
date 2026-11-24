@@ -1,4 +1,4 @@
-import CoreGraphics
+import AppKit
 import TerminalCore
 @testable import TerminalKit
 import Testing
@@ -7,6 +7,8 @@ import Testing
 @MainActor
 struct TerminalCellMetricsTests {
     private static let columns = 200
+    /// Rounding to the nearest device pixel moves the width by at most half a pixel.
+    private static let halfPixel: CGFloat = 0.5
 
     private static func isIntegral(_ value: CGFloat) -> Bool {
         value == value.rounded()
@@ -22,6 +24,18 @@ struct TerminalCellMetricsTests {
         #expect(Self.isIntegral(metrics.underlineTop * scale))
         #expect(Self.isIntegral(metrics.lineThickness * scale))
         #expect(metrics.underlineTop + metrics.lineThickness <= metrics.cellHeight)
+    }
+
+    /// The cell width is the "M" advance rounded to the nearest device pixel, the same width SwiftTerm's view snaps
+    /// to, so both engines fit the same columns (TE-MIG-03: rounding up gave 8.5 pt instead of 8 pt at 13 pt, 2×).
+    @Test(arguments: RenderTestSupport.scales, [12.5, 13, 14])
+    func cellWidthIsTheAdvanceRoundedLikeSwiftTerm(scale: CGFloat, size: Double) {
+        let font = RenderTestSupport.fonts(size: size).regular
+        let metrics = TerminalCellMetrics(font: font, scale: scale)
+        let swiftTerm = KiteTerminalView.snappedCellWidth(of: font as NSFont, scale: scale)
+        #expect(metrics.cellWidth == swiftTerm, "\(size) pt at \(scale)×")
+        let advance = TerminalCellFittedFallback.cellWidth(of: font as NSFont)
+        #expect(abs(metrics.cellWidth - advance) * scale <= Self.halfPixel, "\(size) pt at \(scale)×: \(advance)")
     }
 
     /// 200 `M`s: the ink of every cell has the same shape at the same offset in its cell — no drift — and the last

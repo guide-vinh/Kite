@@ -47,6 +47,14 @@ final class WorkspaceViewModel {
     let findPopup: FindInFilesPopupViewModel
     /// The Files, Changes and Terminal tool windows: shown / hidden, focus, their keys.
     let toolWindows: ToolWindowsViewModel
+    /// A tool window key or ⌘T waiting for a running branch switch to end (`+CardYield`, UX1-18).
+    let focusMoves = FocusMoveQueue()
+    /// The part of this project's views that had the keyboard, kept across an in-window project switch (UX1-02).
+    let focusMemory = WorkspaceFocusMemory()
+    /// The Command History card (⇧⌘H) over the project's remembered terminal commands (FR-TERM-21).
+    let commandHistory: CommandHistoryViewModel
+    /// The Run segment: the project's tasks and the problems of the latest run (step 47).
+    let run: RunPanelViewModel
     /// The URL selected in the file tree or the Changes list (also moved to an activated editor tab's file).
     private(set) var selection: URL?
 
@@ -123,6 +131,8 @@ final class WorkspaceViewModel {
         )
         icons = FileIconStore(provider: services.fileIcons)
         toolWindows = ToolWindowsViewModel(store: services.settings, projectURL: project.url)
+        commandHistory = Self.makeCommandHistory(project: project, services: services, terminal: terminal)
+        run = Self.makeRun(project: project, services: services, terminal: terminal)
         actions = FileTreeActionsViewModel(
             projectRoot: project.url, tree: tree, terminal: terminal,
             services: services.fileActions, errors: errors, logger: services.logger
@@ -133,6 +143,9 @@ final class WorkspaceViewModel {
         connectSearch()
         connectEditorActions()
         connectToolWindows()
+        connectFocusMemory()
+        connectCommandHistory()
+        connectRun()
     }
 
     var projectName: String {
@@ -157,6 +170,12 @@ final class WorkspaceViewModel {
     /// progress, or "Not a git repository"; `nil` (an empty line) while the status is not known.
     var branchLine: SidebarBranchLine? {
         SidebarBranchLine(state: git.state)
+    }
+
+    /// The branch line in `locale`'s language (the view's `\.locale`, UX2-30: built with the system's language, "Not
+    /// a git repository" stayed English in a Vietnamese window).
+    func branchLine(locale: Locale) -> SidebarBranchLine? {
+        SidebarBranchLine(state: git.state, bundle: LocalizedBundle.bundle(for: locale), locale: locale)
     }
 
     /// Dismisses the message `errorMessage` currently shows.
@@ -200,6 +219,7 @@ final class WorkspaceViewModel {
         retriedWatchTask?.cancel()
         saveLayout()
         terminal.terminateAll()
+        terminal.commandRecorder?.flush()
     }
 
     /// A quit question is about to be asked in this window: brings it forward (`windowActivator`).

@@ -8,6 +8,8 @@ extension SymbolName {
     static let branchCreate = "plus"
     /// A validation line and the refused card's plate.
     static let branchProblem = "exclamationmark.circle"
+    /// The branch popup's reason during a merge or rebase, above the rows (UX2-43).
+    static let branchBlocked = "exclamationmark.triangle.fill"
     /// The progress card's plate.
     static let branchProgress = "arrow.triangle.2.circlepath"
     /// The stash confirmation card's plate.

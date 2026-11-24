@@ -25,8 +25,10 @@ struct WorkspaceContentSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: Shot.allCases)
     func content(_ shot: Shot) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for size in [UITextSize.medium, .extraLarge] {
-            for (name, appearance) in SnapshotRenderer.appearances {
+        let sizes: [UITextSize] = [.medium, .extraLarge]
+        let matrix = RenderMatrix(suite: Self.self)
+        for size in matrix.sizes(sizes) {
+            for (name, appearance) in matrix.with(size: size, in: sizes).appearances() {
                 try await render(shot, size, name, appearance, in: directory)
             }
         }

@@ -9,6 +9,7 @@ extension SettingsTab {
         case .appearance:
             String(localized: "settings.tab.appearance", table: "Settings", bundle: bundle, locale: locale)
         case .terminal: String(localized: "settings.tab.terminal", table: "Settings", bundle: bundle, locale: locale)
+        case .shell: String(localized: "settings.tab.shell", table: "Settings", bundle: bundle, locale: locale)
         case .keymap: String(localized: "settings.tab.keymap", table: "Settings", bundle: bundle, locale: locale)
         }
     }

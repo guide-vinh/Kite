@@ -37,10 +37,12 @@ struct ProjectWindowLayoutEvidenceTests {
     }
 
     private static var cases: [Case] {
-        Host.allCases.flatMap { host in
+        let textSizes: [UITextSize] = [.medium, .extraLarge]
+        let matrix = RenderMatrix(suite: Self.self)
+        return Host.allCases.flatMap { host in
             WindowSize.allCases.flatMap { size in
-                [UITextSize.medium, .extraLarge].flatMap { textSize in
-                    SnapshotRenderer.appearances.map {
+                matrix.sizes(textSizes).flatMap { textSize in
+                    matrix.with(size: textSize, in: textSizes).appearances().map {
                         Case(host: host, size: size, textSize: textSize, appearance: $0)
                     }
                 }

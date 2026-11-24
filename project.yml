@@ -46,6 +46,13 @@ targets:
     platform: macOS
     sources:
       - path: App
+        excludes:
+          - Resources/HubTemplate
+      # The coordinator hub's template files (step 52, `HubTemplateFile`): one folder in the bundle, so their names
+      # (README.md, CLAUDE.md) never collide with other resources.
+      - path: App/Resources/HubTemplate
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: CoreKit
       - package: ProcessKit
@@ -60,7 +67,8 @@ targets:
         # The shown app name; `make build-termrec` overrides KITE_DISPLAY_NAME (brief T16 A4).
         CFBundleDisplayName: $(KITE_DISPLAY_NAME)
         CFBundleName: $(KITE_DISPLAY_NAME)
-        # Version and build number from the settings below; `make release` passes the next build number (brief 41 A1).
+        # Version and build number from the settings below; `make release-build` uses them as is, `make release`
+        # the next build number (DECISIONS 2026-11-19).
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, vi]
@@ -74,6 +82,12 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: None
             LSItemContentTypes: [public.folder]
+          # Files, as an editor that is never the default app (rank None): a file dropped on the Dock icon or passed
+          # to `open -a Kite <file>` opens in an editor tab (`FileOpenRouter`, FR-PRJ-11).
+          - CFBundleTypeName: File
+            CFBundleTypeRole: Editor
+            LSHandlerRank: None
+            LSItemContentTypes: [public.data]
         # Sparkle (DECISIONS N1): the feed and the EdDSA public key come from the build settings below. Empty in Debug,
         # so the updater never starts there (`AppEnvironment+Updates`). Automatic checks are Kite's own setting
         # (`updates.checksAutomatically`), written to Sparkle before it starts; this key only stops Sparkle's own
@@ -86,8 +100,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.kite.app
         PRODUCT_NAME: Kite
         KITE_DISPLAY_NAME: Kite
-        MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "0.1.2"
+        CURRENT_PROJECT_VERSION: "5"
         ENABLE_HARDENED_RUNTIME: YES
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -95,13 +109,14 @@ targets:
         # (Color.accentColor, controlAccentColor, selection, focus, prominent buttons) while still letting a
         # user-chosen system accent win. A SwiftUI .tint() would not reach AppKit selection and menus.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        # Update feed (Release only, below) and the EdDSA public key of Sparkle's `generate_keys`: paste the printed
-        # public key here (it is public; the private key stays in the user's keychain). Empty key: no updater.
+        # Update feed and the EdDSA public key of Sparkle's `generate_keys`, both Release only (below; the key is public,
+        # the private key stays in the user's keychain). Empty in Debug: no updater there (UpdatesWiringTests).
         KITE_SPARKLE_FEED_URL: ""
         KITE_SPARKLE_PUBLIC_KEY: ""
       configs:
         Release:
           KITE_SPARKLE_FEED_URL: https://raw.githubusercontent.com/guide-vinh/Kite-releases/main/appcast.xml
+          KITE_SPARKLE_PUBLIC_KEY: "yQI+uYLQVVYSFc7OwV07KxoI9uQJgZyu1ZdUOBhWop4="
 
   KiteTests:
     type: bundle.unit-test

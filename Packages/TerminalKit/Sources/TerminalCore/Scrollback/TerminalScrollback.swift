@@ -12,7 +12,7 @@ struct TerminalScrollback: Sendable {
     /// Growth factor of the storage.
     private static let growthFactor = 2
 
-    let lineCap: Int
+    private(set) var lineCap: Int
     let byteCap: Int
     /// Slots; the lines are `storage[(start + i) % storage.count]` for `i` in `0 ..< count`, others are empty lines.
     private var storage: ContiguousArray<TerminalScrollbackLine> = []
@@ -77,6 +77,30 @@ struct TerminalScrollback: Sendable {
         byteCount -= storage[index].byteEstimate
         storage[index].clearSoftWrap()
         byteCount += storage[index].byteEstimate
+    }
+
+    /// Sets the line cap (clamped to at least 0; a Settings change, brief KE-C item 3). A lower cap drops the oldest
+    /// lines over it at once and shrinks the storage to the lines kept; a higher cap keeps every line and lets the
+    /// storage grow up to it. Returns the number of lines dropped.
+    @discardableResult
+    mutating func setLineCap(_ cap: Int) -> Int {
+        let cap = max(cap, 0)
+        lineCap = cap
+        let dropped = max(count - cap, 0)
+        guard dropped > 0 || storage.count > cap else {
+            return 0
+        }
+        for _ in 0 ..< dropped {
+            removeOldest()
+        }
+        var kept = ContiguousArray<TerminalScrollbackLine>()
+        kept.reserveCapacity(count)
+        for index in 0 ..< count {
+            kept.append(line(at: index))
+        }
+        storage = kept
+        start = 0
+        return dropped
     }
 
     /// Removes every line (ED 3, RIS) and frees the storage.

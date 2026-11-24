@@ -19,9 +19,24 @@ actor FakeGitIndexService: GitIndexManaging {
     private var running = 0
     private var failure: GitError?
     private var delay: Duration?
+    private var isHolding = false
+    private var held: [CheckedContinuation<Void, Never>] = []
 
     func setFailure(_ error: GitError?) {
         failure = error
+    }
+
+    /// Calls from now on wait (after being recorded) until `release()`.
+    func hold() {
+        isHolding = true
+    }
+
+    /// Lets every waiting call finish; later calls no longer wait.
+    func release() {
+        isHolding = false
+        let waiting = held
+        held = []
+        waiting.forEach { $0.resume() }
     }
 
     /// Each call takes this long, so a race between two calls would show in `peakConcurrency`.
@@ -58,6 +73,9 @@ actor FakeGitIndexService: GitIndexManaging {
         running += 1
         peakConcurrency = max(peakConcurrency, running)
         defer { running -= 1 }
+        if isHolding {
+            await withCheckedContinuation { held.append($0) }
+        }
         if let delay {
             do {
                 try await Task.sleep(for: delay)

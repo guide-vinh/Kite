@@ -38,7 +38,7 @@ struct FindInFilesPopup: View {
                 FindPopupHeader(viewModel: viewModel, cardWidth: size.width)
                 results
                 Divider()
-                FindPreviewPane(preview: preview, icons: icons, style: style)
+                FindPreviewPane(preview: preview, icons: icons, style: style, hasResults: !viewModel.groups.isEmpty)
                     .frame(height: (size.height * Layout.findPopupPreviewFraction).rounded())
             }
         }

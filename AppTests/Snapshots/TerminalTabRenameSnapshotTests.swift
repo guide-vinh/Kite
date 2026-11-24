@@ -15,6 +15,8 @@ struct TerminalTabRenameSnapshotTests {
     private static let rowGap: CGFloat = 12
     private static let width: CGFloat = 640
     private static let narrowWidth: CGFloat = 420
+    nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
 
     private struct Texts {
         let titles: [String]
@@ -48,12 +50,20 @@ struct TerminalTabRenameSnapshotTests {
             .environment(\.controlActiveState, state)
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.medium, .extraLarge], ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: TerminalTabRenameSnapshotTests.self).pairs(
+            TerminalTabRenameSnapshotTests.sizes,
+            TerminalTabRenameSnapshotTests.languages
+        )
+    )
     func renamingAndRenamed(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let texts = Texts.of(language)
         let scale = size.scale
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let renaming = await makeStrip(texts)
             renaming.beginRename(id: renaming.tabs[1].id)
             let renamed = await makeStrip(texts)

@@ -25,7 +25,8 @@ struct FontSizeSnapshotTests {
         windowSize: NSSize = SnapshotRenderer.windowSize,
         sidebarWidth: Double = Layout.sidebarDefaultWidth,
         locale: Locale = Locale(identifier: "en"),
-        appearances: [(name: String, appearance: NSAppearance.Name)] = SnapshotRenderer.appearances
+        appearances: [(name: String, appearance: NSAppearance.Name)] = RenderMatrix(suite: FontSizeSnapshotTests.self)
+            .appearances()
     ) async throws {
         let directory = try directory()
         for (appearanceName, appearance) in appearances {
@@ -81,7 +82,7 @@ struct FontSizeSnapshotTests {
     /// the shared settings model, as View > Bigger / Smaller does).
     private func renderCode(_ name: String, fontSize: Double) async throws {
         let directory = try directory()
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let status = GitStatusFactory.status(root: SnapshotProject.root)
             let project = SnapshotProject(
@@ -134,8 +135,11 @@ struct FontSizeSnapshotTests {
             ("fs-settings-appearance", "en", SnapshotRenderer.appearances),
             ("fs-settings-appearance-vi", "vi", [("light", .aqua)]),
         ]
-        for variant in variants {
-            for (appearanceName, appearance) in variant.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        let locales = variants.map(\.locale)
+        for variant in variants where matrix.languages(locales).contains(variant.locale) {
+            let matrix = matrix.with(language: variant.locale, in: locales)
+            for (appearanceName, appearance) in matrix.appearances(variant.appearances) {
                 let store = FakeSettingsStore()
                 let settings = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
                 settings.sidebarTextSize = .large
@@ -147,7 +151,7 @@ struct FontSizeSnapshotTests {
                 )
                 .appTheme(settings)
                 .environment(\.locale, Locale(identifier: variant.locale))
-                let size = NSSize(width: Layout.settingsWindowWidth.base, height: Layout.settingsWindowHeight.base)
+                let size = NSSize(width: Layout.settingsWindowWidth.base, height: Layout.settingsContentHeight.base)
                 let window = SnapshotRenderer.window(with: view, appearance: appearance, size: size)
                 try await SnapshotRenderer.render(window, name: variant.name, appearance: appearanceName, in: directory)
                 window.close()

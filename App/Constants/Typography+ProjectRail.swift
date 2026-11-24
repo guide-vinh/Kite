@@ -20,6 +20,8 @@ extension Typography {
     static let railClaudeGlyph = FontToken.glyph(Layout.projectRailClaudeGlyphSize, weight: .bold)
     /// The footer's glyphs.
     static let railFooterGlyph = FontToken.glyph(Layout.projectRailFooterGlyphSize)
+    /// The overflowing rail's "+N" count (13 semibold, as the footer labels' size; UX2-16).
+    static let railMoreCount = FontToken(size: Layout.projectRailFooterLabelSize, weight: .semibold)
 
     // MARK: Expanded rail (render 03)
 

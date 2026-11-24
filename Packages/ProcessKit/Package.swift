@@ -14,7 +14,12 @@ let package = Package(
     ],
     targets: [
         .target(name: "ProcessKit", dependencies: ["CoreKit"], swiftSettings: strictSettings),
-        .testTarget(name: "ProcessKitTests", dependencies: ["ProcessKit", "CoreKit"], swiftSettings: strictSettings),
+        .testTarget(
+            name: "ProcessKitTests",
+            dependencies: ["ProcessKit", "CoreKit"],
+            resources: [.copy("Fixtures")],
+            swiftSettings: strictSettings
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

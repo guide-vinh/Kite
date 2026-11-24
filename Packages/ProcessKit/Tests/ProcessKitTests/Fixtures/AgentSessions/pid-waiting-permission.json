@@ -1,0 +1,17 @@
+{
+  "pid": 4242,
+  "sessionId": "0b6f2c1e-4a1d-4c3e-9a51-7d2f3e8b9c10",
+  "cwd": "/Volumes/Work/sample-app",
+  "startedAt": 1795165200000,
+  "procStart": "Fri Nov 20 09:00:00 2026",
+  "version": "9.9.9",
+  "kind": "interactive",
+  "entrypoint": "cli",
+  "name": "sample KITE-GUARD-MARKER-7Q2",
+  "nameSource": "user",
+  "updatedAt": 1795165300000,
+  "status": "waiting",
+  "statusUpdatedAt": 1795165260000,
+  "messagingSocketPath": "/nowhere/sock",
+  "waitingFor": "permission prompt"
+}

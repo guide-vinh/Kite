@@ -50,6 +50,14 @@ extension WorkspaceViewModel {
         changes.confirmTrashingItem = { [weak self] item in
             await self?.editorTabs.confirmTrashing(item) ?? true
         }
+        let conflicts = ConflictRegionCounter(text: editorTabs.service)
+        changes.countConflicts = { await conflicts.regions(in: $0) } // Mark resolved asks first (review B-m7).
+        changes.confirmMarkingResolved = { [weak self] files in
+            await self?.editorTabs.confirmMarkingResolved(files) ?? true
+        }
+        changes.isProjectShown = { [weak self] in
+            self?.focusMemory.isShown ?? false
+        }
         changes.onItemTrashed = { [weak self] item in
             await self?.editorTabs.trashed(item)
             await self?.tree.refresh(item.deletingLastPathComponent())

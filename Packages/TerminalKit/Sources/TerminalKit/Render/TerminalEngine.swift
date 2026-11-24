@@ -61,6 +61,20 @@ final class TerminalEngine: Sendable {
         hook?()
     }
 
+    /// Sets the scrollback length while the session runs (a Settings change, brief KE-C item 3): a lower length drops
+    /// the oldest lines now and the change hook runs, so the view takes a frame; a higher one keeps every line.
+    func setScrollbackLines(_ lines: Int) {
+        let hook: (@Sendable () -> Void)? = withState { state in
+            state.update { $0.setScrollbackLines(lines) } ? state.onChange : nil
+        }
+        hook?()
+    }
+
+    /// The scrollback line cap now (tests).
+    var scrollbackLineCap: Int {
+        withState { $0.emulator.screen.scrollbackLineCap }
+    }
+
     /// Everything that changed since the previous frame, with copies of the rows to redraw.
     func takeFrame() -> TerminalFrame {
         withState { $0.takeFrame() }
@@ -92,6 +106,15 @@ final class TerminalEngine: Sendable {
         withState { $0.emulator.configuration.reportColors = colors }
     }
 
+    /// Sets the user's cursor style (Settings), which DECSCUSR 0 returns to; a cursor still in the old default takes
+    /// it at once (`TerminalScreen.updateConfiguration`), and the next frame draws it.
+    func setDefaultCursorStyle(_ style: ScreenCursorStyle) {
+        let hook: (@Sendable () -> Void)? = withState { state in
+            state.update { $0.configuration.defaultCursorStyle = style } ? state.onChange : nil
+        }
+        hook?()
+    }
+
     /// A copy of the emulator's modes (input encoding reads DECCKM, keypad, LNM, 1004 and 2004 per keystroke).
     var modes: TerminalModes {
         withState { $0.emulator.screen.modes }
@@ -105,5 +128,11 @@ final class TerminalEngine: Sendable {
     /// Lines in the scrollback.
     var scrollbackCount: Int {
         withState { $0.emulator.scrollbackCount }
+    }
+
+    /// The prompts the shell marked (OSC 133) on the normal screen and its scrollback, oldest first, in absolute line
+    /// numbers (brief 49 Peer 1; `TerminalScreen.shellPromptRecords()`).
+    func shellPromptRecords() -> [TerminalPromptRecord] {
+        withState { $0.emulator.screen.shellPromptRecords() }
     }
 }

@@ -47,10 +47,12 @@ public enum TerminalLimits {
     public static let maxHyperlinkIDBytes: Int = 256
     /// Longest OSC 7 working directory in bytes after percent-decoding: 1024, macOS `PATH_MAX` (brief T7 round B).
     public static let maxWorkingDirectoryBytes: Int = 1024
-    /// Largest paste in bytes after encoding, 512 KiB (brief T11 A8, TE-IN-11). Below the PTY writer's pending input
-    /// cap (`PTYLimits.maxPendingInput`, 1 MiB) so a paste is never cut by the writer. A larger paste is refused
-    /// whole, never truncated: a cut paste can run half a command.
-    public static let maxPasteBytes: Int = 512 * bytesPerKiB
+    /// Largest paste in bytes after encoding, 8 MiB (step 50 A13, FR-TERM-71; was 512 KiB, brief T11 A8, TE-IN-11):
+    /// a big log pasted into Claude Code or Codex goes through on both engines, as SwiftTerm already sent any size.
+    /// Half the PTY writer's pending input cap (`PTYLimits.maxPendingInput`, 16 MiB), so a whole paste always fits
+    /// behind what is already waiting and is never cut by the writer. A larger paste is refused whole with the
+    /// notice, never truncated: a cut paste can run half a command, and text that big belongs in a file.
+    public static let maxPasteBytes: Int = 8 * bytesPerKiB * bytesPerKiB
     /// Most cursor-key presses one alternate-scroll call sends (brief T11 A5, TE-IN-08): a fast trackpad fling can
     /// report many lines in one event; 64 presses (at most 192 bytes) still scroll a pager by more than a screen.
     public static let maxAlternateScrollLines: Int = 64
@@ -61,6 +63,9 @@ public enum TerminalLimits {
     /// above the hit row at most. 128 rows hold a `maxHyperlinkURIBytes` URL on a screen 16 columns wide, and bound
     /// the work of one hover in a soft-wrapped run of millions of cells.
     public static let maxLinkDetectionRows: Int = 128
+    /// Longest path, in UTF-8 bytes, `TerminalPathLocationDetector` reports in a `path:line[:col]` (brief 49 P3): the
+    /// macOS `PATH_MAX`; a longer run cannot name a file.
+    public static let maxPathLocationBytes: Int = 1024
     /// The most times one REP (`CSI n b`) repeats a character on a screen of `columns` × `rows`: one screen of
     /// cells (brief T18 F3, the cap REP had since T5, now named). A larger count only scrolls the same character
     /// through the scrollback, and the parser already clamps the count to `maxParameterValue`.
@@ -96,4 +101,17 @@ public enum TerminalLimits {
     /// Most matches one find collects (brief T12 A4, TE-IN-12); one more match sets `isTruncated` and stops the
     /// search, so the match list and the highlight work stay bounded.
     public static let maxFindMatches: Int = 10000
+
+    /// Longest command line a shell integration `E` mark may carry, in bytes after unescaping (brief 49 Peer 1);
+    /// a longer one is dropped, never cut. On Kite's own terminal the mark must also fit in `maxOSCPayloadBytes`.
+    public static let maxShellCommandBytes: Int = 8 * bytesPerKiB
+
+    /// Most OSC 633 payloads kept for the host between two takes of the host changes (brief 49 Peer 1); later ones
+    /// are dropped. One command sends four, so this covers far more commands than one wake can see; it bounds what
+    /// a program flooding marks can make the session hold (64 × `maxOSCPayloadBytes`).
+    public static let maxPendingShellIntegrationPayloads: Int = 64
+
+    /// Most OSC 9 / OSC 777 payloads kept for the host between two takes of the host changes (step 50 A3); later ones
+    /// are dropped. An agent sends a few per second at most; this bounds a flood (16 × `maxOSCPayloadBytes`).
+    public static let maxPendingAgentPayloads: Int = 16
 }

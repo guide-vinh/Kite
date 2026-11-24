@@ -38,17 +38,23 @@ struct PasteGuardTests {
         #expect(PasteGuard.lineCount(of: "\n") == 1)
     }
 
-    @Test func sizeCapIs512KiBAndInclusive() {
-        #expect(TerminalLimits.maxPasteBytes == 512 * 1024)
+    /// Step 50 A13: 8 MiB (was 512 KiB), inclusive.
+    @Test func sizeCapIs8MiBAndInclusive() {
+        #expect(TerminalLimits.maxPasteBytes == 8 * 1024 * 1024)
         #expect(!PasteGuard.isTooLarge(encodedByteCount: 0))
-        #expect(!PasteGuard.isTooLarge(encodedByteCount: 512 * 1024))
-        #expect(PasteGuard.isTooLarge(encodedByteCount: 512 * 1024 + 1))
+        #expect(!PasteGuard.isTooLarge(encodedByteCount: 512 * 1024 + 1), "the old cap's first refused size")
+        #expect(!PasteGuard.isTooLarge(encodedByteCount: 8 * 1024 * 1024))
+        #expect(PasteGuard.isTooLarge(encodedByteCount: 8 * 1024 * 1024 + 1))
     }
 
     @Test func capIsCheckedOnEncodedBytes() {
-        let text = String(repeating: "ế", count: 200_000) // 3 UTF-8 bytes each: 600 000 bytes.
+        // 3 UTF-8 bytes each: 2 below the cap in UTF-8, over it once the 12 bracket bytes are added (step 50 A13: the
+        // count follows the 8 MiB cap; it was 200 000 letters for 512 KiB).
+        let count = TerminalLimits.maxPasteBytes / 3
+        let text = String(repeating: "ế", count: count)
         let encoded = PasteEncoder.encode(text, bracketed: true)
-        #expect(encoded.count == 600_000 + 12)
+        #expect(encoded.count == 3 * count + 12)
+        #expect(!PasteGuard.isTooLarge(encodedByteCount: text.utf8.count))
         #expect(PasteGuard.isTooLarge(encodedByteCount: encoded.count))
     }
 }

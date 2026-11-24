@@ -3,7 +3,8 @@ import AppKit
 import SwiftUI
 import Testing
 
-/// The navigator's two chips and the count badge stay whole inside the sidebar at every UI text size, at that size's
+/// The navigator's three chips (Run since step 47) and the count badge stay whole inside the sidebar at every UI text
+/// size, at that size's
 /// default and minimum sidebar width, in English and Vietnamese, with a one-, two- and three-digit badge (brief 30 G2).
 /// The row is the regular one wherever it fits (so Medium keeps its chips), and tightens only when it would be cut.
 @MainActor
@@ -28,7 +29,7 @@ struct SidebarNavigatorFitTests {
     @Test(arguments: UITextSize.allCases, ["en", "vi"])
     func chipsFitTheSidebar(size: UITextSize, locale: String) {
         let scale = size.scale
-        for selection in [SidebarTab.files, .changes] {
+        for selection in SidebarTab.allCases {
             for count in Self.counts {
                 let regular = natural(row(
                     selection: selection,
@@ -53,20 +54,22 @@ struct SidebarNavigatorFitTests {
         }
     }
 
-    /// Medium keeps the regular row wherever a render can show it: one and two digits at both widths.
+    /// Medium keeps the regular row at the widest sidebar, otherwise the compact row; every chip stays whole
+    /// (PO-approved
+    /// 2026-11-20, S47: three labelled chips need about 273 pt, more than the 260 pt default and the 220 pt minimum).
     @Test(arguments: ["en", "vi"])
     func mediumKeepsTheRegularRow(locale: String) {
         let scale = UIScale.medium
         for count in [7, 42] {
             let regular = natural(row(
-                selection: .changes,
-                count: count,
-                isCompact: false,
-                scale: scale,
-                locale: locale
+                selection: .changes, count: count, isCompact: false, scale: scale, locale: locale
             ))
+            let compact = natural(row(
+                selection: .changes, count: count, isCompact: true, scale: scale, locale: locale
+            ))
+            #expect(regular <= Layout.sidebarMaxWidth, "\(locale) badge \(count) at the widest sidebar: \(regular)")
             for width in [Layout.sidebarDefaultWidth(at: scale), Layout.sidebarMinimumWidth(at: scale)] {
-                #expect(regular <= width, "\(locale) badge \(count) in \(width): \(regular)")
+                #expect(regular <= width || compact <= width, "\(locale) badge \(count) in \(width): \(compact)")
             }
         }
     }

@@ -65,8 +65,10 @@ struct PopupGeometryTests {
         let list = PopupGeometry.listMaxHeight(contentHeight: content, fixedHeight: fixed, scale: scale)
         #expect(list >= scale.length(Layout.quickOpenRowHeight) * 3, "\(size): at least three rows show")
         #expect(Layout.quickOpenTopInset + fixed + list + Layout.findPopupVerticalWindowMargin <= content)
+        // Since UX2-01 (720 pt) the minimum window holds the whole card at Medium and Small; it narrows only above.
         let width = PopupGeometry.cardWidth(windowWidth: scale.length(Layout.windowMinWidth), scale: scale)
-        #expect(width == scale.length(Layout.windowMinWidth) - 2 * Layout.popupHorizontalWindowMargin)
+        let room = scale.length(Layout.windowMinWidth) - 2 * Layout.popupHorizontalWindowMargin
+        #expect(width == min(scale.length(Layout.quickOpenWidth), room))
     }
 
     private func scaleLength(_ length: ScalableLength) -> CGFloat {

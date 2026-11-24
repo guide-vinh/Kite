@@ -14,6 +14,7 @@ public extension KiteTerminalSession {
             throw .noUsableShell
         }
         try validateWorkingDirectory()
+        feedRestoredScrollback() // Above the first prompt (FR-TERM-25).
         state = .starting
         let request = PTYSpawnRequest(
             executable: shell,
@@ -34,6 +35,7 @@ public extension KiteTerminalSession {
         case .running:
             state = .terminating
             startupCommandGate.cancel()
+            resizeThrottle.close()
             terminal?.terminate()
         case .idle, .terminating, .exited:
             return
@@ -92,7 +94,7 @@ extension KiteTerminalSession {
         startupCommandGate.shellStarted()
         logger.debug("Kite terminal session started, pid \(terminal.pid, privacy: .public)")
         let grid = engine.gridSize
-        gridDidChange(columns: grid.columns, rows: grid.rows)
+        applyGridNow(columns: grid.columns, rows: grid.rows) // At once: the start is not part of a burst.
     }
 
     /// CoreKit cannot report an asynchronous spawn failure from `start()`: the localized message is written into

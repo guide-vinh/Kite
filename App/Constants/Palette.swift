@@ -23,6 +23,12 @@ struct Palette: Equatable {
         asset(.secondaryLabel)
     }
 
+    /// The title and hint of a disabled control's row (Settings rows): the system's disabled control text, which
+    /// follows light/dark mode. Only for text whose control cannot be used right now (exempt from the 4.5:1 rule).
+    var disabledLabel: Color {
+        Color(nsColor: .disabledControlTextColor)
+    }
+
     /// Text and glyphs on a focused selection (`selectionFill`): white in both appearances.
     var onSelection: Color {
         Color(nsColor: .alternateSelectedControlTextColor)

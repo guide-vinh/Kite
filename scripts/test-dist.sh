@@ -6,7 +6,13 @@
 #     argument checks; the dry run (no gh, no git at all, no notarytool, no sign_update; every file made; project.yml
 #     unchanged); the zero-warning gate; the real run's guards (dirty tree, sign_update, an existing release); the
 #     real run's publish order against a local bare repo as the releases remote (first run creates main with an empty
-#     feed before `gh release create`, then pushes the item; a second run only pushes the item); verify-sign.
+#     feed before `gh release create`, then pushes the item; a second run only pushes the item); the checkout's
+#     origin check (accepted through a url.insteadOf rewrite and in ssh vs https form, another repo refused); verify-sign;
+#     a republish of the latest version (`--republish`): refused without a release, with a build not greater than
+#     the feed's and (dry run) without the local feed; the dry run only plans `gh release upload --clobber`; the real
+#     run uploads to the existing release (never `release create`, no tag), then pushes the feed with the one item
+#     replaced (new build, signature, length);
+#   - scripts/project-setting.sh: the Release value of a setting (configs: Release: over base), also on project.yml.
 # The releases repo and team in the test config are invented; the test aborts if any stub is not first on PATH.
 # The temp folder (under $TMPDIR) is always removed. Exit status: 0 if every case passes, 1 otherwise.
 
@@ -39,6 +45,7 @@ expect_status() { # <expected> <actual> <name>
     if [ "$2" -eq "$1" ]; then pass "$3"; else fail "$3" "exit $2, expected $1"; fi
 }
 out_has() { grep -q -- "$1" "$work/out"; }
+out_lacks() { ! out_has "$1"; }
 calls_have() { grep -qE -- "$1" "$work/calls" 2>/dev/null; }
 calls_lack() { ! calls_have "$1"; }
 file_has() { grep -qF -- "$2" "$1"; }
@@ -72,6 +79,55 @@ targets:
         CURRENT_PROJECT_VERSION: "$3"
         KITE_SPARKLE_PUBLIC_KEY: "${4-dGVzdC1wdWJsaWMta2V5}"
 EOF
+}
+
+# release_layout_yml <file>: the layout of the real project.yml: Debug-safe empty Sparkle values in base, the real
+# ones under configs: Release:, then a second target with its own bundle id.
+release_layout_yml() {
+    cat > "$1" <<'YML'
+name: Kite
+targets:
+  Kite:
+    info:
+      properties:
+        SUPublicEDKey: $(KITE_SPARKLE_PUBLIC_KEY)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.kite-test
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "2"
+        # Empty in Debug: no updater there.
+        KITE_SPARKLE_FEED_URL: ""
+        KITE_SPARKLE_PUBLIC_KEY: ""
+      configs:
+        Debug:
+          KITE_SPARKLE_PUBLIC_KEY: debug-key
+        Release:
+          KITE_SPARKLE_FEED_URL: https://example.invalid/appcast.xml # feed
+          KITE_SPARKLE_PUBLIC_KEY: "cmVsZWFzZS1rZXk="
+  KiteTests:
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.kite-test.tests
+        KITE_SPARKLE_PUBLIC_KEY: tests-key
+YML
+}
+
+setting_is() { # <file> <key> <expected>: the Release value of the Kite target
+    [ "$("$script_dir/project-setting.sh" "$1" Kite "$2")" = "$3" ]
+}
+
+test_project_setting() {
+    local yml="$work/layout.yml"
+    release_layout_yml "$yml"
+    check "the Release key wins over the empty base key" setting_is "$yml" KITE_SPARKLE_PUBLIC_KEY cmVsZWFzZS1rZXk=
+    check "the Release feed URL is read without its comment" \
+        setting_is "$yml" KITE_SPARKLE_FEED_URL https://example.invalid/appcast.xml
+    check "a key without a Release entry falls back to base" setting_is "$yml" PRODUCT_BUNDLE_IDENTIFIER com.example.kite-test
+    check "quotes are removed from base values" setting_is "$yml" MARKETING_VERSION 0.1.0
+    check "an absent key prints nothing" setting_is "$yml" NO_SUCH_KEY ""
+    check "the repo's project.yml has a non-empty Release public key" \
+        test -n "$("$script_dir/project-setting.sh" "$script_dir/../project.yml" Kite KITE_SPARKLE_PUBLIC_KEY)"
 }
 
 # add <expected> <name> <version> <build> <out> [extra arguments...]: appcast-add with fixed test values.
@@ -170,7 +226,7 @@ run_dist() { # <expected status> <name> <dist.sh arguments...>; output in $work/
     local expected=$1 name=$2 status
     shift 2
     PATH="$work/stubs:$PATH" KITE_DIST_ROOT="$root" KITE_DIST_CONF="${TEST_CONF:-$work/dist.conf}" \
-        SPARKLE_BIN="${TEST_SPARKLE_BIN:-$work/sparkle}" KITE_RELEASES_REMOTE="$remote" \
+        SPARKLE_BIN="${TEST_SPARKLE_BIN:-$work/sparkle}" KITE_RELEASES_REMOTE="${TEST_RELEASES_REMOTE:-$remote}" \
         "$dist" "$@" > "$work/out" 2>&1
     status=$?
     expect_status "$expected" "$status" "$name"
@@ -186,8 +242,7 @@ test_dist_arguments() {
     run_dist 2 "dist with two versions is refused" dist 1.0.0 1.0.1 --dry-run
     run_dist 2 "dist with an unknown option is refused" dist 1.0.0 --force
     run_dist 2 "verify-sign with an argument is refused" verify-sign 1.0.0
-    run_dist 1 "the current version is refused" dist 0.1.0 --dry-run
-    run_dist 1 "a lower version is refused" dist 0.0.9 --dry-run
+        run_dist 1 "a lower version is refused" dist 0.0.9 --dry-run
     grep -v KITE_TEAM_ID "$work/dist.conf" > "$work/no-team.conf"
     TEST_CONF="$work/no-team.conf" run_dist 1 "an empty team id is refused" dist 1.0.0 --dry-run
     check "the refusal names KITE_TEAM_ID" out_has "KITE_TEAM_ID is empty"
@@ -208,6 +263,9 @@ test_dry_run() {
     check "it runs no notarytool or stapler" calls_lack '^xcrun (notarytool|stapler)'
     check "it runs no sign_update" calls_lack '^sign_update'
     check "project.yml is unchanged" cmp -s "$work/project-before.yml" "$root/project.yml"
+    check "piped output has no escape codes" out_lacks $'\033'
+    check "the dry run numbers its steps 1..5" out_has '^==> dist \[1/5\] Release build 1.0.0'
+    check "the last dry-run step is 5/5" out_has '^==> dist \[5/5\] Publish v1.0.0'
     for file in Kite.app Kite-1.0.0.zip appcast.xml appcast-item.xml publish-plan.txt; do
         check "the dry run made $file" test -e "$out/$file"
         check "the file list names $file" out_has "build/dist/1.0.0/$file"
@@ -224,6 +282,13 @@ test_dry_run() {
     check "the plan pushes the feed" file_has "$out/publish-plan.txt" "push --quiet origin main"
     check "the plan writes project.yml last" sh -c "tail -n 1 '$out/publish-plan.txt' | grep -q write-marketing-version"
     check "the plan is printed" out_has "gh release create v1.0.0"
+}
+
+test_dry_run_current_version() {
+    rm -f "$work/calls"
+    run_dist 0 "the dry run of the current version 0.1.0 exits 0" dist 0.1.0 --dry-run
+    check "it builds 0.1.0 with the next build number" calls_have '^xcodebuild .*MARKETING_VERSION=0.1.0 CURRENT_PROJECT_VERSION=3'
+    rm -rf "$root/build/dist/0.1.0"
 }
 
 test_dry_run_with_checkout() {
@@ -247,9 +312,19 @@ test_real_run_guards() {
     run_dist 1 "a real run refuses a dirty tree" dist 1.0.0
     check "the refusal says the tree is not clean" out_has "working tree is not clean"
     rm -f "$root/untracked.txt"
+    mkdir -p "$root/docs/design"
+    echo design > "$root/docs/design/a.pen"
+    STUB_GH_RELEASE_EXISTS=1 run_dist 1 "a dirty file under docs/design passes the tree check" dist 1.0.0
+    check "it got past the tree check" out_lacks "working tree is not clean"
+    check "it reached the release check" out_has "exists already"
+    rm -rf "$root/docs"
     project_yml "$root/project.yml" 0.1.0 2 ""
     run_dist 1 "a real run refuses an empty Sparkle public key" dist 1.0.0
     check "the refusal names KITE_SPARKLE_PUBLIC_KEY" out_has "KITE_SPARKLE_PUBLIC_KEY is empty"
+    release_layout_yml "$root/project.yml"
+    run_dist 1 "a key set only under configs: Release: passes the key check" dist 1.0.0
+    check "the Release key is read (no empty-key refusal)" out_lacks "KITE_SPARKLE_PUBLIC_KEY is empty"
+    check "the Release-key run reached the next check (tree)" out_has "working tree is not clean"
     "$real_git" -C "$root" checkout --quiet -- project.yml
     TEST_SPARKLE_BIN="$work/nowhere" run_dist 1 "a real run refuses a missing sign_update" dist 1.0.0
     STUB_GH_RELEASE_EXISTS=1 run_dist 1 "a real run refuses an existing release" dist 1.0.0
@@ -297,6 +372,28 @@ test_second_real_run() {
     "$real_git" -C "$root" commit --quiet -am "release 1.1.0"
 }
 
+# The existing checkout is accepted when url.insteadOf rewrites its origin (the configured URL or the same GitHub
+# repo in another form matches) and refused when it is a clone of another repo. Each accepted run stops at the
+# release check, after prepare_checkout fetched through the rewritten URL.
+test_checkout_origin_identity() {
+    local checkout="$root/build/dist/Kite-releases" github=https://github.com/example-owner/example-releases.git
+    cp "$GIT_CONFIG_GLOBAL" "$work/gitconfig-before"
+    "$real_git" config --global "url.file://$remote.insteadOf" "$remote"
+    STUB_GH_RELEASE_EXISTS=1 run_dist 1 "a checkout whose origin insteadOf rewrites is accepted" dist 1.1.0
+    check "it got past the clone check (configured URL)" out_has "exists already"
+    cp "$work/gitconfig-before" "$GIT_CONFIG_GLOBAL"
+    "$real_git" -C "$checkout" remote set-url origin "$github"
+    "$real_git" config --global "url.$remote.insteadOf" "$github"
+    TEST_RELEASES_REMOTE=git@github.com:Example-Owner/example-releases STUB_GH_RELEASE_EXISTS=1 \
+        run_dist 1 "an https checkout of the ssh-form releases repo is accepted" dist 1.1.0
+    check "it got past the clone check (ssh vs https)" out_has "exists already"
+    TEST_RELEASES_REMOTE=git@github.com:example-owner/other-releases.git STUB_GH_RELEASE_EXISTS=1 \
+        run_dist 1 "a checkout of another repo is refused" dist 1.1.0
+    check "the refusal says it is not a clone" out_has "is not a clone of git@github.com:example-owner/other-releases.git"
+    "$real_git" -C "$checkout" remote set-url origin "$remote"
+    cp "$work/gitconfig-before" "$GIT_CONFIG_GLOBAL"
+}
+
 test_verify_sign() {
     cp "$root/project.yml" "$work/project-before.yml"
     rm -f "$work/calls"
@@ -308,16 +405,119 @@ test_verify_sign() {
     check "project.yml is unchanged by verify-sign" cmp -s "$work/project-before.yml" "$root/project.yml"
 }
 
+test_notarize() {
+    local out="$root/build/notarize/1.1.0"
+    cp "$root/project.yml" "$work/project-before.yml"
+    run_dist 2 "notarize with an extra argument is refused" notarize 1.0.0
+    run_dist 2 "notarize with an unknown option is refused" notarize --force
+    rm -f "$work/calls"
+    run_dist 0 "notarize --dry-run exits 0" notarize --dry-run
+    check "it builds the current version with the next build number" \
+        calls_have '^xcodebuild .*MARKETING_VERSION=1.1.0 CURRENT_PROJECT_VERSION=5'
+    check "it made Kite.app" test -e "$out/Kite.app"
+    check "it made the zip" test -e "$out/Kite-1.1.0.zip"
+    check "it prints the notarize command" out_has "notarize $out/Kite.app $out/Kite-1.1.0.zip --keychain-profile test-profile"
+    check "it prints the staple command" out_has "xcrun stapler staple $out/Kite.app"
+    check "it runs no notarytool or stapler" calls_lack '^xcrun (notarytool|stapler)'
+    check "it runs no gh, git or sign_update" calls_lack '^(gh |git |sign_update)'
+    check "project.yml is unchanged by the dry run" cmp -s "$work/project-before.yml" "$root/project.yml"
+    rm -f "$work/calls"
+    STUB_SPCTL=accept run_dist 0 "notarize exits 0" notarize
+    check "it signs with the secure timestamp" calls_have '^codesign --force --sign 1{40} --options runtime --timestamp( |$)'
+    check "it submits to notarytool with the keychain profile" \
+        calls_have '^xcrun notarytool submit .* --keychain-profile test-profile'
+    check "it staples" calls_have '^xcrun stapler staple '
+    check "it validates the staple" calls_have '^xcrun stapler validate '
+    check "it made the final zip" test -e "$out/Kite-1.1.0.zip"
+    check "it runs no gh, git or sign_update (real run)" calls_lack '^(gh |git |sign_update)'
+    check "project.yml is unchanged by the real run" cmp -s "$work/project-before.yml" "$root/project.yml"
+}
+
+zip_length_matches() { # <feed> <zip>: the enclosure length of the 1.1.0 item is the zip's size
+    py 'import os, sys, xml.etree.ElementTree as E
+N = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
+for item in E.parse(sys.argv[1]).getroot().find("channel").findall("item"):
+    if item.findtext(N + "shortVersionString") == "1.1.0":
+        sys.exit(0 if item.find("enclosure").get("length") == str(os.path.getsize(sys.argv[2])) else 1)
+sys.exit(1)' "$1" "$2"
+}
+
+# Republish of 1.1.0 (released as build 4 by test_second_real_run; project.yml has 1.1.0 build 4).
+test_republish_guards() {
+    local checkout="$root/build/dist/Kite-releases"
+    rm -f "$work/calls"
+    run_dist 1 "republish of a version without a release is refused" dist 1.1.0 --republish
+    check "the refusal says there is no release to republish" out_has "no release v1.1.0 in example-owner/example-releases to republish"
+    project_yml "$root/project.yml" 1.1.0 3
+    "$real_git" -C "$root" commit --quiet -am "build number behind the feed"
+    STUB_GH_RELEASE_EXISTS=1 run_dist 1 "republish with a build not greater than the feed's is refused" dist 1.1.0 --republish
+    check "the refusal names the feed's build" out_has "build 4 is not greater than build 4 in the feed"
+    "$real_git" -C "$root" reset --quiet --hard HEAD~1
+    mv "$checkout" "$work/checkout-aside"
+    run_dist 1 "a republish dry run without the local feed is refused" dist 1.1.0 --republish --dry-run
+    mv "$work/checkout-aside" "$checkout"
+    check "nothing was built or uploaded by the refused republishes" calls_lack '^(xcodebuild|gh release (upload|create))'
+}
+
+test_republish_dry_run() {
+    local out="$root/build/dist/1.1.0" checkout="$root/build/dist/Kite-releases"
+    cp "$root/project.yml" "$work/project-before.yml"
+    cp "$checkout/appcast.xml" "$work/feed-before.xml"
+    rm -f "$work/calls"
+    run_dist 0 "the republish dry run exits 0" dist 1.1.0 --republish --dry-run
+    check "it builds 1.1.0 with build 5" calls_have '^xcodebuild .*MARKETING_VERSION=1.1.0 CURRENT_PROJECT_VERSION=5'
+    check "it says what it replaces" out_has "replaces the zip of release v1.1.0 and its feed item (build 4) with build 5"
+    check "the republish dry run runs no gh or git" calls_lack '^(gh |git )'
+    check "the would-be feed replaces the 1.1.0 item" items_are "$out/appcast.xml" "1.0.0/3 1.1.0/5"
+    check "the plan uploads to the existing release with --clobber" file_has "$out/publish-plan.txt" \
+        "gh release upload v1.1.0 $out/Kite-1.1.0.zip --repo example-owner/example-releases --clobber"
+    check "the plan creates no release" sh -c "! grep -q 'release create' '$out/publish-plan.txt'"
+    check "the plan pushes the feed" file_has "$out/publish-plan.txt" "push --quiet origin main"
+    check "the republish dry run leaves project.yml" cmp -s "$work/project-before.yml" "$root/project.yml"
+    check "the republish dry run leaves the local feed" cmp -s "$work/feed-before.xml" "$checkout/appcast.xml"
+}
+
+test_republish_real_run() {
+    local commits upload push
+    commits=$(remote_commits)
+    rm -f "$work/calls"
+    STUB_GH_RELEASE_EXISTS=1 STUB_SPCTL=accept run_dist 0 "the republish real run exits 0" dist 1.1.0 --republish
+    check "gh uploads the zip to the existing release with --clobber" \
+        calls_have '^gh release upload v1\.1\.0 .*/build/dist/1\.1\.0/Kite-1\.1\.0\.zip --repo example-owner/example-releases --clobber$'
+    check "gh never creates a release" calls_lack '^gh release create'
+    check "no tag is made or moved" calls_lack '^git .*( tag |push .*(--tags|--force|refs/tags))'
+    upload=$(call_line '^gh release upload ')
+    push=$(call_line '^git .* push --quiet origin main')
+    check "the zip is uploaded before the feed is pushed" test "$upload" -gt 0 -a "$upload" -lt "$push"
+    check "origin's feed is readable after the republish" remote_feed
+    check "origin's feed has exactly one 1.1.0 item, now build 5" items_are "$work/remote-feed.xml" "1.0.0/3 1.1.0/5"
+    check "the new item carries sign_update's signature" file_has "$work/remote-feed.xml" 'edSignature="dGVzdC1zaWc="'
+    check "the new item's length is the new zip's size" \
+        zip_length_matches "$work/remote-feed.xml" "$root/build/dist/1.1.0/Kite-1.1.0.zip"
+    check "the feed commit is one more commit on main" test "$(remote_commits)" -eq "$((commits + 1))"
+    check "the release notes name the new build" calls_have '^gh release edit v1\.1\.0 .*--notes Kite 1\.1\.0 \(build 5\)'
+    check "project.yml keeps 1.1.0" file_has "$root/project.yml" 'MARKETING_VERSION: "1.1.0"'
+    check "project.yml has build 5" file_has "$root/project.yml" 'CURRENT_PROJECT_VERSION: "5"'
+    check "the user is told it was republished" out_has "republished v1.1.0 as build 5"
+}
+
 write_stubs
 guard_stubs
 setup_repos || { echo "test-dist: cannot set up the fake repos" >&2; exit 1; }
+test_project_setting
 test_dist_arguments
 test_dry_run
+test_dry_run_current_version
 test_dry_run_with_checkout
 test_real_run_guards
 test_first_real_run
 test_second_real_run
+test_checkout_origin_identity
 test_verify_sign
+test_notarize
+test_republish_guards
+test_republish_dry_run
+test_republish_real_run
 
 if [ "$failures" -eq 0 ]; then
     echo "test-dist: all cases passed"

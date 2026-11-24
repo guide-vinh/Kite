@@ -90,11 +90,11 @@ enum AppSettings {
     static let terminalEngine = SettingsKey<TerminalEngineChoice>(name: "terminal.engine", defaultValue: .swiftTerm)
     /// Which Option key the Kite terminal sends as Meta (left by default, DECISIONS Q3). Kite terminal only.
     static let terminalOptionAsMeta = SettingsKey<KiteOptionAsMeta>(name: "terminal.optionAsMeta", defaultValue: .left)
-    /// Lines of scrollback a new Kite terminal keeps (DECISIONS Q1); clamped to
-    /// `KiteTerminalOptions.scrollbackLineRange` when read. Kite terminal only.
+    /// Lines of scrollback a terminal keeps (DECISIONS Q1; default 20,000, DECISIONS 2026-11-16); clamped to
+    /// `KiteTerminalOptions.scrollbackLineRange` when read. Both engines: new tabs, and open SwiftTerm tabs.
     static let terminalScrollbackLines = SettingsKey<Int>(
         name: "terminal.scrollbackLines",
-        defaultValue: KiteTerminalOptions.default.scrollbackLines
+        defaultValue: Limits.defaultScrollbackLines
     )
     /// Whether typing in a Kite terminal scrolls it back to the bottom while scrolled up (on by default). Read for each
     /// new tab. Kite terminal only.
@@ -102,15 +102,95 @@ enum AppSettings {
         name: "terminal.scrollToBottomOnInput",
         defaultValue: true
     )
-    /// The line New AI Session types at the shell's first prompt (Settings → General), stored as the raw text of the
-    /// field: an empty value means the default command, which `AISessionCommand` alone defines.
+    /// Whether Shift-Return in a terminal sends ESC CR, the new line of Claude Code's prompt (on by default, Supervisor
+    /// decision 2026-11-14); off: Shift-Return sends a plain Return. Both engines, read at each key, so open tabs
+    /// follow.
+    static let terminalShiftReturnSendsNewline = SettingsKey<Bool>(
+        name: "terminal.shiftReturnSendsNewline",
+        defaultValue: true
+    )
+    /// Whether finishing a mouse selection in a terminal copies it (off by default). Both engines, read at each
+    /// selection, so open tabs follow.
+    static let terminalCopiesOnSelect = SettingsKey<Bool>(name: "terminal.copiesOnSelect", defaultValue: false)
+    /// Whether Kite turns on macOS Secure Event Input while the focused terminal is at a password prompt (FR-TERM-88;
+    /// on
+    /// by default, Supervisor decision 2026-11-21, KX-SKE). Both engines; read at each check, so open tabs follow.
+    static let terminalSecureInputAtPasswordPrompts = SettingsKey<Bool>(
+        name: "terminal.secureInputAtPasswordPrompts",
+        defaultValue: true
+    )
+    /// Whether ⌘V with only an image on the pasteboard sends ⌃V to Claude Code or Codex in the tab's foreground (they
+    /// read the image themselves) and shows a short hint elsewhere (on by default, Supervisor decision 2026-11-15, step
+    /// 50 A8); off: such a paste does nothing. Both engines, read at each paste, so open tabs follow.
+    static let terminalPastesImagesIntoAgents = SettingsKey<Bool>(
+        name: "terminal.pastesImagesIntoAgents",
+        defaultValue: true
+    )
+    /// Whether a terminal tab the user cannot see (or any tab while Kite is inactive) posts a macOS notification when
+    /// it rings the bell, sends OSC 9 / 777 or ends a long command (Settings → Shell; off by default, Supervisor
+    /// decision 2026-11-14). Turning it on asks macOS for permission once. Read at each trigger.
+    static let terminalNotifiesInBackground = SettingsKey<Bool>(
+        name: "terminal.notifiesInBackground",
+        defaultValue: false
+    )
+    /// How long a command at an integrated shell's prompt must run, in seconds, for its end to notify (Settings →
+    /// Shell). Clamped to `Limits.terminalLongCommandSecondsRange` when read.
+    static let terminalLongCommandSeconds = SettingsKey<Int>(
+        name: "terminal.longCommandSeconds",
+        defaultValue: Limits.terminalLongCommandDefaultSeconds
+    )
+    /// Where ⌘T and "+" start a new tab's shell: the project root (default) or the selected tab's current folder.
+    /// Read at each new tab.
+    static let terminalNewTabFolder = SettingsKey<TerminalNewTabFolder>(
+        name: "terminal.newTabFolder",
+        defaultValue: .projectFolder
+    )
+    /// The terminal cursor's shape (Settings → Terminal → Cursor), both engines; a program's DECSCUSR wins until it
+    /// resets. Applied to open tabs at once.
+    static let terminalCursorShape = SettingsKey<TerminalCursorShape>(
+        name: "terminal.cursorShape",
+        defaultValue: TerminalCursorSetting.default.shape
+    )
+    /// Whether the terminal cursor blinks (on by default; never with Reduce Motion or without focus). Both engines,
+    /// applied to open tabs at once.
+    static let terminalCursorBlinks = SettingsKey<Bool>(
+        name: "terminal.cursorBlinks",
+        defaultValue: TerminalCursorSetting.default.blinks
+    )
+    /// The Custom agent's command (Settings → General → AI agents, step 50 A2): the line New AI Session types at the
+    /// shell's first prompt when Custom starts, stored as the raw text of the field; an empty value means the default
+    /// command, which `AISessionCommand` alone defines. Custom counts as set only while the value says something other
+    /// than that default (`AIAgentChoice.isCustomCommandSet`), so a value stored before step 50 keeps starting.
     static let aiSessionCommand = SettingsKey<String>(
         name: "terminal.aiSessionCommand",
         defaultValue: AISessionCommand.defaultCommand
     )
+    /// The agent the sparkle starts until the user picks another from its menu (Settings → General). `nil` (never
+    /// chosen): Claude Code, or Custom when a custom command is set (`AIAgentSelection`).
+    static let aiDefaultAgent = SettingsKey<AIAgentChoice?>(name: "terminal.aiDefaultAgent", defaultValue: nil)
+    /// The agent last picked from the sparkle's menu; the sparkle and the New AI Session shortcut start it. `nil`: the
+    /// default agent. Cleared when the default changes in Settings, so the sparkle follows the new default.
+    static let aiLastUsedAgent = SettingsKey<AIAgentChoice?>(name: "terminal.aiLastUsedAgent", defaultValue: nil)
+    /// Whether New AI Session names a Claude Code session after the project folder (`claude --name <folder>`, step 52,
+    /// Settings → General → AI agents; on by default), so the coordinator finds each project's Supervisor. Off: plain
+    /// `claude`. Claude Code only: Codex and Custom never get a name. Read at each start.
+    static let aiNamesClaudeSessions = SettingsKey<Bool>(name: "terminal.aiNamesClaudeSessions", defaultValue: true)
+    /// The coordinator hub's folder (Window → Coordinator, step 52), as a file path; empty (the default): not chosen
+    /// yet, so the next launch asks for it (Settings → General → AI agents shows, chooses and clears it).
+    static let aiCoordinatorFolder = SettingsKey<String>(name: "terminal.aiCoordinatorFolder", defaultValue: "")
     /// Whether a project's terminal tabs come back when it opens again (Settings → General; on by default). Off: one
     /// fresh tab in the project root, and nothing is remembered (FR-TERM-18).
     static let restoresTerminalTabs = SettingsKey<Bool>(name: "terminal.restoresTabs", defaultValue: true)
+    /// Whether a restored terminal tab also shows the output it had (Settings → General; on by default, only in effect
+    /// while `restoresTerminalTabs` is on, FR-TERM-25). Off stops saving output; files already saved stay until read
+    /// or until their tab closes.
+    static let terminalRestoresScrollback = SettingsKey<Bool>(name: "terminal.restoresScrollback", defaultValue: true)
+    /// Whether new terminal tabs start zsh with Kite's shell integration (Settings → General; on by default,
+    /// FR-TERM-19). Read at each new tab; running tabs keep what they started with.
+    static let terminalShellIntegration = SettingsKey<Bool>(name: "terminal.shellIntegration", defaultValue: true)
+    /// Whether the commands run in a project's terminals are remembered (Settings → General → Remember terminal
+    /// commands; on by default, FR-TERM-20). Off stops recording and keeps what is saved (plan 49 §7.2).
+    static let terminalCommandHistory = SettingsKey<Bool>(name: "terminal.commandHistory", defaultValue: true)
     /// The terminal tabs open per project (custom names and folders in strip order, selected tab), most recently
     /// written project first; at most `Limits.maxRememberedTerminalTabProjects` projects. Restored when the project
     /// opens, as fresh shells (FR-TERM-18).
@@ -155,4 +235,6 @@ enum AppSettings {
         name: "updates.checksAutomatically",
         defaultValue: true
     )
+    /// Whether Kite shows its AI sessions icon in the menu bar (Settings → General, step 51; on by default).
+    static let menuBarShowsSessions = SettingsKey<Bool>(name: "menuBar.showsSessions", defaultValue: true)
 }

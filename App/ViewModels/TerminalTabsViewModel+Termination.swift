@@ -19,12 +19,13 @@ extension TerminalTabsViewModel {
         var busy: [TerminalBusyTab] = []
         for tab in candidates {
             guard let session = tab.session,
-                  case let .running(names, includesClaude) = await session.foregroundActivity()
+                  case let .running(names, includesClaude, includesCodex) = await session.foregroundActivity()
             else {
                 continue
             }
             let entry = TerminalBusyTab(
-                tabID: tab.id, title: tab.nameForPrompts, processNames: names, includesClaude: includesClaude
+                tabID: tab.id, title: tab.nameForPrompts, processNames: names, includesClaude: includesClaude,
+                includesCodex: includesCodex
             )
             busy.append(entry)
         }

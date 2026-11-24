@@ -16,6 +16,7 @@ extension TerminalGridView {
     }
 
     override func updateLayer() {
+        flushViewportScroll()
         guard let layer else {
             return
         }
@@ -40,6 +41,18 @@ extension TerminalGridView {
         layer.contentsScale = format.scale
         layer.contents = surface
         backing.lastPath = .layerContents
+        dropBitmapStore()
+    }
+
+    /// The layer shows its own surface, so a bitmap store left by an earlier `draw(_:)` into a bitmap context (e.g.
+    /// `cacheDisplay`) would only keep a second copy of the view's pixels (brief KE-E); the next such draw makes a new
+    /// one and draws it in full.
+    func dropBitmapStore() {
+        guard backing.store != nil else {
+            return
+        }
+        backing.store = nil
+        backing.markAll()
     }
 
     /// The store format for the layer: the view's bounds at the window's backing scale, in the window's colour

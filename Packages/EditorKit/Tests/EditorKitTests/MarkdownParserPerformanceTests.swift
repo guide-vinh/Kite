@@ -55,14 +55,14 @@ struct MarkdownParserPerformanceTests {
         return (duration, count)
     }
 
-    @Test func aMixedDocumentAtTheSizeLimit() {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func aMixedDocumentAtTheSizeLimit() {
         let text = Self.repeated(Self.section, toSize: Self.targetSize)
         let (duration, count) = Self.measure(text)
         #expect(count > 1000)
         #expect(duration < Self.budget, "\(duration)")
     }
 
-    @Test func hostileShapes() {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func hostileShapes() {
         let shapes = [
             Self.repeated("- a\n  - b\n    - c\n      - d\n        - e\n", toSize: Self.targetSize),
             Self.repeated(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>> deep\n", toSize: Self.targetSize),

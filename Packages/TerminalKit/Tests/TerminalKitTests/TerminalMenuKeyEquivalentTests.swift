@@ -70,6 +70,10 @@ struct TerminalMenuKeyEquivalentTests {
         Key("⌥⌘[", "“", ignoringModifiers: "[", [.option, .command], keyCode: 33),
         Key("⌥⌘]", "‘", ignoringModifiers: "]", [.option, .command], keyCode: 30),
         Key("⌘⌫", delete, .command, keyCode: 51),
+        // Brief 49 Peer 4: Previous / Next Prompt and Clear Terminal, menu items while a terminal has focus.
+        Key("⌘↑", upArrow, [.command, .function, .numericPad], keyCode: 126),
+        Key("⌘↓", downArrow, [.command, .function, .numericPad], keyCode: 125),
+        Key("⌘K", "k", .command, keyCode: 40),
     ]
 
     /// `NSUpArrowFunctionKey` / `NSDownArrowFunctionKey` and `NSDeleteCharacter` (what the ⌫ key types).

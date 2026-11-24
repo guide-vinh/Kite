@@ -3,19 +3,33 @@ import CoreKit
 import Foundation
 @testable import Kite
 import SwiftTerm
-import TerminalKit
+@testable import TerminalKit
 
-/// Snapshot-only: tabs whose views are REAL SwiftTerm views (from `SwiftTermSessionProvider`, never started, so no
-/// shell runs) wrapped in `FakeTerminalSession`s. Themes reach the real view through `apply(theme:)` (from the
-/// tab's configuration and on appearance change), fonts through `apply(fontName:size:)`; sample ANSI
-/// output is fed through SwiftTerm's public `feed(text:)` once the views are sized in the window.
+/// Tabs whose views are REAL terminal views of `engine` (from `SwiftTermSessionProvider` or
+/// `KiteTerminalSessionProvider`, never started, so no shell runs) wrapped in `FakeTerminalSession`s. Themes reach the
+/// real view through `apply(theme:)` (from the tab's configuration and on appearance change), fonts through
+/// `apply(fontName:size:)`; sample ANSI output is fed once the views are sized in the window: SwiftTerm's public
+/// `feed(text:)`, or the Kite engine's `feed(_:)` (the bytes a started session's output pump would hand it).
+/// Snapshot renders keep the default, SwiftTerm; App tests pass each engine (TE-MIG-03).
 @MainActor
 final class SampleTerminalOutput {
+    let engine: TerminalEngineChoice
     private(set) var realSessions: [any TerminalSession] = []
     private var fakes: [FakeTerminalSession] = []
-    private let provider = SwiftTermSessionProvider(loggerFactory: LoggerFactory(subsystem: "KiteSnapshots"))
+    private let provider: any TerminalSessionProvider
+    /// Where `feedAsOutput` feeds the Kite engine: serial, so chunks keep their order, as on the PTY reader thread.
+    private let outputQueue = DispatchQueue(label: "SampleTerminalOutput.output")
 
-    /// One fake session per title, each showing a real (unstarted) SwiftTerm view.
+    init(engine: TerminalEngineChoice = .swiftTerm) {
+        self.engine = engine
+        let loggers = LoggerFactory(subsystem: "KiteSnapshots")
+        provider = switch engine {
+        case .swiftTerm: SwiftTermSessionProvider(loggerFactory: loggers)
+        case .kite: KiteTerminalSessionProvider(loggerFactory: loggers)
+        }
+    }
+
+    /// One fake session per title, each showing a real (unstarted) terminal view of `engine`.
     func sessions(titles: [String]) -> [FakeTerminalSession] {
         titles.map { title in
             let real = provider.makeSession(configuration: Self.configuration)
@@ -23,19 +37,57 @@ final class SampleTerminalOutput {
             let fake = FakeTerminalSession(title: title, view: real.view)
             fake.onApplyTheme = { theme in real.apply(theme: theme) }
             fake.onApplyFont = { name, size in real.apply(fontName: name, size: size) }
+            fake.onApplyCursor = { cursor in real.apply(cursor: cursor) }
             fakes.append(fake)
             return fake
         }
     }
 
-    /// Installs the theme each tab was configured with (as `SwiftTermSession` does at creation from its
+    /// Installs the theme each tab was configured with (as the real sessions do at creation from their
     /// configuration), then writes the sample into every real view (call after the window has laid them out).
     func feedSample(_ text: String = sample) {
         for (fake, real) in zip(fakes, realSessions) {
             if let theme = fake.configuration?.theme {
                 real.apply(theme: theme)
             }
-            (real.view as? TerminalView)?.feed(text: text)
+            if let cursor = fake.configuration?.cursor {
+                real.apply(cursor: cursor)
+            }
+            Self.feed(text, into: real)
+        }
+    }
+
+    /// Writes `text` into `session`'s real view, whichever engine made it.
+    static func feed(_ text: String, into session: any TerminalSession) {
+        if let view = session.view as? TerminalView {
+            view.feed(text: text)
+        } else if let kite = session as? KiteTerminalSession {
+            kite.engine.feed(Array(text.utf8))
+        }
+    }
+
+    /// Writes `text` into `session` the way a started session's output reaches it (brief KX-06): the Kite engine is
+    /// fed on `outputQueue`, a serial queue off the main thread, as `KiteOutputPump` feeds it on the PTY reader
+    /// thread (the view draws on its own display link); SwiftTerm's view is fed on the main thread, as its
+    /// `LocalProcess` delivers output on the main queue.
+    func feedAsOutput(_ text: String, into session: any TerminalSession) {
+        guard let kite = session as? KiteTerminalSession else {
+            Self.feed(text, into: session)
+            return
+        }
+        let engine = kite.engine, bytes = Array(text.utf8)
+        outputQueue.async {
+            engine.feed(bytes)
+        }
+    }
+
+    /// Each real view's column count (the engine's grid, from the view's laid-out width and the cell width).
+    var columns: [Int] {
+        realSessions.compactMap { session in
+            if let view = session.view as? TerminalView {
+                return view.getTerminal().cols
+            }
+            return (session as? KiteTerminalSession)?.engine.gridSize.columns
         }
     }
 

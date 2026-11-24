@@ -18,6 +18,7 @@ struct ProjectRailLocalizationTests {
         "projectRail.menu.moveDown", "projectRail.menu.closeProject", "projectRail.action.closeProject",
         "projectRail.footer.openFolder", "projectRail.footer.recent", "projectRail.recent.empty",
         "projectRail.recent.clear", "projectRail.command.emptySlot",
+        "projectRail.coordinator", "projectRail.coordinator.help", // Step 52: the coordinator tile.
         // Brief 28b: expanded rail, colours, reordering.
         "projectRail.row.changed", "projectRail.row.separator", "projectRail.announcement.moved",
         "projectRail.header.title", "projectRail.header.openCount", "projectRail.footer.expand",
@@ -27,6 +28,11 @@ struct ProjectRailLocalizationTests {
         "projectRail.color.graphite",
         // Brief 43 B3: the bell glyph's tooltip.
         "projectRail.help.bell",
+        // Step 50 A2 / A3: Codex and "needs you".
+        "projectRail.accessibility.codex", "projectRail.accessibility.needsYou", "projectRail.popover.codexRunning",
+        "projectRail.help.needsYou",
+        // UX2-16: the overflowing rail's "+N" control.
+        "projectRail.more.count", "projectRail.more.expanded", "projectRail.more.help",
     ]
 
     private func table(_ type: String, for language: String) throws -> [String: Any] {

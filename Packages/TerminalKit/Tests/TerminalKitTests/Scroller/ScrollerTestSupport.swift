@@ -36,7 +36,7 @@ enum ScrollerTestSupport {
             workingDirectory: base.workingDirectory, shellEnvironment: base.shellEnvironment,
             fontName: font().fontName, fontSize: RenderTestSupport.fontSize, theme: KiteSkyTheme.theme(variant)
         ))
-        let view = try #require(session.terminalView as? KiteTerminalView)
+        let view = session.terminalView
         let window = NSWindow(contentRect: frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: variant == .dark ? .darkAqua : .aqua)
         window.isReleasedWhenClosed = false

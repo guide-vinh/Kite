@@ -8,22 +8,30 @@ extension Layout {
 
     /// The Settings window's fixed width.
     static let settingsWindowWidth: ScalableLength = 680
-    /// The Settings window's fixed height (Fable's piece D review: 560, up from the spec's 520; brief 28 fix round 1:
-    /// 600, so the default Appearance pane shows its last row without scrolling). The Terminal and Keymap panes may
-    /// still scroll. Extra Large does not scale this: see `settingsWindowHeightExtraLarge`.
-    static let settingsWindowHeight: ScalableLength = 600
-    /// The Settings window's height at Extra Large, 14 pt above the scaled 780 so the Terminal pane's last row is
-    /// whole at the default terminal font size (user decision 2026-11-09). Not scaled.
-    static let settingsWindowHeightExtraLarge: CGFloat = 794
+    /// The fixed height of the Settings window's content below its title bar: the tab bar and the pane (Fable's
+    /// piece D review: 560, up from the spec's 520; brief 28 fix round 1: 600, so the default Appearance pane shows its
+    /// last row without scrolling). The Terminal and Keymap panes may still scroll. Extra Large does not scale this:
+    /// see `settingsContentHeightExtraLarge`. Until 0.1.1 this was the whole window's height, with the tab bar under
+    /// the title bar; the window grew by the title bar when the tab bar moved below it (2026-11-19), so the pane kept
+    /// its size.
+    static let settingsContentHeight: ScalableLength = 600
+    /// The content's height at Extra Large, 14 pt above the scaled 780 so the Terminal pane's last row is whole at the
+    /// default terminal font size (user decision 2026-11-09). Not scaled.
+    static let settingsContentHeightExtraLarge: CGFloat = 794
 
-    /// The Settings window's height at `scale`.
-    static func settingsWindowHeight(at scale: UIScale) -> CGFloat {
-        scale == UITextSize.extraLarge.scale ? settingsWindowHeightExtraLarge : scale.length(settingsWindowHeight)
+    /// The content's height (below the title bar) at `scale`.
+    static func settingsContentHeight(at scale: UIScale) -> CGFloat {
+        scale == UITextSize.extraLarge.scale ? settingsContentHeightExtraLarge : scale.length(settingsContentHeight)
     }
 
-    // MARK: Tab chips (in the 52 pt title area, on the shell)
+    /// The Settings window's height at `scale`: the content and the title bar above it.
+    static func settingsWindowHeight(at scale: UIScale) -> CGFloat {
+        settingsContentHeight(at: scale) + titlebarHeightWithoutToolbar
+    }
 
-    /// Height of the title area that holds the tab chips (beside the traffic lights).
+    // MARK: Tab chips (in the 52 pt row below the title bar, on the shell)
+
+    /// Height of the row that holds the tab chips, right below the title bar.
     static let settingsTabBarHeight: ScalableLength = 52
     /// Width of one tab chip (glyph over label).
     static let settingsTabWidth: ScalableLength = 76
@@ -92,8 +100,15 @@ extension Layout {
 
     /// Height of a Settings text field's plate (the Keymap search field), the segmented track's height.
     static let settingsTextFieldHeight: ScalableLength = 26
+    /// The text line of a Settings text field (`SettingsTextField`; 13 pt at Medium): the default line height of its
+    /// font (`NSLayoutManager.defaultLineHeight(for:)`), the height SwiftUI's `TextField` gave it when it measured
+    /// right (at Large 18, where an `NSTextField` would ask 19), given explicitly so it never goes through SwiftUI's
+    /// `TextField` layout (brief V1a).
+    static let settingsTextFieldTextHeight = FindPopupFieldTextHeight(small: 15, medium: 16, large: 18, extraLarge: 20)
     /// Gap between the AI Session command field and its validation error.
     static let settingsAISessionErrorGap: ScalableLength = 4
+    /// Space between two buttons of one Settings row (the coordinator folder's Clear and Choose…, step 52).
+    static let settingsRowButtonGap: ScalableLength = 8
     /// Horizontal padding inside a Settings text field's plate.
     static let settingsTextFieldHorizontalPadding: ScalableLength = 8
 
@@ -121,6 +136,11 @@ extension Layout {
     static let switchHeight: ScalableLength = 20
     /// Inset of the knob inside the track.
     static let switchKnobInset: ScalableLength = 2
+    /// The off (and disabled) switch track: `SecondaryLabel` at this opacity, a neutral grey in every theme and mode
+    /// (UX2-23); also the Amend toggle's off track.
+    static let switchOffTrackOpacity: Double = 0.4
+    /// A disabled Settings switch's knob and a disabled system control (the scrollback stepper) (review B-m6).
+    static let settingsDisabledControlOpacity: Double = 0.5
 
     // MARK: Theme swatches (one row of six)
 
@@ -155,4 +175,6 @@ extension Layout {
     static let terminalPreviewPadding: CGFloat = 12
     /// Extra space between the preview's lines.
     static let terminalPreviewLineSpacing: CGFloat = 2
+    /// Width of the preview's bar cursor and height of its underline cursor (the terminal's thin cursor, in points).
+    static let terminalPreviewCursorThickness: CGFloat = 2
 }

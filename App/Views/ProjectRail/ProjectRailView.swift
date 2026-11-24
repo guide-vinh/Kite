@@ -1,47 +1,60 @@
 import SwiftUI
 
-/// The project rail (project rail spec §1): one tile per open project in rail order, scrolling when they do not fit,
-/// with the footer pinned at the bottom. Collapsed: 52 pt avatar tiles. Expanded (`viewModel.isExpanded`): the
+/// The project rail (project rail spec §1): one tile per open project in rail order, with the footer pinned at the
+/// bottom. Collapsed: 52 pt avatar tiles. Expanded (`viewModel.isExpanded`, unless
+/// `\.projectRailForcesCollapsed`): the
 /// "Projects · N open" header, then 212 pt rows with names and status. `current` is this window's project (the active
 /// tile). Starts the app-wide terminal poll when it appears (so never before the first project window).
 ///
-/// The tiles sit in a plain stack while they fit and in a scroll view only when they overflow (`ViewThatFits`): a
-/// scroll view in the split view's sidebar column rendered blank in the hosted window captures (brief 28 report). The
-/// scroll view's top and bottom 8 pt fade out (spec §2, overflow). Dragging a tile shows the insertion line at the
-/// drop slot (`ProjectRailDropDelegate`).
+/// The tiles sit in a plain stack while they fit (`ViewThatFits`). When they do not, the rail shows the first tiles in
+/// rail order that fit whole, and a "+N" control under them counts the rest and opens the project switcher (UX2-16,
+/// `ProjectRailOverflow`, `ProjectRailMoreButton`); it never shows a tile cut by the edge. The current project's tile
+/// always shows (in the last place when it is not among the first), and nothing shows until the rail's height is
+/// known, so no first frame has "+N" alone (review A m4). Dragging a tile shows the insertion line at the drop slot
+/// (`ProjectRailDropDelegate`); the shown tiles are in rail order, and their slots map to the rail's
+/// (`ProjectRailOverflow.railSlot`).
 struct ProjectRailView: View {
     let viewModel: ProjectRailViewModel
     let current: URL
     /// Where Open Folder / recent errors go: this window's banner.
     let errors: WorkspaceErrorReporter?
+    /// The "+N" control's action: opens the project switcher (`nil` in tests that only draw the rail).
+    let showAllProjects: (() -> Void)?
     /// The slot a dragged tile would drop into (the insertion line), `nil` when no rail tile hovers the rail.
     @State private var dropSlot: Int?
+    /// The height the overflowing rail has for its tiles (above "+N"); `nil` until it was measured.
+    @State private var overflowHeight: CGFloat?
     @Environment(\.uiScale) private var scale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.projectRailForcesCollapsed) private var forcesCollapsed
 
     /// `dropSlot` starts set only in snapshot tests, to draw the insertion line without a live drag.
-    init(viewModel: ProjectRailViewModel, current: URL, errors: WorkspaceErrorReporter?, dropSlot: Int? = nil) {
+    init(
+        viewModel: ProjectRailViewModel,
+        current: URL,
+        errors: WorkspaceErrorReporter?,
+        dropSlot: Int? = nil,
+        showAllProjects: (() -> Void)? = nil
+    ) {
         self.viewModel = viewModel
         self.current = current
         self.errors = errors
+        self.showAllProjects = showAllProjects
         _dropSlot = State(initialValue: dropSlot)
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            if viewModel.isExpanded {
+            ProjectRailCoordinatorTile(isExpanded: isExpanded, errors: errors) // Step 52, above the projects.
+            if isExpanded {
                 ProjectRailHeaderView(openCount: viewModel.items.count)
             }
             ViewThatFits(in: .vertical) {
                 VStack(spacing: 0) {
-                    tiles
+                    tiles(viewModel.items)
                     Spacer(minLength: 0)
                 }
-                ScrollView(.vertical) {
-                    tiles
-                }
-                .scrollIndicators(.never)
-                .mask { ProjectRailScrollFade() }
+                overflowingTiles
             }
             ProjectRailFooterView(viewModel: viewModel, errors: errors)
         }
@@ -52,8 +65,37 @@ struct ProjectRailView: View {
         }
     }
 
-    private var tiles: some View {
+    /// Only whole tiles, then "+N" for the rest.
+    private var overflowingTiles: some View {
         let items = viewModel.items
+        let split = overflow(total: items.count)
+        let shown = split.shownIndices(currentIndex: items.firstIndex { $0.url == current })
+        return VStack(spacing: 0) {
+            Color.clear
+                .frame(maxHeight: .infinity)
+                .overlay(alignment: .top) {
+                    tiles(shown.map { items[$0] }) {
+                        ProjectRailOverflow.railSlot(forShownSlot: $0, shownIndices: shown)
+                    }
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { overflowHeight = $0 }
+            ProjectRailMoreButton(hiddenCount: split.hiddenCount, isExpanded: isExpanded) {
+                showAllProjects?()
+            }
+        }
+        .opacity(overflowHeight == nil ? Layout.hiddenOpacity : Layout.fullOpacity)
+    }
+
+    private func overflow(total: Int) -> ProjectRailOverflow {
+        ProjectRailOverflow(
+            total: total, available: overflowHeight ?? 0, top: topPadding,
+            rowHeight: scale.length(Layout.projectRailTileHeight), gap: rowGap,
+            bottom: scale.length(Layout.projectRailBottomPadding)
+        )
+    }
+
+    /// `railSlot`: the rail's drop slot for a slot between these tiles (the same slot when they are the whole rail).
+    private func tiles(_ items: [ProjectRailItem], railSlot: @escaping (Int) -> Int = { $0 }) -> some View {
         let frames = rowFrames(count: items.count)
         return VStack(spacing: rowGap) {
             ForEach(items) { item in
@@ -68,14 +110,15 @@ struct ProjectRailView: View {
         .onDrop(
             of: [ProjectRailDragItem.type],
             delegate: ProjectRailDropDelegate(
-                viewModel: viewModel, rowFrames: frames, slot: $dropSlot, reduceMotion: reduceMotion
+                viewModel: viewModel, rowFrames: frames, slot: $dropSlot, reduceMotion: reduceMotion,
+                railSlot: railSlot
             )
         )
     }
 
     @ViewBuilder private func insertionLine(frames: [CGRect]) -> some View {
         if let dropSlot, let centre = ProjectRailDropTarget.lineY(forSlot: dropSlot, rowFrames: frames, gap: rowGap) {
-            ProjectRailInsertionLine(isExpanded: viewModel.isExpanded)
+            ProjectRailInsertionLine(isExpanded: isExpanded)
                 .offset(y: centre - Layout.projectRailInsertionLineSize.height / 2)
                 .allowsHitTesting(false)
         }
@@ -88,12 +131,17 @@ struct ProjectRailView: View {
         )
     }
 
+    /// Whether this window draws the rail expanded (a maximized terminal keeps it collapsed).
+    private var isExpanded: Bool {
+        viewModel.showsExpanded(forcedCollapsed: forcesCollapsed)
+    }
+
     /// Expanded, the header already spaces the first row from the title row.
     private var topPadding: CGFloat {
-        viewModel.isExpanded ? 0 : scale.length(Layout.projectRailTopPadding)
+        isExpanded ? 0 : scale.length(Layout.projectRailTopPadding)
     }
 
     private var rowGap: CGFloat {
-        viewModel.isExpanded ? scale.length(Layout.projectRailRowGap) : scale.length(Layout.projectRailTileGap)
+        isExpanded ? scale.length(Layout.projectRailRowGap) : scale.length(Layout.projectRailTileGap)
     }
 }

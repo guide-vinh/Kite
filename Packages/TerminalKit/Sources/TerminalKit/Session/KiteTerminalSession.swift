@@ -24,6 +24,12 @@ public final class KiteTerminalSession: TerminalSession {
     @ObservationIgnored public var onExit: (@MainActor (TerminalExitStatus) -> Void)?
     @ObservationIgnored public var onBell: (@MainActor () -> Void)?
     @ObservationIgnored public var onUserInput: (@MainActor () -> Void)?
+    /// OSC 9 / 777 signals from the payloads the engine queues, handed on after each wake (`applyHostChanges`).
+    @ObservationIgnored let agentSignals = TerminalAgentSignalRelay()
+    public var onAgentSignal: (@MainActor (TerminalAgentSignal) -> Void)? {
+        get { agentSignals.onSignal }
+        set { agentSignals.onSignal = newValue }
+    }
 
     /// The `TerminalGridView` (an `NSView`).
     public var view: AnyObject {
@@ -41,6 +47,12 @@ public final class KiteTerminalSession: TerminalSession {
     /// The shell's name (or the folder's when there is no shell): the title until a program sets one.
     @ObservationIgnored let defaultTitle: String
     @ObservationIgnored let startupCommandGate: TerminalStartupCommandGate
+    /// Folds a burst of grid changes into a few `TIOCSWINSZ` (A4); the engine itself reflows at once.
+    @ObservationIgnored let resizeThrottle = TerminalResizeThrottle()
+    /// A zoom is being applied: its grid change is sent at once (`apply(fontName:size:)`).
+    @ObservationIgnored var resizesAtOnce = false
+    /// Shell integration (brief 49 Peer 1): status, commands from the OSC 633 payloads the engine queues.
+    let shellIntegration: ShellIntegrationMonitor
     /// Observable so that a waiter can follow the start (`.starting` → `.running`) without polling.
     var state: KiteTerminalSessionState = .idle
     /// The running PTY once the spawn returned; kept after the exit (it no longer runs anything then).
@@ -49,14 +61,16 @@ public final class KiteTerminalSession: TerminalSession {
     @ObservationIgnored var terminateRequested = false
     /// The theme applied last; `nil` → the system colours, re-resolved when the appearance changes.
     @ObservationIgnored var theme: TerminalTheme?
+    /// The restored output to feed before the shell starts (`+Scrollback`); emptied once fed.
+    @ObservationIgnored var restoredScrollbackBytes: [UInt8]
 
     /// - Parameters:
     ///   - options: Option-as-Meta, scrollback length and scroll-to-bottom-on-input, read once here.
     ///   - locale: used to derive `LANG` when the captured environment has none.
     ///   - localeAvailability: whether macOS has the locale `LANG` would name.
     ///   - foregroundInspector: reads the PTY's foreground process group for `foregroundActivity()`.
-    ///   - openFileInEditor: opens a ⌘-clicked `file://` link inside `configuration.projectRoot` in the App's editor.
-    ///     `nil`, or no project root: such files are revealed in Finder.
+    ///   - openFileInEditor: opens a ⌘-clicked `file://` link or `path:line[:col]` inside `configuration.projectRoot`
+    ///     in the App's editor. `nil`, or no project root: such files are revealed in Finder.
     public convenience init(
         configuration: TerminalConfiguration,
         options: KiteTerminalOptions,
@@ -64,18 +78,21 @@ public final class KiteTerminalSession: TerminalSession {
         locale: Locale,
         localeAvailability: POSIXLocaleAvailability = .live(),
         foregroundInspector: any ForegroundProcessInspecting = LibprocForegroundProcessInspector(),
-        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
+        program: TerminalProgramIdentity? = nil
     ) {
         self.init(
             configuration: configuration, options: options, logger: logger, locale: locale,
             localeAvailability: localeAvailability,
-            foregroundInspector: foregroundInspector, seams: KiteTerminalSeams(), openFileInEditor: openFileInEditor
+            foregroundInspector: foregroundInspector, seams: KiteTerminalSeams(), openFileInEditor: openFileInEditor,
+            program: program
         )
     }
 
     /// - Parameters:
     ///   - linkWorkspace: where web links open and files are revealed (a seam: tests pass a fake).
     ///   - pasteboard: the grid view's pasteboard for Copy and Paste (a seam: tests pass a private named one).
+    ///   - program: `TERM_PROGRAM` and its version for the shell (step 50 A10); `nil` sets neither.
     init(
         configuration: TerminalConfiguration,
         options: KiteTerminalOptions,
@@ -86,26 +103,40 @@ public final class KiteTerminalSession: TerminalSession {
         seams: KiteTerminalSeams,
         openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)? = nil,
         linkWorkspace: any TerminalWorkspace = NSWorkspace.shared,
-        pasteboard: NSPasteboard = .general
+        pasteboard: NSPasteboard = .general,
+        program: TerminalProgramIdentity? = nil
     ) {
         self.configuration = configuration
         self.foregroundInspector = foregroundInspector
         self.logger = logger
         self.seams = seams
+        var generator = SystemRandomNumberGenerator()
+        let plan = ShellIntegrationLaunch.plan(
+            setup: configuration.shellIntegration, failure: configuration.shellIntegrationFailure,
+            shell: configuration.shellEnvironment.shell, generator: &generator
+        )
+        shellIntegration = ShellIntegrationMonitor(status: plan.status, nonce: plan.launch?.nonce ?? "")
         environment = TerminalEnvironmentBuilder.variables(
             shellVariables: configuration.shellEnvironment.variables,
             overrides: configuration.environmentOverrides,
             locale: locale,
-            localeAvailability: localeAvailability
+            localeAvailability: localeAvailability,
+            shellIntegration: plan.launch,
+            program: program
         )
         defaultTitle = configuration.shellEnvironment.shell?.lastPathComponent
             ?? configuration.workingDirectory.lastPathComponent
         title = defaultTitle
         theme = configuration.theme
+        restoredScrollbackBytes = TerminalRestoredScrollback.bytes(
+            for: configuration.restoredScrollback, locale: locale
+        )
         startupCommandGate = TerminalStartupCommandGate(command: configuration.startupCommand)
-        engine = Self.makeEngine(options: options)
+        engine = Self.makeEngine(
+            options: options, cursor: configuration.cursor, shellIntegrationNonce: plan.launch?.nonce ?? ""
+        )
         pump = KiteOutputPump(engine: engine, logger: logger)
-        let linkHandler = Self.makeLinkHandler(
+        let linkHandler = WorkspaceTerminalLinkHandler.forSession(
             projectRoot: configuration.projectRoot, workspace: linkWorkspace, logger: logger,
             openFileInEditor: openFileInEditor
         )
@@ -115,15 +146,25 @@ public final class KiteTerminalSession: TerminalSession {
         )
         engine.setReportColors(gridView.renderer.colors.reportColors)
         wireView()
+        // Brief 49 P3: a `path:line[:col]` without an OSC 7 folder resolves against the shell process's folder.
+        gridView.shellFolder = { [weak self] in await self?.shellWorkingDirectory() }
+        gridView.tracksPromptMarks = plan.launch != nil // Brief 49 P4: failure marks only with shell integration.
     }
 
-    private static func makeEngine(options: KiteTerminalOptions) -> TerminalEngine {
+    /// The nonce signs the `C` and `D` marks the screen puts on rows (brief 49 fix round 2, N1).
+    private static func makeEngine(
+        options: KiteTerminalOptions, cursor: TerminalCursorSetting, shellIntegrationNonce: String
+    ) -> TerminalEngine {
         let range = KiteTerminalOptions.scrollbackLineRange
         return TerminalEngine(
             columns: KiteTerminalDefaults.columns,
             rows: KiteTerminalDefaults.rows,
             scrollbackLines: min(max(options.scrollbackLines, range.lowerBound), range.upperBound),
-            configuration: TerminalEmulatorConfiguration(localHostNames: KiteLocalHostNames.current())
+            configuration: TerminalEmulatorConfiguration(
+                localHostNames: KiteLocalHostNames.current(),
+                defaultCursorStyle: TerminalCursorStyleMapping.screenStyle(cursor),
+                shellIntegrationNonce: shellIntegrationNonce
+            )
         )
     }
 
@@ -149,36 +190,25 @@ public final class KiteTerminalSession: TerminalSession {
         return view
     }
 
-    /// The production link handler; project files go to `openFileInEditor` with this session's project root. With no
-    /// opener or no project root its editor hook stays nil, so files are revealed in Finder.
-    private static func makeLinkHandler(
-        projectRoot: URL?,
-        workspace: any TerminalWorkspace,
-        logger: Logger,
-        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?
-    ) -> WorkspaceTerminalLinkHandler {
-        guard let projectRoot, let openFileInEditor else {
-            return WorkspaceTerminalLinkHandler(workspace: workspace, logger: logger)
-        }
-        return WorkspaceTerminalLinkHandler(workspace: workspace, logger: logger) { fileURL, line in
-            openFileInEditor(TerminalEditorLink(fileURL: fileURL, line: line, projectRoot: projectRoot))
-        }
-    }
-
-    /// Ends the session once: records the status and calls `onExit`. Later calls do nothing.
+    /// Ends the session once: records the status and calls `onExit`. Later calls do nothing. Marks the engine still
+    /// holds are handled first, so a command that finished just before the exit is reported with its status.
     func finish(with status: TerminalExitStatus) {
         guard exitStatus == nil else {
             return
         }
+        applyHostChanges()
+        shellIntegration.shellEnded()
         state = .exited
         startupCommandGate.cancel()
+        resizeThrottle.close()
         exitStatus = status
         logger.debug("Kite terminal session ended")
         onExit?(status)
     }
 
     /// After each wake: the title (OSC 0/2, sanitized; a cleared title goes back to the shell's name), the OSC 7
-    /// directory, and the bell (any number of BEL since the last wake is one `onBell`; the App applies the rate limit
+    /// directory, the OSC 9 / 777 agent signals, and the bell (any number of BEL since the last wake is one `onBell`;
+    /// the App applies the rate limit
     /// and shows it). An OSC 52 clipboard write is never applied (the emulator's policy is deny, as with SwiftTerm).
     func applyHostChanges() {
         let changes = engine.takeHostChanges()
@@ -194,5 +224,12 @@ public final class KiteTerminalSession: TerminalSession {
         if changes.bellCount > 0 {
             onBell?()
         }
+        for payload in changes.shellIntegrationPayloads {
+            shellIntegration.receive(payload[...])
+        }
+        for payload in changes.agentPayloads {
+            agentSignals.receive(number: payload.number, payload: payload.bytes[...])
+        }
+        agentSignals.flush() // Once per wake: the signals, then `.output`.
     }
 }

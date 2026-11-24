@@ -12,15 +12,20 @@ import SwiftUI
 /// the height left and clips taller content at its bottom, so the top row and the banners stay in the window at its
 /// minimum size.
 ///
-/// Maximize Terminal (`ToolWindowsViewModel+Maximize`) leaves only the terminal panel: the rail column, the sidebar and
-/// the main panel are hidden, and the terminal header starts after the traffic lights. With the rail hidden, a bell in
-/// another project of the window shows as a bell button after the header's Restore button (`\.terminalBellJump`).
+/// Maximize Terminal (`ToolWindowsViewModel+Maximize`) leaves the rail column, drawn collapsed, and the terminal panel:
+/// the sidebar and the main panel are hidden, and the panel is placed as the main panel is with the sidebar hidden
+/// (`SidebarHiddenMainLayout`: after the traffic lights). The rail's tiles show a bell in another project of the
+/// window; only a window without a rail shows it as a bell button after the header's Restore button
+/// (`\.terminalBellJump`, `TerminalBellJump.shown`).
 ///
 /// The top row is drawn above the content below it (`zIndex`): that content's backgrounds (`.background(_:)` ignores
 /// safe-area edges by default) reach up into the title-bar row, and as later stack children they would otherwise sit
 /// on top there and take its hit tests, so the row's window-drag view (`WindowDragView`) would never get the click.
 struct WorkspaceView<Banner: View>: View {
     let viewModel: WorkspaceViewModel
+    /// Publishes the terminal to the menus (`\.terminalTabs`); off in a window's stack of projects, where only the
+    /// shown project's slot publishes (`ProjectWindowSlot`, UX1-01).
+    var publishesToMenus = true
     @ViewBuilder let banner: Banner
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
@@ -43,7 +48,7 @@ struct WorkspaceView<Banner: View>: View {
             ShellGlassBackground() // The one shell under the rail, the sidebar and the panels' gutters.
                 .ignoresSafeArea()
         }
-        .focusedSceneValue(\.terminalTabs, viewModel.terminal)
+        .modifier(TerminalTabsPublisher(terminal: publishesToMenus ? viewModel.terminal : nil))
         // Whether the Terminal tool window is shown, for the bell's "in view" (`TerminalTabsViewModel+Bell`).
         .onChange(of: viewModel.toolWindows.isTerminalVisible, initial: true) { _, isVisible in
             viewModel.terminal.setPanelShown(isVisible)
@@ -115,10 +120,12 @@ struct WorkspaceView<Banner: View>: View {
             maximize: TerminalMaximizeControl(
                 isMaximized: isMaximized,
                 toggle: { [viewModel] in viewModel.toggleTerminalMaximized() },
-                bellJump: isMaximized ? bellJump : nil
+                bellJump: TerminalBellJump.shown(bellJump, isMaximized: isMaximized, windowHasRail: projectRail != nil)
             ),
-            headerLeadingInset: isMaximized ? titlebarGeometry.leadingInset : 0
+            headerLeadingInset: isMaximized ? topRowInset : 0
         )
+        // Where the Command History card sits (UX2-06).
+        .background(WindowFrameProbe { [history = viewModel.commandHistory] in history.panelFrameProvider = $0 })
         // Maximized, the panel is the window's top row: its header sits beside the traffic lights, as the editor's
         // tab band does with the sidebar hidden, instead of under an empty title band.
         .ignoresSafeArea(edges: isMaximized ? .top : [])
@@ -146,7 +153,7 @@ struct WorkspaceView<Banner: View>: View {
     }
 
     /// The traffic lights' width while the sidebar (whose top row holds them otherwise) is hidden and they sit over the
-    /// main panel's top row.
+    /// main panel's top row (the maximized terminal's header too).
     private var topRowInset: CGFloat {
         sidebarHiddenLayout?.tabBandInset ?? 0
     }
@@ -156,10 +163,10 @@ struct WorkspaceView<Banner: View>: View {
         guard !viewModel.toolWindows.isSidebarVisible else {
             return nil
         }
-        let railShown = projectRail != nil && !viewModel.toolWindows.isTerminalMaximized // As `ProjectRailSidebar`.
-        return SidebarHiddenMainLayout.resolve(
-            window: titlebarGeometry,
-            contentLeadingEdge: railShown ? projectRail?.columnWidth(at: scale) ?? 0 : 0
+        // As `ProjectRailSidebar`: collapsed while the terminal is maximized.
+        let railColumn = projectRail?.columnWidth(
+            at: scale, forcedCollapsed: viewModel.toolWindows.isTerminalMaximized
         )
+        return SidebarHiddenMainLayout.resolve(window: titlebarGeometry, contentLeadingEdge: railColumn ?? 0)
     }
 }

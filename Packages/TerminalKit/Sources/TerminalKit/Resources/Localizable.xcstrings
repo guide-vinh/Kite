@@ -19,6 +19,114 @@
         }
       }
     },
+    "terminal.contextMenu.copy" : {
+      "comment" : "Terminal context menu: copies the selected text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép"
+          }
+        }
+      }
+    },
+    "terminal.contextMenu.copyClean" : {
+      "comment" : "Terminal context menu: copies the selected text without box borders at the line edges, agent markers (⏺ ⎿ ●) and trailing spaces.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Clean"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép gọn"
+          }
+        }
+      }
+    },
+    "terminal.contextMenu.copyLastOutput" : {
+      "comment" : "Terminal context menu: copies the output of the last finished command (needs shell integration).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Output of Last Command"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép kết quả của lệnh cuối"
+          }
+        }
+      }
+    },
+    "terminal.contextMenu.paste" : {
+      "comment" : "Terminal context menu: pastes the clipboard's text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dán"
+          }
+        }
+      }
+    },
+    "terminal.contextMenu.selectLastOutput" : {
+      "comment" : "Terminal context menu: selects the output of the last finished command (needs shell integration).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Output of Last Command"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn kết quả của lệnh cuối"
+          }
+        }
+      }
+    },
+    "terminal.failureMark.tooltip" : {
+      "comment" : "Tooltip of the red mark next to the prompt of a command that failed. %lld: the command's exit status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit status %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã thoát %lld"
+          }
+        }
+      }
+    },
     "terminal.find.caseSensitive" : {
       "comment" : "Accessibility label and tooltip of the find bar's case-sensitive toggle.",
       "extractionState" : "manual",
@@ -181,6 +289,42 @@
         }
       }
     },
+    "terminal.newOutput.help" : {
+      "comment" : "Tooltip and accessibility help of the 'New output' pill at the bottom of the terminal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll to the bottom to see the new output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn xuống cuối để xem kết quả mới"
+          }
+        }
+      }
+    },
+    "terminal.newOutput.title" : {
+      "comment" : "Label of the small pill at the bottom of the terminal while the user reads the scrollback and new output arrived below; a down arrow follows it. Clicking it scrolls to the bottom.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có kết quả mới"
+          }
+        }
+      }
+    },
     "terminal.paste.confirm.cancel" : {
       "comment" : "Cancel button of the multi-line paste alert: send nothing.",
       "extractionState" : "manual",
@@ -271,6 +415,24 @@
         }
       }
     },
+    "terminal.paste.imageHint" : {
+      "comment" : "Short note at the bottom of the terminal after Command-V with only an image, in a tab where neither Claude Code nor Codex runs. ⌃V is Control-V.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images can only be pasted into Claude Code or Codex: press ⌃V there"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ có thể dán ảnh vào Claude Code hoặc Codex: hãy nhấn ⌃V ở đó"
+          }
+        }
+      }
+    },
     "terminal.paste.tooLarge.message" : {
       "comment" : "Message of the paste-too-large alert. %1$@: the size of the text; %2$@: the limit.",
       "extractionState" : "manual",
@@ -321,6 +483,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Văn bản quá lớn để dán"
+          }
+        }
+      }
+    },
+    "terminal.restore.separator" : {
+      "comment" : "Dim line under a restored terminal tab's old output, above the new shell's first prompt (FR-TERM-25). %@: the date and time it was restored.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restored %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã khôi phục %@"
           }
         }
       }

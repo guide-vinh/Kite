@@ -60,9 +60,9 @@ struct Shortcut: Hashable, Sendable {
     }
 
     /// The shortcut as menus show it, e.g. "⌘O", "⇧⌘T", "⌘⌫", "⌥F12" or "⌥⇧↑" (modifier glyphs in the system order
-    /// ⌃⌥⇧⌘, then the key: ↩ Return, ⌫ Delete, ⇥ Tab, ↑ / ↓ arrows, esc Escape, F1-F35 function keys, otherwise
-    /// the character in upper case). Used where `.keyboardShortcut` draws no hint (the Welcome screen, tooltips,
-    /// Settings → Keymap, the popup key caps).
+    /// ⌃⌥⇧⌘, then the key: ↩ Return, ⌫ Delete, ⇥ Tab, ↑ / ↓ arrows, esc Escape, ⇞ / ⇟ Page Up / Down, ↖ / ↘ Home /
+    /// End, F1-F35 function keys, otherwise the character in upper case). Used where `.keyboardShortcut` draws no
+    /// hint (the Welcome screen, tooltips, Settings → Keymap, the popup key caps).
     func displayText(bundle: Bundle = .main, locale: Locale = .current) -> String {
         let glyphs = ShortcutModifier.displayOrder
             .filter(modifiers.contains)
@@ -84,6 +84,14 @@ struct Shortcut: Hashable, Sendable {
             String(localized: "shortcut.key.downArrow", bundle: bundle, locale: locale)
         case KeyEquivalent.escape.character:
             String(localized: "shortcut.key.escape", bundle: bundle, locale: locale)
+        case KeyEquivalent.pageUp.character:
+            String(localized: "shortcut.key.pageUp", bundle: bundle, locale: locale)
+        case KeyEquivalent.pageDown.character:
+            String(localized: "shortcut.key.pageDown", bundle: bundle, locale: locale)
+        case KeyEquivalent.home.character:
+            String(localized: "shortcut.key.home", bundle: bundle, locale: locale)
+        case KeyEquivalent.end.character:
+            String(localized: "shortcut.key.end", bundle: bundle, locale: locale)
         default:
             functionKeyText(bundle: bundle, locale: locale) ?? String(key).uppercased(with: locale)
         }

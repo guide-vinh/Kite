@@ -24,9 +24,14 @@ struct TerminalReadingSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: Case.allCases)
     func projectWindow(_ variant: Case) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for size in TerminalMaximizeSnapshotTests.sizes {
-            for language in TerminalMaximizeSnapshotTests.languages {
-                for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let sizes = TerminalMaximizeSnapshotTests.sizes
+        let languages = TerminalMaximizeSnapshotTests.languages
+        let matrix = RenderMatrix(suite: Self.self)
+        for size in matrix.sizes(sizes) {
+            let matrix = matrix.with(size: size, in: sizes)
+            for language in matrix.languages(languages) {
+                let matrix = matrix.with(language: language, in: languages)
+                for (appearanceName, appearance) in matrix.appearances() {
                     let opened = await TerminalFirstWindow.open(
                         size: size, language: language, appearance: appearance, width: .fixed(Self.windowWidth),
                         height: variant == .tallest ? Self.tallHeight : Layout.windowDefaultHeight,

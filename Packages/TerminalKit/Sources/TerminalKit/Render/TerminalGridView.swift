@@ -30,6 +30,9 @@ final class TerminalGridView: NSView {
     var onInput: ((_ bytes: [UInt8]) -> Void)?
     /// Which Option key acts as Meta (DECISIONS 2026-11-04 Q3: left by default; T10/Settings set it).
     var optionAsMeta: OptionAsMeta = .left
+    /// Shift-Return as a new line and copy on select (`+KeyInput`, `+Mouse`), read when they apply so Settings changes
+    /// reach open tabs; the session provider sets it.
+    var inputBehavior: @MainActor () -> TerminalInputBehavior = { TerminalInputBehavior() }
     /// Whether the view's window is key. A test seam: a test host cannot make a real window key.
     var isWindowKey: @MainActor (NSWindow?) -> Bool = { $0?.isKeyWindow ?? false }
     /// The window's backing scale (fonts, backing store). A test seam: a test cannot move a window to another screen.
@@ -52,16 +55,40 @@ final class TerminalGridView: NSView {
     /// `+Paste`). `scrollsToBottomOnInput` comes from `KiteTerminalOptions` (`terminal.scrollToBottomOnInput`).
     var viewport = TerminalViewport()
     var viewportRows: [TerminalRenderRow] = []
-    var selection: TerminalSelection?
+    /// Scrolls waiting for the next display frame (`+ViewportScroll`, KX-07).
+    var viewportScroll = TerminalViewportScrollState()
+    /// The "new output below" state and pill (`+NewOutput`, KX-05).
+    var newOutput = TerminalNewOutputIndicator()
+    let newOutputPill = TerminalNewOutputPill(frame: .zero)
+    var selection: TerminalSelection? {
+        didSet {
+            if selection != oldValue {
+                takeSelectionSnapshot()
+            }
+        }
+    }
+
+    /// The selected text of the selection's on-screen lines, for keeping it while output redraws (brief KE-A).
+    var selectionSnapshot: TerminalSelectionSnapshot?
+    /// A stale snapshot, an owed full check and a pending clear (`+SelectionKeeping`, KE-A fix round 1).
+    var selectionKeeping = TerminalSelectionKeepingState()
     var mouse = TerminalMouseState()
     var scrollsToBottomOnInput = true
     let pasteConfirmer: any TerminalPasteConfirming
+    /// Drops and ⌘V of files and images (step 50 W2, A8; `+Drop`, `+Paste`).
+    let transfer = TerminalTransferController()
     /// T12: ⌘-hover, ⌘-click, find (`+LinkHover`, `+LinkClick`, `+Find`). `KiteTerminalSession` sets `linkHandler`
     /// and `projectRoot` (its `file://` links open in the editor, Q5; T12w); `localHostNames` keeps its default.
     var linkHover = TerminalLinkHoverState()
     var linkHandler: any TerminalLinkHandling
     var projectRoot: String?
     var localHostNames = KiteLocalHostNames.current()
+    /// Brief 49 P3: the shell's folder as the process has it, for a `path:line[:col]` when OSC 7 reported none (set by
+    /// `KiteTerminalSession`); the resolve-and-open task of the last such click (tests wait on it).
+    var shellFolder: (@MainActor () async -> URL?)?
+    var pathLinkTask: Task<Void, Never>?
+    /// Step 50 X4b: an agent tool path or bare path is underlined once it is known to open (`+LinkHover`).
+    let pathLinkVerifier = TerminalPathLinkVerifier()
     var find: TerminalFindController?
     /// The find bar's card colours (`TerminalTheme.findBar`): given to the bar when it is made and on every change.
     var findBarColors: TerminalFindBarColors? {
@@ -70,6 +97,10 @@ final class TerminalGridView: NSView {
 
     /// T15: the accessibility text, notification limiters, output announcer and their seams (`+Accessibility…`).
     var accessibility = TerminalAccessibilityState()
+    /// Brief 49 P4: the failed-command marks in the left padding (`+CommandBlocks`); read only while the session's
+    /// shell integration is on (`tracksPromptMarks`, set by `KiteTerminalSession`).
+    let failureMarkView = TerminalFailureMarkView(frame: .zero)
+    var tracksPromptMarks = false
 
     /// The rows as last taken from the engine, one per screen row.
     private(set) var rows: [TerminalRenderRow] = []
@@ -123,10 +154,16 @@ final class TerminalGridView: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         layerContentsRedrawPolicy = .onSetNeedsDisplay
+        // The background fill follows the dirty rect, which AppKit may extend past the bounds of a view that does
+        // not clip (the macOS 14 default): it would paint over the failed-command marks beside the view.
+        clipsToBounds = true
         blink.isStyleBlinking = cursorStyle.blinking
         blink.isReduceMotionOn = reduceMotion()
         startDisplayLink()
         installCursorOverlay()
+        installTransfer()
+        installNewOutputPill()
+        pathLinkVerifier.onResult = { [weak self] in self?.refreshLinkHover() }
         observeReduceMotion(workspaceNotifications)
         let coalescer = wakeCoalescer
         engine.setOnChange { [weak self] in
@@ -142,6 +179,8 @@ final class TerminalGridView: NSView {
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
         recomputeGrid()
+        transfer.layout()
+        placeNewOutputPill()
     }
 
     override func viewDidChangeBackingProperties() {

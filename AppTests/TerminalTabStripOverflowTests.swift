@@ -7,7 +7,10 @@ import Testing
 /// positions are pill boundaries, and only an edge past which pills are hidden fades. Widths are the header's scaled
 /// tokens at Medium and Extra Large (`UIScale`); the narrow header is the minimum window's terminal header (362 pt at
 /// Medium in `mw-medium-min-vi`, the window's minimum width scaling with the text size), the wide one a 1600 pt
-/// window's.
+/// window's. Step 50 W5: while the pills scroll the agent chevron hides, so the header's buttons take their compact
+/// room (`compactButtons`); the minimum window then still shows two whole pills (the chevron had cost one, x5a). The
+/// pills here are all longer than the overflow width (equal pills, `init(count:)`); pills fitted to shorter titles
+/// are `TerminalPillFitTests`.
 struct TerminalTabStripOverflowTests {
     struct Case: CustomTestStringConvertible, Sendable {
         let name: String
@@ -27,6 +30,7 @@ struct TerminalTabStripOverflowTests {
                 minimumTabWidth: scale.length(Layout.terminalTabMinWidth),
                 maximumTabWidth: scale.length(Layout.terminalTabMaxWidth),
                 buttonsWidth: scale.length(Layout.terminalHeaderButtonsWidth),
+                compactButtonsWidth: compactButtons,
                 overflowButtonWidth: overflowButton,
                 spacing: scale.length(Layout.terminalPillSpacing)
             )
@@ -38,6 +42,11 @@ struct TerminalTabStripOverflowTests {
 
         var spacing: CGFloat {
             scale.length(Layout.terminalPillSpacing)
+        }
+
+        /// The header buttons' room while the pills scroll (no agent chevron, step 50 W5).
+        var compactButtons: CGFloat {
+            scale.length(Layout.terminalHeaderCompactButtonsWidth)
         }
 
         /// The overflow button's room, with its gap.
@@ -118,7 +127,8 @@ struct TerminalTabStripOverflowTests {
         // One more pill would not fit before the overflow button and the buttons.
         let available = (test.headerWidth * test.scale.factor).rounded()
             - 2 * test.scale.length(Layout.terminalHeaderLeadingInset)
-        let room = available - test.scale.length(Layout.terminalHeaderButtonsWidth) - test.overflowButton
+        // While the pills scroll the buttons take their compact room (step 50 W5).
+        let room = available - test.compactButtons - test.overflowButton
         #expect(strip.viewportWidth <= room)
         #expect(strip.viewportWidth + test.spacing + test.minimum > room)
     }
@@ -131,14 +141,15 @@ struct TerminalTabStripOverflowTests {
         guard strip.tabsOverflow else {
             return
         }
-        let offsets = stride(from: -20, through: strip.step * CGFloat(count), by: 7).map { CGFloat($0) }
+        let offsets = stride(from: -20, through: strip.pillStart(count), by: 7).map { CGFloat($0) }
         for offset in offsets {
             let first = strip.restingFirstIndex(offset: offset)
             let start = strip.offset(firstIndex: first)
             let end = start + strip.viewportWidth
             for index in 0 ..< count {
-                let pillStart = CGFloat(index) * strip.step
-                let pillEnd = pillStart + test.minimum
+                let pillStart = strip.pillStart(index)
+                let pillEnd = pillStart + strip.pillWidth(index)
+                #expect(strip.pillWidth(index) == test.minimum)
                 let inside = pillStart >= start && pillEnd <= end
                 let outside = pillEnd <= start || pillStart >= end
                 #expect(inside || outside, "pill \(index) at offset \(offset)")

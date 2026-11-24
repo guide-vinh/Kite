@@ -1,17 +1,25 @@
 import AppKit
 import CoreKit
 @testable import Kite
-import SwiftTerm
 import SwiftUI
 import Testing
 
 /// Opt-in frame-time evidence (`make perf-frames`, `KITE_PERF_TESTS=1`; not part of `make test`), brief 27 round 2:
-/// the full project window (rail, sidebar, editor with a long Swift file, real SwiftTerm view) on screen in the test
-/// host, Kite Sky light. Two scenarios, 3 runs each, `framesPerRun` display refreshes per run:
+/// the full project window (rail, sidebar, editor with a long Swift file, a real terminal view of each engine,
+/// TE-MIG-03) on screen in the test host, Kite Sky light. Two scenarios, 3 runs each, `framesPerRun` display refreshes
+/// per run:
 /// - editor scroll: the editor's clip view moves `scrollStep` pt per refresh (wrapping at the end);
-/// - terminal stream: `linesPerFrame` coloured lines are fed into the real SwiftTerm view per refresh.
+/// - terminal stream: `linesPerFrame` coloured lines are fed into the real terminal view per refresh, the way each
+///   engine gets output in the app (brief KX-06): Kite's engine on a serial queue off the main thread, as
+///   `KiteOutputPump` feeds it from the PTY reader, SwiftTerm on the main thread, as its `LocalProcess` does
+///   (`SampleTerminalOutput.feedAsOutput`).
 /// Per run it prints the mean and maximum refresh interval, the mean and maximum main-thread work per frame
-/// (`FrameTimeRecorder`) and the window server's CPU seconds; then min / median / max of the per-run means.
+/// (`FrameTimeRecorder`) and the window server's CPU seconds; then min / median / max of the per-run means, and over
+/// every frame the median / p99 of the work and of the main thread's CPU time per refresh. Compare the engines by the
+/// CPU time per refresh, not by the work: the work counts only the recorder's own step and forced commit, while
+/// SwiftTerm draws later (its `queuePendingDisplay` timer, then AppKit's next commit) and Kite draws on its own
+/// display link, which may fire before or after the recorder's in the same refresh. The CPU time from one refresh to
+/// the next counts all of it, for either engine.
 /// A third test measures idle CPU (the test host's own CPU time and the window server's over `idleWindow`, after
 /// `idleSettle`), because the Release bench app of `make perf-memory` is blocked by Gatekeeper on this machine
 /// (`docs/slp/reports/26-benchmark.md`). Fakes only; no input is sent anywhere.
@@ -27,6 +35,9 @@ struct ShellFramePerformanceTests {
     private static let idleSettle: Duration = .seconds(10)
     private static let idleWindow: Duration = .seconds(30)
     private static let percent = 100.0
+    /// The percentile printed over every frame of a scenario's runs (KX-01).
+    private static let tailPercentile = 0.99
+    private static let medianPercentile = 0.5
     private static let microsecondsPerSecond = 1_000_000.0
     private static let app = SnapshotProject.root.appending(path: "App", directoryHint: .isDirectory)
     private static let swiftFile = app.appending(path: "LongCounter.swift", directoryHint: .notDirectory)
@@ -38,29 +49,32 @@ struct ShellFramePerformanceTests {
         let output: SampleTerminalOutput
     }
 
-    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run")) func editorScrollFrameTime() async throws {
-        let bench = try await openBench()
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"), arguments: TerminalEngineChoice.allCases)
+    func editorScrollFrameTime(engine: TerminalEngineChoice) async throws {
+        let bench = try await openBench(engine: engine)
         let scrollView = try #require(Self.editorScrollView(in: bench.window.contentView))
-        try await measure("editor scroll", bench: bench) { frame in
+        try await measure("editor scroll \(engine)", bench: bench) { frame in
             Self.scroll(scrollView, frame: frame)
         }
         await close(bench)
     }
 
-    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run")) func terminalStreamFrameTime() async throws {
-        let bench = try await openBench()
-        let terminal = try #require(bench.output.realSessions.first?.view as? TerminalView)
-        try await measure("terminal stream", bench: bench) { frame in
-            terminal.feed(text: Self.streamChunk(frame))
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"), arguments: TerminalEngineChoice.allCases)
+    func terminalStreamFrameTime(engine: TerminalEngineChoice) async throws {
+        let bench = try await openBench(engine: engine)
+        let terminal = try #require(bench.output.realSessions.first)
+        try await measure("terminal stream \(engine)", bench: bench) { frame in
+            bench.output.feedAsOutput(Self.streamChunk(frame), into: terminal)
         }
         await close(bench)
     }
 
     /// Idle CPU of the test host with the window open: settle `idleSettle`, then CPU time over `idleWindow`.
-    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run")) func idleCPU() async throws {
+    @Test(.enabled(if: isEnabled, "set KITE_PERF_TESTS=1 to run"), arguments: TerminalEngineChoice.allCases)
+    func idleCPU(engine: TerminalEngineChoice) async throws {
         var appPercents: [Double] = [], serverPercents: [Double] = []
         for run in 1 ... Self.runs {
-            let bench = try await openBench()
+            let bench = try await openBench(engine: engine)
             try await Task.sleep(for: Self.idleSettle)
             let appBefore = Self.processCPUSeconds(), serverBefore = WindowServerCPU.seconds()
             try await Task.sleep(for: Self.idleWindow)
@@ -74,12 +88,13 @@ struct ShellFramePerformanceTests {
             appPercents.append(app)
             serverPercents.append(server)
             print(String(
-                format: "KITE-FRAMES idle run %d: app CPU %.2f %%; WindowServer CPU %.2f %%", run, app, server
+                format: "KITE-FRAMES idle %@ run %d: app CPU %.2f %%; WindowServer CPU %.2f %%",
+                engine.rawValue, run, app, server
             ))
             await close(bench)
         }
-        print("KITE-FRAMES idle app CPU (%): \(Self.spread(appPercents))")
-        print("KITE-FRAMES idle WindowServer CPU (%): \(Self.spread(serverPercents))")
+        print("KITE-FRAMES idle \(engine) app CPU (%): \(Self.spread(appPercents))")
+        print("KITE-FRAMES idle \(engine) WindowServer CPU (%): \(Self.spread(serverPercents))")
     }
 
     /// User + system CPU seconds of this process.
@@ -96,6 +111,7 @@ struct ShellFramePerformanceTests {
         step: @escaping @MainActor (Int) -> Void
     ) async throws {
         var intervalMeans: [Double] = [], workMeans: [Double] = []
+        var allIntervals: [Double] = [], allWork: [Double] = [], allCPU: [Double] = []
         for run in 1 ... Self.runs {
             let serverBefore = WindowServerCPU.seconds()
             let samples = await FrameTimeRecorder(window: bench.window, frames: Self.framesPerRun, step: step).run()
@@ -103,6 +119,9 @@ struct ShellFramePerformanceTests {
             let interval = Self.mean(samples.intervals), work = Self.mean(samples.work)
             intervalMeans.append(interval)
             workMeans.append(work)
+            allIntervals += samples.intervals
+            allWork += samples.work
+            allCPU += samples.mainThreadCPU
             var server = -1.0 // -1: the window server's CPU time could not be read.
             if let serverBefore, let serverAfter {
                 server = serverAfter - serverBefore
@@ -116,10 +135,37 @@ struct ShellFramePerformanceTests {
         }
         print("KITE-FRAMES \(name) interval mean (ms): \(Self.spread(intervalMeans))")
         print("KITE-FRAMES \(name) work mean (ms): \(Self.spread(workMeans))")
+        print(String(
+            format: "KITE-FRAMES %@ all frames (ms): interval median %.2f p99 %.2f; work median %.2f p99 %.2f; n %d",
+            name,
+            Self.percentile(allIntervals, Self.medianPercentile),
+            Self.percentile(allIntervals, Self.tailPercentile),
+            Self.percentile(allWork, Self.medianPercentile),
+            Self.percentile(allWork, Self.tailPercentile),
+            allWork.count
+        ))
+        print(String(
+            format: "KITE-FRAMES %@ main-thread CPU per refresh (ms): median %.2f p99 %.2f mean %.2f; n %d",
+            name,
+            Self.percentile(allCPU, Self.medianPercentile),
+            Self.percentile(allCPU, Self.tailPercentile),
+            Self.mean(allCPU),
+            allCPU.count
+        ))
     }
 
-    private func openBench() async throws -> Bench {
-        let output = SampleTerminalOutput()
+    /// The nearest-rank `fraction` percentile of `values` (0 when empty).
+    private static func percentile(_ values: [Double], _ fraction: Double) -> Double {
+        let sorted = values.sorted()
+        guard !sorted.isEmpty else {
+            return 0
+        }
+        let rank = Int((fraction * Double(sorted.count)).rounded(.up))
+        return sorted[min(max(rank, 1), sorted.count) - 1]
+    }
+
+    private func openBench(engine: TerminalEngineChoice) async throws -> Bench {
+        let output = SampleTerminalOutput(engine: engine)
         let source = String(repeating: EditorSnapshotSample.swiftSource + "\n", count: Self.sampleRepeats)
         let infos = [Self.swiftFile: FileInfo(
             url: Self.swiftFile, isDirectory: false, size: Int64(source.utf8.count), modificationDate: nil

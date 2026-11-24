@@ -6,9 +6,11 @@ struct IconButtonStyle: ButtonStyle {
     var surface: IconButtonSurface = .panel
     /// A toggled option that is on (`AccentSoft` plate, `AccentText` glyph).
     var isOn = false
+    /// The plate's width; 24 pt by default (the agent menu's chevron is narrower, step 50 A2).
+    var width: ScalableLength = Layout.iconButtonSize
 
     func makeBody(configuration: Configuration) -> some View {
-        IconButtonBody(configuration: configuration, surface: surface, isOn: isOn)
+        IconButtonBody(configuration: configuration, surface: surface, isOn: isOn, width: width)
     }
 }
 
@@ -17,6 +19,7 @@ private struct IconButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let surface: IconButtonSurface
     let isOn: Bool
+    let width: ScalableLength
     @State private var isHovered = false
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
@@ -29,7 +32,7 @@ private struct IconButtonBody: View {
             .uiFont(Typography.iconButtonGlyph)
             .foregroundStyle(palette.asset(state.glyph))
             .dimmedWhenInactive(.chromeGlyph)
-            .frame(width: scale.length(Layout.iconButtonSize), height: scale.length(Layout.iconButtonSize))
+            .frame(width: scale.length(width), height: scale.length(Layout.iconButtonSize))
             .background {
                 if let fill = state.fill(on: surface) {
                     shape.fill(palette.asset(fill))

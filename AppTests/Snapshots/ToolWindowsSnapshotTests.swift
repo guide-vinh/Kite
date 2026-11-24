@@ -38,7 +38,7 @@ struct ToolWindowsSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func sidebarWithoutTheSearchSegment() async throws {
         try await render("k-sidebar-no-search") { workspace in
             #expect(workspace.toolWindows.isVisible(.files))
-            #expect(SidebarTab.allCases == [.files, .changes])
+            #expect(SidebarTab.allCases == [.files, .changes, .run]) // Run: step 47.
         }
     }
 
@@ -51,7 +51,7 @@ struct ToolWindowsSnapshotTests {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
             return // Opt-in only.
         }
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let harness = try await ToolWindowsWindow.make(
                 sidebarVisible: sidebarVisible, terminalVisible: terminalVisible, appearance: appearance,
                 files: Self.files

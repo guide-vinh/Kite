@@ -32,6 +32,14 @@ struct KeymapPresetTableTests {
         (.codeFontActualSize, Shortcut(key: "0", modifiers: [.command])),
     ] + goToProjectShortcuts
 
+    /// ⌘PgUp / ⌘PgDn / ⌘Home / ⌘End (KX-03, the terminal's scrollback keys), the same in both presets.
+    private static let scrollbackShortcuts: [(ShortcutAction, Shortcut?)] = [
+        (.scrollbackPageUp, Shortcut(key: KeyEquivalent.pageUp.character, modifiers: [.command])),
+        (.scrollbackPageDown, Shortcut(key: KeyEquivalent.pageDown.character, modifiers: [.command])),
+        (.scrollbackTop, Shortcut(key: KeyEquivalent.home.character, modifiers: [.command])),
+        (.scrollbackBottom, Shortcut(key: KeyEquivalent.end.character, modifiers: [.command])),
+    ]
+
     /// ⌥⌘1…⌥⌘9 (Window > Go to Project N): main's pre-preset `ShortcutRegistry` at b8967c8 (project rail step A),
     /// the same in both presets.
     private static let goToProjectShortcuts: [(ShortcutAction, Shortcut)] = (1 ... 9).compactMap { slot in
@@ -51,6 +59,7 @@ struct KeymapPresetTableTests {
     @Test func kiteClassicNewActions() {
         let classic = ShortcutRegistry.keymap(for: .kiteClassic)
         let expected: [(ShortcutAction, Shortcut?)] = [
+            (.openFile, Shortcut(key: "o", modifiers: [.option, .command])),
             (.moveToTrashAlternate, nil),
             (.replace, Shortcut(key: "f", modifiers: [.option, .command])),
             (.recentFiles, nil),
@@ -59,6 +68,7 @@ struct KeymapPresetTableTests {
             (.showFilesToolWindow, Shortcut(key: "1", modifiers: [.command])),
             (.showChangesToolWindow, Shortcut(key: "2", modifiers: [.command])),
             (.showChangesToolWindowAlternate, nil),
+            (.showRunToolWindow, Shortcut(key: "4", modifiers: [.command])), // Step 47, both presets.
             (.showSearchToolWindow, Shortcut(key: "3", modifiers: [.command])),
             (.showTerminalToolWindow, Shortcut(key: "`", modifiers: [.control])),
             (.toggleMaximizeTerminal, Shortcut(key: KeyEquivalent.return.character, modifiers: [.command, .shift])),
@@ -79,9 +89,15 @@ struct KeymapPresetTableTests {
             (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
+            (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
+            (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.markdownPreview, Shortcut(key: "v", modifiers: [.command, .shift])),
-        ]
+            (.jumpToPreviousPrompt, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.command])),
+            (.jumpToNextPrompt, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])),
+            (.clearTerminal, Shortcut(key: "k", modifiers: [.command])),
+            (.copyClean, Shortcut(key: "c", modifiers: [.option, .command])),
+        ] + Self.scrollbackShortcuts
         for (action, shortcut) in expected {
             #expect(classic.shortcut(for: action) == shortcut, "\(action)")
         }
@@ -96,8 +112,10 @@ struct KeymapPresetTableTests {
         let f12 = ShortcutRegistry.functionKey12
         let expected: [(ShortcutAction, Shortcut?)] = [
             (.openFolder, Shortcut(key: "o", modifiers: [.command])),
+            (.openFile, Shortcut(key: "o", modifiers: [.option, .command])),
             (.newTerminalTab, Shortcut(key: "t", modifiers: [.command])),
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
+            (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.closeTerminalTab, Shortcut(key: "w", modifiers: [.command])),
             (.renameItem, Shortcut(key: f6, modifiers: [.shift])),
             (.moveToTrash, Shortcut(key: Self.delete, modifiers: [.command])),
@@ -120,9 +138,14 @@ struct KeymapPresetTableTests {
             (.showFilesToolWindow, Shortcut(key: "1", modifiers: [.command])),
             (.showChangesToolWindow, Shortcut(key: "0", modifiers: [.command])),
             (.showChangesToolWindowAlternate, Shortcut(key: "9", modifiers: [.command])),
+            (.showRunToolWindow, Shortcut(key: "4", modifiers: [.command])), // Step 47, both presets.
             (.showSearchToolWindow, Shortcut(key: "3", modifiers: [.command])),
             (.showTerminalToolWindow, Shortcut(key: f12, modifiers: [.option])),
             (.toggleMaximizeTerminal, Shortcut(key: "'", modifiers: [.command, .shift])),
+            (.jumpToPreviousPrompt, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.command])),
+            (.jumpToNextPrompt, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])),
+            (.clearTerminal, Shortcut(key: "k", modifiers: [.command])),
+            (.copyClean, Shortcut(key: "c", modifiers: [.option, .command])),
             (.codeFontBigger, Shortcut(key: "=", modifiers: [.control, .shift])),
             (.codeFontBiggerAlternate, nil),
             (.codeFontSmaller, Shortcut(key: "-", modifiers: [.control, .shift])),
@@ -145,7 +168,8 @@ struct KeymapPresetTableTests {
             (.nextDiffHunk, Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.option])),
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
-        ] + Self.goToProjectShortcuts.map { ($0.0, Optional($0.1)) }
+            (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
+        ] + Self.goToProjectShortcuts.map { ($0.0, Optional($0.1)) } + Self.scrollbackShortcuts
         for (action, shortcut) in expected {
             #expect(jetBrains.shortcut(for: action) == shortcut, "\(action)")
         }

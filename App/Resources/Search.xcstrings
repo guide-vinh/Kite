@@ -1117,6 +1117,24 @@
         }
       }
     },
+    "searchEverywhere.settings.keywords.terminalSecureInput" : {
+      "comment" : "Search Everywhere: words that also find the terminalSecureInput Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal secure keyboard entry password passphrase input method typing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal nhập an toàn bàn phím mật khẩu bộ gõ gõ phím"
+          }
+        }
+      }
+    },
     "searchEverywhere.settings.keywords.uiTextSize" : {
       "comment" : "Search Everywhere: words that also find the uiTextSize Settings control (space-separated).",
       "extractionState" : "manual",
@@ -1167,6 +1185,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "cỡ chữ terminal phóng to"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.terminalCursorShape" : {
+      "comment" : "Search Everywhere: words that also find the terminalCursorShape Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal cursor caret shape block bar beam underline"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "con trỏ terminal kiểu hình dạng khối thanh gạch dưới"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.terminalCursorBlinks" : {
+      "comment" : "Search Everywhere: words that also find the terminalCursorBlinks Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal cursor caret blink blinking steady"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "con trỏ terminal nhấp nháy đứng yên"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.shiftReturnSendsNewline" : {
+      "comment" : "Search Everywhere: words that also find the shiftReturnSendsNewline Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shift return enter newline new line multi-line prompt claude"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shift return enter xuống dòng dòng mới nhiều dòng prompt claude"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.terminalNewTabFolder" : {
+      "comment" : "Search Everywhere: words that also find the terminalNewTabFolder Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal new tab folder directory working cwd project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal tab mới thư mục làm việc dự án"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.terminalCopiesOnSelect" : {
+      "comment" : "Search Everywhere: words that also find the terminalCopiesOnSelect Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal copy select selection clipboard mouse"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal sao chép chọn vùng chọn bộ nhớ tạm chuột"
+          }
+        }
+      }
+    },
+    "searchEverywhere.settings.keywords.terminalPastesImagesIntoAgents" : {
+      "comment" : "Search Everywhere: words that also find the terminalPastesImagesIntoAgents Settings control (space-separated).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal paste image picture screenshot clipboard Claude Codex agent AI"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminal dán ảnh hình ảnh chụp màn hình bộ nhớ tạm Claude Codex agent AI"
           }
         }
       }
@@ -1401,6 +1527,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mở dự án trong cửa sổ hiện tại cửa sổ mới thanh dự án"
+          }
+        }
+      }
+    },
+    "searchEverywhere.row.unavailable" : {
+      "comment" : "Search Everywhere: trailing hint (and VoiceOver value) of an action row that cannot run now, e.g. an editor action with no file open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không khả dụng"
           }
         }
       }

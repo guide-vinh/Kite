@@ -17,7 +17,7 @@ struct PseudoTerminalWriterTests {
     private static let orderedWriteCount = 40
     private static let orderedWriteGrowth = 512
 
-    @Test func writeQueuesWithoutBlockingWhenChildDoesNotRead() async throws {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func writeQueuesWithoutBlockingWhenChildDoesNotRead() async throws {
         let environment = try await PTYTestEnvironment()
         defer { environment.removeDirectory() }
         let recorder = PseudoTerminalRecorder()

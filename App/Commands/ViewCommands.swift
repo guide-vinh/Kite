@@ -7,7 +7,8 @@ import SwiftUI
 /// Each item is disabled when it would change nothing for that target: Bigger with a targeted size at
 /// `Limits.maxCodeFontSize`, Smaller with one at the min, Actual Size with the targeted sizes at their defaults. The
 /// second Bigger key, ⌘=, is a hidden AppKit item next to Bigger that runs it (`CodeFontBiggerAlias`, installed by the
-/// app delegate).
+/// app delegate). With the terminal focused, JetBrains' ⌃⇧= / ⌃⇧- / ⌃⇧0 are taken off the items (step 50 A7,
+/// `Keymap.menuShortcut(for:terminalFocused:)`): the program gets them (⌃⇧- is ⌃_), the items stay clickable.
 ///
 /// Placement: the top of SwiftUI's View menu (before its toolbar group). ⌘0 is not used by any SwiftUI default item
 /// in Kite's menus (no toolbar or sidebar commands), checked in the hosted app by `ViewMenuTests`.
@@ -27,21 +28,21 @@ struct ViewCommands: Commands {
             } label: {
                 Text("menu.view.bigger")
             }
-            .keyboardShortcut(keymap.shortcut(for: .codeFontBigger))
+            .keyboardShortcut(keymap.menuShortcut(for: .codeFontBigger, terminalFocused: target == .terminal))
             .disabled(!appearance.canMakeCodeFontBigger(for: target))
             Button {
                 appearance.makeCodeFontSmaller(for: CodeFontZoomTarget(focusIn: workspace))
             } label: {
                 Text("menu.view.smaller")
             }
-            .keyboardShortcut(keymap.shortcut(for: .codeFontSmaller))
+            .keyboardShortcut(keymap.menuShortcut(for: .codeFontSmaller, terminalFocused: target == .terminal))
             .disabled(!appearance.canMakeCodeFontSmaller(for: target))
             Button {
                 appearance.resetCodeFontSize(for: CodeFontZoomTarget(focusIn: workspace))
             } label: {
                 Text("menu.view.actualSize")
             }
-            .keyboardShortcut(keymap.shortcut(for: .codeFontActualSize))
+            .keyboardShortcut(keymap.menuShortcut(for: .codeFontActualSize, terminalFocused: target == .terminal))
             .disabled(appearance.isCodeFontActualSize(for: target))
             Divider()
         }

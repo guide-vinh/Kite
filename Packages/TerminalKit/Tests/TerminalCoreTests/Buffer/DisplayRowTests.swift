@@ -9,7 +9,8 @@ struct DisplayRowTests {
 
     private static let uri = "https://example.test/a"
 
-    /// Bold red `a`, a linked `中`, `e` + U+0301, a linked 👍🏽 (as stored), then a blue-background blank.
+    /// Bold red `a`, a linked `中`, `e` + U+0301, a linked 👍🏽 (one wide cluster, brief KE-C), then a
+    /// blue-background blank.
     private static let styledRow: [UInt8] = Input.csi("1;31m") + Input.text("a")
         + FixtureBytes.osc + Input.text("8;;\(uri)") + FixtureBytes.st + Input.text("中")
         + FixtureBytes.osc + Input.text("8;;") + FixtureBytes.st
@@ -50,11 +51,10 @@ struct DisplayRowTests {
         #expect(expected[1].link?.uri == Self.uri)
         #expect(expected[2].width == .wideTail)
         #expect(expected[3].characters == ["e", "\u{301}"])
-        // 👍🏽 as the screen stores it: the skin-tone modifier is not joined, so it takes the next wide cell.
-        #expect(expected[4].characters == ["👍"])
+        // 👍🏽 as the screen stores it: the skin tone joins its base's wide cell (brief KE-C).
+        #expect(expected[4].characters == ["👍", "\u{1F3FD}"])
         #expect(expected[5].width == .wideTail)
-        #expect(expected[6].characters == ["\u{1F3FD}"])
-        #expect(expected[8].style.background == .indexed(4))
+        #expect(expected[6].style.background == .indexed(4))
         #expect(expected[4].link == TerminalHyperlink(uri: Self.uri, id: "t"))
         let screenDisplay = try #require(Probe.reader(emulator).displayRow(0))
         #expect(Self.displayCells(screenDisplay) == expected)

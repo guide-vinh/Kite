@@ -33,6 +33,12 @@ enum Limits {
     /// Projects whose terminal tabs are remembered (`AppSettings.terminalOpenTabs`); the oldest is forgotten beyond
     /// this. As many as the recent projects list keeps.
     static let maxRememberedTerminalTabProjects = maxRecentProjects
+    /// Lines of output a restored terminal tab shows again (FR-TERM-25): the newest ones, per tab. Also the number in
+    /// the Restore terminal output footnote.
+    static let maxRestoredScrollbackLines = 2000
+    /// Bytes of output kept per terminal tab for the next launch (FR-TERM-25), 256 KiB of UTF-8 text: the newest lines
+    /// that fit. A saved file larger than this is not read.
+    static let maxRestoredScrollbackBytes = 256 * 1024
     /// Smallest code font size (editor and terminal) Settings and View > Smaller accept, in points (smaller values
     /// are clamped to it).
     static let minCodeFontSize: Double = 8
@@ -90,6 +96,9 @@ enum Limits {
     static let searchEverywhereAllTabRowsPerKind = 4
     /// Actions run this app session that Search Everywhere lists first for an empty query (most recent first).
     static let searchEverywhereRecentActions = 10
+    /// Search Everywhere (UX2-31): an action or setting matches only when at most this many of its matched runs start
+    /// inside a word. "chg" still finds "Changes" (one), "view" no longer finds "Move Line Down" (three).
+    static let searchEverywhereMaxMidWordRuns = 1
     /// Matching lines Find in Files keeps per search; beyond it the sidebar shows "Showing first N results".
     static let findInFilesResultLimit = 2000
     /// Characters of a long result line kept before its first match (the rest of the head is replaced by "…").

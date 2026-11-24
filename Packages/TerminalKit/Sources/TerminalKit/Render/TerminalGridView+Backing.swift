@@ -42,14 +42,16 @@ extension TerminalGridView {
         layerBacking.mark(rows)
     }
 
-    /// The drawn content moved up `lines` lines (a scroll of the live screen): the store shifts its pixels before
-    /// drawing; the top rows are drawn again, because the rows above them, whose diacritics overflowed into them,
+    /// The drawn content moved up `lines` lines (a scroll of the live screen), or down for a negative `lines` (the
+    /// scrollback viewport toward older lines, brief KX-07): the store shifts its pixels before drawing; the rows at
+    /// the leading edge are drawn again, because the rows beyond them, whose diacritics overflowed into them,
     /// scrolled away.
     func shiftBacking(by lines: Int) {
         let rowCount = drawnRows.count
         backing.shift(by: lines, rowCount: rowCount)
         layerBacking.shift(by: lines, rowCount: rowCount)
-        markBacking(rows: IndexSet(integersIn: 0 ..< min(TerminalRenderLayout.neighbourRows, rowCount)))
+        let edge = min(TerminalRenderLayout.neighbourRows, rowCount)
+        markBacking(rows: IndexSet(integersIn: lines > 0 ? 0 ..< edge : rowCount - edge ..< rowCount))
     }
 
     /// Brings the store up to date and copies `dirtyRect` of it into `context`; false (nothing drawn) when the
@@ -129,9 +131,10 @@ extension TerminalGridView {
         return state.store
     }
 
-    /// Draws `work` into `target`: everything, or the shift then the marked rows. The shift moves `source`'s pixels
-    /// into `target` (a store of the same format), or `target`'s own pixels in place when `source` is nil. With
-    /// `copiedPixelRows` (no shift) only those pixel rows of `source` are copied: `target` already holds the others.
+    /// Draws `work` into `target`: everything, or the shift (up, or down when negative) then the marked rows. The
+    /// shift moves `source`'s pixels into `target` (a store of the same format), or `target`'s own pixels in place
+    /// when `source` is nil. With `copiedPixelRows` (no shift) only those pixel rows of `source` are copied: `target`
+    /// already holds the others.
     func draw(
         _ work: TerminalBackingState.Work,
         into target: TerminalBackingStore,

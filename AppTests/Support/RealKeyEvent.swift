@@ -10,8 +10,8 @@ import Testing
 /// `NSEvent.keyEvent(...)` built from strings alone does not match them (measured on macOS 27, round A1 report).
 ///
 /// The key code of a character key is looked up on the current layout (the code whose unmodified key types the
-/// character), so the events do not assume a US layout; function keys, arrows, Tab, Return and Delete have fixed
-/// codes, as do Escape and Space.
+/// character), so the events do not assume a US layout; function keys, arrows, Page Up / Down, Home, End, Tab, Return
+/// and Delete have fixed codes, as do Escape and Space.
 @MainActor
 enum RealKeyEvent {
     private static let fixedKeyCodes: [Character: Int] = [
@@ -24,6 +24,10 @@ enum RealKeyEvent {
         KeyEquivalent.return.character: kVK_Return,
         KeyEquivalent.delete.character: kVK_Delete,
         KeyEquivalent.escape.character: kVK_Escape,
+        KeyEquivalent.pageUp.character: kVK_PageUp,
+        KeyEquivalent.pageDown.character: kVK_PageDown,
+        KeyEquivalent.home.character: kVK_Home,
+        KeyEquivalent.end.character: kVK_End,
         ShortcutRegistry.functionKey6: kVK_F6,
         ShortcutRegistry.functionKey12: kVK_F12,
     ]
@@ -84,6 +88,11 @@ enum RealKeyEvent {
         let arrows: [KeyEquivalent] = [.upArrow, .downArrow, .leftArrow, .rightArrow]
         if arrows.map(\.character).contains(shortcut.key) {
             flags.formUnion([.maskSecondaryFn, .maskNumericPad])
+        }
+        // Page Up / Down, Home and End carry the Fn flag, as AppKit reports them from a keyboard (KX-03).
+        let navigation: [KeyEquivalent] = [.pageUp, .pageDown, .home, .end]
+        if navigation.map(\.character).contains(shortcut.key) {
+            flags.insert(.maskSecondaryFn)
         }
         return flags
     }

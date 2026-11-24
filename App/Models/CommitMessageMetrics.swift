@@ -45,6 +45,15 @@ struct CommitMessageMetrics: Sendable, Equatable {
         tier == .tooLong
     }
 
+    /// In UTF-16 units: the summary's characters past the hard limit, which get the dotted underline (UX2-26: an
+    /// underline under the whole summary read as spelling errors); `nil` within the limit.
+    var overflowRange: NSRange? {
+        guard hasDottedUnderline else { return nil }
+        let start = summary.index(summary.startIndex, offsetBy: Limits.commitSummaryHardLimit)
+        let offset = summary.utf16.distance(from: summary.utf16.startIndex, to: start)
+        return NSRange(location: summaryRange.location + offset, length: summaryRange.length - offset)
+    }
+
     var isSummaryEmpty: Bool {
         summary.allSatisfy(\.isWhitespace)
     }

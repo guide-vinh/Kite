@@ -1,0 +1,482 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "run.group.make" : {
+      "comment" : "Sidebar → Run: group header of the Makefile targets.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make"
+          }
+        }
+      }
+    },
+    "run.group.scripts" : {
+      "comment" : "Sidebar → Run: group header of the package.json scripts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scripts"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Script"
+          }
+        }
+      }
+    },
+    "run.group.swift" : {
+      "comment" : "Sidebar → Run: group header of the Swift package tasks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swift"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swift"
+          }
+        }
+      }
+    },
+    "run.problem.severity.error" : {
+      "comment" : "Sidebar → Run: VoiceOver name of an error.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lỗi"
+          }
+        }
+      }
+    },
+    "run.problem.severity.note" : {
+      "comment" : "Sidebar → Run: VoiceOver name of a note.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi chú"
+          }
+        }
+      }
+    },
+    "run.problem.severity.warning" : {
+      "comment" : "Sidebar → Run: VoiceOver name of a warning.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warning"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cảnh báo"
+          }
+        }
+      }
+    },
+    "run.problem.unresolved.missing" : {
+      "comment" : "Sidebar → Run: help of a problem whose file was not found.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file was not found in the project."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy tệp này trong dự án."
+          }
+        }
+      }
+    },
+    "run.problem.unresolved.notAFile" : {
+      "comment" : "Sidebar → Run: help of a problem whose path is not a regular file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This path is not a regular file."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đường dẫn này không phải là một tệp thông thường."
+          }
+        }
+      }
+    },
+    "run.problem.unresolved.outsideProject" : {
+      "comment" : "Sidebar → Run: help of a problem whose file is outside the project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is outside the project folder."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp này nằm ngoài thư mục dự án."
+          }
+        }
+      }
+    },
+    "run.problems.counts %lld %lld" : {
+      "comment" : "Sidebar → Run: the run's error and warning counts.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errors: %1$lld, warnings: %2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lỗi: %1$lld, cảnh báo: %2$lld"
+          }
+        }
+      }
+    },
+    "run.problems.needsIntegration" : {
+      "comment" : "Sidebar → Run: the run tab's shell does not report command ends.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic problems need shell integration (zsh). You can read the tab's output instead."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vấn đề tự động cần tích hợp shell (zsh). Bạn có thể đọc đầu ra của tab thay vào đó."
+          }
+        }
+      }
+    },
+    "run.problems.noRun" : {
+      "comment" : "Sidebar → Run: shown before any task ran.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run a task to see its problems here."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy một tác vụ để xem các vấn đề của nó ở đây."
+          }
+        }
+      }
+    },
+    "run.problems.none" : {
+      "comment" : "Sidebar → Run: the run's output has no problems.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No problems found in the output."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy vấn đề nào trong đầu ra."
+          }
+        }
+      }
+    },
+    "run.problems.omitted %lld" : {
+      "comment" : "Sidebar → Run: problems past the list's limit. %lld is their number.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more not shown"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Còn %lld vấn đề không hiển thị"
+          }
+        }
+      }
+    },
+    "run.problems.readOutput" : {
+      "comment" : "Sidebar → Run: link that parses the run tab's output.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc đầu ra"
+          }
+        }
+      }
+    },
+    "run.problems.reading" : {
+      "comment" : "Sidebar → Run: shown while the run's output is read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the output…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang đọc đầu ra…"
+          }
+        }
+      }
+    },
+    "run.problems.runAgain" : {
+      "comment" : "Sidebar → Run: help of the button that runs the last task again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy lại"
+          }
+        }
+      }
+    },
+    "run.problems.title" : {
+      "comment" : "Sidebar → Run: header of the problems of the last run.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problems"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vấn đề"
+          }
+        }
+      }
+    },
+    "run.state.ended" : {
+      "comment" : "Sidebar → Run: the run's tab closed or its shell ended before the command ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ended without a result"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã kết thúc mà không có kết quả"
+          }
+        }
+      }
+    },
+    "run.state.failed %lld" : {
+      "comment" : "Sidebar → Run: the run's command failed. %lld is its exit status.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed (exit %lld)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thất bại (mã thoát %lld)"
+          }
+        }
+      }
+    },
+    "run.state.readFromOutput" : {
+      "comment" : "Sidebar → Run: the problems were read from the tab's output.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read from the output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc từ đầu ra"
+          }
+        }
+      }
+    },
+    "run.state.running" : {
+      "comment" : "Sidebar → Run: the run's command has not ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chạy…"
+          }
+        }
+      }
+    },
+    "run.state.succeeded" : {
+      "comment" : "Sidebar → Run: the run's command ended with exit status 0.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Succeeded"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thành công"
+          }
+        }
+      }
+    },
+    "run.task.run.help %@" : {
+      "comment" : "Sidebar → Run: help of a task row's Run button. %@ is the task's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run “%@” in a new terminal tab"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy “%@” trong một tab terminal mới"
+          }
+        }
+      }
+    },
+    "run.tasks.empty" : {
+      "comment" : "Sidebar → Run: no task was found.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tasks found in Makefile, package.json or Package.swift."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy tác vụ nào trong Makefile, package.json hoặc Package.swift."
+          }
+        }
+      }
+    },
+    "run.tasks.loading" : {
+      "comment" : "Sidebar → Run: shown while the tasks are read the first time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding tasks…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tìm tác vụ…"
+          }
+        }
+      }
+    },
+    "run.tasks.refresh" : {
+      "comment" : "Sidebar → Run: help of the button that reads the tasks again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Tasks Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm lại tác vụ"
+          }
+        }
+      }
+    },
+    "run.tasks.title" : {
+      "comment" : "Sidebar → Run: header of the project's tasks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tác vụ"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

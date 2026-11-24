@@ -9,14 +9,15 @@ extension TerminalGridView {
         if synchronizedOutputHold.holds(isSynchronized: engine.modes.synchronizedOutput, now: currentTime()) {
             return
         }
-        let (frame, lines) = engine.takeFrameAndLines()
+        let taken = engine.takeFrame(withScreen: selection != nil)
+        let frame = taken.frame
         guard !frame.isEmpty else {
             pauseDisplayLink()
             return
         }
         apply(frame)
-        followOutput(frame, lines: lines)
-        accessibilityDidTake(frame, lines: lines)
+        followOutput(frame, lines: taken.lines, screen: taken.screen)
+        accessibilityDidTake(frame, lines: taken.lines)
     }
 
     /// Applies a non-empty frame (TE-REN-05): sets DECSCNM drawing, stores its rows, then invalidates each changed row
@@ -51,6 +52,16 @@ extension TerminalGridView {
             redraw.insert(cursor.row)
         }
         restartBlinkTimer()
+        invalidate(frame, shift: shift, rows: redraw)
+    }
+
+    /// The frame's invalidation: the whole view, a shift and its rows, or the changed rows. Nothing while the view is
+    /// scrolled up: it shows scrollback rows, and `followOutput` redraws them when the frame changed what is in view
+    /// (brief KX-07; before, a scrolled-up view drew the live screen's changed rows, or everything, every frame).
+    private func invalidate(_ frame: TerminalFrame, shift: Int, rows redraw: IndexSet) {
+        guard viewport.isAtBottom else {
+            return
+        }
         if frame.redrawsEverything {
             invalidate([bounds])
         } else if shift > 0 {

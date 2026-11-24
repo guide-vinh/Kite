@@ -15,6 +15,11 @@ enum TerminalTestSupport {
     static let pollLimit = Int(processTimeout / pollInterval)
     /// How long to keep watching for a (wrong) second `onExit` call.
     static let settleInterval: Duration = .milliseconds(500)
+    /// How long a test's `sleep` runs as "the running command" in a real shell. Far longer than the suites' 1 min
+    /// `.timeLimit` (`ObservedChange.hangGuard`), so it can never end by itself while the test may still look at it:
+    /// in a full parallel run one look of a wait was measured at 27 s, and a 30 s `sleep` had ended before the test
+    /// saw it (brief 50-peer-x2b item 4). The test always ends it (⌃C, `terminate()`, or the PTY hang-up).
+    nonisolated static let runningCommandSeconds = 120
     static let fontSize: Double = 13
     static let missingFontName = "Kite-Test-Font-That-Does-Not-Exist"
     static let logger = LoggerFactory(subsystem: "TerminalKitTests").logger(for: .terminalKit)

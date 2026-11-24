@@ -14,8 +14,12 @@ enum TerminalKitDefaults {
     static let returnKeyByte: UInt8 = 0x0D
     /// PostScript names of the fonts tried, in order, for characters the terminal font lacks. Looked up at runtime;
     /// a font that is not installed is skipped. STIX Two Math draws only `cellFittedScalars` (`⎾ ⎿`), scaled to the
-    /// cell (`TerminalCellFittedFallback`); Apple Symbols draws the other technical symbols, Zapf Dingbats `✻`.
-    static let fallbackFontNames = [cellFittedFontName, "AppleSymbols", "ZapfDingbatsITC"]
+    /// cell (`TerminalCellFittedFallback`). Menlo, a monospaced font, draws the dingbats and shapes Claude Code
+    /// prints (`✻ ✳ ✶ ✢ ✽ ●`) inside one cell in every face (FR-TERM-51; Zapf Dingbats' and Apple Symbols' are 1–2
+    /// points wider than the cell). Apple Symbols draws the other technical symbols, Zapf Dingbats the rest.
+    static let fallbackFontNames = [cellFittedFontName, monospacedSymbolFontName, "AppleSymbols", "ZapfDingbatsITC"]
+    /// The monospaced fallback for symbols (FR-TERM-51).
+    static let monospacedSymbolFontName = "Menlo-Regular"
     /// The fallback font restricted to `cellFittedScalars` and scaled so they reach the top of the cell: its `⎿` is
     /// a full-height corner, where Apple Symbols' stops at the cap height (TE-REN-02, step 43).
     static let cellFittedFontName = "STIXTwoMath-Regular"

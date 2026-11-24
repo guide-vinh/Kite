@@ -4,11 +4,11 @@ import TerminalCore
 extension TerminalGridRenderer {
     /// Underline in its style (in the SGR 58 colour or the foreground), strikethrough and overline (in the
     /// foreground), at pixel-aligned positions from the font's metrics, inside the row (TE-REN-11). Hidden cells draw
-    /// none. Blink (SGR 5/6) is drawn steady.
-    func drawDecorations(of renderRow: TerminalRenderRow, in context: CGContext) {
+    /// none. Blink (SGR 5/6) is drawn steady. Only `columns` (clamped to the row) are drawn.
+    func drawDecorations(of renderRow: TerminalRenderRow, columns: Range<Int>, in context: CGContext) {
         let row = renderRow.row
         var memo = TerminalStyleMemo()
-        for column in row.cells.indices {
+        for column in row.cells.indices.clamped(to: columns) {
             let cell = row.cells[column]
             if case .wideTail = cell.width {
                 continue
@@ -32,8 +32,11 @@ extension TerminalGridRenderer {
         guard !style.attributes.contains(.hidden) else {
             return false
         }
-        return style.underline != .none || !style.attributes.isDisjoint(with: [.strikethrough, .overline])
+        return style.underline != .none || !style.attributes.isDisjoint(with: lineAttributes)
     }
+
+    /// The attributes drawn as a line over the text (built once: a literal per cell cost an array per call).
+    private static let lineAttributes: TerminalStyleAttributes = [.strikethrough, .overline]
 
     func fillLine(in cell: CGRect, top: CGFloat, color: TerminalRGB, _ context: CGContext) {
         context.setFillColor(cgColor(color))

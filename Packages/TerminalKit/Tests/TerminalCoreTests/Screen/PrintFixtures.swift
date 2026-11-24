@@ -35,8 +35,8 @@ enum PrintFixtures {
         ScreenFixture("zwj-family-one-wide-cell", columns: 6, rows: 1, [
             Input.text("\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}x"),
         ]),
-        // Text-default heart + VS16 stays one column wide (ADR 0031 D4).
-        ScreenFixture("vs16-does-not-widen", columns: 4, rows: 1, [Input.text("\u{2764}\u{FE0F}x")]),
+        // Text-default heart + VS16 takes two columns (FR-TERM-50; replaces ADR 0031 D4's "VS16 does not widen").
+        ScreenFixture("vs16-widens-text-default-emoji", columns: 4, rows: 1, [Input.text("\u{2764}\u{FE0F}x")]),
     ]
 
     static let widths: [ScreenFixture] = [

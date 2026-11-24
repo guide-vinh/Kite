@@ -3,11 +3,17 @@
 enum ShortcutAction: CaseIterable, Sendable {
     /// File > Open Folder…
     case openFolder
+    /// File > Open File… (`ProjectCommands`, FR-PRJ-11): files only, several at once; each opens in a permanent tab of
+    /// the project that holds it, else of the current window's active project, else of its folder opened as a project.
+    case openFile
     /// File > New Terminal Tab (`TerminalCommands`).
     case newTerminalTab
     /// File > New AI Session (`TerminalCommands`): a new terminal tab in the project root that starts the AI
     /// command-line tool (`TerminalTabsViewModel+AISession`).
     case newAISession
+    /// File > Command History… (`TerminalCommands`, FR-TERM-21): the key project window's card of the commands run in
+    /// its terminals; Return puts one at the active tab's prompt without running it.
+    case showCommandHistory
     /// The single ⌘W item: closes the current terminal tab while the terminal has keyboard focus, the active editor
     /// tab while an editor has focus or the keyboard is outside both, otherwise the window (see `CloseCommandRouter`
     /// and `TerminalCommands`).
@@ -62,6 +68,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// The second Changes key (⌘9, IntelliJ's Git tool window): a hidden AppKit item next to Changes
     /// (`ChangesToolWindowAlias`).
     case showChangesToolWindowAlternate
+    /// View > Tool Windows > Run (`ToolWindowCommands`, step 47): shows and focuses the Run segment (the project's
+    /// tasks and the last run's problems), or hides it.
+    case showRunToolWindow
     /// View > Tool Windows > Search (`ToolWindowCommands`, a plain item since step 25 round C2): opens the Find in
     /// Files popup with its query focused, like `findInFiles`.
     case showSearchToolWindow
@@ -70,6 +79,23 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// View > Tool Windows > Maximize Terminal (`ToolWindowCommands`): the terminal takes the whole content area of the
     /// project window, or the layout it replaced comes back (`ToolWindowsViewModel+Maximize`).
     case toggleMaximizeTerminal
+    /// View > Previous Prompt / Next Prompt (`TerminalBlockCommands`, FR-TERM-22): the focused terminal scrolls the
+    /// prompt above / below its top row to the top. `.terminal` context: enabled only while a terminal has focus.
+    case jumpToPreviousPrompt
+    case jumpToNextPrompt
+    /// View > Scroll Page Up / Scroll Page Down / Scroll to Top / Scroll to Bottom (`TerminalBlockCommands`, KX-03):
+    /// the focused terminal's view pages through its scrollback or goes back to live; nothing reaches the program.
+    /// `.terminal` context; disabled while the alternate screen is shown (`TerminalScrollbackAvailability`).
+    case scrollbackPageUp
+    case scrollbackPageDown
+    case scrollbackTop
+    case scrollbackBottom
+    /// Edit > Clear Terminal (`TerminalBlockCommands`, FR-TERM-27): the focused terminal's scrollback and screen are
+    /// cleared, its prompt line kept. `.terminal` context.
+    case clearTerminal
+    /// Edit > Copy Clean (`TerminalBlockCommands`, step 50 A11, FR-TERM-70): the focused terminal's selection without
+    /// box borders, agent markers and trailing spaces. `.terminal` context; plain ⌘C is unchanged.
+    case copyClean
     /// View > Bigger (`ViewCommands`): the focused code font (terminal or editor; both otherwise) one step larger.
     case codeFontBigger
     /// The second Bigger key (⌘= in Kite classic, no Shift needed on layouts where + is Shift-=): a menu item has one
@@ -117,6 +143,9 @@ enum ShortcutAction: CaseIterable, Sendable {
     /// editor's and the terminal's everywhere else.
     case nextDiffHunk
     case previousDiffHunk
+    /// Window > Coordinator (`ProjectRailCommands`, step 52): opens the coordinator hub's project and its coordinator
+    /// tab (`CoordinatorLauncher`); enabled also without a project window.
+    case openCoordinator
     /// Window > Switch Project… (`ProjectRailCommands`): the project quick switcher card; again closes it.
     case switchProject
     /// Window > Go to Project 1…8 (`ProjectRailCommands`): the project at that rail position.

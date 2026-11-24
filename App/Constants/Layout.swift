@@ -5,8 +5,10 @@ import SwiftUI
 enum Layout {
     // MARK: Window
 
-    /// Smallest window width; leaves room for the sidebar minimum plus the main area minimum.
-    static let windowMinWidth: ScalableLength = 640
+    /// Smallest window width (UX2-01; 640 before): the collapsed rail, the sidebar at its minimum and a main area whose
+    /// terminal shows 53 columns at Medium (37 before), 79 with the sidebar hidden. Half of a 1440 pt screen, so
+    /// side-by-side tiling still fits the smallest current laptop display setting.
+    static let windowMinWidth: ScalableLength = 720
     /// Smallest window height; leaves room for the main area minimum plus the bottom panel minimum.
     static let windowMinHeight: ScalableLength = 420
     /// Window width on first launch.
@@ -29,8 +31,12 @@ enum Layout {
     /// Shortest the bottom panel can be dragged. It has no fixed maximum (brief 42 B): it can grow until the main area
     /// above it is at `mainAreaMinHeight(at:)` (`WorkspaceSplitCoordinator`).
     static let bottomPanelMinHeight: Double = 100
-    /// Narrowest the main area may become when the sidebar is dragged.
+    /// Narrowest the main area may ever become (the window minimum guarantees it).
     static let mainAreaMinWidth: Double = 300
+    /// The main area width the sidebar gives way to, on a drag and on a window resize (UX2-01, `SidebarWidthRule`):
+    /// 80 terminal columns at the default terminal font (12.5 pt, about 7.5 pt a cell), plus the terminal's padding
+    /// and the main panel's gutters. Not scaled: the terminal font does not follow the UI text size.
+    static let mainAreaTerminalWidth: Double = 680
     /// The part of `mainAreaMinHeight(at:)` that does not follow the UI text size: the 12 pt of gutters around the
     /// editor panel, plus the banners' hairlines and rounding (4).
     static let mainAreaMinHeightChrome: Double = 16
@@ -55,9 +61,10 @@ enum Layout {
 
     /// Terminal font size used when nothing is stored.
     static let terminalDefaultFontSize: Double = 12.5
-    /// Narrowest a terminal tab may become; with more tabs than fit, the tab strip scrolls.
+    /// The width a long-titled terminal pill shrinks to before the strip scrolls, and the widest a pill is while it
+    /// scrolls (step 50 W5: pills fit their titles, `terminalTabInlineMinWidth` is the floor of every pill).
     static let terminalTabMinWidth: ScalableLength = 120
-    /// Widest a terminal tab may become (tabs are natural-width and left-aligned up to this).
+    /// Widest a terminal tab may become (tabs fit their titles and are left-aligned up to this).
     static let terminalTabMaxWidth: ScalableLength = 220
     /// Vertical padding around the terminal view inside its panel.
     static let terminalContentVerticalPadding: CGFloat = 12

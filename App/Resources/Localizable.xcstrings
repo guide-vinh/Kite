@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "shortcut.key.end" : {
+      "comment" : "Menu glyph of the End key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↘"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↘"
+          }
+        }
+      }
+    },
     "shortcut.key.escape" : {
       "comment" : "Key cap text of the Escape key (popup field and footer hints).",
       "extractionState" : "manual",
@@ -70,6 +87,74 @@
         }
       }
     },
+    "error.file.needsProject" : {
+      "comment" : "Error when a file is opened with no project window and its folder is the home folder, a volume root or /. %@ is the file path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite opens a file in a project window. Open a project first, or move “%@” into a folder."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite mở tệp trong cửa sổ dự án. Hãy mở một dự án trước, hoặc chuyển “%@” vào một thư mục."
+          }
+        }
+      }
+    },
+    "error.file.notAFile" : {
+      "comment" : "Error when File > Open File…, the Dock or open -a gives something that is not a file. %@ is its path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is not a file."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” không phải là tệp."
+          }
+        }
+      }
+    },
+    "error.file.notFound" : {
+      "comment" : "Error when a file to open does not exist. %@ is the file path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file “%@” could not be found."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy tệp “%@”."
+          }
+        }
+      }
+    },
+    "error.file.unreadable" : {
+      "comment" : "Error when a file to open exists but cannot be read. %@ is the file path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file “%@” could not be read."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được tệp “%@”."
+          }
+        }
+      }
+    },
     "menu.clearRecents" : {
       "comment" : "File > Open Recent item that empties the recent projects list.",
       "localizations" : {
@@ -100,6 +185,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở thư mục…"
+          }
+        }
+      }
+    },
+    "menu.openFile" : {
+      "comment" : "File menu item that shows the file picker (FR-PRJ-11).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open File…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở tệp…"
           }
         }
       }
@@ -191,6 +293,40 @@
     },
     "panel.openFolder.prompt" : {
       "comment" : "Confirm button of the folder picker panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở"
+          }
+        }
+      }
+    },
+    "panel.openFile.message" : {
+      "comment" : "Message at the top of the File > Open File… panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose files to open in the editor."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn các tệp để mở trong trình soạn thảo."
+          }
+        }
+      }
+    },
+    "panel.openFile.prompt" : {
+      "comment" : "Button of the File > Open File… panel.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -457,6 +593,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "F%lld"
+          }
+        }
+      }
+    },
+    "shortcut.key.home" : {
+      "comment" : "Menu glyph of the Home key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↖"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↖"
+          }
+        }
+      }
+    },
+    "shortcut.key.pageDown" : {
+      "comment" : "Menu glyph of the Page Down key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇟"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇟"
+          }
+        }
+      }
+    },
+    "shortcut.key.pageUp" : {
+      "comment" : "Menu glyph of the Page Up key, shown in keyboard shortcut hints.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇞"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⇞"
           }
         }
       }
@@ -729,6 +916,193 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kiểm tra cập nhật…"
+          }
+        }
+      }
+    },
+    "error.coordinator.resourceMissing" : {
+      "comment" : "Error when a coordinator template file is missing from the app. %@ is the file name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite could not find its coordinator template file “%@”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không tìm thấy file mẫu agent tổng “%@”."
+          }
+        }
+      }
+    },
+    "error.coordinator.writeFailed" : {
+      "comment" : "Error when a coordinator template file could not be written. %@ is the file path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite could not write “%@”."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không ghi được “%@”."
+          }
+        }
+      }
+    },
+    "panel.coordinatorFolder.prompt" : {
+      "comment" : "Confirm button of the coordinator folder picker.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn"
+          }
+        }
+      }
+    },
+    "panel.coordinatorFolder.message" : {
+      "comment" : "Message of the coordinator folder picker.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the coordinator’s hub folder (not a project folder). Kite opens it and starts the coordinator there."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn folder Hub của agent tổng (không phải folder project). Kite mở folder này và chạy agent tổng ở đó."
+          }
+        }
+      }
+    },
+    "coordinator.notHub.title" : {
+      "comment" : "Title of the alert when the folder chosen as the coordinator hub is a project. %@ is the folder path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” looks like a project, not the coordinator hub"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” có vẻ là folder project, không phải Hub của agent tổng"
+          }
+        }
+      }
+    },
+    "coordinator.notHub.message" : {
+      "comment" : "Text of the alert when the folder chosen as the coordinator hub is a project. %@ is the hub marker file's path.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It has its own CLAUDE.md but no coordinator skill (%@). Kite won’t change this folder or start the coordinator in it. Choose the hub folder, or an empty folder to set one up."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder này có CLAUDE.md riêng nhưng không có skill agent tổng (%@). Kite sẽ không sửa folder này và không chạy agent tổng trong đó. Hãy chọn folder Hub, hoặc một folder trống để tạo Hub."
+          }
+        }
+      }
+    },
+    "coordinator.notHub.chooseAnother" : {
+      "comment" : "Default button of the alert when the folder chosen as the coordinator hub is a project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Another Folder…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn folder khác…"
+          }
+        }
+      }
+    },
+    "coordinator.notHub.cancel" : {
+      "comment" : "Cancel button of the alert when the folder chosen as the coordinator hub is a project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huỷ"
+          }
+        }
+      }
+    },
+    "error.coordinator.noDefaultFolder" : {
+      "comment" : "Error when Kite finds no default coordinator hub folder in Documents. %@ is the folder name (Kite Hub).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite could not find a free “%@” folder in Documents. Choose the hub folder in Settings → General."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kite không tìm được folder “%@” trống trong Documents. Hãy chọn folder Hub trong Cài đặt → Chung."
+          }
+        }
+      }
+    },
+    "coordinator.notice.storedIsProject" : {
+      "comment" : "Banner when the stored coordinator folder is a project and Kite used the default hub. %1$@: stored folder, %2$@: hub.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” is a project, not the coordinator hub, so Kite left it untouched and uses “%2$@” instead."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” là một project, không phải Hub của agent tổng, nên Kite không đụng vào và dùng “%2$@” thay thế."
+          }
+        }
+      }
+    },
+    "coordinator.notice.storedMissing" : {
+      "comment" : "Banner when the stored coordinator folder is gone and Kite used the default hub. %1$@: stored folder, %2$@: hub.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” no longer exists, so Kite uses “%2$@” instead."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” không còn nữa, nên Kite dùng “%2$@” thay thế."
           }
         }
       }

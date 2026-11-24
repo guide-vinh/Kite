@@ -25,6 +25,8 @@ enum TerminalModeNumber {
     static let bracketedPaste = 2004
     /// Synchronized output.
     static let synchronizedOutput = 2026
+    /// Colour-scheme change reports (Contour's dark/light mode protocol, also in Ghostty and kitty).
+    static let colorSchemeReporting = 2031
     /// X10 mouse (9), UTF-8 (1005) and urxvt (1015) mouse encodings: recognised and ignored (ADR 0031 D5, TE-SEQ-38).
     static let ignoredDECModes: Set<Int> = [9, 1005, 1015]
 }

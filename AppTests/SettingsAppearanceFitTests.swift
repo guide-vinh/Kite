@@ -8,8 +8,9 @@ import Testing
 /// hosted at the Settings window's size (as `TextSizeSnapshotTests` hosts it) and the pane's real `NSScrollView` is
 /// read: the last row ends where the laid-out content (the scroll view's document) ends, less the pane's bottom
 /// padding, since the Text group is the pane's last group, has no footnote, and its box ends with that row. Modelled
-/// on `ExtraLargeTextLayoutTests+Settings`. The Terminal pane's last row ("Scroll to bottom on input") is whole at
-/// Extra Large too (user decision 2026-11-09), by the same reading: its group also ends the pane with that row.
+/// on `ExtraLargeTextLayoutTests+Settings`. The Terminal and Shell panes' last rows are whole at Extra Large too (user
+/// decision 2026-11-09; step 50 split, DECISIONS 2026-11-14), by the same reading: Terminal ends with its Preview
+/// group (the preview box), Shell with its Kite terminal group's "Scroll to bottom on input".
 @MainActor
 struct SettingsAppearanceFitTests {
     struct Variant: Sendable, CustomTestStringConvertible {
@@ -40,6 +41,15 @@ struct SettingsAppearanceFitTests {
         try await expectLastRowVisible(in: window, variant: variant)
     }
 
+    /// Step 50: the Shell pane (Behaviour, then the Kite terminal group) shows its last row whole at Extra Large.
+    @Test(arguments: ["en", "vi"])
+    func lastShellRowIsWholeAtExtraLarge(_ locale: String) async throws {
+        let variant = Variant(size: .extraLarge, locale: locale)
+        let window = Self.settingsWindow(variant, tab: .shell)
+        defer { window.close() }
+        try await expectLastRowVisible(in: window, variant: variant)
+    }
+
     /// Step 44: the Editor pane (three groups, the last with a footnote) shows all of it, footnote included, without
     /// scrolling, at Medium and Extra Large, in English and Vietnamese.
     @Test(arguments: variants)
@@ -47,6 +57,34 @@ struct SettingsAppearanceFitTests {
         let window = Self.settingsWindow(variant, tab: .editor)
         defer { window.close() }
         try await expectLastRowVisible(in: window, variant: variant)
+    }
+
+    /// Step 49 fix round 1 item 5: the General pane, with the Terminal group (shell integration, remember commands)
+    /// and Restore terminal output, fits the Extra Large window or scrolls (the pane's `ScrollView`, as every pane):
+    /// shown from its top, never wider than the pane, and its last row comes whole into view at the end of the
+    /// scroll.
+    @Test(arguments: ["en", "vi"])
+    func generalPaneScrollsToItsLastRowAtExtraLarge(_ locale: String) async throws {
+        let variant = Variant(size: .extraLarge, locale: locale)
+        let window = Self.settingsWindow(variant, tab: .general)
+        defer { window.close() }
+        let scale = variant.size.scale
+        let scrollView = try #require(await Self.paneScrollView(in: window))
+        try await Task.sleep(for: SnapshotRenderer.settleTime) // Let the first layout settle before measuring.
+        let document = try #require(scrollView.documentView)
+        #expect(document.bounds.width <= scrollView.contentView.bounds.width + 0.5, "no horizontal overflow")
+        let visible = scrollView.documentVisibleRect
+        #expect((document.isFlipped ? visible.minY : document.bounds.height - visible.maxY) == 0, "shown from the top")
+        let end = document.isFlipped ? max(0, document.bounds.height - visible.height) : 0
+        scrollView.contentView.scroll(to: NSPoint(x: 0, y: end))
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+        let scrolled = scrollView.documentVisibleRect
+        let lastRowBottom = document.bounds.height - scale.length(Layout.settingsBodyVerticalPadding)
+        let shownBottom = document.isFlipped ? scrolled.maxY : document.bounds.height - scrolled.minY
+        #expect(
+            lastRowBottom <= shownBottom + 0.5,
+            "\(variant.testDescription): the last row ends at \(lastRowBottom), scrolled to \(shownBottom)"
+        )
     }
 
     private func expectLastRowVisible(in window: NSWindow, variant: Variant) async throws {
@@ -77,6 +115,10 @@ struct SettingsAppearanceFitTests {
         )
         .appTheme(settings)
         .environment(TerminalEngineSettingsViewModel(store: store))
+        .environment(TerminalBehaviorSettingsViewModel(store: store)) // As the Settings scene: Shell shows Behaviour.
+        .environment(TerminalNotificationSettingsViewModel(
+            store: store, poster: FakeLocalNotificationPoster(status: .notDetermined), opener: FakeExternalURLOpener()
+        )) // And Notifications (step 50 W4).
         .environment(\.locale, Locale(identifier: variant.locale))
         let scale = variant.size.scale
         let size = NSSize(

@@ -13,6 +13,9 @@ enum DiffRowColors {
         case .hunk: colors.hunkBackground
         case .filler: colors.filler
         case .context: nil
+        case .conflictMarker: colors.conflict.markerBackground
+        case .conflictOurs: colors.conflict.oursBackground
+        case .conflictTheirs: colors.conflict.theirsBackground
         }
     }
 
@@ -29,10 +32,15 @@ enum DiffRowColors {
         switch kind {
         case .added: colors.gutterAdded
         case .removed: colors.gutterRemoved
-        default: nil
+        case .conflictMarker: colors.conflict.markerBar
+        case .conflictOurs: colors.conflict.oursBar
+        case .conflictTheirs: colors.conflict.theirsBar
+        case .hunk, .filler, .context: nil
         }
     }
 
+    /// The sign column: `+` / `−` for a change. A conflict row has none: its band and bar tell the side, and the
+    /// marker lines name it.
     static func sign(of kind: DiffRow.Kind, colors: DiffPalette) -> (text: String, color: TerminalColor)? {
         switch kind {
         case .added: (plus, colors.addedText)

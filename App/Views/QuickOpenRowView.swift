@@ -2,11 +2,14 @@ import SwiftUI
 
 /// One Quick Open result: the item's real icon, its name and its folder (secondary, head-truncated), with the matched
 /// characters bold in the accent text colour (white on the selected row). VoiceOver reads "<name>, in <folder>"
-/// ("…, folder, …" for a folder).
+/// ("…, folder, …" for a folder). The relative path's tooltip shows only while the name or the folder is cut
+/// (`ListRowTooltip`, UX1-15).
 struct QuickOpenRowView: View {
     let row: QuickOpenRow
     let isSelected: Bool
     let icons: FileIconStore
+    @State private var isNameTruncated = false
+    @State private var isFolderTruncated = false
     @Environment(\.uiScale) private var scale
     @Environment(\.palette) private var palette
 
@@ -32,33 +35,46 @@ struct QuickOpenRowView: View {
             PopupSelectionPlate(isSelected: isSelected)
         }
         .contentShape(Rectangle())
-        .help(Text(verbatim: row.relativePath))
+        .help(Text(verbatim: ListRowTooltip.quickOpenRow(
+            row, isNameTruncated: isNameTruncated, isFolderTruncated: isFolderTruncated
+        ) ?? ""))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: SearchText.quickOpenRowLabel(row)))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
     private var nameText: some View {
+        name
+            .foregroundStyle(isSelected ? palette.onSelection : palette.label)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .layoutPriority(1)
+            .readsTruncation(ideal: name, into: $isNameTruncated)
+    }
+
+    private var folderText: some View {
+        folder
+            .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
+            .lineLimit(1)
+            .truncationMode(.head)
+            .readsTruncation(ideal: folder, into: $isFolderTruncated)
+    }
+
+    /// The name as set, before its line limit (also its natural width for the tooltip).
+    private var name: some View {
         Text(HighlightedText.attributed(
             row.name,
             utf16Ranges: row.nameHighlights,
             highlight: highlight(Typography.popupRowTitle)
         ))
         .uiFont(Typography.popupRowTitle)
-        .foregroundStyle(isSelected ? palette.onSelection : palette.label)
-        .lineLimit(1)
-        .truncationMode(.tail)
-        .layoutPriority(1)
     }
 
-    private var folderText: some View {
+    private var folder: some View {
         Text(HighlightedText.attributed(
             row.folder, utf16Ranges: row.folderHighlights, highlight: highlight(Typography.popupRowDetail)
         ))
         .uiFont(Typography.popupRowDetail)
-        .foregroundStyle(isSelected ? palette.onSelection : palette.secondaryLabel)
-        .lineLimit(1)
-        .truncationMode(.head)
     }
 
     private func highlight(_ token: FontToken) -> AttributeContainer {

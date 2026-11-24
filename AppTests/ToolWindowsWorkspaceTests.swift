@@ -67,14 +67,16 @@ struct ToolWindowsWorkspaceTests {
         #expect(!workspace.toolWindows.isTerminalVisible)
     }
 
-    /// Esc and hiding a focused tool window give the active editor tab focus; without an editor tab there is nothing
-    /// to focus and Esc is left unused.
+    /// Esc and hiding a focused tool window give the active editor tab focus; without an editor tab the keyboard goes
+    /// to the shown terminal instead (`focusFallback()`, UX1-03).
     @Test func editorFocusGoesToTheActiveTab() async throws {
         let fixture = WorkspaceFixture()
         let file = root.appending(path: "a.swift")
         fixture.textFiles.setText("a\n", at: file, fingerprint: FakeTextFileService.fingerprint(1))
         let workspace = fixture.makeWorkspace(project: root)
-        #expect(!workspace.toolWindows.returnFocusToEditor())
+        let terminalRequests = workspace.toolWindows.focusRequest(for: .terminal)
+        #expect(workspace.toolWindows.returnFocusToEditor())
+        #expect(workspace.toolWindows.focusRequest(for: .terminal) == terminalRequests + 1, "no editor tab: terminal")
         await workspace.editorTabs.open(file, mode: .permanent)
         let buffer = try #require(workspace.editorTabs.activeEditor?.document?.buffer)
         #expect(!buffer.isFocusRequested)

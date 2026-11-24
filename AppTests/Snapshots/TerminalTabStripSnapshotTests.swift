@@ -12,6 +12,8 @@ import Testing
 struct TerminalTabStripSnapshotTests {
     private static let tabCounts = [1, 3, 12]
     private static let rowGap: CGFloat = 12
+    nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
     /// The terminal header's width at the minimum window, Medium (measured in `mw-medium-min-vi`).
     private static let minimumHeaderWidth: CGFloat = 362
     private static let size = NSSize(
@@ -33,7 +35,7 @@ struct TerminalTabStripSnapshotTests {
         guard let directory = try SnapshotRenderer.outputDirectory() else {
             return // Opt-in only.
         }
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             var strips: [TerminalTabsViewModel] = []
             for count in Self.tabCounts {
                 await strips.append(makeStrip(tabs: count))
@@ -58,7 +60,11 @@ struct TerminalTabStripSnapshotTests {
     /// header width (362 pt at Medium, scaled with the text size), Medium and Extra Large, English and longer
     /// Vietnamese titles; rows with the first, the middle and the last pill selected. Every visible pill is whole,
     /// and an edge past which pills are hidden fades.
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.medium, .extraLarge], ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: TerminalTabStripSnapshotTests.self)
+            .pairs(TerminalTabStripSnapshotTests.sizes, TerminalTabStripSnapshotTests.languages)
+    )
     func overflowAtTheMinimumWidth(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let count = 7
@@ -66,7 +72,9 @@ struct TerminalTabStripSnapshotTests {
         let title = language == "vi" ? "zsh — thư mục" : "zsh — tab"
         let scale = size.scale
         let width = (Self.minimumHeaderWidth * scale.factor).rounded()
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             var strips: [TerminalTabsViewModel] = []
             for selected in [0, count / 2, count - 1] {
                 let strip = await makeStrip(tabs: count, title: title)

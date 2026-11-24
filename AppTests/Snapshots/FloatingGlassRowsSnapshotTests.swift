@@ -16,9 +16,10 @@ struct FloatingGlassRowsSnapshotTests {
 
     private func render(_ name: String, size: NSSize, @ViewBuilder _ content: () -> some View) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for theme in Self.themes {
+        let matrix = RenderMatrix(suite: Self.self)
+        for theme in matrix.themes(Self.themes) {
             let palette = Palette(theme: theme)
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for (appearanceName, appearance) in matrix.appearances() {
                 let view = content()
                     .padding(Layout.spacingLarge.base)
                     .frame(width: size.width, height: size.height, alignment: .topLeading)

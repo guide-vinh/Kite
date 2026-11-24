@@ -30,11 +30,15 @@ struct EditorTabsSnapshotTests {
     }
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func fourTabsInKiteSky() async throws {
-        try await render("et-kitesky", appearances: SnapshotRenderer.appearances, theme: .kiteSky)
+        try await render("et-kitesky", appearances: RenderMatrix(suite: Self.self).appearances(), theme: .kiteSky)
     }
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func fourTabsInDusk() async throws {
-        try await render("et-dusk", appearances: [("dark", .darkAqua)], theme: .dusk)
+        try await render(
+            "et-dusk",
+            appearances: RenderMatrix(suite: Self.self).appearances([("dark", .darkAqua)]),
+            theme: .dusk
+        )
     }
 
     private func render(

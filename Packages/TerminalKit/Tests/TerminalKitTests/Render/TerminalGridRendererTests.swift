@@ -66,6 +66,17 @@ struct TerminalGridRendererTests {
         #expect(nfdTop < baseTop)
     }
 
+    /// Brief KE-C item 1: a skin-toned emoji and a flag are each shaped as one glyph run over their 2 cells, and
+    /// nothing is drawn after them.
+    @Test func skinToneAndFlagDrawAsOneRunEach() throws {
+        let (canvas, renderer) = try Self.render("\u{1F44D}\u{1F3FD}\u{1F1FB}\u{1F1F3}")
+        #expect(renderer.glyphs.cachedClusterCount(face: .regular) == 2)
+        let background = renderer.colors.palette.background
+        #expect(!canvas.inkPixels(in: renderer.cellRect(row: 0, column: 0, span: 2), background: background).isEmpty)
+        #expect(!canvas.inkPixels(in: renderer.cellRect(row: 0, column: 2, span: 2), background: background).isEmpty)
+        #expect(canvas.isFilled(renderer.cellRect(row: 0, column: 4, span: 2), with: background))
+    }
+
     /// Regression: drawing a cluster moved the text origin, so the glyphs after it landed off their cells.
     @Test func glyphsAfterAClusterStayInTheirCells() throws {
         let (afterCluster, renderer) = try Self.render("e\u{0302}\u{0301} MM")

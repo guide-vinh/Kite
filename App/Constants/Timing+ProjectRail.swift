@@ -9,10 +9,9 @@ extension Timing {
     static let projectRailActivityPollInterval: Duration = .seconds(2)
     /// The active plate and bar fading when the current project changes (none with Reduce Motion).
     static let projectRailSelectionFade: TimeInterval = 0.15
-    /// How long the pointer rests on a tile before its popover opens.
+    /// How long the pointer rests on a tile before its hover hint shows (spec §2: 0.5 s). Every hover change restarts
+    /// it, so moving across the tiles shows none; the hint goes at once on mouse-down or exit (report R1).
     static let projectRailPopoverDelay: Duration = .milliseconds(500)
-    /// How long the popover stays after the pointer left the tile, so it can move onto the popover.
-    static let projectRailPopoverHideGrace: Duration = .milliseconds(200)
     /// Tiles sliding into their new order after a drop (spec §2: 180 ms; none with Reduce Motion).
     static let projectRailReorder: TimeInterval = 0.18
 }

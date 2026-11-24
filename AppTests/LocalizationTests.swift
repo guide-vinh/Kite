@@ -16,6 +16,10 @@ struct LocalizationTests {
     @Test(arguments: [
         ProjectOpenError.notFound(path: "/tmp/missing"),
         ProjectOpenError.notADirectory(path: "/tmp/file.txt"),
+        ProjectOpenError.file(.notFound(path: "/tmp/gone.md")),
+        ProjectOpenError.file(.notAFile(path: "/tmp/folder")),
+        ProjectOpenError.file(.unreadable(path: "/tmp/locked.md")),
+        ProjectOpenError.file(.needsProject(path: "/tmp/notes.md")),
     ])
     func projectOpenErrorDescriptionIsLocalized(openError: ProjectOpenError) throws {
         let description = try #require(openError.errorDescription)
@@ -26,7 +30,10 @@ struct LocalizationTests {
 
     @Test func englishErrorStringsDifferFromTheirKeys() throws {
         let english = try table(for: "en")
-        for key in ["error.project.notFound", "error.project.notADirectory"] {
+        let fileKeys = [
+            "error.file.notFound", "error.file.notAFile", "error.file.unreadable", "error.file.needsProject",
+        ]
+        for key in ["error.project.notFound", "error.project.notADirectory"] + fileKeys {
             let value = try #require(english[key])
             #expect(!value.isEmpty)
             #expect(value != key)

@@ -34,9 +34,10 @@ struct GitChangesSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: Shot.allCases)
     func panel(_ shot: Shot) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for theme in Self.themes {
-            for size in Self.sizes {
-                for (name, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+        for theme in matrix.themes(Self.themes) {
+            for size in matrix.sizes(Self.sizes) {
+                for (name, appearance) in matrix.with(size: size, in: Self.sizes).appearances() {
                     var options = BranchSnapshotWindow.Options(theme: theme, size: size, appearance: appearance)
                     configure(&options, for: shot)
                     let window = try #require(await BranchSnapshotWindow(options))

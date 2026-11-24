@@ -1,27 +1,25 @@
 import CoreGraphics
 
-/// The terminal strip's geometry, including the overflow mode (brief 42 Peer 6): no pill is ever drawn cut at rest.
-/// While the pills fit (`TerminalTabStripLayout`), they sit inline and shrink to their minimum width with truncated
-/// titles before anything scrolls. Once `count × minimum + gaps` no longer fits next to the header buttons, the pills
-/// scroll at their minimum width in a viewport exactly `visibleCount` pills (and the gaps between them) wide, and
-/// scrolling rests on pill boundaries, so every visible pill is whole. An edge past which pills are hidden shows a
-/// fade, and the overflow button (`TerminalTabOverflowMenu`, fix round 1) lists the hidden pills; its width comes out
-/// of the viewport. The selected pill never sits under a fade: `firstIndex(revealing:from:)` prefers a resting position
-/// that keeps it clear of both edges, and an edge whose pill is the selected one does not fade (with one or two
-/// visible pills there may be no such position; the overflow button is then the sign). Positions are counted in pills:
-/// `firstIndex` is the pill at the viewport's leading edge at rest.
+// The terminal strip's geometry, including the overflow mode (brief 42 Peer 6): no pill is ever drawn cut at rest.
+// Pills fit their titles (step 50 W5): each is its natural width within a floor and a maximum. While the pills fit
+// (`TerminalTabStripLayout`), they sit inline and the long titles shrink, truncated, before anything scrolls. Once the
+// pills, each at most the overflow width (`minimumTabWidth`), no longer fit next to the header buttons, they scroll
+// at that width (a short title keeps its own) in a viewport of whole pills (`TerminalPillRow`), and scrolling rests on
+// pill boundaries, so every visible pill is whole. The header's buttons then take their compact room (the agent
+// chevron hides). An edge past which pills are hidden shows a fade while the strip scrolls, and the overflow button
+// (`TerminalTabOverflowMenu`, fix round 1) lists the hidden pills; its width comes out of the viewport. The selected
+// pill never sits under a fade: `firstIndex(revealing:from:)` prefers a resting position that keeps it clear of both
+// edges, and an edge whose pill is the selected one does not fade (with one or two visible pills there may be no such
+// position; the overflow button is then the sign). Positions are counted in pills: `firstIndex` is the pill at the
+// viewport's leading edge at rest.
+
 struct TerminalTabStripOverflow: Equatable {
     /// The inline/overflow decision and the pills' widest width (the same rule as the editor band's).
     let layout: TerminalTabStripLayout
     /// The number of pills.
     let count: Int
-    /// The pills the strip shows whole: all of them while they fit; in overflow as many minimum-width pills as fit
-    /// before the buttons (0 when not even one does: then no pill shows rather than a cut one).
-    let visibleCount: Int
-    /// The scroll viewport's width in overflow: `visibleCount` minimum-width pills and the gaps between them.
-    let viewportWidth: CGFloat
-    /// A minimum-width pill plus one gap: the distance between two resting positions.
-    let step: CGFloat
+    /// The overflowing pills (empty while they fit inline).
+    let row: TerminalPillRow
     /// In overflow, whether a second overflow button fits before the viewport without hiding one more pill (brief 43
     /// Peer 5 item 9). The viewport keeps the room of one button (step 42); the space left after its whole pills is
     /// less than a pill, and when it is at least a button the leading button gets a slot of its own, kept even while
@@ -29,10 +27,13 @@ struct TerminalTabStripOverflow: Equatable {
     /// viewport stands for both sides.
     let reservesLeadingButton: Bool
 
+    /// Every pill at least `maximumTabWidth` wide (titles not known): the step 42 geometry, every scrolling pill at
+    /// `minimumTabWidth`.
     /// - Parameters:
     ///   - available: the width for the pills plus the buttons (the header minus its insets).
     ///   - count: the number of pills.
-    ///   - buttonsWidth: the room the header buttons take after the pills, each with its gap.
+    ///   - buttonsWidth: the room the header buttons take after the inline pills, each with its gap.
+    ///   - compactButtonsWidth: their room while the pills scroll (the agent chevron hidden); `nil`: `buttonsWidth`.
     ///   - overflowButtonWidth: the room the overflow button takes, with its gap (only in overflow).
     ///   - spacing: the gap between two pills.
     init(
@@ -41,30 +42,80 @@ struct TerminalTabStripOverflow: Equatable {
         minimumTabWidth: CGFloat,
         maximumTabWidth: CGFloat,
         buttonsWidth: CGFloat,
+        compactButtonsWidth: CGFloat? = nil,
+        overflowButtonWidth: CGFloat,
+        spacing: CGFloat
+    ) {
+        self.init(
+            available: available,
+            naturalWidths: Array(repeating: maximumTabWidth, count: max(0, count)),
+            floor: minimumTabWidth,
+            minimumTabWidth: minimumTabWidth,
+            maximumTabWidth: maximumTabWidth,
+            buttonsWidth: buttonsWidth,
+            compactButtonsWidth: compactButtonsWidth,
+            overflowButtonWidth: overflowButtonWidth,
+            spacing: spacing
+        )
+    }
+
+    /// Pills fitted to their titles (step 50 W5): `naturalWidths` holds each pill's natural width in strip order
+    /// (`TerminalPillMeasure`); every pill is at least `floor` wide.
+    init(
+        available: CGFloat,
+        naturalWidths: [CGFloat],
+        floor: CGFloat,
+        minimumTabWidth: CGFloat,
+        maximumTabWidth: CGFloat,
+        buttonsWidth: CGFloat,
+        compactButtonsWidth: CGFloat? = nil,
         overflowButtonWidth: CGFloat,
         spacing: CGFloat
     ) {
         layout = TerminalTabStripLayout(
             available: available,
-            count: count,
+            naturalWidths: naturalWidths,
+            floor: floor,
             minimumTabWidth: minimumTabWidth,
             maximumTabWidth: maximumTabWidth,
             newTabWidth: buttonsWidth,
             spacing: spacing
         )
-        self.count = max(0, count)
-        step = minimumTabWidth + spacing
-        guard layout.tabsOverflow, step > 0 else {
-            visibleCount = self.count
-            viewportWidth = 0
+        count = naturalWidths.count
+        guard layout.tabsOverflow else {
+            row = TerminalPillRow(widths: [], spacing: spacing, room: 0)
             reservesLeadingButton = false
             return
         }
-        let room = available - buttonsWidth - overflowButtonWidth
-        let fitting = Int(((room + spacing) / step).rounded(.down))
-        visibleCount = min(self.count, max(0, fitting))
-        viewportWidth = visibleCount > 0 ? CGFloat(visibleCount) * step - spacing : 0
-        reservesLeadingButton = visibleCount > 0 && room - viewportWidth >= overflowButtonWidth
+        let room = available - (compactButtonsWidth ?? buttonsWidth) - overflowButtonWidth
+        row = TerminalPillRow(widths: naturalWidths.map(layout.width(ofNatural:)), spacing: spacing, room: room)
+        reservesLeadingButton = row.visibleCount > 0 && room - row.viewportWidth >= overflowButtonWidth
+    }
+
+    /// The pills the strip shows whole: all of them while they fit; in overflow the most whole pills a resting
+    /// position shows before the buttons (0 when not even one fits: then no pill shows rather than a cut one).
+    var visibleCount: Int {
+        tabsOverflow ? row.visibleCount : count
+    }
+
+    /// The scroll viewport's width in overflow: the widest run of whole pills (and the gaps between them).
+    var viewportWidth: CGFloat {
+        row.viewportWidth
+    }
+
+    /// The width of the pill whose natural width is `natural`, inline or scrolling.
+    func width(ofNatural natural: CGFloat) -> CGFloat {
+        layout.width(ofNatural: natural)
+    }
+
+    /// Where pill `index` starts in the scrolled row (overflow only).
+    func pillStart(_ index: Int) -> CGFloat {
+        row.starts.indices.contains(index) ? row.starts[index] : 0
+    }
+
+    /// The width of pill `index` in the scrolled row (overflow only).
+    func pillWidth(_ index: Int) -> CGFloat {
+        row.widths.indices.contains(index) ? row.widths[index] : 0
     }
 
     /// The overflow buttons at a resting position: `before` the viewport (only with `reservesLeadingButton`) lists the
@@ -89,9 +140,9 @@ struct TerminalTabStripOverflow: Equatable {
         layout.tabsOverflow
     }
 
-    /// The last resting position: the last pill at the viewport's trailing edge.
+    /// The last resting position: the first one that shows the last pill whole.
     var maximumFirstIndex: Int {
-        max(0, count - visibleCount)
+        tabsOverflow ? row.maximumFirstIndex : 0
     }
 
     /// `firstIndex` kept within `0 ... maximumFirstIndex`.
@@ -101,15 +152,22 @@ struct TerminalTabStripOverflow: Equatable {
 
     /// The content offset of a resting position.
     func offset(firstIndex: Int) -> CGFloat {
-        CGFloat(clamped(firstIndex: firstIndex)) * step
+        tabsOverflow ? row.offset(firstIndex: firstIndex) : 0
     }
 
     /// The resting position nearest to a content offset (where a scroll comes to rest).
     func restingFirstIndex(offset: CGFloat) -> Int {
-        guard step > 0 else {
-            return 0
-        }
-        return clamped(firstIndex: Int((offset / step).rounded()))
+        tabsOverflow ? row.restingFirstIndex(offset: offset) : 0
+    }
+
+    /// The width the whole pills shown at a resting position take; the viewport's room after them is masked at rest.
+    func shownWidth(firstIndex: Int) -> CGFloat {
+        row.shownWidth(firstIndex: firstIndex)
+    }
+
+    /// The room the scrolled content keeps after the last pill (`TerminalPillRow.trailingPadding`).
+    var trailingPadding: CGFloat {
+        row.trailingPadding
     }
 
     /// The resting position the strip shows: `scrolled` (the pill at the leading edge as last scrolled) kept within
@@ -127,9 +185,7 @@ struct TerminalTabStripOverflow: Equatable {
     /// 1: the last pill at the trailing edge): the strip's initial scroll position (`defaultScrollAnchor`), which
     /// SwiftUI applies in the first layout pass.
     func anchorX(firstIndex: Int) -> CGFloat {
-        // In overflow every pill is `layout.tabMaximumWidth` (the minimum) wide, `step` apart.
-        let rowWidth = CGFloat(count - 1) * step + layout.tabMaximumWidth
-        let scrollable = rowWidth - viewportWidth
+        let scrollable = row.contentWidth - viewportWidth
         guard tabsOverflow, scrollable > 0 else {
             return 0
         }
@@ -138,8 +194,7 @@ struct TerminalTabStripOverflow: Equatable {
 
     /// The pills shown at a resting position.
     func visibleRange(firstIndex: Int) -> Range<Int> {
-        let first = clamped(firstIndex: firstIndex)
-        return first ..< min(count, first + visibleCount)
+        tabsOverflow ? row.visibleRange(firstIndex: firstIndex) : 0 ..< count
     }
 
     /// The pills hidden at a resting position (outside the viewport), in strip order: the overflow menu's items.
@@ -184,7 +239,17 @@ struct TerminalTabStripOverflow: Equatable {
 
     /// Whether pills are hidden past the trailing edge at a resting position.
     func hidesTrailingEdge(firstIndex: Int) -> Bool {
-        tabsOverflow && clamped(firstIndex: firstIndex) + visibleCount < count
+        tabsOverflow && visibleRange(firstIndex: firstIndex).upperBound < count
+    }
+
+    /// Whether a content `offset` is a resting position: there every shown pill is whole, so neither edge fades (a fade
+    /// over a whole, outlined pill read as a cut pill, UX2-02 review); the fades show only while the strip scrolls
+    /// between two resting positions. `nil` (no offset reported yet) is the first layout's resting position.
+    func isResting(offset: CGFloat?) -> Bool {
+        guard let offset else {
+            return true
+        }
+        return abs(offset - self.offset(firstIndex: restingFirstIndex(offset: offset))) < Layout.measureTolerance
     }
 
     /// Whether the leading edge fades: pills are hidden before it and its pill is not the selected one.

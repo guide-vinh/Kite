@@ -18,15 +18,23 @@ struct SidebarNavigatorChipLabel: View {
                 .uiFont(Typography.navigatorGlyph)
                 .foregroundStyle(isSelected ? palette.accent : palette.secondaryLabel)
                 .dimmedWhenInactive(.chromeGlyph)
-            Text(verbatim: title)
-                .uiFont(Typography.navigatorLabel(selected: isSelected))
-                .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
-                .lineLimit(1)
+            if showsTitle {
+                Text(verbatim: title)
+                    .uiFont(Typography.navigatorLabel(selected: isSelected))
+                    .foregroundStyle(isSelected ? palette.label : palette.secondaryLabel)
+                    .lineLimit(1)
+            }
             if let badge {
                 CountBadgeView(text: badge, isCompact: isCompact)
             }
         }
         .fixedSize()
+    }
+
+    /// The compact row (three chips since step 47 do not fit a narrow sidebar with every label) shows the label of the
+    /// selected chip only; the others keep their glyph and badge, and their name in the help and for VoiceOver.
+    private var showsTitle: Bool {
+        !isCompact || isSelected
     }
 
     private var title: String {

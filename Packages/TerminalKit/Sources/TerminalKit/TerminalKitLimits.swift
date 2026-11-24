@@ -1,3 +1,5 @@
+import TerminalCore
+
 /// Size limits for text that programs in the terminal control (CLAUDE.md §4: no inline numbers).
 public enum TerminalKitLimits {
     /// Longest window title (OSC 0 / 2) kept, in characters (grapheme clusters) after sanitizing. Longer titles are
@@ -26,4 +28,32 @@ public enum TerminalKitLimits {
     /// output is cut at a cluster boundary (brief T15). About half a minute of speech: enough for a few lines of
     /// output, short enough that a flood of output does not keep VoiceOver talking.
     static let maxAccessibilityAnnouncementLength = 500
+    /// Largest DECSCUSR parameter `TerminalCursorStyleScanner` keeps; longer digit runs stay at it (only 0–6 mean a
+    /// style), so a flood of digits cannot overflow.
+    static let maxScannedCursorStyleParameter = 9999
+    /// Most prompts a SwiftTerm session tracks by line (brief 49 Peer 1); the oldest go first. More than the largest
+    /// scrollback holds prompts of one line each.
+    static let maxTrackedPrompts = 10000
+    /// Most commands one project's history keeps (FR-TERM-20); the oldest go first.
+    static let maxCommandHistoryEntries = 1000
+    /// Most project histories kept (FR-TERM-20); the least recently written files go first.
+    static let maxCommandHistoryProjects = 200
+    /// Longest command the history keeps, in UTF-8 bytes (8 KiB, as `TerminalLimits.maxShellCommandBytes`); longer
+    /// ones are not stored at all, never cut.
+    static let maxCommandHistoryCommandBytes = 8 * 1024
+    /// Most bytes of a restored tab's saved output SwiftTerm parses in one main-actor turn (fix round 2, N5): 16 KiB
+    /// (as `PTYLimits.parseSlice`), about 7 ms in a debug build, so a turn stays far within the 50 ms stall budget.
+    static let maxRestoredFeedSliceBytes = 16 * 1024
+    /// Most bytes `TerminalKittyKeyboardFilter` holds while a possible kitty keyboard sequence is still open (step 50
+    /// x1a2): `ESC [ = 31 ; 3` is 7, so 32 covers any real one; a longer run of digits passes on unchanged.
+    static let maxHeldKittyKeyboardSequenceBytes = 32
+    /// Most bytes `TerminalAgentOSCFilter` holds of one OSC 9 or 777 (step 50 follow-up f1): the payload cap both
+    /// engines read (`TerminalLimits.maxOSCPayloadBytes`, 4 KiB) plus room for `ESC ] 777 ;` and the terminator. A
+    /// longer sequence is passed on to SwiftTerm unchanged, so the filter never holds output for long.
+    static let maxHeldAgentOSCBytes = TerminalLimits.maxOSCPayloadBytes + agentOSCFramingBytes
+    /// `ESC ] 777 ;` (6 bytes) and `ESC \` (2), rounded up.
+    static let agentOSCFramingBytes = 16
+    /// Lines of the old view a scrollback page key keeps in view (KX-03, both engines): one line, so reading goes on
+    /// from the line last seen at the other edge, as in `less` and the editors' page keys.
+    static let scrollbackPageOverlapLines = 1
 }

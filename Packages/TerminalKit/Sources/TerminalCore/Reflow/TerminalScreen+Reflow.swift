@@ -92,6 +92,7 @@ extension TerminalScreen {
             rebuilt.append(line)
         }
         scrollback = rebuilt
+        scrollbackMarks.rebuild(from: lines.suffix(rebuilt.count), firstLine: firstLineNumber)
         guard hadLines || rebuilt.count > 0 else {
             return
         }

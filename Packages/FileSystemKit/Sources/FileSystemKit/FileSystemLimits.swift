@@ -7,4 +7,9 @@ public enum FileSystemLimits {
     public static let contentSearchMaxMatchesPerFile = 100
     /// Quick Open checks for cancellation once every this many candidates while scoring.
     public static let indexSearchCancellationStride = 4096
+    /// Task detection reads at most this many bytes of a Makefile or `package.json`; a larger file is reported as
+    /// too large. 1 MiB is far beyond a hand-written manifest.
+    public static let projectTaskManifestMaxBytes = 1024 * 1024
+    /// Task detection looks for `Package.swift` at the project root and this many folder levels below it.
+    public static let swiftPackageSearchDepth = 2
 }

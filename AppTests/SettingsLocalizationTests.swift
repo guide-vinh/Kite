@@ -5,7 +5,7 @@ import Testing
 /// The `Settings` table: every key has an English and a Vietnamese value, and the format strings keep their argument.
 struct SettingsLocalizationTests {
     private static let keys: Set<String> = [
-        "settings.tab.general", "settings.tab.appearance", "settings.tab.terminal",
+        "settings.tab.general", "settings.tab.appearance", "settings.tab.terminal", "settings.tab.shell",
         "settings.general.fileTree", "settings.general.showHidden", "settings.general.respectGitignore",
         "settings.general.fileTree.note", "settings.general.usesPreviewTab",
         "settings.general.usesPreviewTab.note",
@@ -20,6 +20,12 @@ struct SettingsLocalizationTests {
         "settings.general.openProjectsIn.currentWindow", "settings.general.openProjectsIn.newWindow",
         // Settings → General → Restore terminal tabs (step 43 B4).
         "settings.general.restoresTerminalTabs", "settings.general.restoresTerminalTabs.note",
+        // Settings → General → Restore terminal output (brief 49 Peer 5, FR-TERM-25).
+        "settings.general.restoresTerminalOutput", "settings.general.restoresTerminalOutput.note %@",
+        // Settings → General → Terminal: shell integration and command history (brief 49 Peers 1 and 2).
+        "settings.general.terminal", "settings.general.shellIntegration", "settings.general.shellIntegration.note",
+        "settings.general.shellIntegration.unavailable %@", // Fix round 2, S2.
+        "settings.general.commandHistory", "settings.general.commandHistory.note",
         // Settings → General → Updates (brief N1b).
         "settings.general.updates", "settings.general.checksForUpdates", "settings.general.checksForUpdates.note",
         "settings.general.checksForUpdates.unavailable",
@@ -31,12 +37,21 @@ struct SettingsLocalizationTests {
         "settings.terminal.group.font",
         "settings.appearance.sidebarSize", "settings.appearance.sidebarSize.small",
         "settings.appearance.sidebarSize.medium", "settings.appearance.sidebarSize.large",
+        "settings.appearance.sidebarSize.note",
         "settings.appearance.textSize", "settings.appearance.textSize.hint", "settings.appearance.textSize.small",
         "settings.appearance.textSize.medium", "settings.appearance.textSize.large",
         "settings.appearance.textSize.extraLarge",
         "settings.terminal.theme", "settings.terminal.theme.matchApp", "settings.terminal.font",
         "settings.terminal.font.system", "settings.terminal.size", "settings.terminal.size.value %@",
         "settings.terminal.preview", "settings.terminal.preview.accessibility",
+        // Settings → Terminal → Behavior (step 50 W1, FR-SET-28–30).
+        "settings.terminal.behavior", "settings.terminal.behavior.shiftReturn",
+        "settings.terminal.behavior.shiftReturn.note", "settings.terminal.behavior.newTabFolder",
+        "settings.terminal.behavior.newTabFolder.note", "settings.terminal.behavior.newTabFolder.project",
+        "settings.terminal.behavior.newTabFolder.current", "settings.terminal.behavior.copyOnSelect",
+        "settings.terminal.behavior.copyOnSelect.note",
+        "settings.terminal.behavior.secureInput", "settings.terminal.behavior.secureInput.note",
+        "settings.terminal.behavior.pasteImages", "settings.terminal.behavior.pasteImages.note",
         // Settings → Keymap (step 25 round A1).
         "settings.keymap.action.branches",
         "settings.keymap.action.stageAll",
@@ -63,15 +78,34 @@ struct SettingsLocalizationTests {
         "settings.keymap.action.moveToTrash", "settings.keymap.action.moveToTrashAlternate",
         "settings.keymap.action.newTerminalTab", "settings.keymap.action.newAISession",
         "settings.keymap.action.openFolder",
-        "settings.general.aiSession", "settings.general.aiSession.field", "settings.general.aiSession.note",
+        "settings.keymap.action.openFile",
+        "settings.general.aiSession.field", "settings.general.aiSession.note",
+        "settings.general.aiAgents", // Step 50 X3c: the AI agents group in Settings → General (one group, step 52).
+        "settings.keymap.action.openCoordinator", // Step 52: Window → Coordinator, and the AI agents group's new rows.
+        "settings.general.aiAgents.namesSessions", "settings.general.aiAgents.namesSessions.note",
+        "settings.general.aiAgents.coordinatorFolder", "settings.general.aiAgents.coordinatorFolder.none",
+        "settings.general.aiAgents.coordinatorFolder.clear", "settings.general.aiAgents.coordinatorFolder.clear.help",
+        "settings.general.aiAgents.coordinatorFolder.choose",
+        "settings.general.aiAgents.coordinatorFolder.choose.help",
         "settings.keymap.action.quickOpen", "settings.keymap.action.recentFiles", "settings.keymap.action.renameItem",
         "settings.keymap.action.replace", "settings.keymap.action.save", "settings.keymap.action.selectNextTab",
         "settings.keymap.action.selectNextTabAlternate", "settings.keymap.action.selectPreviousTab",
         "settings.keymap.action.selectPreviousTabAlternate", "settings.keymap.action.showChangesToolWindow",
         "settings.keymap.action.showChangesToolWindowAlternate", "settings.keymap.action.showFilesToolWindow",
+        "settings.keymap.action.showRunToolWindow", // Step 47: View → Tool Windows → Run.
         "settings.keymap.action.showSearchToolWindow", "settings.keymap.action.showTerminalToolWindow",
         "settings.keymap.action.switchProject", "settings.keymap.action.toggleLineComment",
         "settings.keymap.action.toggleMaximizeTerminal",
+        // Brief 49 Peer 4: the terminal's prompt and clear keys.
+        "settings.keymap.action.jumpToPreviousPrompt", "settings.keymap.action.jumpToNextPrompt",
+        "settings.keymap.action.clearTerminal",
+        // KX-03: the terminal's scrollback keys.
+        "settings.keymap.action.scrollbackPageUp", "settings.keymap.action.scrollbackPageDown",
+        "settings.keymap.action.scrollbackTop", "settings.keymap.action.scrollbackBottom",
+        // Step 50 A11: Copy Clean.
+        "settings.keymap.action.copyClean",
+        // Brief 49 Peer 2: the command history popup.
+        "settings.keymap.action.showCommandHistory",
         "settings.keymap.action.useSelectionForFind",
         "settings.keymap.column.action", "settings.keymap.column.shortcut", "settings.keymap.fixed",
         "settings.keymap.fixed.searchEverywhere", "settings.keymap.fixed.settings", "settings.keymap.noMatches",
@@ -94,7 +128,11 @@ struct SettingsLocalizationTests {
     @Test(arguments: ["en", "vi"])
     func everyKeyHasANonEmptyValue(language: String) throws {
         let table = try table(for: language)
-        #expect(Set(table.keys) == Self.keys.union(TerminalEngineSettingsLocalizationTests.keys))
+        #expect(Set(table.keys) == Self.keys.union(TerminalEngineSettingsLocalizationTests.keys)
+            .union(TerminalCursorSettingsTests.localizationKeys)
+            .union(TerminalNotificationSettingsTests.localizationKeys)
+            .union(GeneralSettingsDefaultAgentTests.localizationKeys)
+            .union(MenuBarSessionsWiringTests.localizationKeys))
         for (key, value) in table {
             #expect(!value.isEmpty, "\(language) \(key)")
             #expect(value != key, "\(language) \(key)")
@@ -112,9 +150,11 @@ struct SettingsLocalizationTests {
     @Test func vietnameseLabelsAreTranslated() throws {
         let english = try table(for: "en")
         let vietnamese = try table(for: "vi")
-        // Identical by design: the loanword "Terminal", the unit "%@ pt" and the product name "JetBrains (macOS)".
+        // Identical by design: the loanword "Terminal" (the tab and General's Terminal group), the unit "%@ pt" and
+        // the product name "JetBrains (macOS)".
         let sameInBoth: Set = [
-            "settings.tab.terminal", "settings.terminal.size.value %@", "settings.keymap.preset.jetBrains",
+            "settings.tab.terminal", "settings.general.terminal", "settings.terminal.size.value %@",
+            "settings.keymap.preset.jetBrains",
         ]
         for key in Self.keys.subtracting(sameInBoth) {
             #expect(english[key] != vietnamese[key], "\(key)")

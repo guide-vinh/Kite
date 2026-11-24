@@ -24,6 +24,31 @@ final class TerminalTab: Identifiable {
     /// The visual bell (flash count and mark; rate limit in `TerminalBellState`). Only a change is written, so a bell
     /// stream redraws nothing while it is rate-limited.
     private(set) var bell = TerminalBellState()
+    /// The current session's shell integration status as last reported (brief 49 Peer 4): observable, so the menu's
+    /// prompt and output items follow it.
+    private(set) var shellIntegrationStatus: ShellIntegrationStatus = .off
+    /// Whether the current session's view can move through a scrollback (KX-03; `false` on the alternate screen), as
+    /// last read after its output: observable, so the menu's scrollback items follow it. Written only when it changes.
+    private(set) var canMoveViewport = false
+    /// Working, needs you or idle (step 50 A3, `TerminalTabsViewModel+AgentState`): observable, written only when it
+    /// changes, so output that only refreshes the stale clock redraws nothing.
+    private(set) var agentState: TerminalAgentState = .idle
+    /// The state machine behind `agentState`.
+    @ObservationIgnored private(set) var agentTracker = TerminalAgentTracker()
+    /// When `agentState` last changed (step 51, the menu bar's row time); `nil` since the last attach or failure. Not
+    /// observed: it changes only with `agentState`, which is.
+    @ObservationIgnored private(set) var agentStateSince: ContinuousClock.Instant?
+    /// The first probe round that saw an AI agent in this tab's foreground (`TerminalTabsViewModel+Claude`); `nil`
+    /// while none runs, and since the last attach or failure. Not observed: it changes only with the panel's agent
+    /// tab ids, which are.
+    @ObservationIgnored var agentSeenSince: ContinuousClock.Instant?
+    /// What the AI tool's own files said of this tab's agent at the last probe round (step 52, FR-TERM-89,
+    /// `+AgentFacts`); `nil` when unknown, not asked (the menu bar is off) or no agent runs. Observable, written only
+    /// when it changes.
+    private(set) var agentFacts: AgentSessionFacts?
+    /// The current session's last output (step 52, the menu bar's "working" fallback and row time). Not observed: it
+    /// changes with every chunk, and the menu bar reads it when it draws.
+    @ObservationIgnored var lastOutputAt: ContinuousClock.Instant?
 
     /// The name of the shell the tab runs ("zsh"), recorded at each attach; `nil` before the first session.
     private(set) var shellName: String?
@@ -34,6 +59,19 @@ final class TerminalTab: Identifiable {
     /// The shell's folder at its last successful read (`TerminalTabsViewModel+Restore`); `nil` until then. Remembered
     /// for the next launch; nothing on screen reads it.
     @ObservationIgnored var lastKnownFolder: URL?
+    /// The file this tab's output was saved to at the last project close or quit (`+Scrollback`, FR-TERM-25); `nil`
+    /// when none is saved. Remembered in the tab's record; nothing on screen reads it.
+    @ObservationIgnored var scrollbackID: UUID?
+    /// The output read back for this tab at restore, shown above its first shell's prompt and then dropped
+    /// (`takeRestoredScrollback()`): a restart of the shell does not show it again.
+    @ObservationIgnored var restoredScrollback: TerminalSavedScrollback?
+    /// The session name Kite started Claude Code with in this tab (`claude --name`, step 52: a project's Supervisor,
+    /// or the coordinator); `nil` for every other tab. Remembered in the tab's record, so a restored tab keeps it.
+    @ObservationIgnored var claudeSessionName: String?
+    /// `true` from an AI session's start (its line typed or held) until the probe first sees an agent in the foreground
+    /// (`+Claude`): the coordinator's line is not typed again meanwhile (`+Coordinator`), since the shell may still be
+    /// about to run it. Every attach (a restart, which types nothing) clears it.
+    @ObservationIgnored var isAwaitingAgent = false
 
     /// Follows the session's title (observable, so SwiftUI updates the tab without polling).
     var title: String {
@@ -73,6 +111,12 @@ final class TerminalTab: Identifiable {
         self.workingDirectory = workingDirectory
     }
 
+    /// The restored output, once: later calls return `nil`.
+    func takeRestoredScrollback() -> TerminalSavedScrollback? {
+        defer { restoredScrollback = nil }
+        return restoredScrollback
+    }
+
     /// Sets (or, with an empty or blank `name`, clears) the tab's custom name.
     func rename(to name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -88,6 +132,28 @@ final class TerminalTab: Identifiable {
         error = nil
         exitStatus = nil
         bell = TerminalBellState()
+        isAwaitingAgent = false
+        shellIntegrationStatus = session.shellIntegrationStatus
+        canMoveViewport = session.canMoveViewport
+        resetAgent()
+    }
+
+    /// Records the shell integration status of the session with `sessionID`; ignored for a session this tab no longer
+    /// shows.
+    func noteShellIntegration(_ status: ShellIntegrationStatus, sessionID: UUID) {
+        guard session?.id == sessionID, status != shellIntegrationStatus else {
+            return
+        }
+        shellIntegrationStatus = status
+    }
+
+    /// Records whether the view of the session with `sessionID` can move through a scrollback; ignored for a session
+    /// this tab no longer shows.
+    func noteViewportMovable(_ movable: Bool, sessionID: UUID) {
+        guard session?.id == sessionID, movable != canMoveViewport else {
+            return
+        }
+        canMoveViewport = movable
     }
 
     /// Shows `error` in this tab; the tab then has no session.
@@ -97,6 +163,39 @@ final class TerminalTab: Identifiable {
         exitStatus = nil
         self.error = error
         bell = TerminalBellState()
+        shellIntegrationStatus = .off
+        canMoveViewport = false
+        resetAgent()
+    }
+
+    /// Changes the agent state machine; `agentState` is written only when the state changed, and `now` then becomes
+    /// `agentStateSince`.
+    func updateAgent(now: ContinuousClock.Instant, _ change: (inout TerminalAgentTracker) -> Void) {
+        change(&agentTracker)
+        let state = agentTracker.state
+        if state != agentState {
+            agentState = state
+            agentStateSince = now
+        }
+    }
+
+    /// Records the agent's facts; only a change is written.
+    func noteAgentFacts(_ facts: AgentSessionFacts?) {
+        if facts != agentFacts {
+            agentFacts = facts
+        }
+    }
+
+    /// A new session, or none: the state machine starts over and the agent's times and facts are forgotten.
+    private func resetAgent() {
+        agentTracker = TerminalAgentTracker(staleInterval: agentTracker.staleInterval)
+        if agentState != .idle {
+            agentState = .idle
+        }
+        agentStateSince = nil
+        agentSeenSince = nil
+        lastOutputAt = nil
+        noteAgentFacts(nil)
     }
 
     /// Records one bell of the current session (see `TerminalBellState.ring`).

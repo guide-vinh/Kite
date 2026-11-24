@@ -147,21 +147,33 @@ final class PseudoTerminal: Sendable {
     /// `.idle` once the session ended; otherwise the inspector reads a close-on-exec duplicate of the master, taken
     /// under the lock that guards closing it (TE-PTY-11). The inspector owns and closes the duplicate.
     func foregroundActivity(using inspector: any ForegroundProcessInspecting) async -> TerminalForegroundActivity {
-        guard lifecycle.isRunning else {
-            return .idle
-        }
-        let duplicate: Int32?
-        do {
-            duplicate = try master.duplicate()
-        } catch {
-            let code = Self.code(of: error)
-            logger.error("Could not duplicate the terminal descriptor (errno \(code, privacy: .public)); idle")
-            return .idle
-        }
-        guard let duplicate else {
+        guard let duplicate = runningMasterDuplicate() else {
             return .idle
         }
         return await inspector.activity(shellPID: pid, terminalDescriptor: duplicate)
+    }
+
+    /// The agent process of the foreground group (step 52), read like `foregroundActivity`; `nil` once ended.
+    func agentProcess(using inspector: any ForegroundProcessInspecting) async -> AgentProcessIdentity? {
+        guard let duplicate = runningMasterDuplicate() else {
+            return nil
+        }
+        return await inspector.agentProcess(shellPID: pid, terminalDescriptor: duplicate)
+    }
+
+    /// A close-on-exec duplicate of the master while the session runs (the caller's inspector owns it); `nil` once
+    /// the session ended or when it cannot be taken (logged with its `errno`).
+    private func runningMasterDuplicate() -> Int32? {
+        guard lifecycle.isRunning else {
+            return nil
+        }
+        do {
+            return try master.duplicate()
+        } catch {
+            let code = Self.code(of: error)
+            logger.error("Could not duplicate the terminal descriptor (errno \(code, privacy: .public))")
+            return nil
+        }
     }
 
     /// The shell's current folder (the inspector reads it off the caller's actor); `nil` once the session ended.

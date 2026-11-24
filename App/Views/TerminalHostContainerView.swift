@@ -55,6 +55,8 @@ final class TerminalHostContainerView: NSView {
             view.frame = bounds
             view.autoresizingMask = [.width, .height]
             addSubview(view)
+            // The failed-command marks (brief 49 P4) are drawn in the content padding left of the terminal view.
+            clipsToBounds = false
         }
         return true
     }

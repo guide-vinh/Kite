@@ -9,10 +9,17 @@ import Testing
 /// slash, and Retry before ×, in English and Vietnamese, over `project.yml` open in the editor.
 @MainActor
 struct WatchFailureBannerSnapshotTests {
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ["en", "vi"])
+    nonisolated static let languages = ["en", "vi"]
+
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: WatchFailureBannerSnapshotTests.self)
+            .languages(WatchFailureBannerSnapshotTests.languages)
+    )
     func bannerWithRetry(language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self).with(language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let project = SnapshotProject(
                 gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
                 sessions: SnapshotSessions.threeTabs()

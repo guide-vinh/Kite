@@ -33,9 +33,13 @@ enum ProjectRailAccessibility {
             parts.append(text("projectRail.accessibility.terminal"))
         }
         if item.claude == .running {
-            parts.append(text("projectRail.accessibility.claude"))
+            let key: String.LocalizationValue = item.agent == .codex
+                ? "projectRail.accessibility.codex" : "projectRail.accessibility.claude"
+            parts.append(text(key))
         }
-        if item.hasBellMark {
+        if item.needsAttention {
+            parts.append(text("projectRail.accessibility.needsYou"))
+        } else if item.hasBellMark {
             parts.append(text("projectRail.accessibility.bell"))
         }
         return parts.joined(separator: text("projectRail.accessibility.separator"))
@@ -70,10 +74,24 @@ enum ProjectRailAccessibility {
             text: String(localized: terminalKey, table: table, bundle: bundle, locale: locale)
         ))
         if item.claude == .running {
-            lines.append(.init(kind: .claudeRunning, text: String(
-                localized: "projectRail.popover.claudeRunning", table: table, bundle: bundle, locale: locale
-            )))
+            lines.append(.init(kind: .claudeRunning, text: agentRunning(item.agent, bundle: bundle, locale: locale)))
+        }
+        if item.showsAttentionMark {
+            lines.append(.init(kind: .bellRang, text: attention(of: item, bundle: bundle, locale: locale)))
         }
         return lines
+    }
+
+    /// "Claude running" / "Codex running" (step 50 A2): the popover line and the row glyph's tooltip.
+    static func agentRunning(_ agent: TerminalAgentKind?, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        let key: String.LocalizationValue = agent == .codex
+            ? "projectRail.popover.codexRunning" : "projectRail.popover.claudeRunning"
+        return String(localized: key, table: table, bundle: bundle, locale: locale)
+    }
+
+    /// "A terminal needs you" while a tab needs the user (step 50 A3), else "Terminal bell rang".
+    static func attention(of item: ProjectRailItem, bundle: Bundle = .main, locale: Locale = .current) -> String {
+        let key: String.LocalizationValue = item.needsAttention ? "projectRail.help.needsYou" : "projectRail.help.bell"
+        return String(localized: key, table: table, bundle: bundle, locale: locale)
     }
 }

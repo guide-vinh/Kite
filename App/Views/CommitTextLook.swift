@@ -1,7 +1,7 @@
 import AppKit
 
 /// How the commit message is set at a UI text size in a theme (git spec §6): summary 13, body 12 after the first blank
-/// line, both `Label`; past 72 characters a dotted `CommitLengthOver` underline under the summary.
+/// line, both `Label`; past 72 characters a dotted `CommitLengthOver` underline under the characters past 72 (UX2-26).
 @MainActor
 struct CommitTextLook: Equatable {
     let scale: UIScale
@@ -31,11 +31,11 @@ struct CommitTextLook: Equatable {
                 .font, value: bodyFont, range: NSRange(location: start, length: storage.length - start)
             )
         }
-        if metrics.hasDottedUnderline {
+        if let overflow = metrics.overflowRange {
             storage.addAttributes([
                 .underlineStyle: NSUnderlineStyle.patternDot.union(.single).rawValue,
                 .underlineColor: KiteTheme.nsColor(.commitLengthOver, theme: theme),
-            ], range: metrics.summaryRange)
+            ], range: overflow)
         }
         storage.endEditing()
     }

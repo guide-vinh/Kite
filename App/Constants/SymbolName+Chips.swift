@@ -6,6 +6,10 @@ extension SymbolName {
     static let navigatorFilesSelected = "folder.fill"
     /// Navigator: Changes (selected or not; there is no fill variant).
     static let navigatorChanges = "arrow.triangle.branch"
+    /// Navigator: Run (not selected, step 47).
+    static let navigatorRun = "play"
+    /// Navigator: Run (selected).
+    static let navigatorRunSelected = "play.fill"
     /// The sidebar header's line when the folder is not a git repository.
     static let branchLineNotARepository = "folder"
     /// The breadcrumb's separator.
@@ -15,4 +19,6 @@ extension SymbolName {
     static let terminalOverflow = "chevron.right.2"
     /// The overflow button for the tabs hidden on the left ("«N").
     static let terminalOverflowLeading = "chevron.left.2"
+    /// The chevron after the New AI Session sparkle that opens its agent menu (step 50 A2).
+    static let terminalAgentMenu = "chevron.down"
 }

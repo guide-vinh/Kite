@@ -12,6 +12,7 @@ extension WorkspaceViewModel {
         quickOpen.dismiss()
         goToLine.dismiss()
         findPopup.dismiss()
+        commandHistory.dismiss()
     }
 
     /// The discard or the amend card is about to ask: closes every other card, or says no while git runs.

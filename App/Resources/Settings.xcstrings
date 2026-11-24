@@ -224,6 +224,23 @@
         }
       }
     },
+    "settings.appearance.sidebarSize.note" : {
+      "comment" : "Hint under the sidebar text size picker: how it relates to the interface text size.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjusts the sidebar lists and tabs, on top of the interface text size."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉnh danh sách thanh bên và các tab, dựa trên cỡ chữ giao diện."
+          }
+        }
+      }
+    },
     "settings.appearance.sidebarSize.small" : {
       "comment" : "Sidebar text size option.",
       "localizations" : {
@@ -634,19 +651,37 @@
         }
       }
     },
-    "settings.general.aiSession" : {
-      "comment" : "Settings → General: title of the group with the New AI Session command.",
+    "settings.general.aiAgents" : {
+      "comment" : "Settings → General: title of the AI agents group (default agent, Custom command, coordinator folder, session naming, ⌘V images, background notifications; step 52).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI Session"
+            "value" : "AI agents"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phiên AI"
+            "value" : "Agent AI"
+          }
+        }
+      }
+    },
+    "settings.general.aiSession.defaultAgent" : {
+      "comment" : "Settings → General → AI agents: the row choosing which agent the sparkle starts by default.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default agent"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent mặc định"
           }
         }
       }
@@ -657,13 +692,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Command for New AI Session"
+            "value" : "Custom command"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lệnh cho Phiên AI mới"
+            "value" : "Lệnh tùy chỉnh"
           }
         }
       }
@@ -674,13 +709,47 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Typed in your shell, in the project folder, by New AI Session."
+            "value" : "The sparkle starts the agent you last picked from its menu, else this default. Custom types your command in your shell, in the project folder."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Được gõ trong shell của bạn, tại thư mục dự án, khi dùng Phiên AI mới."
+            "value" : "Nút ✦ chạy agent bạn chọn gần nhất trong menu của nút, nếu chưa chọn thì chạy agent mặc định này. Tùy chỉnh gõ lệnh của bạn vào shell, trong thư mục dự án."
+          }
+        }
+      }
+    },
+    "settings.general.commandHistory" : {
+      "comment" : "Settings → General → Terminal: switch that remembers the commands run in each project's terminals (FR-TERM-20).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember terminal commands"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi nhớ lệnh terminal"
+          }
+        }
+      }
+    },
+    "settings.general.commandHistory.note" : {
+      "comment" : "Settings → General → Terminal: hint under Remember terminal commands.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved per project on this Mac. Turning it off keeps what is saved."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu theo từng dự án trên máy Mac này. Tắt đi vẫn giữ những gì đã lưu."
           }
         }
       }
@@ -736,6 +805,40 @@
         }
       }
     },
+    "settings.general.restoresTerminalOutput" : {
+      "comment" : "Settings > General > Projects: switch under Restore terminal tabs that also brings back each tab's output (FR-TERM-25).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore terminal output"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khôi phục nội dung terminal"
+          }
+        }
+      }
+    },
+    "settings.general.restoresTerminalOutput.note %@" : {
+      "comment" : "Hint under the Restore terminal output switch in Settings > General. %@: the most lines kept per tab (a number).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps up to %@ lines per tab on this Mac. Turned off, it saves nothing more, but output saved before comes back once, at the next restore."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu tối đa %@ dòng cho mỗi tab trên máy Mac này. Khi tắt, Kite không lưu thêm, nhưng nội dung đã lưu trước đó vẫn hiện lại một lần ở lần khôi phục kế tiếp."
+          }
+        }
+      }
+    },
     "settings.general.restoresTerminalTabs" : {
       "comment" : "Settings > General > Projects: switch that brings back each project's terminal tabs when it opens again.",
       "localizations" : {
@@ -766,6 +869,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở lại các tab terminal của mỗi dự án với tên và thư mục của chúng, mỗi tab một shell mới. Các lệnh không được chạy lại."
+          }
+        }
+      }
+    },
+    "settings.general.shellIntegration" : {
+      "comment" : "Settings > General > Terminal: switch that starts zsh in new terminal tabs with Kite's shell integration (prompt and command marks).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell integration (zsh)"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tích hợp shell (zsh)"
+          }
+        }
+      }
+    },
+    "settings.general.shellIntegration.note" : {
+      "comment" : "Hint under the Shell integration switch in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets Kite remember commands and mark prompts. New tabs only."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giúp Kite ghi nhớ các lệnh và đánh dấu dấu nhắc lệnh. Chỉ áp dụng cho tab mới."
+          }
+        }
+      }
+    },
+    "settings.general.terminal" : {
+      "comment" : "Label of the terminal options in Settings > General.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal"
+          }
+        }
+      }
+    },
+    "settings.general.shellIntegration.unavailable %@" : {
+      "comment" : "Hint under the Shell integration switch in Settings > General when this app run could not install it. %@: the readable error, a full sentence.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available in this run: %@ New tabs start without it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không dùng được trong lần chạy này: %@ Tab mới sẽ mở mà không có tích hợp shell."
           }
         }
       }
@@ -834,6 +1005,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nhánh…"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.clearTerminal" : {
+      "comment" : "Settings → Keymap: name of the clearTerminal action (clears the focused terminal's scrollback and screen).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá màn hình Terminal"
           }
         }
       }
@@ -937,6 +1125,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tạo commit"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.copyClean" : {
+      "comment" : "Settings → Keymap: name of the copyClean action (copies the focused terminal's selection without box borders, agent markers and trailing spaces).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Clean"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép gọn"
           }
         }
       }
@@ -1266,6 +1471,40 @@
         }
       }
     },
+    "settings.keymap.action.jumpToNextPrompt" : {
+      "comment" : "Settings → Keymap: name of the jumpToNextPrompt action (the focused terminal scrolls to the next prompt).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu nhắc kế tiếp"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.jumpToPreviousPrompt" : {
+      "comment" : "Settings → Keymap: name of the jumpToPreviousPrompt action (the focused terminal scrolls to the previous prompt).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Prompt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu nhắc trước"
+          }
+        }
+      }
+    },
     "settings.keymap.action.markdownPreview" : {
       "comment" : "Settings → Keymap: name of the markdownPreview action in the shortcut table.",
       "localizations" : {
@@ -1420,6 +1659,23 @@
         }
       }
     },
+    "settings.keymap.action.openFile" : {
+      "comment" : "Settings → Keymap: name of the openFile action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open File…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở tệp…"
+          }
+        }
+      }
+    },
     "settings.keymap.action.previousDiffHunk" : {
       "comment" : "Keymap action.",
       "extractionState" : "manual",
@@ -1519,6 +1775,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lưu"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.scrollbackBottom" : {
+      "comment" : "Settings → Keymap: name of the scrollbackBottom action (the focused terminal's view goes back to the live output).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll to Bottom"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn xuống cuối"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.scrollbackPageDown" : {
+      "comment" : "Settings → Keymap: name of the scrollbackPageDown action (the focused terminal's view goes one screen down towards the live output).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll Page Down"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn xuống một trang"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.scrollbackPageUp" : {
+      "comment" : "Settings → Keymap: name of the scrollbackPageUp action (the focused terminal's view goes one screen up its scrollback; nothing is sent to the program).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll Page Up"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn lên một trang"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.scrollbackTop" : {
+      "comment" : "Settings → Keymap: name of the scrollbackTop action (the focused terminal's view goes to the oldest line of its scrollback).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll to Top"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn lên đầu"
           }
         }
       }
@@ -1639,6 +1963,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cửa sổ công cụ Thay đổi, phím thứ hai"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.showCommandHistory" : {
+      "comment" : "Settings → Keymap: name of the showCommandHistory action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command History"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch sử lệnh"
           }
         }
       }
@@ -2141,8 +2482,59 @@
         }
       }
     },
+    "settings.tab.shell" : {
+      "comment" : "Settings tab with the shell's behavior: Shift-Return, new tab folder, copy on select, the terminal engine, Option as Meta and scrollback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dòng lệnh"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.secureInput" : {
+      "comment" : "Label and switch: Kite turns on macOS secure input while a terminal asks for a password.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secure input at password prompts"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập an toàn khi hỏi mật khẩu"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.secureInput.note" : {
+      "comment" : "Hint under the Secure input at password prompts switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While a program asks for a password, other apps can't read or change your typing, such as a Vietnamese typing tool."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi một chương trình hỏi mật khẩu, ứng dụng khác không thể đọc hay thay đổi những gì bạn gõ, chẳng hạn bộ gõ tiếng Việt."
+          }
+        }
+      }
+    },
     "settings.terminal.engine" : {
-      "comment" : "Label of the terminal engine switch group in Settings > Terminal.",
+      "comment" : "Label of the terminal engine switch group in Settings > Shell.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2324,6 +2716,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Số dòng cuộn lại"
+          }
+        }
+      }
+    },
+    "settings.terminal.engine.scrollback.hint" : {
+      "comment" : "Note under the scrollback setting: which tabs it applies to.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tabs, and open tabs that do not use the Kite terminal"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab mới và các tab đang mở không dùng terminal Kite"
           }
         }
       }
@@ -2647,6 +3056,652 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bản dựng này không có cập nhật. Thiết lập vẫn được giữ cho các bản dựng có cập nhật."
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior" : {
+      "comment" : "Label of the terminal behavior group in Settings > Shell (Shift-Return, new tab folder, copy on select).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behavior"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hành vi"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.pasteImages" : {
+      "comment" : "Label and switch: Command-V with only an image on the clipboard sends Control-V to Claude Code or Codex in the terminal, which then attach the image themselves.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘V pastes images into AI agents"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘V dán ảnh vào agent AI"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.pasteImages.note" : {
+      "comment" : "Hint under the ⌘V pastes images into AI agents switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Claude Code or Codex, ⌘V with an image sends ⌃V, so the agent attaches it. Elsewhere a short note says where images go."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong Claude Code hoặc Codex, ⌘V một ảnh sẽ gửi ⌃V để agent đính kèm ảnh. Ở nơi khác, một ghi chú ngắn cho biết có thể dán ảnh vào đâu."
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.shiftReturn" : {
+      "comment" : "Label and switch: Shift-Return in a terminal inserts a new line instead of running the line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift-Return inserts a new line"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift-Return xuống dòng"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.shiftReturn.note" : {
+      "comment" : "Hint under the Shift-Return switch: what it is for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For multi-line prompts in Claude Code and similar tools. Return still sends the line."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Để gõ prompt nhiều dòng trong Claude Code và các công cụ tương tự. Return vẫn gửi dòng như cũ."
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.newTabFolder" : {
+      "comment" : "Label of the control choosing where new terminal tabs (⌘T, +) start.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New tabs open in"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab mới mở trong"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.newTabFolder.note" : {
+      "comment" : "Hint under the New tabs open in control: the fallback.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The project folder when the current tab's folder is unknown."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng thư mục dự án khi không biết thư mục của tab hiện tại."
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.newTabFolder.project" : {
+      "comment" : "New tabs open in choice: the project root folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục dự án"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.newTabFolder.current" : {
+      "comment" : "New tabs open in choice: the selected terminal tab's current folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current tab's folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư mục tab hiện tại"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.copyOnSelect" : {
+      "comment" : "Label and switch: selecting text with the mouse in a terminal copies it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy on select"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép khi chọn"
+          }
+        }
+      }
+    },
+    "settings.terminal.behavior.copyOnSelect.note" : {
+      "comment" : "Hint under the Copy on select switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text selected with the mouse is copied to the clipboard."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Văn bản chọn bằng chuột được sao chép vào bộ nhớ tạm."
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor" : {
+      "comment" : "Title of the Settings > Terminal group with the cursor shape and blink.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con trỏ"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.shape" : {
+      "comment" : "Label of the terminal cursor shape control (Block, Bar, Underline).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursor shape"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểu con trỏ"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.shape.hint" : {
+      "comment" : "Note under the cursor shape: a program running in the terminal may pick its own cursor until it resets it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A program can pick its own until it resets"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chương trình đang chạy có thể tự đổi kiểu cho đến khi đặt lại"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.shape.block" : {
+      "comment" : "Cursor shape option: a filled cell.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khối"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.shape.bar" : {
+      "comment" : "Cursor shape option: a thin vertical line before the character.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanh dọc"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.shape.underline" : {
+      "comment" : "Cursor shape option: a thin line under the character.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underline"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gạch dưới"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.blink" : {
+      "comment" : "Switch: whether the terminal cursor blinks.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blink cursor"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con trỏ nhấp nháy"
+          }
+        }
+      }
+    },
+    "settings.terminal.cursor.blink.hint" : {
+      "comment" : "Note under Blink cursor: it never blinks with the Reduce Motion accessibility setting, nor while the terminal does not have the keyboard focus (it is then drawn as an outline).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steady with Reduce Motion or when the terminal is not focused"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không nhấp nháy khi bật Giảm chuyển động hoặc khi terminal không có focus"
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.background" : {
+      "comment" : "Switch: post a macOS notification when a terminal tab the user cannot see needs them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify when a background tab needs attention"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo khi một tab nền cần bạn chú ý"
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.background.note" : {
+      "comment" : "Hint under the background notification switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bell, an agent's request or a long command in a tab you cannot see, or while Kite is in the background. macOS asks for permission once."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi có chuông, yêu cầu của agent hoặc lệnh chạy lâu ở tab bạn không nhìn thấy, hoặc khi Kite đang chạy nền. macOS sẽ hỏi quyền một lần."
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.denied" : {
+      "comment" : "Hint under the background notification switch when macOS does not allow Kite's notifications.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications for Kite are off in System Settings."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo của Kite đang tắt trong Cài đặt hệ thống."
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.openSystemSettings" : {
+      "comment" : "Button beside the background notification switch: opens System Settings → Notifications.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open System Settings"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Cài đặt hệ thống"
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.longCommand" : {
+      "comment" : "Stepper: how long a command must run for its end to notify.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify after commands longer than"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo khi lệnh chạy lâu hơn"
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.longCommand.value %lld" : {
+      "comment" : "Value of the long-command stepper. %lld is a number of seconds.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld s"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giây"
+          }
+        }
+      }
+    },
+    "settings.shell.notifications.longCommand.note" : {
+      "comment" : "Hint under the long-command stepper.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs shell integration (the switch under Terminal above)."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần tích hợp shell (công tắc trong mục Terminal ở trên)."
+          }
+        }
+      }
+    },
+    "settings.keymap.action.openCoordinator" : {
+      "comment" : "Keymap action name: Window > Coordinator (step 52).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinator"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent tổng"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.namesSessions" : {
+      "comment" : "Settings > General > AI agents: switch that names Claude Code sessions after the project folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name Claude Code sessions after the project"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt tên phiên Claude Code theo dự án"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.namesSessions.note" : {
+      "comment" : "Hint under the session naming switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New AI Session starts claude --name with the folder name, so the coordinator finds each session."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI mới chạy claude --name kèm tên thư mục, để agent tổng tìm được từng phiên."
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.menuBar" : {
+      "comment" : "Settings > General > AI agents: switch that shows the AI sessions icon in the macOS menu bar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show AI sessions in the menu bar"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện phiên AI trên thanh menu"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.menuBar.note" : {
+      "comment" : "Hint under the menu bar switch.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The icon shows when a session works or needs you; click it to see every session and jump to one."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biểu tượng cho biết khi có phiên đang chạy hoặc cần bạn; bấm vào để xem các phiên và chuyển tới một phiên."
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder" : {
+      "comment" : "Settings > General > AI agents: title of the coordinator hub folder row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinator folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder agent tổng"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder.none" : {
+      "comment" : "Coordinator folder row, under the title while no folder is chosen.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set: Coordinator uses Documents/Kite Hub"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa chọn: Agent tổng dùng Documents/Kite Hub"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder.clear" : {
+      "comment" : "Button that forgets the coordinator folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder.clear.help" : {
+      "comment" : "Tooltip of the coordinator folder's Clear button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget this folder; Coordinator uses Documents/Kite Hub next time"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quên folder này; lần sau Agent tổng dùng Documents/Kite Hub"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder.choose" : {
+      "comment" : "Button that picks the coordinator folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn…"
+          }
+        }
+      }
+    },
+    "settings.general.aiAgents.coordinatorFolder.choose.help" : {
+      "comment" : "Tooltip of the coordinator folder's Choose button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the coordinator’s hub folder"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn folder hub của agent tổng"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.showRunToolWindow" : {
+      "comment" : "Settings → Keymap: name of the showRunToolWindow action in the shortcut table.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run Tool Window"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cửa sổ công cụ Chạy"
           }
         }
       }

@@ -41,7 +41,7 @@ XCODEBUILD := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration $(
 	-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 	-disableAutomaticPackageResolution -skipPackagePluginValidation
 
-.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory release install test-release-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
+.PHONY: fuzz-terminal fuzz-terminal-replay generate themes unicode-width hooks resolve verify-pins build test test-gates perf perf-fs perf-frames perf-editor perf-search perf-search-debug perf-terminal-render perf-terminal perf-launch build-bench perf-launch-release perf-memory release-build install test-release-build-scripts test-live-check live-check-dry-run live-check run lint audit clean build-termrec run-termrec test-termrec scrub-claude replay-claude
 
 generate: hooks
 	xcodegen generate --quiet
@@ -71,21 +71,29 @@ resolve:
 # come out of the resolve unchanged.
 PROJECT_LOCKFILE := $(PROJECT)/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 
-verify-pins:
+# The resolve every build and test needs; `verify-pins` adds the checks on its result. `build` and `test` depend on
+# $(PIN_PREREQ): verify-pins by default; scripts/gate.sh passes PIN_PREREQ=resolve-pins and runs verify-pins as a
+# report-only step after them (DECISIONS 2026-11-21).
+PIN_PREREQ ?= verify-pins
+
+.PHONY: resolve-pins
+resolve-pins:
 	@mkdir -p $(dir $(PROJECT_LOCKFILE)) && cp $(APP_LOCKFILE) $(PROJECT_LOCKFILE)
 	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 		-resolvePackageDependencies -skipPackagePluginValidation -quiet
+
+verify-pins: resolve-pins
 	@git diff --quiet -- $(LOCKFILE) \
 		|| { echo "verify-pins: the resolve rewrote $(LOCKFILE); restore it (git checkout -- $(LOCKFILE))"; exit 1; }
 	python3 -I scripts/verify-pins.py $(WORKSPACE_STATE) $(LOCKFILE) $(APP_LOCKFILE)
 
 # Zero-warning gate: any "warning:" line outside scripts/allowed-warnings.txt fails the target.
-build: verify-pins
+build: $(PIN_PREREQ)
 	$(RUN_LOGGED) $(LOG_DIR)/build.log -- $(XCODEBUILD) build
 	$(CHECK_WARNINGS) $(LOG_DIR)/build.log $(ALLOWED_WARNINGS)
 	$(CHECK_RECORDER_SYMBOLS) $(APP_PRODUCT) absent
 
-test: verify-pins test-release-scripts test-dist-scripts test-live-check
+test: $(PIN_PREREQ) test-release-build-scripts test-dist-scripts test-render-scripts test-ci-scripts test-live-check
 	@for pkg in $(PACKAGES); do \
 		echo "==> swift test $$pkg"; \
 		$(RUN_LOGGED) $(LOG_DIR)/test-$$pkg.log -- \
@@ -150,7 +158,10 @@ perf-terminal-render:
 PERF_TERMINAL_SUITES := TerminalThroughputPerformanceTests TerminalCatPerformanceTests \
 	TerminalKeystrokePerformanceTests TerminalRenderPerformanceTests TerminalReflowPerformanceTests \
 	TerminalScrollbackMemoryTests TerminalIdlePerformanceTests TerminalFindPerformanceTests \
-	TerminalNewTabPerformanceTests TerminalLayerMemoryPerformanceTests TerminalAmplificationPerformanceTests
+	TerminalNewTabPerformanceTests TerminalLayerMemoryPerformanceTests TerminalAmplificationPerformanceTests \
+	AgentScrollbackMemoryTests AgentStreamingCostTests EngineParityPerformanceTests SwiftTermHarnessPerformanceTests \
+	EngineMemoryPerformanceTests EngineIdlePerformanceTests EngineFindPerformanceTests TerminalFindWordPerformanceTests \
+	SelectionCopyPerformanceTests
 
 perf-terminal:
 	@for suite in $(PERF_TERMINAL_SUITES); do \
@@ -249,38 +260,38 @@ perf-memory: build-bench
 
 # Release app for daily use (brief 41 A1): Release configuration, real bundle id, ad-hoc signed as configured in
 # project.yml, in its own derived data (never replaces the Debug product or the bench build), copied to
-# build/release/Kite.app. Built with the build number from project.yml + 1 (scripts/build-number.py); same zero-warning
-# and recorder gates as `make build`, then `codesign --verify` and an Info.plist read-back (scripts/finish-release.sh).
-# Only when all of that passed is the new build number written into project.yml (one line; commit it). A failed
-# release leaves project.yml unchanged.
+# build/release/Kite.app. Built with project.yml's MARKETING_VERSION and bundle id as the Release build sees them
+# (scripts/project-setting.sh) and its CURRENT_PROJECT_VERSION as is (scripts/build-number.py current), the build number
+# of the last release: only `make release` takes the next number and writes it, so every release is newer than any
+# local build and Sparkle offers it (DECISIONS 2026-11-19). Same zero-warning and recorder gates as `make build`, then
+# `codesign --verify` and an Info.plist read-back (scripts/finish-release.sh). project.yml is never changed.
 RELEASE_DERIVED_DATA := $(BUILD_DIR)/DerivedData-release
 RELEASE_BUILT        := $(RELEASE_DERIVED_DATA)/Build/Products/Release/Kite.app
 RELEASE_DIR          := $(BUILD_DIR)/release
 RELEASE_APP          := $(RELEASE_DIR)/Kite.app
 BUILD_NUMBER         := python3 -I scripts/build-number.py
+PROJECT_SETTING      := scripts/project-setting.sh project.yml Kite
 
-release: verify-pins
-	@app_id="$$(sed -n 's/^ *PRODUCT_BUNDLE_IDENTIFIER: *//p' project.yml | head -n 1)"; \
-	version="$$(sed -n 's/^ *MARKETING_VERSION: *//p' project.yml | head -n 1 | tr -d '"')"; \
-	test -n "$$app_id" || { echo "release: no PRODUCT_BUNDLE_IDENTIFIER in project.yml"; exit 1; }; \
-	test -n "$$version" || { echo "release: no MARKETING_VERSION in project.yml"; exit 1; }; \
-	next="$$($(BUILD_NUMBER) next project.yml)" || exit 1; \
-	echo "release: building $$app_id $$version (build $$next)"; \
-	$(RUN_LOGGED) $(LOG_DIR)/release.log -- \
+release-build: verify-pins
+	@app_id="$$($(PROJECT_SETTING) PRODUCT_BUNDLE_IDENTIFIER)" || exit 1; \
+	version="$$($(PROJECT_SETTING) MARKETING_VERSION)" || exit 1; \
+	test -n "$$app_id" || { echo "release-build: no PRODUCT_BUNDLE_IDENTIFIER in project.yml"; exit 1; }; \
+	test -n "$$version" || { echo "release-build: no MARKETING_VERSION in project.yml"; exit 1; }; \
+	build="$$($(BUILD_NUMBER) current project.yml)" || exit 1; \
+	echo "release-build: building $$app_id $$version (build $$build)"; \
+	$(RUN_LOGGED) $(LOG_DIR)/release-build.log -- \
 		xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Release \
 		-destination 'platform=macOS' -derivedDataPath $(RELEASE_DERIVED_DATA) \
 		-clonedSourcePackagesDirPath $(SOURCE_PKGS) \
 		-disableAutomaticPackageResolution -skipPackagePluginValidation \
-		build CURRENT_PROJECT_VERSION="$$next" || exit 1; \
-	$(CHECK_WARNINGS) $(LOG_DIR)/release.log $(ALLOWED_WARNINGS) || exit 1; \
+		build CURRENT_PROJECT_VERSION="$$build" || exit 1; \
+	$(CHECK_WARNINGS) $(LOG_DIR)/release-build.log $(ALLOWED_WARNINGS) || exit 1; \
 	$(CHECK_RECORDER_SYMBOLS) $(RELEASE_BUILT) absent || exit 1; \
-	scripts/finish-release.sh $(RELEASE_BUILT) $(RELEASE_DIR) "$$app_id" "$$version" "$$next" || exit 1; \
-	$(BUILD_NUMBER) write project.yml "$$next" || exit 1; \
-	echo "release: project.yml now has CURRENT_PROJECT_VERSION $$next; commit it"
+	scripts/finish-release.sh $(RELEASE_BUILT) $(RELEASE_DIR) "$$app_id" "$$version" "$$build" || exit 1
 
-# Copies build/release/Kite.app (from `make release`; this target never builds, so it never bumps the build number)
+# Copies build/release/Kite.app (from `make release-build`; this target never builds and never changes project.yml)
 # to $(KITE_INSTALL_DIR) (default ~/Applications, resolved from $HOME at run time, created if missing). Refuses while
-# that copy is running. Agents never run this target (brief 41 A2); `make test-release-scripts` tests the script on
+# that copy is running. Agents never run this target (brief 41 A2); `make test-release-build-scripts` tests the script on
 # temporary folders.
 KITE_INSTALL_DIR ?= $(HOME)/Applications
 
@@ -289,8 +300,8 @@ install:
 
 # Fast self-test of the release scripts (scripts/install-app.sh, scripts/build-number.py) on temporary folders only;
 # part of `make test`. No build, no launch of the app.
-test-release-scripts:
-	scripts/test-release-scripts.sh
+test-release-build-scripts:
+	scripts/test-release-build-scripts.sh
 
 # Live-check harness (brief LC1, scripts/live-check, `kite-live-check --help`): runs the live checks on a renamed copy
 # of a given Kite.app (bundle id com.kite.app.agentcheck, executable KiteAgentCheck) under
@@ -324,7 +335,7 @@ live-check:
 # Developer ID builds and Sparkle releases on this Mac (brief N1; scripts/dist.sh, configuration in scripts/dist.conf:
 # team id, notary profile, releases repo). The signing identity is resolved at run time from
 # `security find-identity -v -p codesigning` by the team id; no certificate name or Apple ID is stored.
-.PHONY: verify-sign dist test-dist-scripts
+.PHONY: verify-sign dist notarize release test-dist-scripts
 
 # Release build of project.yml's version and build number (nothing bumped, project.yml unchanged) in
 # build/DerivedData-dist, copied to build/verify-sign/Kite.app, Developer ID signed (nested code inside-out, hardened
@@ -334,7 +345,7 @@ live-check:
 verify-sign: generate verify-pins
 	scripts/dist.sh verify-sign
 
-# make dist VERSION=x.y.z: Release build with that version and the next build number (the gates of `make release`),
+# make dist VERSION=x.y.z: Release build with that version and the next build number (the gates of `make release-build`),
 # Developer ID signature, notarization (notarytool keychain profile), staple, Sparkle sign_update, appcast item, then
 # publish to the releases repo (`gh release create`, appcast.xml pushed to its main; the first run creates main).
 # Refuses a dirty tree and a version not greater than project.yml's; writes the new version and build number into
@@ -348,12 +359,60 @@ dist: generate verify-pins
 	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "dist: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
 	scripts/dist.sh dist "$(VERSION)" $$flag
 
+# make notarize [DRY_RUN=1]: a notarized local build without publishing. Release build of project.yml's current version
+# with the next build number (same gates as `make dist`), Developer ID signature, notarization, staple, validate, spctl,
+# zip; no sign_update, appcast, gh or git push, project.yml unchanged. Output in build/notarize/<version>/.
+# DRY_RUN=1: no network; prints the notarize and staple commands instead of running them.
+notarize: generate verify-pins
+	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "notarize: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
+	scripts/dist.sh notarize $$flag
+
+# make release [DRY_RUN=1]: the interactive release (scripts/release.sh): asks for the version (suggests the next patch),
+# checks the tree, confirms, runs scripts/dist.sh dist, then commits project.yml. Does not push the source repo.
+release: generate verify-pins
+	@case "$(DRY_RUN)" in 1) flag=--dry-run ;; ""|0) flag= ;; *) echo "release: DRY_RUN must be 1 or 0"; exit 2 ;; esac; \
+	scripts/release.sh $$flag
+
 # Fast self-test of scripts/developer-id.sh, scripts/dist-tool.py and scripts/dist.sh on temporary folders with stubs
 # (no build, no network, no keychain); part of `make test`.
 test-dist-scripts:
 	scripts/test-developer-id.sh
 	scripts/test-dist-tool.sh
 	scripts/test-dist.sh
+	scripts/test-release.sh
+
+# Render tools (brief RV1-P2): developer tools, no build of the app.
+.PHONY: render-suites render-diff test-render-scripts
+RENDER_DIFF_PACKAGE := scripts/render-diff
+BASE ?= main
+TOLERANCE ?= 0
+
+# make render-suites [BASE=rev]: the snapshot suites that host the code changed since the merge base of BASE and HEAD
+# (committed, uncommitted and untracked), a reason line each, then the scripts/render/run-renders.sh command (with
+# KITE_RENDER_FULL=1 when shared chrome changed). Selects every suite when unsure (a non-Swift change, a file without
+# a type); docs alone select none.
+render-suites:
+	python3 -I scripts/render/suites-for-changes.py --base "$(BASE)" --full-matrix-hint
+
+# make render-diff A=<dir> B=<dir> [TOLERANCE=n]: compares two render folders (release build of scripts/render-diff):
+# counts, one line per cluster of changed images (same region, or same screen nearby), outliers, text and one-sided
+# files. Succeeds also when the folders differ (the tool exits 1 then); fails on a usage or folder error.
+render-diff:
+	@test -n "$(A)" -a -n "$(B)" || { echo "usage: make render-diff A=<dir> B=<dir> [TOLERANCE=n]"; exit 2; }
+	swift build -c release --package-path $(RENDER_DIFF_PACKAGE) --product render-diff
+	"$$(swift build -c release --package-path $(RENDER_DIFF_PACKAGE) --show-bin-path)/render-diff" "$(A)" "$(B)" \
+		--tolerance "$(TOLERANCE)" || [ $$? -eq 1 ]
+
+# Fast self-test of the render tools on temporary folders (a fake git repository, a stub xcodebuild) and the
+# render-diff package's Swift tests; part of `make test`. Reads no global git configuration and renders nothing.
+test-render-scripts:
+	scripts/test-render-scripts.sh
+
+# Remote gate on the self-hosted runner (CI1/CI2, .github/workflows/gate.yml): self-test of scripts/gate-remote.sh
+# with stub git/gh (name validation, push, watch, download, cleanup; shellcheck when installed). Part of `make test`.
+.PHONY: test-ci-scripts
+test-ci-scripts:
+	scripts/test-gate-remote.sh
 
 run: build
 	open $(APP_PRODUCT)

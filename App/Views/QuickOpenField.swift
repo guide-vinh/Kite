@@ -26,6 +26,7 @@ struct QuickOpenField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSTextField {
         let field = FocusOnAppearTextField(string: viewModel.query)
+        field.mayTakeFocus = context.environment.popupScrimBehavior.isActive
         field.isBordered = false
         field.drawsBackground = false
         field.focusRingType = .none

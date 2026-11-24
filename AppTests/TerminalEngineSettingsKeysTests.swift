@@ -20,8 +20,10 @@ struct TerminalEngineSettingsKeysTests {
         #expect(AppSettings.terminalOptionAsMeta.name == "terminal.optionAsMeta")
         #expect(AppSettings.terminalOptionAsMeta.defaultValue == .left)
         #expect(AppSettings.terminalScrollbackLines.name == "terminal.scrollbackLines")
-        #expect(AppSettings.terminalScrollbackLines.defaultValue == KiteTerminalOptions.default.scrollbackLines)
-        #expect(KiteTerminalOptions(store: store) == .default)
+        // The Settings default (20,000, DECISIONS 2026-11-16) differs from TerminalKit's own engine default.
+        #expect(AppSettings.terminalScrollbackLines.defaultValue == Limits.defaultScrollbackLines)
+        #expect(KiteTerminalOptions(store: store) ==
+            KiteTerminalOptions(scrollbackLines: Limits.defaultScrollbackLines))
     }
 
     /// T12w C: `terminal.scrollToBottomOnInput`, on by default, read into the Kite options.
@@ -51,7 +53,7 @@ struct TerminalEngineSettingsKeysTests {
     @Test func scrollbackRoundTripsAndIsClampedWhenRead() throws {
         let range = KiteTerminalOptions.scrollbackLineRange
         let inside = range.lowerBound + 1
-        try #require(range.contains(inside) && inside != KiteTerminalOptions.default.scrollbackLines)
+        try #require(range.contains(inside) && inside != Limits.defaultScrollbackLines)
         store.set(inside, for: AppSettings.terminalScrollbackLines)
         #expect(store.value(for: AppSettings.terminalScrollbackLines) == inside)
         #expect(KiteTerminalOptions(store: store).scrollbackLines == inside)
@@ -70,7 +72,7 @@ struct TerminalEngineSettingsKeysTests {
         store.set("lots", for: SettingsKey<String>(name: "terminal.scrollbackLines", defaultValue: ""))
         #expect(store.value(for: AppSettings.terminalEngine) == .swiftTerm)
         #expect(store.value(for: AppSettings.terminalOptionAsMeta) == .left)
-        #expect(store.value(for: AppSettings.terminalScrollbackLines) == KiteTerminalOptions.default.scrollbackLines)
+        #expect(store.value(for: AppSettings.terminalScrollbackLines) == Limits.defaultScrollbackLines)
     }
 
     /// The real store (UserDefaults, temporary suite) decodes the same way.

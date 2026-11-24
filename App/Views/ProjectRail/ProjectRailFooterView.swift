@@ -5,7 +5,8 @@ import SwiftUI
 /// projects menu (not-open recents, then Clear Menu) and Expand Rail. Expanded (render 03): a full-width hairline, then
 /// 30 pt rows with glyph, label and a trailing secondary text: "Open Folder…  ⌘O" (the key from the current keymap,
 /// `\.keymap`; none when unbound), "Recent Projects  ›", "Collapse Rail". Every control has the tiles' hover and
-/// pressed plates (`ProjectRailFooterButtonStyle`).
+/// pressed plates (`ProjectRailFooterButtonStyle`). While the window forces the rail collapsed
+/// (`\.projectRailForcesCollapsed`) the Expand Rail button is left out.
 struct ProjectRailFooterView: View {
     private static let table = "ProjectRail"
 
@@ -18,13 +19,14 @@ struct ProjectRailFooterView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.palette) private var palette
     @Environment(\.keymap) private var keymap
+    @Environment(\.projectRailForcesCollapsed) private var forcesCollapsed
 
     private var presenter: ProjectWindowPresenter {
         ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow, router: router)
     }
 
     private var isExpanded: Bool {
-        viewModel.isExpanded
+        viewModel.showsExpanded(forcedCollapsed: forcesCollapsed)
     }
 
     var body: some View {
@@ -32,7 +34,9 @@ struct ProjectRailFooterView: View {
             hairline
             openFolderButton
             recentMenu
-            toggleButton
+            if !forcesCollapsed {
+                toggleButton // Forced collapsed (a maximized terminal), expanding would do nothing in this window.
+            }
         }
         .padding(.bottom, scale.length(Layout.projectRailBottomPadding))
     }

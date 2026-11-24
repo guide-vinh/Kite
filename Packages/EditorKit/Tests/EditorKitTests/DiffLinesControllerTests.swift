@@ -23,7 +23,11 @@ struct DiffLinesControllerTests {
             colors: DiffPalette(
                 addedBackground: color, removedBackground: color, addedEmphasis: color, removedEmphasis: color,
                 addedText: color, removedText: color, gutterAdded: color, gutterRemoved: color,
-                hunkBackground: color, hunkText: color, filler: color, separator: color
+                hunkBackground: color, hunkText: color, filler: color, separator: color,
+                conflict: DiffConflictColors(
+                    markerBackground: color, oursBackground: color, theirsBackground: color, markerBar: color,
+                    oursBar: color, theirsBar: color
+                )
             )
         )
     }
@@ -137,7 +141,7 @@ struct DiffLinesControllerTests {
     }
 
     /// What opening or refreshing costs the main thread once the rows are built: the view takes the finished value.
-    @Test func showingTwentyThousandRowsIsCheap() {
+    @Test(.tags(.timingBudget), .runsTimingBudget) func showingTwentyThousandRowsIsCheap() {
         let handle = DiffViewHandle()
         let (controller, window) = hosted(handle)
         defer { window.close() }

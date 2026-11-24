@@ -85,7 +85,7 @@ environment is ready — concurrently.
 
 | Behaviour | Detail | Source |
 |---|---|---|
-| Pane sizes | Sidebar width and bottom panel height come from settings (`layout.sidebarWidth`, `layout.bottomPanelHeight`); the sidebar is clamped to its `Layout` min/max, the bottom panel only to its minimum and to what leaves the main area its minimum height (no panel maximum, step 42 B); dragging updates them and writes them after `Timing.layoutSaveDebounce` idle, or immediately when the workspace's views disappear (a project switch in the window, the window closing) / the app quits. The main area keeps `Layout.mainAreaMinWidth` / `mainAreaMinHeight` and absorbs window resizes. | `WorkspaceLayoutViewModel`, `WorkspaceSplitCoordinator` |
+| Pane sizes | Sidebar width and bottom panel height come from settings (`layout.sidebarWidth`, `layout.bottomPanelHeight`); the sidebar is clamped to its `Layout` min/max, the bottom panel only to its minimum and to what leaves the main area its minimum height (no panel maximum, step 42 B); dragging updates them and writes them after `Timing.layoutSaveDebounce` idle, or immediately when the workspace's views disappear (the project leaves its window, the window closing) / the app quits. A project switch in the window keeps both projects' views and their pane sizes (UX1-01). The main area keeps `Layout.mainAreaMinWidth` / `mainAreaMinHeight` and absorbs window resizes. | `WorkspaceLayoutViewModel`, `WorkspaceSplitCoordinator` |
 | App becomes active | The git panel refreshes. | `WorkspaceViewModel.applicationDidBecomeActive` |
 | Watcher could not start | Banner with the watcher error; the tree works without live updates. | `WorkspaceViewModel.startWatching` |
 
@@ -103,7 +103,7 @@ selected segment starts at Files for each workspace and is not persisted.
 |---|---|---|
 | **Not yet listed** | Root listing has not completed (`isRootLoaded == false`). | Options row and an empty list. There is no spinner or "loading" text. |
 | **Empty folder** | Root listed and no visible rows. | "This folder is empty." |
-| **Rows** | Root listed with entries. | Flat list of visible rows: indent per depth, a disclosure chevron for expandable folders, an icon (symlink, package, folder or file) and the name. Order comes from the lister: folders first, then Finder-like name order. |
+| **Rows** | Root listed with entries. | Flat list of visible rows: indent per depth, a disclosure chevron for expandable folders, an icon (symlink, package, folder or file) and the name. Order comes from the lister: folders first, then Finder-like name order. The name's tooltip shows only while the name is truncated (UX1-15). A row takes the click that brings the window back from another app (UX1-12). |
 | **Listing error** | A listing fails. | Banner with the `FileSystemError` message. For the root, the tree keeps whatever it showed before (an empty list if the root was never listed — not the empty-folder text). For a subfolder, its loaded children and expansion are dropped (it shows collapsed). A loaded subfolder that no longer exists (`notFound`) is dropped silently, no banner. |
 | **Ignore check error** | `.gitignore` filtering fails for a folder. | Banner; that folder is shown unfiltered. |
 
@@ -179,7 +179,7 @@ stateDiagram-v2
 | **Unavailable** | Empty state "Git status unavailable" — "Git status could not be read. The error is shown above." The banner carries the `GitError` message (e.g. git not found, timeout, non-zero exit, parse failure). |
 | **Ready — header** | Branch line plus, when present, ahead/behind and an operation notice (see below). |
 | **Ready — clean** | Header, then empty state "No changes" — "The working tree matches the last commit." |
-| **Ready — changes** | Header, then sections in this order, empty ones omitted: "Conflicted", "Staged", "Changes" (unstaged), "Untracked". Each row: repository-relative path (renames/copies as "original → path", truncated at the head, full path in the tooltip) and a status label ("Modified", "Added", "Deleted", "Renamed", "Copied", "Type changed", "Conflicted", "Untracked", …). A file both staged and modified appears in both sections. |
+| **Ready — changes** | Header, then sections in this order, empty ones omitted: "Conflicted", "Staged", "Changes" (unstaged), "Untracked". Each row: repository-relative path (renames/copies as "original → path", truncated at the head, full path in the tooltip only while the name or folder is cut or dropped, UX1-15; the hover and its row actions follow the pointer when rows move under it, UX1-08) and a status label ("Modified", "Added", "Deleted", "Renamed", "Copied", "Type changed", "Conflicted", "Untracked", …). A file both staged and modified appears in both sections. |
 
 Header variants (`GitStatusPresentation`):
 
@@ -196,6 +196,26 @@ Refresh triggers: git attached (first read), every file system event in the proj
 Refreshes are coalesced: one in flight, at most one follow-up. When a refresh reports a different repository root
 (or none), the tree's `.gitignore` context is updated.
 
+### 4.3a Run ("Run", step 47)
+
+`RunPanelView` (`RunTasksSection`, `RunTaskRowView`, `RunProblemsSection`, `RunProblemRowView`, `RunNoteRow`),
+`RunPanelViewModel`. The third navigator chip (after Files and Changes), View > Tool Windows > Run, ⌘4 in both
+presets (FR-RUN-05, FR-RUN-09). One list: Tasks above, Problems of the latest started run below.
+
+| State | Tasks section | Problems section |
+|---|---|---|
+| **Loading** (first detection) | "Tasks" header, refresh disabled; spinner row "Finding tasks…". | "Run a task to see its problems here." |
+| **Tasks** | Header with the task count and refresh; groups "Make", "Scripts", "Swift" (empty ones omitted), each row: group glyph, name, description or command line (cut at its end), Run button on hover and on the focused selection; the command line is the help. | As above until a run starts. |
+| **Empty** | "No tasks found in Makefile, package.json or Package.swift." | As above. |
+| **Manifest failed** | One row per failed manifest: red warning glyph and the readable message (e.g. "“package.json” is not valid JSON…"); the other manifests' groups still show. | As above. |
+| **Running** | (unchanged) | Header with Run Again; summary "build — Running…". |
+| **Ended** | (unchanged) | Summary "build — Succeeded" / "Failed (exit 2)" / "Ended without a result", then "Errors: N, warnings: M" and "N more not shown" when the parser's cap was hit; then the problem rows (severity glyph, `file:line:col`, message on one line; full message and project-relative path in the help), or "No problems found in the output.". A row whose file does not resolve inside the project is dimmed and its help says why; it opens nothing. |
+| **No shell integration** | (unchanged) | Note "Automatic problems need shell integration (zsh)…" with the Read Output link; after it, "Reading the output…", then the rows; the state reads "Read from the output". |
+
+Detection triggers: the segment's first appearance, the refresh button, a file event that changed a manifest
+(debounced by `Timing.runManifestDebounce`). Return runs the selected task or opens the selected problem; a double
+click on a task runs it, a click on a problem opens it.
+
 ### 4.4 Main area
 
 `WorkspaceMainView`, `EditorPaneView`, `EditorViewModel`, `FileDetailViewModel` (state enum `FileDetailContent`).
@@ -203,7 +223,8 @@ Refreshes are coalesced: one in flight, at most one follow-up. When a refresh re
 | State | Condition | Shown |
 |---|---|---|
 | **Project summary** | Nothing selected (`.none`). | Project folder name and full path (selectable). |
-| **Editor** | A text file is selected (tree or Changes row) and loaded. | Directly under the editor tab strip (§4.5; no header row: the name and unsaved dot are in the tab, the Info button → Get Info popover at the strip's trailing end), the editor: line-number gutter, highlighted text in the app theme's colours, current-line band. Window title "<file> — <project>". |
+| **Editor** | A text file is selected (tree or Changes row) and loaded. | Directly under the editor tab strip (§4.5; no header row: the name and unsaved dot are in the tab, the Info button → Get Info card under it at the strip's trailing end, a non-activating panel that never takes the
+keyboard, UX1-11), the editor: line-number gutter, highlighted text in the app theme's colours, current-line band. Window title "<file> — <project>". |
 | **Editor, unsaved changes** | The buffer differs from the saved text. | The dot in the file's tab (§4.5); the close button's edited dot. File > Save (⌘S) enabled. |
 | **Editor, read-only** | Over 2 MiB (also no highlighting) or not writable. | Slim notice bar (lock glyph) with the reason under the tab strip, above the changed-on-disk bar; text selectable, not editable; Save disabled. |
 | **Editor, changed on disk** | Another program changed the file while it has unsaved changes. | Calm notice bar "This file changed on disk." with Reload and Keep Mine above the editor. (While clean, the file reloads silently.) |
@@ -234,7 +255,7 @@ button sits at the trailing end while the active tab shows a text file.
 | **Tabs, none active** | A folder is selected while tabs are open. | Strip stays; the main area shows the folder's Get Info (or the summary); no tab highlighted; title is the project name. |
 | **Preview tab** | Only with Settings › General › "Use preview tab" on (off by default: every single click opens a permanent tab): the tab opened by a single click and not pinned. | Title in italics. Accessibility label "<name>, preview". |
 | **Dirty tab** | The tab's buffer has unsaved changes. | A dot in the trailing slot instead of the ×; hovering shows the ×. Accessibility label "<name>, edited". |
-| **Hovered tab** | Pointer over an inactive tab. | × in the trailing slot; tooltip with the project-relative path (absolute outside the project). |
+| **Hovered tab** | Pointer over an inactive tab. | × in the trailing slot; tooltip with the project-relative path (absolute outside the project) when it differs from the name or the name is truncated (UX1-15). While the pointer is over the strip the tabs keep their widths; after a close the next tab takes the slot and shows its × under the pointer (UX1-08). |
 | **Overflow** | The tabs do not fit at their minimum width. | The strip scrolls horizontally; the active tab is scrolled into view. |
 | **Tab context menu** | Right click on a tab. | Close; Close Others (2+ tabs); Close Tabs to the Right (not the last tab); Keep Open (preview only); divider; Reveal in File Tree, Reveal in Finder, Copy Path, Copy Relative Path (Reveal in File Tree and Copy Relative Path disabled outside the project). |
 | **Deleted on disk** | The tab's file (or a folder above it) was trashed or removed. | The tab stays; notice bar "deleted on disk" under the strip, text kept, Save disabled. |
@@ -264,7 +285,7 @@ stateDiagram-v2
 | State | Condition | Shown | Actions |
 |---|---|---|---|
 | **Environment loading** | `ShellEnvironmentLoader.state == .loading` | Spinner and "Loading your shell environment…". | ⌘T disabled. |
-| **Tabs** | Environment ready, ≥ 1 tab | Tab bar (each tab: title + close button; "New Tab" + button right after the last tab, tooltip "New Tab (⌘T)"; the branch accessory at the trailing edge; when the tabs no longer fit at their minimum width they scroll and "+" stays pinned just before the branch accessory; selected tab highlighted) over the selected tab's content. All tabs stay alive; switching never recreates a session. | Click a tab to select; close button closes it; + / ⌘T opens a tab at the end and selects it. |
+| **Tabs** | Environment ready, ≥ 1 tab | Tab bar (each tab: title + close button; "New Tab" + button right after the last tab, tooltip "New Tab (⌘T)"; the branch accessory at the trailing edge; when the tabs no longer fit at their minimum width they scroll and "+" stays pinned just before the branch accessory; selected tab highlighted; an inactive pill shows a faint outline and a short title is not padded to the overflow minimum, UX2-02; while the pointer is in the header the pills keep their widths, so title changes and closes move nothing under it, UX1-07, UX1-08; a pill's tooltip only when its title is truncated or the full session title says more, UX1-15) over the selected tab's content. All tabs stay alive; switching never recreates a session. | Click a tab to select; close button closes it; + / ⌘T opens a tab at the end and selects it. |
 | **No tabs** | Environment ready, every tab closed | Empty state "No Terminal Tabs" — "Open a new tab to start your shell in this project." and a "New Tab" button. | "New Tab" / ⌘T. |
 | **Fallback notice** (overlay row, any state) | The environment's source is `.fallback` and the notice was not dismissed in this workspace | Info icon and "Your login shell environment could not be loaded, so the terminal uses the app's environment. Some tools may be missing from PATH." with a dismiss button. Non-blocking: tabs still work. | Dismiss (per workspace; it shows again in the next opened project). |
 
@@ -310,7 +331,7 @@ Start error messages (`TerminalError` via `TerminalPanelError`):
 | Item | Enabled when | Effect |
 |---|---|---|
 | File > New Terminal Tab (⌘T) | A workspace is focused and its environment is ready. | Opens and selects a new tab. |
-| File > New AI Session (⇧⌘T) | Same as New Terminal Tab (`canCreateTab`), and no tool check of an earlier trigger is running (`canStartAISession`; up to 5 s, the sparkle button is disabled too and says "Checking for “<tool>”…"). | Opens and selects a new tab in the project root and types the AI command from Settings → General (empty = `claude`) at the shell's first prompt. If the tool is not found, the tab stays a plain shell and a dismissible notice names the tool. |
+| File > New AI Session (⇧⌘T) | Same as New Terminal Tab (`canCreateTab`, `canStartAISession`). A running tool check does not disable it (UX1-10): the sparkle button stays enabled and says "Checking for “<tool>”…" meanwhile. | Opens and selects a new tab in the project root at once, then checks the tool alongside (the login-shell probe's answer is cached per environment). The AI command from Settings → General (empty = `claude`) is held until the answer and typed at the shell's first prompt (at once if the prompt came already). If the tool is not found, nothing is typed, the tab stays a plain shell and a dismissible notice names the tool. |
 | File > Close Tab / Close (⌘W) — one item | Label "Close Tab" while a terminal view has keyboard focus and a tab exists; otherwise "Close". Disabled when there is no key or main window (its disabled state may not refresh live; the route is re-checked at click time). | Close Tab ends the selected tab's shell; Close closes the window. |
 
 Closing the window (not the app) keeps the workspace and its shells alive until another project opens or the app

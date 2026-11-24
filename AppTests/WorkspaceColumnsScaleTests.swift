@@ -87,7 +87,7 @@ struct WorkspaceColumnsScaleTests {
     /// Trap 6: a window too narrow for the scaled default clamps through `widthRange`, and the clamp is not stored.
     @Test func aNarrowWindowClampsWithoutStoring() {
         let extraLarge = UITextSize.extraLarge.scale
-        let width = CGFloat(Layout.sidebarMinimumWidth(at: extraLarge) + Layout.mainAreaMinWidth) + 20
+        let width = CGFloat(Layout.sidebarMinimumWidth(at: extraLarge) + Layout.mainAreaTerminalWidth) + 20
         let harness = makeHarness(scale: extraLarge, width: width)
         defer { harness.window.close() }
         #expect(harness.sidebarWidth < 338, "\(harness.sidebarWidth)")

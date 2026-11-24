@@ -57,8 +57,9 @@ struct SidebarSelectionStateTests {
     /// Opt-in (`KITE_SNAPSHOT_DIR`): in a really key window, the focused tree's selected row is emphasized and the
     /// unfocused one is not, like a plain sidebar `List`. Without a key window it only records the result.
     @Test func focusedSelectionIsEmphasizedLikeAPlainList() async throws {
-        guard let directory = try SnapshotRenderer.outputDirectory() else {
-            return // Opt-in only.
+        // Opt-in only: it activates the app and makes windows key, so it stays out of `make test`'s audit mode.
+        guard SnapshotRenderer.isRendering, let directory = try SnapshotRenderer.outputDirectory() else {
+            return
         }
         let project = SnapshotProject(gitResult: .failure(.notARepository), sessions: [FakeTerminalSession()])
         let (window, table) = try await openTree(project)

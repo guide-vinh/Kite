@@ -24,6 +24,22 @@ final class WorkspaceTerminalLinkHandler: TerminalLinkHandling {
         self.onOpenFileInEditor = onOpenFileInEditor
     }
 
+    /// The handler of one session (both engines): project files go to `openFileInEditor` with the session's project
+    /// root. With no opener or no project root its editor hook stays nil, so files are revealed in Finder.
+    static func forSession(
+        projectRoot: URL?,
+        workspace: any TerminalWorkspace,
+        logger: Logger,
+        openFileInEditor: (@MainActor (TerminalEditorLink) -> Void)?
+    ) -> WorkspaceTerminalLinkHandler {
+        guard let projectRoot, let openFileInEditor else {
+            return WorkspaceTerminalLinkHandler(workspace: workspace, logger: logger)
+        }
+        return WorkspaceTerminalLinkHandler(workspace: workspace, logger: logger) { fileURL, line in
+            openFileInEditor(TerminalEditorLink(fileURL: fileURL, line: line, projectRoot: projectRoot))
+        }
+    }
+
     /// Opens only `http` / `https` URLs. The policy allows nothing else; this is checked again so that a file URL can
     /// never reach `open`, which would launch it.
     func openWeb(_ url: URL) {

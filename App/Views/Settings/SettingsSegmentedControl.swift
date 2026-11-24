@@ -13,9 +13,11 @@ struct SettingsSegmentedControl<Value: Hashable>: View {
     let title: (Value) -> Text
     let label: Text
     @FocusState private var isFocused: Bool
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         SettingsSegmentedTrack(selection: $selection, options: options, title: title, isFocused: isFocused)
+            .opacity(isEnabled ? Layout.fullOpacity : Layout.iconButtonDisabledOpacity) // Dims like the switch.
             .focusable()
             .focused($isFocused)
             .focusEffectDisabled()

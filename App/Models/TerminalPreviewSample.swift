@@ -1,7 +1,7 @@
 import CoreKit
 
 /// The sample shell session drawn by the Settings terminal preview: a prompt, `git status` and a test run, using the
-/// default foreground and several ANSI colours.
+/// default foreground and several ANSI colours, then an idle prompt where the preview shows the cursor.
 ///
 /// This is terminal *content* (commands, paths and git's own output, which git prints in English), not app UI text,
 /// so it is not in a string table; the preview's accessibility label is localized instead.
@@ -18,7 +18,7 @@ enum TerminalPreviewSample {
         let ink: Ink
     }
 
-    /// The preview's lines, top to bottom.
+    /// The preview's lines, top to bottom. The last is an idle prompt: the preview draws the cursor after it.
     static let lines: [[Segment]] = [
         [.init(text: "~/Developer/Kite", ink: .blue), .init(text: " main", ink: .magenta),
          .init(text: " ❯ ", ink: .green), .init(text: "git status --short", ink: .foreground)],
@@ -29,6 +29,8 @@ enum TerminalPreviewSample {
          .init(text: " ❯ ", ink: .green), .init(text: "make test", ink: .foreground)],
         [.init(text: "✔ ", ink: .green), .init(text: "All tests passed", ink: .foreground),
          .init(text: " (1 warning approved)", ink: .yellow), .init(text: " 4.2s", ink: .cyan)],
+        [.init(text: "~/Developer/Kite", ink: .blue), .init(text: " main", ink: .magenta),
+         .init(text: " ❯ ", ink: .green)],
     ]
 
     /// The colour of `ink` in `theme`.

@@ -16,6 +16,10 @@ struct SettingsControlKeyboardTests {
             with: view.environment(\.palette, Palette(theme: .kiteSky)), size: Self.size, appearance: .aqua,
             appearsKey: true
         )
+        // A fixed backing colour space: by default the window takes its screen's (the display's ICC profile), and the
+        // pixels read back in sRGB then depend on which display the test runs on (#1877D2 read #4F8AD7 on one display,
+        // #178CDB on another and in sRGB; CLAUDE.md §8: no test depends on the machine).
+        window.colorSpace = .sRGB
         window.makeKeyAndOrderFront(nil)
         return window
     }
@@ -66,6 +70,31 @@ struct SettingsControlKeyboardTests {
         #expect(appearance.sidebarTextSize == AppearanceSettingsViewModel(
             store: FakeSettingsStore(), appearanceApplier: FakeAppearanceApplier()
         ).sidebarTextSize, "the other segmented control did not move")
+    }
+
+    /// ST2: the Settings window's default focus is the tab bar (its first focusable view), so no control has the focus
+    /// (and its ring) when the window opens: Space flips nothing, and the arrow keys move the tab selection. Search
+    /// Everywhere's navigation still moves the focus to a control (Space then flips it). Tab traversal into the pane
+    /// follows the system's Keyboard navigation setting, which a test must not depend on (CLAUDE.md §8).
+    @Test func tabBarHasTheDefaultFocus() async throws {
+        let store = FakeSettingsStore()
+        let general = GeneralSettingsViewModel(store: store)
+        let navigation = SettingsNavigationViewModel(selectedTab: .general)
+        let window = host(Self.settingsView(store: store, general: general, navigation: navigation))
+        defer { window.close() }
+        try await Task.sleep(for: SnapshotRenderer.settleTime)
+        let before = general.showHiddenFiles
+        try await press(.space, in: window)
+        #expect(general.showHiddenFiles == before, "Space at open flips no switch")
+        try await press(.rightArrow, in: window)
+        #expect(await Poll.until { navigation.selectedTab == .editor }, "→ on the tab bar selects the next tab")
+        try await press(.leftArrow, in: window)
+        #expect(await Poll.until { navigation.selectedTab == .general }, "← selects the previous tab")
+        navigation.show(.showHiddenFiles)
+        #expect(await Poll.until { navigation.pendingFocus == nil }, "the switch took the focus request")
+        try await Task.sleep(for: SnapshotRenderer.settleTime) // The focus lands on the next update.
+        try await press(.space, in: window)
+        #expect(await Poll.until { general.showHiddenFiles != before }, "the navigated switch has the focus")
     }
 
     /// The ring: drawn in `AccentColor` around the focused switch, gone without the focus. The pixels that change when
@@ -134,23 +163,32 @@ struct SettingsControlKeyboardTests {
         return hypot(center.x - nearestX, center.y - bounds.midY)
     }
 
-    /// A Settings window (as the app builds it: tab bar, General pane, app theme) captured as the snapshots are
-    /// (`SnapshotRenderer.capture`, the whole frame) once Search Everywhere's navigation has focused `control`.
-    private static func settingsCapture(focusing control: SettingsControl) async throws -> SettingsCapture {
-        let store = FakeSettingsStore()
+    /// The Settings window's content as the app builds it (tab bar, panes, app theme) on `store`.
+    private static func settingsView(
+        store: FakeSettingsStore,
+        general: GeneralSettingsViewModel,
+        navigation: SettingsNavigationViewModel
+    ) -> some View {
         let appearance = AppearanceSettingsViewModel(store: store, appearanceApplier: FakeAppearanceApplier())
-        let navigation = SettingsNavigationViewModel(selectedTab: .general)
-        let view = SettingsView(
-            general: GeneralSettingsViewModel(store: store),
+        return SettingsView(
+            general: general,
             terminal: TerminalSettingsViewModel(appearance: appearance, fontLister: FakeMonospacedFontLister()),
             keymap: KeymapSettingsViewModel(store: store),
             navigation: navigation
         )
         .appTheme(appearance)
         .environment(TerminalEngineSettingsViewModel(store: store))
+    }
+
+    /// A Settings window (as the app builds it: tab bar, General pane, app theme) captured as the snapshots are
+    /// (`SnapshotRenderer.capture`, the whole frame) once Search Everywhere's navigation has focused `control`.
+    private static func settingsCapture(focusing control: SettingsControl) async throws -> SettingsCapture {
+        let store = FakeSettingsStore()
+        let navigation = SettingsNavigationViewModel(selectedTab: .general)
+        let view = settingsView(store: store, general: GeneralSettingsViewModel(store: store), navigation: navigation)
         let size = NSSize(
             width: Layout.settingsWindowWidth.base,
-            height: Layout.contentFrameHeight(windowHeight: Layout.settingsWindowHeight.base)
+            height: Layout.settingsContentHeight.base
         )
         let window = SnapshotRenderer.window(with: view, appearance: .aqua, size: size)
         defer { window.close() }
@@ -170,8 +208,9 @@ struct SettingsControlKeyboardTests {
     /// Pixels a half-covered ring pixel's centre may lie past the capsule's edge (its anti-aliased outer row).
     private static let edgeTolerance: CGFloat = 1
 
-    /// The largest channel difference between the ring's most saturated pixel and the accent: the 2 pt ring at 2× is
-    /// anti-aliased on both edges, so its core is lighter than the token (measured #478AD5 for #1877D2, 0.18).
+    /// The largest channel difference between the ring's most saturated pixel and the accent. The ring's core is solid
+    /// and reads back as a solid accent fill does: in the sRGB window #178CDB for #1877D2 (0.08; 2026-11-19). The
+    /// 0.18 and 0.21 measured before came from the display's colour profile (`host`), not from anti-aliasing.
     private static let accentDistance = 0.2
 
     private static func distance(_ lhs: RGBA, _ rhs: RGBA) -> Double {

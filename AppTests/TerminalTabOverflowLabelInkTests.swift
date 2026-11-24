@@ -32,15 +32,16 @@ struct TerminalTabOverflowLabelInkTests {
     /// A channel difference from the background that counts as ink (anti-aliasing fringes below it do not).
     private static let inkThreshold: CGFloat = 0.08
 
+    /// The hosted strip's model. Step 50 W5: the pills fit their titles ("tab 1" …), so the model is built from those
+    /// natural widths.
     private func strip(_ test: Case, scale: UIScale) -> TerminalTabStripOverflow {
-        TerminalTabStripOverflow(
+        TerminalStripModels.strip(
             available: (test.width * scale.factor).rounded() - 2 * scale.length(Layout.terminalHeaderLeadingInset),
-            count: test.count,
-            minimumTabWidth: scale.length(Layout.terminalTabMinWidth),
-            maximumTabWidth: scale.length(Layout.terminalTabMaxWidth),
-            buttonsWidth: scale.length(Layout.terminalHeaderButtonsWidth),
-            overflowButtonWidth: scale.length(Layout.terminalHeaderOverflowButtonWidth),
-            spacing: scale.length(Layout.terminalPillSpacing)
+            naturalWidths: TerminalStripModels.naturalWidths(
+                titles: (1 ... test.count).map { "tab \($0)" },
+                scale: scale
+            ),
+            scale: scale
         )
     }
 

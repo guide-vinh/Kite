@@ -1,0 +1,61 @@
+import SwiftUI
+
+/// Settings > Shell, Behaviour group (both engines): the Shift-Return new line switch (with a hint naming Claude
+/// Code-style multi-line prompts), the New tabs open in segmented control, the copy on select switch and the secure
+/// input at password prompts switch (FR-TERM-88). (The ⌘V image switch and the background notification rows are in
+/// Settings > General's AI agents group, `AIAgentsSettingsSection`, step 50 X3c.) The view model comes from the
+/// environment (set by the Settings scene);
+/// without one the group is not shown.
+struct TerminalBehaviorSettingsSection: View {
+    @Environment(TerminalBehaviorSettingsViewModel.self) private var viewModel: TerminalBehaviorSettingsViewModel?
+
+    var body: some View {
+        if let viewModel {
+            SettingsGroup(title: Text("settings.terminal.behavior", tableName: "Settings")) {
+                SettingsSwitchRow(
+                    isOn: Bindable(viewModel).shiftReturnSendsNewline,
+                    title: Text("settings.terminal.behavior.shiftReturn", tableName: "Settings"),
+                    hint: Text("settings.terminal.behavior.shiftReturn.note", tableName: "Settings"),
+                    control: .shiftReturnSendsNewline
+                )
+                SettingsRowDivider()
+                newTabFolderRow(viewModel)
+                SettingsRowDivider()
+                SettingsSwitchRow(
+                    isOn: Bindable(viewModel).copiesOnSelect,
+                    title: Text("settings.terminal.behavior.copyOnSelect", tableName: "Settings"),
+                    hint: Text("settings.terminal.behavior.copyOnSelect.note", tableName: "Settings"),
+                    control: .terminalCopiesOnSelect
+                )
+                SettingsRowDivider()
+                SettingsSwitchRow(
+                    isOn: Bindable(viewModel).secureInputAtPasswordPrompts,
+                    title: Text("settings.terminal.behavior.secureInput", tableName: "Settings"),
+                    hint: Text("settings.terminal.behavior.secureInput.note", tableName: "Settings"),
+                    control: .terminalSecureInput
+                )
+            }
+        }
+    }
+
+    private func newTabFolderRow(_ viewModel: TerminalBehaviorSettingsViewModel) -> some View {
+        let title = Text("settings.terminal.behavior.newTabFolder", tableName: "Settings")
+        let hint = Text("settings.terminal.behavior.newTabFolder.note", tableName: "Settings")
+        return SettingsRow(title: title, hint: hint) {
+            SettingsSegmentedControl(
+                selection: Bindable(viewModel).newTabFolder,
+                options: viewModel.newTabFolderChoices,
+                title: { Text(Self.title(of: $0), tableName: "Settings") },
+                label: title
+            )
+            .settingsControl(.terminalNewTabFolder)
+        }
+    }
+
+    private static func title(of choice: TerminalNewTabFolder) -> LocalizedStringKey {
+        switch choice {
+        case .projectFolder: "settings.terminal.behavior.newTabFolder.project"
+        case .currentTabFolder: "settings.terminal.behavior.newTabFolder.current"
+        }
+    }
+}

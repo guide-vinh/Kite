@@ -12,6 +12,17 @@ struct Keymap: Equatable, Sendable {
         bindings.first { $0.action == action }?.shortcut
     }
 
+    /// The key the action's main-menu item gets: `shortcut(for:)`, except that a `.globalExceptTerminal` key without ⌘
+    /// is withheld while a terminal view has keyboard focus, so the program in it receives the key (step 50 A7).
+    func menuShortcut(for action: ShortcutAction, terminalFocused: Bool) -> Shortcut? {
+        guard let binding = bindings.first(where: { $0.action == action }) else {
+            return nil
+        }
+        let yields = terminalFocused && binding.context == .globalExceptTerminal
+            && !binding.shortcut.modifiers.contains(.command)
+        return yields ? nil : binding.shortcut
+    }
+
     /// The keys of a fixed key as this preset lists it in Settings → Keymap ("⇧⇧" for Search Everywhere). Every preset
     /// lists every fixed key (`KeymapTable`), with the same keys.
     func displayText(for fixed: FixedShortcut, bundle: Bundle = .main, locale: Locale = .current) -> String {

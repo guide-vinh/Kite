@@ -2,9 +2,10 @@ import Foundation
 
 /// The line a new AI session types at the shell's first prompt, validated from the Settings value.
 ///
-/// The Settings value is the only input: nothing here is ever built from a file name, a branch name or project content
-/// (brief 40 "Safety"). It reaches the shell as the user's own command, so it may hold arguments and shell syntax; only
-/// a control character is refused, because it could end the typed line early.
+/// The Settings value is the only input here: nothing is built from a branch name or project content (brief 40
+/// "Safety"). Kite's own Claude Code line adds the project folder's name and folder paths, each through `ShellWord`
+/// (`ClaudeLaunchLine`, step 52). It reaches the shell as the user's own command, so it may hold arguments and shell
+/// syntax; only a control character is refused, because it could end the typed line early.
 public struct AISessionCommand: Sendable, Equatable {
     /// The one place the default command is defined.
     public static let defaultCommand = "claude"

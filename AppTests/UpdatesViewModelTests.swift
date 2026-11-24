@@ -14,6 +14,16 @@ struct UpdatesViewModelTests {
         #expect(UpdatesViewModel(store: store, checker: nil).checksAutomatically == true)
     }
 
+    /// Step 49 fix round 1: without an updater the Settings row is disabled (switch, title and hint dimmed by
+    /// `SettingsRow`), with one it can be changed. The stored value is kept either way.
+    @Test func theSwitchIsDisabledOnlyInABuildWithoutAnUpdater() {
+        let without = UpdatesViewModel(store: store, checker: nil)
+        #expect(!without.isAvailable)
+        #expect(!without.isSwitchEnabled)
+        #expect(without.checksAutomatically)
+        #expect(UpdatesViewModel(store: store, checker: FakeUpdateChecker()).isSwitchEnabled)
+    }
+
     @Test func theStoredSettingIsAppliedToTheUpdaterAtStart() {
         let fake = FakeUpdateChecker(automaticallyChecksForUpdates: false)
         _ = UpdatesViewModel(store: store, checker: fake)

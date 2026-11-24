@@ -7,8 +7,9 @@ import TerminalCore
 /// The shell's own group (or no readable group, e.g. a descriptor that is not a terminal) is `.idle`. Another group is
 /// `.running` with the names of its processes (`proc_pidpath` last component, else `proc_name`), unique and in pid
 /// order. If the group's members cannot be listed, the group leader (pid = pgid) is named. `includesClaude` is set
-/// when a member's resolved executable path (or, unreadable, its short name) passes `ClaudeExecutableRule`; the path
-/// is read once per process and never logged.
+/// when a member's resolved executable path (or, unreadable, its short name) names Claude Code by the agent rule
+/// (`AgentExecutableRule`), and `includesCodex` when one names Codex by it; the path is read once per process and
+/// never logged.
 ///
 /// Known limitations:
 /// - `exec program` in the shell replaces the shell in place (same pid and group), so it reads as idle.
@@ -34,24 +35,30 @@ public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
             return .idle
         }
         let processes = Self.processes(inGroup: group)
-        return .running(processNames: processes.names, includesClaude: processes.includesClaude)
+        return .running(
+            processNames: processes.names, includesClaude: processes.includesClaude,
+            includesCodex: processes.includesCodex
+        )
     }
 
     /// Names of the processes in `group`, unique, in pid order (empty when none could be read), and whether one of
-    /// them is the Claude Code CLI (`ClaudeExecutableRule`).
-    static func processes(inGroup group: pid_t) -> (names: [String], includesClaude: Bool) {
+    /// them is the Claude Code CLI or the Codex CLI (`AgentExecutableRule`).
+    static func processes(inGroup group: pid_t) -> (names: [String], includesClaude: Bool, includesCodex: Bool) {
         let members = processIDs(inGroup: group) ?? [group]
         var seen: Set<String> = []
         var names: [String] = []
         var includesClaude = false
+        var includesCodex = false
         for executable in members.sorted().compactMap(executable(of:)) {
-            includesClaude = includesClaude || ClaudeExecutableRule.isClaude(executablePath: executable.path)
+            let agents = AgentExecutableRule.agents(executablePath: executable.path)
+            includesClaude = includesClaude || agents.contains(.claude)
+            includesCodex = includesCodex || agents.contains(.codex)
             let name = displayName(executable.name)
             if !name.isEmpty, seen.insert(name).inserted {
                 names.append(name)
             }
         }
-        return (names, includesClaude)
+        return (names, includesClaude, includesCodex)
     }
 
     /// `name` as the quit dialog may show it (SEC-11): controls and bidi controls removed (a file name may hold any
@@ -61,7 +68,7 @@ public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
     }
 
     /// The pids in `group`, or `nil` when the list could not be read (or is empty).
-    private static func processIDs(inGroup group: pid_t) -> [pid_t]? {
+    static func processIDs(inGroup group: pid_t) -> [pid_t]? {
         let byteCount = proc_listpids(UInt32(PROC_PGRP_ONLY), UInt32(group), nil, 0)
         guard byteCount > 0 else {
             return nil
@@ -81,7 +88,7 @@ public struct LibprocForegroundProcessInspector: ForegroundProcessInspecting {
 
     /// The executable's resolved path and file name, else the kernel's short process name as both; `nil` when
     /// neither can be read.
-    private static func executable(of pid: pid_t) -> (name: String, path: String)? {
+    static func executable(of pid: pid_t) -> (name: String, path: String)? {
         var pathBuffer = [CChar](repeating: 0, count: ForegroundProcessLimits.pathBufferSize)
         let pathLength = proc_pidpath(pid, &pathBuffer, UInt32(pathBuffer.count))
         let path = string(from: pathBuffer)

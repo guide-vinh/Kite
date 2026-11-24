@@ -40,14 +40,16 @@ struct ProjectWindowsFixture {
         workspace.sessionProvider
     }
 
-    /// `gitResult`: what every project's git status returns; `loadRestorable`: the launch restore's records.
+    /// `gitResult`: what every project's git status returns; `fileInfo`: the files' Get Info; `loadRestorable`: the
+    /// launch restore's records.
     init(
         target: ProjectOpenTarget = .currentWindow,
         sessions: [FakeTerminalSession] = [],
         gitResult: Result<GitRepositoryStatus, GitError> = .failure(.notARepository),
+        fileInfo: FakeFileInfoProvider = FakeFileInfoProvider(),
         loadRestorable: @escaping @MainActor () async -> [ProjectWindowRecord] = { [] }
     ) {
-        let workspace = WorkspaceFixture(gitResult: gitResult)
+        let workspace = WorkspaceFixture(gitResult: gitResult, fileInfo: fileInfo)
         workspace.sessionProvider.queued = sessions
         workspace.store.set(target, for: AppSettings.projectOpenTarget)
         let loader = ShellEnvironmentLoader(provider: workspace.provider)

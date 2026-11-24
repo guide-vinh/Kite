@@ -41,6 +41,13 @@ enum ShortcutRegistry {
             .changes // Menu items enabled only with the Changes list's focus (`GitCommands`), and the commit key.
         case .nextDiffHunk, .previousDiffHunk:
             .diff // `EditorKeyCommand`s of the focused diff.
+        case .jumpToPreviousPrompt, .jumpToNextPrompt, .clearTerminal, .copyClean, .scrollbackPageUp,
+             .scrollbackPageDown, .scrollbackTop, .scrollbackBottom:
+            .terminal // Menu items enabled only with a terminal's focus (`TerminalBlockCommands`).
+        case .codeFontBigger, .codeFontSmaller, .codeFontActualSize, .selectNextOccurrence, .moveLineUp, .moveLineDown:
+            // Step 50 A7: JetBrains ⌃⇧= / ⌃⇧- / ⌃⇧0, ⌃G, ⌥⇧↑ / ⌥⇧↓ have no ⌘; with a terminal focused their items lose
+            // the key, so Claude Code and Codex get ⌃_ and ⌃G (`ViewCommands`, `EditorLineCommands`).
+            .globalExceptTerminal
         default:
             .global
         }
@@ -79,6 +86,11 @@ enum ShortcutRegistry {
     // MARK: Keys both presets share
 
     static let openFolder = Shortcut(key: "o", modifiers: [.command])
+    /// ⌥⌘O, File > Open File… (FR-PRJ-11), the same in both presets [design choice]: ⌘O stays Open Folder and ⇧⌘O is
+    /// JetBrains' Go to File; ⌥⌘O is free in both presets (conflict tests) and not reserved by the system. A menu
+    /// item: the terminal declines every key equivalent, so it reaches the menu also from a terminal
+    /// (`KeymapKeyDispatchTests`).
+    static let openFile = Shortcut(key: "o", modifiers: [.option, .command])
     // ⌘T: free in Kite (project windows disallow window tabbing). See `TerminalCommands`.
     static let newTerminalTab = Shortcut(key: "t", modifiers: [.command])
     /// ⇧⌘T, next to ⌘T: no other Kite item binds it in either preset (`Keymap.conflicts()`), it is not reserved by the
@@ -87,6 +99,19 @@ enum ShortcutRegistry {
     // ⌘W: also the system Close shortcut. The system item is replaced by one routed item, so only one ⌘W
     // menu item exists (see `TerminalCommands`, `CloseCommandRouter`).
     static let closeTerminalTab = Shortcut(key: "w", modifiers: [.command])
+    /// ⇧⌘H, Command History… (FR-TERM-21), the same in both presets [design choice]: free in both (conflict tests);
+    /// never ⌃R, which stays the shell's own history search.
+    static let showCommandHistory = Shortcut(key: "h", modifiers: [.command, .shift])
+    // ⌘↑ / ⌘↓, Previous / Next Prompt (FR-TERM-22, plan 49 §7.4), and ⌘K, Clear Terminal (FR-TERM-27, Terminal.app's
+    // key), the same in both presets: `.terminal` menu items, enabled only while a terminal has focus, so the editor
+    // keeps ⌘↑ / ⌘↓ (start / end of the document) and the running program never receives them.
+    static let jumpToPreviousPrompt = Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.command])
+    static let jumpToNextPrompt = Shortcut(key: KeyEquivalent.downArrow.character, modifiers: [.command])
+    static let clearTerminal = Shortcut(key: "k", modifiers: [.command])
+    /// ⌥⌘C, Copy Clean (step 50 A11), the same in both presets: Copy's key with Option, as iTerm2's other copy items;
+    /// free in both presets (conflict tests) and not reserved. A `.terminal` menu item, so with the editor or the tree
+    /// focused it is disabled and the key keeps its meaning there.
+    static let copyClean = Shortcut(key: "c", modifiers: [.option, .command])
     /// ⌘⌫, as in Finder (and IntelliJ's Delete). The menu item is disabled unless the tree has focus
     /// (`TrashCommandRouter`).
     static let moveToTrash = Shortcut(key: KeyEquivalent.delete.character, modifiers: [.command])
@@ -112,6 +137,8 @@ enum ShortcutRegistry {
     static let findInFiles = Shortcut(key: "f", modifiers: [.command, .shift])
     /// ⌘1, IntelliJ's Project tool window and Xcode's first navigator.
     static let showFilesToolWindow = Shortcut(key: "1", modifiers: [.command])
+    /// View > Tool Windows > Run (step 47): ⌘4 in both presets.
+    static let showRunToolWindow = Shortcut(key: "4", modifiers: [.command])
     /// ⌘3, IntelliJ's Find tool window and Xcode's Find navigator.
     static let showSearchToolWindow = Shortcut(key: "3", modifiers: [.command])
     /// ⌘/, the line-comment key of Xcode, VS Code and IntelliJ.
@@ -142,6 +169,10 @@ enum ShortcutRegistry {
     /// menu
     /// before the terminal, which declines it (`TerminalProjectKeyEquivalentTests`).
     static let switchProject = Shortcut(key: "p", modifiers: [.control, .command])
+    /// ⌃⌥⌘A, Window > Coordinator (step 52), the same in every preset: A for agent. No other binding of either preset
+    /// uses it, it is not reserved, and macOS has no default shortcut on it. A menu item: the terminal declines every
+    /// key equivalent, so it reaches the menu also from a terminal (`CoordinatorShortcutTests`).
+    static let openCoordinator = Shortcut(key: "a", modifiers: [.control, .option, .command])
     /// ⌥⌘1…⌥⌘9, Window > Go to Project N (project rail spec §4), the same in every preset: ⌘1…9 are tool windows and
     /// ⌃1…9 Mission Control's desktops; no other Kite item uses ⌥⌘digit. Like ⌘P they reach the main menu before the
     /// terminal, which declines them (`TerminalProjectKeyEquivalentTests`). ⌘` stays the system's window cycling.

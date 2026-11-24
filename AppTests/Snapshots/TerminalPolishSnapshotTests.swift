@@ -38,7 +38,7 @@ struct TerminalPolishSnapshotTests {
     }
 
     private func capturePanel(_ name: String, text: String, in directory: URL) async throws {
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let fixture = TerminalTestFixture()
             fixture.sessionProvider.queued = output.sessions(titles: Self.tabTitles)
@@ -50,7 +50,8 @@ struct TerminalPolishSnapshotTests {
             try await Task.sleep(for: SnapshotRenderer.settleTime)
             output.feedSample(text)
             try await SnapshotRenderer.render(
-                window, name: name, appearance: appearanceName, in: directory, backdrop: Self.backdrop(appearance)
+                window, name: name, appearance: appearanceName, in: directory, backdrop: Self.backdrop(appearance),
+                terminalViews: output.realSessions.compactMap { $0.view as? NSView } // with the cursor (step 50)
             )
             terminal.terminateAll()
             window.close()

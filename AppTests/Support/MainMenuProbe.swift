@@ -96,4 +96,25 @@ enum MainMenuProbe {
     static func appKeymap() async throws -> Keymap {
         try await appKeymapSettings().keymap
     }
+
+    /// Sets the hosted app's preset, waits until the real menu has its Bigger and Quick Open keys, and returns the
+    /// preset it replaced (for the caller to put back with `usePreset(_:)`). x1a2: the tests that claim a terminal
+    /// keeps no menu key from the menu run on Kite classic, whose zoom keys have ⌘ (JetBrains' ⌃⇧= / ⌃⇧- are taken
+    /// off the items while a terminal has focus, FR-TERM-34).
+    @discardableResult
+    static func usePreset(_ preset: KeymapPreset) async throws -> KeymapPreset {
+        let settings = try await appKeymapSettings()
+        let original = settings.preset
+        settings.preset = preset
+        let keymap = ShortcutRegistry.keymap(for: preset)
+        let keys = try [ShortcutAction.codeFontBigger, .quickOpen].map { try #require(keymap.shortcut(for: $0)) }
+        let shown = await waitUntil {
+            for key in keys where await (try? items(for: key).count) != 1 {
+                return false // Not rebuilt yet: keep polling.
+            }
+            return true
+        }
+        try #require(shown, "the main menu does not show the \(preset) keys")
+        return original
+    }
 }

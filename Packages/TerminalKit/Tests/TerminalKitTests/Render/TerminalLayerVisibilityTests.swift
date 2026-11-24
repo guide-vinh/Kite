@@ -8,6 +8,7 @@ import Testing
 /// or miniaturise a window). Shown again, its next update draws every row, output that arrived meanwhile included,
 /// and the layer equals a full redraw.
 @MainActor
+@Suite(.mainActorHeavy)
 struct TerminalLayerVisibilityTests {
     static let rows = TerminalRealCycleShiftTests.rows
     static let allRows = IndexSet(integersIn: 0 ..< rows)

@@ -4,7 +4,9 @@ import SwiftUI
 /// Window menu: Go to Project 1…9 (⌥⌘1…⌥⌘9 in both presets, read from the current keymap), in rail order, 9 being
 /// the last project. Each item is titled with its project's name, or "Project N" (disabled) when there is no such
 /// project; all are disabled outside a project window. ⌘` stays the system's window cycling. Above them, Switch
-/// Project… (⌃⌘P) opens the project quick switcher in the key project window, or closes it.
+/// Project… (⌃⌘P) opens the project quick switcher in the key project window, or closes it; above that, Coordinator
+/// (⌃⌥⌘A, step 52) opens the coordinator hub's project and its tab (`CoordinatorLauncher`), also from the Welcome
+/// window.
 ///
 /// View menu: "Expand Project Rail" / "Collapse Project Rail" (title follows the state; no keyboard shortcut, spec §4),
 /// disabled outside a project window.
@@ -17,6 +19,7 @@ struct ProjectRailCommands: Commands {
     let switcher: ProjectSwitcherViewModel
     /// Where the switcher's recent projects open (`ProjectWindowRouter`).
     let router: ProjectWindowRouter
+    let coordinator: CoordinatorLauncher
     @FocusedValue(\.workspace) private var workspace: WorkspaceViewModel?
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
@@ -32,6 +35,15 @@ struct ProjectRailCommands: Commands {
         }
         CommandGroup(after: .windowArrangement) {
             Divider()
+            Button {
+                let (errors, presenter) = (workspace?.errors, presenter)
+                Task {
+                    await coordinator.launch(presenter: presenter, errors: errors)
+                }
+            } label: {
+                Text(verbatim: ShortcutAction.openCoordinator.title())
+            }
+            .keyboardShortcut(keymap.shortcut(for: .openCoordinator))
             Button {
                 toggleSwitcher()
             } label: {
@@ -51,10 +63,11 @@ struct ProjectRailCommands: Commands {
         }
         ProjectSwitcherOpener(
             switcher: switcher, keyWindow: { NSApp.keyWindow }, modalWindow: { NSApp.modalWindow }
-        ).toggle(
-            in: workspace,
-            presenter: ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow, router: router)
-        )
+        ).toggle(in: workspace, presenter: presenter)
+    }
+
+    private var presenter: ProjectWindowPresenter {
+        ProjectWindowPresenter(openWindow: openWindow, dismissWindow: dismissWindow, router: router)
     }
 
     private var expandTitleKey: LocalizedStringKey {

@@ -51,7 +51,7 @@ choice (reason in ADR 0031) · [chưa rõ] open, see the plan's questions (Qn).
 | ID | Statement | Acceptance | Ver. | Label |
 |---|---|---|---|---|
 | TE-SCR-01 | keep a grid of cells (scalar or cluster, width, style, hyperlink) | snapshot tests | U, F | [yêu cầu] |
-| TE-SCR-02 | give wide characters (East Asian W/F, emoji presentation) two cells and keep them whole on overwrite, erase, insert and delete | fixtures: overwrite the head or the tail of a wide char blanks both halves | U | [yêu cầu]; width data [chưa rõ] Q6 |
+| TE-SCR-02 | give wide characters (East Asian W/F, emoji presentation, a text-default emoji + VS16 per FR-TERM-50) two cells and keep them whole on overwrite, erase, insert and delete | fixtures: overwrite the head or the tail of a wide char blanks both halves | U | [yêu cầu]; width data [chưa rõ] Q6 |
 | TE-SCR-03 | attach combining marks to the previous cell (cap 8 scalars) | `e` U+0302 U+0301 renders one cell "ế"; 20 marks keep 8 | U | [yêu cầu] |
 | TE-SCR-04 | implement autowrap with the pending-wrap flag and mark soft wraps | a full-width line + one char wraps once; CR at the last column does not wrap | U | [yêu cầu] |
 | TE-SCR-05 | implement scroll regions, origin mode, IL/DL/SU/SD inside the region | fixtures from the vttest-style list (written by us) | U, F | [yêu cầu] |
@@ -89,7 +89,7 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 | TE-SEQ-17 | `CSI ? 1007 h/l` | alternate scroll (wheel → arrows in alt screen); default on | less, git pager, man |
 | TE-SEQ-18 | `CSI ? 2004 h/l` | bracketed paste | zsh, vim, Claude Code |
 | TE-SEQ-19 | `CSI ? 2026 h/l` | synchronized output (hold frames ≤ 150 ms) | Claude Code |
-| TE-SEQ-20 | `CSI ? Pm $ p`, `CSI Pm $ p` DECRQM | report 1 set / 2 reset / 0 unknown | Claude Code (2026 probe), vim |
+| TE-SEQ-20 | `CSI ? Pm $ p`, `CSI Pm $ p` DECRQM | report 1 set / 2 reset / 0 unknown (2031 included, TE-SEQ-39) | Claude Code (2026 probe), vim |
 | TE-SEQ-21 | `CSI Ps SP q` DECSCUSR 0–6 | cursor shape and blink | vim (insert bar), Claude Code, zsh vi-mode |
 | TE-SEQ-22 | SGR: 0 1 2 3 4 4:0–4:5 5 6 7 8 9 21 22–29 30–37 38;5 38;2 38:2:: 38:5 39 40–47 48 (same) 49 53 55 58 59 90–97 100–107 | attributes, 16/256/truecolor; blink drawn steady | all; undercurl + 58: vim spell, LSP-free diagnostics |
 | TE-SEQ-23 | `CSI c` DA1, `CSI > c` DA2 | fixed replies (VT220-class with ANSI colour; Kite id in DA2) | vim, ncurses, Claude Code |
@@ -107,13 +107,14 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 | TE-SEQ-35 | DCS `$ q` DECRQSS for `m`, `r`, `SP q` | report current state; others "invalid" | vim |
 | TE-SEQ-36 | DCS `+ q` XTGETTCAP | always "not available" (`DCS 0 + r ST`) | vim |
 | TE-SEQ-37 | kitty keyboard `CSI ? u`, `CSI > Ps u`, `CSI < Ps u`, `CSI = Ps ; m u` | [chưa rõ] Q4; until decided: no reply to the query | Claude Code (Shift+Enter?) |
-| TE-SEQ-38 | everything else (sixel, kitty graphics, DECCOLM, DECLRMM, VT52, 1005/1015, OSC 4 set, OSC 133/1337) | ignored safely | — [lựa chọn thiết kế] |
+| TE-SEQ-38 | everything else (sixel, kitty graphics, DECCOLM, DECLRMM, VT52, 1005/1015, OSC 4 set, OSC 1337) | ignored safely. Step 49 (FR-TERM-19): OSC 133 `A`/`C`/`D[;exit]` mark the cursor's row of the normal screen (kept through scrollback, reflow and the cap; cleared with the row or by ED; no fresh line; other letters, malformed payloads and the alternate screen: ignored); OSC 633 is queued whole for the host, which decodes it with the session's nonce | zsh with Kite's shell integration [lựa chọn thiết kế] |
+| TE-SEQ-39 | `CSI ? 2031 h/l`, `CSI ? 996 n` (Contour dark/light mode protocol; Kite engine only, KX-04) | `CSI ? 996 n` → `CSI ? 997 ; 1 n` (dark) or `CSI ? 997 ; 2 n` (light). Dark = WCAG relative luminance of the OSC 11 report background below the equal-contrast point (≈ 0.179). With 2031 set, the same report is sent unprompted when a theme or appearance change flips dark ↔ light; setting the mode, or a change with the same darkness, sends nothing. RIS resets 2031, DECSTR keeps it; fixed bytes only (TE-SEC-05) | agents that pick a palette at start (Supervisor decision "DEC mode 2031"); listeners not checked |
 
 ## 4. Renderer (TE-REN)
 | ID | Statement | Acceptance | Ver. | Label |
 |---|---|---|---|---|
 | TE-REN-01 | draw with CoreText glyphs at exact cell positions in a layer-backed `NSView` | snapshot PNGs (existing pipeline `TEST_RUNNER_KITE_SNAPSHOT_DIR`) at 100 % and 200 % | A, M | [yêu cầu] |
-| TE-REN-02 | use the font from Settings with the symbol cascade for every weight and italic; the cascade's first entry draws only `⎾ ⎿`, scaled to the SwiftTerm cell top (step 43) | `✻` and `⎿` render in bold and regular (glyph's font ≠ LastResort); `⎿` in the SwiftTerm engine covers the pixel rows of `└` (± 1 device pixel) in regular, bold and italic with a named font, regular with the system font (`SwiftTermTechnicalSymbolPixelTests`, `TerminalCellFittedFallbackTests`) | I | [yêu cầu] |
+| TE-REN-02 | use the font from Settings with the symbol cascade for every weight and italic; the cascade's first entry draws only `⎾ ⎿`, scaled to the SwiftTerm cell top (step 43); then Menlo, Apple Symbols, Zapf Dingbats; a one-cell scalar never draws from a colour emoji font when a text font has it (FR-TERM-51, step 50 X4) | `✻` and `⎿` render in bold and regular (glyph's font ≠ LastResort); `⎿` in the SwiftTerm engine covers the pixel rows of `└` (± 1 device pixel) in regular, bold and italic with a named font, regular with the system font (`SwiftTermTechnicalSymbolPixelTests`, `TerminalCellFittedFallbackTests`) | I | [yêu cầu] |
 | TE-REN-03 | draw box-drawing and block elements, and the technical line symbols `⎸ ⎹ ⎺ ⎻ ⎼ ⎽ ⎾ ⎿` (U+23B8–U+23BF, step 43), as paths | Claude Code input box joins without gaps at 12–20 pt, 1× and 2×; `⎿` spans the cell top to bottom and covers the rows of `└` in every face (`TerminalTechnicalSymbolTests`) | A, M | [lựa chọn thiết kế] |
 | TE-REN-04 | not clip or overdraw stacked Vietnamese diacritics | snapshot of `Tiếng Việt: Ẫ Ổ Ở Ệ Ự ằ ẫ ộ ữ` in two adjacent rows, light + dark, then one row rewritten | A, M | [yêu cầu] |
 | TE-REN-05 | redraw only dirty rows, on the display link, and run no timer when idle (except cursor blink) | test counts invalidated rects; idle CPU budget TE-PERF-05 | I, P | [yêu cầu] |
@@ -156,7 +157,7 @@ of these programs and to be confirmed by the recorded sessions, T16). All [yêu 
 |---|---|---|---|---|
 | TE-SEC-01 | OSC 52 write is denied by default; an opt-in exists only per Q2 | spy clipboard: 0 writes by default | U, I | [yêu cầu]; opt-in form [chưa rõ] Q2 |
 | TE-SEC-02 | never read the clipboard for a program; `52;c;?` gives 0 bytes | spy writer sees 0 bytes; positive control DSR 6n sees a reply | U, I | [yêu cầu] |
-| TE-SEC-03 | open links only on ⌘-click, only `http`/`https`/`file`; `file` never launches an app or script | unit tests on the link policy (javascript:, data:, ssh:, x-man-page:, `FILE:` case, spaces, IDN); fake opener records calls | U, I | [yêu cầu]; file action [chưa rõ] Q5 |
+| TE-SEC-03 | open links only on ⌘-click, only `http`/`https`/`file` and printed `path:line[:col]` (FR-TERM-26, both engines); `file` and paths never launch an app or script (editor or Finder only) | unit tests on the link policy (javascript:, data:, ssh:, x-man-page:, `FILE:` case, spaces, IDN); fake opener records calls | U, I | [yêu cầu]; file action [chưa rõ] Q5 |
 | TE-SEC-04 | sanitize titles: strip C0/C1/DEL/bidi controls, collapse whitespace, cap 256 chars | unit tests | U | [yêu cầu] |
 | TE-SEC-05 | never reply with program-supplied bytes; CSI 20t/21t send nothing | a test sets a secret title, sends every report query, asserts no reply contains it and 20t/21t give 0 bytes | U | [yêu cầu] |
 | TE-SEC-06 | bound every resource: sequence lengths, params, REP, clusters, hyperlinks, title stack, scrollback lines + bytes, pending input, bell rate | unit tests at each limit; fuzz memory invariant | U, Z | [yêu cầu] |
@@ -274,7 +275,8 @@ an external program, not a dependency.
 7. Character sets: DEC Special Graphics box; SI/SO.
 8. SGR: every attribute, 16/256/truecolor ramps, underline styles + colour, in light and dark.
 9. Alternate screen: enter/exit 1049 restores the prompt and scrollback untouched.
-10. Reports: DA1, DA2, DSR 6n with origin mode, DECRQM for 2004/2026, XTVERSION.
+10. Reports: DA1, DA2, DSR 6n with origin mode, DECRQM for 2004/2026/2031, XTVERSION, `CSI ? 996 n` in light and
+    dark.
 11. Mouse: vim `mouse=a` click, drag-select, wheel; htop click; Shift-drag selects text while reporting.
 12. Keyboard: arrows in normal/application mode, F1–F12, Home/End, PgUp/PgDn, Ctrl+letters, Option as Meta
     variants, ⌘ shortcuts still reach menus.

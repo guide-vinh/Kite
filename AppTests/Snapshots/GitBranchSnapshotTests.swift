@@ -44,8 +44,9 @@ struct GitBranchSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: ButtonShot.allCases)
     func button(_ shot: ButtonShot) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (_, appearance) in SnapshotRenderer.appearances {
-            for size in Self.sizes {
+        let matrix = RenderMatrix(suite: Self.self)
+        for (_, appearance) in matrix.appearances() {
+            for size in matrix.with(appearance: appearance).sizes(Self.sizes) {
                 var options = BranchSnapshotWindow.Options(size: size, appearance: appearance)
                 configure(&options, for: shot)
                 try await render("button-\(shot.rawValue)", options: options, in: directory) { window in
@@ -93,8 +94,9 @@ struct GitBranchSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: PopupShot.allCases)
     func popup(_ shot: PopupShot) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (_, appearance) in SnapshotRenderer.appearances {
-            for size in Self.sizes {
+        let matrix = RenderMatrix(suite: Self.self)
+        for (_, appearance) in matrix.appearances() {
+            for size in matrix.with(appearance: appearance).sizes(Self.sizes) {
                 var options = BranchSnapshotWindow.Options(size: size, appearance: appearance)
                 if shot == .merging {
                     options.status = .success(BranchSnapshotWindow.status(
@@ -109,11 +111,15 @@ struct GitBranchSnapshotTests {
     }
 
     /// Paper and Fern: the list and the refused card.
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [ThemeID.paper, .fern])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: GitBranchSnapshotTests.self).themes([.paper, .fern])
+    )
     func otherThemes(_ theme: ThemeID) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (_, appearance) in SnapshotRenderer.appearances {
-            for size in Self.sizes {
+        let matrix = RenderMatrix(suite: Self.self)
+        for (_, appearance) in matrix.appearances() {
+            for size in matrix.with(appearance: appearance).sizes(Self.sizes) {
                 for shot in [PopupShot.list, .refused] {
                     let options = BranchSnapshotWindow.Options(theme: theme, size: size, appearance: appearance)
                     try await render("popup-\(shot.rawValue)", options: options, in: directory) { window in

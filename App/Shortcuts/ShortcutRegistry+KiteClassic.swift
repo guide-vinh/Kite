@@ -6,8 +6,10 @@ extension ShortcutRegistry {
     static func kiteClassicShortcut(for action: ShortcutAction) -> Shortcut? {
         switch action {
         case .openFolder: openFolder
+        case .openFile: openFile
         case .newTerminalTab: newTerminalTab
         case .newAISession: newAISession
+        case .showCommandHistory: showCommandHistory
         case .closeTerminalTab: closeTerminalTab
         // Return, as in Finder; local to the focused tree list (`onKeyPress`), never a menu key equivalent.
         case .renameItem: Shortcut(key: KeyEquivalent.return.character, modifiers: [])
@@ -39,11 +41,23 @@ extension ShortcutRegistry {
         case .showFilesToolWindow: showFilesToolWindow
         case .showChangesToolWindow: Shortcut(key: "2", modifiers: [.command])
         case .showChangesToolWindowAlternate: nil
+        // ⌘4, the navigator key after Search's ⌘3 (step 47, PO-approved), the same in both presets.
+        case .showRunToolWindow: showRunToolWindow
         case .showSearchToolWindow: showSearchToolWindow
         // ⌃`, VS Code's terminal toggle [design choice].
         case .showTerminalToolWindow: Shortcut(key: "`", modifiers: [.control])
         // ⇧⌘↩ (brief 42 A): free next to the commit key ⌘↩, which acts only in the Changes list and its field.
         case .toggleMaximizeTerminal: Shortcut(key: KeyEquivalent.return.character, modifiers: [.command, .shift])
+        // ⌘↑ / ⌘↓ / ⌘K (plan 49 §7.4): Terminal.app's and VS Code's terminal keys.
+        case .jumpToPreviousPrompt: jumpToPreviousPrompt
+        case .jumpToNextPrompt: jumpToNextPrompt
+        // ⌘PgUp / ⌘PgDn / ⌘Home / ⌘End (KX-03), the same in both presets.
+        case .scrollbackPageUp: scrollbackPageUp
+        case .scrollbackPageDown: scrollbackPageDown
+        case .scrollbackTop: scrollbackTop
+        case .scrollbackBottom: scrollbackBottom
+        case .clearTerminal: clearTerminal
+        case .copyClean: copyClean
         // ⌘+ / ⌘= / ⌘- / ⌘0, the zoom keys of Xcode, Terminal.app and browsers. They reach the main menu before the
         // terminal, which declines them (`TerminalZoomKeyEquivalentTests`). ⌘= needs no Shift on US layouts.
         case .codeFontBigger: Shortcut(key: "+", modifiers: [.command])
@@ -69,6 +83,8 @@ extension ShortcutRegistry {
         case .commit: commit
         case .nextDiffHunk: nextDiffHunk
         case .previousDiffHunk: previousDiffHunk
+        // ⌃⌥⌘A, Window > Coordinator (`ProjectRailCommands`), the same in both presets.
+        case .openCoordinator: openCoordinator
         // ⌃⌘P, Window > Switch Project… (`ProjectRailCommands`), the same in both presets.
         case .switchProject: switchProject
         // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.

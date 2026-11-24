@@ -34,7 +34,7 @@ struct ReadabilitySnapshotTests {
         tabTitles: [String],
         prepare: (SnapshotProject, WorkspaceViewModel) async -> Void
     ) async throws {
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let project = SnapshotProject(gitResult: .success(status), sessions: output.sessions(titles: tabTitles))
             guard let workspace = await project.open() else {
@@ -88,7 +88,7 @@ struct ReadabilitySnapshotTests {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let variants = [("f-terminal-single", ["zsh — Kite"]), ("f-terminal", ["zsh — Kite", "zsh", "make"])]
         for (name, titles) in variants {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
                 let output = SampleTerminalOutput()
                 let fixture = TerminalTestFixture()
                 fixture.sessionProvider.queued = output.sessions(titles: titles)
@@ -114,7 +114,7 @@ struct ReadabilitySnapshotTests {
         let recents = ["Kite", "SwiftTerm", "dotfiles", "Prototype"].map {
             URL(filePath: "/Developer/\($0)", directoryHint: .isDirectory)
         }
-        for (name, appearance) in SnapshotRenderer.appearances {
+        for (name, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let fixture = WorkspaceFixture()
             fixture.store.set(recents, for: AppSettings.recentProjects)
             let picker = ProjectPickerViewModel(

@@ -35,7 +35,7 @@ struct SelectionSnapshotTests {
             return // Opt-in only.
         }
         var probe = ""
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let project = SnapshotProject(gitResult: .failure(.notARepository), sessions: [FakeTerminalSession()])
             let workspace = try #require(await project.open())
             let window = SnapshotRenderer.window(

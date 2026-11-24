@@ -32,7 +32,7 @@ S = `/private/tmp/claude-501/-Users-<user>-Documents-GitHub-Kite/9ae9dd18-8aa2-4
 | Footer (expanded) | 30 pt rows: glyph 16 + label 13 + trailing key/chevron (12, secondary) | [lựa chọn thiết kế] |
 | Expanded header | "Projects" (11 semibold secondary) on the left, "6 open" (11) on the right | [lựa chọn thiết kế] |
 | Sidebar header when the rail is visible | Project name (13 semibold) and branch chip only. Round 2's avatar is dropped here because the rail already shows it, and comes back when the rail is hidden. | [lựa chọn thiết kế] |
-| Popover | 290 wide, radius 10, padding 12/14, `.popover` material, 0.5 pt hairline. Placed 8 pt right of the rail, top-aligned with the tile. | [yêu cầu] hover popover |
+| Popover (hover hint) | 290 wide, radius 10, padding 12/14, opaque `ContentBackground` with the 1 pt `PanelStroke` and a window shadow, no arrow (report R1, 2026-11-15; Q3 had already replaced the `.popover` material). Placed 8 pt right of the rail, top-aligned with the tile. | [yêu cầu] hover popover |
 | Quick switcher | 600 wide, radius 12, 120 pt below the window top. Field 48 pt (17 pt text). Rows 44 pt (avatar 28, radius 7). Footer hints 36 pt. Scrim black at 25 %. | [yêu cầu] quick switcher |
 | Context menu | Plain `NSMenu` (system metrics) | [yêu cầu] |
 
@@ -41,7 +41,7 @@ S = `/private/tmp/claude-501/-Users-<user>-Documents-GitHub-Kite/9ae9dd18-8aa2-4
   `sky #1872CC` (4.86), `fern #1F7A4B` (5.32), `paper #A8521F` (5.40), `dusk #B0386A` (5.80), `violet #6B4FBB` (6.07), `teal #0F7280` (5.62), `graphite #5A5F6B` (6.39). [yêu cầu] stable colour from the accent palette.
 - The same fills are used in light and dark mode, so a project is recognisable in both. [lựa chọn thiết kế]
 - The colour is `hash(canonical path) % 7`. The user can override it in the context menu (Color ▸), and the override is stored per path. [lựa chọn thiết kế]
-- Initials are two characters: the first letter of each of the first two words, splitting on `-`, `_`, space and camelCase (maple-web → MW, SwiftTerm → ST, api-gateway → AG). A single word gives the first two letters (Kite → Ki, dotfiles → Do). [lựa chọn thiết kế]
+- Initials are two characters: the first letter of each of the first two words, splitting on `-`, `_`, space and camelCase (maple-web → MW, SwiftTerm → ST, api-gateway → AG). A single word gives the first two letters (Kite → KI, dotfiles → DO); initials are always uppercase (UX2-17). [lựa chọn thiết kế]
 - [chưa rõ] Should the user be able to pick a custom image or emoji, or edit the initials? This is not designed yet.
 
 ### Badges (collapsed rail)
@@ -54,19 +54,19 @@ S = `/private/tmp/claude-501/-Users-<user>-Documents-GitHub-Kite/9ae9dd18-8aa2-4
 
 - All badges have a 2 pt outer ring in the colour behind them (`RailBackground`, or `RailActive` / `RailHover` when the plate is shown), so they look cut out of the tile. [yêu cầu] small badges / [lựa chọn thiết kế] the form
 - Badges are told apart by **position, size and glyph**, not by colour alone. [lựa chọn thiết kế]
-- In the expanded rail and the quick switcher, the badges become trailing glyphs: dirty dot, `apple.terminal`, `sparkle` / `bell.fill`.
+- In the expanded rail and the quick switcher, the badges become trailing glyphs: dirty dot, the terminal dot (the tile's 9 pt `RunningIndicator` dot, a ring on a selected plate; it was `apple.terminal` before UX2-15, so one state had two symbols), `sparkle` / `bell.fill`. The hover hint's "Terminal running" line uses the same dot.
 
 ## 2. States
 | State | Visual | Label |
 |---|---|---|
 | Default | No plate. The avatar is always in full colour (projects are never dimmed). | [lựa chọn thiết kế] |
-| Hover | Plate `RailHover` (light #D1D1D8, dark #313137), 120 ms fade. The popover appears after 0.5 s and stays while the pointer is on the tile or the popover. | [yêu cầu] |
+| Hover | Plate `RailHover` (light #D1D1D8, dark #313137), 120 ms fade. The popover appears after 0.5 s of rest on the tile (moving across tiles shows none). It never takes the pointer, a click or the keyboard, and it goes at once when the pointer leaves the tile or presses it; after a press it stays hidden until the pointer leaves. The tile has no tooltip (the popover names every state). (Report R1, 2026-11-15: the old popover took the first click.) | [yêu cầu] |
 | Pressed | Plate `SelectionUnfocused`. The switch happens on mouse-up. | [lựa chọn thiết kế] |
 | Active | Accent bar plus the `RailActive` plate. Name is semibold in the expanded rail. | [yêu cầu] |
 | Keyboard focus | 2 pt `AccentColor` ring on the plate (system focus-ring style) | [lựa chọn thiết kế] |
 | Dragging | Tile lifted to 1.06× with a shadow (y 4, blur 10, 25 %). A 32 × 2 accent insertion line shows the drop slot, and the other tiles slide apart (180 ms). | [yêu cầu] drag to reorder |
 | Missing folder (moved or deleted) | Avatar at 40 % opacity with an `exclamationmark.triangle.fill` badge. Clicking it offers Locate… or Remove. | [lựa chọn thiết kế], not drawn |
-| Many projects (overflow) | The rail scrolls, and the footer stays pinned. The top and bottom edges fade over 8 pt. | [lựa chọn thiết kế], not drawn |
+| Many projects (overflow) | The rail shows the first tiles in rail order that fit whole (never a tile cut by the edge), the footer stays pinned, and under the tiles a "+N" control (collapsed: the count in a 32 × 32 footer button; expanded: "N more projects") counts every other open project and opens the project switcher (UX2-16, Lead review; `ProjectRailOverflowTests`). The rail no longer scrolls. | [lựa chọn thiết kế], not drawn |
 
 ## 3. Interactions
 - **Click a tile:** switch to that project. [yêu cầu]

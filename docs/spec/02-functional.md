@@ -12,20 +12,22 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 | Area | Code | Count |
 |---|---|---|
-| Project | `PRJ` | 9 |
-| Layout | `LAY` | 6 |
+| Project | `PRJ` | 11 |
+| Layout | `LAY` | 9 |
 | File tree | `TREE` | 23 |
-| Editor | `EDIT` | 12 |
+| Editor | `EDIT` | 42 |
 | Git panel | `GIT` | 15 |
-| Terminal | `TERM` | 18 |
+| Terminal | `TERM` | 63 |
 | Shell environment | `ENV` | 6 |
-| Settings | `SET` | 20 |
+| Settings | `SET` | 35 |
+| Text size | `VIEW` | 3 |
 | Themes and appearance | `THEME` | 5 |
-| Search | `SEARCH` | 8 |
-| Keyboard shortcuts | `KEY` | 7 |
+| Search | `SEARCH` | 14 |
+| Run and problems | `RUN` | 10 |
+| Keyboard shortcuts | `KEY` | 14 |
 | Localization | `L10N` | 4 |
 | Errors | `ERR` | 11 |
-| **Total** | | **144** |
+| **Total** | | **265** |
 
 ---
 
@@ -33,7 +35,7 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ### FR-PRJ-01 · Open Folder… (⌘O)
 - **Statement:** Kite shall offer File > Open Folder… (⌘O). It shows a folder-only, single-selection open panel and
-  opens the chosen folder as the project.
+  opens the chosen folder as the project. (A single file opens with File > Open File…, FR-PRJ-11.)
 - **Rationale:** This is the main way to start working on a project.
 - **Acceptance:** (1) The menu item exists, with the shortcut from `ShortcutRegistry` (⌘O). (2) The panel lets the
   user choose directories only, one at a time. (3) It is shown non-modally (`NSOpenPanel.begin`), so the main thread
@@ -191,12 +193,21 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 - **Statement:** A project window shall hold an ordered list of projects (its rail tiles in rail order) and show one
   active project; a project is in at most one window. Every open (File → Open Folder… and Open Recent, the rail's
   "+" and recents, the Welcome window, the project switcher's recents, a folder dropped on the Dock icon or passed to
-  `open -a Kite <folder>`) goes through one choke point (`ProjectWindowRouter.place`): a project already in a window
+  `open -a Kite <folder>`; a file from those goes to FR-PRJ-11) goes through one choke point (`ProjectWindowRouter.place`): a project already in a window
   becomes that window's active project and the window comes forward; otherwise, with Settings → General → "Open
   projects in" = Current window (default, setting `projects.openTarget`), it joins the current window (the project
   window that was key last) and becomes active; with New window, or when no project window exists, it gets a window
   of its own. Switching projects keeps each project's workspace (running shells, terminal and editor tabs, tree,
-  Changes, tool windows) and rebuilds only the views. The rail stays app-wide: a tile of this window switches here,
+  Changes, tool windows) and its views: a project's views are built the first time it is shown and then kept,
+  invisible, not hit-testable and publishing nothing to the menus while another project is shown, so a switch rebuilds
+  nothing and the tree and Changes keep their scroll positions and selection (UX1-01). The keyboard goes back to the
+  part of the shown project that had it (the editor, Files, Changes, the commit field or the terminal), or to the
+  focus fallback (FR-KEY-13) when that part is gone or nothing had it; a hidden project's terminal never takes the
+  keyboard (UX1-02). A card still open in the project (⌥⌘N leaves it open) gets the keyboard back for its field; no
+  view of a hidden project (its terminal, a card's field, a list) takes the keyboard, also when a key that waited for
+  git (FR-KEY-13) ends while another project is shown: that key is dropped (review A M1, M2). The editor's Get Info
+  card and a rail tile's hover hint close when their project is hidden (review A M3, m1). A switch to a project of another window moves that window onto the source window's frame only
+  when the frames differ, without a synchronous draw (UX1-04). The rail stays app-wide: a tile of this window switches here,
   a tile of another window activates it there and brings that window forward (also ⌃⌘P and Go to Project 1–9).
   Closing the window closes all its projects (one Terminate / Cancel question over every project's busy tabs, then
   Save / Don't Save per project, each shown in its project); Close Project on one of several closes only it (its own
@@ -210,8 +221,10 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   expanded rail row and its project switcher row (`bell.fill` glyph); showing that project clears them all. The status
   glyphs have tooltips (brief 43 B3): each glyph of an expanded row and a switcher row says what it means ("12
   uncommitted changes", "Terminal running", "Claude running", "Terminal bell rang"; VI "12 thay đổi chưa commit",
-  "Terminal đang chạy", "Claude đang chạy", "Chuông terminal đã reo"); a collapsed tile's badges are too small to hover
-  one by one, so the tile's tooltip lists all its states, one per line (none: no tooltip). Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
+  "Terminal đang chạy", "Claude đang chạy", "Chuông terminal đã reo"). A collapsed tile has no tooltip (report R1,
+  2026-11-15): its hover hint (after 0.5 s of rest) names every state, the bell included, in a card beside the tile
+  that never takes the pointer or the keyboard and goes at once on mouse-down or exit, so one click on a tile always
+  switches, also the click that brings the window back from another app (UX1-12). Amends FR-PRJ-06 (restore unit is the window) and FR-PRJ-08 (a window may hold
   several projects).
 - **Rationale:** User, 2026-11-11 (brief 42c): opening a project should load into the current window as the active
   project, not open a second window, unless changed in Settings.
@@ -222,7 +235,16 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   (no duplicate window from system restoration). (5) Close window / Close Project behave as above. (6) The row reads
   "Open projects in: Current window / New window" (VI "Mở dự án trong: Cửa sổ hiện tại / Cửa sổ mới"). (7) A
   background bell shows in the project's row glyphs and switcher row and clears when the project is shown. (8) The
-  glyph and tile tooltips read as above in EN and VI.
+  glyph tooltips and the hint's lines read as above in EN and VI. (9) One click on a tile switches while its hint
+  shows; the hint covers no tile. (10) A switch rebuilds no view of either project: the tree keeps its scroll
+  position and selection, and a hidden, idle project is not re-rendered by the other projects' switches. (11) Focus
+  the editor, Files or the terminal, switch away and back: the same part has the keyboard, and the terminal never took
+  it on the way; with that part hidden meanwhile, the fallback has it. (12) A cross-window switch between equal frames
+  sets no frame; between different frames it sets the source's frame with `display: false`. (13) A card open when
+  its project hid (Quick Open, Search Everywhere, Go to Line, Find in Files, Command History, the branch popup, the
+  discard and amend cards, the project switcher) has the keyboard in its field when the project is shown again; the
+  hidden card's field never took it from the shown project. (14) A tool-window key that waited for git, whose git
+  ends while another project is shown, focuses nothing of the hidden project.
 - **Source:** brief 42c, brief 43 B1/B3 (`App/Models/ProjectRailGlyph.swift`,
   `App/Views/ProjectRail/ProjectRailRowGlyphs.swift`, `App/Views/ProjectRail/ProjectRailTileView.swift`); `App/Services/ProjectWindowRouter.swift`, `App/ViewModels/ProjectWindowsModel*.swift`,
   `App/Services/ProjectWindowCoordinator.swift`, `App/Views/ProjectWindowView.swift`,
@@ -233,9 +255,51 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `OpenProjectsInSettingsTests.swift` (all), `ProjectRestoreTests.swift` (all),
   `ProjectWindowRecordsRestoreTests.swift` (all), `SystemFolderOpenerTests.swift` (all),
   `ProjectWindowSwitchMaximizeHostedTests.swift` (all), `ProjectBellGlyphTests.swift` (all),
-  `ProjectRailGlyphHelpTests.swift` (all); renders
+  `ProjectRailGlyphHelpTests.swift` (all), `ProjectRailAccessibilityTests.swift::popoverLines`,
+  `ProjectRailHintStateTests.swift` (all), `ProjectRailHoverClickTests.swift` (all; live: report R1);
+  `ProjectWindowKeptAliveHostedTests.swift` (all, 10), `ProjectSwitchFocusHostedTests.swift` (all) and
+  `WorkspaceFocusOwnerTests.swift` (all) (11), `ProjectWindowFrameMatchTests.swift` (all, 12); switch cost:
+  `ProjectSwitchCostTests.swift` (opt-in, `KITE_PERF_TESTS=1`; report UX1-peer-1); renders
   `OpenInWindowSnapshotTests` (`general-open-in-*`, `open-in-window-three-projects-*`). The Dock drop and the
   menu/button wiring of each entry point are verified by code review and live check only.
+
+### FR-PRJ-11 · Open File… (⌥⌘O), files from the Dock and `open -a`
+- **Statement:** Kite shall open a single file from File > Open File… (⌥⌘O in both keymap presets, right after Open
+  Folder…; a files-only, multiple-selection panel shown non-modally), from a file dropped on the Dock icon, and from
+  `open -a Kite <file>` (a second `CFBundleDocumentTypes` entry: `public.data`, role Editor, `LSHandlerRank` None, so
+  Kite never becomes the default app). All three go through one router (`FileOpenRouter`), which first waits for the
+  launch restore, then opens each file in turn (the last one ends active), in a permanent tab: (1) a file inside an
+  open project of any window (canonical paths, symbolic links resolved; nested roots: the deepest wins) opens in that
+  project, which becomes the active project of its window; the window comes forward and the tree / Changes selection
+  moves to the file as a tree click would; (2) otherwise, with a project window on screen, it opens in the current
+  window's active project (at a cold launch the restored window awaiting its view) and the tree selection stays — a
+  normal tab of that project (restored with it, its breadcrumb shows the whole path, Reveal in File Tree and Copy
+  Relative Path are disabled); (3) otherwise its folder opens as a project the normal way (validation, recents,
+  "Open projects in"), its remembered tabs are restored, and the file opens after them — except when that folder is
+  the home folder, a volume root or `/`: then nothing opens and the Welcome banner says "Kite opens a file in a
+  project window. Open a project first, or move “…” into a folder." A maximized terminal is restored first. The
+  editor's read-only, too-large and binary notices apply unchanged. Folders (also packages) handed over by the system
+  keep opening as projects (FR-PRJ-10).
+- **Rationale:** Roadmap "First step after V1" (`docs/slp/ROADMAP-ide.md`); Supervisor decisions 2026-11-20
+  (`docs/DECISIONS.md`, SFO).
+- **Acceptance:** (1) The menu item and ⌥⌘O exist in both presets without conflict; the key reaches the menu also
+  with a terminal focused. (2) Cases 1–3 place the file as above. (3) Several files open in turn, the last active.
+  (4) The remembered tabs of a project opened for the file are kept. (5) The home folder, a volume root and `/` are
+  refused with the Welcome banner message. (6) A missing, unreadable or non-file item gives a localized error
+  (`FileOpenError`, EN + VI) in the current project window's banner, else the Welcome banner; never swallowed.
+  (7) The system's folders and files are split (`KiteAppDelegate`); items that arrive before the first window wait.
+  (8) The built app's `Info.plist` lists both document types. Known limitation: a file outside every project gets no
+  live file-system watching; it is checked against the disk on tab and app activation.
+- **Source:** brief SFO-peer-1; `App/Services/FileOpenRouter.swift`, `App/Services/OpenPanelFilePicker.swift`,
+  `App/Services/FileManagerOpenedFileInspector.swift`, `App/Services/FileManagerOpenedItemClassifier.swift`,
+  `App/KiteAppDelegate.swift`, `App/Commands/ProjectCommands.swift`, `App/Models/FileOpenError.swift`,
+  `App/Models/ProjectFolderBreadth.swift`, `App/Models/ProjectRootMatch.swift`, `project.yml`.
+- **Verification hint:** `FileOpenRouterTests.swift` (all), `FileOpenRouterNoWindowTests.swift` (all),
+  `FileManagerOpenedFileInspectorTests.swift` (all), `ProjectFolderBreadthTests.swift` (all),
+  `KiteAppDelegateOpenTests.swift` (all), `OpenFileShortcutTests.swift` (all),
+  `KeymapKeyDispatchTests.swift::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes`,
+  `LocalizationTests.swift::projectOpenErrorDescriptionIsLocalized`; `plutil -p` on the built app's `Info.plist`.
+  The real panel, the Dock drop and `open -a` are verified by live check only.
 
 ---
 
@@ -252,7 +316,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 ### FR-LAY-02 · Resizing with limits
 - **Statement:** Kite shall let the user drag the sidebar width and the bottom panel height within limits:
   sidebar 160–480 pt, bottom panel at least 100 pt. The main area keeps at least 300 pt width and
-  `Layout.mainAreaMinHeight(at:)` height (Medium 144 pt; it follows the UI text size). Since step 42 B the bottom
+  `Layout.mainAreaMinHeight(at:)` height (Medium 144 pt; it follows the UI text size). Since UX2-01 the sidebar gives
+  way first: on a drag and on a window resize it may take only what leaves the main area
+  `Layout.mainAreaTerminalWidth` (680 pt: 80 terminal columns at the default 12.5 pt terminal font), never less than
+  its own minimum (`SidebarWidthRule`); a width it gives up is not stored and comes back when the window has room. Its
+  480 pt maximum is therefore reached from a 1212 pt window (with the collapsed rail). Since step 42 B the bottom
   panel (the terminal) has no fixed maximum (was 600 pt): it can be dragged up until the main area is at its minimum
   height. A stored panel height taller than the current window shows clamped and is not rewritten unless the user
   drags; it shows in full again in a window tall enough. The default height (`Layout.bottomPanelDefaultHeight`) is
@@ -265,7 +333,8 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   written, and shows 900 pt when the window grows.
 - **Source:** PROMPT "Scope — IN" 7; `App/Constants/Layout.swift`, `App/ViewModels/WorkspaceLayoutViewModel.swift`,
   `App/Views/WorkspaceSplitCoordinator.swift`.
-- **Verification hint:** `WorkspaceLayoutViewModelTests.swift::updatesAreClampedToLayoutBounds`,
+- **Verification hint:** `SidebarWidthRuleTests.swift` (all), `TerminalMinimumWindowColumnsTests.swift` (all,
+  real SwiftTerm columns), `WorkspaceLayoutViewModelTests.swift::updatesAreClampedToLayoutBounds`,
   `::outOfRangeStoredValuesAreClamped`, `::tallAndNonFiniteHeights`;
   `WorkspaceSplitCoordinatorTests.swift::dividerMoveIsReportedAndSaved`;
   `TerminalPanelHeightSplitTests.swift::panelGrowsPastTheOldMaximumUntilTheMainAreaMinimum`,
@@ -297,10 +366,12 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
 
 ### FR-LAY-05 · Window size
 - **Statement:** Kite shall open the Welcome window and each project window at 1100 × 720 pt by default; no window
-  can be made smaller than 640 × 420 pt.
-- **Rationale:** The minimum leaves room for every pane's minimum size.
+  can be made smaller than 720 × 420 pt (640 before UX2-01; scaled with the UI text size, plus the expanded rail).
+- **Rationale:** The minimum leaves room for every pane's minimum size and a usable terminal: at the minimum the
+  terminal shows 53 columns at Medium (79 with the sidebar hidden; 37 / 68 before), 71 at Extra Large (108; 50 / 94
+  before). 720 is half of a 1440 pt display, so side-by-side tiling still fits.
 - **Acceptance:** `Layout.windowDefaultWidth`/`Height` = 1100/720 on both scenes; `Layout.windowMinWidth`/`Height`
-  = 640/420, applied in `RootView` (Welcome) and `ProjectWindowContent` / `ProjectWindowView` (project windows).
+  = 720/420, applied in `RootView` (Welcome) and `ProjectWindowContent` / `ProjectWindowView` (project windows).
 - **Source:** as built (`App/KiteApp.swift`, `App/Views/RootView.swift`, `App/Views/ProjectWindowContent.swift`,
   `App/Constants/Layout.swift`).
 - **Verification hint:** code review of the named files; manual.
@@ -460,7 +531,11 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   area: a text file opens in the editor (FR-EDIT-01); a folder, a binary or too-large file shows its details (name,
   path, size for files, modification date and kind, formatted for the user's locale), the last two with a notice
   (FR-EDIT-02). With nothing selected, the main area shows the project summary (name and path). The details of an
-  open text file are in the editor header's Info popover.
+  open text file are in the editor header's Info popover. One click on a tree or Changes row selects it, also the
+  click that brings the window back from another app (UX1-12, macOS 15 and later; on macOS 14 that click only
+  activates the window); the rows' double-click gesture does not hold a single click back (UX1-14: the selection
+  comes in about 45 ms in a hosted window, far under the double-click interval). A tree row's tooltip (its name) shows
+  only while the name is truncated (UX1-15).
 - **Rationale:** PROMPT: "No editor yet (selecting a file only shows its path/info)", changed by the user on
   2026-10-30 (DECISIONS "Scope added by the user": a code viewer/editor).
 - **Acceptance:** (1) Selecting a text file opens it in the editor; a folder shows its details without size. (2)
@@ -473,7 +548,9 @@ Spec version 1.0 (Phase 1), 2026-10-29. Index: [README.md](README.md). Terms: [0
   `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`, `::folderShowsGetInfoWithoutNoticeOrBanner`,
   `::staleLoadNeverReplacesANewerSelection`, `::loadErrorGoesToTheBanner`;
   `FileManagerFileInfoProviderTests.swift::readsSizeAndModificationDateOfAFile`, `::folderIsReportedAsDirectory`,
-  `::missingFileIsUnreadable`.
+  `::missingFileIsUnreadable`; first click and click latency: `FirstClickChromeHostedTests.swift::aTreeRowTakesTheFirstClickAndSelects`,
+  `::aChangesRowTakesTheFirstClickAndSelects`, `::aRailTileTakesTheFirstClick`, `ListRowClickLatencyHostedTests.swift` (all);
+  tooltip: `ListRowTooltipTests.swift::aTreeRowShowsItsNameOnlyWhileTruncated`.
 
 ### FR-TREE-07 · Live updates, debounced, affected folders only
 - **Statement:** Kite shall watch the project with FSEvents and apply changes after a trailing debounce of
@@ -720,7 +797,12 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 ### FR-EDIT-01 · Open a text file in the editor
 - **Statement:** Selecting a text file in the tree or a Changes row shall open it in the main area's editor, directly
   under the editor tab strip (name and unsaved-changes dot in the tab; Info button with the Get Info block in a
-  popover at the strip's trailing end; no header row since step 21). Reselecting the open file keeps its buffer.
+  card under it at the strip's trailing end; no header row since step 21). Reselecting the open file keeps its buffer.
+  The Get Info card is a non-activating panel (UX1-11): the editor keeps the keyboard while it shows; a click elsewhere
+  closes it and still does what it does (one click places the caret); a click on Info while it shows, or Esc, closes
+  it; it also closes when the window stops being key, when the window's keyboard moves to another view (a card
+  opening, so the next Esc is the card's), and when its project is hidden by a switch (review A M3). Its Esc is only
+  its own window's (review A m2).
 - **Rationale:** User scope change 2026-10-30: "a native code editor".
 - **Acceptance:** (1) A text file opens with its language, format (encoding, BOM, line endings) and fingerprint.
   (2) A Changes row opens the repository root + its path. (3) A stale load never replaces a newer selection. (4)
@@ -729,7 +811,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `App/Views/Editor/EditorPaneView.swift`, `EditorInfoButton.swift`, `App/Views/EditorTabBarView.swift`.
 - **Verification hint:** `EditorViewModelTests.swift::textFileOpensWithItsLanguageFormatAndFingerprint`,
   `::staleLoadNeverReplacesANewerSelection`, `::reselectingTheOpenFileKeepsItsBuffer`, `::loadErrorGoesToTheBanner`;
-  `EditorTabsWorkspaceTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`;
+  `EditorTabsWorkspaceTests.swift::changesRowURLIsTheRepositoryRootPlusItsPath`; Get Info card (UX1-11):
+  `EditorInfoPanelTests.swift`, `ClickPanelEventRouteTests.swift`, `EditorInfoPanelProjectTests.swift` (review A M3);
   `TextFileServiceLoadTests.swift::loadsTextWithFormatAndFingerprint`; live (report 15 round D).
 
 ### FR-EDIT-02 · Files the editor does not show
@@ -965,8 +1048,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 ### FR-EDIT-18 · Tab strip and tab menu
 - **Statement:** The tab strip shall show above the editor whenever tabs exist (also over a folder's Get Info), styled
   like the terminal strip in every theme, scrolling horizontally when the tabs overflow with the active tab scrolled
-  into view. A tab shows the file name (italic for the preview), the project-relative path as its tooltip, a × on
-  hover / when active, and a dirty dot in place of the × (hover shows ×). Its context menu: Close, Close Others, Close
+  into view. A tab shows the file name (italic for the preview), the project-relative path as its tooltip (only
+  while it says more than the name or the name is truncated, UX1-15), a × on hover / when active, and a dirty dot in
+  place of the × (hover shows ×). While the pointer is over the tabs they keep their widths (UX1-08, the Chrome rule
+  of FR-TERM-04): after a close the next tab takes the closed tab's slot, and its hover is re-evaluated from the
+  pointer's location, so a second click without moving closes it. Its context menu: Close, Close Others, Close
   Tabs to the Right, Keep Open (preview only), Reveal in File Tree, Reveal in Finder, Copy Path, Copy Relative Path
   (the last and Reveal in File Tree disabled outside the project). Accessibility labels say "preview" / "edited".
   In a window that is not key only a tab's marks (file glyph, diff tag, dirty dot / ×) dim; its title keeps the
@@ -985,8 +1071,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `EditorTabsWorkspaceActionsTests.swift::tabMenuActionsUseTheFileAdapters`, `::tabMenuClosesAndKeepsOpen`,
   `::disabledActionDoesNothing`, `::revealInFileTreeShowsTheFilesTabAndSelectsTheFile`;
   `EditorLocalizationTests.swift::tabAccessibilityLabelsReadInBothLanguages`, `::tabTooltipIsTheProjectRelativePath`;
-  opt-in renders `et-kitesky-light/dark`, `et-dusk-dark` (report 18). Hover, tooltips, the open menu and VoiceOver
-  in a real window: not live-checked.
+  opt-in renders `et-kitesky-light/dark`, `et-dusk-dark` (report 18); frozen widths, hover recheck and the tooltip
+  rule (UX1-08, UX1-15): `TabStripWidthFreezeTests.swift` (all), `HoverRecheckViewTests.swift` (all),
+  `HoverTooltipTests.swift` (all). Hover, tooltips, the open menu and VoiceOver in a real window: not live-checked.
 
 ### FR-EDIT-19 · Tabs follow renames and trashes
 - **Statement:** A rename in the tree (of the file or a folder above it) shall re-point every affected tab, keeping
@@ -1050,7 +1137,8 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   or `N:C` (1-based, positive). Return moves the active editor's caret there, scrolls the line into view and gives the
   editor keyboard focus; a line past the end goes to the last line and a column past the line's end to its end. Other
   text keeps the card open with a hint; Esc or a click outside closes it and returns focus to the editor. The card
-  shows the file's line range. Enabled only while the editor has keyboard focus.
+  shows the file's line range; while the typed line is past the end it says so and that Return goes to the last line
+  (both hints in `SunText`, UX2-55). Enabled only while the editor has keyboard focus.
 - **Rationale:** Step 25 round A2.
 - **Acceptance:** As stated. EditorKit API: `EditorBuffer.goTo(line:column:)`.
 - **Source:** `App/Models/LineColumnQuery.swift`, `App/ViewModels/GoToLineViewModel.swift`,
@@ -1058,7 +1146,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `App/Commands/EditorLineCommands.swift`; `Packages/EditorKit/Sources/EditorKit/EditorBuffer+Requests.swift`.
 - **Verification hint:** `GoToLineTests.swift` (all); `EditorActionsWorkspaceTests.swift::goToLineMovesTheActiveEditorsCaret`,
   `::goToLinePastTheEndGoesToTheLastLine`, `::goToLineNeedsAnOpenDocument`; `EditorLineActionTests.swift::goToLineMovesTheCaretScrollsAndFocuses`,
-  `::goToLineClampsToTheLastLineAndTheLineEnd`.
+  `::goToLineClampsToTheLastLineAndTheLineEnd`; `GoToLineHintTests.swift` (all, UX2-55).
 
 ### FR-EDIT-24 · Toggle Line Comment
 - **Statement:** Edit > Toggle Line Comment (⌘/) shall comment the lines the selection touches with the language's
@@ -1302,17 +1390,21 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   The image is fitted to the area by default (never enlarged above 100 %), zoom steps are `Limits.imageZoomSteps`,
   pinching zooms freely within them, and no zoom shows the image's longest side above
   `Limits.imagePreviewMaxShownSide` (8192 pt). Transparency shows over a checkerboard of theme colors (a plain neutral
-  fill above `Limits.imagePreviewCheckerboardMaxArea`). The tab is never dirty, Save is disabled, the Info button
+  fill above `Limits.imagePreviewCheckerboardMaxArea`). While the image is larger than the area, its scrollers stay
+  on screen (legacy style whatever the system's scroll bar setting) and a drag pans it with the open / closed hand
+  (UX2-57). The tab is never dirty, Save is disabled, the Info button
   shows its Get Info, and it opens, closes, follows renames and is remembered like any tab (FR-EDIT-13..20). A file
   that does not decode, or is over the limits, opens as before (FR-EDIT-02).
 - **Rationale:** Step 44 item 8.
 - **Acceptance:** As stated.
 - **Source:** `App/ViewModels/EditorViewModel+Image.swift`, `ImagePreviewViewModel.swift`; `App/Models/ImageZoom.swift`,
   `ImagePreviewFormat.swift`, `ImagePreviewText.swift`; `App/Views/Editor/ImagePreviewView.swift`,
-  `ImagePreviewToolbar.swift`, `CheckerboardView.swift`; `Packages/FileSystemKit/Sources/FileSystemKit/ImageIOImageFileLoader.swift`.
+  `ImagePreviewToolbar.swift`, `CheckerboardView.swift`, `ImagePanView.swift`, `ImagePanScrollView.swift`,
+  `ImagePanDocumentView.swift`; `Packages/FileSystemKit/Sources/FileSystemKit/ImageIOImageFileLoader.swift`.
 - **Verification hint:** `EditorImagePreviewTests.swift` (all); `ImageZoomTests.swift` (all);
   `ImagePreviewFormatTests.swift`; `PreviewLocalizationTests.swift::imageSizeInfoInBothLanguages`;
-  `ImageIOImageFileLoaderTests.swift` (all); renders `e44b-image-fit-*`, `e44b-image-zoom-*`.
+  `ImageIOImageFileLoaderTests.swift` (all); `ImagePanScrollViewTests.swift` (all, UX2-57); renders
+  `e44b-image-fit-*`, `e44b-image-zoom-*`.
 
 ### FR-EDIT-39 · Multiple carets
 - **Statement:** The editor shall hold several carets and selections (`CaretSet`, EditorKit: sorted, never
@@ -1455,7 +1547,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Acceptance:** (1) Ahead and behind: "↑1 ↓2", spoken "Branch main, 1 ahead, 2 behind". (2) Ahead only: "↑1",
   spoken "Branch main, 1 ahead". (3) Behind only: "↓2", spoken "Branch main, 2 behind". (4) In sync (both zero): no
   counts and no extra spacing, spoken "Branch main". (5) Without an upstream, or with a gone upstream, no counts are
-  shown. Counts are locale-formatted (FR-L10N-02); the tooltip is the spoken text.
+  shown. Counts are locale-formatted (FR-L10N-02); the tooltip is the spoken text, only while the line gives part
+  of itself up (a count, the phrase, the pill or the name's middle, UX1-15). The pointing hand over the button comes
+  from a cursor rect, never the cursor stack (UX1-13).
 - **Source:** PROMPT "Scope — IN" 6; brief 41b item 3.
 - **Verification hint:** `GitStatusPresentationTests.swift::branchWithUpstreamShowsAheadBehind`, `::branchWithoutUpstreamHasNoAheadBehind`;
   `GitStatusParserBranchTests.swift::aheadBehindWithUpstream`, `::upstreamGoneHasNoAheadBehind`, `::branchWithoutUpstream`;
@@ -1476,8 +1570,11 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** Kite shall list changed files in four sections, in this order: Conflicted, Staged, Changes
   (unstaged), Untracked. Empty sections are hidden. A file that is both staged and modified appears in both Staged
   and Changes. A rename or copy shows "original → path". Each row has a localized status label (modified, added,
-  deleted, renamed, copied, type changed, conflicted, untracked). Ignored entries appear in no section.
-- **Rationale:** PROMPT: "list of staged / unstaged / untracked / conflicted files".
+  deleted, renamed, copied, type changed, conflicted, untracked). Ignored entries appear in no section. A row's full
+  path is its tooltip only while the row cuts or drops its name or folder (UX1-15). When rows move under a still
+  pointer (a stage, an unstage), the hover is re-evaluated from the pointer's location, so the row now under it shows
+  its actions and a second click without moving acts on it (UX1-08).
+- **Rationale:** PROMPT: "list of staged / unstaged / untracked / conflicted files"; UX1-08, UX1-15.
 - **Acceptance:** (1) The section order is as stated, with empty sections omitted. (2) Within a section, rows keep
   git's order. (3) Conflicted entries are only in Conflicted. (4) The status labels are distinct and localized.
 - **Source:** PROMPT "Scope — IN" 6; `Packages/CoreKit/Sources/CoreKit/GitStatus+Groups.swift`, `App/Models/GitStatusPresentation.swift`.
@@ -1666,8 +1763,17 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   drawing already rests on the selected pill (whole, clear of the fades where possible) with the buttons counting the
   tabs hidden there; it does not scroll there afterwards. A later selection (a click, the overflow menu, a key)
   scrolls the strip to its pill in the next layout pass, not animated (an animated scroll advances only with display
-  frames, which stop while the display sleeps); the selection plate still moves to the pill.
-- **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)".
+  frames, which stop while the display sleeps); the selection plate still moves to the pill. While the pointer is in
+  the header, the inline pills keep the widths they had when it came in (the Chrome rule, UX1-07, UX1-08): a title
+  change does not re-flow the strip (a longer title truncates in its slot), and after a close the next pill moves into
+  the closed pill's slot at its width, so its × lands under the still pointer; its hover is re-evaluated from the
+  pointer's location, so a second click without moving closes it. A tab opened meanwhile takes its natural width; the
+  widths are released (one smooth re-flow) when the pointer leaves the header or the kept widths no longer fit.
+  A click on a pill or on "+" acts also when it brings the window back from another app (UX1-12, macOS 15 and
+  later); a click in the terminal itself then only activates the window, so it never types, places a caret or
+  selects.
+- **Rationale:** PROMPT: "Multiple tabs (new ⌘T …)"; UX1-07 (pills and buttons moved under an aimed click while
+  Claude Code rewrote a title).
 - **Acceptance:** (1) Exactly one ⌘T menu item exists. (2) New tabs go at the end and are selected. (3) The
   command is disabled while `canCreateTab` is false. (4) In overflow the buttons list exactly the hidden tabs, each
   on its side, for tabs hidden on the left, on the right and on both sides; the viewport keeps its whole pills
@@ -1685,7 +1791,9 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `TerminalTabOverflowButtonTests.swift`, `TerminalTabOverflowDirectionTests.swift`,
   `TerminalTabStripFirstLayoutTests.swift`, `TerminalTabOverflowLabelFitTests.swift`,
   `TerminalTabOverflowLabelInkTests.swift` (all); renders `p-tabs-overflow-*` (rows: first, middle and last pill
-  selected; byte-identical across runs).
+  selected; byte-identical across runs); first click (UX1-12):
+  `FirstClickChromeHostedTests.swift::thePillsAndNewTabTakeTheFirstClickAndThePillSelects`,
+  `::theTerminalDoesNotTakeTheFirstClick`, `::theEditorTextDoesNotTakeTheFirstClick`.
 
 ### FR-TERM-05 · Switching tabs keeps sessions
 - **Statement:** Kite shall keep every tab's session and view alive while another tab is selected. Only the
@@ -1754,14 +1862,15 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   *display title*: the tab's custom name (FR-TERM-17) if it has one, else the session title with a leading
   "<shell> — " removed when <shell> is the tab's own shell name ("zsh — Packages" shows "Packages"; "claude — Kite"
   stays whole); nothing left shows the shell's name. A long display title is truncated at its tail. The full session
-  title is the pill's tooltip and part of its VoiceOver label (after the custom name, if any). The title text keeps
+  title is the pill's tooltip while it says more than the pill (a dropped prefix, a custom name) or the title is
+  truncated; a title shown in full gets no tooltip (UX1-15). It is always part of its VoiceOver label (after the custom name, if any). The title text keeps
   the theme's text contrast in a window that is not key: only the pill's marks and close button dim there, and the
   selected title steps down from `Label` to `SecondaryLabel`.
 - **Rationale:** Tabs need to be told apart; a repeated shell prefix and pale titles made them hard to tell apart
   (step 43 A2, A3).
 - **Acceptance:** (1) The initial title is the shell name. (2) An OSC 2 sequence changes it, sanitized and capped
   (NFR-SEC-11). (3) The tab title follows the session. (4) The display title drops only the tab's own shell prefix
-  (names or paths, unicode) and never shows an empty title. (5) The tooltip shows the full session title. (6) The
+  (names or paths, unicode) and never shows an empty title. (5) The tooltip shows the full session title, only when it adds to what the pill shows (UX1-15). (6) The
   title reaches 4.5:1 (High Contrast 7:1) on the panel, the hover plate and the selected chip in every theme, light
   and dark, key and not key.
 - **Source:** as built (`Packages/CoreKit/Sources/CoreKit/TerminalSession.swift`, `App/ViewModels/TerminalTab.swift`,
@@ -1864,7 +1973,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Rationale:** Supervisor charter step 13 (themes + Settings window): every change applies live, without reopening.
 - **Acceptance:** (1) One change reaches the sessions of two windows. (2) An unchanged font is not re-applied.
   (3) `apply(fontName:size:)` changes the view's font and keeps the symbol cascade, whose `⎾ ⎿` entry is scaled to the
-  new font's cell (TE-REN-02). (4) An unknown name falls back.
+  new font's cell (TE-REN-02), followed by Menlo for the agent dingbats (FR-TERM-51). (4) An unknown name falls back.
   (5) Sizes outside the limits are clamped. (6) In the SwiftTerm engine the cell width is the base font's `W` advance
   snapped to the device pixels of the view's window, never of the screen that had keyboard focus when the font was
   set, and it is measured again when the view moves to a window or screen of another scale (step 43 report 10).
@@ -1899,9 +2008,10 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Statement:** When a project opens again (relaunch, or reopening a closed project), Kite shall show the terminal tabs
   it had when it was last closed: the same count and order, the same custom names (FR-TERM-17), each in the folder its
   shell was last in (inside or outside the project), and the same selected tab. Each is a **fresh** login shell in the
-  resolved environment, started like a new tab; no command is run again and no scrollback is restored. An AI-session
-  tab (New AI Session) comes back as a plain shell in its folder with its name; `claude` is never relaunched
-  automatically. The tabs are stored per project in `terminal.openTabs` (versioned records; at most
+  resolved environment, started like a new tab; no command is run again. The output the tab had comes back above the
+  new prompt as read-only text when "Restore terminal output" is on (FR-TERM-25). An AI-session
+  tab (New AI Session) comes back as a plain shell in its folder with its name (and its output, FR-TERM-25); `claude`
+  is never relaunched automatically. The tabs are stored per project in `terminal.openTabs` (versioned records; at most
   `Limits.maxRememberedTerminalTabProjects` projects) when a tab opens, closes, is renamed or is selected, and when
   the project closes or the app quits. The folder is the shell's own (libproc, both engines), read off the main actor
   within `Timing.terminalFolderReadTimeout` (250 ms) after each change and, for close and quit, while the shells still
@@ -1922,13 +2032,1222 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `LibprocForegroundProcessInspector+WorkingDirectory.swift`.
 - **Verification hint:** `TerminalTabsRestoreTests.swift` (all); `RestoreTerminalTabsSettingsTests.swift` (all);
   `ShellWorkingDirectoryTests.swift` (all, a real shell that `cd`s); renders `p-restore-settings-*`,
-  `p-restore-strip-*` (`TerminalTabsRestoreSnapshotTests`). A real relaunch: not live-checked.
+  `p-restore-strip-*` (`TerminalTabsRestoreSnapshotTests`). A real relaunch: not live-checked. Output: FR-TERM-25.
+
+### FR-TERM-19 · Shell integration (zsh)
+- **Statement:** When Settings → General → "Shell integration (zsh)" (`terminal.shellIntegration`, on by default) is
+  on and the login shell is zsh, a new terminal tab (either engine) shall start zsh through Kite's wrapper folder
+  `Application Support/<bundle id>/ShellIntegration/zsh` (written at launch in the environment-ready step, only when
+  its content differs; folder 0700, files 0600), without editing any user file: `ZDOTDIR` points at the wrapper,
+  `KITE_USER_ZDOTDIR` carries the user's own `ZDOTDIR` (absent when the user has none) and
+  `KITE_SHELL_INTEGRATION_NONCE` a fresh 128-bit random hex nonce per session. Each wrapper file runs the user's file
+  of the same name with the user's `ZDOTDIR` (a value the user's `.zshenv` sets is followed); at the end of startup
+  the exported environment has the user's `ZDOTDIR` (or none) and no integration variable, `HISTFILE` is what zsh
+  without Kite has, and `PS1`/`PROMPT`/`RPROMPT`, history variables and options are untouched. After the user's
+  `.zshrc` the wrapper adds hooks that send OSC 133 `A` (prompt), `C` (command start), `D;<exit>` (only after a
+  command ran; first precmd hook, so `$?` is the command's), each followed by the same OSC 633 mark (`C;<nonce>` and
+  `D;<exit>;<nonce>`, signed with the session's nonce, fix round 2 N1), and OSC 633 `E;<escaped command>;<nonce>` with
+  the command line as typed (VS Code escaping; none for a line starting with a space). The session reports
+  `shellIntegrationStatus` (`.off` = turned off in Settings only, `.unavailable(error)` = on but this run's install
+  failed, `.unsupportedShell(name)`, `.waiting`, `.active`) and calls `onShellCommand` once per finished command
+  (text, start, end, exit status; once without status for a command still running when the shell ended); an `E`, `C`
+  or `D` without the session's nonce is ignored, and a `D` counts only after the pending command's own `C` (a forged
+  `D` while a command runs neither finishes it nor, on Kite's engine, paints a failure mark: with a nonce, Kite's
+  screen takes a row's `C` / `D` only from the signed OSC 633 marks). Prompt rows with their command
+  rows and exit status are kept per row (Kite's terminal: on the rows; SwiftTerm: by `BufferLine`). Other shells: no
+  injection, status `.unsupportedShell`. An install failure is logged and kept (fix round 2, S2): the run has no
+  integration, terminals still start with status `.unavailable`, and the error's readable message is shown in the
+  Command History note and under the Settings → General "Shell integration" switch. `insert(text:)` types text at the
+  cursor as a paste, never adding a newline.
+- **Known limits (fix round 2):** the nonce stops a *replayed recording* (or a remote shell's own marks) from adding,
+  starting or finishing commands; it is not secret from the user's own processes (`ps eww` reads the shell's start
+  environment, and `set` prints the shell variable), so a local program in the session could sign marks (N2; history
+  only pastes, never runs). The hooks are installed once, at the end of the wrapper's `.zshrc`: a plugin that later
+  reassigns `precmd_functions` / `preexec_functions` (deferred loaders) drops them, and the status stays `.active`
+  with no new commands (N11; LC1 checks oh-my-zsh / powerlevel10k). A user `unsetopt RCS` (in `.zshenv` or
+  `.zprofile`) ends startup before the hooks: status stays `.waiting`, nothing leaks.
+- **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D1, D2, §7.3): command history, command blocks and
+  scrollback restore need to know where prompts and commands are; zsh first, correct before broad.
+- **Acceptance:** (1) The user's four files run once each, in order. (2) Commands come back with exact text
+  (multi-line included) and status; a line starting with a space never does. (3) No leak: a child zsh, `setopt`, the
+  prompt and history variables and `env` match zsh without Kite in the same `HOME` (`ZDOTDIR` unset, from the
+  environment, exported by the user's `.zshenv`); history lands in the user's `HISTFILE`. (4) A forged `E` (wrong
+  nonce) is ignored on both engines. (5) Prompt rows survive reflow and the scrollback cap. (6) Off / not zsh: nothing
+  injected. (7) Installer: four files, permissions, rewrite only on change, typed error.
+- **Source:** `docs/slp/briefs/49-peer-1.md`; `Packages/TerminalKit/Sources/TerminalKit/Resources/ShellIntegration/zsh/`,
+  `ShellIntegrationInstaller`, `ShellIntegrationLaunch`, `ShellIntegrationMonitor`, `SwiftTermPromptLog`,
+  `TerminalCore/Shell/`, `TerminalScreen+ShellIntegration.swift`; `App/Services/ShellIntegrationPreparer.swift`.
+- **Verification hint:** `ZshIntegrationHostedTests.swift` (real zsh, temp `HOME`); `ZshStartupCaseHostedTests.swift`
+  (`unsetopt RCS` in `.zshenv` / `.zprofile`, `NO_GLOBAL_RCS`, a `.zshenv` that unsets `ZDOTDIR`, a nested `zsh -i`);
+  `ForgedShellMarkTests.swift`, `ShellMarkSignatureTests` (N1, both engines); `ShellIntegrationEngineTests.swift`
+  (both engines, synthetic streams); `ShellIntegrationDecoderTests`, `ShellCommandTrackerTests`, `ShellRowMarkTests`
+  (TerminalCore); `ShellIntegrationEnvironmentTests`, `ShellIntegrationInstallerTests`;
+  `AppTests/ShellIntegrationSettingsTests.swift`. Live check (LC1): Claude Code in a tab behaves as before.
+
+### FR-TERM-20 · Command history store (per project)
+- **Statement:** While Settings → General → "Remember terminal commands" (`terminal.commandHistory`, on by default,
+  FR-SET-26) is on, every command a shell-integrated terminal tab reports (FR-TERM-19, either engine, any folder)
+  shall be remembered in the history of the tab's project (its canonical root), shared by all its tabs and kept
+  across relaunches: one JSON file per project in `Application Support/<bundle id>/CommandHistory/`, named by the
+  SHA-256 (lowercase hex) of the canonical project path, which the file also holds and which is checked on read (a
+  file with another path is not used). The file has a format version; an entry is `{command, lastRunAt,
+  lastExitStatus?, runCount}`, newest first. The same exact text is one entry, moved to the top with `runCount` + 1
+  and the new time and status. Text that starts with a space, is empty or blank, or is longer than 8 KiB (UTF-8) is
+  not kept. At most 1,000 entries per project (the oldest go) and 200 project files (the least recently written
+  go). Writes are debounced 1 s (`TerminalKitTiming.commandHistoryWriteDebounce`), atomic, folder 0700 and files
+  0600, and flushed at quit and when the project closes. A file that cannot be read (damaged, newer format) is
+  reported as an error and never overwritten until the user clears it. Turning the setting off stops recording and
+  keeps what is saved (plan 49 §7.2); nothing asks. Command text is never logged.
+- **Known limits (fix round 2):** a command run while zsh's history mechanism is off has an empty `$1` in `preexec`
+  and is not recorded (N3). The project key is `standardizedFileURL`, which does not resolve symbolic links: the same
+  project opened through a symlinked path has a history of its own (N4), as elsewhere for `Project.url`.
+- **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D3, §7.2): the user's example — Kite remembers the
+  commands run in each project. A file instead of `UserDefaults`: unbounded user data, one folder to delete.
+- **Acceptance:** (1) Entries survive a new store instance (relaunch). (2) Duplicates collapse to the top with their
+  count. (3) Leading space, blank and oversize text are dropped. (4) The 1,000-entry and 200-file caps hold. (5) A
+  file holding another project's path is not used. (6) A damaged file throws and is not overwritten by later
+  records. (7) Clear and remove work; permissions are 0700 / 0600. (8) Many records within the debounce are one
+  write; flush writes at once. (9) Tabs of one project share its history; two projects are apart; setting off
+  records nothing and keeps the entries.
+- **Source:** `docs/slp/briefs/49-peer-2.md`; CoreKit `CommandHistoryStore`, `CommandHistoryEntry`,
+  `CommandHistoryError`; TerminalKit `CommandHistory/` (`FileCommandHistoryStore`, `CommandHistoryList`,
+  `CommandHistoryFile`, `CommandHistoryDisk`); `App/Services/CommandHistoryRecorder.swift`,
+  `App/AppEnvironment+CommandHistory.swift`.
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/CommandHistory/` (temp folder only);
+  `AppTests/CommandHistoryRecordingTests.swift`.
+
+### FR-TERM-21 · Command History popup
+- **Statement:** File → "Command History…" (⇧⌘H in both presets; Search Everywhere → Actions; Keymap) shall show a
+  palette card like Quick Open over the key project window, after showing the terminal panel when hidden (a maximized
+  terminal stays maximized), on the terminal panel just under its tab strip, centred on it and at most its width
+  less 16 pt a side (moved up when the panel is too short for three rows; Quick Open's place while the panel is not
+  measured, UX2-06), listing the project's remembered commands newest first. A row shows the command on one
+  line in the terminal font's family at the UI text size (tail-truncated; full text for VoiceOver, and in the tooltip
+  only while the line is cut or the command has several lines, UX1-15), when it last ran, "exit N" in red with a
+  failure mark (UX2-09) when non-zero and "×N" when it ran more than once. Typing filters:
+  case-insensitive, every space-separated word must occur, the order stays. ↑/↓ move, ↩ puts the selected command
+  at the active terminal tab's prompt as a paste (`insert(text:)`, never pressing Return) and focuses that tab (one
+  is opened first when there is none), Esc or a click outside closes (a click outside also reaches what is under it,
+  e.g. the terminal, UX1-05), ⌘⌫ forgets the selected command. Its own texts:
+  no commands yet; no match; shell integration off (Settings); shell integration on but not set up in this run
+  ("Command history needs shell integration, which could not be set up: <error>", fix round 2 S2); "Command history
+  needs zsh; your shell: <name>";
+  waiting for the first prompt; recording off (the list stays, with the note); an unreadable history (its message
+  and Clear History…). Footer: "Start a command with a space to keep it out of history." and "Clear History…" (only
+  with commands to clear and no error, whose message offers it already; UX2-07, UX2-08).
+  "Clear Command History…" (the footer, the error state, and the File menu near the terminal items, enabled with a
+  key project window) asks first in a confirmation dialog with a destructive button; only then is the project's
+  history deleted. A failed remove or clear shows an alert. English and Vietnamese ("Lịch sử lệnh").
+- **Rationale:** Step 49 D3: find a past command and put it back at the prompt without running it. ⇧⌘H is free in
+  both presets; ⌃R stays the shell's own search.
+- **Acceptance:** (1) Order and filter words. (2) ↩ inserts the exact text without a newline into the active tab and
+  focuses it; a tab is opened when none exists. (3) Esc closes; ⌘⌫ removes. (4) Every state above has its text.
+  (5) Clear asks first and clears only on confirmation. (6) The key passes the conflict tests in both presets, shows
+  in Keymap, and Search Everywhere finds the item ("history", "command").
+- **Source:** `docs/slp/briefs/49-peer-2.md`; `App/ViewModels/CommandHistoryViewModel.swift`,
+  `WorkspaceViewModel+CommandHistory.swift`, `App/Views/CommandHistory*.swift`, `App/Commands/TerminalCommands.swift`,
+  `ShortcutRegistry` (`showCommandHistory`).
+- **Verification hint:** `ListRowTooltipTests.swift::aCommandHistoryRowShowsTheCommandWhenCutOrOnSeveralLines`;
+  `AppTests/CommandHistoryViewModelTests.swift`, `CommandHistoryStateTests.swift`,
+  `CommandHistoryShortcutTests.swift`, `KeymapPresetTableTests.swift`; renders `CommandHistorySnapshotTests`
+  (`p2-history-*`). Live check: ⇧⌘H in a zsh tab after a few commands.
+
+### FR-TERM-22 · Jump to the previous / next prompt
+- **Statement:** On both engines, View → "Previous Prompt" (⌘↑) and "Next Prompt" (⌘↓), in both presets, shall
+  scroll the focused terminal so the prompt the shell marked (OSC 133 `A`, FR-TERM-19) above / below the view's top
+  row becomes its top row; next is clamped at the live bottom; repeated presses walk on; nothing moves at the first /
+  last prompt. The keys act only while a terminal view has keyboard focus (`ShortcutContext.terminal`) and are then
+  never sent to the running program; with the editor or the tree focused the items are disabled and ⌘↑ / ⌘↓ keep their
+  meaning there. Without prompt marks the items stay enabled for a focused terminal (so the keys still never reach the
+  program) and do nothing; their help tag says "Needs shell integration (zsh)". Nothing is sent to the shell.
+  Search Everywhere → Actions and Settings → Keymap list both. On the alternate screen nothing moves.
+- **Rationale:** Step 49 D4, plan §7.4: move through long output by command, not by page.
+- **Acceptance:** (1) Previous walks every prompt above the top row up to the first, next every prompt below it down
+  to the live bottom (clamped), both engines. (2) The same after a reflowing resize and after the scrollback cap
+  trimmed old prompts. (3) No byte reaches the PTY. (4) Both presets bind ⌘↑ / ⌘↓ in the `.terminal` context, which
+  overlaps only `.global` and itself; no conflict; Keymap rows in English and Vietnamese. (5) The items are disabled
+  without a focused terminal.
+- **Source:** `docs/slp/reports/49-terminal-depth.md` D4 and §7.4; `docs/slp/briefs/49-peer-4.md`;
+  `TerminalCommandBlocks`, `TerminalGridView+CommandBlocks`, `KiteTerminalView+CommandBlocks`,
+  `App/Commands/TerminalBlockCommands.swift`, `TerminalTabsViewModel+CommandBlocks`, `ShortcutRegistry`.
+- **Verification hint:** `TerminalCoreTests/Shell/TerminalCommandBlocksTests.swift` (jump targets);
+  `TerminalKitTests/ShellIntegration/KiteCommandBlockTests.swift` and `SwiftTermCommandBlockTests.swift`
+  (`previousPromptWalksUpToTheFirstPrompt`, `nextPromptWalksDownAndStopsAtTheLiveBottom`, `noneOfItWritesToTheShell`);
+  `TerminalMenuKeyEquivalentTests.swift`, `AppTests/GridTerminalKeymapDeclineTests.swift` (the views decline the keys);
+  `AppTests/TerminalBlockShortcutTests.swift`, `TerminalCommandBlockTests.swift`
+  (`availabilityFollowsEveryStatusAndTheFocusedTab`), `KeymapPresetTableTests.swift`;
+  `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift` (fix round 2 S4: the real menu takes ⌘↑ ⌘↓ ⌘K over each engine's
+  terminal view, no byte to the PTY; with no terminal focused it leaves ⌘↑ / ⌘↓ to a text view).
+
+### FR-TERM-39 · Scrollback keys: page, top, live
+- **Statement:** On both engines, View → "Scroll Page Up" / "Scroll Page Down" (⌘PgUp / ⌘PgDn) and "Scroll to Top" /
+  "Scroll to Bottom" (⌘Home / ⌘End), in both presets and in the `.terminal` context, shall move the focused terminal's view: a page
+  is one screen less one line (`TerminalKitLimits.scrollbackPageOverlapLines`, at least one line), so the line last
+  seen stays in view; top shows the oldest line; end returns to the live bottom. Moves clamp at both ends. The keys
+  are never sent to the running program and nothing is written to the shell. On the alternate screen (vim, less, a
+  full-screen TUI) the items are disabled ("A full-screen program has no scrollback") and nothing moves; with no
+  terminal focused they are disabled ("Click in a terminal first"). A view paged up stays put while output arrives.
+  Search Everywhere → Actions and Settings → Keymap list all four.
+- **Rationale:** Moving through long agent output by page without the mouse, beside the prompt jumps (FR-TERM-22).
+- **Acceptance:** (1) Page up / down move by rows − 1 lines and clamp at the top and the live bottom, both engines.
+  (2) Top and end reach the oldest line and the live bottom. (3) On the alternate screen nothing moves and no byte
+  reaches the PTY. (4) Both presets bind the keys in `.terminal`, no conflict; Keymap rows in English and Vietnamese.
+  (5) The items are disabled without a focused terminal or on the alternate screen.
+- **Source:** `docs/slp/reports/KX-03-scrollback-keys.md`; `TerminalViewport+Move`,
+  `TerminalGridView+ScrollbackKeys`, `KiteTerminalView+ScrollbackKeys`, `ShortcutRegistry+Scrollback`,
+  `TerminalTabsViewModel+ScrollbackKeys`, `TerminalBlockCommands`.
+- **Verification hint:** `TerminalKitTests` `ScrollbackKeysEngineTests`, `TerminalViewportMoveTests`;
+  `AppTests/TerminalScrollbackShortcutTests.swift`, `TerminalScrollbackCommandTests.swift`,
+  `TerminalScrollbackHostedTests.swift`, `KeymapMenuLiveTests+TerminalBlocks.swift`.
+
+### FR-TERM-23 · Output of the last command
+- **Statement:** Edit → "Select Output of Last Command" and "Copy Output of Last Command" (no key), and the same two
+  items in the terminal's context menu (after Copy and Paste) on both engines, shall select / copy the output of the
+  last finished command of the focused (context menu: the clicked) terminal: its rows from the `C` mark up to, not
+  including, the `D` row where the next prompt starts, soft-wrapped rows joined, trailing blanks of each line and
+  trailing blank lines dropped (the Copy rules, TE-IN-10). A command still running is not "last": the one before it
+  is. Select scrolls the rows into view when they are not all shown. Without prompt marks (or without a finished
+  command whose rows are still in the scrollback) the items are disabled (Edit: help tag "Needs shell integration
+  (zsh)"). Copy writes plain text only and never empties the pasteboard for a command that printed nothing. Text is
+  never logged; nothing is sent to the shell.
+- **Rationale:** Step 49 D4: hand a command's output to Claude Code or a bug report without dragging over it.
+- **Acceptance:** (1) Exact text for multi-line, wrapped and empty output and with a running command, both engines.
+  (2) The selection covers the output rows. (3) Context menu: the items target the clicked view and are enabled only
+  with an output. (4) English and Vietnamese titles.
+- **Known limits:** the last line of output that ends without a newline (`printf foo`) is on the `D` row and is not
+  part of the output, on both engines (on Kite's engine it also shares its row with the next prompt, FR-TERM-19).
+- **Source:** as FR-TERM-22; `SwiftTermOutputText`, `TerminalContextMenu`, `WorkspaceViewModel+TerminalOutput`.
+- **Verification hint:** `TerminalCommandBlocksScreenTests.swift` (text, selection); `KiteCommandBlockTests.swift`,
+  `SwiftTermCommandBlockTests.swift` (`lastOutputAndItsSelection` and the Kite equivalent);
+  `TerminalContextMenuTests.swift`; `AppTests/TerminalCommandBlockTests.swift::copyLastOutputWritesTheFocusedOutputOnly`.
+
+### FR-TERM-24 · Failed-command mark
+- **Statement:** On both engines, the prompt row of a command whose exit status is not 0 (130 for ⌃C included) shall
+  carry a red bar (`NSColor.systemRed`, which follows light, dark and Increase Contrast) in the padding left of the
+  terminal's first column (bar width, inset and gutter in `TerminalFailureMarkLayout`), never over text, with the
+  tooltip "Exit status N" (English and Vietnamese). The marks follow scrolling, resizing (reflow) and new output, and
+  disappear with prompts trimmed from the scrollback and with Clear Terminal. Only sessions with shell integration
+  read prompt records for them; none on the alternate screen. On Kite's engine a mark update reads only the prompts
+  of the rows in view from the screen's scrollback mark index (kept as lines enter and leave the scrollback; rebuilt
+  only on a reflow), never a snapshot or a walk over the scrollback (fix round 2, S1): within the 50 ms main-thread
+  budget at 100,000 scrollback lines. A `D` without its prompt's own signed `C` paints no mark (N1).
+- **Rationale:** Step 49 D4: see failures at a glance in a long scrollback.
+- **Acceptance:** (1) Exit 1 and 130 marked, 0 not. (2) The marks sit on the right view rows after scrolling and
+  after a reflowing resize. (3) Trimmed prompts lose their mark. (4) Renders in light and dark (both engines).
+- **Source:** as FR-TERM-22; `TerminalFailureMarkView`, `TerminalFailureMarkLayout`, `KiteTerminalView+FailureMarks`.
+- **Verification hint:** `TerminalCommandBlocksTests.swift::failedPromptsAreTheNonZeroOnes`,
+  `TerminalCommandBlocksScreenTests.swift::failedPromptsAreTheNonZeroExitsAndSurviveReflow`,
+  `::trimmedPromptsLoseTheirFailureMarks`; `KiteCommandBlockTests.swift::failureMarksShowTheFailedPromptsInView`,
+  `::failureMarksSurviveAReflowingResize`; `SwiftTermCommandBlockTests.swift` (same names);
+  `KiteFailureMarkCostTests.swift`, `TerminalCoreTests/Shell/ShellPromptIndexTests.swift` (S1);
+  `ForgedShellMarkTests.swift` (N1). Render: `p4-failure-*` (`TerminalFailureMarkSnapshotTests`). The tooltip outside
+  the view's superview bounds (N8) is an LC1 live step. The marks leave SwiftTerm's view unclipped; the render harness
+  clips it again for the window's pass, guarded by `TerminalStripCaptureTests.swift::stripSurvivesTheCapture` (fix
+  round 3: the tab strip stays in renders).
+
+### FR-TERM-25 · Restore terminal output
+- **Statement:** While Settings → General → "Restore terminal tabs" (FR-TERM-18) and "Restore terminal output"
+  (`terminal.restoresScrollback`, on by default; shown disabled and off while Restore terminal tabs is off, the stored
+  choice kept, UX2-38) are both on, Kite
+  shall save each running tab's output when the project closes or the app quits (the moments FR-TERM-18 writes, while
+  the shells still run), and a tab restored from that record shall show it again, read-only, above its new shell's
+  first prompt, followed by one dim line "Restored <date, time>" (localized; the date and time the output was **saved**,
+  read from the file's header line `kite-scrollback 1 <seconds>`, which the importer strips; step 49 fix round 1). The
+  output is the **normal buffer** only (scrollback and screen; never the alternate screen of a full-screen program) as
+  **plain text** (no escape sequences), soft-wrapped rows joined into logical lines, blank lines at the end dropped,
+  the newest lines kept within `Limits.maxRestoredScrollbackLines` (2,000) and `Limits.maxRestoredScrollbackBytes`
+  (256 KiB of UTF-8). It is stored in `Application Support/<bundle id>/Scrollback/<uuid>.txt` (folder 0700, file
+  0600; a file without a well-formed header is refused and deleted) and the tab's record (`TerminalTabRecord.scrollbackID`, record version 2; version 1 records still restore,
+  without output) holds the id. Before it is shown, every control character but `\n` is removed (C0 with ESC and CR,
+  DEL, C1) and `\n` becomes `\r\n`, so nothing in the file can run OSC 52, set a title, make a link, ring the bell,
+  count as user input or as a shell-integration mark. A file is deleted when it is read, when the user closes its
+  tab, when its record is dropped (project cap, Restore terminal tabs off), and at launch when no record points to it
+  (once per run, after the records loaded). Turning Restore terminal output off stops saving and deletes nothing
+  (Supervisor decision 2026-11-11 §7.2): output saved before still comes back once, at the next restore, and the
+  switch's hint says so (fix round 2, N6). The saved output is read (and its file deleted) only once the restore goes
+  ahead: when the user opens a tab while the remembered folders are checked, no file is read (N10). The text is fed
+  without stalling the main thread past 50 ms: Kite's engine parses it in bounded lock holds; SwiftTerm gets it in
+  16 KiB slices of whole lines, one per main-actor turn, the shell's output held until the last slice (N5). An AI-session tab's output comes back like any other, in a plain shell.
+  Saving or reading failures are logged (typed `TerminalScrollbackError`); the tab then comes back without output.
+- **Rationale:** Step 49 (`docs/slp/reports/49-terminal-depth.md` D5, §7.2): a relaunch should not lose what the tabs
+  showed; plain text because replaying sequences could re-run clipboard writes, titles or links.
+- **Acceptance:** (1) Both engines export joined, trimmed, limited plain text without the alternate screen; wide
+  characters intact. (2) Fed text is sanitized: no bell, title, clipboard, link, user input or mark; the separator is
+  dim and localized (EN/VI). (3) Store: round trip, read once, 0700/0600, orphans once per run, foreign files
+  untouched, a file over the limit, not UTF-8 or without the header refused; each save keeps its own time (fixed
+  clock) and the separator shows it, not the restore time. (4) Close/quit saves while both switches are on; restore
+  gives the text to the new session and deletes the file; a restart does not show it again. (5) Tab closed or record
+  dropped by the cap: its file is deleted. (6) Output off: nothing saved, nothing deleted; Restore terminal tabs off:
+  nothing saved. (7) Version 1 records decode.
+- **Source:** `docs/slp/briefs/49-peer-5.md`; CoreKit `TerminalSession.scrollbackText`,
+  `TerminalConfiguration.restoredScrollback`, `TerminalScrollbackStoring`, `TerminalScrollbackError`; TerminalCore
+  `Restore/` (`TerminalPlainTextExport`, `TerminalScreen+PlainText`, `TerminalRestoredText`); TerminalKit `Restore/`
+  (`TerminalScrollbackStore`, `TerminalRestoredScrollback`, `TerminalRestoreStrings`),
+  `KiteTerminalSession+Scrollback.swift`, `SwiftTermSession+Scrollback.swift`; App
+  `TerminalTabsViewModel+Scrollback.swift`, `AppEnvironment+TerminalScrollback.swift`.
+- **Verification hint:** TerminalCore `Restore/` tests (`TerminalPlainTextExportTests`, `TerminalScreenPlainTextTests`,
+  `TerminalRestoredTextTests`); TerminalKit `Restore/` tests (`ScrollbackExportEngineTests`,
+  `ScrollbackRestoreSessionTests` with a real `sh` in a temp `HOME`, `TerminalScrollbackStoreTests`,
+  `TerminalRestoreStringsTests`); `AppTests/TerminalScrollbackRestoreTests.swift`,
+  `AppTests/RestoreTerminalOutputSettingsTests.swift`; renders `p5-restored-tab-*`, `p5-output-settings-*`
+  (`TerminalScrollbackRestoreSnapshotTests`). Limitation: on SwiftTerm, while the alternate screen is shown, the
+  normal buffer is read through `getBufferAsData(kind: .normal)`, so soft-wrapped rows are not joined then. A real
+  relaunch: not live-checked. Fix round 2: `RestoredScrollbackFeedTimingTests` (N5),
+  `AppTests/TerminalScrollbackRestoreRaceTests.swift` (N10).
+- **Known limits (fix round 2):** the tab record is version 2; a downgrade to 1.0.0 (which reads version 1 only)
+  restores no tabs and leaves the `Scrollback/*.txt` files (1.0.0 has no orphan cleanup) (N7).
+
+### FR-TERM-26 · Clickable `path:line:col` in terminal output
+- **Statement:** On both terminal engines, a ⌘-click on printed text of the form `path:line` or `path:line:col`
+  (compiler, linter, grep and test-runner output) shall open that file in Kite's editor at that line and column when
+  the file is inside the session's project, reveal it in Finder when it is outside, and do nothing when no such
+  regular file exists. A path is relative (`a/b.c`, `./x`, `../x`) or absolute, has no whitespace, and has a `/` or an
+  extension with a letter; line and column are positive ASCII decimals that fit an `Int`; one trailing `:` (as in
+  `a.c:3:5:`) and trailing `.`, `,`, `;`, `!`, `?`, `)`, `]`, `}` are not part of it, and a leading `(`, `[` or `{`
+  the path does not close is dropped. A relative path is tried in the shell's current folder (Kite engine: the OSC 7
+  folder, else the shell process's folder; SwiftTerm engine: the shell process's folder), then in the project root.
+  The file system is checked off the main actor, on the click only. OSC 8 links and `http`/`https`/`file` URLs win
+  over a path on the same cells, and text inside a URL is never a path. On the SwiftTerm engine a ⌘-clicked `file://`
+  link (OSC 8 or SwiftTerm-detected) is routed the same way as on the Kite engine (editor inside the project, Finder
+  outside; never launched); `http(s)` links are unchanged. Not handled: `path(line,col)` (MSBuild/tsc style), paths
+  with spaces, bare paths without a line (added by FR-TERM-55), `~/`.
+- **Rationale:** Step 49 D6: Claude Code, compilers and test runners print `file:line:col`; jumping to it from the
+  terminal is the main reason to keep Kite's editor next to the terminal. `file://` parity removes an engine
+  difference (SwiftTerm ignored `file` links before).
+- **Acceptance:** (1) The detector finds the forms above and rejects zero or too large numbers, `C:\x`, `host:port`,
+  `scheme://…` and paths inside URLs; wide characters before a match and soft-wrapped lines map to the right cells;
+  its work is linear in the line. (2) Resolution: relative to the shell folder, then the project root; absolute inside
+  → editor, outside → Finder; a symlink out of the project → Finder; missing file or a folder → nothing (a `.debug`
+  log without the path). (3) Kite engine: ⌘-hover underlines the candidate (no file system check) with the
+  `path:line[:col]` tooltip; ⌘-click opens it; a plain click does nothing. (4) SwiftTerm engine: ⌘-click on a path
+  opens it (no selection, no mouse report); a plain click or a drag off the cell does nothing; an OSC 8 cell is not a
+  path. **No hover underline of Kite's own on SwiftTerm:** SwiftTerm's highlight range is internal (no patch);
+  SwiftTerm's own ⌘-hover may still underline text its own detector matches. (Step 50 X4b, FR-TERM-55: Kite now
+  draws its own ⌘-hover underline on SwiftTerm too, for these paths at once.) (5) A `file://` link on SwiftTerm goes to
+  the editor (inside) or Finder (outside); another host is ignored. (6) The editor receives `open(url:line:column:)`
+  with the printed column (1 when none).
+- **Source:** `docs/slp/reports/49-terminal-depth.md` D6; `docs/slp/briefs/49-peer-3.md`;
+  `TerminalPathLocationDetector`, `TerminalPathLocation`, `TerminalLinkHit`, `TerminalPathLocationResolver`,
+  `TerminalLinkDispatch`, `TerminalGridView+LinkClick`, `KiteTerminalView+PathLinks`, `TerminalDelegateProxy`,
+  `SwiftTermSessionProvider`, `App/AppEnvironment.swift`.
+- **Verification hint:** `PathLocationDetectorTests.swift` (all), `LinkHitTests.swift::pathLocationIsATarget`,
+  `::osc8AndURLsWinOverAPath` (1); `PathLocationResolverTests.swift` (all) (2); `GridPathLinkTests.swift` (all) (3);
+  `SwiftTermPathLinkTests.swift` (all) (4); `TerminalDelegateProxyFileLinkTests.swift` (all) (5);
+  `TerminalEditorLinkRouterTests.swift::pathLocationColumnReachesTheEditor`, `::lineAndColumnOpenAtThatPosition` (6).
+  Not checked live.
+
+### FR-TERM-27 · Clear Terminal
+- **Statement:** Edit → "Clear Terminal" (⌘K in both presets, `.terminal` context) shall clear the focused terminal's
+  scrollback and screen on both engines, as Terminal.app does: the current prompt line (the idle prompt's first row,
+  else the cursor's row) moves to the top with the cursor, everything above it and the scrollback are dropped with
+  their prompt marks (FR-TERM-22/24), the view returns to the live bottom. The shell is sent nothing (no `clear`, no
+  ⌃L); the screen is changed by the host directly, never by feeding sequences. On the alternate screen (vim, less, a
+  full-screen TUI) only the normal screen's scrollback is dropped. The item is enabled while a terminal has focus
+  (with or without shell integration); the key is then never sent to the program.
+- **Rationale:** Step 49 D7: the most used terminal action missing so far.
+- **Acceptance:** (1) After ⌘K: no scrollback, the prompt line is the top row, the cursor on it, the rows below
+  blank, no prompt mark above it. (2) A running command keeps the cursor's row. (3) The alternate screen is kept.
+  (4) No byte reaches the PTY. (5) Conflict-free in both presets; Keymap rows.
+- **Source:** `docs/slp/reports/49-terminal-depth.md` D7; `TerminalScreen+ClearTerminal`,
+  `TerminalEngine+CommandBlocks`, `KiteTerminalView+ClearTerminal`, `TerminalBlockCommands`.
+- **Verification hint:** `TerminalCommandBlocksScreenTests.swift::clearKeepsThePromptLineAtTheTopAndDropsTheMarksAbove`,
+  `::clearWhileACommandRunsKeepsTheCursorLine`, `::clearOnTheAlternateScreenOnlyDropsTheScrollback`;
+  `KiteCommandBlockTests.swift`, `SwiftTermCommandBlockTests.swift`
+  (`clearKeepsThePromptLineAndDropsTheMarksAbove`); `AppTests/TerminalBlockShortcutTests.swift`.
+
+### FR-TERM-28 · Shift-Return inserts a new line
+- **Statement:** With Settings → Shell → Behavior → "Shift-Return inserts a new line" on
+  (`terminal.shiftReturnSendsNewline`, on by default), Shift-Return (the main Return key with Shift as the only one of Shift, Control, Option and Command;
+  Caps Lock does not count) in a terminal tab sends ESC CR (`1B 0D`), which Claude Code reads as "new line in the
+  prompt". Return, keypad Enter and Return with Control or Option are unchanged. While an input method composes,
+  Shift-Return belongs to the composition and ESC CR is not sent. With the switch off, Shift-Return sends what the
+  engine sends by itself: a plain CR on both engines, which keep the kitty keyboard protocol off (FR-TERM-33). With
+  the switch on, ESC CR is sent. (Should kitty flags ever be set on SwiftTerm, the key is SwiftTerm's: `CSI 13 ; 2 u`.)
+  Both engines read the switch at each key, so a change applies to open tabs at once. The hint names Claude
+  Code-style multi-line prompts.
+- **Rationale:** Step 50 C3 and Supervisor decision 2026-11-14 (3): multi-line prompts in Claude Code out of the box,
+  without `/terminal-setup`; a shell reads ESC CR as Meta-Return, usually harmless.
+- **Acceptance:** (1) On: ESC CR on both engines (SwiftTerm: without kitty flags, FR-TERM-33). (2) Off: the
+  engine's own bytes (recorded per engine and mode). (3) Return unchanged; Option / Control / keypad Enter are not the
+  new line key. (4) While composing, no ESC CR. (5) A switch change reaches an open tab at the next key.
+- **Source:** `docs/slp/briefs/50-peer-1.md`; `Packages/TerminalKit/Sources/TerminalKit/Input/TerminalShiftReturn.swift`,
+  `TerminalInputBehavior.swift`, `TerminalGridView+KeyInput.swift`, `KiteTerminalView.swift`
+  (`interpretKeyEvents`), `KiteTerminalView+InputBehavior.swift`; `App/Settings/TerminalInputBehavior+Settings.swift`.
+- **Verification hint:** `GridShiftReturnTests.swift` (all, Kite engine, real `keyDown`); `SwiftTermShiftReturnTests.swift`
+  (all, SwiftTerm, real `keyDown`); `TerminalBehaviorSettingsTests.swift`; render `s50-terminal-behavior-*`. Live:
+  LC1 steps 1 and 2 (`docs/slp/reports/50-terminal-comfort.md` §9).
+
+### FR-TERM-29 · New tabs open in the current tab's folder
+- **Statement:** Settings → Shell → Behavior → "New tabs open in" (`terminal.newTabFolder`): "Project folder" (the
+  default) or "Current tab's folder". With the latter, ⌘T, the "+" button and the empty state's New Terminal start the
+  new shell in the selected tab's current folder: the shell's own (libproc, both engines), read off the main actor
+  within `Timing.terminalFolderReadTimeout`. The new tab opens in the project root when there is no selected tab, its
+  shell has ended, or the folder is unreadable, too slow or no longer a folder. Any existing folder is used, also one
+  outside the project. Open Terminal Here (FR-TREE-21) and New AI Session keep their own folders. Read at each new tab.
+  Folder paths are never logged.
+- **Rationale:** Step 50 C1: a new tab where you are working.
+- **Acceptance:** (1) Project folder: the root, the selected shell is not asked. (2) Current: the selected tab's
+  folder, inside or outside the project, the selected tab and not the first. (3) Fallback to the root for: unknown
+  folder, a folder that no longer exists, a slow read, an exited tab, no selected tab. (4) Open Terminal Here keeps its
+  folder. (5) A panel closed while the folder is read opens no tab.
+- **Source:** `docs/slp/briefs/50-peer-1.md`; `App/ViewModels/TerminalTabsViewModel+NewTabFolder.swift`,
+  `App/Services/TerminalNewTabPlacement.swift`, `TerminalShellFolderRead`.
+- **Verification hint:** `TerminalNewTabFolderTests.swift` (all; the folder read is faked through the session
+  protocol, `FakeTerminalSession.shellWorkingDirectoryResult`); `ShellWorkingDirectoryTests.swift` (the libproc read,
+  a real shell); render `s50-terminal-behavior-*`. Live: LC1 step 3.
+
+### FR-TERM-30 · Copy on select
+- **Statement:** With Settings → Shell → Behavior → "Copy on select" on (`terminal.copiesOnSelect`, off by default),
+  finishing a mouse selection in a terminal (the release after a drag, a double or triple click, a Shift-click that
+  extends the selection) with a non-empty selection copies it to the general pasteboard, exactly what Copy (⌘C)
+  copies: plain text only. A plain click (which clears the selection), keyboard Select All and a mouse press reported
+  to a program copy nothing. Both engines read the switch at each selection, so a change applies to open tabs at once.
+  Copied text is never logged.
+- **Rationale:** Step 50 C5: one step fewer for people used to it.
+- **Acceptance:** (1) On: drag, double and triple click copy Copy's text on both engines (Shift-click too on Kite's
+  engine). (2) A plain click does not copy. (3) Off: nothing is copied. (4) Select All does not copy, on or off.
+  (5) A switch change reaches an open tab.
+- **Source:** `docs/slp/briefs/50-peer-1.md`; `TerminalGridView+Mouse.swift` (Kite engine),
+  `KiteTerminalView.swift` and `KiteTerminalView+InputBehavior.swift`, `TerminalSelectionPress.swift` (SwiftTerm).
+- **Verification hint:** `GridCopyOnSelectTests.swift` (all, private pasteboard); `SwiftTermCopyOnSelectTests.swift`
+  (all, private pasteboard); `TerminalBehaviorSettingsTests.swift`; render `s50-terminal-behavior-*`. Live: LC1 step 4.
+### FR-TERM-31 · Cursor shape and blink
+- **Statement:** Every terminal tab, on both engines, shall show a cursor at the prompt: a fresh tab that has the
+  keyboard focus in the key window draws it solid after the shell's first prompt. Settings → Terminal → Cursor
+  chooses its shape (`terminal.cursorShape`: Block (default), Bar, Underline) and whether it blinks
+  (`terminal.cursorBlinks`, on by default); a change applies at once to every open tab of every window and to new
+  tabs. A program's own style (DECSCUSR `CSI 1–6 SP q`) wins until the program sends DECSCUSR 0 or a full reset (RIS),
+  which return to the setting. Reduce Motion stops every blink (the setting's and a program's) and is followed live.
+  The Kite engine blinks with `TerminalKitTiming.cursorBlinkInterval`; SwiftTerm keeps its own blink animation (a
+  0.7 s fade it does not expose). The Settings preview ends at a prompt with the chosen shape.
+- **Rationale:** Step 50 W3 (L2): users pick the cursor they are used to, and Claude Code's input line shows a clear
+  caret. The reference renders showed no cursor; that was the render harness (SwiftTerm draws its cursor only in a
+  layer `cacheDisplay` leaves out), not the app.
+- **Acceptance:** (1) A real shell's first prompt shows a solid cursor in a focused tab, both engines. (2) Each shape
+  and blink setting is drawn on both engines. (3) A Settings change reaches open tabs; new tabs start with it. (4) A
+  program's DECSCUSR stays over a setting change; DECSCUSR 0 and RIS return to the setting (also when split over two
+  reads). (5) Reduce Motion: no blink, for the setting and for a program's blinking style. (6) Settings rows and
+  preview in EN and VI.
+- **Source:** `docs/slp/briefs/50-peer-2.md`; `TerminalCursorSetting`, `TerminalCursorShape` (CoreKit),
+  `TerminalCursorStyleMapping`, `TerminalCursorStyleScanner`, `KiteTerminalView+Cursor.swift`,
+  `TerminalEngine.setDefaultCursorStyle`, `App/Views/Settings/TerminalCursorSettingsSection.swift`,
+  `TerminalPreviewCursor.swift`, `TerminalAppearanceSync.swift`.
+- **Verification hint:** `TerminalPromptCursorTests.swift` (1, real shells); `SwiftTermCursorTests.swift`,
+  `KiteCursorTests.swift`, `TerminalCursorStyleMappingTests.swift` (2–5); `TerminalCursorStyleScannerTests.swift` (4);
+  `AppTests/TerminalCursorSettingsTests.swift` (3); renders `cursor-<engine>-<shape>-*`,
+  `cursor-settings-terminal-*` (`TerminalCursorSnapshotTests`, 6). Live: LC1 step 5.
+
+### FR-TERM-32 · Hollow cursor without focus
+- **Statement:** While a terminal view is not its window's first responder (focus in the file tree, the editor, a
+  field) or its window is not key (another window or app in front), its cursor shall be drawn as an outline of the
+  cell in every shape setting and shall not blink; it turns solid (and blinks again, if it blinks) as soon as the view
+  has the keys again. Both engines (SwiftTerm: its own caret focus tracking; Kite: `TerminalCursorBlink.isFocused`).
+- **Rationale:** Step 50 W3 (L3): you see at a glance where typing goes.
+- **Acceptance:** (1) Another first responder: hollow, steady; back: solid. (2) Window not key: hollow, steady; key
+  again: solid. Each for Block, Bar and Underline, on both engines.
+- **Source:** `docs/slp/briefs/50-peer-2.md`; `TerminalCursorBlink.swift`, `TerminalGridView+Focus.swift`,
+  `TerminalGridRenderer+Cursor.swift`; SwiftTerm `CaretView` (`caretViewTracksFocus`, on by default).
+- **Verification hint:** `SwiftTermCursorTests.swift` and `KiteCursorTests.swift`:
+  `anotherFirstResponderMakesItHollowAndSteady`, `aWindowThatIsNotKeyMakesItHollowAndSteady`;
+  `KiteCursorTests.theHollowCursorIsAnOutline`; renders `cursor-<engine>-hollow-*`. Live: LC1 step 5.
+
+### FR-TERM-33 · The kitty keyboard protocol stays off on SwiftTerm
+- **Statement:** Kite shall keep the kitty keyboard protocol's sequences in a program's output from reaching SwiftTerm:
+  push `CSI > n u`, pop `CSI < n u`, set `CSI = n ; m u` and query `CSI ? u` are removed before SwiftTerm parses the
+  output (also when split over chunks); every other sequence, `CSI u` (restore cursor) included, passes unchanged.
+  So SwiftTerm's flags stay empty, the query gets no `CSI ? flags u` reply (a program's DA1-based check finds no
+  support, as on Kite's engine, which has no kitty keyboard protocol), and keys keep their legacy bytes: ⌃C is 0x03,
+  so the pty's line discipline raises SIGINT for a cooked-mode child; Shift-Return is FR-TERM-28's ESC CR (switch on)
+  or CR (off). Measured before this rule (SwiftTerm 1.19 with flags 1, 5 or 31 pushed): ⌃C went out as `CSI 99 ; 5 u`
+  (`1B 5B 39 39 3B 35 75`), which no line discipline turns into SIGINT (a `sleep` under `stty isig` kept running),
+  and Shift-Return as `CSI 13 ; 2 u`. Should flags still be set on SwiftTerm by other means, Kite leaves Shift-Return
+  to SwiftTerm (`CSI 13 ; 2 u`). While an input method composes, Kite sends no ESC CR. Kite's engine swallows
+  `CSI > u`, `CSI < u`, `CSI ? u` itself: ESC CR on, CR off, before a push, after it and after the pop.
+- **Rationale:** Step 50 A1 and Supervisor decision x1a2 (kitty flags risk): ⌃C must always interrupt and Shift-Return
+  must stay a key the program reads, on both engines alike.
+- **Acceptance:** (1) A push from the program's output (flags 1, 5, 31; whole or split) leaves SwiftTerm's flags
+  empty. (2) `CSI ? u` gets no reply. (3) Look-alike sequences pass unchanged. (4) ⌃C sends 0x03 and SIGINT ends a
+  cooked-mode child after a push. (5) Shift-Return after a push: ESC CR on, CR off, in the real tab too. (6) Flags set
+  straight into SwiftTerm: ⇧↩ `CSI 13 ; 2 u` with the switch on or off, ESC CR / CR again after the pop or on the
+  alternate screen, no ESC CR while composing. (7) Kite engine: ESC CR / CR before a push, after it and after the pop.
+- **Source:** `docs/slp/briefs/50-peer-x1a.md`, `50-peer-x1a2.md`;
+  `Packages/TerminalKit/Sources/TerminalKit/TerminalKittyKeyboardFilter.swift`, `KiteTerminalView.swift`
+  (`dataReceived`), `KiteTerminalView+InputBehavior.swift` (`sendsShiftReturnNewline`).
+- **Verification hint:** `TerminalKittyKeyboardFilterTests.swift` (1–3), `SwiftTermKittyPushFilterTests.swift` (1, 2,
+  4, 5), `SwiftTermKittyInterruptTests.swift` (4, real pty), `SwiftTermKittyControlCTests.swift`,
+  `SwiftTermShiftReturnKittyTests.swift` (6), `Input/GridShiftReturnKittyTests.swift` (7),
+  `AppTests/TerminalShiftReturnTabTests.swift` (5). Live: LC1 A-2 (Codex and Claude Code in a renamed copy).
+
+### FR-TERM-34 · Agent keys reach the program
+- **Statement:** No main-menu key without ⌘ shall act while a terminal view has keyboard focus, except ⌃Tab, ⌃⇧Tab,
+  ⌃` (Kite classic Terminal), ⌃⇧` (Branches…) and ⌥F12 (JetBrains Terminal). The bindings that did
+  (JetBrains ⌃⇧= / ⌃⇧- / ⌃⇧0 View > Bigger / Smaller / Actual Size, ⌃G Select Next Occurrence, ⌥⇧↑ / ⌥⇧↓ Move Line
+  Up / Down) are `.globalExceptTerminal`: with a terminal focused their items have no key equivalent (the items stay;
+  zoom stays clickable), elsewhere they keep it; their ⌘ keys (Kite classic ⌘+ / ⌘- / ⌘0) are not affected. So ⌃_
+  (⌃⇧-, Claude Code's undo) reaches the program. The keys Claude Code and Codex read (Esc, ⌃C, ⌃V, ⌃_, ⌃G, ⌃O, ⌃R,
+  ⌃T, ⌃J, ⌥↩, ⌥← / ⌥→, ⌥⌫, ⇧Tab) reach the program on both engines with the bytes of the parity table, also with the
+  find bar open, in the project window's tab and with the terminal maximized.
+- **Rationale:** Step 50 A7: a main-menu key equivalent is offered to the menu before the terminal's `keyDown`.
+- **Acceptance:** (1) Both presets: every `.global` binding without ⌘ is on the allowlist. (2) The former offenders
+  keep their keys outside a focused terminal, lose them (no ⌘) inside it, and pass the conflict tests. (3) Each agent
+  key sends the table's bytes on each engine in a window, with the find bar open and maximized; no view takes it as a
+  key equivalent.
+- **Source:** `docs/slp/briefs/50-peer-x1a.md`; `App/Shortcuts/ShortcutContext.swift`, `ShortcutRegistry.swift`,
+  `Keymap.swift` (`menuShortcut(for:terminalFocused:)`), `App/Commands/ViewCommands.swift`,
+  `EditorLineCommands.swift`.
+- **Verification hint:** `AppTests/TerminalControlKeyAuditTests.swift` (1, 2), `AppTests/TerminalAgentKeyParityTests.swift`
+  (3, real key-downs from the keyboard layout); report `docs/slp/reports/50-peer-x1a2.md` (bytes per engine). Live:
+  LC1 (⌃_ in Claude Code with the JetBrains preset).
+
+### FR-TERM-35 · A resize gives the program a few window sizes, ending with the right one
+- **Statement:** While the shell runs, a session shall change its PTY window size (`TIOCSWINSZ`, so SIGWINCH) at
+  most once per `TerminalKitTiming.resizeCoalesceInterval` (80 ms) on both engines. The first grid change after a
+  quiet interval is sent at once; later changes within the interval are folded into one trailing send, which always
+  carries the last grid; a grid equal to the one sent is not sent again. The screen itself reflows at once; only the
+  program's window size waits. The spawn's size and a zoom step (View > Bigger / Smaller) are sent at once. A session
+  that exits or closes drops a pending send. The pixel size sent always belongs to the cells sent (SwiftTerm:
+  `getWindowSize()` for its current grid; Kite engine: no pixels).
+- **Rationale:** Step 50 A4: a live window resize, a sidebar toggle or a maximize animation changed the grid once per
+  frame, and Ink (Claude Code) and ratatui (Codex) redrew once per SIGWINCH, which can stack copies of a frame in the
+  scrollback.
+- **Acceptance:** (1) A burst of 30 changes in 300 ms gives at most 5 sends (⌈300 / 80⌉ + 1), the last one the final
+  grid, sends at least 80 ms apart. (2) A lone change is sent at once. (3) An unchanged grid is not sent again.
+  (4) After a close a pending send is dropped. (5) On each engine, a 30-frame animation of the view on a real shell
+  gives at most ⌊elapsed / 80 ms⌋ + 2 sends, and the PTY ends with the final grid (Kite engine: `stty size`;
+  SwiftTerm: `TIOCGWINSZ` equals `getWindowSize()`, pixels included). (6) A zoom right after a frame change reaches
+  the PTY at once.
+- **Source:** `docs/slp/briefs/50-peer-x2b.md`; `Packages/TerminalKit/Sources/TerminalKit/Resize/`,
+  `Session/KiteTerminalSession+View.swift`, `TerminalDelegateProxy.swift`, `TerminalKitTiming.swift`.
+- **Verification hint:** `Resize/TerminalResizeCoalescingTests.swift`, `Resize/TerminalResizeThrottleTests.swift`
+  (1–4, fake clock), `Resize/KiteSessionResizeCoalescingTests.swift` and `Resize/SwiftTermResizeCoalescingTests.swift`
+  (4–6, real shells). Live: LC1 A-3 (Claude Code and Codex while the window is dragged, the sidebar toggled and the
+  window maximized).
+
+### FR-TERM-36 · Agent output fidelity (fixture suite)
+- **Statement:** Output written the way Claude Code (Ink) and Codex (ratatui/crossterm) write it shall look and
+  behave the same on both engines: (1) a spinner loop repainted in place inside DEC 2026 brackets leaves the
+  transcript once, in order, on the screen and in the scrollback, and one input box after keystroke redraws; (2)
+  `CSI 2 J` + `CSI 3 J` + home and a reprint leave no scrollback; (3) truecolor, 256-colour, dim, italic,
+  strikethrough and curly underline reach their cells; (4) history inserted above an inline viewport with
+  `DECSTBM 1;n` + `CR LF` (and RI while the viewport moves down) reaches the scrollback in order and the viewport and
+  cursor stay; (5) the alternate-screen overlay (DEC 1007) turns a wheel notch into arrow keys and leaves the history
+  alone; (6) `CSI ? u` + DA1 gets only the DA1 reply, OSC 10/11 report the theme colours, DSR 6 and DECRQM 2026 are
+  answered; (7) a view scrolled up keeps its top line during the spinner loop; (8) agent text takes the cells the
+  agent assumes (NFC and NFD Vietnamese, VS16 emoji, a ZWJ sequence, CJK, the agent glyphs); (9) each agent glyph
+  comes from a text font (never colour emoji) and stays inside its cell in all four faces, with the system font and
+  Menlo; (10) a streaming frame (feed and draw) stays within `AgentFixtureLimits.maxStreamingFrameMilliseconds` at the
+  95th percentile.
+- **Rationale:** Step 50 §7 ("terminal first"): Kite is judged by how the two agents look in it.
+- **Acceptance:** Each item is a test per engine on hand-written fixtures (no output of the real tools). Defects
+  measured on today's code are known issues listed in `AgentKnownIssues` and the reports. Fixed in step 50 X4: (8)
+  VS16 on the Kite engine (FR-TERM-50); (9) `⏺` and `✳` from Apple Color Emoji on the Kite engine, the Zapf Dingbats
+  spinner glyphs and Apple Symbols' `●` 1–2 pt wider than the cell (FR-TERM-51); fixed by commit 651ddd8: the scrollback length.
+  Still known (SwiftTerm with the monospaced system font only, `NSFontManager.convert` drops the cascade in SwiftTerm's
+  `FontSet.init`, not patchable from Kite): the spinner dingbats 1–2 pt wider than the cell in the italic faces, and
+  `⎿` from Hiragino in the bold and italic faces (report `docs/slp/reports/50-peer-x4a.md`).
+- **Source:** `docs/slp/briefs/50-peer-x1b.md`; plan `docs/slp/reports/50-terminal-comfort.md` §7.1, §7.2 (A5, A9,
+  A12).
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/AgentFixtures/` (fixtures, both engines'
+  adapters, the tests); numbers, defect list and renders in `docs/slp/reports/50-peer-x1b.md`. Live: LC1 agent steps.
+
+### FR-TERM-50 · A VS16 emoji takes two cells
+- **Statement:** On the Kite engine, U+FE0F (VS16) right after a one-cell scalar with the Emoji property (a
+  text-default emoji such as `☑` U+2611, `⚠` U+26A0, `❤` U+2764; `UnicodeWidthTable.narrowEmoji`, generated from
+  Unicode 15.0.0 `emoji-data.txt`) makes that character a wide pair of 2 cells, the width Ink's string-width and
+  SwiftTerm use. It widens only when the base was just printed and the next column is on the row (cursor right after
+  the base, no wrap pending; in insert mode the row shifts right by one); a base at the last column, after a cursor
+  move, a base that is no emoji, or one already wide keeps its width. U+FE0E (VS15) never changes a width (a wide
+  emoji stays 2, as string-width counts it). This replaces ADR 0031 D4's "VS16 does not widen".
+- **Rationale:** Step 50 X4 (defect 3 of `docs/slp/reports/50-peer-x1b.md`): agents count `☑️` as 2, so a box border
+  after it moved one cell left on the Kite engine.
+- **Acceptance:** (1) `☑️ done` and `⚠️ warn` take 7 cells on both engines. (2) VS15, a letter + VS16 and a wide
+  emoji + VS16 keep their width. (3) At the last column the base stays 1 cell; a pair ending at the last column sets
+  the pending wrap. (4) A wide character under the new tail is blanked whole; insert mode shifts the row. (5) The pair
+  reflows whole and round-trips, selection copies the sequence once, search finds it as one character, and it keeps
+  its width in the scrollback.
+- **Source:** `docs/slp/briefs/50-peer-x4a.md`; plan `docs/slp/reports/50-terminal-comfort.md` §7.2 A5.
+- **Verification hint:** `TerminalCoreTests/Screen/EmojiPresentationTests.swift` (all); golden
+  `vs16-widens-text-default-emoji`; `UnicodeWidthTests.narrowEmojiAreTheOneCellEmoji`;
+  `AgentCellWidthTests.textTakesTheCellsTheAgentAssumes` (both engines).
+
+### FR-TERM-51 · Agent glyphs come from a text font, inside their cell
+- **Statement:** The terminal font's cascade (`TerminalKitDefaults.fallbackFontNames`, both engines) is STIX Two Math
+  for `⎾ ⎿` only (cell-fitted), then Menlo (`monospacedSymbolFontName`), Apple Symbols and Zapf Dingbats; a font that
+  is not installed is skipped. On the Kite engine a scalar the face lacks comes from the face's cascade in order, then
+  CoreText's fallback; when that is a colour emoji font and the scalar is one cell wide (default text presentation,
+  such as `⏺` U+23FA and `✳` U+2733), the first font of the face's default cascade without colour glyphs is used
+  instead. A scalar with default emoji presentation (2 cells) and a scalar followed by VS16 (a shaped cluster) keep
+  the emoji font.
+- **Rationale:** Step 50 X4 (defects 2, 5, 6 of `docs/slp/reports/50-peer-x1b.md`): Claude Code's bullets, spinner and
+  result markers must look like text, one cell wide, in every face of the system font and Menlo.
+- **Acceptance:** (1) Every agent glyph of `AgentTextFixture.agentGlyphs` comes from a non-colour font and its ink
+  stays inside its cell (± 1 device pixel) in the four faces, with the system font and Menlo, on both engines, except
+  the SwiftTerm known issues listed in FR-TERM-36. (2) The Kite engine draws `⏺ ✳ ☑ ⚠` from a text font in every
+  face; `😀` and `☑️` keep the colour font. (3) The spinner glyphs `✢ ✳ ✶ ✻ ✽` come from Menlo in every face of the
+  system font on the Kite engine.
+- **Source:** `docs/slp/briefs/50-peer-x4a.md`; plan §7.2 A5.
+- **Verification hint:** `AgentGlyphTests.glyphsComeFromATextFontAndStayInsideTheirCells` (both engines);
+  `Render/TerminalGlyphFallbackTests.swift` (all); `TerminalFontCascadeTests`; renders `agent-glyphs-*`,
+  `agent-claude-*`, `agent-text-*` (report 50-peer-x4a).
+
+### FR-TERM-45 · Drop files and text on a terminal
+- **Statement:** A file URL or text drop on a terminal tab (from Finder, another app, Kite's file tree or Kite's
+  editor) shall type at the cursor, as a paste (bracketed when the program set mode 2004; otherwise the multi-line
+  question and the size limit of FR-TERM paste apply): for files, each full path escaped for a POSIX shell
+  (`TerminalShellEscaping`: a backslash before every ASCII character other than letters, digits and `/ . _ - + , : @
+  %`; characters past ASCII as they are; a path with a control character in single quotes), several joined by one
+  space, then one trailing space; for text, the text. While such a drag hovers, the view shows an accent edge and wash
+  (`TerminalDropHighlightView`); other drags (an image alone, a project rail tile) get no highlight and do nothing.
+  The drop puts keyboard focus in that terminal. A tab whose shell is not running (not started, exited, failed) takes
+  no drop. Both engines. File tree rows drag their file URL; selection and rename are unchanged.
+- **Rationale:** Step 50 W2: give Claude Code a file or screenshot by dropping it.
+- **Acceptance:** (1) escaping fixtures, read back by a real `sh`; (2) per engine through the drag-destination
+  methods: files → escaped bytes, bracketed when asked; text → text; image alone → no highlight, nothing; in-app text
+  only from a text view; drag exit removes the highlight; focus moves to the terminal; the highlight never takes a
+  click; (3) per engine with a real shell: no drop before the start or after the exit; (4) the tree row's drag carries
+  the file URL; (5) renders of the highlight on both engines, light and dark.
+- **Source:** brief `docs/slp/briefs/50-peer-3.md`, `50-peer-x3b.md`; plan §7.2 A8 (escaper shared).
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/Transfer/` (`TerminalShellEscapingTests`,
+  `TerminalTransferContentTests`, `TerminalDropTests`, `TerminalTransferSessionTests`);
+  `AppTests/TerminalTransferAppTests.swift::treeRowDragCarriesTheFileURL`; renders `s50-drop-*`. Live: LC1 A-7.
+
+### FR-TERM-46 · ⌘V of copied files and of images
+- **Statement:** ⌘V in a terminal shall paste, in this order of what the pasteboard holds: file URLs (⌘C on files in
+  Finder) as their escaped full paths (FR-TERM-45's text), not the file name Finder adds as text; else text, as before;
+  else, with only an image and Settings → General → AI agents → "⌘V pastes images into AI agents" on (FR-SET-35),
+  ⌃V (0x16) when
+  Claude Code or Codex runs in the tab's foreground (`TerminalForegroundActivity.runsAIAgent`: a resolved executable
+  path component `claude` or `codex`, the latter covering the npm vendor and Homebrew layouts), so the agent reads the
+  image itself; anywhere else a short localized hint at the bottom of the terminal ("Images can only be pasted into
+  Claude Code or Codex: press ⌃V there"), announced to VoiceOver, gone after `TerminalKitTiming.pasteHintDuration`
+  (4 s), never taking a click or focus. With the switch off, or a tab whose shell is not running, an image alone does
+  nothing. Both engines.
+- **Rationale:** Step 50 A8; Supervisor decision 2026-11-15 (§6.1 item 3).
+- **Acceptance:** per engine through the view's paste action: copied files → escaped paths (bracketed when asked);
+  image + agent → `0x16` only; image elsewhere → hint, no bytes, hit-testing passes through, focus stays, hint goes;
+  text + image → text; switch off → no ⌃V, no hint; exited tab → nothing; the Kite engine's Paste item is enabled for
+  files and images. Codex rule fixtures (npm vendor, Homebrew formula and cask). Renders of the hint, EN and VI, light
+  and dark, both engines.
+- **Source:** `docs/slp/briefs/50-peer-x3b.md`; `TerminalTransferController`, `KiteTerminalView+Transfer`,
+  `TerminalGridView+Paste`, `CodexExecutableRule`.
+- **Verification hint:** `TerminalPasteTransferTests`, `CodexExecutableRuleTests`; renders `s50-imagehint-*`. Live:
+  LC1 A-7.
+
+### FR-TERM-47 · The terminal's identity in the shell environment
+- **Statement:** Every shell (both engines) shall get `TERM_PROGRAM` = the app's bundle name (`CFBundleName`, "Kite")
+  and `TERM_PROGRAM_VERSION` = its short version, from the App's bundle (`TerminalProgramIdentity(bundle:)`, never a
+  literal in TerminalKit), and none of the variables another terminal or multiplexer left in the environment Kite was
+  started from (one list, `TerminalEnvironmentKey`: prefixes `TERM_PROGRAM`, `LC_TERMINAL`, `ITERM_`, `KITTY_`,
+  `WEZTERM_`, `ALACRITTY_`, `GHOSTTY_`, `VSCODE_`, `KONSOLE_`, `ZELLIJ`; names `TERM_SESSION_ID`, `WT_SESSION`,
+  `WT_PROFILE_ID`, `TERMINAL_EMULATOR`, `VTE_VERSION`, `COLORFGBG`, `WINDOWID`, `TMUX`, `TMUX_PANE`, `STY`). An
+  explicit environment override still wins. Nothing else is removed. Values are never logged.
+- **Rationale:** Step 50 A10; Supervisor decision 2026-11-15 (§6.1 item 1).
+- **Acceptance:** builder tests: set; overriding an inherited value; the whole strip list; no identity → nothing set,
+  the list still stripped; empty version → name only; look-alikes and the user's own variables kept; override wins.
+  The App reads name and version from its Info.plist.
+- **Source:** `TerminalEnvironmentBuilder`, `TerminalEnvironmentKey`, `TerminalProgramIdentity`,
+  `App/Models/TerminalProgramIdentity+Bundle.swift`, `AppEnvironment.terminalSessionProvider`.
+- **Verification hint:** `TerminalEnvironmentIdentityTests`; `AppTests/TerminalTransferAppTests.swift::
+  identityComesFromTheBundle`. Live: LC1 A-4 (which channel each agent picks under `TERM_PROGRAM=Kite`).
+
+### FR-TERM-37 · Each tab knows whether its agent is working, needs you or is idle
+- **Statement:** On both engines a session shall report OSC 9;4 progress (`ESC ] 9 ; 4 ; state [; value] BEL/ST`,
+  states 0 remove, 1 set, 2 error, 3 indeterminate, 4 warning; value clamped to 0–100; a bad state or value ignored),
+  plain OSC 9 text and OSC 777 `notify ; title ; body` (the body keeps its `;`) as `TerminalAgentSignal`s, parsed by one
+  parser (`TerminalAgentSignalParser`), text sanitized and capped like a title (NFR-SEC-11), never logged. OSC 9 whose
+  first field is another ConEmu subcommand (1–12, e.g. `9;9;<cwd>`) is no notification. On SwiftTerm Kite's handlers
+  replace SwiftTerm's own, so its progress bar never shows. Each tab's state (`TerminalAgentState`) shall be:
+  **needs attention** after a bell, OSC 9, OSC 777 or the end of a long command (FR-TERM-38) in a tab not seen (not
+  in view per the bell rule, or Kite inactive), cleared when the tab is seen or typed in; else **working** after 9;4
+  set, indeterminate, error or warning, ended by 9;4 remove, the command's or shell's end, or
+  `Timing.terminalAgentWorkingStale` (30 s) without output; else **idle**.
+- **Rationale:** Step 50 A3 (plan §7.2): Claude Code and Codex report progress and ask for approval through these
+  sequences; the Kite engine ignored them and SwiftTerm showed its own bar on one engine only (Supervisor decision 2).
+  One model feeds the notifications (FR-TERM-38), the pill marks (X5) and step 51's menu bar.
+- **Acceptance:** (1) Each 9;4 state, bad values, plain 9 versus 9;4, ConEmu subcommands, 777 with `;` in the body,
+  caps and sanitizing. (2) Both engines: every case whole and split at each byte, BEL and ST, in order, one `.output`
+  per chunk. (3) SwiftTerm shows no progress bar after 9;4 (a bare SwiftTerm view does). (4) State machine on a fake
+  clock: working, stale end, needs-attention precedence, clearing on view, input, Kite's activation.
+- **Source:** `docs/slp/briefs/50-peer-x3a.md`; `Packages/CoreKit/Sources/CoreKit/TerminalAgent*.swift`,
+  `Packages/TerminalKit/Sources/TerminalKit/Agent/`, `SwiftTermSession+AgentSignals.swift`,
+  `Sources/TerminalCore/Host/TerminalScreen+AgentSignals.swift`, `App/Models/TerminalAgentTracker.swift`,
+  `App/ViewModels/TerminalTabsViewModel+AgentState.swift`.
+- **Verification hint:** `TerminalKitTests/Agent/TerminalAgentSignalParserTests.swift` (1),
+  `TerminalAgentSignalEngineTests.swift` (2, 3), `TerminalCoreTests/Host/AgentPayloadQueueTests.swift` (2),
+  `AppTests/TerminalAgentTrackerTests.swift`, `TerminalAgentStateTests.swift` (4). Live: LC1 A-4, A-5.
+
+### FR-TERM-38 · A background tab that needs you notifies, and one click brings you to it
+- **Statement:** While Settings → General → AI agents → Notify when a background tab needs attention is on (FR-SET-33)
+  and macOS
+  allows it, a tab that becomes "needs attention" (FR-TERM-37) shall post a local notification: title "<project> —
+  <tab>", subtitle OSC 777's title, body the program's text, "Bell", or "Command finished (exit N) after M s" for a
+  command at an integrated shell's prompt that ran at least the threshold (off without shell integration); never
+  command text otherwise; the system default sound. At most one per tab per `Timing.terminalNotificationInterval`
+  (10 s): later triggers in the window fold into one posted when it ends; a tab's notification replaces its last one
+  and is removed (and a folded one dropped) once the tab is seen or closed. Clicking it activates Kite; for a tab that
+  still exists, its project becomes active in its window, the window comes forward, the Terminal tool window shows,
+  the tab is selected and its terminal takes the keyboard; a closed tab or project only activates Kite. While Kite is
+  inactive the Dock icon shows the number of tabs that need attention (none while the setting is off).
+- **Rationale:** Step 50 W4 (brief 50-peer-5; Supervisor decision 2026-11-14 item 2): Claude Code rings or notifies
+  while Kite is in the background, and the user should get there in one click.
+- **Acceptance:** (1) Each trigger in view, not in view, Kite inactive. (2) Long command over and under the
+  threshold; shell integration off gives none. (3) Rate limit and folding. (4) Denied or never asked: nothing posted,
+  no question at a trigger. (5) Click routing incl. closed tab and project; hosted: the keyboard lands in the tab's
+  terminal. (6) Dock badge count. (7) Content EN and VI.
+- **Source:** `docs/slp/briefs/50-peer-5.md`, `50-peer-x3a.md`; `App/Services/TerminalAttentionCenter.swift`,
+  `TerminalNotificationRouter.swift`, `UserNotificationCenterPoster.swift`, `AppKitDockBadge.swift`,
+  `App/Models/TerminalNotification*.swift`, `Packages/CoreKit/Sources/CoreKit/LocalNotification*.swift`.
+- **Verification hint:** `AppTests/TerminalAgentStateTests.swift` (1–4, 6), `TerminalNotificationThrottleTests.swift`
+  (3), `TerminalNotificationRouterTests.swift`, `TerminalNotificationClickHostedTests.swift` (5),
+  `TerminalNotificationContentTests.swift` (7). Live: LC1 A-4 (Kite in the background; click the notification).
 
 OSC 52 clipboard handling and title reports are security requirements: see
 [NFR-SEC-03 and NFR-SEC-04](03-non-functional.md#sec--security). Process reaping: see
 [NFR-REL-05](03-non-functional.md#rel--reliability).
 
 ---
+
+### FR-TERM-55 · Agent tool paths and bare paths open in the editor
+- **Statement:** On both terminal engines, a ⌘-click on a path an agent printed shall open that file in Kite's
+  editor, as `path:line:col` does (FR-TERM-26): an agent tool line `Verb(path)` or `Verb(path:line[:col])` (Claude
+  Code's `Update(App/Foo.swift)`, `Read(src/a.ts)`; a verb is an ASCII letter then ASCII letters, digits or `_`;
+  only the path inside the parentheses is the link), and a bare path without a line that has a `/` and a last
+  component with an extension of ASCII letters and digits with a letter (`a/b.swift`, `./x.ts`, `/abs/x.c`), which
+  opens at line 1. Such a path opens **only** when it resolves (shell folder, then project root, symlinks resolved)
+  to an existing regular file inside the session's project; outside the project, with no project, or when missing,
+  nothing happens (no Finder, nothing launched). While ⌘ is held over one, its cells are underlined (with the path
+  as tooltip on the Kite engine) only once that check, off the main actor, found it; the check runs again after
+  the pointer leaves. Every FR-TERM-26 rule stays; URLs and OSC 8 links win; paths with spaces, `1.2.3` and `.env`
+  are not links; the detector's work stays linear. On the SwiftTerm engine Kite draws the ⌘-hover underline itself
+  (also for `path:line[:col]`, at once, as the Kite engine does).
+- **Rationale:** Step 50 A6: Claude Code and Codex print the files they touch without a line; ⌘-click on them is the
+  shortest way from the agent's work to the code. Bare paths match plain text often, so only real project files
+  become links.
+- **Acceptance:** (1) detector fixtures: `Verb(path)`, `Verb(path:12)`, `Verb(path:3:7)`, bare `a/b.swift`,
+  `./x.ts`, `/abs/in/project.swift`, NFC and NFD Vietnamese names, a path with spaces not read as one path, `1.2.3`,
+  `.env`, `a.ts(3,5)` and URLs not matched, the cells of the path only, linear work; (2) resolution: inside → editor
+  at line 1 (or the printed line), outside / no project / missing / a folder → nothing, a shell folder outside the
+  project falls back to the root, `path:line` outside is still revealed; (3) per engine (Kite engine and SwiftTerm,
+  spy handler or opener): ⌘-click inside → editor, outside → nothing, missing → nothing; the ⌘-hover underline only
+  after the check, under the path's cells, gone with ⌘ up, none for a file that would not open, checked again after
+  leaving; the underline takes no click; (4) renders `s50-agentlink-{kite,swiftterm}-{light,dark}`.
+- **Source:** plan `docs/slp/reports/50-terminal-comfort.md` §7.2 A6; brief `docs/slp/briefs/50-peer-x4b.md` items
+  1, 2, 4; `TerminalPathLocationDetector+Forms`, `TerminalPathLocationForm`, `TerminalPathLocationResolver`,
+  `TerminalPathLinkVerifier`, `TerminalGridView+LinkHover`, `KiteTerminalPathHover`, `KiteTerminalView+PathHover`,
+  `TerminalLinkUnderlineView`.
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalCoreTests/Links/PathLocationAgentFormTests.swift` (1);
+  `Packages/TerminalKit/Tests/TerminalKitTests/Links/AgentPathResolverTests.swift` (2);
+  `GridAgentPathLinkTests.swift`, `SwiftTermAgentPathLinkTests.swift` (3); `AppTests/Snapshots/
+  TerminalAgentLinkSnapshotTests.swift` (4). Live: LC1 A-9.
+
+### FR-TERM-56 · `file://` links name their line with a `:line` suffix too
+- **Statement:** On both engines, a ⌘-clicked OSC 8 `file://` link (empty host, `localhost` or this Mac's host name)
+  inside the project shall open in the editor at the line of its `#L<n>` fragment (FR-TERM-26, T12w) or, without a
+  line fragment, of a `:line` or `:line:col` ending its path (`file:///p/a.swift:12`), unless a file whose name
+  really ends that way exists. Outside the project the link is revealed in Finder as before (DECISIONS Q5); another
+  host is ignored.
+- **Rationale:** Step 50 A6: some tools print `file://` links with the line appended to the path.
+- **Acceptance:** (1) `TerminalFileLine.splitLineSuffix` fixtures; (2) per engine: `:12` and `:12:4` open at that
+  line; a fragment still wins.
+- **Source:** brief `docs/slp/briefs/50-peer-x4b.md` item 3; `TerminalLinkRouting`, `TerminalFileLine`.
+- **Verification hint:** `TerminalFileLineTests.swift::lineSuffixIsSplitOff`, `::noLineSuffix` (1);
+  `GridAgentPathLinkTests.swift::osc8FileLinkWithALineSuffixOpensAtThatLine`, `::osc8FileLinkFragmentStillWins`,
+  `SwiftTermAgentPathLinkTests.swift::osc8FileLinkWithALineSuffixOpensAtThatLine` (2). Live: LC1 A-9.
+
+### FR-TERM-57 · The drop highlight never covers a cell
+- **Statement:** The drop highlight of FR-TERM-45 shall be drawn in the content padding around the terminal view,
+  on both engines: its 2 pt accent edge and wash lie in a band `TerminalTransferLayout.highlightOutset` (3 pt) wide
+  outside the view's frame (1 pt clear of the first column and of the failed-command bars), and nothing is painted
+  over the view's cells. It follows the view into another superview and leaves with it; it never takes a click.
+- **Rationale:** Step 50 X3b finding: the 2 pt edge drawn inside the view covered the first column's glyphs.
+- **Acceptance:** (1) per engine: the highlight sits in the terminal's superview, its frame is the view's frame
+  outset by 3 pt, its own drawing paints no pixel inside the view's frame and some in the band; (2) renders
+  `s50-drop-{kite,swiftterm}-{light,dark}`.
+- **Source:** brief `docs/slp/briefs/50-peer-x4b.md` item 5; report `docs/slp/reports/50-peer-x3b.md`;
+  `TerminalDropHighlightView`, `TerminalTransferController`, `TerminalTransferLayout`.
+- **Verification hint:** `TerminalDropTests.swift::highlightIsDrawnAroundTheTerminalNeverOverItsCells` (1);
+  `AppTests/Snapshots/TerminalTransferSnapshotTests.swift` (2). Live: LC1 A-7.
+
+### FR-TERM-60 · The sparkle starts the last-used agent; its chevron and right-click choose one
+- **Statement:** The terminal header's New AI Session control shall be the 24 × 24 sparkle followed by a 14 pt wide
+  chevron (`TerminalNewAISessionButton`). One click on the sparkle starts the last-used agent
+  (`AIAgentSelection.sparkleAgent`: `terminal.aiLastUsedAgent`, else the default of FR-SET-40); its tooltip names it
+  ("New AI Session: Codex (⇧⌘T)"). One click on the chevron, or a right-click on the sparkle, opens the same menu
+  (`TerminalAgentMenuItems`): **Claude Code**, **Codex**, **Custom**, the agent the sparkle starts checked. An agent
+  the login shell cannot run (`AIToolLocating`, asked when the strip appears; also updated by each start's own check)
+  is shown disabled as "<name> — not found"; Custom is enabled while its command is set (FR-SET-40), else disabled as
+  "Custom — set it in Settings → General". Picking an item starts it in a new tab and stores it as the last-used agent;
+  the File menu item and ⇧⌘T (unchanged in `ShortcutRegistry`) start the last-used agent. Claude Code types `claude`,
+  Codex `codex`, Custom the custom command; the tool check, the busy tooltip and the not-found / invalid notices of
+  FR-TERM-29 work for each. After a start the keyboard is in the new tab's terminal.
+- **Rationale:** Step 50 A2, Supervisor decision 5 (2026-11-15).
+- **Acceptance:** (1) selection and menu model: last used wins, default otherwise, Custom without a command starts
+  Claude Code, found / undetermined / unchecked offered, not found disabled, Custom only when set, EN and VI titles;
+  (2) view model: picking starts and remembers (also across a new window), the shortcut path starts the last-used
+  agent, a disabled item does nothing, a missing last-used tool shows the notice; (3) hosted, real events: one click on
+  the sparkle opens the tab within 100 ms with the keyboard in it; one click on the chevron and a right-click on the
+  sparkle open the menu within 100 ms with the items above; picking from the menu starts the agent with the keyboard in
+  its tab; (4) renders.
+- **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 1; `AIAgentChoice`, `AIAgentSelection`, `AIAgentMenuItem`,
+  `TerminalTabsViewModel+AgentPicker`, `+AISession`, `TerminalNewAISessionButton`, `TerminalAgentMenuItems`.
+- **Verification hint:** `AIAgentSelectionTests.swift` (1); `TerminalAgentPickerTests.swift` (2);
+  `TerminalAgentPickerHostedTests.swift` (3); `Snapshots/TerminalAgentPickerSnapshotTests.swift::stripMarks`,
+  `agent-menu-open-light` from (3) (4). Live: LC1 A-6.
+
+### FR-TERM-61 · One agent rule finds Claude Code and Codex
+- **Statement:** TerminalKit's `AgentExecutableRule` (replacing `ClaudeExecutableRule` and `CodexExecutableRule`)
+  shall name a foreground process Claude Code or Codex when a component of its resolved executable path (or its short
+  name) is `claude` or `codex`, ignoring case: Claude's Homebrew cask, native installer and desktop app file name;
+  Codex's npm vendor binary (`…/@openai/codex/vendor/<triple>/codex/codex`) and Homebrew formula and cask. The App
+  maps it (and the process name) through `TerminalAgentKind.detect`, so a Codex tab gets the pill's sparkle and the
+  rail's AI badge like a Claude tab, named "Codex running" for VoiceOver and in the rail's hint, and "codex" in the
+  expanded row. Claude wins when both run. Only the path is read, never logged.
+- **Rationale:** Step 50 A2 item 2 (x3b's Codex rule reused).
+- **Acceptance:** rule fixtures for every Claude and Codex path form and for near misses; a Codex tab is marked by
+  the path flag and by name, the rail's status names Codex, Claude wins over Codex.
+- **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 2; `AgentExecutableRule`, `LibprocForegroundProcessInspector`,
+  `TerminalAgentKind`, `ProjectTerminalStatus`, `TerminalTabsViewModel+Claude`.
+- **Verification hint:** `Packages/TerminalKit/Tests/TerminalKitTests/AgentExecutableRuleTests.swift`;
+  `AppTests/TerminalPillAgentMarksTests.swift::aCodexTabGetsTheSparkleAndTheRailState`, `::claudeWinsWhenBothRun`,
+  `::theRailNamesCodex`; `TerminalPillClaudeTests.swift`. Live: LC1 A-6.
+
+### FR-TERM-62 · Pills show "working" and "needs you"
+- **Statement:** A terminal pill shall show its tab's agent state (`TerminalTab.agentState`, FR-TERM-37): **working**
+  as a quiet `SecondaryLabel` ring around the leading mark (the sparkle or the running dot), drawn as an overlay so the
+  pill keeps today's width; with a percentage (OSC 9;4) the ring shows that share and stands still, without one a 70 %
+  arc turns once per 1.6 s, still with Reduce Motion; **needs you** as the bell mark's symbol after the title
+  (`bell.fill`, `AccentText`), the one "this tab wants you" mark, also shown for a plain bell mark. VoiceOver says the
+  state: "Claude running, Working", "Codex running, Working, 40%", "Needs you" (EN, VI). Both engines (the state
+  comes from both, FR-TERM-37).
+- **Rationale:** Step 50 A3 marks; Supervisor decision §6.1-2 (Kite's own working mark on both engines).
+- **Acceptance:** (1) the ring only while working around a mark, the attention mark per state, labels EN and VI;
+  (2) the view model's real state from fake sessions drives them; (3) renders of every state, Small and Extra Large,
+  light and dark.
+- **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 3; `TerminalPillAgentMarks`, `TerminalPillWorkingRing`,
+  `TerminalTabButton`.
+- **Verification hint:** `AppTests/TerminalPillAgentMarksTests.swift::theRingShowsOnlyWhileWorkingAroundAMark`,
+  `::voiceOverSaysTheState`, `::theTabsStateDrivesTheMarks`; renders `agent-strip-{small,extraLarge}-{light,dark}`.
+  Live: LC1 A-4, A-5.
+
+### FR-TERM-63 · The rail tile shows "needs you"
+- **Statement:** A project rail tile shall show its attention badge (the bell badge of FR-PRJ-10) while any of the
+  project's terminal tabs needs the user (`ProjectRailSnapshot.needsAttention`), as it does for a bell mark; VoiceOver
+  adds "a terminal needs you" and the hint and row glyph say "A terminal needs you" (EN, VI). It clears when the tab
+  is seen.
+- **Rationale:** Step 50 A3 marks.
+- **Acceptance:** a tab needing the user sets the snapshot; badge, glyph, VoiceOver value, hint line and tooltip in EN
+  and VI; selecting the tab clears it; render.
+- **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 3; `WorkspaceRegistry+ProjectRail`, `ProjectRailItem`,
+  `ProjectRailBadge`, `ProjectRailGlyph`, `ProjectRailAccessibility`.
+- **Verification hint:** `AppTests/TerminalPillAgentMarksTests.swift::theRailTileShowsNeedsYou`; renders
+  `agent-rail-{small,extraLarge}-{light,dark}`. Live: LC1 A-4.
+
+### FR-TERM-70 · Copy Clean copies an agent's text without its drawing
+- **Statement:** Each terminal (both engines) shall offer Copy Clean: in its context menu right after Copy, and as
+  Edit > Copy Clean with the `ShortcutRegistry` key ⌥⌘C in both presets (`.terminal` context, shown in Settings →
+  Keymap). It puts the selection's text on the pasteboard without box-drawing borders at the line edges (Claude Code's
+  rounded `╭ ╮ ╰ ╯ │ ─` frames: border and rule lines dropped, the edge `│` and its one space of padding removed), the
+  agent markers `⏺ ⎿ ●` at line start with their hanging indent, and trailing spaces. A block that holds a table
+  junction (`┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼`) is kept as drawn. ⌘C is unchanged. Without a selection the item is disabled and
+  nothing is copied; the selection and the keyboard focus stay.
+- **Rationale:** Step 50 A11: copying a whole answer brought Ink's indent, the markers and the box borders along.
+- **Acceptance:** (1) `TerminalCleanCopy` on fixtures: a Claude-style answer, a boxed input, an indented box with a
+  bare rule, a table that keeps its inner `│`, a frame row with an inner `│`, plain text unchanged, the hanging indent
+  ending; (2) per engine: the menu item after Copy, aimed at the view, disabled without a selection; one action puts
+  the cleaned text on the view's pasteboard while plain Copy's text keeps the markers; the selection and first
+  responder stay; ⌥⌘C is declined by the view as a key equivalent and sends no byte; (3) both presets bind ⌥⌘C in
+  `.terminal` without conflicts; Keymap rows EN and VI; the Edit item with the key, disabled without a focused
+  terminal; the action reaches only the focused tab's session; (4) the hosted main menu takes ⌥⌘C with each engine's
+  view first responder and the program gets nothing.
+- **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 3; plan `docs/slp/reports/50-terminal-comfort.md` §7.2 A11;
+  `TerminalCleanCopy`, `TerminalGridView+CopyClean`, `KiteTerminalView+CopyClean`, `TerminalContextMenu`,
+  `TerminalBlockCommands`.
+- **Verification hint:** `TerminalCoreTests/Selection/TerminalCleanCopyTests.swift` (1);
+  `TerminalKitTests/ShellIntegration/TerminalCopyCleanTests.swift` (2); `AppTests/TerminalCopyCleanShortcutTests.swift`
+  (3); `AppTests/KeymapMenuLiveTests+TerminalBlocks.swift` (4). Live: LC1 A-10.
+
+### FR-TERM-71 · Large pastes go through on both engines up to 8 MiB
+- **Statement:** A paste (⌘V, a drop, an insert) of up to `TerminalLimits.maxPasteBytes` (8 MiB after encoding,
+  brackets included) shall be sent whole on both engines; a larger one is refused whole with the over-limit notice,
+  on both engines (SwiftTerm's ⌘V of text included). The Kite engine's PTY writer holds up to
+  `PTYLimits.maxPendingInput` (16 MiB, twice the cap) of input the program has not read, so a paste at the cap is
+  never refused by the writer.
+- **Rationale:** Step 50 A13: the Kite engine refused pastes over 512 KiB while SwiftTerm sent any size, so a big
+  log pasted into an agent failed on one engine only. 8 MiB covers realistic logs; beyond it a file is the better
+  route and an unbounded paste could make Kite hold unbounded memory for a program that does not read.
+- **Acceptance:** (1) per engine, one byte below, at and one byte above the cap, bracketed and not: below and at it
+  every byte is sent; above it none is and the notice is shown once with the byte count and the limit; (2) the PTY
+  writer takes two pastes at the cap while the program reads nothing; (3) the cap is 8 MiB, inclusive, checked on
+  encoded bytes.
+- **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 4; `TerminalLimits`, `PTYLimits`, `PasteGuard`,
+  `KiteTerminalView+Transfer`.
+- **Verification hint:** `TerminalKitTests/Input/PasteCapTests.swift` (1); `PasteCapWriterTests.swift` (2);
+  `TerminalCoreTests/Input/PasteGuardTests.swift` (3). Live: LC1 A-7 (a large log into Claude on both engines).
+
+### FR-TERM-72 · Decomposed Vietnamese draws like the precomposed form
+- **Statement:** Text in NFD (as macOS writes file names) shall take the cells of its NFC form on both engines, read
+  back as the same letters, copy as sent and be found by NFC and NFD queries. On the Kite engine a cell whose base and
+  marks compose to one scalar under NFC is drawn as that scalar (the font's precomposed glyph), and other clusters are
+  shaped from their NFC form, so NFD draws the very pixels of NFC. On both engines the NFD ink stays inside the word.
+- **Rationale:** Step 50 X6: x4a saw a stray mark after "Việt" in the NFD row on the Kite engine. It did not
+  reproduce at `1554321`; in Menlo the NFD forms of `ở`, `ố`, `ễ`, `ữ` were drawn from stacked marks and differed from
+  the NFC glyphs.
+- **Acceptance:** for `Tiếng Việt`, `Nguyễn`, `ở đâu`, `quốc ngữ` and an NFD file name, per engine: cells and widths
+  (1), ink inside the word in the system font and Menlo, light and dark, and Kite pixels equal to NFC (2), select-all
+  copy (3), find (4); renders `agent-nfd-{kite,swiftTerm}-{system,menlo}-{light,dark}`.
+- **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 1; `TerminalGlyphCache.composedScalar(of:)`,
+  `TerminalGridRenderer+Glyphs`.
+- **Verification hint:** `TerminalKitTests/AgentFixtures/AgentVietnameseNFDTests.swift`: `cellsHoldTheLettersAndTheNFCWidth`
+  (1), `decomposedInkStaysInsideTheWord` (2), `selectAllCopiesTheTextAsSent` (3), `findMatchesNFCAndNFDQueries` (4).
+
+### FR-TERM-73 · An OSC 9 text with bidi controls or Vietnamese still signals
+- **Statement:** An OSC 9 notification whose text holds U+202E or other bidi controls, or Vietnamese, shall fire one
+  "needs you" signal with the controls stripped, on both engines, however the PTY splits the bytes.
+- **Rationale:** x3a saw no signal once on SwiftTerm for a text with U+202E.
+- **Acceptance:** OSC 9 and OSC 777 `notify` with Vietnamese text (NFC and NFD), U+202E, emoji and `;` in the body,
+  fed whole, split at every byte and in 1-byte chunks, BEL and ST, on both engines: one `.attention` with the
+  sanitized text, and the text printed around the OSC is on the screen unchanged. SwiftTerm's parser (pinned v1.19.0,
+  `EscapeSequenceParser.swift`) ends an OSC string at a chunk that starts with a byte in 0x80–0x9F (a UTF-8
+  continuation byte, as in U+202E `E2 80 AE` or `ệ` `E1 BB 87`), so on that engine Kite's incremental
+  `TerminalAgentOSCFilter` (in `KiteTerminalView.dataReceived`, after the kitty keyboard filter) takes complete
+  `ESC ] 9 ; … (BEL|ST)` and `ESC ] 777 ; … (BEL|ST)` out of the output across chunks and hands them to the agent
+  signal path; every other byte passes unchanged and in order; CAN, SUB or an ESC that is not ST end the sequence
+  unfinished (passed on); a sequence over `TerminalKitLimits.maxHeldAgentOSCBytes` (4 KiB payload + 16) is passed on
+  to SwiftTerm, never held. The Kite engine parses these itself (no filter).
+- **Source:** brief `docs/slp/briefs/50-peer-x6.md` item 2, `docs/slp/briefs/50-peer-f1.md` item 3; report
+  `docs/slp/reports/50-peer-x3a.md`.
+- **Verification hint:** `TerminalKitTests/Agent/TerminalAgentSignalBidiTests.swift`,
+  `TerminalAgentSignalSplitTests.swift`, `TerminalAgentOSCFilterTests.swift`; cost per chunk
+  `AgentStreamingCostTests.agentOSCFilterCostPerFrame` (`make perf-terminal`).
+
+### FR-TERM-80 · Terminal pills fit their titles
+- **Statement:** A terminal pill shall be as wide as its content: the display title (tail-truncated as before), the
+  state mark (running dot, sparkle, or exited mark), the bell / "needs you" mark and the close button's room, with
+  the pill's insets (`TerminalPillMeasure`, measured in the strip's own layout pass, the title at the selected
+  weight), kept within `Layout.terminalTabInlineMinWidth` and `Layout.terminalTabMaxWidth`. While space runs out, the
+  pills with long titles shrink equally (the short ones keep their width) down to `Layout.terminalTabMinWidth`; the
+  strip scrolls only once even that does not fit. The selected pill keeps its raised plate, the others their faint
+  outline and hover plate. All sizes scale with the UI text size.
+- **Rationale:** Step 50 L1 / W5: fixed-width slots left dead room after short titles ("Kite", "Tests") and fewer tabs
+  fit before the overflow.
+- **Acceptance:** (1) a short title is not padded beyond the floor, a long one is capped and truncated; (2) the long
+  titles share the room the short ones leave; (3) with every title long the rule is the step 42 one; (4) the measure
+  covers the pill SwiftUI draws (no title that fits is truncated) at Small, Medium and Extra Large, with every mark;
+  (5) inline pills are drawn at those widths; (6) renders light and dark, Small and Extra Large, EN and VI.
+- **Source:** brief `docs/slp/briefs/50-peer-x5b.md` item 1; plan `docs/slp/reports/50-terminal-comfort.md` §2 L1;
+  `TerminalPillMeasure`, `TerminalTabWidth.cap`, `TerminalTabStripLayout`, `TerminalTabBarView`, `TerminalTabButton`.
+- **Verification hint:** `AppTests/TerminalPillFitTests.swift` (inline cases); `AppTests/TerminalPillFitHostedTests.swift::theMeasureCoversTheDrawnPill`,
+  `::inlinePillsAreDrawnAtTheirFittedWidths`; `AppTests/TerminalPillExtentTests.swift`; renders `fit-strip-*`,
+  `p-tabs-*`.
+
+### FR-TERM-81 · The overflowing strip shows whole fitted pills; the agent chevron hides
+- **Statement:** While the pills scroll, each keeps its fitted width (at most `Layout.terminalTabMinWidth`) in a
+  viewport as wide as the widest run of whole pills; scrolling rests on pill boundaries, each resting position shows
+  as many whole pills as fit, and the room after them at rest draws nothing (`TerminalPillRow`). The overflow buttons,
+  the edge fades, scroll-to-selected and the first layout (no later jump) work as before (the step 42 and 43
+  rules). The New AI Session chevron hides while the pills scroll (its room goes to the pills; a right-click on the
+  sparkle still opens the agent menu), so the minimum window still shows two whole pills.
+- **Rationale:** Step 50 W5 item 2; x5a blocker (Lead decision 2026-11-16, option b).
+- **Acceptance:** (1) every shown pill whole at every resting position, every pill revealable; (2) at least two
+  whole pills at 362 pt (Medium and Extra Large, EN and VI titles); (3) the hosted strip's viewport is the model's and
+  the room after the whole pills is blank; (4) the first layout already rests on the selected pill; (5) the control
+  is the sparkle alone while scrolling, and a right-click on it opens the agent menu.
+- **Source:** brief `docs/slp/briefs/50-peer-x5b.md` items 0 and 2; `TerminalPillRow`, `TerminalTabStripOverflow`,
+  `TerminalHeaderButtons`, `TerminalNewAISessionButton`.
+- **Verification hint:** `AppTests/TerminalPillFitTests.swift` (overflow cases);
+  `AppTests/TerminalPillFitHostedTests.swift::theOverflowingStripShowsOnlyWholePills`, `::theChevronHidesWhileThePillsScroll`;
+  `AppTests/TerminalPillInteractionHostedTests.swift::whileThePillsScrollARightClickOnTheSparkleOpensTheAgentMenu`;
+  `TerminalTabStripOverflowTests`, `TerminalTabStripFirstLayoutTests`, `TerminalTabOverflowLabelInkTests`; renders
+  `p-tabs-overflow-*`, `fit-strip-*`.
+
+### FR-TERM-82 · A changing title does not make the strip jitter
+- **Statement:** A pill's width change (its title or a mark changed) shall be applied without animation and at most
+  once per `Timing.terminalPillWidthInterval` (2 s) per pill: a change after a quiet interval applies at once, later
+  ones in the interval fold into one applied when it ends (`TerminalPillWidthThrottle`). A new pill takes its width
+  at once. While the pointer is in the strip, the inline widths stay frozen as before (UX1-07).
+- **Rationale:** Step 50 W5 item 3: Claude Code sets its task (with a spinner) as the title several times a second.
+- **Acceptance:** (1) pure: new pills at once, one change per interval, the last value at its end, per pill;
+  (2) hosted: a title changing every 100 ms moves the next pill at most twice in 2.8 s, never through in-between
+  positions, ending at the last title's width.
+- **Source:** brief `docs/slp/briefs/50-peer-x5b.md` item 3; `TerminalPillWidthThrottle`, `TerminalTabBarView`.
+- **Verification hint:** `AppTests/TerminalPillWidthThrottleTests.swift`;
+  `AppTests/TerminalPillFitHostedTests.swift::aChangingTitleMovesTheStripAtMostOncePerInterval`. Live: a real Claude
+  Code session's title (LC1).
+
+### FR-TERM-87 · "New output" pill while reading the scrollback (Kite engine)
+- **Statement:** On the Kite engine, while the viewport is scrolled up on the main screen and output changes a screen
+  row below the view or adds lines, a capsule "New output ↓" (EN) / "Có kết quả mới ↓" (VI) shall show at the bottom
+  centre of the terminal, clear of the overlay scroller and above the image paste hint. A click returns to live
+  (`moveViewport(.bottom)`, as ⌘End, FR-TERM-39) on the first click, without taking the keyboard focus or starting a
+  selection. It hides at once when the viewport reaches the bottom by any route (click, ⌘End, page down, wheel, knob,
+  typing) and on the alternate screen. Output at the bottom or inside the view never shows it. Streaming output
+  causes no extra snapshot or redraw. SwiftTerm tabs show no pill. The pill uses the small system font (it does not
+  follow the App's UI text size, like the find bar and paste hint), and it covers part of the bottom row while shown.
+- **Rationale:** Supervisor decision "New output below pill" (`docs/DECISIONS.md`): streaming agent output arrives
+  unseen while the user reads above.
+- **Acceptance:** (1) pure state: shows only when scrolled up with output below, clears at the bottom, never on the
+  alternate screen or for output at the bottom; (2) hosted: each clear route, focus kept after a click, a press
+  released outside does nothing, hover dropped on hide, placement, VoiceOver button, no pill on SwiftTerm; (3) render
+  EN/VI, light/dark, rest/hover with AA contrast.
+- **Source:** brief `docs/slp/briefs/KX-05-new-output-pill.md`; report `docs/slp/reports/KX-05-new-output-pill.md`;
+  `TerminalNewOutputIndicator`, `TerminalNewOutputPill`, `TerminalGridView+NewOutput`.
+- **Verification hint:** `TerminalKitTests/NewOutput/TerminalNewOutputIndicatorTests.swift`,
+  `TerminalNewOutputPillTests.swift::aClickGoesToThePillReturnsToLiveAndKeepsTheFocus`, `::theSwiftTermViewHasNoPill`;
+  `AppTests/Snapshots/TerminalNewOutputSnapshotTests.swift`. Live: a streaming agent while scrolled up (LC1).
+
+### FR-TERM-83 · A menu bar icon shows the AI sessions' state at a glance
+- **Statement:** While Settings → General → "Show AI sessions in the menu bar" is on (FR-TERM-86), Kite shall show one
+  status item in the macOS menu bar, a template image that follows light, dark and the menu bar's tint, in one of
+  three states (`MenuBarIconState`): **attention** when any AI session needs the user or ended in an error (FR-TERM-84),
+  else **working** when any works, else **idle** (also with no session). No count is drawn beside the icon; its VoiceOver label carries
+  the counts ("Kite: no AI sessions", "Kite: 2 AI sessions, 1 needs you"; the app name from the bundle). The icon
+  belongs to the running app: quitting Kite removes it; there is no helper or login item.
+- **Rationale:** Step 51 (brief `51-menu-bar-sessions.md`; DECISIONS 2026-11-20 "Menu bar AI sessions"): a glance at
+  the menu bar tells whether an agent waits for the user, while Kite is in the background.
+- **Acceptance:** (1) precedence: needs you (and error, step 52) over working over idle, empty is idle; (2) VoiceOver
+  label EN and VI with plurals; (3) the status item's three template images, light and dark (P2); (4) hidden while the setting is off,
+  gone on quit (P2).
+- **Source:** `App/Models/MenuBarIconState.swift`, `MenuBarSessionsSnapshot.swift`, `MenuBarSessionText.swift`,
+  `App/ViewModels/MenuBarSessionsViewModel.swift`; the status item: `App/Services/MenuBarStatusItemController.swift`
+  (follows the view model with `withObservationTracking`), `AppKitMenuBarStatusItemHost.swift` (square
+  `NSStatusItem`), `App/Constants/ImageAssetName.swift`, `App/Resources/Assets.xcassets/MenuBar{Idle,Working,
+  Attention}.imageset` (hand-drawn SVG, template, vector kept); wired in `App/AppEnvironment+MenuBarSessions.swift`,
+  started by `KiteApp` with the first window.
+- **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift::theIconShowsNeedsYouThenWorkingThenIdle` (1),
+  `MenuBarSessionTextTests.swift::iconLabels` (2); `AppTests/MenuBarStatusItemControllerTests.swift::
+  theIconFollowsTheSessions` (1, 2 on the item), `MenuBarSessionsWiringTests.swift::theIconsAreTemplateImages` and
+  renders `s51-icons-{light,dark}` (3); `MenuBarStatusItemControllerTests.swift::theSettingAddsAndRemovesTheItem`,
+  `::hiddenAtLaunchNoItem` (4, hidden). Gone on quit: by construction (the item belongs to the process; no helper,
+  no login item), not testable in the hosted app.
+
+### FR-TERM-84 · The menu bar lists each running AI session by project, with its state and time
+- **Statement:** The menu bar popover shall list one row per terminal tab that runs Claude Code or Codex now (the
+  rail poller's last round, `agentKind(ofTab:)`, on a running shell), grouped by open project in rail order (the
+  rail's name), tabs in tab order; a project without one has no group.
+  - **Order (step 52):** the rows that need the user (Needs you, Error) come first, inside a group and across groups
+    (a group with such a row comes first); each part keeps rail and tab order.
+  - **Header (step 52):** "project · branch": the project's name, then its branch (the workspace's HEAD text as
+    the sidebar's `BranchAccessory` gives it: "main", "Detached at 1a2b3c4"; the name alone without a repository),
+    shown once for the group (DECISIONS 2026-11-24 "the branch is shown once, in the group header"). The name keeps
+    priority (cut in its middle only when it alone is too wide); the branch takes what is left, at most
+    `Layout.menuBarHeaderBranchMaxWidth`, cut at its end, hidden below `Layout.menuBarBranchMinWidth`. A group's
+    header is left out when the group has one session whose name equals the project's name, compared without case
+    (Kite starts Claude Code with `--name <project folder>`); when such a group follows another, a hairline parts it
+    from the group above.
+  - **Row, line 1:** the session's name: the tab's custom name, else its title without the agent's leading status
+    glyph (`AgentTitle`: Claude Code's ◐ ◑ ✳, a Codex braille or ◐◓◑◒ spinner); a title that is only a glyph gives the
+    tab's `claudeSessionName`, else the agent's name. Then the state chip (**Working**, **Needs you**, **Idle**,
+    **Error**; asset colours, light and dark; Idle the quietest, secondary text on the hover plate) and the time of
+    the last activity ("now", "4 min", "2 h").
+  - **Row, line 2:** a context bar with "62% · 124k/200k" (tokens only, "124k tokens", when the model's window is
+    unknown or smaller than the tokens in use: no bar, no percentage, never over 100%; nothing without context), the
+    model's short name ("Opus 5.5" from "claude-opus-5-5"; another id as it is, cut to
+    `Limits.menuBarModelNameLength`; the agent's name when unknown) and the activity: the wait reason
+    ("Waiting: permission") or, while working, "Running <tool>". Rows show no branch (the header does), except the
+    row of a group whose header is left out: at the end of its line 2, under the time, the project's branch. The
+    branch yields first: the line's text gets its whole width, the branch what is left (at most
+    `Layout.menuBarBranchMaxWidth`, cut at its end, hidden below `Layout.menuBarBranchMinWidth`), so it never cuts
+    "Running Bash" or the wait reason (`MenuBarLineSplit`). Every row's VoiceOver label still ends with "branch
+    <name>". The bar is the accent,
+    amber from `Limits.menuBarContextWarningFraction` (80%) and red from `Limits.menuBarContextCriticalFraction`
+    (95%). Only tool names and wait reasons, never any text of the session (DECISIONS 2026-11-21, D2). "k" and "M"
+    come from the string table.
+  - **State (step 52, `MenuBarSessionRules`),** the first source that applies: (1) the tool's status from its files
+    (FR-TERM-89): waiting → Needs you with its reason, working → Working, idle → Idle, failed → Error; Kite seeing the
+    tab does not end a waiting status; (2) the bell mark or Kite's own "needs you" → Needs you; (3) OSC 9;4 working →
+    Working with its percentage; (4) the title glyph: busy → Working, idle (✳) → Idle; (5) output within
+    `Timing.menuBarOutputRecency` (10 s) → Working; (6) Idle.
+  - **Time (step 52),** the first one known: the tool's status time; the tab's last state change
+    (`TerminalTab.agentStateSince`, unless it predates the agent); the tool's last activity, else the tab's last
+    output (`lastOutputAt`, stamped without a redraw); when the agent was first seen (`agentSeenSince`: its process
+    start time when known, else the probe round that first saw it). Each row's time is its own.
+  - **Facts:** read in the rail poller's round for each agent tab, only while the icon is shown (FR-TERM-86):
+    the session names its agent process (`AgentProcessReporting`), the injected `AgentSessionFactsReading` reads its
+    facts off the main actor, and the tab keeps them (`TerminalTab.agentFacts`, written only on a change).
+  The times move when the popover opens and once per `Timing.menuBarSessionsRefresh` (60 s) while it is open; nothing
+  ticks while it is closed. An agent that ends drops off at the next poll round; a shell that exits drops at once.
+  With no session the popover says "No AI sessions running". Data comes from what Kite tracks plus, from step 52, a
+  read-only list of fields in the AI tool's own local session files (FR-TERM-89); no network.
+  *Amended 2026-11-21 (S52):* the PO asked for context used and real state (the menu bar lacks a lot of information, such as how much context has been used); the tool's local files are the only source (DECISIONS 2026-11-21 "Menu bar reads AI session files").
+- **Rationale:** Step 51: which session is where, and which one waits, without opening each project window.
+- **Acceptance:** (1) groups in rail order, rows in tab order, only agent tabs; (2) an ended agent and an exited
+  shell drop; (3) bell and needs you read "Needs you"; (4) time from the state change, else from the first sighting,
+  on a fake clock; (5) state, duration and VoiceOver texts EN and VI; (6) popover renders: empty, one working, mixed
+  with needs you, many projects, light and dark, default and largest text size (P2); (7, step 52) the state and time
+  rules in their order, a waiting file not fading when the tab is seen, and the PO's screenshot (glyph titles, no
+  state change, one seen time) giving Working on the busy row and each row its own time; (8) needing rows first with
+  their targets kept, and the header rule; (8b) the header says "project · branch", only a header-less group's
+    row shows the branch, every row's VoiceOver label keeps it, and the line's text never yields width to it; (9)
+    glyph parsing, model short names, chip, time, token, context, activity
+  and VoiceOver texts EN and VI; (10) facts read per agent tab with the process start as the seen time, nothing read
+  while the icon is hidden, unchanged facts and output chunks redraw nothing; (11) renders `s52-panel-*` in EN and
+  VI, with the screenshot and every state with a known, unknown and no context window.
+- **Source:** `App/Models/MenuBarSession*.swift` (`MenuBarSessionRules.swift`: state and time), `AgentTitle.swift`,
+  `MenuBarModelName.swift`, `MenuBarRowText.swift`, `MenuBarRowAccessibility.swift`, `MenuBarChipStyle.swift`,
+  `MenuBarMoment.swift`, `MenuBarProjectFacts.swift`, `MenuBarTabFacts.swift`, `App/Services/MenuBarSessionSource.swift`,
+  `App/ViewModels/WorkspaceRegistry+MenuBarSessions.swift`, `TerminalTab.agentStateSince` / `agentSeenSince` /
+  `agentFacts` / `lastOutputAt`; the facts: `App/ViewModels/TerminalTabsViewModel+AgentFacts.swift`,
+  `App/Services/TerminalAgentFactsFeed.swift` (set on the registry by `AppEnvironment+MenuBarSessions`; its reader is
+  ProcessKit's `AgentSessionFactsReader`, and under tests `NoAgentSessionFactsReader`, which answers `nil`); the panel: `App/Views/MenuBar/MenuBarSessionsView.swift`
+  (groups, empty state, the list scrolls past `Layout.menuBarListMaxHeight`), `MenuBarSessionList.swift` (the header),
+  `MenuBarSessionRowView.swift`, `MenuBarBranchLineLayout.swift`, `MenuBarBranchText.swift`, `MenuBarSessionMark.swift` (the pill's sparkle and working ring), `MenuBarStateChip.swift`, `MenuBarContextBar.swift`,
+  `MenuBarSessionsFooter.swift`, `App/Constants/Layout+MenuBar.swift`, `Typography+MenuBar.swift`; the tick:
+  `MenuBarStatusItemController` (starts when the panel opens, stops when it closes).
+- **Verification hint:** `AppTests/MenuBarSessionsSnapshotTests.swift`, `MenuBarSessionSourceTests.swift` (1–4),
+  `MenuBarSessionTextTests.swift` (5); `AppTests/MenuBarSessionRulesTests.swift` (7),
+  `MenuBarSessionsSnapshotTests.swift::rowsThatNeedTheUserSortFirstAndKeepTheirTargets`,
+  `::theHeaderIsLeftOutWhenItOnlyRepeatsItsRow` (8); `MenuBarBranchPlacementTests.swift` (8b);
+  `AgentTitleTests.swift`, `MenuBarModelNameTests.swift`,
+  `MenuBarRowTextTests.swift`, `MenuBarChipStyleTests.swift` (chip contrast, light and dark) (9);
+  `MenuBarAgentFactsTests.swift` (10); `AppTests/MenuBarStatusItemControllerTests.swift::
+  aClickTogglesThePanelAndOpeningRefreshesTheClock`, `::rowsChangingWhileOpenRefitThePanel`; renders
+  `AppTests/Snapshots/MenuBarPanelSnapshotTests.swift`
+  `s52-panel-{empty,one,mixed,many,screenshot,states}-{medium,extraLarge}-{en,vi}`, light and dark (6, 11).
+
+### FR-TERM-85 · A row click brings Kite to the tab; New AI Session and Open Kite
+- **Statement:** Opening the popover shall not activate Kite or take focus from the front app; Esc or a click outside
+  closes it and focus stays where it was. One click on a row activates Kite with that project active in its window,
+  the window in front, the Terminal tool window shown and the tab selected with the keyboard in it (the notification
+  click's path, `TerminalNotificationRouter.open`, FR-TERM-38). The footer's **New AI Session** starts one
+  (`newAISession()`) in the active project of the project window that was key last, then brings Kite forward; it is
+  disabled with a hint ("Open a project to start an AI session") when no project window is open or its terminal
+  cannot open a tab. **Open Kite** brings Kite and its current window forward. **Keyboard (step 52):** the list
+  takes the panel's keyboard when it opens; ↓ and ↑ move the focus between the rows in the order shown (from none, ↓
+  goes to the first and ↑ to the last; the ends stay put), the focused row shows the hover plate and scrolls into
+  view, and Return opens it as a click does.
+- **Rationale:** Step 51; DECISIONS 2026-11-20 (focus rules).
+- **Acceptance:** (1) a row hands its project and tab to the router; (2) New AI Session goes to the front project,
+  disabled without one; (3) Open Kite; (4) hosted: no focus steal while opening, Esc and outside click close, one click
+  jumps and closes (P2); (5, step 52) ↑↓ targets (pure) and, live, ↑↓ and Return in the panel.
+- **Source:** `App/ViewModels/MenuBarSessionsViewModel.swift`, `ProjectWindowsModel+FrontProject.swift`,
+  `WorkspaceRegistry+MenuBarSessions.swift`; the panel: `App/Services/MenuBarSessionsPanel.swift` (borderless,
+  non-activating `NSPanel` that can become key: no activation on open, Esc closes it; DECISIONS 2026-11-20 "Menu bar
+  panel"), `AppKitMenuBarStatusItemHost.swift` (closes on a click in another app or when it resigns key; drops its
+  content on close), `MenuBarSessionsHostingView.swift` (accepts the first mouse), `MenuBarStatusItemController`
+  (`actions`: each closes the panel, then acts).
+- **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::aRowClickHandsItsTarget` (1),
+  `::newSessionGoesToTheFrontProject` (2, 3), `MenuBarSessionSourceTests.swift::theFrontProjectStartsTheNewSession`
+  (2); `AppTests/MenuBarStatusItemControllerTests.swift::aRowClickClosesThePanelThenOpensItsTab`,
+  `::escOrAClickOutsideClosesIt`, `MenuBarSessionsWiringTests.swift::thePanelTakesTheKeyboardWithoutActivating`
+  (4, on the fake host and the panel); `AppTests/MenuBarRowNavigationTests.swift` (5, pure). Live (LC1): no focus steal
+  from another app, outside click, hover, ↑↓ and Return in the panel.
+
+### FR-TERM-86 · A setting shows or hides the menu bar icon
+- **Statement:** Settings → General shall have "Show AI sessions in the menu bar" (`AppSettings.menuBarShowsSessions`,
+  on by default). While on, Kite asks the rail's poller to run (`ProjectRailActivityPoller.start()`, idempotent) at
+  launch, when the setting turns on and each time the popover refreshes, so sessions are detected before any rail
+  appears; while on, the probe rounds also read the agent tabs' facts (FR-TERM-84, FR-TERM-89); while off, the icon is
+  gone, nothing is started for it and no AI tool file is read (the tabs drop their facts).
+- **Rationale:** Step 51 brief: a switch, on by default.
+- **Acceptance:** (1) default on, the value stored and read back; (2) detection asked when shown, not when hidden;
+  (3) the Settings row, EN and VI, light and dark (P2); (4, step 52) facts read only while shown.
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/MenuBarSessionsViewModel.swift`; the Settings row:
+  `App/Views/Settings/MenuBarSessionsSettingsRow.swift` (the AI agents group's last row; it writes the view model's
+  `isShown`, the one value the status item follows), strings in `Settings.xcstrings` EN and VI.
+- **Verification hint:** `AppTests/MenuBarSessionsViewModelTests.swift::theSettingIsOnByDefaultAndRemembered` (1, 2);
+  `AppTests/MenuBarStatusItemControllerTests.swift::theSettingAddsAndRemovesTheItem`,
+  `MenuBarSessionsWiringTests.swift::theSettingIsTheViewModelsOneValue`; renders `s51-settings-{en,vi}-{light,dark}`
+  (3); `MenuBarSessionsWiringTests.swift::theFactsFeedFollowsTheSetting`,
+  `MenuBarAgentFactsTests.swift::nothingIsReadWhileTheMenuBarIsOff` (4).
+
+### FR-TERM-88 · Secure input at the focused terminal's password prompts
+- **Statement:** While Settings → Shell → "Secure input at password prompts" (`AppSettings.terminalSecureInputAtPasswordPrompts`,
+  on by default) is on, Kite shall turn on macOS Secure Event Input while the focused terminal tab, on either engine,
+  is at a password prompt (its pty's termios has `ECHO` off and `ICANON` on, as ssh, sudo and `read -s` set it), its
+  terminal is in the key window and Kite is the active app. It shall turn it off when the prompt ends, the focus
+  leaves the tab, the window stops being key, the tab or panel closes, the shell ends, Kite is deactivated or the
+  setting is turned off. The pty is read (one `tcgetattr`) only for the focused tab: on a focus change, after its
+  output or typing (`Timing.terminalSecretPromptCheckDelay`) and, while at a prompt, every
+  `Timing.terminalSecretPromptPollInterval`; never while the setting is off. One app-wide owner
+  (`TerminalSecureInputCoordinator`) makes the counted system calls, one `disable` per `enable`. While on, the tab's
+  pill shows a lock after its title, with the VoiceOver label "Secure input on" / "Đang bật nhập an toàn" and the
+  tooltip "Secure input: other apps can't read or change your typing" (EN/VI).
+- **Rationale:** KX-PW: a typing tool's event tap (OpenKey in Vietnamese Telex) changed a typed ssh passphrase
+  unseen; Supervisor decision 2026-11-21 (`docs/DECISIONS.md`, KX-SKE), as Terminal.app's Secure Keyboard Entry.
+- **Acceptance:** (1) both engines read a no-echo `read` on a real PTY as a prompt, and the shell's prompt, the line
+  after it and a non-canonical no-echo program as none; (2) enable/disable stay balanced over focus, key window, tab
+  close, panel close, shell end, app deactivation and the setting; (3) the pty is not read for an unfocused tab or
+  with the setting off; (4) setting off: never enabled; (5) the lock and the Settings row render in light and dark,
+  EN and VI.
+- **Source:** brief KX-SKE; report `docs/slp/reports/KX-SKE.md`; `PTYSecretPrompt`, `SystemSecureEventInput`,
+  `TerminalSecureInputCoordinator`, `TerminalTabsViewModel+SecureInput`, `TerminalTabButton`.
+- **Verification hint:** `TerminalKitTests/Session/SecretPromptDetectionTests.swift`;
+  `AppTests/TerminalSecureInputCoordinatorTests.swift`, `AppTests/TerminalSecureInputTabsTests.swift`;
+  `AppTests/Snapshots/TerminalSecureInputSnapshotTests.swift`. Live: ssh with OpenKey in Telex mode (LC1).
+
+### FR-TERM-89 · The menu bar reads an AI session's facts from the tool's local files
+- **Statement:** For a terminal tab whose foreground group runs Claude Code or Codex, Kite shall name that process
+  (pid, start time from `proc_pidinfo(PROC_PIDTBSDINFO)`, kind by `AgentExecutableRule`; never its arguments) and
+  read the session's facts (`AgentSessionFacts`: status and since, model, context used and window, current tool,
+  last activity) from the tool's own local files, read-only, off the main actor, with no network:
+  - **Claude Code** (`CLAUDE_CONFIG_DIR` from the resolved environment, else `~/.claude`): `sessions/<pid>.json`,
+    only `sessionId cwd startedAt status waitingFor statusUpdatedAt`, used only when `startedAt` is within
+    `ProcessKitTiming.agentStartTimeTolerance` of the process start (a reused pid gives no facts). Status: `busy` →
+    working, `idle`/`shell` → idle, `waiting` → waiting for a permission prompt, input, a dialog or another reason;
+    since = `statusUpdatedAt`. The transcript `projects/<cwd with every non-ASCII-alphanumeric UTF-16 unit as
+    "-">/<sessionId>.jsonl` (a name over 200 characters, or a missing file, is searched for one level under
+    `projects/`; subagent files are never read), its tail only: 256 KiB doubling up to a 4 MiB cap
+    (`ProcessKitLimits`) until an assistant usage line is in it, the first partial line dropped, re-read only when
+    the file's size or modification date changes. Per line only `type subtype isSidechain timestamp
+    isApiErrorMessage message.model message.stop_reason message.usage.{input,cache_creation_input,
+    cache_read_input}_tokens` and a content block's `type`, tool `name`, `id` and `tool_use_id`. Context used = the
+    three input counts of the last assistant line that is neither `<synthetic>` nor a sidechain; model = its model;
+    current tool = the last `tool_use` without a later `tool_result`; an API error that is the last main entry turns
+    an idle (or unknown) status into failed. Window = `max_input_tokens` of that model (or its dated id) in the newest
+    `cache/model-catalog/*.json`; an unknown model has tokens and no window, nothing guessed.
+  - **Codex** (`CODEX_HOME`, else `~/.codex`): the `sessions/YYYY/MM/DD/rollout-*.jsonl` of the date folders from one
+    day before to three days after the process start; a candidate's first line (`session_meta`) has the tab's folder
+    and a start no earlier than the process start minus the tolerance. Exactly one candidate: its tail gives
+    `token_count.info.last_token_usage.total_tokens`, `model_context_window` and `turn_context.model`; none or
+    several give no facts. Codex has no status (its files do not record approval waits).
+  - **Never read:** message text, prompts, thinking, tool inputs and results, `.key` files, `last-prompt`,
+    `file-history-*`, api-request blobs, `auth.json`, env, subagent transcripts. **Never logged:** any value read
+    (stage and error names and counts only). **Never written:** anything under those folders. A malformed or
+    truncated line is skipped, never thrown on; a missing or corrupt pid file gives no facts.
+- **Rationale:** S52: the PO asked for context used and real state; DECISIONS 2026-11-21 "Menu bar reads AI session
+  files" (D1–D4).
+- **Acceptance:** (1) each Claude state from its pid file, the waiting reasons, failed after an API error; (2) context,
+  model and window, an unknown model without a window, synthetic and sidechain lines skipped, a truncated last line
+  skipped; (3) a reused pid, a missing or corrupt pid file give nothing; (4) the long-cwd search; (5) a 20 MB file:
+  the facts come from the tail and the cap holds; (6) an unchanged file is not read again; (7) Codex: one match,
+  ambiguous, none; (8) the decoders declare no content field and a marker in every content field never reaches the
+  facts or the log; (9) both engines name the agent process of a real pty.
+- **Source:** CoreKit `AgentProcessIdentity.swift`, `AgentProcessReporting.swift`, `AgentSessionFacts*.swift`,
+  `AgentSessionStatus.swift`, `AgentWaitReason.swift`, `AgentContextUsage.swift`, `ForegroundProcessInspecting.swift`
+  (`agentProcess`, default `nil`); TerminalKit `LibprocForegroundProcessInspector+AgentProcess.swift`,
+  `SwiftTermSession+AgentProcess.swift`, `Session/KiteTerminalSession+AgentProcess.swift`; ProcessKit
+  `AgentSessions/AgentSessionFactsReader*.swift` and its decoders (`ClaudePidRecord`, `ClaudeTranscript*`,
+  `ClaudeContentBlock*`, `ClaudeModelCatalog`, `CodexRollout*`, `CodexToken*`), `JSONLinesTailReader.swift`,
+  `AgentConfigDirectories.swift`; limits in `ProcessKitLimits`, the tolerance in `ProcessKitTiming`.
+- **Verification hint:** `Packages/ProcessKit/Tests/ProcessKitTests/AgentSessions/ClaudeSessionFactsTests.swift` (1–3),
+  `ClaudeTranscriptTailTests.swift` (4–6), `CodexSessionFactsTests.swift` (7), `AgentSessionFactsGuardTests.swift`
+  (8), `AgentSessionFactsPartsTests.swift` (encoding, mapping, times, catalog ids);
+  `Packages/TerminalKit/Tests/TerminalKitTests/AgentProcessSessionTests.swift`, `LibprocAgentProcessTests.swift` (9).
+  Live (LC1): a real Claude Code and Codex session.
+
+### FR-TERM-90 · Agent tổng without a hub folder uses `Documents/Kite Hub`, no picker
+- **Statement:** Window → Coordinator, its shortcut and the rail's top tile shall use the stored hub folder
+  (`AppSettings.aiCoordinatorFolder`) when it has the hub marker (`.claude/skills/agent-tong/SKILL.md`) or has neither
+  the marker nor `CLAUDE.md`. Otherwise (none stored, the folder is gone, or it is a project: its own `CLAUDE.md`, no
+  marker) Kite opens no picker and asks nothing: it takes the first of `Kite Hub`, `Kite Hub 2` … (at most
+  `Limits.coordinatorDefaultHubFolders`) in the user's Documents folder (from `FileManager`) that is a hub, a folder
+  without `CLAUDE.md`, or free (then created); a project or a file of that name is skipped and never written into. A
+  hub without `CLAUDE.md` gets the bundled template, create-only (an existing file, edited or not, is kept). Only after
+  that and a successful open is the folder stored and the coordinator started. A stored folder that was replaced (a
+  project, left untouched, or a folder that is gone) is named once in the hub window's banner (EN, VI), not an alert.
+  A folder that cannot be created, or no free name, shows the readable error and stores nothing. Settings → General →
+  Choose… still picks another folder and still turns down a project.
+- **Rationale:** PO 2026-11-21: "nếu click chưa trỏ đúng folder thì cứ tự tạo 1 folder mặc định rồi init template
+  file vào đó" (DECISIONS 2026-11-21).
+- **Acceptance:** (1) nothing stored: `Kite Hub` created, every template file written, stored, coordinator started;
+  (2) an existing default hub is reused byte for byte; (3) a project named `Kite Hub` is untouched and `Kite Hub 2` is
+  used; (4) a stored folder that is gone falls back to the default; (5) a stored project is untouched, the default is
+  used, one notice; (6) a template file the user edited is not overwritten; (7) a create failure shows the error and
+  stores nothing; (8) the notice in the hub window, EN and VI, in the running app.
+- **Source:** brief S53; `App/Services/CoordinatorLauncher.swift`, `App/Services/CoordinatorDefaultHubLocator.swift`,
+  `App/Models/CoordinatorHubNotice.swift`, `App/Models/CoordinatorHub.swift`, `App/Constants/Limits+Coordinator.swift`.
+- **Verification hint:** `AppTests/CoordinatorDefaultHubTests.swift` (all, temporary folders: 1–7);
+  `AppTests/CoordinatorLauncherTests.swift` (all); live check of (8) pending.
 
 ## ENV — Shell environment
 
@@ -2020,7 +3339,7 @@ OSC 52 clipboard handling and title reports are security requirements: see
 - **Verification hint:** `UserDefaultsSettingsStoreTests.swift::returnsDefaultsWhenNothingIsStored`, `::storesJSONDataUnderKeyName`,
   `::corruptDataYieldsDefault`, `::nonDataValueYieldsDefault`; `SettingsKeyTests.swift::keepsNameAndDefaultValue`.
 
-### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-22)
+### Settings keys (FR-SET-02 to FR-SET-09, FR-SET-11 to FR-SET-14, FR-SET-19 to FR-SET-23, FR-SET-25 to FR-SET-27)
 Rationale for all: one typed key per persisted value (`CLAUDE.md §4`). Source for all: `App/Settings/AppSettings.swift`
 (copied from code). Acceptance for each: the key exists with exactly this name, type and default, and is read and
 written only through `AppSettings`.
@@ -2044,6 +3363,12 @@ written only through `AppSettings`.
 | FR-SET-21 | the terminal tabs open per project (custom names and folders in strip order, selected tab; versioned), most recently written project first (FR-TERM-18) | `terminal.openTabs` | `[TerminalTabsRecord]` | `[]` | `TerminalTabsRestoreTests.swift::recordRoundTripsThroughJSON`, `::everyChangeIsWritten`, `::projectsAreRememberedApartAndCapped` |
 | FR-SET-22 | whether a project's terminal tabs are restored when it opens (Settings → General → Restore terminal tabs) | `terminal.restoresTabs` | `Bool` | `true` | `RestoreTerminalTabsSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalTabsRestoreTests.swift::toggleOffOpensOneTabAndForgetsTheProject` |
 | FR-SET-23 | whether the updater checks the release feed on its own schedule (Settings → General → Check for updates automatically; FR-SET-24) | `updates.checksAutomatically` | `Bool` | `true` | `UpdatesViewModelTests.swift::theSettingIsOnByDefaultUnderItsKey`, `::theSwitchPersistsAndReachesTheUpdater` |
+| FR-SET-25 | whether new terminal tabs start zsh with shell integration (Settings → General → Shell integration (zsh), FR-TERM-19); read at each new tab | `terminal.shellIntegration` | `Bool` | `true` | `ShellIntegrationSettingsTests.swift::theSwitchIsOnByDefaultAndWritesItsKey`, `::newTabsGetTheSetupOnlyWhileTheSettingIsOn` |
+| FR-SET-26 | whether the commands run in each project's terminals are remembered (Settings → General → Remember terminal commands, FR-TERM-20); read at each command; off stops recording and keeps what is saved | `terminal.commandHistory` | `Bool` | `true` | `CommandHistoryRecordingTests.swift::theSettingIsOnByDefault`, `::turningRecordingOffRecordsNothingAndKeepsWhatIsSaved`, `::theGeneralSwitchWritesTheSetting` |
+| FR-SET-27 | whether a restored terminal tab also shows the output it had (Settings → General → Restore terminal output, under Restore terminal tabs, FR-TERM-25); read at each project close and quit; off stops saving and deletes nothing | `terminal.restoresScrollback` | `Bool` | `true` | `RestoreTerminalOutputSettingsTests.swift::theSwitchReadsAndWritesItsKey`; `TerminalScrollbackRestoreTests.swift::outputOffSavesNothingAndDeletesNothing` |
+| FR-SET-28 | whether Shift-Return in a terminal sends ESC CR, a new line in Claude Code's prompt (Settings → Shell → Behavior; FR-TERM-28) | `terminal.shiftReturnSendsNewline` | `Bool` | `true` | `TerminalBehaviorSettingsTests.swift::keysAndDefaults`, `::eachControlWritesOnlyItsKey`, `::roundTripsThroughUserDefaults` |
+| FR-SET-29 | where ⌘T and "+" start a new terminal tab: the project folder or the current tab's folder (FR-TERM-29) | `terminal.newTabFolder` | `TerminalNewTabFolder` | `.projectFolder` | `TerminalBehaviorSettingsTests.swift::keysAndDefaults`, `::roundTripsThroughUserDefaults`, `::unknownStoredFolderReadsAsTheProjectFolder` |
+| FR-SET-30 | whether finishing a mouse selection in a terminal copies it (FR-TERM-30) | `terminal.copiesOnSelect` | `Bool` | `false` | `TerminalBehaviorSettingsTests.swift::keysAndDefaults`, `::eachControlWritesOnlyItsKey`, `::roundTripsThroughUserDefaults` |
 
 Phase 1 had no settings UI. Step 13 added the Settings window (FR-SET-15 to FR-SET-18) for the theme, appearance,
 terminal theme and font keys, and for the file tree defaults (FR-SET-06/07, which each window's tree options menu
@@ -2149,7 +3474,109 @@ also sets). The pane sizes are still set by dragging only.
   `::aMissingOrUnusableValueIsIncomplete`; `UpdatesViewModelTests.swift`; renders `n1-updates-settings-*`
   (`UpdatesSettingsSnapshotTests.swift`). Manual: Check for Updates… in a Release build with the key.
 
+### FR-SET-31 · Terminal cursor settings
+- **Statement:** Settings → Terminal shall have a Cursor group under the font group: "Cursor shape" (Block, Bar,
+  Underline; `terminal.cursorShape`, default Block) with the hint that a program can pick its own until it resets,
+  and "Blink cursor" (`terminal.cursorBlinks`, default on) with the hint that it is steady with Reduce Motion or
+  without focus. Both keys are typed `SettingsKey`s with their defaults in `AppSettings` (built from
+  `TerminalCursorSetting.default`), stored on every change and applied live (FR-TERM-31). The terminal preview ends
+  at a prompt with the chosen shape.
+- **Rationale:** Step 50 W3 (L2).
+- **Acceptance:** (1) Defaults Block and on. (2) Changes are stored and read back. (3) The pane edits the shared
+  model. (4) EN and VI, light and dark, Small and Extra Large render without clipping.
+- **Source:** `App/Settings/AppSettings.swift`, `AppearanceSettingsViewModel.swift`, `TerminalSettingsViewModel.swift`,
+  `App/Views/Settings/TerminalCursorSettingsSection.swift`, `TerminalPreviewView.swift`, `TerminalPreviewCursor.swift`.
+- **Verification hint:** `AppTests/TerminalCursorSettingsTests.swift` (1–3); renders `cursor-settings-terminal-*`
+  (`TerminalCursorSnapshotTests.swift`, 4).
+
+### FR-SET-32 · Settings → Terminal split into Terminal and Shell
+- **Statement:** The Settings window shall have a Shell tab right after Terminal (EN "Shell", VI "Dòng lệnh"; SF Symbol
+  `greaterthan.square`, not Terminal's `terminal`). Terminal keeps the looks: Theme and font, Cursor (FR-SET-31),
+  Preview. Shell holds, in this order, the Behavior group (Shift-Return new line, New tabs open in, Copy on select;
+  FR-SET-28 to FR-SET-30) and the Kite terminal group last (engine switch, Option as Meta, scrollback, scroll to bottom
+  on input). Settings keys, defaults and stored values are unchanged. Search Everywhere's settings catalog lists
+  Cursor shape and Blink cursor (opening Terminal) and the three Behavior rows (opening Shell), each focusing its
+  control. Each of Terminal and Shell shows its last row whole at Extra Large without scrolling, in EN and VI. (Step 50
+  X3c: the ⌘V image switch, FR-SET-35, and the background notification rows, FR-SET-33, are in Settings → General's AI
+  agents group; in Shell's Behavior group they pushed its last row to 763 pt in a 718 pt pane at Extra Large.)
+- **Rationale:** DECISIONS 2026-11-14 "Step 50: Settings → Terminal split" (the Cursor group pushed Terminal's last
+  row to 914 pt in a 718 pt pane at Extra Large; the user's 2026-11-09 criterion is kept, not relaxed).
+- **Acceptance:** (1) Tab order General, Editor, Appearance, Terminal, Shell, Keymap; one glyph per tab. (2) Shell's
+  title in EN and VI. (3) The catalog maps cursor rows to Terminal, Behavior rows to Shell; choosing one opens that
+  tab and its control takes the keyboard (Space flips a switch, arrows move a segmented control). (4) Last row whole
+  at Extra Large on Terminal and on Shell, EN and VI. (5) The row of six tab chips fits the window at every text size.
+  (6) Renders: both panes at Small and Extra Large, EN and VI, light and dark; the tab bar on every tab.
+- **Source:** `App/Models/SettingsTab.swift`, `SettingsTab+Title.swift`, `SettingsControl.swift`,
+  `App/Constants/SymbolName.swift`, `App/Views/Settings/ShellSettingsView.swift`, `TerminalSettingsView.swift`,
+  `SettingsView.swift`, `TerminalCursorSettingsSection.swift`, `TerminalBehaviorSettingsSection.swift`;
+  `App/Resources/Settings.xcstrings`, `Search.xcstrings`.
+- **Verification hint:** `AppTests/SettingsShellTabTests.swift` (1–3), `EditorSettingsViewModelTests.swift::
+  theEditorTabFollowsGeneralAndHoldsTheEditorControls` (1), `SettingsTabBarTests.swift::
+  selectedTabIsARaisedChipWithALabel` (1), `SettingsAppearanceFitTests.swift::lastTerminalRowIsWholeAtExtraLarge`,
+  `::lastShellRowIsWholeAtExtraLarge` (4), `SettingsTabChipWidthTests.swift::rowFitsTheWindow`,
+  `::labelsFitTheSmallChip` (5); renders `cursor-settings-terminal-*`, `s50-settings-shell-*`, `fgD-settings-*` (6).
+
+
+### FR-SET-35 · ⌘V pastes images into AI agents
+- **Statement:** Settings → General shall have an "AI agents" group (VI "Agent AI", right after the AI Session
+  group; step 50 X3c, moved from Settings → Shell → Behavior) whose first row is a switch "⌘V pastes images into AI
+  agents" (VI "⌘V dán ảnh vào agent AI") with a hint line, stored as `terminal.pastesImagesIntoAgents` (default on;
+  key and stored value unchanged by the move), read by both engines at each ⌘V (open tabs follow at once;
+  FR-TERM-46). Search Everywhere finds it and opens General with it focused.
+- **Acceptance:** key and default; the view model writes only its key; round trip through `UserDefaults`; the input
+  behaviour follows the switch at once; the catalog puts it on General and choosing it from another tab opens General
+  with the switch focused (Space flips it); the Shell pane's last row is whole at Extra Large and the General pane
+  scrolls to its last row at Extra Large (EN, VI); renders at Small and Extra Large, EN and VI, light and dark.
+- **Source:** `AppSettings.terminalPastesImagesIntoAgents`, `TerminalBehaviorSettingsViewModel`,
+  `AIAgentsSettingsSection`, `GeneralSettingsView`, `SettingsControl.terminalPastesImagesIntoAgents`,
+  `Settings.xcstrings`, `Search.xcstrings`. (FR-SET-33 and FR-SET-34 are left to the parallel Peer x3a.)
+- **Verification hint:** `AppTests/TerminalBehaviorSettingsTests.swift`, `SettingsShellTabTests.swift::
+  catalogPutsTheLooksOnTerminalAndTheBehaviourOnShell`, `::navigationOpensGeneralAndSpaceFlipsPasteImages`,
+  `EditorSettingsViewModelTests.swift::theEditorTabFollowsGeneralAndHoldsTheEditorControls`,
+  `SettingsAppearanceFitTests.swift::lastShellRowIsWholeAtExtraLarge`, `::generalPaneScrollsToItsLastRowAtExtraLarge`;
+  renders `s50-notify-*` (General), `s50-settings-shell-*`.
+
+### FR-SET-33 · Background notification settings
+- **Statement:** Settings → General's AI agents group (FR-SET-35; step 50 X3c, moved from the end of Settings →
+  Shell's Behavior group, which they pushed 45 pt past the window at Extra Large) shall end with two rows: the switch
+  "Notify when a background tab needs attention" (off by default, `terminal.notifiesInBackground`) and the stepper
+  "Notify after commands longer than" (default 30 s, 10–600 s in steps of 10, `terminal.longCommandSeconds`; disabled
+  while the switch is off; hint: needs shell integration). Turning the switch on asks macOS for permission once (only
+  while never asked; never at launch). When macOS does not allow notifications, the switch stays on but inert, its
+  hint says so and an "Open System Settings" button opens System Settings → Notifications. A failure to ask is shown
+  in the hint. EN and VI; the General pane scrolls to its last row at Extra Large and Shell's last row is whole.
+- **Rationale:** Supervisor decision 2026-11-14 item 2 (off by default, permission on first switch-on).
+- **Acceptance:** (1) Defaults, no question at launch. (2) Granted, denied, not determined, failure. (3) The denied
+  hint and button. (4) Threshold stored and clamped. (5) At Extra Large, EN and VI: Shell's last row whole, General
+  scrolls to its last row.
+  (6) Renders: off, on, denied at Small and Extra Large, EN and VI, light and dark.
+- **Source:** `App/Settings/AppSettings.swift`, `App/ViewModels/TerminalNotificationSettingsViewModel.swift`,
+  `App/Views/Settings/TerminalNotificationSettingsRows.swift`, `AIAgentsSettingsSection.swift`.
+- **Verification hint:** `AppTests/TerminalNotificationSettingsTests.swift` (1–4),
+  `SettingsAppearanceFitTests.swift::lastShellRowIsWholeAtExtraLarge`, `::generalPaneScrollsToItsLastRowAtExtraLarge`
+  (5); renders `s50-notify-*` (the General pane; 6).
+
 ---
+
+### FR-SET-40 · Default AI agent and the Custom command
+- **Statement:** Settings → General → AI Session shall have a "Default agent" row (VI "Agent mặc định"), a segmented
+  control Claude Code / Codex / Custom stored as `terminal.aiDefaultAgent` (default: none chosen, which reads as Custom
+  while a custom command is set, so a command stored before step 50 keeps starting, else Claude Code), above the
+  existing command field, now the Custom command (`terminal.aiSessionCommand`, VoiceOver "Custom command"; Custom is
+  set while the value is not empty and not `claude`). Choosing a default forgets the last-used agent
+  (`terminal.aiLastUsedAgent`), so the sparkle starts the new default at once; re-reading the pane writes nothing.
+  The command field shows only while Custom is the default agent (follow-up f1: with Claude Code or Codex it showed
+  "claude", which neither runs); the stored command is kept while it is hidden.
+- **Rationale:** Step 50 A2, Supervisor decision 5.
+- **Acceptance:** shown default when none chosen and with a stored command; a choice is stored and clears the
+  last-used agent; refresh reads without writing; the field shows for Custom only (view model and hosted pane; one
+  click on Custom shows it, on Claude Code hides it, within 100 ms) and keeps the stored command; EN and VI strings;
+  renders at Small and Extra Large, EN and VI, light and dark.
+- **Source:** brief `docs/slp/briefs/50-peer-x5a.md` item 1; `AppSettings.aiDefaultAgent`, `aiLastUsedAgent`,
+  `GeneralSettingsViewModel`, `GeneralSettingsView`.
+- **Verification hint:** `AppTests/GeneralSettingsDefaultAgentTests.swift`, `GeneralSettingsCustomCommandTests.swift`,
+  `GeneralSettingsAISessionTests.swift`, `SettingsLocalizationTests.swift`; renders
+  `agent-general{,-custom}-{small,extraLarge}-{en,vi}-{light,dark}`.
 
 ## VIEW — Text size
 
@@ -2296,13 +3723,15 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 - **Statement:** ⌘P (File > Open Quickly…) shall show a card at the top centre of the project window. Typing ranks the
   project's files and folders by fuzzy match on their relative path (contiguous runs, word starts and basename matches
   score higher); each row shows the real icon, the name and its folder with the matched characters highlighted.
+  The row's relative path is its tooltip only while the name or the folder is cut (UX1-15).
   Each query change cancels the previous search; the first row is selected. An empty query lists the open editor
   tabs (strip order). "Indexing…" shows until the index is built, "No matches" for a query that found nothing.
 - **Rationale:** User scope 2026-10-30.
 - **Acceptance:** (1) Rows with highlights split between folder and name. (2) A stale search never replaces a newer
   one's rows. (3) Empty query → open tabs. (4) Indexing / No matches states.
 - **Source:** `App/ViewModels/QuickOpenViewModel.swift`, `App/Models/QuickOpenRow.swift`, `App/Views/QuickOpenOverlay.swift`.
-- **Verification hint:** `QuickOpenViewModelTests.swift::queryShowsRowsWithHighlightsAndSelectsTheFirst`,
+- **Verification hint:** `ListRowTooltipTests.swift::aQuickOpenRowShowsThePathOnlyWhileANameOrFolderIsCut`,
+  `::aRootLevelQuickOpenRowShowsNothingWhenWhole`; `QuickOpenViewModelTests.swift::queryShowsRowsWithHighlightsAndSelectsTheFirst`,
   `::staleSearchResultsAreDropped`, `::emptyQueryShowsTheOpenTabsOrNothing`,
   `::indexingThenNoMatchesThenResultsAfterTheIndexChanges`; `SearchPresentationTests.swift::quickOpenRowSplitsHighlightsBetweenFolderAndName`;
   render `s-quickopen-{light,dark}.png`.
@@ -2333,14 +3762,16 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 - **Statement:** ⇧⌘F (Edit > Find in Files…) shall open the Find in Files popup (FR-SEARCH-14) and focus its query
   field. The
   query is searched with Match Case, Match Whole Word and Use Regular Expression toggles and optional comma-separated
-  include / exclude globs; typing is debounced (`Timing.findInFilesDebounce`), each change cancels the previous search,
-  Return searches at once. Ignored and hidden files follow the tree's toggles.
-- **Rationale:** User scope 2026-10-30.
+  include / exclude globs; typing is debounced (`Timing.findInFilesDebounce`, 150 ms since UX1-19), each change
+  cancels the previous search and shows "Searching…" at once (through the debounce), Return searches at once. Ignored
+  and hidden files follow the tree's toggles.
+- **Rationale:** User scope 2026-10-30; UX1-19 (Supervisor decision 2026-11-15: 150 ms, "searching" at once).
 - **Acceptance:** As stated.
 - **Source:** `App/ViewModels/FindInFilesViewModel.swift`, `App/Views/FindInFilesPopup.swift`, `FindQueryBar.swift`.
 - **Verification hint:** `FindInFilesViewModelTests.swift::typingIsDebouncedIntoOneSearch`,
   `::aNewChangeCancelsTheRunningSearch`, `::optionsAndScopeAreMappedToTheQuery`, `::returnSearchesWithoutWaitingForTheDebounce`;
-  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandOpensThePopupAndRequestsFocus`.
+  `WorkspaceSearchTests.swift::findScopeFollowsTheTreeToggles`, `::findInFilesCommandOpensThePopupAndRequestsFocus`;
+  `FindInFilesLatencyTests.swift` (all, UX1-19).
 
 ### FR-SEARCH-05 · Find in Files searcher
 - **Statement:** Inside a git repository Find in Files shall use `git grep` (machine-readable flags, CLAUDE.md §5
@@ -2409,7 +3840,9 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   tabs All / Files / Actions / Settings. Go to File opens it on Files, Find Action (⇧⌘A J / ⇧⌘P C, File menu) on
   Actions, double-⇧ on All. Files is Quick Open (same index, async search, rows); an empty query lists the open tabs
   most recently used first. ↑/↓ move, Return runs, Tab / ⇧Tab switch tabs (wrapping) [design choice: IntelliJ's
-  keys], Esc closes and gives the keyboard back to the view that had it. All groups the kinds under headers
+  keys], Esc closes and gives the keyboard back to the view that had it. A click outside the card only closes it (the
+  centred cards are modal, UX1-05); from the moment the card is dismissed, also by Esc, its scrim takes no click while
+  the card fades out (UX1-06). All groups the kinds under headers
   (`Limits.searchEverywhereAllTabRowsPerKind` each) and, for a query that is not blank, ends with a "Find in Files:
   <query>" row (also under "No matches"); running it closes the card and opens the Find in Files popup searching the
   query (FR-SEARCH-14).
@@ -2421,7 +3854,9 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `FindInFilesPopupWorkspaceTests.swift::searchEverywheresFindInFilesRowOpensThePopupWithTheQuery`;
   `KeymapMenuLiveTests+SearchEverywhere.swift::goToFileAndFindActionCarryThePresetKeys`;
   `KeymapKeyDispatchTests.swift::menuKeysWithTerminalFocusRunTheMenuAndSendNoBytes` (⇧⌘A / ⇧⌘P);
-  `QuickOpenScrimClickTests.swift`, `QuickOpenTopRowHitTests.swift` (card opened as Go to File); renders `k-se-all-*`.
+  `QuickOpenScrimClickTests.swift`, `QuickOpenTopRowHitTests.swift` (card opened as Go to File);
+  `PopupClickThroughTests.swift::theScrimIsInertWhileTheDismissedCardFadesOut`, `PopupScrimClickRouteTests.swift`;
+  renders `k-se-all-*`.
 
 ### FR-SEARCH-10 · Double-⇧
 - **Statement:** Two Shift taps (Shift down and up with no other key or modifier between, each shorter than
@@ -2438,13 +3873,15 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 ### FR-SEARCH-11 · Actions from the main menu
 - **Statement:** The Actions tab shall list every main-menu action with its key, read when the card opens; skipped:
   separators, submenu parents, hidden items and the hidden aliases (by identifier), items with a view, the Services
-  menu, the Window menu's window list and Search Everywhere's own items. A disabled action is dimmed and does not run.
+  menu, the system's own Edit items (Writing Tools, Start Dictation, Emoji & Symbols, by action selector, UX2-31), the
+  Window menu's window list and Search Everywhere's own items. A disabled action's icon, title and key take the
+  disabled text colour with an "Unavailable" hint, the selected row stays at full contrast, and it does not run.
   Running one closes the card and performs the item, found again by its title path, on the window that was key; it is
   remembered as recent for this app run.
 - **Rationale:** Brief 25 round C item 2; SwiftUI replaces menu items when it updates a menu.
 - **Acceptance:** As stated.
 - **Source:** `App/Services/MainMenuActionProvider.swift`, `App/ViewModels/SearchEverywhereContext.swift`.
-- **Verification hint:** `MainMenuActionProviderTests.swift` (all);
+- **Verification hint:** `MainMenuActionProviderTests.swift` (all); `MainMenuSystemItemsTests.swift` (all, UX2-31);
   `KeymapMenuLiveTests+SearchEverywhere.swift::anActionRunsItsRealItemAfterSwiftUIReplacedIt`;
   `SearchEverywhereViewModelTests.swift::runningAnActionClosesFirstThenRunsAndRemembersIt`, `::aDisabledActionDoesNotRun`;
   render `k-se-actions-*`. Not live-checked: an action run on a real key project window.
@@ -2463,18 +3900,23 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
 
 ### FR-SEARCH-13 · Query syntax and ranking
 - **Statement:** `>` as the first character shall switch to Actions (consumed); `name:N` / `name:N:C` on Files / All
-  shall open the chosen file at that line (column). Names are ranked fuzzily with Quick Open's matcher; an empty query
-  lists recent items first (recent files; actions run this app run).
+  shall open the chosen file at that line (column). Names are ranked fuzzily with Quick Open's matcher; an action or
+  setting whose match has more than `Limits.searchEverywhereMaxMidWordRuns` (1) runs starting inside a word is dropped
+  (UX2-31: "view" no longer lists "Move Line Down"); an empty query lists recent items first (recent files; actions run
+  this app run).
 - **Rationale:** Brief 25 round C item 2.
 - **Acceptance:** As stated.
 - **Source:** `App/Models/SearchEverywhereQuery.swift`, `App/Models/SearchEverywhereRanking.swift`.
 - **Verification hint:** `SearchEverywhereQueryTests.swift` (all); `SearchEverywhereRankingTests.swift` (all);
+  `SearchEverywhereScatterTests.swift` (all, UX2-31);
   `SearchEverywhereViewModelTests.swift::nameColonLineOpensTheFileAtThatLine`, `::aLeadingGreaterThanSwitchesToActionsAndIsConsumed`.
 
 ### FR-SEARCH-14 · Find in Files popup
 - **Statement:** Find in Files shall be a JetBrains-style popup centred over the project window on the Quick Open card
   chrome (scrim, theme tokens), `Layout` fractions of the window with a minimum: the query field with its three
-  toggles and the include / exclude globs on top, the results grouped by file in the middle, and a read-only preview
+  toggles (regex is ".*", UX2-32) and the include / exclude globs (led by a + and a − glyph, UX2-32) on top, the
+  results grouped by file in the middle (with no result line, the preview pane stays blank, UX2-33), and a read-only
+  preview
   of the selected match with the theme's syntax colours at the bottom (whole lines filling the pane, the match line
   centred; files the search would not read are never previewed; the editor's size limits apply; nothing is written).
   ⇧⌘F, View → Tool Windows → Search (⌘3, a plain item without a check mark) and Search Everywhere's "Find in Files: …"
@@ -2490,11 +3932,203 @@ Added by the user on 2026-10-30 (DECISIONS "Scope added by the user: search"); s
   `WorkspaceViewModel+Search.swift`, `App/Views/ProjectWindowContent.swift`, `App/Commands/ToolWindowCommands.swift`;
   ADR 0034.
 - **Verification hint:** `FindInFilesPopupWorkspaceTests.swift` (all); `FindInFilesPopupKeyTests.swift` (all);
+  `FindFilterGlyphsTests.swift` (all, UX2-32, UX2-33);
   `ToolWindowsFocusTests.swift::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`;
   `FindResultSelectionTests.swift`, `FindPreviewExcerptTests.swift`, `FindPreviewWindowTests.swift`,
   `FindPreviewViewModelTests.swift`, `FindPopupGeometryTests.swift` (all); `KeymapMenuLiveTests+ToolWindows.swift::
   toolWindowItemsCarryThePresetKeysAndSwitchLive` (⌘3 Search item); renders `k-fif-popup-{light,dark}.png`,
   `k-fif-popup-min-{light,dark}.png`. Not live-checked: real keys, VoiceOver.
+
+---
+
+## RUN — Run and problems
+
+Step 47 (2026-11-20, plan `docs/slp/reports/S47-plan.md`). Packages (Peer 1, FR-RUN-01 to 04): CoreKit models and
+the protocols `ProjectTaskDetecting` and `BuildProblemParsing`; FileSystemKit `ProjectTaskDetector`; ProcessKit
+`BuildOutputProblemParser`. App (Peer 2, FR-RUN-05 to 10): the Run sidebar segment, running a task in the terminal,
+the Problems list, re-detection (UI states: `05-ui-states.md` §4.3a).
+
+### FR-RUN-01 · Task detection sources and rules
+- **Statement:** Task detection shall list, in this order: (1) the targets of the first of `GNUmakefile`, `makefile`,
+  `Makefile` at the project root (make's order): rule lines `name[ name…]:` or `name::` that are not tab-indented,
+  with `\` continuations joined, skipping variable assignments (`=`, `:=`, `::=`, `?=`, `+=`, `!=` before the colon or
+  right after it), pattern rules (`%`), computed names (`$`), special targets (leading `.`), `define … endef` blocks,
+  recipe lines and directives; duplicates collapse to the first place; a `## text` comment on the rule line is the
+  description; `include` is not followed; command `make <target>`. (2) The `scripts` of the root `package.json` in file
+  order (validity from `JSONSerialization`; non-string values skipped), run by the manager its lockfile names
+  (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lock` / `bun.lockb` → bun, else npm; that order when several
+  exist); command `<manager> run <script>`. (3) For every `Package.swift` at the root and up to
+  `FileSystemLimits.swiftPackageSearchDepth` (2) folder levels below it (never in hidden folders, `.build`,
+  `node_modules` or symlinked folders; sorted by relative path): `swift build` and `swift test`, with
+  `--package-path <folder>` below the root, all run from the root. Every typed word is quoted with `ShellWord`; a name
+  or path it refuses (and a Makefile target outside `[A-Za-z0-9_][A-Za-z0-9_.+/-]*`) is skipped and only counted in
+  the log. One unreadable, oversize (`FileSystemLimits.projectTaskManifestMaxBytes`, 1 MiB) or invalid manifest is
+  one `ProjectTaskSourceFailure` (`ProjectTaskError`, EN + VI) and never hides the other manifests' tasks.
+- **Rationale:** Roadmap step 47 (run the project's own tasks from Kite).
+- **Acceptance:** (1) Every Makefile rule above, incl. continuation, `define`, `::`, assignments that look like rules,
+  `.PHONY`, `%`, `$(X)`, duplicates, descriptions, a tab recipe line with a colon, unicode and escaped-space names.
+  (2) Script order, non-string values, each lockfile and several lockfiles, invalid JSON as a failure while Makefile
+  tasks still come. (3) Packages at depth 0/1/2 found and 3 not; `.build`, `node_modules`, hidden and symlinked
+  folders skipped. (4) Oversize manifest → `.tooLarge`.
+- **Source:** `Packages/FileSystemKit/Sources/FileSystemKit/ProjectTaskDetector.swift`, `MakefileTargetParser.swift`,
+  `PackageScriptsParser.swift`, `PackageScriptKeyScanner.swift`, `SwiftPackageLocator.swift`; CoreKit `ProjectTask*.swift`,
+  `PackageManager.swift`.
+- **Verification hint:** `MakefileTargetParserTests.swift` (all), `PackageScriptsParserTests.swift` (all),
+  `SwiftPackageLocatorTests.swift` (all), `ProjectTaskDetectorTests.swift` (all),
+  `ProjectTaskErrorLocalizationTests.swift` (all), `ProjectTaskModelTests.swift::idIsStableAndSeparatesKindFolderAndName`.
+
+### FR-RUN-02 · Detection never runs the project
+- **Statement:** Task detection shall only list folders and read manifest files (each read capped); it shall never run
+  `make`, `npm`, `swift` or any other process, and it shall not read `Package.swift` contents.
+- **Rationale:** Opening a project must not execute its code (security; CLAUDE.md §6).
+- **Acceptance:** (1) Detecting a Makefile and `package.json` whose recipes would create files leaves the folder
+  unchanged. (2) The detector and its parsers have no `ProcessRunner` dependency.
+- **Source:** `ProjectTaskDetector.swift` (no ProcessKit import; FileSystemKit does not depend on ProcessKit).
+- **Verification hint:** `ProjectTaskDetectorTests.swift::detectionNeverRunsTheProject`; code review of
+  `Packages/FileSystemKit/Package.swift` (CoreKit is its only dependency).
+
+### FR-RUN-03 · Problem formats
+- **Statement:** `BuildOutputProblemParser` shall turn command output into problems (path as printed, 1-based line,
+  optional column, severity, message, optional code) from: swiftc / clang / gcc
+  `path:line[:col]: (fatal error|error|warning|note|remark): message` (`fatal error` → error, `remark` → note); tsc
+  `path(line,col): error|warning TSnnnn: message` and pretty `path:line:col - error|warning TSnnnn: message`; eslint
+  stylish (a header line naming the file, which holds a `/` as eslint prints absolute paths, then indented `line:col  error|warning  message  rule-id` rows until a blank
+  or `✖` summary line), eslint unix `path:line:col: message [Error/rule]` and eslint compact
+  `path: line N, col M, Error - message (rule)`. Paths may hold spaces and unicode. Lines that match nothing are
+  ignored: no problem without a path.
+- **Rationale:** Roadmap step 47 (Problems list after a run).
+- **Acceptance:** A real-looking sample of every format parses to the exact problems; lines without a location
+  (`error: …`, `ld: warning: …`, `make: ***`) give none.
+- **Source:** `Packages/ProcessKit/Sources/ProcessKit/BuildOutputProblemParser.swift`, `CompilerDiagnosticLineParser.swift`,
+  `TypeScriptDiagnosticLineParser.swift`, `ESLintLineParser.swift`, `DiagnosticText.swift`; CoreKit `BuildProblem*.swift`.
+- **Verification hint:** `BuildOutputProblemParserTests.swift` (all).
+
+### FR-RUN-04 · Problem limits, duplicates and escapes
+- **Statement:** Terminal escapes (CSI incl. SGR colours, C1 CSI, OSC incl. hyperlinks, short `ESC` sequences) shall be
+  stripped before a line is parsed. Duplicates (same path, line, column, severity and message) collapse to the first;
+  order is kept. At most `ProcessKitLimits.maxBuildProblems` (500) distinct problems are listed and the rest counted
+  in `omittedCount`. Lines longer than `ProcessKitLimits.buildOutputMaxLineBytes` (16 KiB) are skipped; output past
+  `ProcessKitLimits.buildOutputMaxBytes` (16 MiB) is not parsed. Work per line is linear in its length (no regular
+  expressions).
+- **Rationale:** Build output can be huge and coloured; the list must stay bounded and fast.
+- **Acceptance:** (1) ANSI-coloured and hyperlinked input parses like plain text. (2) Duplicates collapse. (3) Cap and
+  `omittedCount`. (4) A long line is skipped; output past the byte cap gives no problems. (5) A 20 000-line mixed output
+  parses with exact counts.
+- **Source:** `BuildOutputProblemParser.swift`, `TerminalEscapeStripper.swift`, `BuildProblemCollector.swift`,
+  `ProcessKitLimits.swift`.
+- **Verification hint:** `BuildOutputProblemLimitsTests.swift` (all);
+  `BuildOutputProblemParserTests.swift::coloursAndHyperlinksAreStrippedFirst`, `::tscPrettyFormatWithColours`.
+
+### FR-RUN-05 · Run segment and task list
+- **Statement:** The sidebar shall have a third segment, **Run**, after Files and Changes (`SidebarTab.run`,
+  `ToolWindow.run`; PO-approved 2026-11-20): its navigator chip (`play` / `play.fill`) keeps the regular / compact
+  `ViewThatFits` row and fits at every text size and the minimum sidebar width. Its list shows **Tasks** (header with
+  the task count and a refresh button) grouped Make / Scripts / Swift in the detector's order, empty groups omitted;
+  a row shows the group glyph, the name, the description or else the command line (one line, cut at its end) and a
+  Run button on hover and on the focused selection; the command line is the row's help. States: loading (first
+  detection only; a refresh keeps the list), empty ("No tasks found in Makefile, package.json or Package.swift."),
+  each failed manifest inline with its readable `ProjectTaskError` message beside the other manifests' tasks.
+  Detection runs off the main actor. A persisted `AppSettings.sidebarToolWindow` of an earlier version ("files",
+  "changes") reads unchanged. Strings EN + VI (table `Run`).
+- **Rationale:** Roadmap step 47; one persistent place for tasks and problems (DECISIONS 2026-11-20 S47).
+- **Acceptance:** (1) Three chips, Files / Changes / Run, fitting at every size, both languages, default and minimum
+  sidebar width. (2) Grouping and order. (3) Loading, empty, failure states. (4) Old stored values read unchanged.
+  (5) Every `Run` key resolves in EN and VI.
+- **Source:** `App/Views/RunPanelView.swift`, `RunTasksSection.swift`, `RunTaskRowView.swift`, `RunGroupHeaderView.swift`,
+  `RunNoteRow.swift`; `App/ViewModels/RunPanelViewModel.swift`; `App/Models/SidebarTab.swift`, `ToolWindow.swift`,
+  `SidebarNavigatorItem.swift`, `RunTaskSection.swift`, `RunText.swift`; `App/Resources/Run.xcstrings`.
+- **Verification hint:** `RunPanelDetectionTests.swift` (all); `SidebarNavigatorFitTests.swift` (all);
+  `SidebarNavigatorTests.swift` (all); `UserDefaultsSettingsStoreTests.swift::storedSidebarTabsOfEarlierVersionsReadUnchanged`;
+  `RunLocalizationTests.swift` (all); snapshots `RunPanelSnapshotTests` (`s47-run-tasks|empty|failure-*`).
+
+### FR-RUN-06 · Running a task, its end and Run Again
+- **Statement:** Run (the row's button, a double click, Return) shall open a terminal tab of the workspace's panel in
+  the task's folder (`ProjectTask.folder` under the project root), named after the task (custom tab name), whose
+  startup command is the task's command line, and show and focus the terminal panel (the Run button keeps no focus).
+  `RunTaskTracker` chains the session's `onShellCommand`, `onShellIntegrationStatusChange` and `onExit` after the
+  handlers set before (command history, tab status, agent state), which still run first. The first finished command
+  whose text (trimmed) equals the line ends the run: exit 0 → Succeeded, else Failed (exit N); its
+  `lastCommandOutput()` is parsed off the main actor into the Problems list, replacing the previous run's. A command
+  still running when the shell ended, the shell's end, or the run tab closed → "Ended without a result". Another
+  command does not end the run. Several runs: the Problems list follows the latest started run. **Run Again** (the
+  Problems header) types the line in the run tab (`typeLine`) while `foregroundActivity()` is `.idle`, else (busy,
+  closed or ended tab) opens a new run tab. While a branch switch runs, a run waits for it like ⌘T (UX1-18).
+- **Rationale:** Charter: tasks run in the existing terminal, problems come from that tab's output; DECISIONS S47
+  (Run Again reuses the idle tab).
+- **Acceptance:** (1) Tab, folder (nested package too), name, startup command, panel shown and focus requested.
+  (2) History still recorded. (3) Matching vs other command; exit 0 / non-zero. (4) Next run clears and replaces the
+  problems; an older run's end is ignored. (5) Run Again idle → `typeLine` in the same tab; busy → new tab. (6) Tab
+  closed and shell ended mid-run.
+- **Source:** `App/ViewModels/RunPanelViewModel+Run.swift`, `App/Services/RunTaskTracker.swift`,
+  `App/ViewModels/WorkspaceViewModel+Run.swift`, `App/Models/RunRecord.swift`, `RunState.swift`.
+- **Verification hint:** `RunPanelRunTests.swift` (all), `RunTaskTrackerTests.swift` (all),
+  `RunPanelProblemsTests.swift::returnOnATaskRowRunsIt`; snapshot `s47-run-running-*`.
+
+### FR-RUN-07 · Without shell integration: Read Output
+- **Statement:** When the run tab's `shellIntegrationStatus` is `.off`, `.unavailable` or `.unsupportedShell`, or stays
+  `.waiting` for `Timing.runShellIntegrationGrace` (3 s), the Problems section shall say that automatic problems need
+  shell integration (zsh) and offer **Read Output**, which parses the run tab's `scrollbackText` (the newest
+  `Limits.problemScanLines` lines, at most `Limits.problemScanBytes`) off the main actor; the state then reads "Read
+  from the output" and a late command end does not replace that list. A status that becomes `.active` hides the note.
+- **Rationale:** DECISIONS S47 (Q3): other shells stay usable.
+- **Acceptance:** Notice for `.off`; after the grace for `.waiting`; hidden again on `.active`; Read Output asks for the
+  `Limits` caps and lists the parsed errors and warnings.
+- **Source:** `RunPanelViewModel+Run.swift` (`lacksIntegration`, grace), `RunPanelViewModel+Problems.swift`
+  (`readOutput`), `App/Views/RunProblemsSection.swift`, `App/Constants/Limits+Run.swift`, `Timing+Run.swift`.
+- **Verification hint:** `RunPanelProblemsTests.swift`: `withoutShellIntegrationReadOutputParsesTheScrollback`,
+  `aShellStillWaitingAfterTheGraceNeedsIntegration`, `aShellThatBecameActiveNeedsNoReadOutput`; snapshot
+  `s47-run-noIntegration-*`.
+
+### FR-RUN-08 · Problems list and opening a problem
+- **Statement:** The Problems section shall show a summary (task name, state, "Errors: N, warnings: M", "N more not
+  shown" when `omittedCount > 0`) and one row per problem: severity glyph in semantic colours (error `systemRed`,
+  warning `systemOrange`, note secondary), file name and `line:col`, the message on one line cut at its end; the help
+  holds the full message and the project-relative path. Paths are resolved off the main actor
+  (`ProblemLocationResolver`): absolute as printed; relative against the run folder, then the project root; links
+  followed; only an existing regular file inside the project opens. A click or Return on a resolved row opens it at its
+  line and column through `WorkspaceViewModel.open(url:line:column:)` (the Find in Files and terminal ⌘-click route);
+  an unresolved row is dimmed, its help says why (missing, outside the project, not a regular file) and it opens
+  nothing.
+- **Rationale:** Charter: a click opens the file at file:line:col reusing the editor open route.
+- **Acceptance:** (1) Resolution: absolute inside, relative to run folder, relative to project root, outside, missing,
+  folder, link out. (2) The open receives the right file, line and column; an unresolved row opens nothing; the
+  workspace's selection moves to the file. (3) Summary and help texts in EN and VI.
+- **Source:** `App/Services/ProblemLocationResolver.swift`, `App/ViewModels/RunPanelViewModel+Problems.swift`,
+  `App/Views/RunProblemsSection.swift`, `RunProblemRowView.swift`, `App/Models/RunProblemRow.swift`,
+  `RunProblemList.swift`, `ProblemLocation.swift`, `ProblemUnresolvedReason.swift`, `RunText.swift`.
+- **Verification hint:** `ProblemLocationResolverTests.swift` (all); `RunPanelProblemsTests.swift`:
+  `aResolvedRowOpensItsFileAtItsLineAndColumn`, `aRowClickReachesTheWorkspacesOpenRoute`;
+  `RunLocalizationTests.swift::theSummaryNamesTheTaskTheStateAndTheCounts`; snapshot `s47-run-problems-*`.
+
+### FR-RUN-09 · Run tool window and keyboard
+- **Statement:** View > Tool Windows > Run with ⌘4 in both presets (`ShortcutAction.showRunToolWindow`,
+  `ShortcutRegistry`, Settings → Keymap) shall show and focus the Run segment, focus it, or hide it, like ⌘1 / ⌘2
+  (`toggleToolWindow`); it carries a check mark while shown and passes the keymap conflict tests. In the Run list the
+  arrows move the selection over task and problem rows; Return runs the selected task or opens the selected problem;
+  Esc returns focus to the editor.
+- **Rationale:** PO-approved placement (DECISIONS 2026-11-20 S47).
+- **Acceptance:** (1) Both presets bind ⌘4; the conflict tests pass. (2) The menu item shows the key live in both
+  presets. (3) Return on a task row runs it.
+- **Source:** `App/Shortcuts/ShortcutAction.swift`, `ShortcutRegistry*.swift`, `App/Commands/ToolWindowCommands.swift`,
+  `App/Views/RunPanelView.swift`.
+- **Verification hint:** `KeymapPresetTableTests.swift` (all), `KeymapConflictTests.swift` (all),
+  `KeymapMenuLiveTests+ToolWindows.swift::toolWindowItemsCarryThePresetKeysAndSwitchLive`, `ToolWindowTests.swift`
+  (all), `RunPanelProblemsTests.swift::returnOnATaskRowRunsIt`.
+
+### FR-RUN-10 · Re-detection
+- **Statement:** Tasks shall be detected again on the segment's first appearance (once), on its refresh button, and
+  after a file event of the workspace's watcher that changed a manifest: the event names folders, so
+  `RunManifestProbe` compares the stamps (modification date, size) of the manifest names in the event's folders (the
+  root names in the root, `Package.swift` down to the locator's depth; hidden and `node_modules` folders skipped)
+  with those taken at the last detection, after `Timing.runManifestDebounce` (500 ms) of quiet. A rescan event always
+  re-detects; an event that changed no manifest, or one before the first appearance, is ignored. The manifest names
+  come from the detector's parsers (`AppEnvironment.runManifestNames`).
+- **Rationale:** The list follows edits to the Makefile or `package.json` without a manual refresh.
+- **Acceptance:** (1) First appearance once, refresh again. (2) Two events, one detection after the debounce. (3) A
+  README edit and a deep folder are ignored. (4) Added, edited and removed manifests are changes.
+- **Source:** `App/Services/RunManifestProbe.swift`, `App/ViewModels/RunPanelViewModel.swift`,
+  `App/ViewModels/WorkspaceViewModel+FileEvents.swift`, `App/AppEnvironment+Run.swift`.
+- **Verification hint:** `RunPanelDetectionTests.swift` (all), `RunManifestProbeTests.swift` (all).
 
 ---
 
@@ -2504,15 +4138,19 @@ All shortcuts are defined in `App/Shortcuts/ShortcutRegistry.swift` as two prese
 (`J`, the default) and **Kite classic** (`C`, the shortcuts before presets). The user picks one in Settings → Keymap
 (FR-KEY-10). The table is the spec of both presets (step 25, brief `docs/slp/briefs/25-keymap-search-everywhere.md`);
 "—" = unbound in that preset. Context: `G` global menu item, `E` handled only by the focused editor, `T` only by the
-focused file tree (`ShortcutContext`). Search Everywhere (round C) is FR-SEARCH-09 to FR-SEARCH-13; the Find in Files
+focused file tree, `X` a menu item enabled only while a terminal has focus (`ShortcutContext`). Search Everywhere (round C) is FR-SEARCH-09 to FR-SEARCH-13; the Find in Files
 popup (round C2) is FR-SEARCH-14. The round-A2 actions are FR-EDIT-22 to 28; the
 round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 
 | Action (`ShortcutAction`) | J | C | Ctx | Note |
 |---|---|---|---|---|
 | Open Folder… (`openFolder`) | ⌘O | ⌘O | G | [design choice] IntelliJ's ⌘O is Go to Class; Kite has no symbols, so ⌘O stays Open Folder. FR-PRJ-01 |
+| Open File… (`openFile`) | ⌥⌘O | ⌥⌘O | G | [design choice] File menu item right after Open Folder…; ⇧⌘O is JetBrains' Go to File, ⌥⌘O is free in both presets and not reserved. FR-PRJ-11 |
 | New Terminal Tab (`newTerminalTab`) | ⌘T | ⌘T | G | FR-TERM-04 |
 | New AI Session (`newAISession`) | ⇧⌘T | ⇧⌘T | G | File menu item right after New Terminal Tab, and the sparkle button right after "+": a new tab in the project root that types the AI command from Settings → General (empty = `claude`) at the shell's first prompt. Step 40, `docs/slp/reports/40-new-ai-session.md` |
+| Command History… (`showCommandHistory`) | ⇧⌘H | ⇧⌘H | G | File menu item after the terminal items; the card of the project's remembered commands, ↩ puts one at the prompt without running it. Never ⌃R (the shell's own search) [design choice]. FR-TERM-21 |
+| Previous / Next Prompt (`jumpToPreviousPrompt`, `jumpToNextPrompt`) | ⌘↑ / ⌘↓ | ⌘↑ / ⌘↓ | X | View menu items enabled only while a terminal has focus: the program never receives the keys; the editor keeps ⌘↑ / ⌘↓ (plan 49 §7.4) [requirement]. FR-TERM-22 |
+| Clear Terminal (`clearTerminal`) | ⌘K | ⌘K | X | Edit menu item, as in Terminal.app; `.terminal` context like the prompt keys. FR-TERM-27 |
 | Close tab (focus-routed ⌘W, `closeTerminalTab`) | ⌘W | ⌘W | G | routing as before (`CloseCommandRouter`), FR-TERM-06 |
 | Rename (tree, `renameItem`) | ⇧F6 | ↩ | T | [design choice] IntelliJ Rename is ⇧F6; under J Return does nothing new in the tree. FR-TREE-23 |
 | Move to Trash (tree, `moveToTrash`, `moveToTrashAlternate`) | ⌘⌫, alt ⌫ | ⌘⌫ | T | [requirement] IntelliJ Delete; ⌫ handled by the tree only (`onKeyPress`), never a menu key |
@@ -2532,6 +4170,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Project tool window (Files, `showFilesToolWindow`) | ⌘1 | ⌘1 | G | C: Xcode navigator keys [design choice]. FR-KEY-13 |
 | Changes tool window (`showChangesToolWindow`, `showChangesToolWindowAlternate`) | ⌘0, alt ⌘9 | ⌘2 | G | J: Commit ⌘0 / Git ⌘9 both open Changes; ⌘9 is a hidden alias (`ChangesToolWindowAlias`). FR-KEY-13 |
 | Search tool window (`showSearchToolWindow`) | ⌘3 | ⌘3 | G | IntelliJ Find tool window; opens the Find in Files popup (round C2). FR-KEY-13, FR-SEARCH-14 |
+| Run tool window (`showRunToolWindow`) | ⌘4 | ⌘4 | G | Step 47 (PO-approved): the Run segment's tasks and problems. FR-RUN-09 |
 | Terminal tool window (`showTerminalToolWindow`) | ⌥F12 | ⌃` | G | C: VS Code [design choice]. FR-KEY-13 |
 | Maximize Terminal (`toggleMaximizeTerminal`) | ⇧⌘' | ⇧⌘↩ | G | J: IntelliJ's Maximize Tool Window; C: free beside ⌘↩ (commit, Changes only) [design choice]. FR-LAY-09 |
 | Bigger / alt / Smaller / Actual Size (`codeFontBigger`, `codeFontBiggerAlternate`, `codeFontSmaller`, `codeFontActualSize`) | ⌃⇧= / — / ⌃⇧- / ⌃⇧0 | ⌘+ / ⌘= / ⌘- / ⌘0 | G | [requirement] J moves zoom off ⌘0 (Changes); IntelliJ zooms with ⌃⇧= / ⌃⇧-. FR-VIEW-01 |
@@ -2542,6 +4181,7 @@ round-B tool windows are FR-KEY-13 / FR-KEY-14 and FR-LAY-07 / FR-LAY-08.
 | Select Next Occurrence (`selectNextOccurrence`) | ⌃G | ⌥⌘E | G | J: IntelliJ's Add Selection for Next Occurrence; C: Xcode's; ⌘D is Duplicate Line in both [design choice, step 44 Peer 3]. FR-EDIT-40 |
 | Fold / Unfold (View menu, `foldRegion`, `unfoldRegion`) | ⌘- / ⌘= | ⌥⌘← / ⌥⌘→ | G | J: IntelliJ's Collapse / Expand (its ⌘+ without Shift), free as J zooms with ⌃⇧- / ⌃⇧=; C: Xcode's, as ⌘- / ⌘= are its code font keys [design choice, step 44 Peer 4]. FR-EDIT-41 |
 | Fold All / Unfold All (View menu, `foldAll`, `unfoldAll`) | ⇧⌘- / ⇧⌘= | ⌥⇧⌘← / ⌥⇧⌘→ | G | J: IntelliJ's Collapse All / Expand All; C: Xcode's [design choice, step 44 Peer 4]. FR-EDIT-41 |
+| Coordinator (Window menu, `openCoordinator`) | ⌃⌥⌘A | ⌃⌥⌘A | G | Step 52: opens the coordinator hub's project and its `claude --name agent-tong` tab; free in both presets, not reserved, no macOS default; enabled without a project window |
 | Switch Project… (Window menu, `switchProject`) | ⌃⌘P | ⌃⌘P | G | Project quick switcher (`docs/design/project-switcher/spec.md`): free in both presets and in WebStorm's keymaps (brief 31); again closes the card |
 | Go to Project 1…9 (Window menu, `goToProject1` … `goToProject9`) | ⌥⌘1 … ⌥⌘9 | ⌥⌘1 … ⌥⌘9 | G | Project rail (`docs/design/project-rail/spec.md` §4): the rail position, ⌥⌘9 the last project; added to both presets when main was merged into step 25 |
 | Branches… (Git menu, `branches`) | ⌃⇧` | ⌃⇧` | G | IntelliJ's Branches…; toggles the branch popup (`docs/design/git/spec.md` §1) |
@@ -2708,7 +4348,11 @@ disjoint (FR-KEY-11).
   (J ⌘1 / ⌘0 (+ hidden ⌘9 alias) / ⌘3 / ⌥F12; C ⌘1 / ⌘2 / ⌘3 / ⌃`); Files, Changes and Terminal carry a check mark
   while shown; the items act on the key project window and are disabled otherwise. The key of a hidden tool window
   shows and focuses it (tree, Changes list, active terminal); of a shown but unfocused one only focuses it; of the
-  focused one hides it and focuses the editor. Search (⌘3) is a plain item without a check mark since round C2: like
+  focused one hides it and gives the keyboard to the focus fallback: the editor when it has a tab, else the terminal
+  when shown, else the sidebar's shown tool window, never nobody (UX1-03, `ToolWindowsViewModel.focusFallback()`).
+  While a branch switch or a stash runs, a tool window key (and Maximize Terminal, ⌘T, Open Terminal Here) is queued
+  and performed when git ends, the last one asked winning; when git ends on a card that must be read (a refusal, an
+  error, the stash question) the queued move is dropped (UX1-18). Search (⌘3) is a plain item without a check mark since round C2: like
   Find in Files (⇧⌘F) it opens the Find in Files popup with its query focused (FR-SEARCH-14). The keys are menu key
   equivalents, so the terminal never receives them.
 - **Rationale:** Brief 25 round B items 2, 6, 7.
@@ -2716,14 +4360,16 @@ disjoint (FR-KEY-11).
 - **Source:** `App/Commands/ToolWindowCommands.swift`, `ChangesToolWindowAlias.swift`, `HiddenMenuAlias.swift`,
   `App/ViewModels/ToolWindowsViewModel.swift`; ADR 0033.
 - **Verification hint:** `ToolWindowsViewModelTests.swift` (toggle cases); `ToolWindowsFocusTests.swift` (all);
+  `ToolWindowsFocusFallbackTests.swift`, `ToolWindowsFocusFallbackWindowTests.swift` (all, UX1-03);
+  `RunningGitKeepsItsCardTests.swift` (tool window keys and ⌘T queued, UX1-18), `FocusMoveQueueTests.swift` (all);
   `KeymapMenuLiveTests+ToolWindows.swift` (all: keys live in both presets, ⌥F12 / ⌃` through `NSApp.sendEvent` with a
   terminal first responder, 8 × ⌘9); `ChangesToolWindowAliasTests.swift` (all);
   `KeymapMenuLiveTests.swift::noTwoMenuItemsShareAKeyEquivalent`. Live keys: pending.
 
 ### FR-KEY-14 · Esc returns to the editor
 - **Statement:** Esc in Files or Changes (tree, list) shall give the editor keyboard focus,
-  unless an input method is composing text (Esc then cancels the composition). With no editor tab open Esc does
-  nothing. In the Terminal Esc goes to the shell (vim, Claude Code); the terminal is left with its tool window key.
+  unless an input method is composing text (Esc then cancels the composition). With no editor tab open Esc gives the
+  keyboard to the terminal when it is shown, else to the sidebar's shown tool window (the focus fallback, UX1-03). In the Terminal Esc goes to the shell (vim, Claude Code); the terminal is left with its tool window key.
   Rename fields and sheets keep their own Esc. Esc in the Find in Files popup closes it and gives the keyboard back to
   the view that had it before (FR-SEARCH-14), which may be the terminal.
 - **Rationale:** Brief 25 round B item 3 (IntelliJ's default); round C2.
@@ -2731,8 +4377,8 @@ disjoint (FR-KEY-11).
 - **Source:** `App/Views/ToolWindowFocusModifier.swift`, `App/Models/TextInputComposition.swift`.
 - **Verification hint:** `ToolWindowsFocusTests.swift::escapeInTheTreeReturnsFocusToTheEditor`,
   `::changesKeyFocusesTheListAndEscapeReturnsToTheEditor`, `::findInFilesFocusesThePopupQueryAndEscapeRestoresThePreviousFocus`,
-  `::hidingTheFocusedTerminalWithoutAnEditorLeavesNoFocusInIt`; `TextInputCompositionTests.swift` (both);
-  `ToolWindowsViewModelTests.swift::escapeFocusesTheEditorAndIsUnusedWithoutAnEditorTab`. Esc during a real IME
+  `ToolWindowsFocusFallbackWindowTests.swift` (all, no editor tab); `ToolWindowsFocusFallbackTests.swift` (all);
+  `TextInputCompositionTests.swift` (both); `ToolWindowsViewModelTests.swift::escapeFocusesTheEditorElseTheTerminal`. Esc during a real IME
   composition: pending (live).
 
 ---
@@ -2901,6 +4547,7 @@ Table `Localizable` (app). Shown in the banner (FR-PRJ-09). The path has `~` for
 |---|---|---|
 | `notFound(path:)` | nothing exists at the chosen or recent path | `error.project.notFound` |
 | `notADirectory(path:)` | the path is not a directory | `error.project.notADirectory` |
+| `file(FileOpenError)` | a single file could not be opened (FR-PRJ-11) and no project window shows it | `error.file.notFound`, `error.file.notAFile`, `error.file.unreadable`, `error.file.needsProject` |
 
 - **Statement:** Kite shall report project-open failures with these cases.
 - **Rationale:** `CLAUDE.md §6`. **Source:** `App/Models/ProjectOpenError.swift`.

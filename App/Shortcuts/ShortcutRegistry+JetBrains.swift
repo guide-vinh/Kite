@@ -7,8 +7,10 @@ extension ShortcutRegistry {
         switch action {
         // ⌘O stays Open Folder (IntelliJ: Go to Class; Kite has no symbols) [design choice].
         case .openFolder: openFolder
+        case .openFile: openFile
         case .newTerminalTab: newTerminalTab
         case .newAISession: newAISession
+        case .showCommandHistory: showCommandHistory
         case .closeTerminalTab: closeTerminalTab
         // ⇧F6, IntelliJ's Rename; Return does nothing new in the tree.
         case .renameItem: Shortcut(key: functionKey6, modifiers: [.shift])
@@ -39,11 +41,23 @@ extension ShortcutRegistry {
         // ⌘0, IntelliJ's Commit tool window; ⌘9 (its Git tool window) is the second key, a hidden alias.
         case .showChangesToolWindow: Shortcut(key: "0", modifiers: [.command])
         case .showChangesToolWindowAlternate: Shortcut(key: "9", modifiers: [.command])
+        // ⌘4 (IntelliJ's Run tool window key), the same as Kite classic (step 47).
+        case .showRunToolWindow: showRunToolWindow
         case .showSearchToolWindow: showSearchToolWindow
         // ⌥F12, IntelliJ's Terminal tool window.
         case .showTerminalToolWindow: Shortcut(key: functionKey12, modifiers: [.option])
         // ⇧⌘', IntelliJ's Maximize Tool Window (brief 42 A).
         case .toggleMaximizeTerminal: Shortcut(key: "'", modifiers: [.command, .shift])
+        // ⌘↑ / ⌘↓ / ⌘K (plan 49 §7.4), the same in both presets; IntelliJ's terminal has no prompt keys.
+        case .jumpToPreviousPrompt: jumpToPreviousPrompt
+        case .jumpToNextPrompt: jumpToNextPrompt
+        // ⌘PgUp / ⌘PgDn / ⌘Home / ⌘End (KX-03), the same in both presets.
+        case .scrollbackPageUp: scrollbackPageUp
+        case .scrollbackPageDown: scrollbackPageDown
+        case .scrollbackTop: scrollbackTop
+        case .scrollbackBottom: scrollbackBottom
+        case .clearTerminal: clearTerminal
+        case .copyClean: copyClean
         // ⌃⇧= / ⌃⇧- / ⌃⇧0, IntelliJ's editor zoom keys [requirement]: ⌘0 is the Changes tool window here.
         case .codeFontBigger: Shortcut(key: "=", modifiers: [.control, .shift])
         case .codeFontBiggerAlternate: nil
@@ -69,6 +83,8 @@ extension ShortcutRegistry {
         case .commit: commit
         case .nextDiffHunk: nextDiffHunk
         case .previousDiffHunk: previousDiffHunk
+        // ⌃⌥⌘A, Window > Coordinator (`ProjectRailCommands`), the same in both presets.
+        case .openCoordinator: openCoordinator
         // ⌃⌘P, Window > Switch Project… (`ProjectRailCommands`), the same in both presets.
         case .switchProject: switchProject
         // ⌥⌘1…⌥⌘9, Window > Go to Project N (`ProjectRailCommands`), the same in both presets.

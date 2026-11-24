@@ -15,7 +15,7 @@ struct MinimumWindowSnapshotTests {
 
     private func render(_ name: String, textSize: SidebarTextSize) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let status = GitStatusFactory.status(root: SnapshotProject.root)
             let project = SnapshotProject(

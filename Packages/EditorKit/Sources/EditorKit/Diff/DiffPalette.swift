@@ -16,6 +16,8 @@ public struct DiffPalette: Sendable, Equatable {
     public let filler: TerminalColor
     /// The line between a split view's columns.
     public let separator: TerminalColor
+    /// A conflicted file's marker, ours and theirs rows.
+    public let conflict: DiffConflictColors
 
     public init(
         addedBackground: TerminalColor,
@@ -29,7 +31,8 @@ public struct DiffPalette: Sendable, Equatable {
         hunkBackground: TerminalColor,
         hunkText: TerminalColor,
         filler: TerminalColor,
-        separator: TerminalColor
+        separator: TerminalColor,
+        conflict: DiffConflictColors
     ) {
         self.addedBackground = addedBackground
         self.removedBackground = removedBackground
@@ -43,5 +46,6 @@ public struct DiffPalette: Sendable, Equatable {
         self.hunkText = hunkText
         self.filler = filler
         self.separator = separator
+        self.conflict = conflict
     }
 }

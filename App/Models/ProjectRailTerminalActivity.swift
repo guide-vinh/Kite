@@ -4,8 +4,8 @@ import CoreKit
 /// foreground job for the expanded row's second line ("main · node").
 struct ProjectRailTerminalActivity: Sendable, Equatable {
     let status: ProjectTerminalStatus
-    /// "claude" while Claude Code runs (its resolved executable may be named after its version); otherwise the first
-    /// process name of the first running session; `nil` when nothing runs or no name could be read.
+    /// "claude" or "codex" while that agent runs (its resolved executable may be named after its version); otherwise
+    /// the first process name of the first running session; `nil` when nothing runs or no name could be read.
     let foregroundProcess: String?
 
     static let idle = ProjectRailTerminalActivity(status: .idle, foregroundProcess: nil)
@@ -19,12 +19,12 @@ struct ProjectRailTerminalActivity: Sendable, Equatable {
     init(activities: [TerminalForegroundActivity]) {
         let status = ProjectTerminalStatus(activities: activities)
         self.status = status
-        if status.claude == .running {
-            foregroundProcess = ProjectTerminalStatus.claudeProcessName
+        if let agent = status.agent {
+            foregroundProcess = agent.processName
             return
         }
         foregroundProcess = activities.lazy.compactMap { activity -> String? in
-            guard case let .running(processNames, _) = activity else {
+            guard case let .running(processNames, _, _) = activity else {
                 return nil
             }
             return processNames.first

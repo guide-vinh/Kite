@@ -64,8 +64,9 @@ struct RunningGitKeepsItsCardTests: CardScenario {
         await hosted.close()
     }
 
-    /// Brief 33: a tool window's key moves the keyboard like an opener, so it waits too: nothing is shown or focused.
-    @Test func theToolWindowKeysLeaveARunningSwitchAlone() async throws {
+    /// Brief 33: a tool window's key moves the keyboard like an opener, so it waits too: nothing is shown or focused
+    /// while git runs. UX1-18: the key is not dropped; when git ends the last key pressed runs (before, nothing did).
+    @Test func toolWindowKeysWaitForARunningSwitchAndTheLastOneRuns() async throws {
         let hosted = try await hosted()
         let toolWindows = hosted.workspace.toolWindows
         await holdSwitch(in: hosted)
@@ -76,11 +77,16 @@ struct RunningGitKeepsItsCardTests: CardScenario {
         #expect(toolWindows.isTerminalVisible == terminalVisible)
         #expect(toolWindows.focusRequests == focusRequests, "no tool window asks for the keyboard")
         try await expectGitNotStopped(in: hosted)
+        #expect(await Poll.until { toolWindows.focusRequest(for: .files) == (focusRequests[.files] ?? 0) + 1 })
+        #expect(toolWindows.focusRequest(for: .terminal) == focusRequests[.terminal] ?? 0, "only the last key runs")
+        #expect(toolWindows.isTerminalVisible == terminalVisible)
+        #expect(!hosted.workspace.focusMoves.hasPendingMove)
         await hosted.close()
     }
 
-    /// ⌘T and Open Terminal Here wait too: no tab opens and nothing takes the keyboard.
-    @Test func aNewTerminalTabWaitsForARunningSwitch() async throws {
+    /// ⌘T and Open Terminal Here wait too: no tab opens and nothing takes the keyboard while git runs; once it ends the
+    /// tab opens (UX1-18).
+    @Test func aNewTerminalTabWaitsForARunningSwitchThenOpens() async throws {
         let hosted = try await hosted()
         let terminal = hosted.workspace.terminal
         #expect(await Poll.until { terminal.canCreateTab })
@@ -91,6 +97,26 @@ struct RunningGitKeepsItsCardTests: CardScenario {
         #expect(terminal.tabs.count == tabCount)
         #expect(hosted.workspace.toolWindows.focusRequests == focusRequests)
         try await expectGitNotStopped(in: hosted)
+        #expect(await Poll.until { terminal.tabs.count == tabCount + 1 }, "the tab opens once git ended")
+        #expect(hosted.workspace.toolWindows.focusRequest(for: .terminal) == (focusRequests[.terminal] ?? 0) + 1)
+        await hosted.close()
+    }
+
+    /// A switch git refuses ends on a card the user must read: the key pressed meanwhile is dropped, the card stays.
+    @Test func aMoveQueuedBeforeARefusedSwitchIsDropped() async throws {
+        let hosted = try await hosted()
+        let popup = hosted.workspace.branchPopup
+        let service = hosted.tool.project.fixture.branches
+        service.setSwitchFailure(.wouldOverwrite(files: ["m.txt"]))
+        await holdSwitch(in: hosted)
+        let focusRequests = hosted.workspace.toolWindows.focusRequests
+        hosted.workspace.toggleToolWindow(.files)
+        #expect(hosted.workspace.focusMoves.hasPendingMove)
+        service.release()
+        await popup.waitUntilOperationEnds()
+        #expect(await Poll.until { !hosted.workspace.focusMoves.hasPendingMove })
+        #expect(popup.isPresented, "the refused card stays")
+        #expect(hosted.workspace.toolWindows.focusRequests == focusRequests, "the key was dropped")
         await hosted.close()
     }
 

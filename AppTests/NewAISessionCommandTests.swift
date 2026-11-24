@@ -82,7 +82,7 @@ struct NewAISessionCommandTests {
                 "terminal.newAISession", "terminal.newAISession.help",
             ],
             "Settings": [
-                "settings.general.aiSession", "settings.general.aiSession.field", "settings.general.aiSession.note",
+                "settings.general.aiSession.field", "settings.general.aiSession.note",
                 "settings.keymap.action.newAISession",
             ],
         ]

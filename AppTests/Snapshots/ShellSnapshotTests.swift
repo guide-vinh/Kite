@@ -21,7 +21,7 @@ struct ShellSnapshotTests {
         in directory: URL
     ) async throws {
         let palette = Palette(theme: theme)
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let output = SampleTerminalOutput()
             let project = SnapshotProject(
                 gitResult: .success(ProjectRailFixture.currentStatus),
@@ -55,7 +55,7 @@ struct ShellSnapshotTests {
 
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func shellGlassAndReduceTransparency() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for theme in [ThemeID.kiteSky, .highContrast] {
+        for theme in RenderMatrix(suite: Self.self).themes([.kiteSky, .highContrast]) {
             for variant in Self.variants {
                 try await render(theme, variant: variant, in: directory)
             }

@@ -971,3 +971,784 @@ The user handed these four to the Supervisor. To be built in step 39.
 - **Known limits (Supervisor):** SwiftTerm draws ⎿ without bold/italic. The find tests still write the machine-wide find pasteboard (the user's own state, `CLAUDE.md` §8); a private pasteboard is queued for after V1.
 - **Supervisor clean gate on main `2725167`** (code as `7238229`): exit 0. App 2587, TerminalKit 816, TerminalCore 572, EditorKit 435, GitKit 305, FileSystemKit 170, CoreKit 110, ProcessKit 95. 0 restarts. `make release` exit 0 (build 3, not committed).
 - **Render check (main):** two runs, 2073 files each, 0 restarts. run1 vs run2: 2012 of 2013 identical. `p-restore-settings-extraLarge-en-light` differs in a 99×30 area: a new step 43 render, not deterministic; it goes to N1 as a fix. Against `reference-r44-run1`: 336 identical, 31 new names (restore, rename, watch-banner), the rest classified by the Lead. Evidence `build/evidence/43/`; render reference is now `build/evidence/43/reference-r43-run1`.
+
+## 2026-11-12 — V1a: deterministic renders, merged at `4337c78`
+- **Product fix:** Settings text fields (the AI Session command and Keymap search) sometimes kept a height measured with a smaller font and drew the text 2 pt low. They are now an `NSTextField` wrapped for SwiftUI with an explicit height per text size, measured with `NSLayoutManager` (the ADR 0040 pattern). N1c's `remeasure` workaround is removed.
+- **Harness fix:** popup and sheet captures wait until no layer still has its appear transform, and popup windows are captured only when two draws 50 ms apart match.
+- **Evidence (Lead):** clean gate on `3fd7733`, App 2612 tests; two full renders, 2025 of 2025 identical. Report `docs/slp/reports/V1a-render-determinism.md`.
+- **Open (Supervisor):** `e44a-softwrap-min-light` differed once in 7 partial runs, never in a full run. This is editor-only and low priority (the terminal comes first); it is watched in the 1.0.0 renders.
+
+## 2026-11-12 — 1.0.0 candidate on main `7a3d877`
+- **Supervisor gate:** `make release` exit 0, clean gate exit 0, 0 restarts. App 2612, TerminalKit 816, TerminalCore 572, EditorKit 435, GitKit 305, FileSystemKit 170, CoreKit 110, ProcessKit 95.
+- **Renders:** two full runs, 2085 files each, 0 restarts. run1 vs run2: 2025 of 2025 identical. Against `reference-r43-run1`: 12 new `n1-updates-settings-*` renders, and `p-restore-settings-extraLarge-en-light` re-based (V1a). New reference: `build/evidence/V1/reference-v1-run1`.
+- **Version:** no version commit. `make dist VERSION=1.0.0` sets the version and build number at build time and writes them into `project.yml` afterwards. Pasting the Sparkle public key into `project.yml` is a configuration change only; it is checked by `make verify-sign` and the dist run, not by a new gate.
+- **Visible defect, not blocking:** in a build without an updater (no key), the "Check for updates automatically" switch looks enabled. 1.0.0 has a key, so this does not show there. Fixed in step 49 with the disabled-row style.
+- **Still open for V1:** LC1 live run (needs an unlocked Mac), the user's one-time notarytool and Sparkle key steps, then `make dist VERSION=1.0.0`.
+
+## 2026-11-14 — First release is 0.1.0
+- **Decision (user):** the first public release is 0.1.0, not 1.0.0. `make dist VERSION=0.1.0` is accepted: `check-version` now requires the new version to be not lower than `MARKETING_VERSION`, and `write-marketing-version` is a no-op when equal.
+- **Reason:** `project.yml` already has 0.1.0 and nothing was released; requiring a strictly greater version would have forced a bump past the user's chosen number. Duplicates stay blocked by `gh release view v<version>` in `dist.sh` and by `appcast-add` refusing a version already in the feed.
+
+## 2026-11-14 — Separate `make notarize`
+- **Decision (user asked):** `make notarize [DRY_RUN=1]` (`scripts/dist.sh notarize`) builds, signs, notarizes and staples the current version into `build/notarize/<version>/`, without Sparkle signing, appcast, gh, git or any write to `project.yml`. `dist` and `notarize` share `build_sign_notarize`.
+- **Reason:** notarization could only be tried inside a full release; this tests the credentials without publishing.
+
+## 2026-11-12 — Step 49: terminal depth (decisions taken during the step; merge entry follows the gate)
+- **Shell integration (zsh only).** A `ZDOTDIR` wrapper in `Application Support/<bundle id>/ShellIntegration/zsh`
+  sources the user's own files; after startup the user's `ZDOTDIR` (or its absence) is back, no `KITE_*` variable is
+  left, `HISTFILE`, history options and prompt are untouched (hosted real-zsh tests compare with a plain session in six
+  startup cases). Marks: OSC 133 A/C/D for row marks, plus OSC 633 A/C/D/E; the tracker reads 633 only. Reason:
+  SwiftTerm (pinned, unpatched) keeps its own 133 parser and exposes neither exit code nor command text. Accepted
+  side effect on SwiftTerm: a prompt always starts on a new line (zsh's `%` end-of-line mark no longer shows).
+- **Signed marks.** OSC 633 C, D and E carry a per-session nonce (unset from the environment before any user file
+  runs); unsigned 633 C/D/E are ignored, and a D only counts after the session's own C. Reason: a program that prints
+  marks (a `cat` of a log, a remote shell with its own integration) must not add commands, finish a running one or
+  paint failure bars. Limit: a same-user process can still read the nonce from the shell's initial environment.
+- **Keys.** ⌘↑/⌘↓ (previous/next prompt) and ⌘K (Clear Terminal) in a new `.terminal` shortcut context, enabled
+  whenever a terminal has focus (even without marks), so they never reach the running program; ⇧⌘H Command History
+  is global; ⌃R stays the shell's.
+- **Storage.** Command history: one JSON file per project (SHA-256 of the path) under Application Support, not
+  UserDefaults (unbounded user data, one folder to delete); turning it off stops recording and keeps what is saved
+  (Supervisor). Scrollback restore: plain text only, so no escape sequence can be replayed; the save time is kept in a
+  header; off stops saving and deletes nothing.
+- **Restore race (N10).** A tab the user opens while a restore is being checked wins (FR-TERM-18); the project's old
+  record, and its saved output, go away with it.
+- **Render harness.** `SnapshotRenderer` hides terminal views during the window pass and draws their own captures,
+  because SwiftTerm drew outside its bounds with scrollback (ghost rows). The 52 `max-*`/`read-*` renders stayed
+  pixel-identical to `reference-v1-run1`.
+
+## 2026-11-14 — Step 49 merged to main (`5fa90fd`), main gate on `833d752`
+- **Gate (clean, main `833d752`):** generate, build, test, lint, verify-pins exit 0, 0 `Restarting after`. Tests: CoreKit 113,
+  ProcessKit 95, GitKit 305, FileSystemKit 170, TerminalKit 940 + 670, EditorKit 435, App 2703. The Release build has the
+  Sparkle feed and public key (Release only; Debug has neither, `UpdatesWiringTests`).
+- **Earlier run, not counted:** the gate before had one red test, `ToolWindowKeyOverCardTests` (searchEverywhere card,
+  terminal focus), while test windows were being quit by hand; the suite passed 3 of 3 alone and the full rerun passed.
+- **Renders:** two full runs, 0 restarts, 2121 files each; 2120 identical. The one difference,
+  `popup-min-quickopen-extraLarge-dark`, is the editor tab strip scrolled one tab short in run1 (run2 matches the
+  reference); an editor-area render flake like `e44a-softwrap`, queued with it, not from step 49. Against
+  `reference-v1-run1`: 1929 identical, the rest the step 49 expected list (as the Lead's runs). New reference:
+  `build/evidence/49main/reference-m49-run2`.
+- **Also on main:** first release 0.1.0 (`make dist` accepts the current version), `make notarize`, the Sparkle public key.
+- 2026-11-15: `make publish` (scripts/publish.sh; renamed `make release`, see the follow-up below) is the normal release: it prompts for the version, suggests the next patch from the local appcast clone (no network), checks the tree, confirms, runs `dist.sh dist` and commits `project.yml`. Reason: one command, no version typed into a Makefile variable. `make dist` stays for scripted use.
+- 2026-11-15 (follow-up): the interactive release is `make release` (scripts/release.sh, tested by scripts/test-release.sh, override variable `KITE_RELEASE_DIST`); there is no `publish` target. The local Release build that `make release` used to be is now `make release-build` (`make install` still reads its `build/release/Kite.app`), and its script test is `make test-release-build-scripts` (scripts/test-release-build-scripts.sh), so the names do not clash. Reason: the user wants the short name for the command they type for a release.
+- 2026-11-15: `make release` (scripts/release.sh) reads the latest released version online: the highest `vX.Y.Z` tag of the releases repo (`KITE_RELEASES_REPO`), via read-only `git ls-remote --tags --refs`, 15 s timeout, and suggests the next patch of the higher of that and project.yml; offline it says so and uses the local appcast clone. This is a script on the user's Mac, not the app: the app's no-network rule (section 6) is unchanged. Reason: the local clone was stale or missing on a fresh Mac. Tests use a stub (`KITE_RELEASE_LS_REMOTE`), never the network.
+
+## 2026-11-15 — UX1 interaction fixes (audit `docs/slp/reports/UX1-interaction-audit.md`, report `docs/slp/reports/UX1-fixes.md`)
+Budget for every click: about 100 ms to a visible result, no click eaten, no focus stolen or lost.
+- **Supervisor decisions.**
+  - UX1-17: after a successful commit, the keyboard goes back to the responder the commit field took it from (usually
+    the terminal; else the focus fallback). A failed commit keeps the field focused.
+  - UX1-19: the Find in Files debounce is 150 ms (`Timing`), and "Searching…" shows as soon as the query changes.
+  - UX1-12: `acceptsFirstMouse` only on chrome that is clicked when coming back from another app: terminal pills, "+",
+    the rail, tree rows and Changes rows. Never on the terminal or the editor text, where a first click must not type,
+    place a caret or select.
+  - UX1-14: fix only if a test shows the delay; otherwise it goes to the live check.
+  - UX1-15: a tooltip that only repeats text shown in full is dropped. A tooltip stays when the text is truncated, or
+    when it adds information (for example a path); icon-only buttons keep theirs.
+- **Lead decisions.**
+  - UX1-01: measured first. The `.id` rebuild of a project switch took about 162 ms in a hosted Debug window. Each
+    claimed project's content is now kept alive in its own `NSHostingView` (`ProjectSlotHost`), with AppKit `isHidden`
+    on every project except the shown one. A hidden project therefore has no hit testing, cursor rects, tracking areas
+    or tooltips. The switch takes 88.8 ms (median, hosted Debug); an opacity-only version took 112 ms. Two extra kept
+    projects cost about 23 MB resident. Scroll, selection and split sizes survive a switch.
+  - UX1-02: each workspace records its focus owner (editor, Files, Changes, commit field or terminal) and restores it
+    after a switch; when that owner is gone, `focusFallback()` is used instead.
+  - UX1-03: one focus fallback (`ToolWindowsViewModel.focusFallback()`): the editor if it has a tab, else the terminal
+    if shown, else the shown sidebar tool window. It is used by hide, Esc and maximize restore.
+  - UX1-18: a tool-window key, ⌘T or Maximize pressed during a branch switch or stash is queued, and the last one runs
+    when git ends. It is dropped if git ends on a card the user must read.
+  - UX1-05: the anchored branch popup and Command History let an outside click through: the card closes and the click
+    reaches the view under it. Centred, dimmed cards stay modal. UX1-06: a scrim is inert from the moment its card is
+    dismissed. A dismissed card's late field never takes the keyboard (a real race, found through a flaky test).
+  - UX1-11: the editor Info card is shown in a non-activating child panel (the 0db39ed pattern). It is an opaque card
+    with no arrow; the editor keeps the keyboard, and a click elsewhere both closes the card and places the caret.
+  - UX1-07/08: the Chrome rule. While the pointer is in a tab strip, widths stay fixed per slot; after a close or a
+    stage, hover is rechecked from the real mouse location. A "+" clicked twice still moves by the new pill's width,
+    as in Chrome.
+  - UX1-09: stage or unstage of one plain row moves the row before git runs; a failure moves it back. Multi-row,
+    conflicted and discard operations still read the status first.
+  - UX1-10: New AI Session opens its tab at once and holds the command until the tool check answers. If the tool is
+    not found, nothing is typed. The probe's answer is cached per tool and environment.
+  - UX1-12, as built: SwiftUI's `allowsWindowActivationEvents`, behind `.takesFirstClick()`, on the pills, "+", the
+    rail, tree rows and Changes rows; the terminal and the editor are untouched. An AppKit wrapper was rejected because
+    the window hit-tests SwiftUI's own row cells, so a wrapper would have to take the rows' clicks, drags and menus.
+    The API exists on macOS 15 and later only; on macOS 14 these views keep activate-only (the old behaviour).
+  - UX1-14: no delay was found. A single click selects in about 42 ms on the tree and on Changes, against a 500 ms
+    double-click interval. Nothing was changed; the test stays as a guard, and the live check repeats the measurement.
+
+## 2026-11-16 — UX2 visual fixes (review `docs/slp/reports/UX2-visual-review.md`, report in `docs/slp/reports/UX1-fixes.md` §6)
+- **UX2-01, minimum window [Lead, with Q2].** The sidebar gives way first (`SidebarWidthRule`, the same rule for drags
+  and window resizes): it keeps the main area at 680 pt (80 terminal columns at the default font) and never goes
+  below its own minimum. The minimum window width goes from 640 to 720 pt (half of a 1440 pt screen). Real terminal
+  columns at the minimum: Medium 37 → 53, Extra Large 50 → 71. The sidebar's 480 pt maximum is now reached only from a
+  1212 pt window.
+- **UX2-22.** An unfocused selected row is an opaque chip: `PressedFill` composited on `ChipFill`. In High Contrast
+  it is a tinted `SelectionUnfocused` chip. The native unemphasized selection no longer shows through.
+- **UX2-23/38/27.** A switch that is off, or disabled, has a neutral track; the accent is kept for on. A switch
+  disabled by a parent setting shows off.
+- **UX2-35.** The "Kite terminal only" rows are disabled while the engine is SwiftTerm; their values are kept.
+- **UX2-24.** The disabled Commit button is a neutral plate. The reason is in its tooltip and, for conflicts or nothing
+  staged, on a line under the button.
+- **UX2-51/52.** High Contrast gets a visible hover fill and a filled pressed state.
+- **UX2-02.** Inactive pills are outlined, and short titles are not padded to the minimum width.
+- **UX2-06.** Command History is anchored to the terminal panel, and its width is capped to the panel.
+- **UX2-16.** The rail shows only whole tiles, then a "+N" control (it opens the project switcher) that counts every
+  other open project. The scroll view and its fade are gone.
+- **UX2-15.** One dot glyph per state in the tile and in the rows (a ring on a selected switcher row). The badge
+  positions on the avatar corner are unchanged: they are rail spec cutouts, and the hover hint explains them.
+- **UX2-31.** Search Everywhere rows are at full contrast; only unavailable actions dim. System menu items (Writing
+  Tools, Character Viewer) are not listed. A match with more than one run starting mid-word is dropped
+  (`Limits.searchEverywhereMaxMidWordRuns`).
+- **UX2-43.** During a merge, the branch popup shows the block reason above the rows (the "Merging" pill colours), and
+  the rows dim to 0.4 with no hover.
+- **UX2-55.** Go to Line past the end shows "past the end, Return goes to the last line" in `SunText`.
+- **Deferred.** UX2-34 (Kite's own find bar is an editor feature). The Low items not done are listed with reasons in
+  the report.
+- **Harness, not app.** The English `TerminalErrors` strings in VI renders: CoreKit follows the process language, and
+  the app ships vi.lproj. The project.yml "Binary file" banner came from the fixture's `.binary` default, now text.
+
+## 2026-11-16 — UX1/UX2 review fixes (`docs/slp/reports/UX1-fixes.md` §7)
+- **Disabled switches (B-m6).** A switch disabled by another setting shows off, with a visible neutral track, whatever
+  value is stored. The stored value is kept and comes back when the row is enabled again. The disabled stepper row
+  dims its value too.
+- **Mark resolved (B-m7).** While conflict markers remain in the file on disk, Mark resolved (the header chip and the
+  row action alike) asks "Mark resolved anyway?" instead of being disabled, so a file that really contains
+  marker-like lines can still be marked.
+- **Hidden projects never take the keyboard (A-M1/M2).** A card field, a queued tool-window move or ⌘T, and the
+  terminal or list focus takers act only in the shown project. On return, an open card gets the keyboard back.
+- **Get Info (A-M3).** The card closes when its project hides or when a card opens; Esc goes to the card.
+- **Deferred:** A-m9 (pause hidden terminals' display links: measure two busy projects live first), B-m9 (sidebar
+  rule from the terminal font setting), B-m12 (truncation reader cost: measure first), `HostingWindowFactory`
+  teardown (it would drop closed test windows' controllers; it changes every hosted test, so it is left for a
+  separate step).
+
+## 2026-11-16 — Review C fixes (`docs/slp/reports/UX1-review-C.md`, report `UX1-fixes.md` §8)
+- **Mark resolved reads conflicted files (CLAUDE.md §6).** To count the remaining markers, Mark resolved reads only a
+  file that git lists as conflicted, only after an explicit click, and only after the unsaved-edits question. It never
+  logs the contents. A conflicted `.env` is therefore read for the count, as the user asked to resolve that very file.
+  No skip list.
+- **Window teardown (C-m8).** The app's window teardown is not changed before the release. The as-shipped release of
+  a closed window's root view stays a known issue in `ProjectWindowReleaseTests`; the controller-drop runs are
+  diagnostics, named as such.
+- **Card focus after a switch (C-M1).** Every card that `hasOpenCard` counts gets the keyboard back when its project
+  is shown again. Find in Files' query field does it on unhide, like `FocusOnAppearTextField`.
+
+## 2026-11-14 — Step 50: Settings → Terminal split into "Terminal" and "Shell" (Supervisor decision)
+- **Decision:** Settings gets a new tab "Shell" next to "Terminal". "Terminal" keeps the looks: theme, font, cursor (step 50 W3), preview. "Shell" takes the behaviour: engine, Option as Meta, scrollback, scroll to bottom on input, ⇧↩ newline, new-tab folder, copy on select (step 50 W1). Existing Settings key names stay. The Shell tab has its own SF Symbol, EN and VI title, and a place in the Settings tab order.
+- **Reason:** the user's 2026-11-09 criterion (the Terminal pane's last row is whole at Extra Large without scrolling) failed once the Cursor group was added: the last row ended at 914 pt and the pane shows 718 pt. The W1 rows would add about 150 pt more. Splitting keeps the criterion instead of relaxing it. Each tab has its own whole-last-row-at-Extra-Large test (en, vi).
+
+## 2026-11-15 — Step 50: AI agent fidelity (Supervisor decisions on plan 50 §7.5)
+- **Terminal identity.** Tabs get `TERM_PROGRAM=Kite` and `TERM_PROGRAM_VERSION` from `Bundle.main`; inherited
+  terminal variables (`TERM_PROGRAM*`, `LC_TERMINAL*`, `ITERM_*`, `KITTY_*`, `WEZTERM_*` and similar) are stripped.
+  Reason: Claude Code and Codex choose notification channels and key setups from these; Kite must never be taken for
+  iTerm2 or kitty.
+- **Progress.** OSC 9;4 drives Kite's own "working" mark on both engines; SwiftTerm's built-in progress bar is not
+  shown. Reason: one look on both engines, one agent-state model for tabs, notifications and step 51.
+- **Image paste.** With the foreground process `claude` or `codex`, ⌘V with only an image on the pasteboard sends ⌃V
+  so the agent attaches the image; elsewhere a short hint. Settings switch, on by default.
+- **Scrollback default.** 50,000 lines only if a measurement shows under about 50 MB extra per tab with a long Claude
+  transcript on both engines; otherwise 20,000. Numbers recorded in the step 50 report.
+- **New AI Session.** The sparkle is one click for the last-used agent; a chevron or right-click opens Claude Code,
+  Codex, Custom; Settings sets the default.
+
+## 2026-11-16 — Step 50 X1: kitty keyboard protocol stays off on SwiftTerm (Supervisor approved)
+- **Decision:** `TerminalKittyKeyboardFilter` removes `CSI > n u`, `CSI < n u`, `CSI = n ; m u` and `CSI ? u` from
+  program output before SwiftTerm parses it, so the protocol never turns on and programs detect it as unsupported.
+  Both engines now send ⌃C as 0x03 and ⇧↩ as ESC CR (switch on) or CR (off).
+- **Reason:** measured on SwiftTerm 1.19: with any flags pushed, ⌃C goes out as `CSI 99;5u`, which the pty line
+  discipline does not turn into SIGINT; a cooked-mode child under a program that pushed flags could not be
+  interrupted (`SwiftTermKittyInterruptTests`). SwiftTerm's CSI handlers are internal, so a feed filter is the only
+  unpatched way.
+- **Trade-off and planned fix:** Codex (crossterm) gets ESC CR for ⇧↩, read as Alt+Enter. If LC1 A-2 shows this does
+  not insert a newline in Codex, ⇧↩ sends ⌃J (0x0A) in tabs whose foreground process is `codex`.
+- **Keys:** no-⌘ main-menu keys other than ⌃Tab, ⌃⇧Tab, ⌃`, ⌃⇧` and ⌥F12 are withdrawn while a terminal has focus
+  (`ShortcutContext.globalExceptTerminal`), so ⌃_ and the other agent keys reach the program.
+
+## 2026-11-16 — Scrollback: SwiftTerm follows the Settings length, default 20,000 (Supervisor rule 2026-11-15)
+- **Decision:** the Settings scrollback length (`terminal.scrollbackLines`, default now 20,000) applies to both engines;
+  tabs of both engines follow a change while open (`TerminalScrollbackLength`; Kite: `KiteTerminalSession.followScrollback`,
+  brief KE-C, 2026-11-20): a lower length drops the oldest lines at once, a higher one keeps every line.
+- **Reason:** SwiftTerm kept its own 500 lines (step 50 X1b defect 1). Measured (X1b): SwiftTerm 70 MB per tab at 20,000
+  lines and 171 MB at 50,000; Kite engine 14 / 21 MB. The 50,000 rule (under about 50 MB extra) fails, so 20,000.
+
+## 2026-11-16 — Step 50 X3b: drop and paste of files, image paste, terminal identity (Peer choices)
+- **Escaping.** Dropped and pasted paths are typed as Terminal and iTerm2 type them: a backslash before each ASCII
+  character other than letters, digits and `/ . _ - + , : @ %`; non-ASCII as is (file URLs give decomposed, NFD,
+  paths, typed unchanged); a path with a control character in single quotes. Reason: the familiar form, which Claude
+  Code recognises for dropped images; a backslash-newline would join lines.
+- **Precedence.** ⌘V takes file URLs before text (Finder's ⌘C adds the file name as text), text before an image. A
+  drop takes file URLs, then text; text dragged from inside Kite counts only from a text view, so a project rail
+  tile (private plain text) types nothing.
+- **Switch off.** With "⌘V pastes images into AI agents" off, an image-only ⌘V does nothing (the old behaviour), no
+  hint. A drop does not activate Kite; it only makes the terminal the window's first responder.
+- **Strip list.** Besides the decided `TERM_PROGRAM*`, `LC_TERMINAL*`, `ITERM_*`, `KITTY_*`, `WEZTERM_*`, the list
+  also removes `ALACRITTY_*`, `GHOSTTY_*`, `VSCODE_*`, `KONSOLE_*`, `ZELLIJ*`, `TERM_SESSION_ID`, `WT_SESSION`,
+  `WT_PROFILE_ID`, `TERMINAL_EMULATOR`, `VTE_VERSION`, `COLORFGBG` (a wrong light/dark hint for the agents),
+  `WINDOWID`, and `TMUX`, `TMUX_PANE`, `STY` (a Kite tab is not inside the multiplexer Kite was started from).
+  `TERMINFO` is kept. Codex is detected by a `codex` path component (`TerminalForegroundActivity.includesCodex`).
+
+## 2026-11-16 — Step 50 X4a: VS16 widens, Menlo in the symbol cascade, no colour emoji for one-cell symbols (Peer choices)
+- **VS16 widens (supersedes ADR 0031 D4's "VS16 does not widen").** On the Kite engine U+FE0F after a one-cell
+  scalar with the Emoji property makes it 2 cells (`UnicodeWidthTable.narrowEmoji`, generated from Unicode 15.0.0
+  `emoji-data.txt`), only when the next column is on the row; at the last column it stays 1, as in SwiftTerm. VS15
+  never changes a width. Reason: Ink's string-width and SwiftTerm count `☑️` as 2; box borders moved (FR-TERM-50).
+- **Menlo second in the cascade** (`TerminalKitDefaults.monospacedSymbolFontName`, after the cell-fitted STIX entry,
+  before Apple Symbols and Zapf Dingbats), both engines. Reason: Menlo's dingbats and `●` fit a terminal cell in every
+  face; Zapf Dingbats' and Apple Symbols' are 1–2 pt wider (FR-TERM-51). Chosen over a scaled Zapf entry (smaller,
+  lower glyphs) and per-glyph scaling (Kite engine only).
+- **No colour emoji for a one-cell symbol (Kite engine).** When CoreText's fallback is a colour font and the scalar is
+  one cell wide, the first non-colour font of the face's default cascade draws it (`⏺` from STIX Two Math). Wide
+  emoji and VS16 clusters keep the emoji font.
+- **Left as known issues (SwiftTerm, system font only):** italic dingbats and bold/italic `⎿`; SwiftTerm's
+  `FontSet.init` (`MacTerminalView.swift`, v1.19.0) derives those faces with `NSFontManager.convert`, which drops the
+  cascade, and the faces cannot be set from outside without patching SwiftTerm.
+
+## 2026-11-16 — Step 50 X5/X6: Lead decisions
+- **Agent chevron hides while the tab strip overflows** (x5a blocker, option b). Reason: with the 14 pt chevron the
+  minimum window showed one whole pill instead of two (user criterion kept); right-click on the sparkle still opens
+  the agent menu.
+- **Fit-to-title pills keep a fixed overflow viewport.** At some scroll positions a gap of up to one pill shows
+  before »N. Reason: the alternative (viewport sized to the shown pills) moves »N, "+", the sparkle and Maximize
+  whenever the scroll position changes; moving targets are interaction defects (UX1).
+- **SwiftTerm OSC parser defect kept as a known issue:** an OSC 9 / 777 text whose bytes include 0x80–0x9F at a PTY
+  read boundary (U+202E, some Vietnamese letters) ends the OSC early and the signal is lost. Fixing it needs a
+  SwiftTerm patch or a Kite-side pre-parser for OSC 9 / 777 (candidate, like the kitty keyboard filter).
+
+## 2026-11-16 — RV1: verification that judges (Lead decisions)
+- **Layout audit from two trees.** AppKit views plus the in-process accessibility tree of SwiftUI hosting views.
+  SwiftUI builds that tree only after `AXEnhancedUserInterface` is set on the test process's own `NSApplication`
+  (`LayoutElementCollector.enableAccessibility`); nothing outside the process changes (no preference, no TCC, no AX
+  client). Reason: SwiftUI `Text` has no `NSView`; the view tree alone sees almost no label.
+- **Checks are conservative lower bounds.** SwiftUI truncation is judged by the label's width in the regular system
+  font at the size the frame's line height implies; contrast takes the colour covering ≥ 2 % of the frame with the
+  largest ratio. A miss is possible, a false alarm is rare. Thresholds live in `LayoutAuditLimits`; accepted findings
+  in `LayoutAuditException.all`, each with a reason, reviewed by the user.
+- **Audit in `make test`.** Snapshot suites run in audit mode without `KITE_SNAPSHOT_DIR` (reduced matrix, no PNG);
+  `KITE_LAYOUT_AUDIT=0` is a local escape hatch, never used in a gate.
+- **Reduced matrix by default.** Of the axes a test varies (appearance, text size, locale, theme), the all-normal and
+  the all-worst combinations; states (shots, narrow, sidebar) all stay. `KITE_RENDER_FULL=1` renders everything.
+- **Targeted renders follow changed lines (P2).** `render-suites` maps changed lines to the members they are in and
+  closes over references; the brief's whole-type graph stays as `--coarse`. Unit-test files are not render input.
+  Non-Swift render inputs select every suite. Reason: almost every UI change touches a shared constants file, which at
+  type level selects every suite.
+- **Clustering (P2).** Single linkage within one image size: boxes with IoU ≥ 0.5, or the same screen family with a
+  gap ≤ 3 % of the longer side. An image near a same-family change is clustered, not an outlier.
+- **Interaction defects stay in LC1** (`scripts/live-check/`); renders cannot show them.
+- **Snapshot-fixture windows drop their content controller after close (P3).** Only for windows opened while a test
+  declared under `AppTests/Snapshots/` runs; every other test keeps the shipped teardown that
+  `ProjectWindowReleaseTests` documents (UX1 review C m8). Reason: hosting every fixture in one `make test` process
+  ran AttributeGraph out of data space (`GitCommitSnapshotTests`), as in the step 50 renders.
+- **`SidebarSelectionStateTests`' opt-in probe stays render-only** (`isRendering`). Reason: in audit mode it would
+  activate the app and steal focus in every `make test`.
+- **Always-full suites:** `TextSizeSnapshotTests`, `ThemesOverviewSnapshotTests`, `SettingsSnapshotTests`
+  (`RenderMatrix.alwaysFullSuites`), in renders only.
+- **`make test` audits the worst variant only** (dark, Vietnamese, Extra Large, Kite Sky); renders audit everything
+  they render (normal and worst by default). Reason: auditing both in `make test` doubled it (16 → 32 min); the
+  normal variant of changed screens is audited by the gate's targeted render.
+- **False alarms fixed at their cause (P4), each with a test:** a control wholly inside a sibling at least 4× its
+  area is nested (pill close button), and a SwiftUI button and the unlabelled AppKit button that draws it are one
+  control. Elements outside the visible rect of their scrolling ancestors are not judged (lazy rows). Text fields may
+  reach 2 pt (their alignment insets) past their slot. SwiftUI text is measured in Kite's text-style fonts first.
+  Contrast skips text that something drawn above it covers (scrim, popup card, judged from pixels), and never takes
+  a highlight band or a binning split of the background as the text colour. P1's planted-defect tests pass unchanged.
+- **Accepted findings (user review):** `LayoutAuditException+RV1Reasons.swift`, 4 groups (A1–A4), each measured on its
+  render. A1 (the expanded rail row in the Floating Glass rows sheet tail-truncates a long branch line; the popover
+  shows it whole) is a Lead design call.
+- **Known flake, not RV1:** `RestoredScrollbackFeedTimingTests.kiteFeedsTheLargestRestoreWithinTheBudget`
+  (TerminalKit) failed once at 0.0503 s against its stall budget under load; it passed in the other runs.
+
+## 2026-11-18 — Step 52: Coordinator ("Agent tổng") (PO plan stateful-beaming-tulip, Lead decisions)
+- **Agent tổng is an ordinary Claude Code session that Kite starts in a terminal tab.** There is no SDK, no API key
+  and no new dependency, and Kite makes no network call. Cross-session messages (`ListAgents`/`SendMessage`) are Claude
+  Code's own. Hub step A (Hub repo `docs/REPORT-A.md`) proved the round trip between local sessions.
+- **Typed lines.** Coordinator: `claude --name agent-tong --add-dir <project>…`, one `--add-dir` per project on the rail
+  at launch, the hub itself left out. `--add-dir` lets agent tổng Read each `docs/slp/STATUS.md` without a permission
+  prompt (REPORT-A finding 3). New AI Session with Claude Code: `claude --name <project folder name>`, so agent tổng
+  finds each Supervisor by the session names in `projects.md`. There is a Settings switch, on by default. Codex and
+  Custom are never named.
+- **Folder names reach the typed line now.** This is an exception to brief 40 "Safety". It stays safe because each
+  word goes through `ShellWord`: a word of safe ASCII characters is typed as is; any other word is single-quoted, with
+  `'\''` for each `'`, which reads the same in zsh, bash and fish. A name loses its control characters and leading `-`.
+  A path with a control character is skipped.
+- **Name rule for a second tab:** `Name-2`, `Name-3`… (the lowest number no live tab of the same workspace has).
+  The names are not persisted. Two projects whose folders have the same name get the same name; the hub skill then
+  tells them apart by `[ref]`/cwd.
+- **The coordinator flow never touches the user's agent choice.** It opens a tab through the same steps as New AI
+  Session: hold the command, check the tool, then type (`runAISession`). A live tab tagged `agent-tong` in the hub
+  workspace is selected instead of opening a new one.
+- **Shortcut ⌃⌥⌘A, the same in both presets.** Tests show it is free in both presets and not reserved.
+- **First use:** the folder picker; then, for a folder without `CLAUDE.md`, a confirm dialog and a create-only write
+  of the hub template. The template is the Hub repo's files, shipped in `App/Resources/HubTemplate`, with a generic
+  `projects.md`.
+- **Hub `.claude/settings.json` denies Bash.** It lives in the Hub repo and the template, not in Kite's or the user's
+  settings. Reason: shell calls with operators stopped agent tổng at a permission prompt (REPORT-A finding 3), and it
+  only needs Read and the messaging tools.
+- **Settings → General:** the "AI Session" and "AI agents" groups are merged into one "AI agents" / "Agent AI" group.
+
+## 2026-11-19 — `make release-build` uses the last released build number (Supervisor)
+- **`make release-build` builds with project.yml's `CURRENT_PROJECT_VERSION` as is (`build-number.py current`) and
+  never writes project.yml; only `make release` (scripts/dist.sh dist) takes the next number and writes it.** Reason:
+  release-build used to build with the number + 1 and leave the file unchanged, so the installed 0.1.0 had build 3 and
+  the next release, 0.1.1, was published as build 3 too; Sparkle compares `CFBundleVersion`, saw nothing newer and
+  offered no update. A local build now always carries the last released number, so every release is newer.
+  release-build also reads `PRODUCT_BUNDLE_IDENTIFIER` and `MARKETING_VERSION` with scripts/project-setting.sh (the
+  Release value) instead of the first line of the key.
+
+## 2026-11-19 — `make release` can republish the latest version with a higher build (Supervisor, PO request)
+- **Entering the latest released version in `make release` republishes it instead of being refused.** It prints
+  "v<x.y.z> is already released (build <n>)" and asks `Republish v<x.y.z> (build <n>) as build <m>? [y/N]` (default
+  No). The build is project.yml + 1 as always. It must be greater than every build in the feed: release.sh checks the
+  local feed, and dist.sh checks the fetched feed before it builds. A version lower than the latest release is now
+  refused at the prompt. Reason: 0.1.1 was published as build 3, the same build as the installed 0.1.0, so Sparkle
+  offered nothing. 0.1.1 has to ship again as build 4 without a new marketing version.
+- **A republish keeps the release and its tag.** `scripts/dist.sh dist <v> --republish` builds, signs, notarizes and
+  zips exactly as a release does, then runs `gh release upload v<v> <zip> --clobber` (no `release create`, no tag
+  change). It replaces the feed item of that version in place (`dist-tool.py appcast-add --replace`: new
+  sparkle:version, length, edSignature and pubDate; the other items are kept) and pushes the feed, then updates the
+  release notes. Only the latest version in the feed can be republished. release.sh commits project.yml as
+  `chore(release): Kite <v> (build <m>, republish)`. Reason: the download URL in the feed stays the same, and no
+  tag is ever rewritten.
+
+## 2026-11-19 — Coordinator: a project folder is never taken for the hub (Supervisor design choice)
+- **A folder is the coordinator hub only when it has `.claude/skills/agent-tong/SKILL.md` (the template's skill,
+  `CoordinatorHubFolderState.markerPath`). A folder with neither the marker nor `CLAUDE.md` may become the hub (the
+  existing confirm-and-write flow). A folder with its own `CLAUDE.md` and no marker is a project:** Kite shows "“…”
+  looks like a project, not the coordinator hub" with Choose Another Folder… (default) and Cancel, and never writes
+  into it, stores it or starts the coordinator there. The check runs on the first-use pick, on the stored folder at
+  each Window → Coordinator (a stored project is forgotten) and on Settings → General → Choose…. The panel says "not a
+  project folder" and opens in the folder holding the current window's active project. Reason: the PO picked their
+  project folder on first use; Kite saw its `CLAUDE.md`, took it as set up and started `agent-tong` there without the
+  coordinator skill, with no warning.
+
+## 2026-11-19 — Settings: the tab bar sits below the title bar (PO report on 0.1.1)
+- **The Settings tab chips are a 52 pt row right below the 32 pt title bar, no longer in it beside the traffic
+  lights.** Only the glass shell runs under the transparent title bar. The window grows by the title bar (32 pt:
+  572 / 632 / 722 / 826 for Small … Extra Large, `settingsWindowHeight(at:)`), so the content below it keeps the old
+  window heights (`settingsContentHeight`) and the pane keeps its size. Reason: on macOS 27
+  the title bar draws over content placed under it; the PO saw the glyphs hidden at the traffic lights' height and
+  the selected chip only around the label. `SettingsWindowTitlebarTests` checks the app's own Settings window.
+
+## 2026-11-19 — Maximize Terminal keeps the project rail (MAX-rail, PO option A; Peer design choices)
+- **Maximized, the window keeps its rail column, drawn collapsed (icons) whatever the rail's width was.** The
+  override is per window (`\.projectRailForcesCollapsed`, set by `ProjectRailSidebar` while the terminal is
+  maximized); the app-wide `projectRailIsExpanded` setting is never written, so restoring brings the rail back as it
+  was and other windows keep theirs. The footer's Expand / Collapse Rail button is left out while forced collapsed
+  (it would do nothing visible in this window). The terminal panel is placed as the main panel is with the sidebar
+  hidden (`SidebarHiddenMainLayout`): after the traffic lights, its header at their height, down to the bottom.
+- **The maximized header's bell button (`TerminalBellJump`) is shown only in a window without a rail**
+  (`TerminalBellJump.shown`). Reason: the rail is visible now and its tile already shows the bell badge; two marks
+  for one bell would compete, and the rail's tile is the place every other bell shows. Project windows always have a
+  rail today, so the button is a fallback only.
+- **Switching project while maximized: each project keeps its own layout.** The project switched to opens as it was
+  (normal unless it was itself maximized); switching back finds the first one still maximized. Reason: Maximize
+  Terminal is already per project (`terminalMaximizedProjects`); carrying it over would change and persist another
+  project's layout without the user asking, and one ⇧⌘↩ there gives the same result.
+
+## 2026-11-19 — Settings: the tab bar takes the default focus; the title bar stays transparent on every showing (ST2, Peer design choice)
+- **The Settings tab bar is one keyboard stop and the window's default focus.** Root cause: SwiftUI gives a window's
+  default focus to its first focusable view, which was General's "Show hidden files" switch; its `@FocusState` ring
+  (`SettingsFocusRing`) then showed as soon as Settings opened. The tab bar is now focusable (no focus effect) and comes
+  first, so it takes that focus and no control draws a ring at open. The arrow keys move the tab selection there (the
+  selected chip shows it, so the bar is not a dead stop and needs no ring); Search Everywhere's navigation still focuses
+  a control with its ring. Chosen over making the window itself first responder: with that, Tab did not move into the
+  pane in the hosted tests. Tab traversal into the pane follows the system's Keyboard navigation setting, as before.
+- **`WindowChromeView` re-applies the chrome when `titlebarAppearsTransparent` is turned off.** Root cause: SwiftUI
+  reuses the Settings window and, when it shows it again, turns `titlebarAppearsTransparent` back off; no new move to a
+  window or layout pass followed, so the title bar drew its own background (`NSTitlebarBackgroundView`), a lighter
+  band over the shell in light mode (#F9FBFE over #D8EAFA). The view now observes that property as it already did
+  `titleVisibility`. `SettingsWindowTitlebarTests` checks the band against the tab row (sRGB window, light and dark).
+
+## 2026-11-19 — Coordinator follow-ups (HUB-C, step 52 known limits; Peer design choices)
+- **Two open projects whose folders share a name get `<folder>@<parent>` session names** ("Kite@work",
+  "Kite@me"), with more ancestors (`Kite@src@a`) while the parents match too; a folder whose name no other open
+  project has keeps its plain name. Both projects of a pair get the suffix, so the names differ whichever opened first.
+  Pure: `ClaudeSessionName.base(project:among:)`, over the rail's projects at each New AI Session. Reason: `@` needs
+  no quoting in any shell, reads as "Kite at work", and cannot be mistaken for the `-2` numbering.
+- **The Claude Code session name is part of the remembered terminal tab** (`TerminalTabRecord.claudeSessionName`,
+  record version 3; versions 1 and 2 still restore, without names). A restored hub tab is the coordinator's again and
+  Supervisor numbering goes on. The restored tab is still a fresh shell: nothing runs until the user asks.
+- **Coordinator types its line again in its tab when that tab's shell is idle** (its `claude` quit, or a restored
+  tab), checked by the foreground probe Kite already has, right before typing. Nothing is typed while another program
+  runs there, or while the tab's own start may still be on its way: from an AI session's start until the probe first
+  sees an agent in the tab (`TerminalTab.isAwaitingAgent`). Reason: never type into another program; a second press
+  right after the first must not type the line twice.
+- **A stored hub folder that fails to open is kept** (the error is shown). Reason: a volume that is not mounted is
+  often away only for now; Settings → General changes or clears the folder. A folder that turns out to be a project
+  is still forgotten.
+
+## 2026-11-19 — Terminal selection while a program redraws (SEL1, SwiftTerm engine; Peer design choices)
+- **Fixed in the SwiftTerm engine**, the default (`AppSettings.terminalEngine` = `.swiftTerm`); the Kite engine is
+  not changed (its gaps are in `docs/slp/reports/SEL1.md`). SwiftTerm stays pinned and unpatched.
+- **A selection survives output; it is cleared only when its own text changes** (iTerm2's rule). SwiftTerm v1.19.0
+  cleared it before every chunk of output and on every line feed while mouse reporting was allowed, so each Claude
+  Code spinner tick dropped it. Kite parses output with reporting not allowed and checks the selection 30 ms later
+  (`TerminalKitTiming.selectionOutputCheckDelay`, so a frame split over two reads is judged whole; deferred while
+  synchronized output is on): kept while its text is unchanged; moved up with its lines when a full scrollback drops
+  lines; cleared when its text changed, its first line left the buffer, or the screen switched.
+- **With mouse tracking on, a plain drag goes to the program; Option-drag and Shift-drag select in Kite.** Reason:
+  that is iTerm2's behaviour (Option bypasses mouse reporting; Terminal.app's modifier was not checked here), and
+  Claude Code's fullscreen renderer (the one that turns tracking
+  on: 1000 + 1002 + 1003 + 1006, read from the local 2.1.311 binary's strings) has its own selection with copy on
+  select through `pbcopy`, which a Kite-side drag would break. Shift was already SwiftTerm's bypass (unless the
+  program asked for Shift, XTSHIFTESCAPE); Option is new.
+- **A drag starts at the press's cell**, not at the first drag event (SwiftTerm's anchor), so a fast drag does not
+  lose its first characters.
+
+## 2026-11-19 — Kite engine selection over redraws and mouse tracking (KE-A + fix round 1; Lead decisions)
+- **The Kite engine keeps a selection by the SEL1 rule**: kept while its selected text is unchanged, compared with
+  text read in the same lock hold as the frame it judges (never a screen the feed thread has moved on from). A
+  screen copied while synchronized output (2026) is set is half drawn, so it is never compared: the next frame
+  without 2026 does the check. Other text clears the selection only when it still differs at least
+  `TerminalKitTiming.selectionOutputCheckDelay` later (next frame or a one-shot timer), so a frame split over two
+  reads is judged whole; a resize, a main ↔ alternate switch or the first line leaving the buffer clears at once.
+  Reason: parity with SEL1 on the SwiftTerm engine; Claude Code redraws its live region on every spinner tick.
+- **Option bypasses mouse tracking on the Kite engine as Shift does; under tracking an Option-drag selects linear
+  text**, without tracking it stays rectangular (T11). Reason: same bypass as the SwiftTerm engine (SEL1) and
+  iTerm2; Option cannot mean both "bypass" and "rectangle" under tracking.
+- **A release that finds changed text puts off copy on select**: the copy runs when a later check keeps the
+  selection, and nothing is copied when it is cleared. Reason: copying at once could copy a half-drawn frame;
+  dropping the copy would lose a selection that survives the split frame.
+
+## 2026-11-20 — Kite engine emoji clusters and reflow at the cap (KE-C; Lead decisions)
+- **A skin tone (U+1F3FB–1F3FF, `Emoji_Modifier`) joins the cell before it when that cell's last scalar is an
+  `Emoji_Modifier_Base`** (also inside a ZWJ sequence); after a one-cell base (`☝🏽`) it widens the cell to 2 under the
+  VS16 conditions. Otherwise it takes a 2-column cell of its own (`a🏽` = 1 + 2). **A regional indicator joins a cell
+  that holds exactly one regional indicator**, so a pair is one 2-column flag and a lone one stays 2 columns. Keycaps,
+  ZWJ, VS16 and combining marks are unchanged. Reason: Ink's string-width, which Claude Code and Codex use to lay out
+  their boxes, counts each of these as 2 columns. SwiftTerm 1.19 differs on `☝🏽` (1 column) and `a🏽` (joins); the
+  Kite engine follows string-width there (`EmojiClusterParityTests`). Data from the committed `emoji-data.txt` only.
+- **Reflow at the scrollback cap is unchanged**: both engines cap physical rows and give identical lines on the same
+  bytes (120 → 80 → 120, `ReflowCapParityTests`); narrowing drops the oldest logical lines, widening does not bring them
+  back. T17's "10 000 → 6 652" counted physical rows and is no loss against SwiftTerm.
+
+## 2026-11-20 — Kite engine memory on the fullscreen stream (KE-E; Lead decisions)
+- **The KE-D fullscreen memory row (Kite 10.0 vs SwiftTerm 2.2 MiB) is judged a harness artefact, not a gap.** A
+  per-region split (`TermPerfRegions`) shows the Kite difference is the one viewport-sized bitmap store that a direct
+  `draw(_:)` keeps for `shiftUp`, while SwiftTerm's layer in a deferred, never-shown window gets no contents at all.
+  Through AppKit's real display cycle (`defer: false` window, never shown) the view costs Kite 11.2 MiB and SwiftTerm
+  22.7 MiB fullscreen (15.1 vs 48.6 MiB classic; SwiftTerm's layer takes an 18.8 MiB RGBAh IOSurface). The audit row
+  uses the real-cycle numbers. Reason: measured, both engines in the same window and cycle.
+- **`updateLayer()` drops a bitmap store left by an earlier direct `draw(_:)`** (`dropBitmapStore()`); the next such
+  draw makes a new one and draws it in full. Reason: the layer shows its own surface, so the bitmap store was a second
+  9 MiB copy for the life of the window. How often the app reaches that path is not measured (`cacheDisplay` does not).
+- **The `draw(_:)`-path store stays.** Reason: it is what makes scrolling by `shiftUp` cheap on that path; it is not
+  held alongside the layer surface any more.
+
+## 2026-11-20 — Run and problems placement and run flow (S47; Supervisor decisions on the Lead's plan)
+- **No new package.** Task detection (pure Makefile, `package.json` and `Package.swift` parsers, file reads only) lives
+  in FileSystemKit, the pure compiler-output problem parser in ProcessKit, models and protocols in CoreKit. Reason:
+  CLAUDE.md §2 fixes the kit list; both fit existing kits' roles.
+- **Without active shell integration the Problems list offers "Read Output"**, which parses the run tab's scrollback
+  on request. Reason: automatic problems need the command-end mark (zsh integration only); a manual path keeps other
+  shells usable.
+- **Run Again reuses the run tab while its shell is idle**, else opens a new tab. Reason: no tab pile-up per rerun.
+- **PO-approved: a third sidebar segment "Run"** (Tasks above, Problems for the last run below). It is on View > Tool
+  Windows > Run, ⌘4 in both presets. This changes the approved two-chip Floating Glass navigator. Reason: one
+  persistent place for tasks and the problems of the last run, next to Files and Changes. The full render matrix
+  runs once at the end of S47 because shared chrome changes.
+
+## 2026-11-20 — Run segment details (S47 Peer 2, [design choice]; the Lead confirms or changes them)
+- **A file event "names a manifest" by stamps.** The watcher's events name folders, not files, so `RunManifestProbe`
+  compares the modification date and size of the manifest names in the event's folders (root names in the root,
+  `Package.swift` down to the locator's depth) with those taken at the last detection, after a 500 ms debounce.
+  Reason: an edit to `README.md` or a source file never re-reads the manifests; an added, edited or removed manifest
+  does. The names come from FileSystemKit's parsers, so the two lists cannot drift.
+- **A nested Swift package's tasks keep the detector's names** (`build (Packages/Core)`, `test (Packages/Core)`) in
+  the one Swift group; the run tab is named the same. Reason: the ids stay unique and the row says which package.
+- **A shell still `.waiting` 3 s after its tab opened counts as "no shell integration"** (Read Output offered); a
+  later `.active` hides the note again. Reason: zsh marks its first prompt well within that; a broken setup never does.
+- **A single click on a problem row opens it** (as a Find in Files result does); a task row needs a double click,
+  Return or its Run button, so a click never starts a process.
+
+## 2026-11-20 — Sidebar navigator with three chips (S47; PO-approved design and test change)
+- **PO-approved: in the compact navigator row the chips that are not selected show only their glyph and badge.**
+  Their label stays in the help tag and in VoiceOver. The selected chip keeps its glyph and label. The regular row
+  stays wherever it fits. Reason: measured with `SidebarNavigatorFitTests`, three labelled chips need 273 pt at
+  Medium, while the sidebar is 260 pt by default and 220 pt at its minimum. The regular row does not fit at any text
+  size.
+- **PO-approved test change:** `mediumKeepsTheRegularRow` becomes "Medium keeps the regular row at the widest
+  sidebar, otherwise the compact row; every chip stays whole". `chipsFitTheSidebar` is unchanged. The full render
+  matrix of S47 checks the navigator at every text size, in EN and VI, light and dark.
+
+## 2026-11-20 — Menu bar AI sessions (step 51; Supervisor decisions on the Lead's plan)
+- **`NSStatusItem` + transient `NSPopover` hosting SwiftUI**, owned by the composition root. Reason: the popover follows
+  Kite's text sizes and can be rendered; an `NSMenu` cannot, and `MenuBarExtra` is not owned by the composition root.
+- **Icon: three template images** (idle, working, needs you; needs you wins, then working). No count beside the icon;
+  VoiceOver label carries the counts. Reason: a glance is enough, the menu bar stays narrow.
+- **Rows only for tabs running an agent now**, grouped by project in rail order; an exited agent drops off at the next
+  poll round. A bell mark on an agent tab reads "Needs you". Reason: Kite keeps no session history beyond the tab.
+- **Row time = how long the current state has lasted** (before any change: since the agent was first seen).
+- **Strings in a new `MenuBar.xcstrings`.** Reason: keeps the shared `Localizable.xcstrings` out of this step.
+- **Focus:** opening the popover does not activate Kite or steal focus from the front app; Esc or a click outside
+  closes it and focus stays where it was; one click on a row activates Kite with that project and tab. Settings →
+  General → "Show AI sessions in the menu bar", default on.
+
+## 2026-11-20 — Menu bar panel: a non-activating panel, not an `NSPopover` (step 51 P2; for the Lead's approval)
+- **Decision:** the status item opens a borderless **non-activating `NSPanel`** (`MenuBarSessionsPanel`) under the
+  icon, with the popover card's look drawn by SwiftUI, instead of a transient `NSPopover`. Everything else of the
+  Supervisor decision stands (status item owned by the composition root, SwiftUI content with Kite's text sizes,
+  renderable).
+- **Reason:** the binding focus rules. A popover's window can take the keyboard only while Kite is active: without
+  activating Kite, Esc never reaches it, and a click in another app does not close a transient popover (the same
+  finding as `ClickPanelPresenter`: "an `NSPopover` took key, and the next click outside it only closed it"). A
+  non-activating panel becomes key without activating Kite: the front app stays active with its menu bar, Esc closes
+  the panel, a click in another app (global mouse-down monitor, no permission needed) or in a Kite window (the panel
+  resigns key) closes it, and the front app gets the keyboard back on close.
+- **Trade-off:** no popover arrow; the card sits 4 pt under the menu bar, centred on the icon and kept inside the
+  screen.
+## 2026-11-20 — Kite terminal beyond parity, first batch (KX; Supervisor decisions)
+- **Scrollback keys**: ⌘PgUp/⌘PgDn page the scrollback, ⌘Home/⌘End go to the top / back to live, in
+  `ShortcutRegistry` for both keymap presets. The SwiftTerm engine wires them only through SwiftTerm's public API from
+  TerminalKit (no patch to the package); if that API cannot do it, the menu items and shortcuts are disabled on
+  SwiftTerm tabs, never a silent no-op. Reason: PgUp/PgDn/Home/End go to the program, so no key paged the scrollback
+  (KX survey #1).
+- **"New output below" pill** while the viewport is scrolled up, after the keys: semantic colours, light and dark,
+  EN/VI; clicking it returns to live. Reason: streaming agent output arrives unseen while the user reads above.
+  Built in KX-05 as FR-TERM-87.
+- **DEC mode 2031 / `CSI ? 996 n` colour-scheme reports** on the Kite engine. Reason: agents that pick a palette at
+  start are told when macOS appearance changes (KX survey #5).
+- **Codex ⇧↩ as ⌃J waits** for LC1 A-2, which runs only after the PO says go. `codex` is on this machine's PATH (read-only `command -v` check).
+- **Deferred:** turn marks inside an agent session (next batch candidate), Kitty keyboard protocol (Q4 stands),
+  ⌥-click cursor move, an OSC 52 write setting.
+
+## 2026-11-20 — Single-file open (SFO; Supervisor decisions)
+- **File > Open File… is ⌥⌘O in both keymap presets**; ⌘O stays Open Folder. Reason: ⇧⌘O is JetBrains Go to File;
+  ⌥⌘O is free in both presets and not reserved by the system.
+- **With no project window on screen, a file opens its parent folder as a project, then the file in a tab — except
+  when that folder is the home folder, a volume root or `/`**: then the open is refused with a Welcome banner message.
+  Reason: those folders are too broad for a project, and Kite has no project-less window.
+- **Several files at once open in turn; the last one is active.** Reason: matches one-by-one opening.
+- **A file outside every open project is a normal tab of the current window's active project** (restored with it);
+  it gets no live FSEvents watching and is checked against the disk on tab and app activation. Reason: no new watcher
+  per file; the existing checks already cover the common case.
+- **Files are a `CFBundleDocumentTypes` entry `public.data`, role Editor, `LSHandlerRank` None.** Reason: Dock drops
+  and `open -a` work, and Kite never becomes the default app for any file type.
+
+## 2026-11-21 — Clean gate on a self-hosted runner (CI1, CI2; Supervisor, PO-approved 2026-11-20)
+- **The clean gate runs in GitHub Actions on the PO's self-hosted macOS runner** (`.github/workflows/gate.yml`,
+  `runs-on: [self-hosted, macOS, ARM64]`, the runner is registered to this repository only), triggered by a push to
+  `gate/**` or `workflow_dispatch`. Agents push `gate/*` branches only (`scripts/gate-remote.sh`), never main, never
+  force, and read the result with `gh`. Reason: this Mac's sandbox cannot fetch dependencies over SSH, and one shared
+  runner serializes heavy gates (`concurrency: gate`) instead of the local heavy lock.
+- **No secrets, no `pull_request_target`, `contents: read`, only `actions/checkout` and `actions/upload-artifact`,
+  pinned to full commit SHAs** (v7.0.1, v7.0.2); checkout persists no credentials. Reason: the runner is the PO's
+  machine; nothing a branch contains may reach a token.
+- **The runner runs the same macOS and Xcode as the dev Mac** (macOS 27.2.1, Xcode 27.2, since 2026-11-21). The
+  macOS 26 / Xcode 26 workarounds of the first CI branch (Swift 6.3 call-site fixes, the split menu commands, the
+  Xcode 26 AppIntents warning wording, `--build-system swiftbuild`, warnings as errors only from Swift 6.4) are not
+  taken over. Reason: they only served the older toolchain; main passes the full gate on Xcode 27.2 without them.
+- **The workflow picks the newest Xcode ≥ 27 through `DEVELOPER_DIR`, installs only a missing Metal Toolchain,
+  swiftformat or xcodegen, and runs `make` in a new session without a controlling terminal.** Reason: never
+  `xcode-select -s` or sudo on the PO's machine; Xcode ships the Metal Toolchain as a separate component (SwiftTerm's
+  `Shaders.metal` needs it); a runner started from a Terminal window stops `zsh -l -i` children with SIGTTOU/SIGTTIN,
+  which timed out the real-shell tests (CI1 report).
+- **The local gate stays as the fallback when the runner is offline.** A warning or failure that differs between the
+  runner and this Mac is reported, not allowlisted, without a Supervisor decision.
+
+## 2026-11-21 — Timing-budget tests are skipped on the gate runner only (CI2; PO-approved exception)
+- **The gate workflow sets `KITE_SKIP_TIMING_BUDGET_TESTS=1`** (and `TEST_RUNNER_KITE_SKIP_TIMING_BUDGET_TESTS=1`
+  for the app tests), so the tests that assert a wall-clock budget are skipped there. PO 2026-11-21: the runner skips the timing tests. Reason: the runner is a slower MacBook Air. `RestoredScrollbackFeedTimingTests` took 66 ms against its
+  50 ms budget there (run 44845735102), and 79 ms in CI1.
+- **No budget changes. The local gate on this Mac still runs every timing test at its original budget before every
+  merge.** The switch is unset by default, so `make test` runs them all.
+- **The skipped set is explicit.** Each such test carries `.tags(.timingBudget), .runsTimingBudget` (a
+  `TimingBudget.swift` in each test target that has them).
+  - `scripts/check-timing-budget-tags.sh` runs in `make test` through `make test-ci-scripts`. It fails when a test
+    file measures elapsed time but has neither the traits nor a reviewed line in `scripts/timing-budget-exempt.txt`.
+    This way a new timing test cannot fail the runner or escape the local gate unseen.
+  - Opt-in perf and fuzz suites (`KITE_PERF_TESTS`, `LongFuzzConfiguration`) never run in `make test` and are not
+    scanned.
+  - The workflow log prints how many tests were skipped.
+
+## 2026-11-21 — The gate is build + test; the rest is report-only (CI2; PO decision)
+- **PO decision, 2026-11-21: the gate is build and test only.** `scripts/gate.sh` is the one gate, both on this Mac and on the runner
+  (`.github/workflows/gate.yml` calls it). Its exit status is the result of `make generate build test` alone, run
+  with these settings:
+  - the timing-budget tests are skipped (`KITE_SKIP_TIMING_BUDGET_TESTS`);
+  - `CHECK_WARNINGS=true` turns off the per-log warning checks;
+  - `PIN_PREREQ=resolve-pins` turns off the pin checks, while the resolve still runs.
+
+  The compiler settings stay the project's own, so compiler warnings are still errors.
+- **Report-only:** these always run after the blocking step and never change the exit status:
+  - the timing-budget tests at full budgets. A failing test is rerun alone once, and both results are reported. This
+    replaces the line "the local gate still runs them at full budgets before every merge" in the entry above: a timing
+    failure is now reported, not blocking, on both machines.
+  - `make lint`;
+  - `make verify-pins`;
+  - `scripts/check-warnings.sh`.
+
+  A summary block at the end of the log (and in `build/gate-summary.txt`) gives one line per step: BLOCKING or REPORT,
+  name, exit status, short reason.
+- **Reported problems are still fixed:** an unapproved warning, a lint finding or a pin mismatch in the summary is
+  fixed as before. It just no longer fails the gate on its own.
+- **Makefile:** a new `resolve-pins` target holds the resolve. `verify-pins` depends on it, and `build` and `test`
+  depend on `$(PIN_PREREQ)` (default `verify-pins`). Reason: the gate needs the resolve without the checks. Plain
+  `make build` and `make test` behave as before.
+
+## 2026-11-21 — Secure input at password prompts (KX-SKE; Supervisor decision)
+- **While the focused terminal is at a password prompt, Kite turns on macOS Secure Event Input** (as Terminal.app's
+  Secure Keyboard Entry), and the tab's pill shows a lock. A password prompt is the pty's termios with `ECHO` off and
+  `ICANON` on, read with `tcgetattr` on the master (both engines). Reason: KX-PW showed the Kite engine sends the
+  right bytes; an event-tap typing tool (OpenKey, Vietnamese Telex) changed the PO's typed passphrase unseen.
+- **Setting:** Settings → Shell → "Secure input at password prompts", on by default (`terminal.secureInputAtPasswordPrompts`).
+- **One owner** (`TerminalSecureInputCoordinator`) makes the counted, process-wide calls only on a change. It is on
+  only while the requesting terminal is in the key window of the active app. Under tests and renders the composition
+  root uses an inert controller.
+- **The pty is read only for the focused tab**, after its output or typing (40 ms) and every 500 ms while at a prompt.
+  It is not read on a timer otherwise. Trade-off: turning the setting on while a prompt is already waiting takes
+  effect after the next key or output.
+
+## 2026-11-21 — Menu bar reads AI session files, read-only (S52 D1)
+- **Who:** Supervisor (approved the Lead's plan on the PO's request); ADR form by Lead S52-2, 2026-11-24.
+- **Context:** PO, 2026-11-21: the menu bar lacks a lot of information, such as how much context has been used. Context used, model and the real state
+  (working / waiting for you / idle / error) exist only in the AI tool's own local files; FR-TERM-84 said no file of
+  the AI tool is read. Research: `docs/slp/reports/S52-plan.md`.
+- **Decision (local files only, no network, read-only, off the main thread):**
+  - Claude Code, config dir `CLAUDE_CONFIG_DIR` else `~/.claude` (resolved at runtime): `sessions/<pid>.json`, the
+    fields `sessionId cwd startedAt status waitingFor statusUpdatedAt` only;
+  - the session transcript `projects/<encoded cwd>/<sessionId>.jsonl`, the tail only (capped by `Limits`), per line only
+    `type subtype isSidechain timestamp message.model message.stop_reason message.usage.* isApiErrorMessage` and a
+    tool_use block's `name`;
+  - `cache/model-catalog/*.json`, `max_input_tokens` per model id (unknown model → tokens without a percentage);
+  - Codex, `CODEX_HOME` else `~/.codex`: rollout tail, `token_count.info`, `turn_context.model`, `session_meta.cwd`,
+    event types.
+  **Never read:** message text, prompts, tool inputs and results, `.key` files, `last-prompt`, `file-history-*`,
+  api-request blobs, `auth.json`, env, subagent transcripts. **Never logged:** any value read (counts and errors only).
+  **Never written:** anything under those directories. A guard test checks the decoder has no content fields.
+  Context window: from the catalog, never guessed.
+- **Alternatives considered:** (a) keep FR-TERM-84 as it was and infer state from OSC 9;4, title glyph and output only:
+  no context or model, and the PO's "Idle on a busy row" stays possible; (b) read the whole transcript: files reach
+  313 MB, too slow and reads content; (c) a hardcoded model → window table: goes stale, guesses.
+- **Consequences:** CLAUDE.md §6's "no reading outside what the user opens" gains this listed exception; the rows show
+  context, model and the tool's own state; under tests and renders the composition root uses
+  `NoAgentSessionFactsReader`, so no test reads the developer's files (§8). Spec: FR-TERM-84 amended; FR-TERM-89 is the
+  reader.
+
+## 2026-11-21 — Menu bar row content and matching rules (S52 D2–D4)
+- **Who:** Supervisor (approved the Lead's plan on the PO's request); ADR form by Lead S52-2, 2026-11-24.
+- **Context:** the row's second line, the Codex mapping and the process identity each had a privacy or reliability
+  trade-off (`docs/slp/reports/S52-plan.md`).
+- **Decision:**
+  - **D2:** line 2 shows the tool name and the wait reason only, never assistant or question text.
+  - **D3:** Codex is matched by `session_meta.cwd` and start time (no sqlite); an ambiguous match shows no context;
+    Codex rows have no "waiting" state (its files do not record approval waits).
+  - **D4:** the agent pid and process start time are read via libproc (start time guards pid reuse); argv stays unread.
+- **Alternatives considered:** D2 the last assistant line or the pending question (more useful, but it is content);
+  D3 Codex `state_5.sqlite` (needs libsqlite3 and one more file); D4 parsing argv for `--name` (argv can carry
+  secrets).
+- **Consequences:** a row never shows conversation text; two Codex sessions in one folder show no context; a Codex
+  approval wait reads as Working or Idle, not "Needs you".
+
+## 2026-11-21 — Menu bar row design calls (S52 Peer 2, accepted by the Supervisor)
+- **Who:** Peer 2 proposed, Supervisor accepted (S52-next, 2026-11-21); ADR form by Lead S52-2, 2026-11-24.
+- **Context:** the PO's screenshot: a busy row read Idle, raw glyphs in titles, a header repeating its row.
+- **Decision:** (1) an explicit idle glyph ✳ keeps a row Idle even with recent output; (2) a group header is dropped
+  when its single session's name equals the project, and a thin divider then parts it from the group above;
+  (3) "Running <tool>" shows only while Working; (4) rows that need the user (Needs you, Error) sort first, stably.
+- **Alternatives considered:** (1) let recent output win: the echo of the user typing into Claude's prompt would read
+  as Working; (2) no divider: the render showed the header-less row reading as part of the group above; (3) keep the
+  last tool after the turn ends: stale and misleading.
+- **Consequences:** a Claude row's state follows the tool's file first, then the glyph; Codex rows rely on output
+  recency, which updates on the panel's 60 s tick.
+
+## 2026-11-24 — The reader's spec id is FR-TERM-89 (S52 integration)
+- **Who:** Lead S52-2 (process call, per the coordinator's note).
+- **Context:** S52 Peer 1 added the reader as FR-TERM-88 while main took FR-TERM-88 for secure input (KX-SKE, f80f471d).
+- **Decision:** main keeps FR-TERM-88; the reader becomes FR-TERM-89 in the spec, traceability, code comments and here.
+- **Alternatives considered:** renumber KX-SKE instead (already on main, referenced by its gate report).
+- **Consequences:** S52 reports written before 2026-11-24 say FR-TERM-88 for the reader; they are history and stay.
+
+## 2026-11-24 — Menu bar row: the branch is shown once, in the group header (S52 review 3a)
+- **Who:** Supervisor (PO full authority 2026-11-24), on the Lead's proposal (Peer 3's suggestion).
+- **Context:** the Supervisor's review of the states render: branches cut in the middle to different widths, stealing
+  width from the title. Peer 3 moved the branch to the end of line 2, but it still repeated on every row of a project
+  at different cut widths and cut "Running Bash" to "Running Ba…". The branch is the workspace's HEAD, not a
+  per-session fact.
+- **Decision:** the branch shows once in the group header ("project · branch", cut at its end). Only when the header is
+  dropped (one session named as its project) does it show on that row's line 2, after the facts. Line 2 never cuts the
+  activity text ("Running Bash", the wait reason) because of the branch. VoiceOver keeps the branch on every row.
+- **Alternatives considered:** (B) keep the branch on every row's line 2: rejected, it repeats a workspace value per
+  row and steals width; a fixed-width branch per row (cuts the wait reason); mid-cut on line 1 (the original defect).
+- **Consequences:** rows gain width for the title and activity; a header-less project still shows its branch.
+
+## 2026-11-24 — Menu bar context: no window smaller than the tokens in use (S52 review 3b)
+- **Who:** Lead S52-2, on Peer 3's evidence.
+- **Context:** the render showed "100% · 1.2M/1M". Evidence (structure only, `docs/slp/reports/S52-peer-3.md`): the
+  catalog gives Opus 5.5 1M and Haiku 4.5 200k; the real peak usage seen is 967,538 for Opus 5.5; the usage sum
+  (input + cache creation + cache read) is not double-counted. The cause was Peer 2's fixture only.
+- **Decision:** when the tokens in use exceed the window, the window is not trusted: the row shows tokens only, no bar
+  and no percentage; nothing ever shows over 100%. Fixtures use catalog windows.
+- **Alternatives considered:** clamp at 100% (hides a wrong window); guess a 1M window (D1 forbids guessing); change
+  CoreKit's `fraction` (the text would still print "1.2M/1M").
+- **Consequences:** a model the catalog lists with too small a window shows tokens only until the catalog knows it.
+
+## 2026-11-24 — Menu bar context bar colours and a quiet Idle chip (S52 review 3c, 3d)
+- **Who:** Lead S52-2 (thresholds named in the Supervisor's review), built by Peer 3.
+- **Context:** the bar was one blue at 62%, 91% and 100%; in light mode the Idle chip outweighed Working.
+- **Decision:** bar fill accent below 80%, the sun's amber (`SunText`) from 80%, the deleted red (`StatusDeletedText`)
+  from 95% (`Limits.menuBarContextWarningFraction`, `…CriticalFraction`); tests check the mapping and 3:1 non-text
+  contrast in every theme. The Idle chip is the hover plate with secondary text (AA test still passes).
+- **Alternatives considered:** the commit field's length-warning colours (text tokens of another feature); a new asset
+  pair (more palette for no gain); Idle as text only (loses the chip shape in dark) or `ChipFill` (still heavy).
+- **Consequences:** amber and red match the rail's "needs you" and error families; in light mode Idle reads almost as
+  text, and Working, Needs you and Error clearly outrank it.
+
+## 2026-11-24 — Menu bar branch placement details (S52 Peer 4, accepted by the Lead)
+- **Who:** Peer 4 proposed, Lead S52-2 accepted after the renders.
+- **Context:** the Supervisor's decision above left the header branch's colour, cap and the cut-or-hide point open.
+- **Decision:** the header's branch uses the header's `SecondaryLabel` (one quiet line); it is capped at 160 pt and cut
+  at its end; on a row (header-less group only) the branch keeps `AccentText`, is cut while ≥ 40 pt is left and hidden
+  below that, after the activity text has its full width.
+- **Alternatives considered:** `AccentText` in the header (pulls the eye from the rows); no cap (a long branch fills
+  the header); `ViewThatFits` (all or nothing); no minimum (a stray "f…").
+- **Consequences:** long branches cut at the same point in every header; on a very crowded header-less row the branch
+  disappears visually, VoiceOver still says it.
+
+## 2026-11-21 — Agent tổng: a default hub folder, no picker (S53)
+- **Date / who:** 2026-11-21, Supervisor on the PO's request; implemented by the S53 Peer. Gone-folder fallback
+  confirmed by the Supervisor on 2026-11-24.
+- **Context:** The PO said: when the coordinator is clicked and no folder is set up, create a default folder and put the template files in it. Before this, Window → Coordinator opened a folder picker on first use. For a folder
+  without `CLAUDE.md` it asked a setup question, and a stored project triggered a "looks like a project" alert
+  (step 52; 2026-11-19). A stored folder that failed to open was kept (HUB-C, 2026-11-19).
+- **Decision:**
+  - Window → Coordinator opens no picker and no confirm dialog.
+  - It uses the stored folder when that folder has the hub marker (`.claude/skills/agent-tong/SKILL.md`), or has
+    neither the marker nor `CLAUDE.md` (a folder chosen in Settings that is not a project).
+  - Otherwise (nothing stored, the folder is gone, or it is a project) it uses the default. That is the first of
+    `Kite Hub`, `Kite Hub 2` … in the Documents folder from `FileManager` (`CoordinatorHub.defaultFolderName`, at most
+    `Limits.coordinatorDefaultHubFolders` = 20) that is a hub, a folder without `CLAUDE.md`, or free (then created).
+    A project, or a file with that name, is skipped and never written into.
+  - The template is written without asking and create-only: an existing file is kept. The folder is stored only after
+    it opens and the template is written. Errors (create, write, no free name) are shown and nothing is stored.
+  - **A stored folder that is gone falls back to the default. This supersedes HUB-C's keep-it rule.**
+  - A replaced stored folder (a project left untouched, or a folder that is gone) is named once in the hub window's
+    banner (`CoordinatorHubNotice`, EN and VI). There is no alert.
+  - Settings → General → Choose… keeps its picker and its project check. The setup confirm dialog and its strings
+    are removed.
+- **Alternatives considered:**
+  - (a) Keep the picker and only pre-select a default folder. Rejected: the PO asked for no pointing step at all.
+  - (b) Keep a gone stored folder, as HUB-C did for a volume that is not mounted. Rejected: the PO's rule is "not
+    pointing at the right folder → make a default". The notice says which folder replaced it, and Settings can point
+    back.
+  - (c) Write into a stored folder that has its own `CLAUDE.md`. Rejected: a project is never written into (2026-11-19).
+  - (d) Show an alert for the replacement. Rejected: the brief asks for a small notice that does not block.
+- **Consequences:**
+  - The first click always ends in a running coordinator, unless the disk refuses the folder.
+  - A user whose hub sits on an unmounted volume gets `Kite Hub` instead and is told once. They change it back in
+    Settings.
+  - `Kite Hub` may appear in Documents without being asked for.
+  - Spec FR-TERM-90; tests `AppTests/CoordinatorDefaultHubTests.swift` and `AppTests/CoordinatorLauncherTests.swift`.
+
+## 2026-11-24 — Merge the runner gate (CI2) with one runner-only UI wait failure open (Supervisor, PO full authority 2026-11-24)
+- **Context:** CI2's runner run 3 (https://github.com/guide-vinh/Kite/actions/runs/44852787402) passed the blocking
+  gate with the same test counts as the local gate. Run 4, after merging main f80f471d
+  (https://github.com/guide-vinh/Kite/actions/runs/45285111643), passed every package and 3405 of 3406 App tests;
+  `EditorEmptyStateCardTests.theContentHidesUnderTheCardAndReturnsInPlace(card: .discard)` failed on the runner only
+  ("not back after the .discard card"). It passes in every local gate, and CI2 changes no app code.
+- **Decision:** merge CI2 into main now. The local gate stays the merge gate; the runner gate is the default way for
+  Leads to gate without loading this Mac. The UI wait test goes to POL1 (which already works on the editor empty state)
+  to make its wait event-driven, never a longer timeout.
+- **Alternatives considered:** keep CI2 unmerged until the runner is fully green (blocks every Lead from using the
+  runner for a test that CI2 did not touch); mark the test runner-skipped (hides a possible real race).
+- **Consequences:** until POL1 lands, a runner gate can fail on that one test; Leads treat that single failure as
+  known and say so in their hand-back.

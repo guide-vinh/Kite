@@ -12,6 +12,8 @@ import Testing
 @MainActor
 struct EditorTypingSnapshotTests {
     private static let editorSize = NSSize(width: 560, height: 220)
+    nonisolated static let sizes: [UITextSize] = [.medium, .extraLarge]
+    nonisolated static let languages = ["en", "vi"]
     private static let codeSizes: [(name: String, size: Double)] = [
         ("default", Layout.editorDefaultFontSize), ("large", 18),
     ]
@@ -36,7 +38,7 @@ struct EditorTypingSnapshotTests {
     ) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         for code in Self.codeSizes {
-            for (appearanceName, appearance) in SnapshotRenderer.appearances {
+            for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
                 let drawing = try #require(NSAppearance(named: appearance))
                 var configuration = EditorConfiguration(
                     fontSize: code.size,
@@ -77,7 +79,7 @@ struct EditorTypingSnapshotTests {
     @Test(.enabled(if: SnapshotRenderer.isEnabled)) func softWrapAtTheMinimumWindow() async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
         let size = NSSize(width: Layout.windowMinWidth.base, height: Layout.windowMinHeight.base)
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        for (appearanceName, appearance) in RenderMatrix(suite: Self.self).appearances() {
             let project = SnapshotProject(
                 gitResult: .success(GitStatusFactory.status(root: SnapshotProject.root)),
                 sessions: SnapshotSessions.threeTabs()
@@ -104,10 +106,16 @@ struct EditorTypingSnapshotTests {
         }
     }
 
-    @Test(.enabled(if: SnapshotRenderer.isEnabled), arguments: [UITextSize.medium, .extraLarge], ["en", "vi"])
+    @Test(
+        .enabled(if: SnapshotRenderer.isEnabled),
+        arguments: RenderMatrix(suite: EditorTypingSnapshotTests.self)
+            .pairs(EditorTypingSnapshotTests.sizes, EditorTypingSnapshotTests.languages)
+    )
     func editorSettingsTab(size: UITextSize, language: String) async throws {
         let directory = try #require(try SnapshotRenderer.outputDirectory())
-        for (appearanceName, appearance) in SnapshotRenderer.appearances {
+        let matrix = RenderMatrix(suite: Self.self)
+            .with(size: size, in: Self.sizes, language: language, in: Self.languages)
+        for (appearanceName, appearance) in matrix.appearances() {
             let store = FakeSettingsStore()
             let settings = TextSizeSnapshotTests.theme(size, store: store)
             let view = SettingsView(

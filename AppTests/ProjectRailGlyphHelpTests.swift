@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 /// The rail's and the switcher's status glyph tooltips (brief 43 B3): each glyph of an expanded row and a switcher row
-/// says what it means; a collapsed tile lists all its states in one tooltip. English and Vietnamese.
+/// says what it means (a collapsed tile has none: its hover hint lists the states, report R1). English and Vietnamese.
 struct ProjectRailGlyphHelpTests {
     private static let url = URL(filePath: "/Developer/maple-web", directoryHint: .isDirectory)
 
@@ -47,14 +47,5 @@ struct ProjectRailGlyphHelpTests {
             "Claude đang chạy",
             "Chuông terminal đã reo",
         ])
-    }
-
-    @Test func aCollapsedTileListsAllItsStatesOnePerLine() throws {
-        let (bundle, locale) = try language("en")
-        let help = ProjectRailGlyph.tileHelp(
-            for: item(changes: 2, terminal: true, bell: true), bundle: bundle, locale: locale
-        )
-        #expect(help == "2 uncommitted changes\nTerminal running\nTerminal bell rang")
-        #expect(ProjectRailGlyph.tileHelp(for: item(), bundle: bundle, locale: locale) == nil)
     }
 }

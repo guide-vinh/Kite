@@ -11,8 +11,6 @@ extension Layout {
     static let projectRailTopPadding: ScalableLength = 8
     /// Space below the last tile, and below the footer's last button.
     static let projectRailBottomPadding: ScalableLength = 10
-    /// How far the scrolling tiles fade out at the top and bottom edges (spec §2, overflow).
-    static let projectRailScrollFadeHeight: CGFloat = 8
 
     // MARK: Tile
 
@@ -63,8 +61,15 @@ extension Layout {
     /// Space between two footer buttons (pitch 34, render 01/02).
     static let projectRailFooterSpacing: ScalableLength = 2
 
+    // MARK: Coordinator tile (step 52)
+
+    /// Space between the coordinator tile and the hairline under it, which separates it from the projects.
+    static let projectRailCoordinatorHairlineGap: ScalableLength = 4
+
     // MARK: Popover
 
+    /// Space between a tile's trailing edge (the rail's) and its hover hint (spec §1: 8 pt right of the rail).
+    static let projectRailHintGap: ScalableLength = 8
     /// Width of the hover popover.
     static let projectRailPopoverWidth: ScalableLength = 290
     /// Padding inside the popover, the same on all four sides (spec 12/14; Supervisor, brief 28 fix round 3).

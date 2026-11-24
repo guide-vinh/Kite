@@ -28,7 +28,7 @@ struct ProjectRailBadge: Sendable, Hashable {
         if item.isDirty {
             badges.append(ProjectRailBadge(kind: .dirty))
         }
-        if item.hasBellMark {
+        if item.showsAttentionMark {
             badges.append(ProjectRailBadge(kind: .bell))
         }
         return badges

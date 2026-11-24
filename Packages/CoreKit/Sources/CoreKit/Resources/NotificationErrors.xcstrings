@@ -1,0 +1,42 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Kite could not ask macOS for permission to show notifications.": {
+      "comment": "Shown under the background notification switch when macOS could not ask for permission.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite could not ask macOS for permission to show notifications."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kite không thể xin macOS quyền hiển thị thông báo."
+          }
+        }
+      }
+    },
+    "macOS did not show the notification.": {
+      "comment": "A local notification could not be posted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS did not show the notification."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS không hiển thị thông báo."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

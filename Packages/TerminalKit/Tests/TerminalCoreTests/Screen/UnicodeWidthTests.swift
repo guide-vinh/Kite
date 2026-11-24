@@ -18,7 +18,7 @@ struct UnicodeWidthTests {
         Case(value: 0xE9, width: 1, note: "é precomposed"),
         Case(value: 0x301, width: 0, note: "combining acute (Mn)"),
         Case(value: 0x200D, width: 0, note: "ZWJ (Cf)"),
-        Case(value: 0xFE0F, width: 0, note: "VS16 (Mn), does not widen"),
+        Case(value: 0xFE0F, width: 0, note: "VS16 (Mn); widens a text-default emoji in the print path"),
         Case(value: 0x4E2D, width: 2, note: "中 (W)"),
         Case(value: 0xAC00, width: 2, note: "Hangul syllable (W)"),
         Case(value: 0xFF21, width: 2, note: "fullwidth A (F)"),
@@ -44,7 +44,7 @@ struct UnicodeWidthTests {
 
     /// The generated pair lists are sorted, non-overlapping, merged (no adjacent ranges) and disjoint.
     @Test func tablesAreSortedMergedAndDisjoint() {
-        for table in [UnicodeWidthTable.zeroWidth, UnicodeWidthTable.doubleWidth] {
+        for table in [UnicodeWidthTable.zeroWidth, UnicodeWidthTable.doubleWidth, UnicodeWidthTable.narrowEmoji] {
             #expect(!table.isEmpty)
             #expect(table.count % 2 == 0)
             for index in stride(from: 0, to: table.count, by: 2) {
@@ -56,6 +56,19 @@ struct UnicodeWidthTests {
         }
         for index in stride(from: 0, to: UnicodeWidthTable.zeroWidth.count, by: 2) {
             #expect(!UnicodeWidth.contains(UnicodeWidthTable.zeroWidth[index], in: UnicodeWidthTable.doubleWidth))
+        }
+    }
+
+    /// FR-TERM-50: the bases VS16 widens are the one-cell scalars with the Emoji property.
+    @Test(arguments: [
+        (UInt32(0x2611), true), (0x26A0, true), (0x23FA, true), (0x2733, true), (0x2764, true), (0x0031, true),
+        (0x1F600, false), (0x61, false), (0x25CF, false), (0x4E2D, false),
+    ])
+    func narrowEmojiAreTheOneCellEmoji(value: UInt32, expected: Bool) throws {
+        let scalar = try #require(Unicode.Scalar(value))
+        #expect(UnicodeWidth.isNarrowEmoji(scalar) == expected)
+        if expected {
+            #expect(UnicodeWidth.width(of: scalar) == UnicodeWidth.narrow)
         }
     }
 }

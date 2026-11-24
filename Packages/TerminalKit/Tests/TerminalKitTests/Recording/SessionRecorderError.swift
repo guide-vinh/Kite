@@ -2,7 +2,7 @@
 enum SessionRecorderError: Error, Equatable, Sendable {
     /// `confstr(_CS_PATH)` gave no system default path.
     case systemPathUnavailable
-    /// The program is not on the system default path.
+    /// The program is not on the PATH its script looks it up on (`ProgramLookup`).
     case programNotFound(String)
     /// A `.waitForOutput` step did not see its text in time (the step's text is kept; it is script input).
     case outputTimedOut(String)

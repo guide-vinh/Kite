@@ -139,6 +139,12 @@ public struct TerminalEmulator: Sendable {
         screen.resize(columns: columns, rows: rows)
     }
 
+    /// Clear Terminal (⌘K, brief 49 Peer 4): see `TerminalScreen.clearTerminal()`. The parser state is kept, so a
+    /// sequence the program split across reads is not broken.
+    public mutating func clearTerminal() {
+        screen.clearTerminal()
+    }
+
     /// The style of the cell at `row`, `column` (0-based, must be inside the screen).
     public func style(atRow row: Int, column: Int) -> TerminalStyle {
         screen.style(atRow: row, column: column)
@@ -147,6 +153,12 @@ public struct TerminalEmulator: Sendable {
     /// The style of `cell`, a cell of this emulator's screen.
     public func style(of cell: TerminalCell) -> TerminalStyle {
         screen.style(of: cell)
+    }
+
+    /// Sets the scrollback length while the screen runs (a Settings change, brief KE-C item 3); see
+    /// `TerminalScreen.setScrollbackLines(_:)`.
+    public mutating func setScrollbackLines(_ lines: Int) {
+        screen.setScrollbackLines(lines)
     }
 
     /// Lines in the scrollback.

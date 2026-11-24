@@ -16,8 +16,12 @@ enum SymbolName {
     static let restoreLayout = "arrow.down.right.and.arrow.up.left"
     /// A terminal tab whose bell rang while the tab was not in view.
     static let terminalBell = "bell.fill"
+    /// A terminal tab whose password prompt has secure input on (FR-TERM-88).
+    static let terminalSecureInput = "lock.fill"
     /// A terminal tab whose shell has ended (tab marker and exit bar).
     static let exited = "stop.circle"
+    /// The mark before a failed command's "exit N" in Command History (UX2-09).
+    static let commandFailed = "xmark.circle.fill"
     /// Empty state of a terminal tab whose shell could not be started.
     static let terminalUnavailable = "exclamationmark.triangle"
     /// Restart action of a terminal tab whose shell has ended.
@@ -68,12 +72,18 @@ enum SymbolName {
     static let settingsAppearance = "paintpalette"
     /// The Settings window's Terminal tab.
     static let settingsTerminal = "terminal"
+    /// The Settings window's Shell tab: a prompt ("›" in a box), not the Terminal tab's window glyph.
+    static let settingsShell = "greaterthan.square"
     /// The Settings window's Keymap tab.
     static let settingsKeymap = "keyboard"
     /// The Quick Open field and the Find in Files query field.
     static let search = "magnifyingglass"
     /// The Recent Files field.
     static let recentFiles = "clock.arrow.circlepath"
+    /// The Command History field (FR-TERM-21).
+    static let commandHistory = "terminal"
+    /// The note over the Command History list (recording off, shell integration off…).
+    static let commandHistoryNote = "info.circle"
     /// The Go to Line field.
     static let goToLine = "arrow.right.to.line"
     /// A Search Everywhere action row (a main-menu item).

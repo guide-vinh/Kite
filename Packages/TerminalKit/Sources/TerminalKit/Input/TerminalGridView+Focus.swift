@@ -25,6 +25,7 @@ extension TerminalGridView {
     /// responders (the window's `firstResponder` is updated only after these calls return).
     func updateFocus(isFirstResponder: Bool? = nil) {
         let firstResponder = isFirstResponder ?? (window?.firstResponder === self)
+        updateCursorFocus(isFirstResponder: firstResponder)
         let focused = firstResponder && isWindowKey(window)
         guard focused != input.isFocused else {
             return
@@ -32,5 +33,16 @@ extension TerminalGridView {
         input.isFocused = focused
         let report = FocusEncoder.encode(focused: focused, reportingEnabled: engine.modes.focusReporting)
         send(report, scrollsToBottom: false)
+    }
+
+    /// The cursor turns hollow and stops blinking when another view takes the keys, and solid again when this one
+    /// gets them back (L3; the window's key state is `updateWindowKeyState`'s).
+    private func updateCursorFocus(isFirstResponder: Bool) {
+        guard blink.isFirstResponder != isFirstResponder else {
+            return
+        }
+        blink.isFirstResponder = isFirstResponder
+        restartBlinkTimer()
+        invalidateCursorRow()
     }
 }

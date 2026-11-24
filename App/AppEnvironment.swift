@@ -36,6 +36,14 @@ final class AppEnvironment {
     let terminalSettings: TerminalSettingsViewModel
     /// Settings > Terminal, Kite terminal section: the engine of new tabs, Option as Meta, scrollback.
     let terminalEngineSettings: TerminalEngineSettingsViewModel
+    /// Settings > Terminal, Behaviour section: Shift-Return new line, folder of new tabs, copy on select.
+    let terminalBehaviorSettings: TerminalBehaviorSettingsViewModel
+    /// Background notifications and the Dock badge of every terminal panel (step 50 W4; `+TerminalNotifications`).
+    let terminalAttention: TerminalAttentionCenter
+    /// Secure input at the focused terminal's password prompts (FR-TERM-88), one owner for the app.
+    let terminalSecureInput: TerminalSecureInputCoordinator
+    /// Settings → Shell, Notifications group.
+    let terminalNotificationSettings: TerminalNotificationSettingsViewModel
     /// Creates every terminal session: SwiftTerm or Kite's own, per `terminal.engine` at each new tab.
     /// Exposed for tests.
     let terminalSessionProvider: EngineSwitchingTerminalSessionProvider
@@ -65,6 +73,12 @@ final class AppEnvironment {
     let projectSwitcher: ProjectSwitcherViewModel
     /// Check for Updates… and the automatic-check setting, over Sparkle when this build has a feed and a key.
     let updates: UpdatesViewModel
+    /// Window → Coordinator and the rail's top tile (step 52, `+Coordinator`).
+    let coordinator: CoordinatorLauncher
+    /// The menu bar's AI sessions icon and panel, and its view model (step 51, `+MenuBarSessions`).
+    let menuBar: MenuBarStatusItemController
+    /// File > Open File… and files from the Dock or `open -a` (FR-PRJ-11, `+Files`).
+    let fileOpener: FileOpenRouter
 
     init(bundle: Bundle = .main, processEnvironment: [String: String] = ProcessInfo.processInfo.environment) {
         let appName = Self.appName(from: bundle)
@@ -81,7 +95,6 @@ final class AppEnvironment {
             store: store, appearanceApplier: Self.appearanceApplier(isUnderTest: isUnderTest)
         )
         appearanceSettings = appearance
-        generalSettings = GeneralSettingsViewModel(store: store)
         keymapSettings = KeymapSettingsViewModel(store: store)
         updates = Self.updates(bundle: bundle, isUnderTest: isUnderTest, store: store, logger: logger)
         terminalSettings = TerminalSettingsViewModel(
@@ -89,16 +102,33 @@ final class AppEnvironment {
         )
         let runner = FoundationProcessRunner(logger: loggerFactory.logger(for: .processKit))
         let loader = Self.shellEnvironmentLoader(
-            runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory
+            runner: runner, processEnvironment: processEnvironment, loggerFactory: loggerFactory,
+            shellIntegration: Self.shellIntegrationPreparer(
+                bundle: bundle, isUnderTest: isUnderTest, logger: logger
+            )
         )
         shellEnvironmentLoader = loader
-        let services = Self.workspaceServices(
+        var services = Self.workspaceServices(
             isUnderTest: isUnderTest,
             runner: runner, store: store, loggerFactory: loggerFactory, logger: logger
         )
-        terminalEngineSettings = TerminalEngineSettingsViewModel(store: store)
+        services.commandHistory = Self.commandHistoryStore(
+            bundle: bundle, isUnderTest: isUnderTest, loggerFactory: loggerFactory, logger: logger
+        )
+        let scrollback = TerminalScrollbackLength(lines: store.value(for: AppSettings.terminalScrollbackLines))
+        terminalEngineSettings = TerminalEngineSettingsViewModel(store: store, scrollback: scrollback)
+        let secureInput = Self.terminalSecureInput(isUnderTest: isUnderTest, store: store, logger: logger)
+        terminalSecureInput = secureInput
+        terminalBehaviorSettings = TerminalBehaviorSettingsViewModel(store: store)
+        terminalBehaviorSettings.onSecureInputChange = { secureInput.update() }
+        let notifications = Self.terminalNotifications(isUnderTest: isUnderTest, store: store, logger: logger)
+        terminalAttention = notifications.center
+        terminalNotificationSettings = notifications.settings
         let linkRouter = TerminalEditorLinkRouter(logger: logger)
-        let sessionProvider = Self.terminalSessionProvider(store: store, loggers: loggerFactory, linkRouter: linkRouter)
+        let sessionProvider = Self.terminalSessionProvider(
+            store: store, loggers: loggerFactory, linkRouter: linkRouter, scrollback: scrollback,
+            program: TerminalProgramIdentity(bundle: bundle)
+        )
         terminalSessionProvider = sessionProvider
         self.appName = appName
         let navigation = SettingsNavigationViewModel()
@@ -111,21 +141,47 @@ final class AppEnvironment {
             logger: logger, settingsErrors: settingsErrors
         )
         projectPicker = picker
+        let openProjects = OpenProjectsLookup()
         let registry = Self.workspaceRegistry(
             store: store, loader: loader, services: services, sessionProvider: sessionProvider,
-            appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors
+            appearance: appearance, searchEverywhere: searchContext, logger: logger, settingsErrors: settingsErrors,
+            attention: notifications.center, secureInput: secureInput, scrollback: Self.terminalScrollbackStore(
+                bundle: bundle,
+                isUnderTest: isUnderTest,
+                logger: logger
+            ), openProjects: openProjects
         )
+        openProjects.registry = registry
         workspaces = registry
         linkRouter.lookup = registry
-        terminationGuard = TerminationGuard { registry.openWorkspaces }
+        terminationGuard = TerminationGuard(
+            workspaces: { registry.openWorkspaces }, beforeQuit: Self.flushBeforeQuit(services.commandHistory)
+        )
         doubleShiftMonitor = Self.doubleShiftMonitor(workspaces: registry)
         let switcher = AppKitProjectWindowSwitcher()
         projectWindowSwitcher = switcher
         let windows = Self.projectWindows(store: store, logger: logger, picker: picker, registry: registry)
         projectWindows = windows
+        let hubChooser = Self.coordinatorFolderChooser(windows: windows)
+        generalSettings = GeneralSettingsViewModel(
+            store: store, installError: { loader.shellIntegrationError }, coordinatorFolderPicker: hubChooser
+        )
         projectWindowRouter = ProjectWindowRouter(windows: windows, settings: store) {
             switcher.bringForward(window: $0)
         }
+        coordinator = Self.coordinatorLauncher(
+            store: store, picker: picker, registry: registry, router: projectWindowRouter,
+            logger: logger
+        )
+        fileOpener = Self.fileOpenRouter(
+            windows: windows, picker: picker, registry: registry, router: projectWindowRouter, logger: logger
+        )
+        Self.routeTerminalNotifications(
+            of: notifications.center,
+            windows: windows,
+            registry: registry,
+            switcher: switcher
+        )
         let coordinator = ProjectWindowCoordinator(windows: windows, workspaces: registry, fronting: switcher)
         let rail = ProjectRailViewModel(
             source: registry, switcher: coordinator, revealer: WorkspaceFileRevealer(),
@@ -133,6 +189,12 @@ final class AppEnvironment {
             announcer: ProjectRailAccessibilityAnnouncer(), logger: logger
         )
         projectRail = rail
+        menuBar = Self.menuBarSessions(.init(
+            store: store, registry: registry, windows: windows, switcher: switcher, rail: rail, appearance: appearance,
+            factsReader: Self.agentSessionFactsReader(
+                isUnderTest: isUnderTest, loader: loader, logger: loggerFactory.logger(for: .processKit)
+            )
+        ), appName: appName, isUnderTest: isUnderTest, logger: logger)
         let projectSwitcher = ProjectSwitcherViewModel(
             source: ProjectSwitcherRailSource(rail: rail, opener: picker), rail: rail
         )
@@ -150,50 +212,26 @@ final class AppEnvironment {
         await shellEnvironmentLoader.load()
     }
 
-    /// Per window: its own pane sizes (read from the app-wide settings when created), tree, version control panel
-    /// and terminal tabs. Shared: the services, the settings store and the login-shell environment.
-    private static func workspaceRegistry(
-        store: any SettingsStore,
-        loader: ShellEnvironmentLoader,
-        services: WorkspaceServices,
-        sessionProvider: any TerminalSessionProvider,
-        appearance: AppearanceSettingsViewModel,
-        searchEverywhere: SearchEverywhereContext,
-        logger: Logger,
-        settingsErrors: SettingsErrorCenter
-    ) -> WorkspaceRegistry {
-        WorkspaceRegistry(store: store, logger: logger) { project in
-            WorkspaceViewModel(
-                project: project,
-                layout: WorkspaceLayoutViewModel(store: store, saveDebounce: Timing.layoutSaveDebounce),
-                environmentLoader: loader,
-                services: services,
-                terminal: TerminalTabsViewModel(
-                    loader: loader, sessionProvider: sessionProvider, appearance: appearance,
-                    projectRoot: project.url, logger: logger,
-                    aiSession: AISessionServices(
-                        toolLocator: services.aiToolLocator, settings: store, announcer: services.announcer
-                    ),
-                    memory: .live(store: store)
-                ),
-                searchEverywhere: searchEverywhere,
-                settingsErrors: settingsErrors
-            )
-        }
-    }
-
     /// SwiftTerm and Kite's own terminal behind the `terminal.engine` switch, both read from `store` at each new tab:
-    /// the engine, and for Kite its options. One foreground inspector serves both. Kite's ⌘-clicked project files go
-    /// to `linkRouter` (it holds the registry weakly; the provider's closure holds the router).
+    /// the engine, and for Kite its options; both views read the input behaviour from `store` when it applies;
+    /// sessions of both engines follow `scrollback` (the Settings length) also while they run. One foreground inspector
+    /// serves both. ⌘-clicked project files of both engines go to `linkRouter` (it holds the registry weakly; the
+    /// providers' closures hold the router). Both give every shell `program` (step 50 A10).
     private static func terminalSessionProvider(
-        store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter
+        store: any SettingsStore, loggers: LoggerFactory, linkRouter: TerminalEditorLinkRouter,
+        scrollback: TerminalScrollbackLength, program: TerminalProgramIdentity?
     ) -> EngineSwitchingTerminalSessionProvider {
         let inspector = LibprocForegroundProcessInspector()
+        let behavior = { @MainActor in TerminalInputBehavior(store: store) }
         return EngineSwitchingTerminalSessionProvider(
-            swiftTerm: SwiftTermSessionProvider(loggerFactory: loggers, foregroundInspector: inspector),
+            swiftTerm: SwiftTermSessionProvider(
+                loggerFactory: loggers, foregroundInspector: inspector, openFileInEditor: { linkRouter.open($0) },
+                inputBehavior: behavior, scrollback: scrollback, program: program
+            ),
             kite: KiteTerminalSessionProvider(
                 loggerFactory: loggers, foregroundInspector: inspector, options: { KiteTerminalOptions(store: store) },
-                openFileInEditor: { linkRouter.open($0) }
+                inputBehavior: behavior, openFileInEditor: { linkRouter.open($0) }, program: program,
+                scrollback: scrollback
             ),
             engine: { store.value(for: AppSettings.terminalEngine) }
         )
@@ -223,7 +261,8 @@ final class AppEnvironment {
     private static func shellEnvironmentLoader(
         runner: FoundationProcessRunner,
         processEnvironment: [String: String],
-        loggerFactory: LoggerFactory
+        loggerFactory: LoggerFactory,
+        shellIntegration: ShellIntegrationPreparer?
     ) -> ShellEnvironmentLoader {
         ShellEnvironmentLoader(provider: LoginShellEnvironmentProvider(
             runner: runner,
@@ -234,51 +273,6 @@ final class AppEnvironment {
             inheritedEnvironment: processEnvironment,
             systemValues: .live(),
             logger: loggerFactory.logger(for: .processKit)
-        ))
-    }
-
-    private static func workspaceServices(
-        isUnderTest: Bool,
-        runner: FoundationProcessRunner,
-        store: any SettingsStore,
-        loggerFactory: LoggerFactory,
-        logger: Logger
-    ) -> WorkspaceServices {
-        let locator = PathExecutableLocator()
-        return WorkspaceServices(
-            lister: FileManagerDirectoryLister(loggerFactory: loggerFactory),
-            watcher: FSEventsFileWatcher(loggerFactory: loggerFactory),
-            fileInfo: FileManagerFileInfoProvider(),
-            textFiles: FileManagerTextFileService(loggerFactory: loggerFactory),
-            previews: previewServices(isUnderTest: isUnderTest),
-            fileIcons: WorkspaceFileIconProvider(),
-            settings: store,
-            fileActions: FileActionServices(
-                fileOperations: fileOperations(isUnderTest: isUnderTest, loggerFactory: loggerFactory),
-                revealer: WorkspaceFileRevealer(),
-                opener: WorkspaceDefaultAppOpener(),
-                pasteboard: GeneralPasteboardWriter()
-            ),
-            search: searchServices(loggerFactory: loggerFactory),
-            makeGitServices: { environment in
-                gitServices(runner: runner, locator: locator, environment: environment, loggerFactory: loggerFactory)
-            },
-            aiToolLocator: LoginShellAIToolLocator(
-                executableLocator: locator, runner: runner, logger: loggerFactory.logger(for: .processKit)
-            ),
-            announcer: ProjectRailAccessibilityAnnouncer(),
-            logger: logger
-        )
-    }
-
-    /// Find in Files outside a repository and the Quick Open index (git source when available, else the walk).
-    private static func searchServices(loggerFactory: LoggerFactory) -> SearchServices {
-        let walk = FileManagerProjectEnumerator(loggerFactory: loggerFactory)
-        return SearchServices(
-            folderSearch: FileManagerContentSearcher(loggerFactory: loggerFactory),
-            makeFileIndex: { gitEnumerator in
-                ProjectFileIndex(gitEnumerator: gitEnumerator, walkEnumerator: walk, loggerFactory: loggerFactory)
-            }
-        )
+        ), shellIntegrationPreparer: shellIntegration)
     }
 }

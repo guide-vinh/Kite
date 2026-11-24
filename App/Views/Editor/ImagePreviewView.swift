@@ -1,15 +1,13 @@
 import SwiftUI
 
 /// An image tab (FR-EDIT-38): the toolbar (size info, zoom) over the image, fitted to the area by default, on a
-/// checkerboard that shows transparency in light and dark; scrolls when zoomed past the area. Pinching zooms within
-/// the zoom steps' range. Read-only: nothing here edits or saves.
+/// checkerboard that shows transparency in light and dark; scrolls, with scrollers shown, and pans on drag when zoomed
+/// past the area (UX2-57). Pinching zooms within the zoom steps' range. Read-only: nothing here edits or saves.
 struct ImagePreviewView: View {
     let image: ImagePreviewViewModel
 
     @Environment(\.palette) private var palette
     @State private var area: CGSize = .zero
-    /// The scale when the current pinch began; `nil` between pinches.
-    @State private var pinchBase: Double?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -37,19 +35,26 @@ struct ImagePreviewView: View {
         return CGSize(width: max(0, size.width - padding), height: max(0, size.height - padding))
     }
 
+    /// The image in an AppKit scroll view whose scrollers show while the image is larger than the pane, and which
+    /// pans on drag (UX2-57). The hosted content gets the theme's palette, which does not cross into AppKit.
     private func canvas(in size: CGSize) -> some View {
         let scale = image.scale(in: Self.fitArea(size))
         let shown = CGSize(width: image.imageSize.width * scale, height: image.imageSize.height * scale)
-        return ScrollView([.horizontal, .vertical]) {
-            Image(decorative: image.image.image, scale: 1)
-                .resizable()
-                .interpolation(scale > 1 ? .none : .high)
-                .frame(width: shown.width, height: shown.height)
-                .background(backdrop(for: shown))
-                .padding(Layout.imagePreviewPadding)
-                .frame(minWidth: size.width, minHeight: size.height)
-        }
-        .gesture(pinch)
+        let padding = Layout.imagePreviewPadding * 2
+        let extent = CGSize(width: shown.width + padding, height: shown.height + padding)
+        let content = Image(decorative: image.image.image, scale: 1)
+            .resizable()
+            .interpolation(scale > 1 ? .none : .high)
+            .frame(width: shown.width, height: shown.height)
+            .background(backdrop(for: shown))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .environment(\.palette, palette)
+        return ImagePanView(extent: extent, onMagnify: magnify, content: content)
+    }
+
+    /// A pinch step: scales the shown zoom by `factor`, within the zoom steps' range.
+    private func magnify(by factor: Double) {
+        image.magnify(by: factor, in: area)
     }
 
     /// The checkerboard behind the image; a plain neutral fill above `Limits.imagePreviewCheckerboardMaxArea`, where
@@ -60,17 +65,5 @@ struct ImagePreviewView: View {
         } else {
             palette.cardBackground
         }
-    }
-
-    private var pinch: some Gesture {
-        MagnifyGesture()
-            .onChanged { value in
-                let base = pinchBase ?? image.scale(in: area)
-                pinchBase = base
-                image.magnify(by: base * Double(value.magnification) / image.scale(in: area), in: area)
-            }
-            .onEnded { _ in
-                pinchBase = nil
-            }
     }
 }

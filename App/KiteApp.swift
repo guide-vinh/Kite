@@ -29,7 +29,8 @@ struct KiteApp: App {
             ProjectCommands(
                 keymap: keymap,
                 viewModel: environment.projectPicker,
-                router: environment.projectWindowRouter
+                router: environment.projectWindowRouter,
+                files: environment.fileOpener
             )
             TerminalCommands(keymap: keymap)
             EditorCommands(keymap: keymap)
@@ -43,11 +44,13 @@ struct KiteApp: App {
             PreviewCommands(keymap: keymap)
             EditorFoldCommands(keymap: keymap) // Between them: View > Soft Wrap…, Fold…, Markdown Preview.
             EditorViewCommands(appearance: environment.appearanceSettings)
+            // Between them: View > Previous / Next Prompt sits under Tool Windows, above Soft Wrap (brief 49 P4).
+            TerminalBlockCommands(keymap: keymap)
             ToolWindowCommands(keymap: keymap)
             GitCommands(keymap: keymap)
             ProjectRailCommands(
                 keymap: keymap, rail: environment.projectRail, switcher: environment.projectSwitcher,
-                router: environment.projectWindowRouter
+                router: environment.projectWindowRouter, coordinator: environment.coordinator
             )
         }
 
@@ -58,6 +61,7 @@ struct KiteApp: App {
                 windowSwitcher: environment.projectWindowSwitcher, projectSwitcher: environment.projectSwitcher
             )
             .environment(\.projectWindowRouter, environment.projectWindowRouter)
+            .environment(\.coordinatorLauncher, environment.coordinator)
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
             .task {
@@ -79,22 +83,25 @@ struct KiteApp: App {
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
             .environment(environment.terminalEngineSettings)
+            .environment(environment.terminalBehaviorSettings)
+            .environment(environment.terminalNotificationSettings)
             .environment(environment.updates)
+            .environment(environment.menuBar.viewModel)
         }
     }
 
     /// Every window records the first-window launch time (recorded once) and resolves the login-shell environment
-    /// (single-flight: the shell runs once per app run). The app delegate gets the termination guard, the hidden alias
-    /// items (View > Bigger's ⌘=, the Changes tool window's ⌘9), the keymap menu refresher and the double-⇧ monitor
-    /// (installed then) once.
+    /// (single-flight: the shell runs once per app run). The app delegate gets the termination guard, the handler of
+    /// folders and files from the system, the hidden alias items (View > Bigger's ⌘=, the Changes tool window's ⌘9),
+    /// the keymap menu refresher and the double-⇧ monitor (installed then) once.
     private func startEnvironment() async {
         environment.launchTimer.recordFirstWindow()
         appDelegate.terminationGuard = environment.terminationGuard
-        if appDelegate.openFolders == nil {
+        if appDelegate.openItems == nil {
             let environment = environment
-            appDelegate.openFolders = { urls in
+            appDelegate.openItems = { items in
                 Task {
-                    await environment.openFolders(urls)
+                    await environment.openSystemItems(items)
                 }
             }
         }
@@ -113,6 +120,9 @@ struct KiteApp: App {
                 didRefresh: { [weak delegate] menu in delegate?.installAliases(in: menu) }
             )
         }
+        environment.terminalAttention.startObservingActivation() // Once: later calls do nothing.
+        environment.terminalSecureInput.startObserving() // Once: later calls do nothing.
+        environment.menuBar.start() // The menu bar icon (step 51). Once: later calls do nothing.
         if appDelegate.doubleShiftMonitor == nil {
             appDelegate.doubleShiftMonitor = environment.doubleShiftMonitor
         }
