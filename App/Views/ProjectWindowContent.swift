@@ -26,6 +26,8 @@ struct ProjectWindowContent: View {
     @Environment(\.projectRail) private var projectRail
     /// The app-wide project switcher: this window shows its card only while it was presented here.
     @Environment(\.projectSwitcher) private var projectSwitcher
+    /// The app-wide sessions board: this window shows its card (G3, form B prototype) while presented here.
+    @Environment(\.sessionsBoard) private var sessionsBoard
     @Environment(\.uiScale) private var scale
     @Environment(\.locale) private var locale
     @Environment(\.projectContentRenderLog) private var renderLog
@@ -186,8 +188,15 @@ struct ProjectWindowContent: View {
                     history.isPresented
                 })
                 .transition(Self.popupTransition)
+            } else if let sessionsBoard, viewModel.sessionsBoardCard.isPresented {
+                SessionsBoardOverlay(board: sessionsBoard, card: viewModel.sessionsBoardCard)
+                    .environment(\.popupScrimBehavior, .modal { [card = viewModel.sessionsBoardCard] in
+                        card.isPresented
+                    })
+                    .transition(Self.popupTransition)
             }
         }
+        .animation(Motion.popupDismiss, value: viewModel.sessionsBoardCard.isPresented)
         .animation(Motion.popupDismiss, value: viewModel.searchEverywhere.isPresented)
         .animation(Motion.popupDismiss, value: viewModel.quickOpen.isPresented)
         .animation(Motion.popupDismiss, value: viewModel.goToLine.isPresented)

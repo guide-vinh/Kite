@@ -71,6 +71,8 @@ extension ShortcutAction {
         case .previousDiffHunk: "settings.keymap.action.previousDiffHunk"
         case .reviewSessionChanges: "settings.keymap.action.reviewSessionChanges"
         case .openCoordinator: "settings.keymap.action.openCoordinator"
+        case .showSessionsBoard: "settings.keymap.action.showSessionsBoard"
+        case .nextSessionNeedingYou: "settings.keymap.action.nextSessionNeedingYou"
         case .switchProject: "settings.keymap.action.switchProject"
         case .goToProject1: "settings.keymap.action.goToProject1"
         case .goToProject2: "settings.keymap.action.goToProject2"

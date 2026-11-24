@@ -17,8 +17,21 @@ struct MenuBarModelNameTests {
         #expect(MenuBarModelName.short(id) == short)
     }
 
+    /// G3-B: Codex's OpenAI ids read as product names; a snapshot date is left out.
+    @Test(arguments: [
+        ("gpt-5-codex", "GPT-5 Codex"),
+        ("gpt-5", "GPT-5"),
+        ("gpt-5.1-codex-mini", "GPT-5.1 Codex Mini"),
+        ("gpt-4o-2024-08-06", "GPT-4o"),
+        ("GPT-5-Codex", "GPT-5 Codex"),
+    ])
+    func gptIDsGetTheirShortName(id: String, short: String) {
+        #expect(MenuBarModelName.short(id) == short)
+    }
+
     @Test func anUnknownIDIsShownAsItIsAndShortened() {
-        #expect(MenuBarModelName.short("gpt-5-codex") == "gpt-5-codex")
+        #expect(MenuBarModelName.short("o3-mini") == "o3-mini", "not a GPT id: as it is")
+        #expect(MenuBarModelName.short("gpt-latest") == "gpt-latest", "no version: as it is")
         #expect(MenuBarModelName.short("claude-mystery") == "claude-mystery", "no family: as it is")
         let long = "an-extremely-long-model-identifier"
         let short = MenuBarModelName.short(long)

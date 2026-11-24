@@ -1124,6 +1124,142 @@
         }
       }
     },
+    "sessionsBoard.cannotReview" : {
+      "comment" : "Sessions board card: why the selected session cannot be reviewed. %@: the reason, e.g. Not a git repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t review: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không xem lại được: %@"
+          }
+        }
+      }
+    },
+    "sessionsBoard.empty" : {
+      "comment" : "Sessions board: no AI agent runs in any open project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No AI sessions in the open projects"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có phiên AI nào trong các dự án đang mở"
+          }
+        }
+      }
+    },
+    "sessionsBoard.footer.close" : {
+      "comment" : "Sessions board card footer: Escape closes the card.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
+    "sessionsBoard.footer.review" : {
+      "comment" : "Sessions board card footer: Command-Return reviews the selected session's changes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem lại"
+          }
+        }
+      }
+    },
+    "sessionsBoard.noneNeedsYou" : {
+      "comment" : "Window menu: the Next Session That Needs You item's title while no AI session waits (disabled).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Session Needs You"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có phiên nào cần bạn"
+          }
+        }
+      }
+    },
+    "sessionsBoard.review" : {
+      "comment" : "Sessions board row: button opening the changes this AI session made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem lại"
+          }
+        }
+      }
+    },
+    "sessionsBoard.review.accessibility" : {
+      "comment" : "Sessions board row: VoiceOver label of the Review button. %@: the session's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review changes of %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem lại thay đổi của %@"
+          }
+        }
+      }
+    },
+    "sessionsBoard.title" : {
+      "comment" : "Title of the sessions board card: every AI agent tab of every open project.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Sessions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên AI"
+          }
+        }
+      }
+    },
     "sidebar.branchLine.accessibility.withOperation" : {
       "comment" : "VoiceOver label and tooltip of the sidebar header's branch line during a merge or rebase. %1$@: the branch description (e.g. \"Branch main, 2 ahead, 1 behind\"); %2$@: \"Merge in progress\" or \"Rebase in progress\".",
       "extractionState" : "manual",

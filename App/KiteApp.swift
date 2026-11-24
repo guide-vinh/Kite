@@ -52,6 +52,7 @@ struct KiteApp: App {
                 keymap: keymap, rail: environment.projectRail, switcher: environment.projectSwitcher,
                 router: environment.projectWindowRouter, coordinator: environment.coordinator
             )
+            SessionsBoardCommands(keymap: keymap, board: environment.sessionsBoard)
         }
 
         WindowGroup(id: AppEnvironment.projectWindowID, for: ProjectWindowID.self) { $windowID in
@@ -62,6 +63,7 @@ struct KiteApp: App {
             )
             .environment(\.projectWindowRouter, environment.projectWindowRouter)
             .environment(\.coordinatorLauncher, environment.coordinator)
+            .environment(\.sessionsBoard, environment.sessionsBoard)
             .appTheme(environment.appearanceSettings)
             .keymap(environment.keymapSettings)
             .task {

@@ -3536,6 +3536,40 @@
         }
       }
     },
+    "settings.keymap.action.showSessionsBoard" : {
+      "comment" : "Keymap action name: Window > AI Sessions, the board of every AI session in the open projects (G3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Sessions"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các phiên AI"
+          }
+        }
+      }
+    },
+    "settings.keymap.action.nextSessionNeedingYou" : {
+      "comment" : "Keymap action name: Window > Next Session That Needs You: jumps to the next AI session waiting for the user (G3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Session That Needs You"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên tiếp theo cần bạn"
+          }
+        }
+      }
+    },
     "settings.general.aiAgents.namesSessions" : {
       "comment" : "Settings > General > AI agents: switch that names Claude Code sessions after the project folder.",
       "localizations" : {

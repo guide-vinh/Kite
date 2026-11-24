@@ -43,6 +43,8 @@ final class WorkspaceViewModel {
     let searchEverywhere: SearchEverywhereViewModel
     /// Go to Line's card.
     let goToLine = GoToLineViewModel()
+    /// The sessions board's card in this window (G3, form B prototype).
+    let sessionsBoardCard = SessionsBoardCardViewModel()
     /// Find in Files (⇧⌘F): the query, its options and the results the popup shows.
     let findInFiles: FindInFilesViewModel
     /// The Find in Files popup (⇧⌘F, ⌘3, Search Everywhere's "Find in Files: …" row) with its preview.
