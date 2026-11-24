@@ -59,7 +59,8 @@ struct SessionChangesListView: View {
             .foregroundStyle(palette.secondaryLabel)
             .lineLimit(2)
             .help(Text(verbatim: notice.help(bundle: LocalizedBundle.bundle(for: locale), locale: locale) ?? ""))
-            .padding(.horizontal, scale.length(Layout.sidebarNavigatorInset))
+            .padding(.leading, Layout.sidebarListContentInset) // The icon on the rows' letter column.
+            .padding(.trailing, scale.length(Layout.sidebarNavigatorInset))
             .padding(.bottom, scale.length(Layout.spacingXSmall))
             .frame(maxWidth: .infinity, alignment: .leading)
         }
