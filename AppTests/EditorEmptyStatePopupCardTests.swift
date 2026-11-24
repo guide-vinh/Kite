@@ -3,8 +3,8 @@ import Foundation
 import Testing
 
 /// POL1 (ADR 2026-11-24): the editor's "No file open" state makes way under the project switcher, Search Everywhere,
-/// Quick Open and the branch popup, as it does under Command History; otherwise a sliver of its hint ("lder", "ywhere") showed beside
-/// the card's edge (`switcher-*`, `ts-search-everywhere-*`).
+/// Quick Open and the branch popup, as it does under Command History; otherwise a sliver of its hint ("lder",
+/// "ywhere") showed beside the card's edge (`switcher-*`, `ts-search-everywhere-*`, `popup-*`).
 @MainActor
 struct EditorEmptyStatePopupCardTests {
     private static let project = URL(filePath: "/projects/maple", directoryHint: .isDirectory)
