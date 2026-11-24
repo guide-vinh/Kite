@@ -5,7 +5,7 @@ import AppKit
 /// Sizes the hosted view to its own bounds (autoresizing), so resizing the bottom panel resizes the terminal.
 /// Reports whether the window's first responder is the hosted view or one of its descendants (KVO on
 /// `NSWindow.firstResponder`), and makes the hosted view first responder when its tab becomes visible.
-final class TerminalHostContainerView: NSView {
+public final class TerminalHostContainerView: NSView {
     /// Called on the main actor whenever the hosted view gains or loses keyboard focus.
     var onFocusChange: ((Bool) -> Void)?
     /// Asked before the hosted view takes the keyboard on its own: `false` while a card of the window is open.
@@ -31,7 +31,7 @@ final class TerminalHostContainerView: NSView {
         reportFocus()
     }
 
-    override func viewDidMoveToWindow() {
+    override public func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         firstResponderObservation = window?.observe(\.firstResponder, options: [.new]) { [weak self] _, _ in
             Task { @MainActor [weak self] in

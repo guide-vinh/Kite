@@ -1,5 +1,5 @@
 import AppKit
-@testable import Kite
+@testable import TerminalUI
 import Testing
 
 /// Focus tracking and view reuse of `TerminalHostContainerView`, in an offscreen window (no display needed).

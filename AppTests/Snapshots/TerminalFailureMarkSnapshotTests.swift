@@ -4,6 +4,7 @@ import CoreKit
 import os
 import SwiftUI
 @testable import TerminalKit
+import TerminalUI
 import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), brief 49 Peer 4 (FR-TERM-24): a real terminal view of each engine,

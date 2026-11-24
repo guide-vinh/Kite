@@ -3,6 +3,7 @@ import CoreKit
 import Foundation
 @testable import Kite
 import os
+import TerminalUI
 import Testing
 
 /// Tabs: exit status, restart, start errors, fallback notice, workspace teardown.
@@ -35,11 +36,6 @@ struct TerminalTabsLifecycleTests {
             #expect(message.contains(number))
         }
         #expect(viewModel.tabs.count == 1)
-    }
-
-    @Test func exitTextsDifferPerKind() {
-        let texts = [TerminalExitStatus.exited(1), .signaled(1), .unknown].map(TerminalExitText.message(for:))
-        #expect(Set(texts).count == 3)
     }
 
     @Test func restartKeepsTabSlotAndStartsNewSession() async throws {

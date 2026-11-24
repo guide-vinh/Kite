@@ -19,7 +19,10 @@ struct PackageBoundaryTests {
     @Test func packageSourcesStayInsideTheBoundary() throws {
         let scanner = try PackageBoundaryScanner()
         let files = try Self.swiftFiles(under: Self.sourcesDirectory)
-        #expect(files.count >= Self.minimumSourceFiles, "found only \(files.count) files in \(Self.sourcesDirectory.path)")
+        #expect(
+            files.count >= Self.minimumSourceFiles,
+            "found only \(files.count) files in \(Self.sourcesDirectory.path)"
+        )
         var violations: [PackageBoundaryScanner.Violation] = []
         for file in files {
             let source = try String(contentsOf: file, encoding: .utf8)

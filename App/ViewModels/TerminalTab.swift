@@ -3,6 +3,7 @@ import CoreKit
 import Foundation
 import Observation
 import TerminalKit
+import TerminalUI
 
 /// One slot of the terminal panel: the session running in it, or why there is none.
 ///

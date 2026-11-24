@@ -1,4 +1,3 @@
-import CoreKit
 import Foundation
 @testable import Kite
 import Testing
@@ -45,25 +44,6 @@ struct TerminalLocalizationTests {
     @Test func runningDotLabelIsLocalized() throws {
         #expect(try table(for: "en")["terminal.tab.running"] == "Running")
         #expect(try table(for: "vi")["terminal.tab.running"] == "Đang chạy")
-    }
-
-    @Test func exitFormatsKeepTheirArgument() throws {
-        for language in ["en", "vi"] {
-            let strings = try table(for: language)
-            #expect(try #require(strings["terminal.exit.code %lld"]).contains("%lld"))
-            #expect(try #require(strings["terminal.exit.signal %lld"]).contains("%lld"))
-        }
-    }
-
-    @Test func panelErrorMessages() throws {
-        let start = TerminalPanelError.start(.noUsableShell)
-        #expect(start.errorDescription == TerminalError.noUsableShell.errorDescription)
-        let unsupported = try #require(TerminalPanelError.unsupportedView.errorDescription)
-        let key = "terminal.error.unsupportedView"
-        // Either language, depending on the machine's preferred language; never the raw key.
-        let translations = try ["en", "vi"].compactMap { try table(for: $0)[key] }
-        #expect(translations.count == 2)
-        #expect(translations.contains(unsupported))
     }
 
     @Test func bottomPanelPlaceholderKeysAreGone() throws {

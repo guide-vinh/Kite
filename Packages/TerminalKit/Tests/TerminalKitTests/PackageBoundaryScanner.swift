@@ -8,7 +8,9 @@ struct PackageBoundaryScanner {
         let line: Int
         let rule: String
 
-        var description: String { "\(file):\(line): \(rule)" }
+        var description: String {
+            "\(file):\(line): \(rule)"
+        }
     }
 
     /// Modules a package source may import. A submodule (`Carbon.HIToolbox`) counts as its top module.
@@ -37,26 +39,35 @@ struct PackageBoundaryScanner {
         importRegex = try NSRegularExpression(pattern: Self.importPattern)
         var rules: [(rule: String, regex: NSRegularExpression)] = []
         for symbol in Self.appSymbols {
-            rules.append(("App symbol `\(symbol)`", try Self.identifierRegex(symbol)))
+            try rules.append(("App symbol `\(symbol)`", Self.identifierRegex(symbol)))
         }
         for namespace in Self.appTokenNamespaces {
-            rules.append(("App design token `\(namespace).`", try Self.identifierRegex(namespace, suffix: #"\s*\."#)))
+            try rules.append(("App design token `\(namespace).`", Self.identifierRegex(namespace, suffix: #"\s*\."#)))
         }
-        rules.append(("`Bundle.main` (the host's bundle comes from the host)",
-                      try Self.identifierRegex("Bundle", suffix: #"\s*\.\s*main(?![A-Za-z0-9_])"#)))
-        rules.append(("`UserDefaults` (settings come from the host)", try Self.identifierRegex("UserDefaults")))
+        try rules.append((
+            "`Bundle.main` (the host's bundle comes from the host)",
+            Self.identifierRegex("Bundle", suffix: #"\s*\.\s*main(?![A-Za-z0-9_])"#)
+        ))
+        try rules.append(("`UserDefaults` (settings come from the host)", Self.identifierRegex("UserDefaults")))
         self.rules = rules
     }
 
     /// Violations in one source file. `file` is the name used in each message.
     func violations(in source: String, file: String) -> [Violation] {
-        let lines = SwiftSourceStripper.strip(source).split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+        let lines = SwiftSourceStripper.strip(source).split(
+            omittingEmptySubsequences: false,
+            whereSeparator: \.isNewline
+        )
         var found: [Violation] = []
         for (offset, line) in lines.enumerated() {
             let text = String(line)
             let range = NSRange(text.startIndex..., in: text)
             if let module = importedModule(text, range: range), !Self.allowedImports.contains(module) {
-                found.append(Violation(file: file, line: offset + 1, rule: "import `\(module)` is outside the allowlist"))
+                found.append(Violation(
+                    file: file,
+                    line: offset + 1,
+                    rule: "import `\(module)` is outside the allowlist"
+                ))
             }
             for (rule, regex) in rules where regex.firstMatch(in: text, range: range) != nil {
                 found.append(Violation(file: file, line: offset + 1, rule: rule))
@@ -73,7 +84,8 @@ struct PackageBoundaryScanner {
     }
 
     private static func identifierRegex(_ name: String, suffix: String = "(?![A-Za-z0-9_])") throws
-        -> NSRegularExpression {
+        -> NSRegularExpression
+    {
         try NSRegularExpression(pattern: "(?<![A-Za-z0-9_])" + name + suffix)
     }
 }

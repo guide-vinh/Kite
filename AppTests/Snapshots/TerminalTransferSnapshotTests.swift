@@ -4,6 +4,7 @@ import CoreKit
 import os
 import SwiftUI
 @testable import TerminalKit
+import TerminalUI
 import Testing
 
 /// Opt-in visual evidence (`KITE_SNAPSHOT_DIR`), step 50 W2 and A8: a real terminal view of each engine, hosted as the

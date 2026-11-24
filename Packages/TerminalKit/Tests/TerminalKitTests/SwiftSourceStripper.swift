@@ -43,7 +43,9 @@ struct SwiftSourceStripper {
     private mutating func stepInCode(parens: Int) {
         let char = chars[index]
         if char == "/", peek(1) == "/" {
-            while index < chars.count, !chars[index].isNewline { blank(1) }
+            while index < chars.count, !chars[index].isNewline {
+                blank(1)
+            }
         } else if char == "/", peek(1) == "*" {
             skipBlockComment()
         } else if let opening = stringOpening() {
@@ -103,7 +105,9 @@ struct SwiftSourceStripper {
     /// A string literal starting at `index`: `#`s, then `"` or `"""`.
     private func stringOpening() -> (length: Int, multiline: Bool, hashes: Int)? {
         var hashes = 0
-        while peek(hashes) == "#" { hashes += 1 }
+        while peek(hashes) == "#" {
+            hashes += 1
+        }
         guard peek(hashes) == "\"" else { return nil }
         let multiline = matches("\"", count: 3, at: index + hashes)
         return (hashes + (multiline ? 3 : 1), multiline, hashes)
@@ -116,7 +120,7 @@ struct SwiftSourceStripper {
 
     private func matches(_ char: Character, count: Int, at start: Int) -> Bool {
         guard start + count <= chars.count else { return false }
-        return chars[start..<(start + count)].allSatisfy { $0 == char }
+        return chars[start ..< (start + count)].allSatisfy { $0 == char }
     }
 
     private mutating func keep() {
@@ -125,7 +129,7 @@ struct SwiftSourceStripper {
     }
 
     private mutating func blank(_ count: Int) {
-        for _ in 0..<count where index < chars.count {
+        for _ in 0 ..< count where index < chars.count {
             output.append(chars[index].isNewline ? chars[index] : " ")
             index += 1
         }

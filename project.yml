@@ -59,6 +59,8 @@ targets:
       - package: GitKit
       - package: FileSystemKit
       - package: TerminalKit
+      - package: TerminalKit
+        product: TerminalUI
       - package: EditorKit
       - package: Sparkle
     info:

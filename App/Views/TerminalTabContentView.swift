@@ -1,4 +1,5 @@
 import SwiftUI
+import TerminalUI
 
 /// One tab's content: the hosted terminal inset 12 / 16 pt on the terminal surface (with the exit bar once its shell
 /// ended), or the tab's error.
