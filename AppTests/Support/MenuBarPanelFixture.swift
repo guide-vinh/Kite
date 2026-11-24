@@ -27,14 +27,21 @@ struct MenuBarPanelFixture {
         )
     }
 
+    private static func agentTab(
+        _ title: String, _ agent: TerminalAgentKind, _ state: TerminalAgentState, bell: Bool, minutes: Int,
+        now: ContinuousClock.Instant
+    ) -> MenuBarTabFacts {
+        MenuBarTabFacts(
+            tabID: UUID(), title: title, agent: agent, agentState: state, bellMarked: bell,
+            stateSince: now - .seconds(minutes * 60 + 5), seenSince: nil
+        )
+    }
+
     private static func projects(_ state: MenuBarPanelSnapshotTests.State, now: ContinuousClock.Instant)
         -> [MenuBarProjectFacts]
     {
         let tab = { (title: String, state: TerminalAgentState, bell: Bool, minutes: Int) in
-            MenuBarTabFacts(
-                tabID: UUID(), title: title, agent: .claude, agentState: state, bellMarked: bell,
-                stateSince: now - .seconds(minutes * 60 + 5), seenSince: nil
-            )
+            agentTab(title, .claude, state, bell: bell, minutes: minutes, now: now)
         }
         switch state {
         case .empty:
@@ -45,8 +52,10 @@ struct MenuBarPanelFixture {
             ])]
         case .mixed:
             return [
+                // POL1: a Codex row (its own mark) working for under a minute (the "now" time).
                 MenuBarProjectFacts(url: harbor, name: "harbor", branch: "main", agentTabs: [
                     tab("Fix the login redirect", .working(progress: 40), false, 2),
+                    agentTab("Port the parser", .codex, .working(progress: nil), bell: false, minutes: 0, now: now),
                     tab("Review the test plan", .needsAttention, false, 7),
                 ]),
                 MenuBarProjectFacts(url: lighthouse, name: "lighthouse", branch: "release/2.4", agentTabs: [
