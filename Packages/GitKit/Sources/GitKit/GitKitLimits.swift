@@ -44,4 +44,8 @@ public enum GitKitLimits {
     /// Total bytes of the untracked files one snapshot records (each below `snapshotMaxFileBytes`); beyond it the
     /// snapshot fails. 500 MiB bounds the loose objects one snapshot can write (they stay until git's gc prunes them).
     public static let snapshotMaxUntrackedBytes: Int64 = 500 * 1024 * 1024
+    /// Times one snapshot lists and adds its untracked files when `git add` fails: an agent writing while the
+    /// snapshot runs can delete a listed file before git reads it, and a fresh listing no longer names it. Two attempts
+    /// absorb that race; a failure that repeats is real and is thrown.
+    public static let snapshotUntrackedAddAttempts = 2
 }

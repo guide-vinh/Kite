@@ -135,6 +135,52 @@ struct GitSnapshotInvocationTests {
         }
     }
 
+    /// probe, index path, `add -u`, then one listing + untracked add per attempt.
+    private static func outcomes(
+        _ folder: Folder, addExits: [Int32], tree: String? = nil
+    ) -> [Result<ProcessResult, ProcessError>] {
+        var outcomes = [folder.probe, Expected.exit(0, "/does/not/exist/index\n"), Expected.exit(0)]
+        for code in addExits {
+            outcomes += [Expected.exit(0, "a b.txt\u{0}"), Expected.exit(code)]
+        }
+        if let tree {
+            outcomes.append(Expected.exit(0, tree + "\n"))
+        }
+        return outcomes
+    }
+
+    private static func subcommands(_ calls: [FakeProcessRunner.Call]) -> [String] {
+        calls.compactMap { $0.arguments.dropFirst(GitCommandRunner.globalOptions.count).first { !$0.hasPrefix("--") } }
+    }
+
+    @Test func untrackedAddIsRetriedOnceAfterAFailure() async throws {
+        let folder = try Folder()
+        defer { folder.remove() }
+        let runner = FakeProcessRunner(outcomes: Self.outcomes(folder, addExits: [128, 0], tree: Self.tree))
+
+        let snapshot = try await FakeGit.snapshotService(runner, temporaryBase: folder.temporaryBase)
+            .snapshot(of: folder.root)
+
+        #expect(snapshot.tree == (try GitTreeID(hex: Self.tree)))
+        #expect(Self.subcommands(await runner.calls) == [
+            "rev-parse", "rev-parse", "add", "ls-files", "add", "ls-files", "add", "write-tree",
+        ])
+    }
+
+    @Test func untrackedAddFailingTwiceThrows() async throws {
+        let folder = try Folder()
+        defer { folder.remove() }
+        let runner = FakeProcessRunner(outcomes: Self.outcomes(folder, addExits: [128, 128]))
+
+        await #expect(throws: GitError.commandFailed(exitCode: 128)) {
+            try await FakeGit.snapshotService(runner, temporaryBase: folder.temporaryBase).snapshot(of: folder.root)
+        }
+        #expect(Self.subcommands(await runner.calls) == [
+            "rev-parse", "rev-parse", "add", "ls-files", "add", "ls-files", "add",
+        ])
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.temporaryBase.path).isEmpty)
+    }
+
     @Test func treeDiffCallsSkipTheUnmergedQuery() async throws {
         let runner = FakeProcessRunner(outcomes: [
             FakeGit.probeSuccess, Expected.exit(0),

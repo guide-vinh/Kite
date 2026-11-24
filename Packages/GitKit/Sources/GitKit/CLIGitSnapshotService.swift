@@ -81,16 +81,37 @@ public struct CLIGitSnapshotService: GitSnapshotting {
         }
         let environment = [Self.indexVariable: folder.indexFile.path]
         try await add(Self.addTrackedArguments, standardInput: nil, in: root, environment: environment)
-        let untracked = try await untrackedFiles(in: root, environment: environment)
-        let selection = try UntrackedSnapshotSelection.select(untracked, in: root, limits: limits)
-        if !selection.included.isEmpty {
-            try await add(
-                GitPathspecs.fromStandardInputArguments, standardInput: GitPathspecs.standardInput(selection.included),
-                in: root, environment: environment
-            )
-        }
+        let selection = try await addUntracked(in: root, environment: environment)
         let tree = try await writeTree(in: root, environment: environment)
         return GitSnapshot(tree: tree, skippedLargeFiles: selection.skippedLargeFiles)
+    }
+
+    /// Lists, selects and adds the untracked files. An agent may delete a listed file before `git add` reads it,
+    /// which fails the add; the listing and the add are then repeated, up to
+    /// `GitKitLimits.snapshotUntrackedAddAttempts` times in all, and the last failure is thrown.
+    private func addUntracked(
+        in root: URL,
+        environment: [String: String]
+    ) async throws(GitError) -> UntrackedSnapshotSelection {
+        var attempt = 1
+        while true {
+            let untracked = try await untrackedFiles(in: root, environment: environment)
+            let selection = try UntrackedSnapshotSelection.select(untracked, in: root, limits: limits)
+            guard !selection.included.isEmpty else { return selection }
+            do {
+                try await add(
+                    GitPathspecs.fromStandardInputArguments,
+                    standardInput: GitPathspecs.standardInput(selection.included), in: root, environment: environment
+                )
+                return selection
+            } catch {
+                guard attempt < GitKitLimits.snapshotUntrackedAddAttempts, case .commandFailed = error else {
+                    throw error
+                }
+                logger.debug("snapshot untracked add failed; listing again")
+                attempt += 1
+            }
+        }
     }
 
     /// The user's index file (`git rev-parse --git-path index`, so a linked worktree gets its own); it may not exist.
