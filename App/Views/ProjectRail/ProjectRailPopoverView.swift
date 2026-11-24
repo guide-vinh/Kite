@@ -50,6 +50,11 @@ struct ProjectRailPopoverView: View {
         }
     }
 
+    /// The running agent (Claude Code when both run, as the rail's detection decides).
+    private var agent: TerminalAgentKind {
+        item.agent ?? .claude
+    }
+
     @ViewBuilder private func line(for status: ProjectRailStatusLine) -> some View {
         switch status.kind {
         case .changes:
@@ -68,7 +73,11 @@ struct ProjectRailPopoverView: View {
         case .noTerminal:
             line(glyph: Image(systemName: SymbolName.railTerminal), text: status.text)
         case .claudeRunning:
-            line(glyph: Image(systemName: SymbolName.claudeSparkle), text: status.text, tint: palette.claudeBadge)
+            // Fitted into the glyph box, as the expanded row draws it: Codex's code glyph is wider than tall (POL2).
+            line(
+                glyph: Image(systemName: agent.markSymbol), text: status.text, tint: palette.agentMark(agent),
+                fitsBox: true
+            )
         case .bellRang:
             line(glyph: Image(systemName: SymbolName.terminalBell), text: status.text, tint: palette.accentText)
         }
@@ -78,14 +87,20 @@ struct ProjectRailPopoverView: View {
         glyph: Image,
         text: String,
         tint: Color? = nil,
-        glyphFont: FontToken = Typography.railPopoverGlyph
+        glyphFont: FontToken = Typography.railPopoverGlyph,
+        fitsBox: Bool = false
     ) -> some View {
-        HStack(spacing: scale.length(Layout.projectRailPopoverSpacing)) {
-            glyph
-                .uiFont(glyphFont)
-                .foregroundStyle(tint ?? palette.secondaryLabel)
-                .frame(width: scale.length(Layout.projectRailPopoverGlyphBox))
-                .accessibilityHidden(true)
+        let box = scale.length(Layout.projectRailPopoverGlyphBox)
+        return HStack(spacing: scale.length(Layout.projectRailPopoverSpacing)) {
+            Group {
+                if fitsBox {
+                    glyph.resizable().scaledToFit().frame(width: box, height: box)
+                } else {
+                    glyph.uiFont(glyphFont).frame(width: box)
+                }
+            }
+            .foregroundStyle(tint ?? palette.secondaryLabel)
+            .accessibilityHidden(true)
             Text(verbatim: text)
                 .uiFont(Typography.railPopoverLine)
                 .foregroundStyle(palette.label)

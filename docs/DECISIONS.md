@@ -1833,8 +1833,22 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
     a third copy of the symbol choice. A Custom agent mark. Rejected: a Custom command is no agent Kite knows (no
     process rule finds it), so its pill keeps the running dot, which is already its own mark and borrows nothing.
   - *Consequences:* Codex pills are a few points wider than Claude Code pills (the code glyph is wider). Claude
-    Code pills can change by at most 1 pt (the frame is the symbol image's rounded width). The project rail still
-    shows the sparkle for a project whose only agent is Codex (`ProjectRailGlyph.claude`); out of this scope.
+    Code pills can change by at most 1 pt (the frame is the symbol image's rounded width).
+- **The project rail shows the running agent's own mark** (Supervisor's follow-up, same defect class).
+  - *Context:* the rail drew the Claude sparkle for a project whose only agent was Codex: the tile's disc, the
+    expanded row's glyph and the hover hint's line (their labels already said Codex).
+  - *Decision:* all three take `TerminalAgentKind.markSymbol` and `Palette.agentMark` for the project's agent. The
+    tile's Codex disc is `SecondaryLabel` with the code glyph in the shell colour (`Palette.agentBadgeGlyph`, reads
+    as cut out in light and dark; decorative like the white sparkle), fitted into a 9 pt box
+    (`Layout.projectRailAgentGlyphBox`); the disc is held to 3:1 on every rail surface (new contrast pair). The hint's
+    agent glyph is fitted into its 13 pt box, as the expanded row draws it. With Claude Code and Codex both running,
+    the project's agent stays Claude Code (`ProjectTerminalStatus`'s existing rule, the same as a tab's
+    `TerminalAgentKind.detect`), so the sparkle shows and the hint says "Claude running".
+  - *Alternatives considered:* both marks side by side when both run. Rejected: the tile has one agent slot, the
+    row's glyph strip would grow, and the hint's line would need a new combined string; one agent per project keeps
+    one rule everywhere. Codex's disc in `ClaudeBadge` orange. Rejected: orange is Claude Code's colour.
+  - *Consequences:* a Codex-only project reads as Codex everywhere in the rail and the switcher (which draws the
+    row's glyphs); a mixed project reads as Claude Code, as before.
 - **Run rows answer the accessibility press as a click does.**
   - *Context:* the LC2 harness found that Problems rows had no press action, so VoiceOver users could not open a
     problem. Task rows had only the named Run action.

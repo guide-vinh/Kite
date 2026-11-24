@@ -12,8 +12,9 @@ import Testing
 struct ProjectRailContrastTests {
     @Test(arguments: ContrastScope.all)
     func everyRailPairMeetsItsThreshold(scope: ContrastScope) throws {
-        // Piece D: the Claude sparkle is white and decorative, so its pair is gone (6 × 4 glyph pairs, no + 1).
-        #expect(ProjectRailContrastPairs.all.count == (6 + 4) + 6 * 4 + 7)
+        // Piece D: the Claude sparkle is white and decorative, so its pair is gone; POL2 adds Codex's grey disc (its
+        // code glyph is decorative too): 6 × 5 glyph pairs.
+        #expect(ProjectRailContrastPairs.all.count == (6 + 4) + 6 * 5 + 7)
         for pair in ProjectRailContrastPairs.all {
             let ratio = try pair.ratio(in: scope)
             #expect(ratio >= pair.threshold, "\(pair.name) [\(scope)]: \(ratio) < \(pair.threshold)")

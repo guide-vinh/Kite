@@ -18,6 +18,12 @@ extension Palette {
         agent == .claude ? claudeBadge : secondaryLabel
     }
 
+    /// The glyph in a rail tile's agent disc (filled `agentMark`): white on Claude Code's `ClaudeBadge` disc; the shell
+    /// colour on Codex's grey disc, so the code glyph reads as cut out of it in light and dark (POL2).
+    func agentBadgeGlyph(_ agent: TerminalAgentKind) -> Color {
+        agent == .claude ? onSelection : shellBackground
+    }
+
     /// A project's avatar fill.
     func avatar(_ color: ProjectAvatarColor) -> Color {
         asset(color.assetName)

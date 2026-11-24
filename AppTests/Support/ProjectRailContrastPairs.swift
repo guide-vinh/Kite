@@ -63,7 +63,12 @@ enum ProjectRailContrastPairs {
                 UIContrastPairs.pair("\(glyph.name) on the rail \(surface.name)", WCAGContrast.nonText) {
                     try (Surface.asset(glyph.asset, $0), layers(surface, $0))
                 }
-            }
+            } + [
+                // POL2: Codex's disc is `SecondaryLabel`; its code glyph, in the shell colour, is decorative.
+                UIContrastPairs.pair("Codex disc on the rail \(surface.name)", WCAGContrast.nonText) {
+                    try (Surface.secondary($0), layers(surface, $0))
+                },
+            ]
         }
     }
 

@@ -39,6 +39,9 @@ extension Layout {
     static let projectRailClaudeBadgeSize: ScalableLength = 14
     /// The sparkle glyph in the Claude disc.
     static let projectRailClaudeGlyphSize: ScalableLength = 8
+    /// The width Codex's code glyph is fitted into inside the 14 pt agent disc (POL2): the glyph is wider than tall,
+    /// so at the sparkle's point size it would touch the disc's edge.
+    static let projectRailAgentGlyphBox: ScalableLength = 9
     /// The terminal-running dot (bottom-right).
     static let projectRailTerminalBadgeSize: ScalableLength = 9
     /// The uncommitted-changes dot (bottom-left).
