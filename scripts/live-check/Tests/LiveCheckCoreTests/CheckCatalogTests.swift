@@ -10,11 +10,12 @@ struct CheckCatalogTests {
         "L2.ai.stub", "L2.ai.icon", "L2.ai.rows", "L2.ai.keys", "L2.ai.facts", "L2.ai.inactive", "L2.sec.prompt",
         "L2.hub.default", "L2.hub.notice",
     ]
+    let lc2Terminal = L2CatalogTests.ids
 
     @Test func hasEveryIdInRunOrder() {
         let step43 = (1 ... 9).map { "43.\($0)" }
-        #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43 + lcTwoAI)
-        #expect(catalog.ids.count == 53)
+        #expect(catalog.ids == v1 + letters + ["42.7", "42.8"] + step43 + lcTwoAI + lc2Terminal)
+        #expect(catalog.ids.count == 53 + lc2Terminal.count)
     }
 
     @Test func idsAreUniqueAndTextsNonEmpty() {
@@ -45,7 +46,7 @@ struct CheckCatalogTests {
         #expect(withManualParts == [
             "V1.switch8", "B", "E", "G", "H", "I", "K", "M", "Q", "R", "S", "U", "W", "Z",
             "43.1", "43.2", "43.6", "43.7", "43.8", "43.9", "L2.ai.icon", "L2.ai.rows", "L2.ai.keys",
-        ])
+        ] + L2CatalogTests.withManualParts)
     }
 
     /// Brief LC1-p6: the person-only parts named by Peers 3, 4 and 5 are in the catalog.

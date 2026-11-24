@@ -61,7 +61,8 @@ struct AgentPathsTests {
         #expect(paths.copyExecutable.path
             == "/repo/build/live-check/agent/KiteAgentCheck.app/Contents/MacOS/KiteAgentCheck")
         #expect(paths.fixtures.path == "/repo/build/live-check/agent/fixtures")
-        #expect(paths.evidenceRoot.path == "/repo/build/evidence/LC1")
+        #expect(paths.evidenceRoot.path == "/repo/build/evidence/LC2")
+        #expect(paths.evidenceRoot(round: "LC1").path == "/repo/build/evidence/LC1")
         #expect(paths.heavyLockOwner.path == "/repo/build/heavy.lock/owner")
     }
 

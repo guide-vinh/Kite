@@ -19,10 +19,11 @@ public enum HelpText {
           Quit the copy by its verified PID (if a PID file exists), delete its preferences, saved state, caches,
           LaunchServices registration and the copy itself.
       kite-live-check run --app <Kite.app> --lock-owner <owner> [--checks A,B,...] [--evidence <dir>]
-                          [--appearance light|dark] [--root <main checkout>]
+                          [--round <name>] [--appearance light|dark] [--root <main checkout>]
           The live run. Refuses unless <root>/build/heavy.lock/owner equals <owner>. Launches the copy by path,
-          runs the checks with guarded input, writes results.md, results.txt, a log and one PNG per check to
-          <evidence> (default <root>/build/evidence/LC1/<yyyyMMdd-HHmm>/), and always cleans up.
+          runs the checks with guarded input, writes results.md, results.txt, a log, one PNG per check and the
+          checks' AX readouts (<id>-ax.txt) to <evidence> (default <root>/build/evidence/<round>/<yyyyMMdd-HHmm>/;
+          <round> defaults to LC2, --round LC1 writes LC1's folder), and always cleans up.
           Before each implemented check, a copy that is not frontmost is activated once (at most 2 times per run);
           if it still is not frontmost, the check is NOT RUN "copy not frontmost" and counts as a focus loss.
       kite-live-check explore --app <Kite.app> --owner <text> [--open <fixture path>]... [--default <key>=<value>]...

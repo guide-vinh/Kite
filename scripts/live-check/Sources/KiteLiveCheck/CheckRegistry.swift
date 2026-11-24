@@ -11,7 +11,7 @@ struct CheckRegistry {
 
     init(catalog: CheckCatalog) {
         let all = V1Group.checks() + TerminalGroup.checks() + EditorGroup.checks() + T43Group.checks()
-            + L2AIGroup.checks()
+            + L2AIGroup.checks() + L2TermGroup.checks()
         var map: [String: any Check] = [:]
         var duplicates: [String] = []
         for check in all {

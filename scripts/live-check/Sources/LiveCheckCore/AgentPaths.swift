@@ -1,7 +1,7 @@
 import Foundation
 
 /// Every location the harness writes, derived from the main checkout's root: the agent folder
-/// `build/live-check/agent/` (copy, fixtures, PID file), evidence under `build/evidence/LC1/`, and the heavy lock.
+/// `build/live-check/agent/` (copy, fixtures, PID file), evidence under `build/evidence/<round>/`, and the heavy lock.
 /// Nothing else under `build/live-check/` is ever written (the user's own files live there).
 public struct AgentPaths: Sendable, Equatable {
     public let root: URL
@@ -51,9 +51,15 @@ public struct AgentPaths: Sendable, Equatable {
         exploreLock.appendingPathComponent("owner", isDirectory: false)
     }
 
+    /// The current round's evidence folder (`EvidenceRound.current`).
     public var evidenceRoot: URL {
+        evidenceRoot(round: EvidenceRound.current)
+    }
+
+    /// `build/evidence/<round>/` (a round name checked by `EvidenceRound.validated`).
+    public func evidenceRoot(round: String) -> URL {
         buildFolder.appendingPathComponent("evidence", isDirectory: true)
-            .appendingPathComponent("LC1", isDirectory: true)
+            .appendingPathComponent(round, isDirectory: true)
     }
 
     public var heavyLockOwner: URL {

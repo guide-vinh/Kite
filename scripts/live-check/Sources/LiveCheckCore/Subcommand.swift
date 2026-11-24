@@ -17,7 +17,7 @@ public enum Subcommand: String, Sendable, CaseIterable {
         case .prepare, .dryRun: ["--app", "--root"]
         case .fixtures, .cleanup: ["--root"]
         case .guardSelftest, .help: []
-        case .run: ["--app", "--root", "--lock-owner", "--checks", "--evidence", "--appearance"]
+        case .run: ["--app", "--root", "--lock-owner", "--checks", "--evidence", "--round", "--appearance"]
         case .explore: ["--app", "--root", "--owner", "--open", "--default", "--out"]
         }
     }
