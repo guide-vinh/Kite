@@ -55,9 +55,9 @@ struct TerminalPillFitHostedTests {
         let typography = SidebarTypography.tokens(for: AppSettings.sidebarTextSize.defaultValue, scale: scale)
         let measure = TerminalPillMeasure(scale: scale, titlePointSize: typography.pillTitlePointSize)
         for tab in terminal.tabs {
-            for agent in [nil, TerminalAgentKind.claude] {
+            for agent in [nil] + TerminalAgentKind.allCases.map(Optional.some) {
                 let mark = TerminalPillMark.resolve(
-                    hasExited: tab.hasExited, isRunning: tab.isRunning, isClaude: agent != nil
+                    hasExited: tab.hasExited, isRunning: tab.isRunning, agent: agent
                 )
                 let natural = measure.naturalWidth(of: tab, mark: mark)
                 let selected = drawnWidth(tab, selected: true, agent: agent, scale: scale)

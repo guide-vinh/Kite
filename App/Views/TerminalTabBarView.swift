@@ -266,7 +266,7 @@ struct TerminalTabBarView: View {
         let measure = TerminalPillMeasure(scale: scale, titlePointSize: typography.pillTitlePointSize)
         return Dictionary(uniqueKeysWithValues: viewModel.tabs.map { tab in
             let mark = TerminalPillMark.resolve(
-                hasExited: tab.hasExited, isRunning: tab.isRunning, isClaude: viewModel.agentKind(ofTab: tab.id) != nil
+                hasExited: tab.hasExited, isRunning: tab.isRunning, agent: viewModel.agentKind(ofTab: tab.id)
             )
             return (tab.id, measure.naturalWidth(
                 of: tab, mark: mark, showsSecureInput: viewModel.showsSecureInput(tabID: tab.id)

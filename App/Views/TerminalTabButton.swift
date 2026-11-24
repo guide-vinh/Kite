@@ -1,17 +1,15 @@
 import SwiftUI
 
 /// One terminal tab as a Floating Glass pill (spec §9, handoff 5), 24 pt high on the terminal panel's header: its mark
-/// (`TerminalPillMark`: a 7 pt `RunningIndicator` dot while the shell runs, the 11 pt `ClaudeBadge` sparkle while
-/// Claude Code or Codex runs, a `stop.circle` once the shell ended; with a quiet "working" ring around it while the
-/// program reports progress, `TerminalPillWorkingRing`, step 50 A3), the title (`TerminalTab.displayTitle`: the custom
-/// name, or
-/// the shell's title without its "<shell> — " prefix; tooltip: the full session title, only while it says more than
-/// the pill or the title is truncated, `HoverTooltip`), the secure input lock while on (FR-TERM-88), the bell mark
-/// (`bell.fill` in `AccentText`, after the title so
-/// the state mark keeps its place, Q10; also the "needs you" mark, step 50 A3), then the close button (shown on hover
-/// and on the selected pill; the hover is
-/// rechecked when the strip's tabs change under a still pointer, UX1-08). The bell also flashes the pill
-/// (`TerminalBellFlashOverlay`, nothing with Reduce Motion).
+/// (`TerminalPillMark`: a 7 pt `RunningIndicator` dot while the shell runs, the agent's 11 pt glyph while
+/// Claude Code (the `ClaudeBadge` sparkle) or Codex (its code glyph, POL2) runs, a `stop.circle` once the shell ended;
+/// with a quiet "working" ring around it while the program reports progress, `TerminalPillWorkingRing`, step 50 A3),
+/// the title (`TerminalTab.displayTitle`: the custom name, or the shell's title without its "<shell> — " prefix;
+/// tooltip: the full session title, only while it says more than the pill or the title is truncated, `HoverTooltip`),
+/// the secure input lock while on (FR-TERM-88), the bell mark (`bell.fill` in `AccentText`, after the title so the
+/// state mark keeps its place, Q10; also the "needs you" mark, step 50 A3), then the close button (shown on hover and
+/// on the selected pill; the hover is rechecked when the strip's tabs change under a still pointer, UX1-08). The bell
+/// also flashes the pill (`TerminalBellFlashOverlay`, nothing with Reduce Motion).
 /// The strip sets its width: its natural width (`TerminalPillMeasure`) within a floor and a maximum (step 50 W5).
 /// Selected = the raised chip with `Label` text at medium weight; rest = a faint `PanelStroke` outline
 /// (`TerminalPillRestEdge`, UX2-02); hover = `TabStripBackground` (one step down on the
@@ -139,12 +137,12 @@ struct TerminalTabButton: View {
     /// the pill keeps its width).
     @ViewBuilder private var mark: some View {
         let pillMark = TerminalPillMark.resolve(
-            hasExited: tab.hasExited, isRunning: tab.isRunning, isClaude: agent != nil
+            hasExited: tab.hasExited, isRunning: tab.isRunning, agent: agent
         )
         let working = TerminalPillAgentMarks.working(state: tab.agentState, mark: pillMark)
         let bundle = LocalizedBundle.bundle(for: locale)
         if let label = TerminalPillAgentMarks.markLabel(
-            mark: pillMark, agent: agent, working: working, bundle: bundle, locale: locale
+            mark: pillMark, working: working, bundle: bundle, locale: locale
         ) {
             stateMark(pillMark)
                 .overlay {
@@ -165,10 +163,11 @@ struct TerminalTabButton: View {
         switch pillMark {
         case .exited:
             Image(systemName: SymbolName.exited)
-        case .claude:
-            Image(systemName: SymbolName.claudeSparkle)
+        case let .agent(agent):
+            Image(systemName: agent.markSymbol)
                 .uiFont(Typography.terminalPillClaude)
-                .foregroundStyle(palette.claudeBadge)
+                .foregroundStyle(palette.agentMark(agent))
+                .frame(width: TerminalPillMeasure.agentMarkWidth(agent, scale: scale))
         case .running:
             Circle()
                 .fill(palette.runningIndicator)

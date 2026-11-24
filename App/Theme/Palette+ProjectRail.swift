@@ -12,6 +12,12 @@ extension Palette {
         asset(.claudeBadge)
     }
 
+    /// An agent's mark (`TerminalAgentKind.markSymbol`) in the terminal pill and the menu bar row: Claude Code's
+    /// sparkle in `ClaudeBadge`, Codex's glyph in the secondary label colour (POL1, POL2).
+    func agentMark(_ agent: TerminalAgentKind) -> Color {
+        agent == .claude ? claudeBadge : secondaryLabel
+    }
+
     /// A project's avatar fill.
     func avatar(_ color: ProjectAvatarColor) -> Color {
         asset(color.assetName)

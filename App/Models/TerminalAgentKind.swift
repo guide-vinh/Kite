@@ -12,6 +12,15 @@ enum TerminalAgentKind: Sendable, Equatable, CaseIterable {
         }
     }
 
+    /// The agent's own glyph, the one source for the terminal pill and the menu bar row (POL1, POL2): Claude Code's
+    /// sparkle, Codex's neutral code glyph; no agent borrows another's mark.
+    var markSymbol: String {
+        switch self {
+        case .claude: SymbolName.claudeSparkle
+        case .codex: SymbolName.codexMark
+        }
+    }
+
     /// The agent among a foreground job's processes: TerminalKit's path rule (`includesClaude`, `includesCodex`), or a
     /// process whose name is the CLI's executable name, ignoring case. Claude wins when both run.
     static func detect(processNames: [String], includesClaude: Bool, includesCodex: Bool) -> TerminalAgentKind? {
