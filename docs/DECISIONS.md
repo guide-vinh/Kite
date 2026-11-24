@@ -1859,3 +1859,23 @@ Budget for every click: about 100 ms to a visible result, no click eaten, no foc
     click does not run it, and running is a side effect the user should ask for by name.
   - *Consequences:* SwiftUI now reports both rows with the button role. The hosted test
     `RunPanelAccessibilityPressTests` presses the real AX elements; it fails without the change.
+
+### 2026-11-24: Kite is an ADE, terminal and agents first (Supervisor, PO full authority 2026-11-24)
+
+- *Context:* PO direction, 2026-11-24: focus mainly on the terminal and support it well as an ADE, because from now on Kite is mostly for agents, and viewing code the traditional way will go away. Kite was already terminal first (11-11, 11-15). This statement goes further: agents running in the terminal become the main user, and reading code the traditional way fades.
+- *Decision:* Kite's product goal becomes an Agent Development Environment.
+  - Work is ranked by how well it serves agent sessions in the terminal:
+    - running many sessions;
+    - knowing which one needs the user;
+    - reviewing what an agent changed (diff, git);
+    - context and cost;
+    - handing work between sessions (agent tổng).
+  - The editor stays as a review and quick-fix surface. New editor authoring features (LSP-like help, refactors, rich editing) are dropped from the roadmap. Editor fixes are done only when a defect blocks review.
+  - A roadmap, `docs/slp/plans/ADE-roadmap.md`, lists the gaps and the order.
+- *Alternatives considered:*
+  - Keep the IDE roadmap with terminal priority. Rejected: it spends effort on code authoring that the PO says will not be used.
+  - Remove the editor. Rejected: a quick read and edit of a file an agent touched is still needed for review.
+- *Consequences:*
+  - `docs/slp/ROADMAP-ide.md` editor steps (45, 48) are parked.
+  - New features are judged against Claude Code and Codex sessions first.
+  - TEMB (embeddable terminal) fits this direction and continues.
