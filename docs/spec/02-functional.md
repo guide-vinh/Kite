@@ -1514,7 +1514,7 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 
 ---
 
-## GIT — Git panel (read-only)
+## GIT — Git panel
 
 ### FR-GIT-01 · Status source
 - **Statement:** Kite shall read the repository state with one `git rev-parse --path-format=absolute --show-toplevel
@@ -1655,13 +1655,14 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
   `WorkspaceLiveUpdateTests.swift::createRenameDeleteShowInTreeAndGitWithinOneSecond`. Point (4): code review
   (`App/Views/WorkspaceView.swift`, `didBecomeActiveNotification`); no test found.
 
-### FR-GIT-12 · Read-only
-- **Statement:** Kite shall run only read-only git commands in Phase 1 (`rev-parse`, `status`, `check-ignore`), with
-  `GIT_OPTIONAL_LOCKS=0`, so it never takes the index lock that the user's own git commands need. There is no
-  staging, commit, discard or any other write.
+### FR-GIT-12 · Read-only status reads
+- **Statement:** Kite shall read the status with read-only git commands only (`rev-parse`, `status`, `check-ignore`),
+  with `GIT_OPTIONAL_LOCKS=0`, so it never takes the index lock that the user's own git commands need. Phase 1 had no
+  write at all; since step 29B, writes happen only from an explicit user action (FR-GIT-17 to FR-GIT-20), and the
+  session baseline (FR-GIT-21) writes only unreferenced objects through a temporary index.
 - **Rationale:** PROMPT: "Git panel (read-only)"; `CLAUDE.md §5` (destructive operations only from an explicit
   user action with confirmation).
-- **Acceptance:** (1) Only these three subcommands appear in `Packages/GitKit/Sources`. (2) Their environment sets
+- **Acceptance:** (1) The status read (`CLIGitService`, `CLIIgnoreChecker`) runs only these three subcommands. (2) Their environment sets
   `GIT_OPTIONAL_LOCKS=0`.
 - **Source:** PROMPT "Scope — IN" 6; `CLAUDE.md §5`.
 - **Verification hint:** `GitCommandInvocationTests.swift::probeAndStatusCalls`, `::checkIgnoreCall`,
@@ -1698,6 +1699,67 @@ code editor (EditorKit: `NSTextView`, no LSP). Disk I/O goes through `TextFileSe
 - **Source:** `CLAUDE.md §4`, `§5`; DECISIONS 2026-10-29 "Step 4 GitKit service accepted".
 - **Verification hint:** `GitCommandInvocationTests.swift::environmentIsInheritedSanitizedAndForced`,
   `::environmentWithoutReadOnlyHasNoOptionalLocksOverride`; `GitServiceFailureTests.swift::missingGitNeverRunsAProcess`.
+
+### FR-GIT-16 · Diff tabs
+- **Statement:** A Changes row shall open its diff as an editor tab (ADR 0039): one tab per file and side, a single
+  click opens a preview that the next one replaces, ↩ or a double-click pins it, the tab follows its file between
+  sides as the status changes, and diff tabs are not restored at relaunch. The diff shows unified or split, ⌥↓ / ⌥↑
+  move between hunks without wrapping (also from the Changes list), and binary, mode-only, rename, conflicted and too
+  large (`GitKitLimits.diffMaxLines`, `diffMaxOutputBytes`) files get their own states.
+- **Rationale:** Step 29B; `docs/design/git/spec.md` §7.
+- **Acceptance:** As stated. Spec deviations: `docs/slp/reviews/29B-git-ui.md`.
+- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; ADR 0039; `App/ViewModels/EditorTabsViewModel+Diff.swift`,
+  `DiffTabViewModel.swift`, `App/Models/DiffContentBuilder.swift`, EditorKit `Diff/`.
+- **Verification hint:** `DiffTabsTests.swift`, `DiffStoryTests.swift`, `DiffContentBuilderTests.swift`,
+  `DiffRealEventTests.swift`, `DiffHunkNavigatorTests.swift`, `CLIGitDiffServiceTests.swift`.
+
+### FR-GIT-17 · Staging and unstaging
+- **Statement:** The Changes panel shall stage and unstage files from the row buttons, the section links, the context
+  menu and Space; the row moves before git runs and moves back if git fails. ⌘A selects the last row's section, ↩
+  opens or pins the diff. Paths go to git through stdin, NUL separated.
+- **Rationale:** Step 29B; `docs/design/git/spec.md` §4.
+- **Acceptance:** As stated, also on an unborn branch, during a merge, and for renames.
+- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; `App/ViewModels/GitChangesViewModel*.swift`,
+  `Packages/GitKit/Sources/GitKit/CLIGitIndexService.swift`.
+- **Verification hint:** `GitChangesViewModelTests.swift`, `GitChangesKeyTests.swift`, `GitChangesStoryTests.swift`,
+  `GitChangesOptimistic*Tests.swift`, `CLIGitIndexServiceStagingTests.swift`.
+
+### FR-GIT-18 · Discard behind a confirmation
+- **Statement:** Discard shall run only from the destructive button of its confirmation card, which shows the line
+  counts first. Tracked files are restored with `git restore --worktree`; untracked files go to the Trash, never
+  deleted. Cancel, Esc, ↩ and any other card opener run nothing. Staged and conflicted rows offer no discard.
+- **Rationale:** `CLAUDE.md §5` (destructive operations only from an explicit action with a confirmation); spec §5.
+- **Acceptance:** As stated.
+- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; `GitChangesViewModel+Discard.swift`, `GitDiscardFlow.swift`.
+- **Verification hint:** `GitChangesViewModelTests+Discard.swift`, `GitDiscardFlowTests.swift`,
+  `CardsCloseEachOtherTests.swift::everyOpenerCancelsTheDiscardCardAndNothingIsDiscarded`, `GitChangesStoryTests.swift`,
+  `GitChangesEditorDiscardTests.swift`.
+
+### FR-GIT-19 · Commit and amend
+- **Statement:** Kite shall commit with `git commit -F -` (message on stdin, the user's hooks run, never
+  `--no-verify`) from ⌘↩ in the field or the list, with a 50/72 counter. Amend asks every time it is turned on (↩ does
+  not confirm), is disabled for a pushed commit, an unborn branch or an operation in progress, and a HEAD that moved
+  is not amended. During a merge `MERGE_MSG` fills an empty field and never replaces typed text. A missing identity
+  shows a hint; hook output is shown as it came (capped), never parsed or logged. Success shows a toast and a line.
+- **Rationale:** Step 29B; spec §6.
+- **Acceptance:** As stated.
+- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; `App/ViewModels/CommitViewModel*.swift`,
+  `Packages/GitKit/Sources/GitKit/CLIGitCommitService.swift`.
+- **Verification hint:** `CommitAmendTests.swift`, `CommitMergeMessageTests.swift`, `CommitViewModelTests.swift`,
+  `CommitWindowTests.swift`, `CommitMessageMetricsTests.swift`, `CommitStoryTests.swift`.
+
+### FR-GIT-20 · Branch popup: switch, create, stash and switch
+- **Statement:** The branch button shall open an anchored, searchable popup (ADR 0037): ↩ switches (`git switch`), the
+  create row or ⌘↩ creates (`git switch -c`, after `check-ref-format`); a merge or rebase in progress blocks both. A
+  slow switch shows a progress card that Esc cancels. A refused switch lists the files; "Stash and switch"
+  (`git stash push --include-untracked`) runs only after a confirmation and is not stopped halfway; a switch that
+  fails after the stash says the stash is kept.
+- **Rationale:** Step 29B; spec §1–§3.
+- **Acceptance:** As stated.
+- **Source:** DECISIONS 2026-11-07 "Step 29B merged"; ADR 0037; `App/ViewModels/BranchPopupViewModel*.swift`,
+  `Packages/GitKit/Sources/GitKit/CLIGitBranchService.swift`.
+- **Verification hint:** `BranchPopupViewModelTests.swift`, `BranchSwitchFlowTests.swift`, `BranchPopupSwitchTests.swift`,
+  `BranchStoryTests.swift`, `CardsCloseEachOtherTests.swift::theStashQuestionClosesAndNothingIsStashed`.
 
 ### FR-GIT-21 · Session baseline at AI session start
 - **Statement:** When Kite starts an AI session in a tab (New AI Session, the coordinator), it shall take a baseline

@@ -99,8 +99,8 @@ prompt and a Supervisor decision.
 | Candidate | Notes from the existing docs |
 |---|---|
 | Code viewer / editor | **In scope now** (user scope addition after `PROMPT-phase1.md`): `EditorKit`, ADR [0025](../decisions/0025-text-file-service.md), `docs/DECISIONS.md` 2026-10-30 "Scope added by the user" and "Step 15". Files larger than `Limits.maxEditableFileSize` open read-only with a notice (`CLAUDE.md §7`). |
-| Diff view | Out of scope for Phase 1. |
-| Staging and commit | Out of scope for Phase 1. `CLAUDE.md §5` rules apply: destructive operations only from an explicit user action with a confirmation dialog. |
+| Diff view | Done (step 29B): FR-GIT-16; session diff (G2): FR-GIT-21 to FR-GIT-25. |
+| Staging and commit | Done (step 29B): FR-GIT-17 to FR-GIT-20. `CLAUDE.md §5` rules apply: destructive operations only from an explicit user action with a confirmation dialog. |
 | Search | Out of scope for Phase 1. Indexing is a permanent non-goal (`CLAUDE.md §1`). |
 | Claude Code integration | "Claude Code IDE integration" is out of scope for Phase 1. |
 | Themes | **In scope now** (user scope addition after `PROMPT-phase1.md`): six themes and a Settings window, ADR [0024](../decisions/0024-themes-as-namespaced-asset-colors.md), `docs/DECISIONS.md` 2026-10-30 "Themes: scope added; user decisions". |
