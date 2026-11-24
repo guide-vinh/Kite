@@ -53,6 +53,19 @@ extension EditorTabsViewModel {
         }
     }
 
+    /// "This session" took a new snapshot of now: each session diff tab of that baseline compares against it.
+    func sessionSnapshotChanged(baseline: GitTreeID, current: GitTreeID) {
+        for tab in tabs {
+            guard let diff = tab.diff, case let .session(trees) = diff.key.side, trees.baseline == baseline,
+                  trees.current != current
+            else { continue }
+            diff.retarget(
+                to: .session(SessionDiffTrees(baseline: baseline, current: current)),
+                originalPath: diff.key.originalPath
+            )
+        }
+    }
+
     /// One tab per file and side: when the side already has a tab, this one gives way to it.
     private func move(_ tab: EditorTab, to side: DiffTabSide, originalPath: GitRepositoryPath?) {
         guard let diff = tab.diff else {

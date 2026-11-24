@@ -19,6 +19,8 @@ struct WorkspaceFixture {
     let commit = FakeGitCommitService()
     /// The discard card's line counts.
     let diff = FakeGitDiffService()
+    /// AI session baselines and "This session" (G2).
+    let snapshots = FakeGitSnapshotService()
     let ignore = FakeIgnoreChecker()
     let provider = FakeShellEnvironmentProvider()
     let store = FakeSettingsStore()
@@ -75,7 +77,7 @@ struct WorkspaceFixture {
     var services: WorkspaceServices {
         let gitServices = GitServices(
             status: git, ignore: ignore, contentSearch: gitSearcher, fileEnumerator: gitEnumerator,
-            branches: branches, diff: diff, index: index, commit: commit
+            branches: branches, diff: diff, index: index, commit: commit, snapshot: snapshots
         )
         return WorkspaceServices(
             lister: lister,

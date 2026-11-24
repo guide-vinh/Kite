@@ -27,6 +27,9 @@ extension TerminalTabsViewModel {
             tab.isAwaitingAgent = false
             if tab.agentSeenSince == nil {
                 tab.agentSeenSince = now
+                // An agent the user started by hand: its baseline now, marked late (FR-GIT-21). A tab that has one
+                // (New AI Session, an earlier agent) keeps it.
+                startSessionBaseline(for: tab, afterStart: true)
             }
         }
     }

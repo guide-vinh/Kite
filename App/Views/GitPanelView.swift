@@ -7,6 +7,8 @@ import SwiftUI
 struct GitPanelView: View {
     let viewModel: GitPanelViewModel
     let changes: GitChangesViewModel
+    /// "This session" (G2): the filter over the list and the session's rows.
+    let sessionChanges: SessionChangesViewModel
     let commit: CommitViewModel
     let actions: FileTreeActionsViewModel
     /// The workspace's selected file.
@@ -20,6 +22,14 @@ struct GitPanelView: View {
     @Environment(\.uiScale) private var scale
 
     var body: some View {
+        state
+            // The target follows the terminal tabs' baselines: a new one reloads, none falls back to "All changes".
+            .onChange(of: sessionChanges.target, initial: true) {
+                sessionChanges.targetChanged()
+            }
+    }
+
+    @ViewBuilder private var state: some View {
         switch viewModel.state {
         case .waitingForEnvironment, .loading:
             LoadingStateView(label: Text("git.loading", tableName: "Workspace"))
@@ -48,6 +58,9 @@ struct GitPanelView: View {
     /// The list or the clean state, and the commit area pinned under it: a clean repository still shows it.
     private func changes(_ presentation: GitStatusPresentation) -> some View {
         VStack(spacing: 0) {
+            if sessionChanges.target != nil {
+                ChangesFilterBar(sessionChanges: sessionChanges)
+            }
             content(presentation)
                 .frame(minHeight: 0, maxHeight: .infinity)
                 .clipped()
@@ -64,7 +77,9 @@ struct GitPanelView: View {
     }
 
     @ViewBuilder private func content(_ presentation: GitStatusPresentation) -> some View {
-        if presentation.isClean {
+        if sessionChanges.showsSession {
+            SessionChangesListView(sessionChanges: sessionChanges, actions: actions, focus: focus)
+        } else if presentation.isClean {
             EmptyStateView(
                 style: .compact,
                 systemImage: SymbolName.clean,

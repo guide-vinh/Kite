@@ -83,6 +83,8 @@ extension ShortcutRegistry {
         case .commit: commit
         case .nextDiffHunk: nextDiffHunk
         case .previousDiffHunk: previousDiffHunk
+        // ⌃⌥⌘R, Git > Review Session Changes (`GitCommands`), the same in both presets.
+        case .reviewSessionChanges: reviewSessionChanges
         // ⌃⌥⌘A, Window > Coordinator (`ProjectRailCommands`), the same in both presets.
         case .openCoordinator: openCoordinator
         // ⌃⌘P, Window > Switch Project… (`ProjectRailCommands`), the same in both presets.

@@ -73,6 +73,8 @@ final class TerminalTabsViewModel {
     @ObservationIgnored var bellClock: @MainActor () -> ContinuousClock.Instant = { ContinuousClock.now }
     /// The agent state's clock, stale checks and notification centre (`+AgentState`); replaced in tests.
     @ObservationIgnored let agentHooks = TerminalAgentHooks()
+    /// The session baselines' snapshot service and hold limit (`+SessionBaseline`); set by the workspace.
+    @ObservationIgnored let baselineHooks = AISessionBaselineHooks()
     /// Where the tabs are remembered (`+Restore`); `nil` (tests, renders): nothing is read or written.
     @ObservationIgnored let memory: TerminalTabsMemory?
     @ObservationIgnored let projectRoot: URL

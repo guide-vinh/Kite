@@ -3519,6 +3519,23 @@
         }
       }
     },
+    "settings.keymap.action.reviewSessionChanges" : {
+      "comment" : "Keymap action name: Git > Review Session Changes (G2).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review Session Changes"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem lại thay đổi của phiên"
+          }
+        }
+      }
+    },
     "settings.general.aiAgents.namesSessions" : {
       "comment" : "Settings > General > AI agents: switch that names Claude Code sessions after the project folder.",
       "localizations" : {

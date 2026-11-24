@@ -95,17 +95,17 @@ struct GitChangeRow: Sendable, Equatable, Identifiable {
         }
     }
 
-    private static func renameText(from original: String, to path: String) -> String {
+    static func renameText(from original: String, to path: String) -> String {
         String(localized: "git.rename", defaultValue: "\(original) → \(path)", table: "Workspace")
     }
 
     /// The part after the last "/" (git always separates with "/").
-    private static func lastComponent(of path: String) -> String {
+    static func lastComponent(of path: String) -> String {
         path.split(separator: "/", omittingEmptySubsequences: true).last.map(String.init) ?? path
     }
 
     /// Everything before the last "/", or "" at the repository root.
-    private static func parentDirectory(of path: String) -> String {
+    static func parentDirectory(of path: String) -> String {
         var parts = path.split(separator: "/", omittingEmptySubsequences: true)
         guard parts.count > 1 else {
             return ""

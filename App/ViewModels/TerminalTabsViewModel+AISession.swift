@@ -85,15 +85,29 @@ extension TerminalTabsViewModel {
         selectedTab?.isAwaitingAgent = true
         tabsDidChange() // The tab's record carries the session name (step 52) from now on.
         onUserOpenedTab?()
-        guard let name = command.toolNameToCheck, let environment, let tab = selectedTab, let session = tab.session
-        else {
-            return // Undetermined: the shell decides what the line runs; it is typed as usual.
+        guard let tab = selectedTab else {
+            return
+        }
+        // The session baseline starts with the tab (FR-GIT-21); the command waits for it up to the hold limit.
+        let baseline = startSessionBaseline(for: tab, afterStart: false)
+        guard let name = command.toolNameToCheck, let environment, let session = tab.session else {
+            // Undetermined: the shell decides what the line runs; it is typed as usual, after the baseline.
+            if let baseline, let session = tab.session {
+                session.holdStartupCommand()
+                await waitForSessionBaseline(baseline)
+                session.releaseStartupCommand(typing: true)
+            }
+            return
         }
         // Same main-actor turn as the start: no prompt can have been seen yet, so nothing is typed before the answer.
         session.holdStartupCommand()
         let isFound = await toolAvailability(of: name, in: environment) != .notFound
+        if isFound {
+            await waitForSessionBaseline(baseline)
+        }
         session.releaseStartupCommand(typing: isFound)
         if !isFound {
+            dropSessionBaseline(of: tab, hold: baseline) // No agent runs: nothing to review.
             tab.claudeSessionName = nil // Nothing runs under that name: a later start must not select or skip it.
             tab.isAwaitingAgent = false
             tabsDidChange()

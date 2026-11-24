@@ -4,11 +4,13 @@ enum DiffChipAction: Sendable, Equatable {
     case unstage
     case markResolved
 
-    init(side: DiffTabSide) {
+    /// `nil` for a session diff: it is read-only (FR-GIT-23).
+    init?(side: DiffTabSide) {
         switch side {
         case .unstaged, .untracked: self = .stage
         case .staged: self = .unstage
         case .conflicted: self = .markResolved
+        case .session: return nil
         }
     }
 

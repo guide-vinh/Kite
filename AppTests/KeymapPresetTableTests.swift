@@ -90,6 +90,7 @@ struct KeymapPresetTableTests {
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
             (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
+            (.reviewSessionChanges, Shortcut(key: "r", modifiers: [.control, .option, .command])), // G2.
             (.newAISession, Shortcut(key: "t", modifiers: [.command, .shift])),
             (.showCommandHistory, Shortcut(key: "h", modifiers: [.command, .shift])),
             (.markdownPreview, Shortcut(key: "v", modifiers: [.command, .shift])),
@@ -169,6 +170,7 @@ struct KeymapPresetTableTests {
             (.previousDiffHunk, Shortcut(key: KeyEquivalent.upArrow.character, modifiers: [.option])),
             (.switchProject, Shortcut(key: "p", modifiers: [.control, .command])),
             (.openCoordinator, Shortcut(key: "a", modifiers: [.control, .option, .command])),
+            (.reviewSessionChanges, Shortcut(key: "r", modifiers: [.control, .option, .command])), // G2.
         ] + Self.goToProjectShortcuts.map { ($0.0, Optional($0.1)) } + Self.scrollbackShortcuts
         for (action, shortcut) in expected {
             #expect(jetBrains.shortcut(for: action) == shortcut, "\(action)")

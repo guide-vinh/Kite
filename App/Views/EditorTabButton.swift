@@ -97,9 +97,9 @@ struct EditorTabButton: View {
         }
     }
 
-    /// The "diff" tag after a diff tab's title (git spec §7).
+    /// The "diff" tag after a diff tab's title (git spec §7); "session diff" for a session diff (FR-GIT-24).
     private var diffTag: some View {
-        Text("git.diff.tag", tableName: "Git")
+        Text(tab.diff?.key.side.isSession == true ? "git.diff.sessionTag" : "git.diff.tag", tableName: "Git")
             .uiFont(Typography.diffTabTag)
             .foregroundStyle(palette.accentText)
             .padding(.horizontal, scale.length(Layout.diffTabTagPadding))
@@ -171,6 +171,10 @@ struct EditorTabButton: View {
         let label = EditorTabLabel.accessibilityLabel(
             fileName: tab.fileName, isPreview: tab.isPreview, isDirty: tab.isDirty
         )
-        return tab.diff == nil ? label : DiffText.tabAccessibilityLabel(label)
+        guard let diff = tab.diff else {
+            return label
+        }
+        return diff.key.side.isSession
+            ? DiffText.sessionTabAccessibilityLabel(label) : DiffText.tabAccessibilityLabel(label)
     }
 }
