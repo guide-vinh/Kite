@@ -2,8 +2,8 @@ import Foundation
 @testable import Kite
 import Testing
 
-/// POL1 (ADR 2026-11-24): the editor's "No file open" state makes way under the project switcher, Search Everywhere
-/// and Quick Open, as it does under Command History; otherwise a sliver of its hint ("lder", "ywhere") showed beside
+/// POL1 (ADR 2026-11-24): the editor's "No file open" state makes way under the project switcher, Search Everywhere,
+/// Quick Open and the branch popup, as it does under Command History; otherwise a sliver of its hint ("lder", "ywhere") showed beside
 /// the card's edge (`switcher-*`, `ts-search-everywhere-*`).
 @MainActor
 struct EditorEmptyStatePopupCardTests {
@@ -47,6 +47,23 @@ struct EditorEmptyStatePopupCardTests {
         viewModel.present(switcher.context(Self.project))
         #expect(workspace.hidesEditorEmptyState)
         viewModel.dismiss()
+        #expect(!workspace.hidesEditorEmptyState)
+    }
+
+    @Test func theEmptyStateHidesWhileTheBranchPopupIsOpen() async {
+        let fixture = WorkspaceFixture(
+            gitResult: .success(GitStatusFactory.status()), watcher: FakeFileWatcher(finishesAtOnce: true)
+        )
+        fixture.branches.setBranches(.success(BranchSnapshotWindow.branches))
+        let workspace = fixture.makeWorkspace(project: Self.project)
+        defer { workspace.close() }
+        await workspace.start()
+        await workspace.git.waitUntilIdle()
+        #expect(!workspace.hidesEditorEmptyState)
+        workspace.branchPopup.present()
+        #expect(workspace.branchPopup.isPresented)
+        #expect(workspace.hidesEditorEmptyState)
+        workspace.branchPopup.dismiss()
         #expect(!workspace.hidesEditorEmptyState)
     }
 }

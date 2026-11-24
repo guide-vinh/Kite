@@ -82,8 +82,8 @@ struct WorkspaceMainView: View {
         }
     }
 
-    /// Hidden under the discard, amend, Command History, project switcher, Search Everywhere and Quick Open cards,
-    /// which would otherwise cover part of it (`hidesEditorEmptyState`). Only the opacity changes, so
+    /// Hidden under the discard, amend, Command History, project switcher, Search Everywhere, Quick Open and branch
+    /// popup cards, which would otherwise cover part of it (`hidesEditorEmptyState`). Only the opacity changes, so
     /// the state keeps its layout and returns in the same place, fading back with the card (`Motion.popupDismiss`).
     private var emptyState: some View {
         let isHidden = viewModel.hidesEditorEmptyState
