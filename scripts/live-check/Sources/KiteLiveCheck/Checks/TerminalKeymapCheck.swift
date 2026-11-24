@@ -48,9 +48,7 @@ struct TerminalKeymapCheck: Check {
         )
         if let last = rows.last {
             verdict.require(
-                TerminalGeometry.endsRightBelow(
-                    boxMaxY: frame.maxY, lastRowMaxY: last.maxY, slack: Limits.keymapBoxSlack
-                ),
+                TerminalGeometry.endsRightBelow(box: frame, row: last, slack: Limits.keymapBoxSlack),
                 "the table ends right below its one row",
                 seen: "table \(TerminalGeometry.describe(frame)), row \(TerminalGeometry.describe(last))"
             )

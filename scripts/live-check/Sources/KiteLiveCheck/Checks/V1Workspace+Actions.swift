@@ -12,7 +12,7 @@ extension V1Workspace {
         for name in names {
             try await context.openWithCopy([context.fixture("projects/\(name)")])
             guard try await Waiter.until(timeout: Timing.projectOpenTimeout, { isShowing(name) }) else {
-                throw V1CheckError.timedOut("\(name) shown (window title \(name), its tile \"current project\")")
+                throw notShown(name, "after opening it by path")
             }
         }
     }

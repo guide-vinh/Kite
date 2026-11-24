@@ -37,7 +37,7 @@ struct TerminalDriver {
 
     func waitUntilShown(_ name: String, what: String) async throws {
         guard try await Waiter.until(timeout: Timing.projectOpenTimeout, { shows(name) }) else {
-            throw V1CheckError.timedOut("\(name) shown \(what)")
+            throw workspace.notShown(name, what)
         }
     }
 
@@ -75,10 +75,10 @@ struct TerminalDriver {
             return
         }
         guard let tile = try workspace.tile(name, in: window())
-        else { throw V1CheckError.notFound("rail tile \(name)") }
+        else { throw V1CheckError.notFound("rail tile \(name); saw \(workspace.shownReadout())") }
         try context.gate.press(tile)
         guard try await Waiter.until(timeout: Timing.switchTimeout, { shows(name) }) else {
-            throw V1CheckError.timedOut("\(name) shown after pressing its tile")
+            throw workspace.notShown(name, "after pressing its tile")
         }
     }
 

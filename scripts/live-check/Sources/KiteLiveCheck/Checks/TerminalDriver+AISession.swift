@@ -2,16 +2,30 @@ import ApplicationServices
 import Foundation
 import LiveCheckCore
 
-/// Settings > General > AI Session and starting an AI session (C, D).
+/// Settings > General > AI agents and starting an AI session (C, D). Since step 50 (A2, follow-up f1) New AI
+/// Session starts the default agent (Claude Code, Codex or Custom), and the command field ("Custom command") shows
+/// and is run only while Custom is the default (`AIAgentsSettingsSection`, `GeneralSettingsViewModel
+/// .showsCustomCommand`); choosing a default also forgets the last-used agent, so ⇧⌘T and the sparkle start it.
 extension TerminalDriver {
-    /// Sets the AI Session command field (Settings > General) to `command` ("" = back to the default) and closes
-    /// Settings. Returns how the text went in.
+    /// Makes Custom the default agent and sets its command field to `command`; `""` clears the field and puts the
+    /// default back to Claude Code (what an unset default with no custom command starts, `AppSettings
+    /// .aiDefaultAgent`). Closes Settings. Returns how the text went in.
     @discardableResult
     func setAICommand(_ command: String) async throws -> String {
         let window = try await openSettings()
+        _ = try await showTab(TerminalLabels.generalTab, in: window, option: TerminalLabels.customAgent)
+        try await choose(TerminalLabels.customAgent, in: window)
         let query = AXQuery(role: kAXTextFieldRole, label: TerminalLabels.aiSessionField)
-        let field = try await showTab(TerminalLabels.generalTab, in: window, ready: query)
+        var field: AXElement?
+        _ = try await Waiter.until(timeout: Timing.terminalUIWait) {
+            field = AXSearch.first(query, under: window)
+            return field != nil
+        }
+        guard let field else { throw V1CheckError.notFound("\(query) after choosing \(TerminalLabels.customAgent)") }
         let route = try await enter(command, into: field, settingKey: TerminalLabels.aiSessionKey)
+        if command.isEmpty {
+            try await choose(TerminalLabels.claudeCodeAgent, in: window)
+        }
         try await closeSettings()
         return route
     }

@@ -14,14 +14,14 @@ extension CheckCatalog {
             "the filtered box's bottom border: drawn, not an Accessibility element (see the screenshot)",
         ]),
         CheckDefinition(id: "C", title: "New AI Session", expected: """
-        Open project fixtures/in-sync. Settings > General > AI Session: enter the path of fixtures/bin/kite-stand-in \
-        (set as the field's value, never through the pasteboard). Press ⇧⌘T: a new tab prints "stand-in running" and \
+        Open project fixtures/in-sync. Settings > General > AI agents: Default agent Custom (step 50 A2, f1), then \
+        in Custom command enter the path of fixtures/bin/kite-stand-in (set as the field's value, never through the pasteboard). Press ⇧⌘T: a new tab prints "stand-in running" and \
         is back at the shell 5 seconds later. Press the sparkle button next to "+": the same. The File menu has \
         "New AI Session" right after "New Terminal Tab". Right after the press the sparkle dims a little and lights \
         up again (fast; not seeing it is fine).
         """),
         CheckDefinition(id: "D", title: "AI command that does not exist", expected: """
-        Change the command to kite-no-such-tool, press ⇧⌘T: the tab opens a plain shell, types nothing, and a notice \
+        Change the Custom command (Default agent Custom) to kite-no-such-tool, press ⇧⌘T: the tab opens a plain shell, types nothing, and a notice \
         names kite-no-such-tool; × dismisses it. Then clear the command field back to empty.
         """),
         CheckDefinition(id: "E", title: "Branch line", expected: """

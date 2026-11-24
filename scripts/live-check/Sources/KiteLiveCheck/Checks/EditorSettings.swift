@@ -4,7 +4,7 @@ import LiveCheckCore
 
 /// The copy's Settings window as a person uses it: opened from the app menu, a tab chip pressed, a switch turned or a
 /// segment chosen, closed by its close button. Switches are system toggles in Accessibility (`AXCheckBox`, value
-/// 0/1, labelled with the row title); the text size is a segmented picker (`AXRadioGroup` of `AXRadioButton`s).
+/// 0/1, labelled with the row title); the text size is a segmented picker (radio buttons, `SettingsSegments`).
 @MainActor
 struct EditorSettings {
     let driver: EditorDriver
@@ -54,13 +54,22 @@ struct EditorSettings {
         return element
     }
 
-    /// The segmented picker `label`: the first role of `segmentedRoles` that has an element named so with children.
+    /// The segmented picker `label`: the first role of `segmentedRoles` that has an element named so with radio
+    /// buttons under it, else the element holding all of the picker's options (`EditorLabels.segmentOptions`;
+    /// `SettingsSegments`: the stand-in picker does not always carry its label).
     func segmented(_ label: String) throws -> AXElement {
         let window = try requireWindow()
         for role in Self.segmentedRoles {
-            if let group = EditorAX.named(label, roles: [role], under: window), !group.children.isEmpty {
+            if let group = EditorAX.named(label, roles: [role], under: window),
+               !SettingsSegments.options(in: group).isEmpty
+            {
                 return group
             }
+        }
+        if let options = EditorLabels.segmentOptions[label],
+           let group = SettingsSegments.group(holding: options, under: window)
+        {
+            return group
         }
         throw EditorCheckError.notFound("Settings picker \(label)")
     }
@@ -87,8 +96,8 @@ struct EditorSettings {
     /// The selected segment of the picker `label` (its radio button's title).
     func segment(_ label: String) throws -> String? {
         let group = try segmented(label)
-        let selected = group.children.first { $0.valueText == "1" || $0.bool(kAXSelectedAttribute) == true }
-        return selected.flatMap { EditorAX.names($0).first }
+        let selected = SettingsSegments.options(in: group).first(where: SettingsSegments.isSelected)
+        return selected.flatMap(SettingsSegments.name)
     }
 
     /// Chooses the segment `option` of the picker `label`; returns the one selected before.
@@ -96,7 +105,8 @@ struct EditorSettings {
     func choose(_ option: String, in label: String) async throws -> String? {
         let before = try segment(label)
         let group = try segmented(label)
-        guard let button = group.children.first(where: { EditorAX.names($0).contains(option) }) else {
+        guard let button = SettingsSegments.options(in: group).first(where: { SettingsSegments.name($0) == option })
+        else {
             throw EditorCheckError.notFound("segment \(option) of \(label)")
         }
         try driver.gate.press(button)

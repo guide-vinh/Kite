@@ -37,10 +37,17 @@ struct V1Workspace {
         AXSearch.first(AXQuery(label: V1Labels.rail), under: window)
     }
 
-    /// The rail's project buttons in rail order.
+    /// The rail's project buttons in rail order: the buttons that carry the tile's "Close Project" action
+    /// (`ProjectRailAccessibilityActions`). The rail group also holds buttons that are no project: Coordinator above
+    /// the tiles (step 52, `ProjectRailCoordinatorTile`), "+N" (`ProjectRailMoreButton`) and the footer's Open
+    /// Folder…, Recent Projects and Expand/Collapse Rail (`ProjectRailFooterView`); LC2's V1.perf tried to close
+    /// "Expand Rail" as the last tile.
     func tiles(in window: AXElement) -> [AXElement] {
         guard let rail = rail(in: window) else { return [] }
-        return AXSearch.all(AXQuery(role: kAXButtonRole), under: rail).filter { $0.label?.isEmpty == false }
+        return AXSearch.all(AXQuery(role: kAXButtonRole), under: rail).filter { button in
+            button.label?.isEmpty == false
+                && button.actionNames.contains { V1ActionName.matches($0, V1Labels.closeProjectAction) }
+        }
     }
 
     func tile(_ name: String, in window: AXElement) -> AXElement? {

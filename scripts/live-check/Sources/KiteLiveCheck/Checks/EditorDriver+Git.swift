@@ -10,7 +10,12 @@ extension EditorDriver {
     func showChanges(in project: String) async throws {
         guard commitField(in: project) == nil else { return }
         let window = try requireWindow(project)
-        guard let chip = EditorAX.named(prefix: EditorLabels.changesTab, under: window).flatMap(pressable) else {
+        // The navigator draws its row twice for `ViewThatFits` (regular and compact, `SidebarNavigatorView`, step
+        // 47); the first "Changes" found need not be the pressable chip, so every match is tried in order.
+        let matches = EditorAX.all(under: window) { element in
+            [element.title, element.label].compactMap(\.self).contains { $0.hasPrefix(EditorLabels.changesTab) }
+        }
+        guard let chip = matches.lazy.compactMap(pressable).first else {
             throw EditorCheckError.notFound("sidebar chip \(EditorLabels.changesTab) in \(project)")
         }
         try gate.press(chip)

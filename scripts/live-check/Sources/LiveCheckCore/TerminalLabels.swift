@@ -30,8 +30,13 @@ public enum TerminalLabels {
     public static let keymapSearchField = "Search shortcuts"
     /// `settings.keymap.action.newAISession`: the filter text and its one row.
     public static let keymapFilterText = "New AI Session"
-    /// `settings.general.aiSession.field`: the AI Session command field's label.
-    public static let aiSessionField = "Command for New AI Session"
+    /// `settings.general.aiSession.field`: the Custom command field's label (shown only while Custom is the
+    /// default agent, `AIAgentsSettingsSection`).
+    public static let aiSessionField = "Custom command"
+    /// `terminal.agent.custom` / `terminal.agent.claudeCode`: options of the "Default agent" picker
+    /// (`settings.general.aiSession.defaultAgent`).
+    public static let customAgent = "Custom"
+    public static let claudeCodeAgent = "Claude Code"
     /// `settings.general.openProjectsIn.currentWindow` / `.newWindow`: the segments of "Open projects in".
     public static let currentWindow = "Current window"
     public static let newWindow = "New window"

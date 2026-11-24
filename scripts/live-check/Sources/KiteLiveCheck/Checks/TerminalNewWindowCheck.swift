@@ -90,11 +90,7 @@ struct TerminalNewWindowCheck: Check {
     private func setTarget(_ target: Target, _ driver: TerminalDriver) async throws {
         let title = target == .newWindow ? TerminalLabels.newWindow : TerminalLabels.currentWindow
         let window = try await driver.openSettings()
-        _ = try await driver.showTab(
-            TerminalLabels.generalTab,
-            in: window,
-            ready: AXQuery(role: kAXRadioButtonRole, title: title)
-        )
+        _ = try await driver.showTab(TerminalLabels.generalTab, in: window, option: title)
         try await driver.choose(title, in: window)
         let stored = target == .newWindow ? "newWindow" : "currentWindow"
         let prefs = try await driver.waitForPrefs { $0.string(TerminalLabels.openTargetKey) == stored }

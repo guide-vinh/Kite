@@ -12,6 +12,8 @@ public enum Limits {
     /// Bounded Accessibility search: deepest level and most elements visited.
     public static let axSearchMaxDepth = 14
     public static let axSearchMaxNodes = 6000
+    /// Ancestors of a Settings option walked up to find the picker holding all its options (`SettingsSegments`).
+    public static let segmentGroupSearchDepth = 4
     /// Default depth of an Accessibility subtree dump.
     public static let axDumpMaxDepth = 8
     /// Longest attribute text shown per element in a dump.

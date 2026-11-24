@@ -4,7 +4,8 @@ import LiveCheckCore
 
 /// E — Branch line, projects in-sync then ahead (opened into the same window: "Open projects in" is "Current window"
 /// by default). Reads only: the branch button's Accessibility label, which Kite builds from the same counts as the
-/// drawn line (`SidebarBranchLine`: "main" in sync, "main, 1 ahead" one ahead). Asserts no zero count in either and
+/// drawn line (`SidebarBranchLine`: "Branch main" in sync, "Branch main, 1 ahead" one ahead). Asserts no zero count in
+/// either and
 /// exactly one ahead, none behind for ahead. The drawn glyphs ("↑1", no "↑0 ↓0") are not in Accessibility: the
 /// screenshot of each is for a person.
 struct EditorBranchLineCheck: Check {
@@ -16,7 +17,7 @@ struct EditorBranchLineCheck: Check {
         let ahead = FixtureContents.aheadRepo
         return try await driver.session([inSync], restore: {}) { verdict in
             let syncLabel = try await branchLabel(driver, inSync) {
-                EditorBranchLabel.branch($0) == FixtureContents.branch
+                EditorBranchLabel.branch($0) == EditorBranchLabel.spokenBranch(FixtureContents.branch)
             }
             verdict.expect(
                 !EditorBranchLabel.showsZeroCount(syncLabel) && EditorBranchLabel.ahead(syncLabel) == nil
@@ -43,7 +44,10 @@ struct EditorBranchLineCheck: Check {
         var label: String?
         let found = try await Waiter.until(timeout: EditorTiming.gitStatusWait) {
             label = driver.projectWindow(project).flatMap { window in
-                EditorAX.named(prefix: FixtureContents.branch, roles: [kAXButtonRole], under: window)?.label
+                EditorAX.named(
+                    prefix: EditorBranchLabel.spokenBranch(FixtureContents.branch), roles: [kAXButtonRole],
+                    under: window
+                )?.label
             }
             return label.map(ready) ?? false
         }

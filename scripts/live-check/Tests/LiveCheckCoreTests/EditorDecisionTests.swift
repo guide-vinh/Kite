@@ -30,6 +30,10 @@ struct EditorDecisionTests {
         #expect(EditorBranchLabel.ahead("main, 1 ahead") == 1)
         #expect(EditorBranchLabel.behind("main, 1 ahead") == nil)
         #expect(EditorBranchLabel.branch("main, 1 ahead") == "main")
+        // Today's label (BranchAccessory): "Branch main, 1 ahead".
+        #expect(EditorBranchLabel.branch("Branch main, 1 ahead") == EditorBranchLabel.spokenBranch("main"))
+        #expect(EditorBranchLabel.ahead("Branch main, 1 ahead") == 1)
+        #expect(EditorBranchLabel.ahead(EditorBranchLabel.spokenBranch("main")) == nil)
         #expect(EditorBranchLabel.ahead("main, 10 ahead, 2 behind") == 10)
         #expect(EditorBranchLabel.behind("main, 10 ahead, 2 behind") == 2)
     }
