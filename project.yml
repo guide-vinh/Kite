@@ -134,11 +134,30 @@ targets:
         BUNDLE_LOADER: $(TEST_HOST)
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Kite.app/Contents/MacOS/Kite
 
+  # The embeddable terminal's demo host (TEMB step 5): the TerminalUI package product only, no App sources
+  # (`scripts/check-demo-dependencies.py`, `make test`). Its bundle id comes from `bundleIdPrefix`. No document types,
+  # URL schemes or login items; it is built, never installed.
+  TerminalEmbedDemo:
+    type: application
+    platform: macOS
+    sources:
+      - path: Demo/TerminalEmbedDemo
+    dependencies:
+      - package: TerminalKit
+        product: TerminalUI
+    settings:
+      base:
+        PRODUCT_NAME: TerminalEmbedDemo
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Terminal Embed Demo
+        ENABLE_HARDENED_RUNTIME: YES
+
 schemes:
   Kite:
     build:
       targets:
         Kite: all
+        TerminalEmbedDemo: all
     run:
       config: Debug
     test:
